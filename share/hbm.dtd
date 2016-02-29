@@ -1,5 +1,6 @@
-<!ELEMENT piper (source,mesh,model_rules,format_rules,units,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,hbmParameter*,GroupNode*,GroupElements3D*,GroupElements2D*,
-GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,conversionIdGroup*,
+<!ELEMENT piper (source,mesh,model_rules,format_rules,units,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,hbmParameter*,genericmetadata*,GroupNode*,GroupElements3D*,GroupElements2D*,
+GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,
+conversionIdGroupNode*,conversionIdGroupE1D*,conversionIdGroupE2D*,conversionIdGroupE3D*,conversionIdGroupGroup*,
 conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ATTLIST piper version CDATA #REQUIRED>
 
@@ -15,7 +16,9 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT units EMPTY>
 <!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
 
-<!ELEMENT entity (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
+<!ELEMENT genericmetadata (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
+
+<!ELEMENT entity (name,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
 <!ELEMENT node (#PCDATA)>
 <!ELEMENT groupNode (#PCDATA)>
 <!ELEMENT groupElement1D (#PCDATA)>
@@ -62,7 +65,7 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT GroupElements3D (name,Id,PartFlag,Content+)>
 <!ELEMENT GroupElements2D (name,Id,PartFlag,Content+)>
 <!ELEMENT GroupElements1D (name,Id,PartFlag,Content+)>
-<!ELEMENT GroupGroups (name,Id,Content+)>
+<!ELEMENT GroupGroups (name,Id,PartFlag,Content+)>
 
 <!ELEMENT Frames (Id,OriginId?,(FirstDirectionId,FirstDirectionNorm,FirstDirectionAxis)?,(PlaneId,SecondDirectionNorm,PlaneAxis)?)>
 <!ELEMENT OriginId (#PCDATA)>
@@ -85,7 +88,6 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 
 
 <!ELEMENT hbmParameter (name,source,scalefactor,feparameter)>
-<!ELEMENT source (#PCDATA)>
 <!ELEMENT scalefactor (#PCDATA)>
 <!ELEMENT feparameter (#PCDATA)>
 
@@ -98,7 +100,11 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT conversionIdElement3D 	((idPiper,idFormat,NameFormat,key)*)>
 <!ELEMENT conversionIdElement2D 	((idPiper,idFormat,NameFormat,key)*)>
 <!ELEMENT conversionIdElement1D		((idPiper,idFormat,NameFormat,key)*)>
-<!ELEMENT conversionIdGroup 		((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdGroupNode 	((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdGroupE1D 		((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdGroupE2D 		((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdGroupE3D 		((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdGroupGroup 	((idPiper,idFormat,NameFormat,key)*)>
 <!ELEMENT conversionIdParameters 	((idPiper,idFormat,NameFormat,key)*)>
 <!ELEMENT conversionIdJoints 		((idPiper,idFormat,NameFormat,key)*)>
 <!ELEMENT conversionIdFrames		((idPiper,idFormat,NameFormat,key)*)>

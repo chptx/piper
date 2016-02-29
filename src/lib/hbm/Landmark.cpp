@@ -13,7 +13,8 @@ namespace hbm {
 Landmark::Landmark() {}
 
 Landmark::Landmark(std::string const& name, Type type)
-    : m_name(name), m_type(type)
+    : BaseMetadataGroup(name)
+    , m_type(type)
 {}
 
 Landmark::Landmark(tinyxml2::XMLElement* element)
@@ -23,14 +24,12 @@ Landmark::Landmark(tinyxml2::XMLElement* element)
 
 void Landmark::parseXml(tinyxml2::XMLElement* element)
 {
-    if(element && element->Attribute("type")){
+    BaseMetadataGroup::parseXml(element);
+
+    if (element && element->Attribute("type")){
         setLandmarkType(element->Attribute("type"));
     }
-
-    m_name = element->FirstChildElement("name")->GetText();
-
     parseIds(this->node, element->FirstChildElement("node"));
-    parseIds(this->groupNode, element->FirstChildElement("groupNode"));
 }
 
 void Landmark::serializeXml(tinyxml2::XMLElement* element) const
@@ -39,19 +38,12 @@ void Landmark::serializeXml(tinyxml2::XMLElement* element) const
     if(getLandmarkTypeString(type)){
         element->SetAttribute("type",type.c_str());
     }
-    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
-    xmlName->SetText(name().c_str());
-    element->InsertEndChild(xmlName);
+    BaseMetadataGroup::serializeXml(element);
 
     tinyxml2::XMLElement* xmlIds;
     if (!this->node.empty()) {
         xmlIds = element->GetDocument()->NewElement("node");
         serializeIds(xmlIds, this->node);
-        element->InsertEndChild(xmlIds);
-    }
-    if (!this->groupNode.empty()) {
-        xmlIds = element->GetDocument()->NewElement("groupNode");
-        serializeIds(xmlIds, this->groupNode);
         element->InsertEndChild(xmlIds);
     }
 }
@@ -131,11 +123,11 @@ void Landmark::setLandmarkType(const char* type){
 
 void Landmark::gatherNodesCoord(FEModel const& fem, VCoord& coords) const
 {
-    for (SId::const_iterator it=node.begin(); it!=node.end(); ++it)
+    for (auto it=node.begin(); it!=node.end(); ++it)
         coords.push_back(fem.getNode(*it).get());
-    for (SId::const_iterator it1=groupNode.begin(); it1!=groupNode.end(); ++it1) {
-        SId currentGroupNode = fem.getGroupNode(*it1).get();
-        for (SId::const_iterator it2=currentGroupNode.begin(); it2!=currentGroupNode.end(); ++it2)
+    for (auto it1 = groupNode.begin(); it1 != groupNode.end(); ++it1) {
+        const VId& currentGroupNode = fem.getGroupNode(*it1).get();
+        for (VId::const_iterator it2=currentGroupNode.begin(); it2!=currentGroupNode.end(); ++it2)
             coords.push_back(fem.getNode(*it2).get());
     }
 }

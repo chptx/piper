@@ -31,7 +31,7 @@ Item {
         context.modelChanged.connect(resetSofa)
 	}
     Component.onDestruction: {
-        sofaScene.source = "";
+        sofaScene.source = "file:empty.scn";
     }
 
 	SplitView {
@@ -89,9 +89,9 @@ Item {
 			    uiId: 1
 			    sourceComponent: Component {
 				    DynamicContent {
-					    defaultContentName: "Viewer"
+                        defaultContentName: "SofaViewer"
 					    sourceDir: "qrc:/SofaWidgets"
-                        properties: {"scene": sofaScene, "culling": false, "defaultCameraOrthographic": true}
+                        properties: {"scene": sofaScene, "culling": false, "defaultCameraOrthographic": true, "hideBusyIndicator": true}
 				    }
 			    }
 		    }
@@ -106,20 +106,18 @@ Item {
         selectExisting: true
 		selectFolder: true
         onAccepted: {
-            busyIndicator:true
             mySofaDisplay.setSaveQualityPath(sofaScene,saveQualityDialog.fileUrl)
             mySofaDisplay.setWriteToFileActivated(sofaScene,true)
             sofaScene.reset() //reset de t=0 ; writestate enregistre sinon a chaque iteration ; ici on set volontairement des valeurs de time et period permetant de n'enregistrer que a la premiere iteration
             sofaScene.step()
             mySofaDisplay.setWriteToFileActivated(sofaScene,false)
             mySofaDisplay.setSaveQualityPath(sofaScene,"") //hack : will call reinitcomponent on writestate that will close the fileHandle 
-            context.logDone("Saved quality metric values to "+saveQualityDialog.fileUrl);
-            busyIndicator:false
+            context.logInfo("Saved quality metric values to "+saveQualityDialog.fileUrl);
         }
     }
 
      function resetScene(){
-         if(sofaScene && sofaScene.status === 1){
+         if(sofaScene && sofaScene.ready) {
             mySofaDisplay.setWriteToFileActivated(sofaScene,false)
             mySofaDisplay.setEntitiesActivated(sofaScene,false)
             mySofaDisplay.setFullModelActivated(sofaScene,true)
@@ -130,7 +128,6 @@ Item {
             //TODO sofaViewer.culling=false
             //  mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayElement/visual","cullFace",0)
             //   sofaScene.reset();
-            busyIndicator=false
         }
 
      }

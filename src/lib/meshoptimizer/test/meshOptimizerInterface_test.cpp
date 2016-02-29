@@ -24,7 +24,7 @@ protected:
         //m_threshold[meshoptimizer::QualityMetrics::MESQUITE_Inverted] = 1;
         m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = 1;
         //
-        idgcheck = *hbm.metadata().entity("Entity_3").groupElement3D.begin();
+        idgcheck = *hbm.metadata().entity("Entity_3").get_groupElement3D().begin();
     }
 
 
@@ -39,22 +39,21 @@ protected:
     void checkOptimSkin() {
         hbm::VId vidSkin = hbm.metadata().entity("Skin").getEntityNodesIds(hbm.fem());
         EXPECT_EQ(vidSkin.size(), 26);
-        hbm::Id idncheck, idfe;
-        std::string key, idstr;
-        hbm.fem().getInfoId<hbm::Node>(vidSkin.at(0), key, idfe, idstr);
-        EXPECT_EQ(idfe, 51);
-        hbm.fem().getInfoId<hbm::Node>(vidSkin.at(5), key, idfe, idstr);
-        EXPECT_EQ(idfe, 74);
-        hbm.fem().getInfoId<hbm::Node>(vidSkin.at(15), key, idfe, idstr);
-        EXPECT_EQ(idfe, 55);
+        hbm::IdKey idncheck, idfe;
+        std::string key;
+        hbm.fem().getInfoId<hbm::Node>(vidSkin.at(0), key, idfe);
+        EXPECT_EQ(idfe.id, 51);
+        hbm.fem().getInfoId<hbm::Node>(vidSkin.at(5), key, idfe);
+        EXPECT_EQ(idfe.id, 74);
+        hbm.fem().getInfoId<hbm::Node>(vidSkin.at(15), key, idfe);
+        EXPECT_EQ(idfe.id, 55);
         //
-        hbm::Id idnodecoord;
-        hbm.fem().getCorrespondingId<hbm::Node>(idnodecoord, "*NODE", 71);
-        hbm::Coord coordbefore = hbm.fem().get<hbm::Node>(idnodecoord)->get();
+        hbm::Node* nd = hbm.fem().get<hbm::Node>( "*NODE", hbm::IdKey(71));
+        hbm::Coord coordbefore = nd->get();
         std::vector<meshoptimizer::QualityMetrics> metrics;
         metrics.push_back(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
         myInterface.optimizeMeshQuality(idgcheck, vidSkin, metrics);
-        hbm::Coord coordafter = hbm.fem().get<hbm::Node>(idnodecoord)->get();
+        hbm::Coord coordafter = nd->get();
         EXPECT_NEAR(coordbefore[0], coordafter[0],1e-6);
         EXPECT_NEAR(coordbefore[1], coordafter[1], 1e-6);
         EXPECT_NEAR(coordbefore[2], coordafter[2], 1e-6);

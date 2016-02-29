@@ -4,9 +4,10 @@
 
 #include "MeshComponent.h"
 
-#include <map>
+#include <vector>
 #include <iostream>
 #include <vector>
+#include <algorithm>
 
 namespace piper { 
 	namespace hbm {
@@ -15,7 +16,7 @@ namespace piper {
 		class MeshComponentContainer: public IBase  {
 
 
-			typedef typename std::map   < Id        , Tcomponent*> Map_container;
+			typedef typename std::vector   < Tcomponent*> Vector_container;
 
 
 		public:
@@ -35,7 +36,7 @@ namespace piper {
 			// ------------- utilities --------------
 
 			void setEntity( Tcomponent* entity);
-			void concatenate(MeshComponentContainer<Tcomponent>& other);
+			//void concatenate(MeshComponentContainer<Tcomponent>& other);
 			Tcomponent* getEntity(const Id& id);
 			const Tcomponent* getEntity(const Id& id) const;
 			void delEntity(const Id id);
@@ -48,25 +49,25 @@ namespace piper {
 
 			bool isValidId( const Id id) const;
 
-			Map_container const& getContainer() const {return container;}
-			Map_container& getContainer() {return container;}
+			Vector_container const& getContainer() const { return container; }
+			Vector_container& getContainer() { return container; }
 
-			typedef typename Map_container::iterator iterator;
-			typedef typename Map_container::const_iterator const_iterator;
+			typedef typename Vector_container::iterator iterator;
+			typedef typename Vector_container::const_iterator const_iterator;
 
 			iterator begin() { return container.begin(); }
 			const_iterator begin() const { return container.begin(); }
 			iterator end() { return container.end(); }
 			const_iterator end() const { return container.end(); }
-            Id curId(const_iterator it) const {return it->first;}
-            Tcomponent* curDef(const_iterator it) const {return it->second;}
-            Id curId(iterator it) {return it->first;}
-            Tcomponent* curDef(iterator it) {return it->second;}
+            Id curId(const_iterator it) const {return (*it)->getId();}
+			Tcomponent* curDef(const_iterator it) const { return (*it); }
+			Id curId(iterator it) { return (*it)->getId(); }
+			Tcomponent* curDef(iterator it) { return (*it); }
 
 
 
 		protected:
-			Map_container container;
+			Vector_container container;
 			const std::string m_type;
 
 			/// <summary>
@@ -76,7 +77,21 @@ namespace piper {
 
 		};
 
+		template< typename Tcomponent>
+		struct OrderContainer {
+			inline bool operator () (const Tcomponent *_left, const Id &id) {
+				return _left->getId() < id;
+			}
+			inline bool operator () (const Id &id, const Tcomponent *_right) {
+				return id < _right->getId();
+			}
+		};
 
+		template< typename Tcomponent>
+		inline bool ComparatorContainer(const Tcomponent* pair1, const Tcomponent* pair2)
+		{
+			return pair1->getId() < pair2->getId();
+		}
 
 	}
 }

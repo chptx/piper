@@ -3,8 +3,8 @@
 
 #include "common/Context.h"
 #include "hbm/Metadata.h"
-#include "hbm/Plane.h"
-#include "hbm/PlanePoint.h"
+//#include "hbm/Plane.h"
+//#include "hbm/PlanePoint.h"
 #include "hbm/Node.h"
 //#include "hbm/NodeCoord.h"
 #define PI 3.1415926535897932384626433832795
@@ -27,12 +27,14 @@ public:
 
 public slots:
     void check();
+    void setDirty() {m_isDirty=true;}
 
 signals:
     void infoChanged();
 
 private:
     QString m_info;
+    bool m_isDirty;
 
 };
 

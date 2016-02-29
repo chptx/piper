@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE piper SYSTEM "piper.dtd">
+<!--<!DOCTYPE piper SYSTEM "hbm.dtd">-->
 <piper version="0.5">
     <source>model_01.dyn</source>
     <mesh>model_01.vtu</mesh>
@@ -118,109 +118,126 @@
         <name>density_1</name>
         <source>density</source>
         <scalefactor>1 </scalefactor>
-        <feparameter>5 </feparameter>
+		<feparameter>5 </feparameter>
     </hbmParameter>
     <hbmParameter>
         <name>density_2</name>
         <source>density</source>
         <scalefactor>1 </scalefactor>
-        <feparameter>4 6 </feparameter>
+		<feparameter>4 6 </feparameter>
     </hbmParameter>
     <hbmParameter>
         <name>thickness_1</name>
         <source>thickness</source>
         <scalefactor>1 </scalefactor>
-        <feparameter>0 1 2 3 </feparameter>
+		<feparameter>0 1 2 3 </feparameter>
     </hbmParameter>
     <hbmParameter>
         <name>youngmodulus_1</name>
         <source>youngmodulus</source>
         <scalefactor>1 </scalefactor>
-        <feparameter>5 6 </feparameter>
+		<feparameter>5 6 </feparameter>
     </hbmParameter>
 	<GroupNode>
         <name>FBM_All-Nodes_NodeSet</name>
         <Id>7</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 1 2 3 4 5 6 7 </Content>
     </GroupNode>
     <GroupNode>
         <name>LandMark_1_point</name>
         <Id>10</Id>
+        <PartFlag>false</PartFlag>
         <Content>8 </Content>
     </GroupNode>
     <GroupNode>
         <name>LandMark_2_barycenter</name>
         <Id>11</Id>
+        <PartFlag>false</PartFlag>
         <Content>8 16 17 </Content>
     </GroupNode>
     <GroupNode>
         <name>groupNode</name>
         <Id>13</Id>
+        <PartFlag>false</PartFlag>
         <Content>8 9 10 11 12 13 14 15 16 17 </Content>
     </GroupNode>
     <GroupElements3D>
         <name>Undefined</name>
         <Id>0</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 </Content>
     </GroupElements3D>
     <GroupElements3D>
         <name>Undefined</name>
         <Id>1</Id>
+        <PartFlag>false</PartFlag>
         <Content>1 2 </Content>
     </GroupElements3D>
     <GroupElements3D>
         <name>group3D</name>
         <Id>16</Id>
+        <PartFlag>false</PartFlag>
         <Content>1 </Content>
     </GroupElements3D>
     <GroupElements2D>
         <name>Undefined</name>
         <Id>2</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 1 2 3 </Content>
     </GroupElements2D>
     <GroupElements2D>
         <name>group2D</name>
         <Id>14</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 2 </Content>
     </GroupElements2D>
     <GroupElements2D>
         <name>group2D</name>
         <Id>15</Id>
+        <PartFlag>false</PartFlag>
         <Content>1 </Content>
     </GroupElements2D>
     <GroupElements1D>
         <name>Undefined</name>
         <Id>3</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 </Content>
     </GroupElements1D>
     <GroupElements1D>
         <name>Undefined</name>
         <Id>4</Id>
+        <PartFlag>false</PartFlag>
         <Content>1 </Content>
     </GroupElements1D>
     <GroupElements1D>
         <name>Undefined</name>
         <Id>5</Id>
+        <PartFlag>false</PartFlag>
         <Content>2 </Content>
     </GroupElements1D>
     <GroupElements1D>
         <name>group1D</name>
         <Id>12</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 </Content>
     </GroupElements1D>
     <GroupGroups>
         <name>Entity_4_Auto</name>
         <Id>6</Id>
+        <PartFlag>false</PartFlag>
         <Content>1 2 3 </Content>
     </GroupGroups>
     <GroupGroups>
         <name>Entity_5_Auto</name>
         <Id>8</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 </Content>
     </GroupGroups>
     <GroupGroups>
         <name>Entity_6_Auto</name>
         <Id>9</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 </Content>
     </GroupGroups>
     <ModelParameters>
@@ -342,12 +359,36 @@
         <NameFormat>none none none </NameFormat>
         <key>*ELEMENT_BEAM *ELEMENT_DISCRETE *ELEMENT_BEAM </key>
     </conversionIdElement1D>
-    <conversionIdGroup>
-        <idPiper>0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 </idPiper>
-        <idFormat>7000033 7000005 7000000 7000027 45 60010 1 1999990 1999999 9901113 10001 10002 10 1 11 111 1 </idFormat>
-        <NameFormat>none none none none none none none none none none none none none none none none none </NameFormat>
-        <key>*ELEMENT_SOLID *ELEMENT_SOLID *ELEMENT_SHELL_THICKNESS *ELEMENT_BEAM *ELEMENT_DISCRETE *ELEMENT_BEAM *SET_PART_LIST_TITLE *SET_NODE_LIST_TITLE *SET_PART_LIST_TITLE *SET_PART_LIST_TITLE *SET_NODE_LIST_TITLE *SET_NODE_LIST_TITLE *SET_BEAM_TITLE *SET_NODE_LIST_TITLE *SET_SHELL_LIST_TITLE *SET_SHELL_LIST_TITLE *SET_SOLID_TITLE </key>
-    </conversionIdGroup>
+    <conversionIdGroupNode>
+        <idPiper>7 10 11 13</idPiper>
+        <idFormat>1999990 10001 10002 1</idFormat>
+        <NameFormat> none  none none  none none none none </NameFormat>
+        <key>*SET_NODE_LIST_TITLE *SET_NODE_LIST_TITLE *SET_NODE_LIST_TITLE *SET_NODE_LIST_TITLE</key>
+    </conversionIdGroupNode>	
+    <conversionIdGroupE1D>
+        <idPiper>3 4 5 12</idPiper>
+        <idFormat>7000027 45 60010 10</idFormat>
+        <NameFormat>none none none none</NameFormat>
+        <key>*ELEMENT_BEAM *ELEMENT_DISCRETE *ELEMENT_BEAM *SET_BEAM_TITLE</key>
+    </conversionIdGroupE1D>	
+    <conversionIdGroupE2D>
+        <idPiper>2 14 15 </idPiper>
+        <idFormat>7000000 11 111</idFormat>
+        <NameFormat>none none none</NameFormat>
+        <key>*ELEMENT_SHELL_THICKNESS *SET_SHELL_LIST_TITLE *SET_SHELL_LIST_TITLE  </key>
+    </conversionIdGroupE2D>
+    <conversionIdGroupE3D>
+        <idPiper>0 1 16 </idPiper>
+        <idFormat>7000033 7000005 1 </idFormat>
+        <NameFormat>none none none </NameFormat>
+        <key>*ELEMENT_SOLID *ELEMENT_SOLID *SET_SOLID_TITLE </key>
+    </conversionIdGroupE3D>
+    <conversionIdGroupGroup>
+        <idPiper>6 8 9</idPiper>
+        <idFormat>1 1999999 9901113</idFormat>
+        <NameFormat>none none none </NameFormat>
+        <key>*SET_PART_LIST_TITLE *SET_PART_LIST_TITLE *SET_PART_LIST_TITLE </key>
+    </conversionIdGroupGroup>
     <conversionIdParameters>
         <idPiper>0 1 2 3 5 6 </idPiper>
         <idFormat>7000408 7000409 7000410 7000655 7000014 7000015 </idFormat>

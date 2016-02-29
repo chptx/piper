@@ -109,8 +109,8 @@ void ScalingParameter::initscaling()
 
 	//QTextStream out(&m_info, QIODevice::WriteOnly);
 
-	Metadata::HbmParameterCont& hbmparam = Context::instance().model().metadata().hbmParameters();
-	std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().target().scalingparameter;
+    Metadata::HbmParameterCont& hbmparam = Context::instance().project().model().metadata().hbmParameters();
+    std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().project().target().scalingparameter;
     for (Metadata::HbmParameterCont::iterator it = hbmparam.begin(); it != hbmparam.end(); ++it) {
         std::list<ScalingParameterTarget>::iterator itt = hbmparamtarget.begin();
         bool spy = false;
@@ -156,13 +156,13 @@ void ScalingParameter::doScalingParameter(){
 		m_scalefactor[(*it)->m_name.toStdString()] = (*it)->m_scalefactor;
 	}
     // update targets
-    std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().target().scalingparameter;
+    std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().project().target().scalingparameter;
     for (std::list<ScalingParameterTarget>::iterator it = hbmparamtarget.begin(); it != hbmparamtarget.end(); ++it) {
         it->setValue(m_scalefactor[it->hbmparameter]);
     }
 
     //update metadaa
-    Metadata::HbmParameterCont& hbmparam = Context::instance().model().metadata().hbmParameters();
+    Metadata::HbmParameterCont& hbmparam = Context::instance().project().model().metadata().hbmParameters();
     for (auto it = hbmparam.begin(); it != hbmparam.end(); ++it) {
         it->second.setScaleFactor(m_scalefactor[it->second.name()]);
     }

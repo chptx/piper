@@ -1,10 +1,6 @@
-#include <qquickwindow.h>
-#include <qquickitem.h>
-#include <qapplication.h>
 #include "iitd.h"
-#include "ModelDisplayGLWidget.h"
-#include <tinyxml/tinyxml2.h>
-#include "common/message.h"
+using namespace std;
+using namespace piper::hbm;
 
 using namespace std;
 using namespace piper::hbm;
@@ -15,7 +11,7 @@ namespace iit {
 	{
 		connect( this, SIGNAL(windowChanged(QQuickWindow*)), this, SLOT(handleWindowChanged(QQuickWindow*)) );
 
-		m_humanBodyModel = &context.model();
+        m_humanBodyModel = &context.project().model();
 		m_fem = &(m_humanBodyModel->fem());
 
 		 modelDisplayGLWidget = new ModelDisplayGLWidget;
@@ -61,7 +57,7 @@ namespace iit {
 		unsigned int frame_id;
 		bool frame_state;
         modelDisplayGLWidget->frame_state_updated = true;
-	    if (!Context::instance().model().empty()) {
+        if (!Context::instance().project().model().empty()) {
 				frame_id = item;
 				frame_state = state.toBool();
 				modelDisplayGLWidget->PushSelectedCoordFrame(frame_id,frame_state);
@@ -73,7 +69,7 @@ namespace iit {
 	void iitd::selectiveEntityDisplay(int const & item, QVariant const & state){
 		unsigned int entity_id;
 		bool entity_state;
-		if (!Context::instance().model().empty()) {
+        if (!Context::instance().project().model().empty()) {
 			entity_id = item;
 			entity_state = state.toBool();
 			std::cout << entity_id << entity_state << "\n";
@@ -84,7 +80,7 @@ namespace iit {
 
 	void iitd::ToggleEntityDisplay()
 	{
-		if (!Context::instance().model().empty()) {
+        if (!Context::instance().project().model().empty()) {
 	
 			modelDisplayGLWidget->InvertEntityDisplayState();
 		}
@@ -93,7 +89,7 @@ namespace iit {
 
 	void iitd::ShowAllEntityDisplay()
 	{
-		if (!Context::instance().model().empty()) {
+        if (!Context::instance().project().model().empty()) {
 
 			modelDisplayGLWidget->ResetEntityDisplayState();
 		}
@@ -103,7 +99,7 @@ namespace iit {
 
 	void iitd::ClearAllEntityDisplay()
 	{
-		if (!Context::instance().model().empty()) {
+        if (!Context::instance().project().model().empty()) {
 
 			modelDisplayGLWidget->ClearEntityDisplayState();
 		}
@@ -142,10 +138,10 @@ namespace iit {
 	}
 
 	void iitd::clipPlane(){
-		if (clipAxis == NULL){
+		if (&clipAxis == NULL){
 			clipAxis = 1;
 		}
-		if (clipSide == NULL){
+		if (&clipSide == NULL){
 			clipSide = 0;
 		}
 
@@ -205,7 +201,7 @@ namespace iit {
 			modelDisplayGLWidget->vpoints.clear();
 			prevBodyRegionNumb = bodyRegionNumb;
 		}
-		modelDisplayGLWidget->contourDisplay(bodyRegionNumb, contourNumb);
+		modelDisplayGLWidget->contourDisplay(bodyRegionNumb, &contourNumb);
 		modelDisplayGLWidget->update();
 	}
 
@@ -224,7 +220,7 @@ namespace iit {
 void iitd::setEntityDisplayActivated(QVariant const & state){
 
 	bool entity_display_state;
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
 			entity_display_state = state.toBool();
 			modelDisplayGLWidget->EnableEntityDisplay(entity_display_state);
 			
@@ -274,26 +270,7 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	//NEW CONTOUR ================================================================================================
 
 	void iitd::setTool(int tool_id){
-		modelDisplayGLWidget->ACTIVE_TOOL = tool_id;
-		switch (tool_id){
-			case 0:
-				std::cout << "Activating NONE Tool \n";
-				QApplication::setOverrideCursor(QCursor(Qt::ArrowCursor));
-				break;
-			case 1:
-				Context::log() << START << QStringLiteral("Contour Editing Mode") << lendl;
-				Context::log() << INFO << QStringLiteral("Select a contour from Contours Table") << lendl;
-				QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
-				break;
-			case 2:
-				std::cout << "Activating PLOT LINE Tool \n";
-				QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
-				break;
-			case 3:
-				std::cout << "Activating PLOT PLANE Tool \n";
-				QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
-				break;
-		}
+		modelDisplayGLWidget->setTool(tool_id);
 	}
 
 	void iitd::makeFrames(int n){
@@ -357,6 +334,11 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 
 	void iitd::addContour(){
 		modelDisplayGLWidget->addContour();
+	}
+
+	QVariantMap iitd::setGebodVals(){
+		QVariantMap map = modelDisplayGLWidget->setGebodVals();
+		return map;
 	}
 
 }

@@ -120,7 +120,7 @@ namespace piper {
 			/// Copies node positions from this FEModelVTK to the specified FEModel.
 			/// </summary>
 			/// <param name="femodel">The model that you want to update with new coordinates.</param>
-			void updateFEmodelNodes(FEModel& femodel);
+			void updateFEmodelNodes(FEModel* femodel);
 
 			
 			/// <summary>
@@ -141,7 +141,6 @@ namespace piper {
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_entitymesh;
-			vtkSmartPointer<vtkPoints> m_points; // all nodes of the model that this instance represents
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh;
 
 			/// <summary>

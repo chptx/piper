@@ -85,12 +85,12 @@ ScrollView {
                         ListElement {
                             contour: "Elbow"
                         }
-                       /* ListElement {
-                            contour: "Shoulder"
+                       ListElement {
+                            contour: "Knne Spline"
                         }
                         ListElement {
-                            contour: "Neck"
-                        }*/
+                            contour: "Foot"
+                        }
                     }
                     TableView  {
                         id : listView

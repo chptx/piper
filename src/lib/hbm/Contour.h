@@ -31,12 +31,12 @@ namespace piper {
 		*/
 
 	
-	class Contour  {	
+		class HBM_EXPORT Contour  {
 
 			public:
 
 				//! A constructor.
-				Contour(){};
+				Contour();
 
 				//! A constructor.
 				/*!
@@ -85,6 +85,8 @@ namespace piper {
 
 				std::vector<Node*> spline_points;           /*!< vectorn of spline contour points */  
 
+				std::vector<Node*> plane_points;
+
 				std::vector<double> spline_u;             /*!< vector of four u points while reading the contour_input.txt */       
 
 				int no_of_desired_points;                      /*!< total desired points we want on the contours */       
@@ -114,27 +116,7 @@ namespace piper {
 				void generate_contour(const std::vector<Node*>&);
 
 				//! A normal member to calculate the centroid from contour points.
-				Node centroid_calculation(){
-
-					double x = 0;
-					double y = 0;
-					double z = 0;
-					centroid.setCoord(x, y, z);
-
-					for (int i = 0; i<contour_points.size(); i++)
-					{
-						x = centroid.getCoordX() + contour_points.at(i)->getCoordX();
-						y = centroid.getCoordY() + contour_points.at(i)->getCoordY();
-						z = centroid.getCoordZ() + contour_points.at(i)->getCoordZ();
-						centroid.setCoord(x, y, z);
-					}
-					x = centroid.getCoordX() / contour_points.size();
-					y = centroid.getCoordY() / contour_points.size();
-					z = centroid.getCoordZ() / contour_points.size();
-					centroid.setCoord(x, y, z);
-					modified_centroid = centroid;
-					return centroid;
-				}
+				Node centroid_calculation();
 
 				
 				//! A normal member taking a vector of pointer to the nodes of contour points and a double ratio and enlarge the contour.
@@ -143,20 +125,9 @@ namespace piper {
 				\param double ratio.
 				\enlarge a contour
 				*/
-				std::vector<Node*> enlarge_contour(std::vector<Node*> con_pts, double del)
-				{
-					double x, y, z;
-					for (int i = 0; i<con_pts.size(); i++)
-					{
-							x = (con_pts.at(i)->getCoordX() - centroid.getCoordX())*del + centroid.getCoordX();
-							y = (con_pts.at(i)->getCoordY() - centroid.getCoordY())*del + centroid.getCoordY();
-							z = (con_pts.at(i)->getCoordZ() - centroid.getCoordZ())*del + centroid.getCoordZ();
-							con_pts.at(i)->setCoord(x, y, z);
-					}
-					return con_pts;
-				}
+				std::vector<Node*> enlarge_contour(std::vector<Node*> con_pts, double del);
 
-
+				void get_points_for_plane();
 
 				int get_id(){ return contid; };	  /// get the unique contour id
 
@@ -213,6 +184,7 @@ namespace piper {
 				std::vector<Contour*> right_hand_arm, right_elbow_front, right_hand_forearm, right_thorax_lower, right_hand_arm_upper, right_thorax_upper;
 				std::vector<Contour*> left_hand_arm, left_elbow_front, left_hand_forearm, left_thorax_lower, left_hand_arm_upper, left_thorax_upper;
 				std::vector<Contour*> left_leg_femur, left_leg_knee, left_leg_tibia, right_leg_femur, right_leg_knee, right_leg_tibia;
+				std::vector<Contour*> joint_contours, joint_contours_a, joint_contours_b, joint_contours_j1, joint_contours_j2;
 
 
 				std::vector<Contour*>	Right_Foot;                   /// body_region = 1
@@ -259,79 +231,79 @@ namespace piper {
 	
 				// by sort_all all the contours in each body region we be sorted according to their body region
 				void sort_all()
-					{
-			
-						sort (Right_Foot.begin(), Right_Foot.end(), sequencing);           
-						sort (Left_Foot.begin(), Left_Foot.end(), sequencing);
-						sort (Right_Ankle_to_Calf.begin(), Right_Ankle_to_Calf.end(), sequencing);
-						sort (Left_Ankle_to_Calf.begin(), Left_Ankle_to_Calf.end(), sequencing);
-						sort (Right_Knee_lower.begin(), Right_Knee_lower.end(), sequencing);
-						sort (Left_Knee_lower.begin(), Left_Knee_lower.end(), sequencing);
-						sort (Right_Knee_upper.begin(), Right_Knee_upper.end(), sequencing);
-						sort (Left_Knee_upper.begin(), Left_Knee_upper.end(), sequencing);
-						sort (Right_Thigh.begin(), Right_Thigh.end(), sequencing);
-						sort (Left_Thigh.begin(), Left_Thigh.end(), sequencing);
-						sort (Hip.begin(), Hip.end(), sequencing);
-						sort (Abdomen.begin(), Abdomen.end(), sequencing);
-						sort (Thorax.begin(), Thorax.end(), sequencing);
-						sort (Neck.begin(), Neck.end(), sequencing);
-						sort (Head.begin(), Head.end(), sequencing);
-						sort (Right_Palm.begin(), Right_Palm.end(), sequencing);
-						sort (Left_Palm.begin(), Left_Palm.end(), sequencing);
-						sort (Right_Forearm.begin(), Right_Forearm.end(), sequencing);
-						sort (Left_Forearm.begin(), Left_Forearm.end(), sequencing);
-						sort (Right_Elbow_lower.begin(), Right_Elbow_lower.end(), sequencing);
-						sort (Left_Elbow_lower.begin(), Left_Elbow_lower.end(), sequencing);
-						sort (Right_Elbow_upper.begin(), Right_Elbow_upper.end(), sequencing);
-						sort (Left_Elbow_upper.begin(), Left_Elbow_upper.end(), sequencing);
-						sort (Right_Biceps.begin(), Right_Biceps.end(), sequencing);
-						sort (Left_Biceps.begin(), Left_Biceps.end(), sequencing);
-						sort (Right_biceps_to_shoulder.begin(), Right_biceps_to_shoulder.end(), sequencing);
-						sort (Left_biceps_to_shoulder.begin(), Left_biceps_to_shoulder.end(), sequencing);
-						sort (Hip_right.begin(), Hip_right.end(), sequencing);
-						sort (Hip_left.begin(), Hip_left.end(), sequencing);
-						sort (Keypoints.begin(), Keypoints.end(), sequencing);
-						sort (Right_Abdomen.begin(), Right_Abdomen.end(), sequencing);
-						sort (Left_Abdomen.begin(), Left_Abdomen.end(), sequencing);
-						sort (Right_Thorax.begin(), Right_Thorax.end(), sequencing);
-						sort (Left_Thorax.begin(), Left_Thorax.end(), sequencing);
-		
-						full_body.push_back(Right_Foot);          
-						full_body.push_back(Left_Foot);				
-						full_body.push_back(Right_Ankle_to_Calf);		
-						full_body.push_back(Left_Ankle_to_Calf);			
-						full_body.push_back(Right_Knee_lower);			
-						full_body.push_back(Left_Knee_lower);			
-						full_body.push_back(Right_Knee_upper);			
-						full_body.push_back(Left_Knee_upper);			
-						full_body.push_back(Right_Thigh);				
-						full_body.push_back(Left_Thigh);					
-						full_body.push_back(Hip);						
-						full_body.push_back(Abdomen);					
-						full_body.push_back(Thorax);						
-						full_body.push_back(Neck);						
-						full_body.push_back(Head);						
-						full_body.push_back(Right_Palm);					
-						full_body.push_back(Left_Palm);					
-						full_body.push_back(Right_Forearm);				
-						full_body.push_back(Left_Forearm);				
-						full_body.push_back(Right_Elbow_lower);			
-						full_body.push_back(Left_Elbow_lower);			
-						full_body.push_back(Right_Elbow_upper);			
-						full_body.push_back(Left_Elbow_upper);			
-						full_body.push_back(Right_Biceps);				
-						full_body.push_back(Left_Biceps);				
-						full_body.push_back(Right_biceps_to_shoulder);	
-						full_body.push_back(Left_biceps_to_shoulder);	
-						full_body.push_back(Hip_right);   				
-						full_body.push_back(Hip_left);
-						full_body.push_back(Keypoints);
-						full_body.push_back(Right_Abdomen);
-						full_body.push_back(Left_Abdomen);
-						full_body.push_back(Right_Thorax);
-						full_body.push_back(Left_Thorax);
-				
-					}
+				{
+
+					sort(Right_Foot.begin(), Right_Foot.end(), sequencing);
+					sort(Left_Foot.begin(), Left_Foot.end(), sequencing);
+					sort(Right_Ankle_to_Calf.begin(), Right_Ankle_to_Calf.end(), sequencing);
+					sort(Left_Ankle_to_Calf.begin(), Left_Ankle_to_Calf.end(), sequencing);
+					sort(Right_Knee_lower.begin(), Right_Knee_lower.end(), sequencing);
+					sort(Left_Knee_lower.begin(), Left_Knee_lower.end(), sequencing);
+					sort(Right_Knee_upper.begin(), Right_Knee_upper.end(), sequencing);
+					sort(Left_Knee_upper.begin(), Left_Knee_upper.end(), sequencing);
+					sort(Right_Thigh.begin(), Right_Thigh.end(), sequencing);
+					sort(Left_Thigh.begin(), Left_Thigh.end(), sequencing);
+					sort(Hip.begin(), Hip.end(), sequencing);
+					sort(Abdomen.begin(), Abdomen.end(), sequencing);
+					sort(Thorax.begin(), Thorax.end(), sequencing);
+					sort(Neck.begin(), Neck.end(), sequencing);
+					sort(Head.begin(), Head.end(), sequencing);
+					sort(Right_Palm.begin(), Right_Palm.end(), sequencing);
+					sort(Left_Palm.begin(), Left_Palm.end(), sequencing);
+					sort(Right_Forearm.begin(), Right_Forearm.end(), sequencing);
+					sort(Left_Forearm.begin(), Left_Forearm.end(), sequencing);
+					sort(Right_Elbow_lower.begin(), Right_Elbow_lower.end(), sequencing);
+					sort(Left_Elbow_lower.begin(), Left_Elbow_lower.end(), sequencing);
+					sort(Right_Elbow_upper.begin(), Right_Elbow_upper.end(), sequencing);
+					sort(Left_Elbow_upper.begin(), Left_Elbow_upper.end(), sequencing);
+					sort(Right_Biceps.begin(), Right_Biceps.end(), sequencing);
+					sort(Left_Biceps.begin(), Left_Biceps.end(), sequencing);
+					sort(Right_biceps_to_shoulder.begin(), Right_biceps_to_shoulder.end(), sequencing);
+					sort(Left_biceps_to_shoulder.begin(), Left_biceps_to_shoulder.end(), sequencing);
+					sort(Hip_right.begin(), Hip_right.end(), sequencing);
+					sort(Hip_left.begin(), Hip_left.end(), sequencing);
+					sort(Keypoints.begin(), Keypoints.end(), sequencing);
+					sort(Right_Abdomen.begin(), Right_Abdomen.end(), sequencing);
+					sort(Left_Abdomen.begin(), Left_Abdomen.end(), sequencing);
+					sort(Right_Thorax.begin(), Right_Thorax.end(), sequencing);
+					sort(Left_Thorax.begin(), Left_Thorax.end(), sequencing);
+
+					full_body.push_back(Right_Foot);
+					full_body.push_back(Left_Foot);
+					full_body.push_back(Right_Ankle_to_Calf);
+					full_body.push_back(Left_Ankle_to_Calf);
+					full_body.push_back(Right_Knee_lower);
+					full_body.push_back(Left_Knee_lower);
+					full_body.push_back(Right_Knee_upper);
+					full_body.push_back(Left_Knee_upper);
+					full_body.push_back(Right_Thigh);
+					full_body.push_back(Left_Thigh);
+					full_body.push_back(Hip);
+					full_body.push_back(Abdomen);
+					full_body.push_back(Thorax);
+					full_body.push_back(Neck);
+					full_body.push_back(Head);
+					full_body.push_back(Right_Palm);
+					full_body.push_back(Left_Palm);
+					full_body.push_back(Right_Forearm);
+					full_body.push_back(Left_Forearm);
+					full_body.push_back(Right_Elbow_lower);
+					full_body.push_back(Left_Elbow_lower);
+					full_body.push_back(Right_Elbow_upper);
+					full_body.push_back(Left_Elbow_upper);
+					full_body.push_back(Right_Biceps);
+					full_body.push_back(Left_Biceps);
+					full_body.push_back(Right_biceps_to_shoulder);
+					full_body.push_back(Left_biceps_to_shoulder);
+					full_body.push_back(Hip_right);
+					full_body.push_back(Hip_left);
+					full_body.push_back(Keypoints);
+					full_body.push_back(Right_Abdomen);
+					full_body.push_back(Left_Abdomen);
+					full_body.push_back(Right_Thorax);
+					full_body.push_back(Left_Thorax);
+
+				}
 
 					// It will clear all the body region vectors which contain the contours  
 					void clear()
@@ -395,6 +367,96 @@ public:
 	std::map<int, Contour*> contour_map;
 
 };
+
+
+
+
+	class HBM_EXPORT Plane  {
+	public:
+
+		Plane() {};
+		Plane(int pid) {};
+
+		Plane(const int pid, Node* n1, Node* n2, Node* n3);
+		Plane(std::string const& name);
+
+
+		// ------------- utlities --------------
+	    void setPlanePoints(Node* n1, Node* n2, Node* n3);
+		double& getPontA();
+
+
+
+
+
+
+		/**********************        Aditya         ******************/
+
+
+
+		int plane_id;
+		void read_plane(std::string file);
+//@		static int max_id;
+
+		mutable int id;
+
+
+		double a, b, c, d;		// coefficients of Plane equation "ax + by + cz + d = 0"
+		Node* p1, *p2, *p3, *p4;
+		Node* disp_p1, *disp_p2, *disp_p3, *disp_p4;
+
+
+
+
+//@		static int get_next_id();
+
+		void set_id(int) const;
+
+//@		void set_max_id(int id){ if (max_id<id){ max_id = id; }; };
+
+		//void set_base_cs(const coord_system_t&);
+
+		std::vector<Node*> get_3points(){
+			std::vector<Node*> points;
+			points.push_back(p1);
+			points.push_back(p2);
+			points.push_back(p3);
+
+			return points;
+		}
+
+
+		std::vector<double> generate_abcd(Node* p1, Node* p2, Node* p3)
+		{
+			double x1 = p1->getCoordX(); double x2 = p2->getCoordX(); double x3 = p3->getCoordX();
+			double y1 = p1->getCoordY(); double y2 = p2->getCoordY(); double y3 = p3->getCoordY();
+			double z1 = p1->getCoordZ(); double z2 = p2->getCoordZ(); double z3 = p3->getCoordZ();
+
+			a = (y2 * z3 - y3 * z2) - (y1 * z3 - y3 * z1) + (y1 * z2 - y2 * z1);
+			b = -((x2 * z3 - x3 * z2) - (x1 * z3 - x3 * z1) + (x1 * z2 - x2 * z1));
+			c = (x2 * y3 - x3 * y2) - (x1 * y3 - x3 * y1) + (x1 * y2 - x2 * y1);
+			d = -(x1 * (y2 * z3 - y3 * z2) - x2 * (y1 * z3 - y3 * z1) + x3 * (y1 * z2 - y2 * z1));
+
+			std::vector<double> zk;
+			zk.push_back(a);
+			zk.push_back(b);
+			zk.push_back(c);
+			zk.push_back(d);
+
+
+			// determine display quad from 3 points
+			/*disp_p1 = p1;
+			disp_p2 = p2;
+			disp_p3 = p3;
+			disp_p4 = p3;	// for now, just display a triangle*/
+			return zk;
+		}
+
+
+
+	};
+
+
 
 	}
 	

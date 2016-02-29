@@ -10,6 +10,7 @@ ScrollView {
     Layout.fillWidth: true
 
     Rectangle {
+        objectName: "rect"
       //  anchors.fill: parent
         Layout.fillWidth: true
         height:childrenRect.height
@@ -30,6 +31,7 @@ ScrollView {
                               text: "753.19 N"
                           }
                           TextField { id:a1;
+                              objectName: "textInput";
                               placeholderText: qsTr("0")
                           }
                       }
@@ -463,6 +465,19 @@ ScrollView {
                             b1.text = "0.521";	b2.text = "0.3212";	b3.text = "0.3233";	b4.text = "0.2884";	b5.text = "0.1811";	b6.text = "0.5939";
                             b7.text = "0.6047";	b8.text = "0.5034";	b9.text = "0.4012";	b10.text = "0.3809";	b11.text = "0.2308";	b12.text = "0.1461";
                             b13.text = "0.1012";	b14.text = "0.2836";	b15.text = "0.0917";	b16.text = "0.1998";	b17.text = "0.0283";
+                        }
+                    }
+                    RadioButton {id: geBodVals; text: "BodyDim TargetGen"; exclusiveGroup: persVals;property int a: 4;
+                        property variant vals;
+                        onClicked:{
+                            vals = myIitd.setGebodVals();
+                            a1.text = vals.WEIGHT;	a2.text = vals.STANDING_HEIGHT;	a3.text = vals.SHOULDER_HEIGHT;	a4.text = vals.ARMPIT_HEIGHT;	a5.text = vals.WAIST_HEIGHT;	a6.text = vals.SEATED_HEIGHT;
+                            a7.text = vals.HEAD_LENGTH;	a8.text = vals.HEAD_BREADTH;	a9.text = vals.HEAD_TO_CHIN_HEIGHT;	a10.text = vals.NECK_CIRCUMFERENCE;	a11.text = vals.SHOULDER_BREADTH;	a12.text = vals.CHEST_DEPTH;
+                            a13.text = vals.CHEST_BREADTH;	a14.text = vals.WAIST_DEPTH;	a15.text = vals.WAIST_BREADTH;	a16.text = vals.BUTTOCK_DEPTH;	a17.text = vals.HIP_BREADTH_STANDING;	a18.text = vals.SHOULDER_TO_ELBOW_LENGTH;
+
+                            b1.text = vals.FOREARM_HAND_LENGTH;	b2.text = vals.BICEPS_CIRCUMFERENCE;	b3.text = vals.ELBOW_CIRCUMFERENCE;	b4.text = vals.FOREARM_CIRCUMFERENCE;	b5.text = vals.WRIST_CIRCUMFERENCE;	b6.text = vals.KNEE_HEIGHT_SEATED;
+                            b7.text = vals.THIGH_CIRCUMFERENCE;	b8.text = vals.UPPER_LEG_CIRCUMFERENCE;	b9.text = vals.KNEE_CIRCUMFERENCE;	b10.text = vals.CALF_CIRCUMFERENCE;	b11.text = vals.ANKLE_CIRCUMFERENCE;	b12.text = vals.ANKLE_HEIGHT_OUTSIDE;
+                            b13.text = vals.FOOT_BREADTH;	b14.text = vals.FOOT_LENGTH;	b15.text = vals.HAND_BREADTH;	b16.text = vals.HAND_LENGTH;	b17.text = vals.HAND_DEPTH;
                         }
                     }
                     CheckBox {id: persMap;  text: "Pre-processing"; checked: false;

@@ -4,6 +4,23 @@
 
 	
 
+	<!-- GENERICMETADATA -->
+	<genericmetadata name="Gen_1">
+			<keyword kw="*SET_NODE_LIST_TITLE">
+				<id>10002</id>
+			</keyword>
+			<keyword kw="*SET_PART_LIST_TITLE">
+				<id>1</id>
+			</keyword>
+	</genericmetadata>
+	<genericmetadata name="auto">
+			<keyword kw="*SET_BEAM_TITLE">
+				<id>10</id>
+			</keyword>
+			<keyword kw="*SET_NODE_LIST_TITLE">
+				<id>10002</id>
+			</keyword>
+	</genericmetadata>
 	<!-- ENTITY -->
 	<entity name="Entity_1">
 		<keyword kw="*SET_BEAM_TITLE">

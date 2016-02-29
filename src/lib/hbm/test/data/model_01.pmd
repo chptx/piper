@@ -121,23 +121,42 @@
    <hbmParameter>
         <name>density_1</name>
         <source>density</source>
-        <feparameter>5 </feparameter>
+        <scalefactor>1 </scalefactor>
+		<feparameter>5 </feparameter>
     </hbmParameter>
     <hbmParameter>
         <name>density_2</name>
         <source>density</source>
-        <feparameter>4 6 </feparameter>
+        <scalefactor>1 </scalefactor>
+		<feparameter>4 6 </feparameter>
     </hbmParameter>
     <hbmParameter>
         <name>thickness_1</name>
         <source>thickness</source>
-        <feparameter>0 1 2 3 </feparameter>
+        <scalefactor>1 </scalefactor>
+		<feparameter>0 1 2 3 </feparameter>
     </hbmParameter>
     <hbmParameter>
         <name>youngmodulus_1</name>
         <source>youngmodulus</source>
-        <feparameter>5 6 </feparameter>
+        <scalefactor>1 </scalefactor>
+		<feparameter>5 6 </feparameter>
     </hbmParameter>
+    <genericmetadata>
+        <name>Gen_1</name>
+        <groupNode>7 </groupNode>
+        <groupElement1D>3 </groupElement1D>
+        <groupElement2D>2 </groupElement2D>
+        <groupElement3D>0 </groupElement3D>
+    </genericmetadata>
+    <genericmetadata>
+        <name>LandMark_2_barycenter</name>
+        <groupElement3D>7 </groupElement3D>
+    </genericmetadata>
+    <genericmetadata>
+        <name>group1D</name>
+        <groupElement1D>13 </groupElement1D>
+    </genericmetadata>
 	<GroupNode>
         <name>FBM_All-Nodes_NodeSet</name>
         <Id>7</Id>
@@ -342,12 +361,36 @@
         <NameFormat>none none none </NameFormat>
         <key>*ELEMENT_BEAM *ELEMENT_DISCRETE *ELEMENT_BEAM </key>
     </conversionIdElement1D>
-    <conversionIdGroup>
-        <idPiper>0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 </idPiper>
-        <idFormat>7000033 7000005 7000000 7000027 45 60010 1 1999990 1999999 9901113 10001 10002 10 1 11 111 1 </idFormat>
-        <NameFormat>none none none none none none none none none none none none none none none none none </NameFormat>
-        <key>*ELEMENT_SOLID *ELEMENT_SOLID *ELEMENT_SHELL_THICKNESS *ELEMENT_BEAM *ELEMENT_DISCRETE *ELEMENT_BEAM *SET_PART_LIST_TITLE *SET_NODE_LIST_TITLE *SET_PART_LIST_TITLE *SET_PART_LIST_TITLE *SET_NODE_LIST_TITLE *SET_NODE_LIST_TITLE *SET_BEAM_TITLE *SET_NODE_LIST_TITLE *SET_SHELL_LIST_TITLE *SET_SHELL_LIST_TITLE *SET_SOLID_TITLE </key>
-    </conversionIdGroup>
+    <conversionIdGroupNode>
+        <idPiper>7 10 11 13</idPiper>
+        <idFormat>1999990 10001 10002 1</idFormat>
+        <NameFormat> none  none none  none none none none </NameFormat>
+        <key>*SET_NODE_LIST_TITLE *SET_NODE_LIST_TITLE *SET_NODE_LIST_TITLE *SET_NODE_LIST_TITLE</key>
+    </conversionIdGroupNode>	
+    <conversionIdGroupE1D>
+        <idPiper>3 4 5 12</idPiper>
+        <idFormat>7000027 45 60010 10</idFormat>
+        <NameFormat>none none none none</NameFormat>
+        <key>*ELEMENT_BEAM *ELEMENT_DISCRETE *ELEMENT_BEAM *SET_BEAM_TITLE</key>
+    </conversionIdGroupE1D>	
+    <conversionIdGroupE2D>
+        <idPiper>2 14 15 </idPiper>
+        <idFormat>7000000 11 111</idFormat>
+        <NameFormat>none none none</NameFormat>
+        <key>*ELEMENT_SHELL_THICKNESS *SET_SHELL_LIST_TITLE *SET_SHELL_LIST_TITLE  </key>
+    </conversionIdGroupE2D>
+    <conversionIdGroupE3D>
+        <idPiper>0 1 16 </idPiper>
+        <idFormat>7000033 7000005 1 </idFormat>
+        <NameFormat>none none none </NameFormat>
+        <key>*ELEMENT_SOLID *ELEMENT_SOLID *SET_SOLID_TITLE </key>
+    </conversionIdGroupE3D>
+    <conversionIdGroupGroup>
+        <idPiper>6 8 9</idPiper>
+        <idFormat>1 1999999 9901113</idFormat>
+        <NameFormat>none none none </NameFormat>
+        <key>*SET_PART_LIST_TITLE *SET_PART_LIST_TITLE *SET_PART_LIST_TITLE </key>
+    </conversionIdGroupGroup>
     <conversionIdParameters>
         <idPiper>0 1 2 3 5 6 </idPiper>
         <idFormat>7000408 7000409 7000410 7000655 7000014 7000015 </idFormat>

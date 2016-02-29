@@ -6,13 +6,17 @@
 
 namespace piper {
 
-XMLValidationProcess::XMLValidationProcess(QString const& file, QString const& fileDTD)
+XMLValidationProcess::XMLValidationProcess()
 {
     setProcessChannelMode(QProcess::MergedChannels);
     if (QFileInfo(QCoreApplication::applicationDirPath() + "/" +validationProgram()).exists())
         setProgram(QCoreApplication::applicationDirPath() + "/" +validationProgram());
     else
         setProgram(validationProgram());
+}
+
+void XMLValidationProcess::setInput(QString const& file, QString const& fileDTD)
+{
     QStringList args;
     args << "--noout";
     args << "--dtdvalid" << QCoreApplication::applicationDirPath() + "/" + fileDTD;

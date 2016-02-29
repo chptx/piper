@@ -21,7 +21,7 @@ namespace piper {
 				for (size_t n=0; n<input_type.size(); n++) {
 					vector<VarBase*> loc;
 					if (input_type[n]!=MethodInputType::Parsed) {
-						Var<string>* curvar = new Var<string>( VarBase::TypeVar::C);
+						Var<string>* curvar = new Var<string>( Type::C);
 						curvar->setValue( method_input[n]);
 						var.setVar( method_input[n], curvar);
 					}
@@ -32,7 +32,9 @@ namespace piper {
 			}
 
 
-			ParserContext::ParserContext(): stream(nullptr), outstream(nullptr), femodel(nullptr), m_countline(0) {}
+			ParserContext::ParserContext(): stream(nullptr), outstream(nullptr), femodel(nullptr), m_countline(0) {
+                initFactory();
+            }
 			ParserContext::~ParserContext() {
 				facTerm.clear();
 			}
@@ -57,7 +59,7 @@ namespace piper {
 
 			ParserContext::Map_Comp_String ParserContext::m_mapCompstr=ParserContext::create_mapCompstr();
 
-			void ParserContext::init() {
+            void ParserContext::initFactory() {
 				resultcondition = false;
 
 				Factory<Term>::Register("formatInformation", new formatInformation) ;
@@ -127,7 +129,8 @@ namespace piper {
 				Factory<Term>::Register("setValue", new setValue) ;
 
 				// description
-				Factory<TermDescription>::Register("entity", new AssociationEntity) ;
+                Factory<TermDescription>::Register("genericmetadata", new AssociationGenericMetadata);
+                Factory<TermDescription>::Register("entity", new AssociationEntity);
 				Factory<TermDescription>::Register("landmarks", new AssociationLandmarks) ;
 				Factory<TermDescription>::Register("joint", new AssociationJoint) ;
 				Factory<TermDescription>::Register("controlpoint", new AssociationControlPoint) ;
@@ -197,27 +200,35 @@ namespace piper {
 			void ParserContext::defineKwList() {
 				// get keyword to parser regarding option
 				m_keywordlist.clear();
-				m_keywordlist.insert(m_format.inckw.begin(), m_format.inckw.end());
-				if (m_option==OPTION::MESH_ONLY) {
-					m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
+				if (m_option==OPTION::EVAL) {
+                    m_keywordlist.insert(m_format.inckw.begin(), m_format.inckw.end());
+                    m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end());
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentElement2D].begin(), meshcomp[MESHCOMP::componentElement2D].end()); 
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentElement3D].begin(), meshcomp[MESHCOMP::componentElement3D].end()); 
-				}
+                    //m_keywordlist.insert(meshcomp[MESHCOMP::componentGNode].begin(), meshcomp[MESHCOMP::componentGNode].end());
+                    //m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement1D].begin(), meshcomp[MESHCOMP::componentGElement1D].end());
+                    //m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement2D].begin(), meshcomp[MESHCOMP::componentGElement2D].end());
+                    //m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement3D].begin(), meshcomp[MESHCOMP::componentGElement3D].end());
+                    //m_keywordlist.insert(meshcomp[MESHCOMP::componentGGroup].begin(), meshcomp[MESHCOMP::componentGGroup].end());
+                    //m_keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end());
+                    //m_keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end());
+                    m_keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end());
+                }
 				if (m_option==OPTION::UPDATE_FILES) {
+                    m_keywordlist.insert(m_format.inckw.begin(), m_format.inckw.end());
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
 				}
-				else if (m_option==OPTION::DECLA_ONLY) { // TODO: here emulate file with metadata in Vendorformat
-					m_keywordlist.insert(meshcomp[MESHCOMP::componentGNode].begin(), meshcomp[MESHCOMP::componentGNode].end()); 
+				else if (m_option==OPTION::EVALSECOND) { // TODO: here emulate file with metadata in Vendorformat
+                    m_keywordlist.insert(m_format.inckw.begin(), m_format.inckw.end());
+                    m_keywordlist.insert(meshcomp[MESHCOMP::componentGNode].begin(), meshcomp[MESHCOMP::componentGNode].end());
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement1D].begin(), meshcomp[MESHCOMP::componentGElement1D].end()); 
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement2D].begin(), meshcomp[MESHCOMP::componentGElement2D].end()); 
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement3D].begin(), meshcomp[MESHCOMP::componentGElement3D].end()); 
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentGGroup].begin(), meshcomp[MESHCOMP::componentGGroup].end()); 
-					m_keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
-					m_keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end()); 
-					m_keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
-					// remove kw already parse in mesh_only
+                    m_keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end());
+                    // remove kw already parse in mesh_only
 					keywordcont tmp;
 					set_difference( m_keywordlist.begin(), m_keywordlist.end(), 
 						meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end(), inserter( tmp, tmp.begin()));
@@ -248,64 +259,24 @@ namespace piper {
 				localvar.clear();
 				vsourceId.clear();
 				updatecontext.reset();
-				m_countline=0;
 			}
 
-			bool ParserContext::getnextkeyword() {
-				while (!stream->eof()) {
-					if (!isRequestedkeyword( curline)) {
-						nextlineSkip();
-						if (stream->eof() && isRequestedkeyword( curline)) {
-							return true;
-						}
-					}
-					else {
-						return true;//here a card to read
-					}
-				}
-				return false;
-			}
+            void ParserContext::ClearIncfiles() {
+                this->incfiles.clear();
+            }
 
-
-			bool ParserContext::isRequestedkeyword( string& testline) {
-                curkw.clear(); 
-                bool spy = false;
-                if (testline.size() == 0)
-                    return spy;
-                if (testline.at(0) == ' ')
-                    return spy;
-                //get first words
-				std::stringstream  streamline(testline);
-				std::string firstw;
-				streamline >> firstw;
-				keywordcont::const_iterator itk;
-				map<size_t, string> score;
-				for (itk=m_keywordlist.begin(); itk!=m_keywordlist.end(); ++itk) {
-					if (*itk == firstw) {
-						curkw = *itk;
-						spy = true;
-					}
-				}
-				return spy;
-			}
-
-
-			bool ParserContext::copykeyword( ) {
-				while (!stream->eof()) {
-					if (!isRequestedkeyword( curline)) {	
-						//if (curline.size()>0)
-						*outstream << curline << endl;
-						if (stream->eof() && isRequestedkeyword( curline)) {
-							return true;
-						}
-						getline( *stream, curline);
-					}
-					else {
-						return true;
-					}
-				}
-				return false;
-			}
+            bool ParserContext::copykeyword() {
+                while (!stream->eof()) {
+                    if (!isRequestedkeyword(curline)) {
+                        *outstream << curline << endl;
+                        getline(*stream, curline);
+                    }
+                    else
+                        return true;
+                }
+                *outstream << curline << endl; 
+                return false;
+            }
 
 			MESHCOMP ParserContext::getMeshCompfromString( const string& str) {
 				return m_mapCompstr[ str];
@@ -313,13 +284,6 @@ namespace piper {
 
 			ParserContext::keywordcont ParserContext::getKeywords( MESHCOMP meshcomponent) const {
 				keywordcont kwsource = meshcomp.at(meshcomponent);
-				//if (isParsingEnv()) {
-				//	keywordcont kwsourceaddtrame;
-				//	for (set<string>::iterator it=kwsource.begin(); it!=kwsource.end(); ++ it)
-				//		kwsourceaddtrame.insert( getTrame() + *it);
-				//	return kwsourceaddtrame;
-				//}
-				//else return kwsource;
 				return kwsource;
 			}
 

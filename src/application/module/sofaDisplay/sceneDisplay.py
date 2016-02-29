@@ -1,14 +1,15 @@
 import os
 import sys
-sys.path.append(os.path.dirname( os.path.abspath( __file__ ) )+"/../lib/python/dist-packages")
+sys.path.append(os.path.dirname( os.path.abspath( __file__ ) )+"/../lib/python2.7/site-packages")
 
 import colorsys
 
 
 import Sofa
 import SofaPython.Tools
-import piper.common
+import piper.sofa
 import piper.hbm
+import piper.common
 from DisplayTools import (insertTopologyViewer,insertQualityMetric,insertQualityMetricVisu,insertWriteQualityToFile)
 
 class ColorFactory:
@@ -25,7 +26,7 @@ class ColorFactory:
 def createScene(rootNode):
     print "[SOFA] create scene sofaDisplay"
 
-    model = piper.common.Context.instance().model()
+    model = piper.sofa.project().model()
     colors = ColorFactory()
     elementKindsList={"triangles","quads","tetrahedra","hexahedra","pentahedra","pyramids","bars"}
 

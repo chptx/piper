@@ -40,13 +40,13 @@ namespace piper {
         void BodyDimTargetGen::bodyDimTargetGen()
         {
             _bodyDb = std::make_shared<BodyDimDB::BodyDimDB>();
-            if (!Context::instance().bodyDimDBFileName().toStdString().empty()){
-                loadDB(QUrl::fromLocalFile(Context::instance().bodyDimDBFileName()));
+            if (!Context::instance().project().bodyDimDBFileName().empty()){
+                loadDB(QUrl::fromLocalFile(QString::fromStdString(Context::instance().project().bodyDimDBFileName())));
             }
             else
             {
                 loadDB(QUrl::fromLocalFile(QCoreApplication::applicationDirPath() + "/" + "gebod_dimdata.xml"),true);
-                Context::instance().setBodyDimDBFileName(std::string(""));  //avoid storing database filename in piperproject as the one used is the default one in the application directory, therefore not relative to the project
+                Context::instance().project().setBodyDimDBFileName(std::string(""));  //avoid storing database filename in piperproject as the one used is the default one in the application directory, therefore not relative to the project
             }
         }
 
@@ -73,7 +73,7 @@ namespace piper {
                     initialValuesVect.push_back(std::make_pair(valuesNameVect.at(i).toStdString(), initialValuesQList.toList().at(i).toDouble()));
             }
 
-            _bodyDb->_conv.outputLengthUnit = Context::instance().model().metadata().lengthUnit();
+            _bodyDb->_conv.outputLengthUnit = Context::instance().project().model().metadata().lengthUnit();
             _bodyDb->_conv.outputWeightUnit = std::string("kg"); //TODOThomasD : ajouter ces unit au modele HBM
             _bodyDb->_conv.outputAgeUnit = std::string("month"); //TODOThomasD : ajouter ces unit au modele HBM
 
@@ -109,19 +109,19 @@ namespace piper {
                 Context::log() << ERRORMSG << "[BodyDimTargetGen] BodyDimension DataBase does not contain input subject " + subjectType << lendl;
 
             //save old target list for local cancel
-            std::list<piper::hbm::AnthropometricLengthTarget> tempOldTargetList = Context::instance().target().anthropometricLength;
+            std::list<piper::hbm::AnthropometricLengthTarget> tempOldTargetList = Context::instance().project().target().anthropometricLength;
 
-            Context::instance().target().anthropometricLength.clear();
+            Context::instance().project().target().anthropometricLength.clear();
             for (auto itDim = _lastTargetDimensionResult->begin(); itDim != _lastTargetDimensionResult->end(); ++itDim){
 
-                AnthropometricLengthTarget* target = dynamic_cast<AnthropometricLengthTarget*>(&Context::instance().target().addTarget("AnthropometricLength"));
+                AnthropometricLengthTarget* target = dynamic_cast<AnthropometricLengthTarget*>(&Context::instance().project().target().addTarget("AnthropometricLength"));
                 target->setName((*itDim).first);
                 try{
                     target->setValue((*itDim).second);
                     target->lengthUnit = piper::units::strToLength.at(_bodyDb->_conv.outputLengthUnit);
                 }
                 catch (std::exception e){
-                    Context::instance().target().anthropometricLength.pop_back();
+                    Context::instance().project().target().anthropometricLength.pop_back();
                     Context::log() << WARNING << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what() << lendl;
                     emit infoChanged();
 
@@ -129,10 +129,10 @@ namespace piper {
 
             }
 
-            bool targetWasUpdated = Context::instance().target().anthropometricLength.size() != tempOldTargetList.size();
+            bool targetWasUpdated = Context::instance().project().target().anthropometricLength.size() != tempOldTargetList.size();
             if (!targetWasUpdated){
                 auto oldIt = tempOldTargetList.begin();
-                for (auto it = Context::instance().target().anthropometricLength.begin(); it != Context::instance().target().anthropometricLength.end(); ++oldIt, ++it){
+                for (auto it = Context::instance().project().target().anthropometricLength.begin(); it != Context::instance().project().target().anthropometricLength.end(); ++oldIt, ++it){
                     targetWasUpdated = ((*it).name().compare((*oldIt).name()) != 0) || ((*it).value()!= (*oldIt).value());
                     if (targetWasUpdated){ break; }
                 }
@@ -158,8 +158,8 @@ namespace piper {
 
         void BodyDimTargetGen::cancelPreviousTargetGeneration(){
             if (!_oldTargetList.empty()){
-                Context::instance().target().anthropometricLength.clear();
-                Context::instance().target().anthropometricLength = _oldTargetList;
+                Context::instance().project().target().anthropometricLength.clear();
+                Context::instance().project().target().anthropometricLength = _oldTargetList;
                 _oldTargetList.clear();
                 Context::log() << INFO << QStringLiteral("Cancel generating target dimensions and restored previous targets.") << lendl;
             }
@@ -182,7 +182,7 @@ namespace piper {
             }
 
             if (_reader.isDbLoaded()){
-                Context::instance().setBodyDimDBFileName(filename.toLocalFile().toStdString());
+                Context::instance().project().setBodyDimDBFileName(filename.toLocalFile().toStdString());
                 if (!silentSuccess){
                     Context::log() << INFO << " BodyDimDB : " + filename.toLocalFile() + " successfully loaded" << lendl;
                     emit infoChanged();
@@ -267,7 +267,7 @@ namespace piper {
 
         QList<double > BodyDimTargetGen::variableRange(QString subject, QString equation, QString variable){
             QList<double> range;
-            _bodyDb->_conv.outputLengthUnit = Context::instance().model().metadata().lengthUnit();
+            _bodyDb->_conv.outputLengthUnit = Context::instance().project().model().metadata().lengthUnit();
             _bodyDb->_conv.outputWeightUnit = std::string("kg"); //TODOThomasD : ajouter ces unit au modele HBM
             _bodyDb->_conv.outputAgeUnit = std::string("month"); //TODOThomasD : ajouter ces unit au modele HBM
 

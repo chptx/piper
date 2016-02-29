@@ -88,12 +88,16 @@ namespace piper {
             m_isQualityComputed = true;
         }
 
+		std::map<hbm::Id, std::map<meshoptimizer::QualityMetrics, hbm::VId>> *meshOptimizerInterface::getLowQualityElements() {
+			return &m_lowQualityElements; 
+		}
+
         void meshOptimizerInterface::identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore) {
             // 
             std::sort(vid_ignore.begin(), vid_ignore.end());
             //list of for part of 3D elements
             std::list<hbm::Id> vid3D;
-            std::list<hbm::SId*> groupcontent;
+            std::list<hbm::VId*> groupcontent;
             hbm::ContGroupElements3D const& g3d = m_fem->getGroupElements3D();
             for (hbm::ContGroupElements3D::const_iterator itg = g3d.begin(); itg != g3d.end(); ++itg){
                 if (g3d.curDef(itg)->isPart()) {
@@ -127,7 +131,7 @@ namespace piper {
 
 
                 //get group
-                std::list<hbm::SId*>::iterator itc = groupcontent.begin();
+				std::list<hbm::VId*>::iterator itc = groupcontent.begin();
                 hbm::SId intersect;
                 
                 for (std::list<hbm::Id>::iterator itg = vid3D.begin(); itg != vid3D.end(); ++itg){
@@ -169,41 +173,21 @@ namespace piper {
 		/// <summary>
 		/// Smoothes the mesh surface.
 		/// </summary>
-		/// <param name="id">The id of the element group to smooth.</param>
-		void meshOptimizerInterface::smoothMeshSurface(hbm::Id const id) {
+		void meshOptimizerInterface::smoothMeshSurface() {
 			meshOptimizer myoptimizer;
-			hbm::FEModel femoptim;
-			hbm::SId cur = m_fem->get<hbm::GroupElements2D>(id)->get();
-			hbm::VId nid;
-
-			// copy all 2D elements from the original mesh to temporary 'femoptim'
-			for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
-				hbm::ElemDef& elem = m_fem->get<hbm::Element2D>(*ite)->get();
-				nid.insert(nid.end(), elem.begin(), elem.end());
-				femoptim.set<hbm::Element2D>(m_fem->get<hbm::Element2D>(*ite));
-			}
-			std::sort(nid.begin(), nid.end());
-			// copy all nodes from the original mesh to temporary 'femoptim'
-			hbm::VId::iterator it;
-			it = std::unique(nid.begin(), nid.end());
-			nid.resize(std::distance(nid.begin(), it));
-			for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
-				femoptim.set<hbm::Node>(m_fem->get<hbm::Node>(*itn));
-			}
-			myoptimizer.setMesh(femoptim); // set the temp mesh as the current one
 			// create a VTK representation of the femoptim mesh		
 			//myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(((meshDamageDetector*)m_quality)->GetDeformedModelPolys()); // assumes meshDamageDetector is used as the metric, if there are other modules developed have to change this
 			myoptimizer.optimizeMesh_SurfaceTaubinSmooth(((meshDamageDetector*)m_quality)->GetDeformedModelPolys(), true);
 			// propagate the changes back to femoptim
-			((meshDamageDetector*)m_quality)->GetDeformedModel()->updateFEmodelNodes(femoptim);
+			((meshDamageDetector*)m_quality)->GetDeformedModel()->updateFEmodelNodes(m_fem);
 		}
 
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id) {
             meshOptimizer myoptimizer;
             hbm::FEModel femoptim;
-            hbm::SId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
+            const hbm::VId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
             hbm::VId nid;
-            for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
+			for (hbm::VId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
                 hbm::ElemDef& elem = m_fem->get<hbm::Element3D>(*ite)->get();
                 nid.insert(nid.end(), elem.begin(), elem.end());
                 femoptim.set<hbm::Element3D>(m_fem->get<hbm::Element3D>(*ite));
@@ -241,9 +225,9 @@ namespace piper {
                 //
                 meshOptimizer myoptimizer;
                 hbm::FEModel femoptim;
-                hbm::SId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
+				hbm::VId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
                 hbm::VId nid;
-                for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
+                for (hbm::VId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
                     hbm::ElemDef& elem = m_fem->get<hbm::Element3D>(*ite)->get();
                     nid.insert(nid.end(), elem.begin(), elem.end());
                     femoptim.set<hbm::Element3D>(m_fem->get<hbm::Element3D>(*ite));

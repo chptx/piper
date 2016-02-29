@@ -1,5 +1,6 @@
 #include "LandmarksTable.h"
 #include "common/message.h"
+using namespace piper::hbm;
 
 using namespace std;
 using namespace piper::hbm;
@@ -103,22 +104,22 @@ namespace piper {
 			m_tablemodel->clear();
 			QTextStream out(&m_info, QIODevice::WriteOnly);
 
-			if (!Context::instance().model().empty()) {
-				hbm::HumanBodyModel& m_humanBodyModel = Context::instance().model();
+            if (!Context::instance().project().model().empty()) {
+                hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
 				piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
 				m_listparamnames.clear();
 
-				Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
+                Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
 				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
 					std::string frameoriginstr = it->second.name();
 					m_listparamnames.insert(frameoriginstr);
 					Eigen::Vector3d cordi =  it->second.position(m_fem);
 					Landmark::Type type;
-					string val;
+					std::string val;
 					type = it->second.type();
 					VCoord allCoord;
-					SId IDs = it->second.node;
-					SId groupNode = it->second.groupNode;
+					VId IDs = it->second.node;
+					VId groupNode = it->second.get_groupNode();
 					switch (type)
 					{
 						case Landmark::Type::POINT:
@@ -137,18 +138,18 @@ namespace piper {
 							break;
 						}
 					}
-					cout << IDs.size() << " :: " << groupNode.size() << " :: " << val << " x :: " << cordi[0] << " y :: " << cordi[1] << " z :: " << cordi[2] << "\n";
+					std::cout << IDs.size() << " :: " << groupNode.size() << " :: " << val << " x :: " << cordi[0] << " y :: " << cordi[1] << " z :: " << cordi[2] << "\n";
 					
 					for (auto itt = IDs.begin(); itt != IDs.end(); ++itt)
 					{
-						cout << *itt << " :: ";
+						std::cout << *itt << " :: ";
 					}
 					Node node;
 					for (auto it1 = groupNode.begin(); it1 != groupNode.end(); ++it1) {
-						SId currentGroupNode = m_fem.getGroupNode(*it1).get();
-						for (SId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2){
+						VId currentGroupNode = m_fem.getGroupNode(*it1).get();
+						for (VId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2){
 							node = m_fem.getNode(*it2);
-							cout << node.getId() << " :: " << node.getCoordX() << " :: " << node.getCoordY() << " :: " << node.getCoordZ() << "\n";
+							std::cout << node.getId() << " :: " << node.getCoordX() << " :: " << node.getCoordY() << " :: " << node.getCoordZ() << "\n";
 						}
 					}
 				}

@@ -39,6 +39,7 @@ public:
     ModuleParameterType const& parameter() const { return m_parameter; }
     ModuleParameterType & parameter() { return m_parameter; }
 
+    bool getBool(std::string const& moduleName, std::string const& parameterName);
     unsigned int getUInt(std::string const& moduleName, std::string const& parameterName);
     float getFloat(std::string const& moduleName, std::string const& parameterName);
 

@@ -14,6 +14,7 @@
 #include <string>
 #include <map>
 
+#include "GenericMetadata.h"
 #include "Landmark.h"
 #include "ControlPoint.h"
 #include "Entity.h"
@@ -21,7 +22,6 @@
 #include "EntityContact.h"
 #include "ModCoord.h"
 #include "HbmParameter.h"
-
 #include "Plane.h"
 #include "Contour.h"
 
@@ -43,7 +43,8 @@ namespace hbm {
 class HBM_EXPORT Metadata {
 public:
 
-    typedef std::map<std::string, Landmark> LandmarkCont; ///< Container type for landmarks
+    typedef std::map<std::string, GenericMetadata> GenericMetadataCont; ///< Container type for genericmetadata
+    typedef std::map<std::string, Landmark    > LandmarkCont; ///< Container type for landmarks
     typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for control points
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
     typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for joints
@@ -95,6 +96,12 @@ public:
     void setLengthUnit(std::string const& unit);
     std::string const& lengthUnit() const {return m_lengthUnit;}
 
+    GenericMetadataCont const& genericmetadatas() const;
+    GenericMetadata& genericmetadata(std::string const& name);
+    bool hasGenericmetadata(const std::string& name) const;
+    bool addGenericmetadata(GenericMetadata const& genmetadata);
+    
+    
     LandmarkCont const& landmarks() const;
     Landmark& landmark(std::string const& name);
 	bool hasLandmark( const std::string& landmarkname) const;
@@ -126,11 +133,9 @@ public:
 	contour_detail cont_det;
 	std::map<Id, ModCoord> map_mod_coord;
 	std::set<Id> setids;
+	bool m_state;  // True => modified coordinates in fem and original coordinates in modcoord
 
 	Id m_origin;
-	void read_contour(std::string filename, std::vector<Node*>*, std::map<int, Plane*>*, std::vector<Node*>*, std::map<int, Contour*>*, HBM_contours*, std::vector<Contour*>*, std::vector<unsigned int>*);
-	void readXML(std::string filename, std::vector<Node*>* noddie, std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont, std::vector<Contour*>* vec_circle_cont);
-	void update_contours(std::map<int, Contour*>*, HBM_contours*);
     void addLandmark(std::string name, std::vector<Id> elt_adr);
 	
 	
@@ -164,6 +169,7 @@ private:
 	JointCont m_joints;
 	ContactCont m_contacts;
 	HbmParameterCont m_hbmparameters;
+    GenericMetadataCont m_genmetadatas;
 };
 
 }

@@ -98,7 +98,7 @@ void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
 	for (auto it = point3dCont.begin(); it != point3dCont.end(); ++it){
 		Node* nd = new Node();
 		nd->setCoord(*it);
-		femodel.registerComponent(nd, "NodeCreateforControlPoint", count, "none");
+		femodel.set(nd, "NodeCreateforControlPoint", IdKey(count));
         groupNodeId.insert(nd->getId());
 		count++;
 		//Node* nd = new Node("NodeCreateforControlPoint",++maxFEModelId);

@@ -24,6 +24,7 @@ typedef std::set<Id> SId;
 typedef Eigen::Vector3d Coord;
 typedef std::vector<Coord> VCoord;
 
+typedef std::vector< Id > ElemDef;
 
 /// @}
 

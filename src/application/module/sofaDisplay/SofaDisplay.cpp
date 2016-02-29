@@ -34,10 +34,10 @@ SofaDisplay::SofaDisplay():itEntities(0)
  QStringList  SofaDisplay::SofaEntities(QObject* sofaScene){
     _sofaEntities.clear();
 
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if (isSceneLoaded(sofaScene)) {
-            Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+            Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
  
              for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
                     QVariant returnedValue;
@@ -58,7 +58,7 @@ SofaDisplay::SofaDisplay():itEntities(0)
  }
 
  void SofaDisplay::setSaveQualityPath(QObject* sofaScene,const QUrl& url){
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if(isSceneLoaded(sofaScene)) {
             for(int i=0;i<qelementTypes.size();i++)
@@ -73,10 +73,10 @@ SofaDisplay::SofaDisplay():itEntities(0)
  }
 
  void SofaDisplay::reinitModelAndEntityItem(QObject* sofaScene,QString const & item){
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if(isSceneLoaded(sofaScene)) {
-            Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+            Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 
             for(int i=0;i<qelementTypes.size();i++)
             {
@@ -93,7 +93,7 @@ SofaDisplay::SofaDisplay():itEntities(0)
  }
 
   void SofaDisplay::reinitItem(QObject* sofaScene,QString const & item){
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if(isSceneLoaded(sofaScene)){
                 QString componentPath="@/"+item;
@@ -107,10 +107,10 @@ SofaDisplay::SofaDisplay():itEntities(0)
     
 
 void SofaDisplay::setElementTypeActivated(QObject* sofaScene, const QString& elemType, const QVariant& state){
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if(isSceneLoaded(sofaScene)){
-            Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+            Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
             QString componentPath="@/fullModel/"+elemType;
             setSofaComponentProperty(sofaScene,componentPath,QString("activated"),state);
             for(auto it = entities.begin() ; it != entities.end() ; ++it) {
@@ -122,7 +122,7 @@ void SofaDisplay::setElementTypeActivated(QObject* sofaScene, const QString& ele
 }
 
 void SofaDisplay::setItemActivated(QObject* sofaScene,QString const & item,QVariant const & state){
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
          if(isSceneLoaded(sofaScene)){
             QString componentPath="@/"+item;
             setSofaComponentProperty(sofaScene,componentPath,QString("activated"),state);
@@ -131,7 +131,7 @@ void SofaDisplay::setItemActivated(QObject* sofaScene,QString const & item,QVari
 }
 
 void SofaDisplay::setItemProperty(QObject* sofaScene,QString const & item,QString const & property,QVariant const & value){
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
         if(isSceneLoaded(sofaScene)){
         QString componentPath="@/"+item;
         setSofaComponentProperty(sofaScene,componentPath,property,value);
@@ -140,10 +140,10 @@ void SofaDisplay::setItemProperty(QObject* sofaScene,QString const & item,QStrin
 }
 
 void SofaDisplay::setQualityActivated(QObject* sofaScene,QVariant const & state){
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if(isSceneLoaded(sofaScene)){
-            Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+            Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 
             for(int i=0;i<qelementTypes.size();i++)
             {
@@ -161,10 +161,10 @@ void SofaDisplay::setQualityActivated(QObject* sofaScene,QVariant const & state)
 
     
 void SofaDisplay::setQualityLightActivated(QObject* sofaScene,QVariant const & state){
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if(isSceneLoaded(sofaScene)){
-             Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+             Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 
             for(int i=0;i<qelementTypes.size();i++)
             {
@@ -180,10 +180,10 @@ void SofaDisplay::setQualityLightActivated(QObject* sofaScene,QVariant const & s
 }
 
 void SofaDisplay::setQualityAlphaActivated(QObject* sofaScene,QVariant const & state){
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if(isSceneLoaded(sofaScene)){
-             Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+             Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 
             for(int i=0;i<qelementTypes.size();i++)
             {
@@ -199,10 +199,10 @@ void SofaDisplay::setQualityAlphaActivated(QObject* sofaScene,QVariant const & s
 }
 
 void SofaDisplay::setElementDisplayActivated(QObject* sofaScene,QVariant const & state){
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if (isSceneLoaded(sofaScene)) {
-            Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+            Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 
             for(int i=0;i<qelementTypes.size();i++)
             {
@@ -218,10 +218,10 @@ void SofaDisplay::setElementDisplayActivated(QObject* sofaScene,QVariant const &
 }
 
 void SofaDisplay::setEdgesActivated(QObject* sofaScene,QVariant const & state){
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if (isSceneLoaded(sofaScene)) {
-            Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+            Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 
                for(int i=0;i<qelementTypes.size();i++)
             {
@@ -237,7 +237,7 @@ void SofaDisplay::setEdgesActivated(QObject* sofaScene,QVariant const & state){
 }
 
 void SofaDisplay::setWriteToFileActivated(QObject* sofaScene,QVariant const & state){
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if (isSceneLoaded(sofaScene)) {
             for(int i=0;i<qelementTypes.size();i++)
@@ -250,10 +250,10 @@ void SofaDisplay::setWriteToFileActivated(QObject* sofaScene,QVariant const & st
 }
 
 void SofaDisplay::setEntitiesActivated(QObject* sofaScene,QVariant const & state) {
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if (isSceneLoaded(sofaScene)) {
-            Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+            Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 
             for(auto it = entities.begin() ; it != entities.end() ; ++it) {
                 QString componentPath="@/"+QString::fromStdString(it->second.name());
@@ -264,7 +264,7 @@ void SofaDisplay::setEntitiesActivated(QObject* sofaScene,QVariant const & state
 }
 
 void SofaDisplay::setFullModelActivated(QObject* sofaScene,QVariant const & state) {
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if (isSceneLoaded(sofaScene)) {
             QString componentPath="@/fullModel";
@@ -313,10 +313,10 @@ bool SofaDisplay::doReinitItem(QObject* sofaScene,QString const& componentPath){
 }
 
 void SofaDisplay::setModelAndEntityItemProperty(QObject* sofaScene, QString const & item, QString const & property, QVariant const & value){
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
  
         if (isSceneLoaded(sofaScene)) {
-            Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+            Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 
             for(int i=0;i<qelementTypes.size();i++)
             {
@@ -340,9 +340,9 @@ void SofaDisplay::setStepNeeded(QObject* sofaScene){
     for(int i=0; i<qelementTypes.size();++i)
         componentsNeedingSofaStep[qelementTypes[i].toStdString()]=true;
 
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
         if (isSceneLoaded(sofaScene)) {
-            Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+            Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 
              QVariant activated=QVariant::fromValue<bool>(false);
 
@@ -375,9 +375,9 @@ void SofaDisplay::setStepNeeded(QObject* sofaScene){
     }
 }
 void SofaDisplay::stepIfNeeded(QObject* sofaScene, QString const & component){
-        if (!Context::instance().model().empty()) {
+        if (!Context::instance().project().model().empty()) {
             if (isSceneLoaded(sofaScene)) {
-                Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+                Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 
                 if(component.compare("all")==0){
                     for(auto it = entities.begin() ; it != entities.end() ; ++it) {

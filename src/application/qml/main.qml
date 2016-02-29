@@ -24,7 +24,19 @@ ApplicationWindow {
 
     property int itemMargin: 10
 
-    property var sofaScene: Scene { }
+    property var sofaScene: SofaScene { }
+    Connections {
+        target: sofaScene
+        onStatusChanged: {
+            if (sofaScene.ready)
+                context.setNotBusy();
+            else
+                context.setBusy();
+        }
+    }
+
+    // used when going directly from the interactive positioning module to the positioning deformation module
+    // tells the deformation module to start directly
     property bool physPosiDeformAutoLoadTarget: false
 
 //    Connections {
@@ -69,9 +81,7 @@ ApplicationWindow {
         tooltip: qsTr("New Empty Project")
         shortcut: StandardKey.New
         onTriggered: {
-			busyIndicator:true
 			context.newEmptyProject()
-			busyIndicator:false
 			}
 		}
 
@@ -355,21 +365,12 @@ ApplicationWindow {
                 }
             }
         }
-//        Action {
-//            id: sofaSmoothingAction
-//            checkable: true
-//            text: qsTr("Sofa Smoothing")
-//            iconSource: "qrc:///icon/module_smoothing.png"
-//            tooltip: qsTr("Sofa Smoothing")
-//            onToggled: {
-//                if (checked)
-//                    moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
-//            }
-//        }
         Action {
             id: vtkDisplayAction
             checkable: true
-            text: qsTr("test vtk")
+			text: qsTr("Vtk 3D Display")
+			iconSource : "qrc:///icon/module_VTKdisplay.png"
+			tooltip : qsTr("Vtk 3D Display")
             onToggled: {
                 if (checked){
                     moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml")
@@ -545,7 +546,8 @@ ApplicationWindow {
                         }
                         Button {
                             id: vtkDisplayButton
-                            action: vtkDisplayAction
+							action: vtkDisplayAction
+							text : ""
                             style: ButtonStyle {
                                 padding {
                                     left: 5
@@ -568,19 +570,6 @@ ApplicationWindow {
                                 }
                             }
 						}
-//                        Button {
-//                            id: sofaSmoothingButton
-//                            action: sofaSmoothingAction
-//                            text: ""
-//                            style: ButtonStyle {
-//                                padding {
-//                                    left: 5
-//                                    right: 5
-//                                    top: 5
-//                                    bottom: 5
-//                                }
-//                            }
-//                        }
 						Button {
                             action: physPositioningInteractiveAction
                             text: ""
@@ -715,7 +704,7 @@ ApplicationWindow {
     ImportFEModelDialog {
         id: importFEModelDialog
         onAccepted: {
-            context.newModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
+            context.importModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
         }
     }
 
@@ -753,7 +742,7 @@ ApplicationWindow {
         title: qsTr("Open Piper model...")
         nameFilters: ["Piper model files (*.pmd)"]
         onAccepted: {
-	        context.openModel(importModelDialog.fileUrl)
+            context.loadModel(importModelDialog.fileUrl)
         }
     }
 	
@@ -781,11 +770,8 @@ ApplicationWindow {
         title: qsTr("Open source control point...")
         nameFilters: ["Model files (*.*)"]
 onAccepted: {
-        busyIndicator:true
          console.log("Open source control point")
          myKrigingCtrlPtLoader.loadCtrlPtSrc(openCtrlPtSrc.fileUrl)
-         busyIndicator:false
-         //   context.openModel(openDialog.fileUrl)
         }
     }
     FileDialog {
@@ -793,11 +779,8 @@ onAccepted: {
         title: qsTr("Open target control point...")
         nameFilters: ["Model files (*.*)"]
 onAccepted: {
-                busyIndicator:true
         console.log("Open target control point.")
             myKrigingCtrlPtLoader.loadCtrlPtDest(openCtrlPtDest.fileUrl)
-               busyIndicator:false
-         //   context.openModel(openDialog.fileUrl)
         }
     }
     FileDialog {
@@ -805,10 +788,8 @@ onAccepted: {
         title: qsTr("Open control point weights...")
         nameFilters: ["Model files (*.*)"]
 onAccepted: {
-                        busyIndicator:true
         console.log("Open control point weights.")
         myKrigingCtrlPtLoader.loadCtrlPtNugget(openCtrlPtWeight.fileUrl)
-                            busyIndicator:false
         }
     }
 
@@ -817,10 +798,8 @@ onAccepted: {
         title: qsTr("Open anthropometric database")
         nameFilters: ["Model files (*.xml)"]
 onAccepted: {
-            busyIndicator:true
         console.log("Open anthropometric database.")
         myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
-                            busyIndicator:false
 }
 
     }

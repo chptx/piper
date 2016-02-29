@@ -4,14 +4,157 @@
 #include "FEModel.h"
 #include "Metadata.h"
 
-#include <iostream>
 
 using namespace std;
 namespace piper {
 	namespace hbm {
 		namespace parser {
 
+            //void substrString(char* ret, const char *str, const size_t& lengthstr, const std::size_t& start, const std::size_t& length) {
+            //    (start + length) - lengthstr
+            //    if ((start + length) < lengthstr)
+            //        strncpy(ret, str + start, length);
+            //}
 
+            int stringToUnsignedInt(const char *str) {
+                int c = 0, sign = 0, x = 0;
+                const char *p = str;
+
+                for (c = *(p++); (c < 48 || c > 57); c = *(p++));
+                //{
+                    //int a = 1;
+                //    if (c == 45) {
+                //        sign = 1;
+                //        c = *(p++);
+                //        break;
+                    //}
+                //}; // eat whitespaces and check sign
+                for (; c > 47 && c < 58; c = *(p++)) x = (x << 1) + (x << 3) + c - 48;
+
+                //return sign ? -x : x;
+                return x;
+            }
+
+            //specialisation for unsigned int for fast string to int conversion
+            template<>
+            void catchValue(std::string& ss, Var<unsigned int>* var, const ParseParam& pp, const std::string& varname) {
+                if (pp.m_length > 0) { // fixed format
+                    const std::vector<std::size_t>& vstart = pp.getStartPos();
+                    for (auto& start : vstart) {
+                        int tmp = (start + pp.m_length) - ss.length();
+                        if (tmp < pp.m_length) {
+                            /*if (tmp < 0)
+                                tmp = 0;*/
+                            int lengthchar = std::min(pp.m_length - tmp, pp.m_length);
+                            //int lengthchar = pp.m_length - tmp;
+                            char* ret = new char[lengthchar + 1];
+                            strncpy(ret, &ss[start], lengthchar);
+                            ret[lengthchar] = '\0';
+                            var->setValue(stringToUnsignedInt(ret));
+                            delete[] ret;
+                        }
+
+                        //if ((start) < ss.length()) { 
+                        //    //substrString(&ss[0], ss.size(), start, pp.m_length)
+                        //    ////var->setValue(stringToUnsignedInt(ss.substr(start, pp.m_length).c_str()));
+                        //}
+                    }
+                }
+                //catchParameterValueinLineFixeFormat(ss, var, pp);
+                else {
+                    std::vector<std::string> tokens;
+                    if (pp.m_sep == " ")
+                        boost::split(tokens, ss, boost::is_any_of(pp.m_sep), boost::token_compress_on);
+                    else
+                        boost::split(tokens, ss, boost::is_any_of(pp.m_sep));
+                    //catch  just after the offset sperator
+                    unsigned int n = 0;
+                    unsigned int curoff = pp.m_offset;
+                    while ((curoff < tokens.size()) && (n < pp.m_repeat)) {
+                        var->setValue(stringToUnsignedInt(tokens[curoff].c_str()));
+                        n++;
+                        curoff = pp.m_offset + n*pp.m_offrepeat;
+                    }
+                }
+                //catchParameterValueinLineSeparatorFormat(ss, var, pp);
+                if (var->size() == 0) {
+                    if (pp.hasDefault) {
+                        for (unsigned int n = 0; n < pp.m_repeat; n++) {
+                            std::stringstream os(pp.m_default);
+                            os >> var;
+                        }
+                    }
+                    else {
+                        std::stringstream str;
+                        str << "Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size(" << var->size() << ")" << std::endl;
+                        throw std::runtime_error(str.str().c_str());
+                        return;
+                    }
+                }
+
+            }
+
+            //specialisation for string, no converision is required
+            template<>
+            void catchValue(std::string& ss, Var<std::string>* var, const ParseParam& pp, const std::string& varname) {
+                if (pp.m_length > 0) { // fixed format
+                    const std::vector<std::size_t>& vstart = pp.getStartPos();
+                    for (auto& start : vstart) {
+                        if ((start) < ss.length()) {
+                            //int tmp = ss.length() - (start + pp.m_length);
+                            //if (tmp > 0)
+                            //    tmp = 0;
+                            //char* ret = new char[pp.m_length - tmp + 1];
+                            //strncpy(ret, &ss[start], pp.m_length - tmp);
+                            //ret[pp.m_length - tmp] = '\0';
+                            //std::stringstream ss;
+                            //std::string target;
+                            //ss << ret;
+                            //ss >> target;
+                            //var->setValue(target);
+                            //delete[] ret;
+
+
+                            //var->setValue(ss.substr(start, pp.m_length));
+
+                            std::stringstream os(ss.substr(start, pp.m_length));
+                            os >> var;
+                        }
+                    }
+                }
+                //catchParameterValueinLineFixeFormat(ss, var, pp);
+                else {
+                    std::vector<std::string> tokens;
+                    if (pp.m_sep == " ")
+                        boost::split(tokens, ss, boost::is_any_of(pp.m_sep), boost::token_compress_on);
+                    else
+                        boost::split(tokens, ss, boost::is_any_of(pp.m_sep));
+                    //catch  just after the offset sperator
+                    unsigned int n = 0;
+                    unsigned int curoff = pp.m_offset;
+                    while ((curoff < tokens.size()) && (n < pp.m_repeat)) {
+                        var->setValue(tokens[curoff]);
+                        n++;
+                        curoff = pp.m_offset + n*pp.m_offrepeat;
+                    }
+                }
+                //catchParameterValueinLineSeparatorFormat(ss, var, pp);
+                if (var->size() == 0) {
+                    if (pp.hasDefault) {
+                        for (int n = 0; n < pp.m_repeat; n++) {
+                            std::stringstream os(pp.m_default);
+                            os >> var;
+                        }
+                    }
+                    else {
+                        std::stringstream str;
+                        str << "Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size(" << var->size() << ")" << std::endl;
+                        throw std::runtime_error(str.str().c_str());
+                        return;
+                    }
+                }
+
+            }
 
 			template< typename T>
 			map<string,T*> Factory<T>::m_map = map<string,T*>();
@@ -53,6 +196,13 @@ namespace piper {
 					(*it)->eval( p);
 				}
 			}
+            
+            void Term::evalSecond(ParserContext* p) {
+                vector<Term*>::iterator it;
+                for (it = children.begin(); it != children.end(); ++it) {
+                    (*it)->evalSecond(p);
+                }
+            }
 
 
 			void TermDescription::clear() {
@@ -101,7 +251,7 @@ namespace piper {
 
 			vectorVar::vectorVar(const vectorVar &other) {
 				map_var=other.map_var;
-				for(map<string, vector<VarBase*>>::const_iterator it=other.map_var.begin(); it!=other.map_var.end(); ++it) {
+				for (varCont::const_iterator it = other.map_var.begin(); it != other.map_var.end(); ++it) {
 					map_var[it->first] = deepCopyVptr(it->second);
 				}
 			}
@@ -109,14 +259,14 @@ namespace piper {
 			vectorVar& vectorVar::operator= (const vectorVar &other) {
 				if (this != &other) {
 					map_var=other.map_var;
-					for(map<string, vector<VarBase*>>::const_iterator it=other.map_var.begin(); it!=other.map_var.end(); ++it) {
+					for (varCont::const_iterator it = other.map_var.begin(); it != other.map_var.end(); ++it) {
 						map_var[it->first] = deepCopyVptr(it->second);
 					}
 				}
 				return *this;
 			}
 
-			vector<VarBase*> vectorVar::getVar( const string varname) const {
+			vector<VarBase*> vectorVar::getVar( const string& varname) const {
 				vector<VarBase*> v;
 				if (map_var.find( varname) != map_var.end()) 
 					v= map_var.at(varname);
@@ -129,16 +279,12 @@ namespace piper {
 			}
 
 
-			void vectorVar::setVar( const string varname, VarBase* value) {
-				if (map_var.find( varname) == map_var.end()) {
-					vector<VarBase*> v;
-					map_var[varname]=v;
-				}
+			void vectorVar::setVar( const string& varname, VarBase* value) {
 				map_var[varname].push_back( value);				
 			}
 
-			void vectorVar::delVar( const string varname) {
-				map<string, vector<VarBase*>>::iterator it=map_var.find( varname);
+			void vectorVar::delVar( const string& varname) {
+				varCont::iterator it = map_var.find(varname);
 				if (it != map_var.end()) {
 					parser::clear(it->second);
 					map_var.erase( it);
@@ -154,7 +300,7 @@ namespace piper {
 			}
 
 			void vectorVar::clear() {
-				for (map<string, vector<VarBase*>>::iterator it=map_var.begin(); it!=map_var.end(); ++it) 
+				for (varCont::iterator it = map_var.begin(); it != map_var.end(); ++it)
 					parser::clear(it->second); 
 				map_var.clear();
 			}
@@ -190,24 +336,24 @@ namespace piper {
                         else if (apply_getId<GroupGroups>(id, p->methodcontext, p->localvar, p->femodel, kwsource))
                             p->curobjidpiper = id;
                     }
-                    if (p->methodcontext.method_name == "setName") {
-                        if (p->femodel->idExist<GroupNode>(p->curobjidpiper[0]))
+                    else if (p->methodcontext.method_name == "setName") {
+                        if (p->femodel->get<GroupNode>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setName<GroupNode>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->idExist<GroupElements1D>(p->curobjidpiper[0]))
+                        else if (p->femodel->get<GroupElements1D>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setName<GroupElements1D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->idExist<GroupElements2D>(p->curobjidpiper[0]))
+                        else if (p->femodel->get<GroupElements2D>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setName<GroupElements2D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->idExist<GroupElements3D>(p->curobjidpiper[0]))
+                        else if (p->femodel->get<GroupElements3D>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setName<GroupElements3D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->idExist<GroupGroups>(p->curobjidpiper[0]))
+                        else if (p->femodel->get<GroupGroups>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setName<GroupGroups>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
                     }
-                    if (p->methodcontext.method_name == "setPart") {
-                        if (p->femodel->idExist<GroupElements1D>(p->curobjidpiper[0]))
+                    else if (p->methodcontext.method_name == "setPart") {
+                        if (p->femodel->get<GroupElements1D>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setPartFlag<GroupElements1D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->idExist<GroupElements2D>(p->curobjidpiper[0]))
+                        else if (p->femodel->get<GroupElements2D>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setPartFlag<GroupElements2D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->idExist<GroupElements3D>(p->curobjidpiper[0]))
+                        else if (p->femodel->get<GroupElements3D>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setPartFlag<GroupElements3D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
                     }
                 }
@@ -266,7 +412,7 @@ namespace piper {
 					}
                     else if (p->methodcontext.method_name == "addInGroup") {
 						ParserContext::keywordcont kwsource = p->getKeywords(MESHCOMP::componentNode);
-						applyMethod< apply_addInGroup<GroupNode, Node>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
+                        applyMethod< apply_addInGroup<GroupNode, Node>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
 					}
 				}
 
@@ -315,7 +461,7 @@ namespace piper {
 							kwsource = p->getKeywords(MESHCOMP::componentElement1D);
 						else
 							kwsource = p->vsourceId;
-						applyMethod< apply_addInGroup<GroupElements1D, Element1D>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
+                        applyMethod< apply_addInGroup<GroupElements1D, Element1D>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
 					}
 				}
 
@@ -332,7 +478,7 @@ namespace piper {
 							 kwsource = p->getKeywords(MESHCOMP::componentElement2D);
 						else
 							kwsource = p->vsourceId;
-						applyMethod< apply_addInGroup<GroupElements2D, Element2D>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
+                        applyMethod< apply_addInGroup<GroupElements2D, Element2D>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
 					}
 				}
 
@@ -349,7 +495,7 @@ namespace piper {
 							 kwsource = p->getKeywords(MESHCOMP::componentElement3D);
 						else
 							kwsource = p->vsourceId;
-						applyMethod< apply_addInGroup<GroupElements3D, Element3D>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
+                        applyMethod< apply_addInGroup<GroupElements3D, Element3D>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
 					}
 				}
 
@@ -373,7 +519,7 @@ namespace piper {
 						}
 						else
 							kwsource = p->vsourceId;
-						applyMethod< apply_addInGroup<GroupGroups, GroupId>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
+                        applyMethod< apply_addInGroup<GroupGroups, Group>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
 					}
 				}
 
@@ -386,15 +532,15 @@ namespace piper {
 					}
 					else if (p->methodcontext.method_name == "setOrigin") {
 						ParserContext::keywordcont kwsource = p->getKeywords(MESHCOMP::componentNode);
-						applyMethod< apply_setOrigin<Frame>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
+                        applyMethod< apply_setOrigin<Frame>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
 					}
 					else if (p->methodcontext.method_name == "setFirstAxis") {
 						ParserContext::keywordcont kwsource = p->getKeywords(MESHCOMP::componentNode);
-						applyMethod< apply_setFirstAxis<Frame>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
+                        applyMethod< apply_setFirstAxis<Frame>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
 					}
 					else if (p->methodcontext.method_name == "setPlane") {
 						ParserContext::keywordcont kwsource = p->getKeywords(MESHCOMP::componentNode);
-						applyMethod< apply_setPlane<Frame>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
+                        applyMethod< apply_setPlane<Frame>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
 					}
 					else if (p->methodcontext.method_name == "setFirstDirection") {
 						applyMethod< apply_setFirstDirection<Frame>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
@@ -406,7 +552,11 @@ namespace piper {
 
 			}
 
-			void applyUpdateObjectMethod( ParserContext* p) {
+            
+            
+            
+            
+            void applyUpdateObjectMethod(ParserContext* p) {
 				if (p->curobjtype == "Parameter") {	
 					if (p->methodcontext.method_name == "setId") {
 						VId id;
@@ -566,33 +716,33 @@ namespace piper {
 			}
 
 
-			vector<detail::IdFormat> keywordParseXml( tinyxml2::XMLElement* element) {
-				vector<detail::IdFormat> vidf;
+            void keywordParseXml(tinyxml2::XMLElement* element, std::vector<std::string>& vkey, std::vector<std::vector<IdKey>>& vidkey) {
 				while (element!=nullptr) {
-					string kw =element->Attribute("kw");
+                    vkey.push_back(element->Attribute("kw"));
 					if (element->FirstChildElement("id")) {
 						VId vid;
 						parseIds( vid, element->FirstChildElement("id"));
+                        std::vector<IdKey> tmp;
 						for (VId::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
-							detail::IdFormat idf(kw, *it);
-							vidf.push_back( idf);
+                            tmp.push_back( IdKey(*it));
 						}
+                        vidkey.push_back(tmp);
 					}
 					else if (element->FirstChildElement("name")) {
 						vector<string> vname;
 						parseNames( vname, element->FirstChildElement("name"));
-						for (vector<string>::const_iterator it=vname.begin(); it!=vname.end(); ++it) {
-							detail::IdFormat idf(kw, *it);
-							vidf.push_back( idf);
-						}
+                        std::vector<IdKey> tmp;
+                        for (vector<string>::const_iterator it = vname.begin(); it != vname.end(); ++it) {
+                            tmp.push_back(IdKey(*it));
+                        }
+                        vidkey.push_back(tmp);
 					}
 					else {
-						detail::IdFormat idf(kw, -1, "none");
-						vidf.push_back(idf);
-					}
+                        std::vector<IdKey> tmp;
+                        vidkey.push_back(tmp);
+                    }
 					element = element->NextSiblingElement("keyword");
 				}
-				return vidf;
 			}
 
 

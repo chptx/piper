@@ -20,14 +20,17 @@
 namespace piper {
     namespace hbm {
         FEModelVTK::FEModelVTK() : 
-			m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()),
-			m_points(nullptr)
+			m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New())
 			{
             m_mesh->Allocate();
+			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+			m_mesh->SetPoints(points);
         }
 
-		FEModelVTK::FEModelVTK(FEModel& femodel) : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()), m_points(nullptr) {
-            m_mesh->Allocate();
+		FEModelVTK::FEModelVTK(FEModel& femodel) : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()) {
+			m_mesh->Allocate();
+			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+			m_mesh->SetPoints(points);
             setMesh(femodel, true);
         }
 
@@ -42,6 +45,12 @@ namespace piper {
             reader->Update();
 			m_mesh->Initialize();
             m_mesh->DeepCopy(reader->GetOutput());
+			// make sure that points array is initialized
+			if (!m_mesh->GetPoints())
+			{
+				vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+				m_mesh->SetPoints(points);
+			}
             //
 
         }
@@ -75,12 +84,12 @@ namespace piper {
 		}
 
 
-		void FEModelVTK::updateFEmodelNodes(FEModel& femodel) {
-			for (auto it = femodel.getNodes().begin(); it != femodel.getNodes().end(); it++) // for each node in the femodel
+		void FEModelVTK::updateFEmodelNodes(FEModel* femodel) {
+			for (auto it = femodel->getNodes().begin(); it != femodel->getNodes().end(); it++) // for each node in the femodel
 			{
 				double coord[3];
-				m_mesh->GetPoint(it->first, coord); // it->first == "global" index of that node, read the coordinates from the vtk repre
-				it->second->setCoord(coord[0], coord[1], coord[2]); // it->second == that node, update the coordinates in the femodel by the ones in the vtk repre
+				m_mesh->GetPoint((*it)->getId(), coord); // (*it)->getId() == "global" index of that node, read the coordinates from the vtk repre
+				(*it)->setCoord(coord[0], coord[1], coord[2]); // (*it) == that node, update the coordinates in the femodel by the ones in the vtk repre
 			}
 		}
 
@@ -114,7 +123,7 @@ namespace piper {
                 vtkCell *cell = m_mesh->GetCell(i);
                 pointids = cell->GetPointIds();
                 //cell->Delete();
-                for (size_t n = 0; n < pointids->GetNumberOfIds(); n++)
+                for (vtkIdType n = 0; n < pointids->GetNumberOfIds(); n++)
                     elemdef.push_back(vnid[pointids->GetId(n)]);
                 if (type == VTK_LINE) {//1D
                         Element1D* elem = new Element1D(curid);
@@ -139,22 +148,18 @@ namespace piper {
 		{
 			femodel.setMeshDef_INDEX();
 
+			vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
+
 			// insert Points coordinates
-			vtkSmartPointer<vtkFloatArray> coords = vtkSmartPointer<vtkFloatArray>::New();
-			coords->SetNumberOfComponents(3);
-			coords->SetNumberOfTuples(femodel.getNbNode());
+			points->SetNumberOfPoints(femodel.getNbNode());
 
 			for (auto i = 0; i < femodel.getNbNode(); i++) {
 				double coord[3];
 				coord[0] = femodel.getNode(i).getCoordX();
 				coord[1] = femodel.getNode(i).getCoordY();
 				coord[2] = femodel.getNode(i).getCoordZ();
-				coords->SetTuple(i, coord);
+				points->SetPoint(i, coord);
 			}
-			if (m_points != nullptr)
-				m_points->Delete();
-			m_points = vtkSmartPointer<vtkPoints>::New();
-			m_points->SetData(coords);
 
 			femodel.setMeshDef_NID();
 		}
@@ -163,9 +168,8 @@ namespace piper {
             femodel.setMeshDef_INDEX();
             std::vector< Id> vid = femodel.getListNid();
 
-			if (m_points == nullptr || resetNodes)
+			if (resetNodes)
 				setPoints(femodel);
-            m_mesh->SetPoints(m_points);
 
 
             vtkIdType list[8];
@@ -254,15 +258,14 @@ namespace piper {
 
 			fem.setMeshDef_INDEX();
 
-			unsigned int i = 0;
 			for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-				//++i;
-				//if (i == 9)
-					//break;
-
 				std::cout << "Entity: " << it->first << std::endl;
 
-				if (it->first == "Skin") continue; // skip skin so we can see inside
+				if (it->first == "Skin")
+				{
+					std::cout << "Skipping skin (to see inside)" << std::endl;
+					continue; // skip skin so we can see inside
+				}
 
 				addEntityMeshInternal(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
 
@@ -284,9 +287,9 @@ namespace piper {
 		void FEModelVTK::addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes)
 		{
 			//Get the elements for an Entity
-			SId const& groupElement1D = entity.groupElement1D;
-			SId const& groupElement2D = entity.groupElement2D;
-			SId const& groupElement3D = entity.groupElement3D;
+			VId const& groupElement1D = entity.get_groupElement1D();
+            VId const& groupElement2D = entity.get_groupElement2D();
+            VId const& groupElement3D = entity.get_groupElement3D();
 
 			unsigned int nb1Delementnodes = 0;
 			unsigned int nb2Delementnodes = 0;
@@ -299,7 +302,7 @@ namespace piper {
 			//Push 1D elements for a particular entity
 
 			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-				SId sid = m_fem.getGroupElements1D(*it).get();
+				VId sid = m_fem.getGroupElements1D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element1D const& elem = m_fem.getElement1D(*it);
 					ElemDef const& elemDef = elem.get();
@@ -317,7 +320,7 @@ namespace piper {
 			//Push 2D elements for a particular entity
 
 			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-				SId sid = m_fem.getGroupElements2D(*it).get();
+				VId sid = m_fem.getGroupElements2D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 
 					Element2D const& elem = m_fem.getElement2D(*it);
@@ -337,7 +340,7 @@ namespace piper {
 
 			//Push 3D elements for a particular entity
 			for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-				SId sid = m_fem.getGroupElements3D(*it).get();
+				VId sid = m_fem.getGroupElements3D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element3D const& elem = *(m_fem.get<Element3D>(*it));
 					ElemDef const& elemDef = elem.get();
@@ -359,10 +362,10 @@ namespace piper {
 
 
 			// extracts the nodes if needed
-			if (m_points == nullptr || resetNodes)
+			if (resetNodes)
 				setPoints(m_fem);
 			// set the nodes
-			entityMesh->SetPoints(m_points);
+			entityMesh->SetPoints(m_mesh->GetPoints());
 			// adds the entity to the list based on its name
 			m_entitymesh[entity.name()] = entityMesh;
 		}

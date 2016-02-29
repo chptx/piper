@@ -6,6 +6,7 @@
 
 #include "common/Context.h"
 #include "meshoptimizer/meshOptimizerInterface.h"
+#include "module/vtkDisplay/VtkDisplay.h"
 
 
 namespace piper {
@@ -65,7 +66,7 @@ public:
     virtual void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) = 0;
     void setThreshold(QString& metric, const QVariant &value);
     double getThreshold(QString& metric) const;
-    virtual std::map<meshoptimizer::QualityMetrics, double>& getThreshold() { return m_threshold; };
+    virtual std::map<meshoptimizer::QualityMetrics, double>& getThreshold() { return m_threshold; }
     QList<TableQualityItem*> items;
     void clear();
 
@@ -190,7 +191,7 @@ private:
     std::map<meshoptimizer::METRIC_TYPE, meshoptimizer::meshOptimizerInterface*> m_mapoptimizer;
 };
 
-static const std::array<std::string, 4> METRIC_TYPEName_str = { "VTK", "Mesquite", "Surface smoothing" };
+static const std::array<QString, 3> METRIC_TYPEName_str = { { "VTK", "Mesquite", "Surface smoothing" } };
 
 
 class MeshOptimizing : public QObject
@@ -206,6 +207,7 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
 	Q_PROPERTY(bool origModelLoaded READ origModelLoaded NOTIFY origModelLoadedChanged)
+	Q_PROPERTY(VtkDisplay *display READ getDisplay NOTIFY displayChanged)
 
 public:
     MeshOptimizing();
@@ -215,6 +217,7 @@ public:
     Q_INVOKABLE double getMinMetricValue(QString const& metric) const;
     Q_INVOKABLE double getThreshold(QString metric) const; 
     Q_INVOKABLE void setThreshold(QString metric, const QVariant &value);
+	Q_INVOKABLE VtkDisplay *getDisplay();
 
 
     void doOptimMesh(hbm::HumanBodyModel* hbm);	
@@ -235,7 +238,14 @@ public:
 	void setOptionSurfaceSmoothing2D(const QVariant &value);
 	void setOptionSurfaceSmoothing3D(const QVariant &value);
 
-	void loadOriginalMesh(std::string const& modelFile); 
+	void loadOriginalMesh(std::string const& modelFile); 	
+	/// <summary>
+	/// Sets up the display for visualizatino of the results of the optimization results.
+	/// </summary>
+	/// <param name="hbm">The HBM mesh for which quality was computed.</param>
+	void setupVisualization(hbm::HumanBodyModel* hbm);
+
+    void setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged);
 
 public slots:
     void reset();
@@ -243,8 +253,6 @@ public slots:
 	void computeQuality();
 	void loadOriginalMesh(const QUrl& modelFile) { loadOriginalMesh(modelFile.toLocalFile().toStdString()); }
 	void smoothSurface();
-    void onOptimStarted();
-    void onOptimFinished();
 	void resetQualityStatus();
 
     void exportQuality(const QUrl& file);
@@ -270,6 +278,7 @@ signals:
     void qualityStatusChanged();
     void optimStatusChanged();
 	void origModelLoadedChanged();
+	void displayChanged();
 
 private:
     TableQualityModel* m_tablemodel;
@@ -290,11 +299,8 @@ private:
     std::map<QUALITY_OPT, bool> m_option;
 
     meshoptimizer::METRIC_TYPE m_metric;
-    QFutureWatcher<void> m_optimWatcher;
 
-
-   
-;
+	VtkDisplay display; // a display for visualizing the quality metrics
 };
 
 }

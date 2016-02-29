@@ -1,0 +1,1493 @@
+#include "processing_func.h"
+
+using namespace std;
+using namespace piper::hbm;
+namespace piper {
+	namespace contours {
+
+		Node* ProcessingFunc::tpointOnCubicBezier(vector<Node*> spline_nodess, float t, int f){
+
+
+			float   ax, bx, cx;
+			float   az, bz, cz;
+			float   tSquared, tCubed;
+			double x1, y1, z1;
+			/* calculate the polynomial coefficients */
+
+
+			cx = 3.0 * (spline_nodess.at(1)->getCoordX() - spline_nodess.at(0)->getCoordX());
+			bx = 3.0 * (spline_nodess.at(2)->getCoordX() - spline_nodess.at(1)->getCoordX()) - cx;
+			ax = spline_nodess.at(3)->getCoordX() - spline_nodess.at(0)->getCoordX() - cx - bx;
+
+			cz = 3.0 * (spline_nodess.at(1)->getCoordZ() - spline_nodess.at(0)->getCoordZ());
+			bz = 3.0 * (spline_nodess.at(2)->getCoordZ() - spline_nodess.at(1)->getCoordZ()) - cz;
+			az = spline_nodess.at(3)->getCoordZ() - spline_nodess.at(0)->getCoordZ() - cz - bz;
+			/* calculate the curve point at parameter value t */
+
+			tSquared = t * t;
+			tCubed = tSquared * t;
+			x1 = (ax * tCubed) + (bx * tSquared) + (cx * t) + spline_nodess.at(0)->getCoordX();
+			z1 = (az * tCubed) + (bz * tSquared) + (cz * t) + spline_nodess.at(0)->getCoordZ();
+			y1 = 0;
+
+			Node* newnode = new Node();
+			Id id = newnode->getId(); //piper id attributed to the new node
+			newnode->setCoord(x1, y1, z1);
+			Node* result = newnode;
+
+
+
+			return result;
+
+		}
+
+		Node* ProcessingFunc::diff_PointOnCubicBezier(vector<Node*> spline_nodess, float t, int k){
+
+
+			float   ax, bx, cx;
+			float   az, bz, cz;
+			float   tSquared, tCubed;
+			double  x1, y1, z1;
+			/* calculate the polynomial coefficients */
+
+
+
+			Node* n0 = spline_nodess.at(0);
+			Node* n1 = spline_nodess.at(1);
+			Node* n2 = spline_nodess.at(2);
+			Node* n3 = spline_nodess.at(3);
+
+
+			cx = 3.0 * (spline_nodess.at(1)->getCoordX() - spline_nodess.at(0)->getCoordX());
+			bx = 3.0 * (spline_nodess.at(2)->getCoordX() - spline_nodess.at(1)->getCoordX()) - cx;
+			ax = spline_nodess.at(3)->getCoordX() - spline_nodess.at(0)->getCoordX() - cx - bx;
+
+			cz = 3.0 * (spline_nodess.at(1)->getCoordZ() - spline_nodess.at(0)->getCoordZ());
+			bz = 3.0 * (spline_nodess.at(2)->getCoordZ() - spline_nodess.at(1)->getCoordZ()) - cz;
+			az = spline_nodess.at(3)->getCoordZ() - spline_nodess.at(0)->getCoordZ() - cz - bz;
+
+			/* calculate the curve point at parameter value t */
+
+			tSquared = t * t;
+			tCubed = tSquared * t;
+
+			x1 = (ax * tSquared) * 3 + (bx * t) * 2 + (cx);
+			z1 = (az * tSquared) * 3 + (bz * t) * 2 + (cz);
+			y1 = 0;
+
+
+
+
+			Node* newnode = new Node();
+			Id id = newnode->getId(); //piper id attributed to the new node
+			newnode->setCoord(x1, y1, z1);
+			Node* result = newnode;
+
+			return result;
+
+
+		}
+
+		Node* ProcessingFunc::perform_rotation(Node* p, double theta, vectors A, vectors B)
+		{
+			double u1, u2, u3;
+			double x, y, z;
+			x = p->getCoordX();
+			y = p->getCoordY();
+			z = p->getCoordZ();
+
+			double x1 = A.a[0], y1 = A.a[1], z1 = A.a[2];
+			double x2 = B.a[0], y2 = B.a[1], z2 = B.a[2];
+
+			double u = x2 - x1, v = y2 - y1, w = z2 - z1;
+			double t = double(theta)*PI / 180;
+			u1 = (x1*(v*v + w*w) + u*(-y1*v - z1*w + u*x + v*y + w*z) + (-x1*(v*v + w*w) + u*(y1*v + z1*w - v*y - w*z) + (v*v + w*w)*x)*cos(t) + sqrt(u*u + v*v + w*w)*(-z1*v + y1*w - w*y + v*z)*sin(t)) / (u*u + v*v + w*w);
+			u2 = (y1*(u*u + w*w) + v*(-x1*u - z1*w + u*x + v*y + w*z) + (-y1*(u*u + w*w) + v*(x1*u + z1*w - u*x - w*z) + (u*u + w*w)*y)*cos(t) + sqrt(u*u + v*v + w*w)*(z1*u - x1*w + w*x - u*z)*sin(t)) / (u*u + v*v + w*w);
+			u3 = (z1*(u*u + v*v) + w*(-x1*u - y1*v + u*x + v*y + w*z) + (-z1*(u*u + v*v) + w*(x1*u + y1*v - u*x - v*y) + (u*u + v*v)*z)*cos(t) + sqrt(u*u + v*v + w*w)*(-y1*u + x1*v - v*x + u*y)*sin(t)) / (u*u + v*v + w*w);
+			p->setCoord(u1, u2, u3);
+			return p;
+
+		}
+
+		set<Id> ProcessingFunc::getnodesbypart(const Entity& entity, set<Id> sidnodes, FEModel const& fem) {
+
+			for (auto it = entity.get_groupElement2D().begin(); it != entity.get_groupElement2D().end(); ++it) {
+				VId sid = fem.getGroupElements2D(*it).get();
+				for (auto it = sid.begin(); it != sid.end(); ++it) {
+					Element2D const& elem = fem.getElement2D(*it);
+					vector<Id>node_elem = fem.getElement2D(*it).get();
+					for (auto itt = node_elem.begin(); itt != node_elem.end(); ++itt){
+						sidnodes.insert(*itt);
+					}
+				}
+			}
+
+
+
+
+			for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
+				VId sid = fem.getGroupElements3D(*it).get();
+				for (auto it = sid.begin(); it != sid.end(); ++it) {
+					Element3D const& elem = fem.getElement3D(*it);
+					vector<Id>node_elem = fem.getElement3D(*it).get();
+					for (auto itt = node_elem.begin(); itt != node_elem.end(); ++itt){
+						sidnodes.insert(*itt);
+					}
+				}
+
+			}
+			return sidnodes;
+		}
+
+		set<Id> ProcessingFunc::getnodesfromentity(const Entity& entity, set<Id> sidnodes, FEModel& fem) {
+
+			for (auto it = entity.get_groupElement2D().begin(); it != entity.get_groupElement2D().end(); ++it) {
+				VId sid = fem.getGroupElements2D(*it).get();
+				for (auto it = sid.begin(); it != sid.end(); ++it) {
+					Element2D const& elem = fem.getElement2D(*it);
+					vector<Id>node_elem = fem.getElement2D(*it).get();
+					for (auto itt = node_elem.begin(); itt != node_elem.end(); ++itt){
+						sidnodes.insert(*itt);
+					}
+				}
+			}
+
+
+
+
+			for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
+				VId sid = fem.getGroupElements3D(*it).get();
+				for (auto it = sid.begin(); it != sid.end(); ++it) {
+					Element3D const& elem = fem.getElement3D(*it);
+					vector<Id>node_elem = fem.getElement3D(*it).get();
+					for (auto itt = node_elem.begin(); itt != node_elem.end(); ++itt){
+						sidnodes.insert(*itt);
+					}
+				}
+
+			}
+			return sidnodes;
+		}
+
+		double ProcessingFunc::distance(Node a, Node b)
+		{
+			double dist;
+			dist = sqrt((a.getCoordX() - b.getCoordX())*(a.getCoordX() - b.getCoordX()) + (a.getCoordY() - b.getCoordY())*(a.getCoordY() - b.getCoordY()) + (a.getCoordZ() - b.getCoordZ())*(a.getCoordZ() - b.getCoordZ()));
+			return dist;
+		}
+
+		Node ProcessingFunc::translate(Node c, Node a, Node b, double translate_distance)
+		{
+			double dist = distance(a, b), ratio;
+			double x, y, z;
+
+			ratio = translate_distance / dist;
+
+			x = (b.getCoordX() - a.getCoordX()) * ratio + c.getCoordX();
+			y = (b.getCoordY() - a.getCoordY()) * ratio + c.getCoordY();
+			z = (b.getCoordZ() - a.getCoordZ()) * ratio + c.getCoordZ();
+
+			Node d;
+			d.setCoord(x, y, z);
+			return d;
+		}
+
+		void ProcessingFunc::translate2(Node& c, Node a, Node b, double translate_distance)
+		{
+			double dist = distance(a, b), ratio;
+			double x, y, z;
+
+			ratio = translate_distance / dist;
+
+			x = (b.getCoordX() - a.getCoordX()) * ratio + c.getCoordX();
+			y = (b.getCoordY() - a.getCoordY()) * ratio + c.getCoordY();
+			z = (b.getCoordZ() - a.getCoordZ()) * ratio + c.getCoordZ();
+
+			c.setCoord(x, y, z);
+		}
+
+		void ProcessingFunc::translate1(Node* c, Node a, Node b, double translate_distance)
+		{
+			double dist = distance(a, b), ratio;
+			double x, y, z, cx, cy, cz;
+			ratio = translate_distance / dist;
+			cx = c->getCoordX();
+			cy = c->getCoordY();
+			cz = c->getCoordZ();
+
+			x = (b.getCoordX() - a.getCoordX()) * ratio + cx;
+			y = (b.getCoordY() - a.getCoordY()) * ratio + cy;
+			z = (b.getCoordZ() - a.getCoordZ()) * ratio + cz;
+
+			c->setCoord(x, y, z);
+		}
+
+		void ProcessingFunc::translate_contour(map<int, piper::hbm::Contour*> cont_map, int cont_id, double distance, Node a, Node b){
+
+			map<int, piper::hbm::Contour*> cmap = cont_map;
+			int total_points = cmap[cont_id]->contour_points.size();
+
+			if (cmap[cont_id]->body_region == 9){
+			}
+
+
+			for (int i = 0; i < total_points; i++){
+				Node* t = cmap[cont_id]->contour_points.at(i);
+				translate1(t, a, b, distance);
+			}
+
+
+
+		}
+
+		double ProcessingFunc::lagrangeInterpolatingPolynomial(double pos[], double val[], int degree, double desiredPos)
+		{
+			double retVal = 0;
+
+			for (int i = 0; i < degree; ++i)
+			{
+				double weight = 1;
+
+				for (int j = 0; j < degree; ++j)
+				{
+					// The i-th term has to be skipped
+					if (j != i)
+					{
+						weight *= (desiredPos - pos[j]) / (pos[i] - pos[j]);
+					}
+				}
+				retVal += weight * val[i];
+			}
+
+			return retVal;
+		}
+
+		void ProcessingFunc::rotate_points1(vector<Node*>* selectedPoints, double theta, vectors A, vectors B)
+		{
+			vector<Node*>* initial;
+			vector<Node*>* final;
+			initial->clear();
+			final->clear();
+			initial = selectedPoints;
+			for (unsigned int i = 0; i<initial->size(); i++)
+				final->push_back(perform_rotation(initial->at(i), theta, A, B));
+			initial->clear();
+		}
+
+		vector<Node*> ProcessingFunc::rotate_points(vector<Node*> selectedPoints, double theta, vectors A, vectors B)
+		{
+
+			vector<Node*> initial, final; initial.clear(); final.clear();
+			initial = selectedPoints;
+			for (unsigned int i = 0; i < initial.size(); i++){
+				final.push_back(perform_rotation(initial[i], theta, A, B));
+			}
+
+
+			initial.clear();
+			return final;
+		}
+
+		vectors ProcessingFunc::circumcentre(vectors A, vectors B)
+		{
+			double k1 = (B.mod())*(B.mod())*((A - B).dot(A)) / 2 / (((A - B)*B).mod()) / (((A - B)*B).mod());
+			double k2 = (A.mod())*(A.mod())*((B - A).dot(A)) / 2 / (((A - B)*B).mod()) / (((A - B)*B).mod());
+			return A.mult(k1) + B.mult(k2);
+		}
+
+		vector<Node*> ProcessingFunc::rotate_this_contour(vector<Node*>* v, double theta, vectors A, vectors B)
+		{
+			vector<Node*> res;
+			res.clear();
+
+			for (unsigned int i = 0; i<v->size(); i++)
+			{
+				res.push_back(perform_rotation(v->at(i), theta, A, B));
+			}
+			return res;
+		}
+
+		void ProcessingFunc::rotate_contours(vector<vector<Node*>>::iterator FIRST, vector<vector<Node*>>::iterator LAST, double theta, vectors A, vectors B)
+		{
+
+			for (vector<vector<Node*>>::iterator iter = FIRST; iter <= LAST; iter++)
+			{
+				vector<Node*> a;
+				a = *iter;
+				*iter = rotate_this_contour(&a, theta, A, B);
+			}
+
+		}
+
+		vectors ProcessingFunc::line_plane_intersect(vector<Node*> PLANE, vectors A, vectors B)
+		{
+			vectors normal = vectors(PLANE.at(0), PLANE.at(1)).cross(vectors(PLANE.at(1), PLANE.at(2)));
+			normal = normal.unit();
+			double x = 0;
+			double y = 0;
+			double z = 0;
+			//Id newid = Node::getIdfromIdFormat(IdFormat("Contour_Nodes", 43));
+
+			//contour_data << point_id << "  " << newid << endl;
+			Node* a = new Node();
+			a->setCoord(x, y, z);
+
+			double lambda = (normal.dot(vectors(PLANE.at(0), a) - A)) / (normal.dot(B - A));
+
+			return A + (B - A).unit().mult(lambda*(B - A).mod());
+		}
+
+		void ProcessingFunc::write_delaunay_input_file(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours)
+		{
+			char fname[512];
+			strcpy(fname, filename.c_str());
+			char *pch;
+			pch = strtok(fname, ".");
+			string delaunay_file = string(pch) + ".node";
+			string key_file = string(pch) + ".k";
+
+
+			int num = 0;
+			vector<Node*> c_point;
+			vector<piper::hbm::Contour*> cont_vec;
+			if (modify){
+				for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+					for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+						if (m_hbm_contours->full_body.at(i).size() == 0){
+							for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->contour_points.size(); k++){
+								c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->contour_points.at(k));
+							}
+						}
+						else{
+							for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->modified_contour_points.size(); k++){
+								c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->modified_contour_points.at(k));
+							}
+						}
+					}
+				}
+			}
+			else{
+				for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+					for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+						for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->contour_points.size(); k++){
+							c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->contour_points.at(k));
+						}
+					}
+				}
+			}
+
+
+			if (c_point.size() != 0)
+			{
+				ofstream output_file(delaunay_file);
+				output_file.precision(12);
+				ofstream keyword_file;
+				int knum = 1;;
+				if (k_file)
+				{
+					keyword_file.open(key_file);
+					keyword_file << "*NODE";
+				}
+
+				output_file << c_point.size();
+				for (int j = 0; j<c_point.size(); j++)
+				{
+					output_file << endl << num++ << " " << c_point.at(j)->getCoordX() << " " << c_point.at(j)->getCoordY() << " " << c_point.at(j)->getCoordZ();
+					keyword_file << endl << setw(8) << knum++ << setw(16) << c_point.at(j)->getCoordX() << setw(16) << c_point.at(j)->getCoordY() << setw(16) << c_point.at(j)->getCoordZ();
+				}
+				output_file.close();
+				if (k_file)
+				{
+					keyword_file << endl << "*END";
+					keyword_file.close();
+				}
+
+				c_point.clear();
+
+
+
+			}
+
+
+		}
+
+		/// Write Delaunnay For left Knee Contours
+		void ProcessingFunc::write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, vector<Node> all_bones)
+		{
+			char fname[512];
+			strcpy(fname, filename.c_str());
+			char *pch;
+			pch = strtok(fname, ".");
+			string delaunay_file = string(pch) + ".node";
+			string key_file = string(pch) + ".k";
+
+			int num = 0;
+			vector<Node> c_point;
+			vector<piper::hbm::Contour*> cont_vec;
+			if (modify){
+				for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+					for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+						for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->final_contour_points.size(); k++){
+							c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->final_contour_points.at(k));
+						}
+					}
+				}
+			}
+			else{
+				for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+					for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+						for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->initial_contour_points.size(); k++){
+							c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->initial_contour_points.at(k));
+						}
+					}
+				}
+			}
+
+			for (vector<Node>::iterator it = all_bones.begin(); it != all_bones.end(); ++it) {
+				c_point.push_back(*it);
+			}
+
+			if (c_point.size() != 0)
+			{
+
+				ofstream output_file(delaunay_file);
+				output_file.precision(12);
+				ofstream keyword_file;
+				int knum = 1;;
+				if (k_file)
+				{
+					keyword_file.open(key_file);
+					keyword_file << "*NODE";
+				}
+
+				output_file << c_point.size();
+				for (int j = 0; j<c_point.size(); j++)
+				{
+					output_file << endl << num++ << " " << c_point.at(j).getCoordX() << " " << c_point.at(j).getCoordY() << " " << c_point.at(j).getCoordZ();
+					keyword_file << endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
+				}
+				output_file.close();
+				if (k_file)
+				{
+					keyword_file << endl << "*END";
+					keyword_file.close();
+				}
+
+				ifstream data(delaunay_file);
+				const int MAXLEN = 512;
+				char line[MAXLEN];
+				data.getline(line, MAXLEN, '\n');
+				int nid;
+				double x, y, z;
+
+				for (int i = 0; i<c_point.size(); i++)
+				{
+					for (int j = i + 1; j<c_point.size(); j++)
+					{
+						if (c_point[i].getCoordX() == c_point[j].getCoordX())
+						{
+							if (c_point[i].getCoordY() == c_point[j].getCoordY())
+							{
+								if (c_point[i].getCoordZ() == c_point[j].getCoordZ())
+								{
+									c_point.erase(c_point.begin() + i);
+									i--;
+									j--;
+									break;
+								}
+							}
+						}
+					}
+				}
+				num = 0;
+				ofstream data1(delaunay_file);
+				data1.precision(12);
+				data1 << c_point.size();
+				for (int i = 0; i<c_point.size(); i++)
+				{
+					Node a = c_point.at(i);
+					data1 << endl << num++ << " " << a.getCoordX() << " " << a.getCoordY() << " " << a.getCoordZ();
+				}
+				data1.close();
+				output_file.close();
+				keyword_file.close();
+			}
+			cont_vec.clear();
+			c_point.clear();
+		}
+
+		void ProcessingFunc::write_delaunay_input_file_3(string filename, bool k_file, vector<Node> all_cont)
+		{
+			char fname[512];
+			strcpy(fname, filename.c_str());
+			char *pch;
+			pch = strtok(fname, ".");
+			string delaunay_file = string(pch) + ".node";
+			string key_file = string(pch) + ".k";
+
+
+			int num = 0;
+			vector<Node> c_point;
+			vector<piper::hbm::Contour*> cont_vec;
+			for (int k = 0; k < all_cont.size(); k++){
+				c_point.push_back(all_cont.at(k));
+			}
+
+			if (c_point.size() != 0)
+			{
+				ofstream output_file(delaunay_file);
+				output_file.precision(12);
+				ofstream keyword_file;
+				int knum = 1;;
+				if (k_file)
+				{
+					keyword_file.open(key_file);
+					keyword_file << "*NODE";
+				}
+
+				output_file << c_point.size();
+				for (int j = 0; j<c_point.size(); j++)
+				{
+					output_file << endl << num++ << " " << c_point.at(j).getCoordX() << " " << c_point.at(j).getCoordY() << " " << c_point.at(j).getCoordZ();
+					keyword_file << endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
+				}
+				output_file.close();
+				if (k_file)
+				{
+					keyword_file << endl << "*END";
+					keyword_file.close();
+				}
+
+				//		c_point.clear();
+
+				ifstream data(delaunay_file);
+				const int MAXLEN = 512;
+				char line[MAXLEN];
+				data.getline(line, MAXLEN, '\n');
+				int nid;
+				double x, y, z;
+
+				for (int i = 0; i<c_point.size(); i++)
+				{
+					for (int j = i + 1; j<c_point.size(); j++)
+					{
+						if (c_point[i].getCoordX() == c_point[j].getCoordX())
+						{
+							if (c_point[i].getCoordY() == c_point[j].getCoordY())
+							{
+								if (c_point[i].getCoordZ() == c_point[j].getCoordZ())
+								{
+									c_point.erase(c_point.begin() + i);
+									i--;
+									j--;
+									break;
+								}
+							}
+						}
+					}
+				}
+
+				num = 0;
+				ofstream data1(delaunay_file);
+				data1.precision(12);
+				data1 << c_point.size();
+				for (int i = 0; i<c_point.size(); i++)
+				{
+					Node a = c_point.at(i);
+					data1 << endl << num++ << " " << a.getCoordX() << " " << a.getCoordY() << " " << a.getCoordZ();
+				}
+				data1.close();
+
+
+			}
+
+
+		}
+
+		void ProcessingFunc::write_delaunay_input_file_hip(string filename, bool k_file, vector<Node> c_point)
+		{
+			char fname[512];
+			strcpy(fname, filename.c_str());
+			char *pch;
+			pch = strtok(fname, ".");
+			string delaunay_file = string(pch) + ".node";
+			string key_file = string(pch) + ".k";
+
+
+			int num = 0;
+
+			if (c_point.size() != 0)
+			{
+
+				ofstream output_file(delaunay_file);
+				output_file.precision(12);
+				ofstream keyword_file;
+				int knum = 1;;
+				if (k_file)
+				{
+					keyword_file.open(key_file);
+					keyword_file << "*NODE";
+				}
+
+				output_file << c_point.size();
+				for (int j = 0; j<c_point.size(); j++)
+				{
+					output_file << endl << num++ << " " << c_point.at(j).getCoordX() << " " << c_point.at(j).getCoordY() << " " << c_point.at(j).getCoordZ();
+					keyword_file << endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
+				}
+				output_file.close();
+				if (k_file)
+				{
+					keyword_file << endl << "*END";
+					keyword_file.close();
+				}
+
+				//		c_point.clear();
+
+				ifstream data(delaunay_file);
+				const int MAXLEN = 512;
+				char line[MAXLEN];
+				data.getline(line, MAXLEN, '\n');
+				int nid;
+				double x, y, z;
+
+				for (int i = 0; i<c_point.size(); i++)
+				{
+					for (int j = i + 1; j<c_point.size(); j++)
+					{
+						if (c_point[i].getCoordX() == c_point[j].getCoordX())
+						{
+							if (c_point[i].getCoordY() == c_point[j].getCoordY())
+							{
+								if (c_point[i].getCoordZ() == c_point[j].getCoordZ())
+								{
+									c_point.erase(c_point.begin() + i);
+									i--;
+									j--;
+									break;
+								}
+							}
+						}
+					}
+				}
+				num = 0;
+				ofstream data1(delaunay_file);
+				data1.precision(12);
+				data1 << c_point.size();
+				for (int i = 0; i<c_point.size(); i++)
+				{
+					Node a = c_point.at(i);
+					data1 << endl << num++ << " " << a.getCoordX() << " " << a.getCoordY() << " " << a.getCoordZ();
+				}
+				data1.close();
+				output_file.close();
+				keyword_file.close();
+
+
+			}
+
+
+			c_point.clear();
+
+
+		}
+
+		void ProcessingFunc::write_delaunay_input_file_1(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, vector<Node*> all_bones)
+		{
+			char fname[512];
+			strcpy(fname, filename.c_str());
+			char *pch;
+			pch = strtok(fname, ".");
+			string delaunay_file = string(pch) + ".node";
+			string key_file = string(pch) + ".k";
+
+
+			int num = 0;
+			vector<Node*> c_point;
+			vector<piper::hbm::Contour*> cont_vec;
+			if (modify){
+				for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+					for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+						if (m_hbm_contours->full_body.at(i).size() == 0){
+							for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->contour_points.size(); k++){
+								c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->contour_points.at(k));
+							}
+						}
+						else{
+							for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->modified_contour_points.size(); k++){
+								c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->modified_contour_points.at(k));
+							}
+						}
+					}
+				}
+			}
+			else{
+				for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+					for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+						for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->contour_points.size(); k++){
+							c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->contour_points.at(k));
+						}
+					}
+				}
+			}
+
+			for (vector<Node*>::iterator it = all_bones.begin(); it != all_bones.end(); ++it) {
+				c_point.push_back(*it);
+			}
+
+			if (c_point.size() != 0)
+			{
+				ofstream output_file(delaunay_file);
+				output_file.precision(12);
+				ofstream keyword_file;
+				int knum = 1;;
+				if (k_file)
+				{
+					keyword_file.open(key_file);
+					keyword_file << "*NODE";
+				}
+
+				output_file << c_point.size();
+				for (int j = 0; j<c_point.size(); j++)
+				{
+					output_file << endl << num++ << " " << c_point.at(j)->getCoordX() << " " << c_point.at(j)->getCoordY() << " " << c_point.at(j)->getCoordZ();
+					keyword_file << endl << setw(8) << knum++ << setw(16) << c_point.at(j)->getCoordX() << setw(16) << c_point.at(j)->getCoordY() << setw(16) << c_point.at(j)->getCoordZ();
+				}
+				output_file.close();
+				if (k_file)
+				{
+					keyword_file << endl << "*END";
+					keyword_file.close();
+				}
+
+				//		c_point.clear();
+
+				ifstream data(delaunay_file);
+				const int MAXLEN = 512;
+				char line[MAXLEN];
+				data.getline(line, MAXLEN, '\n');
+				int nid;
+				double x, y, z;
+				/*		while (!data.eof())
+				{
+				data.getline(line, MAXLEN, '\n');
+				istringstream iss_line(line);
+				Id node_id;
+				iss_line >> node_id >> x >> y >> z;
+				Node* a = fem.get<Node>(nid);
+				point a(x, y, z, nid);
+				c_point.push_back(a);
+				}
+				data.close();
+				*/
+				for (int i = 0; i<c_point.size(); i++)
+				{
+					for (int j = i + 1; j<c_point.size(); j++)
+					{
+						if (c_point[i]->getCoordX() == c_point[j]->getCoordX())
+						{
+							if (c_point[i]->getCoordY() == c_point[j]->getCoordY())
+							{
+								if (c_point[i]->getCoordZ() == c_point[j]->getCoordZ())
+								{
+									c_point.erase(c_point.begin() + i);
+									i--;
+									j--;
+									break;
+								}
+							}
+						}
+					}
+				}
+				num = 0;
+				ofstream data1(delaunay_file);
+				data1.precision(12);
+				data1 << c_point.size();
+				for (int i = 0; i<c_point.size(); i++)
+				{
+					Node* a = c_point.at(i);
+					data1 << endl << num++ << " " << a->getCoordX() << " " << a->getCoordY() << " " << a->getCoordZ();
+				}
+				data1.close();
+
+
+			}
+
+
+		}
+
+		void ProcessingFunc::delaunayTetGen(string fileName)
+		{
+			string command("TetGen.exe ");
+			command += fileName;
+			ofstream data("Command.txt");
+			data << command << endl;
+			data.close();
+			if (system(command.c_str())){
+//				exit(EXIT_SUCCESS);
+			}
+			else{
+				exit(EXIT_FAILURE);
+			}
+		}
+
+		void ProcessingFunc::readTetNodeListFile(string node_fileName, map<Id, int>* hash_tet_node, vector<Node*>* tet_node_list){
+			const int MAXLEN = 512;
+			char line[MAXLEN];
+			ifstream node_file(node_fileName);
+			//ofstream data("tet_nodes.txt");
+			node_file.getline(line, MAXLEN, '\n');
+			int number_of_nodes;
+			istringstream iss_line(line);
+			iss_line >> number_of_nodes;
+
+			int nodeid;
+			Id newid;
+			double x, y, z;
+			vector<Node*> tnl;
+			map<Id, int> htn;
+			for (int i = 0; i<number_of_nodes; i++)
+			{
+				node_file.getline(line, MAXLEN, '\n');
+				istringstream iss_line(line);
+
+				iss_line >> nodeid >> x >> y >> z;
+				//data << node_id << "\t" << x << "\t" << y << "\t" << z << endl;
+				Node* newnode = new Node();
+				newnode->setCoord(x, y, z);
+				//newid = Node::getIdfromIdFormat(IdFormat("delaunay_mapping", nodeid));
+				//Node* newnode = new Node(newid, x, y, z);
+				tnl.push_back(newnode);
+				htn.insert((pair<Id, int>(newnode->getId(), i)));
+			}
+			*tet_node_list = tnl;
+			*hash_tet_node = htn;
+
+			node_file.close();
+			//data.close();
+		}
+
+		void ProcessingFunc::readTetListFile(string fileName, vector<tet_element>* tet_list, map<Id, int>* hash_tet, vector<Node*>* tet_node_list, map<Id, int>* hash_tet_node, int calc_volume){
+			const int MAXLEN = 512;
+			char line[MAXLEN];
+			ifstream input_file(fileName);
+			//ofstream data("volume.txt");
+			input_file.getline(line, MAXLEN, '\n');
+			int number_of_tets;
+			istringstream iss_line(line);
+			iss_line >> number_of_tets;
+			//	map<int, int> ht;
+			int tet_id, a, b, c, d;
+			vector<int> vertices;
+			//	vector<tet_element> tl;
+			for (int i = 0; i<number_of_tets; i++)
+			{
+				input_file.getline(line, MAXLEN, '\n');
+				istringstream iss_line(line);
+				iss_line >> tet_id >> a >> b >> c >> d;
+				vertices.push_back(a);
+				vertices.push_back(b);
+				vertices.push_back(c);
+				vertices.push_back(d);
+				tet_element new_tet(tet_id, vertices);
+				vertices.clear();
+				tet_list->push_back(new_tet);
+				//data << new_tet.volume << endl;
+				hash_tet->insert(pair<int, int>(tet_list->at(i).id_label, i));
+			}
+			//	*hash_tet = ht;
+			input_file.close();
+			//data.close();
+		}
+
+		SId ProcessingFunc::getLandmarks(FEModel& fem, Metadata& m_meta, string lname){
+			SId nid_content;
+			if (m_meta.hasLandmark(lname))
+			{
+				VId idgroupe = m_meta.landmark(lname).get_groupNode();
+				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+			}
+			return nid_content;
+		}
+
+		int ProcessingFunc::orientation(Node p, Node q, Node r)
+		{
+			int val = (q.getCoordY() - p.getCoordY()) * (r.getCoordX() - q.getCoordX()) -
+				(q.getCoordX() - p.getCoordX()) * (r.getCoordY() - q.getCoordY());
+
+			if (val == 0) return 0;  // colinear
+			return (val > 0) ? 1 : 2; // clock or counterclock wise
+		}
+
+
+		vector<Node> ProcessingFunc::convexHull(std::vector<Node> convnodes){
+
+			int n = convnodes.size();
+				// There must be at least 3 points
+			if (n < 3){
+				std::cout << "no of points are less than 3" << std::endl;
+				std::vector<Node> a;
+//				set<Id> null_set;
+//				null_set.insert(0);
+//				return null_set;
+				a.at(0) = convnodes.at(0);
+				return a;
+			}
+
+			// Initialize Result
+			vector<Node> hull;
+
+			// Find the leftmost point
+			int l = 0;
+			for (int i = 1; i < n; i++){
+				if (convnodes[i].getCoordX() < convnodes[l].getCoordX()){
+					l = i;
+				}
+			}
+			// Start from leftmost point, keep moving counterclockwise
+			// until reach the start point again.  This loop runs O(h)
+			// times where h is number of points in result or output.
+			int p = l, q;
+			do
+			{
+				// Add current point to result
+				hull.push_back(convnodes[p]);
+
+				// Search for a point 'q' such that orientation(p, x,
+				// q) is counterclockwise for all points 'x'. The idea
+				// is to keep track of last visited most counterclock-
+				// wise point in q. If any point 'i' is more counterclock-
+				// wise than q, then update q.
+				q = (p + 1) % n;
+				for (int i = 0; i < n; i++)
+				{
+					// If i is more counterclockwise than current q, then
+					// update q
+					if (orientation(convnodes[p], convnodes[i], convnodes[q]) == 2)
+						q = i;
+					}
+
+				// Now q is the most counterclockwise with respect to p
+				// Set p as q for next iteration, so that q is added to
+				// result 'hull'
+				p = q;
+
+				} while (p != l);  // While we don't come to first point
+
+				// Print Result
+				for (int i = 0; i < hull.size(); i++)
+					cout << "(" << hull[i].getCoordX() << ", "
+					<< hull[i].getCoordY() << ")\n";
+				return hull;
+
+		}
+
+
+		std::vector<double> ProcessingFunc::generate_abcd(Node* p1, Node* p2, Node* p3)
+		{
+			double a, b, c, d;
+			double x1 = p1->getCoordX(); double x2 = p2->getCoordX(); double x3 = p3->getCoordX();
+			double y1 = p1->getCoordY(); double y2 = p2->getCoordY(); double y3 = p3->getCoordY();
+			double z1 = p1->getCoordZ(); double z2 = p2->getCoordZ(); double z3 = p3->getCoordZ();
+
+			a = (y2 * z3 - y3 * z2) - (y1 * z3 - y3 * z1) + (y1 * z2 - y2 * z1);
+			b = -((x2 * z3 - x3 * z2) - (x1 * z3 - x3 * z1) + (x1 * z2 - x2 * z1));
+			c = (x2 * y3 - x3 * y2) - (x1 * y3 - x3 * y1) + (x1 * y2 - x2 * y1);
+			d = -(x1 * (y2 * z3 - y3 * z2) - x2 * (y1 * z3 - y3 * z1) + x3 * (y1 * z2 - y2 * z1));
+
+			std::vector<double> zk;
+			zk.push_back(a);
+			zk.push_back(b);
+			zk.push_back(c);
+			zk.push_back(d);
+
+
+			// determine display quad from 3 points
+			/*disp_p1 = p1;
+			disp_p2 = p2;
+			disp_p3 = p3;
+			disp_p4 = p3;	// for now, just display a triangle*/
+			return zk;
+		}
+
+		/**
+		* Returns the bezier control points
+		*/
+		Eigen::MatrixXd ProcessingFunc::Control_pts_bezier(std::vector<hbm::Node*> bezier_vector_pts){
+
+			Eigen::Matrix4d cubic_tangent_mat; //M
+			Eigen::Matrix4d bezier_mat;  // N 
+			Eigen::MatrixXd ip_pts(4, 3);  // P
+			Eigen::MatrixXd B(4, 3);
+			Eigen::MatrixXd A(4, 3);
+			
+			bezier_mat << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			cubic_tangent_mat << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+			double aglx, agly, aglz;
+			aglx = (269.589*269.589) + (27.377*27.377) + (280.284*280.284);
+			aglx = sqrt(aglx);
+			std::cout << aglx <<endl;
+/*			ip_pts << 289.937 - 161.449 / 3, -128.271 + 0.357 / 3, -68.875 + 34.948 / 3  // p0
+				, 423.08 + 269.589 / 3, -138.72 + 27.377 / 3, -51.689 + 280.284 / 3  //p1
+				, 161.449*4.6, -0.357*4.6, -34.948*4.6    //p'0
+				, 269.589  , 27.377  , 280.284  ;   //p'1
+				*/
+			
+			
+
+			ip_pts << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
+				, 451.62830 + 206.63 /6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
+				, 457.04715/1.5, -30.77372/1.5, -56.682649/1.5
+				, +206.63 /1.2, +15.3426 /1.2, 235.45 /1.2;
+			
+			///
+			/// Cubic tangent input Points
+			///
+/*			ip_pts << bezier_vector_pts.at(0)->getCoordX(), bezier_vector_pts.at(0)->getCoordY(), bezier_vector_pts.at(0)->getCoordZ()  // p0   1st control
+				, bezier_vector_pts.at(1)->getCoordX(), bezier_vector_pts.at(1)->getCoordY(), bezier_vector_pts.at(1)->getCoordZ()  // p1  Last Control
+				, bezier_vector_pts.at(2)->getCoordX(), bezier_vector_pts.at(2)->getCoordY(), bezier_vector_pts.at(2)->getCoordZ()  // p0u tangent at first
+				, bezier_vector_pts.at(3)->getCoordX(), bezier_vector_pts.at(3)->getCoordY(), bezier_vector_pts.at(3)->getCoordZ();  // p1u tangent at last
+	*/			
+//			A = cubic_tangent_mat*bezier_mat;   //For coefficients of the cubic equation
+
+			///
+			/// Returns a matrix of Bezier Control Points
+			///
+			Eigen::MatrixXd Bezier_points;
+			Bezier_points = bezier_mat.inverse()*cubic_tangent_mat*ip_pts;
+
+			return Bezier_points;
+
+
+
+		}
+
+
+		Eigen::MatrixXd ProcessingFunc::Control_pts_bezier1(std::vector<hbm::Node*> bezier_vector_pts){
+
+			Eigen::Matrix4d cubic_tangent_mat; //M
+			Eigen::Matrix4d bezier_mat;  // N 
+			Eigen::MatrixXd ip_pts(4, 3);  // P
+			Eigen::MatrixXd B(4, 3);
+			Eigen::MatrixXd A(4, 3);
+
+			bezier_mat << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			cubic_tangent_mat << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+
+			///
+			/// Cubic tangent input Points
+			///
+						ip_pts << bezier_vector_pts.at(0)->getCoordX(), bezier_vector_pts.at(0)->getCoordY(), bezier_vector_pts.at(0)->getCoordZ()  // p0  Femur(knee) 1st control
+			, bezier_vector_pts.at(1)->getCoordX(), bezier_vector_pts.at(1)->getCoordY(), bezier_vector_pts.at(1)->getCoordZ()  // p0 Tibia(Knee) Last Control
+			, bezier_vector_pts.at(2)->getCoordX(), bezier_vector_pts.at(2)->getCoordY(), bezier_vector_pts.at(2)->getCoordZ()  // p0 tangent at first
+			, bezier_vector_pts.at(3)->getCoordX(), bezier_vector_pts.at(3)->getCoordY(), bezier_vector_pts.at(3)->getCoordZ();  // p0 tangent at last
+			
+			//			A = cubic_tangent_mat*bezier_mat;   //For coefficients of the cubic equation
+
+			///
+			/// Returns a matrix of Bezier Control Points
+			///
+			Eigen::MatrixXd Bezier_points;
+			Bezier_points = bezier_mat.inverse()*cubic_tangent_mat*ip_pts;
+
+			return Bezier_points;
+
+
+
+		}
+
+
+		std::vector<double> ProcessingFunc::getAbcdOfContourPlane(Contour cont){
+			
+			std::vector<double> abcd;
+			vector<Node*> plane_temp;
+			cont.get_points_for_plane();
+			plane_temp = cont.plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+			abcd = generate_abcd(plane_temp.at(0), plane_temp.at(1), plane_temp.at(2));
+			return abcd;
+		}
+
+
+		double ProcessingFunc::tparam_forrepos(Eigen::MatrixXd bezier_points, std::vector<double> abcd) {
+
+			double aod, bod, cod;
+			aod = abcd.at(0) / abcd.at(3);
+			bod = abcd.at(1) / abcd.at(3);
+			cod = abcd.at(2) / abcd.at(3);
+
+			Eigen::Matrix4d bezier_mat;
+			bezier_mat << -1, 3, -3, 1  //N
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			Eigen::MatrixXd Bx(4, 1);
+			Eigen::MatrixXd By(4, 1);
+			Eigen::MatrixXd Bz(4, 1);
+
+			Bx << bezier_points(0, 0)
+				, bezier_points(1, 0)
+				, bezier_points(2, 0)
+				, bezier_points(3, 0);
+
+			By << bezier_points(0, 1)
+				, bezier_points(1, 1)
+				, bezier_points(2, 1)
+				, bezier_points(3, 1);
+
+			Bz << bezier_points(0, 2)
+				, bezier_points(1, 2)
+				, bezier_points(2, 2)
+				, bezier_points(3, 2);
+
+			Eigen::MatrixXd Ax, Ay, Az;
+
+			Ax = abcd.at(0)*bezier_mat*Bx;
+			Ay = abcd.at(1)*bezier_mat*By;
+			Az = abcd.at(2)*bezier_mat*Bz;
+
+			double u3, u2, u1, u0;
+
+			u3 = Ax(0, 0) + Ay(0, 0) + Az(0, 0);
+			u2 = Ax(1, 0) + Ay(1, 0) + Az(1, 0);
+			u1 = Ax(2, 0) + Ay(2, 0) + Az(2, 0);
+			u0 = Ax(3, 0) + Ay(3, 0) + Az(3, 0);
+
+			u0 = u0 + abcd.at(3);
+
+			int result;
+			double x11 = u2 / u3;
+			double x22 = u1 / u3;
+			double x33 = u0 / u3;
+			double q[3];
+
+			result = SolveP3(q, x11, x22, x33);
+			std::cout << "q0" << q[0] << "   q1" << q[1] << "   q2"  << q[2] << endl;
+/*			if (result == 1 && q[0] <= 1 && q[0] >= 0){
+				std::cout << q[0] << "q0 " << std::endl;
+				return q[0];
+			}
+			else if(result == 3){
+				if (q[0] <= 1 && q[0] >= 0){
+					return q[0];
+				}
+				else if (q[1] <= 1 && q[1] >= 0){
+					return q[1];
+				}
+				else if (q[2] <= 1 && q[2] >= 0){
+					return q[2];
+				}
+				else{
+					return q[0];
+				}
+			}
+			else{
+				return 50;
+			}
+			std::cout << q[0] << endl;
+			if (result == 1){
+				if (q[0] <= 1 && q[0] >= 0){
+					return q[0];
+				}
+			}
+			
+
+		}
+		*/
+
+			if (result == 1){
+					std::cout << q[0] << "q0 " << std::endl;
+			}
+			else if (result == 3){
+				if (q[0] <= 1 && q[0] >= 0){
+					return q[0];
+				}
+				else if (q[1] <= 1 && q[1] >= 0){
+					return q[1];
+				}
+				else if (q[2] <= 1 && q[2] >= 0){
+					return q[2];
+				}
+				else{
+					return q[0];
+				}
+			}
+			else{
+				if (q[0] <= 1 && q[0] >= 0){
+					return q[0];
+				}
+				else if (q[1] <= 1 && q[1] >= 0){
+					return q[1];
+				}
+				else{
+					return q[0];
+				}
+			}
+			std::cout << q[0] << endl;
+			if (result == 1){
+				if (q[0] <= 1 && q[0] >= 0){
+					return q[0];
+				}
+			}
+
+
+		}
+
+
+		double ProcessingFunc::tvalforflexaxis(hbm::Metadata& meta){
+			int size_jointcont = meta.m_hbm_contours.joint_contours.size();
+			for (int j = 0; j < size_jointcont; j++){
+
+			}
+			double x;
+			return x;
+		}
+
+		double ProcessingFunc::shortest_distance(double u, Eigen::MatrixXd P, std::vector<double> p0){
+
+
+			Eigen::MatrixXd U(4, 1);
+			Eigen::Matrix4d M;
+			Eigen::Matrix4d N;
+			Eigen::MatrixXd A(4, 3);  //coefficients of spline equation
+			Eigen::MatrixXd B(4, 3);  // cubic bezier matrix points
+			Eigen::MatrixXd Bx(4, 1);  // bezier x
+			Eigen::MatrixXd By(4, 1);  // bezier y
+			Eigen::MatrixXd Bz(4, 1);  // bezier z
+			Eigen::VectorXd fx1(1);
+			Eigen::VectorXd fy1(1);
+			Eigen::VectorXd fz1(1);
+
+			N << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			M << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+			U << u*u*u, u*u, u, 1;
+
+/*			P << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
+				, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
+				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
+				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
+				*/
+
+			A = M*P;
+
+			B = N.inverse()*M*P;
+
+			Bx << B(0, 0)
+				, B(1, 0)
+				, B(2, 0)
+				, B(3, 0);
+
+			By << B(0, 1)
+				, B(1, 1)
+				, B(2, 1)
+				, B(3, 1);
+
+			Bz << B(0, 2)
+				, B(1, 2)
+				, B(2, 2)
+				, B(3, 2);
+
+			fx1 = U*N*Bx;
+			fy1 = U*N*By;
+			fz1 = U*N*Bz;
+			double fx, fy, fz;
+			fx = fx1.sum();
+			fy = fy1.sum();
+			fz = fz1.sum();
+
+			double p0x, p0y, p0z, dist;
+
+			
+			p0x = p0.at(0);
+			p0y = p0.at(1);
+			p0z = p0.at(2);
+			//
+//			dist = (p0x - fx)*(p0x - fx) + (p0y - fy)*(p0y - fy) + (p0z - fz)*(p0z - fz);
+			dist = (p0x - fx)*(p0x - fx) + (p0y - fy)*(p0y - fy) + (p0z - fz)*(p0z - fz);
+			dist = sqrt(dist);
+
+			return dist;
+
+		}
+
+		Eigen::MatrixXd ProcessingFunc::bezierMat(Eigen::MatrixXd splineMat){
+
+			Eigen::Matrix4d M; /// Cubic Tangent Matrix
+			Eigen::Matrix4d N;  /// Bezier Matrix 
+			Eigen::MatrixXd ip_pts(4, 3);
+			ip_pts = splineMat;  // P
+			Eigen::MatrixXd B(4, 3);
+			Eigen::MatrixXd A(4, 3);
+
+			N << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			M << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+			Eigen::MatrixXd Bezier_points;
+			Bezier_points = N.inverse()*M*ip_pts;
+
+			return Bezier_points;
+
+		}
+
+		double ProcessingFunc::uOfContour(Eigen::MatrixXd bezier_points, std::vector<double> abcd) {
+
+			double aod, bod, cod;
+			aod = abcd.at(0) / abcd.at(3);
+			bod = abcd.at(1) / abcd.at(3);
+			cod = abcd.at(2) / abcd.at(3);
+
+			Eigen::Matrix4d N; // Bezier Matrix
+			N << -1, 3, -3, 1  //N
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			Eigen::MatrixXd Bx(4, 1);
+			Eigen::MatrixXd By(4, 1);
+			Eigen::MatrixXd Bz(4, 1);
+
+			Bx << bezier_points(0, 0)
+				, bezier_points(1, 0)
+				, bezier_points(2, 0)
+				, bezier_points(3, 0);
+
+			By << bezier_points(0, 1)
+				, bezier_points(1, 1)
+				, bezier_points(2, 1)
+				, bezier_points(3, 1);
+
+			Bz << bezier_points(0, 2)
+				, bezier_points(1, 2)
+				, bezier_points(2, 2)
+				, bezier_points(3, 2);
+
+			Eigen::MatrixXd Ax, Ay, Az;
+
+			Ax = abcd.at(0)*N*Bx;
+			Ay = abcd.at(1)*N*By;
+			Az = abcd.at(2)*N*Bz;
+
+			double u3, u2, u1, u0;
+
+			u3 = Ax(0, 0) + Ay(0, 0) + Az(0, 0);
+			u2 = Ax(1, 0) + Ay(1, 0) + Az(1, 0);
+			u1 = Ax(2, 0) + Ay(2, 0) + Az(2, 0);
+			u0 = Ax(3, 0) + Ay(3, 0) + Az(3, 0);
+
+			u0 = u0 + abcd.at(3);
+
+			int result;
+			double x11 = u2 / u3;
+			double x22 = u1 / u3;
+			double x33 = u0 / u3;
+			double q[3];
+
+			result = SolveP3(q, x11, x22, x33);
+			std::cout << "q0" << q[0] << "   q1" << q[1] << "   q2" << q[2] << endl;
+			/*			if (result == 1 && q[0] <= 1 && q[0] >= 0){
+			std::cout << q[0] << "q0 " << std::endl;
+			return q[0];
+			}
+			else if(result == 3){
+			if (q[0] <= 1 && q[0] >= 0){
+			return q[0];
+			}
+			else if (q[1] <= 1 && q[1] >= 0){
+			return q[1];
+			}
+			else if (q[2] <= 1 && q[2] >= 0){
+			return q[2];
+			}
+			else{
+			return q[0];
+			}
+			}
+			else{
+			return 50;
+			}
+			std::cout << q[0] << endl;
+			if (result == 1){
+			if (q[0] <= 1 && q[0] >= 0){
+			return q[0];
+			}
+			}
+
+
+			}
+			*/
+
+			if (result == 1){
+				return q[0];
+				std::cout << q[0] << "q0 " << std::endl;
+			}
+			else if (result == 3){
+				if (q[0] <= 1 && q[0] >= 0){
+					std::cout << q[0] << "q0 " << std::endl;
+					return q[0];
+				}
+				else if (q[1] <= 1 && q[1] >= 0){
+					std::cout << q[1] << "q1 " << std::endl;
+					return q[1];
+				}
+				else if (q[2] <= 1 && q[2] >= 0){
+					std::cout << q[2] << "q2 " << std::endl;
+					return q[2];
+				}
+				else{
+					std::cout << q[0] << "q0 " << std::endl;
+					return q[0];
+				}
+			}
+			else{
+				if (q[0] <= 1 && q[0] >= 0){
+					std::cout << q[0] << "q0 " << std::endl;
+					return q[0];
+				}
+				else if (q[1] <= 1 && q[1] >= 0){
+					std::cout << q[1] << "q1 " << std::endl;
+					return q[1];
+				}
+				else{
+					return q[0];
+				}
+			}
+
+
+		}
+
+	
+	}
+}

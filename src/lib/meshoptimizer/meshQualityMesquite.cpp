@@ -115,14 +115,14 @@ namespace piper {
                 }
                 for (int i = 0; i < m_mesh->getNumberElements(); ++i) {
                     if (m_fem->isFEmodel()) {
-                        std::string key, idstr;
-                        hbm::Id idfe;
-                        m_fem->getInfoId<hbm::Element3D>(eid.at(i), key, idfe, idstr);
+                        std::string key;
+                        hbm::IdKey idfe;
+                        m_fem->getInfoId<hbm::Element3D>(eid.at(i), key, idfe);
                         file << "3D ; " << eid[i] << "," << key << ",";
-                        if (idstr == "none")
-                            file << idfe << ",";
+                        if (idfe.idstr == "")
+                            file << idfe.id << ",";
                         else
-                            file << idstr << ",";
+                            file << idfe.idstr << ",";
                     }
                     for (int n = 0; n < values.size(); ++n) {
                         if (n == values.size() - 1)
