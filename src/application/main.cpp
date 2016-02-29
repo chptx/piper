@@ -90,6 +90,17 @@ int main(int argc, char *argv[])
 
     QObject::connect(&app, &QCoreApplication::aboutToQuit, applicationCleanUp);
 
+    // command line arguments
+    QCommandLineParser argumentParser;
+    argumentParser.setApplicationDescription("Piper application");
+    argumentParser.addHelpOption();
+    argumentParser.addVersionOption();
+    QCommandLineOption batchOption(QStringList() << "batch" << "b",
+                                   QCoreApplication::translate("main", "Start in batch mode."));
+    argumentParser.addOption(batchOption);
+    argumentParser.addPositionalArgument("file", "Optionnal project file (.ppj) | In batch mode mandatory python script (.py).","[path]");
+    argumentParser.process(app);
+
     // anatomyDB initialization
     anatomydb::init();
 
@@ -104,17 +115,6 @@ int main(int argc, char *argv[])
             "locale.setlocale(locale.LC_ALL, 'C')\n"
             "print 'Python initialised'";
     PyRun_SimpleString(pythonInit.toUtf8());
-
-    QCommandLineParser argumentParser;
-    argumentParser.setApplicationDescription("Piper application");
-    argumentParser.addHelpOption();
-    argumentParser.addVersionOption();
-    QCommandLineOption batchOption(QStringList() << "batch" << "b",
-                                   QCoreApplication::translate("main", "Start in batch mode."));
-    argumentParser.addOption(batchOption);
-    argumentParser.addPositionalArgument("file", "Optionnal project file (.ppj) | In batch mode mandatory python script (.py).","[path]");
-
-    argumentParser.process(app);
 
     // Sofa ressources configuration
 #ifdef WIN32
