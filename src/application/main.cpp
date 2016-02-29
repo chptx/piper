@@ -20,6 +20,7 @@
 #include <sofa/helper/Utils.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/PluginManager.h>
+#include <sofa/helper/logging/MessageDispatcher.h>
 #include <sofa/simulation/graph/init.h>
 #include <sofa/simulation/graph/DAGSimulation.h>
 #include <SofaComponentCommon/initComponentCommon.h>
@@ -124,6 +125,7 @@ int main(int argc, char *argv[])
         sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()+"/../lib"); // SofaPiper plugin compiled with piper
 #endif
         sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
+    sofa::helper::logging::MessageDispatcher::clearHandlers();
 
     if (argumentParser.isSet(batchOption)) {
         /*
