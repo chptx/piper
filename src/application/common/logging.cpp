@@ -57,6 +57,11 @@ void LoggingParameter::addMessageHandler(QtMessageHandler handler)
     m_messageHandlers.append(handler);
 }
 
+void LoggingParameter::removeMessageHandler(QtMessageHandler handler)
+{
+    m_messageHandlers.removeOne(handler);
+}
+
 void LoggingParameter::clearMessageHandler()
 {
     m_messageHandlers.clear();

@@ -233,7 +233,7 @@ int main(int argc, char *argv[])
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
         // once the gui is loaded, messages can be sent to the log panel
-        LoggingParameter::instance().clearMessageHandler();
+        LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
         LoggingParameter::instance().addMessageHandler(piper::logPanelMessageHandler);
         pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
 

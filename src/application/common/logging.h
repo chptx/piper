@@ -35,6 +35,7 @@ public:
     bool isVerbose() const {return m_verbose;}
 
     void addMessageHandler(QtMessageHandler handler);
+    void removeMessageHandler(QtMessageHandler handler);
     void clearMessageHandler();
 
 private:
