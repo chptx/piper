@@ -101,6 +101,9 @@ int main(int argc, char *argv[])
     argumentParser.addPositionalArgument("file", "Optionnal project file (.ppj) | In batch mode mandatory python script (.py).","[path]");
     argumentParser.process(app);
 
+    // log initialization, until the gui is initialized, messages go to the console
+    qInstallMessageHandler(piper::batchAppMessageHandler);
+
     // anatomyDB initialization
     anatomydb::init();
 
@@ -135,9 +138,6 @@ int main(int argc, char *argv[])
             argumentParser.showHelp(-1);
         }
 
-        // log initialization
-        qInstallMessageHandler(piper::batchAppMessageHandler);
-
         // Sofa initialization
         sofa::simulation::graph::init();
         sofa::component::initComponentBase();
@@ -170,9 +170,6 @@ int main(int argc, char *argv[])
         /*
          * interactive mode
          */
-
-        // log initialization
-        qInstallMessageHandler(piper::guiAppMessageHandler);
 
         // sofa initialization
         sofaPiper::setProject(Context::instance().project());
@@ -227,9 +224,12 @@ int main(int argc, char *argv[])
 		engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
 
+        engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+
+        // once the gui is loaded, messages can be sent to the log panel
+        qInstallMessageHandler(piper::guiAppMessageHandler);
         pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
 
-        engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
         VtkDisplay::qmlRootObjectPtr = engine.rootObjects().first(); // TODO find a better way to share the engine
 
         if (!argumentParser.positionalArguments().empty())
