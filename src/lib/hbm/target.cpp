@@ -333,7 +333,7 @@ void TargetList::clear()
     scalingparameter.clear();
 }
 
-size_t TargetList::size()
+size_t TargetList::size() const
 {
     return anthropometricLength.size() +
             fixedBone.size() +
