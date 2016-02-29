@@ -156,7 +156,7 @@ signals:
 
 private:
 //    FRIEND_TEST(common_test, read);
-    friend void piper::guiAppMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
+    friend void piper::logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
     // singleton design pattern
     Context();
     Context(Context const&) { }

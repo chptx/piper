@@ -30,7 +30,7 @@ QDebug operator<<(QDebug debug, std::string const& str)
     return debug;
 }
 
-void guiAppMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
     static QTextStream stream(&Context::instance().m_logMessage, QIODevice::Append);
     switch (type) {
@@ -51,7 +51,7 @@ void guiAppMessageHandler(QtMsgType type, const QMessageLogContext &context, con
     Context::instance().logMessageChanged();
 }
 
-void batchAppMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
 
     static QTextStream qStdout(stdout);

@@ -16,8 +16,8 @@ QDebug pError();
 
 QDebug operator<<(QDebug debug, std::string const& str);
 
-void guiAppMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
-void batchAppMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
+void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
+void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
 }
 

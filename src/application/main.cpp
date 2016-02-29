@@ -9,7 +9,9 @@
 //#endif
 
 #include <cstdio>
+#include <cstdlib>
 
+#include <QtDebug>
 #include <QString>
 #include <QApplication>
 #include <QCommandLineParser>
@@ -102,7 +104,7 @@ int main(int argc, char *argv[])
     argumentParser.process(app);
 
     // log initialization, until the gui is initialized, messages go to the console
-    qInstallMessageHandler(piper::batchAppMessageHandler);
+    qInstallMessageHandler(piper::consoleMessageHandler);
 
     // anatomyDB initialization
     anatomydb::init();
@@ -115,9 +117,9 @@ int main(int argc, char *argv[])
             "import sys\n"
             "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python2.7/site-packages')\n"
             "import locale\n"
-            "locale.setlocale(locale.LC_ALL, 'C')\n"
-            "print 'Python initialised'";
+            "locale.setlocale(locale.LC_ALL, 'C')\n";
     PyRun_SimpleString(pythonInit.toUtf8());
+    qDebug() << "Python initialised";
 
     // Sofa ressources configuration
 #ifdef WIN32
@@ -164,7 +166,7 @@ int main(int argc, char *argv[])
         sofa::simulation::setSimulation(nullptr);
         sofa::simulation::graph::cleanup();
 
-        exit(errorCode);
+        std::exit(errorCode);
     }
     else {
         /*
@@ -227,7 +229,7 @@ int main(int argc, char *argv[])
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
         // once the gui is loaded, messages can be sent to the log panel
-        qInstallMessageHandler(piper::guiAppMessageHandler);
+        qInstallMessageHandler(piper::logPanelMessageHandler);
         pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
 
         VtkDisplay::qmlRootObjectPtr = engine.rootObjects().first(); // TODO find a better way to share the engine
