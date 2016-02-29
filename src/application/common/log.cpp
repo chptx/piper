@@ -30,11 +30,28 @@ QDebug operator<<(QDebug debug, std::string const& str)
     return debug;
 }
 
+/*
+ * class LoggingParameter
+ */
+LoggingParameter::LoggingParameter()
+    : m_verbose(false)
+{ }
+
+LoggingParameter& LoggingParameter::instance() {
+    static LoggingParameter logParam;
+    return logParam;
+}
+
+/*
+ * message handlers
+ */
+
 void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
     static QTextStream stream(&Context::instance().m_logMessage, QIODevice::Append);
     switch (type) {
     case QtDebugMsg:
+        if (!LoggingParameter::instance().isVerbose()) return;
         stream << DEBUG << msg << endl;
         break;
     case QtInfoMsg:
@@ -63,6 +80,7 @@ void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, co
     static QTextStream messageFormater(&formatedMessage, QIODevice::Append);
     switch (type) {
     case QtDebugMsg:
+        if (!LoggingParameter::instance().isVerbose()) return;
         formatedMessage.clear();
         messageFormater << DEBUG << msg;
         document.setHtml(formatedMessage);

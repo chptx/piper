@@ -22,6 +22,25 @@ QDebug pError();
 /// Make QDebug knows about std::string we are using extensively
 QDebug operator<<(QDebug debug, std::string const& str);
 
+/** The unique instance of this class is used to control the logging system behavior.
+ */
+class LoggingParameter {
+public:
+    /// @return the unique logging parameters
+    static LoggingParameter& instance();
+
+    /// if \param verbose is true, the debug messages are displayed, else they are ignored.
+    void setVerbose(bool verbose=true) {m_verbose=verbose;}
+    bool isVerbose() const {return m_verbose;}
+
+private:
+    // singleton design pattern
+    LoggingParameter();
+    LoggingParameter(LoggingParameter const&) { }
+
+    bool m_verbose;
+};
+
 void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
