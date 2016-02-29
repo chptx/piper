@@ -33,13 +33,33 @@ QDebug operator<<(QDebug debug, std::string const& str)
 /*
  * class LoggingParameter
  */
+
+// mesage handler to dispatch messages to registered message handlers
+void piperMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+    for(QtMessageHandler handler: LoggingParameter::instance().m_messageHandlers)
+        handler(type, context, msg);
+}
+
 LoggingParameter::LoggingParameter()
     : m_verbose(false)
-{ }
+{
+    qInstallMessageHandler(piper::piperMessageHandler);
+}
 
 LoggingParameter& LoggingParameter::instance() {
     static LoggingParameter logParam;
     return logParam;
+}
+
+void LoggingParameter::addMessageHandler(QtMessageHandler handler)
+{
+    m_messageHandlers.append(handler);
+}
+
+void LoggingParameter::clearMessageHandler()
+{
+    m_messageHandlers.clear();
 }
 
 /*

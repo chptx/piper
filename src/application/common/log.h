@@ -4,6 +4,7 @@
 #include <string>
 
 #include <QString>
+#include <QList>
 #include <QtDebug>
 
 #include "common/message.h"
@@ -33,12 +34,17 @@ public:
     void setVerbose(bool verbose=true) {m_verbose=verbose;}
     bool isVerbose() const {return m_verbose;}
 
+    void addMessageHandler(QtMessageHandler handler);
+    void clearMessageHandler();
+
 private:
+    friend void piperMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
     // singleton design pattern
     LoggingParameter();
     LoggingParameter(LoggingParameter const&) { }
 
     bool m_verbose;
+    QList<QtMessageHandler> m_messageHandlers;
 };
 
 void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);

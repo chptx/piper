@@ -108,7 +108,7 @@ int main(int argc, char *argv[])
 
     // log initialization, until the gui is initialized, messages go to the console
     LoggingParameter::instance().setVerbose(argumentParser.isSet(verboseOption));
-    qInstallMessageHandler(piper::consoleMessageHandler);
+    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
 
     // anatomyDB initialization
     anatomydb::init();
@@ -233,7 +233,8 @@ int main(int argc, char *argv[])
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
         // once the gui is loaded, messages can be sent to the log panel
-        qInstallMessageHandler(piper::logPanelMessageHandler);
+        LoggingParameter::instance().clearMessageHandler();
+        LoggingParameter::instance().addMessageHandler(piper::logPanelMessageHandler);
         pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
 
         VtkDisplay::qmlRootObjectPtr = engine.rootObjects().first(); // TODO find a better way to share the engine
