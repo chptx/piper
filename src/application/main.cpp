@@ -101,9 +101,13 @@ int main(int argc, char *argv[])
                                    QCoreApplication::translate("main", "Start in batch mode."));
     argumentParser.addOption(batchOption);
     argumentParser.addPositionalArgument("file", "Optionnal project file (.ppj) | In batch mode mandatory python script (.py).","[path]");
+    QCommandLineOption verboseOption(QStringList() << "verbose" << "V",
+                                     "Make the application more verbose");
+    argumentParser.addOption(verboseOption);
     argumentParser.process(app);
 
     // log initialization, until the gui is initialized, messages go to the console
+    LoggingParameter::instance().setVerbose(argumentParser.isSet(verboseOption));
     qInstallMessageHandler(piper::consoleMessageHandler);
 
     // anatomyDB initialization
