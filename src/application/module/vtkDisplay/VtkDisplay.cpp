@@ -434,6 +434,17 @@ namespace piper {
 		initialize();
 	}
 
+
+	   /// <summary>
+	/// Explicitly starts rendering loop. Assumes QT is not used to control the rendering loop
+	/// </summary>
+	void VtkDisplay::render()
+	{
+		rw->SetSize(800, 800);
+		rw->GetInteractor()->Start();
+
+	}
+
 	//#define AREA_PICKING 1
 #ifdef AREA_PICKING
 			vtkSmartPointer<InteractorStyle> style;
@@ -561,6 +572,7 @@ namespace piper {
 	void VtkDisplay::SetObjectColor(std::string name, float r, float g, float b, float alpha)
 	{
 		if (actors.find(name) != actors.end()) // if there is such object
+		{
 			actors[name]->GetProperty()->SetDiffuseColor(r, g, b);
 			actors[name]->GetProperty()->SetOpacity(alpha);
 		}
