@@ -151,6 +151,8 @@ int main(int argc, char *argv[])
         sofa::helper::system::PluginManager::getInstance().loadPlugin("SofaPython");
         sofa::helper::system::PluginManager::getInstance().init();
 
+        pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
+
         QString scriptFile = argumentParser.positionalArguments().first();
         // set current application directory to the path containing the script
         // this is what the user expects, in the script path to external files are given relative to the script location
@@ -225,7 +227,7 @@ int main(int argc, char *argv[])
 		engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
 
-        Context::log() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started" << lendl;
+        pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
         VtkDisplay::qmlRootObjectPtr = engine.rootObjects().first(); // TODO find a better way to share the engine
