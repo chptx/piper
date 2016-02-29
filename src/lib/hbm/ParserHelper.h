@@ -121,8 +121,15 @@ namespace piper {
                 std::vector<std::size_t> vstart;
                 std::vector<bool> isParsed;
             public:
-                ParseParam() : m_offset(0), m_length(0), m_sep("none"), m_repeat(0), m_offrepeat(0), m_default(""), hasDefault(true) {
-                }
+                ParseParam();
+                ParseParam(unsigned int offset,
+                    int length,
+                    std::string sep,
+                    unsigned int repeat,
+                    unsigned int offrepeat,
+                    std::string default,
+                    bool hasDefault);
+
                 unsigned int m_offset;
                 int m_length;
                 std::string m_sep;
@@ -132,7 +139,6 @@ namespace piper {
                 bool hasDefault;
 
                 const std::vector<std::size_t>& getStartPos() const { return vstart; }
-                const std::vector<bool>& getTokenParsed() const { return isParsed; }
 
                 void compute_token_off() {
                     unsigned int n = 0;

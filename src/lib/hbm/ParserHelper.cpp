@@ -10,6 +10,31 @@ namespace piper {
 	namespace hbm {
 		namespace parser {
 
+
+            ParseParam::ParseParam()
+                : m_offset(0)
+                , m_length(0)
+                , m_sep("none")
+                , m_repeat(0)
+                , m_offrepeat(0)
+                , m_default("")
+                , hasDefault(true) {}
+
+            ParseParam::ParseParam(unsigned int offset,
+                int length,
+                std::string sep,
+                unsigned int repeat,
+                unsigned int offrepeat,
+                std::string default,
+                bool hasDefault)
+                : m_offset(offset)
+                , m_length(length)
+                , m_sep(sep)
+                , m_repeat(repeat)
+                , m_offrepeat(offrepeat)
+                , m_default(default)
+                , hasDefault(hasDefault) {}
+
             //void substrString(char* ret, const char *str, const size_t& lengthstr, const std::size_t& start, const std::size_t& length) {
             //    (start + length) - lengthstr
             //    if ((start + length) < lengthstr)

@@ -323,7 +323,106 @@ namespace piper {
 			}
 
 
-			bool parse::parseXml(  tinyxml2::XMLElement* element, ParserContext* p) {
+            bool parseRule::parseXml(tinyxml2::XMLElement* element, ParserContext* p) {
+                element = element->FirstChildElement("parse");
+                while (element != nullptr) {
+                    std::string varnam = element->FirstChildElement("variableAssign")->Attribute("name");
+                    Type type = getTypefromStr(element->Attribute("format"));
+
+                    switch (type) {
+                    case Type::UIpos: {
+                        m_var[varnam] = new Var<unsigned int>(type);
+                        break;
+                    }
+                    case Type::UI: {
+                        m_var[varnam] = new Var<unsigned int>(type);
+                        break;
+                    }
+                    case Type::F: {
+                        m_var[varnam] = new Var<double>(type);
+                        break;
+                    }
+                    case Type::C: {
+                        m_var[varnam] = new Var<string>(type);
+                        break;
+                    }
+                    }
+                    unsigned int length = element->IntAttribute("length");
+                    unsigned int offset = element->IntAttribute("offset");
+                    unsigned int repeat = element->IntAttribute("repeat");
+                    std::string sep("none");
+                    if (element->Attribute("separator")) {
+                        sep = element->Attribute("separator");
+                        if (sep == "ws")
+                            sep = ' ';
+                    }
+                    if ((sep == "none") && (p->m_format.separator != "none"))
+                        sep = p->m_format.separator;
+
+                    unsigned int offrepeat;
+                    if (element->Attribute("offsetrepeat"))
+                        offrepeat = element->IntAttribute("offsetrepeat");
+                    else {
+                        if (length != 0)
+                            offrepeat = 0;
+                        else
+                            offrepeat = 1;
+                    }
+                    std::string default("");
+                    bool hasDefault = false;
+                    if (element->Attribute("default")) {
+                        default = element->Attribute("default");
+                        hasDefault = true;
+                    }
+                    m_paramparse[varnam] = ParseParam(offset,
+                        length, sep, repeat, offrepeat, default, hasDefault);
+                    //
+                    element = element->NextSiblingElement("parse");
+                }
+                // now compute catchparameter for this line parse rules
+                generateCatchParam();
+                return true;
+            }
+
+            void parseRule::generateCatchParam() {
+                for (auto it = m_paramparse.begin(); it != m_paramparse.end(); ++it) {
+                    unsigned int n = 0;
+                    std::stringstream os;
+                    while (n < it->second.m_repeat) {
+                        unsigned int start;
+                        if (it->second.m_length != 0)
+                            start = it->second.m_offset + n * (it->second.m_length + it->second.m_offrepeat);
+                        else
+                            start = it->second.m_offset + n * it->second.m_offrepeat;
+                        catchParam cur = catchParam(it->first, start, it->second.m_length);
+                        catchParamCont::const_iterator itt = std::lower_bound(m_catchparam.begin(), m_catchparam.end(),
+                            start, OrdercatchParamCont());
+                        if (itt != m_catchparam.end() && itt->start == start)
+                        {
+                            std::stringstream str;
+                            str << "Variables: Conflict between parse parameter for " << itt->varname << " and " << it->first << std::endl;
+                            throw std::runtime_error(str.str().c_str());
+                            return;
+                        }
+                        else m_catchparam.insert(itt, cur);
+                        n++;
+                    }
+                }
+            }
+
+            Type parseRule::getTypefromStr(const string& typestr) {
+                if (typestr == "UIpos")
+                    return Type::UIpos;
+                if (typestr == "UI")
+                    return Type::UI;
+                if (typestr == "F")
+                    return Type::F;
+                if (typestr == "C")
+                    return Type::C;
+                return Type::UNDEF;
+            }
+
+            bool parse::parseXml(tinyxml2::XMLElement* element, ParserContext* p) {
 				m_type = getTypefromStr(element->Attribute("format"));
 				param.m_length = element->IntAttribute("length");
 				param.m_offset = element->IntAttribute("offset");

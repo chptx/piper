@@ -24,6 +24,27 @@
 		</elementOrdering>	
 	</meshComponent>
 
+
+	<rule keyword="*NODE"> 
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UI" length="8" offset="0" repeat="1" separator="none"><variableAssign name="NodeId"/></parse> 
+					<parse format="F" length="16" repeat="3" offset="8" separator="none"><variableAssign name="coord"/></parse>
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>
+		<objectNode>
+			<setId><variable name="NodeId"/></setId>
+			<setCoord><variable name="coord"/></setCoord>
+		</objectNode>
+	</rule>
 	
 	<rule keyword="*PART"> 
 		<nextLine/>
@@ -70,27 +91,7 @@
 			<setFile><variable name="HBMfile"/></setFile>
 		</objectModelFile>
 	</rule>
-	
-	<rule keyword="*NODE"> 
-		<nextLine/>
-		<doWhile>
-			<condition>
-				<notfind value="*"><curLine/></notfind>
-			</condition>
-			<body>
-				<parseRule>	
-					<curLine/>		
-					<parse format="UI" length="8" offset="0" repeat="1" separator="none"><variableAssign name="NodeId"/></parse> 
-					<parse format="F" length="16" repeat="3" offset="8" separator="none"><variableAssign name="coord"/></parse>
-				</parseRule>
-				<nextLine/>
-			</body>
-		</doWhile>
-		<objectNode>
-			<setId><variable name="NodeId"/></setId>
-			<setCoord><variable name="coord"/></setCoord>
-		</objectNode>
-	</rule>
+
 
 	<rule keyword="*ELEMENT_SOLID"> 
 		<nextLine/>

@@ -26,6 +26,26 @@
 	</meshComponent>
 
 
+	<rule keyword="*NODE"> 
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UI" length="0" offset="0" repeat="1" separator="none"><variableAssign name="NodeId"/></parse> 
+					<parse format="F" length="0" repeat="3" offset="1" separator="none"><variableAssign name="coord"/></parse>
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>
+		<objectNode>
+			<setId><variable name="NodeId"/></setId>
+			<setCoord><variable name="coord"/></setCoord>
+		</objectNode>
+	</rule>
 	
 	<rule keyword="*PART"> 
 		<nextLine/>
@@ -61,26 +81,6 @@
 		</objectModelFile>
 	</rule>
 
-	<rule keyword="*NODE"> 
-		<nextLine/>
-		<doWhile>
-			<condition>
-				<notfind value="*"><curLine/></notfind>
-			</condition>
-			<body>
-				<parseRule>	
-					<curLine/>		
-					<parse format="UI" length="0" offset="0" repeat="1" separator="none"><variableAssign name="NodeId"/></parse> 
-					<parse format="F" length="0" repeat="3" offset="1" separator="none"><variableAssign name="coord"/></parse>
-				</parseRule>
-				<nextLine/>
-			</body>
-		</doWhile>
-		<objectNode>
-			<setId><variable name="NodeId"/></setId>
-			<setCoord><variable name="coord"/></setCoord>
-		</objectNode>
-	</rule>
 
 	<rule keyword="*ELEMENT_SOLID"> 
 		<nextLine/>
