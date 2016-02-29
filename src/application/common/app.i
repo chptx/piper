@@ -20,8 +20,7 @@
 #include "helper.h"
 #include "ModuleParameter.h"
 #include "Project.h"
-#include "Context.h"
-
+#include "log.h"
 
 #include "batch_sofaPositioning.h"
 %}
@@ -74,39 +73,31 @@ void physPosiDeform(piper::Project & model, piper::hbm::TargetList const& target
 
 %inline
 %{
-// specific wrapping for logging functions as c++ stream cannot be wrapped as-is
+// specific wrapping for logging functions as QDebug stream cannot be wrapped as-is
 
-    void log(std::string const& message) {
-        piper::Context::log() << QString::fromStdString(message) << piper::lendl;
-    }
-    void logSuccess(std::string const& message) {
-        piper::Context::log() << piper::SUCCESS;
-        log(message);
+    void logDebug(std::string const& message) {
+        qDebug() << QString::fromStdString(message);
     }
     void logInfo(std::string const& message) {
-        piper::Context::log() << piper::INFO;
-        log(message);
-    }
-    void logStart(std::string const& message) {
-        piper::Context::log() << piper::START;
-        log(message);
-    }
-    void logDone(std::string const& message="") {
-        piper::Context::log() << piper::DONE;
-        log(message);
+        piper::pInfo() << piper::INFO << QString::fromStdString(message);
     }
     void logWarning(std::string const& message) {
-        piper::Context::log() << piper::WARNING;
-        log(message);
+        piper::pWarning() << QString::fromStdString(message);
     }
     void logError(std::string const& message) {
-        piper::Context::log() << piper::ERRORMSG;
-        log(message);
+        piper::pError() << QString::fromStdString(message);
     }
-    void logFailed(std::string const& message) {
-        piper::Context::log() << piper::FAILEDMSG;
-        log(message);
+
+    void logSuccess(std::string const& message) {
+        piper::pInfo() << piper::SUCCESS << QString::fromStdString(message);
     }
+    void logStart(std::string const& message) {
+        piper::pInfo() << piper::START << QString::fromStdString(message);
+    }
+    void logDone(std::string const& message="") {
+        piper::pInfo() << piper::DONE << QString::fromStdString(message);
+    }
+
 
 %}
 

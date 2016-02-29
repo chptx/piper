@@ -23,6 +23,7 @@
 #include <sofa/simulation/common/Simulation.h>
 
 #include "message.h"
+#include "log.h"
 #include "Project.h"
 
 namespace piper {
@@ -81,18 +82,10 @@ public:
 
 //    QString bodyDimDBFileName();
 
-    /** Return the logging stream of the application.
-     * The log messages are sent to a dedicated log panel in the GUI.
-     * Rich text is supported.
-     * After you sent your messages to the stream, you must call Context::logMessageChanged(), or use piper::lendl line termination
-     * @see piper::lendl
-     */
-    QTextStream& logStream() {return m_logStream;}
-
     /** shortcut to get the log stream
-     * @see Context::logStream()
+     * @deprecated use piper::pInfo() instead
      */
-    static QTextStream& log() {return instance().logStream();}
+    static QDebug log() {return pInfo();}
 
     ///Call function with args, catch any exception and display an error message to the log.
     template<typename FunctionPtrT, typename... Args>
@@ -163,6 +156,7 @@ signals:
 
 private:
 //    FRIEND_TEST(common_test, read);
+    friend void piper::guiAppMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
     // singleton design pattern
     Context();
     Context(Context const&) { }
@@ -177,7 +171,6 @@ private:
     QUrl m_projectFile; ///< current project file
 
     QString m_logMessage;
-    QTextStream m_logStream;
 
     void setProjectFile(QUrl const& projectFile);
 

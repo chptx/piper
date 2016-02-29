@@ -1,0 +1,92 @@
+#include "common/log.h"
+
+#include <cstdlib>
+
+#include <QTextStream>
+#include <QTextDocument>
+
+#include "common/Context.h"
+
+namespace piper {
+
+QDebug pInfo()
+{
+    return qInfo().nospace().noquote();
+}
+
+QDebug pWarning()
+{
+    return qWarning().nospace().noquote();
+}
+
+QDebug pError()
+{
+    return qCritical().nospace().noquote();
+}
+
+QDebug operator<<(QDebug debug, std::string const& str)
+{
+    debug << QString::fromStdString(str);
+    return debug;
+}
+
+void guiAppMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+    static QTextStream stream(&Context::instance().m_logMessage, QIODevice::Append);
+    switch (type) {
+    case QtDebugMsg:
+        stream << DEBUG << msg << endl;
+        break;
+    case QtInfoMsg:
+        stream << msg << endl;
+        break;
+    case QtWarningMsg:
+        stream << WARNING << msg << endl;
+        break;
+    case QtCriticalMsg:
+    case QtFatalMsg:
+        stream << ERRORMSG << msg << endl;
+        break;
+    }
+    Context::instance().logMessageChanged();
+}
+
+void batchAppMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+
+    static QTextStream qStdout(stdout);
+    static QTextStream qStderr(stderr);
+
+    // this QTextDocument is used to convert from rich text content to plain text content suitable for console or log file output
+    static QTextDocument document;
+    static QString formatedMessage;
+    static QTextStream messageFormater(&formatedMessage, QIODevice::Append);
+    switch (type) {
+    case QtDebugMsg:
+        formatedMessage.clear();
+        messageFormater << DEBUG << msg;
+        document.setHtml(formatedMessage);
+        qStdout << document.toPlainText() << ::endl;
+        break;
+    case QtInfoMsg:
+        document.setHtml(msg);
+        qStdout << document.toPlainText() << ::endl;
+        break;
+    case QtWarningMsg:
+        formatedMessage.clear();
+        messageFormater << WARNING << msg;
+        document.setHtml(formatedMessage);
+        qStdout << document.toPlainText() << ::endl;
+        break;
+    case QtCriticalMsg:
+    case QtFatalMsg:
+        formatedMessage.clear();
+        messageFormater << ERRORMSG << msg;
+        document.setHtml(formatedMessage);
+        qStderr << document.toPlainText() << ::endl;
+        std::abort();
+    }
+    qStdout.flush();
+}
+
+}

@@ -8,6 +8,7 @@ include_directories(${SOFA_INCLUDE_DIRS})
 
 set(HEADER_FILES
     message.h
+    log.h
     helper.h
     Context.h
     Project.h
@@ -18,6 +19,7 @@ set(HEADER_FILES
 
 set(SOURCE_FILES
     message.cpp
+    log.cpp
     helper.cpp
     Context.cpp
     Project.cpp
@@ -32,7 +34,7 @@ find_package(SofaSimulation REQUIRED)
 find_package(SofaPython REQUIRED)
 
 
-add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE})
+add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE})
 target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent Qt5::Qml SofaSimulationCommon SofaSimulationGraph tinyxml2 hbm SofaPiper SofaPython)
 
 if(WIN32)

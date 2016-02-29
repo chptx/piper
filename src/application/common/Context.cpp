@@ -70,7 +70,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     Context::Context()
         : m_isBusy(false)
-        , m_logStream(&m_logMessage, QIODevice::Append)
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
         setOperationSignals(true, true, true);

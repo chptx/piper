@@ -34,10 +34,11 @@
 
 #include "version.h"
 
-#include <anatomyDB/query.h>
-
-#include <common/message.h>
+#include <common/log.h>
 #include <common/Context.h>
+#include <common/helper.h>
+
+#include <anatomyDB/query.h>
 
 #include <module/check/Check.h>
 #include <module/kriging/Kriging.h>
@@ -52,7 +53,6 @@
 #include <module/iitd/LandmarksTable.h>
 #include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include <module/iitd/ContourDisplay.h>
-#include "common/helper.h"
 #include "EnvManager.h"
 #include "QTargetLoader.h"
 #include "pathHelper.h"
@@ -133,6 +133,9 @@ int main(int argc, char *argv[])
             argumentParser.showHelp(-1);
         }
 
+        // log initialization
+        qInstallMessageHandler(piper::batchAppMessageHandler);
+
         // Sofa initialization
         sofa::simulation::graph::init();
         sofa::component::initComponentBase();
@@ -163,6 +166,11 @@ int main(int argc, char *argv[])
         /*
          * interactive mode
          */
+
+        // log initialization
+        qInstallMessageHandler(piper::guiAppMessageHandler);
+
+        // sofa initialization
         sofaPiper::setProject(Context::instance().project());
 
         // load Sofa GUI plugin

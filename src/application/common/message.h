@@ -12,26 +12,34 @@
 
 namespace piper {
 
-/** Predefined messages to send to a QTextStream
+/** Predefined rich text messages to send to a QTextStream
  * @{
  */
 
+/// print [DEBUG]
+PIPERCOMMON_EXPORT QTextStream& DEBUG(QTextStream& out);
+
+/// print [SUCCESS]
 PIPERCOMMON_EXPORT QTextStream& SUCCESS(QTextStream& out);
 
+/// print [INFO]
 PIPERCOMMON_EXPORT QTextStream& INFO(QTextStream& out);
 
-/// print START and start a timer
+/// print [START] and start a timer
 PIPERCOMMON_EXPORT QTextStream& START(QTextStream& out);
 
-/// print DONE and display the duration from the previous START
+/// print [DONE] and display the duration from the previous START
 PIPERCOMMON_EXPORT QTextStream& DONE(QTextStream& out);
 
+/// print [WARNING]
 PIPERCOMMON_EXPORT QTextStream& WARNING(QTextStream& out);
 
+/// print [ERROR]
 PIPERCOMMON_EXPORT QTextStream& ERRORMSG(QTextStream& out);
 
 //PIPERCOMMON_EXPORT QTextStream& FAILED(QTextStream& out); // TODO: msvc does not compile this, try to find a workaround
 PIPERCOMMON_EXPORT QTextStream& FAILEDMSG(QTextStream& out);
+
 
 PIPERCOMMON_EXPORT QTextStream& endl(QTextStream& out);
 
