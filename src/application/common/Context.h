@@ -172,7 +172,6 @@ private:
 
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
     // boolean: true if current operation are related to open/save project operations
-    bool m_projectAction;
 
     Project m_project;
     QUrl m_projectFile; ///< current project file

@@ -70,7 +70,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     Context::Context()
         : m_isBusy(false)
-        , m_projectAction(true)
         , m_logStream(&m_logMessage, QIODevice::Append)
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
@@ -169,7 +168,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     void Context::newEmptyProject()
     {
-        m_projectAction = true;
         clearLog();
         Context::log() << INFO << "New Empty Project" << lendl;
         clearProject();
