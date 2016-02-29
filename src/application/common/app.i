@@ -20,7 +20,7 @@
 #include "helper.h"
 #include "ModuleParameter.h"
 #include "Project.h"
-#include "log.h"
+#include "logging.h"
 
 #include "batch_sofaPositioning.h"
 %}

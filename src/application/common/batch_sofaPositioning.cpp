@@ -8,7 +8,7 @@
 #include <SofaPython/PythonScriptControllerHelper.h>
 #include <SofaPiper/tools.h>
 
-#include "log.h"
+#include "logging.h"
 
 namespace piper {
 

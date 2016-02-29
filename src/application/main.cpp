@@ -37,7 +37,7 @@
 
 #include "version.h"
 
-#include <common/log.h>
+#include <common/logging.h>
 #include <common/Context.h>
 #include <common/helper.h>
 

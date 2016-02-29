@@ -1,4 +1,4 @@
-#include "common/log.h"
+#include "logging.h"
 
 #include <cstdlib>
 

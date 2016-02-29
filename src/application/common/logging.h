@@ -1,5 +1,5 @@
-#ifndef PIPER_LOG_H
-#define PIPER_LOG_H
+#ifndef PIPER_LOGGING_H
+#define PIPER_LOGGING_H
 
 #include <string>
 
@@ -52,4 +52,4 @@ void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, co
 
 }
 
-#endif // PIPER_LOG_H
+#endif // PIPER_LOGGING_H

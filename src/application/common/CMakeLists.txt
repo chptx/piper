@@ -8,7 +8,7 @@ include_directories(${SOFA_INCLUDE_DIRS})
 
 set(HEADER_FILES
     message.h
-    log.h
+    logging.h
     helper.h
     Context.h
     Project.h
@@ -19,7 +19,7 @@ set(HEADER_FILES
 
 set(SOURCE_FILES
     message.cpp
-    log.cpp
+    logging.cpp
     helper.cpp
     Context.cpp
     Project.cpp

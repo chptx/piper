@@ -23,7 +23,7 @@
 #include <sofa/simulation/common/Simulation.h>
 
 #include "message.h"
-#include "log.h"
+#include "logging.h"
 #include "Project.h"
 
 namespace piper {
