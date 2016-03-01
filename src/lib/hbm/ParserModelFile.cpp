@@ -56,34 +56,15 @@ namespace piper {
                             incfile.push(*itv);
                     }
 
-
-					//stack<string> incfile;
-					//vector<string> incfilecur;
-					////this->parse( filename);
-					//incfilecur = this->parsefile( femodel, modelfile);
-					//for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
-					//	incfile.push( *itv);
-					//while (incfile.size() > 0) {
-					//	std::string curfile=incfile.top();
-					//	incfile.pop();
-					//	incfilecur = this->parsefile( femodel, curfile);
-					//	for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
-					//		incfile.push( *itv);
-					//}
 				}
 				// clean empty, some format produces empty with parsing rule (more easier to manage)
 				femodel->cleanEmptyGroups();
-				// keep only parameter required by user in parsing rule file
-				//cleanParameter( femodel);
 				//
 			}
 
 			void ParserModelFile::fillMetadata( FEModel* femodel, Metadata& metadata) {
 				metadata.setNameFormat( m_context.m_format.format);
 				m_modeldescription.fillmetadata( femodel, metadata);
-				//for (vector< Association*>::const_iterator it=m_context.association.begin(); it!=m_context.association.end(); ++it) {
-				//		(*it)->fillMetadata( metadata, femodel);
-				//}
 			}
 
 			void ParserModelFile::doUpdating( FEModel* femodel, const string& filename, const string& targetdirectory, vector<string> const& msg) {

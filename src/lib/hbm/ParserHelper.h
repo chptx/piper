@@ -228,33 +228,6 @@ namespace piper {
 
 
 
-
-			//-------------------------------------------------------------------------------------------//
-			//------------------ LOCAL VAR---------------------------------------------------------------//
-			//-------------------------------------------------------------------------------------------//
-
-
-
-
-			//struct StringHasher
-			//{
-			//	std::size_t operator()(const std::string& kw) const
-			//	{
-			//		using boost::hash_value;
-			//		using boost::hash_combine;
-
-			//		// Start with a hash value of 0    .
-			//		std::size_t seed = 0;
-
-			//		// Modify 'seed' by XORing and bit-shifting in
-			//		// one member of 'Key' after the other:
-			//		hash_combine(seed, hash_value(kw));
-
-			//		// Return the result.
-			//		return seed;
-			//	}
-			//};
-
 			class vectorVar {
 
 			public:
@@ -301,52 +274,12 @@ namespace piper {
                 vectorVar var;
             };
 
-			//// http://stackoverflow.com/questions/4548629/using-stringstream-instead-of-sscanf-to-parse-a-fixed-format-string
-			//template<typename T>
-			//struct FixedWidth {
-			//	T& content;
-			//	int size;
-			//	FixedWidth(T& content, int size) : content(content), size(size) {}
-			//	template<typename charT, typename traits>
-			//	friend std::basic_istream<charT, traits>& operator >>(std::basic_istream<charT, traits>& in, FixedWidth<T>& x) {
-			//		//std::string field;
-			//		//in >> std::noskipws >> std::setw(x.size) >> field;
-			//		//std::basic_stringstream<charT, traits> os(field);
-
-			//		std::streamsize dig = x.size + 1;
-			//		char c[250];
-			//		in.get(c, dig);
-			//		std::basic_stringstream<charT, traits> os(c);
-			//		if (!(os >> x.content)) {
-			//			in.setstate(std::ios_base::failbit);
-			//		}
-
-			//		//in.width(orig_w);
-			//		return in;
-			//	}
-			//};
-
-			//template<typename T>
-			//FixedWidth<T> fixedwidth_read(T& content, int size) { return FixedWidth<T>(content, size); }
-
             ///fast string to int conversion
             //http://stackoverflow.com/questions/16826422/c-most-efficient-way-to-convert-string-to-int-faster-than-atoi
-
             int stringToUnsignedInt(const char *str);
 
-            //void substrString(char* ret, const char *str, const size_t& lengthstr, const std::size_t& start, const std::size_t& length);
 
             void catchValues(std::string& ss, varCont& var, paramParseCont const& paramparse, catchParamCont const& catchparam);
-
-
-            //template<class T>
-            //void catchValue(std::string& ss, Var<T>* var, const ParseParam& pp, const std::string& varname);
-
-            //template<>
-            //void catchValue(std::string& ss, Var<std::string>* var, const ParseParam& pp, const std::string& varname);
-
-            //template<>
-            //void catchValue(std::string& ss, Var<unsigned int>* var, const ParseParam& pp, const std::string& varname);
 
             void applyUpdateObjectMethod(ParserContext* p);
 
