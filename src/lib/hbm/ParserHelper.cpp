@@ -4,6 +4,8 @@
 #include "FEModel.h"
 #include "Metadata.h"
 
+#include <stdlib.h>
+
 
 using namespace std;
 namespace piper {
@@ -44,31 +46,34 @@ namespace piper {
                     Type curtype = var[it->varname]->getType();
                     int start = it->start;
                     int length = it->length;
-                    if (it->length > 0) { // fixed format
-                        int tmp = (start + length) - ss.length();
-                        if (tmp < length) {
+                    if (length > 0) { // fixed format
+                        int lengthchar = std::min((int)ss.length() - start, length);
+                        if (lengthchar > 0) {
+                            char* ret = new char[lengthchar + 1];
+                            strncpy(ret, &ss[start], lengthchar);
+                            ret[lengthchar] = '\0';
                             if (!(curtype == Type::C)) {
-                                int lengthchar = std::min(length - tmp, length);
-                                char* ret = new char[lengthchar + 1];
-                                strncpy(ret, &ss[start], lengthchar);
-                                ret[lengthchar] = '\0';
                                 if (!(curtype == Type::F)) {
-                                    var[it->varname]->setValue<unsigned int>(stringToUnsignedInt(ret));
-                                    if (curtype == Type::UIpos && var[it->varname]->get<unsigned int>().back() == 0)
-                                        var[it->varname]->get<unsigned int>().pop_back();
+                                    unsigned int val = stringToUnsignedInt(ret);
+                                    if (curtype == Type::UIpos && val>0)
+                                        var[it->varname]->setValue<unsigned int>(val);
+                                    else if (curtype == Type::UI)
+                                        var[it->varname]->setValue<unsigned int>(val);
                                 }
                                 else {
-                                    // TODO try STRTOD
+                                    // 
+                                    //var[it->varname]->setValue<double>(std::strtod(ret, nullptr));
                                     std::stringstream os;
                                     os << ret;
                                     operator>>(os, (Var<double>*)var[it->varname]);
+                                    //var[it->varname]->setValue<double>(std::strtod(ret, nullptr));
                                 }
-                                delete[] ret;
                             }
                             else {
                                 std::stringstream os(ss.substr(start, length));
                                 operator>>(os, (Var<std::string>*)var[it->varname]);
                             }
+                            delete[] ret;
                         }
                     }
                     else { //separator Format
