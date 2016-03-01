@@ -43,9 +43,11 @@ public:
     /// @return the unique logging parameters
     static LoggingParameter& instance();
 
-    /// if \param verbose is true, the debug messages are displayed, else they are ignored.
-    void setVerbose(bool verbose=true) {m_verbose=verbose;}
-    bool isVerbose() const {return m_verbose;}
+    /// all messages are displayed, except debug messages
+    void setLevelDefault();
+    /// enable the debug messages.
+    void setLevelVerbose();
+
 
     void addMessageHandler(QtMessageHandler handler);
     void removeMessageHandler(QtMessageHandler handler);
@@ -57,7 +59,6 @@ private:
     LoggingParameter();
     LoggingParameter(LoggingParameter const&) { }
 
-    bool m_verbose;
     QList<QtMessageHandler> m_messageHandlers;
 };
 

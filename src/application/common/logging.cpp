@@ -28,15 +28,52 @@ void piperMessageHandler(QtMsgType type, const QMessageLogContext &context, cons
         handler(type, context, msg);
 }
 
+// category filters
+void defaultCategoryFilter(QLoggingCategory * category)
+{
+    // filter out messages not coming from piper.app, keep critical messages
+    if (strcmp(category->categoryName(),"piper.app") != 0) {
+        category->setEnabled(QtDebugMsg, false);
+        category->setEnabled(QtInfoMsg, false);
+        category->setEnabled(QtWarningMsg, false);
+    }
+    else
+        // enable piper.app debug messages
+        category->setEnabled(QtDebugMsg, false);
+}
+
+void verboseCategoryFilter(QLoggingCategory * category)
+{
+    // filter out messages not coming from piper.app
+    if (strcmp(category->categoryName(),"piper.app") != 0) {
+        category->setEnabled(QtDebugMsg, false);
+        category->setEnabled(QtInfoMsg, false);
+        category->setEnabled(QtWarningMsg, false);
+    }
+    else
+        // enable piper.app debug messages
+        category->setEnabled(QtDebugMsg, true);
+}
+
 LoggingParameter::LoggingParameter()
-    : m_verbose(false)
 {
     qInstallMessageHandler(piper::piperMessageHandler);
+    setLevelDefault();
 }
 
 LoggingParameter& LoggingParameter::instance() {
     static LoggingParameter logParam;
     return logParam;
+}
+
+void LoggingParameter::setLevelDefault()
+{
+    QLoggingCategory::installFilter(defaultCategoryFilter);
+}
+
+void LoggingParameter::setLevelVerbose()
+{
+    QLoggingCategory::installFilter(verboseCategoryFilter);
 }
 
 void LoggingParameter::addMessageHandler(QtMessageHandler handler)
@@ -63,7 +100,6 @@ void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, c
     static QTextStream stream(&Context::instance().m_logMessage, QIODevice::Append);
     switch (type) {
     case QtDebugMsg:
-        if (!LoggingParameter::instance().isVerbose()) return;
         stream << DEBUG << msg << endl;
         break;
     case QtInfoMsg:
@@ -92,7 +128,6 @@ void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, co
     static QTextStream messageFormater(&formatedMessage, QIODevice::Append);
     switch (type) {
     case QtDebugMsg:
-        if (!LoggingParameter::instance().isVerbose()) return;
         formatedMessage.clear();
         messageFormater << DEBUG << msg;
         document.setHtml(formatedMessage);

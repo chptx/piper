@@ -107,7 +107,8 @@ int main(int argc, char *argv[])
     argumentParser.process(app);
 
     // log initialization, until the gui is initialized, messages go to the console
-    LoggingParameter::instance().setVerbose(argumentParser.isSet(verboseOption));
+    if (argumentParser.isSet(verboseOption))
+        LoggingParameter::instance().setLevelVerbose();
     LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
 
     // anatomyDB initialization
