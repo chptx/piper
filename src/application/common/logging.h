@@ -11,9 +11,10 @@
 
 #include "common/message.h"
 
-/** It is based on the Qt debugging technique and the QDebug class
- * \see Qt debugging techniques http://doc.qt.io/qt-5/debug.html
- * \defgroup logging Logging facility for the piper application
+/** It is based on the Qt debugging technique and the QDebug class. The logging stream support the Qt rich text.
+ * \see Qt debugging techniques: http://doc.qt.io/qt-5/debug.html
+ * \see Supported HTML Subset: http://doc.qt.io/qt-5/richtext-html-subset.html
+ * \defgroup logging Logging facility for the Piper application
  */
 
 Q_DECLARE_LOGGING_CATEGORY(piperApp)
@@ -35,12 +36,12 @@ namespace piper {
  */
 QDebug operator<<(QDebug debug, std::string const& str);
 
-/** The unique instance of this class is used to control the logging system behavior.
+/** This class is used to control the logging system behavior.
  * \ingroup logging
  */
 class LoggingParameter {
 public:
-    /// @return the unique logging parameters
+    /// @return the unique logging parameters instance
     static LoggingParameter& instance();
 
     /// all messages are displayed, except debug messages
