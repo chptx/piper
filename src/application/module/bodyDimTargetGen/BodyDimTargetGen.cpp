@@ -10,6 +10,7 @@
 #include <tinyxml/tinyxml2.h>
 
 #include "common/message.h"
+#include "common/logging.h"
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
 
@@ -53,12 +54,12 @@ namespace piper {
         void BodyDimTargetGen::generateTarget(QString const& subjectType, QVariant const & use_percentile, QVariant const & isTransformAbsolute, QVariant const & isPosSeated, QString const& equationName, QStringList const& valuesNameVect, QVariant const& valuesQList, QVariant const& initialValuesQList){
 
             m_info.clear();
-            //Context::log() << START << QStringLiteral("Generating dimensions ") << lendl;
+            //pInfo() << START << QStringLiteral("Generating dimensions ") ;
 
             //emit infoChanged();
 
             if (!_reader.isDbLoaded()){
-                Context::log() << ERRORMSG << "[BodyDimTargetGen] - No DataBase - make sure that a DataBase is successfuly loaded." << lendl;
+                pCritical() << "[BodyDimTargetGen] - No DataBase - make sure that a DataBase is successfuly loaded." ;
                 emit infoChanged();
                 return;
             }
@@ -103,10 +104,10 @@ namespace piper {
                     _lastTargetDimensionResult = &equation.m_dimensionTargetResult;
                 }
                 else
-                    Context::log() << ERRORMSG << "[BodyDimTargetGen] BodyDimension DataBase does not contain input equation " + equationName << lendl;
+                    pCritical() << "[BodyDimTargetGen] BodyDimension DataBase does not contain input equation " + equationName ;
             }
             else
-                Context::log() << ERRORMSG << "[BodyDimTargetGen] BodyDimension DataBase does not contain input subject " + subjectType << lendl;
+                pCritical() << "[BodyDimTargetGen] BodyDimension DataBase does not contain input subject " + subjectType ;
 
             //save old target list for local cancel
             std::list<piper::hbm::AnthropometricLengthTarget> tempOldTargetList = Context::instance().project().target().anthropometricLength;
@@ -120,7 +121,7 @@ namespace piper {
                     target.lengthUnit = piper::units::strToLength.at(_bodyDb->_conv.outputLengthUnit);
                 }
                 catch (std::exception e) {
-                    Context::log() << WARNING << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what() << lendl;
+                    pWarning() << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what() ;
                     emit infoChanged();
                 }
                 Context::instance().project().target().anthropometricLength.push_back(target);
@@ -146,7 +147,7 @@ namespace piper {
                     if (i != 0){ res.append(", "); }
                     res.append(QString::fromStdString(valuesVect[i].first) + " = " + QString::fromStdString(std::to_string(valuesVect[i].second)) + variableUnit(subjectType, equationName, QString::fromStdString(valuesVect[i].first)));
                 }
-                Context::log() << INFO << "Generated target dimensions for target : " + subjectType + " (" + res + ")" << lendl;
+                pInfo() << INFO << "Generated target dimensions for target : " + subjectType + " (" + res + ")" ;
                 emit infoChanged();
             }
 
@@ -158,7 +159,7 @@ namespace piper {
                 Context::instance().project().target().anthropometricLength.clear();
                 Context::instance().project().target().anthropometricLength = _oldTargetList;
                 _oldTargetList.clear();
-                Context::log() << INFO << QStringLiteral("Cancel generating target dimensions and restored previous targets.") << lendl;
+                pInfo() << INFO << QStringLiteral("Cancel generating target dimensions and restored previous targets.") ;
             }
         }
 
@@ -173,7 +174,7 @@ namespace piper {
             }
             catch (std::exception e){
                 out << FAILEDMSG << e.what() << endl;
-                Context::log() << FAILEDMSG << QStringLiteral("Error while loading database file ") << filename.toLocalFile() << " : " << e.what() << lendl;
+                pCritical() << QStringLiteral("Error while loading database file ") << filename.toLocalFile() << " : " << e.what() ;
                 emit infoChanged();
                 return;
             }
@@ -181,7 +182,7 @@ namespace piper {
             if (_reader.isDbLoaded()){
                 Context::instance().project().setBodyDimDBFileName(filename.toLocalFile().toStdString());
                 if (!silentSuccess){
-                    Context::log() << INFO << " BodyDimDB : " + filename.toLocalFile() + " successfully loaded" << lendl;
+                    pInfo() << INFO << " BodyDimDB : " + filename.toLocalFile() + " successfully loaded" ;
                     emit infoChanged();
                 }
             }

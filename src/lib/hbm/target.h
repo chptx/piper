@@ -233,7 +233,7 @@ public:
     void clear();
 
     /// @return the numbe of targets in this target list
-    size_t size();
+    size_t size() const;
 
     /// the list of anthropometric length targets
     std::list<AnthropometricLengthTarget> anthropometricLength;

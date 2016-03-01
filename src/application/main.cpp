@@ -9,7 +9,9 @@
 //#endif
 
 #include <cstdio>
+#include <cstdlib>
 
+#include <QtDebug>
 #include <QString>
 #include <QApplication>
 #include <QCommandLineParser>
@@ -20,6 +22,7 @@
 #include <sofa/helper/Utils.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/PluginManager.h>
+#include <sofa/helper/logging/MessageDispatcher.h>
 #include <sofa/simulation/graph/init.h>
 #include <sofa/simulation/graph/DAGSimulation.h>
 #include <SofaComponentCommon/initComponentCommon.h>
@@ -34,10 +37,11 @@
 
 #include "version.h"
 
-#include <anatomyDB/query.h>
-
-#include <common/message.h>
+#include <common/logging.h>
 #include <common/Context.h>
+#include <common/helper.h>
+
+#include <anatomyDB/query.h>
 
 #include <module/check/Check.h>
 #include <module/kriging/Kriging.h>
@@ -52,7 +56,6 @@
 #include <module/iitd/LandmarksTable.h>
 #include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include <module/iitd/ContourDisplay.h>
-#include "common/helper.h"
 #include "EnvManager.h"
 #include "QTargetLoader.h"
 #include "pathHelper.h"
@@ -89,6 +92,25 @@ int main(int argc, char *argv[])
 
     QObject::connect(&app, &QCoreApplication::aboutToQuit, applicationCleanUp);
 
+    // command line arguments
+    QCommandLineParser argumentParser;
+    argumentParser.setApplicationDescription("Piper application");
+    argumentParser.addHelpOption();
+    argumentParser.addVersionOption();
+    QCommandLineOption batchOption(QStringList() << "batch" << "b",
+                                   QCoreApplication::translate("main", "Start in batch mode."));
+    argumentParser.addOption(batchOption);
+    argumentParser.addPositionalArgument("file", "Optionnal project file (.ppj) | In batch mode mandatory python script (.py).","[path]");
+    QCommandLineOption verboseOption(QStringList() << "verbose" << "V",
+                                     "Make the application more verbose");
+    argumentParser.addOption(verboseOption);
+    argumentParser.process(app);
+
+    // log initialization, until the gui is initialized, messages go to the console
+    if (argumentParser.isSet(verboseOption))
+        LoggingParameter::instance().setLevelVerbose();
+    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
+
     // anatomyDB initialization
     anatomydb::init();
 
@@ -100,30 +122,20 @@ int main(int argc, char *argv[])
             "import sys\n"
             "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python2.7/site-packages')\n"
             "import locale\n"
-            "locale.setlocale(locale.LC_ALL, 'C')\n"
-            "print 'Python initialised'";
+            "locale.setlocale(locale.LC_ALL, 'C')\n";
     PyRun_SimpleString(pythonInit.toUtf8());
-
-    QCommandLineParser argumentParser;
-    argumentParser.setApplicationDescription("Piper application");
-    argumentParser.addHelpOption();
-    argumentParser.addVersionOption();
-    QCommandLineOption batchOption(QStringList() << "batch" << "b",
-                                   QCoreApplication::translate("main", "Start in batch mode."));
-    argumentParser.addOption(batchOption);
-    argumentParser.addPositionalArgument("file", "Optionnal project file (.ppj) | In batch mode mandatory python script (.py).","[path]");
-
-    argumentParser.process(app);
+    pDebug() << "Python initialised";
 
     // Sofa ressources configuration
 #ifdef WIN32
         sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin"); // plugins distributed with sofa
         sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()); // SofaPiper plugin compiled with piper
 #else
-        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib"); // plugins distributed with sofa
-        sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()+"/../lib"); // SofaPiper plugin compiled with piper
+    sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib"); // plugins distributed with sofa
+    sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()+"/../lib"); // SofaPiper plugin compiled with piper
 #endif
-        sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
+    sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
+    sofa::helper::logging::MessageDispatcher::clearHandlers();
 
     if (argumentParser.isSet(batchOption)) {
         /*
@@ -146,6 +158,8 @@ int main(int argc, char *argv[])
         sofa::helper::system::PluginManager::getInstance().loadPlugin("SofaPython");
         sofa::helper::system::PluginManager::getInstance().init();
 
+        pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
+
         QString scriptFile = argumentParser.positionalArguments().first();
         // set current application directory to the path containing the script
         // this is what the user expects, in the script path to external files are given relative to the script location
@@ -157,12 +171,14 @@ int main(int argc, char *argv[])
         sofa::simulation::setSimulation(nullptr);
         sofa::simulation::graph::cleanup();
 
-        exit(errorCode);
+        std::exit(errorCode);
     }
     else {
         /*
          * interactive mode
          */
+
+        // sofa initialization
         sofaPiper::setProject(Context::instance().project());
 
         // load Sofa GUI plugin
@@ -215,9 +231,13 @@ int main(int argc, char *argv[])
 		engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
 
-        Context::log() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started" << lendl;
-
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+
+        // once the gui is loaded, messages can be sent to the log panel
+        LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
+        LoggingParameter::instance().addMessageHandler(piper::logPanelMessageHandler);
+        pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
+
         VtkDisplay::qmlRootObjectPtr = engine.rootObjects().first(); // TODO find a better way to share the engine
 
         if (!argumentParser.positionalArguments().empty())

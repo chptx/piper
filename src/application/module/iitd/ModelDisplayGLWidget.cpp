@@ -8,6 +8,9 @@
 #include <QQuickItem>
 #include <QQuickView>
 #include <Eigen/Dense>
+
+#include "common/logging.h"
+
 #include "ModelDisplayGLWidget.h"
 #include "ContourDisplay.h"
 
@@ -3081,7 +3084,7 @@ void ModelDisplayGLWidget::repositioning(){
 				m_meta.setids.clear();
 
 				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
-					Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
+                    pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle ;
 
 					main_repo.Left_Leg_Repositioning(flexion_angle, fem1,  m_meta);
 					main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,  MAPPING_REPOSITIONING);
@@ -3096,12 +3099,12 @@ void ModelDisplayGLWidget::repositioning(){
 					contour_poly.clear();
 					contour_plane_new.clear();
 
-					//			Context::log() << timeEndPeriod << lendl;
-					Context::log() << "Left Knee Repositioning ends for angle " << flexion_angle << lendl;
+                    //			pInfo() << timeEndPeriod ;
+                    pInfo() << "Left Knee Repositioning ends for angle " << flexion_angle ;
 
 				}
 				else{
-					Context::log() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << lendl;
+					pCritical() << "Missing metadata name for Left Knee Repositioning" ;
 				}
 				break;
 			}
@@ -3112,8 +3115,8 @@ void ModelDisplayGLWidget::repositioning(){
 				if (m_meta.hasLandmark("three_yo_knee")){
 					std::cout << "hey";
 					if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasLandmark("three_yo_knee") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
-						Context::log() << "Right Knee Repositioning starts for angle " << flexion_angle << lendl;
-						//			Context::log() << time << lendl;
+                        pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle ;
+                        //			pInfo() << time ;
 
 
 						SId nid_content_right_leg;
@@ -3137,18 +3140,18 @@ void ModelDisplayGLWidget::repositioning(){
 						contour_poly.clear();
 						contour_plane_new.clear();
 
-						//			Context::log() << timeEndPeriod << lendl;
-						Context::log() << "Right Knee Repositioning ends for angle " << flexion_angle << lendl;
+                        //			pInfo() << timeEndPeriod ;
+                        pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle ;
 
 					}
 					else{
-						Context::log() << ERRORMSG << "Missing metadata name for Child's Right Knee Repositioning" << lendl;
+						pCritical() << "Missing metadata name for Child's Right Knee Repositioning" ;
 					}
 				}
 				else{
 					if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasLandmark("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
-						Context::log() << "Right Knee Repositioning starts for angle " << flexion_angle << lendl;
-						//			Context::log() << time << lendl;
+                        pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle ;
+                        //			pInfo() << time ;
 
 
 						SId nid_content_right_leg;
@@ -3172,12 +3175,12 @@ void ModelDisplayGLWidget::repositioning(){
 						contour_poly.clear();
 						contour_plane_new.clear();
 
-						//			Context::log() << timeEndPeriod << lendl;
-						Context::log() << "Right Knee Repositioning ends for angle " << flexion_angle << lendl;
+                        //			pInfo() << timeEndPeriod ;
+                        pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle ;
 
 					}
 					else{
-						Context::log() << ERRORMSG << "Missing metadata name for Right Knee Repositioning" << lendl;
+						pCritical() << "Missing metadata name for Right Knee Repositioning" ;
 					}
 				}
 				break;
@@ -3192,8 +3195,8 @@ void ModelDisplayGLWidget::repositioning(){
 
 		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("flexion_axis_hip_a") && m_meta.hasLandmark("flexion_axis_hip_b")){
 
-			Context::log() << "Left Hip Repositioning starts for angle " << flexion_angle << lendl;
-			//			Context::log() << timeBeginPeriod << lendl;
+            pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle ;
+            //			pInfo() << timeBeginPeriod ;
 
 			float angle = flexion_angle;
 			// hip_part_set
@@ -3242,17 +3245,17 @@ void ModelDisplayGLWidget::repositioning(){
 
 			//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 			//			m_meta.setids = hip_test;
-			//			Context::log() << timeEndPeriod << lendl;
+            //			pInfo() << timeEndPeriod ;
 			m_meta.setids = hip_test;
 			m_meta.m_hbm_contours.clear();
 			contour_poly.clear();
 			contour_plane_new.clear();
 
-			Context::log() << "Left Hip Repositioning ends for angle " << flexion_angle << lendl;
+            pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle ;
 
 		}
 		else{
-			Context::log() << ERRORMSG << "missing mertadata name" << lendl;
+			pCritical() << "missing mertadata name" ;
 		}
 		break;
 
@@ -3269,7 +3272,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 		}
 		else{
-			Context::log() << ERRORMSG << "missing Right_KneeFlesh metadata name" << lendl;
+			pCritical() << "missing Right_KneeFlesh metadata name" ;
 		}
 		break;
 	}
@@ -3280,8 +3283,8 @@ void ModelDisplayGLWidget::repositioning(){
 		/*
 		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("lhip_thigh_inter_a") && m_meta.hasLandmark("lhip_thigh_inter_b") && m_meta.hasLandmark("lhip_thigh_inter_c") && m_meta.hasLandmark("rhip_thigh_inter_a") && m_meta.hasLandmark("rhip_thigh_inter_b") && m_meta.hasLandmark("rhip_thigh_inter_c")){
 
-			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
-			//			Context::log() << timeBeginPeriod << lendl;
+            pInfo() << "Knee Repositioning starts for angle " << flexion_angle ;
+            //			pInfo() << timeBeginPeriod ;
 
 			float angle = flexion_angle;
 			// hip_part_set
@@ -3308,16 +3311,16 @@ void ModelDisplayGLWidget::repositioning(){
 			act.OnFlexionLeftHipR(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 			m_meta.setids.clear();
 			//			m_meta.setids = hip_test;
-			//			Context::log() << timeEndPeriod << lendl;
+            //			pInfo() << timeEndPeriod ;
 			m_meta.m_hbm_contours.clear();
 			contour_poly.clear();
 			contour_plane_new.clear();
 
-			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
+            pInfo() << "Knee Repositioning starts for angle " << flexion_angle ;
 
 		}
 		else{
-			Context::log() << ERRORMSG << "missing mertadata name" << lendl;
+			pCritical() << "missing mertadata name" ;
 		}
 		*/
 
@@ -3399,7 +3402,7 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 
     Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 
-	Context::log() << "Parallelization starts" << lendl;
+    pInfo() << "Parallelization starts" ;
 	main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals);
 //	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
 
@@ -3422,7 +3425,7 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 	contour_poly.clear();
 	m_meta.m_hbm_contours.clear();
 	contour_plane_new.clear();
-	Context::log() << "Parallelization ends" << lendl;
+    pInfo() << "Parallelization ends" ;
 
 	MODIFIED_STATE = true;
 }
@@ -3550,7 +3553,7 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int* contour_no){
 						}
 					}
 					else{
-						Context::log() << "Empty" << endl;
+                        pInfo() << "Empty" << endl;
 					}
 					i++;
 				}
@@ -3629,7 +3632,7 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int* contour_no){
 					frame1 = First;		frame2 = Second;	frame3 = Third;
 				}
 				else{
-					Context::log() << "Empty" << endl;
+                    pInfo() << "Empty" << endl;
 				}
 				//vpoints.clear();
 			}
@@ -4014,7 +4017,7 @@ string ModelDisplayGLWidget::FindExtension(const string& uri) {
 
 void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 	QUrl m_contourFile; ///< current contour file
-	Context::log() << START << "Open contour: " << m_contourFile.path() << lendl;
+    pInfo() << START << "Open contour: " << m_contourFile.path() ;
 	m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
     Metadata& m_meta = Context::instance().project().model().metadata();
 
@@ -4032,23 +4035,23 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 		m_meta.read_contour(contourFile, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont, &frames);
 	}
 	else{
-		Context::log() << ERRORMSG << QStringLiteral("Invalid Input File") << endl;
+		pCritical() << QStringLiteral("Invalid Input File") << endl;
 		return;
 	}
 	*/
-	Context::log() << QStringLiteral("Checking contour...read from contours lib") << endl;
+    pInfo() << QStringLiteral("Checking contour...read from contours lib") << endl;
     if (!Context::instance().project().model().empty()) {
 		m_meta.cont_det.contour_map = contour_map;
 		m_meta.m_hbm_contours.sort_all();
-		Context::log() << DONE << lendl;
-		Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
+		pInfo() << DONE ;
+		pInfo() << INFO << QStringLiteral("Contour reading complete !") << endl;
 	}
 }
 
 void ModelDisplayGLWidget::writeXML(string const& contourFile){
 	QUrl m_contourFile; ///< current contour file
 	m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
-	Context::log() << START << "Saving contour: " << m_contourFile.path() << lendl;
+    pInfo() << START << "Saving contour: " << m_contourFile.path() ;
 
 	//DECLARATION --------------------------------
 
@@ -4144,7 +4147,7 @@ void ModelDisplayGLWidget::writeXML(string const& contourFile){
 						}
 					}
 					else{
-						Context::log() << "Body Region :: " << body_region << " :: Contours Empty" << endl;
+                        pInfo() << "Body Region :: " << body_region << " :: Contours Empty" << endl;
 					}
 
 					//spline_points
@@ -4164,7 +4167,7 @@ void ModelDisplayGLWidget::writeXML(string const& contourFile){
 						}
 					}
 					else{
-						Context::log() << "Body Region :: " << body_region << " :: Splines Empty" << endl;
+                        pInfo() << "Body Region :: " << body_region << " :: Splines Empty" << endl;
 					}
 
 					//spline_u
@@ -4196,12 +4199,12 @@ void ModelDisplayGLWidget::writeXML(string const& contourFile){
 						}
 					}
 					else{
-						Context::log() << "Body Region :: " << body_region << " :: Splines U Empty" << endl;
+                        pInfo() << "Body Region :: " << body_region << " :: Splines U Empty" << endl;
 					}
 				}
 			}
 			else{
-				Context::log() << "Body Region :: " << i << " :: is empty" << endl;
+                pInfo() << "Body Region :: " << i << " :: is empty" << endl;
 			}
 		}
 		// write tinyxml document
@@ -4215,8 +4218,8 @@ void ModelDisplayGLWidget::writeXML(string const& contourFile){
 		
 		model.SaveFile(cstr);
 
-		Context::log() << DONE << lendl;
-		Context::log() << INFO << QStringLiteral("Contour saving complete !") << endl;
+		pInfo() << DONE ;
+		pInfo() << INFO << QStringLiteral("Contour saving complete !") << endl;
 	}
 }
 
@@ -5015,7 +5018,7 @@ QVariantMap ModelDisplayGLWidget::setGebodVals(){
 		return map;
 	}
 	else
-		Context::log() << INFO << "Target dimensions not generated" << lendl;
+		pInfo() << INFO << "Target dimensions not generated" ;
 }
 
 void ModelDisplayGLWidget::addLandmark(const QString& m_name){
@@ -5093,8 +5096,8 @@ void ModelDisplayGLWidget::setTool(int tool_id){
 		QApplication::setOverrideCursor(QCursor(Qt::ArrowCursor));
 		break;
 	case 1:
-		Context::log() << START << QStringLiteral("Contour Editing Mode") << lendl;
-		Context::log() << INFO << QStringLiteral("Select a contour from Contours Table") << lendl;
+        pInfo() << START << QStringLiteral("Contour Editing Mode") ;
+		pInfo() << INFO << QStringLiteral("Select a contour from Contours Table") ;
 		QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
 		break;
 	case 2:
@@ -5188,7 +5191,7 @@ void ModelDisplayGLWidget::plotContourRotationAxis(){
 
 		}
 		else{
-			Context::log() << "Empty Body Region" << endl;
+            pInfo() << "Empty Body Region" << endl;
 		}
 	}
 }
