@@ -9,7 +9,7 @@ namespace piper {
  * This function applies the physics based positioning deformation to \a model using \a target
  * \addtogroup batch Batch Mode API
  */
-void physPosiDeform(Project & model, hbm::TargetList const& target);
+void physPosiDeform(piper::Project & model, piper::hbm::TargetList const& target);
 
 }
 

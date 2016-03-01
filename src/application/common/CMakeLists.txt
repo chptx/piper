@@ -13,7 +13,7 @@ set(HEADER_FILES
     Project.h
     XMLValidationProcess.h
     ModuleParameter.h
-    batch_sofaPositioning.h
+    batch.h
 )
 
 set(SOURCE_FILES
@@ -49,7 +49,6 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     include_directories(${PYTHON_INCLUDE_PATH})
     include(${SWIG_USE_FILE})
     set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
-    set_source_files_properties(${SWIG_FILE} PROPERTIES SWIG_FLAGS "-includeall")
     swig_add_module(app python ${SWIG_FILE})
     swig_link_libraries(app ${PYTHON_LIBRARIES} ${PROJECT_NAME})
     set_target_properties(${SWIG_MODULE_app_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})

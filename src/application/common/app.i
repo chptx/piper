@@ -23,7 +23,7 @@
 #include "Context.h"
 
 
-#include "batch_sofaPositioning.h"
+#include "batch.h"
 %}
 
 namespace piper {
@@ -68,9 +68,9 @@ public:
 
 std::string tempDirectoryPath(std::string const& module="");
 
-void physPosiDeform(piper::Project & model, piper::hbm::TargetList const& target);
-
 }
+
+%include "batch.h"
 
 %inline
 %{

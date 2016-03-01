@@ -1,4 +1,4 @@
-#include "batch_sofaPositioning.h"
+#include "batch.h"
 
 #include <QtDebug>
 
