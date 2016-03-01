@@ -75,6 +75,7 @@ def addAnatomicalFrames():
         landmarks[landmark.name()] = np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3)
 
     # create anatomical bone frames
+    addedFrames = list()
     for frame in Anatomy.boneFrameISB.list():
         missingLandmarks=list()
         framePosition = Anatomy.boneFrameISB.compute(frame, landmarks, missingLandmarks)
@@ -98,4 +99,6 @@ def addAnatomicalFrames():
             frameUIName = "A_"+frame
             controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frame, framePosition)
             controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
-            piper.app.logInfo("Anatomical frame added: {0}".format(frame))
+            addedFrames.append(frame)
+    piper.app.logInfo("{0} anatomical frames added".format(len(addedFrames)))
+    piper.app.logDebug(", ".join(addedFrames))
