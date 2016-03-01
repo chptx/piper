@@ -128,7 +128,6 @@ void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, co
         document.setHtml(formatedMessage);
         qStderr << document.toPlainText() << ::endl;
         qStderr.flush();
-        std::abort();
     }
     qStdout.flush();
 }

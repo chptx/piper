@@ -8,6 +8,8 @@
 //#endif
 //%}
 
+%include "exception.i"
+
 %include "std_string.i"
 
 %{
@@ -24,6 +26,15 @@
 
 #include "batch_sofaPositioning.h"
 %}
+
+%exception {
+  try {
+    $action
+  } catch (const std::runtime_error& e) {
+    piper::pError() << e.what(); //TODO add information on exception source
+    SWIG_exception(SWIG_RuntimeError,const_cast<char*>(e.what()));
+  }
+}
 
 namespace piper {
 
