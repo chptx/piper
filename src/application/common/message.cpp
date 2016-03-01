@@ -37,7 +37,7 @@ QTextStream& DONE(QTextStream& out)
 
 QTextStream& WARNING(QTextStream& out)
 {
-    return out << "<font face=\"monospace\" color=\"orange\">[WARNING]</font> ";
+    return out << "<font face=\"monospace\" color=\"orangered\">[WARNING]</font> ";
 }
 
 QTextStream& ERRORMSG(QTextStream& out)
