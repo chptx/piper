@@ -343,21 +343,22 @@ namespace piper {
                     // catch values in lines
                     varCont var;
                     for (auto it = m_paramparse.begin(); it != m_paramparse.end(); ++it) {
-                        switch (it->second.m_type) {
+                        Type curType = it->second.m_type;
+                        switch (curType) {
                         case Type::UIpos: {
-                            var[it->first] = new Var<unsigned int>(it->second.m_type);
+                            var[it->first] = new Var<unsigned int>(curType);
                             break;
                         }
                         case Type::UI: {
-                            var[it->first] = new Var<unsigned int>(it->second.m_type);
+                            var[it->first] = new Var<unsigned int>(curType);
                             break;
                         }
                         case Type::F: {
-                            var[it->first] = new Var<double>(it->second.m_type);
+                            var[it->first] = new Var<double>(curType);
                             break;
                         }
                         case Type::C: {
-                            var[it->first] = new Var<string>(it->second.m_type);
+                            var[it->first] = new Var<string>(curType);
                             break;
                         }
                         }
@@ -366,44 +367,45 @@ namespace piper {
                     // manage default value
                     for (auto it = var.begin(); it != var.end(); ++it) {
                         size_t sizevar = it->second->size();
-                        if (sizevar == 0 && m_paramparse[it->first].hasDefault) {
-                            if (it->second->getType() == Type::C) {
-                                std::string defaultval = m_paramparse[it->first].m_default;
-                                for (int n = 0; n < m_paramparse[it->first].m_repeat; n++) {
+                        if (sizevar == 0) {
+                            if (m_paramparse[it->first].hasDefault) {
+                                if (it->second->getType() == Type::C) {
+                                    std::string defaultval = m_paramparse[it->first].m_default;
+                                    for (int n = 0; n < m_paramparse[it->first].m_repeat; n++) {
+                                        std::stringstream os(defaultval);
+                                        operator>>(os, (Var<std::string>*)(it->second));
+                                    }
+                                }
+                                else if (it->second->getType() == Type::F) {
+                                    std::string defaultval = m_paramparse[it->first].m_default;
                                     std::stringstream os(defaultval);
-                                    operator>>(os, (Var<std::string>*)(it->second));
+                                    for (int n = 0; n < m_paramparse[it->first].m_repeat; n++) {
+                                        std::stringstream os(defaultval);
+                                        operator>>(os, (Var<double>*)(it->second));
+                                    }
+                                }
+                                else {
+                                    std::string defaultval = m_paramparse[it->first].m_default;
+                                    for (int n = 0; n < m_paramparse[it->first].m_repeat; n++) {
+                                        std::stringstream os(defaultval);
+                                        operator>>(os, (Var<unsigned int>*)(it->second));
+                                    }
                                 }
                             }
-                            else if (it->second->getType() == Type::F) {
-                                std::string defaultval = m_paramparse[it->first].m_default;
-                                std::stringstream os(defaultval);
-                                for (int n = 0; n < m_paramparse[it->first].m_repeat; n++) {
-                                    std::stringstream os(defaultval);
-                                    operator>>(os, (Var<double>*)(it->second));
-                                }
-                            }
-                            else {
-                                std::string defaultval = m_paramparse[it->first].m_default;
-                                for (int n = 0; n < m_paramparse[it->first].m_repeat; n++) {
-                                    std::stringstream os(defaultval);
-                                    operator>>(os, (Var<unsigned int>*)(it->second));
-                                }
+                            else if (sizevar == 0 && !m_paramparse[it->first].hasDefault) {
+                                std::stringstream str;
+                                str << "Variable: " << it->first << ": exptected size (" << m_paramparse[it->first].m_repeat << ") is not respected - current size(" << sizevar << ")" << std::endl;
+                                throw std::runtime_error(str.str().c_str());
+                                return;
                             }
                         }
-                        else if (sizevar == 0 && !m_paramparse[it->first].hasDefault) {
-                            std::stringstream str;
-                            str << "Variable: " << it->first << ": exptected size (" << m_paramparse[it->first].m_repeat << ") is not respected - current size(" << sizevar << ")" << std::endl;
-                            throw std::runtime_error(str.str().c_str());
-                            return;
-                        }
-                    }
-                    //set var in local var
-                    for (auto it = var.begin(); it != var.end(); ++it) {
+                        //set var in local var
                         if (p->isUpdating())
                             it->second->setParam(m_paramparse[it->first]);
                         p->localvar.setVar(it->first, it->second);
                     }
-                }
+         
+                                    }
                 catch (std::exception e) {
                     std::stringstream str;
                     str << e.what() << endl;

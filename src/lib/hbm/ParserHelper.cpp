@@ -41,31 +41,34 @@ namespace piper {
 
             void catchValues(std::string& ss, varCont& var, paramParseCont const& paramparse, catchParamCont const& catchparam) {
                 for (auto it = catchparam.begin(); it != catchparam.end(); ++it) {
+                    Type curtype = var[it->varname]->getType();
+                    int start = it->start;
+                    int length = it->length;
                     if (it->length > 0) { // fixed format
-                        int tmp = (it->start + it->length) - ss.length();
-                        if (tmp < it->length) {
-                            if (var[it->varname]->getType() == Type::C) {
-                                std::stringstream os(ss.substr(it->start, it->length));
-                                operator>>(os, (Var<std::string>*)var[it->varname]);
-                            }
-                            else {
-                                int lengthchar = std::min(it->length - tmp, it->length);
+                        int tmp = (start + length) - ss.length();
+                        if (tmp < length) {
+                            if (!(curtype == Type::C)) {
+                                int lengthchar = std::min(length - tmp, length);
                                 char* ret = new char[lengthchar + 1];
-                                strncpy(ret, &ss[it->start], lengthchar);
+                                strncpy(ret, &ss[start], lengthchar);
                                 ret[lengthchar] = '\0';
-                                if (var[it->varname]->getType() == Type::F) {
+                                if (!(curtype == Type::F)) {
+                                    var[it->varname]->setValue<unsigned int>(stringToUnsignedInt(ret));
+                                    if (curtype == Type::UIpos && var[it->varname]->get<unsigned int>().back() == 0)
+                                        var[it->varname]->get<unsigned int>().pop_back();
+                                }
+                                else {
+                                    // TODO try STRTOD
                                     std::stringstream os;
                                     os << ret;
                                     operator>>(os, (Var<double>*)var[it->varname]);
                                 }
-                                else {
-                                    var[it->varname]->setValue<unsigned int>(stringToUnsignedInt(ret));
-                                    if (var[it->varname]->getType() == Type::UIpos && var[it->varname]->get<unsigned int>().back() == 0)
-                                        var[it->varname]->get<unsigned int>().pop_back();
-                                }
                                 delete[] ret;
                             }
-
+                            else {
+                                std::stringstream os(ss.substr(start, length));
+                                operator>>(os, (Var<std::string>*)var[it->varname]);
+                            }
                         }
                     }
                     else { //separator Format
@@ -78,18 +81,18 @@ namespace piper {
                         else
                             boost::split(tokens, ss, boost::is_any_of(sepcur));
                         //catch  just after the offset sperator
-                        if (it->start < tokens.size()) {
-                            if (var[it->varname]->getType() == Type::C) {
-                                var[it->varname]->setValue<std::string>(tokens[it->start]);
+                        if (start < tokens.size()) {
+                            if (curtype == Type::C) {
+                                var[it->varname]->setValue<std::string>(tokens[start]);
                             }
                             else {
-                                if (var[it->varname]->getType() == Type::F) {
-                                    std::stringstream os(tokens[it->start]);
+                                if (curtype == Type::F) {
+                                    std::stringstream os(tokens[start]);
                                     operator>>(os, (Var<double>*)var[it->varname]);
                                 }
                                 else {
-                                    var[it->varname]->setValue<unsigned int>(stringToUnsignedInt(tokens[it->start].c_str()));
-                                    if (var[it->varname]->getType() == Type::UIpos && var[it->varname]->get<unsigned int>().back() == 0)
+                                    var[it->varname]->setValue<unsigned int>(stringToUnsignedInt(tokens[start].c_str()));
+                                    if (curtype == Type::UIpos && var[it->varname]->get<unsigned int>().back() == 0)
                                         var[it->varname]->get<unsigned int>().pop_back();
                                 }
                             }
