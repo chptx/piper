@@ -11,9 +11,6 @@ using namespace piper::contours;
 
 std::unique_ptr<HumanBodyModel> hbm_ptr;
 
-
-
-
 class ContoursTest : public::testing::Test{
 	protected:  // either public or protected cannot be private
 		MainRepositioning repo;
