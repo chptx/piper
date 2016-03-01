@@ -12,7 +12,8 @@ namespace piper {
 
 
             ParseParam::ParseParam()
-                : m_offset(0)
+                : m_type(Type::UNDEF)
+                , m_offset(0)
                 , m_length(0)
                 , m_sep("none")
                 , m_repeat(0)
@@ -20,14 +21,16 @@ namespace piper {
                 , m_default("")
                 , hasDefault(true) {}
 
-            ParseParam::ParseParam(unsigned int offset,
-                int length,
-                std::string sep,
-                unsigned int repeat,
-                unsigned int offrepeat,
-                std::string default,
-                bool hasDefault)
-                : m_offset(offset)
+            ParseParam::ParseParam(Type& type,
+                int& offset,
+                int& length,
+                std::string& sep,
+                unsigned int& repeat,
+                unsigned int& offrepeat,
+                std::string& default,
+                bool& hasDefault)
+                : m_type(type)
+                , m_offset(offset)
                 , m_length(length)
                 , m_sep(sep)
                 , m_repeat(repeat)
@@ -35,12 +38,67 @@ namespace piper {
                 , m_default(default)
                 , hasDefault(hasDefault) {}
 
-            //void substrString(char* ret, const char *str, const size_t& lengthstr, const std::size_t& start, const std::size_t& length) {
-            //    (start + length) - lengthstr
-            //    if ((start + length) < lengthstr)
-            //        strncpy(ret, str + start, length);
-            //}
 
+            void catchValues(std::string& ss, varCont& var, paramParseCont const& paramparse, catchParamCont const& catchparam) {
+                for (auto it = catchparam.begin(); it != catchparam.end(); ++it) {
+                    if (it->length > 0) { // fixed format
+                        int tmp = (it->start + it->length) - ss.length();
+                        if (tmp < it->length) {
+                            if (var[it->varname]->getType() == Type::C) {
+                                std::stringstream os(ss.substr(it->start, it->length));
+                                operator>>(os, (Var<std::string>*)var[it->varname]);
+                            }
+                            else {
+                                int lengthchar = std::min(it->length - tmp, it->length);
+                                char* ret = new char[lengthchar + 1];
+                                strncpy(ret, &ss[it->start], lengthchar);
+                                ret[lengthchar] = '\0';
+                                if (var[it->varname]->getType() == Type::F) {
+                                    std::stringstream os;
+                                    os << ret;
+                                    operator>>(os, (Var<double>*)var[it->varname]);
+                                }
+                                else {
+                                    var[it->varname]->setValue<unsigned int>(stringToUnsignedInt(ret));
+                                    if (var[it->varname]->getType() == Type::UIpos && var[it->varname]->get<unsigned int>().back() == 0)
+                                        var[it->varname]->get<unsigned int>().pop_back();
+                                }
+                                delete[] ret;
+                            }
+
+                        }
+                    }
+                    else { //separator Format
+                        std::vector<std::string> tokens;
+                        std::string sepcur = paramparse.at(it->varname).m_sep;
+                        if (sepcur == " ") {
+                            replace(ss.begin(), ss.end(), '\t', ' ');
+                            boost::split(tokens, ss, boost::is_any_of(sepcur), boost::token_compress_on);
+                        }
+                        else
+                            boost::split(tokens, ss, boost::is_any_of(sepcur));
+                        //catch  just after the offset sperator
+                        if (it->start < tokens.size()) {
+                            if (var[it->varname]->getType() == Type::C) {
+                                var[it->varname]->setValue<std::string>(tokens[it->start]);
+                            }
+                            else {
+                                if (var[it->varname]->getType() == Type::F) {
+                                    std::stringstream os(tokens[it->start]);
+                                    operator>>(os, (Var<double>*)var[it->varname]);
+                                }
+                                else {
+                                    var[it->varname]->setValue<unsigned int>(stringToUnsignedInt(tokens[it->start].c_str()));
+                                    if (var[it->varname]->getType() == Type::UIpos && var[it->varname]->get<unsigned int>().back() == 0)
+                                        var[it->varname]->get<unsigned int>().pop_back();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            
             int stringToUnsignedInt(const char *str) {
                 int c = 0, sign = 0, x = 0;
                 const char *p = str;
@@ -60,126 +118,122 @@ namespace piper {
                 return x;
             }
 
-            //specialisation for unsigned int for fast string to int conversion
-            template<>
-            void catchValue(std::string& ss, Var<unsigned int>* var, const ParseParam& pp, const std::string& varname) {
-                if (pp.m_length > 0) { // fixed format
-                    const std::vector<std::size_t>& vstart = pp.getStartPos();
-                    for (auto& start : vstart) {
-                        int tmp = (start + pp.m_length) - ss.length();
-                        if (tmp < pp.m_length) {
-                            /*if (tmp < 0)
-                                tmp = 0;*/
-                            int lengthchar = std::min(pp.m_length - tmp, pp.m_length);
-                            //int lengthchar = pp.m_length - tmp;
-                            char* ret = new char[lengthchar + 1];
-                            strncpy(ret, &ss[start], lengthchar);
-                            ret[lengthchar] = '\0';
-                            var->setValue(stringToUnsignedInt(ret));
-                            delete[] ret;
-                        }
+            ////specialisation for unsigned int for fast string to int conversion
+            //template<>
+            //void catchValue(std::string& ss, Var<unsigned int>* var, const ParseParam& pp, const std::string& varname) {
+            //    if (pp.m_length > 0) { // fixed format
+            //        const std::vector<std::size_t>& vstart = pp.getStartPos();
+            //        for (auto& start : vstart) {
+            //            int tmp = (start + pp.m_length) - ss.length();
+            //            if (tmp < pp.m_length) {
+            //                /*if (tmp < 0)
+            //                    tmp = 0;*/
+            //                int lengthchar = std::min(pp.m_length - tmp, pp.m_length);
+            //                //int lengthchar = pp.m_length - tmp;
+            //                char* ret = new char[lengthchar + 1];
+            //                strncpy(ret, &ss[start], lengthchar);
+            //                ret[lengthchar] = '\0';
+            //                var->setValue(stringToUnsignedInt(ret));
+            //                delete[] ret;
+            //            }
 
-                        //if ((start) < ss.length()) { 
-                        //    //substrString(&ss[0], ss.size(), start, pp.m_length)
-                        //    ////var->setValue(stringToUnsignedInt(ss.substr(start, pp.m_length).c_str()));
-                        //}
-                    }
-                }
-                //catchParameterValueinLineFixeFormat(ss, var, pp);
-                else {
-                    std::vector<std::string> tokens;
-                    if (pp.m_sep == " ")
-                        boost::split(tokens, ss, boost::is_any_of(pp.m_sep), boost::token_compress_on);
-                    else
-                        boost::split(tokens, ss, boost::is_any_of(pp.m_sep));
-                    //catch  just after the offset sperator
-                    unsigned int n = 0;
-                    unsigned int curoff = pp.m_offset;
-                    while ((curoff < tokens.size()) && (n < pp.m_repeat)) {
-                        var->setValue(stringToUnsignedInt(tokens[curoff].c_str()));
-                        n++;
-                        curoff = pp.m_offset + n*pp.m_offrepeat;
-                    }
-                }
-                //catchParameterValueinLineSeparatorFormat(ss, var, pp);
-                if (var->size() == 0) {
-                    if (pp.hasDefault) {
-                        for (unsigned int n = 0; n < pp.m_repeat; n++) {
-                            std::stringstream os(pp.m_default);
-                            os >> var;
-                        }
-                    }
-                    else {
-                        std::stringstream str;
-                        str << "Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size(" << var->size() << ")" << std::endl;
-                        throw std::runtime_error(str.str().c_str());
-                        return;
-                    }
-                }
+            //            //if ((start) < ss.length()) { 
+            //            //    //substrString(&ss[0], ss.size(), start, pp.m_length)
+            //            //    ////var->setValue(stringToUnsignedInt(ss.substr(start, pp.m_length).c_str()));
+            //            //}
+            //        }
+            //    }
+            //    //catchParameterValueinLineFixeFormat(ss, var, pp);
+            //    else {
+            //        std::vector<std::string> tokens;
+            //        if (pp.m_sep == " ")
+            //            boost::split(tokens, ss, boost::is_any_of(pp.m_sep), boost::token_compress_on);
+            //        else
+            //            boost::split(tokens, ss, boost::is_any_of(pp.m_sep));
+            //        //catch  just after the offset sperator
+            //        unsigned int n = 0;
+            //        unsigned int curoff = pp.m_offset;
+            //        while ((curoff < tokens.size()) && (n < pp.m_repeat)) {
+            //            var->setValue(stringToUnsignedInt(tokens[curoff].c_str()));
+            //            n++;
+            //            curoff = pp.m_offset + n*pp.m_offrepeat;
+            //        }
+            //    }
+            //    //catchParameterValueinLineSeparatorFormat(ss, var, pp);
+            //    if (var->size() == 0) {
+            //        if (pp.hasDefault) {
+            //            for (unsigned int n = 0; n < pp.m_repeat; n++) {
+            //                std::stringstream os(pp.m_default);
+            //                os >> var;
+            //            }
+            //        }
+            //        else {
+            //            std::stringstream str;
+            //            str << "Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size(" << var->size() << ")" << std::endl;
+            //            throw std::runtime_error(str.str().c_str());
+            //            return;
+            //        }
+            //    }
+            //}
 
-            }
+            ////specialisation for string, no converision is required
+            //template<>
+            //void catchValue(std::string& ss, Var<std::string>* var, const ParseParam& pp, const std::string& varname) {
+            //    if (pp.m_length > 0) { // fixed format
+            //        const std::vector<std::size_t>& vstart = pp.getStartPos();
+            //        for (auto& start : vstart) {
+            //            if ((start) < ss.length()) {
+            //                //int tmp = ss.length() - (start + pp.m_length);
+            //                //if (tmp > 0)
+            //                //    tmp = 0;
+            //                //char* ret = new char[pp.m_length - tmp + 1];
+            //                //strncpy(ret, &ss[start], pp.m_length - tmp);
+            //                //ret[pp.m_length - tmp] = '\0';
+            //                //std::stringstream ss;
+            //                //std::string target;
+            //                //ss << ret;
+            //                //ss >> target;
+            //                //var->setValue(target);
+            //                //delete[] ret;
+            //                //var->setValue(ss.substr(start, pp.m_length));
+            //                std::stringstream os(ss.substr(start, pp.m_length));
+            //                os >> var;
+            //            }
+            //        }
+            //    }
+            //    //catchParameterValueinLineFixeFormat(ss, var, pp);
+            //    else {
+            //        std::vector<std::string> tokens;
+            //        if (pp.m_sep == " ")
+            //            boost::split(tokens, ss, boost::is_any_of(pp.m_sep), boost::token_compress_on);
+            //        else
+            //            boost::split(tokens, ss, boost::is_any_of(pp.m_sep));
+            //        //catch  just after the offset sperator
+            //        unsigned int n = 0;
+            //        unsigned int curoff = pp.m_offset;
+            //        while ((curoff < tokens.size()) && (n < pp.m_repeat)) {
+            //            var->setValue(tokens[curoff]);
+            //            n++;
+            //            curoff = pp.m_offset + n*pp.m_offrepeat;
+            //        }
+            //    }
+            //    //catchParameterValueinLineSeparatorFormat(ss, var, pp);
+            //    if (var->size() == 0) {
+            //        if (pp.hasDefault) {
+            //            for (int n = 0; n < pp.m_repeat; n++) {
+            //                std::stringstream os(pp.m_default);
+            //                os >> var;
+            //            }
+            //        }
+            //        else {
+            //            std::stringstream str;
+            //            str << "Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size(" << var->size() << ")" << std::endl;
+            //            throw std::runtime_error(str.str().c_str());
+            //            return;
+            //        }
+            //    }
 
-            //specialisation for string, no converision is required
-            template<>
-            void catchValue(std::string& ss, Var<std::string>* var, const ParseParam& pp, const std::string& varname) {
-                if (pp.m_length > 0) { // fixed format
-                    const std::vector<std::size_t>& vstart = pp.getStartPos();
-                    for (auto& start : vstart) {
-                        if ((start) < ss.length()) {
-                            //int tmp = ss.length() - (start + pp.m_length);
-                            //if (tmp > 0)
-                            //    tmp = 0;
-                            //char* ret = new char[pp.m_length - tmp + 1];
-                            //strncpy(ret, &ss[start], pp.m_length - tmp);
-                            //ret[pp.m_length - tmp] = '\0';
-                            //std::stringstream ss;
-                            //std::string target;
-                            //ss << ret;
-                            //ss >> target;
-                            //var->setValue(target);
-                            //delete[] ret;
-
-
-                            //var->setValue(ss.substr(start, pp.m_length));
-
-                            std::stringstream os(ss.substr(start, pp.m_length));
-                            os >> var;
-                        }
-                    }
-                }
-                //catchParameterValueinLineFixeFormat(ss, var, pp);
-                else {
-                    std::vector<std::string> tokens;
-                    if (pp.m_sep == " ")
-                        boost::split(tokens, ss, boost::is_any_of(pp.m_sep), boost::token_compress_on);
-                    else
-                        boost::split(tokens, ss, boost::is_any_of(pp.m_sep));
-                    //catch  just after the offset sperator
-                    unsigned int n = 0;
-                    unsigned int curoff = pp.m_offset;
-                    while ((curoff < tokens.size()) && (n < pp.m_repeat)) {
-                        var->setValue(tokens[curoff]);
-                        n++;
-                        curoff = pp.m_offset + n*pp.m_offrepeat;
-                    }
-                }
-                //catchParameterValueinLineSeparatorFormat(ss, var, pp);
-                if (var->size() == 0) {
-                    if (pp.hasDefault) {
-                        for (int n = 0; n < pp.m_repeat; n++) {
-                            std::stringstream os(pp.m_default);
-                            os >> var;
-                        }
-                    }
-                    else {
-                        std::stringstream str;
-                        str << "Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size(" << var->size() << ")" << std::endl;
-                        throw std::runtime_error(str.str().c_str());
-                        return;
-                    }
-                }
-
-            }
+            //}
 
 			template< typename T>
 			map<string,T*> Factory<T>::m_map = map<string,T*>();

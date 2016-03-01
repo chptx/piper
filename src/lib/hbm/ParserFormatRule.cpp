@@ -322,33 +322,128 @@ namespace piper {
 				p->strtoparse =  p->curline;
 			}
 
+            void parseRule::eval(ParserContext* p) {
+                Term::eval(p);
+                if (p->isUpdating()) {
+                    if ((p->updatecontext.updatelinekw.size()>0) && (*(p->updatecontext.updatelinekw.rbegin()) != p->strtoparse)) {
+                        p->updatecontext.updatelinekw.push_back(p->strtoparse);
+                        p->updatecontext.isupdateline.push_back(true);
+                        p->updatecontext.count++;
+                    }
+                    else if (p->updatecontext.updatelinekw.size() == 0) {
+                        p->updatecontext.updatelinekw.push_back(p->strtoparse);
+                        p->updatecontext.isupdateline.push_back(true);
+                        p->updatecontext.count++;
+                    }
+                    for (auto it = m_paramparse.begin(); it != m_paramparse.end(); ++it)
+                        p->updatecontext.map_count_var[p->updatecontext.count].insert(it->first);
+                }
+
+                try {
+                    // catch values in lines
+                    varCont var;
+                    for (auto it = m_paramparse.begin(); it != m_paramparse.end(); ++it) {
+                        switch (it->second.m_type) {
+                        case Type::UIpos: {
+                            var[it->first] = new Var<unsigned int>(it->second.m_type);
+                            break;
+                        }
+                        case Type::UI: {
+                            var[it->first] = new Var<unsigned int>(it->second.m_type);
+                            break;
+                        }
+                        case Type::F: {
+                            var[it->first] = new Var<double>(it->second.m_type);
+                            break;
+                        }
+                        case Type::C: {
+                            var[it->first] = new Var<string>(it->second.m_type);
+                            break;
+                        }
+                        }
+                    }
+                    catchValues(p->strtoparse, var, m_paramparse, m_catchparam);
+                    // manage default value
+                    for (auto it = var.begin(); it != var.end(); ++it) {
+                        size_t sizevar = it->second->size();
+                        if (sizevar == 0 && m_paramparse[it->first].hasDefault) {
+                            if (it->second->getType() == Type::C) {
+                                std::string defaultval = m_paramparse[it->first].m_default;
+                                for (int n = 0; n < m_paramparse[it->first].m_repeat; n++) {
+                                    std::stringstream os(defaultval);
+                                    operator>>(os, (Var<std::string>*)(it->second));
+                                }
+                            }
+                            else if (it->second->getType() == Type::F) {
+                                std::string defaultval = m_paramparse[it->first].m_default;
+                                std::stringstream os(defaultval);
+                                for (int n = 0; n < m_paramparse[it->first].m_repeat; n++) {
+                                    std::stringstream os(defaultval);
+                                    operator>>(os, (Var<double>*)(it->second));
+                                }
+                            }
+                            else {
+                                std::string defaultval = m_paramparse[it->first].m_default;
+                                for (int n = 0; n < m_paramparse[it->first].m_repeat; n++) {
+                                    std::stringstream os(defaultval);
+                                    operator>>(os, (Var<unsigned int>*)(it->second));
+                                }
+                            }
+                        }
+                        else if (sizevar == 0 && !m_paramparse[it->first].hasDefault) {
+                            std::stringstream str;
+                            str << "Variable: " << it->first << ": exptected size (" << m_paramparse[it->first].m_repeat << ") is not respected - current size(" << sizevar << ")" << std::endl;
+                            throw std::runtime_error(str.str().c_str());
+                            return;
+                        }
+                    }
+                    //set var in local var
+                    for (auto it = var.begin(); it != var.end(); ++it) {
+                        if (p->isUpdating())
+                            it->second->setParam(m_paramparse[it->first]);
+                        p->localvar.setVar(it->first, it->second);
+                    }
+                }
+                catch (std::exception e) {
+                    std::stringstream str;
+                    str << e.what() << endl;
+                    boost::filesystem::path curfilePath(p->getCurrentfile());
+                    str << "file :" << curfilePath.filename() << " at line number " << p->getCountLine() << endl;
+                    throw std::runtime_error(str.str().c_str());
+                    return;
+                }
+            }
+
+
 
             bool parseRule::parseXml(tinyxml2::XMLElement* element, ParserContext* p) {
+                Term::parseXml(element, p);
                 element = element->FirstChildElement("parse");
                 while (element != nullptr) {
                     std::string varnam = element->FirstChildElement("variableAssign")->Attribute("name");
                     Type type = getTypefromStr(element->Attribute("format"));
 
-                    switch (type) {
-                    case Type::UIpos: {
-                        m_var[varnam] = new Var<unsigned int>(type);
-                        break;
-                    }
-                    case Type::UI: {
-                        m_var[varnam] = new Var<unsigned int>(type);
-                        break;
-                    }
-                    case Type::F: {
-                        m_var[varnam] = new Var<double>(type);
-                        break;
-                    }
-                    case Type::C: {
-                        m_var[varnam] = new Var<string>(type);
-                        break;
-                    }
-                    }
-                    unsigned int length = element->IntAttribute("length");
-                    unsigned int offset = element->IntAttribute("offset");
+                    //switch (type) {
+                    //case Type::UIpos: {
+                    //    m_var[varnam] = new Var<unsigned int>(type);
+                    //    break;
+                    //}
+                    //case Type::UI: {
+                    //    m_var[varnam] = new Var<unsigned int>(type);
+                    //    break;
+                    //}
+                    //case Type::F: {
+                    //    m_var[varnam] = new Var<double>(type);
+                    //    break;
+                    //}
+                    //case Type::C: {
+                    //    m_var[varnam] = new Var<string>(type);
+                    //    break;
+                    //}
+                    //}
+
+                    int length = element->IntAttribute("length");
+                    int offset = element->IntAttribute("offset");
                     unsigned int repeat = element->IntAttribute("repeat");
                     std::string sep("none");
                     if (element->Attribute("separator")) {
@@ -374,7 +469,7 @@ namespace piper {
                         default = element->Attribute("default");
                         hasDefault = true;
                     }
-                    m_paramparse[varnam] = ParseParam(offset,
+                    m_paramparse[varnam] = ParseParam(type, offset,
                         length, sep, repeat, offrepeat, default, hasDefault);
                     //
                     element = element->NextSiblingElement("parse");
@@ -389,7 +484,7 @@ namespace piper {
                     unsigned int n = 0;
                     std::stringstream os;
                     while (n < it->second.m_repeat) {
-                        unsigned int start;
+                        int start;
                         if (it->second.m_length != 0)
                             start = it->second.m_offset + n * (it->second.m_length + it->second.m_offrepeat);
                         else
@@ -422,124 +517,124 @@ namespace piper {
                 return Type::UNDEF;
             }
 
-            bool parse::parseXml(tinyxml2::XMLElement* element, ParserContext* p) {
-				m_type = getTypefromStr(element->Attribute("format"));
-				param.m_length = element->IntAttribute("length");
-				param.m_offset = element->IntAttribute("offset");
-				param.m_repeat = element->IntAttribute("repeat");
-				if (element->Attribute("separator")) {
-					param.m_sep = element->Attribute("separator");
-					if (param.m_sep=="ws") {
-						param.m_sep =' ';
-					}
-				}
-				else
-					param.m_sep="none";				
-				if (element->Attribute("offsetrepeat"))
-					param.m_offrepeat = element->IntAttribute("offsetrepeat");
-				else {
-					if (param.m_length!=0)
-						param.m_offrepeat = 0;
-					else
-						param.m_offrepeat=1;
-				}
-                param.m_default.clear();
-                if (element->Attribute("default")) {
-                    param.m_default = element->Attribute("default");
-                    param.hasDefault = true;
-                }
-				m_var = element->FirstChildElement("variableAssign")-> Attribute("name");
-				//
-				if ((param.m_sep =="none") && (p->m_format.separator != "none"))
-					param.m_sep = p->m_format.separator;
-                param.compute_token_off();
-				return true;
-			}
+   //         bool parse::parseXml(tinyxml2::XMLElement* element, ParserContext* p) {
+			//	m_type = getTypefromStr(element->Attribute("format"));
+			//	param.m_length = element->IntAttribute("length");
+			//	param.m_offset = element->IntAttribute("offset");
+			//	param.m_repeat = element->IntAttribute("repeat");
+			//	if (element->Attribute("separator")) {
+			//		param.m_sep = element->Attribute("separator");
+			//		if (param.m_sep=="ws") {
+			//			param.m_sep =' ';
+			//		}
+			//	}
+			//	else
+			//		param.m_sep="none";				
+			//	if (element->Attribute("offsetrepeat"))
+			//		param.m_offrepeat = element->IntAttribute("offsetrepeat");
+			//	else {
+			//		if (param.m_length!=0)
+			//			param.m_offrepeat = 0;
+			//		else
+			//			param.m_offrepeat=1;
+			//	}
+   //             param.m_default.clear();
+   //             if (element->Attribute("default")) {
+   //                 param.m_default = element->Attribute("default");
+   //                 param.hasDefault = true;
+   //             }
+			//	m_var = element->FirstChildElement("variableAssign")-> Attribute("name");
+			//	//
+			//	if ((param.m_sep =="none") && (p->m_format.separator != "none"))
+			//		param.m_sep = p->m_format.separator;
+   //             param.compute_token_off();
+			//	return true;
+			//}
 
 
-			void parse::eval(  ParserContext* p) {
-				// parse action
-				if (param.m_sep==" ") {
-					// replace tabulation by white space in cur string to parse
-					replace( p->strtoparse.begin(), p->strtoparse.end(), '\t', ' ');
-				}
-				//stringstream ss(p->strtoparse);
+			//void parse::eval(  ParserContext* p) {
+			//	// parse action
+			//	if (param.m_sep==" ") {
+			//		// replace tabulation by white space in cur string to parse
+			//		replace( p->strtoparse.begin(), p->strtoparse.end(), '\t', ' ');
+			//	}
+			//	//stringstream ss(p->strtoparse);
 
-				if (p->isUpdating()) {
-					if ((p->updatecontext.updatelinekw.size()>0) && (*(p->updatecontext.updatelinekw.rbegin()) !=  p->strtoparse)) {
-						p->updatecontext.updatelinekw.push_back( p->strtoparse);
-						p->updatecontext.isupdateline.push_back( true);
-						p->updatecontext.count++;
-					}
-					else if (p->updatecontext.updatelinekw.size()==0) {
-						p->updatecontext.updatelinekw.push_back( p->strtoparse);
-						p->updatecontext.isupdateline.push_back( true);
-						p->updatecontext.count++;
-					}
-					p->updatecontext.map_count_var[p->updatecontext.count].insert( m_var);
-				}
+			//	if (p->isUpdating()) {
+			//		if ((p->updatecontext.updatelinekw.size()>0) && (*(p->updatecontext.updatelinekw.rbegin()) !=  p->strtoparse)) {
+			//			p->updatecontext.updatelinekw.push_back( p->strtoparse);
+			//			p->updatecontext.isupdateline.push_back( true);
+			//			p->updatecontext.count++;
+			//		}
+			//		else if (p->updatecontext.updatelinekw.size()==0) {
+			//			p->updatecontext.updatelinekw.push_back( p->strtoparse);
+			//			p->updatecontext.isupdateline.push_back( true);
+			//			p->updatecontext.count++;
+			//		}
+			//		p->updatecontext.map_count_var[p->updatecontext.count].insert( m_var);
+			//	}
 
-                try {
-                    switch (m_type) {
-                    case Type::UIpos: {
-                        Var<unsigned int>* curvar = new Var<unsigned int>(m_type);
-                        catchValue(p->strtoparse, curvar, param, m_var);
-                        //keep only value > 0
-                        std::vector<unsigned int>& tmp = curvar->get();
-                        tmp.erase(std::remove_if(tmp.begin(), tmp.end(),
-                            [](int i) { return i == 0; }), tmp.end());
-                        if (p->isUpdating())
-                            curvar->setParam(param);
-                        p->localvar.setVar(m_var, curvar);
-                        break;
-                    }
-                    case Type::UI: {
-                        Var<unsigned int>* curvar = new Var<unsigned int>(m_type);
-                        catchValue(p->strtoparse, curvar, param, m_var);
-                        if (p->isUpdating())
-                            curvar->setParam(param);
-                        p->localvar.setVar(m_var, curvar);
-                        break;
-                    }
-                    case Type::F: {
-                        Var<double>* curvar = new Var<double>(m_type);
-                        catchValue(p->strtoparse, curvar, param, m_var);
-                        if (p->isUpdating())
-                            curvar->setParam(param);
-                        p->localvar.setVar(m_var, curvar);
-                        break;
-                    }
-                    case Type::C: {
-                        Var<string>* curvar = new Var<string>(m_type);
-                        catchValue(p->strtoparse, curvar, param, m_var);
-                        if (p->isUpdating())
-                            curvar->setParam(param);
-                        p->localvar.setVar(m_var, curvar);
-                        break;
-                    }
-                    }
-                }
-                catch (std::exception e) {
-                    std::stringstream str;
-                    str << e.what() << endl;
-                    boost::filesystem::path curfilePath(p->getCurrentfile());
-                    str << "file :" << curfilePath.filename() << " at line number " << p->getCountLine() << endl;
-                    throw std::runtime_error(str.str().c_str());
-                    return;
-                }
-            }
+   //             try {
+   //                 switch (m_type) {
+   //                 case Type::UIpos: {
+   //                     Var<unsigned int>* curvar = new Var<unsigned int>(m_type);
+   //                     catchValue(p->strtoparse, curvar, param, m_var);
+   //                     //keep only value > 0
+   //                     std::vector<unsigned int>& tmp = curvar->get();
+   //                     tmp.erase(std::remove_if(tmp.begin(), tmp.end(),
+   //                         [](int i) { return i == 0; }), tmp.end());
+   //                     if (p->isUpdating())
+   //                         curvar->setParam(param);
+   //                     p->localvar.setVar(m_var, curvar);
+   //                     break;
+   //                 }
+   //                 case Type::UI: {
+   //                     Var<unsigned int>* curvar = new Var<unsigned int>(m_type);
+   //                     catchValue(p->strtoparse, curvar, param, m_var);
+   //                     if (p->isUpdating())
+   //                         curvar->setParam(param);
+   //                     p->localvar.setVar(m_var, curvar);
+   //                     break;
+   //                 }
+   //                 case Type::F: {
+   //                     Var<double>* curvar = new Var<double>(m_type);
+   //                     catchValue(p->strtoparse, curvar, param, m_var);
+   //                     if (p->isUpdating())
+   //                         curvar->setParam(param);
+   //                     p->localvar.setVar(m_var, curvar);
+   //                     break;
+   //                 }
+   //                 case Type::C: {
+   //                     Var<string>* curvar = new Var<string>(m_type);
+   //                     catchValue(p->strtoparse, curvar, param, m_var);
+   //                     if (p->isUpdating())
+   //                         curvar->setParam(param);
+   //                     p->localvar.setVar(m_var, curvar);
+   //                     break;
+   //                 }
+   //                 }
+   //             }
+   //             catch (std::exception e) {
+   //                 std::stringstream str;
+   //                 str << e.what() << endl;
+   //                 boost::filesystem::path curfilePath(p->getCurrentfile());
+   //                 str << "file :" << curfilePath.filename() << " at line number " << p->getCountLine() << endl;
+   //                 throw std::runtime_error(str.str().c_str());
+   //                 return;
+   //             }
+   //         }
 
-			Type parse::getTypefromStr( const string& typestr) {
-				if (typestr=="UIpos")
-					return Type::UIpos;
-				if (typestr=="UI")
-					return Type::UI;
-				if (typestr=="F")
-					return Type::F;
-				if (typestr=="C")
-					return Type::C;
-				return Type::UNDEF;
-			}
+			//Type parse::getTypefromStr( const string& typestr) {
+			//	if (typestr=="UIpos")
+			//		return Type::UIpos;
+			//	if (typestr=="UI")
+			//		return Type::UI;
+			//	if (typestr=="F")
+			//		return Type::F;
+			//	if (typestr=="C")
+			//		return Type::C;
+			//	return Type::UNDEF;
+			//}
 
 			bool variableAssign::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
 				return true;

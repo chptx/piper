@@ -196,17 +196,7 @@ namespace piper {
 
 			class parse: public Term {
 			public:
-				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
                 Term* Clone() const {return new parse(*this);}
-				void eval( ParserContext* p);
-
-            private:
-				Type m_type;
-				ParseParam param;
-				std::string m_var;
-
-				Type getTypefromStr( const std::string& typestr);
-
 			};
 
             class parsedVar {
@@ -225,46 +215,25 @@ namespace piper {
 			public:
                 bool parseXml(tinyxml2::XMLElement* element, ParserContext* p);
                 Term* Clone() const {return new parseRule(*this);}
-
-                struct catchParam {
-                    catchParam(std::string name, unsigned int startval, unsigned int lengthval)
-                        : varname(name)
-                        , start(startval)
-                        , length(lengthval) {}
-                    catchParam(std::string name, unsigned int startval)
-                        : varname(name)
-                        , start(startval)
-                        , length(0) {}
-                    std::string varname;
-                    unsigned int start;
-                    unsigned int length;
-
-                };
+                void eval(ParserContext* p);
             private:
                 static Type getTypefromStr(const std::string& typestr);
-
-                typedef std::unordered_map<std::string, ParseParam> paramParseCont;
-                typedef std::unordered_map<std::string, VarBase*> varCont;
-                typedef std::vector<catchParam> catchParamCont;
-
-                varCont m_var;
+                //varCont m_var;
                 paramParseCont m_paramparse;
                 catchParamCont m_catchparam;
-
                 void generateCatchParam();
-
 			};
 
             struct OrdercatchParamCont {
-                inline bool operator () (const parseRule::catchParam &_left, const unsigned int &start) {
+                inline bool operator () (const catchParam &_left, const int &start) {
                     return _left.start < start;
                 }
-                inline bool operator () (const unsigned int &start, const parseRule::catchParam &_right) {
+                inline bool operator () (const int &start, const catchParam &_right) {
                     return start < _right.start;
                 }
             };
 
-            inline bool ComparatorContainer(const parseRule::catchParam& pair1, const parseRule::catchParam& pair2)
+            inline bool ComparatorContainer(const catchParam& pair1, const catchParam& pair2)
             {
                 return pair1.start < pair2.start;
             }

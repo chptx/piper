@@ -33,6 +33,126 @@ namespace piper {
 		class Metadata;
 		namespace parser {
 
+            // enum of type for parser variable
+            enum Type{ UNDEF, UIpos, UI, F, C };
+
+            /// struct to store parse parameter for a variable
+            class ParseParam {
+            private:
+                std::vector<bool> isParsed;
+            public:
+                ParseParam();
+                ParseParam(Type& type,
+                    int& offset,
+                    int& length,
+                    std::string& sep,
+                    unsigned int& repeat,
+                    unsigned int& offrepeat,
+                    std::string& default,
+                    bool& hasDefault);
+
+                Type m_type;
+                unsigned int m_offset;
+                int m_length;
+                std::string m_sep;
+                unsigned int m_repeat;
+                unsigned int m_offrepeat;
+                std::string m_default;
+                bool hasDefault;
+            };
+
+
+
+            class VarBase
+            {
+            public:
+                //enum Type { UNDEFINED, UIpos, UI, F, C };
+                VarBase(Type type) : m_type(type) {}
+                virtual ~VarBase() {}
+                template<class T> T& get(const int& n);
+                template<class T> std::vector<T>& get();
+                template<class T, class U> void setValue(const U& rhs);
+                virtual size_t size()const=0;
+                virtual VarBase* clone() const = 0;
+                virtual void convertIdKey(std::vector<IdKey>& idv) const = 0;
+                Type getType() const { return m_type; }
+                const ParseParam& getParam() const { return m_param; }
+                void setParam(const ParseParam& param) { m_param = param; }
+            protected:
+                Type m_type;
+                ParseParam m_param;
+            };
+
+            template<typename T>
+            class Var : public VarBase {
+            public:
+                Var(Type type) :VarBase(type)  {};
+
+                virtual VarBase* clone() const { return(new Var<T>(*this)); }
+
+                T& get(const int& n) { return m_var[n]; }
+                std::vector<T>& get() { return m_var; }
+                //std::vector<T>& get() { return m_var; }
+                void setValue(const T& var) { m_var.push_back(var); }
+                size_t size() const { return m_var.size(); }
+                void convertIdKey(std::vector<IdKey>& idv) const {
+                    for (typename std::vector<T>::const_iterator it = m_var.begin(); it != m_var.end(); ++it) {
+                        //if (m_type != Type::F)
+                        idv.push_back(IdKey((*it)));
+                    }
+                }
+
+                template <typename TT>
+                friend std::istream& operator>> (std::istream& is, Var<TT>* obj);
+                template <typename TT>
+                friend std::ostream& operator<< (std::ostream& is, const Var<TT>* obj);
+
+            private:
+                std::vector<T> m_var;
+            };
+
+            template<class T>
+            std::istream& operator>>(std::istream& is, Var<T>* obj)
+            {
+                // read obj from stream
+                T tmp;
+                if (is >> tmp)
+                    obj->m_var.push_back(tmp);
+                //obj.setValue( tmp);
+                return is;
+            }
+
+            template<class T>
+            std::ostream& operator<<(std::ostream& is, const Var<T>* obj)
+            {
+                // read obj from stream
+                for (size_t s = 0; s < obj.size(); s++) {
+                    is << obj->m_var[s];
+                }
+                return is;
+            }
+
+            struct catchParam {
+                catchParam(std::string name, unsigned int startval, unsigned int lengthval)
+                    : varname(name)
+                    , start(startval)
+                    , length(lengthval) {}
+                catchParam(std::string name, unsigned int startval)
+                    : varname(name)
+                    , start(startval)
+                    , length(0) {}
+                std::string varname;
+                int start;
+                int length;
+
+            };
+
+            typedef std::unordered_map<std::string, ParseParam> paramParseCont;
+            typedef std::unordered_map<std::string, VarBase*> varCont;
+            typedef std::vector<catchParam> catchParamCont;
+
+
+
 			/// enum of piper component type
 			enum MESHCOMP{
 				UNDEFINED, componentNode, componentElement1D, componentElement2D, componentElement3D,
@@ -43,8 +163,7 @@ namespace piper {
 
 
 
-			// enum of type for parser variable
-			enum Type{ UNDEF, UIpos, UI, F, C };
+
 
 
 			template< typename T>
@@ -115,110 +234,7 @@ namespace piper {
 			//-------------------------------------------------------------------------------------------//
 
 
-            /// struct to store parse parameter for a variable
-            class ParseParam {
-            private:
-                std::vector<std::size_t> vstart;
-                std::vector<bool> isParsed;
-            public:
-                ParseParam();
-                ParseParam(unsigned int offset,
-                    int length,
-                    std::string sep,
-                    unsigned int repeat,
-                    unsigned int offrepeat,
-                    std::string default,
-                    bool hasDefault);
 
-                unsigned int m_offset;
-                int m_length;
-                std::string m_sep;
-                unsigned int m_repeat;
-                unsigned int m_offrepeat;
-                std::string m_default;
-                bool hasDefault;
-
-                const std::vector<std::size_t>& getStartPos() const { return vstart; }
-
-                void compute_token_off() {
-                    unsigned int n = 0;
-                    std::stringstream os;
-                    while (n < m_repeat) {
-                        vstart.push_back((m_offset)+n * m_length + m_offrepeat);
-                        n++;
-                    }
-                }
-            };
-
-
-
-            class VarBase
-            {
-            public:
-                //enum Type { UNDEFINED, UIpos, UI, F, C };
-                VarBase(Type type) : m_type(type) {}
-                virtual ~VarBase() {}
-                template<class T> const T& get(const int& n) const;
-                template<class T> const std::vector<T>& get() const;
-                template<class T, class U> void setValue(const U& rhs);
-                virtual VarBase* clone() const = 0;
-                virtual void convertIdKey(std::vector<IdKey>& idv) const = 0;
-                Type getType() const { return m_type; }
-                const ParseParam& getParam() const { return m_param; }
-                void setParam(const ParseParam& param) { m_param = param; }
-            protected:
-                Type m_type;
-                ParseParam m_param;
-            };
-
-			template<typename T>
-			class Var : public VarBase {
-			public:
-				Var(Type type) :VarBase(type)  {};
-
-				virtual VarBase* clone() const { return(new Var<T>(*this)); }
-
-				const T& get(const int& n) const { return m_var[n]; }
-                const std::vector<T>& get() const { return m_var; }
-                std::vector<T>& get() { return m_var; }
-				void setValue(const T& var) { m_var.push_back(var); }
-				size_t size() const { return m_var.size(); }
-				void convertIdKey(std::vector<IdKey>& idv) const {
-					for (typename std::vector<T>::const_iterator it = m_var.begin(); it != m_var.end(); ++it) {
-						//if (m_type != Type::F)
-						idv.push_back(IdKey((*it)));
-					}
-				}
-
-				template <typename TT>
-				friend std::istream& operator>> (std::istream& is, Var<TT>* obj);
-				template <typename TT>
-				friend std::ostream& operator<< (std::ostream& is, const Var<TT>* obj);
-
-			private:
-				std::vector<T> m_var;
-			};
-
-			template<class T>
-			std::istream& operator>>(std::istream& is, Var<T>* obj)
-			{
-				// read obj from stream
-				T tmp;
-				if (is >> tmp)
-					obj->m_var.push_back(tmp);
-				//obj.setValue( tmp);
-				return is;
-			}
-
-			template<class T>
-			std::ostream& operator<<(std::ostream& is, const Var<T>* obj)
-			{
-				// read obj from stream
-				for (size_t s = 0; s < obj.size(); s++) {
-					is << obj->m_var[s];
-				}
-				return is;
-			}
 
 			//struct StringHasher
 			//{
@@ -320,14 +336,17 @@ namespace piper {
 
             //void substrString(char* ret, const char *str, const size_t& lengthstr, const std::size_t& start, const std::size_t& length);
 
-            template<class T>
-            void catchValue(std::string& ss, Var<T>* var, const ParseParam& pp, const std::string& varname);
+            void catchValues(std::string& ss, varCont& var, paramParseCont const& paramparse, catchParamCont const& catchparam);
 
-            template<>
-            void catchValue(std::string& ss, Var<std::string>* var, const ParseParam& pp, const std::string& varname);
 
-            template<>
-            void catchValue(std::string& ss, Var<unsigned int>* var, const ParseParam& pp, const std::string& varname);
+            //template<class T>
+            //void catchValue(std::string& ss, Var<T>* var, const ParseParam& pp, const std::string& varname);
+
+            //template<>
+            //void catchValue(std::string& ss, Var<std::string>* var, const ParseParam& pp, const std::string& varname);
+
+            //template<>
+            //void catchValue(std::string& ss, Var<unsigned int>* var, const ParseParam& pp, const std::string& varname);
 
             void applyUpdateObjectMethod(ParserContext* p);
 
