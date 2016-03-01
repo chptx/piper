@@ -40,11 +40,8 @@ PIPERCOMMON_EXPORT QTextStream& ERRORMSG(QTextStream& out);
 //PIPERCOMMON_EXPORT QTextStream& FAILED(QTextStream& out); // TODO: msvc does not compile this, try to find a workaround
 PIPERCOMMON_EXPORT QTextStream& FAILEDMSG(QTextStream& out);
 
-
+/// html line ending
 PIPERCOMMON_EXPORT QTextStream& endl(QTextStream& out);
-
-/// special endl for log, it triggers the Context::logMessageChanged()
-PIPERCOMMON_EXPORT QTextStream& lendl(QTextStream& out);
 
 ///@}
 

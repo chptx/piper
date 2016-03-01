@@ -85,7 +85,7 @@ public:
     /** shortcut to get the log stream
      * @deprecated use piper::pInfo() instead
      */
-    static QDebug log() {return pInfo();}
+//    static QDebug log() {return pInfo();}
 
     ///Call function with args, catch any exception and display an error message to the log.
     template<typename FunctionPtrT, typename... Args>
@@ -94,7 +94,7 @@ public:
             (*function)(args...);
         }
         catch (std::exception const& e) {
-            Context::log() << ERRORMSG << e.what() << lendl;
+            pCritical() << e.what();
         }
     }
     ///Call method of instance with args, catch any exception and display an error message to the log.
@@ -104,7 +104,7 @@ public:
             (instance->*method)(args...);
         }
         catch (std::exception const& e) {
-            Context::log() << ERRORMSG << e.what() << lendl;
+            pCritical() << e.what();
         }
     }
 

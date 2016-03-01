@@ -7,22 +7,9 @@
 
 #include "common/Context.h"
 
+Q_LOGGING_CATEGORY(piperApp, "piper.app")
+
 namespace piper {
-
-QDebug pInfo()
-{
-    return qInfo().nospace().noquote();
-}
-
-QDebug pWarning()
-{
-    return qWarning().nospace().noquote();
-}
-
-QDebug pError()
-{
-    return qCritical().nospace().noquote();
-}
 
 QDebug operator<<(QDebug debug, std::string const& str)
 {

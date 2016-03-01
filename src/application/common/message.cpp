@@ -56,13 +56,6 @@ QTextStream& endl(QTextStream& out)
     return out << "<br/>";
 }
 
-QTextStream& lendl(QTextStream& out)
-{
-//    out << endl;
-//    Context::instance().logMessageChanged();
-    return out;
-}
-
 QString TIMING(unsigned int msec)
 {
     QTime time(0,0);

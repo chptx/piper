@@ -19,10 +19,10 @@
 #include <hbm/target.h>
 
 #include "message.h"
+#include "logging.h"
 #include "helper.h"
 #include "ModuleParameter.h"
 #include "Project.h"
-#include "logging.h"
 
 #include "batch_sofaPositioning.h"
 %}
@@ -31,7 +31,7 @@
   try {
     $action
   } catch (const std::runtime_error& e) {
-    piper::pError() << e.what(); //TODO add information on exception source
+    pCritical() << e.what(); //TODO add information on exception source
     SWIG_exception(SWIG_RuntimeError,const_cast<char*>(e.what()));
   }
 }
@@ -87,26 +87,26 @@ void physPosiDeform(piper::Project & model, piper::hbm::TargetList const& target
 // specific wrapping for logging functions as QDebug stream cannot be wrapped as-is
 
     void logDebug(std::string const& message) {
-        qDebug() << QString::fromStdString(message);
+        pDebug() << QString::fromStdString(message);
     }
     void logInfo(std::string const& message) {
-        piper::pInfo() << piper::INFO << QString::fromStdString(message);
+        pInfo() << piper::INFO << QString::fromStdString(message);
     }
     void logWarning(std::string const& message) {
-        piper::pWarning() << QString::fromStdString(message);
+        pWarning() << QString::fromStdString(message);
     }
     void logError(std::string const& message) {
-        piper::pError() << QString::fromStdString(message);
+        pCritical() << QString::fromStdString(message);
     }
 
     void logSuccess(std::string const& message) {
-        piper::pInfo() << piper::SUCCESS << QString::fromStdString(message);
+        pInfo() << piper::SUCCESS << QString::fromStdString(message);
     }
     void logStart(std::string const& message) {
-        piper::pInfo() << piper::START << QString::fromStdString(message);
+        pInfo() << piper::START << QString::fromStdString(message);
     }
     void logDone(std::string const& message="") {
-        piper::pInfo() << piper::DONE << QString::fromStdString(message);
+        pInfo() << piper::DONE << QString::fromStdString(message);
     }
 
 

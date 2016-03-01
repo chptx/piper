@@ -14,6 +14,7 @@
 #include <tinyxml/tinyxml2.h>
 
 #include "common/message.h"
+#include "common/logging.h"
 
 #include "anatomyDB/query.h"
 
@@ -278,7 +279,7 @@ namespace piper {
             //setMetric(METRIC_TYPE::VTK);
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
 
-            Context::log() << INFO << "Mesh Optimizer module initialized" << lendl;
+            pInfo() << INFO << "Mesh Optimizer module initialized" ;
 			isOrigModelLoaded = false;
 
         }
@@ -312,7 +313,7 @@ namespace piper {
 				newmetric = METRIC_TYPE::SURFSMOOTH;
 			}
 			else {
-				Context::log() << ERRORMSG << "Unknown optimization type" << lendl;
+				pCritical() << "Unknown optimization type" ;
 				return;
 			}
             if (m_metric != newmetric) {
@@ -335,7 +336,7 @@ namespace piper {
         }
 
         void MeshOptimizing::optimMesh() {
-            Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
+            pInfo() << START << QStringLiteral("Apply mesh optimization...") ;
             Context::instance().setOperationSignals(true, false, false);
             setOperationSignals(true, true, true); // TODO check signals to emit
 
@@ -365,8 +366,8 @@ namespace piper {
                     }
                     if (spy) {
                         hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid);
-                        Context::log() << INFO << " Apply mesh optimization to " << QString::fromStdString(hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName()) << 
-                            " - " << curid.id << lendl;
+                        pInfo() << INFO << " Apply mesh optimization to " << QString::fromStdString(hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName()) << 
+                            " - " << curid.id ;
                         myoptimizer->optimizeMeshQuality((*it)->m_id, vidSkin, vmetric);
                     }
                 }
@@ -405,7 +406,7 @@ namespace piper {
         }
 
 		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
-            Context::log() << START << "Compute quality..." << lendl;
+            pInfo() << START << "Compute quality..." ;
 			// make sure vtk rep is up to date - it would be better if this did not have to be called here, but instead right after whatever deformation modified the nodes
 			hbm->fem().updateVTKRepresentation();
             if (hbm->fem().getNbElement3D()>0) {
@@ -445,7 +446,7 @@ namespace piper {
                 std::vector<std::string> vpartname;
                 std::vector<std::string> vpartkeywords;
                 if (vid.size() > 0) {
-                    Context::log() << INFO << "Identify parts according to threshold value..." << lendl;
+                    pInfo() << INFO << "Identify parts according to threshold value..." ;
                     for (hbm::VId::const_iterator it = vid.begin(); it != vid.end(); ++it) {
                         fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid);
                         vpartid.push_back(curid.id);
@@ -471,7 +472,7 @@ namespace piper {
 		}
 
 		void MeshOptimizing::smoothSurface(){
-			Context::log() << START << QStringLiteral("Apply mesh surface smoothing...") << lendl;
+            pInfo() << START << QStringLiteral("Apply mesh surface smoothing...") ;
 			Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSmoothSurface, &Context::instance().project().model()));
 		}
 		
@@ -482,11 +483,11 @@ namespace piper {
 		void MeshOptimizing::doSmoothSurface(hbm::HumanBodyModel* hbm) {
 
 			if (optionSurfaceSmoothing2D()) {
-				Context::log() << INFO << " Applying mesh surface smoothing to the model" << lendl;
+				pInfo() << INFO << " Applying mesh surface smoothing to the model" ;
 				myoptimizer->smoothMeshSurface();
 			}
 			if (optionSurfaceSmoothing3D()) {
-				Context::log() << INFO << " Skipping, 3D VTK smoothing not iplemented yet, use Mesquite!" << lendl;
+				pInfo() << INFO << " Skipping, 3D VTK smoothing not iplemented yet, use Mesquite!" ;
 			}
 		}
 
@@ -687,7 +688,7 @@ namespace piper {
 
 
         void MeshOptimizing::exportQuality(const QUrl& file) {
-            Context::log() << START << "Save Quality in file: " << file.path() << lendl;
+            pInfo() << START << "Save Quality in file: " << file.path() ;
             Context::instance().setOperationSignals(false, false, false);
             setOperationSignals(true, true, true); // TODO check signals to emit
 

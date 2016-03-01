@@ -77,6 +77,9 @@ private:
      */
     void validateXml(std::string const& file, std::string const& dtd);
 
+    /// no logging verion for internal usage
+    void _loadModel(std::string const& modelFile);
+
 };
 
 }

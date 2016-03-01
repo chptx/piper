@@ -123,7 +123,7 @@ int main(int argc, char *argv[])
             "import locale\n"
             "locale.setlocale(locale.LC_ALL, 'C')\n";
     PyRun_SimpleString(pythonInit.toUtf8());
-    qDebug() << "Python initialised";
+    pDebug() << "Python initialised";
 
     // Sofa ressources configuration
 #ifdef WIN32
