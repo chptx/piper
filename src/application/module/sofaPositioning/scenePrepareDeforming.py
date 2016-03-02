@@ -39,6 +39,7 @@ def createSceneAndController(rootNode):
     # fem
     sceneCommon.scene.param.femCoarseningFactor=6
     sceneCommon.scene.param.gridType = 'branching'
+    sceneCommon.scene.param.mapBoundaryFEM=True
 
     # material
     sceneCommon.scene.param.GPDensity = 1

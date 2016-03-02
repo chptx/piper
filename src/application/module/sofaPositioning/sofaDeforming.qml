@@ -35,7 +35,7 @@ Item {
         onStatusChanged: {
             if (!context.hasModel)
                 return;
-            return;
+//            return;
             if (sofaScene.ready) {
                 if (root.scenePreparation) {
                     root.scenePreparation = false;
@@ -109,6 +109,18 @@ Item {
                                     context.logInfo("Model updated");
                                 }
                             }
+                        }
+                    }
+                }
+                FrameController {
+                    id: frameController
+                    width: parent.width
+                }
+                Connections {
+                    target: sofaScene
+                    onStatusChanged: {
+                        if (sofaScene.ready && !scenePreparation) {
+                            frameController.init();
                         }
                     }
                 }
