@@ -10,6 +10,110 @@ namespace piper {
 	namespace hbm {
 		namespace parser {
 
+            void fileReader::init(ifstream &file, std::vector<std::string> const& comments) {
+                stream = &file;
+                long long BUF_SIZE = 1024 /*40000*/;
+                this->stream->seekg(0, ios::end);
+                std::ifstream::pos_type p = this->stream->tellg();
+#ifdef WIN32
+                fileSize = *(__int64*)(((char*)&p) + 8);
+#else
+                fileSize = p;
+#endif
+                this->stream->seekg(0, ios::beg);
+                BUF_SIZE = std::min(BUF_SIZE, fileSize);
+                buf = new char[BUF_SIZE];
+                bufLength = BUF_SIZE;
+                this->stream->read(buf, bufLength);
+                std::cout << std::string(buf, bufLength) << "+" << std::endl;
+
+                strEnd = -1;
+                strStart;
+                bufPosInFile = 0;
+                comment = comments;
+                test_eof = false;
+            }
+
+            void fileReader::lineHandler(char*buf, int l, __int64 pos){
+                if (buf == 0) return;
+                this->m_str = std::string(buf, l-1);
+            }
+
+            void fileReader::bufferScroll() {
+                if (strStart == -1) {
+                    lineHandler(buf + strStart + 1, bufLength, bufPosInFile + strStart + 1);
+                    bufPosInFile += bufLength;
+                    bufLength = std::min((long long)bufLength, fileSize - bufPosInFile);
+                    delete[]buf;
+                    buf = new char[bufLength];
+                    this->stream->read(buf, bufLength);
+                }
+                else {
+                    int movedLength = bufLength - strStart - 1;
+                    memmove(buf, buf + strStart + 1, movedLength);
+                    bufPosInFile += strStart + 1;
+                    int readSize = std::min((long long)(bufLength - movedLength), fileSize - bufPosInFile - (long long)movedLength);
+
+                    if (readSize != 0) {//can fill the buffer with remaining caracter in file
+                        this->stream->read(buf + movedLength, readSize);
+                        std::string strr = std::string(buf + movedLength, readSize);
+                        std::cout << strr.size() << std::endl;
+
+                        std::cout << std::string(buf + movedLength, readSize) << "+" << std::endl;
+
+                        if (movedLength + readSize < bufLength) {
+                            char *tmpbuf = new char[movedLength + readSize];
+                            memmove(tmpbuf, buf, movedLength + readSize);
+                            delete[]buf;
+                            buf = tmpbuf;
+                            bufLength = movedLength + readSize;
+
+                        }
+                    }
+                    strEnd = -1;
+
+                }
+            }
+
+            std::string& fileReader::readLine() {
+                if (bufLength > 0) {
+                    int i = strEnd + 1;
+                    strStart = strEnd;
+                    strEnd = -1;
+                    for (; i < bufLength && i + bufPosInFile < fileSize; i++) {
+                        if (buf[i] == '\n') {
+                            strEnd = i;
+                            break;
+                        }
+                    }
+
+                    if (strEnd == -1) { // need to scroll buffer to have a whole line
+                        bufferScroll();
+                        int i = strEnd + 1;
+                        strStart = strEnd;
+                        strEnd = -1;
+                        for (; i < bufLength && i + bufPosInFile < fileSize; i++) {
+                            if (buf[i] == '\n') {
+                                strEnd = i;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (bufLength > 0) {
+                    lineHandler(buf + strStart + 1, strEnd - strStart, bufPosInFile + strStart + 1);
+                }
+                else {
+                    lineHandler(0, 0, 0);
+                    test_eof = true;
+                }
+
+
+                if (m_str == "*END")
+                    int a = 1;
+                return m_str;
+            }
+
 			void methodContext::clear() {
 				method_name.clear();
 				method_input.clear();
@@ -137,15 +241,21 @@ namespace piper {
 				Factory<TermDescription>::Register("hbm_parameter", new Associationparameter) ;
 				Factory<TermDescription>::Register("contact", new AssociationContact) ;
 
-			}
+            }
 
-			void ParserContext::nextlineSkip( ) {
-				if (isParsing())
-					getline_skipcomments(*stream, curline, m_format.commcar, m_countline);
-				else if (isUpdating()) {
 
-					while (getline (*stream,curline)) {
-						if (isComment(curline, m_format.commcar)){
+
+            void ParserContext::nextlineSkip() {
+                if (isParsing()) {
+                    curline = m_reader.readLine();
+                    while (isComment(curline, m_format.commcar))
+                        curline = m_reader.readLine();
+                    //getline_skipcomments(*stream, curline, m_format.commcar, m_countline);
+                }
+                else if (isUpdating()) {
+
+                    while (getline(*stream, curline)) {
+                        if (isComment(curline, m_format.commcar)){
 							curline.erase(curline.find_last_not_of(" \r\t")+1);
 							updatecontext.updatelinekw.push_back( curline);
 							updatecontext.isupdateline.push_back( false);

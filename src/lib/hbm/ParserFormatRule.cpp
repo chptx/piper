@@ -404,8 +404,8 @@ namespace piper {
                             it->second->setParam(m_paramparse[it->first]);
                         p->localvar.setVar(it->first, it->second);
                     }
-         
-                                    }
+
+                }
                 catch (std::exception e) {
                     std::stringstream str;
                     str << e.what() << endl;

@@ -17,16 +17,43 @@
 #include <set>
 #include <sstream>
 #include <fstream>
+#include <algorithm>
 
 namespace piper {
     namespace hbm {
         namespace parser {
+            class fileReader {
+            public:
+                void init(ifstream &file, std::vector<std::string> const& comments);
+                std::string& readLine();
+                bool eof() const {return test_eof; }
 
+            private:
+                /// stream for input file
+                std::ifstream* stream;
+                //
+                std::string m_str;
+
+                int bufLength;
+                int strEnd;
+                int strStart;
+                __int64 bufPosInFile;
+                __int64 fileSize;
+                char* buf;
+
+                void lineHandler(char*buf, int l, __int64 pos);
+                void bufferScroll();
+
+                std::vector<std::string> comment;
+                bool test_eof;
+            };
 
             class Association;
             class rule;
             class ParserContext {
             private:
+                fileReader m_reader;
+
                 struct formatinfo {
                     formatinfo() : format("undefined"), separator("none") {}
                     std::string format;
@@ -51,7 +78,7 @@ namespace piper {
 
                 typedef std::map<std::string, MESHCOMP> Map_Comp_String;
                 typedef std::map<std::string, rule*> KeywordParserCont;
-				
+
                 static Map_Comp_String m_mapCompstr;
                 static Map_Comp_String create_mapCompstr();
             public:
@@ -62,6 +89,8 @@ namespace piper {
                 typedef std::set<std::string> keywordcont;
                 typedef std::map<MESHCOMP, keywordcont> MeshCompCont;
 
+
+                void initreader(ifstream &file) { m_reader.init(file, m_format.commcar); }
                 /// stream for input file
                 std::ifstream* stream;
                 /// stream for updated file
@@ -113,8 +142,6 @@ namespace piper {
                 bool isSetId;
                 bool isEvalSecond;
 
-
-
                 // get MeshComp from string
                 MESHCOMP getMeshCompfromString(const std::string& str);
                 /// utilities function: go to next line (skip comment lines)
@@ -126,10 +153,10 @@ namespace piper {
                 std::vector<std::string>& getIncfiles() { return incfiles; };
                 /// go to next line with registered keywords in keywrds list
                 bool getnextkeyword()  {
-                    while (!stream->eof()) {
+                    while (!m_reader.eof()) {
                         if (!isRequestedkeyword(curline)) {
                             nextlineSkip();
-                            if (stream->eof() && isRequestedkeyword(curline)) {
+                            if (m_reader.eof() && isRequestedkeyword(curline)) {
                                 return true;
                             }
                         }

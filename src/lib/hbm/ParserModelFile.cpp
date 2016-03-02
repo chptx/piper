@@ -121,10 +121,9 @@ namespace piper {
 					str << "Can not open model file: " << modelFilePath.string() << endl;
 					throw std::runtime_error(str.str().c_str());
 				}
-				//m_context.checkKwList();
-				m_context.stream=&file;
-				//m_context.defineKwList();
 
+                m_context.initreader(file);
+                m_context.nextlineSkip();
 
 				while (m_context.getnextkeyword()) {
                     //cout << m_context.getCurKw() << endl;
