@@ -201,7 +201,7 @@ if(DOXYGEN_FOUND)
 
 # user manual only
     set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
-    set(DOXYGEN_FILE_PATTERNS "batch_*.h *.dox *.md")
+    set(DOXYGEN_FILE_PATTERNS "batch.h *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "userManual/")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual @ONLY)
     add_custom_target(user-manual

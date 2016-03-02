@@ -1,6 +1,4 @@
-#include "batch_sofaPositioning.h"
-
-#include <QtDebug>
+#include "batch.h"
 
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/simulation/common/Simulation.h>
@@ -10,7 +8,7 @@
 #include <SofaPython/PythonScriptControllerHelper.h>
 #include <SofaPiper/tools.h>
 
-#include <ostream>
+#include "logging.h"
 
 namespace piper {
 
@@ -22,7 +20,6 @@ void physPosiDeform(Project & project, hbm::TargetList const& target)
 
     std::string scenePath;
 
-    std::cerr << "Loading prepare..." << std::endl;
     scenePath = "scenePrepareDeforming.py";
     sofa::helper::system::DataRepository.findFile(scenePath);
     sofa::simulation::getSimulation()->load(scenePath.c_str());
@@ -30,41 +27,40 @@ void physPosiDeform(Project & project, hbm::TargetList const& target)
 //    sofa::simulation::getSimulation()->animate(sofa::simulation::getSimulation()->GetRoot().get());
     sofa::simulation::getSimulation()->unload(sofa::simulation::getSimulation()->GetRoot());
 
-    std::cerr << "DONE" << std::endl;
-    std::cerr << "Loading positioning..." << std::endl;
-
     scenePath = "scenePositioning.py";
     sofa::helper::system::DataRepository.findFile(scenePath);
     sofa::simulation::getSimulation()->load(scenePath.c_str());
     sofa::simulation::getSimulation()->init(sofa::simulation::getSimulation()->GetRoot().get());
 
-    std::cerr << "DONE" << std::endl;
-
-    std::cerr << "Setting targets..." << std::endl;
-
     bool success;
+    unsigned int nbTargets=0;
     // TODO if target cannot be added, ignore it and print a warning instead of a FATAL error
     for (hbm::FixedBoneTarget const& fixedBone : target.fixedBone) {
-        std::cerr << "FixedBone: " << fixedBone.name() << std::endl;
-        sofa::helper::PythonScriptController_call(nullptr, "fixedBonesInteractor", "setBoneFixed", fixedBone.bone, true);
+        qDebug() << "FixedBone: " << fixedBone.name();
+        sofa::helper::PythonScriptController_call(&success, "fixedBonesInteractor", "setBoneFixed", fixedBone.bone, true);
+        if (!success)
+            pWarning() << "Target ignored: " << fixedBone.name();
+        else
+            ++nbTargets;
     }
 
     for (hbm::JointTarget const& joint : target.joint) {
-        std::cerr << "Joint: "<< joint.name() << std::endl;
+        std::cerr << "Joint: "<< joint.name();
         sofa::helper::PythonScriptController_call(&success, "jointControllerInteractor", "addJointController", joint.joint);
         if (!success) {
-            std::cerr << "ignored " << joint.joint << std::endl;
+            pWarning() << "Target ignored: " << joint.name();
             continue;
         }
         for (auto const& index_value : joint.value()) {
             sofa::helper::PythonScriptController_call(&success, "jointControllerInteractor", "setTarget", joint.joint, index_value.first, index_value.second);
             if (!success)
-                qWarning() << "target ignored:" << index_value.first << index_value.second;
+                pWarning() << "target ignored:" << index_value.first << index_value.second;
         }
+        ++nbTargets;
     }
-    std::cerr << "DONE" << std::endl;
+    pInfo() << INFO << "Number of targets: " << nbTargets << "/" << target.size();
 
-    std::cerr << "Deformation..." << std::endl;
+    pInfo() << START << "Deformation...";
     sofa::helper::PythonScriptController_call(nullptr, "simulationControlInteractor", "setAllNodesActivated", false);
 sofa::helper::PythonScriptController_call(nullptr, "simulationControlInteractor", "setAutoStop", true);
     sofa::simulation::getSimulation()->GetRoot().get()->animate_.setValue(true);
@@ -75,9 +71,8 @@ sofa::helper::PythonScriptController_call(nullptr, "simulationControlInteractor"
     sofa::helper::PythonScriptController_call(&nbIteration, "simulationControlInteractor", "getNbIteration");
     double velocity;
     sofa::helper::PythonScriptController_call(&velocity, "simulationControlInteractor", "getMaxCartesianVelocity");
-    std::cerr << "DONE - iterations: " << nbIteration << " - max dof velocity: " << velocity << std::endl;
+    pInfo() << DONE << " - iterations: " << nbIteration << " - max dof velocity: " << velocity;
 
-    std::cerr << "Update model..." << std::endl;
     // update model
     sofa::helper::PythonScriptController_call(nullptr, "simulationControlInteractor", "setAllNodesActivated", true);
     sofa::simulation::getSimulation()->animate(sofa::simulation::getSimulation()->GetRoot().get());
@@ -86,12 +81,9 @@ sofa::helper::PythonScriptController_call(nullptr, "simulationControlInteractor"
     sofa::core::objectmodel::GUIEvent exportEntities("","exportEntities","");
     sofa::simulation::getSimulation()->GetRoot()->propagateEvent(sofa::core::ExecParams::defaultInstance(), &exportEntities);
 
-    std::cerr << "DONE" << std::endl;
+    pInfo() << INFO << "Model updated";
 
-    std::cerr << "unloading" << std::endl;
     sofa::simulation::getSimulation()->unload(sofa::simulation::getSimulation()->GetRoot());
-
-
 }
 
 } // namespace piper

@@ -74,7 +74,10 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
         return sorted(bones)
 
     def setBoneFixed(self, boneId, isFixed):
+        if not boneId in sceneCommon.scene.rigids:
+            return False
         sceneCommon.scene.rigids[boneId].setFixed(isFixed)
+        return True
 
 class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 

@@ -12,6 +12,7 @@
 #include <tinyxml/tinyxml2.h>
 
 #include "common/message.h"
+#include "common/logging.h"
 #include "common/XMLValidationProcess.h"
 
 #include "hbm/IdGenerator.h"
@@ -144,9 +145,9 @@ TableParameterModel* ScalingParameter::getModel(  )  {
 }
 
 void ScalingParameter::doScaling(){
-	Context::log() << START << QStringLiteral("Apply Scaling values to parameters...") << lendl;
+    pInfo() << START << QStringLiteral("Apply Scaling values to parameters...") ;
     doScalingParameter();
-	Context::log() << DONE << QStringLiteral("Apply Scaling values to parameters...") << lendl;
+	pInfo() << DONE << QStringLiteral("Apply Scaling values to parameters...") ;
     return;
 }
 
@@ -197,23 +198,23 @@ void ScalingParameter::loadScaling( QUrl filename) {
                 m_scalefactor[name] = value;
             }
             else
-                Context::log() << WARNING << " Parameter ( " << QString::fromStdString(name) << " ) is not defined in metadata of the model!" << lendl;
+                pWarning() << " Parameter ( " << QString::fromStdString(name) << " ) is not defined in metadata of the model!" ;
         }
 
     }
 
 	myFile.close();
 
-    Context::log() << INFO << " Scaling values file : " << filename.fileName() << lendl;
-    Context::log() << INFO << " Defined Scaling values : " << lendl;
+    pInfo() << INFO << " Scaling values file : " << filename.fileName() ;
+    pInfo() << INFO << " Defined Scaling values : " ;
 	if (scalingvalues.size()!=0) {
 		for (auto it = scalingvalues.begin() ; it != scalingvalues.end() ; ++it ) {
 			std::string curname=it->first;
-            Context::log() << QString::fromStdString(curname) << " = " << it->second << " " << lendl;
+            pInfo() << QString::fromStdString(curname) << " = " << it->second << " " ;
 		}
 	}
 	else
-        Context::log() << "No scaling value is defined in the file." << lendl;
+        pInfo() << "No scaling value is defined in the file." ;
 
 
     m_tablemodel->construct(m_scalefactor);

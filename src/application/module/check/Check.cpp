@@ -10,7 +10,8 @@
 #include <tinyxml/tinyxml2.h>
 
 #include "common/message.h"
-#include "common/Context.h"
+#include "common/logging.h"
+//#include "common/Context.h"
 #include "common/Project.h"
 #include "common/XMLValidationProcess.h"
 #include "hbm/Contour.h"
@@ -241,7 +242,7 @@ void Check::check()
     else
         out << INFO << "No target" << endl;
 
-    Context::log() << INFO << QStringLiteral("Project checked") << lendl;
+    pInfo() << INFO << QStringLiteral("Project checked") ;
     m_isDirty = false;
     emit infoChanged();
 }

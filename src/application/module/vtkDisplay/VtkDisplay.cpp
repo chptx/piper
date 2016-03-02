@@ -2,6 +2,7 @@
 #include "hbm/FEModelVTK.h"
 
 #include "common/message.h"
+#include "common/logging.h"
 #include "common/Context.h"
 
 #include <QObject>
@@ -375,7 +376,7 @@ namespace piper {
 
 	void VtkDisplay::display()
 	{
-		Context::log() << START << QStringLiteral("VTK display...") << lendl;
+        pInfo() << START << QStringLiteral("VTK display...") ;
 		QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
 
 		vtkGenericOpenGLRenderWindow *rw = myVtkDisplay->GetRenderWindow();
@@ -647,7 +648,7 @@ namespace piper {
 
 	void VtkDisplay::displayfromHBM()
 	{
-		Context::log() << START << QStringLiteral("VTK display...") << lendl;
+        pInfo() << START << QStringLiteral("VTK display...") ;
 		QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
 		rw = myVtkDisplay->GetRenderWindow();
 		initialize();
@@ -665,7 +666,7 @@ namespace piper {
 
 	void VtkDisplay::displayEntity()
 	{
-		Context::log() << START << QStringLiteral("VTK Entity display...") << lendl;
+        pInfo() << START << QStringLiteral("VTK Entity display...") ;
 
 
 		QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
@@ -700,7 +701,7 @@ namespace piper {
 
 	void VtkDisplay::displayEntitybasedHBM()
 	{
-		Context::log() << START << QStringLiteral("VTK Entity based HBM display...") << lendl;
+        pInfo() << START << QStringLiteral("VTK Entity based HBM display...") ;
 
 #if renderByQt
 		QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();

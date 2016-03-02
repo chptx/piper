@@ -29,7 +29,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
     }
     catch (std::exception const& e) {
-        Context::log() << ERRORMSG << e.what() << lendl;
+        pCritical() << e.what() ;
     }
 }
 
@@ -39,7 +39,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             project->addEnvironment(name, filename, formatrulefile, lengthUnit);
         }
         catch (std::exception const& e) {
-            Context::log() << ERRORMSG << e.what() << lendl;
+            pCritical() << e.what() ;
         }
     }
 
@@ -49,7 +49,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         }
         catch (std::exception const& e) {
             model->clear();
-            Context::log() << ERRORMSG << e.what() << lendl;
+            pCritical() << e.what() ;
         }
     }
 
@@ -59,7 +59,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             model->write(filename);
         }
         catch (std::exception const& e) {
-            Context::log() << ERRORMSG << e.what() << lendl;
+            pCritical() << e.what() ;
         }
     }
 
@@ -70,8 +70,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     Context::Context()
         : m_isBusy(false)
-        , m_projectAction(true)
-        , m_logStream(&m_logMessage, QIODevice::Append)
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
         setOperationSignals(true, true, true);
@@ -136,58 +134,48 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         emit logMessageChanged();
     }
     void Context::log(QString const& message) {
-        piper::Context::log() << message << piper::lendl;
+        pInfo() << message;
     }
     void Context::logSuccess(QString const& message) {
-        piper::Context::log() << piper::SUCCESS;
+        pInfo() << piper::SUCCESS;
         log(message);
     }
     void Context::logInfo(QString const& message) {
-        piper::Context::log() << piper::INFO;
+        pInfo() << piper::INFO;
         log(message);
     }
     void Context::logStart(QString const& message) {
-        piper::Context::log() << piper::START;
+        pInfo() << piper::START;
         log(message);
     }
     void Context::logDone(QString const& message) {
-        piper::Context::log() << piper::DONE;
-        log(message);
+        pInfo() << piper::DONE << message;
     }
     void Context::logWarning(QString const& message) {
-        piper::Context::log() << piper::WARNING;
-        log(message);
+        pWarning() << message;
     }
     void Context::logError(QString const& message) {
-        piper::Context::log() << piper::ERRORMSG;
-        log(message);
+        pCritical() << message;
     }
     void Context::logFailed(QString const& message) {
-        piper::Context::log() << piper::FAILEDMSG;
+        pInfo() << piper::FAILEDMSG;
         log(message);
     }
 
     void Context::newEmptyProject()
     {
-        m_projectAction = true;
         clearLog();
-        Context::log() << INFO << "New Empty Project" << lendl;
         clearProject();
+        pInfo() << INFO << "New empty project" ;
     }
 
     void Context::importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
     {
-        Context::log() << START
-                       << "New model | format rules: " << formatRulesFile.toLocalFile()
-                       << " | model description: " << modelRulesFile.toLocalFile()
-                       << " | source: " << sourceModelFile.toLocalFile() << lendl;
-
         setOperationSignals(true, false, false);
         operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
     }
 
     void Context::openProject(const QUrl& projectFile) {
-        Context::log() << START << "Open project: " << projectFile.path() << lendl;
 
         setProjectFile(projectFile);
 
@@ -204,7 +192,7 @@ void Context::setModelProperties(QString const& lengthUnit)
         project().model().metadata().setLengthUnit(lengthUnit.toStdString());
     }
     catch (std::exception e){
-        Context::log() << FAILEDMSG << "Cannot change length unit to " << lengthUnit <<" :  "<<e.what()<< lendl;
+        pCritical() << "Cannot change length unit to " << lengthUnit <<" :  "<<e.what();
         return;
     }
     emit modelChanged();
@@ -212,7 +200,7 @@ void Context::setModelProperties(QString const& lengthUnit)
     emit targetChanged();
     m_project.environment().scaleEnvModels(units::strToLength.at(lengthUnit.toStdString()));
     emit envChanged();
-    Context::log() << INFO << "Changed lengthunit to " << lengthUnit << lendl;
+    pInfo() << INFO << "Changed lengthunit to " << lengthUnit ;
 }
 
     void Context::saveProject(const QUrl& projectFile)
@@ -220,7 +208,6 @@ void Context::setModelProperties(QString const& lengthUnit)
         QString _projectFile(projectFile.toLocalFile());
         if (QFileInfo(_projectFile).suffix() != "ppj")
             _projectFile += ".ppj";
-        Context::log() << START << "Save project: " << _projectFile << lendl;
 
         setProjectFile(QUrl::fromLocalFile(_projectFile));
 
@@ -233,8 +220,6 @@ void Context::setModelProperties(QString const& lengthUnit)
 
     void Context::loadModel(const QUrl& modelFile)
     {
-        Context::log() << START << "Open model: " << modelFile.path() << lendl;
-
         void (*loadModelWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
                 = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
@@ -247,19 +232,16 @@ void Context::setModelProperties(QString const& lengthUnit)
         QString _modelFile(modelFile.toLocalFile());
         if (QFileInfo(_modelFile).suffix() != "pmd")
             _modelFile += ".pmd";
-        Context::log() << START << "Save model: " << _modelFile << " (+.vtu)" << lendl;
 
-        void (*saveModelWrapper)(hbm::HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const& )
-                = &wrapClassMethodCall<hbm::HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
+        void (*saveModelWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
+                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         setOperationSignals(false, false, false);
-        m_operationWatcher.setFuture(QtConcurrent::run(saveModelWrapper, &m_project.model(), &hbm::HumanBodyModel::write, _modelFile.toStdString()));
+        m_operationWatcher.setFuture(QtConcurrent::run(saveModelWrapper, &m_project, &Project::saveModel, _modelFile.toStdString()));
     }
 
     void Context::exportModel(const QUrl& modelDirectory)
     {
-        Context::log() << START << "Export model in: " << modelDirectory.path() << lendl;
-
         setOperationSignals(false, false, false);
         void(*exportModelWrapper)(Project*, void (Project::*)(std::string const&), std::string const&)
             = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
@@ -270,8 +252,6 @@ void Context::setModelProperties(QString const& lengthUnit)
 
     void Context::loadTarget(const QUrl& targetFile)
     {
-        Context::log() << START << "Load target: " << targetFile.toLocalFile() << lendl;
-
         setOperationSignals(false, true, false);
         void(*loadTargetWrapper)(Project*, void (Project::*)(std::string const&), std::string const&)
             = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
@@ -281,8 +261,6 @@ void Context::setModelProperties(QString const& lengthUnit)
 
     void Context::saveTarget(const QUrl& targetFile)
     {
-        Context::log() << START << "Save target: " << targetFile.toLocalFile() << lendl;
-
         setOperationSignals(false, false, false);
         void(*saveWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&) const, std::string const&)
             = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
@@ -292,8 +270,6 @@ void Context::setModelProperties(QString const& lengthUnit)
 
     void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit)
     {
-        Context::log() << START << "Add environment model: " << envmodelFile.toLocalFile() << lendl;
-
         setOperationSignals(false, false, true);
         m_operationWatcher.setFuture(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
     }
@@ -302,7 +278,7 @@ void Context::setModelProperties(QString const& lengthUnit)
     {
         size_t s = m_project.target().size();
         m_project.target().clear();
-        Context::log() << INFO << "Cleared " << s << " target(s)" << lendl;
+        pInfo() << INFO << "Cleared " << s << " target(s)" ;
         emit targetChanged();
     }
 
@@ -315,7 +291,6 @@ void Context::setModelProperties(QString const& lengthUnit)
     void Context::onOperationWatcherFinished()
     {
         setNotBusy();
-        Context::log() << DONE << lendl;
     }
 
 }

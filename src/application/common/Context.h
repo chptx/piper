@@ -23,6 +23,7 @@
 #include <sofa/simulation/common/Simulation.h>
 
 #include "message.h"
+#include "logging.h"
 #include "Project.h"
 
 namespace piper {
@@ -81,18 +82,10 @@ public:
 
 //    QString bodyDimDBFileName();
 
-    /** Return the logging stream of the application.
-     * The log messages are sent to a dedicated log panel in the GUI.
-     * Rich text is supported.
-     * After you sent your messages to the stream, you must call Context::logMessageChanged(), or use piper::lendl line termination
-     * @see piper::lendl
-     */
-    QTextStream& logStream() {return m_logStream;}
-
     /** shortcut to get the log stream
-     * @see Context::logStream()
+     * @deprecated use piper::pInfo() instead
      */
-    static QTextStream& log() {return instance().logStream();}
+//    static QDebug log() {return pInfo();}
 
     ///Call function with args, catch any exception and display an error message to the log.
     template<typename FunctionPtrT, typename... Args>
@@ -101,7 +94,7 @@ public:
             (*function)(args...);
         }
         catch (std::exception const& e) {
-            Context::log() << ERRORMSG << e.what() << lendl;
+            pCritical() << e.what();
         }
     }
     ///Call method of instance with args, catch any exception and display an error message to the log.
@@ -111,7 +104,7 @@ public:
             (instance->*method)(args...);
         }
         catch (std::exception const& e) {
-            Context::log() << ERRORMSG << e.what() << lendl;
+            pCritical() << e.what();
         }
     }
 
@@ -163,6 +156,7 @@ signals:
 
 private:
 //    FRIEND_TEST(common_test, read);
+    friend void piper::logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
     // singleton design pattern
     Context();
     Context(Context const&) { }
@@ -172,13 +166,11 @@ private:
 
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
     // boolean: true if current operation are related to open/save project operations
-    bool m_projectAction;
 
     Project m_project;
     QUrl m_projectFile; ///< current project file
 
     QString m_logMessage;
-    QTextStream m_logStream;
 
     void setProjectFile(QUrl const& projectFile);
 

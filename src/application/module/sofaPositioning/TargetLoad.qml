@@ -13,7 +13,7 @@ GroupBox {
     ListModel {
         id: targetListModel
         ListElement {
-            name: "Default"
+            text: "Default"
         }
     }
 

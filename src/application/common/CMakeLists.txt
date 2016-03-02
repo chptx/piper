@@ -8,16 +8,18 @@ include_directories(${SOFA_INCLUDE_DIRS})
 
 set(HEADER_FILES
     message.h
+    logging.h
     helper.h
     Context.h
     Project.h
     XMLValidationProcess.h
     ModuleParameter.h
-    batch_sofaPositioning.h
+    batch.h
 )
 
 set(SOURCE_FILES
     message.cpp
+    logging.cpp
     helper.cpp
     Context.cpp
     Project.cpp
@@ -32,7 +34,7 @@ find_package(SofaSimulation REQUIRED)
 find_package(SofaPython REQUIRED)
 
 
-add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE})
+add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE})
 target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent Qt5::Qml SofaSimulationCommon SofaSimulationGraph tinyxml2 hbm SofaPiper SofaPython)
 
 if(WIN32)
@@ -49,7 +51,6 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     include_directories(${PYTHON_INCLUDE_PATH})
     include(${SWIG_USE_FILE})
     set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
-    set_source_files_properties(${SWIG_FILE} PROPERTIES SWIG_FLAGS "-includeall")
     swig_add_module(app python ${SWIG_FILE})
     swig_link_libraries(app ${PYTHON_LIBRARIES} ${PROJECT_NAME})
     set_target_properties(${SWIG_MODULE_app_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
