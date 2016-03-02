@@ -55,6 +55,15 @@ void verboseCategoryFilter(QLoggingCategory * category)
         category->setEnabled(QtDebugMsg, true);
 }
 
+void veryVerboseCategoryFilter(QLoggingCategory * category)
+{
+    if (strcmp(category->categoryName(),"piper.app") != 0)
+        category->setEnabled(QtDebugMsg, false);
+    else
+        // enable piper.app debug messages
+        category->setEnabled(QtDebugMsg, true);
+}
+
 LoggingParameter::LoggingParameter()
 {
     qInstallMessageHandler(piper::piperMessageHandler);
@@ -74,6 +83,11 @@ void LoggingParameter::setLevelDefault()
 void LoggingParameter::setLevelVerbose()
 {
     QLoggingCategory::installFilter(verboseCategoryFilter);
+}
+
+void LoggingParameter::setLevelVeryVerbose()
+{
+    QLoggingCategory::installFilter(veryVerboseCategoryFilter);
 }
 
 void LoggingParameter::addMessageHandler(QtMessageHandler handler)

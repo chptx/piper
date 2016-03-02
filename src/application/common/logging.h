@@ -46,8 +46,10 @@ public:
 
     /// all messages are displayed, except debug messages
     void setLevelDefault();
-    /// enable the debug messages.
+    /// display also debug messages.
     void setLevelVerbose();
+    /// display also messages from 3rd party libraries
+    void setLevelVeryVerbose();
 
 
     void addMessageHandler(QtMessageHandler handler);

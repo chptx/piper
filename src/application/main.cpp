@@ -83,7 +83,11 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QStringLiteral("Piper"));
     QCoreApplication::setApplicationVersion(QString("%1.%2").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR));
 
+    // log initialization, until the gui is initialized, messages go to the console
+    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
+
     QApplication app(argc, argv);
+    pDebug() << "Sofa prefix: " << sofa::helper::Utils::getSofaPathPrefix();
 #ifdef WIN32
     app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/bin"));
 #else
@@ -104,12 +108,22 @@ int main(int argc, char *argv[])
     QCommandLineOption verboseOption(QStringList() << "verbose" << "V",
                                      "Make the application more verbose");
     argumentParser.addOption(verboseOption);
+    QCommandLineOption veryVerboseOption(QStringList() << "very_verbose" << "VV",
+                                         "Make the application even more verbose");
+    argumentParser.addOption(veryVerboseOption);
     argumentParser.process(app);
 
-    // log initialization, until the gui is initialized, messages go to the console
-    if (argumentParser.isSet(verboseOption))
+    if (argumentParser.isSet(veryVerboseOption)) {
+        LoggingParameter::instance().setLevelVeryVerbose();
+        // TODO redirect sofa messages to the piper log
+    }
+    else if (argumentParser.isSet(verboseOption)) {
         LoggingParameter::instance().setLevelVerbose();
-    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
+        sofa::helper::logging::MessageDispatcher::clearHandlers();
+    }
+    else {
+        sofa::helper::logging::MessageDispatcher::clearHandlers();
+    }
 
     // anatomyDB initialization
     anatomydb::init();
@@ -135,7 +149,6 @@ int main(int argc, char *argv[])
     sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()+"/../lib"); // SofaPiper plugin compiled with piper
 #endif
     sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
-    sofa::helper::logging::MessageDispatcher::clearHandlers();
 
     if (argumentParser.isSet(batchOption)) {
         /*
