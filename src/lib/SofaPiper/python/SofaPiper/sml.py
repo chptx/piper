@@ -159,7 +159,8 @@ class Model(SofaPython.sml.Model):
                     self.surfaceLinks[contact.id]=contact
                     boneCollisions.append("{0}/{1} ({2})".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name, joint))
             if len(boneCollisions):
-                piper.app.logInfo("Bone collisions: "+', '.join(boneCollisions))
+                piper.app.logInfo("{0} bone collisions".format(len(boneCollisions)))
+                piper.app.logDebug(', '.join(boneCollisions))
             else :
                 piper.app.logInfo("No bone collision")
 
