@@ -33,7 +33,6 @@
 			</condition>
 			<body>
 				<parseRule>	
-					<curLine/>		
 					<parse format="UI" length="8" offset="0" repeat="1" separator="none"><variableAssign name="NodeId"/></parse> 
 					<parse format="F" length="16" repeat="3" offset="8" separator="none"><variableAssign name="coord"/></parse>
 				</parseRule>
@@ -48,13 +47,11 @@
 	
 	<rule keyword="*PART"> 
 		<nextLine/>
-		<parseRule>	
-			<curLine/>		
+		<parseRule>		
 			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="partname"/></parse>
 		</parseRule>
 		<nextLine/>
-		<parseRule>	
-			<curLine/>		
+		<parseRule>		
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="PartId"/></parse> 
 		</parseRule>
 		<nextLine/>
@@ -70,8 +67,7 @@
 	
 	<rule keyword="*INCLUDE_TRANSFORM"> 
 		<nextLine/>
-		<parseRule>	
-			<curLine/>		
+		<parseRule>		
 			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="HBMfile"/></parse>
 		</parseRule>
 		<nextLine/>
@@ -82,8 +78,7 @@
 
 	<rule keyword="*INCLUDE"> 
 		<nextLine/>
-		<parseRule>	
-			<curLine/>		
+		<parseRule>		
 			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="HBMfile"/></parse>
 		</parseRule>
 		<nextLine/>
@@ -103,7 +98,6 @@
 			</condition>
 			<body>
 				<parseRule>	
-					<curLine/>		
 					<parse format="UI" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
 					<parse format="UI" length="8" offset="8" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 					<parse format="UI" length="8" offset="16" repeat="8" separator="none"><variableAssign name="ElemDef"/></parse>
@@ -132,7 +126,6 @@
 			</condition>
 			<body>
 				<parseRule>	
-					<curLine/>		
 					<parse format="UI" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
 					<parse format="UI" length="8" offset="8" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 					<parse format="UI" length="8" offset="16" repeat="4" separator="none"><variableAssign name="ElemDef"/></parse>
@@ -161,14 +154,12 @@
 			</condition>
 			<body>
 				<parseRule>	
-					<curLine/>		
 					<parse format="UI" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
 					<parse format="UI" length="8" offset="8" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 					<parse format="UI" length="8" offset="16" repeat="4" separator="none"><variableAssign name="ElemDef"/></parse>
 				</parseRule>
 				<nextLine/>
 				<parseRule>	
-					<curLine/>		
 					<parse format="F" length="16" offset="0" repeat="4" separator="none"><variableAssign name="Thick"/></parse> 
 				</parseRule>
 				<nextLine/>
@@ -202,14 +193,12 @@
 			</condition>
 			<body>
 				<parseRule>	
-					<curLine/>		
 					<parse format="UI" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
 					<parse format="UI" length="8" offset="8" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 					<parse format="UI" length="8" offset="16" repeat="4" separator="none"><variableAssign name="ElemDef"/></parse>
 				</parseRule>
 				<nextLine/>
 				<parseRule>	
-					<curLine/>		
 					<parse format="F" length="16" offset="0" repeat="4" separator="none"><variableAssign name="Thick"/></parse> 
 				</parseRule>
 				<nextLine/>
@@ -243,7 +232,6 @@
 			</condition>
 			<body>
 				<parseRule>	
-					<curLine/>		
 					<parse format="UI" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
 					<parse format="UI" length="8" offset="8" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 					<parse format="UI" length="8" offset="16" repeat="2" separator="none"><variableAssign name="ElemDef"/></parse>
@@ -273,7 +261,6 @@
 			</condition>
 			<body>
 				<parseRule>	
-					<curLine/>		
 					<parse format="UI" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
 					<parse format="UI" length="8" offset="8" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 					<parse format="UI" length="8" offset="16" repeat="2" separator="none"><variableAssign name="ElemDef"/></parse>
@@ -295,12 +282,10 @@
 	<rule keyword="*SET_PART_LIST_TITLE"> 
 		<nextLine/>
 		<parseRule>
-			<curLine/>		
 			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="GroupName"/></parse>
 		</parseRule>
 		<nextLine/>	
 		<parseRule>
-			<curLine/>	
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 		</parseRule>
 		<objectGroup type="Group">
@@ -314,7 +299,6 @@
 			</condition>
 			<body>
 				<parseRule>
-					<curLine/>
 					<parse format="UI" length="10" offset="0" repeat="8" separator="none"><variableAssign name="GGroupId"/></parse>
 				</parseRule>
 				<nextLine/>
@@ -332,7 +316,6 @@
 	<rule keyword="*SET_PART_LIST"> 
 		<nextLine/>
 		<parseRule>
-			<curLine/>	
 			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 		</parseRule>
 		<objectGroup type="Group">
@@ -345,7 +328,6 @@
 			</condition>
 			<body>
 				<parseRule>
-					<curLine/>
 					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="GGroupId"/></parse>
 				</parseRule>
 				<nextLine/>
@@ -363,12 +345,10 @@
 	<rule keyword="*SET_SOLID_TITLE"> 
 		<nextLine/>
 		<parseRule>
-			<curLine/>		
 			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="GroupName"/></parse>
 		</parseRule>
 		<nextLine/>	
 		<parseRule>
-			<curLine/>	
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 		</parseRule>
 		<objectGroup type="Element3D">
@@ -382,7 +362,6 @@
 			</condition>
 			<body>
 				<parseRule>
-					<curLine/>	
 					<parse format="UI" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Eid"/></parse>
 				</parseRule>
 				<nextLine/>	
@@ -397,7 +376,6 @@
 	<rule keyword="*SET_SOLID"> 
 		<nextLine/>
 		<parseRule>
-			<curLine/>	
 			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 		</parseRule>
 		<objectGroup type="Element3D">
@@ -410,7 +388,6 @@
 			</condition>
 			<body>
 				<parseRule>
-					<curLine/>	
 					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Eid"/></parse>
 				</parseRule>
 				<nextLine/>	
@@ -426,12 +403,10 @@
 	<rule keyword="*SET_NODE_LIST_TITLE"> 
 		<nextLine/>
 		<parseRule>
-			<curLine/>		
 			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="GroupName"/></parse>
 		</parseRule>
 		<nextLine/>	
 		<parseRule>
-			<curLine/>	
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 		</parseRule>
 		<objectGroup type="Node">
@@ -445,7 +420,6 @@
 			</condition>
 			<body>
 				<parseRule>
-					<curLine/>	
 					<parse format="UI" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Nid"/></parse>
 				</parseRule>
 				<nextLine/>	
@@ -460,7 +434,6 @@
 	<rule keyword="*SET_NODE_LIST"> 
 		<nextLine/>
 		<parseRule>
-			<curLine/>	
 			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 		</parseRule>
 		<objectGroup type="Node">
@@ -473,7 +446,6 @@
 			</condition>
 			<body>
 				<parseRule>
-					<curLine/>	
 					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Nid"/></parse>
 				</parseRule>
 				<nextLine/>	
@@ -488,12 +460,10 @@
 	<rule keyword="*SET_BEAM_TITLE"> 
 		<nextLine/>
 		<parseRule>
-			<curLine/>		
 			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="GroupName"/></parse>
 		</parseRule>
 		<nextLine/>	
 		<parseRule>
-			<curLine/>	
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 		</parseRule>
 		<objectGroup type="Element1D">
@@ -507,7 +477,6 @@
 			</condition>
 			<body>
 				<parseRule>
-					<curLine/>	
 					<parse format="UI" length="10" offset="0" repeat="8" separator="none"><variableAssign name="EId"/></parse>
 				</parseRule>
 				<nextLine/>	
@@ -522,7 +491,6 @@
 	<rule keyword="*SET_BEAM"> 
 		<nextLine/>
 		<parseRule>
-			<curLine/>	
 			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 		</parseRule>
 		<objectGroup type="Element1D">
@@ -535,7 +503,6 @@
 			</condition>
 			<body>
 				<parseRule>
-					<curLine/>	
 					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="EId"/></parse>
 				</parseRule>
 				<nextLine/>	
@@ -551,12 +518,10 @@
 	<rule keyword="*SET_SHELL_LIST_TITLE"> 
 		<nextLine/>
 		<parseRule>
-			<curLine/>		
 			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="GroupName"/></parse>
 		</parseRule>
 		<nextLine/>	
 		<parseRule>
-			<curLine/>	
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 		</parseRule>
 		<objectGroup type="Element2D">
@@ -570,7 +535,6 @@
 			</condition>
 			<body>
 				<parseRule>
-					<curLine/>	
 					<parse format="UI" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Eid"/></parse>
 				</parseRule>
 				<nextLine/>	
@@ -585,7 +549,6 @@
 	<rule keyword="*SET_SHELL_LIST"> 
 		<nextLine/>	
 		<parseRule>
-			<curLine/>	
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
 		</parseRule>
 		<objectGroup type="Element2D">
@@ -598,7 +561,6 @@
 			</condition>
 			<body>
 				<parseRule>
-					<curLine/>	
 					<parse format="UI" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Eid"/></parse>
 				</parseRule>
 				<nextLine/>	
@@ -613,7 +575,6 @@
 	<rule keyword="*DEFINE_COORDINATE_NODES">  
 		<nextLine/>
 		<parseRule>
-			<curLine/>
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="FrameId"/></parse> 
 			<parse format="UI" length="10" offset="10" repeat="1" separator="none"><variableAssign name="N1"/></parse>
 			<parse format="UI" length="10" offset="20" repeat="1" separator="none"><variableAssign name="N2"/></parse>
@@ -650,12 +611,10 @@
 	<rule keyword="*DEFINE_COORDINATE_NODES_TITLE">  
 		<nextLine/>
 		<parseRule>
-			<curLine/>
 			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="FrameName"/></parse>
 		</parseRule>
 		<nextLine/>		
 		<parseRule>
-			<curLine/>
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="FrameId"/></parse> 
 			<parse format="UI" length="10" offset="10" repeat="1" separator="none"><variableAssign name="N1"/></parse>
 			<parse format="UI" length="10" offset="20" repeat="1" separator="none"><variableAssign name="N2"/></parse>
@@ -694,19 +653,16 @@
 	<rule keyword="*DEFINE_COORDINATE_SYSTEM_TITLE">  
 		<nextLine/>
 		<parseRule>
-			<curLine/>
 			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="FrameName"/></parse>
 		</parseRule>
 		<nextLine/>		
 		<parseRule>
-			<curLine/>
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="FrameId"/></parse> 
 			<parse format="F" length="10" offset="10" repeat="3" separator="none"><variableAssign name="Org"/></parse>
 			<parse format="F" length="10" offset="40" repeat="3" separator="none"><variableAssign name="First"/></parse>
 		</parseRule>		
 		<nextLine/>
 		<parseRule>
-			<curLine/>		
 			<parse format="F" length="10" offset="0" repeat="3" separator="none"><variableAssign name="Second"/></parse>
 		</parseRule>
 		<objectFrame> 
@@ -723,12 +679,10 @@
 	<rule keyword="*CONSTRAINED_JOINT_SPHERICAL_ID">
 		<nextLine/>
 		<parseRule>
-			<curLine/>
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointId"/></parse>
 		</parseRule>
 		<nextLine/>
 		<parseRule>
-			<curLine/>
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointCenter"/></parse>
 		</parseRule>
 <!-- 		<assign>
@@ -746,12 +700,10 @@
 	<rule keyword="*CONSTRAINED_JOINT_REVOLUTE_ID">
 		<nextLine/>
 		<parseRule>
-			<curLine/>
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointId"/></parse>
 		</parseRule>
 		<nextLine/>
 		<parseRule>
-			<curLine/>
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointAxis1"/></parse>
 			<parse format="UI" length="10" offset="10" repeat="1" separator="none"><variableAssign name="JointAxis2"/></parse>
 		</parseRule>
@@ -772,7 +724,6 @@
 		<nextLine/>
 		<nextLine/>
 		<parseRule>
-			<curLine/>
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
 			<parse format="F" length="10" offset="10" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
 			<parse format="F" length="10" offset="20" repeat="1" separator="none"><variableAssign name="E"/></parse>
@@ -795,7 +746,6 @@
 		<nextLine/>
 		<nextLine/>
 		<parseRule>
-			<curLine/>
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
 			<parse format="F" length="10" offset="10" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
 			<parse format="F" length="10" offset="20" repeat="1" separator="none"><variableAssign name="E"/></parse>
@@ -818,7 +768,6 @@
 		<nextLine/>
 		<nextLine/>
 		<parseRule>
-			<curLine/>
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
 			<parse format="F" length="10" offset="10" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
 			<parse format="F" length="10" offset="20" repeat="1" separator="none"><variableAssign name="E"/></parse>
@@ -841,12 +790,10 @@
  		<nextLine/>
 		<nextLine/>
 		<parseRule>
-			<curLine/>
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="SectId"/></parse>
 		</parseRule>
 		<nextLine/>   
 		<parseRule>
-			<curLine/>
 			<parse format="F" length="10" offset="0" repeat="4" separator="none"><variableAssign name="Thick"/></parse> 
 		</parseRule>
 		<nextLine/>           

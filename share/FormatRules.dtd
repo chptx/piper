@@ -121,7 +121,7 @@
 <!ELEMENT assign				(value,variableAssign)>
 
 
-<!ELEMENT parseRule				((curLine|variable),parse+)>
+<!ELEMENT parseRule				(variable?,parse+)>
 <!ELEMENT curLine				EMPTY>
 <!ELEMENT parse					(variableAssign)>
 <!ATTLIST parse

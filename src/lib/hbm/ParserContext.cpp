@@ -255,8 +255,8 @@ namespace piper {
 
 			void ParserContext::contextReset() {
 				updateline.clear();
-				strtoparse.clear();
 				localvar.clear();
+                strconditiontest.clear();
 				vsourceId.clear();
 				updatecontext.reset();
 			}

@@ -217,6 +217,7 @@ namespace piper {
                 Term* Clone() const {return new parseRule(*this);}
                 void eval(ParserContext* p);
             private:
+                bool parsevar;
                 static Type getTypefromStr(const std::string& typestr);
                 //varCont m_var;
                 paramParseCont m_paramparse;

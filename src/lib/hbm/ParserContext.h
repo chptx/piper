@@ -91,7 +91,7 @@ namespace piper {
                 std::string curline;
 
                 /// current parser status: current string to be parsed
-                std::string strtoparse;
+                std::string strconditiontest;
                 /// current parser status: container of local variables
                 vectorVar localvar;
                 /// current parser status: curent object ype

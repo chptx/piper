@@ -188,15 +188,14 @@ namespace piper {
 			void notfind::eval( ParserContext* p) {
 				Term::eval( p);
 				if (pos=="start") {
-					std::string strtoeval( p->strtoparse);
-					strtoeval.erase(remove_if(strtoeval.begin(), strtoeval.end(), ::isspace), strtoeval.end());
-					if (strtoeval.substr( 0,m_val.size()) != m_val)
+                    p->strconditiontest.erase(remove_if(p->strconditiontest.begin(), p->strconditiontest.end(), ::isspace), p->strconditiontest.end());
+                    if (p->strconditiontest.substr(0, m_val.size()) != m_val)
 						p->resultcondition = true;
 					else
 						p->resultcondition = false;
 				}
 				else if (pos=="any") {
-					if (p->strtoparse.find( m_val) == string::npos)
+                    if (p->strconditiontest.find(m_val) == string::npos)
 						p->resultcondition = true;
 					else
 						p->resultcondition = false;
@@ -217,16 +216,15 @@ namespace piper {
 
 			void find::eval( ParserContext* p) {
 				Term::eval( p);
-				if (pos=="start") {
-					std::string strtoeval( p->strtoparse);
-					strtoeval.erase(std::remove_if(strtoeval.begin(), strtoeval.end(), ::isspace), strtoeval.end());
-					if (strtoeval.substr( 0,m_val.size()) != m_val)
+                if (pos == "start") {
+                    p->strconditiontest.erase(std::remove_if(p->strconditiontest.begin(), p->strconditiontest.end(), ::isspace), p->strconditiontest.end());
+                    if (p->strconditiontest.substr(0, m_val.size()) != m_val)
 						p->resultcondition = false;
 					else
 						p->resultcondition = true;
 				}
 				else if (pos=="any") {
-					if (p->strtoparse.find( m_val) == string::npos)
+                    if (p->strconditiontest.find(m_val) == string::npos)
 						p->resultcondition = false;
 					else
 						p->resultcondition = true;
@@ -240,8 +238,8 @@ namespace piper {
 			}
 
 			void equal::eval( ParserContext* p) {
-				Term::eval( p);
-				if (p->strtoparse == m_val)
+				Term::eval( p);		
+                if (p->strconditiontest == m_val)
 					p->resultcondition = true;
 				else
 					p->resultcondition = false;
@@ -318,20 +316,19 @@ namespace piper {
 			}
 
 			void curLine::eval( ParserContext* p) {
-				p->strtoparse.clear();
-				p->strtoparse =  p->curline;
+                p->strconditiontest = p->curline;
 			}
 
             void parseRule::eval(ParserContext* p) {
                 Term::eval(p);
                 if (p->isUpdating()) {
-                    if ((p->updatecontext.updatelinekw.size()>0) && (*(p->updatecontext.updatelinekw.rbegin()) != p->strtoparse)) {
-                        p->updatecontext.updatelinekw.push_back(p->strtoparse);
+                    if ((p->updatecontext.updatelinekw.size()>0) && (*(p->updatecontext.updatelinekw.rbegin()) != p->curline)) {
+                        p->updatecontext.updatelinekw.push_back(p->curline);
                         p->updatecontext.isupdateline.push_back(true);
                         p->updatecontext.count++;
                     }
                     else if (p->updatecontext.updatelinekw.size() == 0) {
-                        p->updatecontext.updatelinekw.push_back(p->strtoparse);
+                        p->updatecontext.updatelinekw.push_back(p->curline);
                         p->updatecontext.isupdateline.push_back(true);
                         p->updatecontext.count++;
                     }
@@ -363,7 +360,10 @@ namespace piper {
                         }
                         }
                     }
-                    catchValues(p->strtoparse, var, m_paramparse, m_catchparam);
+                    if (!parsevar)
+                        catchValues(p->curline, var, m_paramparse, m_catchparam);
+                    else
+                        catchValues(p->strconditiontest, var, m_paramparse, m_catchparam);
                     // manage default value
                     for (auto it = var.begin(); it != var.end(); ++it) {
                         size_t sizevar = it->second->size();
@@ -420,6 +420,9 @@ namespace piper {
 
             bool parseRule::parseXml(tinyxml2::XMLElement* element, ParserContext* p) {
                 Term::parseXml(element, p);
+                if (element->FirstChildElement("variable"))
+                    parsevar = true;
+                else parsevar = false;
                 element = element->FirstChildElement("parse");
                 while (element != nullptr) {
                     std::string varnam = element->FirstChildElement("variableAssign")->Attribute("name");
@@ -514,7 +517,8 @@ namespace piper {
 
 			void variable::eval( ParserContext* p) {
 				vector<VarBase*> loc=p->localvar.getVar( m_var);
-				p->strtoparse = loc[loc.size()-1]->get<string>(0); ;
+				p->strconditiontest = loc[loc.size()-1]->get<string>(0);
+                //p->strtoparse = p->strconditiontest;
 			}
 
 
