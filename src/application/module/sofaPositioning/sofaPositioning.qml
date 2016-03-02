@@ -42,6 +42,9 @@ Item {
                     sofaScene.source = "file:scenePositioning.py";
                 }
                 else {
+                    fixedBoneController.init();
+                    jointController.init();
+                    frameController.init();
                     // back to the default value
                     sofaPositioning.scenePreparation = true;
                 }
@@ -95,37 +98,13 @@ Item {
                 id: fixedBoneController
                 width: parent.width
             }
-            Connections {
-                target: sofaScene
-                onStatusChanged: {
-                    if (sofaScene.ready && !scenePreparation) {
-                        fixedBoneController.init();
-                    }
-                }
-            }
             JointController {
                 id: jointController
                 width: parent.width
             }
-            Connections {
-                target: sofaScene
-                onStatusChanged: {
-                    if (sofaScene.ready && !scenePreparation) {
-                        jointController.init();
-                    }
-                }
-            }
             FrameController {
                 id: frameController
                 width: parent.width
-            }
-            Connections {
-                target: sofaScene
-                onStatusChanged: {
-                    if (sofaScene.ready && !scenePreparation) {
-                        frameController.init();
-                    }
-                }
             }
             Visualization {
                 width: parent.width
