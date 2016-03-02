@@ -45,6 +45,9 @@ Item {
                     // back to the default value
                     root.scenePreparation = true;
                     // sofa simulation gui related initialisation
+                    fixedBoneController.init();
+                    jointController.init();
+                    frameController.init();
                     sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false)
                     sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowEmbeddingHexa", false)
                     updateModelButton.enabled = false;
@@ -112,17 +115,17 @@ Item {
                         }
                     }
                 }
+                FixedBoneController {
+                    id: fixedBoneController
+                    width: parent.width
+                }
+                JointController {
+                    id: jointController
+                    width: parent.width
+                }
                 FrameController {
                     id: frameController
                     width: parent.width
-                }
-                Connections {
-                    target: sofaScene
-                    onStatusChanged: {
-                        if (sofaScene.ready && !scenePreparation) {
-                            frameController.init();
-                        }
-                    }
                 }
                 Visualization {
                     width: parent.width
