@@ -44,12 +44,6 @@ Item {
                 else {
                     // back to the default value
                     sofaPositioning.scenePreparation = true;
-                    fixedBonesTableView.fixedBonesArray = sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "getBoneIds");
-                    fixedBonesListModel.clear();
-                    for (var i=0; i<fixedBonesTableView.fixedBonesArray.length; i++) {
-                        fixedBonesListModel.append({"id":fixedBonesTableView.fixedBonesArray[i]});
-                    }
-                    fixedBonesTableView.resizeColumnsToContents();
                 }
             }
         }
@@ -97,53 +91,15 @@ Item {
                     }
                 }
             }
-
-            CollapsibleGroupBox {
-                Layout.fillWidth: true
-                title: "Fixed bones"
-                ColumnLayout {
-                    width: parent.width
-                    RowLayout {
-                        Button {
-                            text: "All"
-                            tooltip: "Select all bones"
-                            onClicked: {
-                                fixedBonesTableView.selection.selectAll();
-                            }
-                        }
-                        Button {
-                            text: "None"
-                            tooltip: "Deselect all bones"
-                            onClicked: {
-                                fixedBonesTableView.selection.clear();
-                            }
-                        }
-                    }
-                    TableView {
-                        id: fixedBonesTableView
-                        Layout.fillWidth: true
-                        Layout.minimumHeight: 150
-                        selectionMode: SelectionMode.MultiSelection
-                        headerVisible: false
-                        model: ListModel {
-                            id: fixedBonesListModel
-                        }
-                        property var fixedBonesArray: [] // used to retrieve the index of a bone in the fixedBonesListModel
-                        TableViewColumn {
-                            title: "Bone"
-                            role: "id"
-                            width: fixedBonesTableView.viewport.width
-                            resizable: false
-                        }
-                        Connections {
-                            target: fixedBonesTableView.selection
-                            onSelectionChanged: {
-                                for (var i=0; i<fixedBonesListModel.count; i++) {
-//                                        console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
-                                    sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
-                                }
-                            }
-                        }
+            FixedBoneController {
+                id: fixedBoneController
+                width: parent.width
+            }
+            Connections {
+                target: sofaScene
+                onStatusChanged: {
+                    if (sofaScene.ready && !scenePreparation) {
+                        fixedBoneController.init();
                     }
                 }
             }
