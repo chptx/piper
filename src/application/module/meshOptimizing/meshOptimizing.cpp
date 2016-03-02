@@ -536,7 +536,7 @@ namespace piper {
 #endif
 
 					// debug visualization - visualize bounding boxes of the damaged clusters and select all vertices inside the bounding boxes
-#if 0
+#if 1
 					vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
 					// for each damaged mesh, compute the bounding box and visualize it in the display
 					int k = 0;
@@ -544,7 +544,7 @@ namespace piper {
 					st->AddInputData(contextModel); // set the data on which to perform the selection
 					st->SetSelectionTargetType(SELECTION_TARGET::NODES |SELECTION_TARGET::ELEMENTS);
 
-					boost::container::vector<vtkOBBNode *> OBBNodes = st->GenerateOBBs(damagedClusterMeshes, false);
+					boost::container::vector<vtkOBBNode *> OBBNodes = st->GenerateOBBs(damagedClusterMeshes, true);
 
 					for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++, k++)
 					{
@@ -558,7 +558,7 @@ namespace piper {
 						display.AddVtkPointSet(OBB, name.str());
 						display.SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5);
 
-						st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
+					//	st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
 
 						name.clear();
 						delete (*it);
@@ -581,14 +581,14 @@ namespace piper {
 							sel_ele->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // fix by removing from selection
 					}
 
-					display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME);
-					display.HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
+					//display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME);
+					//display.HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
 #endif
 
-					display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME);
+					//display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME);
 					display.AddVtkPointSet(polyModel, lut, "poly");
 					display.ColorElementsBySelection("poly");
-					display.ColorElementsBySelection(VIS_MESH_NAME);
+				//	display.ColorElementsBySelection(VIS_MESH_NAME);
 				}
 					break;
 				case METRIC_TYPE::MESQUITE:

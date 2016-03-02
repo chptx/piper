@@ -463,7 +463,7 @@ namespace piper {
 		{
 			std::vector<Coord> srcControlPoints;
 			std::vector<Coord> targetControlPoints;
-			std::vector<double> ctrlPtWeightFiltered; // a vector for keeping only weights relevant for the 
+			std::vector<double> ctrlPtWeightFiltered; // a vector for keeping only weights relevant for the current control points
 			Nodes nodes;
 			Node n;
 			Coord c;
@@ -498,7 +498,7 @@ namespace piper {
 				}
 			}
 
-			std::cout << "number of control nodes src-target: " << srcControlPoints.size() << "-" << targetControlPoints.size()
+			std::cout << "number of control nodes: " << targetControlPoints.size()
 				<< "number of nodes" << nodes.size() << std::endl;
 
 			if (srcControlPoints.size() < 5 || nodes.size() < 60)
@@ -510,8 +510,7 @@ namespace piper {
 
 			// run kriging
 			KrigingPiperInterface k;
-			k.setControlPoints(srcControlPoints, targetControlPoints);
-			k.setControlPointsWeight(ctrlPtWeightFiltered);
+			k.setControlPoints(srcControlPoints, targetControlPoints, ctrlPtWeightFiltered);
 			k.compute();
 			k.clearSystemMatrix();
 			k.applyDeformation(nodes, &nodes);

@@ -153,6 +153,20 @@ namespace piper {
 			/// </returns>
 			static boost::container::vector<vtkOBBNode *> GenerateOBBs(boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
 				bool mergeOverlapping);
+			
+			/// <summary>
+			/// Splits the specified OBB recursively until none of the newly created OBBs have more than the specified amount of points inside of it.
+			/// </summary>
+			/// <param name="OBB">The initial OBB to split.</param>
+			/// <param name="data">The data containing the points this OBB is build upon.</param>
+			/// <param name="pointIndicesAndLimits">Indices into the data's points array of points that are inside this OBB together
+			/// with a number of maximum points from this set of points to allow inside a box. There can be multiple such sets, hence
+			/// the usage of vector, but in general, most often there will be only one entry in the vector.</param>
+			/// <param name="overlap">A percentage (0-1) by which the boxes should overlap after splitting. E.g. setting it to 0.25
+			/// will make the split in the middle, but then add 25% of length beyond the splitplane to each of the two newly created boxes. Default 0 (i.e. exact split).</param>
+			/// <returns>A list of new OBBs together with the list of indices of points that are inside that OBB for each of the sets defined in pointIndicesAndLimits.</returns>
+			boost::container::vector<std::pair<vtkOBBNode *, boost::container::vector<vtkSmartPointer<vtkIntArray>>>> SplitOBBRecursivelyByPoints
+				(vtkOBBNode *OBB, vtkSmartPointer<vtkPoints> data, boost::container::vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> pointIndicesAndLimits, double overlap = 0);
 
 
 			/// <summary>
@@ -229,6 +243,30 @@ namespace piper {
 			static vtkSmartPointer<vtkSignedCharArray> ObtainSelectionArrayPoints(vtkPointSet *data, bool reset);
 
 
+			/// <summary>
+			/// Culls all points that are "above" a given plane (i.e. normal points "inside" the culled points).
+			/// </summary>
+			/// <param name="normal">The normal of the plane.</param>
+			/// <param name="pointInPlane">Any point in the plane.</param>
+			/// <param name="data">The points on which to perform the culling.</param>
+			/// <param name="clipMask">An array of indices that should be checked for culling. Useful for reentrant culling by more cliplanes
+			/// - you can set clipMask = to the result of the previous cullPointsByClipPlane call. If you are clipping by only one plane,
+			/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
+			/// <returns>Vector of point IDs that are NOT culled.</returns>
+			vtkSmartPointer<vtkIntArray> CullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkSmartPointer<vtkIntArray> clipMask);
+
+			/// <summary>
+			/// NOT AN EXACT CLIPPING.
+			/// Only culls all cells that have ALL vertices "above" a given plane (i.e. normal points in the direction of the points that create the cell).
+			/// </summary>
+			/// <param name="normal">The normal of the clipping plane.</param>
+			/// <param name="pointInPlane">Any point in the plane.</param>
+			/// <param name="data">The data.</param>
+			/// <param name="clipMask">An array of indices that should be checked for culling. Useful for reentrant culling by more cliplanes
+			/// - you can set clipMask = to the result of the previous cullCellsByClipPlane call. If you are clipping by only one plane,
+			/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
+			/// <returns>Vector of cell IDs that are NOT culled.</returns>
+			vtkSmartPointer<vtkIntArray> CullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkSmartPointer<vtkIntArray> clipMask);
 
 		protected:
 			
@@ -289,30 +327,6 @@ namespace piper {
 			/// <param name="indices">The indices of the selected cells that should be marked.</param>
 			void markCellsAsSelected(vtkPointSet *data, vtkIntArray *indices);
 			
-			/// <summary>
-			/// Culls all points that are "above" a given plane (i.e. normal points "inside" the culled points).
-			/// </summary>
-			/// <param name="normal">The normal of the plane.</param>
-			/// <param name="pointInPlane">Any point in the plane.</param>
-			/// <param name="data">The points on which to perform the culling.</param>
-			/// <param name="clipMask">An array of indices that should be checked for culling. Useful for reentrant culling by more cliplanes
-			/// - you can set clipMask = to the result of the previous cullPointsByClipPlane call. If you are clipping by only one plane,
-			/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
-			/// <returns>Vector of point IDs that are NOT culled.</returns>
-			vtkSmartPointer<vtkIntArray> cullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkSmartPointer<vtkIntArray> clipMask);
-			
-			/// <summary>
-			/// NOT AN EXACT CLIPPING.
-			/// Only culls all cells that have ALL vertices "above" a given plane (i.e. normal points in the direction of the points that create the cell).
-			/// </summary>
-			/// <param name="normal">The normal of the clipping plane.</param>
-			/// <param name="pointInPlane">Any point in the plane.</param>
-			/// <param name="data">The data.</param>
-			/// <param name="clipMask">An array of indices that should be checked for culling. Useful for reentrant culling by more cliplanes
-			/// - you can set clipMask = to the result of the previous cullCellsByClipPlane call. If you are clipping by only one plane,
-			/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
-			/// <returns>Vector of cell IDs that are NOT culled.</returns>
-			vtkSmartPointer<vtkIntArray> cullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkSmartPointer<vtkIntArray> clipMask);
 			
 			/// <summary>
 			/// Check each edge of a given cell for intersection with a given OBB.

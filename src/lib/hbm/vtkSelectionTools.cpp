@@ -117,7 +117,7 @@ namespace piper {
 						vtkSmartPointer<vtkIntArray>ret = 0;
 						// select all points by checking them against all planes of the box, using the clipMask to reduce the number of tested points in each iteration
 						for (int i = 0; i < 6; i++)
-							ret = cullPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
+							ret = CullPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
 						markPointsAsSelected(data, ret);
 					}
 					if ((targetType & 4) == SELECTION_TARGET::ELEMENTS || (targetType & 2) == SELECTION_TARGET::FACES)
@@ -126,7 +126,7 @@ namespace piper {
 						// that leaves us only with cells that are inside or in a close vicinity of the box
 						vtkSmartPointer<vtkIntArray>ret = 0;
 						for (int i = 0; i < 6; i++)
-							ret = cullCellsByClipPlane(planeNormals[i], planePoints[i], data, ret);
+							ret = CullCellsByClipPlane(planeNormals[i], planePoints[i], data, ret);
 						// now check the points of the remaining cells, if at least one is inside all six planes, the cell is withing the box
 						vtkSmartPointer<vtkIntArray> isDefinetelyInside = vtkSmartPointer<vtkIntArray>::New();
 						vtkSmartPointer<vtkIntArray> needToCheckEdges = vtkSmartPointer<vtkIntArray>::New();
@@ -315,6 +315,102 @@ namespace piper {
 			return OBBNodes;
 		}
 
+		/// <summary>
+		/// Splits the specified OBB recursively until none of the newly created OBBs have more than the specified amount of points inside of it.
+		/// </summary>
+		/// <param name="OBB">The initial OBB to split.</param>
+		/// <param name="data">The data containing the points this OBB is build upon.</param>
+		/// <param name="pointIndicesAndLimits">Indices into the data's points array of points that are inside this OBB together
+		/// with a number of maximum points from this set of points to allow inside a box. There can be multiple such sets, hence
+		/// the usage of vector, but in general, most often there will be only one entry in the vector.</param>
+		/// <param name="overlap">A percentage (0-0.5) by which the boxes should overlap after splitting. E.g. setting it to 0.25
+		/// will make the split in the middle, but then add 25% of edge length beyond the splitplane to each of the two newly created boxes,
+		/// making them share 50% of the total size of the original box (and remaining 25% of each end of the box goes to one of the new boxes).
+		/// So for 0.5, it will add half of the length to each box, effectively making each of the splitting boxes just as big as the original one.</param>
+		/// <returns>A list of new OBBs together with the list of indices of points that are inside that OBB for each of the sets defined in pointIndicesAndLimits.</returns>
+		boost::container::vector<std::pair<vtkOBBNode *, vector<vtkSmartPointer<vtkIntArray>>>> vtkSelectionTools::SplitOBBRecursivelyByPoints
+			(vtkOBBNode *OBB, vtkSmartPointer<vtkPoints> data, vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> pointIndicesAndLimits, double overlap)
+		{
+			vector<std::pair<vtkOBBNode *, vector<vtkSmartPointer<vtkIntArray>>>> ret;
+			vector<vtkSmartPointer<vtkIntArray>> limitIntArrays;
+			for (auto it = pointIndicesAndLimits.begin(); it != pointIndicesAndLimits.end(); it++)
+			{
+				if ((*it).first->GetNumberOfTuples() < (*it).second) // if there is no need to subdivide the box based on this criteria, store it
+					limitIntArrays.push_back(((*it).first));
+			}
+			if (limitIntArrays.size() == pointIndicesAndLimits.size()) // if all criteria has been satisfied, return
+			{
+				ret.push_back(std::pair<vtkOBBNode *, vector<vtkSmartPointer<vtkIntArray>>>(OBB, limitIntArrays));
+				return ret;
+			}
+			// the inverse normal for the splitting plane - for culling on the other direction
+			double normalReversed[3];
+			double secondHalfEnpoint[3];
+			// split the longest side - it is the one on index zero, create the two bounding boxes
+			vtkOBBNode *firstHalf = new vtkOBBNode();
+			vtkOBBNode *secondHalf = new vtkOBBNode();
+			for (int i = 0; i < 3; i++)
+			{
+				normalReversed[i] = -OBB->Axes[0][i];
+
+				// create bounding boxes - they are the same boxes only with different corners
+				firstHalf->Axes[0][i] = OBB->Axes[0][i] * (0.5 + overlap);
+				firstHalf->Axes[1][i] = OBB->Axes[1][i];
+				firstHalf->Axes[2][i] = OBB->Axes[2][i];
+				firstHalf->Corner[i] = OBB->Corner[i] + (OBB->Axes[0][i] * (0.5 - overlap)); // split the box in the middle of longest side - overlap
+
+				// the second one only needs to halve the first axis, otherwise its the remnants of the original box
+				secondHalf->Axes[0][i] = firstHalf->Axes[0][i];
+				secondHalf->Axes[1][i] = firstHalf->Axes[1][i];
+				secondHalf->Axes[2][i] = firstHalf->Axes[2][i];
+				secondHalf->Corner[i] = OBB->Corner[i];
+
+				secondHalfEnpoint[i] = secondHalf->Corner[i] + secondHalf->Axes[0][i]; // this is a point in the second half's splitting plane
+			}
+			// reorder axes lengths so that 0 is longest, 2 is shortest for both boxes
+			for (int i = 1; i < 3; i++)
+			{
+				if (vtkMath::Dot(firstHalf->Axes[i - 1], firstHalf->Axes[i - 1]) < vtkMath::Dot(firstHalf->Axes[i], firstHalf->Axes[i]))
+				{
+					for (int j = 0; j < 3; j++)
+					{
+						double temp = firstHalf->Axes[i - 1][j];
+						firstHalf->Axes[i - 1][j] = firstHalf->Axes[i][j];
+						firstHalf->Axes[i][j] = temp;
+					}
+				}
+				if (vtkMath::Dot(secondHalf->Axes[i - 1], secondHalf->Axes[i - 1]) < vtkMath::Dot(secondHalf->Axes[i], secondHalf->Axes[i]))
+				{
+					for (int j = 0; j < 3; j++)
+					{
+						double temp = secondHalf->Axes[i - 1][j];
+						secondHalf->Axes[i - 1][j] = secondHalf->Axes[i][j];
+						secondHalf->Axes[i][j] = temp;
+					}
+				}
+			}
+			vector<std::pair<vtkSmartPointer<vtkIntArray>, int >> firstHalfPointsIndc;
+			vector<std::pair<vtkSmartPointer<vtkIntArray>, int >> secondHalfPointsIndc;
+			// for each limit array and both halves, do the culling
+			for (auto it = pointIndicesAndLimits.begin(); it != pointIndicesAndLimits.end(); it++)
+			{
+				// the first half is the one with the new corner - cull everything that is behind this new corner
+				firstHalfPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
+					(CullPointsByClipPlane(normalReversed, firstHalf->Corner, data, (*it).first), (*it).second));
+				// the second half is the one with original corner - cull everything after the endpoint along the main axis
+				secondHalfPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
+					(CullPointsByClipPlane(OBB->Axes[0], secondHalfEnpoint, data, (*it).first), (*it).second));
+			}
+
+			// recursively subdivide both halves and add the results to the return vector
+			auto firstHalfResult = SplitOBBRecursivelyByPoints(firstHalf, data, firstHalfPointsIndc);
+			ret.insert(ret.end(), firstHalfResult.begin(), firstHalfResult.end()); 
+			auto secondHalfResult = SplitOBBRecursivelyByPoints(secondHalf, data, secondHalfPointsIndc);
+			ret.insert(ret.end(), secondHalfResult.begin(), secondHalfResult.end());
+			delete OBB; // delete the original box - it is now replaced by two new ones
+			return ret;
+		}
+
 
 		/// <summary>
 		/// Creates a color look-up table for only two colors - useful for color-coding boolean scalar data.
@@ -422,6 +518,80 @@ namespace piper {
 			return sel_prim;
 		}
 
+
+		/// <summary>
+		/// Culls all points that are "above" a given plane (i.e. normal points "inside" the culled points).
+		/// </summary>
+		/// <param name="normal">The normal of the plane.</param>
+		/// <param name="pointInPlane">Any point in the plane.</param>
+		/// <param name="data">The points on which to perform the culling.</param>
+		/// <param name="clipMask">An array of indices that should be checked for culling. Useful for reentrant culling by more cliplanes
+		/// - you can set clipMask = to the result of the previous cullPointsByClipPlane call. If you are clipping by only one plane,
+		/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
+		/// <returns>Vector of point IDs that are NOT culled.</returns>
+		vtkSmartPointer<vtkIntArray> vtkSelectionTools::CullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkSmartPointer<vtkIntArray> clipMask)
+		{
+			vtkSmartPointer<vtkIntArray> selected = vtkSmartPointer<vtkIntArray>::New();
+			selected->Initialize();
+			selected->SetNumberOfComponents(1);
+			double currPoint[3];
+			double currPointToPlanePoint[3];
+			bool isMaskOff = clipMask == 0;
+			int size = isMaskOff ? data->GetNumberOfPoints() : clipMask->GetNumberOfTuples();
+			for (int i = 0; i < size; i++) // for each point
+			{
+				// check the direction it has in regard to the plane
+				int currPointID = isMaskOff ? i : clipMask->GetValue(i);
+				data->GetPoint(currPointID, currPoint); // I assume the compiler will optimize this to not check it in every iteration, otherwise two different loops might be better
+				vtkMath::Subtract(currPoint, pointInPlane, currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
+				// if the angle between the normal and point-to-plane vector is higher than 90 deg (cos < 0), select the point, otherwise it will be culled
+				if (vtkMath::Dot(currPointToPlanePoint, normal) < 0)
+					selected->InsertNextValue(currPointID);
+			}
+			return selected;
+		}
+
+		/// <summary>
+		/// NOT AN EXACT CLIPPING.
+		/// Only culls all cells that have ALL vertices "above" a given plane (i.e. normal points in the direction of the points that create the cell).
+		/// </summary>
+		/// <param name="normal">The normal of the clipping plane.</param>
+		/// <param name="pointInPlane">Any point in the plane.</param>
+		/// <param name="data">The data.</param>
+		/// <param name="clipMask">An array of indices that should be checked for culling. Useful for reentrant culling by more cliplanes
+		/// - you can set clipMask = to the result of the previous cullCellsByClipPlane call. If you are clipping by only one plane,
+		/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
+		/// <returns>Vector of cell IDs that are NOT culled.</returns>
+		vtkSmartPointer<vtkIntArray> vtkSelectionTools::CullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkSmartPointer<vtkIntArray> clipMask)
+		{
+			vtkSmartPointer<vtkIntArray> selected = vtkSmartPointer<vtkIntArray>::New();
+			selected->Initialize();
+			selected->SetNumberOfComponents(1);
+			double currPoint[3];
+			double currPointToPlanePoint[3];
+			bool isMaskOff = clipMask == 0;
+			int size = isMaskOff ? data->GetNumberOfCells() : (clipMask->GetNumberOfTuples());
+			for (int i = 0; i < size; i++) // for each cell
+			{
+				int currCellID = isMaskOff ? i : clipMask->GetValue(i);
+				vtkCell *currCell = data->GetCell(currCellID);
+				for (int j = 0; j < currCell->GetNumberOfPoints(); j++) // for each point of the cell
+				{
+					data->GetPoint(currCell->GetPointId(j), currPoint);
+					// check the direction it has in regard to the plane
+					vtkMath::Subtract(currPoint, pointInPlane, currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
+					// if the angle between the normal and point-to-plane vector is higher than 90 deg (cos < 0),
+					// at least this point is on the non-culling side of the plane, so do not cull this cell
+					if (vtkMath::Dot(currPointToPlanePoint, normal) < 0)
+					{
+						selected->InsertNextValue(currCellID); // store the cell as not-culled
+						break; // there is no need to continue, we know we wont be culling this one
+					}
+				}
+			}
+			return selected;
+		}
+
 		/// <summary>
 		/// Fills the SELECTED_PRIMITIVES point data array according to the indices array.
 		/// All points with IDs listed in the indices array will be marked as selected.
@@ -457,80 +627,7 @@ namespace piper {
 					selected_primitives->SetValue(index, IS_PRIMITIVE_SELECTED);
 			}
 		}
-
-		/// <summary>
-		/// Culls all points that are "above" a given plane (i.e. normal points "inside" the culled points).
-		/// </summary>
-		/// <param name="normal">The normal of the plane.</param>
-		/// <param name="pointInPlane">Any point in the plane.</param>
-		/// <param name="data">The points on which to perform the culling.</param>
-		/// <param name="clipMask">An array of indices that should be checked for culling. Useful for reentrant culling by more cliplanes
-		/// - you can set clipMask = to the result of the previous cullPointsByClipPlane call. If you are clipping by only one plane,
-		/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
-		/// <returns>Vector of point IDs that are NOT culled.</returns>
-		vtkSmartPointer<vtkIntArray> vtkSelectionTools::cullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkSmartPointer<vtkIntArray> clipMask)
-		{
-			vtkSmartPointer<vtkIntArray> selected = vtkSmartPointer<vtkIntArray>::New();
-			selected->Initialize();
-			selected->SetNumberOfComponents(1);
-			double currPoint[3];
-			double currPointToPlanePoint[3];
-			bool isMaskOff = clipMask == 0;
-			int size = isMaskOff ? data->GetNumberOfPoints() : clipMask->GetNumberOfTuples();
-			for (int i = 0; i < size; i++) // for each point
-			{
-				// check the direction it has in regard to the plane
-				int currPointID = isMaskOff ? i : clipMask->GetValue(i);
-				data->GetPoint(currPointID, currPoint); // I assume the compiler will optimize this to not check it in every iteration, otherwise two different loops might be better
-				vtkMath::Subtract(currPoint, pointInPlane, currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
-				// if the angle between the normal and point-to-plane vector is higher than 90 deg (cos < 0), select the point, otherwise it will be culled
-				if (vtkMath::Dot(currPointToPlanePoint, normal) < 0)
-					selected->InsertNextValue(currPointID);
-			}
-			return selected;
-		}
-
-		/// <summary>
-		/// NOT AN EXACT CLIPPING.
-		/// Only culls all cells that have ALL vertices "above" a given plane (i.e. normal points in the direction of the points that create the cell).
-		/// </summary>
-		/// <param name="normal">The normal of the clipping plane.</param>
-		/// <param name="pointInPlane">Any point in the plane.</param>
-		/// <param name="data">The data.</param>
-		/// <param name="clipMask">An array of indices that should be checked for culling. Useful for reentrant culling by more cliplanes
-		/// - you can set clipMask = to the result of the previous cullCellsByClipPlane call. If you are clipping by only one plane,
-		/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
-		/// <returns>Vector of cell IDs that are NOT culled.</returns>
-		vtkSmartPointer<vtkIntArray> vtkSelectionTools::cullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkSmartPointer<vtkIntArray> clipMask)
-		{
-			vtkSmartPointer<vtkIntArray> selected = vtkSmartPointer<vtkIntArray>::New();
-			selected->Initialize();
-			selected->SetNumberOfComponents(1);
-			double currPoint[3];
-			double currPointToPlanePoint[3];
-			bool isMaskOff = clipMask == 0;
-			int size = isMaskOff ? data->GetNumberOfCells() : (clipMask->GetNumberOfTuples());
-			for (int i = 0; i < size; i++) // for each cell
-			{
-				int currCellID = isMaskOff ? i : clipMask->GetValue(i);
-				vtkCell *currCell = data->GetCell(currCellID);
-				for (int j = 0; j < currCell->GetNumberOfPoints(); j++) // for each point of the cell
-				{
-					data->GetPoint(currCell->GetPointId(j), currPoint);
-					// check the direction it has in regard to the plane
-					vtkMath::Subtract(currPoint, pointInPlane, currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
-					// if the angle between the normal and point-to-plane vector is higher than 90 deg (cos < 0),
-					// at least this point is on the non-culling side of the plane, so do not cull this cell
-					if (vtkMath::Dot(currPointToPlanePoint, normal) < 0)
-					{
-						selected->InsertNextValue(currCellID); // store the cell as not-culled
-						break; // there is no need to continue, we know we wont be culling this one
-					}
-				}
-			}
-			return selected;
-		}
-
+		
 		/// <summary>
 		/// Check each edge of a given cell for intersection with a given OBB.
 		/// </summary>
