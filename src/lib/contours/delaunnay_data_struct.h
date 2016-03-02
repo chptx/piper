@@ -24,7 +24,7 @@ namespace piper {
 	namespace contours {
 
 
-		class CONTOURS_EXPORT point{
+		class point{
 		public:
 
 
