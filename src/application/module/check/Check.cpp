@@ -151,8 +151,16 @@ void Check::check()
                     out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity1()) << " does not exist";
                     warningOccured=true;
                 }
+                if (!model.fem().getGroupNodes().isValidId(it->second.group1())) {
+                    out << endl << WARNING << "Group " << it->second.group1() << " does not exist";
+                    warningOccured=true;
+                }
                 if (model.metadata().entities().find(it->second.entity2()) == model.metadata().entities().end()) {
                     out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity2()) << " does not exist";
+                    warningOccured=true;
+                }
+                if (!model.fem().getGroupNodes().isValidId(it->second.group2())) {
+                    out << endl << WARNING << "Group " << it->second.group2() << " does not exist";
                     warningOccured=true;
                 }
             }
