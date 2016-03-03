@@ -122,8 +122,9 @@ namespace piper {
 					throw std::runtime_error(str.str().c_str());
 				}
 
-                m_context.initreader(file);
-                m_context.nextlineSkip();
+                //m_context.checkKwList();
+                m_context.stream = &file;
+                //m_context.defineKwList();
 
 				while (m_context.getnextkeyword()) {
                     //cout << m_context.getCurKw() << endl;
@@ -180,7 +181,7 @@ namespace piper {
                     *(m_context.outstream) << m_context.m_format.commcar[0] << " " << asctime(timeinfo);
                 }
 
-                getline(*(m_context.stream), m_context.curline);
+                safeGetline(*(m_context.stream), m_context.curline);
                 m_context.updatecontext.reset();
                 while (m_context.copykeyword()) {
                     m_context.keywordrules[m_context.getCurKw()]->eval(&m_context);

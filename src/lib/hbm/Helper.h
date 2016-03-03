@@ -32,6 +32,39 @@
 namespace piper {
 	namespace hbm {
 
+        inline std::istream& safeGetline(std::istream& is, std::string& t)
+        {
+            t.clear();
+
+            // The characters in the stream are read one-by-one using a std::streambuf.
+            // That is faster than reading them one-by-one using the std::istream.
+            // Code that uses streambuf this way must be guarded by a sentry object.
+            // The sentry object performs various tasks,
+            // such as thread synchronization and updating the stream state.
+
+            std::istream::sentry se(is, true);
+            std::streambuf* sb = is.rdbuf();
+
+            for (;;) {
+                int c = sb->sbumpc();
+                switch (c) {
+                case '\n':
+                    return is;
+                case '\r':
+                    if (sb->sgetc() == '\n')
+                        sb->sbumpc();
+                    return is;
+                case EOF:
+                    // Also handle the case when the last line has no line ending
+                    if (t.empty())
+                        is.setstate(std::ios::eofbit);
+                    return is;
+                default:
+                    t += (char)c;
+                }
+            }
+        }
+
         /** Brief returns a string of the absolute path of the file pointed by the parameter path. This is done by adding the prefix path pointed by the parameter originpath.
         * In case the parameter path is already absolute, it is returned as is.
         */
@@ -58,7 +91,7 @@ namespace piper {
 
 		inline bool getline_skipcomments(std::ifstream &file, std::string &line, std::string& comment, unsigned int& count)
 		{
-			while (std::getline(file, line)) {
+            while (safeGetline(file, line)) {
 				count++;
 				if (!isComment(line, comment)) {
 					line.erase(line.find_last_not_of(" \r\t") + 1);
@@ -68,7 +101,7 @@ namespace piper {
 			return false;
 		};
 		inline bool getline_skipcomments(std::ifstream &file, std::string &line, std::vector<std::string>& comment, unsigned int& count) {
-			while (!std::getline(file, line).eof()) {
+            while (!safeGetline(file, line).eof()) {
 				count++;
 				if (!isComment(line, comment)) {
 					line.erase(line.find_last_not_of(" \r\t") + 1);
