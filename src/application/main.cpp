@@ -83,18 +83,11 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QStringLiteral("Piper"));
     QCoreApplication::setApplicationVersion(QString("%1.%2").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR));
 
+    QApplication app(argc, argv);
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, applicationCleanUp);
+
     // log initialization, until the gui is initialized, messages go to the console
     LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
-
-    QApplication app(argc, argv);
-    pDebug() << "Sofa prefix: " << sofa::helper::Utils::getSofaPathPrefix();
-#ifdef WIN32
-    app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/bin"));
-#else
-    app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/lib"));
-#endif
-
-    QObject::connect(&app, &QCoreApplication::aboutToQuit, applicationCleanUp);
 
     // command line arguments
     QCommandLineParser argumentParser;
@@ -141,6 +134,7 @@ int main(int argc, char *argv[])
     pDebug() << "Python initialised";
 
     // Sofa ressources configuration
+    pDebug() << "Sofa prefix: " << sofa::helper::Utils::getSofaPathPrefix();
 #ifdef WIN32
         sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin"); // plugins distributed with sofa
         sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()); // SofaPiper plugin compiled with piper
@@ -195,6 +189,11 @@ int main(int argc, char *argv[])
         sofaPiper::setProject(Context::instance().project());
 
         // load Sofa GUI plugin
+#ifdef WIN32
+        app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/bin"));
+#else
+        app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/lib"));
+#endif
         QString pluginPath("SofaQtQuickGUI");
     #ifdef _DEBUG
         pluginPath.append("_d");
