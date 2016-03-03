@@ -26,6 +26,12 @@ void piperMessageHandler(QtMsgType type, const QMessageLogContext &context, cons
 {
     for(QtMessageHandler handler: LoggingParameter::instance().m_messageHandlers)
         handler(type, context, msg);
+    if (type==QtFatalMsg) {
+        // A fatal message aborts the application
+        QCoreApplication::exit(-1);
+        // in batch mode there is no event loop
+        std::abort();
+    }
 }
 
 // category filters

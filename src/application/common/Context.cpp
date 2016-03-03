@@ -137,16 +137,13 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         pInfo() << message;
     }
     void Context::logSuccess(QString const& message) {
-        pInfo() << piper::SUCCESS;
-        log(message);
+        pInfo() << piper::SUCCESS << message;
     }
     void Context::logInfo(QString const& message) {
-        pInfo() << piper::INFO;
-        log(message);
+        pInfo() << piper::INFO << message;
     }
     void Context::logStart(QString const& message) {
-        pInfo() << piper::START;
-        log(message);
+        pInfo() << piper::START << message;
     }
     void Context::logDone(QString const& message) {
         pInfo() << piper::DONE << message;
@@ -158,8 +155,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         pCritical() << message;
     }
     void Context::logFailed(QString const& message) {
-        pInfo() << piper::FAILEDMSG;
-        log(message);
+        pInfo() << piper::FAILEDMSG << message;
     }
 
     void Context::newEmptyProject()
