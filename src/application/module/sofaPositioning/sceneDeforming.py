@@ -28,7 +28,7 @@ def createSceneAndController(rootNode):
     param.behaviorLaw_FEM = 'projective' # 'hooke'
     param.strainMeasure_FEM="Corotational" # 'Green'
     param.useStrainOffset_FEM = False
-    param.unidirectionalCoupling = True
+    param.unidirectionalCoupling = False
 
     # collision
     param.contactCompliance = 1e-3
@@ -62,17 +62,8 @@ def createSceneAndController(rootNode):
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename="interactors.py", classname="DisplayQmlInteractor")
 
     # solvers
-    if param.unidirectionalCoupling:
-        # affine + rigid
-        sceneCommon.scene.nodes['Frames'].createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1, neglecting_compliance_forces_in_geometric_stiffness=False)
-        sceneCommon.scene.nodes['Frames'].createObject('SequentialSolver', name="numsolver", iterations =250, precision=1e-14, iterateOnBilaterals=True)
-        sceneCommon.scene.nodes['Frames'].createObject('LDLTResponse', name='response')
-        # FEM
-        sceneCommon.scene.nodes['FEM'].createObject('ConstantCompliantImplicitSolver', name='odesolver')
-        sceneCommon.scene.nodes['FEM'].createObject('MinresSolver', name="numsolver", iterations =25, precision=1e-14)
-    else:
-        rootNode.createObject('CompliantImplicitSolver', name='odesolver',stabilization=1)
-        rootNode.createObject('SequentialSolver', name="numsolver", iterations =25, precision=1e-14)
+    rootNode.createObject('CompliantImplicitSolver', name='odesolver',stabilization=1)
+    rootNode.createObject('SequentialSolver', name="numsolver", iterations =25, precision=1e-14)
 
     # map model nodes
     # all nodes
