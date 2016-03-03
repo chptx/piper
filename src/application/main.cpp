@@ -201,7 +201,7 @@ int main(int argc, char *argv[])
         QPluginLoader pluginLoader(pluginPath);
         // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
-            qCritical() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
+            qFatal() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
         sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
 
         QQmlApplicationEngine engine;
