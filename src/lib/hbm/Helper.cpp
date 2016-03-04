@@ -119,27 +119,28 @@ namespace piper {
 			outfile << line << endl;
 		}
 
-		void copyline_comments(ifstream &file, ofstream &outfile, string &line, string& comment) {
-			while (getline (file,line)) {
-					line.erase(line.find_last_not_of(" \r\t")+1);
-					copyline( outfile, line);	
-					if (line.find(comment) != 0) {
-					return;
-				}
-			}
-		}
+		//void copyline_comments(ifstream &file, ofstream &outfile, string &line, string& comment) {
+		//	while (getline (file,line)) {
+		//			line.erase(line.find_last_not_of(" \r\t")+1);
+		//			copyline( outfile, line);	
+		//			if (line.find(comment) != 0) {
+		//			return;
+		//		}
+		//	}
+		//}
 
-		void copyline_onlycomments(ifstream &file, ofstream &outfile, string &line, string& comment) {
-			while (getline (file,line)) {
-				if (isComment(line, comment)) {
-					line.erase(line.find_last_not_of(" \r\t")+1);
-					copyline( outfile, line);	
+		//void copyline_onlycomments(ifstream &file, ofstream &outfile, string &line, string const& comment) {
+  //          bool iscommentline = true;
+  //          while (safeGetlineNoSkipcomment(file, line, comment, iscommentline)) {
+		//		if (isComment(line, comment)) {
+		//			line.erase(line.find_last_not_of(" \r\t")+1);
+		//			copyline( outfile, line);	
 
-				}
-				else 
-					return;
-			}
-		}
+		//		}
+		//		else 
+		//			return;
+		//	}
+		//}
 
 
 // inspired by http://www.geometrictools.com/GTEngine/Include/GteApprSphere3.h

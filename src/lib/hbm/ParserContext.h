@@ -59,7 +59,7 @@ namespace piper {
                 struct formatinfo {
                     formatinfo() : format("undefined"), separator("none") {}
                     std::string format;
-                    std::vector<std::string> commcar;
+                    std::vector<int> commcar;
                     std::set<std::string> inckw;
                     std::string separator;
                 };
@@ -70,7 +70,7 @@ namespace piper {
                     std::vector<bool> isupdateline;
                     std::vector<std::string> updatelinekw;
                     std::map<int, std::set<std::string>> map_count_var;
-                    void reset() { count = -1; isupdateline.clear(); updatelinekw.clear(); map_count_var.clear(); }
+                    void reset() { count = -1; isupdateline.clear(); updatelinekw.clear(); map_count_var.clear();}
                 };
 
                 enum ActionType { PARSE, UPDATE };
@@ -148,6 +148,8 @@ namespace piper {
                 MESHCOMP getMeshCompfromString(const std::string& str);
                 /// utilities function: go to next line (skip comment lines)
                 void nextlineSkip();
+                // read line in file and catch the first word in line to be tested as a kw
+                void nextline();
                 /// reset context of the parser when start to parse a new keyword
                 void contextReset();
                 void resetCounterLine() { m_countline = 0; };
@@ -155,17 +157,16 @@ namespace piper {
                 std::vector<std::string>& getIncfiles() { return incfiles; };
                 /// go to next line with registered keywords in keywrds list
                 bool getnextkeyword()  {
-                    while (!stream->eof()) {
-                        if (!isRequestedkeyword(curline)) {
-                            nextlineSkip();
-                            if (stream->eof() && isRequestedkeyword(curline)) {
-                                return true;
+                    if (!isRequestedkeyword()) {
+                        bool iscomment = false;
+                        while (!safeGetlineAndKeywords(*stream, curline, m_format.commcar, m_countline, iscomment, curkw).eof()) {
+                            if (!iscomment) {
+                                if (isRequestedkeyword())
+                                    return true;
                             }
                         }
-                        else {
-                            return true;//here a card to read
-                        }
                     }
+                    else return true;
                     return false;
                 }
                 /// go to next line with registered keywords in keywrds list nd copy non parser keywrods to ouputstream file
@@ -199,7 +200,9 @@ namespace piper {
                 /// return current line counter
                 unsigned int getCountLine() const { return m_countline; }
                 /// return current kw
-                const Kw& getCurKw() const { return curkw; }
+                const Kw& getCurKw() const { return curkwpared; }
+                void setCurKw() { curkwpared = curkw; }
+
                 /// return set of kw associated with a component
                 keywordcont getKeywords(MESHCOMP meshcomponent) const;
                 /// return current parsed keyword
@@ -222,8 +225,10 @@ namespace piper {
                 unsigned int m_countline;
                 /// container of registered keyword
                 keywordcont m_keywordlist;
-                /// current parser status: rcurrent keyword
+                /// current kw extracted from current line;
                 Kw curkw;
+                // current kw parsed
+                Kw curkwpared;
                 /// container of keyword registered for each piper component				
                 MeshCompCont meshcomp;
                 /// current parsed file
@@ -234,22 +239,13 @@ namespace piper {
 
 
                 /// utilities function: return true if a required keyword is in testline
-                bool isRequestedkeyword(std::string& testline)  {
-                    if (testline.size() == 0 || testline.at(0) == ' ')
-                        return false;
-                    //get first words
-                    std::stringstream  streamline(testline);
-                    std::string firstw;
-                    streamline >> firstw;
+                bool isRequestedkeyword()  {
                     keywordcont::const_iterator itk;
-                    itk = m_keywordlist.find(firstw);
-                    if (itk != m_keywordlist.end()) {
-                        curkw = *itk;
+                    itk = m_keywordlist.find(curkw);
+                    if (itk != m_keywordlist.end())
                         return true;
-                    }
-                    else {
+                    else
                         return false;
-                    }
                 }
                 /// utilities function: defines keywords list depending on parser option
                 void defineKwList();

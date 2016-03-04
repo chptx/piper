@@ -54,8 +54,11 @@ namespace piper {
 			}
 
 			bool comment::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
-				parseNames(m_comment, element);
-				return true;
+                std::vector<string> tmp;
+                parseNames(tmp, element);
+                for (auto it = tmp.begin(); it != tmp.end(); it++)
+                    m_comment.push_back(*it->c_str());
+                return true;
 			}
 
 			void comment::eval( ParserContext* p) {
@@ -306,7 +309,7 @@ namespace piper {
 						p->updatecontext.isupdateline.push_back( false);
 					}
 				}
-				p->nextlineSkip();
+                p->nextlineSkip();
 			}
 
 

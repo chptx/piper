@@ -123,10 +123,12 @@ namespace piper {
 				}
 
                 //m_context.checkKwList();
+                file >> std::noskipws;
                 m_context.stream = &file;
                 //m_context.defineKwList();
 
 				while (m_context.getnextkeyword()) {
+                    m_context.setCurKw();
                     //cout << m_context.getCurKw() << endl;
                     m_context.keywordrules[m_context.getCurKw()]->eval(&m_context);
 				}
@@ -161,6 +163,7 @@ namespace piper {
                     cerr << "Can not open model file: " << modelFilePath.string() << endl;
                 }
                 m_context.stream = &file;
+                file >> std::noskipws;
 
                 // open outputfile
                 boost::filesystem::path targetFilePath(target);
@@ -181,9 +184,10 @@ namespace piper {
                     *(m_context.outstream) << m_context.m_format.commcar[0] << " " << asctime(timeinfo);
                 }
 
-                safeGetline(*(m_context.stream), m_context.curline);
+                m_context.nextline();
                 m_context.updatecontext.reset();
                 while (m_context.copykeyword()) {
+                    m_context.setCurKw();
                     m_context.keywordrules[m_context.getCurKw()]->eval(&m_context);
                     copyline(*(m_context.outstream), m_context.updatecontext.updatelinekw);
                     m_context.updatecontext.reset();

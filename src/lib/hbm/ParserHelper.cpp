@@ -42,6 +42,8 @@ namespace piper {
 
 
             void catchValues(std::string& ss, varCont& var, paramParseCont const& paramparse, catchParamCont const& catchparam) {
+                int lengthprevious = 0;
+                char* ret = new char[1];
                 for (auto it = catchparam.begin(); it != catchparam.end(); ++it) {
                     Type curtype = var[it->varname]->getType();
                     int start = it->start;
@@ -49,7 +51,11 @@ namespace piper {
                     if (length > 0) { // fixed format
                         int lengthchar = std::min((int)ss.length() - start, length);
                         if (lengthchar > 0) {
-                            char* ret = new char[lengthchar + 1];
+                            if (lengthprevious != lengthchar) {
+                                delete[] ret;
+                                ret = new char[lengthchar + 1];
+                                lengthprevious = lengthchar;
+                            }
                             strncpy(ret, &ss[start], lengthchar);
                             ret[lengthchar] = '\0';
                             if (!(curtype == Type::C)) {
@@ -73,7 +79,6 @@ namespace piper {
                                 std::stringstream os(ss.substr(start, length));
                                 operator>>(os, (Var<std::string>*)var[it->varname]);
                             }
-                            delete[] ret;
                         }
                     }
                     else { //separator Format
@@ -104,6 +109,7 @@ namespace piper {
                         }
                     }
                 }
+                delete[] ret;
             }
 
             

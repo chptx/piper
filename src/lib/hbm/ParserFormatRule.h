@@ -48,7 +48,7 @@ namespace piper {
 				void eval( ParserContext* p);
                 Term* Clone() const {return new comment(*this);}
 			private:
-				std::vector<std::string> m_comment;	
+				std::vector<int> m_comment;	
 			};
 
 			class include: public Term {
