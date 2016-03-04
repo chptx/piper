@@ -3628,7 +3628,7 @@ void ModelDisplayGLWidget::repositioning(){
 	case 6:{
 		//Right_Foot
 		//right_flesh_leg
-		if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasLandmark("Right_Foot")){
+		if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
 
 			Context::log() << "Right Foot Repositioning starts for angle " << flexion_angle << lendl;
 
@@ -3645,7 +3645,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 			SId nid_content_right_foot;
-			if (m_meta.hasLandmark("Right_Foot"))
+			if (m_meta.hasGenericmetadata("Right_Foot"))
 			{
 
 
@@ -3653,7 +3653,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 
-				VId idgroupe = m_meta.landmark("Right_Foot").get_groupNode();
+				VId idgroupe = m_meta.genericmetadata("Right_Foot").get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 					nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
