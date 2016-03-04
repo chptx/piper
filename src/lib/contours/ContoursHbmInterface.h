@@ -31,15 +31,22 @@ namespace piper {
 			~ContoursHbmInterface();
 
 			/// <summary>
-			/// Get the set of nodeids from the corresponding landmark.
+			/// Get the set of nodeids from the corresponding Landmark.
 			/// </summary>
 			/// <param name="c_femodel">The femodel - an object of current FEModel instance</param>
 			/// <param name="c_meta">an object of Metadata. To use the metadata of the current context instance.
-			/// <param name="c_landmarkname">Name of the corresponding landmark</param>
-			/// <returns>A set of nodeids.</returns>
-			hbm::SId getLandmarkids(hbm::FEModel& c_femodel, hbm::Metadata& c_meta, std::string c_landmarkname);
+			/// <param name="c_name">Name of the corresponding landmark</param>
+			/// <returns>A set of nodeids from corresponding Landmark.</returns>
+			hbm::SId getLandmarkids(hbm::FEModel& c_femodel, hbm::Metadata& c_meta, std::string c_name);
 
-			hbm::SId getGenericMetadataids(hbm::FEModel& fem, hbm::Metadata& m_meta, std::string lgmname);
+			/// <summary>
+			/// Get the set of nodeids from the corresponding GenericMetadata.
+			/// </summary>
+			/// <param name="c_femodel">The femodel - an object of current FEModel instance</param>
+			/// <param name="c_meta">an object of Metadata. To use the metadata of the current context instance.
+			/// <param name="c_name">Name of the corresponding landmark</param>
+			/// <returns>A set of nodeids from corresponding GenericMetadata.</returns>
+			hbm::SId getGenericMetadataids(hbm::FEModel& c_femodel, hbm::Metadata& c_meta, std::string c_name);
 
 		};
 	}
