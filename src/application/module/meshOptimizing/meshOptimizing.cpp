@@ -346,7 +346,8 @@ namespace piper {
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
             // determine node id of the skin
-            hbm::VId vidSkin = hbm->metadata().entity("Skin").getEntityNodesIds(hbm->fem());
+            hbm::VId vidSkin;
+            hbm->metadata().entity("Skin").getEntityNodesIds(hbm->fem(), vidSkin);
             hbm::IdKey curid;
             std::string curkeyword;
             if (!myoptimizer->isOptimized()) {

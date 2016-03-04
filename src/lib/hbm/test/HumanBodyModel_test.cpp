@@ -237,7 +237,8 @@ TEST(getEntityNodesIds, HumanBodyModel_test) {
     HumanBodyModel hbm;
     hbm.read("data/model_01.pmd");
     Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
-    VId vid = entity.getEntityNodesIds(hbm.fem());
+    VId vid;
+    entity.getEntityNodesIds(hbm.fem(), vid);
     EXPECT_TRUE(vid.size()==20);
 }
 
