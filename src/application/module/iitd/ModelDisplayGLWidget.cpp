@@ -3146,12 +3146,27 @@ void ModelDisplayGLWidget::repositioning(){
 					}
 				}
 				else{
-					if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasLandmark("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
+					if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasGenericmetadata("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
 						Context::log() << "Right Knee Repositioning starts for angle " << flexion_angle << lendl;
 						//			Context::log() << time << lendl;
 
 
+
 						SId nid_content_right_leg;
+						if (m_meta.hasGenericmetadata("right_flesh_leg"))
+						{
+							std::cout << "yes";
+
+							VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
+							std::cout << idgroupe.size() << std::endl;
+							//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
+						}
+
+						std::cout << nid_content_right_leg.size();
+
+/*						SId nid_content_right_leg;
 						if (m_meta.hasLandmark("right_flesh_leg"))
 						{
                             VId idgroupe = m_meta.landmark("right_flesh_leg").get_groupNode();
@@ -3159,7 +3174,7 @@ void ModelDisplayGLWidget::repositioning(){
 							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
 						}
-
+*/
 						main_repo.Right_Leg_Repositioning(flexion_angle, fem,  m_meta, &m_meta.m_hbm_contours);
 						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg,  fem1, m_meta, MAPPING_REPOSITIONING);
 						//					act.OnFlexionLeftLegKneeR(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
