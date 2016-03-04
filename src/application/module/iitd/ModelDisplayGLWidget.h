@@ -17,7 +17,7 @@
 #include "common/message.h"
 #include "hbm/HumanBodyModel.h"
 #include "contours/main_repositioning.h"
-
+#include "contours/ContoursHbmInterface.h"
 
 
 
@@ -121,6 +121,7 @@ public:
 	piper::hbm::Metadata* m_meta;
 	piper::hbm::Plane* m_plane;
 	piper::contours::MainRepositioning main_repo;
+	piper::contours::ContoursHbmInterface c_interface;
 //	piper::hbm::BackupCoord backup;
 
 

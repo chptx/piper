@@ -3271,13 +3271,18 @@ void ModelDisplayGLWidget::repositioning(){
 	case 3:{
 		//Upper
 
-		if (m_meta.hasGenericmetadata("Right_KneeFlesh")){
+//@		if (m_meta.hasGenericmetadata("Right_KneeFlesh")){
 
-			main_repo.curve_fitting_2(fem1, m_meta);
+//@			main_repo.curve_fitting_2(fem1, m_meta);
 
-			main_repo.convxhull_detection(fem1, m_meta);
+//@			main_repo.convxhull_detection(fem1, m_meta);
 
 
+//@		}
+		if (m_meta.hasEntity("Pelvic_skeleton")){
+			SId nidcontent;
+			nidcontent = c_interface.getEntityNodeids(fem1,m_meta,"Pelvic_skeleton");
+			std::cout << nidcontent.size();
 		}
 		else{
 			Context::log() << ERRORMSG << "missing Right_KneeFlesh metadata name" << lendl;
