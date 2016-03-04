@@ -11,6 +11,8 @@
 #include <string>
 #include <boost/container/map.hpp>
 #include "lib/hbm/vtkSelectionTools.h"
+#include "QVTKFramebufferObjectItem.h"
+
 namespace piper {
 
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
@@ -19,15 +21,37 @@ namespace piper {
  * 
  * @author Thomas Lemaire @date 2014, Tomas Janak @date 2016, Sukhraj Singh @date 2016
  */
+
+
+	// an enum for various display modes - keep it bitwise so that more modes can be combined
+	enum class DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, ALL = 0x7FFFFFFF };
+
+	inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
+	{
+		return static_cast<DISPLAY_MODE>(static_cast<int>(a) | static_cast<int>(b));
+	}
+
+	inline DISPLAY_MODE operator&(DISPLAY_MODE a, DISPLAY_MODE b)
+	{
+		return static_cast<DISPLAY_MODE>(static_cast<int>(a)& static_cast<int>(b));
+	}
+
+	inline bool operator==(unsigned int a, DISPLAY_MODE b)
+	{
+		return static_cast<int>(a) == static_cast<int>(b);
+	}
+
 class VtkDisplay : public QObject
 {
     Q_OBJECT
 
+
 public:
     VtkDisplay();
+	~VtkDisplay();
 
 
-    static QObject* qmlRootObjectPtr;
+	static QQmlApplicationEngine* qmlEngine;
 
 	/// <summary>
 	/// Creates an actor for the model and add it to the current render window.
@@ -36,7 +60,9 @@ public:
 	/// <param name="model">The model.
 	/// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
 	/// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
-	void AddVtkPointSet(vtkPointSet *model, std::string name); 
+	/// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
+	/// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
+	void AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL);
 	
 	/// <summary>
 	/// Creates an actor for the model and add it to the current render window.
@@ -47,7 +73,9 @@ public:
 	/// <param name="lut">The look up table for colors. The colors must be already set as a scalar array named "elemColorIndex" (ELEM_COLOR_INDEX_ARRAY)
 	/// in the mesh. The values of the scalar array are indices into the lut, which contains different colors to use for coloring the elements.</param>
 	/// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
-	void AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name);
+	/// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
+	/// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
+	void AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL);
 	
 	/// <summary>
 	/// Sets the diffuse color of the object and opacity.
@@ -104,19 +132,44 @@ public:
 	/// </summary>
 	void Refresh();
 
-protected:
+	/// <summary>
+	/// Sets what type of data should be visualized.
+	/// </summary>
+	/// <param name="type">The type. You can use bitwise operations to set more modes at once.</param>
+	void SetDisplayMode(DISPLAY_MODE type);
+	
+	/// <summary>
+	/// Registers this vtk display as a context property of the current qml context (pointed to by VtkDisplay::qmlEngine)
+	/// </summary>
+	/// <param name="name">The name by which to register this display. This name can be then used in the qml to refer to this display.</param>
+	void RegisterToQmlContextAs(std::string name = "myVtkDisplay");
 
-	bool isInitialized = false; // tracks whether the render and interactors were initialized
-	boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors; // map of all actors involved in the current scene, mapped by name specified during insertion
 
-	// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
-	unsigned int colorOfSelection = 0xFF00DD00;
-	vtkSmartPointer<hbm::vtkSelectionTools> st;
+public slots:
+
+	// initializes rendering based on the current DISPLAY_MODE
+	void display();
+	// loads data from the current context hbm and prepares them for rendering
+	void loadContextData();
 
 	/// <summary>
-	/// Creates a new rw if it is not existent yet and creates a new renderer and QTVTKInteractor
+	/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor
 	/// </summary>
 	void initialize();
+	
+protected:
+	unsigned int currentDisplayMode; // a visualization mode - see DISPLAY_MODE for details
+	bool isInitialized = false; // tracks whether the render and interactors were initialized
+	boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors; // map of all actors involved in the current scene, mapped by name specified during insertion
+	boost::container::map<std::string, unsigned int> actorModes; // maps the names of actors based on in which rendering mode they should be active
+
+	// visualization parameters
+	double _p_LandmarkPointSize = 10; // the point size of landmarks to be used during rendering
+	unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
+	
+
+	vtkSmartPointer<hbm::vtkSelectionTools> st;
+
 
 	/// <summary>
 	/// Creates a new rw if it is not existent yet and creates a new renderer and default interactor
@@ -137,19 +190,15 @@ protected:
 
 	vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
 
-public slots:
 
-	// deprecated
-    void display();
-
-	// displayes whole hbm
-    void displayfromHBM();
+	// converts the whole context HBM into a single mesh
+	void createActorFromContextHBM();
 	// displays one selected entity
 	void displayEntity();
-	// converts the hbm into a set of entities, displays each in a different color
-	void displayEntitybasedHBM();
-
-	void displayLandmarks();
+	// converts the hbm in the context of the app into a set of entities, displays each in a different color
+	void createActorsEntitybasedContextHBM();
+	// converts the landmarks of the hbm in the context of the app into a set of meshes, displays each in a different color
+	void createActorsLandmarksContextHBM();
 
 };
 

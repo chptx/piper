@@ -281,6 +281,7 @@ namespace piper {
             Context::log() << INFO << "Mesh Optimizer module initialized" << lendl;
 			isOrigModelLoaded = false;
 
+			display.RegisterToQmlContextAs("optimizationDisplay");
         }
 
         MeshOptimizing::~MeshOptimizing() { }
@@ -492,9 +493,6 @@ namespace piper {
 
 		void MeshOptimizing::setupVisualization(hbm::HumanBodyModel* hbm)
 		{
-			// initialize the display for the Qt loop
-			display.Start();
-
 			switch (myoptimizer->getMetric())
 			{
 				case METRIC_TYPE::SURFSMOOTH:
