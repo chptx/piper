@@ -3155,16 +3155,12 @@ void ModelDisplayGLWidget::repositioning(){
 						SId nid_content_right_leg;
 						if (m_meta.hasGenericmetadata("right_flesh_leg"))
 						{
-							std::cout << "yes";
-
 							VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
-							std::cout << idgroupe.size() << std::endl;
 							//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
 						}
 
-						std::cout << nid_content_right_leg.size();
 
 /*						SId nid_content_right_leg;
 						if (m_meta.hasLandmark("right_flesh_leg"))
@@ -3275,7 +3271,7 @@ void ModelDisplayGLWidget::repositioning(){
 	case 3:{
 		//Upper
 
-		if (m_meta.hasLandmark("Right_KneeFlesh")){
+		if (m_meta.hasGenericmetadata("Right_KneeFlesh")){
 
 			main_repo.curve_fitting_2(fem1, m_meta);
 

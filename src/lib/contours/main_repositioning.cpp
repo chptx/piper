@@ -6361,7 +6361,7 @@ namespace piper {
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
-			nid_content = repo.getLandmarks(fem, meta_ent, "Right_KneeFlesh");
+			nid_content = repo.getGenericMetadata(fem, meta_ent, "Right_KneeFlesh");
 			std::cout << nid_content.size();
 			std::ofstream matresult("matresult.txt");
 
