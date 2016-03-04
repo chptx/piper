@@ -6,25 +6,16 @@
 namespace piper {
 	namespace hbm {
 
-        HbmParameter::HbmParameter() : m_scalefactor(1.0) {}
+        HbmParameter::HbmParameter() : BaseMetadata(),  m_scalefactor(1.0) {}
 
-		HbmParameter::HbmParameter(std::string const& name)
-            : m_name(name), m_scalefactor(1.0)
+        HbmParameter::HbmParameter(std::string const& name)
+            : BaseMetadata(name)
+            , m_scalefactor(1.0)
 		{}
 
-        HbmParameter::HbmParameter(tinyxml2::XMLElement* element) : m_scalefactor(1.0)
+        HbmParameter::HbmParameter(tinyxml2::XMLElement* element)
 		{
 			parseXml(element);
-		}
-
-		void HbmParameter::setName(const std::string& name)
-		{
-			m_name = name;
-		}
-
-		std::string const& HbmParameter::name() const
-		{
-			return m_name;
 		}
 
 		void HbmParameter::setSource(const std::string& source)
@@ -39,9 +30,7 @@ namespace piper {
 
 		void HbmParameter::serializeXml(tinyxml2::XMLElement* element) const
 		{
-			tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
-			xmlName->SetText(name().c_str());
-			element->InsertEndChild(xmlName);
+            BaseMetadata::serializeXml(element);
 			tinyxml2::XMLElement* xmlSource = element->GetDocument()->NewElement("source");
 			xmlSource->SetText(source().c_str());
 			element->InsertEndChild(xmlSource);
@@ -56,9 +45,11 @@ namespace piper {
 				element->InsertEndChild(xmlIds);
 			}
 		}
-		void HbmParameter::parseXml(tinyxml2::XMLElement* element)
+
+        void HbmParameter::parseXml(tinyxml2::XMLElement* element)
 		{
-			m_name = element->FirstChildElement("name")->GetText();
+            BaseMetadata::parseXml(element);
+
 			m_source = element->FirstChildElement("source")->GetText();
             std::vector<double> tmp;
 			parseIds(this->FEparameters, element->FirstChildElement("feparameter"));

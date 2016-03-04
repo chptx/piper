@@ -11,12 +11,9 @@
 #	define HBM_EXPORT
 #endif
 
-#include <string>
 #include <array>
 
-#include <tinyxml/tinyxml2.h>
-
-#include "types.h"
+#include "BaseMetadata.h"
 
 namespace piper {
 	namespace hbm {
@@ -27,7 +24,7 @@ namespace piper {
 		*
 		* @author Thomas Lemaire @date 2015
 		*/
-		class HBM_EXPORT EntityJoint {
+		class HBM_EXPORT EntityJoint: public BaseMetadata {
 		public:
 
 			EntityJoint();
@@ -42,8 +39,6 @@ namespace piper {
 			void setEntity1FrameId(Id const& id) {m_entity1FrameId = id;}
             void setEntity2FrameId(Id const& id) {m_entity2FrameId = id;}
 
-            std::string const& name() const;
-
 			/** (TX, TY, TZ, RX, RY RZ)
 			* O: blocked; 1: free
 			**/
@@ -55,7 +50,6 @@ namespace piper {
 
 		private:
 
-			std::string m_name;
             std::string m_entity1Name, m_entity2Name;
             Id m_entity1FrameId, m_entity2FrameId;
 			Id m_frame_slave;

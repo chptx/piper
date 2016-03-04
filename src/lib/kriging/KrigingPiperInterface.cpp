@@ -91,7 +91,8 @@ void KrigingPiperInterface::setControlPoints(std::vector<Coord> const& piperSrcC
     
 }
 
-void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, piper::hbm::SId const& piperSrcCtrlPt, piper::hbm::SId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight)
+void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, piper::hbm::SId const& piperSrcCtrlPt,
+	piper::hbm::SId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight)
 {
     try{
         if(piperSrcCtrlPt.size()!=0 && piperTargetCtrlPt.size()!=0 && piperSrcCtrlPt.size() == piperTargetCtrlPt.size()){
@@ -277,18 +278,18 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
         for(int i = 0; i < max_threads; ++i){
             int j = std::get<2>(chunks[i]);
             for(auto it = std::get<0>(chunks[i]); it != std::get<1>(chunks[i]); ++it,++j){
-                (*srcMesh)(j,0) = (*it).second->getCoordX();
-                (*srcMesh)(j,1) = (*it).second->getCoordY();
-                (*srcMesh)(j,2) = (*it).second->getCoordZ();
+                (*srcMesh)(j,0) = (*it)->getCoordX();
+                (*srcMesh)(j,1) = (*it)->getCoordY();
+                (*srcMesh)(j,2) = (*it)->getCoordZ();
             }
         }
     }
 #else
     int i=0;
     for(Nodes::const_iterator it = srcNodes.begin() ; it!= srcNodes.end() ; ++it,++i){
-        (*srcMesh)(i,0) = (*it).second->getCoordX();
-        (*srcMesh)(i,1) = (*it).second->getCoordY();
-        (*srcMesh)(i,2) = (*it).second->getCoordZ();
+        (*srcMesh)(i,0) = (*it)->getCoordX();
+        (*srcMesh)(i,1) = (*it)->getCoordY();
+        (*srcMesh)(i,2) = (*it)->getCoordZ();
     }
 #endif
 
@@ -315,13 +316,13 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
         for(int i = 0; i < max_threads; ++i){
             int j = std::get<2>(chunks[i]);
             for(auto it = std::get<0>(chunks[i]); it != std::get<1>(chunks[i]); ++it,++j)
-                (*it).second->setCoord((*destMesh)(j,0),(*destMesh)(j,1),(*destMesh)(j,2)) ;
+                (*it)->setCoord((*destMesh)(j,0),(*destMesh)(j,1),(*destMesh)(j,2)) ;
         }
     }
 #else
     i=0;
     for(Nodes::const_iterator it = outputNodes->begin() ; it!= outputNodes->end() ; ++it,++i){
-        (*it).second->setCoord((*destMesh)(i,0),(*destMesh)(i,1),(*destMesh)(i,2)) ;
+        (*it)->setCoord((*destMesh)(i,0),(*destMesh)(i,1),(*destMesh)(i,2)) ;
     }
 #endif
 
@@ -381,18 +382,18 @@ double KrigingPiperInterface::getRelativeError(Nodes& nodesToCompareWith){
         for(int i = 0; i < max_threads; ++i){
             int j = std::get<2>(chunks[i]);
             for(auto it = std::get<0>(chunks[i]); it != std::get<1>(chunks[i]); ++it,++j){
-                (tmpMeshToCompareWith)(j,0) = (*it).second->getCoordX();
-                (tmpMeshToCompareWith)(j,1) = (*it).second->getCoordY();
-                (tmpMeshToCompareWith)(j,2) = (*it).second->getCoordZ();
+                (tmpMeshToCompareWith)(j,0) = (*it)->getCoordX();
+                (tmpMeshToCompareWith)(j,1) = (*it)->getCoordY();
+                (tmpMeshToCompareWith)(j,2) = (*it)->getCoordZ();
             }
         }
     }
 #else
     int i=0;
     for(Nodes::const_iterator it = nodesToCompareWith.begin() ; it!= nodesToCompareWith.end() ; ++it,++i){
-        (tmpMeshToCompareWith)(i,0) = (*it).second->getCoordX();
-        (tmpMeshToCompareWith)(i,1) = (*it).second->getCoordY();
-        (tmpMeshToCompareWith)(i,2) = (*it).second->getCoordZ();
+        (tmpMeshToCompareWith)(i,0) = (*it)->getCoordX();
+        (tmpMeshToCompareWith)(i,1) = (*it)->getCoordY();
+        (tmpMeshToCompareWith)(i,2) = (*it)->getCoordZ();
     }
 #endif
 

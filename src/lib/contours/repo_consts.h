@@ -14,7 +14,6 @@
 #endif
 
 
-
 namespace piper {
 	namespace contours {
 
@@ -61,6 +60,10 @@ static vectors calf_contours_twist_axis_b=vectors(451.62830,	-136.33018,	-22.662
 
 static vectors foot_flexion_axis_a = vectors(708.2521,117.01614,256.70694) // lateral
 static vectors foot_flexion_axis_b = vectors(708.2521,137.01614,256.70694) // medial
+
+static vectors foot_abduction_axis_a = vectors(708.2521,117.01614,256.70694) // lateral
+static vectors foot_abduction_axis_b = vectors(708.2521,117.01614,276.70694) // medial
+
 
 static vectors femur_flexion_axis_a = vectors(-409.63199, -166.80400, 58.527199);//changed   (node number: 7029659, lateral side) by Aditya
 static vectors femur_flexion_axis_b = vectors(-420.93900, -86.770103, 67.374702);//changed   (node number: 7031488, medial side)

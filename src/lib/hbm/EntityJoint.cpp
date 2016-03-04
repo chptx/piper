@@ -7,22 +7,16 @@
 namespace piper {
 	namespace hbm {
 
-        EntityJoint::EntityJoint(): m_name("undefined")
+        EntityJoint::EntityJoint() : BaseMetadata()
 		{}
 
-		EntityJoint::EntityJoint(std::string const& name)
-            : m_name(name)
+        EntityJoint::EntityJoint(std::string const& name) : BaseMetadata(name)
 		{}
 
-        EntityJoint::EntityJoint(tinyxml2::XMLElement* element): m_name("undefined")
+        EntityJoint::EntityJoint(tinyxml2::XMLElement* element)
 		{
 			parseXml(element);
 		}
-
-		std::string const& EntityJoint::name() const {
-			return m_name;
-		}
-
 
 		void EntityJoint::setDof( const std::array<bool,6> dof) {
 			m_dof=dof;
@@ -48,8 +42,7 @@ namespace piper {
 			
         void EntityJoint::parseXml(tinyxml2::XMLElement* element)
 		{
-			m_name = element->FirstChildElement("name")->GetText();
-
+            BaseMetadata::parseXml(element);
 
             tinyxml2::XMLElement* jointEntity = element->FirstChildElement("jointEntity");
             m_entity1Name = jointEntity->FirstChildElement("name")->GetText();
@@ -73,9 +66,8 @@ namespace piper {
 		void EntityJoint::serializeXml(tinyxml2::XMLElement* element) const
 		{
             // name
-			tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
-			xmlName->SetText(name().c_str());
-			element->InsertEndChild(xmlName);
+            BaseMetadata::serializeXml(element);
+
 
             {
                 // jointEntity 1

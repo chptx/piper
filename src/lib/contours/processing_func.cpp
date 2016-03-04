@@ -111,8 +111,8 @@ namespace piper {
 
 		set<Id> ProcessingFunc::getnodesbypart(const Entity& entity, set<Id> sidnodes, FEModel const& fem) {
 
-			for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
-				SId sid = fem.getGroupElements2D(*it).get();
+			for (auto it = entity.get_groupElement2D().begin(); it != entity.get_groupElement2D().end(); ++it) {
+				VId sid = fem.getGroupElements2D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element2D const& elem = fem.getElement2D(*it);
 					vector<Id>node_elem = fem.getElement2D(*it).get();
@@ -125,8 +125,8 @@ namespace piper {
 
 
 
-			for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
-				SId sid = fem.getGroupElements3D(*it).get();
+			for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
+				VId sid = fem.getGroupElements3D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element3D const& elem = fem.getElement3D(*it);
 					vector<Id>node_elem = fem.getElement3D(*it).get();
@@ -141,8 +141,8 @@ namespace piper {
 
 		set<Id> ProcessingFunc::getnodesfromentity(const Entity& entity, set<Id> sidnodes, FEModel& fem) {
 
-			for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
-				SId sid = fem.getGroupElements2D(*it).get();
+			for (auto it = entity.get_groupElement2D().begin(); it != entity.get_groupElement2D().end(); ++it) {
+				VId sid = fem.getGroupElements2D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element2D const& elem = fem.getElement2D(*it);
 					vector<Id>node_elem = fem.getElement2D(*it).get();
@@ -155,8 +155,8 @@ namespace piper {
 
 
 
-			for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
-				SId sid = fem.getGroupElements3D(*it).get();
+			for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
+				VId sid = fem.getGroupElements3D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element3D const& elem = fem.getElement3D(*it);
 					vector<Id>node_elem = fem.getElement3D(*it).get();
@@ -904,10 +904,21 @@ namespace piper {
 			SId nid_content;
 			if (m_meta.hasLandmark(lname))
 			{
-				SId idgroupe = m_meta.landmark(lname).groupNode;
+				VId idgroupe = m_meta.landmark(lname).get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+			}
+			return nid_content;
+		}
+
+		SId ProcessingFunc::getGenericMetadata(FEModel& fem, Metadata& m_meta, string gmname){
+			SId nid_content;
+			if (m_meta.hasGenericmetadata(gmname))
+			{
+				VId idgroupe = m_meta.genericmetadata(gmname).get_groupNode();
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 			}
 			return nid_content;
 		}
@@ -1049,15 +1060,15 @@ namespace piper {
 				, 451.62830 + 206.63 /6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
 				, 457.04715/1.5, -30.77372/1.5, -56.682649/1.5
 				, +206.63 /1.2, +15.3426 /1.2, 235.45 /1.2;
-
+			
 			///
 			/// Cubic tangent input Points
 			///
-/*			ip_pts << bezier_vector_pts.at(0)->getCoordX(), bezier_vector_pts.at(0)->getCoordY(), bezier_vector_pts.at(0)->getCoordZ()  // p0  Femur(knee) 1st control
-				, bezier_vector_pts.at(1)->getCoordX(), bezier_vector_pts.at(1)->getCoordY(), bezier_vector_pts.at(1)->getCoordZ()  // p0 Tibia(Knee) Last Control
-				, bezier_vector_pts.at(2)->getCoordX(), bezier_vector_pts.at(2)->getCoordY(), bezier_vector_pts.at(2)->getCoordZ()  // p0 tangent at first
-				, bezier_vector_pts.at(3)->getCoordX(), bezier_vector_pts.at(3)->getCoordY(), bezier_vector_pts.at(3)->getCoordZ();  // p0 tangent at last
-				*/
+/*			ip_pts << bezier_vector_pts.at(0)->getCoordX(), bezier_vector_pts.at(0)->getCoordY(), bezier_vector_pts.at(0)->getCoordZ()  // p0   1st control
+				, bezier_vector_pts.at(1)->getCoordX(), bezier_vector_pts.at(1)->getCoordY(), bezier_vector_pts.at(1)->getCoordZ()  // p1  Last Control
+				, bezier_vector_pts.at(2)->getCoordX(), bezier_vector_pts.at(2)->getCoordY(), bezier_vector_pts.at(2)->getCoordZ()  // p0u tangent at first
+				, bezier_vector_pts.at(3)->getCoordX(), bezier_vector_pts.at(3)->getCoordY(), bezier_vector_pts.at(3)->getCoordZ();  // p1u tangent at last
+	*/			
 //			A = cubic_tangent_mat*bezier_mat;   //For coefficients of the cubic equation
 
 			///
@@ -1181,7 +1192,7 @@ namespace piper {
 
 			result = SolveP3(q, x11, x22, x33);
 			std::cout << "q0" << q[0] << "   q1" << q[1] << "   q2"  << q[2] << endl;
-			if (result == 1 && q[0] <= 1 && q[0] >= 0){
+/*			if (result == 1 && q[0] <= 1 && q[0] >= 0){
 				std::cout << q[0] << "q0 " << std::endl;
 				return q[0];
 			}
@@ -1196,19 +1207,295 @@ namespace piper {
 					return q[2];
 				}
 				else{
-					return 50;
+					return q[0];
 				}
 			}
 			else{
 				return 50;
 			}
-/*			std::cout << q[0] << endl;
+			std::cout << q[0] << endl;
 			if (result == 1){
 				if (q[0] <= 1 && q[0] >= 0){
 					return q[0];
 				}
 			}
+			
+
+		}
+		*/
+
+			if (result == 1){
+					std::cout << q[0] << "q0 " << std::endl;
+			}
+			else if (result == 3){
+				if (q[0] <= 1 && q[0] >= 0){
+					return q[0];
+				}
+				else if (q[1] <= 1 && q[1] >= 0){
+					return q[1];
+				}
+				else if (q[2] <= 1 && q[2] >= 0){
+					return q[2];
+				}
+				else{
+					return q[0];
+				}
+			}
+			else{
+				if (q[0] <= 1 && q[0] >= 0){
+					return q[0];
+				}
+				else if (q[1] <= 1 && q[1] >= 0){
+					return q[1];
+				}
+				else{
+					return q[0];
+				}
+			}
+			std::cout << q[0] << endl;
+			if (result == 1){
+				if (q[0] <= 1 && q[0] >= 0){
+					return q[0];
+				}
+			}
+
+
+		}
+
+
+		double ProcessingFunc::tvalforflexaxis(hbm::Metadata& meta){
+			int size_jointcont = meta.m_hbm_contours.joint_contours.size();
+			for (int j = 0; j < size_jointcont; j++){
+
+			}
+			double x;
+			return x;
+		}
+
+		double ProcessingFunc::shortest_distance(double u, Eigen::MatrixXd P, std::vector<double> p0){
+
+
+			Eigen::MatrixXd U(4, 1);
+			Eigen::Matrix4d M;
+			Eigen::Matrix4d N;
+			Eigen::MatrixXd A(4, 3);  //coefficients of spline equation
+			Eigen::MatrixXd B(4, 3);  // cubic bezier matrix points
+			Eigen::MatrixXd Bx(4, 1);  // bezier x
+			Eigen::MatrixXd By(4, 1);  // bezier y
+			Eigen::MatrixXd Bz(4, 1);  // bezier z
+			Eigen::VectorXd fx1(1);
+			Eigen::VectorXd fy1(1);
+			Eigen::VectorXd fz1(1);
+
+			N << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			M << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+			U << u*u*u, u*u, u, 1;
+
+/*			P << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
+				, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
+				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
+				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
+				*/
+
+			A = M*P;
+
+			B = N.inverse()*M*P;
+
+			Bx << B(0, 0)
+				, B(1, 0)
+				, B(2, 0)
+				, B(3, 0);
+
+			By << B(0, 1)
+				, B(1, 1)
+				, B(2, 1)
+				, B(3, 1);
+
+			Bz << B(0, 2)
+				, B(1, 2)
+				, B(2, 2)
+				, B(3, 2);
+
+			fx1 = U*N*Bx;
+			fy1 = U*N*By;
+			fz1 = U*N*Bz;
+			double fx, fy, fz;
+			fx = fx1.sum();
+			fy = fy1.sum();
+			fz = fz1.sum();
+
+			double p0x, p0y, p0z, dist;
+
+			
+			p0x = p0.at(0);
+			p0y = p0.at(1);
+			p0z = p0.at(2);
+			//
+//			dist = (p0x - fx)*(p0x - fx) + (p0y - fy)*(p0y - fy) + (p0z - fz)*(p0z - fz);
+			dist = (p0x - fx)*(p0x - fx) + (p0y - fy)*(p0y - fy) + (p0z - fz)*(p0z - fz);
+			dist = sqrt(dist);
+
+			return dist;
+
+		}
+
+		Eigen::MatrixXd ProcessingFunc::bezierMat(Eigen::MatrixXd splineMat){
+
+			Eigen::Matrix4d M; /// Cubic Tangent Matrix
+			Eigen::Matrix4d N;  /// Bezier Matrix 
+			Eigen::MatrixXd ip_pts(4, 3);
+			ip_pts = splineMat;  // P
+			Eigen::MatrixXd B(4, 3);
+			Eigen::MatrixXd A(4, 3);
+
+			N << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			M << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+			Eigen::MatrixXd Bezier_points;
+			Bezier_points = N.inverse()*M*ip_pts;
+
+			return Bezier_points;
+
+		}
+
+		double ProcessingFunc::uOfContour(Eigen::MatrixXd bezier_points, std::vector<double> abcd) {
+
+			double aod, bod, cod;
+			aod = abcd.at(0) / abcd.at(3);
+			bod = abcd.at(1) / abcd.at(3);
+			cod = abcd.at(2) / abcd.at(3);
+
+			Eigen::Matrix4d N; // Bezier Matrix
+			N << -1, 3, -3, 1  //N
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			Eigen::MatrixXd Bx(4, 1);
+			Eigen::MatrixXd By(4, 1);
+			Eigen::MatrixXd Bz(4, 1);
+
+			Bx << bezier_points(0, 0)
+				, bezier_points(1, 0)
+				, bezier_points(2, 0)
+				, bezier_points(3, 0);
+
+			By << bezier_points(0, 1)
+				, bezier_points(1, 1)
+				, bezier_points(2, 1)
+				, bezier_points(3, 1);
+
+			Bz << bezier_points(0, 2)
+				, bezier_points(1, 2)
+				, bezier_points(2, 2)
+				, bezier_points(3, 2);
+
+			Eigen::MatrixXd Ax, Ay, Az;
+
+			Ax = abcd.at(0)*N*Bx;
+			Ay = abcd.at(1)*N*By;
+			Az = abcd.at(2)*N*Bz;
+
+			double u3, u2, u1, u0;
+
+			u3 = Ax(0, 0) + Ay(0, 0) + Az(0, 0);
+			u2 = Ax(1, 0) + Ay(1, 0) + Az(1, 0);
+			u1 = Ax(2, 0) + Ay(2, 0) + Az(2, 0);
+			u0 = Ax(3, 0) + Ay(3, 0) + Az(3, 0);
+
+			u0 = u0 + abcd.at(3);
+
+			int result;
+			double x11 = u2 / u3;
+			double x22 = u1 / u3;
+			double x33 = u0 / u3;
+			double q[3];
+
+			result = SolveP3(q, x11, x22, x33);
+			std::cout << "q0" << q[0] << "   q1" << q[1] << "   q2" << q[2] << endl;
+			/*			if (result == 1 && q[0] <= 1 && q[0] >= 0){
+			std::cout << q[0] << "q0 " << std::endl;
+			return q[0];
+			}
+			else if(result == 3){
+			if (q[0] <= 1 && q[0] >= 0){
+			return q[0];
+			}
+			else if (q[1] <= 1 && q[1] >= 0){
+			return q[1];
+			}
+			else if (q[2] <= 1 && q[2] >= 0){
+			return q[2];
+			}
+			else{
+			return q[0];
+			}
+			}
+			else{
+			return 50;
+			}
+			std::cout << q[0] << endl;
+			if (result == 1){
+			if (q[0] <= 1 && q[0] >= 0){
+			return q[0];
+			}
+			}
+
+
+			}
 			*/
+
+			if (result == 1){
+				return q[0];
+				std::cout << q[0] << "q0 " << std::endl;
+			}
+			else if (result == 3){
+				if (q[0] <= 1 && q[0] >= 0){
+					std::cout << q[0] << "q0 " << std::endl;
+					return q[0];
+				}
+				else if (q[1] <= 1 && q[1] >= 0){
+					std::cout << q[1] << "q1 " << std::endl;
+					return q[1];
+				}
+				else if (q[2] <= 1 && q[2] >= 0){
+					std::cout << q[2] << "q2 " << std::endl;
+					return q[2];
+				}
+				else{
+					std::cout << q[0] << "q0 " << std::endl;
+					return q[0];
+				}
+			}
+			else{
+				if (q[0] <= 1 && q[0] >= 0){
+					std::cout << q[0] << "q0 " << std::endl;
+					return q[0];
+				}
+				else if (q[1] <= 1 && q[1] >= 0){
+					std::cout << q[1] << "q1 " << std::endl;
+					return q[1];
+				}
+				else{
+					return q[0];
+				}
+			}
+
 
 		}
 

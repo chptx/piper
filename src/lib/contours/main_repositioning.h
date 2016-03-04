@@ -93,6 +93,20 @@ namespace piper {
 		
 			void rightFootRepos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
+			void generic_repos_hinge_joint(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::vector<hbm::Node*> input_spline_points);
+
+			double shortest_distance_of_point_from_spline(hbm::Metadata& meta_ent , std::vector<double> pointext , double tparam);
+
+			void shortest_distance_of_line_from_spline(hbm::Metadata& meta_ent);
+
+			void shortest_distance_of_point_from_spline_independent(hbm::Metadata& meta_ent);
+
+			void preProcessHingJointContours(std::vector<hbm::Contour*> A, std::vector<hbm::Contour*> B, std::vector<hbm::Contour*> J1, std::vector<hbm::Contour*> J2, hbm::Metadata& meta_ent);
+
+			double HingJointAnglePreprocessing(double flexion_angle, double initial_angle);
+
+			void HingJointContourRepos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string axis_name_a, std::string axis_name_b, Eigen::MatrixXd splineMat);
+
 
 		};
 

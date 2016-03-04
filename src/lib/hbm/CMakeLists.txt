@@ -48,8 +48,11 @@ set(HEADER_FILES
     target.h
 	EnvironmentModel.h
 	HbmParameter.h
-	MeshLoaderVTK.h
-ModCoord.h
+	FEModelVTK.h
+	ModCoord.h
+	vtkSelectionTools.h
+	BaseMetadata.h
+    GenericMetadata.h
 )
 
 set(SOURCE_FILES
@@ -80,8 +83,11 @@ set(SOURCE_FILES
     target.cpp
 	EnvironmentModel.cpp
 	HbmParameter.cpp
-	MeshLoaderVTK.cpp
+	FEModelVTK.cpp
     ModCoord.cpp
+	vtkSelectionTools.cpp
+    BaseMetadata.cpp
+    GenericMetadata.cpp
 )
 
 set(SWIG_FILES

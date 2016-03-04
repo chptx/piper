@@ -29,7 +29,7 @@
 namespace piper {
 	namespace contours {
 
-		class CONTOURS_EXPORT DelaunnayFunc
+		class DelaunnayFunc
 		{
 
 		public:

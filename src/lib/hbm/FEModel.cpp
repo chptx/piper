@@ -6,7 +6,7 @@
 #include "Metadata.h"
 #include "ParserModelFile.h"
 #include "types.h"
-#include "MeshLoaderVTK.h"
+#include "IdRegistrator.h"
 
 #include <stack>
 #include <algorithm>
@@ -21,6 +21,42 @@ namespace piper {
 		FEModel::~FEModel() {
 			//clear();
 		}
+
+	/*	FEModel& FEModel::operator=(const FEModel& other) {
+
+			// ------------- private member --------------
+			m_meshdefnid = other.m_meshdefnid;
+			m_meshdefindex = other.m_meshdefindex;
+			m_meshdefstate = &m_meshdefnid;
+
+			m_isFEmodel = other.m_isFEmodel; // flag: true = femodel generated from FE file parsing
+
+			m_map_restorenid.clear();
+			m_map_restorenid.insert(other.m_map_restorenid.begin(), other.m_map_restorenid.end());
+
+			/// all these have defined operator= that copies the data from the containers, so should be ok?
+			m_gnodes = other.m_gnodes;
+			m_gelem3d = other.m_gelem3d;
+			m_gelem2d = other.m_gelem2d;
+			m_gelem1d = other.m_gelem1d;
+			m_ggroup = other.m_ggroup;
+			m_nodes = other.m_nodes;
+			m_elem3D = other.m_elem3D;
+			m_elem2D = other.m_elem2D;
+			m_elem1D = other.m_elem1D;
+			m_frames = other.m_frames;
+			m_parameters = other.m_parameters;
+
+			m_registorNode = other.m_registorNode;
+			m_registorElement1D = other.m_registorElement1D;
+			m_registorElement2D = other.m_registorElement2D;
+			m_registorElement3D = other.m_registorElement3D;
+			m_registorGroup = other.m_registorGroup;
+			m_registorFrame = other.m_registorFrame;
+			m_registorModelparameter = other.m_registorModelparameter;
+			std::cout << "assignement called" << endl;
+			return *this;
+		}*/
 
 		vector< Id> FEModel::getListNid() const {
 			return m_meshdefstate->getListNid(this);
@@ -110,7 +146,11 @@ namespace piper {
 			m_registorElement3D.clear();
 			m_registorFrame.clear();
 			m_registorModelparameter.clear();
-			m_registorGroup.clear();
+			m_registorGroupNode.clear();
+			m_registorGroupE1D.clear();
+			m_registorGroupE2D.clear();
+			m_registorGroupE3D.clear();
+			m_registorGroupGroup.clear();
 		}
 
 		void FEModel::parseMesh( Metadata& metadata) {
@@ -125,12 +165,14 @@ namespace piper {
 		void FEModel::parseMesh( std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, bool whole) {
 			// parse mesh file
             parser::ParserModelFile* p = new parser::ParserModelFile( formatrulesFile, modelrulesFile);
-            this->parse( p, sourceModelFile, whole);
+			this->parse(p, sourceModelFile, whole);
             delete p;
 		}
 
 		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole) {
-			p->doParsing( this, filename, whole);
+			p->doParsing(this, filename, whole);
+			// init vtk representation
+			vtk_representation = FEModelVTK(*this);
 		}
 
 		void FEModel::update(const Metadata& metadata, const std::string& targetdirectory) {
@@ -175,13 +217,13 @@ namespace piper {
 				norm=0.0001; 
 			// find frame defined by freenodes
 			for (Frames::const_iterator it=m_frames.begin(); it!=m_frames.end(); ++it) {
-				if (it->second->isCompletelyDefined()) {
-					Id id=it->second->getFirstDirectionId();
+				if ((*it)->isCompletelyDefined()) {
+					Id id = (*it)->getFirstDirectionId();
 					//Id curid=it->first;
 					//IdFormat idf=Frame::getIdFormat( curid);
 					//std::cout << "Frame  : " << curid << " - " << idf.m_id().m_id() << std::endl;
 					if ( std::find(freenodevid.begin(), freenodevid.end(), id)!=freenodevid.end() ) {
-						Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
+						Coord org = m_nodes.getEntity((*it)->getOriginId())->get();
 						Coord coord = m_nodes.getEntity( id)->get();
 						Coord newcoord = m_frames.curDef( it)->normFirstDirection( org, coord, norm);
 						m_nodes.getEntity( id)->setCoord( newcoord);
@@ -189,9 +231,9 @@ namespace piper {
 						//std::cout << " free node : " << Node::getIdFormat( id).m_id().m_id() << " in 1 direction" <<std::endl;
 						//coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
 					}
-					id=it->second->getPlaneId();
+					id = (*it)->getPlaneId();
 					if ( std::find(freenodevid.begin(), freenodevid.end(), id)!=freenodevid.end() ) {
-						Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
+						Coord org = m_nodes.getEntity((*it)->getOriginId())->get();
 						Coord coord = m_nodes.getEntity( id)->get();
 						Coord newcoord = m_frames.curDef( it)->normSecondDirection( org, coord, norm);
 						m_nodes.getEntity( id)->setCoord( newcoord);
@@ -205,23 +247,23 @@ namespace piper {
 
 		void FEModel::restoreFrame() {
 			for (Frames::const_iterator it=m_frames.begin(); it!=m_frames.end(); ++it) {
-				if (it->second->isNormalizedFirstDirection()) {
-					Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
-					Coord coord = m_nodes.getEntity( it->second->getFirstDirectionId())->get();
-					double normd=it->second->getNormFirstDirection();
+				if ((*it)->isNormalizedFirstDirection()) {
+					Coord org = m_nodes.getEntity((*it)->getOriginId())->get();
+					Coord coord = m_nodes.getEntity((*it)->getFirstDirectionId())->get();
+					double normd = (*it)->getNormFirstDirection();
 					Eigen::Vector3d v1= coord - org;
 					v1.normalize();
 					Coord newcoord = org + v1*normd;
-					m_nodes.getEntity( it->second->getFirstDirectionId())->setCoord( newcoord);
+					m_nodes.getEntity((*it)->getFirstDirectionId())->setCoord(newcoord);
 				}
-				if (it->second->isNormalizedSecondDirection()) {
-					Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
-					Coord coord = m_nodes.getEntity( it->second->getPlaneId())->get();
-					double normd=it->second->getNormSecondDirection();
+				if ((*it)->isNormalizedSecondDirection()) {
+					Coord org = m_nodes.getEntity((*it)->getOriginId())->get();
+					Coord coord = m_nodes.getEntity((*it)->getPlaneId())->get();
+					double normd = (*it)->getNormSecondDirection();
 					Eigen::Vector3d v1= coord - org;
 					v1.normalize();
 					Coord newcoord = org + v1*normd;
-					m_nodes.getEntity( it->second->getPlaneId())->setCoord( newcoord);
+					m_nodes.getEntity((*it)->getPlaneId())->setCoord(newcoord);
 				}
 			}
 		}
@@ -287,192 +329,135 @@ namespace piper {
 
 
 		template<>
-		void FEModel::registerComponent<Node>(Node* node, const std::string& key, const int& id, const std::string& idstr) {
-			m_registorNode.registerId(node->getId(), key, id, idstr);
+        void FEModel::set<Node>(Node* node, const std::string& key, const IdKey& id) {
+			m_registorNode.registerId(node, key, id);
 			set(node);
 		};
 
 		template<>
-		void FEModel::registerComponent<Element3D>(Element3D* elem3D, const std::string& key, const int& id, const std::string& idstr) {
-			m_registorElement3D.registerId(elem3D->getId(), key, id, idstr);
+        void FEModel::set<Element3D>(Element3D* elem3D, const std::string& key, const IdKey& id) {
+			m_registorElement3D.registerId(elem3D, key, id);
 			set(elem3D);
 		};
 
 		template<>
-		void FEModel::registerComponent<Element2D>(Element2D* elem2D, const std::string& key, const int& id, const std::string& idstr) {
-			m_registorElement2D.registerId(elem2D->getId(), key, id, idstr);
+        void FEModel::set<Element2D>(Element2D* elem2D, const std::string& key, const IdKey& id) {
+			m_registorElement2D.registerId(elem2D, key, id);
 			set(elem2D);
 		};
 
 		template<>
-		void FEModel::registerComponent<Element1D>(Element1D* elem1D, const std::string& key, const int& id, const std::string& idstr) {
-			m_registorElement1D.registerId(elem1D->getId(), key, id, idstr);
+        void FEModel::set<Element1D>(Element1D* elem1D, const std::string& key, const IdKey& id) {
+			m_registorElement1D.registerId(elem1D, key, id);
 			set(elem1D);
 		};
 
 		template<>
-		void FEModel::registerComponent<Frame>(Frame* frame, const std::string& key, const int& id, const std::string& idstr) {
-			m_registorFrame.registerId(frame->getId(), key, id, idstr);
+        void FEModel::set<Frame>(Frame* frame, const std::string& key, const IdKey& id) {
+			m_registorFrame.registerId(frame, key, id);
 			set(frame);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupNode>(GroupNode* gnode, const std::string& key, const int& id, const std::string& idstr) {
-			m_registorGroup.registerId(gnode->getId(), key, id, idstr);
+        void FEModel::set<GroupNode>(GroupNode* gnode, const std::string& key, const IdKey& id) {
+			m_registorGroupNode.registerId(gnode, key, id);
 			set(gnode);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupElements1D>(GroupElements1D* gelem, const std::string& key, const int& id, const std::string& idstr) {
-			m_registorGroup.registerId(gelem->getId(), key, id, idstr);
+        void FEModel::set<GroupElements1D>(GroupElements1D* gelem, const std::string& key, const IdKey& id) {
+			m_registorGroupE1D.registerId(gelem, key, id);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupElements2D>(GroupElements2D* gelem, const std::string& key, const int& id, const std::string& idstr) {
-			m_registorGroup.registerId(gelem->getId(), key, id, idstr);
+        void FEModel::set<GroupElements2D>(GroupElements2D* gelem, const std::string& key, const IdKey& id) {
+			m_registorGroupE2D.registerId(gelem, key, id);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupElements3D>(GroupElements3D* gelem, const std::string& key, const int& id, const std::string& idstr) {
-			m_registorGroup.registerId(gelem->getId(), key, id, idstr);
+        void FEModel::set<GroupElements3D>(GroupElements3D* gelem, const std::string& key, const IdKey& id) {
+			m_registorGroupE3D.registerId(gelem, key, id);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupGroups>(GroupGroups* gelem, const std::string& key, const int& id, const std::string& idstr) {
-			m_registorGroup.registerId(gelem->getId(), key, id, idstr);
+        void FEModel::set<GroupGroups>(GroupGroups* gelem, const std::string& key, const IdKey& id) {
+			m_registorGroupGroup.registerId(gelem, key, id);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<FEModelParameter>(FEModelParameter* param, const std::string& key, const int& id, const std::string& idstr) {
-			m_registorModelparameter.registerId(param->getId(), key, id, idstr);
+        void FEModel::set<FEModelParameter>(FEModelParameter* param, const std::string& key, const IdKey& id) {
+			m_registorModelparameter.registerId(param, key, id);
 			set(param);
 		}
 
 		template<>
-		void FEModel::registerComponent<Node>(Node* node, const std::string& key) {
-			m_registorNode.registerId(node->getId(), key);
+		void FEModel::set<Node>(Node* node, const std::string& key) {
+			m_registorNode.registerId(node, key);
 			set(node);
 		};
 
 		template<>
-		void FEModel::registerComponent<Element3D>(Element3D* elem3D, const std::string& key) {
-			m_registorElement3D.registerId(elem3D->getId(), key);
+		void FEModel::set<Element3D>(Element3D* elem3D, const std::string& key) {
+			m_registorElement3D.registerId(elem3D, key);
 			set(elem3D);
 		};
 
 		template<>
-		void FEModel::registerComponent<Element2D>(Element2D* elem2D, const std::string& key) {
-			m_registorElement2D.registerId(elem2D->getId(), key);
+		void FEModel::set<Element2D>(Element2D* elem2D, const std::string& key) {
+			m_registorElement2D.registerId(elem2D, key);
 			set(elem2D);
 		};
 
 		template<>
-		void FEModel::registerComponent<Element1D>(Element1D* elem1D, const std::string& key) {
-			m_registorElement1D.registerId(elem1D->getId(), key);
+		void FEModel::set<Element1D>(Element1D* elem1D, const std::string& key) {
+			m_registorElement1D.registerId(elem1D, key);
 			set(elem1D);
 		};
 
 		template<>
-		void FEModel::registerComponent<Frame>(Frame* frame, const std::string& key) {
-			m_registorFrame.registerId(frame->getId(), key);
+		void FEModel::set<Frame>(Frame* frame, const std::string& key) {
+			m_registorFrame.registerId(frame, key);
 			set(frame);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupNode>(GroupNode* gnode, const std::string& key) {
-			m_registorGroup.registerId(gnode->getId(), key);
+		void FEModel::set<GroupNode>(GroupNode* gnode, const std::string& key) {
+			m_registorGroupNode.registerId(gnode, key);
 			set(gnode);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupElements1D>(GroupElements1D* gelem, const std::string& key) {
-			m_registorGroup.registerId(gelem->getId(), key);
+		void FEModel::set<GroupElements1D>(GroupElements1D* gelem, const std::string& key) {
+			m_registorGroupE1D.registerId(gelem, key);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupElements2D>(GroupElements2D* gelem, const std::string& key) {
-			m_registorGroup.registerId(gelem->getId(), key);
+		void FEModel::set<GroupElements2D>(GroupElements2D* gelem, const std::string& key) {
+			m_registorGroupE2D.registerId(gelem, key);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupElements3D>(GroupElements3D* gelem, const std::string& key) {
-			m_registorGroup.registerId(gelem->getId(), key);
+		void FEModel::set<GroupElements3D>(GroupElements3D* gelem, const std::string& key) {
+			m_registorGroupE3D.registerId(gelem, key);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupGroups>(GroupGroups* gelem, const std::string& key) {
-			m_registorGroup.registerId(gelem->getId(), key);
+		void FEModel::set<GroupGroups>(GroupGroups* gelem, const std::string& key) {
+			m_registorGroupGroup.registerId(gelem, key);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<FEModelParameter>(FEModelParameter* param, const std::string& key) {
-			m_registorModelparameter.registerId(param->getId(), key);
+		void FEModel::set<FEModelParameter>(FEModelParameter* param, const std::string& key) {
+			m_registorModelparameter.registerId(param, key);
 			set(param);
-		}
-
-
-		template<>
-		bool FEModel::idExist<Node>(const Id& id) const{
-			return m_registorNode.isRegisteredId(id);
-		};
-
-		template< >
-		bool FEModel::idExist<Element1D>(const Id& id) const{
-			return m_registorElement1D.isRegisteredId(id);
-		}
-
-		template< >
-		bool FEModel::idExist<Element2D>(const Id& id) const{
-			return m_registorElement2D.isRegisteredId(id);
-		}
-
-		template< >
-		bool FEModel::idExist<Element3D>(const Id& id) const{
-			return m_registorElement3D.isRegisteredId(id);
-		}
-
-		template< >
-		bool FEModel::idExist<Frame>(const Id& id) const{
-			return m_registorFrame.isRegisteredId(id);
-		}
-
-
-		template< >
-		bool FEModel::idExist<GroupNode>(const Id& id) const{
-			return (m_registorGroup.isRegisteredId(id) && m_gnodes.isValidId(id));
-		}
-
-		template< >
-		bool FEModel::idExist<GroupElements1D>(const Id& id) const{
-			return (m_registorGroup.isRegisteredId(id) && m_gelem1d.isValidId(id));
-		}
-
-		template< >
-		bool FEModel::idExist<GroupElements2D>(const Id& id) const{
-			return (m_registorGroup.isRegisteredId(id) && m_gelem2d.isValidId(id));
-		}
-
-		template< >
-		bool FEModel::idExist<GroupElements3D>(const Id& id) const{
-			return (m_registorGroup.isRegisteredId(id) && m_gelem3d.isValidId(id));
-		}
-
-		template< >
-		bool FEModel::idExist<GroupGroups>(const Id& id) const{
-			return (m_registorGroup.isRegisteredId(id) && m_ggroup.isValidId(id));
-		}
-
-		template< >
-		bool FEModel::idExist<FEModelParameter>(const Id& id) const{
-			return m_registorModelparameter.isRegisteredId(id);
 		}
 
 		template<>
@@ -503,27 +488,27 @@ namespace piper {
 
 		template< >
 		std::string FEModel::infoId<GroupNode>(const Id& id) const{
-			return m_registorGroup.infoId(id);
+			return m_registorGroupNode.infoId(id);
 		}
 
 		template< >
 		std::string FEModel::infoId<GroupElements1D>(const Id& id) const{
-			return m_registorGroup.infoId(id);
+			return m_registorGroupE1D.infoId(id);
 		}
 
 		template< >
 		std::string FEModel::infoId<GroupElements2D>(const Id& id) const{
-			return m_registorGroup.infoId(id);
+			return m_registorGroupE2D.infoId(id);
 		}
 
 		template< >
 		std::string FEModel::infoId<GroupElements3D>(const Id& id) const{
-			return m_registorGroup.infoId(id);
+			return m_registorGroupE3D.infoId(id);
 		}
 
 		template< >
 		std::string FEModel::infoId<GroupGroups>(const Id& id) const{
-			return m_registorGroup.infoId(id);
+			return m_registorGroupGroup.infoId(id);
 		}
 
 		template< >
@@ -532,59 +517,59 @@ namespace piper {
 		}
 
         template<>
-        void FEModel::getInfoId<Node>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
-            m_registorNode.getId_FE(idpiper, key, id, idstr);
+        void FEModel::getInfoId<Node>(const Id& idpiper, std::string& key, IdKey& id) const{
+            m_registorNode.getId_FE(idpiper, key, id);
         };
 
         template< >
-        void FEModel::getInfoId<Element1D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
-            return m_registorElement1D.getId_FE(idpiper, key, id, idstr);
+        void FEModel::getInfoId<Element1D>(const Id& idpiper, std::string& key, IdKey& id) const{
+            return m_registorElement1D.getId_FE(idpiper, key, id);
         }
 
         template< >
-        void FEModel::getInfoId<Element2D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
-            return m_registorElement2D.getId_FE(idpiper, key, id, idstr);
+        void FEModel::getInfoId<Element2D>(const Id& idpiper, std::string& key, IdKey& id) const{
+            return m_registorElement2D.getId_FE(idpiper, key, id);
         }
 
         template< >
-        void FEModel::getInfoId<Element3D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
-            return m_registorElement3D.getId_FE(idpiper, key, id, idstr);
+        void FEModel::getInfoId<Element3D>(const Id& idpiper, std::string& key, IdKey& id) const{
+            return m_registorElement3D.getId_FE(idpiper, key, id);
         }
 
         template< >
-        void FEModel::getInfoId<Frame>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
-            m_registorFrame.getId_FE(idpiper, key, id, idstr);
+        void FEModel::getInfoId<Frame>(const Id& idpiper, std::string& key, IdKey& id) const{
+            m_registorFrame.getId_FE(idpiper, key, id);
         }
 
 
         template< >
-        void FEModel::getInfoId<GroupNode>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
-            m_registorGroup.getId_FE(idpiper, key, id, idstr);
+        void FEModel::getInfoId<GroupNode>(const Id& idpiper, std::string& key, IdKey& id) const{
+            m_registorGroupNode.getId_FE(idpiper, key, id);
         }
 
         template< >
-        void FEModel::getInfoId<GroupElements1D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
-            m_registorGroup.getId_FE(idpiper, key, id, idstr);
+        void FEModel::getInfoId<GroupElements1D>(const Id& idpiper, std::string& key, IdKey& id) const{
+            m_registorGroupE1D.getId_FE(idpiper, key, id);
         }
 
         template< >
-        void FEModel::getInfoId<GroupElements2D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
-            m_registorGroup.getId_FE(idpiper, key, id, idstr);
+        void FEModel::getInfoId<GroupElements2D>(const Id& idpiper, std::string& key, IdKey& id) const{
+            m_registorGroupE2D.getId_FE(idpiper, key, id);
         }
 
         template< >
-        void FEModel::getInfoId<GroupElements3D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
-            m_registorGroup.getId_FE(idpiper, key, id, idstr);
+        void FEModel::getInfoId<GroupElements3D>(const Id& idpiper, std::string& key, IdKey& id) const{
+            m_registorGroupE3D.getId_FE(idpiper, key, id);
         }
 
         template< >
-        void FEModel::getInfoId<GroupGroups>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
-            m_registorGroup.getId_FE(idpiper, key, id, idstr);
+        void FEModel::getInfoId<GroupGroups>(const Id& idpiper, std::string& key, IdKey& id) const{
+            m_registorGroupGroup.getId_FE(idpiper, key, id);
         }
 
         template< >
-        void FEModel::getInfoId<FEModelParameter>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
-            m_registorModelparameter.getId_FE(idpiper, key, id, idstr);
+        void FEModel::getInfoId<FEModelParameter>(const Id& idpiper, std::string& key, IdKey& id) const{
+            m_registorModelparameter.getId_FE(idpiper, key, id);
         }
         
         
@@ -622,31 +607,31 @@ namespace piper {
 		template< >
 		void FEModel::deleteComponent<GroupNode>(const Id& id) {
 			m_gnodes.delEntity(id);
-			m_registorGroup.unregisteredId(id);
+			m_registorGroupNode.unregisteredId(id);
 		}
 
 		template< >
 		void FEModel::deleteComponent<GroupElements1D>(const Id& id) {
 			m_gelem1d.delEntity(id);
-			m_registorGroup.unregisteredId(id);
+			m_registorGroupE1D.unregisteredId(id);
 		}
 
 		template< >
 		void FEModel::deleteComponent<GroupElements2D>(const Id& id) {
 			m_gelem2d.delEntity(id);
-			m_registorGroup.unregisteredId(id);
+			m_registorGroupE2D.unregisteredId(id);
 		}
 
 		template< >
 		void FEModel::deleteComponent<GroupElements3D>(const Id& id) {
 			m_gelem3d.delEntity(id);
-			m_registorGroup.unregisteredId(id);
+			m_registorGroupE3D.unregisteredId(id);
 		}
 
 		template< >
 		void FEModel::deleteComponent<GroupGroups>(const Id& id) {
 			m_ggroup.delEntity(id);
-			m_registorGroup.unregisteredId(id);
+			m_registorGroupGroup.unregisteredId(id);
 		}
 
 		template< >
@@ -654,116 +639,6 @@ namespace piper {
 			m_parameters.delEntity(id);
 			m_registorModelparameter.unregisteredId(id);
 		}
-
-		template<>
-		bool FEModel::getCorrespondingId<Node>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorNode.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorNode.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
-		};
-
-		template< >
-		bool FEModel::getCorrespondingId<Element1D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorElement1D.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorElement1D.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
-		}
-
-		template< >
-		bool FEModel::getCorrespondingId<Element2D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorElement2D.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorElement2D.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
-		}
-
-		template< >
-		bool FEModel::getCorrespondingId<Element3D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorElement3D.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorElement3D.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
-		}
-
-		template< >
-		bool FEModel::getCorrespondingId<Frame>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorFrame.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorFrame.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
-		}
-
-
-		template< >
-		bool FEModel::getCorrespondingId<GroupNode>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
-		}
-
-		template< >
-		bool FEModel::getCorrespondingId<GroupElements1D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
-		}
-
-		template< >
-		bool FEModel::getCorrespondingId<GroupElements2D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
-		}
-
-		template< >
-		bool FEModel::getCorrespondingId<GroupElements3D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
-		}
-
-		template< >
-		bool FEModel::getCorrespondingId<GroupGroups>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
-		}
-
-		template< >
-		bool FEModel::getCorrespondingId<GroupId>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
-		}
-
-		template< >
-		bool FEModel::getCorrespondingId<FEModelParameter>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorModelparameter.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorModelparameter.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
-		}
-
 
 		Frame const& FEModel::getFrame(const Id& id) const {
 			return *m_frames.getEntity(id);
@@ -812,6 +687,11 @@ namespace piper {
         bool FEModel::hasNode(const Id& id) const{
             return (m_nodes.getEntity(id) != NULL);
         }
+
+		void FEModel::updateVTKRepresentation()
+		{
+			vtk_representation.setPoints(*this); // propagate the changes to the vtk_rep
+		}
 
 
 		Element1D const& FEModel::getElement1D(const Id& id) const {
@@ -958,8 +838,12 @@ namespace piper {
 			//setMeshDef_INDEX();
 			//modelwriter->write( filemesh, this);
 			//setMeshDef_NID();
-            vtkUnstructuredGridPIPER vtkMesh(*this);
-            vtkMesh.write(filemesh);
+
+			// update the vtk representation before using it to save the model. this is not ideal, as in many cases it will be redundant (when vtk rep is up to date)
+			// also theoretically the vtk rep might be ahead causing this to discard changes (but in that case updateFEModel should be called)
+			// it would be better if the modules that do some changes to nodes explicitly called updateVTKRepresentation from their own code
+			updateVTKRepresentation();
+            vtk_representation.write(filemesh);
 
 		}
 
@@ -1031,8 +915,24 @@ namespace piper {
 			m_registorElement1D.serializeIdXml(element);
 			xmlPiper->InsertEndChild(element);
 			// id conversion group
-			element = model.NewElement("conversionIdGroup");
-			m_registorGroup.serializeIdXml(element);
+			element = model.NewElement("conversionIdGroupNode");
+			m_registorGroupNode.serializeIdXml(element);
+			xmlPiper->InsertEndChild(element);
+			// id conversion group
+			element = model.NewElement("conversionIdGroupE1D");
+			m_registorGroupE1D.serializeIdXml(element);
+			xmlPiper->InsertEndChild(element);
+			// id conversion group
+			element = model.NewElement("conversionIdGroupE2D");
+			m_registorGroupE2D.serializeIdXml(element);
+			xmlPiper->InsertEndChild(element);
+			// id conversion group
+			element = model.NewElement("conversionIdGroupE3D");
+			m_registorGroupE3D.serializeIdXml(element);
+			xmlPiper->InsertEndChild(element);
+			// id conversion group
+			element = model.NewElement("conversionIdGroupGroup");
+			m_registorGroupGroup.serializeIdXml(element);
 			xmlPiper->InsertEndChild(element);
 			// id parameters
 			element = model.NewElement("conversionIdParameters");
@@ -1051,10 +951,11 @@ namespace piper {
 			// clear data structure before reading
 			//clear();
 			//modelreader->read( file, this);
-            vtkUnstructuredGridPIPER vtkMesh(*this);
-            vtkMesh.read(file);
-            vtkMesh.updateFEmodelNode(*this);
-            vtkMesh.updateFEmodelElement(*this);
+
+			vtk_representation = FEModelVTK(); // reiniti vtkRep
+			vtk_representation.read(file);
+			vtk_representation.generateFEmodelNodes(*this);
+			vtk_representation.generateFEmodelElements(*this);
 		}
 
 		void FEModel::readModelMetadata(const std::string& filemetadata) {
@@ -1125,40 +1026,70 @@ namespace piper {
 
 			// id conversion node
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdNode");
-			if(element!=nullptr)
-				m_registorNode.parseIdXml( element);
+			if (element != nullptr) {
+                parseIdXml(element, m_registorNode, this);
+			}
 
 			// id conversion e3D
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdElement3D");
-			if(element!=nullptr)
-				m_registorElement3D.parseIdXml(element);
+			if (element != nullptr) {
+                parseIdXml(element, m_registorElement3D, this);
+			}
 
 			// id conversion e2D
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdElement2D");
-			if(element!=nullptr)
-				m_registorElement2D.parseIdXml(element);
+			if (element != nullptr) {
+                parseIdXml(element, m_registorElement2D, this);
+			}
 
 			// id conversion e1D
-			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdElement1D");
-			if(element!=nullptr)
-				m_registorElement1D.parseIdXml(element);
+            element = model.FirstChildElement("piper")->FirstChildElement("conversionIdElement1D");
+            if (element != nullptr) {
+                parseIdXml(element, m_registorElement1D, this);
+            }
 
-			// id conversion group
-			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdGroup");
-			if(element!=nullptr)
-				m_registorGroup.parseIdXml(element);
+            // id conversion group
+            element = model.FirstChildElement("piper")->FirstChildElement("conversionIdGroupNode");
+            if (element != nullptr) {
+                parseIdXml(element, m_registorGroupNode, this);
+            }
 
-			// id conversion frames
-			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdFrames");
-			if(element!=nullptr)
-				m_registorFrame.parseIdXml(element);
+            // id conversion group
+            element = model.FirstChildElement("piper")->FirstChildElement("conversionIdGroupE1D");
+            if (element != nullptr) {
+                parseIdXml(element, m_registorGroupE1D, this);
+            }
 
-			// id conversion parameters
-			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdParameters");
-			if(element!=nullptr)
-				m_registorModelparameter.parseIdXml(element);
-		}
+            // id conversion group
+            element = model.FirstChildElement("piper")->FirstChildElement("conversionIdGroupE2D");
+            if (element != nullptr) {
+                parseIdXml(element, m_registorGroupE2D, this);
+            }
 
+            // id conversion group
+            element = model.FirstChildElement("piper")->FirstChildElement("conversionIdGroupE3D");
+            if (element != nullptr) {
+                parseIdXml(element, m_registorGroupE3D, this);
+            }
+            // id conversion group
+            element = model.FirstChildElement("piper")->FirstChildElement("conversionIdGroupGroup");
+            if (element != nullptr) {
+                parseIdXml(element, m_registorGroupGroup, this);
+            }
+
+            // id conversion frames
+            element = model.FirstChildElement("piper")->FirstChildElement("conversionIdFrames");
+            if (element != nullptr) {
+                parseIdXml(element, m_registorFrame, this);
+            }
+
+            // id conversion parameters
+            element = model.FirstChildElement("piper")->FirstChildElement("conversionIdParameters");
+            if (element != nullptr) {
+                parseIdXml(element, m_registorModelparameter, this);
+            }
+
+        }
 
 		Eigen::Quaternion<double> FEModel::getFrameOrientation( const Id& id) const {
 			Eigen::Quaternion<double> q(1.0, 0.0, 0.0, 0.0);
@@ -1178,27 +1109,62 @@ namespace piper {
 
 
 		void FEModel::cleanEmptyGroups() {
-			vector<Id> idgrouptoerase;
+			vector<Id> idgrouptoerase, totalidgroup;
 			//group Node
-			m_gnodes.delEmpty( idgrouptoerase);
+			for (auto itg = m_gnodes.begin(); itg != m_gnodes.end(); ++itg) {
+				VId& vid = m_gnodes.curDef(itg)->get();
+				std::sort(vid.begin(), vid.end());
+				VId::iterator it = std::unique(vid.begin(), vid.end());
+				vid.resize(std::distance(vid.begin(), it));
+			}
+			m_gnodes.delEmpty(idgrouptoerase);
+			m_registorGroupNode.unregisteredId(idgrouptoerase);
+			totalidgroup.insert(totalidgroup.end(), idgrouptoerase.begin(), idgrouptoerase.end());
+			idgrouptoerase.clear();
 			//group E1D
-			m_gelem1d.delEmpty( idgrouptoerase);
+			for (auto itg = m_gelem1d.begin(); itg != m_gelem1d.end(); ++itg) {
+				VId& vid = m_gelem1d.curDef(itg)->get();
+				std::sort(vid.begin(), vid.end());
+				VId::iterator it = std::unique(vid.begin(), vid.end());
+				vid.resize(std::distance(vid.begin(), it));
+			}
+			m_gelem1d.delEmpty(idgrouptoerase);
+			m_registorGroupE1D.unregisteredId(idgrouptoerase);
+			totalidgroup.insert(totalidgroup.end(), idgrouptoerase.begin(), idgrouptoerase.end());
+			idgrouptoerase.clear();
 			//group E2D
-			m_gelem2d.delEmpty( idgrouptoerase);
+			for (auto itg = m_gelem2d.begin(); itg != m_gelem2d.end(); ++itg) {
+				VId& vid = m_gelem2d.curDef(itg)->get();
+				std::sort(vid.begin(), vid.end());
+				VId::iterator it = std::unique(vid.begin(), vid.end());
+				vid.resize(std::distance(vid.begin(), it));
+			}
+			m_gelem2d.delEmpty(idgrouptoerase);
+			m_registorGroupE2D.unregisteredId(idgrouptoerase);
+			totalidgroup.insert(totalidgroup.end(), idgrouptoerase.begin(), idgrouptoerase.end());
+			idgrouptoerase.clear();
 			//group E3D
-			m_gelem3d.delEmpty( idgrouptoerase);
-			//group of group
-			m_ggroup.delEmpty( idgrouptoerase);
-			//unregister groups
-			m_registorGroup.unregisteredId(idgrouptoerase);
+			for (auto itg = m_gelem3d.begin(); itg != m_gelem3d.end(); ++itg) {
+				VId& vid = m_gelem3d.curDef(itg)->get();
+				std::sort(vid.begin(), vid.end());
+				VId::iterator it = std::unique(vid.begin(), vid.end());
+				vid.resize(std::distance(vid.begin(), it));
+			}
+			m_gelem3d.delEmpty(idgrouptoerase);
+			m_registorGroupE3D.unregisteredId(idgrouptoerase);
+			totalidgroup.insert(totalidgroup.end(), idgrouptoerase.begin(), idgrouptoerase.end());
+			idgrouptoerase.clear();
 			// upadate group of groups
-			std::sort (idgrouptoerase.begin(), idgrouptoerase.end());
+			std::sort(totalidgroup.begin(), totalidgroup.end());
 			ContGroupGroups::iterator itg;
 			for(itg=m_ggroup.begin(); itg!=m_ggroup.end(); ++itg) {
-				SId sid = m_ggroup.curDef( itg)->get();
-				SId newsid;
-				set_difference (sid.begin(), sid.end(), idgrouptoerase.begin(), idgrouptoerase.end(), inserter(newsid, newsid.end()));
-				m_ggroup.curDef( itg)->set( newsid);
+				VId& vid = m_ggroup.curDef( itg)->get();
+				VId newvid;
+				std::sort(vid.begin(), vid.end());
+				VId::iterator it=std::unique(vid.begin(), vid.end());
+				vid.resize(std::distance(vid.begin(), it));
+				set_difference(vid.begin(), vid.end(), totalidgroup.begin(), totalidgroup.end(), std::back_inserter(newvid));
+				m_ggroup.curDef( itg)->set( newvid);
 			}
 		}
 
@@ -1261,6 +1227,155 @@ namespace piper {
         }
 
 
+
+		template<>
+		Node* FEModel::get<Node>(const std::string& key, const IdKey& id) {
+			return m_registorNode.get(key, id);
+		};
+
+		template<>
+		const Node* FEModel::get<Node>(const std::string& key, const IdKey& id) const{
+			return m_registorNode.get(key, id);
+		}
+
+		template< >
+		Element1D* FEModel::get<Element1D>(const std::string& key, const IdKey& id) {
+			return m_registorElement1D.get(key, id);
+		}
+
+		template< >
+		const Element1D* FEModel::get<Element1D>(const std::string& key, const IdKey& id) const {
+			return m_registorElement1D.get(key, id);
+		}
+
+		template< >
+		Element2D* FEModel::get<Element2D>(const std::string& key, const IdKey& id) {
+			return m_registorElement2D.get(key, id);
+		}
+
+
+		template< >
+		const Element2D* FEModel::get<Element2D>(const std::string& key, const IdKey& id) const {
+			return m_registorElement2D.get(key, id);
+		}
+
+		template< >
+		Element3D* FEModel::get<Element3D>(const std::string& key, const IdKey& id) {
+			return m_registorElement3D.get(key, id);
+		}
+
+		template< >
+		const Element3D* FEModel::get<Element3D>(const std::string& key, const IdKey& id) const {
+			return m_registorElement3D.get(key, id);
+		}
+
+
+
+		template< >
+		Frame* FEModel::get<Frame>(const std::string& key, const IdKey& id) {
+			return m_registorFrame.get(key, id);
+		}
+
+
+		template< >
+		const Frame* FEModel::get<Frame>(const std::string& key, const IdKey& id) const {
+			return m_registorFrame.get(key, id);
+		}
+
+
+        template< >
+        Group* FEModel::get<Group>(const std::string& key, const IdKey& id) {
+            Group* cur=m_registorGroupNode.get(key, id); 
+            if (cur == nullptr)
+                cur = m_registorGroupE1D.get(key, id);
+            if (cur == nullptr)
+                cur = m_registorGroupE2D.get(key, id);
+            if (cur == nullptr)
+                cur = m_registorGroupE3D.get(key, id);
+            if (cur == nullptr)
+                cur = m_registorGroupGroup.get(key, id);
+            return cur;
+        }
+        
+
+        template< >
+        const Group* FEModel::get<Group>(const std::string& key, const IdKey& id) const {
+            const Group* cur = m_registorGroupNode.get(key, id);
+            if (cur == nullptr)
+                cur = m_registorGroupE1D.get(key, id);
+            if (cur == nullptr)
+                cur = m_registorGroupE2D.get(key, id);
+            if (cur == nullptr)
+                cur = m_registorGroupE3D.get(key, id);
+            if (cur == nullptr)
+                cur = m_registorGroupGroup.get(key, id);
+            return cur;
+        }
+
+
+        template< >
+		GroupNode* FEModel::get<GroupNode>(const std::string& key, const IdKey& id) {
+			return m_registorGroupNode.get(key, id);
+		}
+
+        
+        template< >
+		const GroupNode* FEModel::get<GroupNode>(const std::string& key, const IdKey& id) const {
+			return m_registorGroupNode.get(key, id);
+		}
+
+
+		template< >
+		GroupElements1D* FEModel::get<GroupElements1D>(const std::string& key, const IdKey& id) {
+			return m_registorGroupE1D.get(key, id);
+		}
+
+		template< >
+		const GroupElements1D* FEModel::get<GroupElements1D>(const std::string& key, const IdKey& id) const {
+			return m_registorGroupE1D.get(key, id);
+		}
+
+		template< >
+		GroupElements2D* FEModel::get<GroupElements2D>(const std::string& key, const IdKey& id) {
+			return m_registorGroupE2D.get(key, id);
+		}
+
+		template< >
+		const GroupElements2D* FEModel::get<GroupElements2D>(const std::string& key, const IdKey& id) const {
+			return m_registorGroupE2D.get(key, id);
+		}
+
+
+		template< >
+		GroupElements3D* FEModel::get<GroupElements3D>(const std::string& key, const IdKey& id) {
+			return m_registorGroupE3D.get(key, id);
+		}
+
+		template< >
+		const GroupElements3D* FEModel::get<GroupElements3D>(const std::string& key, const IdKey& id) const {
+			return m_registorGroupE3D.get(key, id);
+		}
+
+		template< >
+		GroupGroups* FEModel::get<GroupGroups>(const std::string& key, const IdKey& id) {
+			return m_registorGroupGroup.get(key, id);
+		}
+
+
+		template< >
+		const GroupGroups* FEModel::get<GroupGroups>(const std::string& key, const IdKey& id) const {
+			return m_registorGroupGroup.get(key, id);
+		}
+
+		template< >
+		FEModelParameter* FEModel::get<FEModelParameter>(const std::string& key, const IdKey& id) {
+			return m_registorModelparameter.get(key, id);
+		}
+
+		template< >
+		const FEModelParameter* FEModel::get<FEModelParameter>(const std::string& key, const IdKey& id) const {
+			return m_registorModelparameter.get(key, id);
+		}
 
 	}
 }

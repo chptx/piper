@@ -14,6 +14,9 @@ endif()
 
 link_directories(${PIPER_INSTALL_PREFIX}/lib)
 
+find_package(VTK REQUIRED)
+include(${VTK_USE_FILE})
+
 set(HEADER_FILES
     initPlugin.h
     PiperMeshLoader.h

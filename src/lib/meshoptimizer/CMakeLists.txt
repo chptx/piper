@@ -15,14 +15,16 @@ SET(HEADER_FILES meshOptimizerInterface.h
 	MeshMesquiteTag.h
 	meshQualityAbstract.h
 	meshQualityVTK.h
-	meshQualityMesquite.h)
+	meshQualityMesquite.h
+	meshDamageDetector.h)
 
 SET(SOURCE_FILES meshOptimizerInterface.cpp 
 	meshOptimizer.cpp
 	MeshMesquiteTag.cpp
     meshQualityAbstract.cpp
 	meshQualityVTK.cpp
-	meshQualityMesquite.cpp)
+	meshQualityMesquite.cpp
+	meshDamageDetector.cpp)
 
 find_package(VTK 6.2 REQUIRED)
 include(${VTK_USE_FILE})

@@ -21,6 +21,9 @@ else(NOT MSVC)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2")
 ENDIF(MSVC)
 
+find_package(VTK 6.2 REQUIRED)
+include(${VTK_USE_FILE})
+
 find_package(OpenMP)
 if (OPENMP_FOUND)
     set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")

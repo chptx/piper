@@ -5,6 +5,7 @@
 #include <map>
 #include <iostream>
 #include <iomanip>
+#include <fstream>
 #include <vector>
 #include <string>
 #include <algorithm>
@@ -47,14 +48,41 @@ namespace piper {
 		std::vector<std::string> split(const std::string &s, char delim);
 		bool dirExists(const char *path);
 		bool fileExists(const char *file);
-		bool getline_skipcomments(std::ifstream &file, std::string &line, std::string& comment, unsigned int& count);
-		bool getline_skipcomments(std::ifstream &file, std::string &line, std::vector<std::string>& comment, unsigned int& count);
+		inline bool isComment(const std::string &line, const std::string& comment) {
+			return (line[0] == comment[0]);
+		};
+
+		inline bool isComment(const std::string &line, const std::vector<std::string>& comment) {
+			return (std::find(comment.begin(), comment.end(), line.substr(0, 1)) != comment.end());
+		};
+
+		inline bool getline_skipcomments(std::ifstream &file, std::string &line, std::string& comment, unsigned int& count)
+		{
+			while (std::getline(file, line)) {
+				count++;
+				if (!isComment(line, comment)) {
+					line.erase(line.find_last_not_of(" \r\t") + 1);
+					return true;
+				}
+			}
+			return false;
+		};
+		inline bool getline_skipcomments(std::ifstream &file, std::string &line, std::vector<std::string>& comment, unsigned int& count) {
+			while (!std::getline(file, line).eof()) {
+				count++;
+				if (!isComment(line, comment)) {
+					line.erase(line.find_last_not_of(" \r\t") + 1);
+					return true;
+				}
+			}
+			return false;
+		};
+
 		void copyline(std::ofstream &outfile, std::vector<std::string> &line);
 		void copyline(std::ofstream &outfile, std::string &line);
 		void copyline_comments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
 		void copyline_onlycomments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
-		bool isComment( const std::string &line, const std::string& comment);
-		bool isComment( const std::string &line, const std::vector<std::string>& comment);
+
 		// **********************************************************
 		// fixed width cout
 		// **********************************************************
@@ -72,7 +100,7 @@ namespace piper {
 		// unique value in vecor
 		// **********************************************************
 		template< typename T>
-		int uniqueValue(typename std::vector<T> &v) {
+		size_t uniqueValue(typename std::vector<T> &v) {
 			typename std::vector<T>::iterator it;
 			it = std::unique (v.begin(), v.end());
 			v.resize( std::distance(v.begin(),it) );

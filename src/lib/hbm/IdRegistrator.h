@@ -16,154 +16,138 @@
 
 #include <iostream>
 #include <string>
-#include <map>
-
+#include <unordered_map>
+#include <boost/functional/hash.hpp>
+#include <boost/unordered_map.hpp>
 namespace piper {
-	namespace hbm {
-		namespace detail {
-			/**
-			* @brief The IdVendor defines an id by  pair <int,string> from FE format
-			*
-			* @author Erwan Jolivet @date 2015
-			* \ingroup libhbm
-			*/
-			class IdVendor {
+    namespace hbm {
+        /**
+        * @brief The IdKey defines an id by  pair <int,string> from FE format
+        *
+        * @author Erwan Jolivet @date 2015
+        * \ingroup libhbm
+        */
+        class HBM_EXPORT IdKey {
 
-			public:
-				IdVendor();
-				IdVendor(const int& id);
-				IdVendor(const std::string& idstr);
-				IdVendor(const int& id, const std::string& idstr);
+        public:
+            IdKey();
+            IdKey(const int& idinput);
+            IdKey(const unsigned int& idinput);
+            IdKey(const double& idinput);
+            IdKey(const std::string& idstr);
 
-				bool operator <(const IdVendor& other) const;
-				bool operator ==(const IdVendor& other) const;
-				bool operator !=(const IdVendor& other) const;
-				Id m_id() const;
-				std::string m_idstr() const;
-				std::string infoId() const;
+            bool operator <(const IdKey& other) const;
+            bool operator ==(const IdKey& other) const;
+            bool operator !=(const IdKey& other) const;
+            std::string infoId() const;
 
-			protected:
-				std::string idstr;
-				int id;
+            std::string idstr;
+            int id;
 
-			};
+        };
 
-			/**
-			* @brief The IdFormat associate and IdVendor with a keyword
-			*
-			* @author Erwan Jolivet @date 2015
-			* \ingroup libhbm
-			*/
-			class IdFormat {
+        namespace detail {
+
+            struct KwHasher
+            {
+                std::size_t operator()(const std::string& kw) const
+                {
+                    using boost::hash_value;
+                    using boost::hash_combine;
+
+                    // Start with a hash value of 0    .
+                    std::size_t seed = 0;
+
+                    // Modify 'seed' by XORing and bit-shifting in
+                    // one member of 'Key' after the other:
+                    hash_combine(seed, hash_value(kw));
+
+                    // Return the result.
+                    return seed;
+                }
+            };
+
+            struct IdKeyHasher
+            {
+                std::size_t operator()(const IdKey& idv) const
+                {
+                    using boost::hash_value;
+                    using boost::hash_combine;
+
+                    // Start with a hash value of 0    .
+                    std::size_t seed = 0;
+
+                    // Modify 'seed' by XORing and bit-shifting in
+                    // one member of 'Key' after the other:
+                    hash_combine(seed, hash_value(idv.id));
+                    hash_combine(seed, hash_value(idv.idstr));
+
+                    // Return the result.
+                    return seed;
+                }
+            };
+
+        }
+
+        /**
+        * @brief The IdRegistrator register a piper Id with an IdFormat
+        *
+        * @author Erwan Jolivet @date 2015
+        * \ingroup libhbm
+        */
+        namespace parser {
+            class Associationparameter;
+        }
 
 
-			public:
-				IdFormat();
-				IdFormat(const std::string& k, const int& idv, const std::string& idstr = "none");
-				IdFormat(const std::string& k, const std::string& idstr, const int& idv = -1);
-				IdFormat(const std::string& k, const IdVendor& idv);
+        template <typename T, typename TT>
+        class HBM_EXPORT IdRegistrator {
 
-				bool operator <(const IdFormat& other) const;
-
-				bool operator ==(const IdFormat& other) const;
-
-				bool operator !=(const IdFormat& other) const;
-
-				std::string m_k() const;
-				const IdVendor& m_id() const;
-
-				std::string infoId() const;
-
-			protected:
-				std::string k;
-				IdVendor idv;
-
-			};
+            friend class FEModel;
+            friend class piper::hbm::parser::Associationparameter; //\todo erwan: bad design....
+            typedef boost::unordered_map<IdKey, TT*, detail::IdKeyHasher> map_idv;
+            typedef boost::unordered_map<std::string, map_idv, detail::KwHasher> map_kw;
 
 
-			struct IdFormatCompare {
-				bool operator() (const IdFormat& first, const IdFormat& second) const{
-					if (first < second) return true;
-					else return false;
-				}
-			};
-
-		}
-
-		/**
-		* @brief The IdRegistrator register a piper Id with an IdFormat
-		*
-		* @author Erwan Jolivet @date 2015
-		* \ingroup libhbm
-		*/
-		namespace parser {
-			class Associationparameter;
-		}
-		template <typename T>
-		class HBM_EXPORT IdRegistrator {
-
-			friend class FEModel;
-			friend class piper::hbm::parser::Associationparameter; //\todo erwan: bad design....
-
-			
-			std::map<detail::IdFormat, int, detail::IdFormatCompare> m_map_idf_id;
-			std::map<int, detail::IdFormat> m_map_id_idf;
-		public:
+        public:
             IdRegistrator() {}
             ~IdRegistrator() {}
 
 
 
 
-		private:
-			std::string infoIds() const;
-			std::string infoId(Id const& id) const;
+        private:
+            map_kw m_registered;
+            std::string infoIds() const;
+            std::string infoId(Id const& id) const;
 
-			void clear();
+            void clear();
 
-			/// serialize register id
-			void serializeIdXml(tinyxml2::XMLElement* element);
-			/// serialize  register only ids in vid
-			void serializeIdXml(tinyxml2::XMLElement* element, VId const& vid);
-			void parseIdXml(tinyxml2::XMLElement* element);
+            /// serialize register id
+            void serializeIdXml(tinyxml2::XMLElement* element);
 
-			/// register a id component associated with Key (can be a module, a FE keyword...)
-			void registerId(const Id& idcomp, const std::string& key);
-			/// register a id component associated with Key (can be a module, a FE keyword...), a integer Id and a string name
-			void registerId(const Id& idcomp, const std::string& key, const int& id, const std::string& idstr = "none");
-			/// register a id component associated with Key (can be a module, a FE keyword...), a integer Id and a string name
-			void registerId(const Id& idcomp, const std::string& key, const std::string& idstr, const Id& id = -1);
-			void registerId(const Id& idcomp, const detail::IdFormat& idf);
+            /// register a id component associated with Key (can be a module, a FE keyword...)
+            void registerId(TT* piper, const std::string& key);
+            /// register a id component associated with Key (can be a module, a FE keyword...), a integer Id and a string name
+            void registerId(TT* piper, const std::string& key, const IdKey& id);
 
-			VId getIdfromIdFormat(const std::string& key);
-			Id getIdfromIdFormat(const detail::IdFormat& idf);
-			Id getIdfromIdFormat(const std::string& key, const int& id, const std::string& idstr = "none");
-			Id getIdfromIdFormat(const std::string& key, const std::string& idstr, const Id& id = -1);
+            TT* get(const std::string& key, const IdKey& id);
 
-			VId getIdfromIdFormat(const std::string& key) const;
-			Id getIdfromIdFormat(const detail::IdFormat& idf) const;
-			Id getIdfromIdFormat(const std::string& key, const int& id, const std::string& idstr = "none") const;
-			Id getIdfromIdFormat(const std::string& key, const std::string& idstr, const Id& id = -1) const;
+            const TT* get(const std::string& key, const IdKey& id) const;
 
-            void getId_FE(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
-            void getId_FE(const Id& idpiper, std::string& key, std::string& idstr, Id& id) const;
-            
-            
-            bool isRegisteredIdFormat(const detail::IdFormat& idf) const;
-			bool isRegisteredIdFormat(const std::string& key, const int& id, const std::string& idstr = "none") const;
-			bool isRegisteredIdFormat(const std::string& key, const std::string& idstr, const Id& id = -1) const;
+            VId getIdfromIdFormat(const std::string& key);
+            bool getIdfromIdFormat(Id& idpiper, const std::string& key, const IdKey& id);
 
-			bool isRegisteredId(const Id& id) const;
+            VId getIdfromIdFormat(const std::string& key) const;
+            bool getIdfromIdFormat(Id& idpiper, const std::string& key, const IdKey& id) const;
 
-			bool isValidId(const int& id) const;
+            void getId_FE(const Id& idpiper, std::string& key, IdKey& id) const;
 
-			void unregisteredId(const std::vector<Id>& vid);
-			void unregisteredId(const Id& vid);
+            void unregisteredId(const std::vector<Id>& vid);
+            void unregisteredId(const Id& vid);
 
-			void registerIdf(const detail::IdFormat& idf, const Id& id);
+        };
 
-		};
-
-	}
+    }
 }
 #endif

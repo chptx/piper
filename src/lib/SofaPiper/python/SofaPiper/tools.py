@@ -16,7 +16,7 @@ def getFirstVertex(mesh):
     """
     hbmModel = piper.sofa.project().model()
     entity = hbmModel.metadata().entity(mesh)
-    if len(entity.groupElement2D) > 0 or len(entity.groupElement3D) > 0:
+    if len(entity.get_groupElement2D()) > 0 or len(entity.get_groupElement3D()) > 0:
         vertex = entity.getOneVertex(hbmModel.fem())
         return vertex
     else:
