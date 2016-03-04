@@ -4,6 +4,8 @@
 import piper.app
 import piper.hbm
 
+piper.app.logInfo("Starting example 01")
+
 project = piper.app.Project("data/project_01.ppj")
 
 print "** Entities:"
