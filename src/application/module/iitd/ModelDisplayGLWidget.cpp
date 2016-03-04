@@ -3364,7 +3364,7 @@ void ModelDisplayGLWidget::repositioning(){
 		/* for foot */
 		double initial_angle = 0;
 		
-		flexion_angle = main_repo.HingJointAnglePreprocessing(flexion_angle, initial_angle);
+//		flexion_angle = main_repo.HingJointAnglePreprocessing(flexion_angle, initial_angle);
 		modelWidget << "flexion angle" << flexion_angle << std::endl;
 
 		Eigen::MatrixXd splineMat(4,3);
@@ -3391,9 +3391,12 @@ void ModelDisplayGLWidget::repositioning(){
 		/* for knee */
 		/* for foot*/
 		
-		std::string axis_name_a = "foot_flexion_axis_a_right";
-		std::string axis_name_b = "foot_flexion_axis_b_right";
-		
+//		std::string axis_name_a = "foot_flexion_axis_a_right";
+//		std::string axis_name_b = "foot_flexion_axis_b_right";
+
+		std::string axis_name_a = "foot_abduction_axis_a_right";
+		std::string axis_name_b = "foot_abduction_axis_b_right";
+
 
 		std::cout << axis_name_a << "   " << axis_name_b << std::endl;
 		//double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string axis_name_a, std::string axis_name_b, Eigen::MatrixXd splineMat
