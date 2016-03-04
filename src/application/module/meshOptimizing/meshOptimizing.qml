@@ -38,6 +38,7 @@ Item {
 				objectName : "meshOptimizingRenderWindow"
 				anchors.fill : parent
 				Component.onCompleted : {
+					optimizationDisplay.frameBuffer = Qt.binding(function(){ return optimizationRenderWindow })
 					optimizationDisplay.initialize()		
 				}
 			}

@@ -268,7 +268,7 @@ namespace piper {
 
 #pragma endregion
         
-		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK), hbm_orig(), display()
+		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK), hbm_orig(), display("optimizationDisplay")
         {
 
             m_option[QUALITY_OPT::ElementInverted] = true;
@@ -280,8 +280,6 @@ namespace piper {
 
             Context::log() << INFO << "Mesh Optimizer module initialized" << lendl;
 			isOrigModelLoaded = false;
-
-			display.RegisterToQmlContextAs("optimizationDisplay");
         }
 
         MeshOptimizing::~MeshOptimizing() { }

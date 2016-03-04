@@ -9,19 +9,22 @@ Rectangle {
     anchors.fill: parent
     color: "black"
 
+
     VtkRenderWindow {
 		objectName: "VtkDisplayRenderWindow"
         id: myVtkRenderWindow
         anchors.fill: parent
+    }
+
+
+	VtkDisplay{
+		id: myVtkDisplay
+		frameBuffer: myVtkRenderWindow
 		Component.onCompleted : {
 			myVtkDisplay.initialize()
 			myVtkDisplay.loadContextData()
 			myVtkDisplay.display()
 		}
-    }
-
-	VtkDisplay{
-		id: myVtkDisplay
 	}
 
 }

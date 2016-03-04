@@ -17,11 +17,6 @@ namespace piper {
 
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
-/** @brief 	A class for visualization of multiple named vtkDataSet models.
- * 
- * @author Thomas Lemaire @date 2014, Tomas Janak @date 2016, Sukhraj Singh @date 2016
- */
-
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
 	enum class DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, ALL = 0x7FFFFFFF };
@@ -41,166 +36,199 @@ namespace piper {
 		return static_cast<int>(a) == static_cast<int>(b);
 	}
 
-class VtkDisplay : public QObject
-{
-    Q_OBJECT
+	/**
+	!!! READ HOW TO INCORPORATE VTKDISPLAY IN YOUR MODULE !!!
+	A component of type 'VtkRenderWindow' has to be defined in a qml file in order for VtkDisplay to work under the QT context.
+	Then it has to be bound to the frameBuffer property of vtkDisplay. If the display is defined directly in the qml, this binding can be defined there, 
+	otherwise if the display is created from c++, the binding has to be created by calling
 
+	displayName.frameBuffer = Qt.binding(function(){ return idOfTheRenderWindow })
 
-public:
-    VtkDisplay();
-	~VtkDisplay();
+	or similar somewhere in the qml, ideally in the onCompleted event of the VtkRenderWindow called "idOfTheRenderWindow".
+	The displayName has to be made available on the qml side by using the vtkDisplay constructor that takes one string as a parameter 
+	or explicitly calling afterwards the RegisterToQmlContextAs method.
+	When the VtkRenderWindow is completed, it should also call displayName.initialize().
+	*/
 
-
-	static QQmlApplicationEngine* qmlEngine;
-
-	/// <summary>
-	/// Creates an actor for the model and add it to the current render window.
-	/// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
-	/// </summary>
-	/// <param name="model">The model.
-	/// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
-	/// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
-	/// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
-	/// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
-	void AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL);
-	
-	/// <summary>
-	/// Creates an actor for the model and add it to the current render window.
-	/// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
-	/// </summary>
-	/// <param name="model">The model.
-	/// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
-	/// <param name="lut">The look up table for colors. The colors must be already set as a scalar array named "elemColorIndex" (ELEM_COLOR_INDEX_ARRAY)
-	/// in the mesh. The values of the scalar array are indices into the lut, which contains different colors to use for coloring the elements.</param>
-	/// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
-	/// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
-	/// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
-	void AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL);
-	
-	/// <summary>
-	/// Sets the diffuse color of the object and opacity.
-	/// </summary>
-	/// <param name="name">The name of the object.</param>
-	/// <param name="r">The r channel of the color in the range of 0 to 1.</param>
-	/// <param name="g">The g channel of the color in the range of 0 to 1.</param>
-	/// <param name="b">The b channel of the color in the range of 0 to 1.</param>
-	/// <param name="a">The opacity channel of the color in the range of 0 (fully transparent) to 1 (opaque). Default opaque.</param>
-	void SetObjectColor(std::string name, float r, float g, float b, float a = 1);
-	
-	/// <summary>
-	/// Sets the diffuse color of the object and opacity.
-	/// </summary>
-	/// <param name="name">The name of the object.</param>
-	/// <param name="color">The color in the UINT 4x8-bit format.</param>
-	void SetObjectColor(std::string name, unsigned int color)
+	/** @brief 	A class for visualization of multiple named vtkDataSet models.
+	*
+	* @author Thomas Lemaire @date 2014, Tomas Janak @date 2016, Sukhraj Singh @date 2016
+	*/
+	class VtkDisplay : public QObject
 	{
-		float r, g, b, a;
-		piper::hbm::colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
-		SetObjectColor(name, r, g, b, a);
-	}
+		Q_OBJECT
+		Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY onFrameBufferChanged)
+
+	public:
+		VtkDisplay();	
+		/// <summary>
+		/// Initializes a new instance of the <see cref="VtkDisplay"/> class.
+		/// Use this constructor if you are initializing the display from within c++ and your qml file does not have a VtkDisplay explicitly created in it -
+		/// this display will be added as a context property to the root Qt context so that you can access it in your qml file using this name.
+		/// </summary>
+		/// <param name="displayNameInQML">The display name to be used in qml files.</param>
+		VtkDisplay(std::string displayNameInQML);
+		~VtkDisplay();
+
+
+		static QQmlApplicationEngine* qmlEngine;
+
+		/// <summary>
+		/// Creates an actor for the model and add it to the current render window.
+		/// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
+		/// </summary>
+		/// <param name="model">The model.
+		/// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
+		/// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
+		/// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
+		/// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
+		void AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL);
 	
-	/// <summary>
-	/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
-	/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
-	/// </summary>
-	/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
-	/// <param name="lut">A binary LUT with the color mapping you want to use.
-	/// If the model does not have any LUT assigned and you do not provide one, a default one will be created, using the colorOfSelection.
-	/// </param>
-	void ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut = 0);
-
-	/// <summary>
-	/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and set it for rendering.
-	/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
-	/// </summary>
-	/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
-	/// <param name="radius">The size of the sphere for each point.</param>
-	void HighlightSelectedPoints(std::string name, double radius);
-
-	/// <summary>
-	/// Starts a blocking rendering loop (application will halt until the render window is closed) in a vtk context (no QT).
-	/// </summary>
-	void StartNoQT();
+		/// <summary>
+		/// Creates an actor for the model and add it to the current render window.
+		/// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
+		/// </summary>
+		/// <param name="model">The model.
+		/// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
+		/// <param name="lut">The look up table for colors. The colors must be already set as a scalar array named "elemColorIndex" (ELEM_COLOR_INDEX_ARRAY)
+		/// in the mesh. The values of the scalar array are indices into the lut, which contains different colors to use for coloring the elements.</param>
+		/// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
+		/// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
+		/// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
+		void AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL);
 	
-	/// <summary>
-	/// Starts a rendering loop in the Qt context.
-	/// </summary>
-	void Start();
-
-	/// <summary>
-	/// Forces the display to render its content.
-	/// </summary>
-	void Refresh();
-
-	/// <summary>
-	/// Sets what type of data should be visualized.
-	/// </summary>
-	/// <param name="type">The type. You can use bitwise operations to set more modes at once.</param>
-	void SetDisplayMode(DISPLAY_MODE type);
+		/// <summary>
+		/// Sets the diffuse color of the object and opacity.
+		/// </summary>
+		/// <param name="name">The name of the object.</param>
+		/// <param name="r">The r channel of the color in the range of 0 to 1.</param>
+		/// <param name="g">The g channel of the color in the range of 0 to 1.</param>
+		/// <param name="b">The b channel of the color in the range of 0 to 1.</param>
+		/// <param name="a">The opacity channel of the color in the range of 0 (fully transparent) to 1 (opaque). Default opaque.</param>
+		void SetObjectColor(std::string name, float r, float g, float b, float a = 1);
 	
-	/// <summary>
-	/// Registers this vtk display as a context property of the current qml context (pointed to by VtkDisplay::qmlEngine)
-	/// </summary>
-	/// <param name="name">The name by which to register this display. This name can be then used in the qml to refer to this display.</param>
-	void RegisterToQmlContextAs(std::string name = "myVtkDisplay");
-
-
-public slots:
-
-	// initializes rendering based on the current DISPLAY_MODE
-	void display();
-	// loads data from the current context hbm and prepares them for rendering
-	void loadContextData();
-
-	/// <summary>
-	/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor
-	/// </summary>
-	void initialize();
+		/// <summary>
+		/// Sets the diffuse color of the object and opacity.
+		/// </summary>
+		/// <param name="name">The name of the object.</param>
+		/// <param name="color">The color in the UINT 4x8-bit format.</param>
+		void SetObjectColor(std::string name, unsigned int color)
+		{
+			float r, g, b, a;
+			piper::hbm::colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
+			SetObjectColor(name, r, g, b, a);
+		}
 	
-protected:
-	unsigned int currentDisplayMode; // a visualization mode - see DISPLAY_MODE for details
-	bool isInitialized = false; // tracks whether the render and interactors were initialized
-	boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors; // map of all actors involved in the current scene, mapped by name specified during insertion
-	boost::container::map<std::string, unsigned int> actorModes; // maps the names of actors based on in which rendering mode they should be active
+		/// <summary>
+		/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
+		/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
+		/// </summary>
+		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+		/// <param name="lut">A binary LUT with the color mapping you want to use.
+		/// If the model does not have any LUT assigned and you do not provide one, a default one will be created, using the colorOfSelection.
+		/// </param>
+		void ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut = 0);
 
-	// visualization parameters
-	double _p_LandmarkPointSize = 10; // the point size of landmarks to be used during rendering
-	unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
+		/// <summary>
+		/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and set it for rendering.
+		/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
+		/// </summary>
+		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+		/// <param name="radius">The size of the sphere for each point.</param>
+		void HighlightSelectedPoints(std::string name, double radius);
+
+		/// <summary>
+		/// Starts a blocking rendering loop (application will halt until the render window is closed) in a vtk context (no QT).
+		/// </summary>
+		void StartNoQT();
+	
+		/// <summary>
+		/// Starts a rendering loop in the Qt context.
+		/// </summary>
+		void Start();
+
+		/// <summary>
+		/// Forces the display to render its content.
+		/// </summary>
+		void Refresh();
+
+		/// <summary>
+		/// Sets what type of data should be visualized.
+		/// </summary>
+		/// <param name="type">The type. You can use bitwise operations to set more modes at once.</param>
+		void SetDisplayMode(DISPLAY_MODE type);
+	
+		/// <summary>
+		/// Registers this vtk display as a context property of the current qml context (pointed to by VtkDisplay::qmlEngine)
+		/// </summary>
+		/// <param name="name">The name by which to register this display. This name can be then used in the qml to refer to this display.</param>
+		void RegisterToQmlContextAs(std::string name = "myVtkDisplay");
+
+
+	public slots:
+
+		// initializes rendering based on the current DISPLAY_MODE
+		void display();
+		// loads data from the current context hbm and prepares them for rendering
+		void loadContextData();
+
+		/// <summary>
+		/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor
+		/// </summary>
+		void initialize();
+
+		QVTKFrameBufferObjectItem *getFrameBuffer() { return frameBuffer; }
+
+		void setFrameBuffer(QVTKFrameBufferObjectItem *fb) { frameBuffer = fb; }
+
+	signals:
+		void onFrameBufferChanged();
+	
+	protected:
+		QVTKFrameBufferObjectItem *frameBuffer;
+		unsigned int currentDisplayMode; // a visualization mode - see DISPLAY_MODE for details
+		bool isInitialized = false; // tracks whether the render and interactors were initialized
+		boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors; // map of all actors involved in the current scene, mapped by name specified during insertion
+		boost::container::map<std::string, unsigned int> actorModes; // maps the names of actors based on in which rendering mode they should be active
+
+		// visualization parameters
+		double _p_LandmarkPointSize = 10; // the point size of landmarks to be used during rendering
+		unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
 	
 
-	vtkSmartPointer<hbm::vtkSelectionTools> st;
+		vtkSmartPointer<hbm::vtkSelectionTools> st;
 
 
-	/// <summary>
-	/// Creates a new rw if it is not existent yet and creates a new renderer and default interactor
-	/// </summary>
-	void initializeNoQT();
+		/// <summary>
+		/// Creates a new rw if it is not existent yet and creates a new renderer and default interactor
+		/// </summary>
+		void initializeNoQT();
 
-	/// <summary>
-	/// Explicitly starts rendering loop. Assumes QT is not used to control the rendering loop
-	/// </summary>
-	void render();
+		/// <summary>
+		/// Explicitly starts rendering loop. Assumes QT is not used to control the rendering loop
+		/// </summary>
+		void render();
 		
-	/// <summary>
-	/// Adds the actor to the scene - stores it in the actors map and interconnects it with the rendering pipeline (adds it to the default renderer).
-	/// </summary>
-	/// <param name="actor">The actor to be added.</param>
-	/// <param name="name">The name of the actor as you want it to appear in the GUI. Should be unique, otherwise it will rewrite other actor.</param>
-	void addActorToScene(vtkActor *actor, std::string name);
+		/// <summary>
+		/// Adds the actor to the scene - stores it in the actors map and interconnects it with the rendering pipeline (adds it to the default renderer).
+		/// </summary>
+		/// <param name="actor">The actor to be added.</param>
+		/// <param name="name">The name of the actor as you want it to appear in the GUI. Should be unique, otherwise it will rewrite other actor.</param>
+		void addActorToScene(vtkActor *actor, std::string name);
 
-	vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
+		vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
 
 
-	// converts the whole context HBM into a single mesh
-	void createActorFromContextHBM();
-	// displays one selected entity
-	void displayEntity();
-	// converts the hbm in the context of the app into a set of entities, displays each in a different color
-	void createActorsEntitybasedContextHBM();
-	// converts the landmarks of the hbm in the context of the app into a set of meshes, displays each in a different color
-	void createActorsLandmarksContextHBM();
+		// converts the whole context HBM into a single mesh
+		void createActorFromContextHBM();
+		// displays one selected entity
+		void displayEntity();
+		// converts the hbm in the context of the app into a set of entities, displays each in a different color
+		void createActorsEntitybasedContextHBM();
+		// converts the landmarks of the hbm in the context of the app into a set of meshes, displays each in a different color
+		void createActorsLandmarksContextHBM();
 
-};
+	};
 
 
 } // namespace piper

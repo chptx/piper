@@ -358,15 +358,21 @@ namespace piper {
 #pragma region VtkDisplay
 
 #define renderByQt 1
-	VtkDisplay::VtkDisplay()
+	VtkDisplay::VtkDisplay() : frameBuffer(nullptr)
 	{
 		st = vtkSmartPointer<vtkSelectionTools>::New();
 		SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::LANDMARKS);
 	}
 
+	VtkDisplay::VtkDisplay(std::string displayNameInQML) : frameBuffer(nullptr)
+	{
+		st = vtkSmartPointer<vtkSelectionTools>::New();
+		SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::LANDMARKS);
+		this->RegisterToQmlContextAs(displayNameInQML);
+	}
+
 	VtkDisplay::~VtkDisplay()
 	{
-		std::cout << "display destroyed, noOf actors: " << actors.size() << std::endl;
 	}
 
 	void VtkDisplay::loadContextData()
@@ -378,6 +384,7 @@ namespace piper {
 
 	void VtkDisplay::display()
 	{
+		initialize(); // just in case someone forgets to call initialize themselves
 		// activate or deactivate actors based on current display mode
 		for (auto it = actors.begin(); it != actors.end(); it++)
 		{
@@ -458,18 +465,14 @@ namespace piper {
 		{
 			// if it is rendered by the qt, the source qml document should have a VtkRenderWindow
 			// (which is actually a qt-registered name for QVTKFrameBufferObjectItem) component
-			std::cout << "looking for renderwindow ";
-			QVTKFrameBufferObjectItem *fBuffer = VtkDisplay::qmlEngine->rootObjects().first()->findChildren<QVTKFrameBufferObjectItem*>().first();
-			if (fBuffer)
+			if (frameBuffer)
 			{
-				rw = fBuffer->GetRenderWindow();
-				std::cout << "found " << VtkDisplay::qmlEngine->rootObjects().first()->findChildren<QVTKFrameBufferObjectItem*>().first()->objectName().toStdString() << std::endl;
+				rw = frameBuffer->GetRenderWindow();
 			}
 			else // if it doesnt, create a stock render window...but in all likelihood, that will not work very well with the QTinteractor anyway...
 				/// maybe it is better to let the app prints out an error message that the window has to be defined in the qml and do not create this one
 			{
 				rw = vtkSmartPointer<vtkRenderWindow>::New();
-				std::cout << " not found" << std::endl;
 			}
 		}
 		if (!isInitialized)
