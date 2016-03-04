@@ -508,6 +508,7 @@ namespace piper {
 
 					// Create a lookup table to map cell data to colors
 					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
+					vtkSmartPointer<vtkSignedCharArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, false);
 					vtkSmartPointer<vtkLookupTable> lut;
 					lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
 
@@ -542,29 +543,44 @@ namespace piper {
 					int k = 0;
 					std::stringstream name;
 					st->AddInputData(contextModel); // set the data on which to perform the selection
-					st->SetSelectionTargetType(SELECTION_TARGET::NODES |SELECTION_TARGET::ELEMENTS);
+					st->SetSelectionTargetType(SELECTION_TARGET::NODES);
 
 					boost::container::vector<vtkOBBNode *> OBBNodes = st->GenerateOBBs(damagedClusterMeshes, true);
-
+					
 					for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++, k++)
 					{
-						vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
-						OBB->Allocate();
-						vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
-						pts->Initialize();
-						OBB->SetPoints(pts);
-						vtkSelectionTools::GeneratePolygonOBBRepresentation((*it)->Corner, (*it)->Axes, OBB);
-						name << "bounding box" << k;
-						display.AddVtkPointSet(OBB, name.str());
-						display.SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5);
+						boost::container::vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> limits;
+						for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
+							sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+						st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
+						vtkSmartPointer<vtkIntArray> nodeIndices = vtkSmartPointer<vtkIntArray>::New();
+						nodeIndices->SetNumberOfComponents(1);
+						for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
+						{
+							if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED)
+								nodeIndices->InsertNextValue(i);
+						}
+						limits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(nodeIndices, 1000000));
+						auto obs = st->SplitOBBRecursivelyByPoints(*it, contextModel->GetPoints(), limits, 0.1);
+						for (auto iter = obs.begin(); iter != obs.end(); iter++)
+						{
+							vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
+							OBB->Allocate();
+							vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
+							pts->Initialize();
+							OBB->SetPoints(pts);
+							vtkSelectionTools::GeneratePolygonOBBRepresentation((*iter).first->Corner, (*iter).first->Axes, OBB);
+							name << "bounding box" << k++;
+							display.AddVtkPointSet(OBB, name.str());
+							display.SetObjectColor(name.str(), (k % 10) / 10.0, 1, 0.5, 0.5);
 
-					//	st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
+							//	st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
 
-						name.clear();
-						delete (*it);
+							name.clear();
+							delete (*iter).first;
+						}
 					}
 					// deselect bone nodes
-					vtkSmartPointer<vtkSignedCharArray> sel_nodes = vtkSignedCharArray::SafeDownCast(contextModel->GetPointData()->GetArray(SELECTED_PRIMITIVES));
 					if (sel_nodes)
 					{
 						hbm::VId vid_ignoreNodes = hbm->findBoneNodes();

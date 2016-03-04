@@ -266,15 +266,15 @@ namespace piper {
 						// copy the selection to control nodes, then remove all non-skin nodes from it
 						control_nodes->DeepCopy(sel_nodes);
 
-						for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
-							sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // remove bones from the selection
+						for (auto iter = boneNodes.begin(); iter != boneNodes.end(); iter++)
+							sel_nodes->SetValue(*iter, IS_NOT_PRIMITIVE_SELECTED); // remove bones from the selection
 						
 						// the controlNodesCandidates list is sorted, use that to combine it with the selection array
 						unsigned int i = 0;
-						for (auto it = controlNodesCandidates.begin(); it != controlNodesCandidates.end(); it++, i++)
+						for (auto iter = controlNodesCandidates.begin(); iter != controlNodesCandidates.end(); iter++, i++)
 						{
-							for (; i < *it; i++)
-								control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED); // deselect all nodes until the next skin node
+							for (; i < *iter; i++)
+								control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED); // deselect all nodes until the next candidate node
 							// now i == *it, the index of the candidate node - leave it unchanged - if it is selected, keep it selected, if it is not, keep it that way
 						}
 						// deselect the remaining nodes after the last candidate node
@@ -329,9 +329,9 @@ namespace piper {
 
 						vector < std::pair<vtkSmartPointer<vtkIntArray>, int>> nodesAndLimits;
 						nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(controlNodesSqueezed, 4000));
-						nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, 10000));
+						nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, 30000));
 						boost::container::vector<std::pair<vtkOBBNode *, vector<vtkSmartPointer<vtkIntArray>>>> splittedBoxes =
-							st->SplitOBBRecursivelyByPoints((*it), wholeMesh->GetPoints(), nodesAndLimits, 0.2);
+							st->SplitOBBRecursivelyByPoints((*it), wholeMesh->GetPoints(), nodesAndLimits, 0.05);
 
 						for (auto iter = splittedBoxes.begin(); iter != splittedBoxes.end(); iter++)
 						{
@@ -358,11 +358,6 @@ namespace piper {
 										vtkCell *cell = wholeMesh->GetCell(cellIds->GetId(j));
 										for (int k = 0; k < cell->GetNumberOfPoints(); k++)
 										{
-											// if one of the points connected to node "i" is not a bone and is not part of the selection,
-											// it is outside the box -> "i" is on the boundary, use it as a control point
-											// all bones have been removed from the selection -> there should be no bony neighbour unless a node
-											// of a soft tissue shares a node with a bone - should not be happening...and if it is, it is probably not a big deal
-											// that we will get one few more control points
 											if (cell->GetPointId(k) != i &&
 												sel_nodes->GetValue(cell->GetPointId(k)) == IS_NOT_PRIMITIVE_SELECTED)
 											{

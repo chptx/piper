@@ -518,7 +518,7 @@ namespace piper {
 			// write output nodes
 			for (auto it = nodes.begin(); it != nodes.end(); it++)
 			{
-				if (controlIDs->GetValue((*it)->getId()) != 1) // if it is not a control point, update its coordinates
+				//if (controlIDs->GetValue((*it)->getId()) != 1) // if it is not a control point, update its coordinates
 					targetMeshPoints->SetPoint((*it)->getId(), (*it)->getCoordX(), (*it)->getCoordY(), (*it)->getCoordZ());
 				delete *it; //clean up allocated memory
 			}

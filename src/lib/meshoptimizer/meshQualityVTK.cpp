@@ -129,7 +129,9 @@ namespace piper {
             std::vector<std::string> title;
             title.push_back("\"dim\"");
             title.push_back("\"Elements PIPER Id\"");
-            if (m_fem->isFEmodel()) {
+			bool writeFEInfo = m_fem->isFEmodel(); // te original implementation
+			writeFEInfo = false; // writing the FEinfo takes incredibly long time + it is useless for comparing two meshes
+            if (writeFEInfo) {
                 title.push_back("\"FE Keywords\"");
                 title.push_back("\"FE Id\"");
             }
@@ -147,7 +149,7 @@ namespace piper {
                         file << title[i] << ",";
                 }
                 for (int i = 0; i < m_meshquality2D.rows(); ++i) {
-                    if (m_fem->isFEmodel()) {
+                    if (writeFEInfo) {
                         std::string key;
                         hbm::IdKey idfe;
                         m_fem->getInfoId<hbm::Element2D>(m_meshquality2D(i, 1), key, idfe);
@@ -161,7 +163,7 @@ namespace piper {
                     m_meshquality2D(i, m_metrics[QualityMetrics::VTK_SIZE_SHAPE]) << std::endl;
                 }
                 for (int i = 0; i < m_meshquality3D.rows(); ++i) {
-                    if (m_fem->isFEmodel()) {
+                    if (writeFEInfo) {
                         std::string key;
                         hbm::IdKey idfe;
                         m_fem->getInfoId<hbm::Element3D>(m_meshquality3D(i, 1), key, idfe);

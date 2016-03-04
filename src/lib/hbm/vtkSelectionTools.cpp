@@ -403,9 +403,9 @@ namespace piper {
 			}
 
 			// recursively subdivide both halves and add the results to the return vector
-			auto firstHalfResult = SplitOBBRecursivelyByPoints(firstHalf, data, firstHalfPointsIndc);
+			auto firstHalfResult = SplitOBBRecursivelyByPoints(firstHalf, data, firstHalfPointsIndc, overlap);
 			ret.insert(ret.end(), firstHalfResult.begin(), firstHalfResult.end()); 
-			auto secondHalfResult = SplitOBBRecursivelyByPoints(secondHalf, data, secondHalfPointsIndc);
+			auto secondHalfResult = SplitOBBRecursivelyByPoints(secondHalf, data, secondHalfPointsIndc, overlap);
 			ret.insert(ret.end(), secondHalfResult.begin(), secondHalfResult.end());
 			delete OBB; // delete the original box - it is now replaced by two new ones
 			return ret;
