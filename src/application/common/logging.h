@@ -11,9 +11,49 @@
 
 #include "common/message.h"
 
-/** It is based on the Qt debugging technique and the QDebug class. The logging stream support the Qt rich text.
+/** \brief The Piper logging system is based on the Qt debugging technique and the QDebug class.
+ *
+ * The log level can be controlled by commandline switch, to get help start <tt>piper -h</tt>
+ * The logging stream support the Qt rich text (which is a subset of html) to display nice log with colors.
+ * The 4 macro to use are pDebug(), pInfo(), pWarning() and pCritical() according to the message to send. All macro automatically prefix the message with the according line header ([DEBUG], [WARNING], [ERROR]), except pInfo() which you can customize.
+ *
+ * Here are a few examples :
+\code{.cpp}
+#include "common/logging.h"
+
+// Sofa ressources configuration
+pDebug() << "Sofa prefix: " << sofa::helper::Utils::getSofaPathPrefix();
+
+pInfo() << INFO << "Project checked";
+
+if (!success) {
+    pWarning() << "Target ignored: " << joint.name();
+    continue;
+}
+
+pInfo() << START << "Open project: " << projectFile;
+pInfo() << DONE;
+\endcode
+ *
+ * Messages can be sent to the log from from the QML GUI throught the piper::Context class :
+\code{.qml}
+onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
+
+context.logStart("Positioning");
+context.logDone(" - iterations: " + nbIterations)
+\endcode
+ *
+ * And also from a \ref pageBatchMode python script :
+\code{.py}
+import piper.app
+piper.app.logInfo("Starting example 01")
+\endcode
+ *
  * \see Qt debugging techniques: http://doc.qt.io/qt-5/debug.html
  * \see Supported HTML Subset: http://doc.qt.io/qt-5/richtext-html-subset.html
+ * \todo log to file
+ * \todo gui to control the log
+ * \todo get log from 3rd party libraries such as sofa
  * \defgroup logging Logging facility for the Piper application
  */
 
@@ -21,8 +61,7 @@ Q_DECLARE_LOGGING_CATEGORY(piperApp)
 
 namespace piper {
 
-/** Logging stream macro tuned for Piper.
- * \ingroup logging
+/**\ingroup logging
  * @{
  */
 #define pDebug(...)    qCDebug(piperApp,__VA_ARGS__).nospace().noquote()
@@ -46,8 +85,10 @@ public:
 
     /// all messages are displayed, except debug messages
     void setLevelDefault();
-    /// enable the debug messages.
+    /// display also debug messages.
     void setLevelVerbose();
+    /// display also messages from 3rd party libraries
+    void setLevelVeryVerbose();
 
 
     void addMessageHandler(QtMessageHandler handler);

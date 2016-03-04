@@ -37,7 +37,8 @@ protected:
     }
 
     void checkOptimSkin() {
-        hbm::VId vidSkin = hbm.metadata().entity("Skin").getEntityNodesIds(hbm.fem());
+        hbm::VId vidSkin;
+        hbm.metadata().entity("Skin").getEntityNodesIds(hbm.fem(), vidSkin);
         EXPECT_EQ(vidSkin.size(), 26);
         hbm::IdKey idncheck, idfe;
         std::string key;

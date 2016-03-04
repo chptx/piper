@@ -61,5 +61,6 @@
         <file>module/sofaPositioning/TargetLoad.qml</file>
         <file>module/vtkDisplay/vtkDisplay.qml</file>
         <file>icon/module_VTKdisplay.png</file>
+        <file>module/sofaPositioning/FixedBoneController.qml</file>
     </qresource>
 </RCC>

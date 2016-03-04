@@ -75,7 +75,7 @@ void applicationCleanUp()
 int main(int argc, char *argv[])
 {
     // TODO: this command disable the multithreaded render loop, currently we need this on Linux/OSX because our implementation of the sofa interface is not thread-safe
-    qputenv("QML_BAD_GUI_RENDER_LOOP", "1");
+    qputenv("QSG_RENDER_LOOP", "basic");
     QGuiApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 
     QCoreApplication::setOrganizationName(QStringLiteral("Piper"));
@@ -84,13 +84,10 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationVersion(QString("%1.%2").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR));
 
     QApplication app(argc, argv);
-#ifdef WIN32
-    app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/bin"));
-#else
-    app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/lib"));
-#endif
-
     QObject::connect(&app, &QCoreApplication::aboutToQuit, applicationCleanUp);
+
+    // log initialization, until the gui is initialized, messages go to the console
+    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
 
     // command line arguments
     QCommandLineParser argumentParser;
@@ -104,12 +101,22 @@ int main(int argc, char *argv[])
     QCommandLineOption verboseOption(QStringList() << "verbose" << "V",
                                      "Make the application more verbose");
     argumentParser.addOption(verboseOption);
+    QCommandLineOption veryVerboseOption(QStringList() << "very_verbose" << "VV",
+                                         "Make the application even more verbose");
+    argumentParser.addOption(veryVerboseOption);
     argumentParser.process(app);
 
-    // log initialization, until the gui is initialized, messages go to the console
-    if (argumentParser.isSet(verboseOption))
+    if (argumentParser.isSet(veryVerboseOption)) {
+        LoggingParameter::instance().setLevelVeryVerbose();
+        // TODO redirect sofa messages to the piper log
+    }
+    else if (argumentParser.isSet(verboseOption)) {
         LoggingParameter::instance().setLevelVerbose();
-    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
+        sofa::helper::logging::MessageDispatcher::clearHandlers();
+    }
+    else {
+        sofa::helper::logging::MessageDispatcher::clearHandlers();
+    }
 
     // anatomyDB initialization
     anatomydb::init();
@@ -127,6 +134,7 @@ int main(int argc, char *argv[])
     pDebug() << "Python initialised";
 
     // Sofa ressources configuration
+    pDebug() << "Sofa prefix: " << sofa::helper::Utils::getSofaPathPrefix();
 #ifdef WIN32
         sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin"); // plugins distributed with sofa
         sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()); // SofaPiper plugin compiled with piper
@@ -135,7 +143,6 @@ int main(int argc, char *argv[])
     sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()+"/../lib"); // SofaPiper plugin compiled with piper
 #endif
     sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
-    sofa::helper::logging::MessageDispatcher::clearHandlers();
 
     if (argumentParser.isSet(batchOption)) {
         /*
@@ -182,6 +189,11 @@ int main(int argc, char *argv[])
         sofaPiper::setProject(Context::instance().project());
 
         // load Sofa GUI plugin
+#ifdef WIN32
+        app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/bin"));
+#else
+        app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/lib"));
+#endif
         QString pluginPath("SofaQtQuickGUI");
     #ifdef _DEBUG
         pluginPath.append("_d");
@@ -189,7 +201,7 @@ int main(int argc, char *argv[])
         QPluginLoader pluginLoader(pluginPath);
         // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
-            qCritical() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
+            qFatal("plugin %s has not been found: %s", pluginPath.toStdString().c_str(), pluginLoader.errorString().toStdString().c_str());
         sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
 
         QQmlApplicationEngine engine;

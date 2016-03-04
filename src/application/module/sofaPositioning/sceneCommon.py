@@ -101,4 +101,4 @@ def addAnatomicalFrames():
             controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
             addedFrames.append(frame)
     piper.app.logInfo("{0} anatomical frames added".format(len(addedFrames)))
-    piper.app.logDebug(", ".join(addedFrames))
+    if len(addedFrames): piper.app.logDebug(", ".join(addedFrames))

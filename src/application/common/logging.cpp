@@ -26,6 +26,12 @@ void piperMessageHandler(QtMsgType type, const QMessageLogContext &context, cons
 {
     for(QtMessageHandler handler: LoggingParameter::instance().m_messageHandlers)
         handler(type, context, msg);
+    if (type==QtFatalMsg) {
+        // A fatal message aborts the application
+        QCoreApplication::exit(-1);
+        // in batch mode there is no event loop
+        std::abort();
+    }
 }
 
 // category filters
@@ -55,6 +61,15 @@ void verboseCategoryFilter(QLoggingCategory * category)
         category->setEnabled(QtDebugMsg, true);
 }
 
+void veryVerboseCategoryFilter(QLoggingCategory * category)
+{
+    if (strcmp(category->categoryName(),"piper.app") != 0)
+        category->setEnabled(QtDebugMsg, false);
+    else
+        // enable piper.app debug messages
+        category->setEnabled(QtDebugMsg, true);
+}
+
 LoggingParameter::LoggingParameter()
 {
     qInstallMessageHandler(piper::piperMessageHandler);
@@ -74,6 +89,11 @@ void LoggingParameter::setLevelDefault()
 void LoggingParameter::setLevelVerbose()
 {
     QLoggingCategory::installFilter(verboseCategoryFilter);
+}
+
+void LoggingParameter::setLevelVeryVerbose()
+{
+    QLoggingCategory::installFilter(veryVerboseCategoryFilter);
 }
 
 void LoggingParameter::addMessageHandler(QtMessageHandler handler)
