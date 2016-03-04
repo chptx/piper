@@ -22,6 +22,7 @@ set(HEADER_FILES
     main_repositioning.h
     lsn.h
     poly34.h
+    ContoursHbmInterface.h
 )
 
 SET(SOURCE_FILES 
@@ -33,6 +34,7 @@ SET(SOURCE_FILES
                  processing_func.cpp
                  lsn.cpp
                  poly34.cpp
+                 ContoursHbmInterface.cpp  
 
 
 )
