@@ -193,7 +193,7 @@ if(MSVC_IDE)
         "${CMAKE_SWIG_OUTDIR}/"
         )
     if(SWIG_FOUND AND PYTHONLIBS_FOUND)
-        add_dependencies(piper _common _hbm)
+        add_dependencies(piper _app _hbm)
     endif()
 	set(SOFA_SCENES_FULLPATH)
     foreach(sofa_scenes_i ${SOFA_SCENES})
