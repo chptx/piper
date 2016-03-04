@@ -52,7 +52,7 @@ else(LINUX)
     set(SWIG_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/../extsoft/swig-3.0.8_linux/bin/swig")
     # update sofa package on jenkins linux compilation slave
     add_custom_target(sofa-upload-ci
-        COMMAND rsync -ravz --delete --progress "${SOFA_ROOT}/." ci@piper-linux64.ci:/local/usr/.
+        COMMAND rsync -ravz --delete --progress "${SOFA_ROOT}/." ci@piper-linux64.ci:/local/usr/sofa
         COMMENT "copy sofa binary package to jenkins linux slave"
     )
     add_custom_target(sofa-make-binary-package
