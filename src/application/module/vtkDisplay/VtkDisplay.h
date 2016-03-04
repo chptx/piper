@@ -149,6 +149,8 @@ public slots:
 	// converts the hbm into a set of entities, displays each in a different color
 	void displayEntitybasedHBM();
 
+	void displayLandmarks();
+
 };
 
 

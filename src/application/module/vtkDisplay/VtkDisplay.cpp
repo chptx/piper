@@ -699,7 +699,6 @@ namespace piper {
 	}
 
 #define renderByQt 1
-
 	void VtkDisplay::displayEntitybasedHBM()
 	{
 		Context::log() << START << QStringLiteral("VTK Entity based HBM display...") << lendl;
@@ -751,6 +750,40 @@ namespace piper {
 		StartNoQT();
 #endif
 	}
+
+void VtkDisplay::displayLandmarks()
+{
+	Context::log() << START << QStringLiteral("VTK Entity based HBM display...") << lendl;
+#if renderByQt
+	QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
+	rw = myVtkDisplay->GetRenderWindow();
+	initialize();
+#else
+
+	// Initialize rendering
+	initializeNoQT();
+#endif
+
+	HumanBodyModel* m_hbm = &Context::instance().project().model();
+	FEModel& fem = m_hbm->fem();
+	fem.updateVTKRepresentation();
+	FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
+	vtkUnstructuredEntityMesh->setMeshAsLandmarks(m_hbm->metadata().landmarks(), fem, true);
+	auto map = vtkUnstructuredEntityMesh->getVTKLandmarkMesh();
+	// for each entity, create its actor
+	for (auto it = map.begin(); it != map.end(); it++)
+	{
+		AddVtkPointSet(it->second, it->first);
+		SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
+	}
+
+#if !(renderByQt)
+		StartNoQT();
+#endif
+
+}
+
+
 #pragma endregion
 
 }
