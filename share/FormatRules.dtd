@@ -1,11 +1,11 @@
 <!-- ************************************* -->
 <!-- formatinformation -->
 <!-- ************************************* -->
-<!ELEMENT formatInformation		(comment,include?,separator*)>
+<!ELEMENT formatInformation		(comment,includeFile?,separator*)>
 <!ATTLIST formatInformation
 		  format		CDATA		#REQUIRED>
 <!ELEMENT comment				(#PCDATA)>
-<!ELEMENT include				(#PCDATA)>
+<!ELEMENT includeFile				(#PCDATA)>
 <!ELEMENT separator				(#PCDATA)>
 
 

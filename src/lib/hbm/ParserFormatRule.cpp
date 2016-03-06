@@ -1,5 +1,7 @@
 #include "ParserFormatRule.h"
 
+#include "ParserContext.h"
+
 #include "xmlTools.h"
 #include "Element.h"
 #include "Helper.h"
@@ -16,96 +18,350 @@ namespace piper {
 	namespace hbm {
 		namespace parser {
 
+            Factory<TermParserFormatRule> TermParserFormatRule::facTermParserFormatRule = Factory<TermParserFormatRule>();
+
+            TermParserFormatRule::~TermParserFormatRule() {
+                //for (auto it = children.begin(); it != children.end(); ++it) {
+                //    if (*it != nullptr)
+                //        delete *it;
+                //}
+                //children.clear();
+                /*facTermParserFormatRule.clear();*/
+            }
 
 
+            bool TermParserFormatRule::parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p) {
+                if (element != nullptr) {
+                    element = element->FirstChildElement();
+                    while (element != nullptr) {
+                        //std::cout << element->Name() << std::endl;
+                        TermParserFormatRule* newterm = facTermParserFormatRule.Create(element->Name());
+                        if (newterm == nullptr) {
+                            std::stringstream str;
+                            str << "[FAILED] Definition of parsing rules: " << endl;
+                            str << "Unkonw command: " << element->Name() << endl;
+                            throw std::runtime_error(str.str().c_str());
+                            return false;
+                        }
+                        if (newterm->parseXml(element, p))
+                            addTerm(newterm);
+                        element = element->NextSiblingElement();
+                    }
+                }
+                return true;
+            }
 
-			ParserFormatRule::ParserFormatRule( const string& file, ParserContext& context) {
+            void TermParserFormatRule::addTerm(TermParserFormatRule* t) {
+                children.push_back(t);
+            }
+
+            void TermParserFormatRule::eval(ParserContext* p) {
+                vector<TermParserFormatRule*>::iterator it;
+                for (it = children.begin(); it != children.end(); ++it) {
+                    (*it)->eval(p);
+                }
+            }
+            void TermParserFormatRule::evalUpdate(ParserContext* p) {
+                vector<TermParserFormatRule*>::iterator it;
+                for (it = children.begin(); it != children.end(); ++it) {
+                    (*it)->evalUpdate(p);
+                }
+            }
+
+            void ParserFormatRule::initFactory() {
+
+                Factory<TermParserFormatRule>::Register("formatInformation", new formatInformation);
+                Factory<TermParserFormatRule>::Register("comment", new comment);
+                Factory<TermParserFormatRule>::Register("includeFile", new includeFile);
+                Factory<TermParserFormatRule>::Register("separator", new separator);
+                Factory<TermParserFormatRule>::Register("meshComponent", new meshComponent);
+                Factory<TermParserFormatRule>::Register("elementOrdering", new elementOrdering);
+                Factory<TermParserFormatRule>::Register("rule", new rule);
+
+                // cond
+                Factory<TermParserFormatRule>::Register("doIf", new doIf);
+                Factory<TermParserFormatRule>::Register("doWhile", new doWhile);
+                Factory<TermParserFormatRule>::Register("condition", new Condition);
+                Factory<TermParserFormatRule>::Register("notfind", new notfind);
+                Factory<TermParserFormatRule>::Register("find", new find);
+                Factory<TermParserFormatRule>::Register("equal", new equal);
+                Factory<TermParserFormatRule>::Register("body", new body);
+                Factory<TermParserFormatRule>::Register("forEach", new forEach);
+
+                //parse action
+                Factory<TermParserFormatRule>::Register("nextLine", new nextLine);
+                Factory<TermParserFormatRule>::Register("parseRule", new parseRule);
+                Factory<TermParserFormatRule>::Register("curLine", new curLine);
+                Factory<TermParserFormatRule>::Register("parse", new parse);
+                Factory<TermParserFormatRule>::Register("variableAssign", new variableAssign);
+                Factory<TermParserFormatRule>::Register("variable", new variable);
+
+                //utility
+                Factory<TermParserFormatRule>::Register("generateId", new generateId);
+                Factory<TermParserFormatRule>::Register("append", new append);
+                Factory<TermParserFormatRule>::Register("assign", new assign);
+                Factory<TermParserFormatRule>::Register("clearVar", new clearVar);
+
+                //object 
+                Factory<TermParserFormatRule>::Register("objectModelFile", new objectModelFile);
+                Factory<TermParserFormatRule>::Register("objectNode", new objectNode);
+                Factory<TermParserFormatRule>::Register("objectElement3D", new objectElement3D);
+                Factory<TermParserFormatRule>::Register("objectElement2D", new objectElement2D);
+                Factory<TermParserFormatRule>::Register("objectElement1D", new objectElement1D);
+                Factory<TermParserFormatRule>::Register("objectGroup", new objectGroup);
+                Factory<TermParserFormatRule>::Register("objectFrame", new objectFrame);
+                Factory<TermParserFormatRule>::Register("objectJoint", new objectJoint);
+                Factory<TermParserFormatRule>::Register("objectParameter", new objectParameter);
+
+
+                // object method
+                Factory<TermParserFormatRule>::Register("setFile", new setFile);
+                Factory<TermParserFormatRule>::Register("setId", new setId);
+                Factory<TermParserFormatRule>::Register("setType", new setType);
+                Factory<TermParserFormatRule>::Register("setName", new setName);
+                Factory<TermParserFormatRule>::Register("setPart", new setPart);
+                Factory<TermParserFormatRule>::Register("setCoord", new setCoord);
+                Factory<TermParserFormatRule>::Register("setElemDef", new setElemDef);
+                Factory<TermParserFormatRule>::Register("addInGroup", new addInGroup);
+                Factory<TermParserFormatRule>::Register("sourceId", new sourceId);
+                Factory<TermParserFormatRule>::Register("setOrigin", new setOrigin);
+                Factory<TermParserFormatRule>::Register("setFirstAxis", new setFirstAxis);
+                Factory<TermParserFormatRule>::Register("setPlane", new setPlane);
+                Factory<TermParserFormatRule>::Register("setFirstDirection", new setFirstDirection);
+                Factory<TermParserFormatRule>::Register("setSecondDirection", new setSecondDirection);
+                Factory<TermParserFormatRule>::Register("setCenter", new setCenter);
+                Factory<TermParserFormatRule>::Register("setAxis", new setAxis);
+                Factory<TermParserFormatRule>::Register("setFrame", new setFrame);
+                Factory<TermParserFormatRule>::Register("setDof", new setDof);
+                Factory<TermParserFormatRule>::Register("setValue", new setValue);
+            }
+            
+            ParserFormatRule::ParserFormatRule(const string& file) {
+                initFactory();
 				tinyxml2::XMLDocument model;
 				model.LoadFile(file.c_str());
 				if (model.Error()) {
-					cerr << "[FAILED] Load model file: " << file << endl;
-					if(model.ErrorName())    cerr << model.ErrorName() << endl;
-					if(model.GetErrorStr1()) cerr << model.GetErrorStr1() << endl;
-					if(model.GetErrorStr2()) cerr << model.GetErrorStr2() << endl;
-					return;
+                    std::stringstream str;
+                    str << "[FAILED] Load format rule file: " << file << endl;
+                    if (model.ErrorName())    str << model.ErrorName() << endl;
+                    if (model.GetErrorStr1()) str << model.GetErrorStr1() << endl;
+                    if (model.GetErrorStr2()) str << model.GetErrorStr2() << endl;
+                    throw std::runtime_error(str.str().c_str());
+                    return;
 				}
 				tinyxml2::XMLElement* element;
 				//
 				element = model.FirstChildElement("format_description");
-				Term::parseXml( element, &context);
-				//
-				//Term::eval( &context);
+                TermParserFormatRule::parseXml(element, this);
+                //
+                checkKwList();
 			}
 
+            ParserFormatRule::~ParserFormatRule() {
+                //for (auto it = keywordrules.begin(); it != keywordrules.end(); ++it) {
+                //    if (it->second != nullptr)
+                //        delete it->second;
+                //}
+                keywordrules.clear();
+            }
 
 
+            void ParserFormatRule::addrequiredKeywords(std::string const& component, keywordcont const& setkw) {
+                m_meshcomp[getMeshCompfromString(component)] = setkw;
+                for (auto it = setkw.begin(); it != setkw.end(); ++it)
+                    keywordrules[*it] = nullptr;
+            }
+
+            ParserFormatRule::Map_Comp_String ParserFormatRule::m_mapFormatRule = ParserFormatRule::create_mapFormatRule();
+
+            MESHCOMP ParserFormatRule::getMeshCompfromString(const string& str) {
+                return m_mapFormatRule[str];
+            }
+
+            ParserFormatRule::Map_Comp_String ParserFormatRule::create_mapFormatRule() {
+                ParserFormatRule::Map_Comp_String m;
+                m["includeFile"] = MESHCOMP::include;
+                m["componentNode"] = MESHCOMP::componentNode;
+                m["componentElement1D"] = MESHCOMP::componentElement1D;
+                m["componentElement2D"] = MESHCOMP::componentElement2D;
+                m["componentElement3D"] = MESHCOMP::componentElement3D;
+                m["componentGNode"] = MESHCOMP::componentGNode;
+                m["componentGElement1D"] = MESHCOMP::componentGElement1D;
+                m["componentGElement2D"] = MESHCOMP::componentGElement2D;
+                m["componentGElement3D"] = MESHCOMP::componentGElement3D;
+                m["componentGGroup"] = MESHCOMP::componentGGroup;
+                m["componentFrame"] = MESHCOMP::componentFrame;
+                m["componentModelParameter"] = MESHCOMP::componentModelParameter;
+                return m;
+            }
+            
+            void ParserFormatRule::checkKwList() const {
+                // check if al required rules a re described
+                keywordcont keywordlist;
+                keywordlist.insert(m_meshcomp.at(MESHCOMP::include).begin(), m_meshcomp.at(MESHCOMP::include).end());
+                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentNode).begin(), m_meshcomp.at(MESHCOMP::componentNode).end());
+                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement1D).begin(), m_meshcomp.at(MESHCOMP::componentElement1D).end());
+                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement2D).begin(), m_meshcomp.at(MESHCOMP::componentElement2D).end());
+                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement3D).begin(), m_meshcomp.at(MESHCOMP::componentElement3D).end());
+
+                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGNode).begin(), m_meshcomp.at(MESHCOMP::componentGNode).end());
+                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGElement1D).begin(), m_meshcomp.at(MESHCOMP::componentGElement1D).end());
+                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGElement2D).begin(), m_meshcomp.at(MESHCOMP::componentGElement2D).end());
+                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGElement3D).begin(), m_meshcomp.at(MESHCOMP::componentGElement3D).end());
+                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGGroup).begin(), m_meshcomp.at(MESHCOMP::componentGGroup).end());
+                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentFrame).begin(), m_meshcomp.at(MESHCOMP::componentFrame).end());
+                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentModelParameter).begin(), m_meshcomp.at(MESHCOMP::componentModelParameter).end());
+                //
+                //check if rules exist for all keywords to parse
+                for (set<string>::const_iterator it = keywordlist.begin(); it != keywordlist.end(); ++it) {
+                    if (keywordrules.find(*it) == keywordrules.end()) {
+                        stringstream str;
+                        str << "[FAILED] Definition of parsing rules: " << endl;
+                        str << "Missing rules for Keyword: " << *it << endl;
+                        throw std::runtime_error(str.str().c_str());
+                        return;
+                    }
+                }
+            }
+
+            void ParserFormatRule::setKeywordrule(std::string const& Kw, rule * setrule) {
+                if (keywordrules.find(Kw) != keywordrules.end())
+                    keywordrules[Kw] = setrule;
+                else {
+                    std::stringstream str;
+                    str << "Keyword: " << Kw << "is not associated with a mesh component" << std::endl;
+                    throw std::runtime_error(str.str().c_str());
+                    return;
+                }
+
+            }
+
+            ParserFormatRule::keywordcont const& ParserFormatRule::getKeywordsComponents(MESHCOMP const& meshcomp) const {
+                return m_meshcomp.at(meshcomp);
+            }
 
 
-			bool formatInformation::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
-				m_format=element->Attribute("format");
-				Term::parseXml( element, p);
-				eval( p);
+            void ParserFormatRule::setActionType(ActionType action) {
+                m_actionType = action;
+                if (m_actionType == ActionType::UPDATE)
+                    m_option = OPTION::UPDATE_FILES;
+            }
+
+            ParserFormatRule::keywordcont const ParserFormatRule::getListKeywords() const {
+                ParserFormatRule::keywordcont const listKw = defineKwList();
+                return listKw;
+            }
+            
+            
+            
+            ParserFormatRule::keywordcont const ParserFormatRule::defineKwList() const{
+                // get keyword to parser regarding option
+                keywordcont m_keywordlist;
+                if (m_option == OPTION::EVAL) {
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::include).begin(), m_meshcomp.at(MESHCOMP::include).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentNode).begin(), m_meshcomp.at(MESHCOMP::componentNode).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement1D).begin(), m_meshcomp.at(MESHCOMP::componentElement1D).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement2D).begin(), m_meshcomp.at(MESHCOMP::componentElement2D).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement3D).begin(), m_meshcomp.at(MESHCOMP::componentElement3D).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentModelParameter).begin(), m_meshcomp.at(MESHCOMP::componentModelParameter).end());
+                }
+                else if (m_option == OPTION::UPDATE_FILES) {
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::include).begin(), m_meshcomp.at(MESHCOMP::include).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentNode).begin(), m_meshcomp.at(MESHCOMP::componentNode).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentModelParameter).begin(), m_meshcomp.at(MESHCOMP::componentModelParameter).end());
+                }
+                else if (m_option == OPTION::EVALSECOND) { 
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::include).begin(), m_meshcomp.at(MESHCOMP::include).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGNode).begin(), m_meshcomp.at(MESHCOMP::componentGNode).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGElement1D).begin(), m_meshcomp.at(MESHCOMP::componentGElement1D).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGElement2D).begin(), m_meshcomp.at(MESHCOMP::componentGElement2D).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGElement3D).begin(), m_meshcomp.at(MESHCOMP::componentGElement3D).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGGroup).begin(), m_meshcomp.at(MESHCOMP::componentGGroup).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentFrame).begin(), m_meshcomp.at(MESHCOMP::componentFrame).end());
+                    // remove kw already parse in mesh_only
+                    keywordcont tmp;
+                    set_difference(m_keywordlist.begin(), m_keywordlist.end(),
+                        m_meshcomp.at(MESHCOMP::componentNode).begin(), m_meshcomp.at(MESHCOMP::componentNode).end(), inserter(tmp, tmp.begin()));
+                    m_keywordlist.clear();
+                    m_keywordlist = tmp;
+                    tmp.clear();
+                    set_difference(m_keywordlist.begin(), m_keywordlist.end(),
+                        m_meshcomp.at(MESHCOMP::componentElement1D).begin(), m_meshcomp.at(MESHCOMP::componentElement1D).end(), inserter(tmp, tmp.begin()));
+                    m_keywordlist.clear();
+                    m_keywordlist = tmp;
+                    tmp.clear();
+                    set_difference(m_keywordlist.begin(), m_keywordlist.end(),
+                        m_meshcomp.at(MESHCOMP::componentElement2D).begin(), m_meshcomp.at(MESHCOMP::componentElement2D).end(), inserter(tmp, tmp.begin()));
+                    m_keywordlist.clear();
+                    m_keywordlist = tmp;
+                    tmp.clear();
+                    set_difference(m_keywordlist.begin(), m_keywordlist.end(),
+                        m_meshcomp.at(MESHCOMP::componentElement3D).begin(), m_meshcomp.at(MESHCOMP::componentElement3D).end(), inserter(tmp, tmp.begin()));
+                    m_keywordlist.clear();
+                    m_keywordlist = tmp;
+                    tmp.clear();
+                }
+                return m_keywordlist;
+            }
+
+            void ParserFormatRule::applyrules(ParserContext* p) const {
+                if (m_actionType == ActionType::UPDATE)
+                    keywordrules.at(p->getParsedKw())->evalUpdate(p);
+                else
+                    keywordrules.at(p->getParsedKw())->eval(p);
+            }
+            
+            
+            bool formatInformation::parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p) {
+                p->m_format.format = element->Attribute("format");
+                TermParserFormatRule::parseXml(element, p);
 				return false;
 			}
 
-			void formatInformation::eval( ParserContext* p) {
-				p->m_format.format = m_format;
-				Term::eval( p);
-			}
-
-			bool comment::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+            bool comment::parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p) {
                 std::vector<string> tmp;
                 parseNames(tmp, element);
                 for (auto it = tmp.begin(); it != tmp.end(); it++)
-                    m_comment.push_back(*it->c_str());
-                return true;
+                    p->m_format.commcar.push_back(*it->c_str());
+                return false;
 			}
 
-			void comment::eval( ParserContext* p) {
-				p->m_format.commcar = m_comment;
+
+            bool includeFile::parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p) {
+                parseNames(p->m_format.inckw, element);
+                p->addrequiredKeywords(element->Name(), p->m_format.inckw);
+                return false;
 			}
 
-			bool include::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
-				parseNames(m_include, element);
-				return true;
-			}
 
-			void include::eval( ParserContext* p) {
-				p->m_format.inckw = m_include;
-			}
-
-			bool separator::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
-				m_sep=element->GetText();
-				if (m_sep=="ws") {
-					m_sep =' ';
+            bool separator::parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p) {
+                p->m_format.separator = element->GetText();
+                if (p->m_format.separator == "ws") {
+                    p->m_format.separator = ' ';
 				}
-				return true;
+                return false;
 			}
 
-			void separator::eval( ParserContext* p) {
-				p->m_format.separator = m_sep;
-			}
-
-			bool meshComponent::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+            bool meshComponent::parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				element=element->FirstChildElement();
-				ParserContext::keywordcont  setkw;
+                ParserFormatRule::keywordcont  setkw;
 				while(element!=nullptr) {
 					string cur=element->Name();
 					if (cur!="elementOrdering") {
 						parseNames(setkw, element);
-						p->setKeywords( element->Name(), setkw);
+						p->addrequiredKeywords( element->Name(), setkw);
 						setkw.clear();
 					}
 					else {
-						Term* newterm = p->facTerm.Create( element->Name());
-						newterm->parseXml( element, p);
+                        TermParserFormatRule* newterm = p->facTermParserFormatRule.Create(element->Name());
+                        newterm->parseXml(element, p);
 					}
 					element = element->NextSiblingElement();
 				}
 				return false;
 			}
 
-			bool elementOrdering::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+            bool elementOrdering::parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				element=element->FirstChildElement();
 				while(element!=nullptr) {
 					vector<Id> order;
@@ -120,76 +376,84 @@ namespace piper {
 				return false;
 			}
 
-			bool rule::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+            bool rule::parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				if (element!=nullptr) {
-					ParserContext::Kw Kw=element->Attribute("keyword");
-					Term::parseXml( element, p); 
-					p->keywordrules[Kw]=this;
+                    ParserFormatRule::Kw Kw = element->Attribute("keyword");
+                    TermParserFormatRule::parseXml(element, p);
+                    p->setKeywordrule(Kw, this);
 				}
 				return false;
 			}
 
 			void rule::eval( ParserContext* p) {
 				p->contextReset();
-				p->vsourceId.insert( p->getCurKw());
-				Term::eval( p);
+				p->vsourceId.insert( p->getParsedKw());
+                TermParserFormatRule::eval(p);
 			}
 
-			bool Condition::getConditionValue( ParserContext* p) {
+            void rule::evalUpdate(ParserContext* p) {
+                p->contextReset();
+                p->vsourceId.insert(p->getParsedKw());
+                TermParserFormatRule::evalUpdate(p);
+            }
+            
+            bool Condition::getConditionValue(ParserContext* p) {
 				eval( p);
 				return p->resultcondition;
 			}
 
-			TermWithCondition::TermWithCondition(): condition(nullptr), body(nullptr)  {}
+			TermWithCondition::TermWithCondition(): condition(nullptr), body(nullptr)  {
+            }
 
 			TermWithCondition::~TermWithCondition() {
-				if (condition!=nullptr) {
-					condition->clear();
-					delete condition;
-				}
-				if (body!=nullptr) {
-					body->clear();
-					delete body;
-				}
+				//if (condition!=nullptr) {
+				//	delete condition;
+				//}
+				//if (body!=nullptr) {
+				//	delete body;
+				//}
 			}
 
-			bool TermWithCondition::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+            bool TermWithCondition::parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				if (element!=nullptr) {
 					element=element->FirstChildElement("condition");
 					if(element==nullptr) {
-						cerr << "[FAILED] Definition of parsing rules: " << endl;
-						cerr<< "missing condition in a conditional action" << endl;
+                        std::stringstream str;
+                        str << "[FAILED] Definition of parsing rules: " << endl;
+                        str << "missing condition in a conditional action" << endl;
+                        throw std::runtime_error(str.str().c_str());
 						return false;
 					}
 					condition = new Condition();
 					condition->parseXml( element, p);
 					element=element->NextSiblingElement("body");
 					if(element==nullptr) {
-						cerr << "[FAILED] Definition of parsing rules: " << endl;
-						cerr<< "missing body in a conditional action" << endl;
-						return false;
+                        std::stringstream str;
+                        str << "[FAILED] Definition of parsing rules: " << endl;
+                        str << "missing body in a conditional action" << endl;
+                        throw std::runtime_error(str.str().c_str());
+                        return false;
 					}
-					body = p->facTerm.Create( element->Name());
+                    body = facTermParserFormatRule.Create(element->Name());
 					body->parseXml( element, p);
 				}
-				else return false;
+				return true;
 			}
 
 
-			notfind::notfind(): pos("start") {
-				Condition();
-			}
 
-			bool notfind::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+            notfind::notfind() : Condition(), pos("start") {}
+
+			bool notfind::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_val = element->Attribute("value");
 				if (element->Attribute("pos"))
 					pos= element->Attribute("pos");
-				Term::parseXml( element, p);
+				TermParserFormatRule::parseXml( element, p);
 				return true;
 			}
 
 			void notfind::eval( ParserContext* p) {
-				Term::eval( p);
+				TermParserFormatRule::eval( p);
 				if (pos=="start") {
                     p->strconditiontest.erase(remove_if(p->strconditiontest.begin(), p->strconditiontest.end(), ::isspace), p->strconditiontest.end());
                     if (p->strconditiontest.substr(0, m_val.size()) != m_val)
@@ -205,20 +469,18 @@ namespace piper {
 				}
 			}
 
-			bool find::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool find::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_val = element->Attribute("value");
 				if (element->Attribute("pos"))
 					pos= element->Attribute("pos");
-				Term::parseXml( element, p);
+				TermParserFormatRule::parseXml( element, p);
 				return true;
 			}
 
-			find::find(): pos("start") {
-				Condition();
-			}
+            find::find() : Condition(), pos("start") {}
 
 			void find::eval( ParserContext* p) {
-				Term::eval( p);
+				TermParserFormatRule::eval( p);
                 if (pos == "start") {
                     p->strconditiontest.erase(std::remove_if(p->strconditiontest.begin(), p->strconditiontest.end(), ::isspace), p->strconditiontest.end());
                     if (p->strconditiontest.substr(0, m_val.size()) != m_val)
@@ -234,14 +496,14 @@ namespace piper {
 				}
 			}
 
-			bool equal::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool equal::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_val = element->Attribute("value");
-				Term::parseXml( element, p);
+				TermParserFormatRule::parseXml( element, p);
 				return true;
 			}
 
 			void equal::eval( ParserContext* p) {
-				Term::eval( p);		
+				TermParserFormatRule::eval( p);		
                 if (p->strconditiontest == m_val)
 					p->resultcondition = true;
 				else
@@ -254,12 +516,25 @@ namespace piper {
 					body->eval( p);
 			}
 
-			void doIf::eval( ParserContext* p) {
+            
+            void doIf::eval(ParserContext* p) {
 				if(condition->getConditionValue( p)) 
 					body->eval( p);
 			}
 
-			bool forEach::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+
+            void doWhile::evalUpdate(ParserContext* p) {
+                while (condition->getConditionValue(p))
+                    body->evalUpdate(p);
+            }
+
+
+            void doIf::evalUpdate(ParserContext* p) {
+                if (condition->getConditionValue(p))
+                    body->evalUpdate(p);
+            }
+
+            bool forEach::parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				if (element!=nullptr) {
 					m_varfor = element->FirstChildElement("variable")->Attribute("name");
 					m_variter = element->FirstChildElement("variableAssign")->Attribute("name");
@@ -269,7 +544,7 @@ namespace piper {
 						cerr<< "missing body in a conditional action" << endl;
 						return false;
 					}
-					body = p->facTerm.Create( element->Name());
+                    body = facTermParserFormatRule.Create(element->Name());
 					body->parseXml( element, p);
 				}
 				return true;
@@ -277,10 +552,9 @@ namespace piper {
 
 
 			forEach::~forEach() {
-				if (body!=nullptr) {
-					body->clear();
-					delete body;
-				}
+				//if (body!=nullptr) {
+				//	delete body;
+				//}
 			}
 
 
@@ -295,50 +569,54 @@ namespace piper {
 				}
 			}				
 
+            void forEach::evalUpdate(ParserContext* p) {
+                vector<string> loc = p->localvar.getVar(m_varfor).back()->get<string>();
+                for (size_t n = 0; n<loc.size(); n++) {
+                    Var<string>* curvar = new Var<string>(Type::C);
+                    curvar->setValue(loc[n]);
+                    p->localvar.setVar(m_variter, curvar);
+                    body->evalUpdate(p);
+                    p->localvar.delVar(m_variter);
+                }
+            }
 
-			bool nextLine::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool nextLine::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				return true;
 			}
 
 			void nextLine::eval( ParserContext* p) {
-				if (p->isUpdating()) {
-					if ((p->updatecontext.updatelinekw.size()==0) ||
-						(p->updatecontext.updatelinekw.rbegin()->compare(p->curline)) ||
-						(*(p->updatecontext.isupdateline.rbegin()) == false)) {
-						p->updatecontext.updatelinekw.push_back( p->curline);
-						p->updatecontext.isupdateline.push_back( false);
-					}
-				}
-                p->nextlineSkip();
+                p->getFileRessourceParse().nextLine();
 			}
 
+            void nextLine::evalUpdate(ParserContext* p) {
+                evalUpdateSpecial(p);
+            }
 
+            void nextLine::evalUpdateSpecial(ParserContext* p) {
+                if ((p->updatecontext.updatelinekw.size() == 0) ||
+                    (p->updatecontext.updatelinekw.rbegin()->compare(p->getFileRessourceParse().getCurLine())) ||
+                    (*(p->updatecontext.isupdateline.rbegin()) == false)) {
+                    p->updatecontext.updatelinekw.push_back(p->getFileRessourceParse().getCurLine());
+                    p->updatecontext.isupdateline.push_back(false);
+                }
+                while (p->getFileRessourceParse().nextLineNoSkipComment()) {
+                        std::string curline = p->getFileRessourceParse().getCurLine();
+                        curline.erase(curline.find_last_not_of(" \r\t") + 1);
+                        p->updatecontext.updatelinekw.push_back(curline);
+                        p->updatecontext.isupdateline.push_back(false);
+                }
+            }
 
-			bool curLine::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool curLine::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				return true;
 			}
 
 			void curLine::eval( ParserContext* p) {
-                p->strconditiontest = p->curline;
+                p->strconditiontest = p->getFileRessourceParse().getCurLine();
 			}
 
             void parseRule::eval(ParserContext* p) {
-                Term::eval(p);
-                if (p->isUpdating()) {
-                    if ((p->updatecontext.updatelinekw.size()>0) && (*(p->updatecontext.updatelinekw.rbegin()) != p->curline)) {
-                        p->updatecontext.updatelinekw.push_back(p->curline);
-                        p->updatecontext.isupdateline.push_back(true);
-                        p->updatecontext.count++;
-                    }
-                    else if (p->updatecontext.updatelinekw.size() == 0) {
-                        p->updatecontext.updatelinekw.push_back(p->curline);
-                        p->updatecontext.isupdateline.push_back(true);
-                        p->updatecontext.count++;
-                    }
-                    for (auto it = m_paramparse.begin(); it != m_paramparse.end(); ++it)
-                        p->updatecontext.map_count_var[p->updatecontext.count].insert(it->first);
-                }
-
+                TermParserFormatRule::eval(p);
                 try {
                     // catch values in lines
                     varCont var;
@@ -364,7 +642,7 @@ namespace piper {
                         }
                     }
                     if (!parsevar)
-                        catchValues(p->curline, var, m_paramparse, m_catchparam);
+                        catchValues(p->getFileRessourceParse().getCurLine(), var, m_paramparse, m_catchparam);
                     else
                         catchValues(p->strconditiontest, var, m_paramparse, m_catchparam);
                     // manage default value
@@ -403,8 +681,7 @@ namespace piper {
                             }
                         }
                         //set var in local var
-                        if (p->isUpdating())
-                            it->second->setParam(m_paramparse[it->first]);
+                        it->second->setParam(m_paramparse[it->first]); //Too bad, only required for updating
                         p->localvar.setVar(it->first, it->second);
                     }
 
@@ -412,17 +689,35 @@ namespace piper {
                 catch (std::exception e) {
                     std::stringstream str;
                     str << e.what() << endl;
-                    boost::filesystem::path curfilePath(p->getCurrentfile());
-                    str << "file :" << curfilePath.filename() << " at line number " << p->getCountLine() << endl;
+                    boost::filesystem::path curfilePath(p->getFileRessourceParse().getFilename());
+                    str << "file :" << curfilePath.filename() << " at line number " << p->getFileRessourceParse().getCounterLine() << endl;
                     throw std::runtime_error(str.str().c_str());
                     return;
                 }
             }
 
+            void parseRule::evalUpdate(ParserContext* p) {
+                evalUpdateSpecial(p);
+            }
 
+            void parseRule::evalUpdateSpecial(ParserContext* p) {
+                if ((p->updatecontext.updatelinekw.size() > 0) && (*(p->updatecontext.updatelinekw.rbegin()) != p->getFileRessourceParse().getCurLine())) {
+                    p->updatecontext.updatelinekw.push_back(p->getFileRessourceParse().getCurLine());
+                    p->updatecontext.isupdateline.push_back(true);
+                    p->updatecontext.count++;
+                }
+                else if (p->updatecontext.updatelinekw.size() == 0) {
+                    p->updatecontext.updatelinekw.push_back(p->getFileRessourceParse().getCurLine());
+                    p->updatecontext.isupdateline.push_back(true);
+                    p->updatecontext.count++;
+                }
+                for (auto it = m_paramparse.begin(); it != m_paramparse.end(); ++it)
+                    p->updatecontext.map_count_var[p->updatecontext.count].insert(it->first);
+                eval(p);
+            }
 
-            bool parseRule::parseXml(tinyxml2::XMLElement* element, ParserContext* p) {
-                Term::parseXml(element, p);
+            bool parseRule::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
+                TermParserFormatRule::parseXml(element, p);
                 if (element->FirstChildElement("variable"))
                     parsevar = true;
                 else parsevar = false;
@@ -506,14 +801,14 @@ namespace piper {
             }
 
 
-			bool variableAssign::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool variableAssign::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				return true;
 			}
 
 			void variableAssign::eval( ParserContext* p) {}
 
 
-			bool variable::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool variable::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_var = element->Attribute("name");
 				return true;
 			}
@@ -525,7 +820,7 @@ namespace piper {
 			}
 
 
-			bool generateId::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool generateId::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_start=element->FirstChildElement("start")->FirstChildElement("variable")->Attribute("name");
 				m_end=element->FirstChildElement("end")->FirstChildElement("variable")->Attribute("name");
 				m_var=element->FirstChildElement("variableAssign")->Attribute("name");
@@ -544,7 +839,7 @@ namespace piper {
 				p->localvar.setVar( m_var, curvar);
 			}
 
-			bool append::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool append::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_value=element->Attribute("value");
 				m_var=element->FirstChildElement("variable")->Attribute("name");
 				if (element->FirstChildElement("variableAssign"))
@@ -561,7 +856,7 @@ namespace piper {
 				p->localvar.setVar( m_varassign, curvar);
 			}
 
-			bool clearVar::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool clearVar::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				element=element->FirstChildElement("variable");
 				while(element!=nullptr) {
 					string curvar = element->Attribute("name");
@@ -578,7 +873,7 @@ namespace piper {
 			}
 
 
-			bool assign::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool assign::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				if (element->FirstChildElement("variable"))
 					m_var=element->FirstChildElement("variable")->Attribute("name");
 				else
@@ -604,16 +899,20 @@ namespace piper {
 
 			void object::eval( ParserContext* p) {
 				p->curobjtype = m_type;
-				Term::eval( p);
+				TermParserFormatRule::eval( p);
 			}
 
-			bool object::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
-				p->curobjtype = m_type;
-				Term::parseXml( element, p); 
+            void object::evalUpdate(ParserContext* p) {
+                p->curobjtype = m_type;
+                TermParserFormatRule::evalUpdate(p);
+            }
+            
+            bool object::parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p) {
+				TermParserFormatRule::parseXml( element, p); 
 				return true;
 			}
 
-			bool objectGroup::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool objectGroup::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				string contentype = element->Attribute("type");
 				if (contentype=="Node")
 					m_type = "GroupNode";
@@ -632,7 +931,7 @@ namespace piper {
 			}
 
 
-			bool Method::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool Method::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_methodname = element->Name();
 				if (element->FirstChildElement("variable")) {
 					m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
@@ -647,48 +946,60 @@ namespace piper {
 
 
 
-			void Method::eval( ParserContext* p) {
-				p->methodcontext.clear();
-				if (p->isParsing()) {
-					p->methodcontext.method_name = m_methodname;
-					p->methodcontext.method_input = m_input;
-					p->methodcontext.input_type = m_inputType;
-					applyObjectMethod( p);
-				}
-				else if ((p->isUpdating()) && ((p->curobjtype=="Node")||(p->curobjtype=="Parameter"))) {
-					p->methodcontext.clear();
-					p->methodcontext.method_name = m_methodname;
-					p->methodcontext.method_input =  m_input;
-					p->methodcontext.input_type = m_inputType;
-					applyUpdateObjectMethod( p);
-					p->methodcontext.clear();
-				}
-				p->vsourceId.clear();
-			}
+            void Method::eval(ParserContext* p) {
+                p->methodcontext.clear();
+                p->methodcontext.method_name = m_methodname;
+                p->methodcontext.method_input = m_input;
+                p->methodcontext.input_type = m_inputType;
+                p->applyObjectMethod();
+                p->vsourceId.clear();
+            }
 
+            void Method::evalUpdate(ParserContext* p) {
+                evalUpdateSpecial(p);
+            }
 
+            void Method::evalUpdateSpecial(ParserContext* p) {
+                p->methodcontext.clear();
+                if ((p->curobjtype == "Node") || (p->curobjtype == "Parameter")) {
+                    p->methodcontext.clear();
+                    p->methodcontext.method_name = m_methodname;
+                    p->methodcontext.method_input = m_input;
+                    p->methodcontext.input_type = m_inputType;
+                    p->applyUpdateObjectMethod();
+                    p->methodcontext.clear();
+                }
+                p->vsourceId.clear();
+            }
             
             void setFile::eval(ParserContext* p) {
 				vector<VarBase*> loc = p->localvar.getVar( m_input[0]);
 				for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv)
-					p->getIncfiles().push_back( (*itv)->get<string>(0));
-				if (p->isUpdating()) {
-					copyline( *(p->outstream), p->updatecontext.updatelinekw);
-					p->updatecontext.reset();
-				}
+                    p->addIncFiles((*itv)->get<string>(0));
 			}
 
+            void setFile::evalUpdate(ParserContext* p) {
+                eval(p);
+                evalUpdateSpecial(p);
+            }
+
+            void setFile::evalUpdateSpecial(ParserContext* p) {
+                for (auto it = p->updatecontext.updatelinekw.begin(); it != p->updatecontext.updatelinekw.end(); ++it)
+                    p->getFileRessourceUpdate().write(*it);
+                p->updatecontext.reset();
+            }
+            
             void setId::eval(ParserContext* p) {
-                Term::eval(p);
+                TermParserFormatRule::eval(p);
                 Method::eval(p);
             }
             
-            bool setId::parseXml(tinyxml2::XMLElement* element, ParserContext* p) {
+            bool setId::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
 				m_inputType.push_back( methodContext::MethodInputType::Parsed);
                 if (element->FirstChildElement("sourceId")) {
-                    Term* newterm = p->facTerm.Create("sourceId");
+                    TermParserFormatRule* newterm = facTermParserFormatRule.Create("sourceId");
                     newterm->parseXml(element->FirstChildElement("sourceId"), p);
                     addTerm(newterm);
                 }
@@ -696,12 +1007,12 @@ namespace piper {
 			}
 
 				
-			bool addInGroup::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool addInGroup::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
 				m_inputType.push_back( methodContext::MethodInputType::Parsed);
 				if (element->FirstChildElement("sourceId")) {
-					Term* newterm = p->facTerm.Create("sourceId");
+                    TermParserFormatRule* newterm = facTermParserFormatRule.Create("sourceId");
 					newterm->parseXml( element->FirstChildElement("sourceId"), p);
 					addTerm( newterm);
 				}
@@ -709,11 +1020,11 @@ namespace piper {
 			}
 
 			void addInGroup::eval( ParserContext* p) {
-				Term::eval( p);
+				TermParserFormatRule::eval( p);
 				Method::eval(p);
 			}
 
-			bool sourceId::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool sourceId::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				parseNames( m_source, element);
 				return true;
 			}
@@ -722,7 +1033,7 @@ namespace piper {
 				p->vsourceId = m_source;
 			}
 
-			bool setOrigin::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool setOrigin::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
 				m_inputType.push_back( methodContext::MethodInputType::Parsed);
@@ -731,7 +1042,7 @@ namespace piper {
 				return true;
 			}
 
-			bool setFirstAxis::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool setFirstAxis::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
 				m_inputType.push_back( methodContext::MethodInputType::Parsed);
@@ -740,7 +1051,7 @@ namespace piper {
 				return true;
 			}
 
-			bool setPlane::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool setPlane::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
 				m_inputType.push_back( methodContext::MethodInputType::Parsed);
@@ -749,14 +1060,14 @@ namespace piper {
 				return true;
 			}
 
-			bool setDof::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool setDof::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->GetText());
 				m_inputType.push_back( methodContext::MethodInputType::User);
 				return true;
 			}
 			
-			bool setValue::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool setValue::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				m_methodname = element->Name();
 				if (element->FirstChildElement("value")->FirstChildElement("variable")) {
 					m_input.push_back( element->FirstChildElement("value")->FirstChildElement("variable")->Attribute("name"));

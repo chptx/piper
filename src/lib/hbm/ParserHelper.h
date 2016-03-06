@@ -32,8 +32,28 @@ namespace piper {
 	namespace hbm {
 		class Metadata;
 		namespace parser {
+            class ParserContext;
+            template <class T> class Prototype
+            {
+            public:
+                virtual ~Prototype(){}
+                virtual std::unique_ptr<T> Clone() const = 0;
+            };
 
-            // enum of type for parser variable
+
+            //small factory for Term
+            template<typename T>
+            class Factory {
+            public:
+                static std::map<std::string, std::unique_ptr<T>> m_map;
+                static void clear();
+            public:
+                //associate key<=> prototype
+                static void Register(const std::string& key, std::unique_ptr<T> obj);
+                //create instance
+                std::unique_ptr<T> Create(const std::string& key) const;
+            };
+
             enum Type{ UNDEF, UIpos, UI, F, C };
 
             /// struct to store parse parameter for a variable
@@ -153,19 +173,6 @@ namespace piper {
 
 
 
-			/// enum of piper component type
-			enum MESHCOMP{
-				UNDEFINED, componentNode, componentElement1D, componentElement2D, componentElement3D,
-				componentGNode, componentGElement1D, componentGElement2D, componentGElement3D, componentGGroup,
-				componentFrame, componentJoint, componentModelParameter
-			};
-
-
-
-
-
-
-
 			template< typename T>
 			T* searchId(FEModel* fem, const std::set<std::string>& key, const IdKey& id) {
 				for (std::set<std::string>::const_iterator it = key.begin(); it != key.end(); ++it) {
@@ -175,58 +182,6 @@ namespace piper {
 				}
 				return nullptr;
 			}
-
-			template <class T> class Prototype
-			{
-			public:
-				virtual ~Prototype(){}
-				virtual T* Clone() const = 0;
-			};
-
-
-			//small factory for Term
-			template<typename T>
-			class Factory {
-			public:
-				static std::map<std::string, T*> m_map;
-				static void clear();
-			public:
-				//associate key<=> prototype
-				static void Register(const std::string& key, T* obj);
-				//create instance
-				T* Create(const std::string& key) const;
-			};
-
-
-			class ParserContext;
-			class Term : public Prototype<Term> {
-			public:
-				Term() {}
-				virtual void addTerm(Term* t);
-				virtual bool parseXml(tinyxml2::XMLElement* element, ParserContext* p);
-				virtual Term* Clone() const { return new Term(*this); }
-				virtual void eval(ParserContext* p);
-                virtual void evalSecond(ParserContext* p);
-				virtual void clear();
-			protected:
-				std::vector<Term*> children;
-			};
-
-			class TermDescription : public Prototype<TermDescription> {
-			public:
-				TermDescription() {}
-				virtual void addTerm(TermDescription* t);
-				virtual bool parseXml(tinyxml2::XMLElement* element);
-				virtual TermDescription* Clone() const { return new TermDescription(*this); }
-				virtual void fillmetadata(FEModel* femodel, Metadata& metadata);
-				virtual void clear();
-			protected:
-				std::string name;
-				Factory<TermDescription> facTermDescription;
-				std::vector<TermDescription*> children;
-			};
-
-
 
 			class vectorVar {
 
@@ -281,19 +236,12 @@ namespace piper {
 
             void catchValues(std::string& ss, varCont& var, paramParseCont const& paramparse, catchParamCont const& catchparam);
 
-            void applyUpdateObjectMethod(ParserContext* p);
 
             void updateValueCoord(std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
 
 			void updateValueinLineFixeFormat(std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
 
 			void updateValueinLineSeparatorFormat(std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
-
-			void applyObjectMethod(ParserContext* p);
-
-            void applyObjectMethodSecond(ParserContext* p);
-
-            void restoreContext(MethodData& methodata, ParserContext* p);
 
 			template<typename T>
 			static bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);

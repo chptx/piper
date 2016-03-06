@@ -32,334 +32,6 @@
 namespace piper {
 	namespace hbm {
 
-        inline std::istream& safeGetline(std::istream& is, std::string& t)
-        {
-            t.clear();
-
-            // The characters in the stream are read one-by-one using a std::streambuf.
-            // That is faster than reading them one-by-one using the std::istream.
-            // Code that uses streambuf this way must be guarded by a sentry object.
-            // The sentry object performs various tasks,
-            // such as thread synchronization and updating the stream state.
-
-            std::istream::sentry se(is, true);
-            std::streambuf* sb = is.rdbuf();
-
-            for (;;) {
-                int c = sb->sbumpc();
-                switch (c) {
-                case '\n':
-                    return is;
-                case '\r':
-                    if (sb->sgetc() == '\n')
-                        sb->sbumpc();
-                    return is;
-                case EOF:
-                    // Also handle the case when the last line has no line ending
-                    if (t.empty())
-                        is.setstate(std::ios::eofbit);
-                    return is;
-                default:
-                    t += (char)c;
-                }
-            }
-        }
-
-        inline std::istream& safeGetline(std::istream& is, std::string& t, std::vector<int>const& comment, unsigned int& count, bool& iscomment)
-        {
-            t.clear();
-
-            // The characters in the stream are read one-by-one using a std::streambuf.
-            // That is faster than reading them one-by-one using the std::istream.
-            // Code that uses streambuf this way must be guarded by a sentry object.
-            // The sentry object performs various tasks,
-            // such as thread synchronization and updating the stream state.
-
-            std::istream::sentry se(is, true);
-            std::streambuf* sb = is.rdbuf();
-            count++;
-            int c = sb->sbumpc();
-            // first caractere is a comment
-            iscomment = false;
-            if (std::find(comment.begin(), comment.end(), c) != comment.end())
-                iscomment = true;
-            else
-                t += (char)c;
-        
-            if (c == '\n' || c == '\r') {
-                return is;
-            }
-            else if (c == EOF) {
-                is.setstate(std::ios::eofbit);
-                return is;
-            }
-
-            for (;;) {
-                int c = sb->sbumpc();
-
-                switch (c) {
-                case '\n':
-                    return is;
-                case '\r':
-                    if (sb->sgetc() == '\n')
-                        sb->sbumpc();
-                    return is;
-                case EOF:
-                    // Also handle the case when the last line has no line ending
-                    if (t.empty())
-                        is.setstate(std::ios::eofbit);
-                    return is;
-                default:
-                    if (!iscomment)
-                        t += (char)c;
-                }
-            }
-        }
-
-        inline std::istream& safeGetlineNoSkipcomment(std::istream& is, std::string& t, std::vector<int>const& comment, unsigned int& count, bool& iscomment)
-        {
-            t.clear();
-
-            // The characters in the stream are read one-by-one using a std::streambuf.
-            // That is faster than reading them one-by-one using the std::istream.
-            // Code that uses streambuf this way must be guarded by a sentry object.
-            // The sentry object performs various tasks,
-            // such as thread synchronization and updating the stream state.
-
-            std::istream::sentry se(is, true);
-            std::streambuf* sb = is.rdbuf();
-            count++;
-
-            int c = sb->sbumpc();
-            iscomment = false;
-            // first caractere is a comment
-            if (std::find(comment.begin(), comment.end(), c) != comment.end())
-                iscomment = true;
-            t += (char)c;
-
-            if (c == '\n' || c == '\r') {
-                return is;
-            }
-            else if (c == EOF) {
-                is.setstate(std::ios::eofbit);
-                return is;
-            }
-
-            for (;;) {
-                int c = sb->sbumpc();
-
-
-                switch (c) {
-                case '\n':
-                    return is;
-                case '\r':
-                    if (sb->sgetc() == '\n')
-                        sb->sbumpc();
-                    return is;
-                case EOF:
-                    // Also handle the case when the last line has no line ending
-                    if (t.empty())
-                        is.setstate(std::ios::eofbit);
-                    return is;
-                default:
-                    t += (char)c;
-                }
-            }
-        }
-
-        inline std::istream& safeGetlineNoSkipcomment(std::istream& is, std::string& t, std::vector<int>const& comment, bool& iscomment)
-        {
-            unsigned int count = 0;
-            return safeGetlineNoSkipcomment(is, t, comment, count, iscomment);
-        }
-
-        inline std::istream& safeGetlineAndKeywordsNoSkip(std::istream& is, std::string& t, std::vector<int>const& comment, unsigned int& count, bool& iscomment, std::string& kw)
-        {
-            t.clear();
-            kw.clear();
-            // The characters in the stream are read one-by-one using a std::streambuf.
-            // That is faster than reading them one-by-one using the std::istream.
-            // Code that uses streambuf this way must be guarded by a sentry object.
-            // The sentry object performs various tasks,
-            // such as thread synchronization and updating the stream state.
-
-            std::istream::sentry se(is, true);
-            std::streambuf* sb = is.rdbuf();
-            count++;
-
-
-            int c = sb->sbumpc();
-            bool firstwordend = false;
-            iscomment = false;
-            // first caractere is a comment
-            if (std::find(comment.begin(), comment.end(), c) != comment.end()) {
-                iscomment = true;
-                firstwordend = true;
-                t += (char)c;
-            }
-            else {
-                t += (char)c;
-                kw += (char)c;
-            }
-
-            if (c == '\n' || c == '\r') {
-                return is;
-            }
-            else if (c == EOF) {
-                is.setstate(std::ios::eofbit);
-                return is;
-            }
-
-
-            for (;;) {
-                int c = sb->sbumpc();
-
-
-                if (!firstwordend) {
-                    if (c == ' ' || c == '\t')
-                        firstwordend = true;
-                }
-
-                switch (c) {
-
-                case '\n':
-                    return is;
-                case '\r':
-                    if (sb->sgetc() == '\n')
-                        sb->sbumpc();
-                    return is;
-                case EOF:
-                    // Also handle the case when the last line has no line ending
-                    if (t.empty())
-                        is.setstate(std::ios::eofbit);
-                    return is;
-                default:
-                        t += (char)c;
-                    if (!firstwordend)
-                        kw += (char)c;
-
-                }
-            }
-        }
-
-        inline std::istream& safeGetlineAndKeywords(std::istream& is, std::string& t, std::vector<int>const& comment, unsigned int& count, bool& iscomment, std::string& kw)
-        {
-            t.clear();
-            kw.clear();
-            // The characters in the stream are read one-by-one using a std::streambuf.
-            // That is faster than reading them one-by-one using the std::istream.
-            // Code that uses streambuf this way must be guarded by a sentry object.
-            // The sentry object performs various tasks,
-            // such as thread synchronization and updating the stream state.
-
-            std::istream::sentry se(is, true);
-            std::streambuf* sb = is.rdbuf();
-            count++;
-
-
-            int c = sb->sbumpc();
-            bool firstwordend = false;
-            iscomment = false;
-            // first caractere is a comment
-            if (std::find(comment.begin(), comment.end(), c) != comment.end()) {
-                iscomment = true;
-                firstwordend = true;
-                t += (char)c;
-            }
-            else {
-                t += (char)c;
-                kw += (char)c;
-            }
-
-            if (c == '\n' || c == '\r') {
-                return is;
-            }
-            else if (c == EOF) {
-                is.setstate(std::ios::eofbit);
-                return is;
-            }
-
-
-            for (;;) {
-                int c = sb->sbumpc();
-
-
-                if (!firstwordend) {
-                    if (c == ' ' || c == '\t')
-                        firstwordend = true;
-                }
-
-                switch (c) {
-                    
-                case '\n':
-                    return is;
-                case '\r':
-                    if (sb->sgetc() == '\n')
-                        sb->sbumpc();
-                    return is;
-                case EOF:
-                    // Also handle the case when the last line has no line ending
-                    if (t.empty())
-                        is.setstate(std::ios::eofbit);
-                    return is;
-                default:
-                    if (!iscomment)
-                        t += (char)c;
-                    if (!firstwordend)
-                        kw += (char)c;
-
-                }
-            }
-        }
-
-        inline std::istream& safeGetlineAndKeywords(std::istream& is, std::string& t, std::vector<int>const& comment, unsigned int& count, std::string& kw)
-        {
-            t.clear();
-            kw.clear();
-            // The characters in the stream are read one-by-one using a std::streambuf.
-            // That is faster than reading them one-by-one using the std::istream.
-            // Code that uses streambuf this way must be guarded by a sentry object.
-            // The sentry object performs various tasks,
-            // such as thread synchronization and updating the stream state.
-
-            std::istream::sentry se(is, true);
-            std::streambuf* sb = is.rdbuf();
-            count++;
-
-
-            bool firstwordend = false;
-
-            for (;;) {
-                int c = sb->sbumpc();
-
-                if (!firstwordend) {
-                    if (c == ' ' || c == '\t')
-                        firstwordend = true;
-                }
-
-                switch (c) {
-
-                case '\n':
-                    return is;
-                case '\r':
-                    if (sb->sgetc() == '\n')
-                        sb->sbumpc();
-                    return is;
-                case EOF:
-                    // Also handle the case when the last line has no line ending
-                    if (t.empty())
-                        is.setstate(std::ios::eofbit);
-                    return is;
-                default:
-                    t += (char)c;
-                    if (!firstwordend)
-                        kw += (char)c;
-
-                }
-            }
-        }
-
-
         /** Brief returns a string of the absolute path of the file pointed by the parameter path. This is done by adding the prefix path pointed by the parameter originpath.
         * In case the parameter path is already absolute, it is returned as is.
         */
@@ -376,40 +48,38 @@ namespace piper {
 		std::vector<std::string> split(const std::string &s, char delim);
 		bool dirExists(const char *path);
 		bool fileExists(const char *file);
-		//inline bool isComment(const std::string &line, const std::string& comment) {
-		//	return (line[0] == comment[0]);
-		//};
+		inline bool isComment(const std::string &line, const std::string& comment) {
+			return (line[0] == comment[0]);
+		};
 
-		//inline bool isComment(const std::string &line, const std::vector<std::string>& comment) {
-		//	return (std::find(comment.begin(), comment.end(), line.substr(0, 1)) != comment.end());
-		//};
+		inline bool isComment(const std::string &line, const std::vector<std::string>& comment) {
+			return (std::find(comment.begin(), comment.end(), line.substr(0, 1)) != comment.end());
+		};
 
-		//inline bool getline_skipcomments(std::ifstream &file, std::string &line, std::string& comment, unsigned int& count)
-		//{
-  //          while (safeGetline(file, line)) {
-		//		count++;
-		//		if (!isComment(line, comment)) {
-		//			line.erase(line.find_last_not_of(" \r\t") + 1);
-		//			return true;
-		//		}
-		//	}
-		//	return false;
-		//};
-		//inline bool getline_skipcomments(std::ifstream &file, std::string &line, std::vector<std::string>& comment, unsigned int& count) {
-  //          while (!safeGetline(file, line).eof()) {
-		//		count++;
-		//		if (!isComment(line, comment)) {
-		//			line.erase(line.find_last_not_of(" \r\t") + 1);
-		//			return true;
-		//		}
-		//	}
-		//	return false;
-		//};
+		inline bool getline_skipcomments(std::ifstream &file, std::string &line, std::string& comment, unsigned int& count)
+		{
+			while (std::getline(file, line)) {
+				count++;
+				if (!isComment(line, comment)) {
+					line.erase(line.find_last_not_of(" \r\t") + 1);
+					return true;
+				}
+			}
+			return false;
+		};
+		inline bool getline_skipcomments(std::ifstream &file, std::string &line, std::vector<std::string>& comment, unsigned int& count) {
+			while (!std::getline(file, line).eof()) {
+				count++;
+				if (!isComment(line, comment)) {
+					line.erase(line.find_last_not_of(" \r\t") + 1);
+					return true;
+				}
+			}
+			return false;
+		};
 
-		void copyline(std::ofstream &outfile, std::vector<std::string> &line);
-		void copyline(std::ofstream &outfile, std::string &line);
-		//void copyline_comments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
-		//void copyline_onlycomments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
+		void copyline_comments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
+		void copyline_onlycomments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
 
 		// **********************************************************
 		// fixed width cout
@@ -459,6 +129,8 @@ namespace piper {
          * @return the effective number of iteration of the fixed-point algorithm.
          */
         unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsigned int maxIterations=1000);
+
+
 
 	}
 }

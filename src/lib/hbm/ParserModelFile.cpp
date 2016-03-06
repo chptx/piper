@@ -13,45 +13,43 @@ namespace piper {
 	namespace hbm {
 		namespace parser {
 
-			ParserModelFile::ParserModelFile(string const& formatrulesFile) {
-				m_formatrules = ParserFormatRule(formatrulesFile, m_context);
-			}
+            ParserModelFile::ParserModelFile(string const& formatrulesFile)
+                : m_context(formatrulesFile) {}
 
-			ParserModelFile::ParserModelFile(string const& formatrulesFile, string const& modelrulesFile) {
-				m_formatrules = ParserFormatRule( formatrulesFile, m_context);
-				m_modeldescription = ParserModelDescription( modelrulesFile, m_context);
-			}
+
+			ParserModelFile::ParserModelFile(string const& formatrulesFile, string const& modelrulesFile)
+                : m_context(formatrulesFile, modelrulesFile) {}
+
 
 			void ParserModelFile::doParsing( FEModel* femodel, string const& modelfile, bool whole) {
-                // first check that all required rules are defined
-                m_context.checkKwList();
-                m_context.femodel = femodel;
-                m_context.setParsgingMode_EVAL();
+
+                m_context.setFEModel(femodel);
+                m_context.parsing();
+                m_context.parseOnlyMeshComponent(); //parse only mesh and node to start
 
 				stack<string> incfile;
-                this->parsefile(femodel, modelfile);
+                this->parsefile(modelfile);
                 for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
                     incfile.push(*itv);
                 while (incfile.size() > 0) {
                     std::string curfile = incfile.top();
                     incfile.pop();
-                    this->parsefile(femodel, curfile);
+                    this->parsefile(curfile);
                     for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
                         incfile.push(*itv);
                 }
 
 				if (whole) {
                     // second: parse other model features (groups, frames...)
-                    m_context.setParsgingMode_EVALSECOND();
+                    m_context.parseOnlyNonMeshComponent();
                     // apply second evaluation on keyword rules
-                    const ParserContext::keywordcont& listkw = m_context.getListKeywords();
-                    this->parsefile(femodel, modelfile);
+                    this->parsefile(modelfile);
                     for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
                         incfile.push(*itv);
                     while (incfile.size() > 0) {
                         std::string curfile = incfile.top();
                         incfile.pop();
-                        this->parsefile(femodel, curfile);
+                        this->parsefile(curfile);
                         for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
                             incfile.push(*itv);
                     }
@@ -63,13 +61,15 @@ namespace piper {
 			}
 
 			void ParserModelFile::fillMetadata( FEModel* femodel, Metadata& metadata) {
-				metadata.setNameFormat( m_context.m_format.format);
-				m_modeldescription.fillmetadata( femodel, metadata);
+                metadata.setNameFormat(m_context.getParserFormatRule().m_format.format);
+                m_context.getModelDescription().fillmetadata(femodel, metadata);
 			}
 
 			void ParserModelFile::doUpdating( FEModel* femodel, const string& filename, const string& targetdirectory, vector<string> const& msg) {
-				m_context.setUpdatingMode();
-				namespace fs=boost::filesystem;
+                m_context.setFEModel(femodel);
+                m_context.updating();
+
+    			namespace fs=boost::filesystem;
 				// first: copy model file in target directory
 				fs::path sourcefilePath(filename);
 				string sourcefile = sourcefilePath.filename().string();
@@ -80,15 +80,18 @@ namespace piper {
 				fs::path fulltargetfilePath = targetfilePath / sourcefile;
 
 				//prevent to export in the same diretory of the original FE files
-				if (sourcefilePath.parent_path() == fulltargetfilePath.parent_path())
-					return;
+                if (sourcefilePath.parent_path() == fulltargetfilePath.parent_path()) {
+                    std::stringstream str;
+                    str << "Can not export in the directory of the imported model" << endl;
+                    throw std::runtime_error(str.str().c_str());
+                    return;
+                }
 				if(fs::exists(  fulltargetfilePath))
 					remove( fulltargetfilePath);
 
 				stack<string> incfile;
-				vector<string> incfilecur;
 				//
-				this->updatefile( femodel, sourcefilePath.string(), fulltargetfilePath.string(), msg);
+				this->updatefile( sourcefilePath.string(), fulltargetfilePath.string(), msg);
                 for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
 					incfile.push( *itv);
 				while (incfile.size() > 0) {
@@ -100,115 +103,67 @@ namespace piper {
 
 					if(fs::exists(  fulltargetincfilePath))
 						remove( fulltargetincfilePath);
-					 this->updatefile( femodel, curfile, fulltargetincfilePath.string(), msg);
+					 this->updatefile( curfile, fulltargetincfilePath.string(), msg);
                      for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
 						incfile.push( *itv);
 				}
 			}
 
 
-			void ParserModelFile::parsefile(  FEModel* femodel, const string filename) {
-                m_context.resetCounterLine();
-                m_context.ClearIncfiles();
-                m_context.setCurrentfile(filename);
-                vector<string> incfiles;
-                ifstream file;
-                boost::filesystem::path modelFilePath(m_context.getCurrentfile());
-				file.open(modelFilePath.string(), ios::in);
-				if(!file.is_open())	{
-					stringstream str;
-                    str << "Parse model file: " << endl;
-					str << "Can not open model file: " << modelFilePath.string() << endl;
-					throw std::runtime_error(str.str().c_str());
-				}
+            void ParserModelFile::parsefile(const string& filename) {
+                //set file ressource
+                m_context.incFileReset();
+                m_context.getFileRessourceParse().open(filename);
+                m_context.getFileRessourceParse().setSearchInfo(m_context.getParserFormatRule().m_format.commcar);
 
-                //m_context.checkKwList();
-                file >> std::noskipws;
-                m_context.stream = &file;
-                //m_context.defineKwList();
+                ParserFormatRule::keywordcont const listKw = m_context.getParserFormatRule().getListKeywords(); //list of key to be parsed
 
-				while (m_context.getnextkeyword()) {
-                    m_context.setCurKw();
-                    //cout << m_context.getCurKw() << endl;
-                    m_context.keywordrules[m_context.getCurKw()]->eval(&m_context);
+                while (m_context.getFileRessourceParse().getnextkeyword(listKw)) {
+                    m_context.setParsedKw(m_context.getFileRessourceParse().getCurrentLineKeyword());
+                    //cout << m_context.getParsedKw() << endl;
+                    m_context.getParserFormatRule().applyrules(&m_context);
 				}
-
-                if (m_context.getIncfiles().size()>0) {
-					vector<string> incfiles;
-                    for (vector<string>::iterator it = m_context.getIncfiles().begin(); it != m_context.getIncfiles().end(); ++it) {
-						boost::filesystem::path modelIncPath(*it);
-						string tmp;
-                        if (!modelIncPath.has_parent_path()) {
-                            tmp = modelFilePath.parent_path().string() + "/" + *it;
-                            *it = tmp;
-                        }
-						else tmp=*it;
-						incfiles.push_back( tmp);
-					}
-				}
-				file.close();
+                m_context.freeRessources();
 			}
 
-			void ParserModelFile::updatefile( FEModel* femodel, const string& source, const string& target, vector<string> const& msg) {
-                vector<string> incfiles;
-                m_context.ClearIncfiles();
+			void ParserModelFile::updatefile( const string& source, const string& target, vector<string> const& msg) {
+                //set file ressource
+                m_context.incFileReset();
+                m_context.getFileRessourceParse().open(source);
+                m_context.getFileRessourceParse().setSearchInfo(m_context.getParserFormatRule().m_format.commcar);
+                //set file ressource output
+                m_context.getFileRessourceUpdate().open(target);
 
-                m_context.setCurrentfile(source);
-                m_context.femodel = femodel;
-                boost::filesystem::path modelFilePath(m_context.getCurrentfile());
-                ifstream file(modelFilePath.string(), ios::in);
-                if (!file.is_open())
-                {
-                    cerr << "[FAILED] Update model file: " << endl;
-                    cerr << "Can not open model file: " << modelFilePath.string() << endl;
-                }
-                m_context.stream = &file;
-                file >> std::noskipws;
+                ParserFormatRule::keywordcont const& listKw = m_context.getParserFormatRule().getListKeywords(); //list of key to be parsed
 
-                // open outputfile
-                boost::filesystem::path targetFilePath(target);
-                ofstream foutfile(targetFilePath.string(), ios::out | ios::trunc);
-                m_context.outstream = &foutfile;
-                //m_context.checkKwList();
-                //m_context.defineKwList();
-
-                // add msg
-                if (msg.size() > 0) {
-                    for (vector<string>::const_iterator it = msg.begin(); it != msg.end(); ++it)
-                        *(m_context.outstream) << m_context.m_format.commcar[0] << " " << *it << endl;
+                // add msg added n the header of the output file
+                if (msg.size() > 0) {                    
+                    for (vector<string>::const_iterator it = msg.begin(); it != msg.end(); ++it) {
+                        std::string headerline = m_context.getParserFormatRule().m_format.commcar[0] + " " + *it;
+                        m_context.getFileRessourceUpdate().write(headerline);
+                    }
                     // add local time
                     time_t rawtime;
                     struct tm * timeinfo;
                     time(&rawtime);
                     timeinfo = localtime(&rawtime);
-                    *(m_context.outstream) << m_context.m_format.commcar[0] << " " << asctime(timeinfo);
+                    std::stringstream headertime;
+                    headertime  << m_context.getParserFormatRule().m_format.commcar[0] << " " << std::asctime(timeinfo);
+                    m_context.getFileRessourceUpdate().write(headertime.str());
                 }
 
-                m_context.nextline();
                 m_context.updatecontext.reset();
-                while (m_context.copykeyword()) {
-                    m_context.setCurKw();
-                    m_context.keywordrules[m_context.getCurKw()]->eval(&m_context);
-                    copyline(*(m_context.outstream), m_context.updatecontext.updatelinekw);
+                while (m_context.getFileRessourceParse().copykeyword(m_context.getFileRessourceUpdate(), listKw)) {
+                    m_context.setParsedKw(m_context.getFileRessourceParse().getCurrentLineKeyword());
+                    //cout << m_context.getParsedKw() << endl;
+                    m_context.getParserFormatRule().applyrules(&m_context);
+                    for (auto it = m_context.updatecontext.updatelinekw.begin(); it != m_context.updatecontext.updatelinekw.end(); ++it)
+                        m_context.getFileRessourceUpdate().write(*it);
                     m_context.updatecontext.reset();
                 }
-
-                if (m_context.getIncfiles().size()>0) {
-                    vector<string> incfiles;
-                    for (vector<string>::iterator it = m_context.getIncfiles().begin(); it != m_context.getIncfiles().end(); ++it) {
-                        boost::filesystem::path modelIncPath(*it);
-                        string tmp;
-                        if (!modelIncPath.has_parent_path())
-                            tmp = modelFilePath.parent_path().string() + "/" + *it;
-                        else tmp = *it;
-                        incfiles.push_back(tmp);
-                        *it = tmp;
-                    }
-                }
-                file.close();
-                foutfile.close();
+                m_context.freeRessources();
             }
 
-		}
-	}
-}
+		}//parser
+	}//hbm
+}//piper

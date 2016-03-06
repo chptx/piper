@@ -12,8 +12,7 @@
 #	define HBM_EXPORT
 #endif
 
-#include "ParserFormatRule.h"
-#include "ParserModelDescription.h"
+
 #include "ParserContext.h"
 #include "Metadata.h"
 
@@ -78,12 +77,11 @@ namespace piper {
 
 			private:
 
-				ParserFormatRule m_formatrules;
-				ParserModelDescription m_modeldescription;
+
 				ParserContext m_context;
 
-				void parsefile(  FEModel* femodel, const std::string filename);
-				void updatefile( FEModel* femodel, const std::string& source, const std::string& target, std::vector<std::string> const& msg);
+				void parsefile(  const std::string& filename);
+				void updatefile( const std::string& source, const std::string& target, std::vector<std::string> const& msg);
 
 			};
 

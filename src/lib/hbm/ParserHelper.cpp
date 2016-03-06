@@ -1,17 +1,28 @@
 #include "ParserHelper.h"
 
 #include "ParserContext.h"
+#include "ParserFormatRule.h"
 #include "FEModel.h"
 #include "Metadata.h"
 
 #include <stdlib.h>
 
+#include "ParserFormatRule.h"
+#include "ParserModelDescription.h"
 
 using namespace std;
 namespace piper {
 	namespace hbm {
 		namespace parser {
 
+            template< typename T>
+            map<string, T*> Factory<T>::m_map = map<string, T*>();
+
+            template< >
+            map<string, TermDescription*> Factory<TermDescription>::m_map = map<string, TermDescription*>();
+
+            template< >
+            map<string, TermParserFormatRule*> Factory<TermParserFormatRule>::m_map = map<string, TermParserFormatRule*>();
 
             ParseParam::ParseParam()
                 : m_type(Type::UNDEF)
@@ -132,93 +143,6 @@ namespace piper {
                 return x;
             }
 
-			template< typename T>
-			map<string,T*> Factory<T>::m_map = map<string,T*>();
-
-			void Term::clear() {
-				vector<Term*>::iterator it;
-				for(it=children.begin(); it!=children.end(); ++it) {
-					(*it)->clear( );
-					delete (*it);
-				}
-			}
-
-
-			bool Term::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
-				if (element!=nullptr) {
-					element=element->FirstChildElement();
-					while(element!=nullptr) {
-						Term* newterm = p->facTerm.Create( element->Name());
-						if (newterm==nullptr) {
-							cerr << "[FAILED] Definition of parsing rules: " << endl;
-							cerr<< "Unkonw command: " << element->Name() << endl;
-						}
-						bool spyadd = newterm->parseXml( element, p);
-						if (spyadd)
-							addTerm( newterm);
-						element = element->NextSiblingElement();
-					}
-				}
-				return true;
-			}
-
-			void Term::addTerm( Term* t) {
-				children.push_back( t);
-			}
-
-			void Term::eval( ParserContext* p) {
-				vector<Term*>::iterator it;
-				for(it=children.begin(); it!=children.end(); ++it) {
-					(*it)->eval( p);
-				}
-			}
-            
-            void Term::evalSecond(ParserContext* p) {
-                vector<Term*>::iterator it;
-                for (it = children.begin(); it != children.end(); ++it) {
-                    (*it)->evalSecond(p);
-                }
-            }
-
-
-			void TermDescription::clear() {
-				vector<TermDescription*>::iterator it;
-				for(it=children.begin(); it!=children.end(); ++it) {
-					(*it)->clear( );
-					delete (*it);
-				}
-			}
-
-			bool TermDescription::parseXml( tinyxml2::XMLElement* element) {
-				if (element!=nullptr) {
-					element=element->FirstChildElement();
-					while(element!=nullptr) {
-						//cout << element->Name() << endl;
-						TermDescription* newterm = this->facTermDescription.Create( element->Name());
-						if (newterm==nullptr) {
-							cerr << "[FAILED] Definition of description: " << endl;
-							cerr<< "Unkonw command: " << element->Name() << endl;
-                            return false;
-						}
-						bool spyadd = newterm->parseXml( element);
-						if (spyadd)
-							addTerm( newterm);
-						element = element->NextSiblingElement();
-					}
-				}
-				return true;
-			}
-
-			void TermDescription::addTerm( TermDescription* t) {
-				children.push_back( t);
-			}
-
-			void TermDescription::fillmetadata( FEModel* femodel, Metadata& metadata) {
-				vector<TermDescription*>::iterator it;
-				for(it=children.begin(); it!=children.end(); ++it) {
-					(*it)->fillmetadata( femodel, metadata);
-				}
-			}
 
 
 			vectorVar::~vectorVar() {
@@ -295,340 +219,10 @@ namespace piper {
 				vbase.clear();
 			}
 
-			void applyObjectMethod(  ParserContext* p) {
-                if (p->curobjtype == "ObjectGroup") {
-                    if (p->methodcontext.method_name == "setId") {
-                        // the group exist already
-                        VId id;
-                        std::set<std::string> kwsource = p->vsourceId;
-                        if (apply_getId<GroupNode>(id, p->methodcontext, p->localvar, p->femodel, kwsource))
-                            p->curobjidpiper = id;
-                        else if (apply_getId<GroupElements1D>(id, p->methodcontext, p->localvar, p->femodel, kwsource))
-                            p->curobjidpiper = id;
-                        else if (apply_getId<GroupElements2D>(id, p->methodcontext, p->localvar, p->femodel, kwsource))
-                            p->curobjidpiper = id;
-                        else if (apply_getId<GroupElements3D>(id, p->methodcontext, p->localvar, p->femodel, kwsource))
-                            p->curobjidpiper = id;
-                        else if (apply_getId<GroupGroups>(id, p->methodcontext, p->localvar, p->femodel, kwsource))
-                            p->curobjidpiper = id;
-                    }
-                    else if (p->methodcontext.method_name == "setName") {
-                        if (p->femodel->get<GroupNode>(p->curobjidpiper[0]) != nullptr)
-                            applyMethod< apply_setName<GroupNode>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->get<GroupElements1D>(p->curobjidpiper[0]) != nullptr)
-                            applyMethod< apply_setName<GroupElements1D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->get<GroupElements2D>(p->curobjidpiper[0]) != nullptr)
-                            applyMethod< apply_setName<GroupElements2D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->get<GroupElements3D>(p->curobjidpiper[0]) != nullptr)
-                            applyMethod< apply_setName<GroupElements3D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->get<GroupGroups>(p->curobjidpiper[0]) != nullptr)
-                            applyMethod< apply_setName<GroupGroups>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                    }
-                    else if (p->methodcontext.method_name == "setPart") {
-                        if (p->femodel->get<GroupElements1D>(p->curobjidpiper[0]) != nullptr)
-                            applyMethod< apply_setPartFlag<GroupElements1D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->get<GroupElements2D>(p->curobjidpiper[0]) != nullptr)
-                            applyMethod< apply_setPartFlag<GroupElements2D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->get<GroupElements3D>(p->curobjidpiper[0]) != nullptr)
-                            applyMethod< apply_setPartFlag<GroupElements3D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                    }
-                }
-				else if (p->curobjtype == "Parameter") {	
-					if (p->methodcontext.method_name == "setId") {
-						p->curobjidpiper = apply_setId<FEModelParameter>(p->methodcontext, p->localvar, p->femodel, p->getCurKw());
-					}
-					else if (p->methodcontext.method_name == "setValue") {
-						applyMethod< apply_setValue< FEModelParameter>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-					}
-				}
-
-				else if (p->curobjtype == "Node") {	
-					if (p->methodcontext.method_name == "setId") {
-						p->curobjidpiper = apply_setId<Node>(p->methodcontext, p->localvar, p->femodel, p->getCurKw());
-					}
-					else if (p->methodcontext.method_name == "setCoord") {
-						applyMethod< apply_setCoord< Node>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-					}
-				}
-
-
-				//else if (p->curobjtype == "Joint") {					
-				//	if (p->methodcontext.method_name == "setId") {
-				//		p->curobjidpiper = apply_setId<FEJoint>(p->methodcontext, p->localvar, p->femodel, p->curkw);
-				//	}
-				//	if (p->methodcontext.method_name == "setType") {
-				//		applyMethod< apply_setType<FEJoint>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-				//	}
-				//	else if (p->methodcontext.method_name == "setCenter") {
-				//		set<string> kwsource = p->meshcomp[MESHCOMP::componentNode];
-				//		applyMethod< apply_setCenter<FEJoint>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-				//	}
-				//	else if (p->methodcontext.method_name == "setAxis") {
-				//		set<string> kwsource = p->meshcomp[MESHCOMP::componentNode];
-				//		applyMethod< apply_setAxis<FEJoint>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-				//	}
-				//	else if (p->methodcontext.method_name == "setDof") {
-				//		set<string> kwsource = p->meshcomp[MESHCOMP::componentNode];
-				//		applyMethod< apply_setDof<FEJoint>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-				//	}
-				//}
-
-
-
-					
-
-
-
-				else if (p->curobjtype == "GroupNode") {					
-					if (p->methodcontext.method_name == "setId") {
-						p->curobjidpiper = apply_setId<GroupNode>(p->methodcontext, p->localvar, p->femodel, p->getCurKw());
-					}
-					else if (p->methodcontext.method_name == "setName") {
-						applyMethod< apply_setName<GroupNode>>(p->curobjidpiper, p->methodcontext, p->localvar,  p->femodel);
-					}
-                    else if (p->methodcontext.method_name == "addInGroup") {
-						ParserContext::keywordcont kwsource = p->getKeywords(MESHCOMP::componentNode);
-                        applyMethod< apply_addInGroup<GroupNode, Node>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-				}
-
-
-				else if (p->curobjtype == "Element3D") {
-					if (p->methodcontext.method_name == "setId") {
-						p->curobjidpiper = apply_setId<Element3D>(p->methodcontext, p->localvar, p->femodel, p->getCurKw());
-					}
-					else if (p->methodcontext.method_name == "setElemDef") {
-						ParserContext::keywordcont kwsource = p->getKeywords(MESHCOMP::componentNode);
-						applyMethod< apply_setElemDef<Element3D>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-
-				}
-
-				else if (p->curobjtype == "Element2D") {
-					if (p->methodcontext.method_name == "setId") {
-						p->curobjidpiper = apply_setId<Element2D>(p->methodcontext, p->localvar, p->femodel, p->getCurKw());
-					}
-					else if (p->methodcontext.method_name == "setElemDef") {
-						ParserContext::keywordcont kwsource = p->getKeywords(MESHCOMP::componentNode);
-						applyMethod< apply_setElemDef<Element2D>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-				}
-
-				else if (p->curobjtype == "Element1D") {
-					if (p->methodcontext.method_name == "setId") {
-						p->curobjidpiper = apply_setId<Element1D>(p->methodcontext, p->localvar, p->femodel, p->getCurKw());
-					}
-					else if (p->methodcontext.method_name == "setElemDef") {
-						ParserContext::keywordcont kwsource = p->getKeywords(MESHCOMP::componentNode);
-						applyMethod< apply_setElemDef<Element1D>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-				}
-
-				else if (p->curobjtype == "GroupElements1D") {					
-					if (p->methodcontext.method_name == "setId") {
-						p->curobjidpiper = apply_setId<GroupElements1D>(p->methodcontext, p->localvar, p->femodel, p->getCurKw());
-					}
-					else if (p->methodcontext.method_name == "setName") {
-						applyMethod< apply_setName<GroupElements1D>>(p->curobjidpiper, p->methodcontext, p->localvar,  p->femodel);
-					}
-                    else if (p->methodcontext.method_name == "addInGroup") {
-						ParserContext::keywordcont kwsource;
-						if (p->vsourceId.size()==0)
-							kwsource = p->getKeywords(MESHCOMP::componentElement1D);
-						else
-							kwsource = p->vsourceId;
-                        applyMethod< apply_addInGroup<GroupElements1D, Element1D>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-				}
-
-				else if (p->curobjtype == "GroupElements2D") {
-					if (p->methodcontext.method_name == "setId") {
-						p->curobjidpiper = apply_setId<GroupElements2D>(p->methodcontext, p->localvar, p->femodel, p->getCurKw());
-					}
-					else if (p->methodcontext.method_name == "setName") {
-						applyMethod< apply_setName<GroupElements2D>>(p->curobjidpiper, p->methodcontext, p->localvar,  p->femodel);
-					}
-                    else if (p->methodcontext.method_name == "addInGroup") {
-						ParserContext::keywordcont kwsource;
-						if (p->vsourceId.size()==0)
-							 kwsource = p->getKeywords(MESHCOMP::componentElement2D);
-						else
-							kwsource = p->vsourceId;
-                        applyMethod< apply_addInGroup<GroupElements2D, Element2D>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-				}
-
-				else if (p->curobjtype == "GroupElements3D") {
-					if (p->methodcontext.method_name == "setId") {
-						p->curobjidpiper = apply_setId<GroupElements3D>(p->methodcontext, p->localvar, p->femodel, p->getCurKw());
-					}
-					else if (p->methodcontext.method_name == "setName") {
-						applyMethod< apply_setName<GroupElements3D>>(p->curobjidpiper, p->methodcontext, p->localvar,  p->femodel);
-					}
-                    else if (p->methodcontext.method_name == "addInGroup") {
-						ParserContext::keywordcont kwsource;
-						if (p->vsourceId.size()==0)
-							 kwsource = p->getKeywords(MESHCOMP::componentElement3D);
-						else
-							kwsource = p->vsourceId;
-                        applyMethod< apply_addInGroup<GroupElements3D, Element3D>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-				}
-
-				else if (p->curobjtype == "GroupGroups") {
-					if (p->methodcontext.method_name == "setId") {
-						p->curobjidpiper = apply_setId<GroupGroups>(p->methodcontext, p->localvar, p->femodel, p->getCurKw());
-					}
-					else if (p->methodcontext.method_name == "setName") {
-						applyMethod< apply_setName<GroupGroups>>(p->curobjidpiper, p->methodcontext, p->localvar,  p->femodel);
-					}
-					else if (p->methodcontext.method_name == "addInGroup") {
-						ParserContext::keywordcont kwsource;
-						if (p->vsourceId.size()==0) {
-							kwsource = p->getKeywords(MESHCOMP::componentGElement1D);
-							ParserContext::keywordcont kwsourcetmp = p->getKeywords(MESHCOMP::componentGElement2D);
-							kwsource.insert( kwsourcetmp.begin(), kwsourcetmp.end());
-							kwsourcetmp = p->getKeywords(MESHCOMP::componentGElement3D);
-							kwsource.insert( kwsourcetmp.begin(), kwsourcetmp.end());
-							kwsourcetmp = p->getKeywords(MESHCOMP::componentGNode);
-							kwsource.insert( kwsourcetmp.begin(), kwsourcetmp.end());
-						}
-						else
-							kwsource = p->vsourceId;
-                        applyMethod< apply_addInGroup<GroupGroups, Group>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-				}
-
-				else if (p->curobjtype == "Frame") {
-					if (p->methodcontext.method_name == "setId") {
-						p->curobjidpiper = apply_setId<Frame>(p->methodcontext, p->localvar, p->femodel, p->getCurKw());
-					}
-					else if (p->methodcontext.method_name == "setName") {
-						applyMethod< apply_setName<Frame>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-					}
-					else if (p->methodcontext.method_name == "setOrigin") {
-						ParserContext::keywordcont kwsource = p->getKeywords(MESHCOMP::componentNode);
-                        applyMethod< apply_setOrigin<Frame>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-					else if (p->methodcontext.method_name == "setFirstAxis") {
-						ParserContext::keywordcont kwsource = p->getKeywords(MESHCOMP::componentNode);
-                        applyMethod< apply_setFirstAxis<Frame>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-					else if (p->methodcontext.method_name == "setPlane") {
-						ParserContext::keywordcont kwsource = p->getKeywords(MESHCOMP::componentNode);
-                        applyMethod< apply_setPlane<Frame>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-					else if (p->methodcontext.method_name == "setFirstDirection") {
-						applyMethod< apply_setFirstDirection<Frame>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-					}
-					else if (p->methodcontext.method_name == "setSecondDirection") {
-						applyMethod< apply_setSecondDirection<Frame>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-					}
-				}
-
-			}
-
             
             
             
             
-            void applyUpdateObjectMethod(ParserContext* p) {
-				if (p->curobjtype == "Parameter") {	
-					if (p->methodcontext.method_name == "setId") {
-						VId id;
-						apply_getId<FEModelParameter>( id, p->methodcontext, p->localvar, p->femodel, p->getCurKw());
-						p->curobjidpiper.clear();
-						p->curobjidpiper= id;
-
-						//p->curobjidpiper = apply_getId<FEModelParameter>(p->methodcontext, p->localvar, p->femodel, p->curkw);
-					}
-					else if (p->methodcontext.method_name == "setValue") {
-						if (p->curobjidpiper.size()>0) {
-							VId::const_iterator itvid=p->curobjidpiper.begin();
-							vector<string>::iterator itstr=p->updatecontext.updatelinekw.begin();
-							vector<bool>::const_iterator itbool;
-							//
-							vector<vector<VarBase*>> vloc = p->methodcontext.getInput( p->localvar);
-							vector<VarBase*> loc=vloc[0];
-							ParseParam pp=loc[0]->getParam();
-							string paramname = vloc[1].back()->get<std::string>( 0);
-							std::transform(paramname.begin(), paramname.end(), paramname.begin(), ::tolower);
-							int count=0;
-							for (itbool=p->updatecontext.isupdateline.begin(); itbool!=p->updatecontext.isupdateline.end(); ++itbool) {
-								if (*itbool) { 
-									if (p->updatecontext.map_count_var[count].find(p->methodcontext.method_input[0])!= 
-										p->updatecontext.map_count_var[count].end()) {
-											set<string> listparam = p->femodel->get<FEModelParameter>(  *itvid)->getListParameterNames();
-											//if (listparam.find( paramname) != listparam.end()) {
-												stringstream ss;
-												vector<double> paramvalue=p->femodel->get<FEModelParameter>(  *itvid)->get( paramname);
-												//
-												updateValueCoord( *itstr, ss, paramvalue, pp);
-												*itstr= std::string(ss.str());
-											//}
-											//
-											++itvid;
-											++itstr;
-											count++;
-									}
-									else {
-										++itstr;
-										count++;
-									}
-								}
-								else {
-									++itstr;
-								}
-							}
-						}
-						//copyline( *(p->outstream), p->updatecontext.updatelinekw);
-						//p->updatecontext.reset();
-					}
-				}
-
-
-				else if (p->curobjtype == "Node") {	
-					if (p->methodcontext.method_name == "setId") {
-						VId id;
-						apply_getId<Node>( id, p->methodcontext, p->localvar, p->femodel, p->getCurKw());
-						p->curobjidpiper.clear();
-						p->curobjidpiper= id;
-					}
-					else if (p->methodcontext.method_name == "setCoord") {
-
-						VId::const_iterator itvid=p->curobjidpiper.begin();
-						vector<string>::iterator itstr=p->updatecontext.updatelinekw.begin();
-						vector<bool>::const_iterator itbool;
-						//
-						vector<vector<VarBase*>> vloc = p->methodcontext.getInput( p->localvar);
-						vector<VarBase*> loc=vloc[0];
-						ParseParam pp=loc[0]->getParam();
-						//
-						for (itbool=p->updatecontext.isupdateline.begin(); itbool!=p->updatecontext.isupdateline.end(); ++itbool) {
-							if (*itbool) {
-								stringstream ss;
-								Coord coord=p->femodel->getNode( *itvid).get();
-								vector<double> newcoord;
-								newcoord.push_back( coord[0]);
-								newcoord.push_back( coord[1]);
-								newcoord.push_back( coord[2]);
-								//
-								updateValueCoord( *itstr, ss, newcoord, pp);
-								*itstr= std::string(ss.str());
-								//
-								++itvid;
-								++itstr;
-							}
-							else {
-								++itstr;
-							}
-						}
-						//copyline( *(p->outstream), p->updatecontext.updatelinekw);
-						//p->updatecontext.reset();
-					}
-				}
-			}
-
 
 			void updateValueCoord( string& str, stringstream& ss, vector<double>& coord, const ParseParam& pp) {
 				if (pp.m_length>0) // fiexed format

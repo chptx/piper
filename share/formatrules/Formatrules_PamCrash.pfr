@@ -3,7 +3,7 @@
 <format_description>
 	<formatInformation format="PamCrash">
 		<comment>$ #</comment>
-		<include>INCLU</include>
+		<includeFile>INCLU</includeFile>
 	</formatInformation>
 
 
@@ -518,46 +518,6 @@
 
 
 
-	<rule keyword="KJOIN">
-		<parseRule>
-			<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="JointId"/></parse>
-			<parse format="C" length="8" offset="24" repeat="1" separator="none"><variableAssign name="JointType"/></parse>
-			<parse format="UIpos" length="8" offset="32" repeat="1" separator="none"><variableAssign name="JointN1"/></parse>
-			<parse format="UIpos" length="8" offset="40" repeat="1" separator="none"><variableAssign name="JointN2"/></parse>
-			<parse format="UIpos" length="8" offset="48" repeat="1" separator="none"><variableAssign name="Frame1"/></parse>
-			<parse format="UIpos" length="8" offset="46" repeat="1" separator="none"><variableAssign name="Frame2"/></parse>
-		</parseRule>
-		<nextLine/>
-		<doIf>
-			<condition>
-				<equal value="SHPERICA"><variable name="JointType"/></equal> 
-			</condition>
-			<body>
-				<!-- 				<objectJoint> 
-					<setId><variable name="JointId"/></setId>
-					<setType>spherical</setType>
-					<addNode><variable name="JointN1"/></addNode>
-				</objectJoint> -->
-			</body>
-		</doIf>
-		<doIf>
-			<condition>
-				<equal value="REVOLUTE"><variable name="JointType"/></equal> 
-			</condition>
-			<body>
-				<!-- 				<objectJoint> 
-					<setId><variable name="JointId"/></setId>
-					<setType>revolute</setType>
-					<addNode><variable name="JointN1"/></addNode>
-					<setFrame><variable name="Frame1"/></setFrame>
-				</objectJoint>
-				<objectFrame> 
-					<setId  source="FRAME"><variable name="Frame1"/></setId>
-					<setOrigin type="nodeid"><variable name="JointN1"/></setOrigin>
-				</objectFrame> -->
-			</body>
-		</doIf>
-	</rule>
 
 	<rule keyword="MATER">
 		<parseRule>

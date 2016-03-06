@@ -3,7 +3,7 @@
 <format_description>
 	<formatInformation format="LSDyna">
 		<comment>$</comment>
-		<include>*INCLUDE *INCLUDE_TRANSFORM</include>
+		<includeFile>*INCLUDE *INCLUDE_TRANSFORM</includeFile>
 	</formatInformation>
 
 
@@ -676,7 +676,7 @@
 		</objectFrame> 
 	</rule>
 
-	<rule keyword="*CONSTRAINED_JOINT_SPHERICAL_ID">
+<!-- 	<rule keyword="*CONSTRAINED_JOINT_SPHERICAL_ID">
 		<nextLine/>
 		<parseRule>
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointId"/></parse>
@@ -685,10 +685,10 @@
 		<parseRule>
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointCenter"/></parse>
 		</parseRule>
-<!-- 		<assign>
+		<assign>
 			<value>spherical</value>
 			<variableAssign name="JointType"/>
-		</assign> -->
+		</assign>
 		<objectJoint> 
 			<setId><variable name="JointId"/></setId>
 			<setType>SPHERICAL</setType>
@@ -707,10 +707,10 @@
 			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointAxis1"/></parse>
 			<parse format="UI" length="10" offset="10" repeat="1" separator="none"><variableAssign name="JointAxis2"/></parse>
 		</parseRule>
-<!-- 		<assign>
+		<assign>
 			<value>revolute</value>
 			<variableAssign name="JointType"/>
-		</assign> -->
+		</assign>
 		<objectJoint> 
 			<setId><variable name="JointId"/></setId>
 			<setType>REVOLUTE</setType>
@@ -718,7 +718,7 @@
 			<setAxis><variable name="JointAxis2"/></setAxis>
 		</objectJoint>
 	</rule>
-
+ -->
 
 	<rule keyword="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
 		<nextLine/>

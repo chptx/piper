@@ -3,7 +3,7 @@
 <format_description>
 	<formatInformation format="LSDyna">
 		<comment>$</comment>
-		<include>*INCLUDE</include>
+		<includeFile>*INCLUDE</includeFile>
 		<separator>,</separator>
 	</formatInformation>
 
@@ -589,47 +589,6 @@
 		</objectGroup>
 	</rule>
 
-	<rule keyword="*CONSTRAINED_JOINT_SPHERICAL_ID">
-		<nextLine/>
-		<parseRule>
-			<parse format="UI" length="0" offset="0" repeat="1" separator="none"><variableAssign name="JointId"/></parse>
-		</parseRule>
-		<nextLine/>
-		<parseRule>
-			<parse format="UI" length="0" offset="0" repeat="1" separator="none"><variableAssign name="JointCenter"/></parse>
-		</parseRule>
-<!-- 		<assign>
-			<value>spherical</value>
-			<variableAssign name="JointType"/>
-		</assign> -->
-		<objectJoint> 
-			<setId><variable name="JointId"/></setId>
-			<setType>SPHERICAL</setType>
-			<setCenter><variable name="JointCenter"/></setCenter>
-		</objectJoint>
-	</rule>
-
-	<rule keyword="*CONSTRAINED_JOINT_REVOLUTE_ID">
-		<nextLine/>
-		<parseRule>
-			<parse format="UI" length="0" offset="0" repeat="1" separator="none"><variableAssign name="JointId"/></parse>
-		</parseRule>
-		<nextLine/>
-		<parseRule>
-			<parse format="UI" length="0" offset="0" repeat="1" separator="none"><variableAssign name="JointAxis1"/></parse>
-			<parse format="UI" length="0" offset="2" repeat="1" separator="none"><variableAssign name="JointAxis2"/></parse>
-		</parseRule>
-<!-- 		<assign>
-			<value>revolute</value>
-			<variableAssign name="JointType"/>
-		</assign> -->
-		<objectJoint> 
-			<setId><variable name="JointId"/></setId>
-			<setType>REVOLUTE</setType>
-			<setCenter><variable name="JointAxis1"/></setCenter>
-			<setAxis><variable name="JointAxis2"/></setAxis>
-		</objectJoint>
-	</rule>	
 	
 	<rule keyword="*DEFINE_COORDINATE_NODES">  
 		<nextLine/>
@@ -779,7 +738,7 @@
 		</objectParameter>
 	</rule>	
 
-		<rule keyword="*MAT_ELASTIC_TITLE">
+	<rule keyword="*MAT_ELASTIC_TITLE">
 		<nextLine/>
 		<nextLine/>
 		<parseRule>

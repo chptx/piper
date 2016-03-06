@@ -11,100 +11,35 @@ namespace piper {
 	namespace hbm {
 		namespace parser {
 
+            template< typename T>
+            void Factory<T>::Register(const std::string& key, T* obj)
+            {
+                if (m_map.find(key) == m_map.end()) {
+                    m_map[key] = obj;
+                }
+            }
 
-            //template<class T>
-            //void catchValue(std::string& ss, Var<T>* var, const ParseParam& pp, const std::string& varname) {
-            //    if (pp.m_length > 0) { // fixed format
-            //        const std::vector<std::size_t>& vstart = pp.getStartPos();
-            //        for (auto& start : vstart) {
+            template< typename T>
+            T* Factory<T>::Create(const std::string& key) const {
+                T* tmp = 0;
+                typename std::map<std::string, T*>::const_iterator it = m_map.find(key);
+                if (it != m_map.end())  {
+                    tmp = ((*it).second)->Clone();
+                }
+                return tmp;
+            }
 
-            //            int tmp = (start + pp.m_length) - ss.length();
-            //            if (tmp < pp.m_length) {
-            //                //if (tmp < 0)
-            //                //    tmp = 0;
-            //                int lengthchar = std::min(pp.m_length - tmp, pp.m_length);
-            //                //int lengthchar = pp.m_length - tmp;
-            //                char* ret = new char[lengthchar + 1];
-            //                strncpy(ret, &ss[start], lengthchar);
-            //                ret[lengthchar] = '\0';
-            //                std::stringstream os;
-            //                os << ret;
-            //                os >> var;
-            //                delete[] ret;
-            //            }
-            //            //if ((start) < ss.length()) {
-            //            //    std::stringstream os(ss.substr(start, pp.m_length));
-            //            //    os >> var;
-            //            //}
-            //        }
-            //    }
-            //    //catchParameterValueinLineFixeFormat(ss, var, pp);
-            //    else {
-            //        std::vector<std::string> tokens;
-            //        if (pp.m_sep == " ")
-            //            boost::split(tokens, ss, boost::is_any_of(pp.m_sep), boost::token_compress_on);
-            //        else
-            //            boost::split(tokens, ss, boost::is_any_of(pp.m_sep));
-            //        //catch  just after the offset sperator
-            //        unsigned int n = 0;
-            //        unsigned int curoff = pp.m_offset;
-            //        while ((curoff < tokens.size()) && (n < pp.m_repeat)) {
-            //            std::stringstream os(tokens[curoff]);
-            //            os >> var;
-            //            n++;
-            //            curoff = pp.m_offset + n*pp.m_offrepeat;
-            //        }
-            //    }
-            //    //catchParameterValueinLineSeparatorFormat(ss, var, pp);
-            //    if (var->size() == 0) {
-            //        if (pp.hasDefault) {
-            //            for (unsigned int n = 0; n < pp.m_repeat; n++) {
-            //                std::stringstream os(pp.m_default);
-            //                os >> var;
-            //            }
-            //        }
-            //        else {
-            //            std::stringstream str;
-            //            str << "Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size(" << var->size() << ")" << std::endl;
-            //            throw std::runtime_error(str.str().c_str());
-            //            return;
-            //        }
-            //    }
+            template< typename T>
+            void Factory<T>::clear() {
+                if (m_map.size() > 0){
+                    for (std::map<std::string, T*>::iterator itc = m_map.begin(); itc != m_map.end(); ++itc)
+                        if (itc->second != nullptr)
+                            delete itc->second;
+                    m_map.clear();
+                }
+            }
 
-            //}
-
-
-			template< typename T>
-			void Factory<T>::Register(const std::string& key, T* obj)
-			{
-				if (m_map.find(key) == m_map.end()) {
-					m_map[key] = obj;
-				}
-			}
-
-			template< typename T>
-			T* Factory<T>::Create(const std::string& key) const {
-				T* tmp = 0;
-				typename std::map<std::string, T*>::const_iterator it = m_map.find(key);
-				if (it != m_map.end())  {
-					tmp = ((*it).second)->Clone();
-				}
-				return tmp;
-			}
-
-			template< typename T>
-			void Factory<T>::clear() {
-				if (m_map.size() > 0){
-					for (std::map<std::string, Term*>::iterator itc = m_map.begin(); itc != m_map.end(); ++itc)
-						if (itc->second != nullptr)
-							delete itc->second;
-					m_map.clear();
-				}
-			}
-
-
-
-
+  
 			template<class T> T& VarBase::get(const int& n)
 			{
 				return dynamic_cast<Var<T>&>(*this).get(n);
@@ -117,10 +52,6 @@ namespace piper {
 			{
 				return dynamic_cast<Var<T>&>(*this).setValue(rhs);
 			}
-            //template<class T> size_t VarBase::size()
-            //{
-            //    return dynamic_cast<Var<T>&>(*this).size();
-            //}
 
 			template<typename T>
 			bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) {
