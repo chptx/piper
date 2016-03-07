@@ -137,7 +137,16 @@ protected:
 		EXPECT_GE(1e-5,std::abs(cur->getCoordX() - coordx));
         EXPECT_GE(1e-5, std::abs(cur->getCoordY() - coordy));
         EXPECT_GE(1e-5, std::abs(cur->getCoordZ() - coordz));
-	}
+        if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16) == 0) ||
+            (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12) == 0)) {
+            Node* nd = femodel.get<Node>("*NODE", 0);
+            EXPECT_TRUE(nd == nullptr);
+        }
+        else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8) == 0) {
+            Node* nd = femodel.get<Node>("NODE", 0);
+            EXPECT_TRUE(nd == nullptr);
+        }
+    }
 
 	void checkElement() {
 		//e1d
