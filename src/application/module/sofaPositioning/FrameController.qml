@@ -85,7 +85,7 @@ CollapsibleGroupBox {
 
         var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frameReference, frame, mask);
         if (!controllerCreated)
-            return; // TODO print warning
+            return false;
 
         var _initialValue = initialValue;
         if (typeof _initialValue === 'undefined')
@@ -97,6 +97,7 @@ CollapsibleGroupBox {
                                                                  "mask": mask,
                                                                  "initialValue": _initialValue
                                                          } );
+        return true;
     }
 
     ColumnLayout {
