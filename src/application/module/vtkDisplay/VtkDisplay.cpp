@@ -44,8 +44,6 @@
 #include <vtkGeometryFilter.h>
 #include <vtkAppendFilter.h>
 
-
-#include "QVTKFramebufferObjectItem.h"
 #include <QVTKInteractor.h>
 
 /*
@@ -62,14 +60,6 @@ using namespace piper::hbm;
 namespace piper {
 
 #pragma region Interactors
-	//This code is temporary
-	enum class SELECTION_TARGET {
-				NODES=1, // nodes will be marked as selected
-				FACES=2, // faces will be marked as selected - for 2D elements is equal to selecting ELEMENTS, for 3D elements, this can select only a part of the element
-				ELEMENTS=4, // whole elements will be marked - for 2D this is equal to selecting FACES
-				ENTITIES=8 // processes an ELEMENTS selection and then marks each whole entity that includes at least one of the selected elements
-			};
-
 
 	class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
 	{
@@ -297,8 +287,7 @@ namespace piper {
 
 	vtkStandardNewMacro(MouseInteractorStylePicking);
 
-	QObject* VtkDisplay::qmlRootObjectPtr = nullptr;
-
+	QQmlApplicationEngine* VtkDisplay::qmlEngine = nullptr;
 	
 	// Define interaction style
 	class InteractorStyle : public vtkInteractorStyleRubberBandPick
@@ -368,48 +357,49 @@ namespace piper {
 
 #pragma region VtkDisplay
 
-	VtkDisplay::VtkDisplay() : rw(nullptr)
+#define renderByQt 1
+	VtkDisplay::VtkDisplay() : frameBuffer(nullptr)
 	{
 		st = vtkSmartPointer<vtkSelectionTools>::New();
+		SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::LANDMARKS);
+	}
+
+	VtkDisplay::VtkDisplay(std::string displayNameInQML) : frameBuffer(nullptr)
+	{
+		st = vtkSmartPointer<vtkSelectionTools>::New();
+		SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::LANDMARKS);
+		this->RegisterToQmlContextAs(displayNameInQML);
+	}
+
+	VtkDisplay::~VtkDisplay()
+	{
+	}
+
+	void VtkDisplay::loadContextData()
+	{
+		this->createActorFromContextHBM();
+		this->createActorsEntitybasedContextHBM();
+		this->createActorsLandmarksContextHBM();
 	}
 
 	void VtkDisplay::display()
 	{
-		Context::log() << START << QStringLiteral("VTK display...") << lendl;
-		QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
-
-		vtkGenericOpenGLRenderWindow *rw = myVtkDisplay->GetRenderWindow();
-		// Create a renderer and add it to the render window
-		vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
-		rw->AddRenderer(renderer);
-
-		//read all the data from the file
-		vtkSmartPointer<vtkXMLUnstructuredGridReader> reader = vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
-		reader->SetFileName(Context::instance().project().model().metadata().meshPath().c_str());
-		std::cout << Context::instance().project().model().metadata().meshPath().c_str() << std::endl;
-		reader->Update();
-
-		//Create a mapper and actor
-		vtkSmartPointer<vtkDataSetMapper> mapper = vtkSmartPointer<vtkDataSetMapper>::New();
-		mapper->SetInputConnection(reader->GetOutputPort());
-		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
-		actor->SetMapper(mapper);
-		renderer->AddActor(actor);
-		renderer->ResetCamera();
-
-		// create a default interactor
-		vtkSmartPointer<QVTKInteractor> iren = QVTKInteractor::New();
-		rw->SetInteractor(iren);
-		iren->Initialize();
-
-		// now set the default style
-		vtkSmartPointer<MouseInteractorStylePicking> style =
-				vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
-		style->SetDefaultRenderer(renderer);
-
-		iren->SetInteractorStyle(style);
-
-
+		initialize(); // just in case someone forgets to call initialize themselves
+		// activate or deactivate actors based on current display mode
+		for (auto it = actors.begin(); it != actors.end(); it++)
+		{
+			// add it to the scene if it fits at least one of the display modes, otherwise remove it from the scene
+			if (
+				((actorModes[(*it).first] & 1) == DISPLAY_MODE::FULL_MESH && (currentDisplayMode & 1) == DISPLAY_MODE::FULL_MESH)
+				||
+				((actorModes[(*it).first] & 2) == DISPLAY_MODE::ENTITIES && (currentDisplayMode & 2) == DISPLAY_MODE::ENTITIES)
+				||
+				((actorModes[(*it).first] & 4) == DISPLAY_MODE::LANDMARKS && (currentDisplayMode & 4) == DISPLAY_MODE::LANDMARKS)
+				)
+				addActorToScene((*it).second, (*it).first);
+			else
+				rw->GetRenderers()->GetFirstRenderer()->RemoveActor((*it).second); // if it was not even added to the render, nothing happens
+		}
 	}
 
 	/// <summary>
@@ -426,22 +416,37 @@ namespace piper {
 
 	void VtkDisplay::Refresh()
 	{
+		display(); // make sure that the correct actors are loaded
 		rw->Render();
 	}
 
 	void VtkDisplay::Start()
 	{
-		rw = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first()->GetRenderWindow();
-		initialize();
+		Refresh();
 	}
 
 	/// <summary>
+	/// Sets what type of data should be visualized.
+	/// </summary>
+	/// <param name="type">The type. You can use bitwise operations to set more modes at once.</param>
+	void VtkDisplay::SetDisplayMode(DISPLAY_MODE type)
+	{
+		currentDisplayMode = (unsigned int)type;
+	}
+
+	void VtkDisplay::RegisterToQmlContextAs(std::string name)
+	{
+		qmlEngine->rootContext()->setContextProperty(name.c_str(), this);
+	}
+
+	   /// <summary>
 	/// Explicitly starts rendering loop. Assumes QT is not used to control the rendering loop
 	/// </summary>
 	void VtkDisplay::render()
 	{
 		rw->SetSize(800, 800);
 		rw->GetInteractor()->Start();
+
 	}
 
 	//#define AREA_PICKING 1
@@ -457,7 +462,19 @@ namespace piper {
 	void VtkDisplay::initialize()
 	{
 		if (rw == nullptr)
-			rw = vtkSmartPointer<vtkRenderWindow>::New();
+		{
+			// if it is rendered by the qt, the source qml document should have a VtkRenderWindow
+			// (which is actually a qt-registered name for QVTKFrameBufferObjectItem) component
+			if (frameBuffer)
+			{
+				rw = frameBuffer->GetRenderWindow();
+			}
+			else // if it doesnt, create a stock render window...but in all likelihood, that will not work very well with the QTinteractor anyway...
+				/// maybe it is better to let the app prints out an error message that the window has to be defined in the qml and do not create this one
+			{
+				rw = vtkSmartPointer<vtkRenderWindow>::New();
+			}
+		}
 		if (!isInitialized)
 		{
 			vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
@@ -493,6 +510,7 @@ namespace piper {
 	/// </summary>
 	void VtkDisplay::initializeNoQT()
 	{
+
 		if (rw == nullptr)
 			rw = vtkSmartPointer<vtkRenderWindow>::New();
 		if (!isInitialized)
@@ -531,13 +549,12 @@ namespace piper {
 		if (actors[name])
 			rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
 		rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
-		actors[name] = actor;
 		rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 	}
 
 
 
-	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name)
+	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn)
 	{
 		//Create a mapper and actor
 		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
@@ -556,12 +573,15 @@ namespace piper {
 
 		// initialize the window using default interactors (the method checks if the initialization was already handled or not)
 		initializeNoQT();
-		addActorToScene(actor, name);
+		// register the actor
+		actors[name] = actor;
+		// register the mode in which the actor is active
+		actorModes[name] = (unsigned int)activeIn;
 	}
 
-	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name)
+	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn)
 	{
-		AddVtkPointSet(model, name);
+		AddVtkPointSet(model, name, activeIn);
 		actors[name]->GetMapper()->SetScalarRange(0, lut->GetNumberOfTableValues() - 1);
 		actors[name]->GetMapper()->SetLookupTable(lut);
 		actors[name]->GetMapper()->SetScalarModeToUseCellData();
@@ -591,7 +611,7 @@ namespace piper {
 			if (lut == NULL) // if lut has not been specified...
 			{
 				if (actors[name]->GetMapper()->GetLookupTable() == NULL) // ...and the model does not have any assigned
-					actors[name]->GetMapper()->SetLookupTable(st->CreateBinaryColorLUT(0.9, 0.9, 0.9, 1, colorOfSelection)); //create a new default one
+					actors[name]->GetMapper()->SetLookupTable(st->CreateBinaryColorLUT(0.9, 0.9, 0.9, 1, _p_colorOfSelection)); //create a new default one
 			}
 			else actors[name]->GetMapper()->SetLookupTable(lut); // use the specified one
 
@@ -637,29 +657,24 @@ namespace piper {
 				appender->Update();
 				std::stringstream nameOfSpheres;
 				nameOfSpheres << name << "_elementHighlights";
-				AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str());
-				SetObjectColor(nameOfSpheres.str(), colorOfSelection);
+				AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str(), DISPLAY_MODE::ALL);
+				SetObjectColor(nameOfSpheres.str(), _p_colorOfSelection);
 			}
 			// else it is not set - do nothing
 		}
 	}
 
 
-	void VtkDisplay::displayfromHBM()
+	void VtkDisplay::createActorFromContextHBM()
 	{
 		Context::log() << START << QStringLiteral("VTK display...") << lendl;
-		QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
-		rw = myVtkDisplay->GetRenderWindow();
-		initialize();
 
 		// Get the fem model and intilize the VTK Unstructured grid
 		FEModel& fem = Context::instance().project().model().fem();
 		FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
 
 		//Create a mapper and actor
-		AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), Context::instance().objectName().toStdString());
-
-		delete vtkUnstructuredMesh;
+		AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), Context::instance().objectName().toStdString(), DISPLAY_MODE::FULL_MESH);
 	}
 
 
@@ -667,17 +682,12 @@ namespace piper {
 	{
 		Context::log() << START << QStringLiteral("VTK Entity display...") << lendl;
 
-
-		QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
-
 		// Get the fem model and intilize the VTK Unstructured grid
 		HumanBodyModel* m_hbm = &Context::instance().project().model();
 		Metadata::EntityCont const& entities = m_hbm->metadata().entities();
-		FEModelVTK* vtkUnstructuredEntityMesh = new FEModelVTK();
-
-		// Get the fem model
 		FEModel& fem = Context::instance().project().model().fem();
-
+		FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
+		
 		std::string name = "Left_humerus";
 		for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
 
@@ -687,25 +697,17 @@ namespace piper {
 				continue;
 		}
 	
-		rw = myVtkDisplay->GetRenderWindow();
 		initialize();
 
 		//Create a mapper and actor
-		AddVtkPointSet(vtkUnstructuredEntityMesh->getVTKEntityMesh()[name], name);
-
-		delete vtkUnstructuredEntityMesh;
+		AddVtkPointSet(vtkUnstructuredEntityMesh->getVTKEntityMesh()[name], name, DISPLAY_MODE::ENTITIES);
 	}
 
-#define renderByQt 1
-
-	void VtkDisplay::displayEntitybasedHBM()
+	void VtkDisplay::createActorsEntitybasedContextHBM()
 	{
 		Context::log() << START << QStringLiteral("VTK Entity based HBM display...") << lendl;
 
 #if renderByQt
-		QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
-		rw = myVtkDisplay->GetRenderWindow();
-		initialize();
 #else
 		// Initialize rendering
 		initializeNoQT();
@@ -714,15 +716,16 @@ namespace piper {
 		// Get the fem model and intilize the VTK Unstructured grid
 		HumanBodyModel* m_hbm = &Context::instance().project().model();
 
-		FEModelVTK* vtkUnstructuredEntityMesh = new FEModelVTK();
 		FEModel& fem = m_hbm->fem();
+		fem.updateVTKRepresentation();
+		FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
 		vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm->metadata().entities(), fem, true);
 		auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
 		// for each entity, create its actor
 		for (auto it = map.begin(); it != map.end(); it++)
 		{
-			AddVtkPointSet(it->second, it->first);
-			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
+			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES);
+			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.3);
 		}
 
 #ifdef AREA_PICKING
@@ -736,7 +739,6 @@ namespace piper {
 		appendFilter->Update();
 
 
-
 		vtkSmartPointer<vtkGeometryFilter> geometryFilter =
 			vtkSmartPointer<vtkGeometryFilter>::New();
 
@@ -745,12 +747,34 @@ namespace piper {
 		vtkPolyData* polydata = geometryFilter->GetOutput();
 		style->SetPoints(polydata);
 #endif
-
-#if !(renderByQt)
-		StartNoQT();
-#endif
-		delete vtkUnstructuredEntityMesh;
 	}
+
+	void VtkDisplay::createActorsLandmarksContextHBM()
+	{
+		Context::log() << START << QStringLiteral("VTK Entity based HBM display...") << lendl;
+	#if renderByQt
+	#else
+
+		// Initialize rendering
+		initializeNoQT();
+	#endif
+	
+		HumanBodyModel* m_hbm = &Context::instance().project().model();
+		FEModel& fem = m_hbm->fem();
+		fem.updateVTKRepresentation();
+		FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
+		vtkUnstructuredEntityMesh->setMeshAsLandmarks(m_hbm->metadata().landmarks(), fem, true);
+		auto map = vtkUnstructuredEntityMesh->getVTKLandmarkMesh();
+		// for each entity, create its actor
+		for (auto it = map.begin(); it != map.end(); it++)
+		{
+			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::LANDMARKS);
+			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
+			actors[it->first]->GetProperty()->SetPointSize(_p_LandmarkPointSize);
+		}
+	}
+
+
 #pragma endregion
 
 }

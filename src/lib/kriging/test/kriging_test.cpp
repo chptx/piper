@@ -71,7 +71,6 @@ TEST(Kriging_test, applyDeformationKrigingSystem){
     kriging.compute();
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbm_ptr->fem().getNodes(),&hbm_ptr->fem().getNodes());
-	hbm_ptr->fem().nodesModified();
     boost::filesystem::path tmp02 = boost::filesystem::temp_directory_path();
     tmp02 /= "piper_kriging_test_applyDeformationKrigingSystem.vtu";
 
@@ -96,7 +95,6 @@ TEST(Kriging_test, applyDeformationKrigingSystemWithDuplicatedCtrlPt){
     kriging.compute(true,1e-04);
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbm.fem().getNodes(),&hbm.fem().getNodes());
-	hbm_ptr->fem().nodesModified();
     piper::hbm::FEModel m2;
     std::string cmprModel = "data/model_01_transformed_linear_DK.vtu";
     m2.readModel(cmprModel);

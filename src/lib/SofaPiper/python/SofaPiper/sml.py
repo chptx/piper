@@ -36,7 +36,7 @@ class Model(SofaPython.sml.Model):
             solid.position = [0,0,0,0,0,0,1]
             solid.addMesh(mesh)
             if piper.anatomyDB.isBone(entity.name()):
-                if not len(entity.groupElement2D)+len(entity.groupElement3D)>0 :
+                if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
                     piper.common.logWarning("no 2D or 3D element in bone "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("bone")

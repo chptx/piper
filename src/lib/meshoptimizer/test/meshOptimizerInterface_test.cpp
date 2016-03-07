@@ -24,7 +24,7 @@ protected:
         //m_threshold[meshoptimizer::QualityMetrics::MESQUITE_Inverted] = 1;
         m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = 1;
         //
-        idgcheck = *hbm.metadata().entity("Entity_3").groupElement3D.begin();
+        idgcheck = *hbm.metadata().entity("Entity_3").get_groupElement3D().begin();
     }
 
 

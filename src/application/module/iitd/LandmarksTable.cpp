@@ -118,8 +118,8 @@ namespace piper {
 					std::string val;
 					type = it->second.type();
 					VCoord allCoord;
-					SId IDs = it->second.node;
-					SId groupNode = it->second.groupNode;
+					VId IDs = it->second.node;
+					VId groupNode = it->second.get_groupNode();
 					switch (type)
 					{
 						case Landmark::Type::POINT:

@@ -142,6 +142,21 @@
         <scalefactor>1 </scalefactor>
 		<feparameter>5 6 </feparameter>
     </hbmParameter>
+    <genericmetadata>
+        <name>Gen_1</name>
+        <groupNode>7 </groupNode>
+        <groupElement1D>3 </groupElement1D>
+        <groupElement2D>2 </groupElement2D>
+        <groupElement3D>0 </groupElement3D>
+    </genericmetadata>
+    <genericmetadata>
+        <name>LandMark_2_barycenter</name>
+        <groupElement3D>7 </groupElement3D>
+    </genericmetadata>
+    <genericmetadata>
+        <name>group1D</name>
+        <groupElement1D>13 </groupElement1D>
+    </genericmetadata>
 	<GroupNode>
         <name>FBM_All-Nodes_NodeSet</name>
         <Id>7</Id>

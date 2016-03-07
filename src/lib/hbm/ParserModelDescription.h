@@ -34,7 +34,22 @@ namespace piper {
 			};
 
 
-			class AssociationEntity: public TermDescription {
+            class AssociationGenericMetadata : public TermDescription {
+            public:
+                AssociationGenericMetadata() : m_auto(false) {}
+                bool parseXml(tinyxml2::XMLElement* element);
+                void fillmetadata(FEModel* femodel, Metadata& metadata);
+                TermDescription* Clone() const { return new AssociationGenericMetadata(*this); }
+                void setAuto() { m_auto = true; }
+                bool isAuto() { return m_auto; }
+            protected:
+                bool m_auto; //for auto association with a dictionnaire
+                std::vector<std::string> key;
+                std::vector<std::vector<IdKey>> vidkey;
+            };
+
+            
+            class AssociationEntity : public TermDescription {
 			public:
 				AssociationEntity(): m_auto(false) {}
 				bool parseXml( tinyxml2::XMLElement* element);

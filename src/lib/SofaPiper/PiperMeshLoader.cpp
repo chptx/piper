@@ -225,7 +225,7 @@ void PiperMeshLoader::loadEntity(std::string const& entityName, bool envelopOnly
 
     if (!envelopOnly) {
 		// group element 2D
-		for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
+        for (auto it = entity.get_groupElement2D().begin(); it != entity.get_groupElement2D().end(); ++it) {
 			VId sid = fem.getGroupElements2D().getEntity(*it)->get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				Element2D const& elem = fem.getElement2D(*it);
@@ -235,7 +235,7 @@ void PiperMeshLoader::loadEntity(std::string const& entityName, bool envelopOnly
 
 
 		// group element 3D
-		for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
+        for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
 			VId sid = fem.getGroupElements3D().getEntity(*it)->get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				Element3D const& elem = fem.getElement3D(*it);
@@ -244,7 +244,7 @@ void PiperMeshLoader::loadEntity(std::string const& entityName, bool envelopOnly
 		}
 
 		//group element 1D
-		for (auto it = entity.groupElement1D.begin(); it != entity.groupElement1D.end(); ++it) {
+        for (auto it = entity.get_groupElement1D().begin(); it != entity.get_groupElement1D().end(); ++it) {
 			VId sid = fem.getGroupElements1D().getEntity(*it)->get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				Element1D const& elem = fem.getElement1D(*it);
@@ -292,9 +292,9 @@ void PiperMeshLoader::loadLandmark(std::string const& landMarkName){
     FEModel const& fem = sofaPiper::project().model().fem();
     if(sofaPiper::project().model().metadata().hasLandmark(landMarkName)) {
         Landmark const& landmark = sofaPiper::project().model().metadata().landmark(landMarkName);
-        for (SId::const_iterator it=landmark.node.begin(); it!=landmark.node.end(); ++it)
+        for (auto it=landmark.node.begin(); it!=landmark.node.end(); ++it)
             addNode(fem.getNode(*it));
-        for (SId::const_iterator it1=landmark.groupNode.begin(); it1!=landmark.groupNode.end(); ++it1) {
+        for (auto it1 = landmark.get_groupNode().begin(); it1 != landmark.get_groupNode().end(); ++it1) {
             VId currentGroupNode = fem.getGroupNode(*it1).get();
             for (VId::const_iterator it2=currentGroupNode.begin(); it2!=currentGroupNode.end(); ++it2)
                 addNode(fem.getNode(*it2));

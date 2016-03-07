@@ -81,9 +81,7 @@ ApplicationWindow {
         tooltip: qsTr("New Empty Project")
         shortcut: StandardKey.New
         onTriggered: {
-			busyIndicator:true
 			context.newEmptyProject()
-			busyIndicator:false
 			}
 		}
 
@@ -772,10 +770,8 @@ ApplicationWindow {
         title: qsTr("Open source control point...")
         nameFilters: ["Model files (*.*)"]
 onAccepted: {
-        busyIndicator:true
          console.log("Open source control point")
          myKrigingCtrlPtLoader.loadCtrlPtSrc(openCtrlPtSrc.fileUrl)
-         busyIndicator:false
         }
     }
     FileDialog {
@@ -783,10 +779,8 @@ onAccepted: {
         title: qsTr("Open target control point...")
         nameFilters: ["Model files (*.*)"]
 onAccepted: {
-                busyIndicator:true
         console.log("Open target control point.")
             myKrigingCtrlPtLoader.loadCtrlPtDest(openCtrlPtDest.fileUrl)
-               busyIndicator:false
         }
     }
     FileDialog {
@@ -794,10 +788,8 @@ onAccepted: {
         title: qsTr("Open control point weights...")
         nameFilters: ["Model files (*.*)"]
 onAccepted: {
-                        busyIndicator:true
         console.log("Open control point weights.")
         myKrigingCtrlPtLoader.loadCtrlPtNugget(openCtrlPtWeight.fileUrl)
-                            busyIndicator:false
         }
     }
 
@@ -806,10 +798,8 @@ onAccepted: {
         title: qsTr("Open anthropometric database")
         nameFilters: ["Model files (*.xml)"]
 onAccepted: {
-            busyIndicator:true
         console.log("Open anthropometric database.")
         myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
-                            busyIndicator:false
 }
 
     }

@@ -353,7 +353,6 @@ namespace piper {
 			fem.setMeshDef_INDEX();
 
 			for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-
 				std::cout << "Entity: " << it->first << std::endl;
 
 
@@ -377,9 +376,9 @@ namespace piper {
 		void FEModelVTK::addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes)
 		{
 			//Get the elements for an Entity
-			SId const& groupElement1D = entity.groupElement1D;
-			SId const& groupElement2D = entity.groupElement2D;
-			SId const& groupElement3D = entity.groupElement3D;
+			VId const& groupElement1D = entity.get_groupElement1D();
+            VId const& groupElement2D = entity.get_groupElement2D();
+            VId const& groupElement3D = entity.get_groupElement3D();
 
 			unsigned int nb1Delementnodes = 0;
 			unsigned int nb2Delementnodes = 0;
@@ -460,6 +459,60 @@ namespace piper {
 			m_entitymesh[entity.name()] = entityMesh;
 		}
 
+
+
+
+#define MAX_LANDMARK_SIZE 1000
+void FEModelVTK::addLandmarkMesh(Landmark landmark, FEModel& m_fem, bool resetNodes)
+{
+	//Get the elements for an Entity
+	VId const& LandmarkgroupNodes = landmark.get_groupNode();
+	VId const& LandmarkNodes = landmark.node;
+
+
+	std::cout <<" LandmarkgroupNodes.size  "<<  LandmarkgroupNodes.size() << std::endl;
+
+
+	vtkSmartPointer<vtkUnstructuredGrid> landmarkMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+	landmarkMesh->Allocate();
+
+
+	vtkIdType list[MAX_LANDMARK_SIZE];
+
+	for (auto n = 0; n < LandmarkgroupNodes.size(); ++n)
+	{
+		list[n] = LandmarkgroupNodes[n];
+	}
+
+	landmarkMesh->InsertNextCell(VTK_POLY_VERTEX, LandmarkgroupNodes.size(), list);
+
+	// extracts the nodes if needed
+	if (resetNodes)
+		setPoints(m_fem);
+
+	// set the nodes
+	landmarkMesh->SetPoints(m_mesh->GetPoints());
+				// adds the entity to the list based on its name
+	m_landmarks[landmark.name()] = landmarkMesh;
+
+}
+
+
+void FEModelVTK::setMeshAsLandmarks(Metadata::LandmarkCont const& landmarks, FEModel& fem, bool resetNodes)
+{
+	// if we want to reset the nodes, do it first
+	if (resetNodes)
+		setPoints(fem);
+
+	fem.setMeshDef_INDEX();
+	unsigned int i = 0;
+	for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
+		std::cout << "Landmark: " << it->first << std::endl;
+		addLandmarkMesh(it->second, fem, false);
+	}
+
+	fem.setMeshDef_NID();
+}
 
 
     } //hbm

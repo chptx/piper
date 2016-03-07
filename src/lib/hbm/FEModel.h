@@ -139,10 +139,14 @@ namespace piper {
             bool hasNode(const Id& id) const;
             Node const& getNode(const Id& id) const;
             Node& getNode(const Id& id);			
+
 			/// <summary>
-			/// Notifies the FEModel that its nodes have been modified from the outside - used to propagate the changes to the vtk representation.
+			/// Updates the nodes of the vtk representation of this FEModel to match the nodes of the FEModel.
+			/// Call this when some action that does not use the vtk representation changed the nodes of this FEModel
+			/// to synchronize both representations.
+			/// To update this FEModel BY the vtk representation, i.e. the other way around, use FEModelVTK::updateFEmodelNodes method.
 			/// </summary>
-			void nodesModified();
+			void updateVTKRepresentation();
             /** @brief : returns the max node id (piper or vendor) currently used in FEModel.
             *
             * the max node id is relative to the id definition mode set by setMeshDef_TYPE

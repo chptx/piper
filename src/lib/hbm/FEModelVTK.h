@@ -53,6 +53,11 @@ namespace piper {
 				return m_entitymesh;
 			};
 			
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> getVTKLandmarkMesh() {
+				return m_landmarks;
+			};
+
+
 			/// <summary>
 			/// Converts the FEModel into a vtk representation.
 			/// </summary>
@@ -73,6 +78,9 @@ namespace piper {
 			/// If set to true, nodes will be extracted.</param>
 			void setMeshAsEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes);
 
+			void setMeshAsLandmarks(Metadata::LandmarkCont const& landmarks, FEModel& fem, bool resetNodes);
+
+
 			/// <summary>
 			/// Converts a single selected entity of one FEModel to a vtk representation.
 			/// </summary>
@@ -83,6 +91,8 @@ namespace piper {
 			/// If set to true, nodes will be extracted.</param>
 			void addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes);
 			
+			void addLandmarkMesh(Landmark landmark, FEModel& m_fem, bool resetNodes);
+
 			/// <summary>
 			/// Creates a vtk representation of all the nodes of the selected FE model and stores them in the m_points variable.
 			/// </summary>
@@ -162,6 +172,7 @@ namespace piper {
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_entitymesh;
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_landmarks;
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh; // only 2D elements of the mesh
 			vtkSmartPointer<vtkPolyData> m_mesh2Drep; // all elements converted to 2D elements
 

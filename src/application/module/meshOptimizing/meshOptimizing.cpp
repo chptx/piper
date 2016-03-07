@@ -270,7 +270,7 @@ namespace piper {
 
 #pragma endregion
         
-		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK), hbm_orig(), display()
+		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK), hbm_orig(), display("optimizationDisplay")
         {
 
             m_option[QUALITY_OPT::ElementInverted] = true;
@@ -282,7 +282,6 @@ namespace piper {
 
             Context::log() << INFO << "Mesh Optimizer module initialized" << lendl;
 			isOrigModelLoaded = false;
-
         }
 
         MeshOptimizing::~MeshOptimizing() { }
@@ -409,7 +408,7 @@ namespace piper {
 		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
             Context::log() << START << "Compute quality..." << lendl;
 			// make sure vtk rep is up to date - it would be better if this did not have to be called here, but instead right after whatever deformation modified the nodes
-			hbm->fem().nodesModified();
+			hbm->fem().updateVTKRepresentation();
             if (hbm->fem().getNbElement3D()>0) {
                 if (!myoptimizer->isQualityComputed()) {	
                     myoptimizer->initialize(hbm->fem());
@@ -493,9 +492,6 @@ namespace piper {
 
 		void MeshOptimizing::setupVisualization(hbm::HumanBodyModel* hbm)
 		{
-			// initialize the display for the Qt loop
-			display.Start();
-
 			switch (myoptimizer->getMetric())
 			{
 				case METRIC_TYPE::SURFSMOOTH:
@@ -614,6 +610,9 @@ namespace piper {
 					// TODO - non-binary coloring
 					vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
 					vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
+					// reset selection
+					for (int i = 0; i < contextModel->GetNumberOfCells(); i++)
+						sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
 					// Create a lookup table to map cell data to colors
 					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
