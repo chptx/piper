@@ -5,7 +5,12 @@
 namespace piper {
 namespace hbm {
 
-EntityContact::EntityContact(): BaseMetadata(), m_keepThickness( false), m_type(Type::NOTYPE)
+EntityContact::EntityContact()
+    : BaseMetadata()
+    , m_keepThickness(false)
+    , m_type(Type::NOTYPE)
+    , m_group1(hbm::ID_UNDEFINED)
+    , m_group2(hbm::ID_UNDEFINED)
 {}
 
 EntityContact::EntityContact(std::string const& name) : BaseMetadata(name), m_keepThickness(false), m_type(Type::NOTYPE)
@@ -19,12 +24,12 @@ parseXml(element);
 void EntityContact::setEntity2(std::string const& name, const Id& id) {
 	m_entity2=name;
 	m_group2=id;
-} 
+}
 
 void EntityContact::setEntity1(std::string const& name, const Id& id) {
 	m_entity1=name;
 	m_group1=id;
-} 
+}
 
 void EntityContact::setType(const std::string& type) {
 	std::string typelower( type);
