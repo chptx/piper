@@ -69,15 +69,15 @@ VId HumanBodyModel::findBoneElements()
 	for (auto it = entities.begin(); it != entities.end(); ++it) {
 		//std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
 		if (anatomydb::isBone(it->first)) {
-			for (auto itt = it->second.groupElement3D.begin(); itt != it->second.groupElement3D.end(); ++itt) {
+			for (auto itt = it->second.get_groupElement3D().begin(); itt != it->second.get_groupElement3D().end(); ++itt) {
 				const hbm::VId& vidcur = this->m_fem.get<hbm::GroupElements3D>(*itt)->get();
 				ret.insert(ret.end(), vidcur.begin(), vidcur.end());
 			}
-			for (auto itt = it->second.groupElement2D.begin(); itt != it->second.groupElement2D.end(); ++itt) {
+			for (auto itt = it->second.get_groupElement2D().begin(); itt != it->second.get_groupElement2D().end(); ++itt) {
 				const hbm::VId& vidcur = this->m_fem.get<hbm::GroupElements2D>(*itt)->get();
 				ret.insert(ret.end(), vidcur.begin(), vidcur.end());
 			}
-			for (auto itt = it->second.groupElement1D.begin(); itt != it->second.groupElement1D.end(); ++itt) {
+			for (auto itt = it->second.get_groupElement1D().begin(); itt != it->second.get_groupElement1D().end(); ++itt) {
 				const hbm::VId& vidcur = this->m_fem.get<hbm::GroupElements1D>(*itt)->get();
 				ret.insert(ret.end(), vidcur.begin(), vidcur.end());
 			}
