@@ -172,7 +172,7 @@ int main(int argc, char *argv[])
         Context::log() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started" << lendl;
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
-        VtkDisplay::qmlRootObjectPtr = engine.rootObjects().first(); // TODO find a better way to share the engine
+        VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
 
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));
