@@ -762,9 +762,9 @@ namespace piper {
 		HumanBodyModel* m_hbm = &Context::instance().project().model();
 		FEModel& fem = m_hbm->fem();
 		fem.updateVTKRepresentation();
-		FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
-		vtkUnstructuredEntityMesh->setMeshAsLandmarks(m_hbm->metadata().landmarks(), fem, true);
-		auto map = vtkUnstructuredEntityMesh->getVTKLandmarkMesh();
+		FEModelVTK* vtkUnstructuredLandmarkMesh = fem.getFEModelVTK();
+		vtkUnstructuredLandmarkMesh->setMeshAsLandmarks(m_hbm->metadata().landmarks(), fem, true);
+		auto map = vtkUnstructuredLandmarkMesh->getVTKLandmarkMesh();
 		// for each entity, create its actor
 		for (auto it = map.begin(); it != map.end(); it++)
 		{
