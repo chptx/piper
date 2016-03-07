@@ -1,6 +1,16 @@
 #ifndef PIPER_LOGGING_H
 #define PIPER_LOGGING_H
 
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
 #include <string>
 
 #include <QString>
@@ -57,7 +67,7 @@ piper.app.logInfo("Starting example 01")
  * \defgroup logging Logging facility for the Piper application
  */
 
-Q_DECLARE_LOGGING_CATEGORY(piperApp)
+PIPERCOMMON_EXPORT Q_DECLARE_LOGGING_CATEGORY(piperApp)
 
 namespace piper {
 
@@ -73,12 +83,12 @@ namespace piper {
 /** Make QDebug knows about std::string we are using extensively
  *\ingroup logging
  */
-QDebug operator<<(QDebug debug, std::string const& str);
+PIPERCOMMON_EXPORT QDebug operator<<(QDebug debug, std::string const& str);
 
 /** This class is used to control the logging system behavior.
  * \ingroup logging
  */
-class LoggingParameter {
+class PIPERCOMMON_EXPORT LoggingParameter {
 public:
     /// @return the unique logging parameters instance
     static LoggingParameter& instance();
@@ -107,12 +117,12 @@ private:
 /* Message handler to send messages to the application log panel
  * \ingroup logging
  */
-void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
+PIPERCOMMON_EXPORT void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
 /* Message handler to send messages to the console
  * \ingroup logging
  */
-void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
+PIPERCOMMON_EXPORT void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
 }
 
