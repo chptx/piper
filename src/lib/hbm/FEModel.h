@@ -347,28 +347,28 @@ namespace piper {
             /// Returns the string identifier to the current active history
             /// </summary>
             /// <param name="stringID">The string that identifies the node history</param>
-            /// <returns>returns true if history identified by stringID exists<returns>
+            /// <returns>returns true if history identified by stringID exists</returns>
             bool isHistoryId(std::string const& stringID) const;
 
             /// <summary>
             /// set active a new node history with string identifier. It copies the top node history in the new one.
             /// </summary>
             /// <param name="stringID">The string that identifies the new node history</param>
-            /// <returns>returns true if the new history is set active<returns>
+            /// <returns>returns true if the new history is set active</returns>
             bool addNewHistory(std::string const& stringID);
 
             /// <summary>
             /// set active the node history identified by a string identifier.
             /// </summary>
             /// <param name="stringID">The string that identifies the node history to set active</param>
-            /// <returns>returns true if the resquested history is set active<returns>
+            /// <returns>returns true if the resquested history is set active</returns>
             bool resetHistoryTo(std::string const& stringID);
 
             /// <summary>
             /// set active the node history identified by a string identifier. it delete all history after this one
             /// </summary>
             /// <param name="stringID">The string that identifies the node history to set active</param>
-            /// <returns>returns true if the resquested history is set active<returns>
+            /// <returns>returns true if the resquested history is set active</returns>
             bool setActive(std::string const& stringID);
 
             /// <summary>
@@ -381,7 +381,7 @@ namespace piper {
             /// move actual top history to history identified by stringID and delete all histoties between both.
             /// </summary>
             /// <param name="stringID">The string that identifies the target history</param>
-            /// <returns>returns true if the resquested history is set active<returns>
+            /// <returns>returns true if the resquested history is set active</returns>
             bool moveTopHistoryTo(std::string const& stringID);
 
             /// <summary>
