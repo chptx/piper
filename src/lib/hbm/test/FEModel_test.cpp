@@ -137,7 +137,9 @@ protected:
 		EXPECT_GE(1e-5,std::abs(cur->getCoordX() - coordx));
         EXPECT_GE(1e-5, std::abs(cur->getCoordY() - coordy));
         EXPECT_GE(1e-5, std::abs(cur->getCoordZ() - coordz));
-	}
+        Node* nd = femodel.get<Node>(kwnode, 0);
+        EXPECT_TRUE(nd == nullptr);
+    }
 
 	void checkElement() {
 		//e1d

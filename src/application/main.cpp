@@ -250,7 +250,7 @@ int main(int argc, char *argv[])
         LoggingParameter::instance().addMessageHandler(piper::logPanelMessageHandler);
         pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
 
-        VtkDisplay::qmlRootObjectPtr = engine.rootObjects().first(); // TODO find a better way to share the engine
+        VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
 
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));

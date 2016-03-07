@@ -269,7 +269,7 @@ namespace piper {
 
 #pragma endregion
         
-		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK), hbm_orig(), display()
+		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK), hbm_orig(), display("optimizationDisplay")
         {
 
             m_option[QUALITY_OPT::ElementInverted] = true;
@@ -281,7 +281,6 @@ namespace piper {
 
             pInfo() << INFO << "Mesh Optimizer module initialized" ;
 			isOrigModelLoaded = false;
-
         }
 
         MeshOptimizing::~MeshOptimizing() { }
@@ -494,9 +493,6 @@ namespace piper {
 
 		void MeshOptimizing::setupVisualization(hbm::HumanBodyModel* hbm)
 		{
-			// initialize the display for the Qt loop
-			display.Start();
-
 			switch (myoptimizer->getMetric())
 			{
 				case METRIC_TYPE::SURFSMOOTH:
