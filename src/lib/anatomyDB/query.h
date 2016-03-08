@@ -82,6 +82,9 @@ ANATOMYDB_EXPORT void getJointList(std::vector<std::string> &jointList);
 /// get all landmarks in \a landmarkList
 ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
 
+/** \todo subClassOf relation could be defined between classes, either update subClass queries or implement a database "saturation" to add implicit relations
+ */
+
 /*! @} */
 
 } // anatomydb
