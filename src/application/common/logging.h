@@ -92,7 +92,7 @@ class PIPERCOMMON_EXPORT LoggingParameter {
 public:
 
     enum class VerboseLevel {
-        DEFAULT, ///< all messages are displayed, except debug messages
+        DEFAULT=0, ///< all messages are displayed, except debug messages
         VERBOSE, ///< display also debug messages.
         VERY_VERBOSE ///< display also messages from 3rd party libraries
     };
@@ -102,12 +102,15 @@ public:
 
     /// set the verbosity level to \a level
     void setVerboseLevel(VerboseLevel level);
+    VerboseLevel verboseLevel() const {return m_verboseLevel;}
 
     void addMessageHandler(QtMessageHandler handler);
     void removeMessageHandler(QtMessageHandler handler);
     void clearMessageHandler();
 
 private:
+    VerboseLevel m_verboseLevel;
+
     friend void piperMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
     // singleton design pattern
     LoggingParameter();

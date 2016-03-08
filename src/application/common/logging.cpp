@@ -83,6 +83,7 @@ LoggingParameter& LoggingParameter::instance() {
 
 void LoggingParameter::setVerboseLevel(VerboseLevel level)
 {
+    m_verboseLevel = level;
     switch (level) {
     case VerboseLevel::DEFAULT:
         QLoggingCategory::installFilter(defaultCategoryFilter);
