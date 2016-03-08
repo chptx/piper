@@ -2089,8 +2089,10 @@ namespace piper {
 			* Write Delaunnay Input File in .node format for initial and final contour points
 			* all_bones_initial and all_bones_final contains nodes of bone if present
 			*/
-			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
-			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
+			contHbm.writeDelaunayInput("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
+			contHbm.writeDelaunayInput("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
+//			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
+//			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
 			/// clearing of all vectors
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();

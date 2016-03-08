@@ -22,6 +22,7 @@
 #include "processing_func.h"
 #include "lsn.h"
 #include "poly34.h"
+#include "ContoursHbmInterface.h"
 
 namespace piper {
 	namespace contours {
@@ -31,6 +32,7 @@ namespace piper {
 			DelaunnayFunc dmp;
 			ProcessingFunc repo;
 			LnReg StLn(int);
+			ContoursHbmInterface contHbm;
 			
 		public:
 			void Personalization(hbm::FEModel const& fem,  hbm::HBM_contours* m_hbm_contours,  hbm::contour_detail cont_detail, std::vector<double> gebod_value);
