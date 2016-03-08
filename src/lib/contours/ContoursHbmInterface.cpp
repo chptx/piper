@@ -172,6 +172,14 @@ namespace piper {
 		}
 
 
+		vector<double> ContoursHbmInterface::NodeCoordVector(hbm::Node coordinate){
+			vector<double> coordvec;
+			coordvec.push_back(coordinate.getCoordX());
+			coordvec.push_back(coordinate.getCoordY());
+			coordvec.push_back(coordinate.getCoordZ());
+			return coordvec;
+		}
+
 
 
 

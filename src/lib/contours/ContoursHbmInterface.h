@@ -70,6 +70,15 @@ namespace piper {
 			void writeDelaunayInput(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
 
 
+			/// <summary>
+			/// Convert Node Corrdinate into a vector of double.
+			/// </summary>
+			/// <param name="coodinate">Node coordinate. Refers to a point</param>
+			/// <returns>A vector of corresponding node coordinates.</returns>
+			std::vector<double> NodeCoordVector(hbm::Node coordinate);
+
+
+
 
 		};
 	}
