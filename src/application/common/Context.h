@@ -103,6 +103,9 @@ public:
         }
     }
 
+    Q_INVOKABLE unsigned int verboseLevel() const {return static_cast<unsigned int>(LoggingParameter::instance().verboseLevel());}
+    Q_INVOKABLE void setVerboseLevel(unsigned int level) {LoggingParameter::instance().setVerboseLevel(static_cast<LoggingParameter::VerboseLevel>(level));}
+
 public slots:
 
     void setBusy();
