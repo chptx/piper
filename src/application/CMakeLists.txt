@@ -144,6 +144,7 @@ if(NOT MSVC_IDE)
         get_filename_component(TARGET_NAME ${SCENE} NAME)
         add_custom_target(copy_${TARGET_NAME}
             COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+            VERBATIM
             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
             SOURCES ${SCENE}
             COMMENT "Copy sofa scene: ${SCENE} to ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"

@@ -49,7 +49,6 @@ if(WIN32)
 	add_definitions(-DBOOST_ALL_DYN_LINK)
 else(LINUX)
     set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
-    set(SWIG_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/../extsoft/swig-3.0.8_linux/bin/swig")
     # update sofa package on jenkins linux compilation slave
     add_custom_target(sofa-upload-ci
         COMMAND rsync -ravz --delete --progress "${SOFA_ROOT}/." ci@piper-linux64.ci:/local/usr/sofa

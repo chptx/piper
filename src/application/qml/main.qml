@@ -669,14 +669,28 @@ ApplicationWindow {
 					context.logMessageChanged.connect(logMessage.scroll_to_bottom);
 					onHeightChanged.connect(logMessage.scroll_to_bottom);
 				}
-				Button {
-                    text: "clear"
+                ColumnLayout {
                     anchors.top: parent.top
                     anchors.topMargin: itemMargin
                     anchors.right: parent.right
                     anchors.rightMargin: itemMargin
-                    onClicked: {
-                        context.clearLog();
+                    width: 100
+                    ComboBox {
+                        Layout.fillWidth: true
+                        model: ListModel {
+                            ListElement {text: "Default" }
+                            ListElement {text: "Verbose"}
+                            ListElement {text: "Very Verbose"}
+                        }
+                        currentIndex: context.verboseLevel()
+                        onCurrentIndexChanged : {context.setVerboseLevel(currentIndex);}
+                    }
+                    Button {
+                        Layout.fillWidth: true
+                        text: "clear"
+                        onClicked: {
+                            context.clearLog();
+                        }
                     }
                 }
             }
