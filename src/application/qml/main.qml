@@ -65,8 +65,7 @@ ApplicationWindow {
          id: myBodyDimTargetGen
      }
 
-
-    Settings {
+     Settings {
         id: settingsWindow
         category: "applicationWindow"
         property int x
@@ -512,6 +511,11 @@ ApplicationWindow {
                     ToolButton { action: saveAction }
                     ToolButton { action: moduleParameterAction }
                 }
+
+                ModelHistory {
+                    id: myModelHistory
+                }
+
                 GroupBox {
                     width: parent.width
                     title:qsTr("Modules")
