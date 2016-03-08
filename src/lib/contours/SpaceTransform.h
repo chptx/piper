@@ -31,7 +31,15 @@ namespace piper {
 			SpaceTransform();
 			~SpaceTransform();
 
-			Eigen::Vector3d ApplyRotation3d(Eigen::Vector3d, double, Eigen::MatrixXd);
+			
+			/// <summary>
+			/// Get a vector of transformed coordinates. Rotation of coordinates in space by an angle about an axis
+			/// </summary>
+			/// <param name="coordinate">A vector of coordinates of a point</param>
+			/// <param name="angle">an angle by which the spatial transformation is performed.</param>
+			/// <param name="axis">A matrix containing the coordinate information of the two axis points</param>
+			/// <returns>A vector of transformed coordinates.</returns>
+			Eigen::Vector3d ApplyRotation3d(Eigen::Vector3d coordinate, double angle, Eigen::MatrixXd axis);
 
 
 
