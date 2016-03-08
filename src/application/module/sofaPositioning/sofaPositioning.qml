@@ -4,12 +4,11 @@ import Qt.labs.settings 1.0
 import QtQuick.Controls 1.2
 
 import SofaBasics 1.0
-import SofaTools 1.0
 import SofaWidgets 1.0
 import SofaScene 1.0
 import SofaApplication 1.0
 
-//import piper.QTargetLoader 1.0
+import piper.QTargetLoader 1.0
 
 Item {
 
@@ -43,13 +42,11 @@ Item {
                     sofaScene.source = "file:scenePositioning.py";
                 }
                 else {
+                    fixedBoneController.init();
+                    jointController.init();
+                    frameController.init();
                     // back to the default value
                     sofaPositioning.scenePreparation = true;
-                    var boneIds = sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "getBoneIds");
-                    fixedBonesListModel.clear();
-                    for (var i=0; i<boneIds.length; i++)
-                        fixedBonesListModel.append({"id":boneIds[i]});
-                    fixedBonesTableView.resizeColumnsToContents();
                 }
             }
         }
@@ -75,7 +72,7 @@ Item {
         }
 
         ColumnLayout {
-            Layout.minimumWidth: 300
+            Layout.minimumWidth: 350
 //                width: parent.width
             CollapsibleGroupBox {
                 Layout.fillWidth: true
@@ -97,171 +94,50 @@ Item {
                     }
                 }
             }
-
-            CollapsibleGroupBox {
-                Layout.fillWidth: true
-                title: "Fixed bones"
-                ColumnLayout {
-                    width: parent.width
-                    RowLayout {
-                        Button {
-                            text: "All"
-                            tooltip: "Select all bones"
-                            onClicked: {
-                                fixedBonesTableView.selection.selectAll();
-                            }
-                        }
-                        Button {
-                            text: "None"
-                            tooltip: "Deselect all bones"
-                            onClicked: {
-                                fixedBonesTableView.selection.clear();
-                            }
-                        }
-                    }
-                    TableView {
-                        id: fixedBonesTableView
-                        Layout.fillWidth: true
-                        Layout.minimumHeight: 150
-                        selectionMode: SelectionMode.MultiSelection
-                        headerVisible: false
-                        model: ListModel {
-                            id: fixedBonesListModel
-                        }
-                        TableViewColumn {
-                            title: "Bone"
-                            role: "id"
-                            width: fixedBonesTableView.viewport.width
-                            resizable: false
-                        }
-                        Connections {
-                            target: fixedBonesTableView.selection
-                            onSelectionChanged: {
-                                for (var i=0; i<fixedBonesListModel.count; i++) {
-//                                        console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
-                                    sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
-                                }
-                            }
-                        }
-                    }
-                }
+            FixedBoneController {
+                id: fixedBoneController
+                width: parent.width
             }
             JointController {
                 id: jointController
                 width: parent.width
             }
-            Connections {
-                target: sofaScene
-                onStatusChanged: {
-                    if (sofaScene.ready && !scenePreparation) {
-                        jointController.init();
-                    }
-                }
-            }
             FrameController {
                 id: frameController
                 width: parent.width
             }
-            Connections {
-                target: sofaScene
-                onStatusChanged: {
-                    if (sofaScene.ready && !scenePreparation) {
-                        frameController.init();
-                    }
-                }
-            }
-            CollapsibleGroupBox {
-                Layout.fillWidth: true
-                title: "Visualization"
-                ColumnLayout {
-                    width: parent.width
-                    GroupBox {
-                        Layout.fillWidth: true
-                        title: "Entity"
-                        GridLayout {
-                            columns: 2
-                            CheckBox {
-                                text: "Bones"
-                                checked: true
-                                onClicked: {
-                                    sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBones", checked)
-                                    if (!sofaScene.playing)
-                                        sofaScene.step(); // needed to update bone mesh positions
-                                }
-                            }
-                            CheckBox {
-                                text: "Skin"
-                                checked: true
-                                onClicked: {
-                                    sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkin", checked);
-                                    if (!sofaScene.playing)
-                                        sofaScene.step(); // needed to update skin mesh positions
-                                }
-                            }
-                            CheckBox {
-                                text: "Environment"
-                                checked: true
-                                onClicked: sofaScene.setDataValue("@/environment.activated", checked);
-                            }
-                        }
-                    }
-                    GroupBox {
-                        Layout.fillWidth: true
-                        title: "Model"
-                        GridLayout {
-                            columns: 2
-                            CheckBox {
-                                text: "Anatomical frames"
-                                checked: false
-                                onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
-                            }
-                            CheckBox {
-                                text: "Joint frames"
-                                checked: false
-                                onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
-                            }
-                            CheckBox {
-                                text: "World frames"
-                                checked: false
-                                onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
-                            }
-                        }
-                    }
-                    GroupBox {
-                        Layout.fillWidth: true
-                        title: "Simulation"
-                        GridLayout {
-                            columns: 2
-                            CheckBox {
-                                text: "Bone frames"
-                                checked: false
-                                onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
-                            }
-                            CheckBox {
-                                text: "Soft tissue affines"
-                                checked: false
-                                onClicked: sofaScene.setDataValue("@/piper/dofAffine/dofs.showObject", checked);
-                            }
-                            CheckBox {
-                                text: "Sliding contacts"
-                                checked: false
-                                onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
-                            }
-                            CheckBox {
-                                text: "Integration points"
-                                checked: false
-                                onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
-                            }
-                        }
-                    }
-                }
+            Visualization {
+                width: parent.width
             }
             CollapsibleGroupBox {
                 id: targetLoadSave
                 implicitWidth: 0
                 Layout.fillWidth: true
-
                 title: "Target"
+
+                QTargetLoader {
+                    id: targetLoader
+                    property int nbTarget
+                    onStarted: { nbTarget=0; }
+                    onFixedBone: {
+                        var success = fixedBoneController.setBoneFixed(boneName);
+                        if (success)
+                            ++nbTarget;
+                    }
+                    onNewJointTarget : {
+                        var success = jointController.addController(jointName, value);
+                        if (success)
+                            ++nbTarget;
+                    }
+                    onNewFrameToFrameTarget: {
+                        var success = frameController.addController(frameSource, frameTarget, mask, value);
+                        if (success)
+                            ++nbTarget;
+                    }
+                    onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
+
+                }
+
                 ColumnLayout {
                     width: parent.width
                     GroupBox {
@@ -281,27 +157,17 @@ Item {
 //                                    checked: false
 //                                }
                             Button {
-                                text: "Save target list"
+                                text: "Save"
+                                tooltip: "Save target list"
                                 onClicked: sofaScene.sofaPythonInteractor.call("targetInteractor", "save", false, targetUserDefined.checked)
                             }
                         }
 
                     }
-//                        GroupBox {
-//                            Layout.fillWidth: true
-//                            title: "Load"
-//                            Button {
-//                                text: "Load target list"
-//                                onClicked: targetLoader.process("Default") // TODO: selection of a target list by name
-//                                QTargetLoader {
-//                                    id: targetLoader
-//                                    onNewJointTarget : {
-//                                        console.log("targetLoader: onJoint: "+jointName)
-//                                        jointController.addController(jointName);
-//                                    }
-//                                }
-//                            }
-//                        }
+                    TargetLoad {
+                        Layout.fillWidth: true
+                        targetLoader: targetLoader
+                    }
                 }
             }
         }

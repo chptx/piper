@@ -113,6 +113,12 @@ void AnthropometricLengthTarget::doConvertToUnit(units::Length targetLengthUnit)
  * FixedBoneTarget
  */
 
+FixedBoneTarget::FixedBoneTarget(std::string _bone)
+    : bone(_bone)
+{
+    setName(_bone);
+}
+
 void FixedBoneTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
@@ -255,6 +261,13 @@ void AbstractRigidTransformationTarget::doConvertToUnit(units::Length targetLeng
  * Joint
  */
 
+JointTarget::JointTarget(std::string _joint, ValueType const& value)
+    : joint(_joint)
+{
+    setName(_joint);
+    setValue(value);
+}
+
 void JointTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractRigidTransformationTarget::parseXml(element);
@@ -320,7 +333,7 @@ void TargetList::clear()
     scalingparameter.clear();
 }
 
-size_t TargetList::size()
+size_t TargetList::size() const
 {
     return anthropometricLength.size() +
             fixedBone.size() +

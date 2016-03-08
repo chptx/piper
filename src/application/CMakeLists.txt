@@ -71,9 +71,13 @@ set(QML_FILES
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
+    module/sofaPositioning/FixedBoneController.qml
+    module/sofaPositioning/DofController.qml
     module/sofaPositioning/JointController.qml
     module/sofaPositioning/FrameController.qml
     module/sofaPositioning/SimuController.qml
+    module/sofaPositioning/Visualization.qml
+    module/sofaPositioning/TargetLoad.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
 	module/meshOptimizing/meshOptimizing.qml
@@ -190,7 +194,7 @@ if(MSVC_IDE)
         "${CMAKE_SWIG_OUTDIR}/"
         )
     if(SWIG_FOUND AND PYTHONLIBS_FOUND)
-        add_dependencies(piper _common _hbm)
+        add_dependencies(piper _app _hbm)
     endif()
 	set(SOFA_SCENES_FULLPATH)
     foreach(sofa_scenes_i ${SOFA_SCENES})

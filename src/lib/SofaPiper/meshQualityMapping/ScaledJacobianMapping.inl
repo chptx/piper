@@ -707,7 +707,7 @@ const sofa::defaulttype::BaseMatrix* ScaledJacobianMapping<TIn, TOut>::getJ()
 }
 
 template <class TIn, class TOut>
-const vector<sofa::defaulttype::BaseMatrix*>* ScaledJacobianMapping<TIn, TOut>::getJs()
+const sofa::helper::vector<sofa::defaulttype::BaseMatrix*>* ScaledJacobianMapping<TIn, TOut>::getJs()
 {
     return &baseMatrices;
 }

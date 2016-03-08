@@ -15,73 +15,12 @@ CollapsibleGroupBox {
     property var dofLabel: ["x","y","z","rx","ry","rz"];
     property var dofLabelColor: ["red","green","blue","red","green","blue"];
 
+    property var dofControllerComponent: Qt.createComponent("qrc:///module/sofaPositioning/DofController.qml");
+
     function frameControllerDofId(controllerName,i) {
         var id = "frame_"+controllerName+String(i)+"Input";
         id = id.replace('-','_'); //a qml id cannot contain a '-';
         return id;
-    }
-
-    function frameControllerWidget(controllerName, mask, currentPosition) {
-        var widget = "";
-        widget+='import QtQuick 2.0\n';
-        widget+='import QtQuick.Controls 1.2\n';
-        widget+='import QtQuick.Layouts 1.0\n';
-
-        widget+='GroupBox {\n';
-        widget+='    id : fc' + controllerName + '\n';
-        widget+='    title :"' + controllerName + '"\n';
-        widget+='    Layout.fillWidth: true\n';
-        widget+='RowLayout {\n';
-//        console.log("mask: "+mask);
-        for (var i=0 ; i < mask.length ; i++) {
-            if (mask[i]===1) {
-                if (i<3) {
-                    // translation parameter
-                    widget+='Label {\n'
-                    widget+='    color: "'+dofLabelColor[i]+'"\n'
-                    widget+='    text: "'+dofLabel[i]+':"'
-                    widget+='}\n';
-                    widget+='SpinBox {\n';
-                    widget+='    id: '+frameControllerDofId(controllerName,i)+'\n';
-                    widget+='    suffix: "mm"\n' // TODO: take care of units
-                    widget+='    minimumValue: -1000.\n'
-                    widget+='    maximumValue:  1000.\n'
-                    widget+='    stepSize: 5.\n'
-                    widget+='    decimals: 1\n'
-                    widget+='    value:'+currentPosition[i]+'\n'
-                    widget+='    onValueChanged:onTargetChanged("'+controllerName+'",'+i+',value)\n';
-                    widget+='}\n';
-                }
-                else {
-                    // rotation parameter
-                    widget+='Label {\n'
-                    widget+='    color: "'+dofLabelColor[i]+'"\n'
-                    widget+='    text: "'+dofLabel[i]+':"'
-                    widget+='}\n';
-                    widget+='SpinBox {\n';
-                    widget+='    id: '+frameControllerDofId(controllerName,i)+'\n';
-                    widget+='    suffix: "°"\n'
-                    widget+='    minimumValue: -180.\n'
-                    widget+='    maximumValue:  180.\n'
-                    widget+='    stepSize: 5.\n'
-                    widget+='    decimals: 0\n'
-                    widget+='    value:'+Math.round(currentPosition[i]*180/Math.PI)+'\n'
-                    widget+='    onValueChanged:onTargetChanged("'+controllerName+'",'+i+',value*Math.PI/180)\n';
-                    widget+='}\n';
-                }
-            }
-        }
-        widget+='Button {\n';
-        widget+='    iconSource: "qrc:///icon/list-remove.png"\n';
-        widget+='    tooltip: "Remove this controller"\n';
-        widget+='    onClicked: {';
-        widget+='        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "removeController", "'+controllerName+'");\n';
-        widget+='        fc'+controllerName+'.destroy();\n';
-        widget+='    }\n'
-        widget+='}\n';
-        widget+='}}';
-//        console.log("frameControllerWidget: "+widget);
-        return widget;
     }
 
     function onTargetChanged(controllerName, index, value) {
@@ -138,123 +77,140 @@ CollapsibleGroupBox {
         root.updateEnabled();
     }
 
+    function addController(frameReference, frame, mask, initialValue) {
+        var controllerName = frameReference+"_to_"+frame;
+        for (var k=0; k< mask.length; ++k) {
+            controllerName += mask[k]===1?"_"+dofLabel[k]:"";
+        }
+
+        var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frameReference, frame, mask);
+        if (!controllerCreated)
+            return false;
+
+        var _initialValue = initialValue;
+        if (typeof _initialValue === 'undefined')
+            _initialValue = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getCurrentPosition", controllerName);
+
+        var controller = dofControllerComponent.createObject(frameControllerParent, {
+                                                                 "controllerName": controllerName,
+                                                                 "sofaPythonInteractorName": "frameControllerInteractor",
+                                                                 "mask": mask,
+                                                                 "initialValue": _initialValue
+                                                         } );
+        return true;
+    }
+
     ColumnLayout {
         width: parent.width
         ColumnLayout {
-            Layout.fillWidth: true
             id: frameControllerParent
+            Layout.fillWidth: true
         }
-        ColumnLayout {
-            width:parent.width
-            RowLayout {
-                Layout.fillWidth: true
-                ComboBox {
-                    id: frame1Combo
+        GroupBox {
+            Layout.fillWidth: true
+            title: "Add frame to frame controller"
+            ColumnLayout {
+                width:parent.width
+                RowLayout {
                     Layout.fillWidth: true
-                    //                tooltip: "Select frame1"
-                    model: frameListModel
-                    onCurrentIndexChanged : root.updateEnabled()
-                }
-                ComboBox {
-                    id: frame2Combo
-                    Layout.fillWidth: true
-                    //                tooltip: "Select frame2"
-                    model: frameListModel
-                    onCurrentIndexChanged : root.updateEnabled()
-                }
-                Button {
-                    id: addControllerButton
-                    iconSource: "qrc:///icon/list-add.png"
-                    tooltip:"Add controller for frame1 to frame2 rotation"
-                    enabled: false
-                    onClicked: {
-                        var frame1Name = frame1Combo.currentText;
-                        var frame2Name = frame2Combo.currentText;
-                        var controllerName = frame1Name+"_to_"+frame2Name
-                        var mask = [];
-                        mask = mask.concat([dofXCheckBox.checked?1:0]);
-                        mask = mask.concat([dofYCheckBox.checked?1:0]);
-                        mask = mask.concat([dofZCheckBox.checked?1:0]);
-                        mask = mask.concat([dofRxCheckBox.checked?1:0]);
-                        mask = mask.concat([dofRyCheckBox.checked?1:0]);
-                        mask = mask.concat([dofRzCheckBox.checked?1:0]);
+                    ComboBox {
+                        id: frame1Combo
+                        Layout.fillWidth: true
+                        //                tooltip: "Select frame1"
+                        model: frameListModel
+                        onCurrentIndexChanged : root.updateEnabled()
+                    }
+                    ComboBox {
+                        id: frame2Combo
+                        Layout.fillWidth: true
+                        //                tooltip: "Select frame2"
+                        model: frameListModel
+                        onCurrentIndexChanged : root.updateEnabled()
+                    }
+                    Button {
+                        id: addControllerButton
+                        iconSource: "qrc:///icon/list-add.png"
+                        tooltip:"Add controller \"frame1 to frame2\""
+                        enabled: false
+                        onClicked: {
+                            var mask = [];
+                            mask = mask.concat([dofXCheckBox.checked?1:0]);
+                            mask = mask.concat([dofYCheckBox.checked?1:0]);
+                            mask = mask.concat([dofZCheckBox.checked?1:0]);
+                            mask = mask.concat([dofRxCheckBox.checked?1:0]);
+                            mask = mask.concat([dofRyCheckBox.checked?1:0]);
+                            mask = mask.concat([dofRzCheckBox.checked?1:0]);
 
-                        for (var k=0; k< mask.length; ++k) {
-                            controllerName += mask[k]===1?"_"+dofLabel[k]:"";
+//                            mask = mask.concat([Boolean(dofXCheckBox.checked)]);
+//                            mask = mask.concat([Boolean(dofYCheckBox.checked)]);
+//                            mask = mask.concat([Boolean(dofZCheckBox.checked)]);
+//                            mask = mask.concat([Boolean(dofRxCheckBox.checked)]);
+//                            mask = mask.concat([Boolean(dofRyCheckBox.checked)]);
+//                            mask = mask.concat([Boolean(dofRzCheckBox.checked)]);
+
+                            addController(frame1Combo.currentText, frame2Combo.currentText, mask);
                         }
-
-                        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frame1Name, frame2Name, mask);
-                        var currentPosition = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getCurrentPosition", controllerName)
-//                            console.log("currentPosition "+currentPosition)
-                        Qt.createQmlObject(frameControllerWidget(controllerName, mask, currentPosition), frameControllerParent, controllerName+"_ControllerWidget");
-
-                        for (var i=0; i<mask.length; ++i) {
-                            if (mask[i]===1) {
-                                onTargetChanged(controllerName, i, currentPosition[i]);
-                                k++;
+                    }
+                }
+                RowLayout {
+                    CheckBox {
+                        id: dofXCheckBox
+                        onCheckedChanged: root.updateEnabled()
+                        style: CheckBoxStyle {
+                            label: Label {
+                                text: "x"
+                                color: dofLabelColor[0]
                             }
                         }
                     }
-                }
-            }
-            RowLayout {
-                CheckBox {
-                    id: dofXCheckBox
-                    onCheckedChanged: root.updateEnabled()
-                    style: CheckBoxStyle {
-                        label: Label {
-                            text: "x"
-                            color: dofLabelColor[0]
+                    CheckBox {
+                        id: dofYCheckBox
+                        onCheckedChanged: root.updateEnabled()
+                        style: CheckBoxStyle {
+                            label: Label {
+                                text: "y"
+                                color: dofLabelColor[1]
+                            }
                         }
                     }
-                }
-                CheckBox {
-                    id: dofYCheckBox
-                    onCheckedChanged: root.updateEnabled()
-                    style: CheckBoxStyle {
-                        label: Label {
-                            text: "y"
-                            color: dofLabelColor[1]
+                    CheckBox {
+                        id: dofZCheckBox
+                        onCheckedChanged: root.updateEnabled()
+                        style: CheckBoxStyle {
+                            label: Label {
+                                text: "z"
+                                color: dofLabelColor[2]
+                            }
                         }
                     }
-                }
-                CheckBox {
-                    id: dofZCheckBox
-                    onCheckedChanged: root.updateEnabled()
-                    style: CheckBoxStyle {
-                        label: Label {
-                            text: "z"
-                            color: dofLabelColor[2]
+                    CheckBox {
+                        id: dofRxCheckBox
+                        onCheckedChanged: root.updateEnabled()
+                        style: CheckBoxStyle {
+                            label: Label {
+                                text: "rx"
+                                color: dofLabelColor[3]
+                            }
                         }
                     }
-                }
-                CheckBox {
-                    id: dofRxCheckBox
-                    onCheckedChanged: root.updateEnabled()
-                    style: CheckBoxStyle {
-                        label: Label {
-                            text: "rx"
-                            color: dofLabelColor[3]
+                    CheckBox {
+                        id: dofRyCheckBox
+                        onCheckedChanged: root.updateEnabled()
+                        style: CheckBoxStyle {
+                            label: Label {
+                                text: "ry"
+                                color: dofLabelColor[4]
+                            }
                         }
                     }
-                }
-                CheckBox {
-                    id: dofRyCheckBox
-                    onCheckedChanged: root.updateEnabled()
-                    style: CheckBoxStyle {
-                        label: Label {
-                            text: "ry"
-                            color: dofLabelColor[4]
-                        }
-                    }
-                }
-                CheckBox {
-                    id: dofRzCheckBox
-                    onCheckedChanged: root.updateEnabled()
-                    style: CheckBoxStyle {
-                        label: Label {
-                            text: "rz"
-                            color: dofLabelColor[5]
+                    CheckBox {
+                        id: dofRzCheckBox
+                        onCheckedChanged: root.updateEnabled()
+                        style: CheckBoxStyle {
+                            label: Label {
+                                text: "rz"
+                                color: dofLabelColor[5]
+                            }
                         }
                     }
                 }

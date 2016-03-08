@@ -33,6 +33,7 @@ class PIPERCOMMON_EXPORT Project
 
 public:
     Project() {}
+    Project(std::string const& projectFile);
 
     /// @return the current hbm::HumanBodyModel
     hbm::HumanBodyModel& model() { return m_model; }
@@ -50,16 +51,18 @@ public:
     void loadTarget(std::string const& targetFile);
     void saveTarget(std::string const& targetFile);
 
+    /// load the FE model from \a modelFile (piper model in .pmd), the current FE model is replaced
     void loadModel(std::string const& modelFile);
+    /// save the FE model to \a modelFile (piper model in .pmd)
     void saveModel(std::string const& modelFile);
 
-    void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
+    void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit);
     void exportModel(std::string const& directory);
 
     std::string const& bodyDimDBFileName() const { return m_bodyDimDBFileName; }
     void setBodyDimDBFileName(std::string filename) { m_bodyDimDBFileName = filename; }
 
-    void addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, std::string const& lengthUnit);
+    void addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, units::Length lengthUnit);
 
 private:
 
@@ -69,8 +72,13 @@ private:
     std::string m_bodyDimDBFileName;
     ModuleParameter m_moduleParameter;
 
-    //xmlvalidation
+    /** xml validation of \a file against \a dtd
+     * \throw std::runtime_error on failure
+     */
     void validateXml(std::string const& file, std::string const& dtd);
+
+    /// no logging verion for internal usage
+    void _loadModel(std::string const& modelFile);
 
 };
 

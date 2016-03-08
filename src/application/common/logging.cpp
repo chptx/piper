@@ -1,0 +1,177 @@
+#include "logging.h"
+
+#include <cstdlib>
+
+#include <QTextStream>
+#include <QTextDocument>
+
+#include "common/Context.h"
+
+Q_LOGGING_CATEGORY(piperApp, "piper.app")
+
+namespace piper {
+
+QDebug operator<<(QDebug debug, std::string const& str)
+{
+    debug << QString::fromStdString(str);
+    return debug;
+}
+
+/*
+ * class LoggingParameter
+ */
+
+// mesage handler to dispatch messages to registered message handlers
+void piperMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+    for(QtMessageHandler handler: LoggingParameter::instance().m_messageHandlers)
+        handler(type, context, msg);
+    if (type==QtFatalMsg) {
+        // A fatal message aborts the application
+        QCoreApplication::exit(-1);
+        // in batch mode there is no event loop
+        std::abort();
+    }
+}
+
+// category filters
+void defaultCategoryFilter(QLoggingCategory * category)
+{
+    // filter out messages not coming from piper.app, keep critical messages
+    if (strcmp(category->categoryName(),"piper.app") != 0) {
+        category->setEnabled(QtDebugMsg, false);
+        category->setEnabled(QtInfoMsg, false);
+        category->setEnabled(QtWarningMsg, false);
+    }
+    else
+        // enable piper.app debug messages
+        category->setEnabled(QtDebugMsg, false);
+}
+
+void verboseCategoryFilter(QLoggingCategory * category)
+{
+    // filter out messages not coming from piper.app
+    if (strcmp(category->categoryName(),"piper.app") != 0) {
+        category->setEnabled(QtDebugMsg, false);
+        category->setEnabled(QtInfoMsg, false);
+        category->setEnabled(QtWarningMsg, false);
+    }
+    else
+        // enable piper.app debug messages
+        category->setEnabled(QtDebugMsg, true);
+}
+
+void veryVerboseCategoryFilter(QLoggingCategory * category)
+{
+    if (strcmp(category->categoryName(),"piper.app") != 0)
+        category->setEnabled(QtDebugMsg, false);
+    else
+        // enable piper.app debug messages
+        category->setEnabled(QtDebugMsg, true);
+}
+
+LoggingParameter::LoggingParameter()
+{
+    qInstallMessageHandler(piper::piperMessageHandler);
+    setLevelDefault();
+}
+
+LoggingParameter& LoggingParameter::instance() {
+    static LoggingParameter logParam;
+    return logParam;
+}
+
+void LoggingParameter::setLevelDefault()
+{
+    QLoggingCategory::installFilter(defaultCategoryFilter);
+}
+
+void LoggingParameter::setLevelVerbose()
+{
+    QLoggingCategory::installFilter(verboseCategoryFilter);
+}
+
+void LoggingParameter::setLevelVeryVerbose()
+{
+    QLoggingCategory::installFilter(veryVerboseCategoryFilter);
+}
+
+void LoggingParameter::addMessageHandler(QtMessageHandler handler)
+{
+    m_messageHandlers.append(handler);
+}
+
+void LoggingParameter::removeMessageHandler(QtMessageHandler handler)
+{
+    m_messageHandlers.removeOne(handler);
+}
+
+void LoggingParameter::clearMessageHandler()
+{
+    m_messageHandlers.clear();
+}
+
+/*
+ * message handlers
+ */
+
+void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+    static QTextStream stream(&Context::instance().m_logMessage, QIODevice::Append);
+    switch (type) {
+    case QtDebugMsg:
+        stream << DEBUG << msg << endl;
+        break;
+    case QtInfoMsg:
+        stream << msg << endl;
+        break;
+    case QtWarningMsg:
+        stream << WARNING << msg << endl;
+        break;
+    case QtCriticalMsg:
+    case QtFatalMsg:
+        stream << ERRORMSG << msg << endl;
+        break;
+    }
+    Context::instance().logMessageChanged();
+}
+
+void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+
+    static QTextStream qStdout(stdout);
+    static QTextStream qStderr(stderr);
+
+    // this QTextDocument is used to convert from rich text content to plain text content suitable for console or log file output
+    static QTextDocument document;
+    static QString formatedMessage;
+    static QTextStream messageFormater(&formatedMessage, QIODevice::Append);
+    switch (type) {
+    case QtDebugMsg:
+        formatedMessage.clear();
+        messageFormater << DEBUG << msg;
+        document.setHtml(formatedMessage);
+        qStdout << document.toPlainText() << ::endl;
+        break;
+    case QtInfoMsg:
+        document.setHtml(msg);
+        qStdout << document.toPlainText() << ::endl;
+        break;
+    case QtWarningMsg:
+        formatedMessage.clear();
+        messageFormater << WARNING << msg;
+        document.setHtml(formatedMessage);
+        qStdout << document.toPlainText() << ::endl;
+        break;
+    case QtCriticalMsg:
+    case QtFatalMsg:
+        formatedMessage.clear();
+        messageFormater << ERRORMSG << msg;
+        document.setHtml(formatedMessage);
+        qStderr << document.toPlainText() << ::endl;
+        qStderr.flush();
+    }
+    qStdout.flush();
+}
+
+}

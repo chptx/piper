@@ -16,7 +16,7 @@ protected:
 
     virtual void SetUp()
     {
-        hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/data_test_quality_3.pmr", "data/data_test_quality_3.dyn", "mm");
+        hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/data_test_quality_3.pmr", "data/data_test_quality_3.dyn", piper::units::Length::mm);
         myInterface.reset();
         myInterface.setMetric(meshoptimizer::METRIC_TYPE::MESQUITE);
         myInterface.initialize(hbm.fem());
@@ -37,7 +37,8 @@ protected:
     }
 
     void checkOptimSkin() {
-        hbm::VId vidSkin = hbm.metadata().entity("Skin").getEntityNodesIds(hbm.fem());
+        hbm::VId vidSkin;
+        hbm.metadata().entity("Skin").getEntityNodesIds(hbm.fem(), vidSkin);
         EXPECT_EQ(vidSkin.size(), 26);
         hbm::IdKey idncheck, idfe;
         std::string key;

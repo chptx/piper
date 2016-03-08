@@ -16,35 +16,43 @@ ColumnLayout {
             checkable: true
             onCheckedChanged: {
                 if(sofaScene) {
-                    sofaScene.play = positioningButton.checked;
+                    sofaScene.animate = positioningButton.checked;
                     fpsDisplay.enabled = positioningButton.checked;
                 }
             }
 
             Connections {
                 target: sofaScene
-                onPlayChanged: {
-                    positioningButton.checked = sofaScene.play;
+                onAnimateChanged: {
+                    positioningButton.checked = sofaScene.animate;
                 }
             }
         }
         CheckBox {
             id: positioningAutoStop
             checked: false
+            enabled: !sofaScene.animate
             text: "auto stop"
+            onCheckedChanged: {
+                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
+            }
         }
         Connections {
             target: sofaScene
-            onPlayChanged: {
-                if (positioningAutoStop.checked && sofaScene.play)
+            onAnimateChanged: {
+                if (positioningAutoStop.checked && sofaScene.animate)
                     context.logStart("Positioning");
-                if (positioningAutoStop.checked && !sofaScene.play)
-                    context.logDone();
+                if (positioningAutoStop.checked && !sofaScene.animate)
+                    context.logDone(" - iterations: "
+                                    + sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "getNbIteration")
+                                    + " - max dof velocity: "
+                                    + sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "getMaxCartesianVelocity")
+                                    );
             }
-            onStepEnd: {
-                if (positioningAutoStop.checked && sofaScene.dataValue("@/odesolver.lastVelocity") < 1e-6) // TODO: threshold as a user parameter ?
-                    sofaScene.play = false;
-            }
+//            onStepEnd: {
+//                if (positioningAutoStop.checked && sofaScene.dataValue("@/odesolver.lastVelocity") < 1e-6) // TODO: threshold as a user parameter ?
+//                    sofaScene.animate = false;
+//            }
         }
 
         FPSItem {

@@ -7,15 +7,17 @@ namespace piper {
 ModuleParameter::ModuleParameter()
 {
     // Physics Positioning common parameter
-    set("PhysPosi","boneCollision", true);
+    init("PhysPosi","boneCollision", true);
+    init("PhysPosi","autoStopNbIterationMax", 50);
+    init("PhysPosi","autoStopVelocity", 1e-6);
 
     // Physics based interactive positioning module
-    set("PhysPosiInter","affineDensity", 0);
-    set("PhysPosiInter","voxelSize", 5e-3);
+    init("PhysPosiInter","affineDensity", 0);
+    init("PhysPosiInter","voxelSize", 5e-3);
 
     // Physics based positioning module deformation
-    set("PhysPosiDefo","affineDensity", 1000);
-    set("PhysPosiDefo","voxelSize", 5e-3);
+    init("PhysPosiDefo","affineDensity", 1000);
+    init("PhysPosiDefo","voxelSize", 5e-3);
 //    add("PhysPosiDefo","hexahedronSize", 30e-3);
 }
 
@@ -35,7 +37,7 @@ unsigned int ModuleParameter::getUInt(std::string const& moduleName, std::string
     return value.toUInt();
 }
 
-float ModuleParameter::getFloat(std::string const& moduleName, std::string const& parameterName)
+double ModuleParameter::getFloat(std::string const& moduleName, std::string const& parameterName)
 {
     QVariant value = m_parameter.value(checkKey(moduleName, parameterName));
     if (!value.canConvert(QMetaType::Float))
@@ -52,7 +54,7 @@ void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
         std::string module = xmlValue->Attribute("module");
         std::string parameter = xmlValue->Attribute("parameter");
         QVariant value(QString::fromStdString(xmlValue->GetText()));
-        set(module, parameter, value);
+        init(module, parameter, value);
         xmlValue = xmlValue->NextSiblingElement("parameterValue");
     }
 }
@@ -84,7 +86,7 @@ QString ModuleParameter::checkKey(std::string const& moduleName, std::string con
     return k;
 }
 
-void ModuleParameter::set(std::string const& moduleName, std::string const& parameterName, QVariant value)
+void ModuleParameter::init(std::string const& moduleName, std::string const& parameterName, QVariant value)
 {
     m_parameter.insert(key(moduleName, parameterName), value);
 }

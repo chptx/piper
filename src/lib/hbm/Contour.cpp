@@ -246,7 +246,7 @@ namespace piper {
 		data.close();
 
 
-		//Context::log() << QStringLiteral("Checking model...") << endl;
+		//pInfo() << QStringLiteral("Checking model...") << endl;
 
 
 		}

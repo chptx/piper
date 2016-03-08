@@ -1,7 +1,12 @@
 import math
+import sys
 
 import Sofa
+import SofaPython.units
 import Anatomy.Constraint
+
+import piper.app
+import piper.sofa
 
 import sceneCommon
 
@@ -10,6 +15,55 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
     def setBoneCollision(self, activated):
         for contact in sceneCommon.scene.collisionContacts.values():
             contact.node.activated = activated
+
+    def setAllNodesActivated(self,activated):
+        sceneCommon.allNodes.activated = activated
+
+    def setAutoStop(self, autoStop):
+        self.autoStop = autoStop
+
+    def getNbIteration(self):
+        return self.autoStopLastNbIteration
+
+    def getMaxCartesianVelocity(self):
+        return SofaPython.units.velocity_to_SI(math.sqrt(self._getMaxCartesianVelocity()))
+
+    def _getMaxCartesianVelocity(self):
+        getMaxCartesianVelocity2Args=dict()
+        if "dofRigid" in sceneCommon.scene.nodes and not sceneCommon.scene.nodes["dofRigid"] is None:
+            getMaxCartesianVelocity2Args["rigidDof"] = sceneCommon.scene.nodes["dofRigid"].getObject("dofs")
+        if "dofAffine" in sceneCommon.scene.nodes and not sceneCommon.scene.nodes["dofAffine"] is None:
+            getMaxCartesianVelocity2Args["affineDof"] = sceneCommon.scene.nodes["dofAffine"].getObject("dofs")
+        return Anatomy.Tools.getMaxCartesianVelocity2(**getMaxCartesianVelocity2Args)
+
+    def setAutoStopMaxCartesianVelocity(self, velocity):
+        self.autoStopMaxCartesianVelocity2 = math.pow(SofaPython.units.velocity_from_SI(velocity), 2)
+
+    def _stopSimulation(self):
+        self.autoStopNbIteration = 0
+        self.rootNode.animate = False
+
+    def onLoaded(self,node):
+        self.rootNode = node
+        self.autoStop = False
+        self.autoStopNbIteration = 0
+        self.autoStopLastNbIteration = 0
+        self.autoStopNbIterationMax = piper.sofa.project().moduleParameter().getUInt("PhysPosi","autoStopNbIterationMax")
+        self.setAutoStopMaxCartesianVelocity(piper.sofa.project().moduleParameter().getFloat("PhysPosi","autoStopVelocity"))
+
+    def onEndAnimationStep(self,dt):
+        if not self.autoStop:
+            return
+        self.autoStopNbIteration += 1
+        self.autoStopLastNbIteration = self.autoStopNbIteration
+        if not self.autoStopNbIteration > 1: # at least one iteration
+            return
+        if self.autoStopNbIteration >= self.autoStopNbIterationMax:
+            self._stopSimulation()
+            return
+        if  self._getMaxCartesianVelocity() < self.autoStopMaxCartesianVelocity2:
+            self._stopSimulation()
+            return
 
 class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
@@ -20,40 +74,54 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
         return sorted(bones)
 
     def setBoneFixed(self, boneId, isFixed):
+        if not boneId in sceneCommon.scene.rigids:
+            piper.app.logWarning("Bone {0} does not exists - ignored".format(boneId))
+            return False
         sceneCommon.scene.rigids[boneId].setFixed(isFixed)
+        return True
 
 class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def getJointIds(self):
         return sorted(sceneCommon.model.genericJoints.keys())
 
-    def getJointMask(self, jointName):
-        return sceneCommon.scene.joints[jointName].mask
+    def getMask(self, jointName):
+        """ @return the controler mask, 1 for controlled dof, which is the negation of the joint mask
+        """
+        return [int(not m) for m in sceneCommon.scene.joints[jointName].mask]
 
-    def getJointCurrentPosition(self, jointName):
+    def getCurrentPosition(self, jointName):
         return sceneCommon.scene.joints[jointName].dofs.position[0]
 
     def addJointController(self, jointName):
         if jointName in sceneCommon.jointControllers:
-            print "Joint {0} already controlled".format(jointName)
+            piper.app.logWarning("Joint {0} already controlled - ignored".format(jointName))
+            return False
+        if not jointName in sceneCommon.scene.joints:
+            piper.app.logWarning("Joint {0} does not exist - ignored".format(jointName))
             return False
         sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=1e-10, isCompliance=True)
+        sceneCommon.jointControllers[jointName].progressiveTarget.step = math.radians(1) # TODO these are value for controlled angles
+        sceneCommon.jointControllers[jointName].progressiveTarget.tolerance = math.radians(5)
         return True
 
-    def removeJointController(self, jointName):
+    def removeController(self, jointName):
         if not jointName in sceneCommon.jointControllers:
-            print "Joint {0} not controlled".format(jointName)
+            piper.app.logWarning("Joint {0} not controlled - ignored".format(jointName))
             return False
         sceneCommon.jointControllers[jointName].node.detachFromGraph()
         del sceneCommon.jointControllers[jointName]
 
-    def setJointTarget(self, jointName, dofIndex, value):
+    def setTarget(self, jointName, dofIndex, value):
+        if not jointName in sceneCommon.jointControllers:
+            return False
         targetOrig=sceneCommon.jointControllers[jointName].progressiveTarget.target
         target=list()
         for t in targetOrig:
             target+=t
-        target[sceneCommon.dofToTargetIndex(int(dofIndex), self.getJointMask(jointName), doInvertMask=True)]=value # int(dofIndex) workaround for dofIndew beeing a float
+        target[sceneCommon.dofToTargetIndex(int(dofIndex), self.getMask(jointName))]=value # int(dofIndex) workaround for dofIndex beeing a float
         sceneCommon.jointControllers[jointName].setTarget(target)
+        return True
 
 class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 
@@ -61,23 +129,25 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         return sorted(sceneCommon.controllableFrames.keys())
 
     def addController(self, name, frame1, frame2, mask):
+        # TODO check if the requested controller already exists !
         if 1 in mask[0:3] and not 1 in mask[3:6]: # translation
-            sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-10, isCompliance=True)
+            sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-10, isCompliance=True, progressive=True)
             sceneCommon.frameControllers[name].progressiveTarget.step = SofaPython.units.length_from_SI(0.01)
             sceneCommon.frameControllers[name].progressiveTarget.tolerance = SofaPython.units.length_from_SI(0.001)
         elif 1 in mask[3:6] and not 1 in mask[0:3]: # rotation
-            sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidRigidRelativeRotation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-10, isCompliance=True)
+            sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidRigidRelativeRotation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-10, isCompliance=True, progressive=True)
             sceneCommon.frameControllers[name].progressiveTarget.step = math.radians(1)
             sceneCommon.frameControllers[name].progressiveTarget.tolerance = math.radians(5)
         else:
-            print "ERROR: controller: {0} - trying to control both translation and rotation in the same , mask: {1}".format(name, mask)
+            piper.app.logWarning("controller: {0} - trying to control both translation and rotation, mask: {1} - ignored".format(name, mask))
+            return False
         sceneCommon.frameControllers[name].frame1Name = frame1
         sceneCommon.frameControllers[name].frame2Name = frame2
-        sys.stdout.flush()
+        return True
 
     def removeController(self, name):
         if not name in sceneCommon.frameControllers:
-            print "Frame {0} not controlled".format(name)
+            piper.app.logWarning("Frame {0} not controlled - not removed".format(name))
             return False
         sceneCommon.frameControllers[name].detachFromGraph() # TODO should be doable in the __del__ of Constraint.RigidTransformation
         del sceneCommon.frameControllers[name]
