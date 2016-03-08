@@ -42,6 +42,12 @@ namespace piper {
 			Eigen::Vector3d ApplyRotation3d(Eigen::Vector3d coordinate, double angle, Eigen::MatrixXd axis);
 
 			
+			/// <summary>
+			/// Compuation of the angle from the clinical data
+			/// </summary>
+			/// <returns>An angle by which anatomical axis will be twisted.</returns>
+			double lagrangeInterpolatePoly(double pos[], double val[], int degree, double desiredPos);
+
 
 
 
