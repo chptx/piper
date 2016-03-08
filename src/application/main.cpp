@@ -107,11 +107,11 @@ int main(int argc, char *argv[])
     argumentParser.process(app);
 
     if (argumentParser.isSet(veryVerboseOption)) {
-        LoggingParameter::instance().setLevelVeryVerbose();
+        LoggingParameter::instance().setVerboseLevel(LoggingParameter::VerboseLevel::VERY_VERBOSE);
         // TODO redirect sofa messages to the piper log
     }
     else if (argumentParser.isSet(verboseOption)) {
-        LoggingParameter::instance().setLevelVerbose();
+        LoggingParameter::instance().setVerboseLevel(LoggingParameter::VerboseLevel::VERBOSE);
         sofa::helper::logging::MessageDispatcher::clearHandlers();
     }
     else {

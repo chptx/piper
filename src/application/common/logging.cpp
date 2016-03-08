@@ -73,7 +73,7 @@ void veryVerboseCategoryFilter(QLoggingCategory * category)
 LoggingParameter::LoggingParameter()
 {
     qInstallMessageHandler(piper::piperMessageHandler);
-    setLevelDefault();
+    setVerboseLevel(VerboseLevel::DEFAULT);
 }
 
 LoggingParameter& LoggingParameter::instance() {
@@ -81,19 +81,19 @@ LoggingParameter& LoggingParameter::instance() {
     return logParam;
 }
 
-void LoggingParameter::setLevelDefault()
+void LoggingParameter::setVerboseLevel(VerboseLevel level)
 {
-    QLoggingCategory::installFilter(defaultCategoryFilter);
-}
-
-void LoggingParameter::setLevelVerbose()
-{
-    QLoggingCategory::installFilter(verboseCategoryFilter);
-}
-
-void LoggingParameter::setLevelVeryVerbose()
-{
-    QLoggingCategory::installFilter(veryVerboseCategoryFilter);
+    switch (level) {
+    case VerboseLevel::DEFAULT:
+        QLoggingCategory::installFilter(defaultCategoryFilter);
+        break;
+    case VerboseLevel::VERBOSE:
+        QLoggingCategory::installFilter(verboseCategoryFilter);
+        break;
+    case VerboseLevel::VERY_VERBOSE:
+        QLoggingCategory::installFilter(veryVerboseCategoryFilter);
+        break;
+    }
 }
 
 void LoggingParameter::addMessageHandler(QtMessageHandler handler)

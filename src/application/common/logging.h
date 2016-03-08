@@ -90,16 +90,18 @@ PIPERCOMMON_EXPORT QDebug operator<<(QDebug debug, std::string const& str);
  */
 class PIPERCOMMON_EXPORT LoggingParameter {
 public:
+
+    enum class VerboseLevel {
+        DEFAULT, ///< all messages are displayed, except debug messages
+        VERBOSE, ///< display also debug messages.
+        VERY_VERBOSE ///< display also messages from 3rd party libraries
+    };
+
     /// @return the unique logging parameters instance
     static LoggingParameter& instance();
 
-    /// all messages are displayed, except debug messages
-    void setLevelDefault();
-    /// display also debug messages.
-    void setLevelVerbose();
-    /// display also messages from 3rd party libraries
-    void setLevelVeryVerbose();
-
+    /// set the verbosity level to \a level
+    void setVerboseLevel(VerboseLevel level);
 
     void addMessageHandler(QtMessageHandler handler);
     void removeMessageHandler(QtMessageHandler handler);
