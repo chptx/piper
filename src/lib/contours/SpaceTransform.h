@@ -41,7 +41,7 @@ namespace piper {
 			/// <returns>A vector of transformed coordinates.</returns>
 			Eigen::Vector3d ApplyRotation3d(Eigen::Vector3d coordinate, double angle, Eigen::MatrixXd axis);
 
-
+			
 
 
 
