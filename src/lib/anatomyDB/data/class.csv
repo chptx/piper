@@ -2,5 +2,6 @@ name,description
 Bone,bony entities of the body
 Landmark,anatomical landmark
 Joint,
+Articular_capsule, articular capsule
 Anatomical_entity,
 Bibliography,

@@ -69,6 +69,8 @@ typedef std::vector<Id> VId;
 typedef Eigen::Vector3d Coord;
 %eigen_typemaps(piper::hbm::Coord)
 
+const piper::hbm::Id ID_UNDEFINED;
+
 %nodefaultctor HumanBodyModel;
 %nodefaultdtor HumanBodyModel;
 
