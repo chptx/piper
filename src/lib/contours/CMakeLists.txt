@@ -24,6 +24,7 @@ set(HEADER_FILES
     poly34.h
     ContoursHbmInterface.h
     SpaceTransform.h
+    ContoursDeformation.h
 )
 
 SET(SOURCE_FILES 
@@ -37,7 +38,7 @@ SET(SOURCE_FILES
                  poly34.cpp
                  ContoursHbmInterface.cpp  
                  SpaceTransform.cpp
-
+                 ContoursDeformation.cpp
 )
 
 
