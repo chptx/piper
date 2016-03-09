@@ -33,13 +33,11 @@ namespace piper {
 
 			
 			/// <summary>
-			/// Reposition the contours at a Hinge Joint.
+			/// Read Contour Input File in xml format.
 			/// </summary>
-			/// <param name="flexion_angle">Angle by which the repositiong of contours will occur</param>
-			/// <param name="c_femodel">The femodel - an object of current FEModel instance</param>
+			/// <param name="file_name">Name of the contour input file to be read</param>
 			/// <param name="c_meta">an object of Metadata. To use the metadata of the current context instance.</param>
-			/// <param name="axes">The first two rows of the matrix contain the flexion axis a and flexion axis b</param>
-			/// <param name="spline_matrix">The spline matrix</param>
+			void ReadContourXml(std::string filename, hbm::Metadata& c_meta);
 
 
 
