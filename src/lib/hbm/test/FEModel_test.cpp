@@ -304,13 +304,11 @@ TEST_P(FEModel_test, vtufile)
 
 TEST_P(FEModel_test, updatemodel)
 {
-	Id id= femodel.get<Node>( kwnode,7020563)->getId() ;
 	// modify one coordinate
 	double newx=10.0;
 	double newy=20.0;
 	double newz=30.0;
     femodel.get<Node>(kwnode, 7020563)->setCoord(newx, newy, newz);
-    double x = femodel.get<Node>(kwnode, 7020563)->getCoordX();
 
 	// modify parameter
 	std::vector<double> newValue1;
