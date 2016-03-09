@@ -129,7 +129,7 @@ void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, c
         appendCategory(stream, context);
     switch (type) {
     case QtDebugMsg:
-        stream << DEBUG << msg << endl;
+        stream << DEBUGMSG << msg << endl;
         break;
     case QtInfoMsg:
         stream << msg << endl;
@@ -160,7 +160,7 @@ void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, co
         appendCategory(messageFormater, context);
     switch (type) {
     case QtDebugMsg:
-        messageFormater << DEBUG << msg;
+        messageFormater << DEBUGMSG << msg;
         break;
     case QtInfoMsg:
         messageFormater << msg;
