@@ -15,11 +15,6 @@ include(${VTK_USE_FILE})
 
 include_directories(.)
 
-# define our DEBUG macro ## TODO this is not enougn for multi config generator as MSVC
-if(CMAKE_BUILD_TYPE MATCHES "Debug")
-    add_definitions(-DDEBUG_BUILD)
-endif(CMAKE_BUILD_TYPE MATCHES "Debug")
-
 add_subdirectory(common)
 
 set(HEADER_FILES
