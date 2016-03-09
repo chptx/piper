@@ -57,7 +57,7 @@ namespace piper {
 			bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) {
 				std::vector<Id> vidpiper;
 				T* curobj = nullptr;
-				std::vector<VarBase*> loc = localvar.getVar(methodinfo.method_input[0]);
+                std::vector<VarBase*>const& loc = localvar.getVar(methodinfo.method_input[0]);
 				bool spy = false;
 				for (std::vector<VarBase*>::const_iterator itv = loc.begin(); itv != loc.end(); ++itv) {
 					std::vector<IdKey> idv;
@@ -74,7 +74,7 @@ namespace piper {
 			template<typename T>
 			bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::set<std::string>& kw) {
 				std::vector<Id> vidpiper;
-				std::vector<VarBase*> loc = localvar.getVar(methodinfo.method_input[0]);
+                std::vector<VarBase*>const& loc = localvar.getVar(methodinfo.method_input[0]);
 				bool spy = false;
 				for (std::vector<VarBase*>::const_iterator itv = loc.begin(); itv != loc.end(); ++itv) {
 					std::vector<IdKey> idv;

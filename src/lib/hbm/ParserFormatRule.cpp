@@ -559,7 +559,7 @@ namespace piper {
 
 
 			void forEach::eval( ParserContext* p) {
-				vector<string> loc=p->localvar.getVar(m_varfor).back()->get<string>();
+				vector<string>const& loc=p->localvar.getVar(m_varfor).back()->get<string>();
 				for (size_t n=0; n<loc.size(); n++) {
 					Var<string>* curvar = new Var<string>( Type::C);
 					curvar->setValue( loc[n]);
@@ -570,7 +570,7 @@ namespace piper {
 			}				
 
             void forEach::evalUpdate(ParserContext* p) {
-                vector<string> loc = p->localvar.getVar(m_varfor).back()->get<string>();
+                vector<string>const& loc = p->localvar.getVar(m_varfor).back()->get<string>();
                 for (size_t n = 0; n<loc.size(); n++) {
                     Var<string>* curvar = new Var<string>(Type::C);
                     curvar->setValue(loc[n]);
@@ -814,7 +814,7 @@ namespace piper {
 			}
 
 			void variable::eval( ParserContext* p) {
-				vector<VarBase*> loc=p->localvar.getVar( m_var);
+                vector<VarBase*>const& loc = p->localvar.getVar(m_var);
 				p->strconditiontest = loc[loc.size()-1]->get<string>(0);
                 //p->strtoparse = p->strconditiontest;
 			}
@@ -828,8 +828,8 @@ namespace piper {
 			}
 
 			void generateId::eval( ParserContext* p) {
-				vector<VarBase*> start = p->localvar.getVar(m_start);
-				vector<VarBase*> end = p->localvar.getVar(m_end);
+				vector<VarBase*>const& start = p->localvar.getVar(m_start);
+                vector<VarBase*>const& end = p->localvar.getVar(m_end);
 				Id idstart= start[start.size()-1]->get<Id>(0);
 				Id idend= end[end.size()-1]->get<Id>(0);
 				Var<Id>* curvar = new Var<Id>( Type::UIpos);
@@ -973,7 +973,7 @@ namespace piper {
             }
             
             void setFile::eval(ParserContext* p) {
-				vector<VarBase*> loc = p->localvar.getVar( m_input[0]);
+                vector<VarBase*>const& loc = p->localvar.getVar(m_input[0]);
 				for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv)
                     p->addIncFiles((*itv)->get<string>(0));
 			}

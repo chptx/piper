@@ -190,21 +190,23 @@ namespace piper {
 
 				vectorVar() {}
 				~vectorVar();
-				vectorVar(const vectorVar &other);
-				vectorVar& operator= (const vectorVar &other);
 
 
-				std::vector<VarBase*> getVar(const std::string& varname) const;
+
+				std::vector<VarBase*>const& getVar(const std::string& varname) const;
 				void setVar(const std::string& varname, VarBase* value);
 				void delVar(const std::string& varname);
 				bool varExist(const std::string& key) const;
 				void clear();
 			private:
+                vectorVar(const vectorVar &other);
+                vectorVar& operator= (const vectorVar &other);
+
 				varCont map_var;
 			};
 
 			/// clear a vector of Varbase pointer
-			void clear(std::vector<VarBase*> vbase);
+			//void clear(std::vector<VarBase*>& vbase);
 
 			/// deepcopy a vector of Varbase pointer
 			std::vector<VarBase*> deepCopyVptr(const std::vector<VarBase*>& v);
@@ -220,14 +222,14 @@ namespace piper {
 				std::vector<std::vector<VarBase*>> getInput(vectorVar& var) const;
 			};
 
-            struct MethodData {
-                MethodData(const std::string& type, const methodContext& methcontext, const VId& vid, const vectorVar& curvar) :
-                    objet_type(type), methodcontext(methcontext), curobjidpiper(vid), var(curvar) {}
-                std::string objet_type;
-                methodContext methodcontext;
-                VId curobjidpiper;
-                vectorVar var;
-            };
+            //struct MethodData {
+            //    MethodData(const std::string& type, const methodContext& methcontext, const VId& vid, const vectorVar& curvar) :
+            //        objet_type(type), methodcontext(methcontext), curobjidpiper(vid), var(curvar) {}
+            //    std::string objet_type;
+            //    methodContext methodcontext;
+            //    VId curobjidpiper;
+            //    vectorVar var;
+            //};
 
             ///fast string to int conversion
             //http://stackoverflow.com/questions/16826422/c-most-efficient-way-to-convert-string-to-int-faster-than-atoi

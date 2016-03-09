@@ -166,16 +166,14 @@ namespace piper {
 				return *this;
 			}
 
-			vector<VarBase*> vectorVar::getVar( const string& varname) const {
-				vector<VarBase*> v;
+			vector<VarBase*>const& vectorVar::getVar( const string& varname) const{
 				if (map_var.find( varname) != map_var.end()) 
-					v= map_var.at(varname);
+					return map_var.at(varname);
 				else {
 					stringstream str;
                     str << "using undefined variable: " << varname<< endl;
 					throw std::runtime_error(str.str().c_str());
 				}
-				return v;
 			}
 
 
@@ -186,7 +184,6 @@ namespace piper {
 			void vectorVar::delVar( const string& varname) {
 				varCont::iterator it = map_var.find(varname);
 				if (it != map_var.end()) {
-					parser::clear(it->second);
 					map_var.erase( it);
 				}				
 			}
@@ -200,8 +197,11 @@ namespace piper {
 			}
 
 			void vectorVar::clear() {
-				for (varCont::iterator it = map_var.begin(); it != map_var.end(); ++it)
-					parser::clear(it->second); 
+                for (varCont::iterator it = map_var.begin(); it != map_var.end(); ++it) {
+                    for (auto itt = it->second.begin(); itt != it->second.end(); ++itt)
+                        delete *itt;
+                    it->second.clear();
+                }
 				map_var.clear();
 			}
 
@@ -213,11 +213,11 @@ namespace piper {
 			}
 
 
-			void clear( vector<VarBase*> vbase) {
-				for (vector<VarBase*>::iterator it=vbase.begin(); it!=vbase.end(); ++it)
-					delete *it;
-				vbase.clear();
-			}
+			//void clear( vector<VarBase*>& vbase) {
+			//	for (vector<VarBase*>::iterator it=vbase.begin(); it!=vbase.end(); ++it)
+			//		delete *it;
+			//	vbase.clear();
+			//}
 
             
             
