@@ -1,3 +1,5 @@
+project(test_HbmScalingParameter)
+
 if(MSVC)
     find_package(Boost COMPONENTS system filesystem REQUIRED)
     if(Boost_FOUND)
@@ -17,15 +19,15 @@ if (MSVC AND MSVC_VERSION EQUAL 1700)
 	add_definitions(/D _VARIADIC_MAX=10)
 endif()
 
-add_executable(test_scalingparameter ${SOURCE_FILES})
-target_link_libraries(test_scalingparameter ${Boost_LIBRARIES} hbm HbmScalingParameter gtest_main)
+add_executable(test_HbmScalingParameter ${SOURCE_FILES})
+target_link_libraries(test_HbmScalingParameter ${Boost_LIBRARIES} hbm HbmScalingParameter gtest_main)
 
 if(MSVC_IDE)
 foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-    add_test(NAME test_scalingparameter_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_scalingparameter CONFIGURATIONS ${CONFIGURATION})
+    add_test(NAME test_HbmScalingParameter_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_HbmScalingParameter CONFIGURATIONS ${CONFIGURATION})
 endforeach()
 else()
-    add_test(NAME test_scalingparameter WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_scalingparameter --gtest_output=${GTEST_OUTPUT})
+    add_test(NAME test_HbmScalingParameter WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_HbmScalingParameter --gtest_output=${GTEST_OUTPUT})
 endif()
 
 find_package(VTK 6.2 REQUIRED)
@@ -44,14 +46,14 @@ IF(MSVC_IDE)
 		PYTHONUSERBASE=${PYTHON_DIR}")
 	SET(USERFILE_WORKINGDIR "${CMAKE_CURRENT_SOURCE_DIR}")
     # Configure the template file
-    SET(USER_FILE test_scalingparameter.vcxproj.user)
+    SET(USER_FILE test_HbmScalingParameter.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
     CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
     foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
 		set (NEWPATH $ENV{PATH})
 	    STRING(REPLACE ";" "\\;" NEWPATH "${NEWPATH}")
         set (NEWPATH "${tinyxml2_BINARY_DIR}/${CONFIGURATION}/\;${hbm_BINARY_DIR}/${CONFIGURATION}/\;${Boost_LIBRARY_DIR}\;${VTK_INSTALL_PREFIX}/bin\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
-		set_tests_properties(test_scalingparameter_${CONFIGURATION} PROPERTIES ENVIRONMENT "PATH=${NEWPATH}") 
+        set_tests_properties(test_HbmScalingParameter_${CONFIGURATION} PROPERTIES ENVIRONMENT "PATH=${NEWPATH}")
     endforeach()
 ENDIF()
 
