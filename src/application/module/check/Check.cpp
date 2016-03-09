@@ -159,11 +159,13 @@ void Check::check()
                     hbm::VId entityNodeId;
                     model.metadata().entity(it->second.entity1()).getEntityNodesIds(model.fem(), entityNodeId);
 //                    pDebug() << it->second.entity1() << " " << it->second.group1() << " " << model.fem().infoId<hbm::GroupNode>(it->second.group1());
-                    for (hbm::Id nodeId: model.fem().getGroupNode(it->second.group1()).get()) {
-//                        pDebug() << nodeId << " " << model.fem().infoId<hbm::Node>(nodeId);
-                        if (std::find(entityNodeId.begin(), entityNodeId.end(), nodeId) == entityNodeId.end()) {
-                            out << endl << WARNING << "Node " << nodeId << " does not belong to entity " << QString::fromStdString(it->second.entity1());
-                            warningOccured=true;
+                    if (hbm::ID_UNDEFINED != it->second.group1()) {
+                        for (hbm::Id nodeId: model.fem().getGroupNode(it->second.group1()).get()) {
+    //                        pDebug() << nodeId << " " << model.fem().infoId<hbm::Node>(nodeId);
+                            if (std::find(entityNodeId.begin(), entityNodeId.end(), nodeId) == entityNodeId.end()) {
+                                out << endl << WARNING << "Node " << nodeId << " does not belong to entity " << QString::fromStdString(it->second.entity1());
+                                warningOccured=true;
+                            }
                         }
                     }
                 }
@@ -179,11 +181,13 @@ void Check::check()
                     hbm::VId entityNodeId;
                     model.metadata().entity(it->second.entity2()).getEntityNodesIds(model.fem(), entityNodeId);
 //                    pDebug() << it->second.entity2() << " " << it->second.group2() << " " << model.fem().infoId<hbm::GroupNode>(it->second.group2());
-                    for (hbm::Id nodeId: model.fem().getGroupNode(it->second.group2()).get()) {
-//                        pDebug() << nodeId << " " << model.fem().infoId<hbm::Node>(nodeId);
-                        if (std::find(entityNodeId.begin(), entityNodeId.end(), nodeId) == entityNodeId.end()) {
-                            out << endl << WARNING << "Node " << nodeId << " does not belong to entity " << QString::fromStdString(it->second.entity2());
-                            warningOccured=true;
+                    if (hbm::ID_UNDEFINED != it->second.group2()) {
+                        for (hbm::Id nodeId: model.fem().getGroupNode(it->second.group2()).get()) {
+                            //                        pDebug() << nodeId << " " << model.fem().infoId<hbm::Node>(nodeId);
+                            if (std::find(entityNodeId.begin(), entityNodeId.end(), nodeId) == entityNodeId.end()) {
+                                out << endl << WARNING << "Node " << nodeId << " does not belong to entity " << QString::fromStdString(it->second.entity2());
+                                warningOccured=true;
+                            }
                         }
                     }
                 }
