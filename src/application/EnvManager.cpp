@@ -12,6 +12,7 @@
 #include <tinyxml/tinyxml2.h>
 
 #include "common/message.h"
+#include "common/logging.h"
 #include "common/XMLValidationProcess.h"
 
 //#include "hbm/IdGenerator.h"
@@ -153,7 +154,7 @@ void EnvManager::delEnvModel(const QString& name) {
 	//std::cout << "delete : " << name.toStdString() << std::endl;
 	if (!name.isEmpty()) {
         Context::instance().project().environment().deleteEnvironmentModel(name.toStdString());
-        Context::log() << INFO << "environment model deleted: " << name << lendl;
+        pInfo() << INFO << "environment model deleted: " << name ;
 		update();
         emit Context::instance().envChanged();
         emit Context::instance().operationFinished();

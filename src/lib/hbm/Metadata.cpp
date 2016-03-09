@@ -31,7 +31,7 @@ void Metadata::clear()
     m_source.clear();
     m_mesh.clear();
     m_rules.clear();
-    m_lengthUnit = "m";
+    m_lengthUnit = units::Length::m;
     m_sourceFormat.clear();
     m_nameFormat.clear();
     m_landmarks.clear();
@@ -80,10 +80,15 @@ std::string Metadata::meshPath() const
 }
 
 void Metadata::setLengthUnit(std::string const& unit) {
-    static std::set<std::string> validLengthUnits = {"m","dm","cm","mm"};
-    if (validLengthUnits.find(unit) == validLengthUnits.end())
+    auto str_len = units::strToLength.find(unit);
+    if (str_len == units::strToLength.end())
         throw std::runtime_error("Invalid unit");
-    m_lengthUnit = unit;
+    m_lengthUnit = str_len->second;
+}
+
+std::string Metadata::lengthUnitStr() const
+{
+    return units::lengthToStr.at(m_lengthUnit);
 }
 
 bool Metadata::addEntity(Entity const& entity)
@@ -420,7 +425,7 @@ void Metadata::write(const std::string &file)
 
     // units
     element = model.NewElement("units");
-    element->SetAttribute("length", lengthUnit().c_str());
+    element->SetAttribute("length", units::lengthToStr.at(m_lengthUnit).c_str());
     xmlPiper->InsertEndChild(element);
 
     // entities

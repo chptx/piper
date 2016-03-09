@@ -1,4 +1,7 @@
 #include "iitd.h"
+
+#include "common/logging.h"
+
 using namespace std;
 using namespace piper::hbm;
 
@@ -129,12 +132,12 @@ namespace iit {
 
 	void iitd::setClipAxis(int axis){
 		clipAxis = axis;
-		Context::log() << INFO << clipAxis << lendl;
+        pInfo() << INFO << clipAxis ;
 	}
 
 	void iitd::setClipSide(int side){
 		clipSide = side;
-		Context::log() << INFO << clipSide << lendl;
+        pInfo() << INFO << clipSide ;
 	}
 
 	void iitd::clipPlane(){
@@ -158,7 +161,7 @@ namespace iit {
 		}
 
 		modelDisplayGLWidget->update();
-		Context::log() << INFO << "Clipping via " << clipAxis << lendl;
+        pInfo() << INFO << "Clipping via " << clipAxis ;
 	}
 
 //SECTION VIEW ==============================================================================================
@@ -167,7 +170,7 @@ namespace iit {
 
 	void iitd::setSliceDistance(int distance){
 		sliceDistance = distance;
-		Context::log() << INFO << sliceDistance << lendl;
+        pInfo() << INFO << sliceDistance ;
 	}
 
 	void iitd::slicePlane(){
@@ -183,7 +186,7 @@ namespace iit {
 			break;
 		}
 		modelDisplayGLWidget->update();
-		Context::log() << INFO << "Slicing via " << clipAxis << lendl;
+        pInfo() << INFO << "Slicing via " << clipAxis ;
 	}
 
 //SLICE VIEW ================================================================================================
@@ -245,12 +248,12 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	}
 
 	void iitd::repositioning(){
-		Context::log() << START << QStringLiteral("Repositioning started !") << lendl;
+        pInfo() << START << QStringLiteral("Repositioning started !") ;
 		modelDisplayGLWidget->repositioning();
 		modelDisplayGLWidget->prepare_buffers();
 		modelDisplayGLWidget->update();
-		Context::log() << DONE << lendl;
-		Context::log() << INFO << QStringLiteral("Repositioning complete !") << endl;
+		pInfo() << DONE ;
+        pInfo() << INFO << QStringLiteral("Repositioning complete !") << endl;
 	}
 
 	void iitd::applyState(){
@@ -274,7 +277,7 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	}
 
 	void iitd::makeFrames(int n){
-		Context::log() << INFO << QStringLiteral("Select starting and ending Frame") << lendl;
+        pInfo() << INFO << QStringLiteral("Select starting and ending Frame") ;
 		QApplication::setOverrideCursor(QCursor(Qt::ArrowCursor));
 		modelDisplayGLWidget->makeFrames(n);
 	}
@@ -309,7 +312,7 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		double b7, double b8, double b9, double b10, double b11, double b12,
 		double b13, double b14, double b15, double b16, double b17)
 	{
-		Context::log() << START << QStringLiteral("Personalization started !") << lendl;
+        pInfo() << START << QStringLiteral("Personalization started !") ;
 
 		std::vector<double> vals;
 
@@ -325,7 +328,7 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		modelDisplayGLWidget->prepare_buffers();
 		modelDisplayGLWidget->update();
 
-		Context::log() << INFO << QStringLiteral("Personalization complete !") << endl;
+        pInfo() << INFO << QStringLiteral("Personalization complete !") << endl;
 	}
 
 	void iitd::addLandmark(const QString& name){

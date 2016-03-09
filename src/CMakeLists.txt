@@ -32,7 +32,7 @@ if(WIN32)
 	message(STATUS "Using pre-compiled libraries from ${PIPER_PACKAGE_DIR}")
 	set(BOOST_ROOT "${PIPER_PACKAGE_DIR}/boost")
 	set(BOOST_LIBRARYDIR "${PIPER_PACKAGE_DIR}/boost/vc12_64/lib")
-        set(PYTHON_EXECUTABLE "${PIPER_PACKAGE_DIR}/Python27/python.exe")
+    set(PYTHON_EXECUTABLE "${PIPER_PACKAGE_DIR}/Python27/python.exe")
 	set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
 	set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
 	set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.5/msvc2013_64/lib/cmake/Qt5")
@@ -42,15 +42,16 @@ if(WIN32)
 	set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
 	set(Mesquite_BINARY_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/bin")
 	set(Mesquite_LIBRARY_DIRS_ABS "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib")
+    set(SWIG_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/../extsoft/swigwin-3.0.8/swig.exe")
     endif()
 
 	# trick to have dynamic linking of boost on windows
 	add_definitions(-DBOOST_ALL_DYN_LINK)
-else()
+else(LINUX)
     set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
     # update sofa package on jenkins linux compilation slave
     add_custom_target(sofa-upload-ci
-        COMMAND rsync -ravz --delete --progress "${SOFA_ROOT}/." ci@piper-linux64.ci:/local/usr/.
+        COMMAND rsync -ravz --delete --progress "${SOFA_ROOT}/." ci@piper-linux64.ci:/local/usr/sofa
         COMMENT "copy sofa binary package to jenkins linux slave"
     )
     add_custom_target(sofa-make-binary-package
@@ -70,7 +71,7 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
 # C++11 for unix
 if(NOT MSVC)
-    add_definitions(-std=gnu++11)
+    add_definitions(-std=c++11)
 endif()
 
 find_package(OpenMP)
@@ -112,13 +113,7 @@ IF(MSVC)
    SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP") 
 ENDIF(MSVC)
 
-# python piper package
-if(WIN32)
-    get_filename_component(SWIG_search_DIR "${CMAKE_SOURCE_DIR}/../extsoft/swigwin-3.0.5" ABSOLUTE)
-    set(CMAKE_PREFIX_PATH "${SWIG_search_DIR};${CMAKE_PREFIX_PATH}")
-endif()
-
-find_package(SWIG)
+find_package(SWIG 3 REQUIRED)
 set(CMAKE_SWIG_FLAGS "-I${CMAKE_SOURCE_DIR}/swig")
 
 find_package(PythonLibs REQUIRED)
@@ -130,7 +125,7 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
         set(CMAKE_SWIG_OUTDIR ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/python2.7/site-packages/piper)
     endif(MSVC_IDE)
     file(COPY __init__.py DESTINATION ${CMAKE_SWIG_OUTDIR})
-    install(FILES __init__.py DESTINATION lib/python2.7/site-packages/piper) # TODO python+version
+    install(FILES __init__.py DESTINATION lib/python2.7/site-packages/piper)
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
 #defining some our macro  (win)
@@ -181,6 +176,8 @@ add_subdirectory(lib/units)
 add_subdirectory(lib/SofaPiper)
 add_subdirectory(lib/contours)
 include_directories(lib/kriging)
+add_subdirectory(lib/hbmscalingparameter)
+include_directories(lib/hbmscalingparameter)
 add_subdirectory(application)
 
 find_package(Doxygen)
@@ -194,6 +191,7 @@ if(DOXYGEN_FOUND)
 
 # full documentation, user manual and API
     set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
+    set(DOXYGEN_FILE_PATTERNS "*.h *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "doc/")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
     add_custom_target(doc
@@ -203,7 +201,8 @@ if(DOXYGEN_FOUND)
     VERBATIM)
 
 # user manual only
-    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/.")
+    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
+    set(DOXYGEN_FILE_PATTERNS "batch.h *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "userManual/")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual @ONLY)
     add_custom_target(user-manual

@@ -203,18 +203,10 @@ namespace piper {
 			p->fillMetadata( this, metadata);
 		}
 
-		void FEModel::normalizedFrame( std::string const& unit) {
+        void FEModel::normalizedFrame( units::Length const& unit) {
 			// look for free node used for frames 
 			VId freenodevid = freenodes();
-			double norm;
-			if (unit=="mm")
-				norm=1;
-			else if (unit=="cm")
-				norm=0.1; 
-			else if (unit=="dm")
-				norm=0.01; 
-			else if (unit=="m")
-				norm=0.0001; 
+            double norm = units::convert(1e-3, units::Length::m, unit); // normalize to a small value (1e-3m)
 			// find frame defined by freenodes
 			for (Frames::const_iterator it=m_frames.begin(); it!=m_frames.end(); ++it) {
 				if ((*it)->isCompletelyDefined()) {

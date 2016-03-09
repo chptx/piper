@@ -3,6 +3,7 @@ Change Log     {#pageChangelog}
 
 v0.6 - XX/2016
 --------------
+- [phys-posi-inter] loading of targets
 - [phys-posi] bone collision
 - [phys-posi] automatic stop of the positioning process
 

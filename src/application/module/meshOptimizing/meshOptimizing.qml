@@ -9,6 +9,7 @@ import piper.VtkDisplay 1.0
 
 
 Item {
+	objectName: "meshOptimizingRoot"
     MeshOptimizing {
         id: myMeshoptimizing
     }
@@ -33,8 +34,13 @@ Item {
 				visible = false;
 			}
 			VtkRenderWindow{
-				id: myVtkRenderWindow
+				id: optimizationRenderWindow
+				objectName : "meshOptimizingRenderWindow"
 				anchors.fill : parent
+				Component.onCompleted : {
+					optimizationDisplay.frameBuffer = Qt.binding(function(){ return optimizationRenderWindow })
+					optimizationDisplay.initialize()		
+				}
 			}
 
 		}

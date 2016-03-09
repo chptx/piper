@@ -18,6 +18,8 @@
 #include <string>
 #include <set>
 
+#include <units/units.h>
+
 #include "MeshDefState.h"
 #include "Node.h"
 #include "Element.h"
@@ -191,7 +193,7 @@ namespace piper {
             std::size_t getNbFrames() const { return m_frames.size(); }
             const Frames& getFrames() const { return m_frames; }
             Frame const& getFrame(const Id& id) const;
-            void normalizedFrame(std::string const& unit);
+            void normalizedFrame(const units::Length &unit);
             void restoreFrame();
             // ------------- Utilities: Parameters -------------
             std::size_t getNbParameters() const { return m_parameters.size(); }

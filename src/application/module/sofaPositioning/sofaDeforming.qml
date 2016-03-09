@@ -4,7 +4,6 @@ import Qt.labs.settings 1.0
 import QtQuick.Controls 1.2
 
 import SofaBasics 1.0
-import SofaTools 1.0
 import SofaWidgets 1.0
 import SofaScene 1.0
 import SofaApplication 1.0
@@ -30,44 +29,6 @@ Item {
     Component.onDestruction: {
         sofaScene.source = "file:empty.scn";
     }
-    Action {
-        id: loadTargetListAction
-        text: "Load target list"
-        onTriggered: {
-            targetLoader.nbLoadedTargets=0;
-            targetLoader.process("Default") // TODO: selection of a target list by name
-        }
-    }
-    QTargetLoader {
-        id: targetLoader
-        property int nbLoadedTargets: 0 // TODO: move this to the c++ class
-        onFixedBone: {
-//            console.log("targetLoader: onFixedBone", boneName);
-            sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
-            nbLoadedTargets+=1;
-        }
-        onNewJointTarget : {
-//            console.log("targetLoader: onNewJointTarget: "+jointName);
-            var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
-            nbLoadedTargets+=1;
-        }
-        onJointTargetValue : {
-//            console.log("targetLoader: onJointTargetValue: "+jointName+" "+dofIndex+" "+value);
-            sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setJointTarget", jointName, dofIndex, value);
-        }
-        onNewFrameToFrameTarget : {
-//            console.log("targetLoader: onNewFrameToFrameTarget: "+targetName+" "+frameSource+" "+frameTarget);
-            sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
-            nbLoadedTargets+=1;
-        }
-        onFrameToFrameTargetValue : {
-            sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, dofIndex, value);
-        }
-
-        onFinished : {
-            context.logInfo("Loaded "+nbLoadedTargets+" targets");
-        }
-    }
 
     Connections {
         target: sofaScene
@@ -83,10 +44,10 @@ Item {
                 else {
                     // back to the default value
                     root.scenePreparation = true;
-                    sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowAllNodes", false)
+                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false)
                     updateModelButton.enabled = false;
                     if (physPosiDeformAutoLoadTarget) {
-                        loadTargetListAction.trigger();
+                        targetLoader.process("Default")
                         physPosiDeformAutoLoadTarget=false;
                     }
                 }
@@ -114,7 +75,7 @@ Item {
 //        ScrollView {
 //            Layout.minimumWidth: 300
             ColumnLayout {
-                Layout.minimumWidth: 300
+                Layout.minimumWidth: 350
 //                width: parent.width
                 CollapsibleGroupBox {
 //                    width: parent.width
@@ -130,7 +91,7 @@ Item {
                                 text: "Compute all nodes"
                                 checked: false
                                 onClicked: {
-                                    sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowAllNodes", checked)
+                                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", checked)
                                     if (!sofaScene.playing)
                                         sofaScene.step(); // needed to update nodes positions
                                     updateModelButton.enabled = checked;
@@ -149,83 +110,8 @@ Item {
                         }
                     }
                 }
-                CollapsibleGroupBox {
-                    Layout.fillWidth: true
-                    title: "Visualization"
-                    ColumnLayout {
-                        width: parent.width
-                        GroupBox {
-                            Layout.fillWidth: true
-                            title: "Entity"
-                            GridLayout {
-                                columns: 2
-                                CheckBox {
-                                    text: "Bones"
-                                    checked: true
-                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBones", checked)
-                                }
-                                CheckBox {
-                                    text: "Skin"
-                                    checked: true
-                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkin", checked)
-                                }
-                                CheckBox {
-                                    text: "Environment"
-                                    checked: true
-                                    onClicked: sofaScene.setDataValue("@/environment.activated", checked);
-                                }
-                            }
-                        }
-                        GroupBox {
-                            Layout.fillWidth: true
-                            title: "Model"
-                            GridLayout {
-                                columns: 2
-                                CheckBox {
-                                    text: "Anatomical frames"
-                                    checked: false
-                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
-                                }
-                                CheckBox {
-                                    text: "Joint frames"
-                                    checked: false
-                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
-                                }
-                                CheckBox {
-                                    text: "World frames"
-                                    checked: false
-                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
-                                }
-                            }
-                        }
-                        GroupBox {
-                            Layout.fillWidth: true
-                            title: "Simulation"
-                            GridLayout {
-                                columns: 2
-                                CheckBox {
-                                    text: "Bone frames"
-                                    checked: false
-                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
-                                }
-                                CheckBox {
-                                    text: "Soft tissue affines"
-                                    checked: false
-                                    onClicked: sofaScene.setDataValue("@/piper/dofAffine/dofs.showObject", checked);
-                                }
-                                CheckBox {
-                                    text: "Sliding contacts"
-                                    checked: false
-                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
-                                }
-                                CheckBox {
-                                    text: "Integration points"
-                                    checked: false
-                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
-                                }
-                            }
-                        }
-                    }
+                Visualization {
+                    width: parent.width
                 }
                 CollapsibleGroupBox {
                     id: targetLoadSave
@@ -233,9 +119,43 @@ Item {
                     Layout.fillWidth: true
 
                     title: "Target"
+
+                    QTargetLoader {
+                        id: targetLoader
+                        property int nbTargets
+                        onStarted: { nbTargets=0; }
+                        onFixedBone: {
+                            sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
+                            ++nbTargets;
+                        }
+                        onNewJointTarget : {
+                            var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
+                            if (controllerCreated) {
+                                var mask = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getMask", jointName);
+                                for (var i=0; i< mask.length; ++i)
+                                    if (mask[i]===1)
+                                        sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[i]);
+                                ++nbTargets;
+                            }
+                        }
+                        onNewFrameToFrameTarget : {
+                            var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
+                            if (controllerCreated) {
+                                for (var i=0; i< mask.length; ++i)
+                                    if (mask[i]===1)
+                                        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, i, value[i]);
+                                ++nbTargets;
+                            }
+                        }
+                        onFinished : {
+                            context.logInfo("Loaded "+nbTargets+" targets");
+                        }
+                    }
                     RowLayout {
-                        Button {
-                            action: loadTargetListAction
+                        width: parent.width
+                        TargetLoad {
+                            Layout.fillWidth: true
+                            targetLoader: targetLoader
                         }
                     }
                 }
