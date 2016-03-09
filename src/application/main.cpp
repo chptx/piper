@@ -195,7 +195,7 @@ int main(int argc, char *argv[])
         app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/lib"));
 #endif
         QString pluginPath("SofaQtQuickGUI");
-    #ifdef _DEBUG
+    #ifdef DEBUG_BUILD
         pluginPath.append("_d");
     #endif
         QPluginLoader pluginLoader(pluginPath);
