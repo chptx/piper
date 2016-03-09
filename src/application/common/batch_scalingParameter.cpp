@@ -12,8 +12,8 @@ namespace piper {
         piper::hbmscalingparameter::defineScalingParameterTarget(target, parameter, value);
     }
 
-    //void applyTargetScalingParameter(piper::Project & model, piper::hbm::TargetList const& target) {
-    //    piper::hbmscalingparameter::applyScalingParameterTarget(model.model().metadata(), target);
-    //}
+    void applyTargetScalingParameter(piper::Project & model, piper::hbm::TargetList const& target) {
+        piper::hbmscalingparameter::applyScalingParameterTarget(model.model().metadata(), target);
+    }
 
 } // namespace piper

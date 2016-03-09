@@ -31,7 +31,7 @@ PIPERCOMMON_EXPORT void definesTargetScalingParameter(piper::hbm::TargetList& ta
 * This function defines scaling parameter value defined in \a target to \a model.
 * \addtogroup batch Batch Mode API
 */
-//PIPERCOMMON_EXPORT void applyTargetScalingParameter(piper::Project & model, piper::hbm::TargetList const& target);
+PIPERCOMMON_EXPORT void applyTargetScalingParameter(piper::Project & model, piper::hbm::TargetList const& target);
 
 }
 

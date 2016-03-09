@@ -158,7 +158,7 @@ void ScalingParameter::doScalingParameter(){
         hbmscalingparameter::defineScalingParameterTarget(target, name, value);
     }
     //apply targets
-    //hbmscalingparameter::applyScalingParameterTarget(metadata, target);
+    hbmscalingparameter::applyScalingParameterTarget(metadata, target);
 }
 
 void ScalingParameter::loadScaling( QUrl filename) {
