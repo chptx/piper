@@ -11,6 +11,7 @@
 #include "ModelDisplayGLWidget.h"
 #include "ContourDisplay.h"
 
+
 #define PI 3.1415926535897932384626433832795
 using namespace	piper::hbm;
 using namespace Eigen;
@@ -3279,14 +3280,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 //@		}
-		if (m_meta.hasEntity("Pelvic_skeleton")){
-			SId nidcontent;
-			nidcontent = c_interface.getEntityNodeids(fem1,m_meta,"Pelvic_skeleton");
-			std::cout << nidcontent.size();
-		}
-		else{
-			Context::log() << ERRORMSG << "missing Right_KneeFlesh metadata name" << lendl;
-		}
+		parser.WriteContourXml();
 		break;
 	}
 	case 4:{
@@ -4366,7 +4360,7 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 	string fileType = FindExtension(contourFile);
 
 //	m_meta.read_contour(contourFile, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont, &frames);
-
+	
 	m_meta.m_hbm_contours = main_repo.readContour(contourFile);
 	
 	/*

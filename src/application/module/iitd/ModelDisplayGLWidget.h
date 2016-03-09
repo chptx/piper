@@ -18,7 +18,7 @@
 #include "hbm/HumanBodyModel.h"
 #include "contours/main_repositioning.h"
 #include "contours/ContoursHbmInterface.h"
-
+#include "contours/ParserContourFile.h"
 
 
 #define FEATURE_COORD_FRAMES
@@ -123,6 +123,7 @@ public:
 	piper::contours::MainRepositioning main_repo;
 	piper::contours::ContoursHbmInterface c_interface;
 //	piper::hbm::BackupCoord backup;
+	piper::contours::ParserContourFile parser;
 
 
 	void displayPoints();

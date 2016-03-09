@@ -39,7 +39,9 @@ namespace piper {
 			/// <param name="c_meta">an object of Metadata. To use the metadata of the current context instance.</param>
 			void ReadContourXml(std::string filename, hbm::Metadata& c_meta);
 
+			void WriteContourExampleXml();
 
+			void 
 
 
 		};
