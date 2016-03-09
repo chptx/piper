@@ -10,21 +10,29 @@ namespace hbmscalingparameter
 
     void defineScalingParameterTarget(piper::hbm::TargetList& target, std::string const&  parameter, double value) {
         std::vector<hbm::ScalingParameterTarget> newtargets;
-        for (hbm::ScalingParameterTarget& ScalingParameter : target.scalingparameter) {
-            bool spy = false;
-            if (ScalingParameter.name() == parameter) {
-                spy = true;
-                ScalingParameter.setValue(value);
-            }
-            if (!spy) {// required to add a target
-                // add target
-                hbm::ScalingParameterTarget newtarget;
-                newtarget.setName(parameter);
-                newtarget.setValue(value);
-                newtargets.push_back(newtarget);
+        if (target.scalingparameter.size() > 0) {
+            for (hbm::ScalingParameterTarget& ScalingParameter : target.scalingparameter) {
+                bool spy = false;
+                if (ScalingParameter.name() == parameter) {
+                    spy = true;
+                    ScalingParameter.setValue(value);
+                }
+                if (!spy) {// required to add a target
+                    // add target
+                    hbm::ScalingParameterTarget newtarget;
+                    newtarget.setName(parameter);
+                    newtarget.setValue(value);
+                    newtargets.push_back(newtarget);
+                }
             }
         }
-        if (newtargets.size() == 0) {
+        else {
+            hbm::ScalingParameterTarget newtarget;
+            newtarget.setName(parameter);
+            newtarget.setValue(value);
+            newtargets.push_back(newtarget);
+        }
+        if (newtargets.size() > 0) {
             for (hbm::ScalingParameterTarget& newtarget : newtargets)
                 target.scalingparameter.push_back(newtarget);
         }
