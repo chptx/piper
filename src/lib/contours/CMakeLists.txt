@@ -25,6 +25,7 @@ set(HEADER_FILES
     ContoursHbmInterface.h
     SpaceTransform.h
     ContoursDeformation.h
+    ParserContourFile.h
 )
 
 SET(SOURCE_FILES 
@@ -39,6 +40,7 @@ SET(SOURCE_FILES
                  ContoursHbmInterface.cpp  
                  SpaceTransform.cpp
                  ContoursDeformation.cpp
+                 ParserContourFile.cpp
 )
 
 
