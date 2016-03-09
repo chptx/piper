@@ -1,0 +1,200 @@
+$# LS-DYNA Keyword file created by LS-PrePost 4.2 (Beta) - 12Apr2015(09:00)
+$# Created on Aug-20-2015 (15:58:39)
+$**********Below lines are header comments of tmp.dyn_Append**********
+$**********Below lines are header comments of GHBMC_M50-O_v4-1-1_20130901.k **********
+$**********Below lines are header comments of GHBMC_M50_v4-1-1_Control.k **********
+$**********Below lines are header comments of PIPER_GHBM_model.k **********
+$
+*KEYWORD
+*TITLE
+$#                                                                         title
+GHBMC M50 Full Body Model: Occupant
+*CONTROL_ACCURACY
+$#     osu       inn    pidosu      iacc    
+         0         4         0         0
+*CONTROL_BULK_VISCOSITY
+$#      q1        q2      type     btype     
+ 1.50000000.06000000        -2         0
+*CONTROL_CONTACT
+$#  slsfac    rwpnal    islchk    shlthk    penopt    thkchg     orien    enmass
+0.10000000 1.0000000         2         1         0         0         1         0
+$#  usrstr    usrfrc     nsbcs    interm     xpene     ssthk      ecdt   tiedprj
+         0         0         0         0 4.0000000         0         0         1
+$#   sfric     dfric       edc       vfc        th     th_sf    pen_sf      
+     0.000     0.000     0.000     0.000     0.000     0.000     0.000
+$#  ignore    frceng   skiprwg    outseg   spotstp   spotdel   spothin       
+         1         0         0         0         0         0     0.000
+$#    isym    nserod    rwgaps    rwgdth     rwksf      icov    swradf    ithoff
+         0         0         1     0.000 1.0000000         0     0.000         0
+$#  shledg    pstiff    ithcnt    tdcnof     ftall    unused    shltrw      
+         0         0         0         0         0               0.000
+*CONTROL_ENERGY
+$#    hgen      rwen    slnten     rylen     
+         2         2         2         2
+*CONTROL_HOURGLASS
+$#     ihq        qh  
+         10.10000000
+*CONTROL_OUTPUT
+$#   npopt    neecho    nrefup    iaccop     opifs    ipnint    ikedit    iflush
+         0         0         1         0     0.000         0       100      5000
+$#   iprtf    ierode     tet10    msgmax    ipcurv      gmdt   ip1dblt      eocs
+         0         0         2        50         0     0.000         0         0
+$#   tolev    newleg    frfreq     minfo    msgflg      
+         2         0         1         0         0
+*CONTROL_SHELL
+$#  wrpang     esort     irnxx    istupd    theory       bwc     miter      proj
+ 30.000000         1        -1         1         2         2         1         0
+$# rotascl    intgrd    lamsht    cstyp6    tshell      
+ 1.0000000         0         0         1         0
+$# psstupd   sidt4tu     cntco    itsflg    irquad      
+         0         0         0         0         2
+$#  nfail1    nfail4   psnfail    keepcs     delfr   drcpsid    drcprm      
+         0         0         0         0         0         0 1.0000000
+*CONTROL_SOLID
+$#   esort   fmatrix   niptets    swlocl    psfail   t10jtol       
+         4         1         4         2         0     0.000
+$#   pm1     pm2     pm3     pm4     pm5     pm6     pm7     pm8     pm9    pm10
+       0       0       0       0       0       0       0       0       0       0
+*CONTROL_SOLUTION
+$#    soln       nlq     isnan     lcint     
+         0         0         1         0
+*CONTROL_TIMESTEP
+$#  dtinit    tssfac      isdo    tslimt     dt2ms      lctm     erode     ms1st
+     0.0000.89999998         0     0.000-3.3330E-4         0         0         0
+$#  dt2msf   dt2mslc     imscl    unused    unused     rmscl     
+     0.000         0         0                         0.000
+*DATABASE_ABSTAT
+$#      dt    binary      lcur     ioopt     
+0.10000000         3         0         1
+*DATABASE_BNDOUT
+$#      dt    binary      lcur     ioopt     
+0.10000000         3         0         1
+*DATABASE_DEFORC
+$#      dt    binary      lcur     ioopt     
+0.10000000         3         0         1
+*DATABASE_GLSTAT
+$#      dt    binary      lcur     ioopt     
+0.10000000         3         0         1
+*DATABASE_JNTFORC
+$#      dt    binary      lcur     ioopt     
+0.10000000         3         0         1
+*DATABASE_MATSUM
+$#      dt    binary      lcur     ioopt     
+0.10000000         3         0         1
+*DATABASE_NODFOR
+$#      dt    binary      lcur     ioopt     
+0.10000000         3         0         1
+*DATABASE_NODOUT
+$#      dt    binary      lcur     ioopt   option1   option2       
+0.10000000         3         0         1     0.000         0
+*DATABASE_RBDOUT
+$#      dt    binary      lcur     ioopt     
+0.10000000         3         0         1
+*DATABASE_RCFORC
+$#      dt    binary      lcur     ioopt     
+0.10000000         3         0         1
+*DATABASE_SBTOUT
+$#      dt    binary      lcur     ioopt     
+0.10000000         3         0         1
+*DATABASE_SECFORC
+$#      dt    binary      lcur     ioopt     
+0.10000000         3         0         1
+*DATABASE_SLEOUT
+$#      dt    binary      lcur     ioopt     
+0.10000000         3         0         1
+*DATABASE_SPCFORC
+$#      dt    binary      lcur     ioopt     
+0.10000000         3         0         1
+*DATABASE_BINARY_D3PLOT
+$#      dt      lcdt      beam     npltc    psetid      
+ 2.5000000         0         0         0         0
+$#   ioopt     
+         0
+*PART
+$HMNAME COMPS 7000033LX_BT_L_femur_head_3D
+$HMNAME COMPS 7000033LX_BT_L_femur_head_3D
+$#                                                                         title
+LX_BT_L_femur_head_3D
+$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
+   7000033   7000005   7000011         0   7000001         0         0         0
+*SECTION_SOLID_TITLE
+Trabecular-section
+$#   secid    elform       aet   
+   7000005         1         1
+$HMNAME MATS 7000011MATL3_7000011
+*MAT_PLASTIC_KINEMATIC_TITLE
+MATL3_7000011
+$#     mid        ro         e        pr      sigy      etan      beta    
+   70000111.10000E-60.699999990.300000010.00800000     0.000     0.000
+$#     src       srp        fs        vp  
+     0.000     0.000     0.000     0.000
+*HOURGLASS_TITLE
+Plex_default
+$#    hgid       ihq        qm       ibq        q1        q2    qb/vdc        qw
+   7000001         10.10000000         0     0.000     0.000     0.000     0.000
+*NODE
+$#   nid               x               y               z      tc      rc  
+ 7020551     -0.86920601    -92.60119629      9.03719044       0       0
+ 7020553      0.54686701    -93.73650360     14.26720047       0       0
+ 7020561      2.58414006    -93.19000244      8.98013973       0       0
+ 7020563      3.84250998    -94.41200256     13.21689987       0       0
+ 7020597     -1.11084998    -89.62629700      9.14589024       0       0
+ 7020598      0.24345399    -90.71299744     14.81789970       0       0
+ 7020602      2.39849997    -90.07170105      9.56597042       0       0
+ 7020603      3.55461001    -91.43029785     13.80280018       0       0
+*INCLUDE
+model_01_file_01.k
+*SET_NODE_LIST_TITLE
+LandMark_1_point
+$#     sid       da1       da2       da3       da4    solver      
+     10001     0.000     0.000     0.000     0.000MECH
+$#    nid1      nid2      nid3      nid4      nid5      nid6      nid7      nid8
+  17048430         0         0         0         0         0         0         0
+*SET_NODE_LIST_TITLE
+LandMark_2_barycenter
+$#     sid       da1       da2       da3       da4    solver      
+     10002     0.000     0.000     0.000     0.000MECH
+$#    nid1      nid2      nid3      nid4      nid5      nid6      nid7      nid8
+  17048430   7048434   7048470         0         0         0         0         0
+*SET_NODE_LIST_TITLE
+FBM_All-Nodes_NodeSet
+$#     sid       da1       da2       da3       da4    solver      
+   1999990     0.000     0.000     0.000     0.000MECH
+$#    nid1      nid2      nid3      nid4      nid5      nid6      nid7      nid8
+   7020551   7020553   7020561   7020563   7020597   7020598   7020602   7020603
+*SET_NODE_LIST_TITLE
+LandMark_11_point
+$#     sid       da1       da2       da3       da4    solver      
+   1999991     0.000     0.000     0.000     0.000MECH
+$#    nid1      nid2      nid3      nid4      nid5      nid6      nid7      nid8
+   7020603   7020598   7020597         0         0         0         0         0
+*SET_PART_LIST_TITLE
+Entity_4_Auto
+$#     sid       da1       da2       da3       da4    solver      
+         1     0.000     0.000     0.000     0.000MECH
+$#    pid1      pid2      pid3      pid4      pid5      pid6      pid7      pid8
+   7000000   7000005   7000027         0         0         0         0         0
+*SET_PART_LIST_TITLE
+Entity_5_Auto
+$#     sid       da1       da2       da3       da4    solver      
+   1999999     0.000     0.000     0.000     0.000MECH
+$#    pid1      pid2      pid3      pid4      pid5      pid6      pid7      pid8
+   7000033         0         0         0         0         0         0         0
+*SET_PART_LIST_TITLE
+Entity_6_Auto
+$#     sid       da1       da2       da3       da4    solver      
+   9901113     0.000     0.000     0.000     0.000MECH
+$#    pid1      pid2      pid3      pid4      pid5      pid6      pid7      pid8
+   7000033         0         0         0         0         0         0         0
+*SET_SEGMENT_TITLE
+L_femur_epi
+$#     sid       da1       da2       da3       da4    solver      
+   7000015     0.000     0.000     0.000     0.000MECH
+$#      n1        n2        n3        n4        a1        a2        a3        a4
+   7020553   7020563   7020603   7020598     0.000     0.000     0.000     0.000
+*SET_SEGMENT
+$#     sid       da1       da2       da3       da4    solver      
+   7100015     0.000     0.000     0.000     0.000MECH
+$#      n1        n2        n3        n4        a1        a2        a3        a4
+   7020553   7020563   7020603   7020598     0.000     0.000     0.000     0.000
+*END

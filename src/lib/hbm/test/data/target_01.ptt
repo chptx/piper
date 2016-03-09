@@ -37,7 +37,6 @@
     <target type="ScalingParameter" activated="false">
         <name>YoungModulusMaterialtarget</name>
         <value>0.52</value>
-        <hbmparameter>YoungModulusMaterial</hbmparameter>
     </target>
 </targetList>
 </piper-target>

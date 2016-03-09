@@ -179,8 +179,6 @@ void ScalingParameterTarget::parseXml(const tinyxml2::XMLElement* element)
 	AbstractTarget::parseXml(element);
 
 
-	hbmparameter = element->FirstChildElement("hbmparameter")->GetText();
-
 	std::stringstream ss(element->FirstChildElement("value")->GetText());
 	ss >> m_value;
 }
@@ -194,10 +192,6 @@ void ScalingParameterTarget::serializeXml(tinyxml2::XMLElement* element) const
     ss << m_value;
     xmlValue->SetText(ss.str().c_str());
     element->InsertEndChild(xmlValue);
-
-	tinyxml2::XMLElement* xmlScalingParameter = element->GetDocument()->NewElement("hbmparameter");
-	xmlScalingParameter->SetText(hbmparameter.c_str());
-	element->InsertEndChild(xmlScalingParameter);
 }
 /*
  * AbstractRigidTransformationTarget
