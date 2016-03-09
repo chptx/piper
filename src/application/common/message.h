@@ -18,7 +18,7 @@ namespace piper {
  */
 
 /// print [DEBUG]
-PIPERCOMMON_EXPORT QTextStream& DEBUG(QTextStream& out);
+PIPERCOMMON_EXPORT QTextStream& DEBUGMSG(QTextStream& out);
 
 /// print [SUCCESS]
 PIPERCOMMON_EXPORT QTextStream& SUCCESS(QTextStream& out);
