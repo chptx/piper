@@ -32,6 +32,14 @@ namespace piper {
 			~ContoursDeformation();
 
 			
+			/// <summary>
+			/// Reposition the contours at a Hinge Joint.
+			/// </summary>
+			/// <param name="flexion_angle">Angle by which the repositiong of contours will occur</param>
+			/// <param name="c_femodel">The femodel - an object of current FEModel instance</param>
+			/// <param name="c_meta">an object of Metadata. To use the metadata of the current context instance.</param>
+			/// <param name="axes">The first two rows of the matrix contain the flexion axis a and flexion axis b</param>
+			/// <param name="spline_matrix">The spline matrix</param>
 			void RepositionHingeJointContours(double flexion_angle, hbm::FEModel& c_femodel, hbm::Metadata& c_meta, Eigen::MatrixXd axes, Eigen::MatrixXd spline_matrix);
 
 
