@@ -1,5 +1,7 @@
 #include "tools.h"
 
+#include <sofa/helper/logging/Messaging.h>
+
 #include "hbm/HumanBodyModel.h"
 #include "hbm/FEModel.h"
 #include "hbm/Metadata.h"
@@ -18,9 +20,13 @@ std::vector<unsigned int> getEntityNodesIndex(std::string const& entityName, pip
     // fill the index vector
     std::vector<unsigned int> nodesIndex;
     nodesIndex.reserve(nodesId.size());
-    for (auto it=nodesId.begin(); it!=nodesId.end(); ++it)
-        nodesIndex.push_back(nodesIdToIndex.at(*it));
-
+    for (auto it=nodesId.begin(); it!=nodesId.end(); ++it) {
+        std::map<piper::hbm::Id, unsigned int>::const_iterator indexIt = nodesIdToIndex.find(*it);
+        if (indexIt == nodesIdToIndex.end())
+            msg_warning("SofaPiper.getEntityNodesIndex") << "ignored node id: " << *it;
+        else
+            nodesIndex.push_back(indexIt->second);
+    }
     return nodesIndex;
 }
 

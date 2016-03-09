@@ -1,6 +1,16 @@
 #ifndef PIPER_LOGGING_H
 #define PIPER_LOGGING_H
 
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
 #include <string>
 
 #include <QString>
@@ -11,18 +21,57 @@
 
 #include "common/message.h"
 
-/** It is based on the Qt debugging technique and the QDebug class. The logging stream support the Qt rich text.
+/** \brief The Piper logging system is based on the Qt debugging technique and the QDebug class.
+ *
+ * The log level can be controlled by commandline switch, to get help start <tt>piper -h</tt>
+ * The logging stream support the Qt rich text (which is a subset of html) to display nice log with colors.
+ * The 4 macro to use are pDebug(), pInfo(), pWarning() and pCritical() according to the message to send. All macro automatically prefix the message with the according line header ([DEBUG], [WARNING], [ERROR]), except pInfo() which you can customize.
+ *
+ * Here are a few examples :
+\code{.cpp}
+#include "common/logging.h"
+
+// Sofa ressources configuration
+pDebug() << "Sofa prefix: " << sofa::helper::Utils::getSofaPathPrefix();
+
+pInfo() << INFO << "Project checked";
+
+if (!success) {
+    pWarning() << "Target ignored: " << joint.name();
+    continue;
+}
+
+pInfo() << START << "Open project: " << projectFile;
+pInfo() << DONE;
+\endcode
+ *
+ * Messages can be sent to the log from from the QML GUI throught the piper::Context class :
+\code{.qml}
+onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
+
+context.logStart("Positioning");
+context.logDone(" - iterations: " + nbIterations)
+\endcode
+ *
+ * And also from a \ref pageBatchMode python script :
+\code{.py}
+import piper.app
+piper.app.logInfo("Starting example 01")
+\endcode
+ *
  * \see Qt debugging techniques: http://doc.qt.io/qt-5/debug.html
  * \see Supported HTML Subset: http://doc.qt.io/qt-5/richtext-html-subset.html
+ * \todo log to file
+ * \todo gui to control the log
+ * \todo get log from 3rd party libraries such as sofa
  * \defgroup logging Logging facility for the Piper application
  */
 
-Q_DECLARE_LOGGING_CATEGORY(piperApp)
+PIPERCOMMON_EXPORT Q_DECLARE_LOGGING_CATEGORY(piperApp)
 
 namespace piper {
 
-/** Logging stream macro tuned for Piper.
- * \ingroup logging
+/**\ingroup logging
  * @{
  */
 #define pDebug(...)    qCDebug(piperApp,__VA_ARGS__).nospace().noquote()
@@ -34,29 +83,34 @@ namespace piper {
 /** Make QDebug knows about std::string we are using extensively
  *\ingroup logging
  */
-QDebug operator<<(QDebug debug, std::string const& str);
+PIPERCOMMON_EXPORT QDebug operator<<(QDebug debug, std::string const& str);
 
 /** This class is used to control the logging system behavior.
  * \ingroup logging
  */
-class LoggingParameter {
+class PIPERCOMMON_EXPORT LoggingParameter {
 public:
+
+    enum class VerboseLevel {
+        DEFAULT=0, ///< all messages are displayed, except debug messages
+        VERBOSE, ///< display also debug messages.
+        VERY_VERBOSE ///< display also messages from 3rd party libraries
+    };
+
     /// @return the unique logging parameters instance
     static LoggingParameter& instance();
 
-    /// all messages are displayed, except debug messages
-    void setLevelDefault();
-    /// display also debug messages.
-    void setLevelVerbose();
-    /// display also messages from 3rd party libraries
-    void setLevelVeryVerbose();
-
+    /// set the verbosity level to \a level
+    void setVerboseLevel(VerboseLevel level);
+    VerboseLevel verboseLevel() const {return m_verboseLevel;}
 
     void addMessageHandler(QtMessageHandler handler);
     void removeMessageHandler(QtMessageHandler handler);
     void clearMessageHandler();
 
 private:
+    VerboseLevel m_verboseLevel;
+
     friend void piperMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
     // singleton design pattern
     LoggingParameter();
@@ -68,12 +122,12 @@ private:
 /* Message handler to send messages to the application log panel
  * \ingroup logging
  */
-void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
+PIPERCOMMON_EXPORT void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
 /* Message handler to send messages to the console
  * \ingroup logging
  */
-void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
+PIPERCOMMON_EXPORT void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
 }
 

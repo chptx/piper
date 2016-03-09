@@ -19,6 +19,16 @@ CollapsibleGroupBox {
         fixedBonesTableView.resizeColumnsToContents();
     }
 
+    function setBoneFixed(boneName) {
+        var index = fixedBonesTableView.fixedBonesArray.indexOf(boneName)
+        if (index===-1) {
+            context.logWarning("Fixed bone target ignored: "+boneName);
+            return false;
+        }
+        fixedBonesTableView.selection.select(index);
+        return true;
+    }
+
     ColumnLayout {
         width: parent.width
         RowLayout {

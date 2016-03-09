@@ -24,6 +24,14 @@ TEST(AnatomyDB_test, getReferenceName) {
     EXPECT_EQ("First_thoracic_vertebra", anatomydb::getReferenceName("T1"));
 }
 
+TEST(AnatomyDB_test, isEntitySubClassOf) {
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Left_femur", "Bone") );
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Skeleton_of_rib_cage", "Bone") );
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Articular_capsule_of_right_glenohumeral_joint", "Articular_capsule"));
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Articular_capsule_of_right_glenohumeral_joint", "Anatomical_entity"));
+    EXPECT_FALSE( anatomydb::isEntitySubClassOf("Articular_capsule_of_right_glenohumeral_joint", "Bone"));
+}
+
 TEST(AnatomyDB_test, isAnatomicalEntity) {
     EXPECT_TRUE( anatomydb::isAnatomicalEntity("Skin") );
     EXPECT_TRUE( anatomydb::isAnatomicalEntity("Left_femur") );

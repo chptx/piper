@@ -26,6 +26,7 @@ set(SOURCE_FILES
     XMLValidationProcess.cpp
     ModuleParameter.cpp
     batch_sofaPositioning.cpp
+    batch_scalingParameter.cpp
 )
 
 set(SWIG_FILE app.i)
@@ -34,8 +35,8 @@ find_package(SofaSimulation REQUIRED)
 find_package(SofaPython REQUIRED)
 
 
-add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE})
-target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent Qt5::Qml SofaSimulationCommon SofaSimulationGraph tinyxml2 hbm SofaPiper SofaPython)
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE})
+target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent Qt5::Gui Qt5::Qml SofaSimulationCommon SofaSimulationGraph tinyxml2 hbm SofaPiper SofaPython HbmScalingParameter)
 
 if(WIN32)
     install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
@@ -52,7 +53,7 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     include(${SWIG_USE_FILE})
     set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
     swig_add_module(app python ${SWIG_FILE})
-    swig_link_libraries(app ${PYTHON_LIBRARIES} ${PROJECT_NAME})
+    swig_link_libraries(app ${PYTHON_LIBRARIES} Qt5::Core ${PROJECT_NAME})
     set_target_properties(${SWIG_MODULE_app_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
     install(TARGETS ${SWIG_MODULE_app_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
     install(FILES ${CMAKE_SWIG_OUTDIR}/app.py DESTINATION lib/python2.7/site-packages/piper)

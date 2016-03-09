@@ -75,6 +75,7 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
     def setBoneFixed(self, boneId, isFixed):
         if not boneId in sceneCommon.scene.rigids:
+            piper.app.logWarning("Bone {0} does not exists - ignored".format(boneId))
             return False
         sceneCommon.scene.rigids[boneId].setFixed(isFixed)
         return True
@@ -94,10 +95,10 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def addJointController(self, jointName):
         if jointName in sceneCommon.jointControllers:
-            print "Joint {0} already controlled".format(jointName)
+            piper.app.logWarning("Joint {0} already controlled - ignored".format(jointName))
             return False
         if not jointName in sceneCommon.scene.joints:
-            print "Joint {0} does not exist".format(jointName)
+            piper.app.logWarning("Joint {0} does not exist - ignored".format(jointName))
             return False
         sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=1e-10, isCompliance=True)
         sceneCommon.jointControllers[jointName].progressiveTarget.step = math.radians(1) # TODO these are value for controlled angles
@@ -106,7 +107,7 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def removeController(self, jointName):
         if not jointName in sceneCommon.jointControllers:
-            print "Joint {0} not controlled".format(jointName)
+            piper.app.logWarning("Joint {0} not controlled - ignored".format(jointName))
             return False
         sceneCommon.jointControllers[jointName].node.detachFromGraph()
         del sceneCommon.jointControllers[jointName]
@@ -128,6 +129,7 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         return sorted(sceneCommon.controllableFrames.keys())
 
     def addController(self, name, frame1, frame2, mask):
+        # TODO check if the requested controller already exists !
         if 1 in mask[0:3] and not 1 in mask[3:6]: # translation
             sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-10, isCompliance=True, progressive=True)
             sceneCommon.frameControllers[name].progressiveTarget.step = SofaPython.units.length_from_SI(0.01)
@@ -137,16 +139,15 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
             sceneCommon.frameControllers[name].progressiveTarget.step = math.radians(1)
             sceneCommon.frameControllers[name].progressiveTarget.tolerance = math.radians(5)
         else:
-            print "ERROR: controller: {0} - trying to control both translation and rotation in the same , mask: {1}".format(name, mask)
+            piper.app.logWarning("controller: {0} - trying to control both translation and rotation, mask: {1} - ignored".format(name, mask))
             return False
         sceneCommon.frameControllers[name].frame1Name = frame1
         sceneCommon.frameControllers[name].frame2Name = frame2
-        sys.stdout.flush()
         return True
 
     def removeController(self, name):
         if not name in sceneCommon.frameControllers:
-            print "Frame {0} not controlled".format(name)
+            piper.app.logWarning("Frame {0} not controlled - not removed".format(name))
             return False
         sceneCommon.frameControllers[name].detachFromGraph() # TODO should be doable in the __del__ of Constraint.RigidTransformation
         del sceneCommon.frameControllers[name]

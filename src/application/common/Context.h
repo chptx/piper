@@ -82,11 +82,6 @@ public:
 
 //    QString bodyDimDBFileName();
 
-    /** shortcut to get the log stream
-     * @deprecated use piper::pInfo() instead
-     */
-//    static QDebug log() {return pInfo();}
-
     ///Call function with args, catch any exception and display an error message to the log.
     template<typename FunctionPtrT, typename... Args>
     static void wrapFunctionCall(FunctionPtrT function, Args... args) {
@@ -107,6 +102,9 @@ public:
             pCritical() << e.what();
         }
     }
+
+    Q_INVOKABLE unsigned int verboseLevel() const {return static_cast<unsigned int>(LoggingParameter::instance().verboseLevel());}
+    Q_INVOKABLE void setVerboseLevel(unsigned int level) {LoggingParameter::instance().setVerboseLevel(static_cast<LoggingParameter::VerboseLevel>(level));}
 
 public slots:
 

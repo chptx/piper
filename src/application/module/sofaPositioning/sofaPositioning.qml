@@ -120,11 +120,20 @@ Item {
                     property int nbTarget
                     onStarted: { nbTarget=0; }
                     onFixedBone: {
-                        fixedBonesTableView.selection.select(fixedBonesTableView.fixedBonesArray.indexOf(boneName));
-                        ++nbTarget;
+                        var success = fixedBoneController.setBoneFixed(boneName);
+                        if (success)
+                            ++nbTarget;
                     }
-                    onNewJointTarget : { jointController.addController(jointName, value); ++nbTarget;}
-                    onNewFrameToFrameTarget: { frameController.addController(frameSource, frameTarget, mask, value); ++nbTarget; }
+                    onNewJointTarget : {
+                        var success = jointController.addController(jointName, value);
+                        if (success)
+                            ++nbTarget;
+                    }
+                    onNewFrameToFrameTarget: {
+                        var success = frameController.addController(frameSource, frameTarget, mask, value);
+                        if (success)
+                            ++nbTarget;
+                    }
                     onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
 
                 }

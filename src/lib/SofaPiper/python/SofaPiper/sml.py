@@ -35,7 +35,7 @@ class Model(SofaPython.sml.Model):
             solid.name = entity.name()
             solid.position = [0,0,0,0,0,0,1]
             solid.addMesh(mesh)
-            if piper.anatomyDB.isBone(entity.name()):
+            if piper.anatomyDB.isEntitySubClassOf(entity.name(),"Bone"):
                 if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
                     piper.app.logWarning("no 2D or 3D element in bone "+entity.name()+" - ignored")
                 else:
@@ -44,6 +44,11 @@ class Model(SofaPython.sml.Model):
                     solid.mass = rigidInfo[0]
                     solid.com = rigidInfo[1:4]
                     solid.inertia = rigidInfo[11:18]
+            elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Articular_capsule"):
+                if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
+                    piper.app.logWarning("no 2D or 3D element in articular capsule "+entity.name()+" - ignored")
+                else:
+                    solid.tags.add("ligament")
             elif "Skin" in entity.name() or "skin" in entity.name() :
                 solid.tags.add("skin")
             self.solids[solid.id] = solid
@@ -101,22 +106,24 @@ class Model(SofaPython.sml.Model):
             contact.surfaces[0] = SofaPython.sml.Model.Surface()
             contact.surfaces[0].solid = self.solids[piper.anatomyDB.getReferenceName(entityContact.entity1())]
             contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
-            groupName = "contact_"+entityContact.name()+"_"+entityContact.entity1()
-            contact.surfaces[0].group = groupName
-            # create a group in the entity mesh to represent the contact surface
-            meshGroup = SofaPython.sml.Model.Mesh.Group()
-            meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity1(), entityContact.group1())
-            contact.surfaces[0].mesh.group[groupName] = meshGroup
+            if entityContact.group1() != piper.hbm.ID_UNDEFINED:
+                groupName = "contact_"+entityContact.name()+"_"+entityContact.entity1()
+                contact.surfaces[0].group = groupName
+                # create a group in the entity mesh to represent the contact surface
+                meshGroup = SofaPython.sml.Model.Mesh.Group()
+                meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity1(), entityContact.group1())
+                contact.surfaces[0].mesh.group[groupName] = meshGroup
             # contact with entity2
             contact.surfaces[1] = SofaPython.sml.Model.Surface()
             contact.surfaces[1].solid = self.solids[piper.anatomyDB.getReferenceName(entityContact.entity2())]
             contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
-            groupName = "contact_"+entityContact.name()+"_"+entityContact.entity2()
-            contact.surfaces[1].group = groupName
-            # create a group in the entity mesh to represent the contact surface
-            meshGroup = SofaPython.sml.Model.Mesh.Group()
-            meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity2(), entityContact.group2())
-            contact.surfaces[1].mesh.group[groupName] = meshGroup
+            if entityContact.group2() != piper.hbm.ID_UNDEFINED:
+                groupName = "contact_"+entityContact.name()+"_"+entityContact.entity2()
+                contact.surfaces[1].group = groupName
+                # create a group in the entity mesh to represent the contact surface
+                meshGroup = SofaPython.sml.Model.Mesh.Group()
+                meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity2(), entityContact.group2())
+                contact.surfaces[1].mesh.group[groupName] = meshGroup
 
             self.surfaceLinks[contact.id]=contact
 

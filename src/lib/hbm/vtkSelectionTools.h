@@ -102,7 +102,7 @@ namespace piper {
 			/// <summary>
 			/// Sets what kind of primitives should be selected.
 			/// </summary>
-			/// <param name="type">The type.</param>
+			/// <param name="type">The type. You can use bitwise operations to set more types at once.</param>
 			void SetSelectionTargetType(SELECTION_TARGET type) { this->targetType = (unsigned int) type; }
 			
 			/// <summary>

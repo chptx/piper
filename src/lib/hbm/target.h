@@ -204,7 +204,6 @@ public:
 */
 class HBM_EXPORT ScalingParameterTarget : public AbstractTarget {
 public:
-	std::string hbmparameter;
 
 	/// @return a string representation of the target type
 	static std::string type() { return "ScalingParameter"; }

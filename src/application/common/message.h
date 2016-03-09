@@ -13,6 +13,7 @@
 namespace piper {
 
 /** Predefined rich text messages to send to a QTextStream
+ * \ingroup logging
  * @{
  */
 

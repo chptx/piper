@@ -55,6 +55,15 @@ INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf_02 FROM entity_
 INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM entity_mycf WHERE NOT partOf="";
 DROP TABLE entity_mycf;
 
+-- populate database - entity.csv
+.import entity_user.csv entity_user
+INSERT INTO entity(name,description) SELECT name,description FROM entity_user;
+INSERT INTO synonym(entity,synonym) SELECT name,synonym FROM entity_user WHERE NOT synonym="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf_01 FROM entity_user  WHERE NOT subClassOf_01="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf_02 FROM entity_user  WHERE NOT subClassOf_02="";
+INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM entity_user WHERE NOT partOf="";
+DROP TABLE entity_user;
+
 -- populate database - synonym.csv
 .import synonym.csv synonym_tmp
 INSERT INTO synonym(entity,synonym) SELECT entity,synonym FROM synonym_tmp WHERE NOT synonym="";

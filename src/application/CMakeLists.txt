@@ -15,6 +15,11 @@ include(${VTK_USE_FILE})
 
 include_directories(.)
 
+# define our DEBUG macro ## TODO this is not enougn for multi config generator as MSVC
+if(CMAKE_BUILD_TYPE MATCHES "Debug")
+    add_definitions(-DDEBUG_BUILD)
+endif(CMAKE_BUILD_TYPE MATCHES "Debug")
+
 add_subdirectory(common)
 
 set(HEADER_FILES
@@ -122,7 +127,7 @@ message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours )
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours)
 
 install(TARGETS piper
     RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
@@ -145,6 +150,7 @@ if(NOT MSVC_IDE)
         get_filename_component(TARGET_NAME ${SCENE} NAME)
         add_custom_target(copy_${TARGET_NAME}
             COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+            VERBATIM
             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
             SOURCES ${SCENE}
             COMMENT "Copy sofa scene: ${SCENE} to ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
@@ -195,7 +201,7 @@ if(MSVC_IDE)
         "${CMAKE_SWIG_OUTDIR}/"
         )
     if(SWIG_FOUND AND PYTHONLIBS_FOUND)
-        add_dependencies(piper _common _hbm)
+        add_dependencies(piper _app _hbm)
     endif()
 	set(SOFA_SCENES_FULLPATH)
     foreach(sofa_scenes_i ${SOFA_SCENES})
