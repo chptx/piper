@@ -37,7 +37,7 @@ namespace piper {
             {
             public:
                 virtual ~Prototype(){}
-                virtual std::unique_ptr<T> Clone() const = 0;
+                virtual T* Clone() const = 0;
             };
 
 
@@ -45,13 +45,13 @@ namespace piper {
             template<typename T>
             class Factory {
             public:
-                static std::map<std::string, std::unique_ptr<T>> m_map;
+                static std::map<std::string, T*> m_map;
                 static void clear();
             public:
                 //associate key<=> prototype
-                static void Register(const std::string& key, std::unique_ptr<T> obj);
+                static void Register(const std::string& key, T* obj);
                 //create instance
-                std::unique_ptr<T> Create(const std::string& key) const;
+                T* Create(const std::string& key) const;
             };
 
             enum Type{ UNDEF, UIpos, UI, F, C };

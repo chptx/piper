@@ -127,12 +127,12 @@ namespace piper {
                             m_kw = m_line;
                         return m_file;
                     default:
-                        if (!iscomment)
-                            m_line += (char)c;
                         if (firstwordend && !firstwordendok) {
                             m_kw = m_line;
                             firstwordendok = true;
                         }
+                        if (!iscomment)
+                            m_line += (char)c;
                     }
                 }
                 for (;;) {
@@ -300,11 +300,11 @@ namespace piper {
                             m_kw = m_line;
                         return m_file;
                     default:
-                        m_line += (char)c;
                         if (firstwordend && !firstwordendok) {
                             m_kw = m_line;
                             firstwordendok = true;
                         }
+                        m_line += (char)c;
                     }
                 }
 
@@ -333,11 +333,11 @@ namespace piper {
                             m_kw = m_line;
                         return m_file;
                     default:
-                        m_line += (char)c;
                         if (firstwordend && !firstwordendok) {
                             m_kw = m_line;
                             firstwordendok = true;
                         }
+                        m_line += (char)c;
                     }
                 }
             }

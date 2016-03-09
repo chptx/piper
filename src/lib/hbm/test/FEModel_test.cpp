@@ -309,7 +309,8 @@ TEST_P(FEModel_test, updatemodel)
 	double newx=10.0;
 	double newy=20.0;
 	double newz=30.0;
-	femodel.get<Node>( kwnode,7020563)->setCoord( newx, newy, newz);
+    femodel.get<Node>(kwnode, 7020563)->setCoord(newx, newy, newz);
+    double x = femodel.get<Node>(kwnode, 7020563)->getCoordX();
 
 	// modify parameter
 	std::vector<double> newValue1;
