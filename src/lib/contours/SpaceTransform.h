@@ -49,6 +49,12 @@ namespace piper {
 			double lagrangeInterpolatePoly(double pos[], double val[], int degree, double desiredPos);
 
 
+			/// <summary>
+			/// Convert Spline Matrix to Bezier Matrix.
+			/// </summary>
+			/// <param name="spline_matrix">A spline matrix having two points and two tangent vectors</param>
+			/// <returns>A bezier matrix.</returns>
+			Eigen::MatrixXd convertSplineToBezier(Eigen::MatrixXd spline_matrix);
 
 
 		};

@@ -12,7 +12,7 @@ namespace piper {
 		{
 		}
 
-		void ContoursDeformation::preProcessHingeJointContours(std::vector<Contour*> A, std::vector<Contour*> B, std::vector<Contour*> J1, std::vector<Contour*> J2, hbm::Metadata& c_meta){
+		void ContoursDeformation::prePopulateHingeJointContours(std::vector<Contour*> A, std::vector<Contour*> B, std::vector<Contour*> J1, std::vector<Contour*> J2, hbm::Metadata& c_meta){
 			c_meta.m_hbm_contours.joint_contours_a = A; /// Contours at fixed side
 			c_meta.m_hbm_contours.joint_contours_b = B; /// Contours at moving side
 			c_meta.m_hbm_contours.joint_contours_j1 = J1; /// Contours of joint near fixed side

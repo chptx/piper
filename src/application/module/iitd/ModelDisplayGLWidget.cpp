@@ -3280,7 +3280,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 //@		}
-		parser.WriteContourXml();
+///		parser.WriteContourXml();
 		break;
 	}
 	case 4:{

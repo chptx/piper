@@ -43,14 +43,14 @@ namespace piper {
 			void RepositionHingeJointContours(double flexion_angle, hbm::FEModel& c_femodel, hbm::Metadata& c_meta, Eigen::MatrixXd axes, Eigen::MatrixXd spline_matrix);
 
 			/// <summary>
-			/// Preprocessing Hinge Joint Contours.
+			/// Prepopulating Hinge Joint Contours.
 			/// </summary>
 			/// <param name="A">a vector of pointer to the contour which are fixed while doing positioning at Hinge Joint</param>
 			/// <param name="B">a vector of pointer to the contour which move by flexion angle</param>
 			/// <param name="J1">a vector of pointer to the contour which are near fixed side "A" </param>
 			/// <param name="J2">a vector of pointer to the contours whch are near movable side "B"</param>
 			/// <param name="c_meta">an object of Metadata. To use the metadata of the current context instance.</param>
-			void preProcessHingeJointContours(std::vector<Contour*> A, std::vector<Contour*> B, std::vector<Contour*> J1, std::vector<Contour*> J2, hbm::Metadata& c_meta);
+			void prePopulateHingeJointContours(std::vector<hbm::Contour*> A, std::vector<hbm::Contour*> B, std::vector<hbm::Contour*> J1, std::vector<hbm::Contour*> J2, hbm::Metadata& c_meta);
 
 			/// <summary>
 			/// Preprocess Hinge Joint Angle.
@@ -59,6 +59,8 @@ namespace piper {
 			/// <param name="initial_angle">a double to store decimal value of initial angle of the joint</param>
 			/// <returns>The angle by which the joint is to be rotated to get the desired rotation</returns>
 			double PreprocessHingeJointAngle(double flexion_angle, double initial_angle);
+
+
 
 
 		};
