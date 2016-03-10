@@ -41,7 +41,7 @@ namespace piper {
 
 			void WriteContourExampleXml();
 
-			void 
+			void WriteContourXml(hbm::Metadata& c_meta);
 
 
 		};

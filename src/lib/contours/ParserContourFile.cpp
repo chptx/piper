@@ -40,6 +40,8 @@ namespace piper {
 			tinyxml2::XMLError eResult = xmlDoc.SaveFile("SavedData.xml");
 		}
 
+		void ParserContourFile::WriteContourXml(hbm::Metadata& c_meta){
+		}
 
 
 
