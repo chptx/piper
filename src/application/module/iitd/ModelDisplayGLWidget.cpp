@@ -3325,7 +3325,7 @@ void ModelDisplayGLWidget::repositioning(){
 		std::vector<hbm::Contour*> J1;
 		std::vector<hbm::Contour*> J2;
 
-		/*
+		
 		//For Knee
 		for (int i = 0; i < m_meta.m_hbm_contours.Left_Thigh.size(); i++){
 			A.push_back(m_meta.m_hbm_contours.Left_Thigh.at(i));
@@ -3344,9 +3344,9 @@ void ModelDisplayGLWidget::repositioning(){
 		for (int i = 2; i < 5; i++){
 			J2.push_back(m_meta.m_hbm_contours.Left_Knee_lower.at(i));
 		}
-		*/
+		
 		/* for foot */
-		int size_right_ankle = m_meta.m_hbm_contours.Right_Ankle_to_Calf.size();		/*!< Size of Left Foot Contours */
+	/*	int size_right_ankle = m_meta.m_hbm_contours.Right_Ankle_to_Calf.size();		/// Size of Left Foot Contours 
 		for (int j = size_right_ankle - 4; j < size_right_ankle; j++){
 			A.push_back(m_meta.m_hbm_contours.Right_Ankle_to_Calf.at(j));
 		}
@@ -3360,7 +3360,7 @@ void ModelDisplayGLWidget::repositioning(){
 		for (int j = 8; j < 12; j++){
 			J2.push_back(m_meta.m_hbm_contours.Right_Foot.at(j));
 		}
-
+		*/
 		modelWidget << "A size" << A.size() << std::endl;
 		modelWidget << "B size" << B.size() << std::endl;
 		modelWidget << "J1 size" << J1.size() << std::endl;
@@ -3368,44 +3368,44 @@ void ModelDisplayGLWidget::repositioning(){
 
 		main_repo.preProcessHingJointContours(A, B, J1, J2, m_meta);
 		/* for knee */
-		/*
-		double initial_angle = 58.68;
-		*/
-		/* for foot */
-		double initial_angle = 0;
 		
-//		flexion_angle = main_repo.HingJointAnglePreprocessing(flexion_angle, initial_angle);
+		double initial_angle = 58.68;
+		
+		/* for foot */
+	///	double initial_angle = 0;
+		
+		flexion_angle = main_repo.HingJointAnglePreprocessing(flexion_angle, initial_angle);
 		modelWidget << "flexion angle" << flexion_angle << std::endl;
 
 		Eigen::MatrixXd splineMat(4,3);
 
 		/* for knee */
-		/*
+		
 		splineMat << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
 			, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
 			, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
 			, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
-		*/
-		/* for foot */
 		
+		/* for foot */
+		/*
 		splineMat << 662.826, 114.76, 206.35
 			, 793.4, 130.5, 211.5
 			, 69.152, 7.022, 71.89
 			, 102.89, 35.8967, -87.8919;
-		
+		*/
 		/* for knee */
-		/*
+		
 		std::string axis_name_a = "femur_flexion_axis_a";
 		std::string axis_name_b = "femur_flexion_axis_b";
-		*/
+		
 		/* for knee */
 		/* for foot*/
 		
 //		std::string axis_name_a = "foot_flexion_axis_a_right";
 //		std::string axis_name_b = "foot_flexion_axis_b_right";
 
-		std::string axis_name_a = "foot_abduction_axis_a_right";
-		std::string axis_name_b = "foot_abduction_axis_b_right";
+///		std::string axis_name_a = "foot_abduction_axis_a_right";
+///		std::string axis_name_b = "foot_abduction_axis_b_right";
 
 
 		std::cout << axis_name_a << "   " << axis_name_b << std::endl;
