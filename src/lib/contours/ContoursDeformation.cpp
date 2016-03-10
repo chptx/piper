@@ -23,6 +23,11 @@ namespace piper {
 
 		}
 
+		double ContoursDeformation::PreprocessHingeJointAngle(double flexion_angle, double initial_angle){
+			flexion_angle = initial_angle - flexion_angle;
+			return flexion_angle;
+		}
+
 
 	}
 }
