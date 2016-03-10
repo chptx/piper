@@ -74,7 +74,31 @@ namespace piper {
 			return Bezier_points;
 		}
 
+		std::vector<double> SpaceTransform::getPlaneFromPoints(Eigen::MatrixXd three_points){
+			double a, b, c, d;
+			Eigen::MatrixXd three_poins(3, 3);
+			double x1 = three_points(0, 0); double x2 = three_points(0, 1); double x3 = three_points(0, 2);
+			double y1 = three_points(1, 0); double y2 = three_points(1, 1); double y3 = three_points(1, 2);
+			double z1 = three_points(2, 0); double z2 = three_points(2, 1); double z3 = three_points(2, 2);
 
+			a = (y2 * z3 - y3 * z2) - (y1 * z3 - y3 * z1) + (y1 * z2 - y2 * z1);
+			b = -((x2 * z3 - x3 * z2) - (x1 * z3 - x3 * z1) + (x1 * z2 - x2 * z1));
+			c = (x2 * y3 - x3 * y2) - (x1 * y3 - x3 * y1) + (x1 * y2 - x2 * y1);
+			d = -(x1 * (y2 * z3 - y3 * z2) - x2 * (y1 * z3 - y3 * z1) + x3 * (y1 * z2 - y2 * z1));
+
+			std::vector<double> zk;
+			zk.push_back(a);
+			zk.push_back(b);
+			zk.push_back(c);
+			zk.push_back(d);
+
+			// determine display quad from 3 points
+			/*disp_p1 = p1;
+			disp_p2 = p2;
+			disp_p3 = p3;
+			disp_p4 = p3;	// for now, just display a triangle*/
+			return zk;
+		}
 
 
 	}

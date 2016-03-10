@@ -56,6 +56,13 @@ namespace piper {
 			/// <returns>A bezier matrix.</returns>
 			Eigen::MatrixXd convertSplineToBezier(Eigen::MatrixXd spline_matrix);
 
+			/// <summary>
+			/// Get the plane equation froma three points.
+			/// </summary>
+			/// <param name="three_points">A matrix OF three points</param>
+			/// <returns>A vector containg A,B,C,D coefficients of plane equation AX+BY+CZ+D=0.</returns>
+			std::vector<double> getPlaneFromPoints(Eigen::MatrixXd three_points);
+
 
 
 		};
