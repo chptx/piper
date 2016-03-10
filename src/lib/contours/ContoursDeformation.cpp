@@ -28,6 +28,14 @@ namespace piper {
 			return flexion_angle;
 		}
 
+		std::vector<double> ContoursDeformation::ContourPlaneABCD(Contour cont){
+			std::vector<double> abcd;
+			vector<Node*> plane_temp;
+			cont.get_points_for_plane();
+			plane_temp = cont.plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+			abcd = generate_abcd(plane_temp.at(0), plane_temp.at(1), plane_temp.at(2));
+			return abcd;
+		}
 
 	}
 }

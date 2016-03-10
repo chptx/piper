@@ -57,6 +57,7 @@ namespace piper {
 			Eigen::MatrixXd convertSplineToBezier(Eigen::MatrixXd spline_matrix);
 
 
+
 		};
 	}
 }

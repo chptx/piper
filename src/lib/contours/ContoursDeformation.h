@@ -61,6 +61,14 @@ namespace piper {
 			double PreprocessHingeJointAngle(double flexion_angle, double initial_angle);
 
 
+			/// <summary>
+			/// Get the plane equation of a Contour.
+			/// \todo check if the points in the contour are in a single plane. Information can be stored in the Contour class 
+			/// </summary>
+			/// <param name="cont">cont a contour</param>
+			/// <returns>A vector conating the information of the coefficients of euqtion of plane AX+BY+CZ+D=0 in the following sequaence : A,B,C,D</returns>
+			std::vector<double> ContourPlaneABCD(hbm::Contour cont);
+
 
 
 		};
