@@ -12,6 +12,7 @@
 #endif
 
 #include "hbm/HumanBodyModel.h"
+#include "poly34.h"
 #define PI 3.1415926535897932384626433832795
 
 namespace piper {
@@ -62,6 +63,15 @@ namespace piper {
 			/// <param name="three_points">A matrix OF three points</param>
 			/// <returns>A vector containg A,B,C,D coefficients of plane equation AX+BY+CZ+D=0.</returns>
 			std::vector<double> getPlaneFromPoints(Eigen::MatrixXd three_points);
+
+
+			/// <summary>
+			/// Determine the u value of a plane if it lies between the first and last control points of bezier curve.
+			/// </summary>
+			/// <param name="abcd">abcd is a vector of double containing the A,B,C and D of plane having an equation : AX+BY+CZ+D=0.</param>
+			/// <param name="bezier_points">a matrix of bezier control points.</param>
+			/// <returns>u value of the perametric bezier curve at a point where plane equation is AX+BY+CZ+D=0.</returns>
+			double uValueOfPlane(Eigen::MatrixXd bezier_points, std::vector<double> abcd);
 
 
 
