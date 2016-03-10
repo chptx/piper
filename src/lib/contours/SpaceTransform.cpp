@@ -155,6 +155,37 @@ namespace piper {
 
 			result = SolveP3(q, x11, x22, x33);
 			std::cout << "q0" << q[0] << "   q1" << q[1] << "   q2" << q[2] << endl;
+			/*			if (result == 1 && q[0] <= 1 && q[0] >= 0){
+			std::cout << q[0] << "q0 " << std::endl;
+			return q[0];
+			}
+			else if(result == 3){
+			if (q[0] <= 1 && q[0] >= 0){
+			return q[0];
+			}
+			else if (q[1] <= 1 && q[1] >= 0){
+			return q[1];
+			}
+			else if (q[2] <= 1 && q[2] >= 0){
+			return q[2];
+			}
+			else{
+			return q[0];
+			}
+			}
+			else{
+			return 50;
+			}
+			std::cout << q[0] << endl;
+			if (result == 1){
+			if (q[0] <= 1 && q[0] >= 0){
+			return q[0];
+			}
+			}
+
+
+			}
+			*/
 
 			if (result == 1){
 				return q[0];
@@ -183,9 +214,12 @@ namespace piper {
 					std::cout << q[0] << "q0 " << std::endl;
 					return q[0];
 				}
-				else(q[1] <= 1 && q[1] >= 0){
+				else if (q[1] <= 1 && q[1] >= 0){
 					std::cout << q[1] << "q1 " << std::endl;
 					return q[1];
+				}
+				else{
+					return q[0];
 				}
 			}
 

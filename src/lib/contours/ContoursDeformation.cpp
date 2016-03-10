@@ -53,7 +53,7 @@ namespace piper {
 		}
 
 
-		void preProcessHingeJointContours(hbm::Metadata& c_meta){
+		void ContoursDeformation::preProcessHingeJointContours(hbm::Metadata& c_meta){
 			int c_size;
 		}
 
