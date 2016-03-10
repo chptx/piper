@@ -52,5 +52,11 @@ namespace piper {
 			return abcd;
 		}
 
+
+		void preProcessHingeJointContours(hbm::Metadata& c_meta){
+			int c_size;
+		}
+
+
 	}
 }

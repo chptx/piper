@@ -55,6 +55,14 @@ namespace piper {
 			/// <param name="c_meta">an object of Metadata. To use the metadata of the current context instance.</param>
 			void prePopulateHingeJointContours(std::vector<hbm::Contour*> A, std::vector<hbm::Contour*> B, std::vector<hbm::Contour*> J1, std::vector<hbm::Contour*> J2, hbm::Metadata& c_meta);
 
+
+			/// <summary>
+			/// Preprocess Hinge Joint Contours.
+			/// </summary>
+			/// <param name="c_meta">an object of Metadata. To use the metadata of the current context instance.</param>
+			void preProcessHingeJointContours(hbm::Metadata& c_meta);
+
+
 			/// <summary>
 			/// Preprocess Hinge Joint Angle.
 			/// </summary>
