@@ -12,6 +12,8 @@
 #endif
 
 #include "hbm/HumanBodyModel.h"
+#include "SpaceTransform.h"
+#include "ContoursHbmInterface.h"
 #define PI 3.1415926535897932384626433832795
 
 namespace piper {
@@ -31,7 +33,8 @@ namespace piper {
 			ContoursDeformation();
 			~ContoursDeformation();
 
-			
+			SpaceTransform c_transform;
+			ContoursHbmInterface c_hbm_interface;
 			/// <summary>
 			/// Reposition the contours at a Hinge Joint.
 			/// </summary>

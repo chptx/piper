@@ -32,8 +32,23 @@ namespace piper {
 			std::vector<double> abcd;
 			vector<Node*> plane_temp;
 			cont.get_points_for_plane();
-			plane_temp = cont.plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
-			abcd = generate_abcd(plane_temp.at(0), plane_temp.at(1), plane_temp.at(2));
+			plane_temp = cont.plane_points;	/// member function of Contours class returns a vector of pointer to three nodes 
+			///\todo have another eigen vector conversion function for pointer to nodes
+			/*
+			for (std::vector<Node*>::iterator it = plane_temp.begin(); it != plane_temp.end(); ++it) {
+				c_hbm_interface.NodeCoordEigenVector(it);
+			}
+			*/
+			Eigen::MatrixXd node_matrix(3, 3);
+			for (std::vector<Node*>::size_type i = 0; i != plane_temp.size(); i++) {
+				Eigen::Vector3d node_vec;
+				node_vec = c_hbm_interface.NodeCoordEigenVector(*plane_temp[i]);
+				///\todo make it more simpler in just one step
+				node_matrix(i, 0) = node_vec(0, 0);
+				node_matrix(i, 1) = node_vec(1, 0);
+				node_matrix(i, 2) = node_vec(2, 0);
+			}
+			abcd = c_transform.getPlaneFromPoints(node_matrix);
 			return abcd;
 		}
 
