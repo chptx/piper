@@ -47,7 +47,6 @@
 #include "EnvManager.h"
 #include "QTargetLoader.h"
 #include "pathHelper.h"
-#include "ModelHistory.h"
 
 using namespace piper;
 
@@ -156,8 +155,6 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::meshoptimizing::TableQualityModelMES*>("TableQualityModelMES*");
 		qRegisterMetaType<piper::meshoptimizing::TableQualityModelSurfSmooth*>("TableQualityModelSurfSmooth*");
 		qRegisterMetaType<piper::VtkDisplay*>("VtkDisplay*");
-        qmlRegisterType<piper::ModelHistory>("piper.ModelHistory", 1, 0, "ModelHistory");
-        qRegisterMetaType<piper::ModelHistoryModel*>("ModelHistoryModel*");
 
 		qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
 		qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
