@@ -203,6 +203,7 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool optionElementMeanRatio READ optionElementMeanRatio WRITE setOptionElementMeanRatio NOTIFY optionElementMeanRatioChanged)
 	Q_PROPERTY(bool optionTaubinFIR READ optionTaubinFIR WRITE setOptionTaubinFIR NOTIFY optionTaubinFIRChanged)
 	Q_PROPERTY(bool optionKrigBox READ optionKrigBox WRITE setOptionKrigBox NOTIFY optionKrigBoxChanged)
+	Q_PROPERTY(bool optionElementInvertedKriging READ optionElementInvertedKriging WRITE setOptionElementInvertedKriging NOTIFY optionElementInvertedKrigingChanged)
     Q_PROPERTY(QString metric READ metric WRITE setMetric NOTIFY metricChanged)
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
@@ -237,6 +238,7 @@ public:
     void setOptionElementMeanRatio(const QVariant &value);
 	void setOptionTaubinFIR(const QVariant &value);
 	void setOptionKrigBox(const QVariant &value);
+	void setOptionElementInvertedKriging(const QVariant &value);
 
 	/// <summary>
 	/// Loads the version of the mesh before deformation.
@@ -269,6 +271,7 @@ public slots:
     bool optionElementMeanRatio() const;
 	bool optionTaubinFIR() const;
 	bool optionKrigBox() const;
+	bool optionElementInvertedKriging() const;
     QString metric() const;
     bool qualityStatus() const;
     bool optimStatus() const;
@@ -280,6 +283,7 @@ signals:
     void optionBoneChanged();
     void optionElementInvChanged();
 	void optionElementMeanRatioChanged();
+	bool optionElementInvertedKrigingChanged();
 	bool optionTaubinFIRChanged();
 	bool optionKrigBoxChanged();
     void qualityStatusChanged();
@@ -301,7 +305,8 @@ private:
 		ElementMeaRation,
 		evaluatedBone,
 		TaubinFIR,
-		KrigBox
+		KrigBox,
+		ElementInvertedKriging
     };
     std::map<QUALITY_OPT, bool> m_option;
 

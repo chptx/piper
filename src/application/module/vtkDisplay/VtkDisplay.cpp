@@ -571,8 +571,6 @@ namespace piper {
 			actor->SetMapper(mapper);
 		}
 
-		// initialize the window using default interactors (the method checks if the initialization was already handled or not)
-		initializeNoQT();
 		// register the actor
 		actors[name] = actor;
 		// register the mode in which the actor is active
@@ -617,6 +615,13 @@ namespace piper {
 
 			actors[name]->GetMapper()->SetScalarModeToUseCellData();
 			actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
+			vtkSmartPointer<vtkSignedCharArray> sel = vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false);
+			int coutner = 0;
+			for (int i = 0; i < sel->GetNumberOfTuples(); i++)
+			{
+				if (sel->GetValue(i) == IS_PRIMITIVE_SELECTED) coutner++;
+			}
+			std::cout << "number of selected cells: " << coutner << std::endl;
 		}
 	}
 

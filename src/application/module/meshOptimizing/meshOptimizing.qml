@@ -654,7 +654,7 @@ Item {
 			}
 			ComboBox{
 				id: smoothAlg
-				model : ["Choose smoothing algorithm...", "Taubin FIR-like smooth", "Kriging in box"]
+				model : ["Taubin FIR-like smooth", "Kriging in box", "Inverted elements removal by kriging"]
 				anchors.bottom : applySaveQuality.top
 				anchors.bottomMargin : 20
 				anchors.right : optimGUI.right
@@ -663,11 +663,11 @@ Item {
 				anchors.leftMargin : 5
 				Component.onCompleted : {
 					if (myMeshoptimizing.optionTaubinFIR === true)
-						smoothAlg.currentIndex = 1
-					else if (myMeshoptimizing.optionKrigBox === true)
-						smoothAlg.currentIndex = 2
-					else
 						smoothAlg.currentIndex = 0
+					else if (myMeshoptimizing.optionKrigBox === true)
+						smoothAlg.currentIndex = 1
+					else if (myMeshoptimizing.optionElementInvertedKriging === true)
+						smoothAlg.currentIndex = 2
 					if (myMeshoptimizing.metric === qsTr("Surface smoothing"))
 						smoothAlg.visible = myMeshoptimizing.qualityStatus
 					else
@@ -680,7 +680,7 @@ Item {
 							smoothAlg.currentIndex = 0
 						else if (myMeshoptimizing.optionKrigBox === true)
 							smoothAlg.currentIndex = 1
-						else
+						else if (myMeshoptimizing.optionElementInvertedKriging === true)
 							smoothAlg.currentIndex = 2
 					}
 					onQualityStatusChanged: {
@@ -691,17 +691,20 @@ Item {
 					}
 				}
 				onCurrentIndexChanged: {
-					if (currentIndex === 1) {
+					if (currentIndex === 0) {
 						myMeshoptimizing.optionTaubinFIR = true
 						myMeshoptimizing.optionKrigBox = false
+						myMeshoptimizing.optionElementInvertedKriging = false
+					}
+					else if (currentIndex === 1) {
+						myMeshoptimizing.optionTaubinFIR = false
+						myMeshoptimizing.optionKrigBox = true
+						myMeshoptimizing.optionElementInvertedKriging = false
 					}
 					else if (currentIndex === 2) {
 						myMeshoptimizing.optionTaubinFIR = false
-							myMeshoptimizing.optionKrigBox = true
-					}
-					else if (currentIndex === 0) {
-						myMeshoptimizing.optionTaubinFIR = false
-							myMeshoptimizing.optionKrigBox = false
+						myMeshoptimizing.optionKrigBox = false
+						myMeshoptimizing.optionElementInvertedKriging = true
 					}
 				}
 			}//rectMES

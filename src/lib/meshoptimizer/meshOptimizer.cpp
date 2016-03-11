@@ -451,14 +451,16 @@ namespace piper {
 		/// </summary>
 		/// <param name="originalMeshPoints">The points of the original mesh - before deformation.</param>
 		/// <param name="targetMeshPoints">The points of target mesh - after smoothing.</param>
+		/// <param name="resultCummulative">All points that are modified (all that are marked in selectedIDs) will be ADDED (accumulated) to this array.</param>
 		/// <param name="selectedIDs">An array with value for each node of the model
 		/// denoting to which points kriging should be applied: 1 for those, -1 for those that should be left alone.</param>
 		/// <param name="controlIDs">An array with value for each node of the model
 		/// denoting which points to use as control points: 1 for those, -1 for all else.</param>
-		/// <param name="ctrlPtWeight">The weights for all points in the mesh. 
+		/// <param name="ctrlPtWeight">The weights for all points in the mesh.
 		/// Weights relevant only for the subset that is selected will be extracted inside this method, so provide the full weight array.</param>
-		void meshOptimizer::optimizeMesh_KrigingSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,
-			vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkSignedCharArray> selectedIDs,
+		/// <returns>True if kriging was performed, false if it was not (due to low amount of nodes / control points).</returns>
+		bool meshOptimizer::optimizeMesh_KrigingSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,
+			vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkPoints> resultCummulative, vtkSmartPointer<vtkSignedCharArray> selectedIDs,
 			vtkSmartPointer<vtkSignedCharArray> controlIDs, std::vector<double> ctrlPtWeight)
 		{
 			std::vector<Coord> srcControlPoints;
@@ -505,7 +507,7 @@ namespace piper {
 			{
 				for (auto it = nodes.begin(); it != nodes.end(); it++)
 					delete *it; //clean up allocated memory
-				return; // no point in processing if there is no usable data
+				return false; // no point in processing if there is no usable data
 			}
 
 			// run kriging
@@ -519,9 +521,12 @@ namespace piper {
 			for (auto it = nodes.begin(); it != nodes.end(); it++)
 			{
 				//if (controlIDs->GetValue((*it)->getId()) != 1) // if it is not a control point, update its coordinates
-					targetMeshPoints->SetPoint((*it)->getId(), (*it)->getCoordX(), (*it)->getCoordY(), (*it)->getCoordZ());
+				//	targetMeshPoints->SetPoint((*it)->getId(), (*it)->getCoordX(), (*it)->getCoordY(), (*it)->getCoordZ());
+				double *origPoint = resultCummulative->GetPoint((*it)->getId());
+				resultCummulative->SetPoint((*it)->getId(), (*it)->getCoordX() + origPoint[0], (*it)->getCoordY() + origPoint[1], (*it)->getCoordZ() + origPoint[2]);
 				delete *it; //clean up allocated memory
 			}
+			return true;
 		}
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {

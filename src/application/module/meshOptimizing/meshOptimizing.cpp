@@ -133,6 +133,7 @@ namespace piper {
 				case NumBefore: return items[index.row()]->m_critbefore[0];
 				case NumAfter: return items[index.row()]->m_critafter[0];
             }
+			return QVariant();
         }
 
         QHash<int, QByteArray> TableQualityModelVTK::roleNames() const {
@@ -187,6 +188,7 @@ namespace piper {
             case InvAfter: return items[index.row()]->m_critafter[1];
             case Meanrationafter: return items[index.row()]->m_critafter[0];
             }
+			return QVariant();
         }
 
         QHash<int, QByteArray> TableQualityModelMES::roleNames() const {
@@ -236,6 +238,7 @@ namespace piper {
 				case PartId: return items[index.row()]->m_partid;
 				case PartName: return items[index.row()]->m_partname;
 			}
+			return QVariant();
 		}
 
 		QHash<int, QByteArray> TableQualityModelSurfSmooth::roleNames() const {
@@ -482,9 +485,13 @@ namespace piper {
 				Context::log() << INFO << "Applying mesh surface smoothing by Taubin FIR-like filter to the model." << lendl;
 				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm);
 			}
-			if (optionKrigBox()) {
+			else if (optionKrigBox()) {
 				Context::log() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box." << lendl;
 				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm);
+			}
+			else if (optionElementInvertedKriging()) {
+				Context::log() << INFO << "Removing inverted elements by Kriging-in-a-box." << lendl;
+				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm);
 			}
 			myoptimizer->computeMeshQuality(); // recompute quality for the smoothed surface
 			display.Refresh();
@@ -505,6 +512,7 @@ namespace piper {
 					// Create a lookup table to map cell data to colors
 					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
 					vtkSmartPointer<vtkSignedCharArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, false);
+
 					vtkSmartPointer<vtkLookupTable> lut;
 					lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
 
@@ -533,7 +541,7 @@ namespace piper {
 #endif
 
 					// debug visualization - visualize bounding boxes of the damaged clusters and select all vertices inside the bounding boxes
-#if 1
+#if 0
 					vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
 					// for each damaged mesh, compute the bounding box and visualize it in the display
 					int k = 0;
@@ -597,10 +605,10 @@ namespace piper {
 					//display.HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
 #endif
 
-					//display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME);
-					display.AddVtkPointSet(polyModel, lut, "poly");
-					display.ColorElementsBySelection("poly");
-				//	display.ColorElementsBySelection(VIS_MESH_NAME);
+					display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME);
+					//display.AddVtkPointSet(polyModel, lut, "poly");
+				//	display.ColorElementsBySelection("poly");
+					display.ColorElementsBySelection(VIS_MESH_NAME);
 				}
 					break;
 				case METRIC_TYPE::MESQUITE:
@@ -714,6 +722,10 @@ namespace piper {
 			emit optionKrigBox();
 		}
 
+		void MeshOptimizing::setOptionElementInvertedKriging(const QVariant &value) {
+			m_option[QUALITY_OPT::ElementInvertedKriging] = value.toBool();
+			emit optionElementInvertedKriging();
+		}
 
         void MeshOptimizing::exportQualityfile(std::string const& file) const {
             myoptimizer->exportQuality(file);
@@ -747,6 +759,10 @@ namespace piper {
 
 		bool MeshOptimizing::optionKrigBox() const {
 			return m_option.at(QUALITY_OPT::KrigBox);
+		}
+
+		bool MeshOptimizing::optionElementInvertedKriging() const {
+			return m_option.at(QUALITY_OPT::ElementInvertedKriging);
 		}
 
         QString MeshOptimizing::metric() const {

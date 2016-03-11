@@ -35,7 +35,8 @@ namespace piper {
 		enum class SURFSMOOTH_ALG {
 			LAPLACE,
 			TAUBIN_FIR,
-			KRIG_BOX
+			KRIG_BOX,
+			ELE_INV_KRIG
 		};
 
 

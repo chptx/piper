@@ -155,6 +155,13 @@ namespace piper {
 				bool mergeOverlapping);
 			
 			/// <summary>
+			/// Merges all overlapping oriented bounding boxes in a given list.
+			/// </summary>
+			/// <param name="OBBNodes">The obb nodes to merge. Note that this list will be modified, if you want to keep the
+			/// boxes before merging as well, make a copy before calling this method.</param>
+			static void MergeOverlappingBoxes(boost::container::vector<vtkOBBNode *> &OBBNodes);
+			
+			/// <summary>
 			/// Splits the specified OBB recursively until none of the newly created OBBs have more than the specified amount of points inside of it.
 			/// </summary>
 			/// <param name="OBB">The initial OBB to split.</param>
