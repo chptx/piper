@@ -199,6 +199,26 @@ void Context::setModelProperties(QString const& lengthUnit)
     pInfo() << INFO << "Changed lengthunit to " << lengthUnit ;
 }
 
+
+void Context::setCurrentModel(QString const& historyname) {
+    try {
+        project().model().fem().setCurrentModel(historyname.toStdString());
+        emit modelChanged();
+    }
+    catch (std::exception e){
+        pCritical() << e.what();
+        return;
+    }
+}
+
+QStringList Context::getHistory() {
+    QStringList Qhistory;
+    std::vector<std::string> const history = m_project.model().fem().getHistoryList();
+    for (std::string const& hist : history)
+        Qhistory.push_back(QString::fromStdString(hist));
+    return Qhistory;
+
+}
     void Context::saveProject(const QUrl& projectFile)
     {
         QString _projectFile(projectFile.toLocalFile());

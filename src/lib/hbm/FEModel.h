@@ -365,7 +365,7 @@ namespace piper {
             /// </summary>
             /// <param name="stringID">The string that identifies the node history to set active</param>
             /// <returns>returns true if the resquested history is set active</returns>
-            bool setCurrentModel(std::string const& stringID);
+            void setCurrentModel(std::string const& stringID);
 
 
             /// <summary>
@@ -383,14 +383,6 @@ namespace piper {
             /// <param name="stringID">The string that identifies the new node history</param>
             /// <returns>returns true if the new history is set active</returns>
             bool addNewHistory(std::string const& stringID);
-
-
-            /// <summary>
-            /// set active the node history identified by a string identifier. it delete all history after this one
-            /// </summary>
-            /// <param name="stringID">The string that identifies the node history to set active</param>
-            /// <returns>returns true if the resquested history is set active</returns>
-            bool setActive(std::string const& stringID);
 
             /// <summary>
             /// Returns vector of node id that are not used in element definition

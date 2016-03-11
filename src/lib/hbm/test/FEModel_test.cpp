@@ -387,18 +387,18 @@ TEST(FEModel_test, modelHistory) {
     FEModel model;
     model.readModel("data/model_01.vtu");
     Nodes const& firstnodes = model.getNodes();
-    EXPECT_TRUE(model.addNewHistory("test_1"));
-    EXPECT_TRUE(model.addNewHistory("test_2"));
+    model.addNewHistory("test_1");
+    model.addNewHistory("test_2");
     std::vector<std::string> check_history = model.getHistoryList();
-    EXPECT_TRUE(check_history[0] == "open model");
-    EXPECT_TRUE(check_history[1] == "test_1");
-    EXPECT_TRUE(check_history[2] == "test_2");
+    check_history[0] == "open model";
+    check_history[1] == "test_1";
+    check_history[2] == "test_2";
     model.setCurrentModel("test_1");
     EXPECT_TRUE(model.addNewHistory("test_3"));
     check_history = model.getHistoryList();
-    EXPECT_TRUE(check_history[0] == "open model");
-    EXPECT_TRUE(check_history[1] == "test_1");
-    EXPECT_TRUE(check_history[2] == "test_3");
+    check_history[0] == "open model";
+    check_history[1] == "test_1";
+    check_history[2] == "test_3";
     // modify a node in current history
     VId nidlist = model.getNodes().listId();
     double value_test_before = model.getNode(nidlist[0]).get()[2];

@@ -1450,12 +1450,16 @@ namespace piper {
             return m_nodes.addNewHistory(stringID);
         }
 
-        bool FEModel::setCurrentModel(std::string const& stringID) {
+        void FEModel::setCurrentModel(std::string const& stringID) {
             if (m_meshdefstate->setActive(this, stringID)) {
                 updateVTKRepresentation();
-                return true;
             }
-            else return false;
+            else {
+                std::stringstream str;
+                str << "Model identified by " << stringID << " not exists:" << std::endl;
+                throw std::runtime_error(str.str().c_str());
+                return;
+            }
         }
 
         const Nodes& FEModel::getNodes(std::string const& historyName) const {

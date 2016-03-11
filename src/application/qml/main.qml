@@ -512,6 +512,12 @@ ApplicationWindow {
                     ToolButton { action: saveAction }
                     ToolButton { action: moduleParameterAction }
                 }
+                ComboBox {
+                    id: history
+                    onCurrentIndexChanged:context.setCurrentModel(currentText)
+                    model: context.historylist
+                }
+
                 GroupBox {
                     width: parent.width
                     title:qsTr("Modules")
