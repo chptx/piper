@@ -17,7 +17,7 @@ SET(SOURCE_FILES HbmScalingParameter.cpp)
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES})
 target_link_libraries(${PROJECT_NAME} hbm)
 
-INSTALL (TARGETS HbmScalingParameter DESTINATION lib)
+INSTALL (TARGETS HbmScalingParameter DESTINATION bin)
 INSTALL (FILES HbmScalingParameter.h DESTINATION include)
 
 
