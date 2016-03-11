@@ -4,7 +4,7 @@ namespace piper {
 
         template<class T>
         History<T>::History() {
-            //init();
+            init();
         }
 
         template<class T>
@@ -12,12 +12,12 @@ namespace piper {
             //clear();
         }
 
-        //template<class T>
-        //void History<T>::init() {
-        //    m_maphistory["init"] = new Nodes();
-        //    m_orderhistory.push_back("init");
-        //    setActive("init");
-        //}
+        template<class T>
+        void History<T>::init() {
+            m_maphistory["init"] = new Nodes();
+            m_orderhistory.push_back("init");
+            setActive("init");
+        }
         
         template<class T>
         void History<T>::clear() {
@@ -26,6 +26,7 @@ namespace piper {
             }
             m_orderhistory.clear();
             m_maphistory.clear();
+            init();
         }
 
         template<class T>

@@ -173,7 +173,7 @@ namespace piper {
 		}
 
 		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole) {
-            addNewHistory("import model");
+            m_nodes.renameActiveHistory("import model");
 			p->doParsing(this, filename, whole);
 			// init vtk representation
 			vtk_representation = FEModelVTK(*this);
@@ -948,7 +948,7 @@ namespace piper {
 			//clear();
 			//modelreader->read( file, this);
 
-            addNewHistory("open model");
+            m_nodes.renameActiveHistory("open model");
 			vtk_representation = FEModelVTK(); // reiniti vtkRep
 			vtk_representation.read(file);
 			vtk_representation.generateFEmodelNodes(*this);

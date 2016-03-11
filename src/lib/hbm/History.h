@@ -111,7 +111,7 @@ namespace piper {
             T* m_active;
             std::string m_id;
 
-            //void init();
+            void init();
         };
 
     }
