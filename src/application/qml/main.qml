@@ -514,8 +514,11 @@ ApplicationWindow {
                 }
                 ComboBox {
                     id: history
-                    onCurrentIndexChanged:context.setCurrentModel(currentText)
-                    model: context.historylist
+                    onCurrentIndexChanged:
+                        if (currentIndex!=-1)
+                            context.setCurrentModel(currentText)
+                    model:context.historylist
+                    onModelChanged: currentIndex = 0
                 }
 
                 GroupBox {

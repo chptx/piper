@@ -1451,14 +1451,16 @@ namespace piper {
         }
 
         void FEModel::setCurrentModel(std::string const& stringID) {
-            if (m_meshdefstate->setActive(this, stringID)) {
-                updateVTKRepresentation();
-            }
-            else {
-                std::stringstream str;
-                str << "Model identified by " << stringID << " not exists:" << std::endl;
-                throw std::runtime_error(str.str().c_str());
-                return;
+            if (stringID.size() > 0) {
+                if (m_meshdefstate->setActive(this, stringID)) {
+                    updateVTKRepresentation();
+                }
+                else {
+                    std::stringstream str;
+                    str << "Model identified by " << stringID << " not exists." << std::endl;
+                    throw std::runtime_error(str.str().c_str());
+                    return;
+                }
             }
         }
 
