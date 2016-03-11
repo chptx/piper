@@ -11,7 +11,7 @@ namespace piper {
 	namespace hbm {
 
 		EnvironmentModel::EnvironmentModel( std::string const& name, std::string const& file, 
-			std::string const& formatrulesFile, std::string const& lengthUnit) {
+            std::string const& formatrulesFile, units::Length lengthUnit) {
 				parser::ParserModelFile* p = new parser::ParserModelFile( formatrulesFile);
 				m_envmodel.parse( p, file, false);
 
@@ -25,9 +25,10 @@ namespace piper {
 			m_envmodel.clear();
 			m_name.clear();
 			m_file.clear();
+            m_lengthUnit = units::Length::m;
 		}
 
-		void EnvironmentModel::scaleLength(std::string const& targetunit) {
+        void EnvironmentModel::scaleLength(units::Length targetunit) {
             if (m_lengthUnit==targetunit)
                 return;
             VId::const_iterator itn;

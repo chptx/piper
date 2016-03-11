@@ -10,7 +10,8 @@
 #include <tinyxml/tinyxml2.h>
 
 #include "common/message.h"
-#include "common/Context.h"
+#include "common/logging.h"
+//#include "common/Context.h"
 #include "common/Project.h"
 #include "common/XMLValidationProcess.h"
 #include "hbm/Contour.h"
@@ -55,7 +56,7 @@ void Check::check()
             out << FAILEDMSG <<  "Source model: " << source.filePath() << " does not exist" << endl;
 
         // units
-        out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnit()) << endl;
+        out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
 
         // entities
         out << INFO << "Entities (" << model.metadata().entities().size() << "): ";
@@ -150,9 +151,41 @@ void Check::check()
                     out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity1()) << " does not exist";
                     warningOccured=true;
                 }
+                if (!model.fem().getGroupNodes().isValidId(it->second.group1())) {
+                    out << endl << WARNING << "Group " << it->second.group1() << " does not exist";
+                    warningOccured=true;
+                }
+                else {
+                    hbm::VId entityNodeId;
+                    model.metadata().entity(it->second.entity1()).getEntityNodesIds(model.fem(), entityNodeId);
+//                    pDebug() << it->second.entity1() << " " << it->second.group1() << " " << model.fem().infoId<hbm::GroupNode>(it->second.group1());
+                    for (hbm::Id nodeId: model.fem().getGroupNode(it->second.group1()).get()) {
+//                        pDebug() << nodeId << " " << model.fem().infoId<hbm::Node>(nodeId);
+                        if (std::find(entityNodeId.begin(), entityNodeId.end(), nodeId) == entityNodeId.end()) {
+                            out << endl << WARNING << "Node " << nodeId << " does not belong to entity " << QString::fromStdString(it->second.entity1());
+                            warningOccured=true;
+                        }
+                    }
+                }
                 if (model.metadata().entities().find(it->second.entity2()) == model.metadata().entities().end()) {
                     out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity2()) << " does not exist";
                     warningOccured=true;
+                }
+                if (!model.fem().getGroupNodes().isValidId(it->second.group2())) {
+                    out << endl << WARNING << "Group " << it->second.group2() << " does not exist";
+                    warningOccured=true;
+                }
+                else {
+                    hbm::VId entityNodeId;
+                    model.metadata().entity(it->second.entity2()).getEntityNodesIds(model.fem(), entityNodeId);
+//                    pDebug() << it->second.entity2() << " " << it->second.group2() << " " << model.fem().infoId<hbm::GroupNode>(it->second.group2());
+                    for (hbm::Id nodeId: model.fem().getGroupNode(it->second.group2()).get()) {
+//                        pDebug() << nodeId << " " << model.fem().infoId<hbm::Node>(nodeId);
+                        if (std::find(entityNodeId.begin(), entityNodeId.end(), nodeId) == entityNodeId.end()) {
+                            out << endl << WARNING << "Node " << nodeId << " does not belong to entity " << QString::fromStdString(it->second.entity2());
+                            warningOccured=true;
+                        }
+                    }
                 }
             }
         }
@@ -210,7 +243,7 @@ void Check::check()
                 FEModel const& env=environment.getEnvironmentModel( *it).envmodel();
                 out << "(Nb nodes: " << env.getNbNode()
                     << " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
-                    << " | Unit length: " << QString::fromStdString(environment.getEnvironmentModel(*it).lengthUnit())
+                    << " | Unit length: " << QString::fromStdString(units::lengthToStr.at(environment.getEnvironmentModel(*it).lengthUnit()))
                     << " )" << endl;
             }
         }
@@ -241,7 +274,7 @@ void Check::check()
     else
         out << INFO << "No target" << endl;
 
-    Context::log() << INFO << QStringLiteral("Project checked") << lendl;
+    pInfo() << INFO << QStringLiteral("Project checked") ;
     m_isDirty = false;
     emit infoChanged();
 }

@@ -9,7 +9,7 @@ import Sofa
 import SofaPython.Tools
 import piper.sofa
 import piper.hbm
-import piper.common
+import piper.app
 from DisplayTools import (insertTopologyViewer,insertQualityMetric,insertQualityMetricVisu,insertWriteQualityToFile)
 
 class ColorFactory:

@@ -113,6 +113,12 @@ void AnthropometricLengthTarget::doConvertToUnit(units::Length targetLengthUnit)
  * FixedBoneTarget
  */
 
+FixedBoneTarget::FixedBoneTarget(std::string _bone)
+    : bone(_bone)
+{
+    setName(_bone);
+}
+
 void FixedBoneTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
@@ -173,8 +179,6 @@ void ScalingParameterTarget::parseXml(const tinyxml2::XMLElement* element)
 	AbstractTarget::parseXml(element);
 
 
-	hbmparameter = element->FirstChildElement("hbmparameter")->GetText();
-
 	std::stringstream ss(element->FirstChildElement("value")->GetText());
 	ss >> m_value;
 }
@@ -188,10 +192,6 @@ void ScalingParameterTarget::serializeXml(tinyxml2::XMLElement* element) const
     ss << m_value;
     xmlValue->SetText(ss.str().c_str());
     element->InsertEndChild(xmlValue);
-
-	tinyxml2::XMLElement* xmlScalingParameter = element->GetDocument()->NewElement("hbmparameter");
-	xmlScalingParameter->SetText(hbmparameter.c_str());
-	element->InsertEndChild(xmlScalingParameter);
 }
 /*
  * AbstractRigidTransformationTarget
@@ -254,6 +254,13 @@ void AbstractRigidTransformationTarget::doConvertToUnit(units::Length targetLeng
 /*
  * Joint
  */
+
+JointTarget::JointTarget(std::string _joint, ValueType const& value)
+    : joint(_joint)
+{
+    setName(_joint);
+    setValue(value);
+}
 
 void JointTarget::parseXml(const tinyxml2::XMLElement* element)
 {
@@ -320,7 +327,7 @@ void TargetList::clear()
     scalingparameter.clear();
 }
 
-size_t TargetList::size()
+size_t TargetList::size() const
 {
     return anthropometricLength.size() +
             fixedBone.size() +

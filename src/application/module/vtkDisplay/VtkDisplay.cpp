@@ -2,6 +2,7 @@
 #include "hbm/FEModelVTK.h"
 
 #include "common/message.h"
+#include "common/logging.h"
 #include "common/Context.h"
 
 #include <QObject>
@@ -667,8 +668,7 @@ namespace piper {
 
 	void VtkDisplay::createActorFromContextHBM()
 	{
-		Context::log() << START << QStringLiteral("VTK display...") << lendl;
-
+        pInfo() << START << QStringLiteral("VTK display...");
 		// Get the fem model and intilize the VTK Unstructured grid
 		FEModel& fem = Context::instance().project().model().fem();
 		FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
@@ -680,7 +680,7 @@ namespace piper {
 
 	void VtkDisplay::displayEntity()
 	{
-		Context::log() << START << QStringLiteral("VTK Entity display...") << lendl;
+        pInfo() << START << QStringLiteral("VTK Entity display...") ;
 
 		// Get the fem model and intilize the VTK Unstructured grid
 		HumanBodyModel* m_hbm = &Context::instance().project().model();
@@ -705,7 +705,7 @@ namespace piper {
 
 	void VtkDisplay::createActorsEntitybasedContextHBM()
 	{
-		Context::log() << START << QStringLiteral("VTK Entity based HBM display...") << lendl;
+        pInfo() << START << QStringLiteral("VTK Entity based HBM display...") ;
 
 #if renderByQt
 #else
@@ -751,7 +751,7 @@ namespace piper {
 
 	void VtkDisplay::createActorsLandmarksContextHBM()
 	{
-		Context::log() << START << QStringLiteral("VTK Entity based HBM display...") << lendl;
+        pInfo() << START << QStringLiteral("VTK Entity based HBM display...");
 	#if renderByQt
 	#else
 

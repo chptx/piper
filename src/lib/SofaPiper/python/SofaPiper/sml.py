@@ -1,6 +1,6 @@
 import Sofa
 
-import piper.common
+import piper.app
 import piper.hbm
 import piper.sofa
 
@@ -15,7 +15,7 @@ class Model(SofaPython.sml.Model):
         SofaPython.sml.Model.__init__(self)
         self.name="piper"
         hbmModel = piper.sofa.project().model()
-        self.units["length"] = hbmModel.metadata().lengthUnit()
+        self.units["length"] = hbmModel.metadata().lengthUnitStr()
         # create solids from piper entities
         for entityName in hbmModel.metadata().entities().keys():
             entity = hbmModel.metadata().entity(entityName)
@@ -37,7 +37,7 @@ class Model(SofaPython.sml.Model):
             solid.addMesh(mesh)
             if piper.anatomyDB.isBone(entity.name()):
                 if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
-                    piper.common.logWarning("no 2D or 3D element in bone "+entity.name()+" - ignored")
+                    piper.app.logWarning("no 2D or 3D element in bone "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("bone")
                     rigidInfo = piper.sofa.generateRigid(hbmModel, entity.name(), SofaPython.units.density_from_SI(1000.))
@@ -56,13 +56,13 @@ class Model(SofaPython.sml.Model):
             joint.name = entityJoint.name()
             # more precise warning message
             if not piper.anatomyDB.exists(entityJoint.getEntity1()) or not piper.anatomyDB.isBone(entityJoint.getEntity1()):
-                piper.common.logWarning("unknown bone entity {0} in joint {1} - ignored".format(entityJoint.getEntity1(), entityJoint.name()))
+                piper.app.logWarning("unknown bone entity {0} in joint {1} - ignored".format(entityJoint.getEntity1(), entityJoint.name()))
                 continue
             if not piper.anatomyDB.exists(entityJoint.getEntity2()) or not piper.anatomyDB.isBone(entityJoint.getEntity2()):
-                piper.common.logWarning("unknown bone entity {0} in joint {1} - ignored".format(entityJoint.getEntity2(), entityJoint.name()))
+                piper.app.logWarning("unknown bone entity {0} in joint {1} - ignored".format(entityJoint.getEntity2(), entityJoint.name()))
                 continue
             if not (piper.anatomyDB.getReferenceName(entityJoint.getEntity1()) in self.solids and piper.anatomyDB.getReferenceName(entityJoint.getEntity2()) in self.solids):
-                piper.common.logWarning("missing entity in joint {0} - ignored".format(entityJoint.name()))
+                piper.app.logWarning("missing entity in joint {0} - ignored".format(entityJoint.name()))
                 continue
             joint.solids[0] = self.solids[piper.anatomyDB.getReferenceName(entityJoint.getEntity1())]
             joint.solids[1] = self.solids[piper.anatomyDB.getReferenceName(entityJoint.getEntity2())]
@@ -84,7 +84,7 @@ class Model(SofaPython.sml.Model):
         for entityContact in hbmModel.metadata().contacts().values():
             print "Contact: ", entityContact.name(), entityContact.typeStr()
             if not ( piper.anatomyDB.getReferenceName(entityContact.entity1()) in self.solids and piper.anatomyDB.getReferenceName(entityContact.entity2()) in self.solids ):
-                piper.common.logWarning("missing entity in contact " + entityContact.name() + " - ignored")
+                piper.app.logWarning("missing entity in contact " + entityContact.name() + " - ignored")
                 continue
             # add a surfaceLink to represent the contact
             contact = SofaPython.sml.Model.SurfaceLink()
@@ -95,7 +95,7 @@ class Model(SofaPython.sml.Model):
             elif (entityContact.typeStr()=="SLIDING"):
                 contact.tags.add("sliding")
             else:
-                piper.common.logWarning("unknown contact type "+ entityContact.typeStr() + " in contact " + entityContact.name() + " - ignored")
+                piper.app.logWarning("unknown contact type "+ entityContact.typeStr() + " in contact " + entityContact.name() + " - ignored")
                 continue
             # contact with entity1
             contact.surfaces[0] = SofaPython.sml.Model.Surface()
@@ -159,8 +159,9 @@ class Model(SofaPython.sml.Model):
                     self.surfaceLinks[contact.id]=contact
                     boneCollisions.append("{0}/{1} ({2})".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name, joint))
             if len(boneCollisions):
-                piper.common.logInfo("Bone collisions: "+', '.join(boneCollisions))
+                piper.app.logInfo("{0} bone collisions".format(len(boneCollisions)))
+                piper.app.logDebug(', '.join(boneCollisions))
             else :
-                piper.common.logInfo("No bone collision")
+                piper.app.logInfo("No bone collision")
 
         self.updateTag()

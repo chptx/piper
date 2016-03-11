@@ -4,6 +4,8 @@
 
 include(${CMAKE_SOURCE_DIR}/cmake/installCommon.cmake)
 
+list(APPEND PIPER_QT_PLUGINS xcbglintegrations)
+
 #OPTION(PIPER_INSTALL_SYSTEM_DEPENDENCIES "Copy to the installation directory system dependencies" OFF)
 set(PIPER_INSTALL_SYSTEM_DEPENDENCIES true)
 

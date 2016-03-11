@@ -4,6 +4,7 @@
 \page pageGui PIPER Graphical User Interface
 \page pageModules PIPER Modules
 \page pageMultiformatParser Multi Finite Element Format Parser
+\page pageBatchMode Batch Mode
 \page pageLimitations Known Limitations
 \page pageSupport Support and Contact
 \page pageChangelog Change Log

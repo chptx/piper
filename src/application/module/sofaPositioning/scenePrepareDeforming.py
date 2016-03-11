@@ -10,21 +10,21 @@ import SofaPiper.tools
 import Compliant.sml
 import Anatomy.sml.rigidAffine
 
-import piper.common
+import piper.app
 import piper.hbm
 import piper.sofa
 
 import sceneCommon
 
 def createSceneAndController(rootNode):
-    piper.common.logStart("Loading physics based deformation...")
+    piper.app.logStart("Loading physics based deformation...")
     
     sceneCommon.init()
     sceneCommon.currentModule = "physPosiDeform"
     
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 
-    tmpDir = piper.common.Context.tempDirectoryPath()
+    tmpDir = piper.app.tempDirectoryPath(sceneCommon.currentModule)
     shutil.rmtree(tmpDir, ignore_errors=True)
     
     sceneCommon.scene = Anatomy.sml.rigidAffine.ScenePrepare(rootNode, sceneCommon.model, tmpDir) # the prepare scene is just a local variable
@@ -36,9 +36,10 @@ def createSceneAndController(rootNode):
     sceneCommon.scene.param.GPDensity = 1
     sceneCommon.scene.param.GPType = "332"
 
-    sceneCommon.scene.param.samplingMethod='global'
-#    scene.param.samplingAdditionalPosition = [[115, 69, 220]]
-    sceneCommon.scene.param.biasAffineSamplingWithJoints = False # not ready yet...
+    sceneCommon.scene.param.samplingMethod='local'
+
+    sceneCommon.scene.param.exportShapeFunction = True
+
     sceneCommon.scene.param.showRigid=True
     sceneCommon.scene.param.showRigidScale=0.05
 

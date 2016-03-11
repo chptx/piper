@@ -106,7 +106,8 @@ protected:
  */
 class HBM_EXPORT FixedBoneTarget : public AbstractTarget {
 public:
-
+    FixedBoneTarget() {}
+    FixedBoneTarget(std::string bone);
     std::string bone;
 
     /// @return a string representation of the target type
@@ -171,6 +172,9 @@ protected:
  */
 class HBM_EXPORT JointTarget : public AbstractRigidTransformationTarget {
 public:
+    JointTarget() {}
+    JointTarget(std::string joint, ValueType const& value);
+
     std::string joint;
 
     /// @return a string representation of the target type
@@ -200,7 +204,6 @@ public:
 */
 class HBM_EXPORT ScalingParameterTarget : public AbstractTarget {
 public:
-	std::string hbmparameter;
 
 	/// @return a string representation of the target type
 	static std::string type() { return "ScalingParameter"; }
@@ -229,10 +232,7 @@ public:
     void clear();
 
     /// @return the numbe of targets in this target list
-    size_t size();
-
-    /// create a new target of the given \a type and add it to the corresponding list
-    AbstractTarget& addTarget(std::string type);
+    size_t size() const;
 
     /// the list of anthropometric length targets
     std::list<AnthropometricLengthTarget> anthropometricLength;
@@ -247,22 +247,22 @@ public:
     /// the list of scalingParameter targets
 	std::list<ScalingParameterTarget> scalingparameter;
 
-    /** Parse targetList from \a xmlElement
-     */
+    /// Parse targetList from \a xmlElement
     void parseXml(const tinyxml2::XMLElement* parentElement);
-    /** Read targetList from file \a filename
-     */
+    /// Read targetList from file \a filename
     void read(std::string const& filename);
-    /** Serialize targetList to \a xmlElement
-     */
+    /// Serialize targetList to \a xmlElement
     void serializeXml(tinyxml2::XMLElement* parentElement) const;
-    /** Write targetList to file \a filename
-     */
+    /// Write targetList to file \a filename
     void write(std::string const& filename) const;
 
     void convertToUnit(units::Length targetLengthUnit);
 
 private:
+
+    /// create a new target of the given \a type and add it to the corresponding list
+    AbstractTarget& addTarget(std::string type);
+
     template<class TargetType>
     void targetSerializeXml(TargetType const& target, tinyxml2::XMLElement* xmlTargetList) const
     {
