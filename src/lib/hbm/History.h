@@ -86,6 +86,17 @@ namespace piper {
             /// <return>pointer to active history</return>
             T const* getActive() const { return m_active; };
 
+            /// <summary>
+            /// get pointer to history with stringID
+            /// </summary>
+            /// <return>pointer to active history</return>
+            T* getHistory(std::string const& stringID);
+
+            /// <summary>
+            /// constt pointer to history with stringID
+            /// </summary>
+            /// <return>pointer to active history</return>
+            T const* getHistory(std::string const& stringID) const;
 
             /// <summary>
             /// move actual top history to history identified by stringID and delete all histoties between both.
@@ -100,7 +111,7 @@ namespace piper {
             T* m_active;
             std::string m_id;
 
-            void init();
+            //void init();
         };
 
     }

@@ -388,26 +388,31 @@ TEST(FEModel_test, modelHistory) {
     model.readModel("data/model_01.vtu");
     Nodes const& firstnodes = model.getNodes();
     EXPECT_TRUE(model.addNewHistory("test_1"));
-    EXPECT_NE(&model.getNodes(), &firstnodes);
     EXPECT_TRUE(model.addNewHistory("test_2"));
-    VId nidlist = model.getNodes().listId();
-    model.getNode(nidlist[0]).get()[2] += 10.0;
-    EXPECT_TRUE(model.getNode(nidlist[0]).getCoordZ() == (firstnodes.getEntity(nidlist[0])->getCoordZ() + 10.0));
-    EXPECT_TRUE(model.isHistoryId("test_1"));
-    EXPECT_TRUE(model.resetHistoryTo("test_1"));
-    EXPECT_TRUE(!model.isHistoryId("test_2"));
-    EXPECT_TRUE(model.getNode(nidlist[0]).getCoordZ() == firstnodes.getEntity(nidlist[0])->getCoordZ());
-    model.renameActiveHistory("target");
-    EXPECT_TRUE(model.isHistoryId("target"));
-    EXPECT_TRUE(!model.isHistoryId("test_1"));
-    EXPECT_TRUE(model.addNewHistory("test_2"));
+    std::vector<std::string> check_history = model.getHistoryList();
+    EXPECT_TRUE(check_history[0] == "open model");
+    EXPECT_TRUE(check_history[1] == "test_1");
+    EXPECT_TRUE(check_history[2] == "test_2");
+    model.setCurrentModel("test_1");
     EXPECT_TRUE(model.addNewHistory("test_3"));
+    check_history = model.getHistoryList();
+    EXPECT_TRUE(check_history[0] == "open model");
+    EXPECT_TRUE(check_history[1] == "test_1");
+    EXPECT_TRUE(check_history[2] == "test_3");
+    // modify a node in current history
+    VId nidlist = model.getNodes().listId();
+    double value_test_before = model.getNode(nidlist[0]).get()[2];
     model.getNode(nidlist[0]).get()[2] += 10.0;
-    EXPECT_TRUE(model.moveTopHistoryTo("target"));
-    EXPECT_TRUE(model.isHistoryId("target"));
-    EXPECT_TRUE(!model.isHistoryId("test_2"));
-    EXPECT_TRUE(!model.isHistoryId("test_3"));
-    EXPECT_TRUE(model.getNode(nidlist[0]).getCoordZ() == (firstnodes.getEntity(nidlist[0])->getCoordZ() + 10.0));
+    double value_test_after = model.getNode(nidlist[0]).get()[2];
+    // add a new history
+    EXPECT_TRUE(model.addNewHistory("test_4"));
+    // make active the root history
+    model.setCurrentModel("open model");
+    // test het a aprticular history
+    EXPECT_EQ(model.getNodes("open model").getEntity(nidlist[0])->get()[2], value_test_before);
+    EXPECT_EQ(model.getNodes("test_1").getEntity(nidlist[0])->get()[2], value_test_before);
+    EXPECT_EQ(model.getNodes("test_3").getEntity(nidlist[0])->get()[2], value_test_after);
+    EXPECT_EQ(model.getNodes("test_4").getEntity(nidlist[0])->get()[2], value_test_after);
     model.clear();
 }
 

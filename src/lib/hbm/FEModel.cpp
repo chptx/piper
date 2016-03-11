@@ -173,7 +173,7 @@ namespace piper {
 		}
 
 		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole) {
-            renameActiveHistory("import model");
+            addNewHistory("import model");
 			p->doParsing(this, filename, whole);
 			// init vtk representation
 			vtk_representation = FEModelVTK(*this);
@@ -956,7 +956,7 @@ namespace piper {
 			//clear();
 			//modelreader->read( file, this);
 
-            renameActiveHistory("open model");
+            addNewHistory("open model");
 			vtk_representation = FEModelVTK(); // reiniti vtkRep
 			vtk_representation.read(file);
 			vtk_representation.generateFEmodelNodes(*this);
@@ -1453,14 +1453,12 @@ namespace piper {
         }
 
         bool FEModel::addNewHistory(std::string const& stringID) {
+            // delete all histries after the current one
+            m_nodes.resetHistoryTo(m_nodes.getActiveStringId());
             return m_nodes.addNewHistory(stringID);
         }
 
-        bool FEModel::isHistoryId(std::string const& stringID) const {
-            return m_nodes.isHistoryId(stringID);
-        }
-
-        bool FEModel::setActive(std::string const& stringID) {
+        bool FEModel::setCurrentModel(std::string const& stringID) {
             if (m_meshdefstate->setActive(this, stringID)) {
                 updateVTKRepresentation();
                 return true;
@@ -1468,20 +1466,12 @@ namespace piper {
             else return false;
         }
 
-        bool FEModel::resetHistoryTo(std::string const& stringID) {
-            if (m_meshdefstate->resetActiveTo(this, stringID)){
-                updateVTKRepresentation();
-                return true;
-            }
-            else return false;
+        const Nodes& FEModel::getNodes(std::string const& historyName) const {
+            return *m_nodes.getHistory(historyName);
         }
 
-        void FEModel::renameActiveHistory(std::string const& stringID) {
-            m_nodes.renameActiveHistory(stringID);
-        }
-
-        bool FEModel::moveTopHistoryTo(std::string const& stringID) {
-            return m_nodes.moveTopHistoryTo(stringID);
+        Nodes& FEModel::getNodes(std::string const& historyName) {
+            return *m_nodes.getHistory(historyName);
         }
 
 	}

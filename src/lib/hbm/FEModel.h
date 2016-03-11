@@ -134,12 +134,39 @@ namespace piper {
             void delNode(const std::vector<Id>& vnid);
             void delNode(const Id nid);
             // ------------- Utilities: Node -------------
+            /** @brief : returns the number of nodes in the model
+            *
+            */
             std::size_t getNbNode() const { return m_nodes.getActive()->size(); }
+            /** @brief : returns const reference to nodes container of the current model history
+            *
+            */
             const Nodes& getNodes() const { return *m_nodes.getActive(); }
+            /** @brief : returns reference to nodes container of the current model history
+            *
+            */
             Nodes& getNodes() { return *m_nodes.getActive(); }
+            /** @brief : returns const reference to nodes container of the \a historyName model history
+            *
+            */
+            const Nodes& getNodes(std::string const& historyName) const;
+            /** @brief : returns reference to nodes container of the \a historyName model history
+            *
+            */
+            Nodes& getNodes(std::string const& historyName);
+
+            /** @brief : returns true if a node with \a id exist in the model
+            *
+            */
             bool hasNode(const Id& id) const;
+            /** @brief : returns const to node with \a id of the current model history
+            *
+            */
             Node const& getNode(const Id& id) const;
-            Node& getNode(const Id& id);			
+            /** @brief : returns to node with \a id of the current model history
+            *
+            */
+            Node& getNode(const Id& id);
 
 			/// <summary>
 			/// Updates the nodes of the vtk representation of this FEModel to match the nodes of the FEModel.
@@ -332,37 +359,29 @@ namespace piper {
 
 
             /// <summary>
+            /// set active the node history identified by a string identifier. it delete all history after this one
+            /// </summary>
+            /// <param name="stringID">The string that identifies the node history to set active</param>
+            /// <returns>returns true if the resquested history is set active</returns>
+            bool setCurrentModel(std::string const& stringID);
+
+
+            /// <summary>
             /// Returns the all history string identifiers
             /// </summary>
             /// <returns>vector string identifier</returns>
             std::vector<std::string> const getHistoryList() const;
 
-            /// <summary>
-            /// Returns the string identifier to the current active history
-            /// </summary>
-            /// <returns>The string identifier</returns>
-            std::string const& getActiveStringId() const { return m_nodes.getActiveStringId(); }
 
             /// <summary>
-            /// Returns the string identifier to the current active history
-            /// </summary>
-            /// <param name="stringID">The string that identifies the node history</param>
-            /// <returns>returns true if history identified by stringID exists</returns>
-            bool isHistoryId(std::string const& stringID) const;
-
-            /// <summary>
-            /// set active a new node history with string identifier. It copies the top node history in the new one.
+            /// set active a new node history with string identifier.
+            /// it deletes all histories after the active one and put a new one at the top history.
+            /// It copies the active node history in the new one.
             /// </summary>
             /// <param name="stringID">The string that identifies the new node history</param>
             /// <returns>returns true if the new history is set active</returns>
             bool addNewHistory(std::string const& stringID);
 
-            /// <summary>
-            /// set active the node history identified by a string identifier.
-            /// </summary>
-            /// <param name="stringID">The string that identifies the node history to set active</param>
-            /// <returns>returns true if the resquested history is set active</returns>
-            bool resetHistoryTo(std::string const& stringID);
 
             /// <summary>
             /// set active the node history identified by a string identifier. it delete all history after this one
@@ -370,19 +389,6 @@ namespace piper {
             /// <param name="stringID">The string that identifies the node history to set active</param>
             /// <returns>returns true if the resquested history is set active</returns>
             bool setActive(std::string const& stringID);
-
-            /// <summary>
-            /// rename activr history
-            /// </summary>
-            /// <param name="stringID">new string to identify active history</param>
-            void renameActiveHistory(std::string const& stringID);
-
-            /// <summary>
-            /// move actual top history to history identified by stringID and delete all histoties between both.
-            /// </summary>
-            /// <param name="stringID">The string that identifies the target history</param>
-            /// <returns>returns true if the resquested history is set active</returns>
-            bool moveTopHistoryTo(std::string const& stringID);
 
             /// <summary>
             /// Returns vector of node id that are not used in element definition
