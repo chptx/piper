@@ -68,7 +68,7 @@ namespace piper {
                     std::string& sep,
                     unsigned int& repeat,
                     unsigned int& offrepeat,
-                    std::string& default,
+                    std::string& defaultstr,
                     bool& hasDefault);
 
                 Type m_type;
