@@ -353,7 +353,7 @@ namespace piper {
 						setkw.clear();
 					}
 					else {
-                        TermParserFormatRule* newterm = p->facTermParserFormatRule.Create(element->Name());
+                        TermParserFormatRule* newterm = facTermParserFormatRule.Create(element->Name());
                         newterm->parseXml(element, p);
 					}
 					element = element->NextSiblingElement();
