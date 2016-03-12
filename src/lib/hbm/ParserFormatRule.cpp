@@ -773,7 +773,7 @@ namespace piper {
                         else
                             start = it->second.m_offset + n * it->second.m_offrepeat;
                         catchParam cur = catchParam(it->first, start, it->second.m_length);
-                        catchParamCont::const_iterator itt = std::lower_bound(m_catchparam.begin(), m_catchparam.end(),
+                        catchParamCont::iterator itt = std::lower_bound(m_catchparam.begin(), m_catchparam.end(),
                             start, OrdercatchParamCont());
                         if (itt != m_catchparam.end() && itt->start == start)
                         {
