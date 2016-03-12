@@ -1,3 +1,5 @@
+project(HbmScalingParameter)
+
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIR})
  link_directories(${Boost_LIBRARY_DIR})
@@ -12,9 +14,14 @@ SET(HEADER_FILES HbmScalingParameter.h)
 SET(SOURCE_FILES HbmScalingParameter.cpp)
 
 
-add_library(HbmScalingParameter ${HEADER_FILES} ${SOURCE_FILES})
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES})
+target_link_libraries(${PROJECT_NAME} hbm)
 
-INSTALL (TARGETS HbmScalingParameter DESTINATION lib)
+if(WIN32)
+	install(TARGETS HbmScalingParameter LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
+else()
+	install(TARGETS HbmScalingParameter LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
+endif()
 INSTALL (FILES HbmScalingParameter.h DESTINATION include)
 
 
