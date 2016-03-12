@@ -32,7 +32,7 @@ namespace piper {
             template< typename T>
             void Factory<T>::clear() {
                 if (m_map.size() > 0){
-                    for (std::map<std::string, T*>::iterator itc = m_map.begin(); itc != m_map.end(); ++itc)
+                    for ( typename std::map<std::string, T*>::iterator itc = m_map.begin(); itc != m_map.end(); ++itc)
                         if (itc->second != nullptr)
                             delete itc->second;
                     m_map.clear();
