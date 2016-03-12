@@ -40,7 +40,7 @@ namespace piper {
                 std::string& sep,
                 unsigned int& repeat,
                 unsigned int& offrepeat,
-                std::string& default,
+                std::string& defaultstr,
                 bool& hasDefault)
                 : m_type(type)
                 , m_offset(offset)
@@ -48,7 +48,7 @@ namespace piper {
                 , m_sep(sep)
                 , m_repeat(repeat)
                 , m_offrepeat(offrepeat)
-                , m_default(default)
+                , m_default(defaultstr)
                 , hasDefault(hasDefault) {}
 
 
