@@ -127,7 +127,7 @@ namespace piper {
                 // get MeshComp from string
                 MESHCOMP getMeshCompfromString(const std::string& str);
                 // chack that all rules are define for all required keywords
-                void ParserFormatRule::checkKwList() const;
+                void checkKwList() const;
                 //register TermParserFormatRule
                 void initFactory();
                 //
