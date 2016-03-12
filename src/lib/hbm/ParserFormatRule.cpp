@@ -746,14 +746,14 @@ namespace piper {
                         else
                             offrepeat = 1;
                     }
-                    std::string default("");
+                    std::string defaultstr("");
                     bool hasDefault = false;
                     if (element->Attribute("default")) {
-                        default = element->Attribute("default");
+                        defaultstr = element->Attribute("default");
                         hasDefault = true;
                     }
                     m_paramparse[varnam] = ParseParam(type, offset,
-                        length, sep, repeat, offrepeat, default, hasDefault);
+                        length, sep, repeat, offrepeat, defaultstr, hasDefault);
                     //
                     element = element->NextSiblingElement("parse");
                 }
