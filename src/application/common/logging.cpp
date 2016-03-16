@@ -4,6 +4,10 @@
 
 #include <QTextStream>
 #include <QTextDocument>
+#include <QFile>
+#include <QFileInfo>
+#include <QDir>
+#include <QDateTime>
 
 #include "common/Context.h"
 
@@ -74,6 +78,10 @@ LoggingParameter::LoggingParameter()
 {
     qInstallMessageHandler(piper::piperMessageHandler);
     setVerboseLevel(VerboseLevel::DEFAULT);
+    QString logDir = QDir::homePath()+"/.piper";
+    if (!QFileInfo::exists(logDir))
+        QDir().mkpath(logDir);
+    setLogFilePath(logDir+"/"+ QDateTime::currentDateTime().toString("yyyy_MM_dd_hh_mm_ss")+".log");
 }
 
 LoggingParameter& LoggingParameter::instance() {
@@ -179,6 +187,45 @@ void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, co
     document.setHtml(formatedMessage);
     qStdout << document.toPlainText() << ::endl;
     qStdout.flush();
+}
+
+void logFileMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+    static bool errorMessageDisplayed = false;
+    QFile logFile(LoggingParameter::instance().logFilePath());
+    if (!logFile.open(QIODevice::Text | QIODevice::Append | QIODevice::Unbuffered)) {
+        if (!errorMessageDisplayed) {
+            QTextStream(stderr) << "Cannot write to log file " << LoggingParameter::instance().logFilePath() << ::endl;
+            errorMessageDisplayed = true;
+        }
+        return;
+    }
+
+    // this QTextDocument is used to convert from rich text content to plain text content suitable for console or log file output
+    static QTextDocument document;
+    static QString formatedMessage;
+    static QTextStream messageFormater(&formatedMessage, QIODevice::Append);
+    formatedMessage.clear();
+    if (LoggingParameter::VerboseLevel::VERY_VERBOSE == LoggingParameter::instance().verboseLevel())
+        appendCategory(messageFormater, context);
+    switch (type) {
+    case QtDebugMsg:
+        messageFormater << DEBUGMSG << msg;
+        break;
+    case QtInfoMsg:
+        messageFormater << msg;
+        break;
+    case QtWarningMsg:
+        messageFormater << WARNING << msg;
+        break;
+    case QtCriticalMsg:
+    case QtFatalMsg:
+        messageFormater << ERRORMSG << msg;
+    }
+    document.setHtml(formatedMessage);
+    logFile.write(document.toPlainText().toUtf8());
+    logFile.write(QString('\n').toUtf8());
+    logFile.close();
 }
 
 }
