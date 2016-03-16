@@ -43,6 +43,8 @@ class PIPERCOMMON_EXPORT Context : public QObject
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
     Q_PROPERTY(QStringList historylist READ getHistory NOTIFY modelChanged)
+    Q_PROPERTY(QString currentModel READ currentModel NOTIFY modelChanged)
+
 //    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName) Where is it used ?
 
 public:
@@ -108,6 +110,8 @@ public:
     Q_INVOKABLE void setVerboseLevel(unsigned int level) {LoggingParameter::instance().setVerboseLevel(static_cast<LoggingParameter::VerboseLevel>(level));}
 
     Q_INVOKABLE QStringList getHistory(); // should be const..see with TL
+    Q_INVOKABLE QString currentModel(); // should be const..see with TL
+
 public slots:
 
     void setBusy();

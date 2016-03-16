@@ -374,6 +374,12 @@ namespace piper {
             /// <returns>vector string identifier</returns>
             std::vector<std::string> const getHistoryList() const;
 
+            /// <summary>
+            /// Returns the current model identifier
+            /// </summary>
+            /// <returns>string identifier</returns>
+            std::string const& getcurrentModelId() const;
+
 
             /// <summary>
             /// set active a new node history with string identifier.

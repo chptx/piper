@@ -1444,6 +1444,10 @@ namespace piper {
             return m_nodes.getHistoryList();
         }
 
+        std::string const& FEModel::getcurrentModelId() const {
+            return m_nodes.getActiveStringId();
+        }
+
         bool FEModel::addNewHistory(std::string const& stringID) {
             // delete all histries after the current one
             m_nodes.resetHistoryTo(m_nodes.getActiveStringId());

@@ -199,6 +199,9 @@ void Context::setModelProperties(QString const& lengthUnit)
     pInfo() << INFO << "Changed lengthunit to " << lengthUnit ;
 }
 
+QString Context::currentModel() {
+    return QString::fromStdString(m_project.model().fem().getcurrentModelId());
+}
 
 void Context::setCurrentModel(QString const& historyname) {
     try {
