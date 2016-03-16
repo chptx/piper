@@ -65,4 +65,5 @@ def createSceneAndController(rootNode):
     
 def bwdInitGraph(node):
     sceneCommon.scene.export()
+    piper.app.logDebug("Positioning precomputation finished")
     return node

@@ -64,4 +64,5 @@ def createSceneAndController(rootNode):
     
 def bwdInitGraph(node):
     sceneCommon.scene.export()
+    piper.app.logDebug("Deformation precomputation finished")
     return node
