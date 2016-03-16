@@ -69,8 +69,8 @@ set(QML_FILES
     module/sofaDisplay/QualityOptionsTab.qml
     module/vtkDisplay/vtkDisplay.qml
     module/sofaPositioning/sofaPositioning.qml
+    module/sofaPositioning/sofaDeformingAffine.qml
     module/sofaPositioning/sofaDeforming.qml
-#    module/sofaPositioning/sofaPositioningFEM.qml
     module/sofaPositioning/FixedBoneController.qml
     module/sofaPositioning/DofController.qml
     module/sofaPositioning/JointController.qml
