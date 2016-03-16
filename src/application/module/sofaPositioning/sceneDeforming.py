@@ -62,8 +62,9 @@ def createSceneAndController(rootNode):
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename="interactors.py", classname="DisplayQmlInteractor")
 
     # solvers
-    rootNode.createObject('CompliantImplicitSolver', name='odesolver',stabilization=1)
-    rootNode.createObject('SequentialSolver', name="numsolver", iterations =25, precision=1e-14)
+    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1, neglecting_compliance_forces_in_geometric_stiffness=False)
+    rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
+    rootNode.createObject('LDLTResponse', name='response')
 
     # map model nodes
     # all nodes
