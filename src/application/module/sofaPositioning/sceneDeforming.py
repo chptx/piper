@@ -25,7 +25,7 @@ def createSceneAndController(rootNode):
     param.strainMeasure="Corotational" # 'Green'
     param.useStrainOffset = False
 
-    param.behaviorLaw_FEM = 'projective' # 'hooke'
+    param.behaviorLaw_FEM = 'hooke' # 'hooke', 'projective'
     param.strainMeasure_FEM="Corotational" # 'Green'
     param.useStrainOffset_FEM = False
     param.unidirectionalCoupling = False
