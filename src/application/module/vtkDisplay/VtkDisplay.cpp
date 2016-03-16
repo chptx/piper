@@ -385,7 +385,8 @@ namespace piper {
 	void VtkDisplay::display()
 	{
 		initialize(); // just in case someone forgets to call initialize themselves
-		// activate or deactivate actors based on current display mode
+		rw->GetRenderers()->GetFirstRenderer()->RemoveAllViewProps(); // remove all actors
+		// activate actors based on current display mode
 		for (auto it = actors.begin(); it != actors.end(); it++)
 		{
 			// add it to the scene if it fits at least one of the display modes, otherwise remove it from the scene
@@ -397,8 +398,6 @@ namespace piper {
 				((actorModes[(*it).first] & 4) == DISPLAY_MODE::LANDMARKS && (currentDisplayMode & 4) == DISPLAY_MODE::LANDMARKS)
 				)
 				addActorToScene((*it).second, (*it).first);
-			else
-				rw->GetRenderers()->GetFirstRenderer()->RemoveActor((*it).second); // if it was not even added to the render, nothing happens
 		}
 	}
 
