@@ -389,17 +389,28 @@ ApplicationWindow {
             }
         }
         Action {
-            id: physPositioningDeformationAction
+            id: physPositioningDeformationFrameAction
             checkable: true
             text: qsTr("Deformation")
-            tooltip: qsTr("Physics based Positioning Deformation")
+            tooltip: qsTr("Physics based Positioning Deformation (Frames)")
+            iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
+            onToggled: {
+                if (checked)
+                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeformingAffine.qml")
+            }
+        }
+        Action {
+            id: physPositioningDeformationHexaAction
+            checkable: true
+            text: qsTr("Deformation")
+            tooltip: qsTr("Physics based Positioning Deformation (Hexa)")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
             onToggled: {
                 if (checked)
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml")
             }
         }
-         Action {
+        Action {
             id: scalingParameterAction
             checkable: true
             text: qsTr("Scaling Parameter")
@@ -583,7 +594,19 @@ ApplicationWindow {
                             }
                         }
                         Button {
-                            action: physPositioningDeformationAction
+                            action: physPositioningDeformationFrameAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+                        Button {
+                            action: physPositioningDeformationHexaAction
                             text: ""
                             style: ButtonStyle {
                                 padding {
