@@ -28,7 +28,7 @@
 #include <sofa/core/visual/VisualModel.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/core/topology/BaseMeshTopology.h>
-#include <SofaOpenglVisual/ColorMap.h>
+#include <sofa/helper/ColorMap.h>
 #include <SofaBaseVisual/VisualModelImpl.h>
 #include "../PiperMeshLoader.h"
 
@@ -137,7 +137,7 @@ public:
 	Data<std::string> f_colorMapName2, f_colorMapName3;
     Data <std::string> piperMeshLoaderPath;
     Data< std::string > extElementKindStr;
-	visualmodel::ColorMap *colorMap, *colorMap1, *colorMap2, *colorMap3;
+    sofa::helper::ColorMap *colorMap, *colorMap1, *colorMap2, *colorMap3;
     core::State<DataTypes> *state;
     core::topology::BaseMeshTopology* topology;
     Real oldMin, oldMax;
@@ -177,7 +177,7 @@ protected:
 
     void createGlLocalBuffer();
     void updateMinMax();
-    void updateColor(ColorMap::evaluator<Real>& eval, ColorMap::evaluator<Real>& eval1,ColorMap::evaluator<Real>& eval2,ColorMap::evaluator<Real>& eval3, Real clData, Vec4f& color);
+    void updateColor(sofa::helper::ColorMap::evaluator<Real>& eval, sofa::helper::ColorMap::evaluator<Real>& eval1, sofa::helper::ColorMap::evaluator<Real>& eval2, sofa::helper::ColorMap::evaluator<Real>& eval3, Real clData, Vec4f& color);
 		
 private:
     bool bDrawPointData ;

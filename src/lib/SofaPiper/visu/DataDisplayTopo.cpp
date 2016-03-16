@@ -50,7 +50,7 @@ namespace visualmodel
 {
 
 using namespace sofa::defaulttype;
-using sofa::component::visualmodel::ColorMap;
+using sofa::helper::ColorMap;
 
 SOFA_DECL_CLASS(DataDisplayTopo)
 
