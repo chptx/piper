@@ -14,6 +14,8 @@
 #include "vtkCell.h"
 #include "vtkCellQuality.h"
 #include "vtkDoubleArray.h"
+#include "vtkKdTreePointLocator.h"
+#include "vtkMath.h"
 
 #include "meshOptimizer.h"
 
@@ -241,14 +243,23 @@ namespace piper {
 				// nuggets
 				std::vector<double> ctrlPtWeight;
 				ctrlPtWeight.resize(control_nodes->GetNumberOfTuples());
-				// set the nuggets for all points as if they were internal flesh
+				// create a point locator for bones - we will set nuggets based on distance to bones
+				vtkSmartPointer<vtkPoints> bonePoints = vtkSmartPointer<vtkPoints>::New();
+				bonePoints->Initialize();
+				for (auto it = surfaceBoneNodes.begin(); it < surfaceBoneNodes.end(); it++)
+					bonePoints->InsertNextPoint(originalWholeMesh->GetPoint(*it));
+				vtkSmartPointer<vtkKdTreePointLocator> bonePointsLocator = vtkSmartPointer<vtkKdTreePointLocator>::New();
+				vtkSmartPointer<vtkPolyData> bonePointsHolder = vtkSmartPointer<vtkPolyData>::New();
+				bonePointsHolder->SetPoints(bonePoints);
+				bonePointsLocator->SetDataSet(bonePointsHolder);
+				bonePointsLocator->BuildLocator();
+				// set the nuggets for all points as if they were internal flesh. set it equal to the squared distance to the closest surface bone node
 				for (int i = 0; i < control_nodes->GetNumberOfTuples(); i++)
-					ctrlPtWeight[i] = -100;
+					ctrlPtWeight[i] = -1 * vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),
+						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(originalWholeMesh->GetPoint(i))));
 				// now rewrite nugget values for nodes that belong to bones to 0 and skin nodes the right skin value
 				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
 					ctrlPtWeight[*it] = 0;
-				for (auto it = controlNodesCandidates.begin(); it != controlNodesCandidates.end(); it++) // controlNodesCandidates right now has only skin nodes
-					ctrlPtWeight[*it] = -100;
 
 				// combine both skin and bones list to make a list of control points candidates
 				controlNodesCandidates.insert(controlNodesCandidates.end(), surfaceBoneNodes.begin(), surfaceBoneNodes.end());
@@ -599,8 +610,7 @@ namespace piper {
 								wholeMesh->GetPoints()->SetPoint(i, result->GetPoint(i)[0], result->GetPoint(i)[1], result->GetPoint(i)[2]);
 								result->SetPoint(i, 0, 0, 0);
 #else
-								timesModified->SetValue(i, 
-									timesModified->GetValue(i) + 1);
+								timesModified->SetValue(i, timesModified->GetValue(i) + 1);
 #endif
 							}
 						}
