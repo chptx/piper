@@ -63,11 +63,11 @@ void verboseCategoryFilter(QLoggingCategory * category)
 
 void veryVerboseCategoryFilter(QLoggingCategory * category)
 {
-    if (strcmp(category->categoryName(),"piper.app") != 0)
-        category->setEnabled(QtDebugMsg, false);
-    else
-        // enable piper.app debug messages
+    if (strcmp(category->categoryName(),"piper.app") == 0 || strcmp(category->categoryName(),"qml") == 0)
+        // enable piper.app and qml debug messages
         category->setEnabled(QtDebugMsg, true);
+    else
+        category->setEnabled(QtDebugMsg, false);
 }
 
 LoggingParameter::LoggingParameter()
