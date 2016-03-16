@@ -443,8 +443,8 @@ namespace piper {
 				cellQuality->SetInputData(wholeMesh);
 				cellQuality->Update();
 
-				wholeMesh = vtkUnstructuredGrid::SafeDownCast(cellQuality->GetOutput());
-				vtkSmartPointer<vtkDoubleArray> quality = vtkDoubleArray::SafeDownCast( wholeMesh->GetCellData()->GetArray("CellQuality"));
+				vtkSmartPointer<vtkDoubleArray> quality = vtkDoubleArray::SafeDownCast(cellQuality->GetOutput()->GetCellData()->GetArray("CellQuality"));
+				wholeMesh->GetCellData()->AddArray(quality);
 
 				int numberOfInvEle = 0;
 				for (int i = 0; i < wholeMesh->GetNumberOfCells(); i++)
@@ -468,6 +468,7 @@ namespace piper {
 						vtkCell *cell = wholeMesh->GetCell(i);
 						
 						double bboxSize = 2 * sqrt(cell->GetLength2());// get length of the cell
+						std::cout << "box size: " << bboxSize / 2 << std::endl;
 						vtkOBBNode *node = new vtkOBBNode();
 						// take the 0-th point of the cell as a reference point around which to build the box 
 						// taking barycenter would be more precise but should not matter too much
@@ -485,7 +486,7 @@ namespace piper {
 				}
 				std::cout << "number of boxes before merge : " << OBBs.size();
 				// merge the boxes
-			//	vtkSelectionTools::MergeOverlappingBoxes(OBBs);
+				vtkSelectionTools::MergeOverlappingBoxes(OBBs);
 				std::cout << ", number of boxes after merge : " << OBBs.size() << std::endl;
 
 
@@ -507,8 +508,8 @@ namespace piper {
 				for (int i = 0; i < control_nodes->GetNumberOfTuples(); i++)
 					ctrlPtWeight[i] = -100;
 				// now rewrite nugget values for nodes that belong to bones to 0 and skin nodes the right skin value
-				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
-					ctrlPtWeight[*it] = 0;
+				for (auto iter = boneNodes.begin(); iter != boneNodes.end(); iter++)
+					ctrlPtWeight[*iter] = 0;
 
 
 				vtkSmartPointer<vtkPoints> result = vtkSmartPointer<vtkPoints>::New();
@@ -517,6 +518,13 @@ namespace piper {
 				vtkSmartPointer<vtkIntArray> timesModified = vtkSmartPointer<vtkIntArray>::New();
 				timesModified->SetNumberOfComponents(1);
 				timesModified->SetNumberOfValues(wholeMesh->GetNumberOfPoints());
+
+				for (int i = 0; i < wholeMesh->GetNumberOfPoints(); i++)
+				{
+					// average will be made as result[i] / timesModified[i], but if there is no change - timesModified[i] == 0 - the original value will be used
+					timesModified->SetValue(i, 0);
+					result->SetPoint(i, 0, 0, 0);
+				}
 
 				for (auto it = OBBs.begin(); it != OBBs.end(); it++)
 				{
@@ -536,9 +544,9 @@ namespace piper {
 					}
 
 					for (auto iter = boneNodes.begin(); iter != boneNodes.end(); iter++)
-							sel_nodes->SetValue(*iter, IS_NOT_PRIMITIVE_SELECTED); // remove bones from the selection
+						sel_nodes->SetValue(*iter, IS_NOT_PRIMITIVE_SELECTED); // remove bones from the selection
 
-					// add boundary control nodes to each splitted bounding box
+					// add boundary control nodes
 					for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
 					{
 						if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED // if it is selected...
@@ -557,6 +565,23 @@ namespace piper {
 										j = cellIds->GetNumberOfIds(); // break the outer loop
 										break; // break this loop
 									}
+								}
+							}
+						}
+					}
+					// decimate control points
+					for (int i = 0; i < control_nodes->GetNumberOfTuples(); i++)
+					{
+						if (control_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED)
+						{
+							wholeMesh->GetPointCells(i, cellIds);
+							for (int j = 0; j < cellIds->GetNumberOfIds(); j++) // for each cell connected to the candidate node
+							{
+								vtkCell *cell = wholeMesh->GetCell(cellIds->GetId(j));
+								for (int k = 0; k < cell->GetNumberOfPoints(); k++) // for each node of the cell, set it as not control point
+								{
+									if (cell->GetPointId(k) != i) 
+										control_nodes->SetValue(cell->GetPointId(k), IS_NOT_PRIMITIVE_SELECTED);
 								}
 							}
 						}
