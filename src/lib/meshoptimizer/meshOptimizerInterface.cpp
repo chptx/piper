@@ -515,12 +515,23 @@ namespace piper {
 				VId surfaceBoneNodes = hbm->findBoneNodes(true, false, true);
 				std::vector<double> ctrlPtWeight;
 				ctrlPtWeight.resize(control_nodes->GetNumberOfTuples());
-				// set the nuggets for all points as if they were internal flesh
+				// create a point locator for bones - we will set nuggets based on distance to bones
+				vtkSmartPointer<vtkPoints> bonePoints = vtkSmartPointer<vtkPoints>::New();
+				bonePoints->Initialize();
+				for (auto it = surfaceBoneNodes.begin(); it < surfaceBoneNodes.end(); it++)
+					bonePoints->InsertNextPoint(originalWholeMesh->GetPoint(*it));
+				vtkSmartPointer<vtkKdTreePointLocator> bonePointsLocator = vtkSmartPointer<vtkKdTreePointLocator>::New();
+				vtkSmartPointer<vtkPolyData> bonePointsHolder = vtkSmartPointer<vtkPolyData>::New();
+				bonePointsHolder->SetPoints(bonePoints);
+				bonePointsLocator->SetDataSet(bonePointsHolder);
+				bonePointsLocator->BuildLocator();
+				// set the nuggets for all points as if they were internal flesh. set it equal to the squared distance to the closest surface bone node
 				for (int i = 0; i < control_nodes->GetNumberOfTuples(); i++)
-					ctrlPtWeight[i] = -100;
+					ctrlPtWeight[i] = -1 * vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),
+						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(originalWholeMesh->GetPoint(i))));
 				// now rewrite nugget values for nodes that belong to bones to 0 and skin nodes the right skin value
-				for (auto iter = boneNodes.begin(); iter != boneNodes.end(); iter++)
-					ctrlPtWeight[*iter] = 0;
+				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
+					ctrlPtWeight[*it] = 0;
 
 
 				vtkSmartPointer<vtkPoints> result = vtkSmartPointer<vtkPoints>::New();
