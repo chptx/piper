@@ -512,7 +512,7 @@ ApplicationWindow {
             style: MenuStyle { //ttrying to make bold the current model
                 itemDelegate {
                     label: Label {
-                        font.bold: styleData.text==context.currentModel ? false : true
+                        font.bold: styleData.text==context.currentModel ? true : false
                         text: styleData.text
                     }
                 }
