@@ -509,14 +509,14 @@ ApplicationWindow {
                 onObjectAdded: menuHistory.insertItem(index, object)
                 onObjectRemoved: menuHistory.removeItem(object)
             }
-//            style: MenuStyle { //ttrying to make bold the current model
-//                itemDelegate {
-//                    label: Label {
-//                        font.bold: styleData.enabled ? false : true
-//                        text: styleData.text
-//                    }
-//                }
-//            }
+            style: MenuStyle { //ttrying to make bold the current model
+                itemDelegate {
+                    label: Label {
+                        font.bold: styleData.text==context.currentModel ? false : true
+                        text: styleData.text
+                    }
+                }
+            }
         }
         Menu {
             enabled: !context.isBusy
