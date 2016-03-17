@@ -361,7 +361,7 @@ namespace piper {
 
 
             /// <summary>
-            /// set active the node history identified by a string identifier. it delete all history after this one
+            /// set active the node history identified by a string identifier.
             /// </summary>
             /// <param name="stringID">The string that identifies the node history to set active</param>
             /// <returns>returns true if the resquested history is set active</returns>

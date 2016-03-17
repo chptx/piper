@@ -9,12 +9,13 @@ Dialog {
 
     title: "Model validation"
     standardButtons: StandardButton.No | StandardButton.Yes
-
     Component.onCompleted: {width=500;}
 
     property alias text: modelname.text
 
-    ColumnLayout {
+    GridLayout {
+        columns: 2
+        rows: 2
         anchors.left: parent.left
         anchors.right: parent.right
 
@@ -22,6 +23,16 @@ Dialog {
             id: label
             Layout.alignment: Qt.AlignLeft
             text: "Name of model in history"
+        }
+
+
+
+        Button {
+            id: validButton
+            Layout.rowSpan: 2
+            height:  parent.height
+            anchors.bottom: parent.bottom
+            action: validAction
         }
 
         TextField {
@@ -41,6 +52,16 @@ Dialog {
                     border.color: "#333"
                     border.width: 1
                 }
+            }
+        }
+
+
+
+        Action {
+            id: validAction
+            text: qsTr("Check")
+            onTriggered: {
+                modelValidationDialog.text = context.getValidHistoryName(modelValidationDialog.text)
             }
         }
     }

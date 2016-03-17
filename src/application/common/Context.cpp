@@ -199,7 +199,7 @@ void Context::setModelProperties(QString const& lengthUnit)
     pInfo() << INFO << "Changed lengthunit to " << lengthUnit ;
 }
 
-QString Context::currentModel() {
+QString const Context::currentModel() {
     return QString::fromStdString(m_project.model().fem().getcurrentModelId());
 }
 
@@ -214,7 +214,7 @@ void Context::setCurrentModel(QString const& historyname) {
     }
 }
 
-QStringList Context::getHistory() {
+QStringList const Context::getHistory() {
     QStringList Qhistory;
     std::vector<std::string> const history = m_project.model().fem().getHistoryList();
     for (std::string const& hist : history)
@@ -222,6 +222,12 @@ QStringList Context::getHistory() {
     return Qhistory;
 
 }
+
+QString Context::getValidHistoryName(QString const& proposal) {
+    return QString::fromStdString(m_project.model().fem().getAvailableNameHistory(proposal.toStdString()));
+}
+
+
     void Context::saveProject(const QUrl& projectFile)
     {
         QString _projectFile(projectFile.toLocalFile());

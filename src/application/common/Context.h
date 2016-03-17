@@ -109,8 +109,9 @@ public:
     Q_INVOKABLE unsigned int verboseLevel() const {return static_cast<unsigned int>(LoggingParameter::instance().verboseLevel());}
     Q_INVOKABLE void setVerboseLevel(unsigned int level) {LoggingParameter::instance().setVerboseLevel(static_cast<LoggingParameter::VerboseLevel>(level));}
 
-    Q_INVOKABLE QStringList getHistory(); // should be const..see with TL
-    Q_INVOKABLE QString currentModel(); // should be const..see with TL
+    QString const currentModel();
+    QStringList const getHistory();
+    Q_INVOKABLE QString getValidHistoryName(QString const& proposal);
 
 public slots:
 

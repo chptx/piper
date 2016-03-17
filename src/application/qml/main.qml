@@ -748,6 +748,7 @@ ApplicationWindow {
             Label {
                 id:modelStatus
                 text: context.currentModel
+                onTextChanged: instHistory.model=context.historylist //to impose an update of the dynamic menu
             }
         }
     }
