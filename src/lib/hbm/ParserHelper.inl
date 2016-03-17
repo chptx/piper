@@ -104,23 +104,29 @@ namespace piper {
 
             template<typename T>
             vectorVar::vectorVar(Type const& type, std::vector<T> const& value) : m_type(type) {
-                var newvar(type, value);
-                m_var.push_back(newvar);
+                m_var.push_back(new var(m_type, value));
             }
 
             template<typename T>
             void vectorVar::setValue(T const& value) {
                 if (m_var.size()>0)
-                    m_var.back().pushValue(value);
-                else
-                    m_var.push_back(var(m_type, value));
+                    m_var.back()->pushValue(value);
+                else {
+                    var* newvar = new var(m_type, value);
+                    m_var.push_back(newvar);
+                }
             }
 
+            template<typename T>
+            void vectorVar::setValue(Type type, std::vector<T> const& value) {
+                var* newvar = new var(type, value);
+                m_var.push_back(newvar);
+            }
 
             template<typename T>
             void localVar::getLastValue(T& output, const std::string& varname) const {
                 if (map_var.find(varname) != map_var.end())
-                    map_var.at(varname)->getLast().get(output, 0);
+                    map_var.at(varname)->getLast()->get(output, 0);
                 else {
                     stringstream str;
                     str << "using undefined variable: " << varname << endl;
@@ -131,7 +137,7 @@ namespace piper {
             template<typename T>
             void localVar::getLastValue(std::vector<T>& output, const std::string& varname) const {
                 if (map_var.find(varname) != map_var.end())
-                    map_var.at(varname)->getLast().get(output);
+                    map_var.at(varname)->getLast()->get(output);
                 else {
                     stringstream str;
                     str << "using undefined variable: " << varname << endl;
@@ -151,7 +157,7 @@ namespace piper {
                     map_var[varname] = newvectorvar;
                 }
                 else
-                    map_var[varname]->setValue(var(type, value));
+                    map_var[varname]->setValue(type, value);
             }
 
 
@@ -163,7 +169,7 @@ namespace piper {
 				bool spy = false;
 				for (vectorVar::const_iterator itv = loc->begin(); itv != loc->end(); ++itv) {
 					std::vector<IdKey> idv;
-					(*itv).convertIdKey(idv);
+					(*itv)->convertIdKey(idv);
 					T* cur = femodel->get<T>(kw, idv[0]);
 					if (cur!=nullptr) {
 						vid.push_back(cur->getId());
@@ -180,7 +186,7 @@ namespace piper {
 				bool spy = false;
                 for (vectorVar::const_iterator itv = loc->begin(); itv != loc->end(); ++itv) {
 					std::vector<IdKey> idv;
-					(*itv).convertIdKey(idv);
+					(*itv)->convertIdKey(idv);
 					T* cur = searchId<T>(femodel, kw, idv[0]);
 					if (cur != nullptr) {
 						vid.push_back(cur->getId());
@@ -197,7 +203,7 @@ namespace piper {
 				std::vector<Id> vidpiper;
                 for (vectorVar::const_iterator itv = locvar->begin(); itv != locvar->end(); ++itv) {
 					std::vector<IdKey> idv;
-					(*itv).convertIdKey(idv);
+					(*itv)->convertIdKey(idv);
 					T* curobj = femodel->get<T>(kw, idv[0]);
 					if (curobj == nullptr) {
 						curobj = new T();
@@ -219,7 +225,7 @@ namespace piper {
 					spy = true;
 				int nid = 0;
 				for (size_t n = 0; n < nb; n++) {
-                    std::vector<var> locs;
+                    std::vector<var*> locs;
                     for (size_t nn = 0; nn < methodinfo.getNumberInputs(); nn++) {
                         if (methodinfo.getInput(localvar, nn)->size()>1)
                             locs.push_back(methodinfo.getInput(localvar, nn)->get(n));
@@ -243,7 +249,7 @@ namespace piper {
                     spy = true;
                 int nid = 0;
                 for (size_t n = 0; n < nb; n++) {
-                    std::vector<var> locs;
+                    std::vector<var*> locs;
                     for (size_t nn = 0; nn < methodinfo.getNumberInputs(); nn++) {
                         if (methodinfo.getInput(localvar, nn)->size()>1)
                             locs.push_back(methodinfo.getInput(localvar, nn)->get(n));
@@ -259,41 +265,41 @@ namespace piper {
 
 
 			template<typename T>
-            void  apply_setName<T>::Apply(const Id id, const std::vector<var>& vb, FEModel* femodel) {
+            void  apply_setName<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
                 std::string name;
-                vb[0].get(name, 0); 
+                vb[0]->get(name, 0); 
 				femodel->get<T>(id)->setName(name);
 			}
 
 			template<typename T>
-            void  apply_setType<T>::Apply(const Id id, const std::vector<var>& vb, FEModel* femodel) {
+            void  apply_setType<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
                 std::string type;
-                vb[0].get(type, 0);
+                vb[0]->get(type, 0);
 				femodel->get<T>(id)->setType(type);
 			}
 
 			template<typename T>
-            void  apply_setPartFlag<T>::Apply(const Id id, const std::vector<var>& vb, FEModel* femodel) {
+            void  apply_setPartFlag<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
 				std::string partflag;
-                vb[0].get(partflag, 0);
+                vb[0]->get(partflag, 0);
                 if (partflag == "true")
 					femodel->get<T>(id)->setPart(true);
 			}
 
 			template<typename T>
-            void apply_setCoord<T>::Apply(const Id id, const std::vector<var>& vb, FEModel* femodel) {
+            void apply_setCoord<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
 				// get id of current object to manipulate
                 std::vector<double> coord;
-                vb[0].get(coord);
+                vb[0]->get(coord);
 				femodel->get<T>(id)->setCoord(coord[0], coord[1], coord[2]);
 			}
 
 
 
 			template<typename T>
-            void apply_setElemDef<T>::Apply(const Id id, const std::vector<var>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+            void apply_setElemDef<T>::Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
                 std::vector<Id> elemVendor;
-                vb[0].get(elemVendor);
+                vb[0]->get(elemVendor);
 				//determine type of element for number of unique nid
 				int n = uniqueValue<Id>(elemVendor);
 				std::vector<Id> elemdef; //nid piper for eleme def
@@ -314,20 +320,20 @@ namespace piper {
 
 
 			template<typename T>
-            void apply_setOrigin<T>::Apply(const Id id, const std::vector<var>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+            void apply_setOrigin<T>::Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::string type;
-                vb[1].get(type,0);
+                vb[1]->get(type,0);
                 // get idf for origin
 				if (type == "nodeid") {
                     Id idfe;
-                    vb[0].get(idfe, 0);
+                    vb[0]->get(idfe, 0);
                     Node* cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
 					if (cur!=nullptr)
 						femodel->get<T>(id)->setOrigin(cur->getId());
 				}
 				else if (type == "coord") {
                     std::vector<double> coord;
-                    vb[0].get(coord);
+                    vb[0]->get(coord);
 					//add node for origin
 					std::ostringstream oss;
 					oss << "NodeCreateforOrg_frame_" << id;
@@ -352,20 +358,20 @@ namespace piper {
 			}
 
 			template<typename T>
-            void apply_setFirstAxis<T>::Apply(const Id id, const std::vector<var>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+            void apply_setFirstAxis<T>::Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::string type;
-                vb[1].get(type, 0);
+                vb[1]->get(type, 0);
                 // get idf for FirstAxis
 				if (type == "nodeid") {
                     Id idfe;
-                    vb[0].get(idfe, 0);
+                    vb[0]->get(idfe, 0);
                     Node* cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
 					if (cur != nullptr)
 						femodel->get<T>(id)->setFirstDirection(cur->getId());
 				}
 				else if (type == "coord") {
                     std::vector<double> coord;
-                    vb[0].get(coord);
+                    vb[0]->get(coord);
 					//add node for FirstAxis
 					std::ostringstream oss;
 					oss << "NodeCreateforFirstA_frame_" << id;
@@ -376,7 +382,7 @@ namespace piper {
 				}
 				else if (type == "vector") {
                     std::vector<double> vect;
-                    vb[0].get(vect);
+                    vb[0]->get(vect);
 					if (!femodel->get<T>(id)->hasOrigin()) {
 						//choose a node as origin
 						femodel->get<T>(id)->setOrigin(femodel->getNodes().getMaxId());
@@ -401,19 +407,19 @@ namespace piper {
 			}
 
 			template<typename T>
-            void apply_setPlane<T>::Apply(const Id id, const std::vector<var>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+            void apply_setPlane<T>::Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
                 std::string type;
-                vb[1].get(type, 0); 
+                vb[1]->get(type, 0); 
 				if (type == "nodeid") {
                     Id idfe;
-                    vb[0].get(idfe, 0);
+                    vb[0]->get(idfe, 0);
                     Node* cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
 					if (cur != nullptr)
 						femodel->get<T>(id)->setSecondDirection(cur->getId());
 				}
 				else if (type == "coord") {
                     std::vector<double> coord;
-                    vb[0].get(coord);
+                    vb[0]->get(coord);
 					// create id for plane node to be created
 					//add node for plane
 					std::ostringstream oss;
@@ -425,7 +431,7 @@ namespace piper {
 				}
 				else if (type == "vector") {
                     std::vector<double> vect;
-                    vb[0].get(vect);
+                    vb[0]->get(vect);
 					if (!femodel->get<T>(id)->hasOrigin()) {
 						//choose a node as origin
 						femodel->get<T>(id)->setOrigin(femodel->getNodes().getMaxId());
@@ -449,9 +455,9 @@ namespace piper {
 			}
 
 			template<typename T>
-            void apply_setFirstDirection<T>::Apply(const Id id, const std::vector<var>& vb, FEModel* femodel) {
+            void apply_setFirstDirection<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
                 std::string strdirection;
-                vb[0].get(strdirection, 0);
+                vb[0]->get(strdirection, 0);
 				std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
 				AxisName direction;
 				if (strdirection == "x")
@@ -465,9 +471,9 @@ namespace piper {
 
 
 			template<typename T>
-            void apply_setSecondDirection<T>::Apply(const Id id, const std::vector<var>& vb, FEModel* femodel) {
+            void apply_setSecondDirection<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
 				std::string strdirection;
-                vb[0].get(strdirection, 0); 
+                vb[0]->get(strdirection, 0); 
                 std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
 				AxisName direction;
 				if (strdirection == "x")
@@ -481,9 +487,9 @@ namespace piper {
 
 
 			template<typename T, typename Tadd>
-            void apply_addInGroup<T, Tadd>::Apply(const Id id, const std::vector<var>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+            void apply_addInGroup<T, Tadd>::Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::vector<IdKey> addvendorid;
-                vb[0].convertIdKey(addvendorid);
+                vb[0]->convertIdKey(addvendorid);
 				VId vidpiper;
 				for (std::vector<IdKey>::const_iterator iti = addvendorid.begin(); iti != addvendorid.end(); ++iti) {
                     Tadd * cur = searchId<Tadd>(femodel, kwsource, *iti);
@@ -516,11 +522,11 @@ namespace piper {
 			//}
 
 			template<typename T>
-            void apply_setValue<T>::Apply(const Id id, const std::vector<var>& vb, FEModel* femodel) {
+            void apply_setValue<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
                 std::string paramname;
-                vb[1].get(paramname, 0);
+                vb[1]->get(paramname, 0);
                 std::vector<double> value;
-                vb[0].get(value);
+                vb[0]->get(value);
 				femodel->setParametersValue(id, paramname, value);
 			}
 

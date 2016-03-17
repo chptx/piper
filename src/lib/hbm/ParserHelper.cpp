@@ -128,16 +128,16 @@ namespace piper {
                 delete myinterface;
             }
 
-            var::var(const var &other) {
-                myinterface = other.myinterface->clone();
-            }
+            //var::var(const var &other) {
+            //    myinterface = other.myinterface->clone();
+            //}
 
-            var& var::operator= (const var &other) {
-                if (&other == this)
-                    return *this;
-                myinterface = other.myinterface->clone();
-                return *this;
-            }
+            //var& var::operator= (const var &other) {
+            //    if (&other == this)
+            //        return *this;
+            //    myinterface = other.myinterface->clone();
+            //    return *this;
+            //}
 
             size_t var::size() const {
                 return myinterface->size();
@@ -154,25 +154,31 @@ namespace piper {
             }
 
             vectorVar::vectorVar(ParseParam const& parseparam) : m_param(parseparam), m_type(m_param.m_type) {
-                var newvar(parseparam.m_type);
-                newvar.reserve(parseparam.m_repeat);
+                var* newvar = new var(parseparam.m_type);
+                newvar->reserve(parseparam.m_repeat);
                 m_var.push_back(newvar);
             }
 
             vectorVar::vectorVar(Type& type) : m_type(type){
-                var newvar(type);
+                var* newvar = new var(type);
                 m_var.push_back(newvar);
             }
 
             vectorVar::vectorVar() {};
+
+            vectorVar::~vectorVar() {
+                for (auto cur : m_var)
+                    delete cur;
+                m_var.clear();
+            }
 
             void vectorVar::initVar(ParseParam const& parseparam) {
                 if (m_var.size() == 0) {
                     m_param = parseparam;
                     m_type = m_param.m_type;
                 }
-                var newvar(parseparam.m_type);
-                newvar.reserve(parseparam.m_repeat);
+                var* newvar  = new var(parseparam.m_type);
+                newvar->reserve(parseparam.m_repeat);
                 m_var.push_back(newvar);
             }
 
@@ -180,7 +186,7 @@ namespace piper {
                 if (m_var.size() == 0) {
                     m_type = type;
                 }
-                var newvar(type);
+                var* newvar=new var(type);
                 m_var.push_back(newvar);
             }
 
@@ -189,11 +195,11 @@ namespace piper {
                 case Type::UIpos: {
                     unsigned int val = stringToUnsignedInt(str);
                     if (val > 0)
-                        m_var.back().pushValue(stringToUnsignedInt(str));
+                        m_var.back()->pushValue(stringToUnsignedInt(str));
                     break;
                 }
                 case Type::UI: {
-                    m_var.back().pushValue(stringToUnsignedInt(str));
+                    m_var.back()->pushValue(stringToUnsignedInt(str));
                     break;
                 }
                 case Type::F: {
@@ -201,18 +207,20 @@ namespace piper {
                     std::stringstream os;
                     os << str;
                     os >> value;
-                    m_var.back().pushValue(value);
+                    m_var.back()->pushValue(value);
                     break;
                 }
                 case Type::C: {
                     std::string strstr(str);
-                    m_var.back().pushValue(strstr);
+                    m_var.back()->pushValue(strstr);
                     break;
                 }
                 }
 
             }
             void vectorVar::clearVar() {
+                for (auto cur : m_var)
+                    delete cur;
                 m_var.clear();
             }
 
@@ -220,20 +228,16 @@ namespace piper {
                 return m_var.size();
             }
 
-            var const& vectorVar::getLast() const {
+            var const* vectorVar::getLast() const {
                 return m_var.back();
             }
 
-            var const& vectorVar::get(size_t const& n) const {
+            var* vectorVar::get(size_t const& n) const {
                 return m_var[n];
             }
 
             ParseParam const& vectorVar::getParseParam() const {
                 return m_param;
-            }
-
-            void vectorVar::setValue(var const& value) {
-                m_var.push_back(value);
             }
 
             vectorVar::iterator vectorVar::begin() { return m_var.begin(); }

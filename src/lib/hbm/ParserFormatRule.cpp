@@ -625,9 +625,9 @@ namespace piper {
                     // check result of parsing in terms of size
                     for (auto it = m_paramparse.begin(); it != m_paramparse.end(); ++it) {
                         //get size of variable
-                        if (p->localvar.getVar(it->first)->getLast().size() != 0) {
+                        if (p->localvar.getVar(it->first)->getLast()->size() != 0) {
                             std::stringstream str;
-                            str << "Variable: " << it->first << ": exptected size (" << m_paramparse[it->first].m_repeat << ") is not respected - current size(" << p->localvar.getVar(it->first)->getLast().size() << ")" << std::endl;
+                            str << "Variable: " << it->first << ": exptected size (" << m_paramparse[it->first].m_repeat << ") is not respected - current size(" << p->localvar.getVar(it->first)->getLast()->size() << ")" << std::endl;
                             throw std::runtime_error(str.str().c_str());
                             return;
                         }

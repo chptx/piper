@@ -166,8 +166,9 @@ namespace piper {
                 explicit var(Type const& type);
                 ~var();
                 // prevent copy
-                var(const var &other);
-                var& operator= (const var &other);
+                var(const var &other) = delete;
+                var& operator= (const var &other) = delete;
+                //
                 template<typename T> 
                 void get(T& var, const int& n) const;
                 template<typename T>
@@ -188,6 +189,8 @@ namespace piper {
                 template<typename T> explicit vectorVar(Type const& type, std::vector<T> const& value);
                 vectorVar(ParseParam const& parseparam);
                 vectorVar(Type& type);
+                ~vectorVar();
+
                 //  prevent copy
                 vectorVar(const vectorVar &other) = delete;
                 vectorVar& operator= (const vectorVar &other) = delete;
@@ -197,15 +200,16 @@ namespace piper {
                 void pushValue(std::string const& varname, const char *str);
                 void clearVar();
                 size_t size() const;
-                var const& getLast() const;
-                var const& get(size_t const& n) const;
+                var const* getLast() const;
+                var* get(size_t const& n) const;
                 ParseParam const& getParseParam() const;
                 template<typename T>
                 void setValue(T const& value);
-                void setValue(var const& value);
+                template<typename T>
+                void setValue(Type type, std::vector<T> const& value);
 
-                typedef std::vector<var>::iterator iterator;
-                typedef std::vector<var>::const_iterator const_iterator;
+                typedef std::vector<var*>::iterator iterator;
+                typedef std::vector<var*>::const_iterator const_iterator;
 
                 iterator begin();
                 const_iterator begin() const;
@@ -216,7 +220,7 @@ namespace piper {
             private:
                 Type m_type;
                 ParseParam m_param;
-                std::vector<var> m_var;
+                std::vector<var*> m_var;
 
             };
 
@@ -300,59 +304,59 @@ namespace piper {
 
 			template<typename T>
 			struct apply_setName {
-                static void  Apply(const Id id, const std::vector<var>& vb, FEModel* femodel);
+                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct apply_setType {
-                static void  Apply(const Id id, const std::vector<var>& vb, FEModel* femodel);
+                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct apply_setPartFlag {
-                static void  Apply(const Id id, const std::vector<var>& vb, FEModel* femodel);
+                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct apply_setCoord {
-                static void  Apply(const Id id, const std::vector<var>& vb, FEModel* femodel);
+                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct apply_setElemDef {
-                static void Apply(const Id id, const std::vector<var>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T, typename Tadd>
 			struct  apply_addInGroup {
-                static void Apply(const Id id, const std::vector<var>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 
 			template<typename T>
 			struct  apply_setOrigin {
-                static void Apply(const Id id, const std::vector<var>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 
 			template<typename T>
 			struct  apply_setFirstAxis {
-                static void Apply(const Id id, const std::vector<var>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_setPlane {
-                static void Apply(const Id id, const std::vector<var>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_setFirstDirection {
-                static void Apply(const Id id, const std::vector<var>& vb, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_setSecondDirection {
-                static void Apply(const Id id, const std::vector<var>& vb, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
 			};
 
 			//template<typename T>
@@ -363,7 +367,7 @@ namespace piper {
 
 			template<typename T>
 			struct  apply_setValue {
-                static void Apply(const Id id, const std::vector<var>& vb, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
 			};
 
             void keywordParseXml(tinyxml2::XMLElement* element, std::vector<std::string>& vkey, std::vector<std::vector<IdKey>>& vidkey);

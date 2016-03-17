@@ -704,7 +704,7 @@ namespace piper {
                             //
                             ParseParam const& pp = methodcontext.getInput(localvar,0)->getParseParam();
                             string paramname;
-                            methodcontext.getInput(localvar, 1)->getLast().get(paramname, 0);
+                            methodcontext.getInput(localvar, 1)->getLast()->get(paramname, 0);
                             std::transform(paramname.begin(), paramname.end(), paramname.begin(), ::tolower);
                             int count = 0;
                             for (itbool = updatecontext.isupdateline.begin(); itbool != updatecontext.isupdateline.end(); ++itbool) {
