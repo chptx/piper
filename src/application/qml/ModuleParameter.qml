@@ -12,7 +12,7 @@ Dialog {
 
     function initParameterValue() {
         param_PhysPosiInter_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
-        param_PhysPosiInter_autoStopVelocity.value = moduleParameter.PhysPosi_autoStopVelocity;
+        param_PhysPosiInter_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
         param_PhysPosi_boneCollision.checked = moduleParameter.PhysPosi_boneCollision;
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
@@ -35,7 +35,7 @@ Dialog {
             GridLayout {
                 columns: 2
                 Label {
-                    text: "maximum number of iterations: "
+                    text: "max iterations: "
                 }
                 SpinBox {
                     id: param_PhysPosiInter_autoStopNbIterationMax
@@ -46,16 +46,16 @@ Dialog {
                     onValueChanged: { moduleParameter.PhysPosi_autoStopNbIterationMax=value; }
                 }
                 Label {
-                    text: "velocity: "
+                    text: "velocity (m/s): "
                 }
-                SpinBox {
+                TextField {
                     id: param_PhysPosiInter_autoStopVelocity
-                    minimumValue: 0
-                    maximumValue: 1
-                    decimals: 14
-                    stepSize: 1e-14
-                    suffix: "m/s"
-                    onValueChanged: { moduleParameter.PhysPosi_autoStopVelocity=value; }
+                    readOnly: false
+                    validator: DoubleValidator {bottom: 0; top:1; notation:DoubleValidator.ScientificNotation}
+                    onTextChanged: {
+                        if (acceptableInput)
+                            moduleParameter.PhysPosi_autoStopVelocity=parseFloat(text);
+                    }
                 }
                 Label {
                     text: "bone collision: "
