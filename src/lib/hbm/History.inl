@@ -97,8 +97,9 @@ namespace piper {
                 Nodes* nd = m_maphistory[*it];
                 m_maphistory.erase(*it);
                 m_maphistory[stringID] = nd;
-
                 *it = stringID;
+                setActive(stringID);
+
             }
         }
 
