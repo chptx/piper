@@ -2,6 +2,8 @@
 #include <QString>
 #include <QUrl>
 
+#include "hbm/FEModel.h"
+
 namespace piper {
 namespace kriging {
 /** @brief Kriging module.
@@ -17,11 +19,14 @@ public:
     Kriging();
 
     QString info() const;
-    
-    Q_INVOKABLE void doKriging();
+    void setResultinHistory(std::string const& name);
+
+    Q_INVOKABLE bool doKriging();
     Q_INVOKABLE void loadCtrlPtSrc(QUrl filename);
     Q_INVOKABLE void loadCtrlPtDest(QUrl filename);
     Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
+    Q_INVOKABLE void setResultinHistory(QString const& name);
+
 
 public slots:
     void kriging();
@@ -33,6 +38,7 @@ signals:
 
 private:
     QString m_info;
+    piper::hbm::Nodes m_nodes;
 
 };
 

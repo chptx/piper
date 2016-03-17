@@ -53,6 +53,9 @@ set(HEADER_FILES
 	vtkSelectionTools.h
 	BaseMetadata.h
     GenericMetadata.h
+    History.h
+    History.inl
+
 )
 
 set(SOURCE_FILES

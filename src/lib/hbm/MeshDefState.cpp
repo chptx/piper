@@ -15,7 +15,7 @@ namespace piper {
 
 
 		VId MeshDefNID::getListNid(const FEModel* mesh) {
-			return mesh->m_nodes.listId();
+            return mesh->getNodes().listId();
 		}
 
 		//void MeshDefNID::printNodes(const FEModel* mesh) const {
@@ -26,7 +26,7 @@ namespace piper {
 
 		void MeshDefNID::setNode(FEModel* mesh, vector<Node*>& vnode) {
 			for (vector<Node*>::iterator it=vnode.begin(); it!=vnode.end(); ++it) {
-				mesh->m_nodes.setEntity( (*it));
+                mesh->getNodes().setEntity((*it));
 			}
 		}
 
@@ -34,7 +34,7 @@ namespace piper {
 			FEModelVTK *vtkRep = mesh->getFEModelVTK();
 			vtkIntArray *nid = vtkIntArray::SafeDownCast(vtkRep->getVTKMesh()->GetPointData()->GetArray("nid"));
 			for (vector<Id>::const_iterator it=vnid.begin(); it!=vnid.end(); ++it) {
-				mesh->m_nodes.delEntity( *it);
+                mesh->getNodes().delEntity(*it);
 				// points in the vtkRep are always arranged by MeshDefINDEX - so we need to use the nid array to map to the correct point - is that right Erwan?
 				vtkRep->getVTKMesh()->GetPoints()->GetData()->RemoveTuple(nid->GetValue(*it));
 				// should we also delete the entry from nid array?
@@ -44,6 +44,15 @@ namespace piper {
 		void MeshDefNID::updateMeshDef(FEModel* mesh) {
 
 		}
+
+        bool MeshDefNID::resetActiveTo(FEModel* mesh, std::string const& stringID) {
+            return mesh->m_nodes.resetHistoryTo(stringID);
+        }
+
+        bool MeshDefNID::setActive(FEModel* mesh, std::string const& stringID) {
+            return mesh->m_nodes.setActive(stringID);
+        }
+
 
 		VId MeshDefINDEX::getListNid(const FEModel* mesh) {
 			VId vnid;
@@ -65,15 +74,15 @@ namespace piper {
 
 		void MeshDefINDEX::setNode(FEModel* mesh, vector<Node*>& vnode) {
 			vector< Id> vnid;
-            int count=mesh->m_nodes.size()>0?1:0;
-			Id maxnid=mesh->m_nodes.getMaxId();
+            int count = mesh->getNodes().size()>0 ? 1 : 0;
+            Id maxnid = mesh->getNodes().getMaxId();
             Id oldId=0;
 			for (vector<Node*>::iterator it=vnode.begin(); it!=vnode.end(); ++it) {
                 oldId=(*it)->getId();
 				(*it)->setId( maxnid+count);
 				//Node n( maxnid+count);
 				//n.setCoord( it->get());
-				mesh->m_nodes.setEntity( (*it));
+                mesh->getNodes().setEntity((*it));
 				mesh->m_map_restorenid.insert( pair< Id, Id>( maxnid+count, oldId ));
 				count++;
 			}
@@ -82,7 +91,7 @@ namespace piper {
 		void MeshDefINDEX::delNode(FEModel* mesh, const vector<Id>& vnid) {
 			FEModelVTK *vtkRep = mesh->getFEModelVTK();
 			for (vector<Id>::const_iterator it=vnid.begin(); it!=vnid.end(); ++it) {
-				mesh->m_nodes.delEntity( *it);
+                mesh->getNodes().delEntity(*it);
 				mesh->m_map_restorenid.erase( *it);
 				vtkRep->getVTKMesh()->GetPoints()->GetData()->RemoveTuple(*it); // remove the point also from the vtk_representation
 			}
@@ -94,6 +103,26 @@ namespace piper {
 			mesh->setMeshDef_INDEX();
 		}
 
+        bool MeshDefINDEX::resetActiveTo(FEModel* mesh, std::string const& stringID) {
+            if (mesh->m_nodes.resetHistoryTo(stringID)) {
+                for (auto it = mesh->m_map_restorenid.begin(); it != mesh->m_map_restorenid.end(); it++) {
+                    mesh->m_nodes.getActive()->getEntity(it->second)->setId(it->first);
+                }
+                return true;
+            }
+            else return false;
+        }
 
+        bool MeshDefINDEX::setActive(FEModel* mesh, std::string const& stringID) {
+            Nodes* oldactive = mesh->m_nodes.getActive();
+            if (mesh->m_nodes.setActive(stringID)) {
+                for (auto it = mesh->m_map_restorenid.begin(); it != mesh->m_map_restorenid.end(); it++) {
+                    mesh->m_nodes.getActive()->getEntity(it->second)->setId(it->first);
+                    oldactive->getEntity(it->first)->setId(it->second);
+                }
+                return true;
+            }
+            else return false;
+        }
 	}
 }

@@ -146,7 +146,7 @@ namespace piper {
 
 		void FEModelVTK::setPoints(FEModel& femodel)
 		{
-			femodel.setMeshDef_INDEX();
+			bool spy = femodel.setMeshDef_INDEX();
 
 			vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
 
@@ -161,11 +161,12 @@ namespace piper {
 				points->SetPoint(i, coord);
 			}
 
-			femodel.setMeshDef_NID();
+            if (spy)
+                femodel.setMeshDef_NID();
 		}
 
         void FEModelVTK::setMesh(FEModel& femodel, bool resetNodes) {
-            femodel.setMeshDef_INDEX();
+            bool spy = femodel.setMeshDef_INDEX();
             std::vector< Id> vid = femodel.getListNid();
 
 			if (resetNodes)
@@ -247,7 +248,8 @@ namespace piper {
             }
             eid->Delete();
 
-            femodel.setMeshDef_NID();
+            if (spy)
+                femodel.setMeshDef_NID();
         }
 
 

@@ -9,7 +9,7 @@ namespace piper {
 // Used to measure duration between a START and a DONE
 static QTime timing;
 
-QTextStream& DEBUG(QTextStream& out)
+QTextStream& DEBUGMSG(QTextStream& out)
 {
         return out << "<font face=\"monospace\" color=\"purple\">[DEBUG]&nbsp;&nbsp;</font> ";
 }

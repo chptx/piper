@@ -487,6 +487,38 @@ ApplicationWindow {
         }
 
         Menu {
+            id: menuHistory
+            enabled: !context.isBusy
+            title: qsTr("Model History")
+            Instantiator {
+                id: instHistory
+                model: context.historylist
+                delegate: MenuItem {
+                    text: modelData
+//                    enabled: {
+//                        console.log("i am here")
+//                        if (modelData===context.currentModel) {
+//                            enabled=true}
+//                        else {
+//                            enabled=false}
+//                    }
+                    onTriggered: {
+                        context.setCurrentModel(modelData)
+                    }
+                }
+                onObjectAdded: menuHistory.insertItem(index, object)
+                onObjectRemoved: menuHistory.removeItem(object)
+            }
+            style: MenuStyle { //ttrying to make bold the current model
+                itemDelegate {
+                    label: Label {
+                        font.bold: styleData.text==context.currentModel ? true : false
+                        text: styleData.text
+                    }
+                }
+            }
+        }
+        Menu {
             enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
@@ -711,6 +743,11 @@ ApplicationWindow {
             Label {
                 id:projectStatus
                 text: context.projectFile
+            }
+            Label { text: "Current Model:" }
+            Label {
+                id:modelStatus
+                text: context.currentModel
             }
         }
     }
