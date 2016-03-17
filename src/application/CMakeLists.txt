@@ -91,6 +91,7 @@ set(QML_FILES
 	module/iitd/ReposTab.qml
 	module/iitd/PersonalizeTab.qml
 module/iitd/LandmarksTab.qml
+    qml/ModelValidationDialog.qml
 )
 
 set(SOFA_SCENES
