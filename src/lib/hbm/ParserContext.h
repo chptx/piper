@@ -168,7 +168,7 @@ namespace piper {
                 /// current parser status: current string to be parsed
                 std::string strconditiontest;
                 /// current parser status: container of local variables
-                vectorVar localvar;
+                localVar localvar;
                 /// current parser status: curent object ype
                 std::string curobjtype;
                 /// update context

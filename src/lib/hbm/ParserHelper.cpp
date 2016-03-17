@@ -24,6 +24,8 @@ namespace piper {
             template< >
             map<string, TermParserFormatRule*> Factory<TermParserFormatRule>::m_map = map<string, TermParserFormatRule*>();
 
+
+
             ParseParam::ParseParam()
                 : m_type(Type::UNDEF)
                 , m_offset(0)
@@ -34,14 +36,14 @@ namespace piper {
                 , m_default("")
                 , hasDefault(true) {}
 
-            ParseParam::ParseParam(Type& type,
-                int& offset,
-                int& length,
-                std::string& sep,
-                unsigned int& repeat,
-                unsigned int& offrepeat,
-                std::string& defaultstr,
-                bool& hasDefault)
+            ParseParam::ParseParam(Type type,
+                int offset,
+                int length,
+                std::string const& sep,
+                unsigned int repeat,
+                unsigned int offrepeat,
+                std::string const& defaultstr,
+                bool hasDefault)
                 : m_type(type)
                 , m_offset(offset)
                 , m_length(length)
@@ -51,80 +53,225 @@ namespace piper {
                 , m_default(defaultstr)
                 , hasDefault(hasDefault) {}
 
-
-            void catchValues(std::string& ss, varCont& var, paramParseCont const& paramparse, catchParamCont const& catchparam) {
-                int lengthprevious = 0;
-                char* ret = new char[1];
-                for (auto it = catchparam.begin(); it != catchparam.end(); ++it) {
-                    Type curtype = var[it->varname]->getType();
-                    int start = it->start;
-                    int length = it->length;
-                    if (length > 0) { // fixed format
-                        int lengthchar = std::min((int)ss.length() - start, length);
-                        if (lengthchar > 0) {
-                            if (lengthprevious != lengthchar) {
-                                delete[] ret;
-                                ret = new char[lengthchar + 1];
-                                lengthprevious = lengthchar;
-                            }
-                            strncpy(ret, &ss[start], lengthchar);
-                            ret[lengthchar] = '\0';
-                            if (!(curtype == Type::C)) {
-                                if (!(curtype == Type::F)) {
-                                    unsigned int val = stringToUnsignedInt(ret);
-                                    if (curtype == Type::UIpos && val>0)
-                                        var[it->varname]->setValue<unsigned int>(val);
-                                    else if (curtype == Type::UI)
-                                        var[it->varname]->setValue<unsigned int>(val);
-                                }
-                                else {
-                                    // 
-                                    //var[it->varname]->setValue<double>(std::strtod(ret, nullptr));
-                                    std::stringstream os;
-                                    os << ret;
-                                    operator>>(os, (Var<double>*)var[it->varname]);
-                                    //var[it->varname]->setValue<double>(std::strtod(ret, nullptr));
-                                }
-                            }
-                            else {
-                                std::stringstream os(ss.substr(start, length));
-                                operator>>(os, (Var<std::string>*)var[it->varname]);
-                            }
-                        }
-                    }
-                    else { //separator Format
-                        std::vector<std::string> tokens;
-                        std::string sepcur = paramparse.at(it->varname).m_sep;
-                        if (sepcur == " ") {
-                            replace(ss.begin(), ss.end(), '\t', ' ');
-                            boost::split(tokens, ss, boost::is_any_of(sepcur), boost::token_compress_on);
-                        }
-                        else
-                            boost::split(tokens, ss, boost::is_any_of(sepcur));
-                        //catch  just after the offset sperator
-                        if (start < tokens.size()) {
-                            if (curtype == Type::C) {
-                                var[it->varname]->setValue<std::string>(tokens[start]);
-                            }
-                            else {
-                                if (curtype == Type::F) {
-                                    std::stringstream os(tokens[start]);
-                                    operator>>(os, (Var<double>*)var[it->varname]);
-                                }
-                                else {
-                                    var[it->varname]->setValue<unsigned int>(stringToUnsignedInt(tokens[start].c_str()));
-                                    if (curtype == Type::UIpos && var[it->varname]->get<unsigned int>().back() == 0)
-                                        var[it->varname]->get<unsigned int>().pop_back();
-                                }
-                            }
-                        }
-                    }
+            var::var(Type const& type, unsigned int const& value) {
+                switch (type) {
+                case Type::UIpos: {
+                    myinterface = new VarBase<unsigned int>();
+                    myinterface->setValue<unsigned int>(value);
+                    break;
                 }
-                delete[] ret;
+                case Type::UI: {
+                    myinterface = new VarBase<unsigned int>();
+                    myinterface->setValue<unsigned int>(value);
+                    break;
+                }
+                }
             }
 
-            
-            int stringToUnsignedInt(const char *str) {
+            var::var(Type const& type, double const& value) {
+                myinterface = new VarBase<double>();
+                myinterface->setValue<double>(value);
+            }
+
+            var::var(Type const& type, std::string const& value) {
+                myinterface = new VarBase<std::string>();
+                myinterface->setValue<std::string>(value);
+            }
+
+            var::var(Type const& type, std::vector<unsigned int> const& value) {
+                switch (type) {
+                case Type::UIpos: {
+                    myinterface = new VarBase<unsigned int>();
+                    myinterface->setValue<unsigned int>(value);
+                    break;
+                }
+                case Type::UI: {
+                    myinterface = new VarBase<unsigned int>();
+                    myinterface->setValue<unsigned int>(value);
+                    break;
+                }
+                }
+            }
+
+            var::var(Type const& type, std::vector<double> const& value) {
+                myinterface = new VarBase<double>();
+                myinterface->setValue<double>(value);
+            }
+
+            var::var(Type const& type, std::vector<std::string> const& value) {
+                myinterface = new VarBase<std::string>();
+                myinterface->setValue<std::string>(value);
+            }
+
+            var::var(Type const& type) {
+                switch (type) {
+                case Type::UIpos: {
+                    myinterface = new VarBase<unsigned int>();
+                    break;
+                }
+                case Type::UI: {
+                    myinterface = new VarBase<unsigned int>();
+                    break;
+                }
+                case Type::F: {
+                    myinterface = new VarBase<double>();
+                    break;
+                }
+                case Type::C: {
+                    myinterface = new VarBase<std::string>();
+                    break;
+                }
+                }
+            }
+
+            var::~var() {
+                delete myinterface;
+            }
+
+            var::var(const var &other) {
+                myinterface = other.myinterface->clone();
+            }
+
+            var& var::operator= (const var &other) {
+                if (&other == this)
+                    return *this;
+                myinterface = other.myinterface->clone();
+                return *this;
+            }
+
+            size_t var::size() const {
+                return myinterface->size();
+            }
+
+
+
+            void var::convertIdKey(std::vector<IdKey>& idv) const {
+                myinterface->convertIdKey(idv);
+            }
+
+            void var::reserve(size_t const& n) {
+                myinterface->reserve(n);
+            }
+
+            vectorVar::vectorVar() {};
+
+
+
+            void vectorVar::initVar(ParseParam const& parseparam) {
+                if (m_var.size() == 0) {
+                    m_param = parseparam;
+                    m_type = m_param.m_type;
+                }
+                var newvar(parseparam.m_type);
+                newvar.reserve(parseparam.m_repeat);
+                m_var.push_back(newvar);
+            }
+
+            void vectorVar::initVar(Type& type) {
+                if (m_var.size() == 0) {
+                    m_type = type;
+                }
+                var newvar(type);
+                m_var.push_back(newvar);
+            }
+
+            void vectorVar::pushValue(std::string const& varname, const char *str) {
+                switch (m_param.m_type) {
+                case Type::UIpos: {
+                    unsigned int val = stringToUnsignedInt(str);
+                    if (val > 0)
+                        m_var.back().pushValue(stringToUnsignedInt(str));
+                    break;
+                }
+                case Type::UI: {
+                    m_var.back().pushValue(stringToUnsignedInt(str));
+                    break;
+                }
+                case Type::F: {
+                    double value;
+                    std::stringstream os;
+                    os << str;
+                    os >> value;
+                    m_var.back().pushValue(value);
+                    break;
+                }
+                case Type::C: {
+                    std::string strstr(str);
+                    m_var.back().pushValue(strstr);
+                    break;
+                }
+                }
+
+            }
+            void vectorVar::clearVar() {
+                m_var.clear();
+            }
+
+            size_t vectorVar::size() const {
+                return m_var.size();
+            }
+
+            var const& vectorVar::getLast() const {
+                return m_var.back();
+            }
+
+            var const& vectorVar::get(size_t const& n) const {
+                return m_var[n];
+            }
+
+            ParseParam const& vectorVar::getParseParam() const {
+                return m_param;
+            }
+
+            void vectorVar::setValue(var const& value) {
+                m_var.push_back(value);
+            }
+
+            vectorVar::iterator vectorVar::begin() { return m_var.begin(); }
+            vectorVar::const_iterator vectorVar::begin() const { return m_var.begin(); }
+            vectorVar::iterator vectorVar::end() { return m_var.end(); }
+            vectorVar::const_iterator vectorVar::end() const { return m_var.end(); }
+
+
+            localVar::localVar() {}
+
+
+            localVar::~localVar() {
+                clear();
+            }
+
+
+            void localVar::clearVar(const string& varname) {
+                varCont::iterator it = map_var.find(varname);
+                if (it != map_var.end()) {
+                    it->second.clearVar();
+                }
+            }
+
+            void localVar::clear() {
+                map_var.clear();
+            }
+
+
+            void localVar::initVar(const std::string& varname, ParseParam const& parseparam) {
+                map_var[varname].initVar(parseparam);
+            }
+
+            void localVar::initVar(const std::string& varname, Type type) {
+                map_var[varname].initVar(type);
+            }
+
+            void localVar::pushValue(std::string const& varname, const char *str) {
+                map_var[varname].pushValue(varname, str);
+            }
+
+
+            vectorVar const& localVar::getVar(std::string const& varname) const {
+                return map_var.at(varname);
+            }
+
+
+            unsigned int stringToUnsignedInt(const char *str) {
                 int c = 0, sign = 0, x = 0;
                 const char *p = str;
 
@@ -145,83 +292,62 @@ namespace piper {
 
 
 
-			vectorVar::~vectorVar() {
-				clear();
-			}
-
-			vectorVar::vectorVar(const vectorVar &other) {
-				map_var=other.map_var;
-				for (varCont::const_iterator it = other.map_var.begin(); it != other.map_var.end(); ++it) {
-					map_var[it->first] = deepCopyVptr(it->second);
-				}
-			}
-
-			vectorVar& vectorVar::operator= (const vectorVar &other) {
-				if (this != &other) {
-					map_var=other.map_var;
-					for (varCont::const_iterator it = other.map_var.begin(); it != other.map_var.end(); ++it) {
-						map_var[it->first] = deepCopyVptr(it->second);
-					}
-				}
-				return *this;
-			}
-
-			vector<VarBase*>const& vectorVar::getVar( const string& varname) const{
-				if (map_var.find( varname) != map_var.end()) 
-					return map_var.at(varname);
-				else {
-					stringstream str;
-                    str << "using undefined variable: " << varname<< endl;
-					throw std::runtime_error(str.str().c_str());
-				}
-			}
 
 
-			void vectorVar::setVar( const string& varname, VarBase* value) {
-				map_var[varname].push_back( value);				
-			}
-
-			void vectorVar::delVar( const string& varname) {
-				varCont::iterator it = map_var.find(varname);
-				if (it != map_var.end()) {
-					map_var.erase( it);
-				}				
-			}
-
-
-			bool vectorVar::varExist( const string& key) const {
-				if (map_var.find( key) == map_var.end()) 
-					return false;
-				else
-					return true;
-			}
-
-			void vectorVar::clear() {
-                for (varCont::iterator it = map_var.begin(); it != map_var.end(); ++it) {
-                    for (auto itt = it->second.begin(); itt != it->second.end(); ++itt)
-                        delete *itt;
-                    it->second.clear();
+            void localVar::catchValues(std::string& ss, paramParseCont const& paramparse, catchParamCont const& catchparam) {
+                // declare new variable in localvar
+                for (auto it = paramparse.begin(); it != paramparse.end(); ++it)
+                    this->initVar(it->first,it->second);
+                int lengthprevious = 0;
+                char* ret = new char[1];
+                bool checkdefault;
+                for (auto it = catchparam.begin(); it != catchparam.end(); ++it) {
+                    checkdefault = false;
+                    int start = it->start;
+                    int length = it->length;
+                    if (length > 0) { // fixed format
+                        int lengthchar = std::min((int)ss.length() - start, length);
+                        if (lengthchar > 0) {
+                            if (lengthprevious != lengthchar) {
+                                delete[] ret;
+                                ret = new char[lengthchar + 1];
+                                lengthprevious = lengthchar;
+                            }
+                            strncpy(ret, &ss[start], lengthchar);
+                            ret[lengthchar] = '\0';
+                            this->pushValue(it->varname, ret);
+                        }
+                        else
+                            checkdefault = true;
+                    }
+                    else { //separator Format
+                        std::vector<std::string> tokens;
+                        std::string sepcur = paramparse.at(it->varname).m_sep;
+                        if (sepcur == " ") {
+                            replace(ss.begin(), ss.end(), '\t', ' ');
+                            boost::split(tokens, ss, boost::is_any_of(sepcur), boost::token_compress_on);
+                        }
+                        else
+                            boost::split(tokens, ss, boost::is_any_of(sepcur));
+                        //catch  just after the offset sperator
+                        if (start < tokens.size())
+                            if (tokens[start].size()>0)
+                                this->pushValue(it->varname, tokens[start].c_str());
+                            else
+                                checkdefault = true;
+                        else
+                            checkdefault = true;
+                    }
+                    if (checkdefault && paramparse.at(it->varname).hasDefault)
+                        // check if a default value is defined
+                        this->pushValue(it->varname, paramparse.at(it->varname).m_default.c_str());
                 }
-				map_var.clear();
-			}
-
-			vector<VarBase*> deepCopyVptr( const vector<VarBase*>& v) {
-				vector<VarBase*> copy;
-				for(vector<VarBase*>::const_iterator it=v.begin(); it!=v.end(); ++it)
-					copy.push_back( (*it)->clone() );
-				return copy;
-			}
+                delete[] ret;
+            }
 
 
-			//void clear( vector<VarBase*>& vbase) {
-			//	for (vector<VarBase*>::iterator it=vbase.begin(); it!=vbase.end(); ++it)
-			//		delete *it;
-			//	vbase.clear();
-			//}
 
-            
-            
-            
+       
             
 
 			void updateValueCoord( string& str, stringstream& ss, vector<double>& coord, const ParseParam& pp) {
@@ -314,6 +440,24 @@ namespace piper {
 					element = element->NextSiblingElement("keyword");
 				}
 			}
+
+
+            void methodContext::clear() {
+                method_name.clear();
+                method_input.clear();
+                input_type.clear();
+            }
+
+            vectorVar const& methodContext::getInput(localVar& var, size_t const& n) const{
+                if (input_type[n] == MethodInputType::Parsed)
+                    return var.getVar(method_input[n]);
+                else {
+                    var.initVar(method_input[n], Type::C);
+                    var.setVar(method_input[n], method_input[n]);
+                    return var.getVar(method_input[n]);
+                }
+            }
+
 
 
 

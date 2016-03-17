@@ -299,17 +299,17 @@ namespace piper {
                 TermParserFormatRule* Clone() const { return new parse(*this); }
             };
 
-            class parsedVar {
-            public:
-                parsedVar() : var(nullptr), varType(Type::UNDEF) {}
-                ~parsedVar() {
-                    if (var != nullptr)
-                        delete var;
-                }
+            //class parsedVar {
+            //public:
+            //    parsedVar() : var(nullptr), varType(Type::UNDEF) {}
+            //    ~parsedVar() {
+            //        if (var != nullptr)
+            //            delete m_var;
+            //    }
 
-                Type varType;
-                VarBase* var;
-            };
+            //    Type varType;
+            //    var* m_var;
+            //};
 
             class parseRule : public TermParserFormatRule {
             public:
@@ -390,16 +390,16 @@ namespace piper {
                 std::vector<std::string> m_var;
             };
 
-            class assign : public TermParserFormatRule {
-            public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new assign(*this); }
-                void eval(ParserContext* p);
-            protected:
-                std::string m_varassign;
-                std::string m_var;
-                std::string m_value;
-            };
+            //class assign : public TermParserFormatRule {
+            //public:
+            //    bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
+            //    TermParserFormatRule* Clone() const { return new assign(*this); }
+            //    void eval(ParserContext* p);
+            //protected:
+            //    std::string m_varassign;
+            //    std::string m_var;
+            //    std::string m_value;
+            //};
 
 
             class object : public TermParserFormatRule {

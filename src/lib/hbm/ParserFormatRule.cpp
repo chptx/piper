@@ -99,7 +99,7 @@ namespace piper {
                 //utility
                 Factory<TermParserFormatRule>::Register("generateId", new generateId);
                 Factory<TermParserFormatRule>::Register("append", new append);
-                Factory<TermParserFormatRule>::Register("assign", new assign);
+                //Factory<TermParserFormatRule>::Register("assign", new assign);
                 Factory<TermParserFormatRule>::Register("clearVar", new clearVar);
 
                 //object 
@@ -504,6 +504,7 @@ namespace piper {
 
 			void equal::eval( ParserContext* p) {
 				TermParserFormatRule::eval( p);		
+                p->strconditiontest.erase(remove_if(p->strconditiontest.begin(), p->strconditiontest.end(), ::isspace), p->strconditiontest.end());
                 if (p->strconditiontest == m_val)
 					p->resultcondition = true;
 				else
@@ -559,24 +560,23 @@ namespace piper {
 
 
 			void forEach::eval( ParserContext* p) {
-				vector<string>const& loc=p->localvar.getVar(m_varfor).back()->get<string>();
-				for (size_t n=0; n<loc.size(); n++) {
-					Var<string>* curvar = new Var<string>( Type::C);
-					curvar->setValue( loc[n]);
-					p->localvar.setVar( m_variter, curvar);
+                std::vector<std::string> itervar;
+                p->localvar.getLastValue(itervar, m_varfor);
+                p->localvar.initVar(m_variter, Type::C);
+                for (size_t n = 0; n<itervar.size(); n++) {
+                    p->localvar.setVar(m_variter, itervar[n]);
 					body->eval( p);
-					p->localvar.delVar( m_variter);
+					p->localvar.clearVar( m_variter);
 				}
 			}				
 
             void forEach::evalUpdate(ParserContext* p) {
-                vector<string>const& loc = p->localvar.getVar(m_varfor).back()->get<string>();
-                for (size_t n = 0; n<loc.size(); n++) {
-                    Var<string>* curvar = new Var<string>(Type::C);
-                    curvar->setValue(loc[n]);
-                    p->localvar.setVar(m_variter, curvar);
+                std::vector<std::string> itervar;
+                p->localvar.getLastValue(itervar, m_varfor);
+                for (size_t n = 0; n<itervar.size(); n++) {
+                    p->localvar.setVar(m_variter, itervar[n]);
                     body->evalUpdate(p);
-                    p->localvar.delVar(m_variter);
+                    p->localvar.clearVar(m_variter);
                 }
             }
 
@@ -617,83 +617,30 @@ namespace piper {
 
             void parseRule::eval(ParserContext* p) {
                 TermParserFormatRule::eval(p);
-                try {
-                    // catch values in lines
-                    varCont var;
-                    for (auto it = m_paramparse.begin(); it != m_paramparse.end(); ++it) {
-                        Type curType = it->second.m_type;
-                        switch (curType) {
-                        case Type::UIpos: {
-                            var[it->first] = new Var<unsigned int>(curType);
-                            break;
-                        }
-                        case Type::UI: {
-                            var[it->first] = new Var<unsigned int>(curType);
-                            break;
-                        }
-                        case Type::F: {
-                            var[it->first] = new Var<double>(curType);
-                            break;
-                        }
-                        case Type::C: {
-                            var[it->first] = new Var<string>(curType);
-                            break;
-                        }
-                        }
-                    }
+                //try {
                     if (!parsevar)
-                        catchValues(p->getFileRessourceParse().getCurLine(), var, m_paramparse, m_catchparam);
+                        p->localvar.catchValues(p->getFileRessourceParse().getCurLine(), m_paramparse, m_catchparam);
                     else
-                        catchValues(p->strconditiontest, var, m_paramparse, m_catchparam);
-                    // manage default value
-                    for (auto it = var.begin(); it != var.end(); ++it) {
-                        size_t sizevar = it->second->size();
-                        if (sizevar == 0) {
-                            if (m_paramparse[it->first].hasDefault) {
-                                if (it->second->getType() == Type::C) {
-                                    std::string defaultval = m_paramparse[it->first].m_default;
-                                    for (int n = 0; n < m_paramparse[it->first].m_repeat; n++) {
-                                        std::stringstream os(defaultval);
-                                        operator>>(os, (Var<std::string>*)(it->second));
-                                    }
-                                }
-                                else if (it->second->getType() == Type::F) {
-                                    std::string defaultval = m_paramparse[it->first].m_default;
-                                    std::stringstream os(defaultval);
-                                    for (int n = 0; n < m_paramparse[it->first].m_repeat; n++) {
-                                        std::stringstream os(defaultval);
-                                        operator>>(os, (Var<double>*)(it->second));
-                                    }
-                                }
-                                else {
-                                    std::string defaultval = m_paramparse[it->first].m_default;
-                                    for (int n = 0; n < m_paramparse[it->first].m_repeat; n++) {
-                                        std::stringstream os(defaultval);
-                                        operator>>(os, (Var<unsigned int>*)(it->second));
-                                    }
-                                }
-                            }
-                            else if (sizevar == 0 && !m_paramparse[it->first].hasDefault) {
-                                std::stringstream str;
-                                str << "Variable: " << it->first << ": exptected size (" << m_paramparse[it->first].m_repeat << ") is not respected - current size(" << sizevar << ")" << std::endl;
-                                throw std::runtime_error(str.str().c_str());
-                                return;
-                            }
+                        p->localvar.catchValues(p->strconditiontest, m_paramparse, m_catchparam);
+                    // check result of parsing in terms of size
+                    for (auto it = m_paramparse.begin(); it != m_paramparse.end(); ++it) {
+                        //get size of variable
+                        if (p->localvar.getVar(it->first).getLast().size() != 0) {
+                            std::stringstream str;
+                            str << "Variable: " << it->first << ": exptected size (" << m_paramparse[it->first].m_repeat << ") is not respected - current size(" << p->localvar.getVar(it->first).getLast().size() << ")" << std::endl;
+                            throw std::runtime_error(str.str().c_str());
+                            return;
                         }
-                        //set var in local var
-                        it->second->setParam(m_paramparse[it->first]); //Too bad, only required for updating
-                        p->localvar.setVar(it->first, it->second);
                     }
-
-                }
-                catch (std::exception e) {
-                    std::stringstream str;
-                    str << e.what() << endl;
-                    boost::filesystem::path curfilePath(p->getFileRessourceParse().getFilename());
-                    str << "file :" << curfilePath.filename() << " at line number " << p->getFileRessourceParse().getCounterLine() << endl;
-                    throw std::runtime_error(str.str().c_str());
-                    return;
-                }
+                //}
+                //catch (std::exception e) {
+                //    std::stringstream str;
+                //    str << e.what() << endl;
+                //    boost::filesystem::path curfilePath(p->getFileRessourceParse().getFilename());
+                //    str << "file :" << curfilePath.filename() << " at line number " << p->getFileRessourceParse().getCounterLine() << endl;
+                //    throw std::runtime_error(str.str().c_str());
+                //    return;
+                //}
             }
 
             void parseRule::evalUpdate(ParserContext* p) {
@@ -814,9 +761,7 @@ namespace piper {
 			}
 
 			void variable::eval( ParserContext* p) {
-                vector<VarBase*>const& loc = p->localvar.getVar(m_var);
-				p->strconditiontest = loc[loc.size()-1]->get<string>(0);
-                //p->strtoparse = p->strconditiontest;
+                p->localvar.getLastValue(p->strconditiontest, m_var);
 			}
 
 
@@ -828,15 +773,14 @@ namespace piper {
 			}
 
 			void generateId::eval( ParserContext* p) {
-				vector<VarBase*>const& start = p->localvar.getVar(m_start);
-                vector<VarBase*>const& end = p->localvar.getVar(m_end);
-				Id idstart= start[start.size()-1]->get<Id>(0);
-				Id idend= end[end.size()-1]->get<Id>(0);
-				Var<Id>* curvar = new Var<Id>( Type::UIpos);
-				for(Id n=idstart; n<=idend; n++) {
-					curvar->setValue( n);
-				}
-				p->localvar.setVar( m_var, curvar);
+                VId genid;
+                Id idstart, idend;
+                p->localvar.getLastValue(idstart, m_start);
+                p->localvar.getLastValue(idend, m_end);
+                for (Id n = idstart; n <= idend; n++) {
+                    genid.push_back(n);
+                }
+                p->localvar.setVar(m_var, Type::UIpos, genid);
 			}
 
 			bool append::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
@@ -850,10 +794,11 @@ namespace piper {
 			}
 
 			void append::eval( ParserContext* p) {
-				string tmp=p->localvar.getVar(m_var).back()->get<string>(0) + m_value;
-				Var<string>* curvar = new Var<string>( Type::C);
-				curvar->setValue( tmp);
-				p->localvar.setVar( m_varassign, curvar);
+                string tmp;
+                p->localvar.getLastValue(tmp, m_var);
+                tmp += m_value;
+                p->localvar.initVar(m_varassign, Type::C);
+                p->localvar.setVar(m_varassign, tmp);
 			}
 
 			bool clearVar::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
@@ -868,33 +813,31 @@ namespace piper {
 
 			void clearVar::eval( ParserContext* p) {
 				for(vector<string>::const_iterator it=m_var.begin(); it!=m_var.end(); ++it) {
-					p->localvar.delVar( *it);
+                    p->localvar.clearVar(*it);
 				}
 			}
 
 
-			bool assign::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
-				if (element->FirstChildElement("variable"))
-					m_var=element->FirstChildElement("variable")->Attribute("name");
-				else
-					m_var="none";
-				if (element->FirstChildElement("value"))
-					m_value=element->FirstChildElement("value")->GetText();
-				else
-					m_value="none";
-				m_varassign=element->FirstChildElement("variableAssign")->Attribute("name");
-				return true;
-			}
+			//bool assign::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
+			//	if (element->FirstChildElement("variable"))
+			//		m_var=element->FirstChildElement("variable")->Attribute("name");
+			//	else
+			//		m_var="none";
+			//	if (element->FirstChildElement("value"))
+			//		m_value=element->FirstChildElement("value")->GetText();
+			//	else
+			//		m_value="none";
+			//	m_varassign=element->FirstChildElement("variableAssign")->Attribute("name");
+			//	return true;
+			//}
 
-			void assign::eval( ParserContext* p) {
-				if (m_var!="none")
-					p->localvar.setVar( m_varassign, p->localvar.getVar(m_var).back()->clone());
-				else if (m_value!="none") {
-					Var<string>* curvar = new Var<string>(Type::C);
-					curvar->setValue( m_value);
-					p->localvar.setVar( m_varassign, curvar);
-				}
-			}
+			//void assign::eval( ParserContext* p) {
+			//	if (m_var!="none")
+   //                 p->localvar.setVar(m_varassign, Type::C, p->localvar.getLastValue(m_var));
+			//	else if (m_value!="none") {
+   //                 p->localvar.setVar(m_varassign, Type::C, m_value);
+			//	}
+			//}
 
 
 			void object::eval( ParserContext* p) {
@@ -973,9 +916,12 @@ namespace piper {
             }
             
             void setFile::eval(ParserContext* p) {
-                vector<VarBase*>const& loc = p->localvar.getVar(m_input[0]);
-				for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv)
-                    p->addIncFiles((*itv)->get<string>(0));
+                std::string newinclude;
+                p->localvar.getLastValue(newinclude, m_input[0]);
+                p->addIncFiles(newinclude);
+    //            vector<VarBase*>const& loc = p->localvar.getVar(m_input[0]);
+				//for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv)
+    //                p->addIncFiles((*itv)->get<string>(0));
 			}
 
             void setFile::evalUpdate(ParserContext* p) {

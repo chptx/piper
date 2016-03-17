@@ -702,10 +702,9 @@ namespace piper {
                             vector<string>::iterator itstr = updatecontext.updatelinekw.begin();
                             vector<bool>::const_iterator itbool;
                             //
-                            vector<vector<VarBase*>> vloc = methodcontext.getInput(localvar);
-                            vector<VarBase*> loc = vloc[0];
-                            ParseParam pp = loc[0]->getParam();
-                            string paramname = vloc[1].back()->get<std::string>(0);
+                            ParseParam const& pp = methodcontext.getInput(localvar,0).getParseParam();
+                            string paramname;
+                            methodcontext.getInput(localvar, 1).getLast().get(paramname, 0);
                             std::transform(paramname.begin(), paramname.end(), paramname.begin(), ::tolower);
                             int count = 0;
                             for (itbool = updatecontext.isupdateline.begin(); itbool != updatecontext.isupdateline.end(); ++itbool) {
@@ -754,9 +753,7 @@ namespace piper {
                         vector<string>::iterator itstr = updatecontext.updatelinekw.begin();
                         vector<bool>::const_iterator itbool;
                         //
-                        vector<vector<VarBase*>> vloc = methodcontext.getInput(localvar);
-                        vector<VarBase*> loc = vloc[0];
-                        ParseParam pp = loc[0]->getParam();
+                        ParseParam const& pp = methodcontext.getInput(localvar,0).getParseParam();
                         //
                         for (itbool = updatecontext.isupdateline.begin(); itbool != updatecontext.isupdateline.end(); ++itbool) {
                             if (*itbool) {
@@ -806,36 +803,6 @@ namespace piper {
 
 
 
-
-
-
-
-
-
-
-
-
-
-            void methodContext::clear() {
-                method_name.clear();
-                method_input.clear();
-                input_type.clear();
-            }
-
-            vector<vector<VarBase*>> methodContext::getInput(vectorVar& var) const{
-                vector<vector<VarBase*>> vloc;
-                for (size_t n = 0; n < input_type.size(); n++) {
-                    vector<VarBase*> loc;
-                    if (input_type[n] != MethodInputType::Parsed) {
-                        Var<string>* curvar = new Var<string>(Type::C);
-                        curvar->setValue(method_input[n]);
-                        var.setVar(method_input[n], curvar);
-                    }
-                    loc = var.getVar(method_input[n]);
-                    vloc.push_back(loc);
-                }
-                return vloc;
-            }
 
 
 
