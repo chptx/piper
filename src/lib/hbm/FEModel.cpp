@@ -1454,6 +1454,10 @@ namespace piper {
             return m_nodes.addNewHistory(stringID);
         }
 
+        std::string FEModel::getAvailableNameHistory(std::string const& trame) {
+            return m_nodes.makeAvailableHistroyName(trame);
+        }
+
         void FEModel::setCurrentModel(std::string const& stringID) {
             if (stringID.size() > 0) {
                 if (m_meshdefstate->setActive(this, stringID)) {

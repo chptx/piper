@@ -105,6 +105,13 @@ namespace piper {
             /// <returns>returns true if the resquested history is set active<returns>
             bool moveTopHistoryTo(std::string const& stringID);
 
+
+            /// <summary>
+            /// from a proposed name,generate a history name with duplication in history
+            /// </summary>
+            /// <param name="stringID">The string that identifies the porposed name history</param>
+            std::string makeAvailableHistroyName(std::string const& trame);
+
         private:
             std::unordered_map<std::string, T*> m_maphistory;
             std::vector<std::string> m_orderhistory;

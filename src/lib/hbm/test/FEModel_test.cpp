@@ -416,6 +416,19 @@ TEST(FEModel_test, modelHistory) {
     model.clear();
 }
 
+TEST(FEModel_test, modelHistory_unicity) {
+    FEModel model;
+    model.readModel("data/model_01.vtu");
+    model.addNewHistory("test_10");
+    model.addNewHistory("test_1b");
+    model.addNewHistory("test");
+    model.addNewHistory("test_123");
+    model.addNewHistory("test_test_124");
+    std::string newhistoryname = model.getAvailableNameHistory("test");
+    EXPECT_TRUE(newhistoryname == "test_124");
+}
+
+
 TEST(FEModel_test, doubleRead)
 {
 	FEModel model;

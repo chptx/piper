@@ -391,6 +391,12 @@ namespace piper {
             bool addNewHistory(std::string const& stringID);
 
             /// <summary>
+            /// from a proposed name,generate a history name with duplication in history
+            /// </summary>
+            /// <param name="stringID">The string that identifies the porposed name history</param>
+            std::string getAvailableNameHistory(std::string const& trame);
+                
+                /// <summary>
             /// Returns vector of node id that are not used in element definition
             /// </summary>
             /// <returns>vector of node id</returns>
