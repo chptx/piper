@@ -138,11 +138,8 @@ bool Kriging::doKriging(){
     kriging.clearSystemMatrix();
     // copy fem nodes
     m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
-    std::cout << "m_nodes before : " << m_nodes.getEntity(0)->get() << std::endl;
     kriging.applyDeformation(hbmref.fem().getNodes(), &m_nodes);
-    std::cout << "m_nodes after : " << m_nodes.getEntity(0)->get() << std::endl;
     FEModel& femodel = Context::instance().project().model().fem(); //shortcut
-    std::cout << "fe_nodes after : " << femodel.getNode(0).get() << std::endl;
 
     out << SUCCESS << "Applied deformation to "<<hbmref.fem().getNodes().size()<<" nodes."<<endl;
     emit infoChanged();
@@ -492,13 +489,10 @@ void Kriging::setResultinHistory(std::string const& name) {
     std::string historyname = femodel.getAvailableNameHistory(name);
     // to date, kriging breaks history as it add odes as metadata inside kriging module instead inside the upcoming metadata module
     femodel.addNewHistory(historyname);
-    std::cout << "m_nodes before : " << m_nodes.getEntity(0)->get() << std::endl;
-    std::cout << "fe_nodes before : " << femodel.getNode(0).get() << std::endl;
     // copy new nodes coordinates in the cuurent model in history
     for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it) {
         femodel.getNode((*it)->getId()).set((*it)->get());
     }
-    std::cout << "fe_nodes after : " << femodel.getNode(0).get() << std::endl;
 
 
 }
