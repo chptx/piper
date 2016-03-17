@@ -186,9 +186,11 @@ namespace piper {
                 vectorVar();
                 template<typename T> explicit vectorVar(Type const& type, T const& value);
                 template<typename T> explicit vectorVar(Type const& type, std::vector<T> const& value);
-                //  copy
-                vectorVar(const vectorVar &other) = default;
-                vectorVar& operator= (const vectorVar &other) = default;
+                vectorVar(ParseParam const& parseparam);
+                vectorVar(Type& type);
+                //  prevent copy
+                vectorVar(const vectorVar &other) = delete;
+                vectorVar& operator= (const vectorVar &other) = delete;
 
                 void initVar(ParseParam const& parseparam);
                 void initVar(Type& type);
@@ -220,7 +222,7 @@ namespace piper {
 
             class localVar {
                 //typedef boost::unordered_map<std::string, vectorVar, boost::hash<std::string>> varCont;
-                typedef std::unordered_map<std::string, vectorVar> varCont;
+                typedef std::unordered_map<std::string, vectorVar*> varCont;
 
             public:
                 localVar();
@@ -243,7 +245,7 @@ namespace piper {
                 void initVar(const std::string& varname, Type type);
                 void pushValue(std::string const& varname, const char *str);
                 void catchValues(std::string& ss, paramParseCont const& paramparse, catchParamCont const& catchparam);
-                vectorVar const& getVar(std::string const& varname) const;
+                vectorVar const* getVar(std::string const& varname) const;
             private:
                 varCont map_var;
             };
@@ -267,7 +269,7 @@ namespace piper {
 				std::vector<MethodInputType> input_type;
                 size_t getNumberInputs() const { return method_input.size(); }
 				void clear();
-                vectorVar const& getInput(localVar& var, size_t const&) const;
+                vectorVar const* getInput(localVar& var, size_t const&) const;
 			};
 
             void updateValueCoord(std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);

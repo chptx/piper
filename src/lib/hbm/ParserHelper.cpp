@@ -153,9 +153,18 @@ namespace piper {
                 myinterface->reserve(n);
             }
 
+            vectorVar::vectorVar(ParseParam const& parseparam) : m_param(parseparam), m_type(m_param.m_type) {
+                var newvar(parseparam.m_type);
+                newvar.reserve(parseparam.m_repeat);
+                m_var.push_back(newvar);
+            }
+
+            vectorVar::vectorVar(Type& type) : m_type(type){
+                var newvar(type);
+                m_var.push_back(newvar);
+            }
+
             vectorVar::vectorVar() {};
-
-
 
             void vectorVar::initVar(ParseParam const& parseparam) {
                 if (m_var.size() == 0) {
@@ -244,29 +253,37 @@ namespace piper {
             void localVar::clearVar(const string& varname) {
                 varCont::iterator it = map_var.find(varname);
                 if (it != map_var.end()) {
-                    it->second.clearVar();
+                    it->second->clearVar();
                 }
             }
 
             void localVar::clear() {
+                for (auto cur : map_var)
+                    delete cur.second;
                 map_var.clear();
             }
 
 
             void localVar::initVar(const std::string& varname, ParseParam const& parseparam) {
-                map_var[varname].initVar(parseparam);
+                if (map_var.find(varname) == map_var.end())
+                    map_var[varname] = new vectorVar(parseparam);
+                else
+                    map_var[varname]->initVar(parseparam);
             }
 
             void localVar::initVar(const std::string& varname, Type type) {
-                map_var[varname].initVar(type);
+                if (map_var.find(varname) == map_var.end())
+                    map_var[varname] = new vectorVar(type);
+                else
+                    map_var[varname]->initVar(type);
             }
 
             void localVar::pushValue(std::string const& varname, const char *str) {
-                map_var[varname].pushValue(varname, str);
+                map_var[varname]->pushValue(varname, str);
             }
 
 
-            vectorVar const& localVar::getVar(std::string const& varname) const {
+            vectorVar const* localVar::getVar(std::string const& varname) const {
                 return map_var.at(varname);
             }
 
@@ -448,7 +465,7 @@ namespace piper {
                 input_type.clear();
             }
 
-            vectorVar const& methodContext::getInput(localVar& var, size_t const& n) const{
+            vectorVar const* methodContext::getInput(localVar& var, size_t const& n) const{
                 if (input_type[n] == MethodInputType::Parsed)
                     return var.getVar(method_input[n]);
                 else {

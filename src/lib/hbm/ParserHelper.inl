@@ -120,7 +120,7 @@ namespace piper {
             template<typename T>
             void localVar::getLastValue(T& output, const std::string& varname) const {
                 if (map_var.find(varname) != map_var.end())
-                    map_var.at(varname).getLast().get(output, 0);
+                    map_var.at(varname)->getLast().get(output, 0);
                 else {
                     stringstream str;
                     str << "using undefined variable: " << varname << endl;
@@ -131,7 +131,7 @@ namespace piper {
             template<typename T>
             void localVar::getLastValue(std::vector<T>& output, const std::string& varname) const {
                 if (map_var.find(varname) != map_var.end())
-                    map_var.at(varname).getLast().get(output);
+                    map_var.at(varname)->getLast().get(output);
                 else {
                     stringstream str;
                     str << "using undefined variable: " << varname << endl;
@@ -141,17 +141,17 @@ namespace piper {
 
             template<typename T>
             void localVar::setVar(const std::string& varname, T const& value) {
-                map_var[varname].setValue(value);
+                map_var[varname]->setValue(value);
             }
 
             template<typename T>
             void localVar::setVar(const std::string& varname, Type type, std::vector<T> const& value) {
                 if (map_var.find(varname) == map_var.end()) {
-                    vectorVar newvectorvar(type, value);
+                    vectorVar* newvectorvar = new vectorVar(type, value);
                     map_var[varname] = newvectorvar;
                 }
                 else
-                    map_var[varname].setValue(var(type, value));
+                    map_var[varname]->setValue(var(type, value));
             }
 
 
@@ -159,9 +159,9 @@ namespace piper {
             bool apply_getId(VId& vid, const methodContext& methodinfo, const localVar& localvar, FEModel* femodel, const std::string& kw) {
 				std::vector<Id> vidpiper;
 				T* curobj = nullptr;
-                vectorVar const& loc = localvar.getVar(methodinfo.method_input[0]);
+                vectorVar const* loc = localvar.getVar(methodinfo.method_input[0]);
 				bool spy = false;
-				for (vectorVar::const_iterator itv = loc.begin(); itv != loc.end(); ++itv) {
+				for (vectorVar::const_iterator itv = loc->begin(); itv != loc->end(); ++itv) {
 					std::vector<IdKey> idv;
 					(*itv).convertIdKey(idv);
 					T* cur = femodel->get<T>(kw, idv[0]);
@@ -176,9 +176,9 @@ namespace piper {
 			template<typename T>
             bool apply_getId(VId& vid, const methodContext& methodinfo, const localVar& localvar, FEModel* femodel, const std::set<std::string>& kw) {
 				std::vector<Id> vidpiper;
-                vectorVar const& loc = localvar.getVar(methodinfo.method_input[0]);
+                vectorVar const* loc = localvar.getVar(methodinfo.method_input[0]);
 				bool spy = false;
-                for (vectorVar::const_iterator itv = loc.begin(); itv != loc.end(); ++itv) {
+                for (vectorVar::const_iterator itv = loc->begin(); itv != loc->end(); ++itv) {
 					std::vector<IdKey> idv;
 					(*itv).convertIdKey(idv);
 					T* cur = searchId<T>(femodel, kw, idv[0]);
@@ -192,10 +192,10 @@ namespace piper {
 
 			template<typename T>
             std::vector<Id> apply_setId(const methodContext& methodinfo, localVar& localvar, FEModel* femodel, const std::string& kw) {
-                vectorVar const& locvar = methodinfo.getInput(localvar,0);
+                vectorVar const* locvar = methodinfo.getInput(localvar,0);
 				std::string srcekw;
 				std::vector<Id> vidpiper;
-                for (vectorVar::const_iterator itv = locvar.begin(); itv != locvar.end(); ++itv) {
+                for (vectorVar::const_iterator itv = locvar->begin(); itv != locvar->end(); ++itv) {
 					std::vector<IdKey> idv;
 					(*itv).convertIdKey(idv);
 					T* curobj = femodel->get<T>(kw, idv[0]);
@@ -214,17 +214,17 @@ namespace piper {
 				// iterator on id
 				std::vector<Id>::const_iterator itid = id.begin();
 				bool spy = false;
-                size_t nb = methodinfo.getInput(localvar,0).size();
+                size_t nb = methodinfo.getInput(localvar,0)->size();
 				if (id.size() == nb)
 					spy = true;
 				int nid = 0;
 				for (size_t n = 0; n < nb; n++) {
                     std::vector<var> locs;
                     for (size_t nn = 0; nn < methodinfo.getNumberInputs(); nn++) {
-                        if (methodinfo.getInput(localvar, nn).size()>1)
-                            locs.push_back(methodinfo.getInput(localvar, nn).get(n));
+                        if (methodinfo.getInput(localvar, nn)->size()>1)
+                            locs.push_back(methodinfo.getInput(localvar, nn)->get(n));
 						else
-                            locs.push_back(methodinfo.getInput(localvar, nn).get(0));
+                            locs.push_back(methodinfo.getInput(localvar, nn)->get(0));
 					}
 					PoliticMethod::Apply(id[nid], locs, femodel);
 					if (spy)
@@ -238,17 +238,17 @@ namespace piper {
                 // iterator on id
                 std::vector<Id>::const_iterator itid = id.begin();
                 bool spy = false;
-                size_t nb = methodinfo.getInput(localvar, 0).size();
+                size_t nb = methodinfo.getInput(localvar, 0)->size();
                 if (id.size() == nb)
                     spy = true;
                 int nid = 0;
                 for (size_t n = 0; n < nb; n++) {
                     std::vector<var> locs;
                     for (size_t nn = 0; nn < methodinfo.getNumberInputs(); nn++) {
-                        if (methodinfo.getInput(localvar, nn).size()>1)
-                            locs.push_back(methodinfo.getInput(localvar, nn).get(n));
+                        if (methodinfo.getInput(localvar, nn)->size()>1)
+                            locs.push_back(methodinfo.getInput(localvar, nn)->get(n));
                         else
-                            locs.push_back(methodinfo.getInput(localvar, nn).get(0));
+                            locs.push_back(methodinfo.getInput(localvar, nn)->get(0));
                     }
 					PoliticMethod::Apply(id[nid], locs, kwsource, femodel);
 					if (spy)
