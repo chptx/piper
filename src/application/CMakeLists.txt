@@ -112,9 +112,6 @@ set(QRC_FILES
 find_package(SofaSimulation REQUIRED)
 find_package(SofaPython REQUIRED)
 
-find_package(VTK 6.3.0 EXACT REQUIRED)
-include(${VTK_USE_FILE})
-
 get_filename_component(SOFA_INSTALL_PREFIX "${SofaSimulation_DIR}/../../.." ABSOLUTE)
 message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 
