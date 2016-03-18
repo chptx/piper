@@ -119,7 +119,7 @@ public slots:
     void setNotBusy();
 
 	void newEmptyProject();
-    void openProject(const QUrl& projectFile);
+    void openProject(const QUrl& projectFile, bool reload = false);
     void saveProject(const QUrl& projectFile);
 
     void importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);

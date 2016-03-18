@@ -171,8 +171,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
     }
 
-    void Context::openProject(const QUrl& projectFile) {
-        bool reload = false;
+    void Context::openProject(const QUrl& projectFile, bool reload) {
         setProjectFile(projectFile);
 
         setOperationSignals(true, true, true);
