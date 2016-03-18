@@ -979,7 +979,6 @@ namespace piper {
 			//clear();
 			//modelreader->read( file, this);
 
-            m_nodes.renameActiveHistory("open model");
 			vtk_representation = FEModelVTK(); // reiniti vtkRep
 			vtk_representation.read(file);
 			vtk_representation.generateFEmodelNodes(*this);
