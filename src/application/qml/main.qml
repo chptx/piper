@@ -99,7 +99,7 @@ ApplicationWindow {
         tooltip: qsTr("Open Project")
         iconSource: "qrc:///icon/document-open.png"
         shortcut: StandardKey.Open
-        onTriggered: openDialog.open()
+        onTriggered: openProjectDialog.open()
     }
 
     Action {
@@ -752,6 +752,13 @@ ApplicationWindow {
         }
     }
 
+    OpenProjectDialog {
+        id: openProjectDialog
+        onAccepted: {
+            context.openProject(openProjectDialog.projectFilePath)
+        }
+    }
+
     ImportFEModelDialog {
         id: importFEModelDialog
         onAccepted: {
@@ -779,14 +786,14 @@ ApplicationWindow {
         id: moduleParameterDialog
     }
 
-    FileDialog {
-        id: openDialog
-        title: qsTr("Open Project...")
-        nameFilters: ["Project files (*.ppj)"]
-        onAccepted: {
-            context.openProject(openDialog.fileUrl)
-        }
-    }
+//    FileDialog {
+//        id: openDialog
+//        title: qsTr("Open Project...")
+//        nameFilters: ["Project files (*.ppj)"]
+//        onAccepted: {
+//            context.openProject(openProjectDialog.fileUrl)
+//        }
+//    }
 
     FileDialog {
         id: importModelDialog

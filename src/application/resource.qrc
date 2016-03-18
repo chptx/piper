@@ -63,5 +63,6 @@
         <file>icon/module_VTKdisplay.png</file>
         <file>module/sofaPositioning/FixedBoneController.qml</file>
         <file>qml/ModelValidationDialog.qml</file>
+        <file>qml/OpenProjectDialog.qml</file>
     </qresource>
 </RCC>
