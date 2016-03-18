@@ -22,11 +22,11 @@ namespace piper {
 				m_modeldescription = ParserModelDescription( modelrulesFile, m_context);
 			}
 
-			void ParserModelFile::doParsing( FEModel* femodel, string const& modelfile, bool whole) {
+			void ParserModelFile::doParsing( FEModel* femodel, string const& modelfile, PARSER_OPTION option) {
                 // first check that all required rules are defined
                 m_context.checkKwList();
                 m_context.femodel = femodel;
-                m_context.setParsgingMode_EVAL();
+                m_context.setParsgingMode_EVAL(option);
 
 				stack<string> incfile;
                 this->parsefile(femodel, modelfile);
@@ -40,7 +40,7 @@ namespace piper {
                         incfile.push(*itv);
                 }
 
-				if (whole) {
+                if (option==PARSER_OPTION::WHOLE) {
                     // second: parse other model features (groups, frames...)
                     m_context.setParsgingMode_EVALSECOND();
                     // apply second evaluation on keyword rules

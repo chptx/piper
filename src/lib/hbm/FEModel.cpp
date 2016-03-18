@@ -159,24 +159,25 @@ namespace piper {
 		void FEModel::parseMesh( Metadata& metadata) {
 			// parse mesh file
             parser::ParserModelFile* p = new parser::ParserModelFile( metadata.sourceFormat(), metadata.rulePath());
-            this->parse( p, metadata.sourcePath(), true);
+            this->parse(p, metadata.sourcePath(), PARSER_OPTION::WHOLE);
             // fill metadata
             fillMetadata( p, metadata);
             delete p;
 		}
 
-		void FEModel::parseMesh( std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, bool whole) {
+        void FEModel::parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, PARSER_OPTION option) {
 			// parse mesh file
             parser::ParserModelFile* p = new parser::ParserModelFile( formatrulesFile, modelrulesFile);
-			this->parse(p, sourceModelFile, whole);
+            this->parse(p, sourceModelFile, option);
             delete p;
 		}
 
-		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole) {
+        void FEModel::parse(parser::ParserModelFile* p, const std::string filename, PARSER_OPTION option) {
             m_nodes.renameActiveHistory("import model");
-			p->doParsing(this, filename, whole);
+            p->doParsing(this, filename, option);
 			// init vtk representation
-			vtk_representation = FEModelVTK(*this);
+            if (option != PARSER_OPTION::NODES_ONLY) //we have parsed sufficient info to generate a VTKrepresentation
+                vtk_representation = FEModelVTK(*this);
 		}
 
 		void FEModel::update(const Metadata& metadata, const std::string& targetdirectory) {

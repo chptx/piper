@@ -103,7 +103,7 @@ protected:
 		//}
 		femodel.clear();
 		p = new parser::ParserModelFile( rulefile, modeldescrfile);
-		femodel.parse( p, modelfile, true);
+		femodel.parse( p, modelfile);
 		// expected values
 		nodeid=7020563; //node FE id to test and cord
 		coordx= 3.84251;
@@ -351,8 +351,8 @@ TEST_P(FEModel_test, updatemodel)
 	femodel.clear();
 	piper::hbm::FEModel mcheck;
 	std::string modelfileupdated = updatefiles.string() + "/" + modelfilepath.filename().string();
-	//p->setTypeAction( parser::ActionType::PARSE);
-	mcheck.parse( p, modelfileupdated, true);
+	//
+	mcheck.parse( p, modelfileupdated);
 
 	//check new value for node coordinate
 	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( kwnode,7020563)->getCoordX() - 10.0));
@@ -509,7 +509,7 @@ TEST(FEModel_test, defaultvalue)
     FEModel femodel;
     parser::ParserModelFile* p;
     p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
-    femodel.parse(p, "data/model_01_separator.dyn", true);
+    femodel.parse(p, "data/model_01_separator.dyn");
     Id id;
     FEModelParameter* pp = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
     std::vector<double> cur = pp->get("Thickness");
@@ -521,9 +521,49 @@ TEST(FEModel_test, defaultvalue)
     femodel.update(p, "data/model_01_separator.dyn", updatefiles.string());
     femodel.clear();
     p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
-    femodel.parse(p, updatefiles.string()+"/model_01_separator.dyn", true);
+    femodel.parse(p, updatefiles.string()+"/model_01_separator.dyn");
     FEModelParameter* curr = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
     std::vector<double> cur2 = curr->get("Thickness");
     EXPECT_TRUE(VectorMatch(cur2, checkvaluethick));
     femodel.clear();
 }
+
+TEST(FEModel_test, parse_nodeonly) {
+    FEModel femodel;
+    parser::ParserModelFile* p;
+    p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
+    femodel.parse(p, "data/model_01_separator.dyn", PARSER_OPTION::NODES_ONLY);
+    EXPECT_EQ(33, femodel.getNbNode());
+    EXPECT_EQ(0, femodel.getNbElement1D());
+    EXPECT_EQ(0, femodel.getNbElement2D());
+    EXPECT_EQ(0, femodel.getNbElement3D());
+    EXPECT_EQ(0, femodel.getNbGroupNode());
+    EXPECT_EQ(0, femodel.getNbGroupElements1D());
+    EXPECT_EQ(0, femodel.getNbGroupElements2D());
+    EXPECT_EQ(0, femodel.getNbGroupElements3D());
+    EXPECT_EQ(0, femodel.getNbGroupGroups());
+    EXPECT_EQ(0, femodel.getNbFrames());
+    EXPECT_EQ(0, femodel.getNbParameters());
+    femodel.clear();
+}
+
+TEST(FEModel_test, parse_meshonly) {
+    FEModel femodel;
+    parser::ParserModelFile* p;
+    femodel.clear();
+    p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
+    femodel.parse(p, "data/model_01_separator.dyn", PARSER_OPTION::MESH_ONLY);
+    EXPECT_EQ(33, femodel.getNbNode());
+    EXPECT_EQ(3, femodel.getNbElement1D());
+    EXPECT_EQ(4, femodel.getNbElement2D());
+    EXPECT_EQ(3, femodel.getNbElement3D());
+    EXPECT_EQ(0, femodel.getNbGroupNode());
+    EXPECT_EQ(3, femodel.getNbGroupElements1D());
+    EXPECT_EQ(1, femodel.getNbGroupElements2D());
+    EXPECT_EQ(2, femodel.getNbGroupElements3D());
+    EXPECT_EQ(0, femodel.getNbGroupGroups());
+    EXPECT_EQ(0, femodel.getNbFrames());
+    EXPECT_EQ(9, femodel.getNbParameters());
+    femodel.clear();
+}
+

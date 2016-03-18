@@ -46,7 +46,7 @@ namespace piper {
 
                 enum ActionType { PARSE, UPDATE };
 
-                enum OPTION{ EVAL, EVALSECOND, UPDATE_FILES };
+                enum OPTION{ EVAL, EVAL_NODES_ONLY, EVALSECOND, UPDATE_FILES };
 
 
                 typedef std::map<std::string, MESHCOMP> Map_Comp_String;
@@ -142,9 +142,14 @@ namespace piper {
                 /// go to next line with registered keywords in keywrds list nd copy non parser keywrods to ouputstream file
                 bool copykeyword();
                 /// set parsing mode: parse only keyword related to nodes and elements
-                void setParsgingMode_EVAL() {
+                void setParsgingMode_EVAL(PARSER_OPTION option) {
                     m_actionType = ActionType::PARSE;
-                    m_option = OPTION::EVAL;
+                    if (option == PARSER_OPTION::NODES_ONLY) {
+                        m_option = OPTION::EVAL_NODES_ONLY;
+                    }
+                    else {
+                        m_option = OPTION::EVAL;
+                    }
                     defineKwList();
                 }
                 /// set parsing mode: parse all keywords not parse in setParsgingMode_Mesh

@@ -42,6 +42,13 @@ namespace piper {
         //class ModelReader;
         enum class FE_FORMAT{ UNDEFINED = 0, LS_DYNA, SIZE }; // SIZE must be the last element
 
+        /** @brief option for parser
+        *   NODES_ONLY: parse only nodes in FE files
+        *   MESH_ONLY: parse only nodes, elements ad parameters in FE files
+        *   WHOLE: parse all components in FE files
+        */
+        enum HBM_EXPORT PARSER_OPTION { NODES_ONLY, MESH_ONLY, WHOLE };
+
         const std::array<std::string, 2> FE_FORMAT_str = { "undefined", "lsdyna" };
 		
 
@@ -273,9 +280,7 @@ namespace piper {
             /*!
             *  \brief parse hbm files using information in metdata
             *
-            *  \param formatrulesFile:
-            *  \param modelrulesFile:
-            *  \param sourceModelFile:
+            *  \param metadata:
             *
             */
             void parseMesh(Metadata& metadata);
@@ -286,18 +291,19 @@ namespace piper {
             *  \param formatrulesFile:
             *  \param modelrulesFile:
             *  \param sourceModelFile:
+            *  \pram option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
             *
             */
-            void parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, bool whole = true);
+            void parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
             /*!
             *  \brief parse hbm files
             *
             *  \param p:  model file parser
             *  \param filename:  string of hbm model file location
-            *  \param whole:  false->only mesh component (nodes and elements), true->all declared component in rule file
+            *  \pram option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
             *
             */
-            void parse(parser::ParserModelFile* p, const std::string filename, bool whole = true);
+            void parse(parser::ParserModelFile* p, const std::string filename, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 
             /*!
             *  \brief update hbm files using information in metdata
