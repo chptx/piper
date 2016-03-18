@@ -6,6 +6,7 @@
     <model_rules>model_01_description_LSDyna.pmr</model_rules>
     <format_rules format="LSDyna">../../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
     <units length="cm" />
+	<model_name>test_model</model_name>
     <entity>
         <name>Entity_1</name>
         <groupNode/>

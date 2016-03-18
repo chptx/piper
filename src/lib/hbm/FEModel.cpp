@@ -848,7 +848,14 @@ namespace piper {
 			model.LoadFile(filemetadata.c_str());
 			tinyxml2::XMLElement* xmlPiper = model.FirstChildElement("piper");
 
-			tinyxml2::XMLElement* element;
+            tinyxml2::XMLElement* element;
+
+            // write name of the current model in history
+            element = model.NewElement("model_name");
+            element->SetText(getcurrentModelId().c_str());
+            tinyxml2::XMLElement* preced = xmlPiper->FirstChildElement("units");
+            xmlPiper->InsertAfterChild(preced, element);
+
 			// group nodes
 			for (ContGroupNodes::const_iterator it=m_gnodes.begin(); it!=m_gnodes.end(); ++it) {
 				element = model.NewElement("GroupNode");
@@ -969,6 +976,11 @@ namespace piper {
 
 
 			tinyxml2::XMLElement* element;
+
+            // model name in history
+            element = model.FirstChildElement("piper")->FirstChildElement("model_name");
+            m_nodes.renameActiveHistory(element->GetText());
+
 
 			//GroupNode
 			element = model.FirstChildElement("piper")->FirstChildElement("GroupNode");
