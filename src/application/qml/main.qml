@@ -755,7 +755,7 @@ ApplicationWindow {
     OpenProjectDialog {
         id: openProjectDialog
         onAccepted: {
-            context.openProject(openProjectDialog.projectFilePath)
+            context.openProject(openProjectDialog.projectFilePath, openProjectDialog.reloadBaselineModel)
         }
     }
 

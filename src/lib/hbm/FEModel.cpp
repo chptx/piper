@@ -156,7 +156,27 @@ namespace piper {
 			m_registorGroupGroup.clear();
 		}
 
-		void FEModel::parseMesh( Metadata& metadata) {
+        void FEModel::reloadFEmesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile) {
+            std::string modelname = getcurrentModelId();
+            m_nodes.renameActiveHistory("*root");
+            addNewHistory(modelname);
+            setCurrentModel("*root");
+            FEModel reloaded;
+            reloaded.parseMesh(formatrulesFile, modelrulesFile, sourceModelFile, PARSER_OPTION::NODES_ONLY);
+            // update node coord in root history
+            Nodes const& nodereloaded = reloaded.getNodes();
+            std::string key;
+            IdKey id;
+            for (auto it = nodereloaded.begin(); it != nodereloaded.end(); ++it) {
+                reloaded.getInfoId<Node>((*it)->getId(), key, id);
+                this->get<Node>(key, id)->setCoord((*it)->get());
+            }
+            reloaded.clear();
+            setCurrentModel(modelname);
+        }
+        
+        
+        void FEModel::parseMesh(Metadata& metadata) {
 			// parse mesh file
             parser::ParserModelFile* p = new parser::ParserModelFile( metadata.sourceFormat(), metadata.rulePath());
             this->parse(p, metadata.sourcePath(), PARSER_OPTION::WHOLE);

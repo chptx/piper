@@ -33,7 +33,7 @@ void Project::clear()
     m_target.clear();
 }
 
-void Project::read(std::string const& projectFile)
+void Project::read(std::string const& projectFile, bool reload)
 {
     pInfo() << START << "Open project: " << projectFile;
     clear();
@@ -71,7 +71,7 @@ void Project::read(std::string const& projectFile)
     if (element != nullptr) {
         if (element->GetText() != nullptr) {
             boost::filesystem::path modelPath(element->GetText());
-            _loadModel((projectFileDirectory/modelPath).string());
+            _loadModel((projectFileDirectory/modelPath).string(), reload);
         }
     }
 
@@ -158,11 +158,11 @@ void Project::write(std::string const& projectFile)
     pInfo() << DONE;
 }
 
-void Project::_loadModel(std::string const& modelFile)
+void Project::_loadModel(std::string const& modelFile, bool reload)
 {
     // validity check
     validateXml(modelFile, "hbm.dtd");
-    model().read(modelFile);
+    model().read(modelFile, reload);
 }
 
 void Project::loadModel(std::string const& modelFile)

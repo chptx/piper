@@ -44,7 +44,7 @@ public:
 
     void clear();
 
-    void read(std::string const& projectFile);
+    void read(std::string const& projectFile, bool reload = false);
     void write(std::string const& projectFile);
 
     /// Replace the current target list with the one stored in \a targetFile
@@ -78,7 +78,7 @@ private:
     void validateXml(std::string const& file, std::string const& dtd);
 
     /// no logging verion for internal usage
-    void _loadModel(std::string const& modelFile);
+    void _loadModel(std::string const& modelFile, bool reload = false);
 
 };
 

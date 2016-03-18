@@ -172,14 +172,14 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
 
     void Context::openProject(const QUrl& projectFile) {
-
+        bool reload = false;
         setProjectFile(projectFile);
 
         setOperationSignals(true, true, true);
-        void (*readProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+        void (*readProjectWrapper)(piper::Project*, void (Project::*)(std::string const&, bool), std::string const&, bool )
+                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&, bool), std::string const&, bool>;
 
-        operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()));
+        operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString(), reload));
     }
 
 void Context::setModelProperties(QString const& lengthUnit)

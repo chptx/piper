@@ -280,6 +280,16 @@ namespace piper {
             /*!
             *  \brief parse hbm files using information in metdata
             *
+            *  \param formatrulesFile:
+            *  \param modelrulesFile:
+            *  \param sourceModelFile:
+            *
+            */
+            void reloadFEmesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
+
+            /*!
+            *  \brief parse hbm files using information in metdata
+            *
             *  \param metadata:
             *
             */

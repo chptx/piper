@@ -43,9 +43,7 @@ public:
     void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit);
 
     /// read model from @param file
-    void read(std::string const& file);
-
-
+    void read(std::string const& file, bool reload = false);
 
 
     Metadata& metadata() {return m_metadata;}
