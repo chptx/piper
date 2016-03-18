@@ -149,9 +149,12 @@ namespace piper {
 			bool spy = femodel.setMeshDef_INDEX();
 
 			vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
+            vtkSmartPointer<vtkDataArray> nid = m_mesh->GetPointData()->GetScalars("nid");
 
 			// insert Points coordinates
 			points->SetNumberOfPoints(femodel.getNbNode());
+            nid->SetNumberOfComponents(1);
+            nid->SetNumberOfTuples(femodel.getNbNode());
 
 			for (auto i = 0; i < femodel.getNbNode(); i++) {
 				double coord[3];
@@ -159,6 +162,7 @@ namespace piper {
 				coord[1] = femodel.getNode(i).getCoordY();
 				coord[2] = femodel.getNode(i).getCoordZ();
 				points->SetPoint(i, coord);
+                nid->SetComponent(i, 0, femodel.getNode(i).getId());
 			}
 
             if (spy)
