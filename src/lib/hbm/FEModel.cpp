@@ -873,7 +873,10 @@ namespace piper {
 
             // write name of the current model in history
             element = model.NewElement("model_name");
-            element->SetText(getcurrentModelId().c_str());
+            std::string modelname = getcurrentModelId().c_str();
+            if (modelname.substr(0,1) == "*")
+                modelname.substr(1, std::string::npos);
+            element->SetText(modelname.c_str());
             tinyxml2::XMLElement* preced = xmlPiper->FirstChildElement("units");
             xmlPiper->InsertAfterChild(preced, element);
 
