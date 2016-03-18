@@ -255,8 +255,8 @@ namespace piper {
 				bonePointsLocator->BuildLocator();
 				// set the nuggets for all points as if they were internal flesh. set it equal to the squared distance to the closest surface bone node
 				for (int i = 0; i < control_nodes->GetNumberOfTuples(); i++)
-					ctrlPtWeight[i] = -1 * vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),
-						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(originalWholeMesh->GetPoint(i))));
+					ctrlPtWeight[i] = -1 * sqrt(vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),
+						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(originalWholeMesh->GetPoint(i)))));
 				// now rewrite nugget values for nodes that belong to bones to 0 and skin nodes the right skin value
 				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
 					ctrlPtWeight[*it] = 0;
@@ -315,7 +315,6 @@ namespace piper {
 					for (; i < control_nodes->GetNumberOfTuples(); i++)
 						control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
-					int addedControlNodes = 0;
 					// select nodes on the boundary of the box as control points even if they are neither skin nor bones
 					// do it by checking if they have a neighbour outside the box
 					vtkSmartPointer<vtkIdList> cellIds = vtkSmartPointer<vtkIdList>::New();
@@ -340,14 +339,12 @@ namespace piper {
 									{
 										control_nodes->SetValue(i, IS_PRIMITIVE_SELECTED);
 										j = cellIds->GetNumberOfIds(); // break the outer loop
-										addedControlNodes++;
 										break; // break this loop
 									}
 								}
 							}
 						}
 					}
-					std::cout << "number of flesh nodes added on the boundary of box: " << addedControlNodes << std::endl;
 
 					// split box into smaller one if there are too many control points / other nodes inside of it
 					// first "squeeze" the control points and selected points array, i.e. create an array that has only the indices of the selected nodes
@@ -527,8 +524,8 @@ namespace piper {
 				bonePointsLocator->BuildLocator();
 				// set the nuggets for all points as if they were internal flesh. set it equal to the squared distance to the closest surface bone node
 				for (int i = 0; i < control_nodes->GetNumberOfTuples(); i++)
-					ctrlPtWeight[i] = -1 * vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),
-						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(originalWholeMesh->GetPoint(i))));
+					ctrlPtWeight[i] = -1 * sqrt(vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),
+						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(originalWholeMesh->GetPoint(i)))));
 				// now rewrite nugget values for nodes that belong to bones to 0 and skin nodes the right skin value
 				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
 					ctrlPtWeight[*it] = 0;

@@ -615,12 +615,6 @@ namespace piper {
 			actors[name]->GetMapper()->SetScalarModeToUseCellData();
 			actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
 			vtkSmartPointer<vtkSignedCharArray> sel = vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false);
-			int coutner = 0;
-			for (int i = 0; i < sel->GetNumberOfTuples(); i++)
-			{
-				if (sel->GetValue(i) == IS_PRIMITIVE_SELECTED) coutner++;
-			}
-			std::cout << "number of selected cells: " << coutner << std::endl;
 		}
 	}
 

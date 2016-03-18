@@ -494,7 +494,8 @@ namespace piper {
 				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm);
 			}
 			myoptimizer->computeMeshQuality(); // recompute quality for the smoothed surface
-			display.Refresh();
+			setupVisualization(hbm);
+		//	display.Refresh();
 		}
 
 		void MeshOptimizing::setupVisualization(hbm::HumanBodyModel* hbm)
@@ -529,8 +530,13 @@ namespace piper {
 					for (int i = 0; i < clusters.size(); i++)
 					{
 						float colorIntensity = 0.5 + 0.5*((float)i / clusters.size()); // from half-dark to brightest depending on ID
-						colorValues->SetTuple4(i, (i % 3 == 0)*colorIntensity, // switch color channels every 3 IDs to get more contrast
-							(i % 3 == 1)*colorIntensity, (i % 3 == 2)*colorIntensity, 1);
+						// switch color channels every 3 IDs to get more contrast
+						if (i % 8 == 0)
+							colorValues->SetTuple4(i, 0.2, 0.5, 0.8, 1);
+						else
+							colorValues->SetTuple4(i, (i % 2 == 1)*colorIntensity, // first channel is active for every odd id - the first bit is active
+								(((i % 8) & 2) == 2)*colorIntensity, // second channel for 2,3,6,7 - the middle bit is active
+								(i % 8 >= 4)*colorIntensity, 1); // third channel for the "second half" - the top bit is active
 
 						vector<int> currCluster = clusters[i];
 						for (int j = 0; j < currCluster.size(); j++)
@@ -541,7 +547,7 @@ namespace piper {
 #endif
 
 					// debug visualization - visualize bounding boxes of the damaged clusters and select all vertices inside the bounding boxes
-#if 0
+#if 1
 					vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
 					// for each damaged mesh, compute the bounding box and visualize it in the display
 					int k = 0;
@@ -605,10 +611,10 @@ namespace piper {
 					//display.HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
 #endif
 
-					display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME);
-					//display.AddVtkPointSet(polyModel, lut, "poly");
-				//	display.ColorElementsBySelection("poly");
-					display.ColorElementsBySelection(VIS_MESH_NAME);
+					//display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME);
+					display.AddVtkPointSet(polyModel, lut, "poly");
+					display.ColorElementsBySelection("poly");
+					//display.ColorElementsBySelection(VIS_MESH_NAME);
 				}
 					break;
 				case METRIC_TYPE::MESQUITE:
