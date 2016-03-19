@@ -30,19 +30,24 @@ namespace piper {
         }
 
         template<class T>
-        bool History<T>::addNewHistory(std::string const& stringID) {
+        void History<T>::addNewHistory(std::string const& stringID) {
             if (!isHistoryId(stringID)) {
                 if (m_orderhistory.size() > 0) {
                     m_maphistory[stringID] = new Nodes(*m_maphistory[m_orderhistory.back()]);
                     m_orderhistory.push_back(stringID);
                 }
                 else {
-                    m_maphistory[stringID] = new Nodes();
-                    m_orderhistory.push_back(stringID);
-                }
-                return setActive(stringID);
-            }
-            else return false;
+					m_maphistory[stringID] = new Nodes();
+					m_orderhistory.push_back(stringID);
+				}
+				setActive(stringID);
+			}
+			else {
+				std::stringstream str;
+				str << "Can not add new model : " << stringID << " already exists in history." << std::endl;
+				throw std::runtime_error(str.str().c_str());
+			}
+
         }
 
         template<class T>
@@ -66,41 +71,50 @@ namespace piper {
             else return false;
         }
 
-        template<class T>
-        bool History<T>::moveTopHistoryTo(std::string const& stringID) {
-            if (isHistoryId(stringID)) {
-                Nodes* nd = m_maphistory[m_orderhistory.back()];
-                m_maphistory.erase(m_maphistory.find(m_orderhistory.back()));
-                m_orderhistory.pop_back();
-                std::vector<std::string>::reverse_iterator it = m_orderhistory.rbegin();
-                while (*it != stringID) {
-                    m_maphistory[*it]->clear();
-                    m_maphistory.erase(*it);
-                    m_orderhistory.pop_back();
-                    it = m_orderhistory.rbegin();
-                }
-                m_maphistory[*it]->clear();
-                m_maphistory.erase(*it);
-                m_maphistory[*it] = nd;
-                setActive(*it);
-                return true;
-            }
-            else return false;
+        //template<class T>
+        //bool History<T>::moveTopHistoryTo(std::string const& stringID) {
+        //    if (isHistoryId(stringID)) {
+        //        Nodes* nd = m_maphistory[m_orderhistory.back()];
+        //        m_maphistory.erase(m_maphistory.find(m_orderhistory.back()));
+        //        m_orderhistory.pop_back();
+        //        std::vector<std::string>::reverse_iterator it = m_orderhistory.rbegin();
+        //        while (*it != stringID) {
+        //            m_maphistory[*it]->clear();
+        //            m_maphistory.erase(*it);
+        //            m_orderhistory.pop_back();
+        //            it = m_orderhistory.rbegin();
+        //        }
+        //        m_maphistory[*it]->clear();
+        //        m_maphistory.erase(*it);
+        //        m_maphistory[*it] = nd;
+        //        setActive(*it);
+        //        return true;
+        //    }
+        //    else return false;
 
 
-        }
+        //}
 
         template<class T>
         void History<T>::renameActiveHistory(std::string const& stringID) {
             if (!isHistoryId(stringID)) {
+				std::string stringID2;
+				if (m_id.substr(0, 1) == "*" && stringID.substr(0, 1) != "*")
+					std::string stringID2 = "*" + stringID;
+				else
+					stringID2 = stringID;
                 std::vector<std::string>::iterator it = std::find(m_orderhistory.begin(), m_orderhistory.end(), m_id);
                 Nodes* nd = m_maphistory[*it];
                 m_maphistory.erase(*it);
-                m_maphistory[stringID] = nd;
-                *it = stringID;
-                setActive(stringID);
-
+				m_maphistory[stringID2] = nd;
+				*it = stringID2;
+				setActive(stringID2);
             }
+			else {
+				std::stringstream str;
+				str << "Can not rename current model : " << stringID << " already exists in history." << std::endl;
+				throw std::runtime_error(str.str().c_str());
+			}
         }
 
         template<class T>
@@ -109,14 +123,17 @@ namespace piper {
         }
 
         template<class T>
-        bool History<T>::setActive(std::string const& stringID) {
+        void History<T>::setActive(std::string const& stringID) {
             if (isHistoryId(stringID)) {
                 m_id = stringID;
                 m_active = m_maphistory[stringID];
-                return true;
             }
-            else return false;
-        }
+			else {
+				std::stringstream str;
+				str << "Can not set model : " << stringID << " not exists in history." << std::endl;
+				throw std::runtime_error(str.str().c_str());
+			}
+		}
 
 
         template<class T>

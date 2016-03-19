@@ -31,6 +31,11 @@ Kriging::Kriging()
     kriging();
 }
 
+Kriging::~Kriging() {
+    m_nodes.clear();
+}
+
+
 QString Kriging::info() const
 {
     return m_info;
@@ -139,8 +144,6 @@ bool Kriging::doKriging(){
     // copy fem nodes
     m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
     kriging.applyDeformation(hbmref.fem().getNodes(), &m_nodes);
-    FEModel& femodel = Context::instance().project().model().fem(); //shortcut
-
     out << SUCCESS << "Applied deformation to "<<hbmref.fem().getNodes().size()<<" nodes."<<endl;
     emit infoChanged();
     pInfo() << DONE << QStringLiteral("Applied Kriging deformation to the model.") ;

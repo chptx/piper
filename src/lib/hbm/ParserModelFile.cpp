@@ -21,7 +21,7 @@ namespace piper {
                 : m_context(formatrulesFile, modelrulesFile) {}
 
 
-			void ParserModelFile::doParsing( FEModel* femodel, string const& modelfile, bool whole) {
+			void ParserModelFile::doParsing( FEModel* femodel, string const& modelfile, PARSER_OPTION option) {
 
                 m_context.setFEModel(femodel);
                 m_context.parsing();
@@ -39,7 +39,7 @@ namespace piper {
                         incfile.push(*itv);
                 }
 
-				if (whole) {
+                if (option==PARSER_OPTION::WHOLE) {
                     // second: parse other model features (groups, frames...)
                     m_context.parseOnlyNonMeshComponent();
                     // apply second evaluation on keyword rules

@@ -585,6 +585,10 @@ namespace piper {
                 else if (curobjtype == "GroupElements1D") {
                     if (methodcontext.method_name == "setId") {
                         curobjidpiper = apply_setId<GroupElements1D>(methodcontext, localvar, femodel, getParsedKw());
+                    m_keywordlist.insert(m_format.inckw.begin(), m_format.inckw.end());
+                    m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end());
+                }
+                else if (m_option == OPTION::EVAL) {
                     }
                     else if (methodcontext.method_name == "setName") {
                         applyMethod< apply_setName<GroupElements1D>>(curobjidpiper, methodcontext, localvar, femodel);

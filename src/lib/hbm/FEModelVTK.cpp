@@ -149,16 +149,31 @@ namespace piper {
 			bool spy = femodel.setMeshDef_INDEX();
 
 			vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
+			vtkSmartPointer<vtkDataArray> nid=nullptr;
 
-			// insert Points coordinates
+			vtkIdType numberOfPointArrays = m_mesh->GetPointData()->GetNumberOfArrays();
+
+			if (numberOfPointArrays==0) {
+				vtkSmartPointer<vtkDataArray> nid_tmp = vtkIntArray::New();
+				nid_tmp->SetName("nid");
+				m_mesh->GetPointData()->AddArray(nid_tmp);
+				m_mesh->GetCellData()->SetScalars(nid_tmp);
+			}
+			nid = m_mesh->GetPointData()->GetScalars("nid");
+
 			points->SetNumberOfPoints(femodel.getNbNode());
+			nid->SetNumberOfComponents(1);
+			nid->SetNumberOfTuples(femodel.getNbNode());
 
+			// insert Points coordinates & nid scalardata
+			std::vector< Id> vid = femodel.getListNid();
 			for (auto i = 0; i < femodel.getNbNode(); i++) {
 				double coord[3];
 				coord[0] = femodel.getNode(i).getCoordX();
 				coord[1] = femodel.getNode(i).getCoordY();
 				coord[2] = femodel.getNode(i).getCoordZ();
 				points->SetPoint(i, coord);
+				nid->SetComponent(i, 0, vid[i]);
 			}
 
             if (spy)
@@ -258,7 +273,7 @@ namespace piper {
 			if (resetNodes)
 				setPoints(fem);
 
-			fem.setMeshDef_INDEX();
+			bool spy = fem.setMeshDef_INDEX();
 
 			for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
 				std::cout << "Entity: " << it->first << std::endl;
@@ -272,14 +287,16 @@ namespace piper {
 				addEntityMeshInternal(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
 
 			}
-			fem.setMeshDef_NID();
+			if (spy) 
+				fem.setMeshDef_NID();
 		}
 
 
 		void FEModelVTK::addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes) {
-			m_fem.setMeshDef_INDEX();
+			bool spy = m_fem.setMeshDef_INDEX();
 			addEntityMeshInternal(entity, m_fem, resetNodes);
-			m_fem.setMeshDef_NID();
+			if (spy)
+				m_fem.setMeshDef_NID();
 		}
 
 		/// <summary>
@@ -417,14 +434,15 @@ void FEModelVTK::setMeshAsLandmarks(Metadata::LandmarkCont const& landmarks, FEM
 	if (resetNodes)
 		setPoints(fem);
 
-	fem.setMeshDef_INDEX();
+	bool spy = fem.setMeshDef_INDEX();
 	unsigned int i = 0;
 	for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
 		std::cout << "Landmark: " << it->first << std::endl;
 		addLandmarkMesh(it->second, fem, false);
 	}
 
-	fem.setMeshDef_NID();
+	if (spy)
+		fem.setMeshDef_NID();
 }
 
 

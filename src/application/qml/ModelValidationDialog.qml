@@ -9,7 +9,7 @@ Dialog {
 
     title: "Model validation"
     standardButtons: StandardButton.No | StandardButton.Yes
-    Component.onCompleted: {width=500;}
+    Component.onCompleted: {width=500;validAction.enabled=false;}
 
     property alias text: modelname.text
 
@@ -43,6 +43,7 @@ Dialog {
             Layout.fillWidth: true
             focus: true
 
+            onTextChanged: validAction.enabled=true
             style: TextFieldStyle {
                 textColor: "black"
                 background: Rectangle {
@@ -62,6 +63,7 @@ Dialog {
             text: qsTr("Check")
             onTriggered: {
                 modelValidationDialog.text = context.getValidHistoryName(modelValidationDialog.text)
+                validAction.enabled=false
             }
         }
     }

@@ -13,7 +13,7 @@ namespace piper {
 		EnvironmentModel::EnvironmentModel( std::string const& name, std::string const& file, 
             std::string const& formatrulesFile, units::Length lengthUnit) {
 				parser::ParserModelFile* p = new parser::ParserModelFile( formatrulesFile);
-				m_envmodel.parse( p, file, false);
+				m_envmodel.parse( p, file, PARSER_OPTION::MESH_ONLY);
 
 				m_file=file;
 				m_name = name;		

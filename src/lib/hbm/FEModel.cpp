@@ -156,27 +156,50 @@ namespace piper {
 			m_registorGroupGroup.clear();
 		}
 
-		void FEModel::parseMesh( Metadata& metadata) {
+        void FEModel::reloadFEmesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile) {
+            std::string modelname = getcurrentModelId();
+            m_nodes.renameActiveHistory("*root");
+            addNewHistory(modelname);
+            setCurrentModel("*root");
+			this->parseMesh(formatrulesFile, modelrulesFile, sourceModelFile, PARSER_OPTION::NODES_ONLY);
+
+            //FEModel reloaded;
+            //// update node coord in root history
+            //Nodes const& nodereloaded = reloaded.getNodes();
+            //std::string key;
+            //IdKey id;
+            //for (auto it = nodereloaded.begin(); it != nodereloaded.end(); ++it) {
+            //    reloaded.getInfoId<Node>((*it)->getId(), key, id);
+            //    this->get<Node>(key, id)->setCoord((*it)->get());
+            //}
+            //reloaded.clear();
+            setCurrentModel(modelname);
+        }
+        
+        
+        void FEModel::parseMesh(Metadata& metadata) {
 			// parse mesh file
             parser::ParserModelFile* p = new parser::ParserModelFile( metadata.sourceFormat(), metadata.rulePath());
-            this->parse( p, metadata.sourcePath(), true);
+            this->parse(p, metadata.sourcePath(), PARSER_OPTION::WHOLE);
             // fill metadata
             fillMetadata( p, metadata);
             delete p;
 		}
 
-		void FEModel::parseMesh( std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, bool whole) {
+        void FEModel::parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, PARSER_OPTION option) {
 			// parse mesh file
             parser::ParserModelFile* p = new parser::ParserModelFile( formatrulesFile, modelrulesFile);
-			this->parse(p, sourceModelFile, whole);
+            this->parse(p, sourceModelFile, option);
             delete p;
 		}
 
-		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole) {
-            m_nodes.renameActiveHistory("import model");
-			p->doParsing(this, filename, whole);
+        void FEModel::parse(parser::ParserModelFile* p, const std::string filename, PARSER_OPTION option) {
+            p->doParsing(this, filename, option);
 			// init vtk representation
-			vtk_representation = FEModelVTK(*this);
+			if (option != PARSER_OPTION::NODES_ONLY) {//we have parsed sufficient info to generate a VTKrepresentation
+				renameCurrentModel("import model");
+				vtk_representation = FEModelVTK(*this);
+			}
 		}
 
 		void FEModel::update(const Metadata& metadata, const std::string& targetdirectory) {
@@ -848,7 +871,17 @@ namespace piper {
 			model.LoadFile(filemetadata.c_str());
 			tinyxml2::XMLElement* xmlPiper = model.FirstChildElement("piper");
 
-			tinyxml2::XMLElement* element;
+            tinyxml2::XMLElement* element;
+
+            // write name of the current model in history
+            element = model.NewElement("model_name");
+            std::string modelname = getcurrentModelId().c_str();
+            if (modelname.substr(0,1) == "*")
+                modelname = modelname.substr(1, std::string::npos);
+            element->SetText(modelname.c_str());
+            tinyxml2::XMLElement* preced = xmlPiper->FirstChildElement("units");
+            xmlPiper->InsertAfterChild(preced, element);
+
 			// group nodes
 			for (ContGroupNodes::const_iterator it=m_gnodes.begin(); it!=m_gnodes.end(); ++it) {
 				element = model.NewElement("GroupNode");
@@ -948,7 +981,6 @@ namespace piper {
 			//clear();
 			//modelreader->read( file, this);
 
-            m_nodes.renameActiveHistory("open model");
 			vtk_representation = FEModelVTK(); // reiniti vtkRep
 			vtk_representation.read(file);
 			vtk_representation.generateFEmodelNodes(*this);
@@ -969,6 +1001,11 @@ namespace piper {
 
 
 			tinyxml2::XMLElement* element;
+
+            // model name in history
+            element = model.FirstChildElement("piper")->FirstChildElement("model_name");
+            m_nodes.renameActiveHistory(element->GetText());
+
 
 			//GroupNode
 			element = model.FirstChildElement("piper")->FirstChildElement("GroupNode");
@@ -1448,10 +1485,10 @@ namespace piper {
             return m_nodes.getActiveStringId();
         }
 
-        bool FEModel::addNewHistory(std::string const& stringID) {
+        void FEModel::addNewHistory(std::string const& stringID) {
             // delete all histries after the current one
             m_nodes.resetHistoryTo(m_nodes.getActiveStringId());
-            return m_nodes.addNewHistory(stringID);
+            m_nodes.addNewHistory(stringID);
         }
 
         std::string FEModel::getAvailableNameHistory(std::string const& trame) {
@@ -1459,18 +1496,9 @@ namespace piper {
         }
 
         void FEModel::setCurrentModel(std::string const& stringID) {
-            if (stringID.size() > 0) {
-                if (m_meshdefstate->setActive(this, stringID)) {
-                    updateVTKRepresentation();
-                }
-                else {
-                    std::stringstream str;
-                    str << "Model identified by " << stringID << " not exists." << std::endl;
-                    throw std::runtime_error(str.str().c_str());
-                    return;
-                }
-            }
-        }
+			m_meshdefstate->setActive(this, stringID);
+			updateVTKRepresentation();
+		}
 
         const Nodes& FEModel::getNodes(std::string const& historyName) const {
             return *m_nodes.getHistory(historyName);

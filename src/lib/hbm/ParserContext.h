@@ -182,6 +182,11 @@ namespace piper {
                 VId curobjidpiper;
                 /// reset context of the parser when start to parse a new keyword
                 void contextReset();
+                    if (option == PARSER_OPTION::NODES_ONLY) {
+                        m_option = OPTION::EVAL_NODES_ONLY;
+                    }
+                    else {
+                    }
 
 
 

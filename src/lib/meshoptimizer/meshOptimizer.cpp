@@ -115,7 +115,7 @@ namespace piper {
         //}
 
         void meshOptimizer::setMesh(hbm::FEModel& femodel, DIM dim) {
-            femodel.setMeshDef_INDEX();
+            bool spy = femodel.setMeshDef_INDEX();
             elements.clear();
             coord.clear();
             vid.clear();
@@ -142,7 +142,8 @@ namespace piper {
                 else veid = femodel.getElements3D().listId();
             }
 
-            femodel.setMeshDef_NID();
+            if (spy)
+				femodel.setMeshDef_NID();
             setNodes(femodel.getNodes());
 
             Mesquite2::TagHandle tag_eid = tag_get("eid", err);

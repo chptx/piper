@@ -179,6 +179,18 @@ void Project::saveModel(std::string const& modelFile)
     pInfo() << DONE;
 }
 
+void Project::renameCurrentModel(std::string const& modelName) {
+	pInfo() << START << "Rename current model into : " << modelName << ".";
+	model().fem().renameCurrentModel(modelName);
+	pInfo() << DONE;
+}
+
+void Project::setCurrentModel(std::string const& historyname) {
+	pInfo() << START << "Set current model : " << historyname << ".";
+	model().fem().setCurrentModel(historyname);
+	pInfo() << DONE;
+}
+
 
 void Project::importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit)
 {
@@ -214,6 +226,13 @@ void Project::exportModel(std::string const& directory)
     pInfo() << DONE;
 }
 
+void Project::reloadFEMesh() {
+	pInfo() << START << "Reload FE mesh of the baseline model.";
+	//string message with piper version to add as comment in FE files
+	m_model.reloadFEMesh();
+	pInfo() << DONE;
+
+}
 
 void Project::loadTarget(std::string const& targetFile)
 {

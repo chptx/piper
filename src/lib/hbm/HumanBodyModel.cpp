@@ -39,7 +39,9 @@ void HumanBodyModel::read(std::string const& file)
     m_fem.readModelMetadata( file);
 }
 
-
+void HumanBodyModel::reloadFEMesh() {
+	m_fem.reloadFEmesh(m_metadata.sourceFormat(), m_metadata.rulePath(), m_metadata.sourcePath());
+}
 
 void HumanBodyModel::write(std::string const& file)
 {
