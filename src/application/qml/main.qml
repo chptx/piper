@@ -65,6 +65,13 @@ ApplicationWindow {
          id: myBodyDimTargetGen
      }
 
+     ModelValidationDialog {
+         id: myModelValidationDialog
+         title: qsTr("Rename the current model")
+         text: context.currentModel
+         onYes: context.renameCurrentModel(text)
+     }
+
 
     Settings {
         id: settingsWindow
@@ -323,6 +330,21 @@ ApplicationWindow {
         }
     }
 
+    Action {
+        id: renameCurrentModelAction
+        text: "Rename current model"
+        onTriggered: {
+            myModelValidationDialog.open()
+        }
+    }
+
+    Action {
+        id: reloadFEmeshAction
+        text: "Reload FE mesh"
+        onTriggered: {
+        }
+    }
+
     ExclusiveGroup {
         id: moduleGroup
         Action {
@@ -490,6 +512,13 @@ ApplicationWindow {
             id: menuHistory
             enabled: !context.isBusy
             title: qsTr("Model History")
+            Menu {
+                id: menuHistoryAction
+                title: qsTr("History action...")
+                MenuItem { action: renameCurrentModelAction }
+                MenuItem { action: reloadFEmeshAction }
+            }
+            MenuSeparator { }
             Instantiator {
                 id: instHistory
                 model: context.historylist

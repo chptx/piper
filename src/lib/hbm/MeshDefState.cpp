@@ -45,12 +45,8 @@ namespace piper {
 
 		}
 
-        bool MeshDefNID::resetActiveTo(FEModel* mesh, std::string const& stringID) {
-            return mesh->m_nodes.resetHistoryTo(stringID);
-        }
-
-        bool MeshDefNID::setActive(FEModel* mesh, std::string const& stringID) {
-            return mesh->m_nodes.setActive(stringID);
+        void MeshDefNID::setActive(FEModel* mesh, std::string const& stringID) {
+            mesh->m_nodes.setActive(stringID);
         }
 
 
@@ -103,26 +99,13 @@ namespace piper {
 			mesh->setMeshDef_INDEX();
 		}
 
-        bool MeshDefINDEX::resetActiveTo(FEModel* mesh, std::string const& stringID) {
-            if (mesh->m_nodes.resetHistoryTo(stringID)) {
-                for (auto it = mesh->m_map_restorenid.begin(); it != mesh->m_map_restorenid.end(); it++) {
-                    mesh->m_nodes.getActive()->getEntity(it->second)->setId(it->first);
-                }
-                return true;
-            }
-            else return false;
-        }
-
-        bool MeshDefINDEX::setActive(FEModel* mesh, std::string const& stringID) {
-            Nodes* oldactive = mesh->m_nodes.getActive();
-            if (mesh->m_nodes.setActive(stringID)) {
-                for (auto it = mesh->m_map_restorenid.begin(); it != mesh->m_map_restorenid.end(); it++) {
-                    mesh->m_nodes.getActive()->getEntity(it->second)->setId(it->first);
-                    oldactive->getEntity(it->first)->setId(it->second);
-                }
-                return true;
-            }
-            else return false;
-        }
+		void MeshDefINDEX::setActive(FEModel* mesh, std::string const& stringID) {
+			Nodes* oldactive = mesh->m_nodes.getActive();
+			mesh->m_nodes.setActive(stringID);
+			for (auto it = mesh->m_map_restorenid.begin(); it != mesh->m_map_restorenid.end(); it++) {
+				mesh->m_nodes.getActive()->getEntity(it->second)->setId(it->first);
+				oldactive->getEntity(it->first)->setId(it->second);
+			}
+		}
 	}
 }

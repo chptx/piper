@@ -193,7 +193,7 @@ namespace piper {
 		}
 
         void FEModel::parse(parser::ParserModelFile* p, const std::string filename, PARSER_OPTION option) {
-            m_nodes.renameActiveHistory("import model");
+            renameCurrentModel("import model");
             p->doParsing(this, filename, option);
 			// init vtk representation
             if (option != PARSER_OPTION::NODES_ONLY) //we have parsed sufficient info to generate a VTKrepresentation
@@ -1483,10 +1483,10 @@ namespace piper {
             return m_nodes.getActiveStringId();
         }
 
-        bool FEModel::addNewHistory(std::string const& stringID) {
+        void FEModel::addNewHistory(std::string const& stringID) {
             // delete all histries after the current one
             m_nodes.resetHistoryTo(m_nodes.getActiveStringId());
-            return m_nodes.addNewHistory(stringID);
+            m_nodes.addNewHistory(stringID);
         }
 
         std::string FEModel::getAvailableNameHistory(std::string const& trame) {
@@ -1494,18 +1494,9 @@ namespace piper {
         }
 
         void FEModel::setCurrentModel(std::string const& stringID) {
-            if (stringID.size() > 0) {
-                if (m_meshdefstate->setActive(this, stringID)) {
-                    updateVTKRepresentation();
-                }
-                else {
-                    std::stringstream str;
-                    str << "Model identified by " << stringID << " not exists." << std::endl;
-                    throw std::runtime_error(str.str().c_str());
-                    return;
-                }
-            }
-        }
+			m_meshdefstate->setActive(this, stringID);
+			updateVTKRepresentation();
+		}
 
         const Nodes& FEModel::getNodes(std::string const& historyName) const {
             return *m_nodes.getHistory(historyName);

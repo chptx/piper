@@ -383,6 +383,13 @@ namespace piper {
             /// <returns>returns true if the resquested history is set active</returns>
             void setCurrentModel(std::string const& stringID);
 
+			/// <summary>
+			/// rename the current model in history.
+			/// </summary>
+			/// <param name="stringID">The string that defines the new name. It must be defined using getAvailableNameHistory to get a valid name </param>
+			/// <returns>returns true if the resquested history is set active</returns>
+			void renameCurrentModel(std::string const& stringID) { m_nodes.renameActiveHistory(stringID); }
+
 
             /// <summary>
             /// Returns the all history string identifiers
@@ -404,7 +411,7 @@ namespace piper {
             /// </summary>
             /// <param name="stringID">The string that identifies the new node history</param>
             /// <returns>returns true if the new history is set active</returns>
-            bool addNewHistory(std::string const& stringID);
+            void addNewHistory(std::string const& stringID);
 
             /// <summary>
             /// from a proposed name,generate a history name with duplication in history

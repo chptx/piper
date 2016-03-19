@@ -390,26 +390,26 @@ TEST(FEModel_test, modelHistory) {
     model.addNewHistory("test_1");
     model.addNewHistory("test_2");
     std::vector<std::string> check_history = model.getHistoryList();
-    check_history[0] == "open model";
-    check_history[1] == "test_1";
-    check_history[2] == "test_2";
+	EXPECT_TRUE(check_history[0] == "init");
+	EXPECT_TRUE(check_history[1] == "test_1");
+	EXPECT_TRUE(check_history[2] == "test_2");
     model.setCurrentModel("test_1");
-    EXPECT_TRUE(model.addNewHistory("test_3"));
+    model.addNewHistory("test_3");
     check_history = model.getHistoryList();
-    check_history[0] == "open model";
-    check_history[1] == "test_1";
-    check_history[2] == "test_3";
+	EXPECT_TRUE(check_history[0] == "init");
+	EXPECT_TRUE(check_history[1] == "test_1");
+	EXPECT_TRUE(check_history[2] == "test_3");
     // modify a node in current history
     VId nidlist = model.getNodes().listId();
     double value_test_before = model.getNode(nidlist[0]).get()[2];
     model.getNode(nidlist[0]).get()[2] += 10.0;
     double value_test_after = model.getNode(nidlist[0]).get()[2];
     // add a new history
-    EXPECT_TRUE(model.addNewHistory("test_4"));
+	model.addNewHistory("test_4");
     // make active the root history
-    model.setCurrentModel("open model");
+    model.setCurrentModel("init");
     // test het a aprticular history
-    EXPECT_EQ(model.getNodes("open model").getEntity(nidlist[0])->get()[2], value_test_before);
+    EXPECT_EQ(model.getNodes("init").getEntity(nidlist[0])->get()[2], value_test_before);
     EXPECT_EQ(model.getNodes("test_1").getEntity(nidlist[0])->get()[2], value_test_before);
     EXPECT_EQ(model.getNodes("test_3").getEntity(nidlist[0])->get()[2], value_test_after);
     EXPECT_EQ(model.getNodes("test_4").getEntity(nidlist[0])->get()[2], value_test_after);

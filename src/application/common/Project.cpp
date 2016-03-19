@@ -179,6 +179,18 @@ void Project::saveModel(std::string const& modelFile)
     pInfo() << DONE;
 }
 
+void Project::renameCurrentModel(std::string const& modelName) {
+	pInfo() << START << "Rename current model into : " << modelName << ".";
+	model().fem().renameCurrentModel(modelName);
+	pInfo() << DONE;
+}
+
+void Project::setCurrentModel(std::string const& historyname) {
+	pInfo() << START << "Set current model : " << historyname << ".";
+	model().fem().renameCurrentModel(historyname);
+	pInfo() << DONE;
+}
+
 
 void Project::importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit)
 {
