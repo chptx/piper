@@ -149,20 +149,31 @@ namespace piper {
 			bool spy = femodel.setMeshDef_INDEX();
 
 			vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
-            vtkSmartPointer<vtkDataArray> nid = m_mesh->GetPointData()->GetScalars("nid");
+			vtkSmartPointer<vtkDataArray> nid=nullptr;
 
-			// insert Points coordinates
+			vtkIdType numberOfPointArrays = m_mesh->GetPointData()->GetNumberOfArrays();
+
+			if (numberOfPointArrays==0) {
+				vtkSmartPointer<vtkDataArray> nid_tmp = vtkIntArray::New();
+				nid_tmp->SetName("nid");
+				m_mesh->GetPointData()->AddArray(nid_tmp);
+				m_mesh->GetCellData()->SetScalars(nid_tmp);
+			}
+			nid = m_mesh->GetPointData()->GetScalars("nid");
+
 			points->SetNumberOfPoints(femodel.getNbNode());
-            nid->SetNumberOfComponents(1);
-            nid->SetNumberOfTuples(femodel.getNbNode());
+			nid->SetNumberOfComponents(1);
+			nid->SetNumberOfTuples(femodel.getNbNode());
 
+			// insert Points coordinates & nid scalardata
+			std::vector< Id> vid = femodel.getListNid();
 			for (auto i = 0; i < femodel.getNbNode(); i++) {
 				double coord[3];
 				coord[0] = femodel.getNode(i).getCoordX();
 				coord[1] = femodel.getNode(i).getCoordY();
 				coord[2] = femodel.getNode(i).getCoordZ();
 				points->SetPoint(i, coord);
-                nid->SetComponent(i, 0, femodel.getNode(i).getId());
+				nid->SetComponent(i, 0, vid[i]);
 			}
 
             if (spy)
