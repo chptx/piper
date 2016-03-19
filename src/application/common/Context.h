@@ -120,7 +120,7 @@ public slots:
     void setNotBusy();
 
 	void newEmptyProject();
-    void openProject(const QUrl& projectFile, bool reload = false);
+    void openProject(const QUrl& projectFile);
     void saveProject(const QUrl& projectFile);
 
     void importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
@@ -129,7 +129,8 @@ public slots:
     void exportModel(const QUrl& modelDirectory);
     void setModelProperties(QString const& lengthUnit);
     void setCurrentModel(QString const& historyname);
-    
+	void reloadFEMesh();
+
     void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
 
 //    void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }

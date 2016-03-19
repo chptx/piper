@@ -33,7 +33,7 @@ void Project::clear()
     m_target.clear();
 }
 
-void Project::read(std::string const& projectFile, bool reload)
+void Project::read(std::string const& projectFile)
 {
     pInfo() << START << "Open project: " << projectFile;
     clear();
@@ -71,7 +71,7 @@ void Project::read(std::string const& projectFile, bool reload)
     if (element != nullptr) {
         if (element->GetText() != nullptr) {
             boost::filesystem::path modelPath(element->GetText());
-            _loadModel((projectFileDirectory/modelPath).string(), reload);
+            _loadModel((projectFileDirectory/modelPath).string());
         }
     }
 
@@ -158,11 +158,11 @@ void Project::write(std::string const& projectFile)
     pInfo() << DONE;
 }
 
-void Project::_loadModel(std::string const& modelFile, bool reload)
+void Project::_loadModel(std::string const& modelFile)
 {
     // validity check
     validateXml(modelFile, "hbm.dtd");
-    model().read(modelFile, reload);
+    model().read(modelFile);
 }
 
 void Project::loadModel(std::string const& modelFile)
@@ -226,6 +226,13 @@ void Project::exportModel(std::string const& directory)
     pInfo() << DONE;
 }
 
+void Project::reloadFEMesh() {
+	pInfo() << START << "Reload FE mesh of the baseline model.";
+	//string message with piper version to add as comment in FE files
+	m_model.reloadFEMesh();
+	pInfo() << DONE;
+
+}
 
 void Project::loadTarget(std::string const& targetFile)
 {

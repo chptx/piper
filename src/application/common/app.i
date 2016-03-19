@@ -64,7 +64,7 @@ public:
     Project();
     Project(std::string const& projectFile);
 
-    void read(std::string const& projectFile, bool reload=true);
+    void read(std::string const& projectFile);
     void write(std::string const& projectFile);
 
     void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, piper::units::Length lengthUnit);

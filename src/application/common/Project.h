@@ -44,7 +44,7 @@ public:
 
     void clear();
 
-    void read(std::string const& projectFile, bool reload = false);
+    void read(std::string const& projectFile);
     void write(std::string const& projectFile);
 
     /// Replace the current target list with the one stored in \a targetFile
@@ -62,6 +62,7 @@ public:
 
     void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit);
     void exportModel(std::string const& directory);
+	void reloadFEMesh();
 
     std::string const& bodyDimDBFileName() const { return m_bodyDimDBFileName; }
     void setBodyDimDBFileName(std::string filename) { m_bodyDimDBFileName = filename; }
@@ -82,7 +83,7 @@ private:
     void validateXml(std::string const& file, std::string const& dtd);
 
     /// no logging verion for internal usage
-    void _loadModel(std::string const& modelFile, bool reload = false);
+    void _loadModel(std::string const& modelFile);
 
 };
 

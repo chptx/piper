@@ -324,7 +324,8 @@ TEST(HumanBodyModel_test, readmodel_andreloadbaseline) {
     hbm.write(tmp.string());
     hbm.clear();
     // open file with a reload of the baseline model (with unmodified node)
-    hbm.read(tmp.string(), true);
+	hbm.read(tmp.string());
+	hbm.reloadFEMesh();
     // check history
     std::vector<std::string> history = hbm.fem().getHistoryList();
     EXPECT_EQ(2, history.size());

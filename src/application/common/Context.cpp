@@ -171,14 +171,14 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
     }
 
-    void Context::openProject(const QUrl& projectFile, bool reload) {
+    void Context::openProject(const QUrl& projectFile) {
         setProjectFile(projectFile);
 
         setOperationSignals(true, true, true);
-        void (*readProjectWrapper)(piper::Project*, void (Project::*)(std::string const&, bool), std::string const&, bool )
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&, bool), std::string const&, bool>;
+        void (*readProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const&)
+                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
-        operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString(), reload));
+        operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()));
     }
 
 void Context::setModelProperties(QString const& lengthUnit)
@@ -203,13 +203,25 @@ QString const Context::currentModel() {
 }
 
 void Context::setCurrentModel(QString const& historyname) {
+	try{
+		project().setCurrentModel(historyname.toStdString());
+	}
+	catch (std::exception e){
+		pCritical() << e.what();
+		return;
+	}
+	emit modelChanged();
+}
 
-	void(*setCurrentModelWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const&)
-		= &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+void Context::reloadFEMesh() {
 
 	setOperationSignals(true, false, false);
-	m_operationWatcher.setFuture(QtConcurrent::run(setCurrentModelWrapper, &m_project, &Project::setCurrentModel, historyname.toStdString()));
+	void(*reloadFEMeshWrapper)(piper::Project*, void (Project::*)())
+		= &wrapClassMethodCall<Project, void (Project::*)()>;
+
+	operationWatcher().setFuture(QtConcurrent::run(reloadFEMeshWrapper, &m_project, &Project::reloadFEMesh));
 }
+
 
 QStringList const Context::getHistory() {
     QStringList Qhistory;
@@ -225,13 +237,14 @@ QString Context::getValidHistoryName(QString const& proposal) {
 }
 
 void Context::renameCurrentModel(QString const& proposal) {
-
-	void(*renameCurrentModelWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const&)
-		= &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
-
-	setOperationSignals(true, false, false);
-	m_operationWatcher.setFuture(QtConcurrent::run(renameCurrentModelWrapper, &m_project, &Project::renameCurrentModel, proposal.toStdString()));
-
+	try{
+		project().model().fem().renameCurrentModel(proposal.toStdString());
+	}
+	catch (std::exception e){
+		pCritical() << e.what();
+		return;
+	}
+	emit modelChanged();
 }
 
 

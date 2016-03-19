@@ -781,13 +781,6 @@ ApplicationWindow {
         }
     }
 
-    OpenProjectDialog {
-        id: openProjectDialog
-        onAccepted: {
-            context.openProject(openProjectDialog.projectFilePath, openProjectDialog.reloadBaselineModel)
-        }
-    }
-
     ImportFEModelDialog {
         id: importFEModelDialog
         onAccepted: {
@@ -815,14 +808,14 @@ ApplicationWindow {
         id: moduleParameterDialog
     }
 
-//    FileDialog {
-//        id: openDialog
-//        title: qsTr("Open Project...")
-//        nameFilters: ["Project files (*.ppj)"]
-//        onAccepted: {
-//            context.openProject(openProjectDialog.fileUrl)
-//        }
-//    }
+    FileDialog {
+        id: openDialog
+        title: qsTr("Open Project...")
+        nameFilters: ["Project files (*.ppj)"]
+        onAccepted: {
+            context.openProject(openDialog.fileUrl)
+        }
+    }
 
     FileDialog {
         id: importModelDialog
