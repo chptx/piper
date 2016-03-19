@@ -200,7 +200,11 @@ namespace piper {
 			void ParserContext::defineKwList() {
 				// get keyword to parser regarding option
 				m_keywordlist.clear();
-				if (m_option==OPTION::EVAL) {
+                if (m_option == OPTION::EVAL_NODES_ONLY) {
+                    m_keywordlist.insert(m_format.inckw.begin(), m_format.inckw.end());
+                    m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end());
+                }
+                else if (m_option == OPTION::EVAL) {
                     m_keywordlist.insert(m_format.inckw.begin(), m_format.inckw.end());
                     m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end());
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 

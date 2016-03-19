@@ -1,4 +1,4 @@
-<!ELEMENT piper (source,mesh,model_rules,format_rules,units,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,hbmParameter*,genericmetadata*,GroupNode*,GroupElements3D*,GroupElements2D*,
+<!ELEMENT piper (source,mesh,model_rules,format_rules,units,model_name,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,hbmParameter*,genericmetadata*,GroupNode*,GroupElements3D*,GroupElements2D*,
 GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,
 conversionIdGroupNode*,conversionIdGroupE1D*,conversionIdGroupE2D*,conversionIdGroupE3D*,conversionIdGroupGroup*,
 conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
@@ -15,6 +15,8 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 
 <!ELEMENT units EMPTY>
 <!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
+
+<!ELEMENT model_name (#PCDATA)>
 
 <!ELEMENT genericmetadata (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
 

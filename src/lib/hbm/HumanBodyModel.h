@@ -45,8 +45,8 @@ public:
     /// read model from @param file
     void read(std::string const& file);
 
-
-
+	/// reload FE mesh
+	void reloadFEMesh();
 
     Metadata& metadata() {return m_metadata;}
     Metadata const& metadata() const {return m_metadata;}

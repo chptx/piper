@@ -112,6 +112,7 @@ public:
     QString const currentModel();
     QStringList const getHistory();
     Q_INVOKABLE QString getValidHistoryName(QString const& proposal);
+	Q_INVOKABLE void renameCurrentModel(QString const& proposal);
 
 public slots:
 
@@ -128,7 +129,8 @@ public slots:
     void exportModel(const QUrl& modelDirectory);
     void setModelProperties(QString const& lengthUnit);
     void setCurrentModel(QString const& historyname);
-    
+	void reloadFEMesh();
+
     void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
 
 //    void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }

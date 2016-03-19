@@ -172,11 +172,10 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
 
     void Context::openProject(const QUrl& projectFile) {
-
         setProjectFile(projectFile);
 
         setOperationSignals(true, true, true);
-        void (*readProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
+        void (*readProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const&)
                 = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()));
@@ -204,15 +203,25 @@ QString const Context::currentModel() {
 }
 
 void Context::setCurrentModel(QString const& historyname) {
-    try {
-        project().model().fem().setCurrentModel(historyname.toStdString());
-        emit modelChanged();
-    }
-    catch (std::exception e){
-        pCritical() << e.what();
-        return;
-    }
+	try{
+		project().setCurrentModel(historyname.toStdString());
+	}
+	catch (std::exception e){
+		pCritical() << e.what();
+		return;
+	}
+	emit modelChanged();
 }
+
+void Context::reloadFEMesh() {
+
+	setOperationSignals(true, false, false);
+	void(*reloadFEMeshWrapper)(piper::Project*, void (Project::*)())
+		= &wrapClassMethodCall<Project, void (Project::*)()>;
+
+	operationWatcher().setFuture(QtConcurrent::run(reloadFEMeshWrapper, &m_project, &Project::reloadFEMesh));
+}
+
 
 QStringList const Context::getHistory() {
     QStringList Qhistory;
@@ -225,6 +234,17 @@ QStringList const Context::getHistory() {
 
 QString Context::getValidHistoryName(QString const& proposal) {
     return QString::fromStdString(m_project.model().fem().getAvailableNameHistory(proposal.toStdString()));
+}
+
+void Context::renameCurrentModel(QString const& proposal) {
+	try{
+		project().model().fem().renameCurrentModel(proposal.toStdString());
+	}
+	catch (std::exception e){
+		pCritical() << e.what();
+		return;
+	}
+	emit modelChanged();
 }
 
 

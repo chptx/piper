@@ -42,6 +42,13 @@ namespace piper {
         //class ModelReader;
         enum class FE_FORMAT{ UNDEFINED = 0, LS_DYNA, SIZE }; // SIZE must be the last element
 
+        /** @brief option for parser
+        *   NODES_ONLY: parse only nodes in FE files
+        *   MESH_ONLY: parse only nodes, elements ad parameters in FE files
+        *   WHOLE: parse all components in FE files
+        */
+        enum HBM_EXPORT PARSER_OPTION { NODES_ONLY, MESH_ONLY, WHOLE };
+
         const std::array<std::string, 2> FE_FORMAT_str = { "undefined", "lsdyna" };
 		
 
@@ -278,6 +285,14 @@ namespace piper {
             *  \param sourceModelFile:
             *
             */
+            void reloadFEmesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
+
+            /*!
+            *  \brief parse hbm files using information in metdata
+            *
+            *  \param metadata:
+            *
+            */
             void parseMesh(Metadata& metadata);
 
             /*!
@@ -286,18 +301,19 @@ namespace piper {
             *  \param formatrulesFile:
             *  \param modelrulesFile:
             *  \param sourceModelFile:
+            *  \pram option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
             *
             */
-            void parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, bool whole = true);
+            void parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
             /*!
             *  \brief parse hbm files
             *
             *  \param p:  model file parser
             *  \param filename:  string of hbm model file location
-            *  \param whole:  false->only mesh component (nodes and elements), true->all declared component in rule file
+            *  \pram option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
             *
             */
-            void parse(parser::ParserModelFile* p, const std::string filename, bool whole = true);
+            void parse(parser::ParserModelFile* p, const std::string filename, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 
             /*!
             *  \brief update hbm files using information in metdata
@@ -367,6 +383,13 @@ namespace piper {
             /// <returns>returns true if the resquested history is set active</returns>
             void setCurrentModel(std::string const& stringID);
 
+			/// <summary>
+			/// rename the current model in history.
+			/// </summary>
+			/// <param name="stringID">The string that defines the new name. It must be defined using getAvailableNameHistory to get a valid name </param>
+			/// <returns>returns true if the resquested history is set active</returns>
+			void renameCurrentModel(std::string const& stringID) { m_nodes.renameActiveHistory(stringID); }
+
 
             /// <summary>
             /// Returns the all history string identifiers
@@ -388,7 +411,7 @@ namespace piper {
             /// </summary>
             /// <param name="stringID">The string that identifies the new node history</param>
             /// <returns>returns true if the new history is set active</returns>
-            bool addNewHistory(std::string const& stringID);
+            void addNewHistory(std::string const& stringID);
 
             /// <summary>
             /// from a proposed name,generate a history name with duplication in history

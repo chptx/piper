@@ -17,6 +17,7 @@ class Kriging : public QObject
 
 public:
     Kriging();
+    ~Kriging();
 
     QString info() const;
     void setResultinHistory(std::string const& name);
