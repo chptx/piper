@@ -98,15 +98,17 @@ namespace piper {
         template<class T>
         void History<T>::renameActiveHistory(std::string const& stringID) {
             if (!isHistoryId(stringID)) {
+				std::string stringID2;
 				if (m_id.substr(0, 1) == "*" && stringID.substr(0, 1) != "*")
-					stringID "*" + stringID;
+					std::string stringID2 = "*" + stringID;
+				else
+					stringID2 = stringID;
                 std::vector<std::string>::iterator it = std::find(m_orderhistory.begin(), m_orderhistory.end(), m_id);
                 Nodes* nd = m_maphistory[*it];
                 m_maphistory.erase(*it);
-                m_maphistory[stringID] = nd;
-                *it = stringID;
-                setActive(stringID);
-
+				m_maphistory[stringID2] = nd;
+				*it = stringID2;
+				setActive(stringID2);
             }
 			else {
 				std::stringstream str;
