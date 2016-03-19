@@ -187,7 +187,7 @@ void Project::renameCurrentModel(std::string const& modelName) {
 
 void Project::setCurrentModel(std::string const& historyname) {
 	pInfo() << START << "Set current model : " << historyname << ".";
-	model().fem().renameCurrentModel(historyname);
+	model().fem().setCurrentModel(historyname);
 	pInfo() << DONE;
 }
 
