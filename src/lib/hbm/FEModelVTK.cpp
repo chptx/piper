@@ -273,7 +273,7 @@ namespace piper {
 			if (resetNodes)
 				setPoints(fem);
 
-			fem.setMeshDef_INDEX();
+			bool spy = fem.setMeshDef_INDEX();
 
 			for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
 				std::cout << "Entity: " << it->first << std::endl;
@@ -287,14 +287,16 @@ namespace piper {
 				addEntityMeshInternal(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
 
 			}
-			fem.setMeshDef_NID();
+			if (spy) 
+				fem.setMeshDef_NID();
 		}
 
 
 		void FEModelVTK::addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes) {
-			m_fem.setMeshDef_INDEX();
+			bool spy = m_fem.setMeshDef_INDEX();
 			addEntityMeshInternal(entity, m_fem, resetNodes);
-			m_fem.setMeshDef_NID();
+			if (spy)
+				m_fem.setMeshDef_NID();
 		}
 
 		/// <summary>
@@ -432,14 +434,15 @@ void FEModelVTK::setMeshAsLandmarks(Metadata::LandmarkCont const& landmarks, FEM
 	if (resetNodes)
 		setPoints(fem);
 
-	fem.setMeshDef_INDEX();
+	bool spy = fem.setMeshDef_INDEX();
 	unsigned int i = 0;
 	for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
 		std::cout << "Landmark: " << it->first << std::endl;
 		addLandmarkMesh(it->second, fem, false);
 	}
 
-	fem.setMeshDef_NID();
+	if (spy)
+		fem.setMeshDef_NID();
 }
 
 
