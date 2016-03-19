@@ -106,7 +106,7 @@ ApplicationWindow {
         tooltip: qsTr("Open Project")
         iconSource: "qrc:///icon/document-open.png"
         shortcut: StandardKey.Open
-        onTriggered: openProjectDialog.open()
+        onTriggered: openDialog.open()
     }
 
     Action {
@@ -342,6 +342,7 @@ ApplicationWindow {
         id: reloadFEmeshAction
         text: "Reload FE mesh"
         onTriggered: {
+            context.reloadFEMesh()
         }
     }
 
