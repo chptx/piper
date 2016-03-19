@@ -161,17 +161,18 @@ namespace piper {
             m_nodes.renameActiveHistory("*root");
             addNewHistory(modelname);
             setCurrentModel("*root");
-            FEModel reloaded;
-            reloaded.parseMesh(formatrulesFile, modelrulesFile, sourceModelFile, PARSER_OPTION::NODES_ONLY);
-            // update node coord in root history
-            Nodes const& nodereloaded = reloaded.getNodes();
-            std::string key;
-            IdKey id;
-            for (auto it = nodereloaded.begin(); it != nodereloaded.end(); ++it) {
-                reloaded.getInfoId<Node>((*it)->getId(), key, id);
-                this->get<Node>(key, id)->setCoord((*it)->get());
-            }
-            reloaded.clear();
+			this->parseMesh(formatrulesFile, modelrulesFile, sourceModelFile, PARSER_OPTION::NODES_ONLY);
+
+            //FEModel reloaded;
+            //// update node coord in root history
+            //Nodes const& nodereloaded = reloaded.getNodes();
+            //std::string key;
+            //IdKey id;
+            //for (auto it = nodereloaded.begin(); it != nodereloaded.end(); ++it) {
+            //    reloaded.getInfoId<Node>((*it)->getId(), key, id);
+            //    this->get<Node>(key, id)->setCoord((*it)->get());
+            //}
+            //reloaded.clear();
             setCurrentModel(modelname);
         }
         
@@ -193,11 +194,12 @@ namespace piper {
 		}
 
         void FEModel::parse(parser::ParserModelFile* p, const std::string filename, PARSER_OPTION option) {
-            renameCurrentModel("import model");
             p->doParsing(this, filename, option);
 			// init vtk representation
-            if (option != PARSER_OPTION::NODES_ONLY) //we have parsed sufficient info to generate a VTKrepresentation
-                vtk_representation = FEModelVTK(*this);
+			if (option != PARSER_OPTION::NODES_ONLY) {//we have parsed sufficient info to generate a VTKrepresentation
+				renameCurrentModel("import model");
+				vtk_representation = FEModelVTK(*this);
+			}
 		}
 
 		void FEModel::update(const Metadata& metadata, const std::string& targetdirectory) {
