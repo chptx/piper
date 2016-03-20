@@ -98,8 +98,7 @@ namespace piper {
             
             template<typename T>
             vectorVar::vectorVar(Type const& type, T const& value) : m_type(type) {
-                var newvar(type, value);
-                m_var.push_back(newvar);
+				m_var.push_back(new var(m_type, value));
             }
 
             template<typename T>
@@ -128,7 +127,7 @@ namespace piper {
                 if (map_var.find(varname) != map_var.end())
                     map_var.at(varname)->getLast()->get(output, 0);
                 else {
-                    stringstream str;
+                    std::stringstream str;
                     str << "using undefined variable: " << varname << endl;
                     throw std::runtime_error(str.str().c_str());
                 }
