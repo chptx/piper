@@ -32,6 +32,7 @@ set(HEADER_FILES
 	ParserHelper.h
 	ParserHelper.inl
 	ParserContext.h
+	ParserContext.inl
 	ParserModelDescription.h
 	ParserModelFile.h
 	ParserFormatRule.h

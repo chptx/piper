@@ -70,7 +70,7 @@ namespace piper {
             class HBM_EXPORT ParserFormatRule : public TermParserFormatRule {
             public:
                 enum ActionType { PARSE, UPDATE };
-                enum OPTION{ EVAL, EVALSECOND, UPDATE_FILES };
+                enum OPTION{ EVAL, EVAL_NODES, EVALSECOND, UPDATE_FILES };
 
                 ParserFormatRule() {};
                 ParserFormatRule(const std::string& file);

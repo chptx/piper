@@ -257,7 +257,11 @@ namespace piper {
             ParserFormatRule::keywordcont const ParserFormatRule::defineKwList() const{
                 // get keyword to parser regarding option
                 keywordcont m_keywordlist;
-                if (m_option == OPTION::EVAL) {
+				if (m_option == OPTION::EVAL_NODES) {
+					m_keywordlist.insert(m_format.inckw.begin(), m_format.inckw.end());
+					m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentNode).begin(), m_meshcomp.at(MESHCOMP::componentNode).end());
+				}
+				else if (m_option == OPTION::EVAL) {
                     m_keywordlist.insert(m_meshcomp.at(MESHCOMP::include).begin(), m_meshcomp.at(MESHCOMP::include).end());
                     m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentNode).begin(), m_meshcomp.at(MESHCOMP::componentNode).end());
                     m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement1D).begin(), m_meshcomp.at(MESHCOMP::componentElement1D).end());

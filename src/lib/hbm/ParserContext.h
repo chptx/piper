@@ -94,6 +94,8 @@ namespace piper {
                 void parsing();
                 void updating();
 
+				void parseOnlyNodeComponent();
+
                 void parseOnlyMeshComponent();
 
                 void parseOnlyNonMeshComponent();
@@ -133,20 +135,6 @@ namespace piper {
                 //
                 std::vector<std::string> incfiles;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 // update context
                 struct updateContext {
                     int count;
@@ -157,7 +145,89 @@ namespace piper {
                 };
 
                 
+				template<typename T>
+				bool apply_getId_inSource(VId& vid);
 
+				template<typename T>
+				bool apply_getId(VId& vid);
+
+				template<typename T>
+				void apply_setId();
+
+
+				template<typename PoliticMethod>
+				void applyMethod();
+
+				template<typename PoliticMethod>
+				void applyMethod(const std::set<std::string>& kwsource);
+
+			template<typename T>
+			struct apply_setName {
+                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct apply_setType {
+                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct apply_setPartFlag {
+                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct apply_setCoord {
+                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct apply_setElemDef {
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+			template<typename T, typename Tadd>
+			struct  apply_addInGroup {
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+
+			template<typename T>
+			struct  apply_setOrigin {
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+
+			template<typename T>
+			struct  apply_setFirstAxis {
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct  apply_setPlane {
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct  apply_setFirstDirection {
+                static void Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct  apply_setSecondDirection {
+                static void Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
+
+			//template<typename T>
+			//struct  apply_setFrame {
+			//	static void Apply(const Id id, const vectorVar& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			//};
+
+
+			template<typename T>
+			struct  apply_setValue {
+                static void Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
 
             public:
 
@@ -182,11 +252,7 @@ namespace piper {
                 VId curobjidpiper;
                 /// reset context of the parser when start to parse a new keyword
                 void contextReset();
-                    if (option == PARSER_OPTION::NODES_ONLY) {
-                        m_option = OPTION::EVAL_NODES_ONLY;
-                    }
-                    else {
-                    }
+
 
 
 
@@ -195,5 +261,5 @@ namespace piper {
         }
     }
 }
-
+#include "ParserContext.inl"
 #endif
