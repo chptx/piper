@@ -138,7 +138,7 @@ namespace piper {
                 if (map_var.find(varname) != map_var.end())
                     map_var.at(varname)->getLast()->get(output);
                 else {
-                    stringstream str;
+                    std::stringstream str;
                     str << "using undefined variable: " << varname << endl;
                     throw std::runtime_error(str.str().c_str());
                 }
