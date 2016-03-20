@@ -11,7 +11,11 @@ using namespace std;
 namespace piper { 
 	namespace hbm {
 
-		std::string absolutePath(std::string const& inputpath, std::string const& originpath) {
+
+        
+     
+        
+        std::string absolutePath(std::string const& inputpath, std::string const& originpath) {
 			boost::filesystem::path path(inputpath);
 			if (path.is_absolute())
 				return inputpath;
@@ -105,42 +109,6 @@ namespace piper {
 				return 1;
 		}
 
-		void copyline(ofstream &outfile, vector<string> &line)
-		{
-			for (vector<string>::iterator it=line.begin(); it!=line.end(); ++it) {
-				it->erase(it->find_last_not_of(" \r\t")+1);
-				outfile << *it << endl;
-			}
-		}
-
-		void copyline(ofstream &outfile, string &line)
-		{
-			line.erase(line.find_last_not_of(" \r\t")+1);
-			outfile << line << endl;
-		}
-
-		void copyline_comments(ifstream &file, ofstream &outfile, string &line, string& comment) {
-			while (getline (file,line)) {
-					line.erase(line.find_last_not_of(" \r\t")+1);
-					copyline( outfile, line);	
-					if (line.find(comment) != 0) {
-					return;
-				}
-			}
-		}
-
-		void copyline_onlycomments(ifstream &file, ofstream &outfile, string &line, string& comment) {
-			while (getline (file,line)) {
-				if (isComment(line, comment)) {
-					line.erase(line.find_last_not_of(" \r\t")+1);
-					copyline( outfile, line);	
-
-				}
-				else 
-					return;
-			}
-		}
-
 
 // inspired by http://www.geometrictools.com/GTEngine/Include/GteApprSphere3.h
 unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsigned int maxIterations)
@@ -185,6 +153,8 @@ unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsi
     }
     return ++iteration;
 }
+
+
 
 }
 }

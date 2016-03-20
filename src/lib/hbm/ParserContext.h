@@ -13,27 +13,127 @@
 #endif
 
 #include "ParserHelper.h"
+#include "ParserFormatRule.h"
+#include "ParserModelDescription.h"
 
 #include <set>
 #include <sstream>
-#include <fstream>
+#include <algorithm>
+#include <string>
 
 namespace piper {
     namespace hbm {
         namespace parser {
-
-
             class Association;
-            class rule;
-            class ParserContext {
+
+            class fileRessource{
+            public:
+                fileRessource() : m_counter(0) {}
+                ~fileRessource();
+
+                virtual void open(std::string const& filename)=0;
+                bool isOpen() const;
+                void close();
+
+                std::string const& getFilename();
+
+                unsigned int getCounterLine() const;
+
+           protected:
+                fstream m_file;
+                std::string m_filename;
+                unsigned int m_counter;
+                std::vector<int> m_commentcar;
+            };
+
+            class fileRessourceUpdate : public fileRessource {
+            public:
+                void open(std::string const& filename);
+                void write(std::string const& line);
+
+            };
+
+            class fileRessourceParse : public  fileRessource {
+            public:
+                void open(std::string const& filename);
+                void setSearchInfo(std::vector<int> const& commentcar);
+                bool getnextkeyword(ParserFormatRule::keywordcont const& listKw);
+                ParserFormatRule::Kw const& getCurrentLineKeyword() const;
+                // copy line in target file until a requested keyword is found
+                bool copykeyword(fileRessourceUpdate& target, ParserFormatRule::keywordcont const& listKw);
+                void nextLine();
+                bool nextLineNoSkipComment();
+
+
+                std::string const& getCurLine() const;
+                std::string& getCurLine();
+
             private:
-                struct formatinfo {
-                    formatinfo() : format("undefined"), separator("none") {}
-                    std::string format;
-                    std::vector<std::string> commcar;
-                    std::set<std::string> inckw;
-                    std::string separator;
-                };
+                ParserFormatRule::Kw m_kw;
+                std::string m_line;
+
+                std::istream& safeGetlineAndKeywords(bool& iscomment);
+                std::istream& safeGetlineAndKeywordsNoSkip(bool& iscomment);
+                std::istream& safeGetline();
+                bool isRequestedkeyword(ParserFormatRule::keywordcont const& listKw) const;
+            };
+
+
+           class ParserContext {
+            public:
+                //ParserContext();
+                explicit ParserContext(std::string const& formatrulesFile);
+                explicit ParserContext(std::string const& formatrulesFile, std::string const& modelrulesFile);
+                ~ParserContext();
+
+                //void initFormatrule(std::string const& formatrulesFile);
+                //void initModelDescription(std::string const& modelrulesFile);
+
+                void setFEModel(FEModel* femodelset);
+
+                void parsing();
+                void updating();
+
+				void parseOnlyNodeComponent();
+
+                void parseOnlyMeshComponent();
+
+                void parseOnlyNonMeshComponent();
+
+
+                void freeRessources();
+
+                fileRessourceParse& getFileRessourceParse();
+                fileRessourceUpdate& getFileRessourceUpdate();
+
+                ParserFormatRule const& getParserFormatRule() const;
+                ParserModelDescription const& getModelDescription() const;
+
+                void setParsedKw(ParserFormatRule::Kw const& kw) { curkwparsed = kw; }
+                const ParserFormatRule::Kw& getParsedKw() const { return curkwparsed; }
+
+                std::vector<std::string> const& getIncfiles() const;
+                void addIncFiles(std::string const& file);
+                void incFileReset();
+
+                void applyObjectMethod();
+
+                void applyUpdateObjectMethod();
+
+                /// pointer to femodel
+                FEModel* femodel;
+
+            private:
+                ParserFormatRule m_formatrules;
+                ParserModelDescription m_modeldescription;
+
+                fileRessourceParse m_file;
+                fileRessourceUpdate m_fileoutput;
+                // current kw parsed
+                ParserFormatRule::Kw curkwparsed;
+
+                //
+                std::vector<std::string> incfiles;
 
                 // update context
                 struct updateContext {
@@ -41,199 +141,125 @@ namespace piper {
                     std::vector<bool> isupdateline;
                     std::vector<std::string> updatelinekw;
                     std::map<int, std::set<std::string>> map_count_var;
-                    void reset() { count = -1; isupdateline.clear(); updatelinekw.clear(); map_count_var.clear(); }
+                    void reset() { count = -1; isupdateline.clear(); updatelinekw.clear(); map_count_var.clear();}
                 };
 
-                enum ActionType { PARSE, UPDATE };
+                
+				template<typename T>
+				bool apply_getId_inSource(VId& vid);
 
-                enum OPTION{ EVAL, EVAL_NODES_ONLY, EVALSECOND, UPDATE_FILES };
+				template<typename T>
+				bool apply_getId(VId& vid);
+
+				template<typename T>
+				void apply_setId();
 
 
-                typedef std::map<std::string, MESHCOMP> Map_Comp_String;
-                typedef std::map<std::string, rule*> KeywordParserCont;
-				
-                static Map_Comp_String m_mapCompstr;
-                static Map_Comp_String create_mapCompstr();
+				template<typename PoliticMethod>
+				void applyMethod();
+
+				template<typename PoliticMethod>
+				void applyMethod(const std::set<std::string>& kwsource);
+
+			template<typename T>
+			struct apply_setName {
+                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct apply_setType {
+                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct apply_setPartFlag {
+                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct apply_setCoord {
+                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct apply_setElemDef {
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+			template<typename T, typename Tadd>
+			struct  apply_addInGroup {
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+
+			template<typename T>
+			struct  apply_setOrigin {
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+
+			template<typename T>
+			struct  apply_setFirstAxis {
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct  apply_setPlane {
+                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct  apply_setFirstDirection {
+                static void Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct  apply_setSecondDirection {
+                static void Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
+
+			//template<typename T>
+			//struct  apply_setFrame {
+			//	static void Apply(const Id id, const vectorVar& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			//};
+
+
+			template<typename T>
+			struct  apply_setValue {
+                static void Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+			};
+
             public:
-                ParserContext();
-                ~ParserContext();
 
-                typedef std::string Kw;
-                typedef std::set<std::string> keywordcont;
-                typedef std::map<MESHCOMP, keywordcont> MeshCompCont;
-
-                /// stream for input file
-                std::ifstream* stream;
-                /// stream for updated file
-                std::ofstream* outstream;
-                /// pointer to femodel
-                FEModel* femodel;
-                ///factory for term of rules
-                Factory<Term> facTerm;
-                ///factory for term of rules
-                Factory<TermDescription> facTermDescription;
-                /// container of format information
-                formatinfo m_format;
-
-                ///container of keyword parsing rule for each registered keyword
-                KeywordParserCont keywordrules;
                 /// container for association
                 std::vector< Association*> association;
-
-
-
-
-
                 /// current parser status: result of condition evaluation
                 bool resultcondition;
-
-                /// current parser status: rcurrent line fo file
-                std::string curline;
-
                 /// current parser status: current string to be parsed
-                std::string strtoparse;
+                std::string strconditiontest;
                 /// current parser status: container of local variables
-                vectorVar localvar;
+                localVar localvar;
                 /// current parser status: curent object ype
                 std::string curobjtype;
-
-
                 /// update context
                 updateContext updatecontext;
                 std::vector<std::string> updateline;
-
-
                 /// method context
                 methodContext methodcontext;
                 // sourceId context
                 std::set<std::string> vsourceId;
-
                 /// current parser status: current object Id(s)
                 VId curobjidpiper;
-                bool isSetId;
-                bool isEvalSecond;
-
-
-
-                // get MeshComp from string
-                MESHCOMP getMeshCompfromString(const std::string& str);
-                /// utilities function: go to next line (skip comment lines)
-                void nextlineSkip();
                 /// reset context of the parser when start to parse a new keyword
                 void contextReset();
-                void resetCounterLine() { m_countline = 0; };
-                void ClearIncfiles();
-                std::vector<std::string>& getIncfiles() { return incfiles; };
-                /// go to next line with registered keywords in keywrds list
-                bool getnextkeyword()  {
-                    while (!stream->eof()) {
-                        if (!isRequestedkeyword(curline)) {
-                            nextlineSkip();
-                            if (stream->eof() && isRequestedkeyword(curline)) {
-                                return true;
-                            }
-                        }
-                        else {
-                            return true;//here a card to read
-                        }
-                    }
-                    return false;
-                }
-                /// go to next line with registered keywords in keywrds list nd copy non parser keywrods to ouputstream file
-                bool copykeyword();
-                /// set parsing mode: parse only keyword related to nodes and elements
-                void setParsgingMode_EVAL(PARSER_OPTION option) {
-                    m_actionType = ActionType::PARSE;
-                    if (option == PARSER_OPTION::NODES_ONLY) {
-                        m_option = OPTION::EVAL_NODES_ONLY;
-                    }
-                    else {
-                        m_option = OPTION::EVAL;
-                    }
-                    defineKwList();
-                }
-                /// set parsing mode: parse all keywords not parse in setParsgingMode_Mesh
-                void setParsgingMode_EVALSECOND() {
-                    m_actionType = ActionType::PARSE;
-                    m_option = OPTION::EVALSECOND;
-                    defineKwList();
-                }
-                /// set updating mode
-                void setUpdatingMode() {
-                    m_actionType = ActionType::UPDATE;
-                    m_option = OPTION::UPDATE_FILES;
-                    checkKwList();
-                    defineKwList();
-                }
-                /// retun true if parsing
-                bool isParsing() const{ return m_actionType == ActionType::PARSE; }
-                /// return true if updating
-                bool isUpdating() const{ return m_actionType == ActionType::UPDATE; }
-                ///// return true if parse environement model
-                //bool isParsingEnv() const { return (m_option == OPTION::MESH_ONLY && m_trame.length() > 0);}
-                //std::string getTrame() const {return m_trame;};
-                /// return current line counter
-                unsigned int getCountLine() const { return m_countline; }
-                /// return current kw
-                const Kw& getCurKw() const { return curkw; }
-                /// return set of kw associated with a component
-                keywordcont getKeywords(MESHCOMP meshcomponent) const;
-                /// return current parsed keyword
-                /// set of kw associated with a component
-                void setKeywords(std::string const& str, ParserContext::keywordcont const setkw);
-                // return list of keywords
-                const keywordcont& getListKeywords() const { return m_keywordlist; };
-                //set current parsed file
-                void setCurrentfile(const std::string& filename) { curfile = filename; }
-                //get current parsed file
-                const std::string& getCurrentfile() const { return curfile; }
-                /// check if all required rules are defined
-                void checkKwList();
-            private:
-                ActionType m_actionType;
-                OPTION m_option;
-                /// vector of include file path
-                std::vector<std::string> incfiles;
-                ///line counter
-                unsigned int m_countline;
-                /// container of registered keyword
-                keywordcont m_keywordlist;
-                /// current parser status: rcurrent keyword
-                Kw curkw;
-                /// container of keyword registered for each piper component				
-                MeshCompCont meshcomp;
-                /// current parsed file
-                std::string curfile;
-
-                /// init with registration of all terms
-                void initFactory();
 
 
-                /// utilities function: return true if a required keyword is in testline
-                bool isRequestedkeyword(std::string& testline)  {
-                    if (testline.size() == 0 || testline.at(0) == ' ')
-                        return false;
-                    //get first words
-                    std::stringstream  streamline(testline);
-                    std::string firstw;
-                    streamline >> firstw;
-                    keywordcont::const_iterator itk;
-                    itk = m_keywordlist.find(firstw);
-                    if (itk != m_keywordlist.end()) {
-                        curkw = *itk;
-                        return true;
-                    }
-                    else {
-                        return false;
-                    }
-                }
-                /// utilities function: defines keywords list depending on parser option
-                void defineKwList();
+
 
             };
 
         }
     }
 }
-
+#include "ParserContext.inl"
 #endif

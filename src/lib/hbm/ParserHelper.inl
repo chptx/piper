@@ -11,471 +11,155 @@ namespace piper {
 	namespace hbm {
 		namespace parser {
 
-
-            template<class T>
-            void catchValue(std::string& ss, Var<T>* var, const ParseParam& pp, const std::string& varname) {
-                if (pp.m_length > 0) { // fixed format
-                    const std::vector<std::size_t>& vstart = pp.getStartPos();
-                    for (auto& start : vstart) {
-
-                        int tmp = (start + pp.m_length) - ss.length();
-                        if (tmp < pp.m_length) {
-                            //if (tmp < 0)
-                            //    tmp = 0;
-                            int lengthchar = std::min(pp.m_length - tmp, pp.m_length);
-                            //int lengthchar = pp.m_length - tmp;
-                            char* ret = new char[lengthchar + 1];
-                            strncpy(ret, &ss[start], lengthchar);
-                            ret[lengthchar] = '\0';
-                            std::stringstream os;
-                            os << ret;
-                            os >> var;
-                            delete[] ret;
-                        }
-                        //if ((start) < ss.length()) {
-                        //    std::stringstream os(ss.substr(start, pp.m_length));
-                        //    os >> var;
-                        //}
-                    }
+            template< typename T>
+            void Factory<T>::Register(const std::string& key, T* obj)
+            {
+                if (m_map.find(key) == m_map.end()) {
+                    m_map[key] = obj;
                 }
-                //catchParameterValueinLineFixeFormat(ss, var, pp);
-                else {
-                    std::vector<std::string> tokens;
-                    if (pp.m_sep == " ")
-                        boost::split(tokens, ss, boost::is_any_of(pp.m_sep), boost::token_compress_on);
-                    else
-                        boost::split(tokens, ss, boost::is_any_of(pp.m_sep));
-                    //catch  just after the offset sperator
-                    unsigned int n = 0;
-                    unsigned int curoff = pp.m_offset;
-                    while ((curoff < tokens.size()) && (n < pp.m_repeat)) {
-                        std::stringstream os(tokens[curoff]);
-                        os >> var;
-                        n++;
-                        curoff = pp.m_offset + n*pp.m_offrepeat;
-                    }
-                }
-                //catchParameterValueinLineSeparatorFormat(ss, var, pp);
-                if (var->size() == 0) {
-                    if (pp.hasDefault) {
-                        for (unsigned int n = 0; n < pp.m_repeat; n++) {
-                            std::stringstream os(pp.m_default);
-                            os >> var;
-                        }
-                    }
-                    else {
-                        std::stringstream str;
-                        str << "Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size(" << var->size() << ")" << std::endl;
-                        throw std::runtime_error(str.str().c_str());
-                        return;
-                    }
-                }
-
             }
 
+            template< typename T>
+            T* Factory<T>::Create(const std::string& key) const {
+                T* tmp = 0;
+                typename std::map<std::string, T*>::const_iterator it = m_map.find(key);
+                if (it != m_map.end())  {
+                    tmp = ((*it).second)->Clone();
+                }
+                return tmp;
+            }
 
-			template< typename T>
-			void Factory<T>::Register(const std::string& key, T* obj)
-			{
-				if (m_map.find(key) == m_map.end()) {
-					m_map[key] = obj;
-				}
-			}
+            template< typename T>
+            void Factory<T>::clear() {
+                if (m_map.size() > 0){
+                    for ( typename std::map<std::string, T*>::iterator itc = m_map.begin(); itc != m_map.end(); ++itc)
+                        if (itc->second != nullptr)
+                            delete itc->second;
+                    m_map.clear();
+                }
+            }
 
-			template< typename T>
-			T* Factory<T>::Create(const std::string& key) const {
-				T* tmp = 0;
-				typename std::map<std::string, T*>::const_iterator it = m_map.find(key);
-				if (it != m_map.end())  {
-					tmp = ((*it).second)->Clone();
-				}
-				return tmp;
-			}
+  
+            template<typename T>
+            void VarBase<T>::reserve(size_t const& n) {
+                m_var.reserve(n);
+            }
 
-			template< typename T>
-			void Factory<T>::clear() {
-				if (m_map.size() > 0){
-					for (std::map<std::string, Term*>::iterator itc = m_map.begin(); itc != m_map.end(); ++itc)
-						if (itc->second != nullptr)
-							delete itc->second;
-					m_map.clear();
-				}
-			}
+            template<typename T>
+            void VarBase<T>::get(T& var, const int& n) const {
+                var = m_var.at(n);
+            }
 
+            template<typename T>
+            void VarBase<T>::get(std::vector<T>& var) const {
+                var = m_var;
+            }
 
+            template<typename T>
+            size_t VarBase<T>::size() const  {
+                return m_var.size();
+            }
 
+            template<typename T>
+            void VarBase<T>::setValue(T const& value) {
+                m_var.push_back(value);
+            }
 
-			template<class T> const T& VarBase::get(const int& n) const
-			{
-				return dynamic_cast<const Var<T>&>(*this).get(n);
-			}
-			template<class T> const std::vector<T>& VarBase::get() const
-			{
-				return dynamic_cast<const Var<T>&>(*this).get();
-			}
-			template<class T, class U> void VarBase::setValue(const U& rhs)
-			{
-				return dynamic_cast<Var<T>&>(*this).setValue(rhs);
-			}
+            template<typename T>
+            void VarBase<T>::setValue(std::vector<T> const& value) {
+                m_var = value;
+            }
 
+            template<typename T>
+            void VarBase<T>::convertIdKey(std::vector<IdKey>& idv) const {
+                for (typename std::vector<T>::const_iterator it = m_var.begin(); it != m_var.end(); ++it) {
+                    //if (m_type != Type::F)
+                    idv.push_back(IdKey((*it)));
+                }
+            }
 
-			template<typename T>
-			bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) {
-				std::vector<Id> vidpiper;
-				T* curobj = nullptr;
-				std::vector<VarBase*> loc = localvar.getVar(methodinfo.method_input[0]);
-				bool spy = false;
-				for (std::vector<VarBase*>::const_iterator itv = loc.begin(); itv != loc.end(); ++itv) {
-					std::vector<IdKey> idv;
-					(*itv)->convertIdKey(idv);
-					T* cur = femodel->get<T>(kw, idv[0]);
-					if (cur!=nullptr) {
-						vid.push_back(cur->getId());
-						spy = true;
-					}
-				}
-				return spy;
-			}
+            template<typename T>
+            varInterface* VarBase<T>::clone() const { return new VarBase<T>(*this); }
 
-			template<typename T>
-			bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::set<std::string>& kw) {
-				std::vector<Id> vidpiper;
-				std::vector<VarBase*> loc = localvar.getVar(methodinfo.method_input[0]);
-				bool spy = false;
-				for (std::vector<VarBase*>::const_iterator itv = loc.begin(); itv != loc.end(); ++itv) {
-					std::vector<IdKey> idv;
-					(*itv)->convertIdKey(idv);
-					T* cur = searchId<T>(femodel, kw, idv[0]);
-					if (cur != nullptr) {
-						vid.push_back(cur->getId());
-						spy = true;
-					}
-				}
-				return spy;
-			}
+            template<typename T>
+            void var::get(T& var, const int& n) const {
+                myinterface->get(var, n);
+            }
 
-			template<typename T>
-			std::vector<Id> apply_setId(const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel, const std::string& kw) {
-				std::vector<std::vector<VarBase*>> locvar = methodinfo.getInput(localvar);
-				std::vector<VarBase*> loc = locvar[0];
-				std::string srcekw;
+            template<typename T>
+            void var::get(std::vector<T>& var) const {
+                myinterface->get(var);
+            }
 
+            template<typename T>
+            void var::pushValue(T const& value) {
+                myinterface->setValue<T>(value);
+            }
+            
+            template<typename T>
+            vectorVar::vectorVar(Type const& type, T const& value) : m_type(type) {
+                var newvar(type, value);
+                m_var.push_back(newvar);
+            }
 
-				std::vector<Id> vidpiper;
-				
+            template<typename T>
+            vectorVar::vectorVar(Type const& type, std::vector<T> const& value) : m_type(type) {
+                m_var.push_back(new var(m_type, value));
+            }
 
-				for (std::vector<VarBase*>::const_iterator itv = loc.begin(); itv != loc.end(); ++itv) {
-					std::vector<IdKey> idv;
-					(*itv)->convertIdKey(idv);
-					T* curobj = femodel->get<T>(kw, idv[0]);
-					if (curobj == nullptr) {
-						curobj = new T();
-						femodel->set<T>(curobj, kw, idv[0]);
-					}
-					vidpiper.push_back(curobj->getId());
-				}
-				return vidpiper;
-			}
+            template<typename T>
+            void vectorVar::setValue(T const& value) {
+                if (m_var.size()>0)
+                    m_var.back()->pushValue(value);
+                else {
+                    var* newvar = new var(m_type, value);
+                    m_var.push_back(newvar);
+                }
+            }
 
-			template< typename PoliticMethod>
-			void applyMethod(const  std::vector<Id>& id, const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel) {
-				std::vector<std::vector<VarBase*>> loc = methodinfo.getInput(localvar);
-				//
-				// iterator on id
-				std::vector<Id>::const_iterator itid = id.begin();
-				bool spy = false;
-				size_t nb = loc[0].size();
-				if (id.size() == nb)
-					spy = true;
-				int nid = 0;
-				for (size_t n = 0; n < nb; n++) {
-					std::vector<VarBase*> locs;
-					for (size_t nn = 0; nn < loc.size(); nn++) {
-						if (loc[nn].size()>1)
-							locs.push_back(loc[nn][n]);
-						else
-							locs.push_back(loc[nn][0]);
-					}
-					PoliticMethod::Apply(id[nid], locs, femodel);
-					if (spy)
-						nid++;
-				}
-			}
+            template<typename T>
+            void vectorVar::setValue(Type type, std::vector<T> const& value) {
+                var* newvar = new var(type, value);
+                m_var.push_back(newvar);
+            }
 
-			template< typename PoliticMethod>
-			void applyMethod(const  std::vector<Id>& id, const methodContext& methodinfo, vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel) {
-				std::vector<std::vector<VarBase*>> loc = methodinfo.getInput(localvar);
-				//
-				std::vector<Id>::const_iterator itid = id.begin();
-				bool spy = false;
-				size_t nb = loc[0].size();
-				if (id.size() == nb)
-					spy = true;
-				int nid = 0;
-				for (size_t n = 0; n < nb; n++) {
-					std::vector<VarBase*> locs;
-					for (size_t nn = 0; nn < loc.size(); nn++) {
-						if (loc[nn].size()>1)
-							locs.push_back(loc[nn][n]);
-						else
-							locs.push_back(loc[nn][0]);
-					}
-					PoliticMethod::Apply(id[nid], locs, kwsource, femodel);
-					if (spy)
-						nid++;
-				}
-			}
+            template<typename T>
+            void localVar::getLastValue(T& output, const std::string& varname) const {
+                if (map_var.find(varname) != map_var.end())
+                    map_var.at(varname)->getLast()->get(output, 0);
+                else {
+                    stringstream str;
+                    str << "using undefined variable: " << varname << endl;
+                    throw std::runtime_error(str.str().c_str());
+                }
+            }
 
+            template<typename T>
+            void localVar::getLastValue(std::vector<T>& output, const std::string& varname) const {
+                if (map_var.find(varname) != map_var.end())
+                    map_var.at(varname)->getLast()->get(output);
+                else {
+                    stringstream str;
+                    str << "using undefined variable: " << varname << endl;
+                    throw std::runtime_error(str.str().c_str());
+                }
+            }
 
+            template<typename T>
+            void localVar::setVar(const std::string& varname, T const& value) {
+                map_var[varname]->setValue(value);
+            }
 
-			template<typename T>
-			void  apply_setName<T>::Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
-				std::string name = vb[0]->get<std::string>(0); //get coord
-				femodel->get<T>(id)->setName(name);
-			}
+            template<typename T>
+            void localVar::setVar(const std::string& varname, Type type, std::vector<T> const& value) {
+                if (map_var.find(varname) == map_var.end()) {
+                    vectorVar* newvectorvar = new vectorVar(type, value);
+                    map_var[varname] = newvectorvar;
+                }
+                else
+                    map_var[varname]->setValue(type, value);
+            }
 
-			template<typename T>
-			void  apply_setType<T>::Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
-				std::string type = vb[0]->get<std::string>(0); //get coord
-				femodel->get<T>(id)->setType(type);
-			}
-
-			template<typename T>
-			void  apply_setPartFlag<T>::Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
-				std::string partflag = vb[0]->get<std::string>(0);
-				if (partflag == "true")
-					femodel->get<T>(id)->setPart(true);
-			}
-
-			template<typename T>
-			void apply_setCoord<T>::Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
-				// get id of current object to manipulate
-				std::vector<double> coord = vb[0]->get<double>(); //get coord
-				femodel->get<T>(id)->setCoord(coord[0], coord[1], coord[2]);
-			}
-
-
-
-			template<typename T>
-			void apply_setElemDef<T>::Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-				std::vector<Id> elemVendor = vb[0]->get<Id>();  //get elem def (vector of nid)
-				//determine type of element for number of unique nid
-				int n = uniqueValue<Id>(elemVendor);
-				std::vector<Id> elemdef; //nid piper for eleme def
-				for (std::vector<Id>::const_iterator iti = elemVendor.begin(); iti != elemVendor.end(); ++iti) {
-					Node* cur = searchId<Node>(femodel, kwsource, IdKey(*iti));
-					if (cur!=nullptr)
-						elemdef.push_back(cur->getId());
-					else {
-						cur = new Node();
-                        femodel->set(cur, *kwsource.begin(), IdKey(*iti));
-						elemdef.push_back(cur->getId());
-					}
-				}
-				T* cur = femodel->get<T>(id);
-				cur->setElemDef(elemdef);
-				cur->orderElement();
-			}
-
-
-			template<typename T>
-			void apply_setOrigin<T>::Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-				std::string type = vb[1]->get<std::string>(0);
-				// get idf for origin
-				if (type == "nodeid") {
-					Id idfe = vb[0]->get<Id>(0);  //get node id  that  defines origin
-                    Node* cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
-					if (cur!=nullptr)
-						femodel->get<T>(id)->setOrigin(cur->getId());
-				}
-				else if (type == "coord") {
-					std::vector<double> coord = vb[0]->get<double>();  //get coord  that  defines origin
-					//add node for origin
-					std::ostringstream oss;
-					oss << "NodeCreateforOrg_frame_" << id;
-					Node* ndorg = new Node();
-					ndorg->setCoord(coord[0], coord[1], coord[2]);
-					femodel->set(ndorg, oss.str());
-					femodel->get<T>(id)->setOrigin(ndorg->getId());
-				}
-				else if (type == "vector") {
-					//add node for origin
-					std::ostringstream oss;
-					oss << "NodeCreateforFrame_" << id;
-					std::vector<double> coord;
-					coord.push_back(0.0);
-					coord.push_back(0.0);
-					coord.push_back(0.0);
-					Node* ndorg = new Node();
-					ndorg->setCoord(coord[0], coord[1], coord[2]);
-					femodel->set(ndorg, oss.str());
-					femodel->get<T>(id)->setOrigin(ndorg->getId());
-				}
-			}
-
-			template<typename T>
-			void apply_setFirstAxis<T>::Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-				std::string type = vb[1]->get<std::string>(0);
-				// get idf for FirstAxis
-				if (type == "nodeid") {
-                    Id idfe = vb[0]->get<Id>(0);  //get node id  that  defines origin
-                    Node* cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
-					if (cur != nullptr)
-						femodel->get<T>(id)->setFirstDirection(cur->getId());
-				}
-				else if (type == "coord") {
-					std::vector<double> coord = vb[0]->get<double>();  //get coord  that  defines origin
-					//add node for FirstAxis
-					std::ostringstream oss;
-					oss << "NodeCreateforFirstA_frame_" << id;
-					Node* ndfa = new Node();
-					ndfa->setCoord(coord[0], coord[1], coord[2]);
-					femodel->set(ndfa, oss.str());
-					femodel->get<T>(id)->setFirstDirection(ndfa->getId());
-				}
-				else if (type == "vector") {
-					std::vector<double> vect = vb[0]->get<double>();  //get vector  that  defines FirstAxis
-					if (!femodel->get<T>(id)->hasOrigin()) {
-						//choose a node as origin
-						femodel->get<T>(id)->setOrigin(femodel->getNodes().getMaxId());
-					}
-					Id idorgpiper = femodel->get<T>(id)->getOriginId();
-					double orgx = femodel->getNode(idorgpiper).getCoordX();
-					double orgy = femodel->getNode(idorgpiper).getCoordY();
-					double orgz = femodel->getNode(idorgpiper).getCoordZ();
-					//add node for FirstAxis
-					std::ostringstream oss;
-					oss << "NodeCreateforFirstA_frame_" << id;
-					std::vector<double> coord;
-					coord.push_back(orgx + vect[0]);
-					coord.push_back(orgy + vect[1]);
-					coord.push_back(orgz + vect[2]);
-					Node* ndfa = new Node();
-					ndfa->setCoord(coord[0], coord[1], coord[2]);
-					femodel->set(ndfa, oss.str());
-					//femodel->set( ndfa);
-					femodel->get<T>(id)->setFirstDirection(ndfa->getId());
-				}
-			}
-
-			template<typename T>
-			void apply_setPlane<T>::Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-				std::string type = vb[1]->get<std::string>(0);
-				if (type == "nodeid") {
-                    Id idfe = vb[0]->get<Id>(0);  //get node id  that  defines plane
-                    Node* cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
-					if (cur != nullptr)
-						femodel->get<T>(id)->setSecondDirection(cur->getId());
-				}
-				else if (type == "coord") {
-					std::vector<double> coord = vb[0]->get<double>();  //get coord  that  defines origin
-					// create id for plane node to be created
-					//add node for plane
-					std::ostringstream oss;
-					oss << "NodeCreateforSecondA_frame_" << id;
-					Node* ndpl = new Node();
-					ndpl->setCoord(coord[0], coord[1], coord[2]);
-					femodel->set(ndpl, oss.str());
-					femodel->get<T>(id)->setSecondDirection(ndpl->getId());
-				}
-				else if (type == "vector") {
-					std::vector<double> vect = vb[0]->get<double>();  //get vector  that  defines plane
-					if (!femodel->get<T>(id)->hasOrigin()) {
-						//choose a node as origin
-						femodel->get<T>(id)->setOrigin(femodel->getNodes().getMaxId());
-					}
-					Id idorgpiper = femodel->get<T>(id)->getOriginId();
-					double orgx = femodel->getNode(idorgpiper).getCoordX();
-					double orgy = femodel->getNode(idorgpiper).getCoordY();
-					double orgz = femodel->getNode(idorgpiper).getCoordZ();
-					//add node for plane
-					std::ostringstream oss;
-					oss << "NodeCreateforSecondA_frame_" << id;
-					std::vector<double> coord;
-					coord.push_back(orgx + vect[0]);
-					coord.push_back(orgy + vect[1]);
-					coord.push_back(orgz + vect[2]);
-					Node* ndpl = new Node();
-					ndpl->setCoord(coord[0], coord[1], coord[2]);
-					femodel->set(ndpl, oss.str());
-					femodel->get<T>(id)->setFirstDirection(ndpl->getId());
-				}
-			}
-
-			template<typename T>
-			void apply_setFirstDirection<T>::Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
-				std::string strdirection = vb[0]->get<std::string>(0);
-				std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
-				AxisName direction;
-				if (strdirection == "x")
-					direction = AxisName::X;
-				else if (strdirection == "y")
-					direction = AxisName::Y;
-				else if (strdirection == "z")
-					direction = AxisName::Z;
-				femodel->get<T>(id)->setFirstDirection(direction);
-			}
-
-
-			template<typename T>
-			void apply_setSecondDirection<T>::Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
-				std::string strdirection = vb[0]->get<std::string>(0);
-				std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
-				AxisName direction;
-				if (strdirection == "x")
-					direction = AxisName::X;
-				else if (strdirection == "y")
-					direction = AxisName::Y;
-				else if (strdirection == "z")
-					direction = AxisName::Z;
-				femodel->get<T>(id)->setSecondDirection(direction);
-			}
-
-
-			template<typename T, typename Tadd>
-			void apply_addInGroup<T, Tadd>::Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-				std::vector<IdKey> addvendorid;
-				vb[0]->convertIdKey(addvendorid);
-				VId vidpiper;
-				for (std::vector<IdKey>::const_iterator iti = addvendorid.begin(); iti != addvendorid.end(); ++iti) {
-                    Tadd * cur = searchId<Tadd>(femodel, kwsource, *iti);
-					if (cur != nullptr)
-						vidpiper.push_back(cur->getId());
-				}
-				femodel->get<T>(id)->addInGroup(vidpiper);
-
-			}
-
-			//template<typename T>
-			//void apply_setFrame<T>::Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-			//	//std::vector<IdKey> addvendorid;
-			//	//vb[0]->convertIdKey( addvendorid);
-			//	//Id idframe;
-			//	//if (IdGenerator<Frame>::searchId(idframe, kwsource, addvendorid[0])) {
-			//	//	Eigen::Quaternion<double> quat=femodel->getFrameOrientation( idframe);
-			//	//	Eigen::Matrix3d orient =  quat.toRotationMatrix();
-			//	//	Coord org=femodel->getFrameOrigin( idframe);
-			//	//	std::vector<double> coord;
-			//	//	coord.push_back(org[0]+orient(0,0));
-			//	//	coord.push_back(org[1]+orient(0,1));
-			//	//	coord.push_back(org[2]+orient(0,2));					
-			//	//	//Id idaxe=Node::getIdfromIdFormat( detail::IdFormat("NodeCreateforJoint",femodel->getNodes().getMaxId()+1));
-			//	//	Node* nd=new Node( "NodeCreateforJoint");
-			//	//	nd->setCoord( coord[0], coord[1], coord[2]);
-			//	//	femodel->set( nd);
-			//	//	//femodel->get<T>( id)->addNodeDef( idaxe);
-			//	//}
-			//}
-
-			template<typename T>
-			void apply_setValue<T>::Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
-				std::string paramname = vb[1]->get<std::string>(0);
-				std::vector<double> value = vb[0]->get<double>();
-				femodel->setParametersValue(id, paramname, value);
-			}
-
-
-			//}
 
 		}
 	}
