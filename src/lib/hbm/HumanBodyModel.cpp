@@ -96,7 +96,7 @@ VId HumanBodyModel::findBoneNodes(bool skip1D, bool skip2D, bool skip3D)
 	//	std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
 		if (anatomydb::isBone(it->first))
 		{
-			hbm::VId& vidcur;
+			hbm::VId vidcur;
 			it->second.getEntityNodesIds(m_fem, vidcur, skip1D, skip2D, skip3D);
 			ret.insert(ret.end(), vidcur.begin(), vidcur.end());
 		}

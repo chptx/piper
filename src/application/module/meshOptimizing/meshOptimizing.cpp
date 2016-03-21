@@ -492,7 +492,7 @@ namespace piper {
 				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm);
 			}
 			else if (optionElementInvertedKriging()) {
-				Context::log() << INFO << "Removing inverted elements by Kriging-in-a-box." << lendl;
+				pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
 				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm);
 			}
 			myoptimizer->computeMeshQuality(); // recompute quality for the smoothed surface
