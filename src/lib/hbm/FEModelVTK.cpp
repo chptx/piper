@@ -246,9 +246,7 @@ namespace piper {
 				vtkSmartPointer<vtkDataArray> nid_tmp = vtkIntArray::New();
 				nid_tmp->SetName("nid");
 				m_mesh->GetPointData()->AddArray(nid_tmp);
-				std::cout << "setting nid" << std::endl;
 			}
-			std::cout << "after setting nid" << std::endl;
 			nid = m_mesh->GetPointData()->GetArray("nid");
 
 			points->SetNumberOfPoints(femodel.getNbNode());

@@ -144,7 +144,9 @@ namespace piper {
                 // add msg added n the header of the output file
                 if (msg.size() > 0) {                    
                     for (vector<string>::const_iterator it = msg.begin(); it != msg.end(); ++it) {
-                        std::string headerline = m_context.getParserFormatRule().m_format.commcar[0] + " " + *it;
+						std::string headerline = "";
+						headerline.append(1, (char)(m_context.getParserFormatRule().m_format.commcar[0]));
+						headerline.append(" " + *it);
                         m_context.getFileRessourceUpdate().write(headerline);
                     }
                     // add local time
@@ -153,7 +155,7 @@ namespace piper {
                     time(&rawtime);
                     timeinfo = localtime(&rawtime);
                     std::stringstream headertime;
-                    headertime  << m_context.getParserFormatRule().m_format.commcar[0] << " " << std::asctime(timeinfo);
+                    headertime  << (char)(m_context.getParserFormatRule().m_format.commcar[0]) << " " << std::asctime(timeinfo);
                     m_context.getFileRessourceUpdate().write(headertime.str());
                 }
 
