@@ -42,7 +42,7 @@ set(DATA_CSV_FILES
 
 set(ANATOMYDB_FILE "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/anatomyDB.sqlite")
 
-add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE} ${ANATOMYDB_FILE})
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE} ${ANATOMYDB_FILE} data/create.sql)
 target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Sql)
 
 ## generate the database sqlite file at compile time
