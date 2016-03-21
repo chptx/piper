@@ -102,7 +102,6 @@ protected:
 		ScalingParameterTarget const& target = targetList.scalingparameter.front();
         EXPECT_FALSE(target.activated);
 		EXPECT_EQ("YoungModulusMaterialtarget", target.name());
-		EXPECT_EQ("YoungModulusMaterial", target.hbmparameter);
 		double checkvalue = 0.52;
 		EXPECT_EQ(checkvalue, target.value());
 	}

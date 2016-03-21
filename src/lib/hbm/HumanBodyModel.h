@@ -40,13 +40,13 @@ public:
 
 
     /// clear the model and set it from the new source
-    void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
+    void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit);
 
     /// read model from @param file
     void read(std::string const& file);
 
-
-
+	/// reload FE mesh
+	void reloadFEMesh();
 
     Metadata& metadata() {return m_metadata;}
     Metadata const& metadata() const {return m_metadata;}

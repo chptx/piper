@@ -37,7 +37,7 @@ TEST(HumanBodyModel_test, doubleread) {
 
 TEST(HumanBodyModel_test, setSource) {
 	HumanBodyModel hbm;
-    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", "mm");
+    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", piper::units::Length::mm);
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(4, hbm.metadata().landmarks().size());
@@ -51,7 +51,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	std::string sourceModelDescrFile="data/model_01_description_LSDyna.pmr";
 	std::string ruleFile="../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr";
     HumanBodyModel hbm;
-    hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile, "mm");
+    hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile, piper::units::Length::mm);
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	// entities
 	EXPECT_EQ(4, hbm.metadata().entities().size());
@@ -144,7 +144,7 @@ TEST(HumanBodyModel_test, write) {
 TEST(HumanBodyModel_test, new_write_read)
 {
 	HumanBodyModel hbm;
-    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", "mm");
+    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", piper::units::Length::mm);
 
 	//read ls-dyna
 	std::size_t nbNode = hbm.fem().getNbNode();
@@ -237,14 +237,15 @@ TEST(getEntityNodesIds, HumanBodyModel_test) {
     HumanBodyModel hbm;
     hbm.read("data/model_01.pmd");
     Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
-    VId vid = entity.getEntityNodesIds(hbm.fem());
+    VId vid;
+    entity.getEntityNodesIds(hbm.fem(), vid);
     EXPECT_TRUE(vid.size()==20);
 }
 
 TEST(HumanBodyModel_test, updated_model)
 {
 	HumanBodyModel hbm;
-    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", "mm");
+    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", piper::units::Length::mm);
 
 	//read ls-dyna
 	unsigned int nbNode = hbm.fem().getNbNode();
@@ -276,7 +277,7 @@ TEST(HumanBodyModel_test, updated_model)
 
 	HumanBodyModel hbm2;
 	tmp /= "model_01.dyn";
-	hbm2.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", tmp.string(), "mm");
+    hbm2.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", tmp.string(), piper::units::Length::mm);
 
 
 
@@ -302,4 +303,40 @@ TEST(HumanBodyModel_test, updated_model)
 	EXPECT_EQ(nbGroupGroup, hbm2.fem().getNbGroupGroups());
 	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( "*SET_PART_LIST_TITLE",1)->size());
 	EXPECT_EQ(SizeFrame, hbm2.fem().getNbFrames());
+}
+
+
+TEST(HumanBodyModel_test, readmodel_andreloadbaseline) {
+    HumanBodyModel hbm;
+    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", piper::units::Length::mm);
+    // get coordinates of nodes
+    double xmodif, ymodif, zmodif;
+    xmodif = hbm.fem().getNode(0).getCoordX() + 10.0;
+    ymodif = hbm.fem().getNode(0).getCoordY() + 20.0;
+    zmodif = hbm.fem().getNode(0).getCoordZ() + 30.0;
+    hbm.fem().getNode(0).setCoord(xmodif, ymodif, zmodif);
+    std::string key;
+    piper::hbm::IdKey idkey;
+    hbm.fem().getInfoId<Node>(0, key, idkey);
+    // write file with modified node
+    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+    tmp /= "piper_hbm_test_HumanBodyModel.pmd";
+    hbm.write(tmp.string());
+    hbm.clear();
+    // open file with a reload of the baseline model (with unmodified node)
+	hbm.read(tmp.string());
+	hbm.reloadFEMesh();
+    // check history
+    std::vector<std::string> history = hbm.fem().getHistoryList();
+    EXPECT_EQ(2, history.size());
+    EXPECT_EQ("*root", history[0]);
+    // 
+    hbm.fem().setCurrentModel("*root");
+    Node* noderoot = hbm.fem().get<Node>(key, idkey);
+    hbm.fem().setCurrentModel(history[1]);
+    Node* nodemodif = hbm.fem().get<Node>(key, idkey);
+    EXPECT_NEAR(noderoot->getCoordX() + 10.0, nodemodif->getCoordX(),1e-5);
+    EXPECT_NEAR(noderoot->getCoordY() + 20.0, nodemodif->getCoordY(),1e-5);
+    EXPECT_NEAR(noderoot->getCoordZ() + 30.0, nodemodif->getCoordZ(),1e-5);
+    hbm.clear();
 }

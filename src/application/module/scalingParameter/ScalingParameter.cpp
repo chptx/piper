@@ -12,9 +12,10 @@
 #include <tinyxml/tinyxml2.h>
 
 #include "common/message.h"
+#include "common/logging.h"
 #include "common/XMLValidationProcess.h"
 
-#include "hbm/IdGenerator.h"
+#include "hbmscalingparameter/HbmScalingParameter.h"
 
 #include <fstream>
 #include <string>
@@ -105,9 +106,6 @@ void ScalingParameter::initscaling()
 {
 	//m_info.clear();
 	m_tablemodel->clear();
-	m_scalefactor.clear();
-
-	//QTextStream out(&m_info, QIODevice::WriteOnly);
 
     Metadata::HbmParameterCont& hbmparam = Context::instance().project().model().metadata().hbmParameters();
     std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().project().target().scalingparameter;
@@ -115,8 +113,8 @@ void ScalingParameter::initscaling()
         std::list<ScalingParameterTarget>::iterator itt = hbmparamtarget.begin();
         bool spy = false;
         for (auto itt = hbmparamtarget.begin(); itt != hbmparamtarget.end(); ++itt) {
-            if (itt->hbmparameter == it->first) {
-                spy = true;
+            if (itt->name() == it->first) {
+                spy = true; //a target for this scaling parameter is already defined in the project
                 m_scalefactor[it->first] = itt->value();
                 it->second.setScaleFactor(itt->value());
             }
@@ -127,14 +125,13 @@ void ScalingParameter::initscaling()
             // add target
             ScalingParameterTarget newtarget;
             newtarget.setName(it->first);
-            newtarget.hbmparameter = it->first;
             newtarget.setValue(it->second.scaleFactor());
             hbmparamtarget.push_back(newtarget);
         }
 
     }
 
-	m_tablemodel->construct(m_scalefactor);
+    m_tablemodel->construct(m_scalefactor);
 
 }
 
@@ -144,37 +141,27 @@ TableParameterModel* ScalingParameter::getModel(  )  {
 }
 
 void ScalingParameter::doScaling(){
-	Context::log() << START << QStringLiteral("Apply Scaling values to parameters...") << lendl;
+    pInfo() << START << QStringLiteral("Apply Scaling values to parameters...") ;
     doScalingParameter();
-	Context::log() << DONE << QStringLiteral("Apply Scaling values to parameters...") << lendl;
+	pInfo() << DONE << QStringLiteral("Apply Scaling values to parameters...") ;
     return;
 }
 
 void ScalingParameter::doScalingParameter(){
 
-	for (auto it = m_tablemodel->items.begin() ; it != m_tablemodel->items.end() ; ++it ) {
-		m_scalefactor[(*it)->m_name.toStdString()] = (*it)->m_scalefactor;
-	}
-    // update targets
-    std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().project().target().scalingparameter;
-    for (std::list<ScalingParameterTarget>::iterator it = hbmparamtarget.begin(); it != hbmparamtarget.end(); ++it) {
-        it->setValue(m_scalefactor[it->hbmparameter]);
+    TargetList& target = Context::instance().project().target();
+    Metadata& metadata = Context::instance().project().model().metadata();
+    for (auto it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
+        std::string name = (*it)->m_name.toStdString();
+        double value = (*it)->m_scalefactor;
+        // defines its targets
+        hbmscalingparameter::defineScalingParameterTarget(target, name, value);
     }
-
-    //update metadaa
-    Metadata::HbmParameterCont& hbmparam = Context::instance().project().model().metadata().hbmParameters();
-    for (auto it = hbmparam.begin(); it != hbmparam.end(); ++it) {
-        it->second.setScaleFactor(m_scalefactor[it->second.name()]);
-    }
-
+    //apply targets
+    hbmscalingparameter::applyScalingParameterTarget(metadata, target);
 }
 
-
 void ScalingParameter::loadScaling( QUrl filename) {
-   // m_info.clear();
-    //QTextStream out(&m_info, QIODevice::WriteOnly);
- 
-
 	std::ifstream myFile;
     myFile.open(filename.toLocalFile().toStdString());
     if(!myFile.is_open()){
@@ -197,23 +184,23 @@ void ScalingParameter::loadScaling( QUrl filename) {
                 m_scalefactor[name] = value;
             }
             else
-                Context::log() << WARNING << " Parameter ( " << QString::fromStdString(name) << " ) is not defined in metadata of the model!" << lendl;
+                pWarning() << " Parameter ( " << QString::fromStdString(name) << " ) is not defined in metadata of the model!" ;
         }
 
     }
 
 	myFile.close();
 
-    Context::log() << INFO << " Scaling values file : " << filename.fileName() << lendl;
-    Context::log() << INFO << " Defined Scaling values : " << lendl;
+    pInfo() << INFO << " Scaling values file : " << filename.fileName() ;
+    pInfo() << INFO << " Defined Scaling values : " ;
 	if (scalingvalues.size()!=0) {
 		for (auto it = scalingvalues.begin() ; it != scalingvalues.end() ; ++it ) {
 			std::string curname=it->first;
-            Context::log() << QString::fromStdString(curname) << " = " << it->second << " " << lendl;
+            pInfo() << QString::fromStdString(curname) << " = " << it->second << " " ;
 		}
 	}
 	else
-        Context::log() << "No scaling value is defined in the file." << lendl;
+        pInfo() << "No scaling value is defined in the file." ;
 
 
     m_tablemodel->construct(m_scalefactor);

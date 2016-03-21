@@ -24,7 +24,8 @@ namespace piper {
 		template< typename Tcomponent>
 		MeshComponentContainer< Tcomponent>::MeshComponentContainer( const MeshComponentContainer< Tcomponent>& other ) {
 			for(MeshComponentContainer< Tcomponent>::const_iterator it=other.begin(); it!=other.end(); ++it) {
-				setEntity( *it);
+                Tcomponent* newT = new Tcomponent(**it);
+                setEntity(newT);
 			}
 		}
 

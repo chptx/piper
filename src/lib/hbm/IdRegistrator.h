@@ -105,7 +105,7 @@ namespace piper {
 
             friend class FEModel;
             friend class piper::hbm::parser::Associationparameter; //\todo erwan: bad design....
-            typedef boost::unordered_map<IdKey, TT*, detail::IdKeyHasher> map_idv;
+            typedef boost::unordered_map<IdKey, unsigned int, detail::IdKeyHasher> map_idv;
             typedef boost::unordered_map<std::string, map_idv, detail::KwHasher> map_kw;
 
 
@@ -131,9 +131,9 @@ namespace piper {
             /// register a id component associated with Key (can be a module, a FE keyword...), a integer Id and a string name
             void registerId(TT* piper, const std::string& key, const IdKey& id);
 
-            TT* get(const std::string& key, const IdKey& id);
+            //unsigned int get(const std::string& key, const IdKey& id);
 
-            const TT* get(const std::string& key, const IdKey& id) const;
+            //unsigned int get(const std::string& key, const IdKey& id) const;
 
             VId getIdfromIdFormat(const std::string& key);
             bool getIdfromIdFormat(Id& idpiper, const std::string& key, const IdKey& id);

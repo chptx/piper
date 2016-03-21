@@ -13,6 +13,8 @@
 
 #include <string>
 
+#include <units/units.h>
+
 #include "FEModel.h"
 
 namespace piper {
@@ -45,10 +47,10 @@ public:
 	*  \param name: name of the environment
 	*  \param file: FE main file of the environemen model
 	*  \param formatrulesFile: format rule file to parse the environement model
-	*  \param lengthUnit: unit for length {'mm','cm','dm','m'}
+    *  \param lengthUnit: unit for length
 	*
 	*/
-	EnvironmentModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit);
+    EnvironmentModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit);
 
 	/*!
 	*  \brief 
@@ -80,7 +82,7 @@ public:
 	*  return the length unit of the environement
 	*
 	*/
-    std::string const& lengthUnit() const { return m_lengthUnit; }
+    units::Length lengthUnit() const { return m_lengthUnit; }
 	/*!
 	*  \brief
 	*
@@ -89,7 +91,7 @@ public:
 	*  \param targetunit: target lenght unit
 	*
 	*/
-	void scaleLength(std::string const& targetunit);
+    void scaleLength(units::Length targetunit);
 	/*!
 	*  \brief
 	*
@@ -108,7 +110,7 @@ private:
 	FEModel m_envmodel;
 	std::string m_name;
 	std::string m_file;
-	std::string m_lengthUnit;
+    units::Length m_lengthUnit;
 	std::string m_sourceFormat;
 
 };

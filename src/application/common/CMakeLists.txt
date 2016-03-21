@@ -1,4 +1,4 @@
-project(piper-common)
+project(pipercommon)
 IF(NOT PYTHONLIBS_FOUND)
     find_package(PythonLibs REQUIRED)
 endif()
@@ -8,60 +8,59 @@ include_directories(${SOFA_INCLUDE_DIRS})
 
 set(HEADER_FILES
     message.h
+    logging.h
+    helper.h
     Context.h
     Project.h
-    BatchEngine.h
     XMLValidationProcess.h
     ModuleParameter.h
+    batch.h
 )
 
 set(SOURCE_FILES
     message.cpp
+    logging.cpp
+    helper.cpp
     Context.cpp
     Project.cpp
-    BatchEngine.cpp
     XMLValidationProcess.cpp
     ModuleParameter.cpp
+    batch_sofaPositioning.cpp
+    batch_scalingParameter.cpp
 )
 
-set(SWIG_FILES
-    common.i
-)
+set(SWIG_FILE app.i)
 
 find_package(SofaSimulation REQUIRED)
+find_package(SofaPython REQUIRED)
 
-add_library(pipercommon SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent Qt5::Qml SofaSimulationCommon SofaSimulationGraph tinyxml2 hbm)
+
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE})
+target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent Qt5::Gui Qt5::Qml SofaSimulationCommon SofaSimulationGraph tinyxml2 hbm SofaPiper SofaPython HbmScalingParameter)
 
 if(WIN32)
-	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
+    install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
 elseif(UNIX)
-	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
+    install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
 endif(WIN32)
 
 install(FILES ${HEADER_FILES} DESTINATION include/piper/common)
 
 find_package(SWIG)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
-    message(STATUS "Add piper.common python package generation using SWIG")
+    message(STATUS "Add piper.app python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})
     include(${SWIG_USE_FILE})
-    set_source_files_properties(common.i PROPERTIES CPLUSPLUS ON)
-    set_source_files_properties(common.i PROPERTIES SWIG_FLAGS "-includeall")
-    swig_add_module(common python common.i)
-    swig_link_libraries(common ${PYTHON_LIBRARIES} pipercommon)
-    set_target_properties(${SWIG_MODULE_common_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
-    install(TARGETS ${SWIG_MODULE_common_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
-    if(MSVC)
-        install(FILES ${CMAKE_SWIG_OUTDIR}/common.py DESTINATION lib/python2.7/site-packages/piper)
-    else(MSVC)
-        install(FILES ${CMAKE_SWIG_OUTDIR}/common.py DESTINATION lib/python2.7/site-packages/piper)
-    endif(MSVC)
-    IF(UNIX)
-        set_target_properties(${SWIG_MODULE_common_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
-        set_target_properties(${SWIG_MODULE_common_REAL_NAME} PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
-    ENDIF(UNIX)
-
-endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
+    set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
+    swig_add_module(app python ${SWIG_FILE})
+    swig_link_libraries(app ${PYTHON_LIBRARIES} Qt5::Core ${PROJECT_NAME})
+    set_target_properties(${SWIG_MODULE_app_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
+    install(TARGETS ${SWIG_MODULE_app_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
+    install(FILES ${CMAKE_SWIG_OUTDIR}/app.py DESTINATION lib/python2.7/site-packages/piper)
+    if(UNIX)
+        set_target_properties(${SWIG_MODULE_app_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
+        set_target_properties(${SWIG_MODULE_app_REAL_NAME} PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
+    endif()
+endif()
 
 add_subdirectory(test)

@@ -238,7 +238,8 @@ namespace piper {
 				VId boneNodes = hbm->findBoneNodes();
 				// get nodes on skin and bone surface - use only those as control points
 				VId surfaceBoneNodes = hbm->findBoneNodes(true, false, true);
-				VId controlNodesCandidates = hbm->metadata().entity("Skin").getEntityNodesIds(*m_fem);
+				VId controlNodesCandidates;
+				hbm->metadata().entity("Skin").getEntityNodesIds(*m_fem, controlNodesCandidates);
 				std::cout << "number of skin nodes: " << controlNodesCandidates.size() << ", number of surface bone nodes: " << surfaceBoneNodes.size();
 				// nuggets
 				std::vector<double> ctrlPtWeight;

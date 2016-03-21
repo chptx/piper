@@ -10,7 +10,7 @@ import Anatomy.Constraint
 import Flexible.API
 import Compliant.StructuralAPI
 
-import piper.common
+import piper.app
 import piper.hbm
 import piper.anatomyDB
 import piper.sofa
@@ -22,7 +22,7 @@ Compliant.StructuralAPI.geometric_stiffness = 2
 
 def createSceneAndController(rootNode):
 
-    tmpDir = piper.common.Context.tempDirectoryPath()
+    tmpDir = piper.app.tempDirectoryPath(sceneCommon.currentModule)
     if not os.path.exists(tmpDir):
         print "[sofaPositionning] ERROR: run prepare first"
         return
@@ -32,9 +32,12 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
 
-    sceneCommon.scene.param.contactCompliance = 1e-6
+    sceneCommon.scene.param.contactCompliance = 1e-3
 
-    sceneCommon.scene.param.loadShapeFunction=True
+    if (sceneCommon.currentModule == "physPosiDeform"):
+        sceneCommon.scene.param.loadShapeFunction = True
+    else:
+        sceneCommon.scene.param.loadShapeFunction = False
     sceneCommon.scene.param.showRigid=False
     sceneCommon.scene.param.showRigidScale=0.05
     sceneCommon.scene.param.showOffset=False
@@ -79,16 +82,17 @@ def createSceneAndController(rootNode):
 #        sceneCommon.scene.nodes["dofAffine"].createObject('UniformVelocityDampingForceField', template="Affine", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(1))
 
     if sceneCommon.currentModule == "physPosiDeform":
+        skinLabels = sceneCommon.scene.entitiesProp.getSolidLabelsByTag(sceneCommon.model, "skin")
         # all model nodes, to be exported
         sceneCommon.allNodes = sceneCommon.scene.nodes["dof"].createChild("allNodes")
         # export all nodes mapped on flesh
         modelNode = sceneCommon.allNodes.createChild("model_allNodes")
         modelNode.createObject("PiperMeshLoader", name="loader", loadAllNodes=True)
         allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
-        modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src="@"+SofaPython.Tools.getObjectPath(sceneCommon.scene.labelImage.branchingImage), labels=SofaPython.Tools.listToStr(sceneCommon.scene.skinLabels))
+        modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src="@"+SofaPython.Tools.getObjectPath(sceneCommon.scene.labelImage.branchingImage), labels=SofaPython.Tools.listToStr(skinLabels))
         Flexible.API.insertLinearMapping(modelNode,
             dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
-        modelNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
+        modelNode.createObject("PiperExporter", template="Vec3", name="exporter_model", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
 
         # export entities nodes
         # TODO: for bones, use a RigidMapping under each bone Rigid3
@@ -96,6 +100,7 @@ def createSceneAndController(rootNode):
             if not "bone" in solid.tags:
                 continue
             print solid.id+"_allNodes"
+
             boneNode = sceneCommon.allNodes.createChild(solid.id+"_allNodes")
             SofaPiper.tools.meshLoader(boneNode, filename=solid.id, name="loader")
             allNodesMO = boneNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
@@ -104,7 +109,7 @@ def createSceneAndController(rootNode):
                 labels=SofaPython.Tools.listToStr(sceneCommon.scene.entitiesProp.entities[solid.id].allLabels()) )
             Flexible.API.insertLinearMapping(boneNode,
                 dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
-            boneNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
+            boneNode.createObject("PiperExporter", template="Vec3", name="exporter_"+solid.id, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
     sceneCommon.addAnatomicalFrames()
     sceneCommon.addControllableFrameBones()
@@ -120,7 +125,11 @@ def createSceneAndController(rootNode):
     return rootNode
 
 def bwdInitGraph(node):
-    piper.common.logDone("")
+    piper.app.logInfo("Size of the system - rigids: {0} | affines: {1}".format(
+        0 if sceneCommon.scene.nodes["dofRigid"] is None else len(sceneCommon.scene.nodes["dofRigid"].getObject("dofs").position),
+        0 if sceneCommon.scene.nodes["dofAffine"] is None else len(sceneCommon.scene.nodes["dofAffine"].getObject("dofs").position),
+    ))
+    piper.app.logDone("")
     return node
 
 
@@ -129,6 +138,10 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     def setShowBonesRigids(self, show):
         for bone in sceneCommon.scene.rigids.values():
             bone.dofs.showObject = show
+
+    def setShowSofTissueAffines(self, show):
+        if "dofAffine" in sceneCommon.scene.nodes and not sceneCommon.scene.nodes["dofAffine"] is None:
+            sceneCommon.scene.nodes["dofAffine"].getObject("dofs").showObject = show
 
     def setShowAnatomicalFrames(self, show):
         for name,frame in sceneCommon.controllableFrames.items():
@@ -164,9 +177,6 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
         for slidingContact in sceneCommon.scene.slidingContacts.values():
             slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"
 
-    def setShowAllNodes(self,show): # not really 100% display...
-        sceneCommon.allNodes.activated = show
-
 class TargetQmlInteractor(Sofa.PythonScriptController) :
     def save(self, targetJointsAll=False, targetUserDefined=False):
         piper.sofa.project().target().clear()
@@ -188,6 +198,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             for jointName,controller in sceneCommon.jointControllers.iteritems():
                 print "joint",jointName
                 target = piper.hbm.JointTarget()
+                target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
                 target.setName(jointName)
                 target.joint=jointName
                 dofValue = dict()
@@ -204,6 +215,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             for frameToFrameName,controller in sceneCommon.frameControllers.iteritems():
                 print "frameToFrame", frameToFrameName
                 target = piper.hbm.FrameToFrameTarget()
+                target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
                 target.setName(frameToFrameName)
                 target.frameSource = controller.frame1Name
                 target.frameTarget = controller.frame2Name
@@ -219,6 +231,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
         if targetJointsAll:
             for name, joint in sceneCommon.scene.joints.iteritems():
                 target = piper.hbm.JointTarget()
+                target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
                 target.setName(name)
                 target.joint=name
                 dofValue = dict()
@@ -228,6 +241,6 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                 target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
                 piper.sofa.project().target().joint.append(target)
                 nbSavedTargets += 1
-        piper.common.logInfo("Saved {0} targets".format(nbSavedTargets))
+        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
 
 

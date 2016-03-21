@@ -24,13 +24,13 @@ bool HumanBodyModel::empty() const
 
 
 
-void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
+void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit)
 {
     clear();
     m_metadata.setSource(formatrulesFile, modelrulesFile, sourceModelFile);
-    m_fem.parseMesh( m_metadata);
-    m_metadata.setLengthUnit(lengthUnit);
-	m_fem.normalizedFrame( lengthUnit);
+    m_fem.parseMesh(m_metadata);
+    m_metadata.lengthUnit() = lengthUnit;
+    m_fem.normalizedFrame(lengthUnit);
 }
 
 void HumanBodyModel::read(std::string const& file)
@@ -43,7 +43,9 @@ void HumanBodyModel::read(std::string const& file)
 	m_fem.getFEModelVTK()->setMeshAsEntities(this->m_metadata.entities(), m_fem, true);
 }
 
-
+void HumanBodyModel::reloadFEMesh() {
+	m_fem.reloadFEmesh(m_metadata.sourceFormat(), m_metadata.rulePath(), m_metadata.sourcePath());
+}
 
 void HumanBodyModel::write(std::string const& file)
 {
@@ -94,7 +96,8 @@ VId HumanBodyModel::findBoneNodes(bool skip1D, bool skip2D, bool skip3D)
 	//	std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
 		if (anatomydb::isBone(it->first))
 		{
-			const hbm::VId& vidcur = it->second.getEntityNodesIds(m_fem, skip1D, skip2D, skip3D);
+			hbm::VId& vidcur;
+			it->second.getEntityNodesIds(m_fem, vidcur, skip1D, skip2D, skip3D);
 			ret.insert(ret.end(), vidcur.begin(), vidcur.end());
 		}
 	}

@@ -1,5 +1,7 @@
 #include "ContourDisplay.h"
+
 #include "common/message.h"
+#include "common/logging.h"
 
 #include <tinyxml/tinyxml2.h>
 
@@ -166,7 +168,7 @@ void ContourDisplay::ContourDisplayContours(void){
 
 	m_tablemodel->construct( m_listparamnames);
     emit infoChanged();
-	Context::log() << INFO << QStringLiteral("Select a contour point") << lendl;
+	pInfo() << INFO << QStringLiteral("Select a contour point") ;
  }
 
 TableContourDisplayModel* ContourDisplay::getModel()  {

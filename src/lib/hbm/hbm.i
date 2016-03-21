@@ -28,6 +28,7 @@
 #include "EntityContact.h"
 #include "Landmark.h"
 #include "EnvironmentModels.h"
+#include "units/units.h"
 #include "target.h"
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
@@ -55,6 +56,11 @@ namespace std {
 }
 
 namespace piper {
+
+namespace units {
+enum class Length {m, dm, cm, mm};
+}
+
 namespace hbm {
 
 typedef unsigned int Id;
@@ -162,6 +168,11 @@ public:
 class FEModel {
 public:
 
+    std::size_t getNbNode() const;
+    std::size_t getNbElement1D() const;
+    std::size_t getNbElement2D() const;
+    std::size_t getNbElement3D() const;
+
     piper::hbm::Node const& getNode(const Id& id) const;
     piper::hbm::Element2D const& getElement2D(const Id& id) const;
     piper::hbm::Element3D const& getElement3D(const Id& id) const;
@@ -213,7 +224,8 @@ typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
 typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
 typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
 
-std::string const& lengthUnit() const;
+piper::units::Length lengthUnit() const;
+std::string lengthUnitStr() const;
 
 EntityCont const& entities() const;
 piper::hbm::Entity const& entity(const std::string& entityname) const;
@@ -241,12 +253,22 @@ public:
 
 };
 
+%nodefaultctor TargetUnit;
+%nodefaultdtor TargetUnit;
+
+class TargetUnit {
+public:
+    piper::units::Length lengthUnit;
+};
+
 class FixedBoneTarget : public AbstractTarget {
 public:
+    FixedBoneTarget();
+    FixedBoneTarget(std::string bone);
     std::string bone;
 };
 
-class AbstractRigidTransformationTarget : public AbstractTarget {
+class AbstractRigidTransformationTarget : public AbstractTarget, public TargetUnit {
 public:
     typedef std::map<unsigned int, double> ValueType;
     ValueType const& value() const;
@@ -255,6 +277,8 @@ public:
 
 class JointTarget : public AbstractRigidTransformationTarget {
 public:
+    JointTarget();
+    JointTarget(std::string joint, ValueType const& value);
     std::string joint;
 };
 
@@ -265,7 +289,13 @@ public:
 
 class TargetList {
 public:
+    TargetList();
     void clear();
+    size_t size();
+
+    void read(std::string const& filename);
+    void write(std::string const& filename) const;
+
     std::list<FixedBoneTarget> fixedBone;
     std::list<JointTarget> joint;
     std::list<FrameToFrameTarget> frameToFrame;

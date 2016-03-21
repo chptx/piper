@@ -13,7 +13,7 @@ std::unique_ptr<HumanBodyModel> hbm_ptr;
 TEST(Kriging_test, testMove3DPointsToFEModel){
     std::string modelFile = "data/model_01.pmd";
     HumanBodyModel hbmCOPY(modelFile);
-    int initialnbnode = hbmCOPY.fem().getNbNode();
+    Id initialnbnode = *hbmCOPY.fem().getNodes().listId().rbegin();
     int nbnodeSrc = hbmCOPY.metadata().interactionControlPoints().at(0).getControlPt3dCont().size();
     int nbnodeTarget = hbmCOPY.metadata().interactionControlPoints().at(1).getControlPt3dCont().size();
 

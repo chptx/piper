@@ -98,7 +98,7 @@ public:
 	virtual void applyJT(const core::ConstraintParams */*mparams*/,Data<InMatrixDeriv>& /*dIn*/, const Data<OutMatrixDeriv>& /*dOut*/) {}
 
 	virtual const sofa::defaulttype::BaseMatrix* getJ();
-    virtual const vector<sofa::defaulttype::BaseMatrix*>* getJs();
+    virtual const sofa::helper::vector<sofa::defaulttype::BaseMatrix*>* getJs();
 
 	
 
@@ -128,7 +128,7 @@ protected :
 	int selectedQuality, selectedElementType;
 	
 	SparseMatrixEigen jacobian;                         ///< Jacobian of the mapping
-    vector<defaulttype::BaseMatrix*> baseMatrices;      ///< Jacobian of the mapping, in a vector
+    sofa::helper::vector<defaulttype::BaseMatrix*> baseMatrices;      ///< Jacobian of the mapping, in a vector
 
     Data< std::string > elementKindStr;
 	Data< helper::OptionsGroup > qualityMetric;

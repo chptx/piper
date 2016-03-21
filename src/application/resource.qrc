@@ -56,7 +56,12 @@
         <file>icon/module_physics_positioning_deformation.png</file>
         <file>icon/module_physics_positioning_interactive.png</file>
         <file>module/sofaPositioning/SimuController.qml</file>
+        <file>module/sofaPositioning/DofController.qml</file>
+        <file>module/sofaPositioning/Visualization.qml</file>
+        <file>module/sofaPositioning/TargetLoad.qml</file>
         <file>module/vtkDisplay/vtkDisplay.qml</file>
         <file>icon/module_VTKdisplay.png</file>
+        <file>module/sofaPositioning/FixedBoneController.qml</file>
+        <file>qml/ModelValidationDialog.qml</file>
     </qresource>
 </RCC>

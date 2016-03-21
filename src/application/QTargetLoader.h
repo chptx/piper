@@ -29,11 +29,10 @@ public:
     void process(hbm::TargetList const& targetList);
 
 signals:
+    void started();
     void fixedBone(QString boneName);
-    void newJointTarget(QString targetName, QString jointName);
-    void jointTargetValue(QString jointName, unsigned int dofIndex, double value);
-    void newFrameToFrameTarget(QString targetName, QString frameSource, QString frameTarget, QVariantList mask);
-    void frameToFrameTargetValue(QString targetName, unsigned int dofIndex, double value);
+    void newJointTarget(QString targetName, QString jointName, QVariantList value);
+    void newFrameToFrameTarget(QString targetName, QString frameSource, QString frameTarget, QVariantList mask, QVariantList value);
     void finished();
 
 };

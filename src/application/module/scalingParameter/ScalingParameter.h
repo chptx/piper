@@ -71,8 +71,8 @@ signals:
     void modelChanged();
 
 private:
-	std::map<std::string, double> m_scalefactor;
-	TableParameterModel* m_tablemodel;
+    std::map<std::string, double> m_scalefactor;
+    TableParameterModel* m_tablemodel;
 
 
 };
