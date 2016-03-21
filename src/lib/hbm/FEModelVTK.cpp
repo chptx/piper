@@ -77,7 +77,7 @@ namespace piper {
 				m_2DElementMesh->Allocate();
 				// copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
 				m_2DElementMesh->SetPoints(m_mesh->GetPoints());
-				m_2DElementMesh->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("nid"));
+				m_2DElementMesh->GetPointData()->SetScalars(m_mesh->GetPointData()->GetArray("nid"));
 
 				// copy connectivity - extract only 2D elements from the cell data
 				for (int i = 0; i < m_mesh->GetNumberOfCells(); i++) 
@@ -96,7 +96,7 @@ namespace piper {
 			ret->Allocate();
 			// copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
 			ret->SetPoints(m_mesh->GetPoints());
-			ret->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("nid"));
+			ret->GetPointData()->SetScalars(m_mesh->GetPointData()->GetArray("nid"));
 
 			// copy connectivity - extract only 2D elements from the cell data
 			for (int i = 0; i < m_entitymesh["Skin"]->GetNumberOfCells(); i++)
@@ -114,7 +114,7 @@ namespace piper {
 				m_mesh2Drep->Allocate();
 				// copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
 				m_mesh2Drep->SetPoints(m_mesh->GetPoints());
-				m_mesh2Drep->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("nid"));
+				m_mesh2Drep->GetPointData()->SetScalars(m_mesh->GetPointData()->GetArray("nid"));
 
 				// an array to map the cells of the new mesh to cells of the original mesh
 				vtkSmartPointer<vtkIntArray> cell_map = vtkSmartPointer<vtkIntArray>::New();
@@ -241,15 +241,15 @@ namespace piper {
 			vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
 			vtkSmartPointer<vtkDataArray> nid=nullptr;
 
-			vtkIdType numberOfPointArrays = m_mesh->GetPointData()->GetNumberOfArrays();
-
-			if (numberOfPointArrays==0) {
+			if (!m_mesh->GetPointData()->GetArray("nid")) // if it does not already have the nid array, create it
+			{
 				vtkSmartPointer<vtkDataArray> nid_tmp = vtkIntArray::New();
 				nid_tmp->SetName("nid");
 				m_mesh->GetPointData()->AddArray(nid_tmp);
-				m_mesh->GetCellData()->SetScalars(nid_tmp);
+				std::cout << "setting nid" << std::endl;
 			}
-			nid = m_mesh->GetPointData()->GetScalars("nid");
+			std::cout << "after setting nid" << std::endl;
+			nid = m_mesh->GetPointData()->GetArray("nid");
 
 			points->SetNumberOfPoints(femodel.getNbNode());
 			nid->SetNumberOfComponents(1);
@@ -266,12 +266,12 @@ namespace piper {
 				nid->SetComponent(i, 0, vid[i]);
 			}
 
-		if (spy)
-		{
-			m_2DElementMesh = NULL;
-			m_mesh2Drep = NULL;
-		}
-                femodel.setMeshDef_NID();
+			if (spy)
+			{
+				m_2DElementMesh = NULL;
+				m_mesh2Drep = NULL;
+			}
+            femodel.setMeshDef_NID();
 		}
 
         void FEModelVTK::setMesh(FEModel& femodel, bool resetNodes) {
@@ -280,7 +280,6 @@ namespace piper {
 
 			if (resetNodes)
 				setPoints(femodel);
-
 
             vtkIdType list[8];
             VId veid;
@@ -335,10 +334,6 @@ namespace piper {
             for (VId::const_iterator it = vid.begin(); it != vid.end(); ++it)
                 *ptrnid++ = *it;
             m_mesh->GetPointData()->AddArray(nid);
-            if (!m_mesh->GetPointData()->GetScalars())
-            {
-                m_mesh->GetPointData()->SetScalars(nid);
-            }
             nid->Delete();
 
             // insert eid as celldata
@@ -351,10 +346,6 @@ namespace piper {
             for (VId::const_iterator it = veid.begin(); it != veid.end(); ++it)
                 *ptreid++ = *it;
             m_mesh->GetCellData()->AddArray(eid);
-            if (!m_mesh->GetCellData()->GetScalars())
-            {
-                m_mesh->GetCellData()->SetScalars(eid);
-            }
             eid->Delete();
 
 		if (spy)
