@@ -3,4 +3,5 @@ Bone,bony entities of the body
 Landmark,anatomical landmark
 Joint,
 Anatomical_entity,
+Anatomical_frame,
 Bibliography,

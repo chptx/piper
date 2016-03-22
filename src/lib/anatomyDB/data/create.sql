@@ -79,5 +79,15 @@ INSERT INTO partOf(entity,partof) SELECT partOfJoint_01, joint FROM partOfJoint 
 INSERT INTO partOf(entity,partof) SELECT partOfJoint_02, joint FROM partOfJoint WHERE NOT partOfJoint_02="";
 DROP TABLE partOfJoint;
 
+-- populate database - anatomicalFrames.csv
+.import anatomicalFrames.csv anatomicalFrames_tmp
+INSERT INTO entity(name,description) SELECT name,description FROM anatomicalFrames_tmp WHERE NOT name="";
+INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM anatomicalFrames_tmp WHERE NOT name="" AND NOT synonym_01="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM anatomicalFrames_tmp WHERE NOT name="" AND NOT subClassOf="";
+INSERT INTO partOf(entity, partOf) SELECT name, bibliography_01 FROM anatomicalFrames_tmp WHERE NOT name="" AND NOT bibliography_01="";
+DROP TABLE anatomicalFrames_tmp;
+
+
+
 .tables
 .schema
