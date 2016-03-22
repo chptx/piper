@@ -6,7 +6,7 @@
 
 namespace anatomydb {
 
-typedef Eigen::Vector3d Coord;
+typedef Eigen::Vector3d Vector3;
 typedef Eigen::Quaterniond Quaternion;
 typedef Eigen::Isometry3d Frame;
 

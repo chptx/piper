@@ -23,18 +23,18 @@ public:
 
     static FrameFactory &instance();
 
-    void addLandmark(std::string const& name, Coord const& coord);
-    Coord const& landmark(std::string const& name) const;
+    void addLandmark(std::string const& name, Vector3 const& coord);
+    Vector3 const& landmark(std::string const& name) const;
 
     /// register the function \a computeFrame to compute frame \a name
-    void registerFrame(std::string const& name, ComputeFrame computeFrame);
+    bool registerFrame(std::string const& name, ComputeFrame computeFrame);
     bool isFrameRegistered(std::string const& name);
     /// compute the frame \a name, store the result in \a frame
     void computeFrame(std::string const& name, Frame& frame);
 
 private:
     typedef std::map<std::string, ComputeFrame> ComputeFrameCont;
-    typedef std::map<std::string, Coord> LandmarkCont;
+    typedef std::map<std::string, Vector3> LandmarkCont;
 
     FrameFactory();
     FrameFactory(FrameFactory const&) { }
@@ -43,6 +43,8 @@ private:
     LandmarkCont m_landmark;
 
 };
+
+#define REGISTER_FRAME(name) bool register_##name = FrameFactory::instance().registerFrame(#name, name)
 
 }
 

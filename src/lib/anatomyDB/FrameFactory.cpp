@@ -13,14 +13,14 @@ FrameFactory& FrameFactory::instance()
     return f;
 }
 
-void FrameFactory::addLandmark(std::string const& name, Coord const& coord)
+void FrameFactory::addLandmark(std::string const& name, Vector3 const& coord)
 {
     if (m_landmark.find(name) != m_landmark.end())
         throw std::runtime_error("Landmark already existing: "+name);
     m_landmark.insert(std::make_pair(name, coord));
 }
 
-Coord const& FrameFactory::landmark(std::string const& name) const
+Vector3 const& FrameFactory::landmark(std::string const& name) const
 {
     LandmarkCont::const_iterator it = m_landmark.find(name);
     if (it == m_landmark.end())
@@ -28,12 +28,12 @@ Coord const& FrameFactory::landmark(std::string const& name) const
     return it->second;
 }
 
-void FrameFactory::registerFrame(std::string const& name, ComputeFrame computeFrame)
+bool FrameFactory::registerFrame(std::string const& name, ComputeFrame computeFrame)
 {
     if (m_computeFrame.find(name) != m_computeFrame.end())
         throw std::runtime_error("Frame already registred "+name);
     m_computeFrame.insert(std::make_pair(name, computeFrame));
-
+    return true;
 }
 
 bool FrameFactory::isFrameRegistered(std::string const& name)
