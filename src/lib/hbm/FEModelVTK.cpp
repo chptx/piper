@@ -151,15 +151,15 @@ namespace piper {
 			vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
 			vtkSmartPointer<vtkDataArray> nid=nullptr;
 
-			vtkIdType numberOfPointArrays = m_mesh->GetPointData()->GetNumberOfArrays();
-
-			if (numberOfPointArrays==0) {
+			if (!m_mesh->GetPointData()->GetArray("nid")) // if it does not already have the nid array, create it
+			{
 				vtkSmartPointer<vtkDataArray> nid_tmp = vtkIntArray::New();
 				nid_tmp->SetName("nid");
 				m_mesh->GetPointData()->AddArray(nid_tmp);
-				m_mesh->GetCellData()->SetScalars(nid_tmp);
+				std::cout << "setting nid" << std::endl;
 			}
-			nid = m_mesh->GetPointData()->GetScalars("nid");
+			std::cout << "after setting nid" << std::endl;
+			nid = m_mesh->GetPointData()->GetArray("nid");
 
 			points->SetNumberOfPoints(femodel.getNbNode());
 			nid->SetNumberOfComponents(1);
@@ -176,8 +176,11 @@ namespace piper {
 				nid->SetComponent(i, 0, vid[i]);
 			}
 
-            if (spy)
+			if (spy)
+			{
+				m_2DElementMesh = NULL;
                 femodel.setMeshDef_NID();
+			}
 		}
 
         void FEModelVTK::setMesh(FEModel& femodel, bool resetNodes) {
@@ -186,7 +189,6 @@ namespace piper {
 
 			if (resetNodes)
 				setPoints(femodel);
-
 
             vtkIdType list[8];
             VId veid;
@@ -241,10 +243,6 @@ namespace piper {
             for (VId::const_iterator it = vid.begin(); it != vid.end(); ++it)
                 *ptrnid++ = *it;
             m_mesh->GetPointData()->AddArray(nid);
-            if (!m_mesh->GetPointData()->GetScalars())
-            {
-                m_mesh->GetPointData()->SetScalars(nid);
-            }
             nid->Delete();
 
             // insert eid as celldata
@@ -257,10 +255,6 @@ namespace piper {
             for (VId::const_iterator it = veid.begin(); it != veid.end(); ++it)
                 *ptreid++ = *it;
             m_mesh->GetCellData()->AddArray(eid);
-            if (!m_mesh->GetCellData()->GetScalars())
-            {
-                m_mesh->GetCellData()->SetScalars(eid);
-            }
             eid->Delete();
 
             if (spy)
