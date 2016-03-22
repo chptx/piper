@@ -10,7 +10,8 @@ void Center_of_AB(Frame& frame)
     frame.translation() = (ff.landmark("A")+ff.landmark("B"))/2;
 }
 
-TEST(FrameFactory_test, init) {
+TEST(FrameFactory_test, init)
+{
     FrameFactory & ff = FrameFactory::instance();
     ff.registerFrame("Center_of_AB", Center_of_AB);
     ff.addLandmark("A", Coord(1,0,0));
@@ -18,10 +19,19 @@ TEST(FrameFactory_test, init) {
     ASSERT_TRUE(FrameFactory::instance().isFrameRegistered("Center_of_AB"));
 }
 
-TEST(FrameFactory_test, frame) {
+TEST(FrameFactory_test, landmark)
+{
+    FrameFactory & ff = FrameFactory::instance();
+    EXPECT_NO_THROW(ff.landmark("A"));
+    EXPECT_THROW(ff.landmark("C"), std::runtime_error);
+}
+
+TEST(FrameFactory_test, frame)
+{
     FrameFactory & ff = FrameFactory::instance();
     Frame I;
-    ff.computeFrame("Center_of_AB", I);
+    EXPECT_NO_THROW(ff.computeFrame("Center_of_AB", I));
     EXPECT_TRUE(I.translation().isApprox(Coord(0.5,0.5,0)));
     EXPECT_TRUE(I.rotation().isIdentity());
+    EXPECT_THROW(ff.computeFrame("Center_of_CD", I), std::runtime_error);
 }
