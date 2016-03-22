@@ -47,7 +47,12 @@ void FrameFactory::computeFrame(std::string const& name, Frame& frame)
     if (it == m_computeFrame.end())
         throw std::runtime_error("Unknown frame: "+name);
     frame.setIdentity();
-    it->second(frame);
+    try {
+        it->second(frame);
+    }
+    catch(std::runtime_error &e) {
+        throw std::runtime_error("Error while computating frame "+name+"\n"+e.what());
+    }
 }
 
 }
