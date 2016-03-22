@@ -74,10 +74,10 @@ INSERT INTO partOf(entity, partOf) SELECT name, bibliography_02 FROM landmark_tm
 DROP TABLE landmark_tmp;
 
 -- populate database - partOfJoint.csv
-.import partOfJoint.csv partOfJoint
-INSERT INTO partOf(entity,partof) SELECT partOfJoint_01, joint FROM partOfJoint WHERE NOT partOfJoint_01="";
-INSERT INTO partOf(entity,partof) SELECT partOfJoint_02, joint FROM partOfJoint WHERE NOT partOfJoint_02="";
-DROP TABLE partOfJoint;
+.import partOfJoint.csv partOfJoint_tmp
+INSERT INTO partOf(entity,partof) SELECT partOfJoint_01, joint FROM partOfJoint_tmp WHERE NOT partOfJoint_01="";
+INSERT INTO partOf(entity,partof) SELECT partOfJoint_02, joint FROM partOfJoint_tmp WHERE NOT partOfJoint_02="";
+DROP TABLE partOfJoint_tmp;
 
 -- populate database - anatomicalFrames.csv
 .import anatomicalFrames.csv anatomicalFrames_tmp
