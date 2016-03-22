@@ -24,12 +24,14 @@ set(HEADER_FILES
     query.h
     check.h
     FrameFactory.h
+    computeFrameISB.h
 )
 
 set(SOURCE_FILES
     query.cpp
     check.cpp
     FrameFactory.cpp
+    computeFrameISB.cpp
 )
 
 set(SWIG_FILE
