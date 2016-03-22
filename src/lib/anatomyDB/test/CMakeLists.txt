@@ -2,6 +2,7 @@ project(test_anatomyDB)
 
 set(SOURCE_FILES
     test_db.cpp
+    test_FrameFactory.cpp
 )
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})

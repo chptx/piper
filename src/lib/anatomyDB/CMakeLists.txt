@@ -20,13 +20,16 @@ endif()
 find_package(Qt5 COMPONENTS Core Sql)
 
 set(HEADER_FILES
+    types.h
     query.h
     check.h
+    FrameFactory.h
 )
 
 set(SOURCE_FILES
     query.cpp
     check.cpp
+    FrameFactory.cpp
 )
 
 set(SWIG_FILE
