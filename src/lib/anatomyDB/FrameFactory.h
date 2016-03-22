@@ -8,10 +8,17 @@
 
 namespace anatomydb {
 
+/**
+ * The FrameFactory handles anatomical frames computation. It uses the singleton and factory design pattern.
+ * @author Thomas Lemaire
+ * @date 2016
+ * \addtogroup anatomyDB
+ */
 class FrameFactory {
 
 public:
 
+    /// function signature a ComputeFrame function must follow
     typedef void (*ComputeFrame)(Frame&);
 
     static FrameFactory &instance();
@@ -19,8 +26,10 @@ public:
     void addLandmark(std::string const& name, Coord const& coord);
     Coord const& landmark(std::string const& name) const;
 
+    /// register the function \a computeFrame to compute frame \a name
     void registerFrame(std::string const& name, ComputeFrame computeFrame);
     bool isFrameRegistered(std::string const& name);
+    /// compute the frame \a name, store the result in \a frame
     void computeFrame(std::string const& name, Frame& frame);
 
 private:
@@ -28,6 +37,7 @@ private:
     typedef std::map<std::string, Coord> LandmarkCont;
 
     FrameFactory();
+    FrameFactory(FrameFactory const&) { }
 
     ComputeFrameCont m_computeFrame;
     LandmarkCont m_landmark;
