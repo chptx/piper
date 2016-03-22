@@ -1,7 +1,7 @@
 project(test_anatomyDB)
 
 set(SOURCE_FILES
-    test.cpp
+    test_db.cpp
 )
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
