@@ -1,3 +1,5 @@
+#ifndef PIPER_HBM_XMLTOOLS_H
+#define PIPER_HBM_XMLTOOLS_H
 #include <set>
 #include <vector>
 
@@ -34,3 +36,4 @@ void serializeStr(tinyxml2::XMLElement* element, std::vector<std::string> const&
 }
 }
 
+#endif // PIPER_HBM_XMLTOOLS_H
