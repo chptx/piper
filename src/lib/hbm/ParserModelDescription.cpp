@@ -439,7 +439,7 @@ namespace piper {
                 keyFrameB = tmpkey[0];
                 idFrameB = tmpidkey[0][0];
 
-				parseValue(dof, element->FirstChildElement("setDof"));
+                parseValueCont(dof, element->FirstChildElement("setDof"));
 				if (dof.size()!=6) {
 					stringstream str;
                     str << "For joint: " << name << endl;

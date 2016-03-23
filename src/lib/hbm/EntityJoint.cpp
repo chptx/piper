@@ -54,7 +54,7 @@ namespace piper {
 
 			if (element->FirstChildElement("Dof")) {
 				std::vector<bool> vdof;
-				parseValue(vdof, element->FirstChildElement("Dof"));
+                parseValueCont(vdof, element->FirstChildElement("Dof"));
 				int n=0;
 				for (std::vector<bool>::const_iterator it=vdof.begin(); it!=vdof.end(); ++it) {
 					m_dof[n] = *it;

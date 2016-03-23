@@ -54,7 +54,7 @@ namespace piper {
             std::vector<double> tmp;
 			parseIds(this->FEparameters, element->FirstChildElement("feparameter"));
             if (element->FirstChildElement("scalefactor")) {
-                parseValue(tmp, element->FirstChildElement("scalefactor"));
+                parseValueCont(tmp, element->FirstChildElement("scalefactor"));
                 m_scalefactor = tmp[0];
             }
             else

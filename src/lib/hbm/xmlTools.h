@@ -23,7 +23,7 @@ void parseIds(SId& idCont, tinyxml2::XMLElement* element);
 void parsePoint3d(std::vector<Coord>& point3dCont, tinyxml2::XMLElement* element);
 
 template<class ContainerType>
-void parseValue(ContainerType& valueCont, tinyxml2::XMLElement* element)
+void parseValueCont(ContainerType& valueCont, tinyxml2::XMLElement* element)
 {
     if (element != nullptr && element->GetText() != nullptr) {
         typename ContainerType::value_type value;

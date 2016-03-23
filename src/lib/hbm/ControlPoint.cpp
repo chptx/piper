@@ -152,7 +152,7 @@ void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)
     if(element && element->Attribute("role")){
         setControlPointRole(element->Attribute("role"));
     }
-    parseValue(weightCont, element->FirstChildElement("weight"));
+    parseValueCont(weightCont, element->FirstChildElement("weight"));
 }
 
 void InteractionControlPoint::doSerializeXml(tinyxml2::XMLElement* element) const
