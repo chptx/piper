@@ -34,9 +34,6 @@ void parseValueCont(ContainerType& valueCont, tinyxml2::XMLElement* element)
     }
 }
 
-void parseNames(std::set<std::string>& nameCont, tinyxml2::XMLElement* element);
-void parseNames(std::vector<std::string>& nameCont, tinyxml2::XMLElement* element);
-
 void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Coord> const& point3dCont);
 
 template<class ContainerType>

@@ -36,26 +36,6 @@ void parsePoint3d(std::vector<Coord>& point3dCont, tinyxml2::XMLElement* element
     }
 }
 
-void parseNames(std::set<std::string>& nameCont, tinyxml2::XMLElement* element)
-{
-    if (element != nullptr && element->GetText() != nullptr) {
-        std::string name;
-        std::stringstream names(element->GetText());
-        while(names >> name)
-            nameCont.insert(name);
-    }
-}
-
-void parseNames(std::vector<std::string>& nameCont, tinyxml2::XMLElement* element)
-{
-    if (element != nullptr && element->GetText() != nullptr) {
-        std::string name;
-        std::stringstream names(element->GetText());
-        while(names >> name)
-            nameCont.push_back(name);
-    }
-}
-
 void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Coord> const& point3dCont)
 {
     std::stringstream ids;

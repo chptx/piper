@@ -27,13 +27,13 @@ namespace piper {
 
             etlparse = element->FirstChildElement("key");
             while (etlparse != nullptr) {
-                parseNames(vkey, etlparse);
+                parseValueCont(vkey, etlparse);
                 etlparse = etlparse->NextSiblingElement("key");
             }
 
             etlparse = element->FirstChildElement("NameFormat");
             while (etlparse != nullptr) {
-                parseNames(vidstrvendor, etlparse);
+                parseValueCont(vidstrvendor, etlparse);
                 for (auto it = vidstrvendor.begin(); it != vidstrvendor.end(); ++it) {
                     if (*it == "none")
                         *it = "";

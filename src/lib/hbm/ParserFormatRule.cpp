@@ -324,7 +324,7 @@ namespace piper {
 
             bool comment::parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p) {
                 std::vector<string> tmp;
-                parseNames(tmp, element);
+                parseValueCont(tmp, element);
                 for (auto it = tmp.begin(); it != tmp.end(); it++)
                     p->m_format.commcar.push_back(*it->c_str());
                 return false;
@@ -332,7 +332,7 @@ namespace piper {
 
 
             bool includeFile::parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p) {
-                parseNames(p->m_format.inckw, element);
+                parseValueCont(p->m_format.inckw, element);
                 p->addrequiredKeywords(element->Name(), p->m_format.inckw);
                 return false;
 			}
@@ -352,7 +352,7 @@ namespace piper {
 				while(element!=nullptr) {
 					string cur=element->Name();
 					if (cur!="elementOrdering") {
-						parseNames(setkw, element);
+						parseValueCont(setkw, element);
 						p->addrequiredKeywords( element->Name(), setkw);
 						setkw.clear();
 					}
@@ -975,7 +975,7 @@ namespace piper {
 			}
 
 			bool sourceId::parseXml( tinyxml2::XMLElement* element, ParserFormatRule* p) {
-				parseNames( m_source, element);
+				parseValueCont( m_source, element);
 				return true;
 			}
 
