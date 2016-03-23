@@ -29,7 +29,7 @@ void parseValueCont(ContainerType& valueCont, tinyxml2::XMLElement* element)
         typename ContainerType::value_type value;
         std::stringstream elemValue(element->GetText());
         while(elemValue >> value) {
-            valueCont.push_back(value);
+            valueCont.insert(valueCont.end(), value);
         }
     }
 }
