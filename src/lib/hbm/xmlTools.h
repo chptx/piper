@@ -1,5 +1,6 @@
 #ifndef PIPER_HBM_XMLTOOLS_H
 #define PIPER_HBM_XMLTOOLS_H
+
 #include <set>
 #include <vector>
 
@@ -29,8 +30,20 @@ void parseNames(std::vector<std::string>& nameCont, tinyxml2::XMLElement* elemen
 void serializeIds(tinyxml2::XMLElement* element, SId const& idCont);
 void serializeIds(tinyxml2::XMLElement* element, VId const& idCont);
 void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Coord> const& point3dCont);
-void serializeValue(tinyxml2::XMLElement* element, std::vector<double> const& valueCont);
-void serializeValue(tinyxml2::XMLElement* element, std::vector<bool> const& valueCont);
+
+template<class ContainerType>
+void serializeValue(tinyxml2::XMLElement* element, ContainerType const& valueCont)
+{
+    std::stringstream values;
+    int count=1;
+    for (typename ContainerType::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it, ++count){
+        values << *it << " ";
+    if(count%NB_MAX_ELEMENT_PER_LINE==0)
+            values<<"\n";
+    }
+    element->SetText(values.str().c_str());
+}
+
 void serializeStr(tinyxml2::XMLElement* element, std::vector<std::string> const& valueCont);
 
 }
