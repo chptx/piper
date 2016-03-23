@@ -42,8 +42,6 @@ void serializeValueCont(tinyxml2::XMLElement* element, ContainerType const& valu
     element->SetText(values.str().c_str());
 }
 
-void serializeStr(tinyxml2::XMLElement* element, std::vector<std::string> const& valueCont);
-
 }
 }
 

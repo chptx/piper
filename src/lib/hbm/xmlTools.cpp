@@ -92,17 +92,5 @@ void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Coord> const& p
     element->SetText(ids.str().c_str());
 }
 
-void serializeStr(tinyxml2::XMLElement* element, std::vector<std::string> const& valueCont)
-{
-    std::stringstream values;
-    int count=1;
-    for (std::vector<std::string>::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it, ++count){
-        values << *it << " ";
-    if(count%NB_MAX_ELEMENT_PER_LINE==0)
-            values<<"\n";
-    }
-    element->SetText(values.str().c_str());
-}
-
 }
 }

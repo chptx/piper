@@ -145,12 +145,12 @@ namespace piper {
 
 						tinyxml2::XMLElement* xmlName;
 						xmlName = element->GetDocument()->NewElement("NameFormat");
-						serializeStr(xmlName, vidstrvendor);
+						serializeValueCont(xmlName, vidstrvendor);
 						element->InsertEndChild(xmlName);
 
 						tinyxml2::XMLElement* xmlKey;
 						xmlKey = element->GetDocument()->NewElement("key");
-						serializeStr(xmlKey, vkey);
+						serializeValueCont(xmlKey, vkey);
 						element->InsertEndChild(xmlKey);
 
 
@@ -177,12 +177,12 @@ namespace piper {
 
 				tinyxml2::XMLElement* xmlName;
 				xmlName = element->GetDocument()->NewElement("NameFormat");
-				serializeStr(xmlName, vidstrvendor);
+				serializeValueCont(xmlName, vidstrvendor);
 				element->InsertEndChild(xmlName);
 
 				tinyxml2::XMLElement* xmlKey;
 				xmlKey = element->GetDocument()->NewElement("key");
-				serializeStr(xmlKey, vkey);
+				serializeValueCont(xmlKey, vkey);
 				element->InsertEndChild(xmlKey);
 			}
 		}
