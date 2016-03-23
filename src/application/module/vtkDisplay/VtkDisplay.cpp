@@ -47,6 +47,9 @@
 
 #include <QVTKInteractor.h>
 
+
+#include <functional>
+
 /*
 VtkDisplay requires calling an initialization method. They create a vtkRenderWindow if the rw variable is null, create a default renderer and interactor 
 and interconnects them properly with the rw. The isInitialized variable is then set to true - it can be monitored so that the "user" does not need to explicitly 
@@ -72,6 +75,11 @@ namespace piper {
 		{
 			LastPickedActor = NULL;
 			LastPickedProperty = vtkProperty::New();
+            
+            // bind actions to the default buttons - TODO - load from a configuration file?
+            actionBinding["RMB"] = "rotate";
+            actionBinding["MMB"] = "pan";
+            actionBinding["LMB"] = "pick";
 		}
 
 		virtual ~MouseInteractorStylePicking()
@@ -81,33 +89,33 @@ namespace piper {
 
 		virtual void OnLeftButtonDown()
 		{
-			switch(targetType)
-			{
-			case SELECTION_TARGET::NODES:
-				PickPointWC();
-				break;
-
-			case SELECTION_TARGET::FACES:
-				break;
-
-			case SELECTION_TARGET::ELEMENTS:
-				PickElement();
-				break;
-
-			case SELECTION_TARGET::ENTITIES:
-				PickEntity();
-				break;
-
-			default:
-			  std::cout << "Incorrect Target" << std::endl;
-			  break;
-			}
-
-
-
-			// Forward events
-			vtkInteractorStyleTrackballCamera::OnLeftButtonDown();
+            performBoundAction("LMB", true);
 		}
+
+        virtual void OnLeftButtonUp()
+        {
+            performBoundAction("LMB", false);
+        }
+
+        virtual void OnRightButtonDown()
+        {
+            performBoundAction("RMB", true);
+        }
+
+        virtual void OnRightButtonUp()
+        {
+            performBoundAction("RMB", false);
+        }
+
+        virtual void OnMiddleButtonDown()
+        {
+            performBoundAction("MMB", true);
+        }
+
+        virtual void OnMiddleButtonUp()
+        {
+            performBoundAction("MMB", false);
+        }
 
 
 	//Functions for Picking
@@ -116,9 +124,16 @@ namespace piper {
 		void PickPointWC();
 		void PickElement();
 		void setStyleData(vtkPolyData* pStyleData);
+        
+        void performBoundAction(std::string buttonName, bool buttonDown);
+        // actions that can be bound to buttons        
+        void Picking();
+        void InitPanning();
+        void EndPanning();
+        void InitRotation();
+        void EndRotation();
 
-
-	  private:
+      private:
 		vtkActor    *LastPickedActor;
 		vtkProperty *LastPickedProperty;
 		SELECTION_TARGET targetType;
@@ -128,10 +143,88 @@ namespace piper {
 		vtkSmartPointer<vtkDataSetMapper> selectedMapper;
 		vtkSmartPointer<vtkActor> selectedActor;
 
+        std::map<std::string, std::string> actionBinding; // a map that binds mouse/keyboard buttons to actions
+    };
 
-	};
+    /// <summary>
+    /// Performs the action bound to the button with the specified name.
+    /// </summary>
+    /// <param name="buttonName">Name of the button - "LMB" for left mouse button, "RMB" for right, "MMB" for middle.</param>
+    /// <param name="buttonDown">If set to <c>true</c>, it will call the action bound for pressing down the button. If set to <c>false</c>,
+    /// the action for button up (release) will be called.</param>
+    void MouseInteractorStylePicking::performBoundAction(std::string buttonName, bool buttonDown)
+    {
+        if (actionBinding[buttonName] == "rotate")
+        {
+            if (buttonDown) InitRotation();
+            else EndRotation();
+        }
+        else if (actionBinding[buttonName] == "pan")
+        {
+            if (buttonDown) InitPanning();
+            else EndPanning();
+        }
+        else if (actionBinding[buttonName] == "pick")
+        {
+            if (buttonDown) Picking();
+            // else for button up will be useful for picking by rectangle (mouse dragging)
+        }
+    }
 
+    /// <summary>
+    /// Starts the picking routine.
+    /// </summary>
+    void MouseInteractorStylePicking::Picking()
+    {
+        switch (targetType)
+        {
+        case SELECTION_TARGET::NODES:
+            PickPointWC();
+            break;
 
+        case SELECTION_TARGET::FACES:
+            break;
+
+        case SELECTION_TARGET::ELEMENTS:
+            PickElement();
+            break;
+
+        case SELECTION_TARGET::ENTITIES:
+            PickEntity();
+            break;
+
+        default:
+            std::cout << "Incorrect Target" << std::endl;
+            break;
+        }
+
+        // Re-render the scene
+        this->Interactor->Render();
+    }
+
+    void MouseInteractorStylePicking::InitPanning()
+    {
+        // panning is bound to the middle mouse button down in the parrent class - call it
+        vtkInteractorStyleTrackballCamera::OnMiddleButtonDown();
+    }
+
+    void MouseInteractorStylePicking::EndPanning()
+    {
+        // panning is bound to the middle mouse button down in the parrent class - call it
+        vtkInteractorStyleTrackballCamera::OnMiddleButtonUp();
+    }
+
+    void MouseInteractorStylePicking::InitRotation()
+    {
+        // rotation is bound to the left mouse button down in the parrent class - call it
+        vtkInteractorStyleTrackballCamera::OnLeftButtonDown();
+    }
+
+    void MouseInteractorStylePicking::EndRotation()
+    {
+        // rotation is bound to the left mouse button up in the parrent class - call it
+        vtkInteractorStyleTrackballCamera::OnLeftButtonUp();
+    }
 
 	void MouseInteractorStylePicking::PickEntity()
 	{
@@ -283,9 +376,7 @@ namespace piper {
 		std::cout << "Inside " << __FUNCTION__  <<  std::endl;
 		Data = vtkStyleData;
 	}
-
-
-
+    
 	vtkStandardNewMacro(MouseInteractorStylePicking);
 
 	QQmlApplicationEngine* VtkDisplay::qmlEngine = nullptr;
