@@ -42,7 +42,7 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT jointEntity (name, FrameId)>
 
 <!ELEMENT Dof (#PCDATA)>
-
+<!ELEMENT FrameId (#PCDATA)>
 
 <!ELEMENT contact (name,type,entity1,entity2,groupId1,groupId2,keepThickness,thickness?)> <!-- TODO ! -->
 <!ELEMENT type (#PCDATA)>
@@ -79,10 +79,6 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT SecondDirectionNorm (#PCDATA)>
 <!ATTLIST SecondDirectionNorm normalized CDATA #REQUIRED>
 <!ELEMENT PlaneAxis (#PCDATA)>
-
-<!ELEMENT FEJoints (name,Id,Type,FrameId,Dof)>
-<!ELEMENT Type (#PCDATA)>
-<!ELEMENT FrameId (#PCDATA)>
 
 <!ELEMENT ModelParameters (Id,Parameter+)>
 <!ELEMENT Parameter (name,values)>
