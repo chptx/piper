@@ -76,13 +76,13 @@ namespace piper {
             /// get pointer to active history
             /// </summary>
             /// <return>pointer to active history</return>
-            T* getActive() { return m_active; };
+            T* getActive() { return m_active; }
 
             /// <summary>
             /// get pointer to active history
             /// </summary>
             /// <return>pointer to active history</return>
-            T const* getActive() const { return m_active; };
+            T const* getActive() const { return m_active; }
 
             /// <summary>
             /// get pointer to history with stringID

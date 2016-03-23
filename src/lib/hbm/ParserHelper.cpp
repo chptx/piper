@@ -438,7 +438,7 @@ namespace piper {
                     vkey.push_back(element->Attribute("kw"));
 					if (element->FirstChildElement("id")) {
 						VId vid;
-						parseIds( vid, element->FirstChildElement("id"));
+						parseValueCont( vid, element->FirstChildElement("id"));
                         std::vector<IdKey> tmp;
 						for (VId::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
                             tmp.push_back( IdKey(*it));
@@ -447,7 +447,7 @@ namespace piper {
 					}
 					else if (element->FirstChildElement("name")) {
 						vector<string> vname;
-						parseNames( vname, element->FirstChildElement("name"));
+						parseValueCont( vname, element->FirstChildElement("name"));
                         std::vector<IdKey> tmp;
                         for (vector<string>::const_iterator it = vname.begin(); it != vname.end(); ++it) {
                             tmp.push_back(IdKey(*it));

@@ -52,7 +52,6 @@ namespace piper {
 
             std::string m_entity1Name, m_entity2Name;
             Id m_entity1FrameId, m_entity2FrameId;
-			Id m_frame_slave;
 			std::array<bool,6> m_dof;
 
             /// @todo error checking

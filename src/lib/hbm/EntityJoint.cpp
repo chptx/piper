@@ -54,7 +54,7 @@ namespace piper {
 
 			if (element->FirstChildElement("Dof")) {
 				std::vector<bool> vdof;
-				parseValue(vdof, element->FirstChildElement("Dof"));
+                parseValueCont(vdof, element->FirstChildElement("Dof"));
 				int n=0;
 				for (std::vector<bool>::const_iterator it=vdof.begin(); it!=vdof.end(); ++it) {
 					m_dof[n] = *it;
@@ -96,10 +96,8 @@ namespace piper {
             // dof
             tinyxml2::XMLElement* xmlDof;
             xmlDof = element->GetDocument()->NewElement("Dof");
-            std::vector<bool> vdof;
-            for (size_t n=0; n<6; n++)
-                vdof.push_back( m_dof.at(n));
-            serializeValue(xmlDof, vdof);
+//            xmlDof
+            serializeValueCont(xmlDof, m_dof);
             element->InsertEndChild(xmlDof);
 		}
 

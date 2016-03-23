@@ -226,7 +226,7 @@ namespace piper {
 				if (element->FirstChildElement("FirstDirectionNorm")->BoolAttribute("normalized")) {
 					m_normalizedFirstdirection=true;
 					std::vector<double> val;
-					parseValue( val, element->FirstChildElement("FirstDirectionNorm"));
+                    parseValueCont( val, element->FirstChildElement("FirstDirectionNorm"));
 					m_normFirstdirection = val[0];
 				}
 				else
@@ -245,7 +245,7 @@ namespace piper {
 				if (element->FirstChildElement("SecondDirectionNorm")->BoolAttribute("normalized")) {
 					m_normalizedSeconddirection=true;
 					std::vector<double> val;
-					parseValue( val, element->FirstChildElement("SecondDirectionNorm"));
+                    parseValueCont( val, element->FirstChildElement("SecondDirectionNorm"));
 					m_normSeconddirection = val[0];
 				}
 				else

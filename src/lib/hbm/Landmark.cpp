@@ -29,7 +29,7 @@ void Landmark::parseXml(tinyxml2::XMLElement* element)
     if (element && element->Attribute("type")){
         setLandmarkType(element->Attribute("type"));
     }
-    parseIds(this->node, element->FirstChildElement("node"));
+    parseValueCont(this->node, element->FirstChildElement("node"));
 }
 
 void Landmark::serializeXml(tinyxml2::XMLElement* element) const
@@ -43,7 +43,7 @@ void Landmark::serializeXml(tinyxml2::XMLElement* element) const
     tinyxml2::XMLElement* xmlIds;
     if (!this->node.empty()) {
         xmlIds = element->GetDocument()->NewElement("node");
-        serializeIds(xmlIds, this->node);
+        serializeValueCont(xmlIds, this->node);
         element->InsertEndChild(xmlIds);
     }
 }
