@@ -269,6 +269,8 @@ namespace piper {
 
 			bool spy = fem.setMeshDef_INDEX();
 
+            m_entitymesh.clear(); // remove references to all possible previous entites
+
 			for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
 				std::cout << "Entity: " << it->first << std::endl;
 
@@ -284,6 +286,34 @@ namespace piper {
 			if (spy) 
 				fem.setMeshDef_NID();
 		}
+
+        vtkSmartPointer<vtkUnstructuredGrid> FEModelVTK::getEntity(std::string name)
+        {
+            auto it = m_entitymesh.find(name);
+            if (it == m_entitymesh.end()) return NULL; // if there is no such entity, return NULL
+            return (*it).second;  // else return the entity
+        }
+
+        /// <summary>
+        /// Gets the list of node IDs of nodes that a given entity is made of.
+        /// </summary>
+        /// <param name="name">The name of the entity.</param>
+        /// <param name="entityNodes">List of node IDs the entity is made of, i.e. nodes that are used by the elements of this entity. These indices
+        /// point to the array you can obtain by calling getPoints on your entity.</param>
+        void FEModelVTK::getEntityNodesIDs(std::string name, VId &entityNodes)
+        {
+            entityNodes.clear();
+            vtkSmartPointer<vtkUnstructuredGrid> entity = m_entitymesh[name];
+            for (int i = 0; i < entity->GetNumberOfCells(); i++) // for each cell of the entity
+            {
+                for (int j = 0; j < entity->GetCell(i)->GetNumberOfPoints(); j++) // for each point of that cell
+                    entityNodes.push_back(entity->GetCell(i)->GetPointIds()->GetId(j)); // add that point to that list
+            }
+            // remove duplicated points from the list
+            std::sort(entityNodes.begin(), entityNodes.end()); 
+            VId::iterator it = std::unique(entityNodes.begin(), entityNodes.end());
+            entityNodes.resize(std::distance(entityNodes.begin(), it));
+        }
 
 
 		void FEModelVTK::addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes) {

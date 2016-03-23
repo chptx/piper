@@ -700,7 +700,7 @@ namespace piper {
 		initialize();
 
 		//Create a mapper and actor
-		AddVtkPointSet(vtkUnstructuredEntityMesh->getVTKEntityMesh()[name], name, DISPLAY_MODE::ENTITIES);
+		AddVtkPointSet(vtkUnstructuredEntityMesh->getEntity(name), name, DISPLAY_MODE::ENTITIES);
 	}
 
 	void VtkDisplay::createActorsEntitybasedContextHBM()
@@ -722,7 +722,7 @@ namespace piper {
 		vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm->metadata().entities(), fem, true);
 		auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
 		// for each entity, create its actor
-		for (auto it = map.begin(); it != map.end(); it++)
+		for (auto it = map->begin(); it != map->end(); it++)
 		{
 			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES);
 			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.3);
@@ -766,7 +766,7 @@ namespace piper {
 		vtkUnstructuredEntityMesh->setMeshAsLandmarks(m_hbm->metadata().landmarks(), fem, true);
 		auto map = vtkUnstructuredEntityMesh->getVTKLandmarkMesh();
 		// for each entity, create its actor
-		for (auto it = map.begin(); it != map.end(); it++)
+		for (auto it = map->begin(); it != map->end(); it++)
 		{
 			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::LANDMARKS);
 			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
