@@ -1,6 +1,22 @@
 cmake_minimum_required(VERSION 2.8.12)
 project(anatomyDB)
 
+# in case anatomyDB is compiled standalone
+if (NOT CMAKE_SWIG_OUTDIR)
+    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+    if(MSVC_IDE)
+        set(CMAKE_SWIG_OUTDIR ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/lib/python2.7/site-packages/piper)
+    else()
+        set(CMAKE_SWIG_OUTDIR ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/python2.7/site-packages/piper)
+    endif()
+    set(CMAKE_INCLUDE_CURRENT_DIR ON)
+    include_directories(..)
+    add_subdirectory(../../extlibs/gtest gtest)
+    include_directories(../../extlibs/gtest/include)
+    enable_testing()
+endif()
+
 find_package(Qt5 COMPONENTS Core Sql)
 
 set(HEADER_FILES
