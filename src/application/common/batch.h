@@ -15,23 +15,25 @@
 
 namespace piper {
 
+/// \addtogroup batch Batch Mode API
+/// \{
+
 /**
  * This function applies the physics based positioning deformation to \a model using \a target
- * \addtogroup batch Batch Mode API
  */
 PIPERCOMMON_EXPORT void physPosiDeform(piper::Project & model, piper::hbm::TargetList const& target);
 
 /**
 * This function defines scaling parameter value (\a value) for \a parametername in \a target.
-* \addtogroup batch Batch Mode API
 */
 PIPERCOMMON_EXPORT void definesTargetScalingParameter(piper::hbm::TargetList& target, std::string const&  parameter, double const value);
 
 /**
 * This function defines scaling parameter value defined in \a target to \a model.
-* \addtogroup batch Batch Mode API
 */
 PIPERCOMMON_EXPORT void applyTargetScalingParameter(piper::Project & model, piper::hbm::TargetList const& target);
+
+/// \}
 
 }
 
