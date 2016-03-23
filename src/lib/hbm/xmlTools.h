@@ -3,6 +3,7 @@
 
 #include <set>
 #include <vector>
+#include <sstream>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -20,9 +21,18 @@ namespace hbm {
 void parseIds(VId& idCont, tinyxml2::XMLElement* element);
 void parseIds(SId& idCont, tinyxml2::XMLElement* element);
 void parsePoint3d(std::vector<Coord>& point3dCont, tinyxml2::XMLElement* element);
-void parseValue(std::vector<double>& valueCont, tinyxml2::XMLElement* element);
-void parseValue(std::vector<bool>& valueCont, tinyxml2::XMLElement* element);
 
+template<class ContainerType>
+void parseValue(ContainerType& valueCont, tinyxml2::XMLElement* element)
+{
+    if (element != nullptr && element->GetText() != nullptr) {
+        typename ContainerType::value_type value;
+        std::stringstream elemValue(element->GetText());
+        while(elemValue >> value) {
+            valueCont.push_back(value);
+        }
+    }
+}
 
 void parseNames(std::set<std::string>& nameCont, tinyxml2::XMLElement* element);
 void parseNames(std::vector<std::string>& nameCont, tinyxml2::XMLElement* element);

@@ -1,7 +1,6 @@
 #include "xmlTools.h"
 #include <iomanip> 
 #include <limits>
-#include <sstream>
 
 namespace piper {
 namespace hbm {
@@ -33,28 +32,6 @@ void parsePoint3d(std::vector<Coord>& point3dCont, tinyxml2::XMLElement* element
         std::stringstream elemCoords(element->GetText());
         while(elemCoords >> coords[0] && elemCoords >> coords[1] && elemCoords >> coords[2]){
             point3dCont.push_back(Coord(coords[0],coords[1],coords[2]));
-        }
-    }
-}
-
- void parseValue(std::vector<double>& valueCont, tinyxml2::XMLElement* element)
-{
-    if (element != nullptr && element->GetText() != nullptr) {
-        double value;
-        std::stringstream elemValue(element->GetText());
-        while(elemValue >> value){
-            valueCont.push_back(value);
-        }
-    }
-}
-
-void parseValue(std::vector<bool>& valueCont, tinyxml2::XMLElement* element)
-{
-    if (element != nullptr && element->GetText() != nullptr) {
-        bool value;
-        std::stringstream elemValue(element->GetText());
-        while(elemValue >> value){
-            valueCont.push_back(value);
         }
     }
 }
