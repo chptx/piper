@@ -42,6 +42,7 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT jointEntity (name, FrameId)>
 
 <!ELEMENT Dof (#PCDATA)>
+<!ATTLIST Dof constrainedDofType (hard|soft) #IMPLIED>
 <!ELEMENT FrameId (#PCDATA)>
 
 <!ELEMENT contact (name,type,entity1,entity2,groupId1,groupId2,keepThickness,thickness?)> <!-- TODO ! -->
