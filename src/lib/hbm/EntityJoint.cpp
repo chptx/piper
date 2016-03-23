@@ -96,10 +96,8 @@ namespace piper {
             // dof
             tinyxml2::XMLElement* xmlDof;
             xmlDof = element->GetDocument()->NewElement("Dof");
-            std::vector<bool> vdof;
-            for (size_t n=0; n<6; n++)
-                vdof.push_back( m_dof.at(n));
-            serializeValueCont(xmlDof, vdof);
+//            xmlDof
+            serializeValueCont(xmlDof, m_dof);
             element->InsertEndChild(xmlDof);
 		}
 
