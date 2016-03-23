@@ -446,6 +446,8 @@ namespace piper {
 					str << " dof size is is not equal to 6 "<<endl;
 					throw std::runtime_error(str.str().c_str());
 				}
+                if (element->FirstChildElement("setConstrainedDofType"))
+                    constrainedDofType = element->FirstChildElement("setConstrainedDofType")->Attribute("value");
 				return true;
 			}
 
@@ -529,6 +531,8 @@ namespace piper {
 					n++;
 				}
 				newJoint.setDof( arraydof);
+                if (!constrainedDofType.empty())
+                    newJoint.setConstrainedDofType( EntityJoint::strToConstrainedDofType[constrainedDofType]);
 				//
 				metadata.addJoint( newJoint);
 			}
