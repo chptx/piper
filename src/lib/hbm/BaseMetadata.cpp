@@ -49,15 +49,15 @@ void BaseMetadataGroup::parseXml(tinyxml2::XMLElement* element)
     BaseMetadata::parseXml(element);
 
 	if (has_groupNode())
-		parseIds(this->groupNode, element->FirstChildElement("groupNode"));
+		parseValueCont(this->groupNode, element->FirstChildElement("groupNode"));
 	if (has_groupElement1D())
-		parseIds(this->groupElement1D, element->FirstChildElement("groupElement1D"));
+		parseValueCont(this->groupElement1D, element->FirstChildElement("groupElement1D"));
 	if (has_groupElement2D())
-		parseIds(this->groupElement2D, element->FirstChildElement("groupElement2D"));
+		parseValueCont(this->groupElement2D, element->FirstChildElement("groupElement2D"));
 	if (has_groupElement3D())
-		parseIds(this->groupElement3D, element->FirstChildElement("groupElement3D"));
+		parseValueCont(this->groupElement3D, element->FirstChildElement("groupElement3D"));
 	if (has_groupGroup())
-		parseIds(this->groupGroup, element->FirstChildElement("groupGroup"));
+		parseValueCont(this->groupGroup, element->FirstChildElement("groupGroup"));
 
 }
 

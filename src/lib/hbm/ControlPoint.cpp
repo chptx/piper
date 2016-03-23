@@ -19,7 +19,7 @@ void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
     }
 
     parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
-    parseIds(this->groupNodeId, element->FirstChildElement("nodeId"));
+    parseValueCont(this->groupNodeId, element->FirstChildElement("nodeId"));
 }
 
 void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const

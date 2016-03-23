@@ -52,7 +52,7 @@ namespace piper {
 
 			m_source = element->FirstChildElement("source")->GetText();
             std::vector<double> tmp;
-			parseIds(this->FEparameters, element->FirstChildElement("feparameter"));
+            parseValueCont(this->FEparameters, element->FirstChildElement("feparameter"));
             if (element->FirstChildElement("scalefactor")) {
                 parseValueCont(tmp, element->FirstChildElement("scalefactor"));
                 m_scalefactor = tmp[0];

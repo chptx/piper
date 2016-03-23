@@ -15,13 +15,13 @@ namespace piper {
 
             tinyxml2::XMLElement* etlparse = element->FirstChildElement("idPiper");
             while (etlparse != nullptr) {
-                parseIds(vid, etlparse);
+                parseValueCont(vid, etlparse);
                 etlparse = etlparse->NextSiblingElement("idPiper");
             }
 
             etlparse = element->FirstChildElement("idFormat");
             while (etlparse != nullptr) {
-                parseIds(vidfe, etlparse);
+                parseValueCont(vidfe, etlparse);
                 etlparse = etlparse->NextSiblingElement("idFormat");
             }
 

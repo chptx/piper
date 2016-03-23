@@ -438,7 +438,7 @@ namespace piper {
                     vkey.push_back(element->Attribute("kw"));
 					if (element->FirstChildElement("id")) {
 						VId vid;
-						parseIds( vid, element->FirstChildElement("id"));
+						parseValueCont( vid, element->FirstChildElement("id"));
                         std::vector<IdKey> tmp;
 						for (VId::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
                             tmp.push_back( IdKey(*it));

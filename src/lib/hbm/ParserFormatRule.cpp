@@ -369,7 +369,7 @@ namespace piper {
 				element=element->FirstChildElement();
 				while(element!=nullptr) {
 					vector<Id> order;
-					parseIds( order, element);
+					parseValueCont( order, element);
 					string cur =element->Value();
 					if (cur=="penta")
 						Element3D::setOrderForType( ElementType::ELT_PENTA, order);

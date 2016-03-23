@@ -5,26 +5,6 @@
 namespace piper {
 namespace hbm {
 
-void parseIds(SId& idCont, tinyxml2::XMLElement* element)
-{
-    if (element != nullptr && element->GetText() != nullptr) {
-        Id id;
-        std::stringstream ids(element->GetText());
-        while(ids >> id)
-            idCont.insert(id);
-    }
-}
-
-void parseIds(VId& idCont, tinyxml2::XMLElement* element)
-{
-    if (element != nullptr && element->GetText() != nullptr) {
-        Id id;
-        std::stringstream ids(element->GetText());
-        while(ids >> id)
-            idCont.push_back(id);
-    }
-}
-
 void parsePoint3d(std::vector<Coord>& point3dCont, tinyxml2::XMLElement* element)
 {
     if (element != nullptr && element->GetText() != nullptr) {

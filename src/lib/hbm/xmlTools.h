@@ -18,8 +18,6 @@ namespace piper {
  */
 namespace hbm {
 
-void parseIds(VId& idCont, tinyxml2::XMLElement* element);
-void parseIds(SId& idCont, tinyxml2::XMLElement* element);
 void parsePoint3d(std::vector<Coord>& point3dCont, tinyxml2::XMLElement* element);
 
 template<class ContainerType>
