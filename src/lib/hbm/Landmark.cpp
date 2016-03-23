@@ -43,7 +43,7 @@ void Landmark::serializeXml(tinyxml2::XMLElement* element) const
     tinyxml2::XMLElement* xmlIds;
     if (!this->node.empty()) {
         xmlIds = element->GetDocument()->NewElement("node");
-        serializeIds(xmlIds, this->node);
+        serializeValueCont(xmlIds, this->node);
         element->InsertEndChild(xmlIds);
     }
 }

@@ -41,7 +41,7 @@ namespace piper {
             element->InsertEndChild(xmlScaleFactor);
             tinyxml2::XMLElement* xmlIds = element->GetDocument()->NewElement("feparameter");
 			if (!this->FEparameters.empty()) {
-				serializeIds(xmlIds, this->FEparameters);
+                serializeValueCont(xmlIds, this->FEparameters);
 				element->InsertEndChild(xmlIds);
 			}
 		}

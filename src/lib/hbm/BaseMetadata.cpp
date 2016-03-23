@@ -68,27 +68,27 @@ void BaseMetadataGroup::serializeXml(tinyxml2::XMLElement* element) const
     tinyxml2::XMLElement* xmlIds;
     if (has_groupNode() && !this->groupNode.empty()) {
         xmlIds = element->GetDocument()->NewElement("groupNode");
-        serializeIds(xmlIds, this->groupNode);
+        serializeValueCont(xmlIds, this->groupNode);
         element->InsertEndChild(xmlIds);
     }
     if (has_groupElement1D() && !this->groupElement1D.empty()) {
         xmlIds = element->GetDocument()->NewElement("groupElement1D");
-        serializeIds(xmlIds, this->groupElement1D);
+        serializeValueCont(xmlIds, this->groupElement1D);
         element->InsertEndChild(xmlIds);
     }
     if (has_groupElement2D() && !this->groupElement2D.empty()) {
         xmlIds = element->GetDocument()->NewElement("groupElement2D");
-        serializeIds(xmlIds, this->groupElement2D);
+        serializeValueCont(xmlIds, this->groupElement2D);
         element->InsertEndChild(xmlIds);
     }
     if (has_groupElement3D() && !this->groupElement3D.empty()) {
         xmlIds = element->GetDocument()->NewElement("groupElement3D");
-        serializeIds(xmlIds, this->groupElement3D);
+        serializeValueCont(xmlIds, this->groupElement3D);
         element->InsertEndChild(xmlIds);
     }
     if (has_groupGroup() && !this->groupGroup.empty()) {
         xmlIds = element->GetDocument()->NewElement("groupGroup");
-        serializeIds(xmlIds, this->groupGroup);
+        serializeValueCont(xmlIds, this->groupGroup);
         element->InsertEndChild(xmlIds);
     }
 }

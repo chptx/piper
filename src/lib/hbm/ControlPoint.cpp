@@ -35,7 +35,7 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
     if(groupNodeId.size()){
         tinyxml2::XMLElement* xmlNodeIds;
         xmlNodeIds = element->GetDocument()->NewElement("nodeId");
-        serializeIds(xmlNodeIds, groupNodeId);
+        serializeValueCont(xmlNodeIds, groupNodeId);
         element->InsertEndChild(xmlNodeIds);
     }
 
@@ -49,7 +49,7 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
     //if(this->groupNodeId.size()){
     //    tinyxml2::XMLElement* xmlNodeIds;
     //    xmlNodeIds = element->GetDocument()->NewElement("nodeId");
-    //    serializeIds(xmlNodeIds, this->groupNodeId);
+    //    serializeValueCont(xmlNodeIds, this->groupNodeId);
     //    element->InsertEndChild(xmlNodeIds);
     //}
 }

@@ -58,7 +58,7 @@ namespace piper {
 					count++;
 					if (count==NB_MAX_ELEMENT_PER_LINE) {
 						xmlIds = element->GetDocument()->NewElement("Content");
-						serializeIds(xmlIds, cursid);
+						serializeValueCont(xmlIds, cursid);
 						element->InsertEndChild(xmlIds);
 						cursid.clear();
 						count=0;	
@@ -66,7 +66,7 @@ namespace piper {
 				}
 				if (count!=0) {
 					xmlIds = element->GetDocument()->NewElement("Content");
-					serializeIds(xmlIds, cursid);
+					serializeValueCont(xmlIds, cursid);
 					element->InsertEndChild(xmlIds);
 					cursid.clear();
 				}

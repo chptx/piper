@@ -135,12 +135,12 @@ namespace piper {
 					if (count == maxSize) {
 						tinyxml2::XMLElement* xmlIdpiper;
 						xmlIdpiper = element->GetDocument()->NewElement("idPiper");
-						serializeIds(xmlIdpiper, vidpiper);
+						serializeValueCont(xmlIdpiper, vidpiper);
 						element->InsertEndChild(xmlIdpiper);
 
 						tinyxml2::XMLElement* xmlIdformat;
 						xmlIdformat = element->GetDocument()->NewElement("idFormat");
-						serializeIds(xmlIdformat, vIdKey);
+						serializeValueCont(xmlIdformat, vIdKey);
 						element->InsertEndChild(xmlIdformat);
 
 						tinyxml2::XMLElement* xmlName;
@@ -167,12 +167,12 @@ namespace piper {
 			if (count != 0) {
 				tinyxml2::XMLElement* xmlIdpiper;
 				xmlIdpiper = element->GetDocument()->NewElement("idPiper");
-				serializeIds(xmlIdpiper, vidpiper);
+				serializeValueCont(xmlIdpiper, vidpiper);
 				element->InsertEndChild(xmlIdpiper);
 
 				tinyxml2::XMLElement* xmlIdformat;
 				xmlIdformat = element->GetDocument()->NewElement("idFormat");
-				serializeIds(xmlIdformat, vIdKey);
+				serializeValueCont(xmlIdformat, vIdKey);
 				element->InsertEndChild(xmlIdformat);
 
 				tinyxml2::XMLElement* xmlName;

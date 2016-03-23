@@ -79,30 +79,6 @@ void parseNames(std::vector<std::string>& nameCont, tinyxml2::XMLElement* elemen
     }
 }
 
-void serializeIds(tinyxml2::XMLElement* element, SId const& idCont)
-{
-    std::stringstream ids;
-    int count=1;
-    for (SId::const_iterator it=idCont.begin(); it!=idCont.end(); ++it, ++count){
-        ids << *it << " ";
-        if(count%NB_MAX_ELEMENT_PER_LINE==0)
-            ids<<"\n";
-    }
-    element->SetText(ids.str().c_str());
-}
-
-void serializeIds(tinyxml2::XMLElement* element, VId const& idCont)
-{
-    std::stringstream ids;
-    int count=1;
-    for (VId::const_iterator it=idCont.begin(); it!=idCont.end(); ++it, ++count){
-        ids << *it << " ";
-    if(count%NB_MAX_ELEMENT_PER_LINE==0)
-            ids<<"\n";
-    }
-    element->SetText(ids.str().c_str());
-}
-
 void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Coord> const& point3dCont)
 {
     std::stringstream ids;
