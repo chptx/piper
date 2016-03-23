@@ -99,7 +99,7 @@ namespace piper {
             std::vector<bool> vdof;
             for (size_t n=0; n<6; n++)
                 vdof.push_back( m_dof.at(n));
-            serializeValue(xmlDof, vdof);
+            serializeValueCont(xmlDof, vdof);
             element->InsertEndChild(xmlDof);
 		}
 

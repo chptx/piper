@@ -57,7 +57,7 @@ namespace piper {
 				xmlParamName->SetText( it->first.c_str());
 				xmlParam->InsertEndChild(xmlParamName);
 				tinyxml2::XMLElement* xmlParamValue = xmlParam->GetDocument()->NewElement("values");
-				serializeValue( xmlParamValue, it->second);
+                serializeValueCont( xmlParamValue, it->second);
 				xmlParam->InsertEndChild(xmlParamValue);
 			}
 		}

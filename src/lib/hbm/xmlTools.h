@@ -32,7 +32,7 @@ void serializeIds(tinyxml2::XMLElement* element, VId const& idCont);
 void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Coord> const& point3dCont);
 
 template<class ContainerType>
-void serializeValue(tinyxml2::XMLElement* element, ContainerType const& valueCont)
+void serializeValueCont(tinyxml2::XMLElement* element, ContainerType const& valueCont)
 {
     std::stringstream values;
     int count=1;

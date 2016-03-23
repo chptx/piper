@@ -165,7 +165,7 @@ void InteractionControlPoint::doSerializeXml(tinyxml2::XMLElement* element) cons
     if(weightCont.size()){
         tinyxml2::XMLElement* xmlWeight;
         xmlWeight = element->GetDocument()->NewElement("weight");
-        serializeValue(xmlWeight, weightCont);
+        serializeValueCont(xmlWeight, weightCont);
         element->InsertEndChild(xmlWeight);
     }
 
