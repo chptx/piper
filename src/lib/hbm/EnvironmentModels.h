@@ -87,8 +87,9 @@ public:
 	* return true is model is added
 	*
 	*  \param name: name of the environment
-	*  \param file: FE main file of the environemen model
+	*  \param file: FE main file of the environment model
 	*  \param formatrulesFile: format rule file to parse the environement model	
+	*  \param lengthUnit: unit length of the environment model
 	*
 	*/
     bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit);
@@ -98,9 +99,10 @@ public:
 	* return true is model is added
 	*
 	*  \param name: name of the environment
-	*  \param file: FE main file of the environemen model
-	*  \param formatrulesFile: format rule file to parse the environement model	*
-	*  \param targetlenghtunit: format rule file to parse the environement model	*
+	*  \param file: FE main file of the environment model
+	*  \param formatrulesFile: format rule file to parse the environement model
+	*  \param lengthUnit: unit length of the environment model
+	*  \param targetlenghtunit: unit length to convert environment model
 	*/
     bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit, units::Length targetlenghtunit);
 

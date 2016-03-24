@@ -265,12 +265,12 @@ namespace piper {
             void writeModelMetadata(const std::string& filemetadata);
             /*!
             *  \brief read mesh component of model (nodes and elements) in a VTK fomat
-            * \param filemesh, full path and name of the VTK file
+            * \param file: full path of the VTK file
             */
             void readModel(const std::string& file);
             /*!
             *  \brief read non mesh component of model (frame, group,..) that are not compatible with VTK fomat in metadata file
-            * \param filemetadata, full path and name of the metadata file
+            * \param filemetadata: full path of the metadata file
             */
             void readModelMetadata(const std::string& filemetadata);
             // ------------- Interface -------------
@@ -302,7 +302,7 @@ namespace piper {
             *  \param formatrulesFile:
             *  \param modelrulesFile:
             *  \param sourceModelFile:
-            *  \pram option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
+            *  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
             *
             */
             void parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
@@ -311,7 +311,7 @@ namespace piper {
             *
             *  \param p:  model file parser
             *  \param filename:  string of hbm model file location
-            *  \pram option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
+            *  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
             *
             */
             void parse(parser::ParserModelFile* p, const std::string filename, PARSER_OPTION option = PARSER_OPTION::WHOLE);
@@ -370,60 +370,47 @@ namespace piper {
             bool setMeshDef_NID();
             bool setMeshDef_INDEX();
 
-			/// <summary>
-			/// Returns the vtk representation of the geometry of this FEModel
-			/// </summary>
-			/// <returns>The vtk representation</returns>
+			/// \brief Returns the vtk representation of the geometry of this FEModel
+			/// \return The vtk representation
 			FEModelVTK *getFEModelVTK() { return &vtk_representation; }
 
 
-            /// <summary>
-            /// set active the node history identified by a string identifier.
-            /// </summary>
-            /// <param name="stringID">The string that identifies the node history to set active</param>
-            /// <returns>returns true if the resquested history is set active</returns>
+            /// \brief set active the model history identified by a string identifier.
+            /// 
+            /// \param stringID: The string that identifies the node history to set active
             void setCurrentModel(std::string const& stringID);
 
-			/// <summary>
-			/// rename the current model in history.
-			/// </summary>
-			/// <param name="stringID">The string that defines the new name. It must be defined using getAvailableNameHistory to get a valid name </param>
-			/// <returns>returns true if the resquested history is set active</returns>
+			/// \brief rename the current model in history.
+			/// 
+			/// \param stringID: The string that defines the new name. It must be defined using getAvailableNameHistory to get a valid name
 			void renameCurrentModel(std::string const& stringID) { m_nodes.renameActiveHistory(stringID); }
 
 
-            /// <summary>
-            /// Returns the all history string identifiers
-            /// </summary>
-            /// <returns>vector string identifier</returns>
+            /// \brief Returns the all history string identifiers
+            /// 
+            /// \return vector string identifier 
             std::vector<std::string> const getHistoryList() const;
 
-            /// <summary>
-            /// Returns the current model identifier
-            /// </summary>
-            /// <returns>string identifier</returns>
+            /// \brief Returns the current model identifier
+            ///  
+            /// \return string identifier 
             std::string const& getcurrentModelId() const;
 
 
-            /// <summary>
-            /// set active a new node history with string identifier.
-            /// it deletes all histories after the active one and put a new one at the top history.
-            /// It copies the active node history in the new one.
-            /// </summary>
-            /// <param name="stringID">The string that identifies the new node history</param>
-            /// <returns>returns true if the new history is set active</returns>
+            /// \brief set active a new node history with string identifier.
+            /// it deletes all histories after the current one and put a new one at the top of history.
+            /// It copies the active model history in the new one.
+            /// 
+            /// \param stringID: The string that identifies the new node history
             void addNewHistory(std::string const& stringID);
 
-            /// <summary>
-            /// from a proposed name,generate a history name with duplication in history
-            /// </summary>
-            /// <param name="stringID">The string that identifies the porposed name history</param>
+            /// \brief From a proposed name, generate a history name with no duplication in history
+            /// 
+            /// \param trame The string that identifies the porposed name history
             std::string getAvailableNameHistory(std::string const& trame);
                 
-                /// <summary>
-            /// Returns vector of node id that are not used in element definition
-            /// </summary>
-            /// <returns>vector of node id</returns>
+            /// \brief Returns vector of node id that are not used in element definition
+            /// \return vector of node id
             VId freenodes() const;
 
         private:
