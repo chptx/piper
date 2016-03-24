@@ -255,12 +255,12 @@ namespace piper {
             // ------------- Utilities: Writer/Reader -------------
             /*!
             *  \brief write mesh component of model (nodes and elements) in a VTK fomat
-            * \param filemesh, full path and name of the VTK file
+            * \param filemesh: full path of the VTK file
             */
             void writeModel(const std::string& filemesh);
             /*!
             *  \brief write non mesh component of model (frame, group,..) that are not compatible with VTK fomat in metadata file
-            * \param filemetadata, full path and name of the metadata file
+            * \param filemetadata: full path of the metadata file
             */
             void writeModelMetadata(const std::string& filemetadata);
             /*!
