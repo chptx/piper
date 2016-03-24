@@ -10,9 +10,12 @@
 
 %include "std_string.i"
 %include "std_vector.i"
+%include "eigen.i"
 
 %{
-#include "query.h"
+#include "anatomyDB/types.h"
+#include "anatomyDB/query.h"
+#include "anatomyDB/FrameFactory.h"
 %}
 
 namespace std {
@@ -21,6 +24,10 @@ namespace std {
 
 
 namespace anatomydb {
+
+typedef Eigen::Vector3d Vector3;
+%eigen_typemaps(anatomydb::Vector3)
+typedef Eigen::Isometry3d Frame;
 
 void init(std::string const& databaseFile="");
 
@@ -37,6 +44,17 @@ std::vector<std::string> getSubPartOfList(std::string const& name, std::string c
 std::vector<std::string> getSynonymList(std::string const& name);
 std::vector<std::string> getEntityBibliographyList(std::string const& name);
 std::vector<std::string> getLandmarkBoneList(std::string const& name);
+
+%nodefaultctor FrameFactory;
+%nodefaultdtor FrameFactory;
+class FrameFactory {
+public:
+    static FrameFactory &instance();
+    void addLandmark(std::string const& name, Vector3 const& coord);
+    Vector3 const& landmark(std::string const& name) const;
+    bool isFrameRegistered(std::string const& name);
+    void computeFrame(std::string const& name, Frame& frame);
+};
 
 } // anatomydb
 
