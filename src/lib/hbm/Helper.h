@@ -124,7 +124,7 @@ namespace piper {
 			return result;
         }
 
-        /** Compute the least square sphere \param center \param radius which best fits the \param points. It uses a maximim number of \param maxIterations for the fixed-point algorithm.
+        /** Compute the least square sphere \param center \param radius which best fits the \param points . It uses a maximim number of \param maxIterations for the fixed-point algorithm.
          * \see Theory from http://www.geometrictools.com/Documentation/LeastSquaresFitting.pdf
          * @return the effective number of iteration of the fixed-point algorithm.
          */

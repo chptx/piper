@@ -42,12 +42,13 @@ namespace piper {
         //class ModelReader;
         enum class FE_FORMAT{ UNDEFINED = 0, LS_DYNA, SIZE }; // SIZE must be the last element
 
-        /** @brief option for parser
-        *   NODES_ONLY: parse only nodes in FE files
-        *   MESH_ONLY: parse only nodes, elements ad parameters in FE files
-        *   WHOLE: parse all components in FE files
-        */
-        enum HBM_EXPORT PARSER_OPTION { NODES_ONLY, MESH_ONLY, WHOLE };
+
+		/// Option for parsing FE HBM model files
+        enum PARSER_OPTION {
+			NODES_ONLY, ///< parse only nodes 
+			MESH_ONLY, ///< parse only nodes, elements ad parameters 
+			WHOLE ///< parse all components 
+		};
 
         const std::array<std::string, 2> FE_FORMAT_str = { "undefined", "lsdyna" };
 		
