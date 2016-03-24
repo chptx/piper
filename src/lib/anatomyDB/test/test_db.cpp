@@ -113,5 +113,5 @@ TEST(AnatomyDB_test, getJointList) {
 TEST(AnatomyDB_test, getLandmarkList) {
     std::vector<std::string> landmarkList;
     anatomydb::getLandmarkList(landmarkList);
-    EXPECT_TRUE( std::find(landmarkList.begin(), landmarkList.end(), "RASIS")!=landmarkList.end() );
+    EXPECT_TRUE( std::find(landmarkList.begin(), landmarkList.end(), "Right_anterior_superior_iliac_spine")!=landmarkList.end() );
 }
