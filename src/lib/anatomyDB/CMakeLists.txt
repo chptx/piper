@@ -24,7 +24,6 @@ set(HEADER_FILES
     query.h
     check.h
     FrameFactory.h
-    computeFrameISB.h
 )
 
 set(SOURCE_FILES

@@ -1,9 +1,7 @@
-#include "anatomyDB/computeFrameISB.h"
-
+#include "anatomyDB/types.h"
 #include "anatomyDB/FrameFactory.h"
 
 namespace anatomydb {
-namespace isb {
 
 void _Pelvis_Hip(Frame &frame, Vector3 const& HJC, Vector3 const& r_ASIS, Vector3 const& l_ASIS, Vector3 const& r_PSIS, Vector3 const& l_PSIS)
 {
@@ -16,22 +14,9 @@ void _Pelvis_Hip(Frame &frame, Vector3 const& HJC, Vector3 const& r_ASIS, Vector
     frame.translation()=HJC;
 }
 
-void Pelvis_Right_hip(Frame &frame)
-{
-    FrameFactory & ff = FrameFactory::instance();
-//    _Pelvis_Hip(frame,
-//                ff.landmark(),
-//                );
-}
+REGISTER_FRAME(Pelvis_Right_hip, [](Frame& frame, FrameFactory::LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.at("Right_acetabular_center"), landmark.at("RASIS"), landmark.at("LASIS"), landmark.at("RPSIS"), landmark.at("LPSIS")); });
+REGISTER_FRAME(Pelvis_Left_hip, [](Frame& frame, FrameFactory::LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.at("Left_acetabular_center"), landmark.at("RASIS"), landmark.at("LASIS"), landmark.at("RPSIS"), landmark.at("LPSIS")); });
 
-void Pelvis_Left_hip(Frame &frame)
-{
-    FrameFactory & ff = FrameFactory::instance();
-}
 
-REGISTER_FRAME(Pelvis_Right_hip);
-REGISTER_FRAME(Pelvis_Left_hip);
-
-}
 }
 

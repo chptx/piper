@@ -3,6 +3,7 @@
 
 #include <string>
 #include <map>
+#include <functional>
 
 #include "anatomyDB/types.h"
 
@@ -10,16 +11,22 @@ namespace anatomydb {
 
 /**
  * The FrameFactory handles anatomical frames computation. It uses the singleton and factory design pattern.
- * @author Thomas Lemaire
- * @date 2016
+ *
+ * \todo template over LandmarkCont ? make it possible to use externally defined LandmarkCont ? to decide with usage...
+ * \todo add a "namespace" for compute methods name (for instance bibliography source) to prevent name clashes.
+ * \author Thomas Lemaire
+ * \date 2016
  * \addtogroup anatomyDB
  */
 class FrameFactory {
 
 public:
 
+    typedef std::map<std::string, Vector3> LandmarkCont;
+
     /// function signature a ComputeFrame function must follow
-    typedef void (*ComputeFrame)(Frame&);
+    typedef std::function<void (Frame&, LandmarkCont const&)> ComputeFrame;
+//    typedef void (*ComputeFrame)(Frame&);
 
     static FrameFactory &instance();
 
@@ -34,7 +41,6 @@ public:
 
 private:
     typedef std::map<std::string, ComputeFrame> ComputeFrameCont;
-    typedef std::map<std::string, Vector3> LandmarkCont;
 
     FrameFactory();
     FrameFactory(FrameFactory const&) { }
@@ -44,7 +50,7 @@ private:
 
 };
 
-#define REGISTER_FRAME(name) bool register_##name = FrameFactory::instance().registerFrame(#name, name)
+#define REGISTER_FRAME(name, function) bool register_##name = FrameFactory::instance().registerFrame(#name, function)
 
 }
 

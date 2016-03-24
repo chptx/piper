@@ -4,10 +4,9 @@
 
 using namespace anatomydb;
 
-void Center_of_AB(Frame& frame)
+void Center_of_AB(Frame& frame, FrameFactory::LandmarkCont const& landmark)
 {
-    FrameFactory & ff = FrameFactory::instance();
-    frame.translation() = (ff.landmark("A")+ff.landmark("B"))/2;
+    frame.translation() = (landmark.at("A")+landmark.at("B"))/2;
 }
 
 TEST(FrameFactory_test, init)
