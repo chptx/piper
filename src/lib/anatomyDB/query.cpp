@@ -11,7 +11,6 @@
 #include <QSqlQuery>
 #include <QVariant>
 
-namespace piper {
 namespace anatomydb {
 
 void init(std::string const& databaseFile)
@@ -219,4 +218,3 @@ void getJointList(std::vector<std::string> &jointList)
 }
 
 } // anatomydb
-} // piper

@@ -4,8 +4,6 @@
 #include "anatomyDB/query.h"
 #include "anatomyDB/check.h"
 
-using namespace piper;
-
 TEST(AnatomyDB_test, init) {
     anatomydb::init("anatomyDB.sqlite");
 }

@@ -14,7 +14,6 @@
 #include <string>
 #include <vector>
 
-namespace piper {
 namespace anatomydb {
 
 /*! \addtogroup anatomyDB Anatomy Data Base
@@ -85,6 +84,5 @@ ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
 /*! @} */
 
 } // anatomydb
-} // piper
 
 #endif // PIPER_ANATOMYDB_QUERY_H

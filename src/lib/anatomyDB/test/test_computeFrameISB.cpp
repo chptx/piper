@@ -4,7 +4,6 @@
 #include "anatomyDB/computeFrameISB.h"
 
 using namespace anatomydb;
-using namespace anatomydb::isb;
 
 TEST(computeFrameISB_test, init)
 {

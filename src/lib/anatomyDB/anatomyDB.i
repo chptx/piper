@@ -20,7 +20,6 @@ namespace std {
 }
 
 
-namespace piper {
 namespace anatomydb {
 
 void init(std::string const& databaseFile="");
@@ -40,22 +39,21 @@ std::vector<std::string> getEntityBibliographyList(std::string const& name);
 std::vector<std::string> getLandmarkBoneList(std::string const& name);
 
 } // anatomydb
-} // piper
 
 %inline %{
 std::vector<std::string> getAnatomicalEntityList() {
     std::vector<std::string> entityList;
-    piper::anatomydb::getAnatomicalEntityList(entityList);
+    anatomydb::getAnatomicalEntityList(entityList);
     return entityList;
 }
 std::vector<std::string> getLandmarkList() {
     std::vector<std::string> landmarkList;
-    piper::anatomydb::getLandmarkList(landmarkList);
+    anatomydb::getLandmarkList(landmarkList);
     return landmarkList;
 }
 std::vector<std::string> getJointList() {
     std::vector<std::string> jointList;
-    piper::anatomydb::getJointList(jointList);
+    anatomydb::getJointList(jointList);
     return jointList;
 }
 %}
