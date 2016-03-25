@@ -76,8 +76,8 @@ INSERT INTO synonym(entity,synonym) SELECT name,synonym_02 FROM landmark_tmp WHE
 INSERT INTO synonym(entity,synonym) SELECT name,synonym_03 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_03="";
 INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM landmark_tmp WHERE NOT name="" AND NOT subClassOf="";
 INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM landmark_tmp WHERE NOT name="" AND NOT partOf="";
+INSERT INTO partOf(entity, partOf) SELECT name, bibliography_00 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_00="";
 INSERT INTO partOf(entity, partOf) SELECT name, bibliography_01 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_01="";
-INSERT INTO partOf(entity, partOf) SELECT name, bibliography_02 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_02="";
 
 DROP TABLE landmark_tmp;
 
@@ -92,6 +92,7 @@ DROP TABLE partOfJoint_tmp;
 INSERT INTO entity(name,description) SELECT name,description FROM anatomical_frames_tmp WHERE NOT name="";
 INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT synonym_01="";
 INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM anatomical_frames_tmp WHERE NOT name="" AND NOT subClassOf="";
+INSERT INTO partOf(entity, partOf) SELECT name, bibliography_00 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT bibliography_00="";
 INSERT INTO partOf(entity, partOf) SELECT name, bibliography_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT bibliography_01="";
 INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_01="";
 INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_02 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_02="";
