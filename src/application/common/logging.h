@@ -104,12 +104,17 @@ public:
     void setVerboseLevel(VerboseLevel level);
     VerboseLevel verboseLevel() const {return m_verboseLevel;}
 
+    /// filepath to use with the logFileMessageHandler
+    void setLogFilePath(QString const& filePath) {m_filePath=filePath;}
+    QString const& logFilePath() const {return m_filePath;}
+
     void addMessageHandler(QtMessageHandler handler);
     void removeMessageHandler(QtMessageHandler handler);
     void clearMessageHandler();
 
 private:
     VerboseLevel m_verboseLevel;
+    QString m_filePath;
 
     friend void piperMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
     // singleton design pattern
@@ -128,6 +133,8 @@ PIPERCOMMON_EXPORT void logPanelMessageHandler(QtMsgType type, const QMessageLog
  * \ingroup logging
  */
 PIPERCOMMON_EXPORT void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
+
+PIPERCOMMON_EXPORT void logFileMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
 }
 

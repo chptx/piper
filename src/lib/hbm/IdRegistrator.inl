@@ -23,7 +23,7 @@ namespace piper {
                 if (itv == it->second.end())
                     return false;
                 else {
-                    idpiper = itv->second->getId();
+                    idpiper = itv->second;
                     return true;
                 }
             }
@@ -38,7 +38,7 @@ namespace piper {
                 if (itv == it->second.end())
                     return false;
                 else {
-                    idpiper = itv->second->getId();
+                    idpiper = itv->second;
                     return true;
                 }
             }
@@ -49,7 +49,7 @@ namespace piper {
         void IdRegistrator<T, TT>::getId_FE(const Id& idpiper, std::string& key, IdKey& id) const {
 			for (typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
 				for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
-					if (itv->second->getId() == idpiper) {
+					if (itv->second == idpiper) {
 						key = it->first;
 						id = itv->first;
 						return;
@@ -65,7 +65,7 @@ namespace piper {
 			typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(key);
 			if (it != m_registered.end()) {
 				for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv)
-					vid.push_back(itv->second->getId());
+					vid.push_back(itv->second);
 			}
 			return vid;
 		}
@@ -76,7 +76,7 @@ namespace piper {
 			typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(key);
 			if (it != m_registered.end()) {
 				for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv)
-					vid.push_back(itv->second->getId());
+					vid.push_back(itv->second);
 			}
 			return vid;
 		}
@@ -86,7 +86,7 @@ namespace piper {
 			for (std::vector<Id>::const_iterator it = vid.begin(); it != vid.end(); ++it) {
 				for (typename IdRegistrator<T, TT>::map_kw::iterator itt = m_registered.begin(); itt != m_registered.end(); ++itt) {
 					for (typename IdRegistrator<T, TT>::map_idv::iterator itv = itt->second.begin(); itv != itt->second.end();) {
-						if (itv->second->getId() == *it)
+						if (itv->second == *it)
 							itt->second.erase(itv++);
 						else
 							++itv;
@@ -124,7 +124,7 @@ namespace piper {
 				std::sort(idf_list.begin(), idf_list.end());
 				//std::map<IdKey, TT*> orderedidv(it->second.begin(), it->second.end());
 				for (std::vector<IdKey>::const_iterator itv = idf_list.begin(); itv != idf_list.end(); ++itv) {
-					vidpiper.push_back(m_registered[*it][*itv]->getId());
+					vidpiper.push_back(m_registered[*it][*itv]);
 					vIdKey.push_back(itv->id);
                     if (itv->idstr=="")
                         vidstrvendor.push_back("none");
@@ -135,22 +135,22 @@ namespace piper {
 					if (count == maxSize) {
 						tinyxml2::XMLElement* xmlIdpiper;
 						xmlIdpiper = element->GetDocument()->NewElement("idPiper");
-						serializeIds(xmlIdpiper, vidpiper);
+						serializeValueCont(xmlIdpiper, vidpiper);
 						element->InsertEndChild(xmlIdpiper);
 
 						tinyxml2::XMLElement* xmlIdformat;
 						xmlIdformat = element->GetDocument()->NewElement("idFormat");
-						serializeIds(xmlIdformat, vIdKey);
+						serializeValueCont(xmlIdformat, vIdKey);
 						element->InsertEndChild(xmlIdformat);
 
 						tinyxml2::XMLElement* xmlName;
 						xmlName = element->GetDocument()->NewElement("NameFormat");
-						serializeStr(xmlName, vidstrvendor);
+						serializeValueCont(xmlName, vidstrvendor);
 						element->InsertEndChild(xmlName);
 
 						tinyxml2::XMLElement* xmlKey;
 						xmlKey = element->GetDocument()->NewElement("key");
-						serializeStr(xmlKey, vkey);
+						serializeValueCont(xmlKey, vkey);
 						element->InsertEndChild(xmlKey);
 
 
@@ -167,22 +167,22 @@ namespace piper {
 			if (count != 0) {
 				tinyxml2::XMLElement* xmlIdpiper;
 				xmlIdpiper = element->GetDocument()->NewElement("idPiper");
-				serializeIds(xmlIdpiper, vidpiper);
+				serializeValueCont(xmlIdpiper, vidpiper);
 				element->InsertEndChild(xmlIdpiper);
 
 				tinyxml2::XMLElement* xmlIdformat;
 				xmlIdformat = element->GetDocument()->NewElement("idFormat");
-				serializeIds(xmlIdformat, vIdKey);
+				serializeValueCont(xmlIdformat, vIdKey);
 				element->InsertEndChild(xmlIdformat);
 
 				tinyxml2::XMLElement* xmlName;
 				xmlName = element->GetDocument()->NewElement("NameFormat");
-				serializeStr(xmlName, vidstrvendor);
+				serializeValueCont(xmlName, vidstrvendor);
 				element->InsertEndChild(xmlName);
 
 				tinyxml2::XMLElement* xmlKey;
 				xmlKey = element->GetDocument()->NewElement("key");
-				serializeStr(xmlKey, vkey);
+				serializeValueCont(xmlKey, vkey);
 				element->InsertEndChild(xmlKey);
 			}
 		}
@@ -194,7 +194,7 @@ namespace piper {
 				for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
 					std::string strcur;
 					std::ostringstream oss;
-					oss << itv->second->getId() << " - ";
+					oss << itv->second << " - ";
 					strcur = oss.str();
 					strcur += it->first;
 					strcur += "-";
@@ -212,9 +212,9 @@ namespace piper {
 			std::string str;
 			for (typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
 				for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
-					if (itv->second->getId() == id) {
+					if (itv->second == id) {
 						std::ostringstream oss;
-						oss << itv->second->getId() << " - ";
+						oss << itv->second << " - ";
 						str = oss.str();
 						str += it->first;
 						str += "-";
@@ -244,39 +244,39 @@ namespace piper {
 
 		template <typename T, typename TT>
         void IdRegistrator<T, TT>::registerId(TT* piper, const std::string& key, const IdKey& id) {
-            m_registered[key][id] = piper;
+            m_registered[key][id] = piper->getId();
 		}
 
 
 
-		template <typename T, typename TT>
-		TT* IdRegistrator<T, TT>::get(const std::string& key, const IdKey& id) {
-            typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(key);
-            if (it == m_registered.end()) return nullptr;
-            else {
-                typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.find(id);
-                if (itv == it->second.end())
-                    return nullptr;
-                else {
-                    return itv->second;
-                }
-            }
-		}
+		//template <typename T, typename TT>
+		//TT* IdRegistrator<T, TT>::get(const std::string& key, const IdKey& id) {
+  //          typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(key);
+  //          if (it == m_registered.end()) return nullptr;
+  //          else {
+  //              typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.find(id);
+  //              if (itv == it->second.end())
+  //                  return nullptr;
+  //              else {
+  //                  return itv->second;
+  //              }
+  //          }
+		//}
 
 
-		template <typename T, typename TT>
-        const TT* IdRegistrator<T, TT>::get(const std::string& key, const IdKey& id) const {
-            typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(key);
-            if (it == m_registered.end()) return nullptr;
-            else {
-                typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.find(id);
-                if (itv == it->second.end())
-                    return nullptr;
-                else {
-                    return itv->second;
-                }
-            }
-		}
+		//template <typename T, typename TT>
+  //      unsigned int IdRegistrator<T, TT>::get(const std::string& key, const IdKey& id) const {
+  //          typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(key);
+  //          if (it == m_registered.end()) return nullptr;
+  //          else {
+  //              typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.find(id);
+  //              if (itv == it->second.end())
+  //                  return nullptr;
+  //              else {
+  //                  return itv->second;
+  //              }
+  //          }
+		//}
 
 
 	}

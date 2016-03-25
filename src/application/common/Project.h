@@ -55,9 +55,14 @@ public:
     void loadModel(std::string const& modelFile);
     /// save the FE model to \a modelFile (piper model in .pmd)
     void saveModel(std::string const& modelFile);
+	/// rename the current model
+	void renameCurrentModel(std::string const& modelName);
+	/// set current model in histroy
+	void setCurrentModel(std::string const& historyname);
 
     void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit);
     void exportModel(std::string const& directory);
+	void reloadFEMesh();
 
     std::string const& bodyDimDBFileName() const { return m_bodyDimDBFileName; }
     void setBodyDimDBFileName(std::string filename) { m_bodyDimDBFileName = filename; }

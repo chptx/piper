@@ -1,11 +1,11 @@
 <!-- ************************************* -->
 <!-- formatinformation -->
 <!-- ************************************* -->
-<!ELEMENT formatInformation		(comment,include?,separator*)>
+<!ELEMENT formatInformation		(comment,includeFile?,separator*)>
 <!ATTLIST formatInformation
 		  format		CDATA		#REQUIRED>
 <!ELEMENT comment				(#PCDATA)>
-<!ELEMENT include				(#PCDATA)>
+<!ELEMENT includeFile				(#PCDATA)>
 <!ELEMENT separator				(#PCDATA)>
 
 
@@ -121,7 +121,7 @@
 <!ELEMENT assign				(value,variableAssign)>
 
 
-<!ELEMENT parseRule				((curLine|variable),parse+)>
+<!ELEMENT parseRule				(variable?,parse+)>
 <!ELEMENT curLine				EMPTY>
 <!ELEMENT parse					(variableAssign)>
 <!ATTLIST parse

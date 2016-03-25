@@ -42,6 +42,9 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit)
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
+    Q_PROPERTY(QStringList historylist READ getHistory NOTIFY modelChanged)
+    Q_PROPERTY(QString currentModel READ currentModel NOTIFY modelChanged)
+
 //    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName) Where is it used ?
 
 public:
@@ -106,6 +109,11 @@ public:
     Q_INVOKABLE unsigned int verboseLevel() const {return static_cast<unsigned int>(LoggingParameter::instance().verboseLevel());}
     Q_INVOKABLE void setVerboseLevel(unsigned int level) {LoggingParameter::instance().setVerboseLevel(static_cast<LoggingParameter::VerboseLevel>(level));}
 
+    QString const currentModel();
+    QStringList const getHistory();
+    Q_INVOKABLE QString getValidHistoryName(QString const& proposal);
+	Q_INVOKABLE void renameCurrentModel(QString const& proposal);
+
 public slots:
 
     void setBusy();
@@ -120,7 +128,9 @@ public slots:
     void saveModel(const QUrl& modelFile);
     void exportModel(const QUrl& modelDirectory);
     void setModelProperties(QString const& lengthUnit);
-    
+    void setCurrentModel(QString const& historyname);
+	void reloadFEMesh();
+
     void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
 
 //    void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }

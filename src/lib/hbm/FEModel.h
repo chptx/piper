@@ -30,6 +30,7 @@
 #include "types.h"
 #include "target.h"
 #include <lib/hbm/FEModelVTK.h>
+#include "History.h"
 
 namespace piper {
     namespace hbm {
@@ -40,6 +41,14 @@ namespace piper {
         //class ModelWriter;
         //class ModelReader;
         enum class FE_FORMAT{ UNDEFINED = 0, LS_DYNA, SIZE }; // SIZE must be the last element
+
+
+		/// Option for parsing FE HBM model files
+        enum PARSER_OPTION {
+			NODES_ONLY, ///< parse only nodes 
+			MESH_ONLY, ///< parse only nodes, elements ad parameters 
+			WHOLE ///< parse all components 
+		};
 
         const std::array<std::string, 2> FE_FORMAT_str = { "undefined", "lsdyna" };
 		
@@ -60,7 +69,7 @@ namespace piper {
         public:
             // ------------- Constructor --------------
             FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid),
-				m_isFEmodel(false), vtk_representation() {}
+                m_isFEmodel(false), vtk_representation() {}
             // ------------- Copy-constructor --------------
 
             // ------------- Assignment operator --------------
@@ -135,12 +144,39 @@ namespace piper {
             void delNode(const std::vector<Id>& vnid);
             void delNode(const Id nid);
             // ------------- Utilities: Node -------------
-            std::size_t getNbNode() const { return m_nodes.size(); }
-            const Nodes& getNodes() const { return m_nodes; }
-            Nodes& getNodes() { return m_nodes; }
+            /** @brief : returns the number of nodes in the model
+            *
+            */
+            std::size_t getNbNode() const { return m_nodes.getActive()->size(); }
+            /** @brief : returns const reference to nodes container of the current model history
+            *
+            */
+            const Nodes& getNodes() const { return *m_nodes.getActive(); }
+            /** @brief : returns reference to nodes container of the current model history
+            *
+            */
+            Nodes& getNodes() { return *m_nodes.getActive(); }
+            /** @brief : returns const reference to nodes container of the \a historyName model history
+            *
+            */
+            const Nodes& getNodes(std::string const& historyName) const;
+            /** @brief : returns reference to nodes container of the \a historyName model history
+            *
+            */
+            Nodes& getNodes(std::string const& historyName);
+
+            /** @brief : returns true if a node with \a id exist in the model
+            *
+            */
             bool hasNode(const Id& id) const;
+            /** @brief : returns const to node with \a id of the current model history
+            *
+            */
             Node const& getNode(const Id& id) const;
-            Node& getNode(const Id& id);			
+            /** @brief : returns to node with \a id of the current model history
+            *
+            */
+            Node& getNode(const Id& id);
 
 			/// <summary>
 			/// Updates the nodes of the vtk representation of this FEModel to match the nodes of the FEModel.
@@ -219,22 +255,22 @@ namespace piper {
             // ------------- Utilities: Writer/Reader -------------
             /*!
             *  \brief write mesh component of model (nodes and elements) in a VTK fomat
-            * \param filemesh, full path and name of the VTK file
+            * \param filemesh: full path of the VTK file
             */
             void writeModel(const std::string& filemesh);
             /*!
             *  \brief write non mesh component of model (frame, group,..) that are not compatible with VTK fomat in metadata file
-            * \param filemetadata, full path and name of the metadata file
+            * \param filemetadata: full path of the metadata file
             */
             void writeModelMetadata(const std::string& filemetadata);
             /*!
             *  \brief read mesh component of model (nodes and elements) in a VTK fomat
-            * \param filemesh, full path and name of the VTK file
+            * \param file: full path of the VTK file
             */
             void readModel(const std::string& file);
             /*!
             *  \brief read non mesh component of model (frame, group,..) that are not compatible with VTK fomat in metadata file
-            * \param filemetadata, full path and name of the metadata file
+            * \param filemetadata: full path of the metadata file
             */
             void readModelMetadata(const std::string& filemetadata);
             // ------------- Interface -------------
@@ -250,6 +286,14 @@ namespace piper {
             *  \param sourceModelFile:
             *
             */
+            void reloadFEmesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
+
+            /*!
+            *  \brief parse hbm files using information in metdata
+            *
+            *  \param metadata:
+            *
+            */
             void parseMesh(Metadata& metadata);
 
             /*!
@@ -258,18 +302,19 @@ namespace piper {
             *  \param formatrulesFile:
             *  \param modelrulesFile:
             *  \param sourceModelFile:
+            *  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
             *
             */
-            void parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, bool whole = true);
+            void parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
             /*!
             *  \brief parse hbm files
             *
             *  \param p:  model file parser
             *  \param filename:  string of hbm model file location
-            *  \param whole:  false->only mesh component (nodes and elements), true->all declared component in rule file
+            *  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
             *
             */
-            void parse(parser::ParserModelFile* p, const std::string filename, bool whole = true);
+            void parse(parser::ParserModelFile* p, const std::string filename, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 
             /*!
             *  \brief update hbm files using information in metdata
@@ -322,15 +367,50 @@ namespace piper {
             void updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
             void restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
 
-            void setMeshDef_NID();
-            void setMeshDef_INDEX();
+            bool setMeshDef_NID();
+            bool setMeshDef_INDEX();
 
-			/// <summary>
-			/// Returns the vtk representation of the geometry of this FEModel
-			/// </summary>
-			/// <returns>The vtk representation</returns>
+			/// \brief Returns the vtk representation of the geometry of this FEModel
+			/// \return The vtk representation
 			FEModelVTK *getFEModelVTK() { return &vtk_representation; }
-        
+
+
+            /// \brief set active the model history identified by a string identifier.
+            /// 
+            /// \param stringID: The string that identifies the node history to set active
+            void setCurrentModel(std::string const& stringID);
+
+			/// \brief rename the current model in history.
+			/// 
+			/// \param stringID: The string that defines the new name. It must be defined using getAvailableNameHistory to get a valid name
+			void renameCurrentModel(std::string const& stringID) { m_nodes.renameActiveHistory(stringID); }
+
+
+            /// \brief Returns the all history string identifiers
+            /// 
+            /// \return vector string identifier 
+            std::vector<std::string> const getHistoryList() const;
+
+            /// \brief Returns the current model identifier
+            ///  
+            /// \return string identifier 
+            std::string const& getcurrentModelId() const;
+
+
+            /// \brief set active a new node history with string identifier.
+            /// it deletes all histories after the current one and put a new one at the top of history.
+            /// It copies the active model history in the new one.
+            /// 
+            /// \param stringID: The string that identifies the new node history
+            void addNewHistory(std::string const& stringID);
+
+            /// \brief From a proposed name, generate a history name with no duplication in history
+            /// 
+            /// \param trame The string that identifies the porposed name history
+            std::string getAvailableNameHistory(std::string const& trame);
+                
+            /// \brief Returns vector of node id that are not used in element definition
+            /// \return vector of node id
             VId freenodes() const;
 
         private:
@@ -360,8 +440,8 @@ namespace piper {
             /// container for group of group components
             ContGroupGroups		m_ggroup;
 
-            /// container for node components
-            Nodes m_nodes;
+            /// container for node components in a vector for node hitory
+            History<Nodes> m_nodes;
             /// container for 3D element components
             Elements3D m_elem3D;
             /// container for 2D element components

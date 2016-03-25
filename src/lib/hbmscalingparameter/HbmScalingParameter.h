@@ -4,6 +4,16 @@
 #include <string>
 #include <vector>
 
+#ifdef WIN32
+#	ifdef HbmScalingParameter_EXPORTS
+#		define HBMSCALINGPARAMETER_EXPORT __declspec( dllexport )
+#	else
+#		define HBMSCALINGPARAMETER_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBMSCALINGPARAMETER_EXPORT
+#endif
+
 namespace piper
 {
 namespace hbm
@@ -13,8 +23,8 @@ namespace hbm
 }
 namespace hbmscalingparameter
 {
-    void defineScalingParameterTarget(piper::hbm::TargetList& target, std::string const&  parameter, double value);
-    void applyScalingParameterTarget(piper::hbm::Metadata& metadata, piper::hbm::TargetList const& target);
+    HBMSCALINGPARAMETER_EXPORT void defineScalingParameterTarget(piper::hbm::TargetList& target, std::string const&  parameter, double value);
+    HBMSCALINGPARAMETER_EXPORT void applyScalingParameterTarget(piper::hbm::Metadata& metadata, piper::hbm::TargetList const& target);
 }
 }
 

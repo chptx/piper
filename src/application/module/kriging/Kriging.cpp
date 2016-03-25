@@ -27,8 +27,14 @@ using namespace hbm;
 Kriging::Kriging()
 {
     connect(&Context::instance(), &Context::modelChanged, this, &Kriging::kriging);
+    connect(this, &Kriging::modelChanged, &Context::instance(), &Context::modelChanged);
     kriging();
 }
+
+Kriging::~Kriging() {
+    m_nodes.clear();
+}
+
 
 QString Kriging::info() const
 {
@@ -39,7 +45,7 @@ void Kriging::kriging()
 {
 }
 
-void Kriging::doKriging(){
+bool Kriging::doKriging(){
    // m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
    
@@ -49,7 +55,7 @@ void Kriging::doKriging(){
         out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
         pCritical() << QStringLiteral("while trying to apply kriging deformation : no model.") ;
         emit infoChanged();
-        return;
+        return false;
     }
     HumanBodyModel& hbmref=Context::instance().project().model();
     Metadata::InteractionControlPointCont  & ctrlPtCont = hbmref.metadata().interactionControlPoints();
@@ -69,7 +75,7 @@ void Kriging::doKriging(){
         out << FAILEDMSG << "The model provided does not contain either nodes or ControlPoints, or the number of source and target controlpoints do not match."<<endl;
         pCritical() << QStringLiteral("while trying to apply kriging deformation : no control points.") ;
         emit infoChanged();
-        return;
+        return false;
     }
     
     if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET){
@@ -84,7 +90,7 @@ void Kriging::doKriging(){
         out << FAILEDMSG << "The model provided does not properly specify source and target controlpoints sets."<<endl;
         pCritical() << QStringLiteral("while trying to apply kriging deformation : no control points.") ;
         emit infoChanged();
-        return;
+        return false;
     }
 
     out << SUCCESS << "Loaded model and control points."<<endl;
@@ -135,7 +141,9 @@ void Kriging::doKriging(){
     out << INFO << "Applying deformation to "<<hbmref.fem().getNodes().size()<<" nodes."<<endl;
     emit infoChanged();
     kriging.clearSystemMatrix();
-    kriging.applyDeformation(hbmref.fem().getNodes(),&hbmref.fem().getNodes());
+    // copy fem nodes
+    m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
+    kriging.applyDeformation(hbmref.fem().getNodes(), &m_nodes);
     out << SUCCESS << "Applied deformation to "<<hbmref.fem().getNodes().size()<<" nodes."<<endl;
     emit infoChanged();
     pInfo() << DONE << QStringLiteral("Applied Kriging deformation to the model.") ;
@@ -144,13 +152,13 @@ void Kriging::doKriging(){
         out << FAILEDMSG << e.what() <<endl;
         pCritical() << QStringLiteral("Error while applying kriging deformation to the model.") ;
         emit infoChanged();
-        return;
+        return false;
     }
 
 
   
 
-    return;
+    return true;
 }
 
 void Kriging::loadCtrlPtSrc(QUrl filename){
@@ -471,6 +479,26 @@ void  Kriging::loadCtrlPtNugget(QUrl filename){
 
       
     }
+
+void Kriging::setResultinHistory(QString const& name) {
+    setResultinHistory(name.toStdString());
+    std::string curmodel = Context::instance().project().model().fem().getcurrentModelId();
+    pInfo() << DONE << "Model after Kriging deformation is saved in histoy as " + curmodel + ".";
+    emit modelChanged();
+}
+
+void Kriging::setResultinHistory(std::string const& name) {
+    FEModel& femodel = Context::instance().project().model().fem(); //shortcut
+    std::string historyname = femodel.getAvailableNameHistory(name);
+    // to date, kriging breaks history as it add odes as metadata inside kriging module instead inside the upcoming metadata module
+    femodel.addNewHistory(historyname);
+    // copy new nodes coordinates in the cuurent model in history
+    for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it) {
+        femodel.getNode((*it)->getId()).set((*it)->get());
+    }
+
+
+}
 }
 
 }

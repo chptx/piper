@@ -23,7 +23,7 @@ namespace piper {
 		* \ingroup libhbm
 		*/
 		template <typename T>
-		class IdGenerator {
+        class IdGenerator {
 
 		public:
 			IdGenerator() {
@@ -32,6 +32,8 @@ namespace piper {
 			}
 			~IdGenerator() {
 				 --counter;
+                 if (counter == 0)
+                     lastId = -1;
 			 }
 			static int getLastId() { 
 				return lastId; 
@@ -46,7 +48,10 @@ namespace piper {
 			// counter of mesh component of type T
 			static unsigned int counter;
 
-			void setLastId(int const& value) { lastId = value; }
+			void setLastId(int const& value) {
+                if (lastId<value)
+                    lastId = value;
+            }
 		};
 		template <typename T>
 		int IdGenerator<T>::lastId = -1;

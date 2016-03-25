@@ -6,6 +6,7 @@
     <model_rules>model_01_description_LSDyna.pmr</model_rules>
     <format_rules format="LSDyna">../../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
     <units length="cm" />
+	<model_name>test_model</model_name>
     <entity>
         <name>Entity_1</name>
         <groupNode/>
@@ -60,7 +61,7 @@
             <name>Entity_5_Auto</name>
             <FrameId>0</FrameId>
         </jointEntity>
-        <Dof>0 0 0 0 1 0 </Dof>
+        <Dof constrainedDofType="hard">0 0 0 0 1 0 </Dof>
     </joint>
     <joint>
         <name>Joint_3_generalized_spring</name>
@@ -72,7 +73,7 @@
             <name>Entity_5_Auto</name>
             <FrameId>3</FrameId>
         </jointEntity>
-        <Dof>0 0 0 1 0 1 </Dof>
+        <Dof constrainedDofType="soft">0 0 0 1 0 1 </Dof>
     </joint>
  	<contact>
 		<name>contact_1</name>
