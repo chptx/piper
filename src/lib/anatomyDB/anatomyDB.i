@@ -70,6 +70,7 @@ public:
         self->addLandmark(name, anatomydb::Vector3(coord.data()));
     }
 
+    /// returns a stacked vector with translation and quaternion [x, y, z, qx, qy, qz, qw]
     anatomydb::Vector7 computeFrame(std::string const& name)
     {
         anatomydb::Frame frame;
