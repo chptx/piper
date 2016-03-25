@@ -112,10 +112,13 @@ public:
 class EntityJoint : public BaseMetadata {
 public:
 
+    enum class ConstrainedDofType {HARD, SOFT};
+
     std::string const& getEntity1() const;
     std::string const& getEntity2() const;
     piper::hbm::Id const& getEntity1FrameId() const;
     piper::hbm::Id const& getEntity2FrameId() const;
+    ConstrainedDofType getConstrainedDofType() const;
     // std::array<bool,6> const& getDof() const; // not yet available in swig
 
 };
