@@ -83,6 +83,8 @@ class Model(SofaPython.sml.Model):
                     dof = SofaPython.sml.Model.Dof()
                     dof.index = index
                     joint.dofs.append(dof)
+            if entityJoint.getConstrainedDofType() == piper.hbm.EntityJoint.ConstrainedDofType_SOFT:
+                joint.tags.add("soft")
             self.genericJoints[joint.id]=joint
 
         # create contacts from piper entities contact
