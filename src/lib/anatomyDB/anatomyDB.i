@@ -18,6 +18,13 @@
 #include "anatomyDB/FrameFactory.h"
 %}
 
+%inline {
+namespace anatomydb {
+    typedef Eigen::Matrix<double,7,1> Vector7;
+}
+}
+%eigen_typemaps(anatomydb::Vector7);
+
 namespace std {
 %template(Vecstr) std::vector<std::string>;
 }
@@ -26,8 +33,7 @@ namespace std {
 namespace anatomydb {
 
 typedef Eigen::Vector3d Vector3;
-%eigen_typemaps(anatomydb::Vector3)
-typedef Eigen::Isometry3d Frame;
+%eigen_typemaps(anatomydb::Vector3);
 
 void init(std::string const& databaseFile="");
 
@@ -53,8 +59,18 @@ public:
     void addLandmark(std::string const& name, Vector3 const& coord);
     Vector3 const& landmark(std::string const& name) const;
     bool isFrameRegistered(std::string const& name);
-    void computeFrame(std::string const& name, Frame& frame);
 };
+
+%extend FrameFactory {
+    anatomydb::Vector7 computeFrame(std::string const& name) {
+        anatomydb::Frame frame;
+        self->computeFrame(name, frame);
+        anatomydb::Vector7 rigid;
+        rigid.head<3>() = frame.translation();
+        rigid.tail<4>() = anatomydb::Quaternion(frame.rotation()).coeffs().cast<double>();
+        return rigid;
+    }
+}
 
 } // anatomydb
 
