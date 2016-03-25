@@ -769,15 +769,26 @@ ApplicationWindow {
 
     statusBar: StatusBar {
         RowLayout {
-            Label { text: "Project:" }
-            Label {
-                id:projectStatus
-                text: context.projectFile
+            spacing: 20
+            RowLayout {
+                spacing: 5
+                Label { text: "Project:" }
+                Label {
+                    id: projectStatus
+                    text: {
+                        if (context.projectFile.toString().length==0)
+                            {font.italic=true; "not yet saved";}
+                        else
+                            {font.italic=false; context.projectFile;}}
+                }
             }
-            Label { text: "Current Model:" }
-            Label {
-                id:modelStatus
-                text: context.currentModel
+            RowLayout {
+                spacing: 5
+                Label { text: "Current Model:" }
+                Label {
+                    id:modelStatus
+                    text: context.currentModel
+                }
             }
         }
     }
