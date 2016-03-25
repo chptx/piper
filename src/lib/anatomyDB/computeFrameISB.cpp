@@ -1,5 +1,3 @@
-#include <iostream>
-
 #include "anatomyDB/types.h"
 #include "anatomyDB/FrameFactory.h"
 
@@ -21,6 +19,4 @@ void _Pelvis_Hip(Frame &frame, Vector3 const& HJC, Vector3 const& r_ASIS, Vector
 REGISTER_FRAME(Pelvis_Right_hip, [](Frame& frame, FrameFactory::LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.at("Right_acetabular_center"), landmark.at("RASIS"), landmark.at("LASIS"), landmark.at("RPSIS"), landmark.at("LPSIS")); });
 REGISTER_FRAME(Pelvis_Left_hip, [](Frame& frame, FrameFactory::LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.at("Left_acetabular_center"), landmark.at("RASIS"), landmark.at("LASIS"), landmark.at("RPSIS"), landmark.at("LPSIS")); });
 
-
 }
-
