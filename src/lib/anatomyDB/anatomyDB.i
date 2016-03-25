@@ -10,6 +10,7 @@
 
 %include "std_string.i"
 %include "std_vector.i"
+%include "std_array.i"
 %include "eigen.i"
 
 %{
@@ -21,12 +22,14 @@
 %inline {
 namespace anatomydb {
     typedef Eigen::Matrix<double,7,1> Vector7;
+    typedef std::array<double,3> Array3d;
 }
 }
 %eigen_typemaps(anatomydb::Vector7);
 
 namespace std {
 %template(Vecstr) std::vector<std::string>;
+%template(Array3d) std::array<double,3>;
 }
 
 
@@ -56,13 +59,19 @@ std::vector<std::string> getLandmarkBoneList(std::string const& name);
 class FrameFactory {
 public:
     static FrameFactory &instance();
-    void addLandmark(std::string const& name, Vector3 const& coord);
+//    void addLandmark(std::string const& name, Vector3 const& coord);
     Vector3 const& landmark(std::string const& name) const;
     bool isFrameRegistered(std::string const& name);
 };
 
 %extend FrameFactory {
-    anatomydb::Vector7 computeFrame(std::string const& name) {
+    void addLandmark(std::string const& name, Array3d const& coord)
+    {
+        self->addLandmark(name, anatomydb::Vector3(coord.data()));
+    }
+
+    anatomydb::Vector7 computeFrame(std::string const& name)
+    {
         anatomydb::Frame frame;
         self->computeFrame(name, frame);
         anatomydb::Vector7 rigid;
