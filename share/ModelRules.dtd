@@ -46,7 +46,7 @@
 		  name					CDATA			#REQUIRED
 >
 <!ELEMENT setDof				(#PCDATA)>
-<!ELEMENT setConstrainedDofType (EMPTY)>
+<!ELEMENT setConstrainedDofType EMPTY>
 <!ATTLIST setConstrainedDofType value (hard|soft) #REQUIRED >
 <!ELEMENT entity_master			(setFrame)>
 <!ATTLIST entity_master
