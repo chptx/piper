@@ -32,6 +32,14 @@ FOREIGN KEY(subClassOf) REFERENCES entity(name),
 PRIMARY KEY (entity, subClassOf)
 );
 
+CREATE TABLE definedBy (
+entity TEXT NOT NULL,
+definedBy TEXT NOT NULL,
+FOREIGN KEY(entity) REFERENCES entity(name),
+FOREIGN KEY(definedBy) REFERENCES entity(name),
+PRIMARY KEY (entity, definedBy)
+);
+
 .mode csv
 .bail ON
 
@@ -80,14 +88,17 @@ INSERT INTO partOf(entity,partof) SELECT partOfJoint_02, joint FROM partOfJoint_
 DROP TABLE partOfJoint_tmp;
 
 -- populate database - anatomicalFrames.csv
-.import anatomicalFrames.csv anatomicalFrames_tmp
-INSERT INTO entity(name,description) SELECT name,description FROM anatomicalFrames_tmp WHERE NOT name="";
-INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM anatomicalFrames_tmp WHERE NOT name="" AND NOT synonym_01="";
-INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM anatomicalFrames_tmp WHERE NOT name="" AND NOT subClassOf="";
-INSERT INTO partOf(entity, partOf) SELECT name, bibliography_01 FROM anatomicalFrames_tmp WHERE NOT name="" AND NOT bibliography_01="";
-DROP TABLE anatomicalFrames_tmp;
-
-
+.import anatomical_frames.csv anatomical_frames_tmp
+INSERT INTO entity(name,description) SELECT name,description FROM anatomical_frames_tmp WHERE NOT name="";
+INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT synonym_01="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM anatomical_frames_tmp WHERE NOT name="" AND NOT subClassOf="";
+INSERT INTO partOf(entity, partOf) SELECT name, bibliography_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT bibliography_01="";
+INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_01="";
+INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_02 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_02="";
+INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_03 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_03="";
+INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_04 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_04="";
+INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_05 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_05="";
+DROP TABLE anatomical_frames_tmp;
 
 .tables
 .schema
