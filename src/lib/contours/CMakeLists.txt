@@ -13,7 +13,6 @@ find_package(VTK REQUIRED)
 include(${VTK_USE_FILE})
 
 set(HEADER_FILES
-
     vector_func.h 
     delaunnay_data_struct.h
     processing_func.h
@@ -22,19 +21,18 @@ set(HEADER_FILES
     main_repositioning.h
     lsn.h
     poly34.h
+    VtkDelaunay.h
 )
 
-SET(SOURCE_FILES 
-
-                 vector_func.cpp
-                 delaunnay_data_struct.cpp
-                 delaunnay_func.cpp
-                 main_repositioning.cpp
-                 processing_func.cpp
-                 lsn.cpp
-                 poly34.cpp
-
-
+SET(SOURCE_FILES
+    vector_func.cpp
+    delaunnay_data_struct.cpp
+    delaunnay_func.cpp
+    main_repositioning.cpp
+    processing_func.cpp
+    lsn.cpp
+    poly34.cpp
+    VtkDelaunay.cpp
 )
 
 

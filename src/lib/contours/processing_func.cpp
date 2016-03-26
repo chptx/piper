@@ -1,4 +1,5 @@
 #include "processing_func.h"
+#include "VtkDelaunay.h"
 
 using namespace std;
 using namespace piper::hbm;
@@ -420,6 +421,7 @@ namespace piper {
 			pch = strtok(fname, ".");
 			string delaunay_file = string(pch) + ".node";
 			string key_file = string(pch) + ".k";
+            VtkDelaunay vtkdelaunay;
 
 			int num = 0;
 			vector<Node> c_point;
@@ -447,6 +449,16 @@ namespace piper {
 				c_point.push_back(*it);
 			}
 
+        //Calling VTK Delaunay
+        if (c_point.size() != 0) {
+            vtkdelaunay.SetDataForDelaunay(c_point);
+            vtkdelaunay.ComputeDelaunay();
+            vtkdelaunay.GetTets();
+        }
+
+
+
+#ifdef TETGEN_CODE
 			if (c_point.size() != 0)
 			{
 
@@ -512,6 +524,7 @@ namespace piper {
 				output_file.close();
 				keyword_file.close();
 			}
+#endif
 			cont_vec.clear();
 			c_point.clear();
 		}
