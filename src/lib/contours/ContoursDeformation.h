@@ -82,6 +82,13 @@ namespace piper {
 			std::vector<double> ContourPlaneABCD(hbm::Contour cont);
 
 
+			/// <summary>
+			/// Determinea the u value of a Plane if it lies between the first and last control points of bezier curve.
+			/// </summary>
+			/// <param name="abcd">coefficients of plane equation of Contour</param>
+			/// <param name="bezier_control_points">Control Points of bezier Curve</param>
+			/// <returns>u value of the plane of Contour having A,B,C,D as the coefficients of the plane equation</returns>
+			double uValueOfContour(std::vector<double> abcd, Eigen::MatrixXd bezier_control_points);
 			
 
 		};
