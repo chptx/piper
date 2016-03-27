@@ -22,6 +22,7 @@
 #include "processing_func.h"
 #include "lsn.h"
 #include "poly34.h"
+#include "VtkDelaunay.h"
 
 namespace piper {
 	namespace contours {
@@ -32,6 +33,14 @@ namespace piper {
 			ProcessingFunc repo;
 			LnReg StLn(int);
 			
+			//VTK Delaunay Related API's
+			std::vector<hbm::Node> initial_node_list;
+			std::vector<hbm::Node> final_node_list;
+			std::vector<tet_element> vtk_tet_list;
+			VtkDelaunay vtkdelaunay;
+			void ProcessDelaunay(bool IsModified, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
+
+
 		public:
 			void Personalization(hbm::FEModel const& fem,  hbm::HBM_contours* m_hbm_contours,  hbm::contour_detail cont_detail, std::vector<double> gebod_value);
 

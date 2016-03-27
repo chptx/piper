@@ -412,6 +412,9 @@ namespace piper {
 
 		}
 
+
+
+
 		/// Write Delaunnay For left Knee Contours
 		void ProcessingFunc::write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, vector<Node> all_bones)
 		{
@@ -449,16 +452,8 @@ namespace piper {
 				c_point.push_back(*it);
 			}
 
-        //Calling VTK Delaunay
-        if (c_point.size() != 0) {
-            vtkdelaunay.SetDataForDelaunay(c_point);
-            vtkdelaunay.ComputeDelaunay();
-            vtkdelaunay.GetTets();
-        }
 
 
-
-#ifdef TETGEN_CODE
 			if (c_point.size() != 0)
 			{
 
@@ -524,7 +519,6 @@ namespace piper {
 				output_file.close();
 				keyword_file.close();
 			}
-#endif
 			cont_vec.clear();
 			c_point.clear();
 		}
