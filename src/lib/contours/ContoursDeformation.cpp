@@ -20,6 +20,33 @@ namespace piper {
 		}
 
 		void ContoursDeformation::RepositionHingeJointContours(double flexion_angle, hbm::FEModel& c_femodel, hbm::Metadata& c_meta, Eigen::MatrixXd axes, Eigen::MatrixXd spline_matrix){
+			int size;
+			std::vector<Node> contour_initial_nodes;
+			std::vector<Node> contour_final_nodes;
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+			/**
+			* Step 1
+			* Rotation of Contours at fixed side "A"
+			* All contours in initial state are saved in initial_contour_points member variable of contour class
+			* Transform A region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class
+			*/
+			size = c_meta.m_hbm_contours.joint_contours_a.size();		/*!< Size of "A" side Contours */
+			for (int j = 0; j<size; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = c_meta.m_hbm_contours.joint_contours_a.at(j)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					contour_initial_nodes.push_back(**it);
+					c_meta.m_hbm_contours.joint_contours_a.at(j)->initial_contour_points.push_back(**it);
+				}
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					contour_final_nodes.push_back(**it);
+					c_meta.m_hbm_contours.joint_contours_a.at(j)->final_contour_points.push_back(**it);
+				}
+			}
+
 
 		}
 

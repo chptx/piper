@@ -14,6 +14,7 @@
 #include "hbm/HumanBodyModel.h"
 #include "SpaceTransform.h"
 #include "ContoursHbmInterface.h"
+#include "vector_func.h"
 #define PI 3.1415926535897932384626433832795
 
 namespace piper {
@@ -81,6 +82,7 @@ namespace piper {
 			std::vector<double> ContourPlaneABCD(hbm::Contour cont);
 
 
+			
 
 		};
 	}
