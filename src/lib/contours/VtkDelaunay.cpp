@@ -54,13 +54,47 @@ namespace piper {
     void VtkDelaunay::GetTets(vector<tet_element>& vtk_tet_list )
     {
 
+    	std::vector<int> vertices;
         //Output some stats
         std::cout << "No. of Tets " << delaunay_output_mesh->GetNumberOfCells() << std::endl;
 
         //Get the tet list 
-        vtkSmartPointer<vtkCellArray> Tetlist =
+        vtkSmartPointer<vtkCellArray> cellArray =
             vtkSmartPointer<vtkCellArray>::New(); 
-        Tetlist = delaunay_output_mesh->GetCells();
+        cellArray = delaunay_output_mesh->GetCells();
+
+
+        //Traverse the cells
+        vtkIdType numCells = cellArray->GetNumberOfCells();
+        vtkIdType cellLocation = 0; // the index into the cell array
+        for (vtkIdType i = 0; i < numCells; i++)
+        {
+        	vtkIdType numIds; // to hold the size of the cell
+        	vtkIdType *pointIds; // to hold the ids in the cell
+        	cellArray->GetCell(cellLocation, numIds, pointIds);
+        	cellLocation += 1 + numIds;
+
+        	//Populate the Contour lib Tet Container
+        	for(vtkIdType j = 0; j < numIds; j++ ){
+        		vertices.push_back(pointIds[j]);
+        	}
+
+        	tet_element new_tet(i, vertices);
+        	vertices.clear();
+        	vtk_tet_list.push_back(new_tet);
+        }
+
+#if 0 // Another way of cell traversal
+        Tetlist->InitTraversal();
+        for (int j = 0; j < Tetlist.GetNumberOfCells(); j++){
+        	Cellarray.GetNextCell(idlist);
+        	double a = idlist.GetId(0);
+        	double b = idlist.GetId(1);
+        	double c = idlist.GetId(2);
+        }
+#endif
+
+
 
 
     }

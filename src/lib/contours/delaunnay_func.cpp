@@ -90,10 +90,33 @@ namespace piper {
 		}
 
 
+
+
+		void DelaunnayFunc::DebugTets()
+		{
+
+			std::cout << "Inside   " << __FUNCTION__ << std::endl;
+
+			std::cout << "tet_node_list.size()   " << tet_node_list.size() << std::endl;
+			for (int i = 0; i < tet_node_list.size(); i++)
+			{
+				std::cout << tet_node_list[i].point_id << std::endl;
+				std::cout << tet_node_list[i].p_x << " " << tet_node_list[i].p_y << " " << tet_node_list[i].p_z << std::endl;
+			}
+
+			std::cout << "tet_list.size()   " << tet_list.size() << std::endl;
+			for (int i = 0; i < tet_list.size(); i++)
+			{
+				std::cout << tet_list[i].id_label << std::endl;
+				std::cout << tet_list[i].v_label[0] << " " << tet_list[i].v_label[1] << " " << tet_list[i].v_label[2] << std::endl;
+			}
+
+
+		}
+
 		void DelaunnayFunc::readNodes(vector<Node> node_list){
 
 			int nodeid;
-
 			//When I checked file the Nodeids were same. Not Sure why this Hash map of nodeids is created.
 			//Since I know the results, I am assigning the iterator value as the node id hash map
 			for (int i = 0; i < node_list.size(); i++)
@@ -103,40 +126,30 @@ namespace piper {
 				tet_node_list.push_back(newpoint);
 				hash_tet_node.insert((pair<int, int>(nodeid, i)));
 			}
+
 		}
 
-		//TODO
-		void DelaunnayFunc::readTets(vector<tet_element> tet_list, int calc_volume){
 
-#if 0
+		void DelaunnayFunc::readTets(vector<tet_element> vtk_tet_list, int calc_volume){
 
-					const int MAXLEN = 512;
-					char line[MAXLEN];
-					int number_of_tets = tet_list.size();
-					istringstream iss_line(line);
-					iss_line >> number_of_tets;
-					int tet_id, a, b, c, d;
+					int number_of_tets = vtk_tet_list.size();
+					int tet_id;
 					std::vector<int> vertices;
 					for (int i = 0; i < number_of_tets; i++)
 					{
-
-						vertices.push_back(a);
-						vertices.push_back(b);
-						vertices.push_back(c);
-						vertices.push_back(d);
-
+						tet_id = vtk_tet_list[i].id_label;
+						vertices = vtk_tet_list[i].v_label;
 						tet_element new_tet(tet_id, vertices);
 						vertices.clear();
 						if (calc_volume == 0)
 						{
 							new_tet.volume = tet_volume(new_tet);
 						}
-						//					vol << "volume" << i << " " <<  new_tet.volume << std::endl;
+
 						tet_list.push_back(new_tet);
-						//					vol << new_tet.volume << std::endl;
 						hash_tet.insert(pair<int, int>(tet_list.at(i).id_label, i));
 					}
-#endif
+
 				}
 
 
@@ -259,28 +272,37 @@ namespace piper {
 
 
 					//Read Initial Nodes
+					std::cout << " " << __LINE__ << "  " << __FUNCTION__ << std::endl;
 					readNodes(initial_node_list);
 
-					//TODO
+					//Read the tets
+					std::cout << " " << __LINE__ << "  " << __FUNCTION__ << std::endl;
 					readTets( tet_list);
 
 					//Map the Nodes to Tets
+					std::cout << " " << __LINE__ << "  " << __FUNCTION__ << std::endl;
 					mappingNodesToTet4(mapping_nodes);
 
 
+					DebugTets();
 					//Clear all the buffers.
 					clear_all();
 
 
 					//Read Final Nodes
+					std::cout << " " << __LINE__ << "  " << __FUNCTION__ << std::endl;
 					readNodes(final_node_list);
 
 
 					//Compute Volume as well
+					std::cout << " " << __LINE__ << "  " << __FUNCTION__ << std::endl;
 					readTets(tet_list, 1);
 
 					//Picks the previously mapped file o/p of mappingNodesToTet4
+					std::cout << " " << __LINE__ << "  " << __FUNCTION__ << std::endl;
 					mappingNodesToTxTets(mapNode2TetOutputFileName);
+
+					DebugTets();
 
 					clear_all();
 

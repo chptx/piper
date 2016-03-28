@@ -1807,10 +1807,9 @@ namespace piper {
 			}
 
 			//Call VTK Base Delaunay Routines
-			vtkdelaunay.SetDataForDelaunay(final_node_list);
+			vtkdelaunay.SetDataForDelaunay(initial_node_list);
 			vtkdelaunay.ComputeDelaunay();
 			vtkdelaunay.GetTets(vtk_tet_list);
-
 
 		}
 
