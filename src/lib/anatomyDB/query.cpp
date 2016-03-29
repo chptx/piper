@@ -115,6 +115,18 @@ bool isLandmark(std::string const& name)
     return isEntitySubClassOf(name,"Landmark");
 }
 
+std::vector<std::string> getSubClassOfList(std::string const& className)
+{
+    std::vector<std::string> entityList;
+    QSqlQuery query;
+    query.prepare("SELECT subClassOf.entity FROM subClassOf WHERE subClassOf.subClassOf=:className");
+    query.bindValue(":className", QString::fromStdString(getReferenceName(className)));
+    query.exec();
+    while (query.next())
+        entityList.push_back(query.value(0).toString().toStdString());
+    return entityList;
+}
+
 std::vector<std::string> getParentClassList(std::string const& name)
 {
     std::vector<std::string> parentClassList;

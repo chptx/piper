@@ -55,7 +55,10 @@ ANATOMYDB_EXPORT bool isLandmark(std::string const& name);
 /// @return list parent classes of \a name
 ANATOMYDB_EXPORT std::vector<std::string> getParentClassList(std::string const& name);
 
-/// @return list of entities which \a name is part of and are of class \a className
+/// @return entities sub class of \a className
+ANATOMYDB_EXPORT std::vector<std::string> getSubClassOfList(std::string const& className);
+
+/// @return entities which \a name is part of and are of class \a className
 ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
 
 /// @return list of entities sub part of \a name and are of class \a className

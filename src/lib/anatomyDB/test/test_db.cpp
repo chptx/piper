@@ -44,6 +44,12 @@ TEST(AnatomyDB_test, isLAndmark) {
     EXPECT_TRUE( anatomydb::isLandmark("Right_anterior_superior_iliac_spine") );
 }
 
+TEST(AnatomyDB_test, getSubClassOfList) {
+    std::vector<std::string> landmarkList = anatomydb::getSubClassOfList("Landmark");
+    EXPECT_TRUE( std::find(landmarkList.begin(), landmarkList.end(), "Right_anterior_superior_iliac_spine")!=landmarkList.end() );
+    EXPECT_TRUE( std::find(landmarkList.begin(), landmarkList.end(), "Left_posterior_superior_iliac_spine")!=landmarkList.end() );
+}
+
 TEST(AnatomyDB_test, getParentClassList) {
     std::vector<std::string> parentClassList = anatomydb::getParentClassList("Left_hip_bone");
     EXPECT_TRUE( std::find(parentClassList.begin(), parentClassList.end(), "Bone")!=parentClassList.end() );
