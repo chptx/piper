@@ -74,6 +74,7 @@ INSERT INTO entity(name,description) SELECT name,description FROM landmark_tmp W
 INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_01="";
 INSERT INTO synonym(entity,synonym) SELECT name,synonym_02 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_02="";
 INSERT INTO synonym(entity,synonym) SELECT name,synonym_03 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_03="";
+INSERT INTO synonym(entity,synonym) SELECT name,synonym_04 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_04="";
 INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM landmark_tmp WHERE NOT name="" AND NOT subClassOf="";
 INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM landmark_tmp WHERE NOT name="" AND NOT partOf="";
 INSERT INTO partOf(entity, partOf) SELECT name, bibliography_00 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_00="";
