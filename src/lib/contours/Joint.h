@@ -28,7 +28,17 @@ namespace piper {
 			Joint();
 			~Joint();
 
-			
+		};
+
+
+		class CONTOURS_EXPORT Edge {
+		public:
+
+			Edge();
+			~Edge();
+			Eigen::MatrixXd pointe1;
+			Eigen::MatrixXd pointe2;
+		
 
 		};
 	}
