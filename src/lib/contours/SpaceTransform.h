@@ -33,8 +33,6 @@ namespace piper {
 			~SpaceTransform();
 
 
-			Eigen::MatrixXd performRotation(Eigen::MatrixXd point, double theta, Eigen::MatrixXd axis);
-
 			/// <summary>
 			/// Get a vector of transformed coordinates. Rotation of coordinates in space by an angle about an axis
 			/// </summary>
