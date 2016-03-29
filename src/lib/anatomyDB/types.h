@@ -1,5 +1,6 @@
 #include <string>
 #include <map>
+#include <array>
 
 #include <Eigen/Core>
 #include <Eigen/Geometry>

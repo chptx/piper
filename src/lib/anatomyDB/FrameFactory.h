@@ -1,6 +1,16 @@
 #ifndef ANATOMYDB_FRAMEFACTORY_H
 #define ANATOMYDB_FRAMEFACTORY_H
 
+#ifdef WIN32
+#	ifdef anatomyDB_EXPORTS
+#		define ANATOMYDB_EXPORT __declspec( dllexport )
+#	else
+#		define ANATOMYDB_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define ANATOMYDB_EXPORT
+#endif
+
 #include <string>
 #include <map>
 #include <functional>
@@ -18,7 +28,7 @@ namespace anatomydb {
  * \date 2016
  * \addtogroup anatomyDB
  */
-class FrameFactory {
+class ANATOMYDB_EXPORT FrameFactory {
 
 public:
 
