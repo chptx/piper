@@ -23,6 +23,18 @@ namespace piper {
 		* @author Aditya Chhabra @date 2016 
 		*/
 
+
+		class CONTOURS_EXPORT Edge {
+		public:
+
+			Edge();
+			~Edge();
+			Eigen::MatrixXd pointe1;
+			Eigen::MatrixXd pointe2;
+
+
+		};
+
 		class CONTOURS_EXPORT Joint {
 		public:
 
@@ -46,16 +58,7 @@ namespace piper {
 		};
 
 
-		class CONTOURS_EXPORT Edge {
-		public:
 
-			Edge();
-			~Edge();
-			Eigen::MatrixXd pointe1;
-			Eigen::MatrixXd pointe2;
-		
-
-		};
 	}
 }
 #endif

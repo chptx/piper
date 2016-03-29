@@ -13,8 +13,11 @@ namespace piper {
 		}
 
 
+		Edge::Edge(){
+		}
 
-
+		Edge::~Edge(){
+		}
 
 
 
