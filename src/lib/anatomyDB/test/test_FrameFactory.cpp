@@ -4,25 +4,26 @@
 
 using namespace anatomydb;
 
-void Center_of_AB(Frame& frame, FrameFactory::LandmarkCont const& landmark)
+void Center_of_AB(Frame& frame, LandmarkCont const& landmark)
 {
-    frame.translation() = (landmark.at("A")+landmark.at("B"))/2;
+    frame.translation() = (landmark.get("A")+landmark.get("B"))/2;
 }
 
 TEST(FrameFactory_test, init)
 {
     FrameFactory & ff = FrameFactory::instance();
+    ff.landmark().setUseNameAsKey(true); // for testing purpose
     ff.registerFrame("Center_of_AB", Center_of_AB);
-    ff.addLandmark("A", Vector3(1,0,0));
-    ff.addLandmark("B", Vector3(0,1,0));
+    ff.landmark().add("A", Vector3(1,0,0));
+    ff.landmark().add("B", Vector3(0,1,0));
     ASSERT_TRUE(FrameFactory::instance().isFrameRegistered("Center_of_AB"));
 }
 
 TEST(FrameFactory_test, landmark)
 {
     FrameFactory & ff = FrameFactory::instance();
-    EXPECT_NO_THROW(ff.landmark("A"));
-    EXPECT_THROW(ff.landmark("C"), std::runtime_error);
+    EXPECT_NO_THROW(ff.landmark().get("A"));
+    EXPECT_THROW(ff.landmark().get("C"), std::runtime_error);
 }
 
 TEST(FrameFactory_test, frame)

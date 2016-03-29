@@ -19,6 +19,22 @@
 
 namespace anatomydb {
 
+/** A simple map container for landmarks, the internal key to index landmarks is obtained from the db.
+ * It is currently the referenceName. Set useNameAsKey to true to bypass this mechanism and only use given names.
+ */
+class LandmarkCont : public std::map<std::string, Vector3> {
+public:
+    typedef std::map<std::string, Vector3> ContType;
+
+    LandmarkCont();
+    void add(std::string const& name, Vector3 const& coord);
+    Vector3 const& get(std::string const& name) const;
+    void setUseNameAsKey(bool useNameAsKey) {m_useNameAsKey=useNameAsKey;}
+
+private:
+    bool m_useNameAsKey;
+};
+
 /**
  * The FrameFactory handles anatomical frames computation. It uses the singleton and factory design pattern.
  *
@@ -32,16 +48,14 @@ class ANATOMYDB_EXPORT FrameFactory {
 
 public:
 
-    typedef std::map<std::string, Vector3> LandmarkCont;
-
     /// function signature a ComputeFrame function must follow
     typedef std::function<void (Frame&, LandmarkCont const&)> ComputeFrame;
 //    typedef void (*ComputeFrame)(Frame&);
 
     static FrameFactory &instance();
 
-    void addLandmark(std::string const& name, Vector3 const& coord);
-    Vector3 const& landmark(std::string const& name) const;
+    LandmarkCont const& landmark() const {return m_landmark;}
+    LandmarkCont & landmark() {return m_landmark;}
 
     /// register the function \a computeFrame to compute frame \a name
     bool registerFrame(std::string const& name, ComputeFrame computeFrame);

@@ -47,6 +47,7 @@ bool exists(std::string const& name);
 bool isBone(std::string const& name);
 bool isLandmark(std::string const& name);
 
+std::vector<std::string> getSubClassOfList(std::string const& className);
 std::vector<std::string> getParentClassList(std::string const& name);
 std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
 std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className);
@@ -54,21 +55,38 @@ std::vector<std::string> getSynonymList(std::string const& name);
 std::vector<std::string> getEntityBibliographyList(std::string const& name);
 std::vector<std::string> getLandmarkBoneList(std::string const& name);
 
+class LandmarkCont {
+public:
+    LandmarkCont();
+//    void add(std::string const& name, anatomydb::Vector3 const& coord); // TODO: s.t. wrong with eigen swig typemaps ?
+    anatomydb::Vector3 const& get(std::string const& name) const;
+    void setUseNameAsKey(bool useNameAsKey);
+
+};
+%extend LandmarkCont {
+    void add(std::string const& name, Array3d const& coord)
+    {
+        self->add(name, anatomydb::Vector3(coord.data()));
+    }
+}
+
 %nodefaultctor FrameFactory;
 %nodefaultdtor FrameFactory;
 class FrameFactory {
 public:
     static FrameFactory &instance();
-//    void addLandmark(std::string const& name, Vector3 const& coord);
-    Vector3 const& landmark(std::string const& name) const;
+
+    LandmarkCont const& landmark() const;
+    LandmarkCont & landmark();
+
     bool isFrameRegistered(std::string const& name);
 };
 
 %extend FrameFactory {
-    void addLandmark(std::string const& name, Array3d const& coord)
-    {
-        self->addLandmark(name, anatomydb::Vector3(coord.data()));
-    }
+//    void addLandmark(std::string const& name, Array3d const& coord)
+//    {
+//        self->addLandmark(name, anatomydb::Vector3(coord.data()));
+//    }
 
     /// returns a stacked vector with translation and quaternion [x, y, z, qx, qy, qz, qw]
     anatomydb::Vector7 computeFrame(std::string const& name)

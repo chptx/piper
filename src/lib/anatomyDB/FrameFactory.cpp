@@ -2,7 +2,35 @@
 
 #include <exception>
 
+#include "query.h"
+
 namespace anatomydb {
+
+LandmarkCont::LandmarkCont()
+    : ContType()
+    , m_useNameAsKey(false)
+{}
+
+void LandmarkCont::add(std::string const& name, Vector3 const& coord)
+{
+    std::string refName = name;
+    if (!m_useNameAsKey)
+        refName = getReferenceName(name);
+    if (find(refName) != end())
+        throw std::runtime_error("Landmark already existing: "+name+" ("+refName+")");
+    insert(std::make_pair(refName, coord));
+}
+
+Vector3 const& LandmarkCont::get(std::string const& name) const
+{
+    std::string refName = name;
+    if (!m_useNameAsKey)
+        refName = getReferenceName(name);
+    const_iterator it = find(refName);
+    if (it == end())
+        throw std::runtime_error("Unknown landmark: "+name+" ("+refName+")");
+    return it->second;
+}
 
 FrameFactory::FrameFactory()
 {}
@@ -11,21 +39,6 @@ FrameFactory& FrameFactory::instance()
 {
     static FrameFactory f;
     return f;
-}
-
-void FrameFactory::addLandmark(std::string const& name, Vector3 const& coord)
-{
-    if (m_landmark.find(name) != m_landmark.end())
-        throw std::runtime_error("Landmark already existing: "+name);
-    m_landmark.insert(std::make_pair(name, coord));
-}
-
-Vector3 const& FrameFactory::landmark(std::string const& name) const
-{
-    LandmarkCont::const_iterator it = m_landmark.find(name);
-    if (it == m_landmark.end())
-        throw std::runtime_error("Unknown landmark: "+name);
-    return it->second;
 }
 
 bool FrameFactory::registerFrame(std::string const& name, ComputeFrame computeFrame)
