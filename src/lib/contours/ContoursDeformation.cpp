@@ -219,7 +219,38 @@ namespace piper {
 				}
 			}
 
+			/**
+			* Step 3
+			* Rotation of Contours near moving side "J2"
+			* All contours in initial state are saved in initial_contour_points member variable of contour class
+			* Transform (rotate) J2 region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class
+			*/
+			size = c_meta.m_hbm_contours.joint_contours_j2.size();		/*!< Size of Left Foot Contours */
+			for (int j = 0; j<size; j++){
+				current_cont = c_meta.m_hbm_contours.joint_contours_j2.at(j);
+				for (std::vector<Node*>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
+					contour_initial_nodes.push_back(**it);
+					c_meta.m_hbm_contours.joint_contours_j2.at(j)->initial_contour_points.push_back(**it);
+				}
+				plane_coeff = ContourPlaneABCD(*c_meta.m_hbm_contours.joint_contours_j2.at(j));
+				tvalue = uValueOfContour(plane_coeff, bezier_cont_pts);
+				double centx = c_meta.m_hbm_contours.joint_contours_j2.at(j)->centroid.getCoordX();
+				double centy = c_meta.m_hbm_contours.joint_contours_j2.at(j)->centroid.getCoordY();
+				double centz = c_meta.m_hbm_contours.joint_contours_j2.at(j)->centroid.getCoordZ();
+				vectors contours_parallel_axis_a1(centx, centy, centz);
+				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + flexion_axis_b - flexion_axis_a;
 
+				rotated_cont = rotateContour(current_cont, flexion_angle, axes);
+				double angle_corr = flexion_angle - tvalue*flexion_angle;
+				rotated_cont = rotateContour(current_cont, -angle_corr, axes);
+
+				for (std::vector<Node*>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
+					contour_final_nodes.push_back(**it);
+					c_meta.m_hbm_contours.joint_contours_j2.at(j)->final_contour_points.push_back(**it);
+				}
+				c_meta.m_hbm_contours.joint_contours_j2.at(j) = rotated_cont;
+			}
 
 
 		}
