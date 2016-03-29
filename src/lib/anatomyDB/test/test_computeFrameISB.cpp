@@ -1,7 +1,6 @@
 #include "gtest/gtest.h"
 
 #include "anatomyDB/FrameFactory.h"
-#include "anatomyDB/computeFrameISB.h"
 
 using namespace anatomydb;
 
