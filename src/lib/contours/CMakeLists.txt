@@ -26,6 +26,7 @@ set(HEADER_FILES
     SpaceTransform.h
     ContoursDeformation.h
     ParserContourFile.h
+    Joint.h
 )
 
 SET(SOURCE_FILES 
@@ -41,6 +42,7 @@ SET(SOURCE_FILES
                  SpaceTransform.cpp
                  ContoursDeformation.cpp
                  ParserContourFile.cpp
+                 Joint.cpp
 )
 
 

@@ -36,6 +36,19 @@ namespace piper {
 
 			SpaceTransform c_transform;
 			ContoursHbmInterface c_hbm_interface;
+
+
+			/// <summary>
+			/// Verify whether Contours are perpendicular to Spline.
+			/// </summary>
+			/// <param name="c_femodel">The femodel - an object of current FEModel instance</param>
+			/// <param name="c_meta">an object of Metadata. To use the metadata of the current context instance.</param>
+			/// <param name="axes">The first two rows of the matrix contain the flexion axis a and flexion axis b</param>
+			/// <param name="spline_matrix">The spline matrix</param>
+			/// <returns>A boolean. true if contours are perpendicular to spline and false if they are not.</returns>
+			bool VerifyPerpendicularContourConstraint(hbm::FEModel& c_femodel, hbm::Metadata& c_meta, Eigen::MatrixXd axes, Eigen::MatrixXd spline_matrix);
+
+
 			/// <summary>
 			/// Reposition the contours at a Hinge Joint.
 			/// </summary>
