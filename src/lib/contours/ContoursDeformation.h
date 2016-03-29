@@ -97,7 +97,7 @@ namespace piper {
 			/// <param name="theta">The angle by which the contour is to be rotated</param>
 			/// <param name="axis">The axis about which the rotataion will occur</param>
 			/// <returns>final rotated contour</returns>
-			hbm::Contour rotateContour(hbm::Contour, double theta, Eigen::MatrixXd axis);
+			hbm::Contour* rotateContour(hbm::Contour*, double theta, Eigen::MatrixXd axis);
 
 		};
 	}
