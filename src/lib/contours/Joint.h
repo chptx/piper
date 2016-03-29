@@ -43,6 +43,7 @@ namespace piper {
 
 			Spline joint_spline;
 			std::vector<Joint*> joint_children;
+			Joint* joint_parent;
 			Edge incoming_edge;
 			Edge outgoing_edge;
 			Eigen::MatrixXd global_pos;
