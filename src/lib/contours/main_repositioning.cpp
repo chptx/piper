@@ -1742,7 +1742,7 @@ namespace piper {
 
 #endif
 			//
-			vec_point = dmp.ProcessTetMapping(initial_node_list, final_node_list , Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+			vec_point = dmp.ProcessTetMapping(initial_node_list, final_node_list , Left_dev_lower_leg_ini,vtk_tet_list);  	/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
 				Node* p = fem.get<Node>(vec_point.at(i).point_id);

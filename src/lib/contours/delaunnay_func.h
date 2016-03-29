@@ -193,7 +193,8 @@ namespace piper {
 			//Vtk Delaunay Related APIs
 			void readNodes(std::vector<piper::hbm::Node> node_list);
 			void readTets(std::vector<tet_element> tet_list, int calc_volume = 0);
-			std::vector<point> ProcessTetMapping(std::vector<piper::hbm::Node> initial_node_list,std::vector<piper::hbm::Node> final_node_list, std::vector<piper::hbm::Node*>& mapping_nodes);
+			std::vector<point> ProcessTetMapping(std::vector<piper::hbm::Node> initial_node_list,std::vector<piper::hbm::Node> final_node_list,
+					std::vector<piper::hbm::Node*>& mapping_nodes, std::vector<tet_element> vtk_tet_list);
 			void DebugTets();
 
 
