@@ -11,6 +11,7 @@
 #	define CONTOURS_EXPORT
 #endif
 #include "hbm/HumanBodyModel.h"
+#include "Spline.h"
 namespace piper {
 	namespace contours {
 
@@ -27,6 +28,20 @@ namespace piper {
 
 			Joint();
 			~Joint();
+
+			Spline joint_spline;
+			std::vector<Joint*> joint_children;
+			Edge incoming_edge;
+			Edge outgoing_edge;
+			Eigen::MatrixXd global_pos;
+			Eigen::MatrixXd local_pos;
+			int Depth; /// length of path from root to current Joint.
+			int Height; /// Length of path from current Joint to Leaf.
+			/// \todo Define a function to compute the initial Joint Angle 
+			double joint_angle;
+			int dof;
+			double max_hinge_joint_flexion;
+			double max_hinge_joint_extension;
 
 		};
 

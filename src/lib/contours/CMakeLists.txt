@@ -27,6 +27,8 @@ set(HEADER_FILES
     ContoursDeformation.h
     ParserContourFile.h
     Joint.h
+    Spline.h
+    HbmSkeleton.h
 )
 
 SET(SOURCE_FILES 
@@ -43,6 +45,8 @@ SET(SOURCE_FILES
                  ContoursDeformation.cpp
                  ParserContourFile.cpp
                  Joint.cpp
+                 Spline.cpp
+                 HbmSkeleton.cpp
 )
 
 
