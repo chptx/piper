@@ -252,6 +252,38 @@ namespace piper {
 				c_meta.m_hbm_contours.joint_contours_j2.at(j) = rotated_cont;
 			}
 
+			/**
+			* Step 4
+			* Rotation of Contours at moving side "B"
+			* All contours in initial state are saved in initial_contour_points member variable of contour class
+			* Transform (rotate) "B" region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class
+			*/
+			size = c_meta.m_hbm_contours.joint_contours_b.size();		/*!< Size of Joint Contours at moving region "B" */
+			for (int j = 0; j<size; j++){
+				current_cont = c_meta.m_hbm_contours.joint_contours_b.at(j);
+				for (std::vector<Node*>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
+					contour_initial_nodes.push_back(**it);
+					c_meta.m_hbm_contours.joint_contours_b.at(j)->initial_contour_points.push_back(**it);
+				}
+				plane_coeff = ContourPlaneABCD(*c_meta.m_hbm_contours.joint_contours_j2.at(j));
+				tvalue = uValueOfContour(plane_coeff, bezier_cont_pts);
+				rotated_cont = rotateContour(current_cont, flexion_angle,axes);
+				for (std::vector<Node*>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
+					contour_final_nodes.push_back(**it);
+					c_meta.m_hbm_contours.joint_contours_b.at(j)->final_contour_points.push_back(**it);
+				}
+				c_meta.m_hbm_contours.joint_contours_b.at(j) = rotated_cont;
+			}
+
+			/**
+			* Step 5
+			* Write Delaunnay Input File in .node format for initial and final contour points
+			* all_bones_initial and all_bones_final contains nodes of bone if present
+			*/
+			c_hbm_interface.writeDelaunayInput("initial_contour.k", true, false, &c_meta.m_hbm_contours, all_bones_initial);
+			c_hbm_interface.writeDelaunayInput("final_contour.k", true, true, &c_meta.m_hbm_contours, all_bones_final);
+			/// clearing of all vectors
 
 		}
 
