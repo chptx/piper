@@ -1,3 +1,6 @@
+#ifndef ANATOMYDB_TYPES_H
+#define ANATOMYDB_TYPES_H
+
 #include <string>
 #include <map>
 #include <array>
@@ -15,3 +18,5 @@ typedef Eigen::Quaterniond Quaternion;
 typedef Eigen::Isometry3d Frame;
 
 }
+
+#endif // ANATOMYDB_TYPES_H
