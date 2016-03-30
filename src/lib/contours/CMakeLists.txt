@@ -33,8 +33,14 @@ SET(SOURCE_FILES
     lsn.cpp
     poly34.cpp
     VtkDelaunay.cpp
+    ContoursHbmInterface.h
+    SpaceTransform.h
+    ContoursDeformation.h
+    ParserContourFile.h
+    Joint.h
+    Spline.h
+    HbmSkeleton.h
 )
-
 
 
 

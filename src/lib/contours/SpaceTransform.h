@@ -1,0 +1,82 @@
+#ifndef PIPER_CONTOURS_SPACETRANSFORM_H
+#define PIPER_CONTOURS_SPACETRANSFORM_H
+
+#ifdef WIN32
+#	ifdef contours_EXPORTS
+#		define CONTOURS_EXPORT __declspec( dllexport )
+#	else
+#		define CONTOURS_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define CONTOURS_EXPORT
+#endif
+
+#include "hbm/HumanBodyModel.h"
+#include "poly34.h"
+#define PI 3.1415926535897932384626433832795
+
+namespace piper {
+	namespace contours {
+
+		/**
+		* @brief A class which involves functions of 3d space transformations.
+		* It is intended to work as an api for spatial transformatial functionalities
+		* it covers only the necessarry functionalities involved in the current algorithm of repositioning module of contours lib.
+		*
+		* @author Aditya Chhabra @date 2016 
+		*/
+
+		class CONTOURS_EXPORT SpaceTransform {
+		public:
+
+			SpaceTransform();
+			~SpaceTransform();
+
+
+			/// <summary>
+			/// Get a vector of transformed coordinates. Rotation of coordinates in space by an angle about an axis
+			/// </summary>
+			/// <param name="coordinate">A vector of coordinates of a point</param>
+			/// <param name="angle">an angle by which the spatial transformation is performed.</param>
+			/// <param name="axis">A matrix containing the coordinate information of the two axis points</param>
+			/// <returns>A vector of transformed coordinates.</returns>
+			Eigen::Vector3d ApplyRotation3d(Eigen::Vector3d coordinate, double angle, Eigen::MatrixXd axis);
+
+			
+			/// <summary>
+			/// Compuation of the angle from the clinical data
+			/// </summary>
+			/// <returns>An angle by which anatomical axis will be twisted.</returns>
+			double lagrangeInterpolatePoly(double pos[], double val[], int degree, double desiredPos);
+
+
+			/// <summary>
+			/// Convert Spline Matrix to Bezier Matrix.
+			/// </summary>
+			/// <param name="spline_matrix">A spline matrix having two points and two tangent vectors</param>
+			/// <returns>A bezier matrix.</returns>
+			Eigen::MatrixXd convertSplineToBezier(Eigen::MatrixXd spline_matrix);
+
+			/// <summary>
+			/// Get the plane equation froma three points.
+			/// </summary>
+			/// <param name="three_points">A matrix OF three points</param>
+			/// <returns>A vector containg A,B,C,D coefficients of plane equation AX+BY+CZ+D=0.</returns>
+			std::vector<double> getPlaneFromPoints(Eigen::MatrixXd three_points);
+
+
+			/// <summary>
+			/// Determine the u value of a plane if it lies between the first and last control points of bezier curve.
+			/// </summary>
+			/// <param name="abcd">abcd is a vector of double containing the A,B,C and D of plane having an equation : AX+BY+CZ+D=0.</param>
+			/// <param name="bezier_points">a matrix of bezier control points.</param>
+			/// <returns>u value of the perametric bezier curve at a point where plane equation is AX+BY+CZ+D=0.</returns>
+			double uValueOfPlane(Eigen::MatrixXd bezier_points, std::vector<double> abcd);
+
+
+
+		};
+	}
+}
+#endif
+

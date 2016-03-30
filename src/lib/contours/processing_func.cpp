@@ -919,6 +919,17 @@ namespace piper {
 			return nid_content;
 		}
 
+		SId ProcessingFunc::getGenericMetadata(FEModel& fem, Metadata& m_meta, string gmname){
+			SId nid_content;
+			if (m_meta.hasGenericmetadata(gmname))
+			{
+				VId idgroupe = m_meta.genericmetadata(gmname).get_groupNode();
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+			}
+			return nid_content;
+		}
+
 		int ProcessingFunc::orientation(Node p, Node q, Node r)
 		{
 			int val = (q.getCoordY() - p.getCoordY()) * (r.getCoordX() - q.getCoordX()) -

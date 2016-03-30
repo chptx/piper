@@ -23,6 +23,7 @@
 #include "lsn.h"
 #include "poly34.h"
 #include "VtkDelaunay.h"
+#include "ContoursHbmInterface.h"
 
 namespace piper {
 	namespace contours {
@@ -32,6 +33,7 @@ namespace piper {
 			DelaunnayFunc dmp;
 			ProcessingFunc repo;
 			LnReg StLn(int);
+			ContoursHbmInterface contHbm;
 			
 			//VTK Delaunay Related API's
 			std::vector<hbm::Node> initial_node_list;

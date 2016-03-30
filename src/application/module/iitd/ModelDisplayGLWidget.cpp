@@ -11,16 +11,6 @@
 #include "ModelDisplayGLWidget.h"
 #include "ContourDisplay.h"
 
-
-#define TIMING_ANALYSIS
-#ifdef TIMING_ANALYSIS
-#include <chrono>
-#endif
-
-#ifdef TIMING_ANALYSIS
-using namespace std::chrono;
-#endif
-
 #define PI 3.1415926535897932384626433832795
 using namespace	piper::hbm;
 using namespace Eigen;
@@ -3178,12 +3168,23 @@ void ModelDisplayGLWidget::repositioning(){
 					}
 				}
 				else{
-					if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasLandmark("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
+					if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasGenericmetadata("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
 						Context::log() << "Right Knee Repositioning starts for angle " << flexion_angle << lendl;
 						//			Context::log() << time << lendl;
 
 
+
 						SId nid_content_right_leg;
+						if (m_meta.hasGenericmetadata("right_flesh_leg"))
+						{
+							VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
+							//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
+						}
+
+
+/*						SId nid_content_right_leg;
 						if (m_meta.hasLandmark("right_flesh_leg"))
 						{
                             VId idgroupe = m_meta.landmark("right_flesh_leg").get_groupNode();
@@ -3191,7 +3192,7 @@ void ModelDisplayGLWidget::repositioning(){
 							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
 						}
-
+*/
 						main_repo.Right_Leg_Repositioning(flexion_angle, fem,  m_meta, &m_meta.m_hbm_contours);
 						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg,  fem1, m_meta, MAPPING_REPOSITIONING);
 						//					act.OnFlexionLeftLegKneeR(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
@@ -3292,17 +3293,15 @@ void ModelDisplayGLWidget::repositioning(){
 	case 3:{
 		//Upper
 
-		if (m_meta.hasLandmark("Right_KneeFlesh")){
+//@		if (m_meta.hasGenericmetadata("Right_KneeFlesh")){
 
-			main_repo.curve_fitting_2(fem1, m_meta);
+//@			main_repo.curve_fitting_2(fem1, m_meta);
 
-			main_repo.convxhull_detection(fem1, m_meta);
+//@			main_repo.convxhull_detection(fem1, m_meta);
 
 
-		}
-		else{
-			Context::log() << ERRORMSG << "missing Right_KneeFlesh metadata name" << lendl;
-		}
+//@		}
+///		parser.WriteContourXml();
 		break;
 	}
 	case 4:{
@@ -3347,6 +3346,8 @@ void ModelDisplayGLWidget::repositioning(){
 		std::vector<hbm::Contour*> J1;
 		std::vector<hbm::Contour*> J2;
 
+		
+		//For Knee
 		for (int i = 0; i < m_meta.m_hbm_contours.Left_Thigh.size(); i++){
 			A.push_back(m_meta.m_hbm_contours.Left_Thigh.at(i));
 		}
@@ -3364,31 +3365,69 @@ void ModelDisplayGLWidget::repositioning(){
 		for (int i = 2; i < 5; i++){
 			J2.push_back(m_meta.m_hbm_contours.Left_Knee_lower.at(i));
 		}
+		
+		/* for foot */
+	/*	int size_right_ankle = m_meta.m_hbm_contours.Right_Ankle_to_Calf.size();		/// Size of Left Foot Contours 
+		for (int j = size_right_ankle - 4; j < size_right_ankle; j++){
+			A.push_back(m_meta.m_hbm_contours.Right_Ankle_to_Calf.at(j));
+		}
+		A.push_back(m_meta.m_hbm_contours.Right_Foot.at(14));
+		for (int j = 0; j < 8; j++){
+			B.push_back(m_meta.m_hbm_contours.Right_Foot.at(j));
+		}
+		for (int j = 12; j < 14; j++){
+			J1.push_back(m_meta.m_hbm_contours.Right_Foot.at(j));
+		}
+		for (int j = 8; j < 12; j++){
+			J2.push_back(m_meta.m_hbm_contours.Right_Foot.at(j));
+		}
+		*/
 		modelWidget << "A size" << A.size() << std::endl;
 		modelWidget << "B size" << B.size() << std::endl;
 		modelWidget << "J1 size" << J1.size() << std::endl;
 		modelWidget << "J2 size" << J2.size() << std::endl;
 
 		main_repo.preProcessHingJointContours(A, B, J1, J2, m_meta);
-
+		/* for knee */
+		
 		double initial_angle = 58.68;
+		
+		/* for foot */
+	///	double initial_angle = 0;
+		
 		flexion_angle = main_repo.HingJointAnglePreprocessing(flexion_angle, initial_angle);
 		modelWidget << "flexion angle" << flexion_angle << std::endl;
 
 		Eigen::MatrixXd splineMat(4,3);
 
+		/* for knee */
+		
 		splineMat << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
 			, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
 			, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
 			, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
 		
+		/* for foot */
+		/*
+		splineMat << 662.826, 114.76, 206.35
+			, 793.4, 130.5, 211.5
+			, 69.152, 7.022, 71.89
+			, 102.89, 35.8967, -87.8919;
+		*/
+		/* for knee */
+		
 		std::string axis_name_a = "femur_flexion_axis_a";
 		std::string axis_name_b = "femur_flexion_axis_b";
+		
+		/* for knee */
 		/* for foot*/
-		/*
-		std::string axis_name_a = "foot_flexion_axis_a_right"
-		std::string axis_name_b = "foot_flexion_axis_b_right"
-		*/
+		
+//		std::string axis_name_a = "foot_flexion_axis_a_right";
+//		std::string axis_name_b = "foot_flexion_axis_b_right";
+
+///		std::string axis_name_a = "foot_abduction_axis_a_right";
+///		std::string axis_name_b = "foot_abduction_axis_b_right";
+
 
 		std::cout << axis_name_a << "   " << axis_name_b << std::endl;
 		//double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string axis_name_a, std::string axis_name_b, Eigen::MatrixXd splineMat
@@ -3609,7 +3648,7 @@ void ModelDisplayGLWidget::repositioning(){
 	case 6:{
 		//Right_Foot
 		//right_flesh_leg
-		if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasLandmark("Right_Foot")){
+		if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
 
 			Context::log() << "Right Foot Repositioning starts for angle " << flexion_angle << lendl;
 
@@ -3626,7 +3665,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 			SId nid_content_right_foot;
-			if (m_meta.hasLandmark("Right_Foot"))
+			if (m_meta.hasGenericmetadata("Right_Foot"))
 			{
 
 
@@ -3634,7 +3673,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 
-				VId idgroupe = m_meta.landmark("Right_Foot").get_groupNode();
+				VId idgroupe = m_meta.genericmetadata("Right_Foot").get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 					nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
@@ -4342,7 +4381,7 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 	string fileType = FindExtension(contourFile);
 
 //	m_meta.read_contour(contourFile, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont, &frames);
-
+	
 	m_meta.m_hbm_contours = main_repo.readContour(contourFile);
 	
 	/*

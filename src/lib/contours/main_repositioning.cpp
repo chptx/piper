@@ -2159,15 +2159,16 @@ namespace piper {
 			* Write Delaunnay Input File in .node format for initial and final contour points
 			* all_bones_initial and all_bones_final contains nodes of bone if present
 			*/
-#ifdef TETGEN_CODE
-			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
-			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
-#endif
 
 			//Process the Node Lists and Compute VTK Based Delaunay
 			ProcessDelaunay(false, &meta_ent.m_hbm_contours, all_bones_initial);
 			ProcessDelaunay(true, &meta_ent.m_hbm_contours, all_bones_final);
-
+#ifdef TETGEN_CODE
+			contHbm.writeDelaunayInput("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
+			contHbm.writeDelaunayInput("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
+//			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
+//			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
+#endif
 			/// clearing of all vectors
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();
@@ -2831,8 +2832,6 @@ namespace piper {
 			{
 				nid_content.clear();
 
-				std::cout << "1" << std::endl;
-
 				VId idgroupe = meta_ent.landmark("femur_flexion_axis_a_right").get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
                 for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
@@ -2841,13 +2840,11 @@ namespace piper {
 			}
 			Coord coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a_right(coord[0], coord[1], coord[2]);
-			std::cout << "femur_flexion_axis_a_right" << "   " << coord[0] << "," << coord[1] << "," << coord[2] << std::endl;
 
 			//get landmark
 			if (meta_ent.hasLandmark("femur_flexion_axis_b_right"))
 			{
 				nid_content.clear();
-				std::cout << "2" << std::endl;
                 VId idgroupe = meta_ent.landmark("femur_flexion_axis_b_right").get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
@@ -2855,13 +2852,11 @@ namespace piper {
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_b_right(coord[0], coord[1], coord[2]);
-			std::cout << "femur_flexion_axis_b_right" << "   " << coord[0] << "," << coord[1] << "," << coord[2] << std::endl;
 
 			//get landmark
 			if (meta_ent.hasLandmark("femur_twist_axis_a_right"))
 			{
 				nid_content.clear();
-				std::cout << "3" << std::endl;
                 VId idgroupe = meta_ent.landmark("femur_twist_axis_a_right").get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
@@ -2870,13 +2865,11 @@ namespace piper {
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_twist_axis_a_right(coord[0], coord[1], coord[2]);
-			std::cout << "femur_twist_axis_a_right" << "   " << coord[0] << "," << coord[1] << "," << coord[2] << std::endl;
 
 			//get landmark
 			if (meta_ent.hasLandmark("femur_twist_axis_b_right"))
 			{
 				nid_content.clear();
-				std::cout << "4" << std::endl;
                 VId idgroupe = meta_ent.landmark("femur_twist_axis_b_right").get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
@@ -2885,13 +2878,11 @@ namespace piper {
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_twist_axis_b_right(coord[0], coord[1], coord[2]);
-			std::cout << "femur_twist_axis_b_right" << "   " << coord[0] << "," << coord[1] << "," << coord[2] << std::endl;
 
 			//get landmark
 			if (meta_ent.hasLandmark("calf_contours_twist_axis_a_right"))
 			{
 				nid_content.clear();
-				std::cout << "5" << std::endl;
                 VId idgroupe = meta_ent.landmark("calf_contours_twist_axis_a_right").get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
@@ -2900,52 +2891,42 @@ namespace piper {
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors calf_contours_twist_axis_a_right(coord[0], coord[1], coord[2]);
-			std::cout << "calf_contours_twist_axis_a_right" << "   " << coord[0] << "," << coord[1] << "," << coord[2] << std::endl;
 
 			//get landmark
 			if (meta_ent.hasLandmark("calf_contours_twist_axis_b_right"))
 			{
 				nid_content.clear();
-				std::cout << "6" << std::endl;
                 VId idgroupe = meta_ent.landmark("calf_contours_twist_axis_b_right").get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
                     nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors calf_contours_twist_axis_b_right(coord[0], coord[1], coord[2]);
-			std::cout << "calf_contours_twist_axis_b_right" << "   " << coord[0] << "," << coord[1] << "," << coord[2] << std::endl;
 
 			//get landmark
 			if (meta_ent.hasLandmark("femur_anatomical_axis_a_right"))
 			{
 				nid_content.clear();
-				std::cout << "7" << std::endl;
                 VId idgroupe = meta_ent.landmark("femur_anatomical_axis_a_right").get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
                     nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_a_right(coord[0], coord[1], coord[2]);
-			std::cout << "femur_anatomical_axis_a_right" << "   " << coord[0] << "," << coord[1] << "," << coord[2] << std::endl;
 
 			//get landmark
 			if (meta_ent.hasLandmark("femur_anatomical_axis_b_right"))
 			{
 				nid_content.clear();
-				std::cout << "8" << std::endl;
                 VId idgroupe = meta_ent.landmark("femur_anatomical_axis_b_right").get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
                     nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b_right(coord[0], coord[1], coord[2]);
-			std::cout << "femur_anatomical_axis_b_right" << "   " << coord[0] << "," << coord[1] << "," << coord[2] << std::endl;
 
 
 			/* using metadata */
@@ -6458,7 +6439,7 @@ namespace piper {
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
-			nid_content = repo.getLandmarks(fem, meta_ent, "Right_KneeFlesh");
+			nid_content = repo.getGenericMetadata(fem, meta_ent, "Right_KneeFlesh");
 			std::cout << nid_content.size();
 			std::ofstream matresult("matresult.txt");
 
@@ -7688,6 +7669,11 @@ namespace piper {
 
 
 			std::ofstream Node_info("Node_info_for_foot.txt");
+			Node_info << bezier_vector_pts.at(0)->getCoordX() << "   " << bezier_vector_pts.at(0)->getCoordY() << "   " << bezier_vector_pts.at(0)->getCoordZ() << std::endl;
+			Node_info << bezier_vector_pts.at(1)->getCoordX() << "   " << bezier_vector_pts.at(1)->getCoordY() << "   " << bezier_vector_pts.at(1)->getCoordZ() << std::endl;
+			Node_info << bezier_vector_pts.at(2)->getCoordX() << "   " << bezier_vector_pts.at(2)->getCoordY() << "   " << bezier_vector_pts.at(2)->getCoordZ() << std::endl;
+			Node_info << bezier_vector_pts.at(3)->getCoordX() << "   " << bezier_vector_pts.at(3)->getCoordY() << "   " << bezier_vector_pts.at(3)->getCoordZ() << std::endl;
+
 			Node_info << endl << "bezier pts" << Bezier_pts_mat << endl;
 
 
