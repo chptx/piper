@@ -21,6 +21,13 @@ set(HEADER_FILES
     main_repositioning.h
     lsn.h
     poly34.h
+    ContoursHbmInterface.h
+    SpaceTransform.h
+    ContoursDeformation.h
+    ParserContourFile.h
+    Joint.h
+    Spline.h
+    HbmSkeleton.h
     VtkDelaunay.h
 )
 
@@ -32,14 +39,14 @@ SET(SOURCE_FILES
     processing_func.cpp
     lsn.cpp
     poly34.cpp
+    ContoursHbmInterface.cpp  
+    SpaceTransform.cpp
+    ContoursDeformation.cpp
+    ParserContourFile.cpp
+    Joint.cpp
+    Spline.cpp
+    HbmSkeleton.cpp
     VtkDelaunay.cpp
-    ContoursHbmInterface.h
-    SpaceTransform.h
-    ContoursDeformation.h
-    ParserContourFile.h
-    Joint.h
-    Spline.h
-    HbmSkeleton.h
 )
 
 
