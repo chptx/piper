@@ -1,10 +1,10 @@
 name,bibliography_00,description,synonym_01,bibliography_01,synonym_02,bibliography_02,synonym_03,bibliography_03,synonym_04,bibliography_04,subClassOf,partOf,Type,Muscle,Ligament_01,Ligament_02
-Right_anterior_superior_iliac_spine,FMA,Right Anterior Superior Iliac Spine,RASIS,Kepple1997,anterior_superior_iliac_spine_R,right ASIS [Wu2002], right IAS [VanSint2007],Ilium_IAS_R,ASIS_R,VanSint2007,Wu2002,Landmark,Right_hip_bone,palpable,,
-Left_anterior_superior_iliac_spine,FMA,Left Anterior Superior Iliac Spine,LASIS,Kepple1997,anterior_superior_iliac_spine_L,left ASIS [Wu2002], left IAS [VanSint2007],Ilium_IAS_L,ASIS_L,VanSint2007,Wu2002,Landmark,Left_hip_bone,palpable,,
-Right_posterior_superior_iliac_spine,FMA,Right Posterior Superior Iliac Spine,RPSIS,Kepple1997,posterior_superior_iliac_spine_R,right PSIS [Wu2002],right IPS [VanSint2007],Ilium_IPS_R,PSIS_R,VanSint2007,Wu2002,Landmark,Right_hip_bone,palpable,Right Gluteus Maximus superior fibers,
-Left_posterior_superior_iliac_spine,FMA,Left Posterior Superior Iliac Spine,LPSIS,Kepple1997,posterior_superior_iliac_spine_L,left PSIS [Wu2002],left IPS [VanSint2007],Ilium_IPS_L,PSIS_L,VanSint2007,Wu2002,Landmark,Left_hip_bone,palpable,Left Gluteus Maximus superior fibers,
-Right_acetabular_center,,Center of the Right acetabular cup,RHJCPEL,Kepple1997,Cotyle_R,right O [Wu2002,, right IAC [VanSint2007],Ilium_IAC_R,VanSint2007,,,Landmark,Right_hip_bone,joint center,
-Left_acetabular_center,,Center of the Left acetabular cup,LHJCPEL,Kepple1997,Cotyle_L,left O [Wu2002,, left IAC [VanSint2007],Ilium_IAC_L,VanSint2007,,,Landmark,Left_hip_bone,joint center,
+Right_anterior_superior_iliac_spine,FMA,Right Anterior Superior Iliac Spine,RASIS,Kepple1997,anterior_superior_iliac_spine_R,right ASIS [Wu2002], right IAS [VanSint2007],Ilium_IAS_R,ASIS_R,"VanSint2007, Wu2002",Landmark,Right_hip_bone,palpable,,,
+Left_anterior_superior_iliac_spine,FMA,Left Anterior Superior Iliac Spine,LASIS,Kepple1997,anterior_superior_iliac_spine_L,left ASIS [Wu2002], left IAS [VanSint2007],Ilium_IAS_L,ASIS_L,"VanSint2007, Wu2002",Landmark,Left_hip_bone,palpable,,,
+Right_posterior_superior_iliac_spine,FMA,Right Posterior Superior Iliac Spine,RPSIS,Kepple1997,posterior_superior_iliac_spine_R,right PSIS [Wu2002],right IPS [VanSint2007],Ilium_IPS_R,PSIS_R,"VanSint2007, Wu2002",Landmark,Right_hip_bone,palpable,Right Gluteus Maximus superior fibers,,
+Left_posterior_superior_iliac_spine,FMA,Left Posterior Superior Iliac Spine,LPSIS,Kepple1997,posterior_superior_iliac_spine_L,left PSIS [Wu2002],left IPS [VanSint2007],Ilium_IPS_L,PSIS_L,"VanSint2007, Wu2002",Landmark,Left_hip_bone,palpable,Left Gluteus Maximus superior fibers,,
+Right_acetabular_center,,Center of the Right acetabular cup,RHJCPEL,Kepple1997,Cotyle_R,right O [Wu2002,, right IAC [VanSint2007],Ilium_IAC_R,VanSint2007,Landmark,Right_hip_bone,joint center,,,
+Left_acetabular_center,,Center of the Left acetabular cup,LHJCPEL,Kepple1997,Cotyle_L,left O [Wu2002,, left IAC [VanSint2007],Ilium_IAC_L,VanSint2007,Landmark,Left_hip_bone,joint center,,,
 RPIPSSCIATIC,,Most superior point on posterior surface of Right ischial tuberosity at height of lesser sciatic notch,,Kepple1997,,,LMK_RPIPSSCIATIC,,,,Landmark,Pelvic_skeleton,muscle origin,Right Obturator Internus, Gemelli,
 LPIPSSCIATIC,,Most superior point on posterior surface of Left ischial tuberosity at height of lesser sciatic notch,,Kepple1997,,,LMK_LPIPSSCIATIC,,,,Landmark,Pelvic_skeleton,muscle origin,Left Obturator Internus, Gemelli,
 RPIPMEDIALP,,Posterior most point on medial border of posterior surface of the Right ischial tuberosity,,Kepple1997,,,LMK_RPIPMEDIALP,,,,Landmark,Pelvic_skeleton,muscle origin,Right Biceps Femoris long head, Semitendinosus,
@@ -56,7 +56,7 @@ LANTSACRUM,,Anterior surface of the Left sacrum between second and third foramen
 RLATGRTTROCH,,most lateral point on greater trochanter RIGHT,,Kepple1997,,,LMK_RLATGRTTROCH,,,,Landmark,Right_femur,palpable,,,
 Lateral_epicondyle_of_right_femur,FMA,most lateral point on lateral epicondyle,RLATEPIC,Kepple1997,,,Femur_FME_R,VanSint2007,FEM_R,Wu2002,Landmark,Right_femur,palpable,,,
 Medial_epicondyle_of_right_femur,FMA,most medial point on medial epicondyle,RMEDEPIC,Kepple1997,,,Femur_FLE_R,VanSint2007,FEL_R,Wu2002,Landmark,Right_femur,palpable,,,
-Head_center_of_right_femur,,,,,head_center_femur_R,,Femur_FCH_R,VanSint2007,,,,,,,,
+Head_center_of_right_femur,,,,,head_center_femur_R,,Femur_FCH_R,VanSint2007,,,Landmark,,,,,
 RHEADFEMUR,,most superior point on head of femur,,Kepple1997,,,LMK_RHEADFEMUR,,,,Landmark,Right_femur,anthropometric,,,
 RSFOVEAACET,,superior margin of fovea of acetabular ligament,,Kepple1997,,,LMK_RSFOVEAACET,,,,Landmark,Right_femur,joint center,,,
 RASUPGRTTROCH,,most anterior superior point on greater trochanter,,Kepple1997,,,LMK_RASUPGRTTROCH,,,,Landmark,Right_femur,muscle insertion,Piriformus,,
@@ -92,9 +92,9 @@ RPOSLATCOND,,most posterior point on lateral condyle,,Kepple1997,,,LMK_RPOSLATCO
 RINFLATCOND,,most inferior point on lateral condyle (joint),,Kepple1997,,,LMK_RINFLATCOND,,,,Landmark,Right_femur,joint center,,,
 RSUPLATLATCOND,,superior lateral corner of lateral condyle,,Kepple1997,,,LMK_RSUPLATLATCOND,,,,Landmark,Right_femur,muscle connector,Biceps Femoris long head, Biceps Femoris short head,
 RPOSGROOPOPLIT,,posterior end of the groove for Popliteus tendon on the lateral epicondyle,,Kepple1997,,,LMK_RPOSGROOPOPLIT,,,,Landmark,Right_femur,muscle origin,Popliteus,,
-RMEDLATCONDYL,,on the medial surface of the lateral condyle posterior and superior to the short raised ridge,,Kepple1997,,,,LMK_RMEDLATCONDYL,,,,Landmark,Right_femur,ligament,,Anterior Cruciate Ligament
-RLATMEDCONDYL,,on the lateral surface of the medial condyle distal and anterior to the margin of the fossa,,Kepple1997,,,,LMK_RLATMEDCONDYL,,,,Landmark,Right_femur,ligament,,Posterior Cruciate Ligament
-RCENTERMEDEPIC,,center of the depression on the medial epicondyle posterior to the most medial point,,Kepple1997,,,,LMK_RCENTERMEDEPIC,,,,Landmark,Right_femur,ligament,,Medial Collateral Ligament
+RMEDLATCONDYL,,on the medial surface of the lateral condyle posterior and superior to the short raised ridge,,Kepple1997,,,,LMK_RMEDLATCONDYL,,,Landmark,Right_femur,ligament,,,Anterior Cruciate Ligament
+RLATMEDCONDYL,,on the lateral surface of the medial condyle distal and anterior to the margin of the fossa,,Kepple1997,,,,LMK_RLATMEDCONDYL,,,Landmark,Right_femur,ligament,,,Posterior Cruciate Ligament
+RCENTERMEDEPIC,,center of the depression on the medial epicondyle posterior to the most medial point,,Kepple1997,,,,LMK_RCENTERMEDEPIC,,,Landmark,Right_femur,ligament,,,Medial Collateral Ligament
 Right_tibial_tuberosity,,most anterior point on tibial tubercle,RTIATUB,Kepple1997,tibial_tuberosity_R,,Tibia_TTC_R,VanSint2007,TT_R,Wu2002,Landmark,Right_tibia,palpable,,,
 RFILATMALL,,most lateral point on fibular malleolus,,Kepple1997,,,LMK_RFILATMALL,,,,Landmark,Right_fibula,palpable,,,
 RTIMEDMALL,,most medial point on tibial medial malleolus,,Kepple1997,,,LMK_RTIMEDMALL,,,,Landmark,Right_tibia,palpable,,,
@@ -114,9 +114,9 @@ RTISUPPOSTCONDYL,,superior lip of depression on posterior surface of medial tibi
 RTIPOSTPLATEAU,,posterior border of the tibial plateau at the midpoint between the medial and lateral tibial condyles,,Kepple1997,,,LMK_RTIPOSTPLATEAU,,,,Landmark,Right_tibia,muscle connector,popliteus,,
 RFIMEDFACET,,medial corner of fibular facet,,Kepple1997,,,LMK_RFIMEDFACET,,,,Landmark,Right_fibula,muscle origin,Tibialis Posterior,,
 RFIMEDHEAD,,posterior medial corner of head of fibula just below epiphysial line,,Kepple1997,,,LMK_RFIMEDHEAD,,,,Landmark,Right_fibula,muscle origin,Soleus,,
-RFISUP,,superior most point on fibula (apex styloid process),,Kepple1997,,,,LMK_RFISUP,,,,Landmark,Right_fibula,muscle insertion,Biceps Femoris long head, Biceps Femoris short head
+RFISUP,,superior most point on fibula (apex styloid process),,Kepple1997,,,,LMK_RFISUP,,,Landmark,Right_fibula,muscle insertion,Biceps Femoris long head, Biceps Femoris short head,
 RFILATANTSUPEPICOND,,most lateral anterior point on lateral surface of superior fibular epicondyle,,Kepple1997,,,LMK_RFILATANTSUPEPICOND,,,,Landmark,Right_fibula,muscle origin,Peroneous Longus,,
-RTIPOSTSOLEALLINE,,posterior surface of the tibia at the height of the proximal end of the soleal line midway between the soleal line and the medial,,Kepple1997,,,,LMK_RTIPOSTSOLEALLINE,,,,Landmark,Right_tibia,muscle insertion,Popliteus,
+RTIPOSTSOLEALLINE,,posterior surface of the tibia at the height of the proximal end of the soleal line midway between the soleal line and the medial,,Kepple1997,,,,LMK_RTIPOSTSOLEALLINE,,,Landmark,Right_tibia,muscle insertion,Popliteus,,
 RTIFORAMEN,,nutrient foramen,,Kepple1997,,,LMK_RTIFORAMEN,,,,Landmark,Right_tibia,anthropometric,,,
 RFISUPINTERMEMBRANE,,superior end of interosseous membrane border on fibula,,Kepple1997,,,LMK_RFISUPINTERMEMBRANE,,,,Landmark,Right_fibula,muscle origin,Extensor Digitorum Longus,,
 RFILATMIDSHAFT,,center of lateral surface of fibula at midpoint of length of shaft (at same height as origin of Flexor Digitorum Longus and origin of Flexor Hallucis Longus),,Kepple1997,,,LMK_RFILATMIDSHAFT,,,,Landmark,Right_fibula,muscle origin,Peroneous Brevis,,
@@ -189,9 +189,9 @@ LPOSLATCOND,,most posterior point on lateral condyle,,Kepple1997,,,LMK_LPOSLATCO
 LINFLATCOND,,most inferior point on lateral condyle (joint),,Kepple1997,,,LMK_LINFLATCOND,,,,Landmark,Left_femur,muscle connector,Biceps Femoris long head, Biceps Femoris short head,
 LSUPLATLATCOND,,superior lateral corner of lateral condyle,,Kepple1997,,,LMK_LSUPLATLATCOND,,,,Landmark,Left_femur,muscle origin,Popliteus,,
 LPOSGROOPOPLIT,,posterior end of the groove for Popliteus tendon on the lateral epicondyle,,Kepple1997,,,LMK_LPOSGROOPOPLIT,,,,Landmark,Left_femur,ligament,,Anterior Cruciate Ligament,
-LMEDLATCONDYL,,on the medial surface of the lateral condyle posterior and superior to the short raised ridge,,Kepple1997,,,,LMK_LMEDLATCONDYL,,,,Landmark,Left_femur,ligament,,Posterior Cruciate Ligament
-LLATMEDCONDYL,,on the lateral surface of the medial condyle distal and anterior to the margin of the fossa,,Kepple1997,,,,LMK_LLATMEDCONDYL,,,,Landmark,Left_femur,ligament,,Medial Collateral Ligament
-LCENTERMEDEPIC,,center of the depression on the medial epicondyle posterior to the most medial point,,Kepple1997,,,,LMK_LCENTERMEDEPIC,,,,Landmark,Left_tibia,palpable,,
+LMEDLATCONDYL,,on the medial surface of the lateral condyle posterior and superior to the short raised ridge,,Kepple1997,,,,LMK_LMEDLATCONDYL,,,Landmark,Left_femur,ligament,,Posterior Cruciate Ligament,
+LLATMEDCONDYL,,on the lateral surface of the medial condyle distal and anterior to the margin of the fossa,,Kepple1997,,,,LMK_LLATMEDCONDYL,,,Landmark,Left_femur,ligament,,Medial Collateral Ligament,
+LCENTERMEDEPIC,,center of the depression on the medial epicondyle posterior to the most medial point,,Kepple1997,,,,LMK_LCENTERMEDEPIC,,,Landmark,Left_tibia,palpable,,,
 LFILATMALL,,most lateral point on fibular malleolus,,Kepple1997,,,LMK_LFILATMALL,,,,Landmark,Left_tibia,palpable,,,
 LTIMEDMALL,,most medial point on tibial medial malleolus,,Kepple1997,,,LMK_LTIMEDMALL,,,,Landmark,Left_tibia,muscle connector,Semitendinosus,,
 Medial_point_medial_condyle_of_left_tibia,,most medial point on medial tibial plateau,LTIMEDPLAT,Kepple1997,Medial_point_medial_condyle_of_tibia_L,,,,MC_L,Wu2002,Landmark,Left_tibia,muscle connector,Semitendinosus,,
@@ -210,9 +210,9 @@ LTISUPPOSTCONDYL,,superior lip of depression on posterior surface of medial tibi
 LTIPOSTPLATEAU,,posterior border of the tibial plateau at the midpoint between the medial and lateral tibial condyles,,Kepple1997,,,LMK_LTIPOSTPLATEAU,,,,Landmark,Left_fibula,muscle origin,Tibialis Posterior,,
 LFIMEDFACET,,medial corner of fibular facet,,Kepple1997,,,LMK_LFIMEDFACET,,,,Landmark,Left_fibula,muscle origin,Soleus,,
 LFIMEDHEAD,,posterior medial corner of head of fibula just below epiphysial line,,Kepple1997,,,LMK_LFIMEDHEAD,,,,Landmark,Left_fibula,muscle insertion,Biceps Femoris long head, Biceps Femoris short head,
-LFISUP,,superior most point on fibula (apex, styloid process),Kepple1997,,,,LMK_LFISUP,,,,Landmark,Left_fibula,muscle origin,Peroneous Longus,
+LFISUP,,superior most point on fibula (apex, styloid process),Kepple1997,,,,LMK_LFISUP,,,Landmark,Left_fibula,muscle origin,Peroneous Longus,,
 LFILATANTSUPEPICOND,,most lateral anterior point on lateral surface of superior fibular epicondyle,,Kepple1997,,,LMK_LFILATANTSUPEPICOND,,,,Landmark,Left_tibia,muscle insertion,Popliteus,,
-LTIPOSTSOLEALLINE,,posterior surface of the tibia at the height of the proximal end of the soleal line, midway between the soleal line and the medial,Kepple1997,,,,LMK_LTIPOSTSOLEALLINE,,,,Landmark,Left_tibia,anthropometric,,
+LTIPOSTSOLEALLINE,,posterior surface of the tibia at the height of the proximal end of the soleal line, midway between the soleal line and the medial,Kepple1997,,,,LMK_LTIPOSTSOLEALLINE,,,Landmark,Left_tibia,anthropometric,,,
 LTIFORAMEN,,nutrient foramen,,Kepple1997,,,LMK_LTIFORAMEN,,,,Landmark,Left_fibula,muscle origin,Extensor Digitorum Longus,,
 LFISUPINTERMEMBRANE,,superior end of interosseous membrane border on fibula,,Kepple1997,,,LMK_LFISUPINTERMEMBRANE,,,,Landmark,Left_fibula,muscle origin,Peroneous Brevis,,
 LFILATMIDSHAFT,,center of lateral surface of fibula at midpoint of length of shaft (at same height as origin of Flexor Digitorum Longus and origin of Flexor Hallucis Longus),,Kepple1997,,,LMK_LFILATMIDSHAFT,,,,Landmark,Left_tibia,muscle origin,Flexor Digitorum Longus,,
