@@ -43,6 +43,7 @@ typedef Eigen::Vector3d Vector3;
 void init(std::string const& databaseFile="");
 
 std::string getReferenceName(std::string const& name);
+std::string getReferenceNameNoThrow(std::string const& name);
 std::string getEntityDescription(std::string const& name);
 
 bool exists(std::string const& name);

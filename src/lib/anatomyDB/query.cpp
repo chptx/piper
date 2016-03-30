@@ -62,6 +62,16 @@ std::string getReferenceName(std::string const& name)
     return query.value(0).toString().toStdString();
 }
 
+std::string getReferenceNameNoThrow(std::string const& name)
+{
+    try {
+        return getReferenceName(name);
+    }
+    catch(...) {
+        return "";
+    }
+}
+
 std::vector<std::string> getSynonymList(std::string const& name)
 {
     std::vector<std::string> synonymList;
