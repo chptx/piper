@@ -7,6 +7,6 @@ using namespace anatomydb;
 TEST(computeFrameISB_test, init)
 {
     FrameFactory & ff = FrameFactory::instance();
-    EXPECT_TRUE(ff.isFrameRegistered("Pelvis_Right_hip"));
-    EXPECT_TRUE(ff.isFrameRegistered("Pelvis_Left_hip"));
+    EXPECT_TRUE(ff.isFrameRegistered("Pelvis_right_hip"));
+    EXPECT_TRUE(ff.isFrameRegistered("Pelvis_left_hip"));
 }
