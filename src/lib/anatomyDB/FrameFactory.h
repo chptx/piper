@@ -12,6 +12,7 @@
 #endif
 
 #include <string>
+#include <list>
 #include <map>
 #include <functional>
 
@@ -54,7 +55,10 @@ public:
 
     /// register the function \a computeFrame to compute frame \a name
     bool registerFrame(std::string const& name, ComputeFrame computeFrame);
+    ///@return true if the frame \a name has been registered
     bool isFrameRegistered(std::string const& name);
+    ///@return the list of registered frames name
+    std::list<std::string> registeredFrameList() const;
     /// compute the frame \a name, store the result in \a frame
     void computeFrame(std::string const& name, Frame& frame);
     /// compute the frame \a name, store the result in \a frame

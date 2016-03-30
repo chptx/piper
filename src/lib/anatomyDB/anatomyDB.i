@@ -10,6 +10,7 @@
 
 %include "std_string.i"
 %include "std_vector.i"
+%include "std_list.i"
 %include "std_array.i"
 %include "eigen.i"
 
@@ -28,6 +29,7 @@ namespace anatomydb {
 %eigen_typemaps(anatomydb::Vector7);
 
 namespace std {
+%template(Liststr) std::list<std::string>;
 %template(Vecstr) std::vector<std::string>;
 %template(Array3d) std::array<double,3>;
 }
@@ -60,6 +62,7 @@ public:
     LandmarkCont();
 //    void add(std::string const& name, anatomydb::Vector3 const& coord); // TODO: s.t. wrong with eigen swig typemaps ?
     anatomydb::Vector3 const& get(std::string const& name) const;
+    void clear();
 };
 %extend LandmarkCont {
     void add(std::string const& name, Array3d const& coord)
@@ -90,6 +93,7 @@ public:
     LandmarkCont & landmark();
 
     bool isFrameRegistered(std::string const& name);
+    std::list<std::string> registeredFrameList() const;
     void computeFrame(std::string const& name, Frame& frame);
     bool computeFrameNoThrow(std::string const& name, Frame& frame);
 };
