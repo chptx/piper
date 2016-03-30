@@ -51,6 +51,12 @@ TEST(AnatomyDB_test, getSubClassOfList) {
     EXPECT_TRUE( std::find(landmarkList.begin(), landmarkList.end(), "Left_posterior_superior_iliac_spine")!=landmarkList.end() );
 }
 
+TEST(AnatomyDB_test, getSubClassOfFromBibliographyList) {
+    std::list<std::string> entityList = anatomydb::getSubClassOfFromBibliographyList("Anatomical_frame","ISB_JCS");
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Pelvis_right_hip")!=entityList.end() );
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Right_femur_hip")!=entityList.end() );
+}
+
 TEST(AnatomyDB_test, getParentClassList) {
     std::vector<std::string> parentClassList = anatomydb::getParentClassList("Left_hip_bone");
     EXPECT_TRUE( std::find(parentClassList.begin(), parentClassList.end(), "Bone")!=parentClassList.end() );

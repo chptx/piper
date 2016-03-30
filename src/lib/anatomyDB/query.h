@@ -13,6 +13,7 @@
 
 #include <string>
 #include <vector>
+#include <list>
 
 namespace anatomydb {
 
@@ -73,7 +74,7 @@ ANATOMYDB_EXPORT std::vector<std::string> getLandmarkBoneList(std::string const&
 /** get entities that are subClass of \a className
  * result is output in \a entityList
  */
-ANATOMYDB_EXPORT void getSubClassOfList(std::string className, std::vector<std::string> &entityList);
+ANATOMYDB_EXPORT void getSubClassOfList(std::string const& className, std::vector<std::string> &entityList);
 
 /// get all anatomical entities in \a entityList
 ANATOMYDB_EXPORT void getAnatomicalEntityList(std::vector<std::string> &entityList);
@@ -83,6 +84,11 @@ ANATOMYDB_EXPORT void getJointList(std::vector<std::string> &jointList);
 
 /// get all landmarks in \a landmarkList
 ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
+
+/** get entities that are subClass of \a className and from \a bibliography
+ * result is output in \a entityList
+ */
+ANATOMYDB_EXPORT std::list<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 
 /*! @} */
 
