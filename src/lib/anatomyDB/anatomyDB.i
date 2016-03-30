@@ -68,6 +68,18 @@ public:
     }
 }
 
+class Frame {};
+
+%extend Frame {
+    anatomydb::Vector7 toVec() const
+    {
+        anatomydb::Vector7 vec;
+        vec.head<3>() = self->translation();
+        vec.tail<4>() = anatomydb::Quaternion(self->rotation()).coeffs();
+        return vec;
+    }
+}
+
 %nodefaultctor FrameFactory;
 %nodefaultdtor FrameFactory;
 class FrameFactory {
@@ -78,27 +90,12 @@ public:
     LandmarkCont & landmark();
 
     bool isFrameRegistered(std::string const& name);
+    void computeFrame(std::string const& name, Frame& frame);
+    bool computeFrameNoThrow(std::string const& name, Frame& frame);
 };
 
-%extend FrameFactory {
-//    void addLandmark(std::string const& name, Array3d const& coord)
-//    {
-//        self->addLandmark(name, anatomydb::Vector3(coord.data()));
-//    }
-
-    /// returns a stacked vector with translation and quaternion [x, y, z, qx, qy, qz, qw]
-    anatomydb::Vector7 computeFrame(std::string const& name)
-    {
-        anatomydb::Frame frame;
-        self->computeFrame(name, frame);
-        anatomydb::Vector7 rigid;
-        rigid.head<3>() = frame.translation();
-        rigid.tail<4>() = anatomydb::Quaternion(frame.rotation()).coeffs().cast<double>();
-        return rigid;
-    }
-}
-
 } // anatomydb
+
 
 %inline %{
 std::vector<std::string> getAnatomicalEntityList() {

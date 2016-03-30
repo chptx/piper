@@ -57,6 +57,8 @@ public:
     bool isFrameRegistered(std::string const& name);
     /// compute the frame \a name, store the result in \a frame
     void computeFrame(std::string const& name, Frame& frame);
+    /// compute the frame \a name, store the result in \a frame
+    bool computeFrameNoThrow(std::string const& name, Frame& frame);
 
 private:
     typedef std::map<std::string, ComputeFrame> ComputeFrameCont;

@@ -16,6 +16,10 @@ ff.landmark().add("LPSIS",[-0.6, 0.4, 0.1])
 
 print "RASIS", ff.landmark().get("RASIS")
 
-print "Pelvis_Right_hip", ff.computeFrame("Pelvis_Right_hip")
+frame = piper.anatomyDB.Frame()
 
+ff.computeFrame("Pelvis_Right_hip", frame)
+print "Pelvis_Right_hip:", ff.computeFrameNoThrow("Pelvis_Right_hip", frame), " - unknown frame: ", ff.computeFrameNoThrow("lksjhdfjsdf", frame)
+print "Pelvis_Right_hip", frame.toVec().flatten().tolist()
 
+print piper.anatomyDB.getSubClassOfList("Anatomical_frame")

@@ -63,4 +63,15 @@ void FrameFactory::computeFrame(std::string const& name, Frame& frame)
     }
 }
 
+bool FrameFactory::computeFrameNoThrow(std::string const& name, Frame& frame)
+{
+    try {
+        computeFrame(name, frame);
+    }
+    catch(...) {
+        return false;
+    }
+    return true;
+}
+
 }
