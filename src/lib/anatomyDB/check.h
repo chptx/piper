@@ -22,6 +22,13 @@ namespace anatomydb {
  */
 ANATOMYDB_EXPORT bool checkSynonymUnicity();
 
+/// TODO
+//ANATOMYDB_EXPORT bool checkFrameExistance();
+
+/// TODO check that all entities in the fromBibliography column are subclass of Bibliographiy
+//ANATOMYDB_EXPORT bool checkBibliography();
+
+
 } // anatomydb
 
 #endif // PIPER_ANATOMYDB_CHECK_H
