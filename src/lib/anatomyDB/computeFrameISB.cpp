@@ -52,8 +52,8 @@ void _Pelvis_Hip(Frame &frame, Vector3 const& HJC, Vector3 const& r_ASIS, Vector
     frame.linear().transpose();
 }
 
-REGISTER_FRAME(Pelvis_Right_hip, [](Frame& frame, LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.get("Right_acetabular_center"), landmark.get("RASIS"), landmark.get("LASIS"), landmark.get("RPSIS"), landmark.get("LPSIS")); });
-REGISTER_FRAME(Pelvis_Left_hip, [](Frame& frame, LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.get("Left_acetabular_center"), landmark.get("RASIS"), landmark.get("LASIS"), landmark.get("RPSIS"), landmark.get("LPSIS")); });
+REGISTER_FRAME(Pelvis_right_hip, [](Frame& frame, LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.get("Right_acetabular_center"), landmark.get("RASIS"), landmark.get("LASIS"), landmark.get("RPSIS"), landmark.get("LPSIS")); });
+REGISTER_FRAME(Pelvis_left_hip, [](Frame& frame, LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.get("Left_acetabular_center"), landmark.get("RASIS"), landmark.get("LASIS"), landmark.get("RPSIS"), landmark.get("LPSIS")); });
 
 //compute Femur JCS for Hip
 void _Femur_Knee(Frame& frame, Vector3 const& HJC, Vector3 const& FE_L, Vector3 const& FE_M, Side side);
@@ -63,8 +63,8 @@ void _Femur_Hip(Frame& frame, Vector3 const& HJC, Vector3 const& FE_L, Vector3 c
     frame.translation()=HJC;
 }
 
-REGISTER_FRAME(Left_femur_Hip, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Hip(frame, landmark.get("Head_center_of_left_femur"), landmark.get("Lateral_epicondyle_of_left_femur"), landmark.get("Medial_epicondyle_of_left_femur"), Side::LEFT); });
-REGISTER_FRAME(Right_femur_Hip, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Hip(frame, landmark.get("Head_center_of_right_femur"), landmark.get("Lateral_epicondyle_of_right_femur"), landmark.get("Medial_epicondyle_of_right_femur"), Side::RIGHT); });
+REGISTER_FRAME(Left_femur_hip, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Hip(frame, landmark.get("Head_center_of_left_femur"), landmark.get("Lateral_epicondyle_of_left_femur"), landmark.get("Medial_epicondyle_of_left_femur"), Side::LEFT); });
+REGISTER_FRAME(Right_femur_hip, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Hip(frame, landmark.get("Head_center_of_right_femur"), landmark.get("Lateral_epicondyle_of_right_femur"), landmark.get("Medial_epicondyle_of_right_femur"), Side::RIGHT); });
 
 // returns the Femur JCS for Knee based on ISB recommendations
 // inputs: hip joint center (HJC), lateral and medial femoral epicondyles (FE_L,FE_M), and side
@@ -84,8 +84,8 @@ void _Femur_Knee(Frame& frame, Vector3 const& HJC, Vector3 const& FE_L, Vector3 
     frame.linear().transpose();
 }
 
-REGISTER_FRAME(Left_femur_Knee, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Knee(frame, landmark.get("Head_center_of_left_femur"), landmark.get("Lateral_epicondyle_of_left_femur"), landmark.get("Medial_epicondyle_of_left_femur"), Side::LEFT); });
-REGISTER_FRAME(Right_femur_Knee, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Knee(frame, landmark.get("Head_center_of_right_femur"), landmark.get("Lateral_epicondyle_of_right_femur"), landmark.get("Medial_epicondyle_of_right_femur"), Side::RIGHT); });
+REGISTER_FRAME(Left_femur_knee, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Knee(frame, landmark.get("Head_center_of_left_femur"), landmark.get("Lateral_epicondyle_of_left_femur"), landmark.get("Medial_epicondyle_of_left_femur"), Side::LEFT); });
+REGISTER_FRAME(Right_femur_knee, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Knee(frame, landmark.get("Head_center_of_right_femur"), landmark.get("Lateral_epicondyle_of_right_femur"), landmark.get("Medial_epicondyle_of_right_femur"), Side::RIGHT); });
 
 // returns the Tibia JCS for Knee based on ISB recommendations
 // inputs: lateral and medial femoral epicondyles (FE_L,FE_M), Tip of the medial and lateral malleolus (MM and LM), The most medial and lateral points on the border of the tibial condyle (MC and LC) and side
@@ -106,7 +106,7 @@ void _Tibia_Knee(Frame& frame, Vector3 const& FE_L, Vector3 const& FE_M, Vector3
     frame.linear().transpose();
 }
 
-REGISTER_FRAME(Left_tibia_Knee, [](Frame& frame, LandmarkCont const& l){ _Tibia_Knee(
+REGISTER_FRAME(Left_tibia_knee, [](Frame& frame, LandmarkCont const& l){ _Tibia_Knee(
                 frame,
                 l.get("Lateral_epicondyle_of_left_femur"),
                 l.get("Medial_epicondyle_of_left_femur"),
@@ -115,7 +115,7 @@ REGISTER_FRAME(Left_tibia_Knee, [](Frame& frame, LandmarkCont const& l){ _Tibia_
                 l.get("Tip_lateral_malleolus_of_left_fibula"),
                 l.get("Tip_medial_malleolus_of_left_tibia"),
                 Side::LEFT); });
-REGISTER_FRAME(Right_tibia_Knee, [](Frame& frame, LandmarkCont const& l){ _Tibia_Knee(
+REGISTER_FRAME(Right_tibia_knee, [](Frame& frame, LandmarkCont const& l){ _Tibia_Knee(
                 frame,
                 l.get("Lateral_epicondyle_of_right_femur"),
                 l.get("Medial_epicondyle_of_right_femur"),
@@ -146,14 +146,14 @@ void _Tibia_Ankle(Frame& frame, Vector3 const& LC, Vector3 const& MC, Vector3 co
     frame.linear().transpose();
 }
 
-REGISTER_FRAME(Left_tibia_Ankle, [](Frame& frame, LandmarkCont const& l){ _Tibia_Ankle(
+REGISTER_FRAME(Left_tibia_ankle, [](Frame& frame, LandmarkCont const& l){ _Tibia_Ankle(
                 frame,
                 l.get("Lateral_point_lateral_condyle_of_left_tibia"),
                 l.get("Medial_point_medial_condyle_of_left_tibia"),
                 l.get("Tip_lateral_malleolus_of_left_fibula"),
                 l.get("Tip_medial_malleolus_of_left_tibia"),
                 Side::LEFT); });
-REGISTER_FRAME(Right_tibia_Ankle, [](Frame& frame, LandmarkCont const& l){ _Tibia_Ankle(
+REGISTER_FRAME(Right_tibia_ankle, [](Frame& frame, LandmarkCont const& l){ _Tibia_Ankle(
                 frame,
                 l.get("Lateral_point_lateral_condyle_of_right_tibia"),
                 l.get("Medial_point_medial_condyle_of_right_tibia"),
