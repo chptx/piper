@@ -314,5 +314,5 @@ Center_upper_plate_of_Lumbar_L5,,Center of the upper plate of the fifth lumbar v
 Center_Sacral_Plate,,Center of the sacral plate,,,,,,,,,Landmark,Sacrum,,,,
 Styloid_process_of_left_radius,FMA,Most caudal-lateral point on the radial styloid,,,Styloid_process_of_radius_L,,Radius_RSP_L,VanSint2007,RS_L,Wu2002,Landmark,Left_radius,,,,
 Styloid_process_of_right_radius,FMA,Most caudal-lateral point on the radial styloid,,,Styloid_process_of_radius_R,,Radius_RSP_R,VanSint2007,RS_R,Wu2002,Landmark,Right_radius,,,,
-Styloid_process_of_left_ulna,FMA,Most caudal-medialoint on the ulnar styloid,,,Styloid_process_of_ulnar_L,,Ulna_USP_L,VanSint2007,US_L,Wu2002,,,,,,
-Styloid_process_of_right_ulna,FMA,Most caudal-medial point on the ulnar styloid,,,Styloid_process_of_ulnar_R,,Ulna_USP_R,VanSint2007,US_R,Wu2002,,,,,,
+Styloid_process_of_left_ulna,FMA,Most caudal-medialoint on the ulnar styloid,,,Styloid_process_of_ulnar_L,,Ulna_USP_L,VanSint2007,US_L,Wu2002,Landmark,Left_ulna,,,,
+Styloid_process_of_right_ulna,FMA,Most caudal-medial point on the ulnar styloid,,,Styloid_process_of_ulnar_R,,Ulna_USP_R,VanSint2007,US_R,Wu2002,Landmark,Right_ulna,,,,
