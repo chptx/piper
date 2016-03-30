@@ -2,6 +2,16 @@
 using namespace std;
 using namespace piper::hbm;
 
+#define TIMING_ANALYSIS
+#ifdef TIMING_ANALYSIS
+#include <chrono>
+#endif
+
+#ifdef TIMING_ANALYSIS
+using namespace std::chrono;
+#endif
+
+
 namespace piper {
 	namespace contours {
 
@@ -1808,7 +1818,16 @@ namespace piper {
 
 			//Call VTK Base Delaunay Routines
 			vtkdelaunay.SetDataForDelaunay(initial_node_list);
+#ifdef TIMING_ANALYSIS
+			high_resolution_clock::time_point t1 = high_resolution_clock::now();
+#endif
 			vtkdelaunay.ComputeDelaunay();
+#ifdef TIMING_ANALYSIS
+			high_resolution_clock::time_point t2 = high_resolution_clock::now();
+			auto duration = duration_cast<microseconds>( t2 - t1 ).count();
+			std::cout << "Left_Leg_Repositioning Duration:  " << duration<< std::endl;
+#endif
+
 			vtkdelaunay.GetTets(vtk_tet_list);
 
 		}
