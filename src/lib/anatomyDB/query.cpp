@@ -177,7 +177,7 @@ std::vector<std::string> getEntityBibliographyList(std::string const& name)
 {
     std::vector<std::string> bibliographyList;
     QSqlQuery query;
-    query.prepare("SELECT partOf FROM partOf,subClassOf WHERE partOf.entity=:name AND subClassOf.entity=partOf.partOf AND subClassOf.subClassOf='Bibliography'");
+    query.prepare("SELECT fromBibliography FROM fromBibliography WHERE fromBibliography.entity=:name");
     query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
     query.exec();
     while (query.next())
