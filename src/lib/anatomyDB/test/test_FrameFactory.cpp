@@ -12,7 +12,6 @@ void Center_of_AB(Frame& frame, LandmarkCont const& landmark)
 TEST(FrameFactory_test, init)
 {
     FrameFactory & ff = FrameFactory::instance();
-    ff.landmark().setUseNameAsKey(true); // for testing purpose
     ff.registerFrame("Center_of_AB", Center_of_AB);
     ff.landmark().add("A", Vector3(1,0,0));
     ff.landmark().add("B", Vector3(0,1,0));

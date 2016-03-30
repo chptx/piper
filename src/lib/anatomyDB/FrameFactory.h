@@ -26,13 +26,8 @@ class LandmarkCont : public std::map<std::string, Vector3> {
 public:
     typedef std::map<std::string, Vector3> ContType;
 
-    LandmarkCont();
     void add(std::string const& name, Vector3 const& coord);
     Vector3 const& get(std::string const& name) const;
-    void setUseNameAsKey(bool useNameAsKey) {m_useNameAsKey=useNameAsKey;}
-
-private:
-    bool m_useNameAsKey;
 };
 
 /**

@@ -11,6 +11,7 @@ TEST(AnatomyDB_test, init) {
 TEST(AnatomyDB_test, synonymUnicity) {
     EXPECT_TRUE( anatomydb::checkSynonymUnicity() );
 }
+
 TEST(AnatomyDB_test, exists) {
     EXPECT_TRUE( anatomydb::exists("Left_femur") );
     EXPECT_TRUE( anatomydb::exists("C5") );

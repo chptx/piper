@@ -6,15 +6,10 @@
 
 namespace anatomydb {
 
-LandmarkCont::LandmarkCont()
-    : ContType()
-    , m_useNameAsKey(false)
-{}
-
 void LandmarkCont::add(std::string const& name, Vector3 const& coord)
 {
     std::string refName = name;
-    if (!m_useNameAsKey)
+    if (exists(name))
         refName = getReferenceName(name);
     if (find(refName) != end())
         throw std::runtime_error("Landmark already existing: "+name+" ("+refName+")");
@@ -24,7 +19,7 @@ void LandmarkCont::add(std::string const& name, Vector3 const& coord)
 Vector3 const& LandmarkCont::get(std::string const& name) const
 {
     std::string refName = name;
-    if (!m_useNameAsKey)
+    if (exists(name))
         refName = getReferenceName(name);
     const_iterator it = find(refName);
     if (it == end())
