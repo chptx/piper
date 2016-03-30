@@ -316,3 +316,6 @@ Styloid_process_of_left_radius,FMA,Most caudal-lateral point on the radial stylo
 Styloid_process_of_right_radius,FMA,Most caudal-lateral point on the radial styloid,,,Styloid_process_of_radius_R,,Radius_RSP_R,VanSint2007,RS_R,Wu2002,Landmark,Right_radius,,,,
 Styloid_process_of_left_ulna,FMA,Most caudal-medialoint on the ulnar styloid,,,Styloid_process_of_ulnar_L,,Ulna_USP_L,VanSint2007,US_L,Wu2002,Landmark,Left_ulna,,,,
 Styloid_process_of_right_ulna,FMA,Most caudal-medial point on the ulnar styloid,,,Styloid_process_of_ulnar_R,,Ulna_USP_R,VanSint2007,US_R,Wu2002,Landmark,Right_ulna,,,,
+External_occipital_protuberance,FMA,Largest protuberance located at the posterorior aspect of the occipital bone ,,,,,Skull_SOP,VanSint2007,,,Landmark,Skull,,,,
+Left_mastoid_process,FMA,The mastoid process is found at the posterolateral aspect of the skull. It is a large protuberance for the origin of the sternocleidomastoid muscle,,,,,Skull_SMP_L,VanSint2007,,,Landmark,Skull,,,,
+Right_mastoid_process,FMA,The mastoid process is found at the posterolateral aspect of the skull. It is a large protuberance for the origin of the sternocleidomastoid muscle,,,,,Skull_SMP_R,VanSint2007,,,Landmark,Skull,,,,
