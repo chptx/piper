@@ -43,6 +43,7 @@ set(DATA_CSV_FILES
     data/synonym.csv
     data/landmark.csv
     data/anatomical_frames.csv
+    data/joint_extra_info.csv
 )
 
 set(ANATOMYDB_FILE "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/anatomyDB.sqlite")
