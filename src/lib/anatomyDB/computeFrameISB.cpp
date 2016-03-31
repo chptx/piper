@@ -1,39 +1,126 @@
 #include "anatomyDB/types.h"
 #include "anatomyDB/FrameFactory.h"
 
+/* This file defines anatomical frames (mainly) as defined by ISB publications.
+ * Frames functions are sorted from head to toe.
+ */
 namespace anatomydb {
+
+// returns the Scapula JCS for Glenohumeral joint based on ISB recommendations
+// inputs: humerus head center (HHC)
+void _Scapula_GH(Frame &frame,  Vector3 const& HHC, Side /*side*/) // AI, AA, TS,
+{
+    frame.translation() = HHC;
+    frame.linear().setIdentity();
+}
+
+REGISTER_FRAME(Left_scapula_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Scapula_GH(frame, l.get("Head_center_of_left_humerus"), Side::LEFT); });
+REGISTER_FRAME(Right_scapula_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Scapula_GH(frame, l.get("Head_center_of_right_humerus"), Side::RIGHT); });
+
+// returns the Scapula JCS for Glenohumeral joint based on ISB recommendations
+// inputs: humerus head center (HHC)
+void _Humerus_GH(Frame &frame,  Vector3 const& HHC, Side /*side*/)
+{
+    frame.translation() = HHC;
+    frame.linear().setIdentity();
+}
+
+REGISTER_FRAME(Left_humerus_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Humerus_GH(frame, l.get("Head_center_of_left_humerus"), Side::LEFT); });
+REGISTER_FRAME(Right_humerus_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Humerus_GH(frame, l.get("Head_center_of_right_humerus"), Side::RIGHT); });
+
+//Lateral_epicondyle_of_left_humerus
+//Medial_epicondyle_of_left_humerus
+//void _Humerus_Elbow(Frame &frame,  Vector3 const& , Side /*side*/)
+//{
+
+//}
+
+//compute vertebra coordinate system (not based on ISB)
+//landmarks: Center Lower/Upper Plate
+//L_ upper vertebra
+void _VertebraLower(Frame &frame, Vector3 const& CLP, Vector3 const& L_CUP)
+{
+    frame.translation() = (CLP+L_CUP)*0.5;
+    frame.linear().setIdentity();
+}
 
 //compute vertebra coordinate system (not based on ISB)
 //landmarks: Posterior/Anterior Lower/Upper Plate
 //U_ upper vertebra
-void _LowerVertebra(Frame &frame, Vector3 const& PUP, Vector3 const& AUP, Vector3 const& U_PLP, Vector3 const& U_ALP)
-{
-    frame.translation() = (PUP+AUP+U_PLP+U_ALP)*0.25;
-    // u
-    frame.linear().col(0) = AUP-PUP; frame.linear().col(0).normalize();
-    // v
-    frame.linear().col(1) = U_PLP-PUP; frame.linear().col(1).normalize();
-    // w
-    frame.linear().col(2) = frame.linear().col(0).cross(frame.linear().col(1));
+//void _VertebraLower(Frame &frame, Vector3 const& CLP, Vector3 const& CUP, Vector3 const& L_CUP, Vector3 const& U_ALP)
+//{
+//    frame.translation() = (PUP+AUP+U_PLP+U_ALP)*0.25;
+//    // u
+//    frame.linear().col(0) = AUP-PUP; frame.linear().col(0).normalize();
+//    // v
+//    frame.linear().col(1) = U_PLP-PUP; frame.linear().col(1).normalize();
+//    // w
+//    frame.linear().col(2) = frame.linear().col(0).cross(frame.linear().col(1));
 
-    frame.linear().transpose();
+//    frame.linear().transpose();
+//}
+
+//compute vertebra coordinate system (not based on ISB)
+//landmarks: Center Lower/Upper Plate
+//L_ upper vertebra
+void _VertebraUpper(Frame &frame, Vector3 const& CUP, Vector3 const& U_CLP)
+{
+    frame.translation() = (CUP+U_CLP)*0.5;
+    frame.linear().setIdentity();
 }
 
 //compute vertebra coordinate system (not based on ISB)
 //landmarks: Posterior/Anterior Lower/Upper Plate
 //L_ lower vertebra
-void _UpperVertebra(Frame &frame, Vector3 const& PLP, Vector3 const& ALP, Vector3 const& L_PUP, Vector3 const& L_AUP)
-{
-    frame.translation() = (L_PUP+L_AUP+PLP+ALP)*0.25;
-    // u
-    frame.linear().col(0) = ALP-PLP; frame.linear().col(0).normalize();
-    // v
-    frame.linear().col(1) = PLP-L_PUP; frame.linear().col(1).normalize();
-    // w
-    frame.linear().col(2) = frame.linear().col(0).cross(frame.linear().col(1));
+//void _VertebraUpper(Frame &frame, Vector3 const& PLP, Vector3 const& ALP, Vector3 const& L_PUP, Vector3 const& L_AUP)
+//{
+//    frame.translation() = (L_PUP+L_AUP+PLP+ALP)*0.25;
+//    // u
+//    frame.linear().col(0) = ALP-PLP; frame.linear().col(0).normalize();
+//    // v
+//    frame.linear().col(1) = PLP-L_PUP; frame.linear().col(1).normalize();
+//    // w
+//    frame.linear().col(2) = frame.linear().col(0).cross(frame.linear().col(1));
 
-    frame.linear().transpose();
-}
+//    frame.linear().transpose();
+//}
+
+// let's be lazy and define a few macros macros
+#define REGISTER_FRAME_VERTEBRA_LOWER(V1,V2) REGISTER_FRAME(V1 ## _ ## V2 ## _arch, [](Frame& frame, LandmarkCont const& l){_VertebraLower(frame, l.get("Center_lower_plate_of_"#V1), l.get("Center_upper_plate_of_"#V2)); })
+#define REGISTER_FRAME_VERTEBRA_UPPER(V1,V2) REGISTER_FRAME(V1 ## _ ## V2 ## _arch, [](Frame& frame, LandmarkCont const& l){_VertebraUpper(frame, l.get("Center_upper_plate_of_"#V1), l.get("Center_lower_plate_of_"#V2)); })
+
+#define REGISTER_FRAME_VERTEBRA_BOTH(V1,V2) \
+    REGISTER_FRAME_VERTEBRA_LOWER(V1,V2); \
+    REGISTER_FRAME_VERTEBRA_UPPER(V2,V1) \
+
+// TODO Skull_C1
+
+REGISTER_FRAME_VERTEBRA_BOTH(C1,C2); // TODO not an "arch" joint in FMA
+REGISTER_FRAME_VERTEBRA_BOTH(C2,C3);
+REGISTER_FRAME_VERTEBRA_BOTH(C3,C4);
+REGISTER_FRAME_VERTEBRA_BOTH(C4,C5);
+REGISTER_FRAME_VERTEBRA_BOTH(C5,C6);
+REGISTER_FRAME_VERTEBRA_BOTH(C6,C7);
+REGISTER_FRAME_VERTEBRA_BOTH(C7,T1);
+REGISTER_FRAME_VERTEBRA_BOTH(T1,T2);
+REGISTER_FRAME_VERTEBRA_BOTH(T2,T3);
+REGISTER_FRAME_VERTEBRA_BOTH(T3,T4);
+REGISTER_FRAME_VERTEBRA_BOTH(T4,T5);
+REGISTER_FRAME_VERTEBRA_BOTH(T5,T6);
+REGISTER_FRAME_VERTEBRA_BOTH(T6,T7);
+REGISTER_FRAME_VERTEBRA_BOTH(T7,T8);
+REGISTER_FRAME_VERTEBRA_BOTH(T8,T9);
+REGISTER_FRAME_VERTEBRA_BOTH(T9,T10);
+REGISTER_FRAME_VERTEBRA_BOTH(T10,T11);
+REGISTER_FRAME_VERTEBRA_BOTH(T11,T12);
+REGISTER_FRAME_VERTEBRA_BOTH(T12,L1);
+REGISTER_FRAME_VERTEBRA_BOTH(L1,L2);
+REGISTER_FRAME_VERTEBRA_BOTH(L2,L3);
+REGISTER_FRAME_VERTEBRA_BOTH(L3,L4);
+REGISTER_FRAME_VERTEBRA_BOTH(L4,L5);
+
+REGISTER_FRAME(L5_S1_arch, [](Frame& frame, LandmarkCont const& l){_VertebraLower(frame, l.get("Center_lower_plate_of_L5"), l.get("Center_Sacral_Plate")); });
+REGISTER_FRAME(S1_L5_arch, [](Frame& frame, LandmarkCont const& l){_VertebraUpper(frame, l.get("Center_Sacral_Plate"), l.get("Center_lower_plate_of_L5")); });
 
 // returns the Pelvis JCS for Hip based on ISB recommendations
 // inputs: hip joint center (HJC), left/right anterior superior iliac spine, left/right posterior superior iliac spine
