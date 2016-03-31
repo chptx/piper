@@ -12,6 +12,7 @@
 %include "std_vector.i"
 %include "std_list.i"
 %include "std_array.i"
+%include "std_map.i"
 %include "eigen.i"
 
 %{
@@ -28,17 +29,20 @@ namespace anatomydb {
 }
 %eigen_typemaps(anatomydb::Vector7);
 
+namespace anatomydb {
+    typedef Eigen::Vector3d Vector3;
+}
+%eigen_typemaps(anatomydb::Vector3);
+
 namespace std {
-%template(Liststr) std::list<std::string>;
-%template(Vecstr) std::vector<std::string>;
+%template(ListStr) std::list<std::string>;
+%template(VecStr) std::vector<std::string>;
 %template(Array3d) std::array<double,3>;
+//%template(MapStrVec3) std::map< std::string, anatomydb::Vector3 >;
+%template(MapStrVec3) std::map< std::string, std::array<double,3> >;
 }
 
-
 namespace anatomydb {
-
-typedef Eigen::Vector3d Vector3;
-%eigen_typemaps(anatomydb::Vector3);
 
 void init(std::string const& databaseFile="");
 
@@ -70,6 +74,24 @@ public:
     void add(std::string const& name, Array3d const& coord)
     {
         self->add(name, anatomydb::Vector3(coord.data()));
+    }
+
+// problem with eigen::Vector3d wrapping inside a std::map
+//    std::map< std::string, anatomydb::Vector3 > toMap()
+//    {
+//        return *self;
+//    }
+
+    std::map< std::string, std::array<double,3> > toMap()
+    {
+        std::map< std::string, std::array<double,3> > map;
+        for (auto const& name_vec: *self) {
+            std::array<double,3> array;
+            array[0]=name_vec.second[0];array[1]=name_vec.second[1];array[2]=name_vec.second[2]; // more elegant ?
+            map.insert(std::make_pair(name_vec.first, array));
+        }
+
+        return map;
     }
 }
 
@@ -120,3 +142,4 @@ std::vector<std::string> getJointList() {
     return jointList;
 }
 %}
+
