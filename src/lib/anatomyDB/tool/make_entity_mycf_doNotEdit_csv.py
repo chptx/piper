@@ -2,9 +2,6 @@ import os
 import shutil
 import csv
 import myCF
-        
-shutil.rmtree("data", ignore_errors=True)
-os.mkdir("data")
 
 print "Query..."
 boneList=myCF.listBone()
@@ -12,7 +9,7 @@ setOfBoneList=myCF.listSetOfBone()
 jointList=myCF.listSubClassOf("Synovial_joint")
 
 ## FIX ##
-boneList+=["Skeleton_of_left_hand", "Skeleton_of_right_hand", "Skeleton_of_left_forearm", "Skeleton_of_right_forearm", "Skeleton_of_rib_cage"]
+boneList+=["Skeleton_of_left_hand", "Skeleton_of_right_hand", "Skeleton_of_left_forearm", "Skeleton_of_right_forearm", "Skeleton_of_rib_cage", "Skeleton_of_left_leg", "Skeleton_of_right_leg"]
 
 class Entity:
     def __init__(self, name):
@@ -55,6 +52,10 @@ entityDict["Right_ulna"].partOf="Skeleton_of_right_forearm"
 entityDict["Right_radius"].partOf="Skeleton_of_right_forearm"
 entityDict["Left_hip_bone"].partOf="Pelvic_skeleton"
 entityDict["Right_hip_bone"].partOf="Pelvic_skeleton"
+entityDict["Left_tibia"].partOf="Skeleton_of_left_leg"
+entityDict["Left_fibula"].partOf="Skeleton_of_left_leg"
+entityDict["Right_tibia"].partOf="Skeleton_of_right_leg"
+entityDict["Right_fibula"].partOf="Skeleton_of_right_leg"
 entityDict["Right_knee_joints"].name = "Right_knee_joint"
 entityDict["Left_knee_joints"].name = "Left_knee_joint"
 
