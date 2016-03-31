@@ -1,0 +1,42 @@
+#ifndef PIPER_CONTOURS_BODYREGION_H
+#define PIPER_CONTOURS_BODYREGION_H
+
+#ifdef WIN32
+#	ifdef contours_EXPORTS
+#		define CONTOURS_EXPORT __declspec( dllexport )
+#	else
+#		define CONTOURS_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define CONTOURS_EXPORT
+#endif
+#include "hbm/HumanBodyModel.h"
+#include "Joint.h"
+namespace piper {
+	namespace contours {
+
+		/**
+		* @brief A class which defines the basic datastructure of Body Region in HumanBody.
+		* Each body region is associated with a vector of Children Joints.
+		*
+		* @author Aditya Chhabra @date 2016 
+		*/
+
+		class CONTOURS_EXPORT BodyRegion {
+		public:
+
+			BodyRegion();
+			~BodyRegion();
+
+			std::vector<Joint*> joint_children;
+			std::vector<Eigen::Vector3d> control_points;
+			bool flexible;
+
+		};
+
+
+
+	}
+}
+#endif
+

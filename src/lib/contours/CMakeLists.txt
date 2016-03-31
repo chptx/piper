@@ -29,6 +29,7 @@ set(HEADER_FILES
     Joint.h
     Spline.h
     HbmSkeleton.h
+    BodyRegion.h
 )
 
 SET(SOURCE_FILES 
@@ -47,6 +48,7 @@ SET(SOURCE_FILES
                  Joint.cpp
                  Spline.cpp
                  HbmSkeleton.cpp
+                 BodyRegion.cpp
 )
 
 

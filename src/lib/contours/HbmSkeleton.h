@@ -12,6 +12,7 @@
 #endif
 #include "hbm/HumanBodyModel.h"
 #include "Joint.h"
+#include "BodyRegion.h"
 namespace piper {
 	namespace contours {
 
@@ -48,8 +49,8 @@ namespace piper {
 
 			HbmSkeleton();
 			~HbmSkeleton();
-			Joint root,torso,neck,head,shoulder_l,elbow_l,wrist_l,shoulder_r,elbow_r,wrist_r,pelvis,hip_l,knee_l,ankle_l,hip_r,knee_r,ankle_r;
-			Edge foot_l, foot_r, ankle_to_calf_l, ankle_to_calf_r, thigh_l, thigh_r, spine, edgeneck, edgehead, upperarm_l, lowerarm_l, forehand_l, upeerarm_r, lowerarm_r, forehand_r;
+			Joint neck, head, shoulder_l, elbow_l, wrist_l, shoulder_r, elbow_r, wrist_r, hip_l, knee_l, ankle_l, hip_r, knee_r, ankle_r;
+			BodyRegion pelvis, torso, foot_l, foot_r, ankle_to_calf_l, ankle_to_calf_r, thigh_l, thigh_r, spine, edgeneck, edgehead, upperarm_l, lowerarm_l, forehand_l, upeerarm_r, lowerarm_r, forehand_r;
 
 
 		};
