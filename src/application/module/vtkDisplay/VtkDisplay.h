@@ -118,6 +118,8 @@ namespace piper {
 			piper::hbm::colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
 			SetObjectColor(name, r, g, b, a);
 		}
+
+        void SetObjectWidth(std::string name, float width);
 	
 		/// <summary>
 		/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
