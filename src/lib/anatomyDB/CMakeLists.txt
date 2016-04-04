@@ -7,8 +7,7 @@ find_package(PythonLibs)
 if (NOT PIPER_SOURCE_DIR)
     set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR}/../..)
     include(${PIPER_SOURCE_DIR}/cmake/common.cmake)
-    include_directories(../../extlibs/eigen-3.2.3)
-    include_directories(../../extlibs) # what for ?
+    include_directories(${PIPER_SOURCE_DIR}/extlibs/eigen-3.2.3)
 endif()
 
 find_package(Qt5 COMPONENTS Core Sql)
