@@ -28,6 +28,53 @@ void _Humerus_GH(Frame &frame,  Vector3 const& HHC, Side /*side*/)
 REGISTER_FRAME(Left_humerus_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Humerus_GH(frame, l.get("Head_center_of_left_humerus"), Side::LEFT); });
 REGISTER_FRAME(Right_humerus_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Humerus_GH(frame, l.get("Head_center_of_right_humerus"), Side::RIGHT); });
 
+// compute the scapula JCS for acromioclavicular joint (no ISB recommendation)
+// inputs: scapula and clavicle acromioclavicular surface
+void _Scapula_AC(Frame &frame, Vector3 const& Scapula_AC, Vector3 const& Clavicle_AC, Side /*side*/)
+{
+    frame.translation() = (Scapula_AC+Clavicle_AC)*0.5;
+    frame.linear().setIdentity();
+}
+
+REGISTER_FRAME(Left_scapula_acromioclavicular, [](Frame& frame, LandmarkCont const& l){_Scapula_AC(frame, l.get("Left_scapula_acromioclavicular_joint"), l.get("Left_clavicle_acromioclavicular_joint"), Side::LEFT); });
+REGISTER_FRAME(Right_scapula_acromioclavicular, [](Frame& frame, LandmarkCont const& l){_Scapula_AC(frame, l.get("Right_scapula_acromioclavicular_joint"), l.get("Right_clavicle_acromioclavicular_joint"), Side::RIGHT); });
+
+
+// compute the clavicle JCS for acromioclavicular joint (no ISB recommendation)
+// inputs: scapula and clavicle acromioclavicular surface
+void _Clavicle_AC(Frame &frame, Vector3 const& Scapula_AC, Vector3 const& Clavicle_AC, Side /*side*/)
+{
+    frame.translation() = (Scapula_AC+Clavicle_AC)*0.5;
+    frame.linear().setIdentity();
+}
+
+REGISTER_FRAME(Left_clavicle_acromioclavicular, [](Frame& frame, LandmarkCont const& l){_Clavicle_AC(frame, l.get("Left_scapula_acromioclavicular_joint"), l.get("Left_clavicle_acromioclavicular_joint"), Side::LEFT); });
+REGISTER_FRAME(Right_clavicle_acromioclavicular, [](Frame& frame, LandmarkCont const& l){_Clavicle_AC(frame, l.get("Right_scapula_acromioclavicular_joint"), l.get("Right_clavicle_acromioclavicular_joint"), Side::RIGHT); });
+
+// compute the clavicle JCS for sternoclavicular joint (no ISB recommendation)
+// inputs: clavicle and sternum sternoclavicular surface
+void _Clavicle_SC(Frame &frame, Vector3 const& Clavicle_SC, Vector3 const& Sternum_SC, Side /*side*/)
+{
+    frame.translation() = (Clavicle_SC+Sternum_SC)*0.5;
+    frame.linear().setIdentity();
+}
+
+REGISTER_FRAME(Left_clavicle_sternoclavicular, [](Frame& frame, LandmarkCont const& l){_Clavicle_SC(frame, l.get("Left_clavicle_sternoclavicular_joint"), l.get("Left_sternum_sternoclavicular_joint"), Side::LEFT); });
+REGISTER_FRAME(Right_clavicle_sternoclavicular, [](Frame& frame, LandmarkCont const& l){_Clavicle_SC(frame, l.get("Right_clavicle_sternoclavicular_joint"), l.get("Right_sternum_sternoclavicular_joint"), Side::RIGHT); });
+
+
+// compute the sternum JCS for sternoclavicular joint (no ISB recommendation)
+// inputs: clavicle and sternum sternoclavicular surface
+void _Sternum_SC(Frame &frame, Vector3 const& Clavicle_SC, Vector3 const& Sternum_SC, Side /*side*/)
+{
+    frame.translation() = (Clavicle_SC+Sternum_SC)*0.5;
+    frame.linear().setIdentity();
+}
+
+REGISTER_FRAME(Sternum_left_sternoclavicular, [](Frame& frame, LandmarkCont const& l){_Sternum_SC(frame, l.get("Left_clavicle_sternoclavicular_joint"), l.get("Left_sternum_sternoclavicular_joint"), Side::LEFT); });
+REGISTER_FRAME(Sternum_right_sternoclavicular, [](Frame& frame, LandmarkCont const& l){_Sternum_SC(frame, l.get("Right_clavicle_sternoclavicular_joint"), l.get("Right_sternum_sternoclavicular_joint"), Side::RIGHT); });
+
+
 //Lateral_epicondyle_of_left_humerus
 //Medial_epicondyle_of_left_humerus
 //void _Humerus_Elbow(Frame &frame,  Vector3 const& , Side /*side*/)
@@ -93,7 +140,8 @@ void _VertebraUpper(Frame &frame, Vector3 const& CUP, Vector3 const& U_CLP)
     REGISTER_FRAME_VERTEBRA_LOWER(V1,V2); \
     REGISTER_FRAME_VERTEBRA_UPPER(V2,V1) \
 
-// TODO Skull_C1
+REGISTER_FRAME(Skull_C1, [](Frame& frame, LandmarkCont const& l){_VertebraUpper(frame, l.get("Center_atlanto_occipital_joint"), l.get("Center_atlanto_occipital_joint")); });
+REGISTER_FRAME(C1_Skull, [](Frame& frame, LandmarkCont const& l){_VertebraLower(frame, l.get("Center_atlanto_occipital_joint"), l.get("Center_atlanto_occipital_joint")); });
 
 REGISTER_FRAME_VERTEBRA_BOTH(C1,C2); // TODO not an "arch" joint in FMA
 REGISTER_FRAME_VERTEBRA_BOTH(C2,C3);
