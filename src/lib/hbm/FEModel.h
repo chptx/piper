@@ -29,7 +29,7 @@
 #include "IdRegistrator.h"
 #include "types.h"
 #include "target.h"
-#include <lib/hbm/FEModelVTK.h>
+#include "FEModelVTK.h"
 #include "History.h"
 
 namespace piper {
