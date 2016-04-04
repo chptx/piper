@@ -326,5 +326,5 @@ Left_clavicle_acromioclavicular_joint,,center of articular face of acromioclavic
 Right_clavicle_acromioclavicular_joint,,center of articular face of acromioclavicular joint on clavicle,,,,,,,,,Landmark,Right_clavicle,,,,
 Left_clavicle_sternoclavicular_joint,,center of articular face of sternoclavicular joint on clavicle,,,,,,,,,Landmark,Left_clavicle,,,,
 Right_clavicle_sternoclavicular_joint,,center of articular face of sternoclavicular joint on clavicle,,,,,,,,,Landmark,Right_clavicle,,,,
-Left_sternum__sternoclavicular_joint,,center of articular face of sternoclavicular joint on sternum,,,,,,,,,Landmark,Sternum,,,,
-Right_sternum__sternoclavicular_joint,,center of articular face of sternoclavicular joint on sternum,,,,,,,,,Landmark,Sternum,,,,
+Left_sternum_sternoclavicular_joint,,center of articular face of sternoclavicular joint on sternum,,,,,,,,,Landmark,Sternum,,,,
+Right_sternum_sternoclavicular_joint,,center of articular face of sternoclavicular joint on sternum,,,,,,,,,Landmark,Sternum,,,,
