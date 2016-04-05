@@ -49,8 +49,8 @@ namespace piper {
 
 			bool isValidId( const Id id) const;
 
-			Vector_container const& getContainer() const { return container; }
-			Vector_container& getContainer() { return container; }
+			Vector_container const& getContainer() const { return container; } //todo ej: to remove
+			Vector_container& getContainer() { return container; } //todo ej: to remove
 
 			typedef typename Vector_container::iterator iterator;
 			typedef typename Vector_container::const_iterator const_iterator;

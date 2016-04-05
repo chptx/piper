@@ -1,22 +1,72 @@
 #include "ParserModelDescription.h"
 
+#include "Metadata.h"
+#include "FEModel.h"
+#include "ParserContext.h"
+
 
 using namespace std;
 namespace piper {
 	namespace hbm {
 		namespace parser {
 
+            //template< >
+            //map<string, TermDescription*> Factory<TermDescription>::m_map = map<string, TermDescription*>();
+
+            TermDescription::~TermDescription() {
+                vector<TermDescription*>::iterator it;
+                for (it = children.begin(); it != children.end(); ++it) {
+                    delete (*it);
+                }
+                children.clear();
+                //facTermDescription.clear();
+            }
+
+            bool TermDescription::parseXml(tinyxml2::XMLElement* element) {
+                if (element != nullptr) {
+                    element = element->FirstChildElement();
+                    while (element != nullptr) {
+                        //cout << element->Name() << endl;
+                        TermDescription* newterm = this->facTermDescription.Create(element->Name());
+                        if (newterm == nullptr) {
+                            cerr << "[FAILED] Definition of description: " << endl;
+                            cerr << "Unkonw command: " << element->Name() << endl;
+                            return false;
+                        }
+                        bool spyadd = newterm->parseXml(element);
+                        if (spyadd)
+                            addTerm(newterm);
+                        element = element->NextSiblingElement();
+                    }
+                }
+                return true;
+            }
+
+            void TermDescription::addTerm(TermDescription* t) {
+                children.push_back(t);
+            }
+
+            void TermDescription::fillmetadata(FEModel* femodel, Metadata& metadata) const{
+                vector<TermDescription*>::const_iterator it;
+                for (it = children.begin(); it != children.end(); ++it) {
+                    (*it)->fillmetadata(femodel, metadata);
+                }
+            }
 
 
-			ParserModelDescription::ParserModelDescription( const string& file, ParserContext& context) {
+
+			ParserModelDescription::ParserModelDescription( const string& file) {
+                initFactory();
 				tinyxml2::XMLDocument model;
 				model.LoadFile(file.c_str());
 				if (model.Error()) {
-					cerr << "[FAILED] Load model file: " << file << endl;
-					if(model.ErrorName())    cerr << model.ErrorName() << endl;
-					if(model.GetErrorStr1()) cerr << model.GetErrorStr1() << endl;
-					if(model.GetErrorStr2()) cerr << model.GetErrorStr2() << endl;
-					return;
+                    std::stringstream str;
+                    str << "[FAILED] Load description file: " << file << endl;
+                    if (model.ErrorName())    str << model.ErrorName() << endl;
+                    if (model.GetErrorStr1()) str << model.GetErrorStr1() << endl;
+                    if (model.GetErrorStr2()) str << model.GetErrorStr2() << endl;
+                    throw std::runtime_error(str.str().c_str());
+                    return;
 				}
 				tinyxml2::XMLElement* element;
 				//
@@ -24,6 +74,15 @@ namespace piper {
 				TermDescription::parseXml( element);
 			}
 
+            void ParserModelDescription::initFactory() {
+                Factory<TermDescription>::Register("genericmetadata", new AssociationGenericMetadata);
+                Factory<TermDescription>::Register("entity", new AssociationEntity);
+                Factory<TermDescription>::Register("landmarks", new AssociationLandmarks);
+                Factory<TermDescription>::Register("joint", new AssociationJoint);
+                Factory<TermDescription>::Register("controlpoint", new AssociationControlPoint);
+                Factory<TermDescription>::Register("hbm_parameter", new Associationparameter);
+                Factory<TermDescription>::Register("contact", new AssociationContact);
+            }
 
             bool AssociationGenericMetadata::parseXml(tinyxml2::XMLElement* element) {
                 //type = TYPE::ENTITY;
@@ -37,7 +96,7 @@ namespace piper {
                 return true;
             }
             
-            void AssociationGenericMetadata::fillmetadata(FEModel* femodel, Metadata& metadata) {
+            void AssociationGenericMetadata::fillmetadata(FEModel* femodel, Metadata& metadata) const {
                 if (key.size()>0) {
                     GenericMetadata newgen;
                     auto itt = vidkey.begin();
@@ -159,7 +218,7 @@ namespace piper {
 				return true;
 			}
 
-			void AssociationEntity::fillmetadata( FEModel* femodel, Metadata& metadata) {
+			void AssociationEntity::fillmetadata( FEModel* femodel, Metadata& metadata) const{
                 if (key.size()>0) {
 					Entity newentity;
                     auto itt = vidkey.begin();
@@ -280,7 +339,7 @@ namespace piper {
 				return true;
 			}
 
-			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) {
+			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) const {
                 if (key.size()>0) {
                     if ((!isAuto()) && (key.size() == 1)) {
                         if (femodel->get<GroupNode>(*key.begin(), *vidkey.begin()->begin()) == nullptr) {
@@ -326,7 +385,7 @@ namespace piper {
 				return true;
 			}
 
-			void AssociationControlPoint::fillmetadata( FEModel* femodel, Metadata& metadata) {
+			void AssociationControlPoint::fillmetadata( FEModel* femodel, Metadata& metadata) const {
                 if (key.size()>0) {
 					SId idgn;
                     auto itt = vidkey.begin();
@@ -380,17 +439,19 @@ namespace piper {
                 keyFrameB = tmpkey[0];
                 idFrameB = tmpidkey[0][0];
 
-				parseValue(dof, element->FirstChildElement("setDof"));
+                parseValueCont(dof, element->FirstChildElement("setDof"));
 				if (dof.size()!=6) {
 					stringstream str;
                     str << "For joint: " << name << endl;
 					str << " dof size is is not equal to 6 "<<endl;
 					throw std::runtime_error(str.str().c_str());
 				}
+                if (element->FirstChildElement("setConstrainedDofType"))
+                    constrainedDofType = element->FirstChildElement("setConstrainedDofType")->Attribute("value");
 				return true;
 			}
 
-			void AssociationJoint::fillmetadata( FEModel* femodel, Metadata& metadata) {
+			void AssociationJoint::fillmetadata( FEModel* femodel, Metadata& metadata) const {
 				EntityJoint newJoint( name);
 				if (!metadata.hasEntity( entityA)) {
 					stringstream str;
@@ -470,6 +531,8 @@ namespace piper {
 					n++;
 				}
 				newJoint.setDof( arraydof);
+                if (!constrainedDofType.empty())
+                    newJoint.setConstrainedDofType( EntityJoint::strToConstrainedDofType[constrainedDofType]);
 				//
 				metadata.addJoint( newJoint);
 			}
@@ -491,7 +554,7 @@ namespace piper {
 				return true;
 			}
 
-			void Associationparameter::fillmetadata( FEModel* femodel, Metadata& metadata) {
+			void Associationparameter::fillmetadata( FEModel* femodel, Metadata& metadata) const {
 				std::map<std::string, SId> parameterRequired;
 				SId sid;
                 if (!key.empty()) {
@@ -553,7 +616,7 @@ namespace piper {
                 return true;
 			}
 
-			void AssociationContact::fillmetadata( FEModel* femodel, Metadata& metadata) {
+			void AssociationContact::fillmetadata( FEModel* femodel, Metadata& metadata) const {
 				EntityContact newContact;
 				newContact.setName( name);
 				newContact.setType( type);

@@ -7,13 +7,26 @@
 namespace piper {
 	namespace hbm {
 
-        EntityJoint::EntityJoint() : BaseMetadata()
+    std::map<std::string, EntityJoint::ConstrainedDofType> EntityJoint::strToConstrainedDofType =
+    { { "hard", EntityJoint::ConstrainedDofType::HARD },
+      { "soft", EntityJoint::ConstrainedDofType::SOFT } };
+
+    std::map<EntityJoint::ConstrainedDofType, std::string> EntityJoint::constrainedDofTypeToStr =
+    { { EntityJoint::ConstrainedDofType::HARD, "hard" },
+      { EntityJoint::ConstrainedDofType::SOFT, "soft" } };
+
+        EntityJoint::EntityJoint()
+            : BaseMetadata()
+            , m_constrainedDofType(ConstrainedDofType::HARD)
 		{}
 
-        EntityJoint::EntityJoint(std::string const& name) : BaseMetadata(name)
+        EntityJoint::EntityJoint(std::string const& name)
+            : BaseMetadata(name)
+            , m_constrainedDofType(ConstrainedDofType::HARD)
 		{}
 
         EntityJoint::EntityJoint(tinyxml2::XMLElement* element)
+            : m_constrainedDofType(ConstrainedDofType::HARD)
 		{
 			parseXml(element);
 		}
@@ -21,6 +34,10 @@ namespace piper {
 		void EntityJoint::setDof( const std::array<bool,6> dof) {
 			m_dof=dof;
 		}
+
+        void EntityJoint::setConstrainedDofType(ConstrainedDofType type) {
+            m_constrainedDofType=type;
+        }
 
 		void EntityJoint::setEntity1( const std::string& name) {
 			m_entity1Name=name;
@@ -38,7 +55,6 @@ namespace piper {
 		const std::array<bool,6>& EntityJoint::getDof() const {
 			return m_dof;
 		}
-
 			
         void EntityJoint::parseXml(tinyxml2::XMLElement* element)
 		{
@@ -53,8 +69,11 @@ namespace piper {
             jointEntity->FirstChildElement("FrameId")->QueryUnsignedText(&m_entity2FrameId);
 
 			if (element->FirstChildElement("Dof")) {
-				std::vector<bool> vdof;
-				parseValue(vdof, element->FirstChildElement("Dof"));
+                tinyxml2::XMLElement* xmlDof = element->FirstChildElement("Dof");
+                if (xmlDof->Attribute("constrainedDofType"))
+                    m_constrainedDofType=strToConstrainedDofType[xmlDof->Attribute("constrainedDofType")];
+                std::vector<bool> vdof;
+                parseValueCont(vdof, xmlDof);
 				int n=0;
 				for (std::vector<bool>::const_iterator it=vdof.begin(); it!=vdof.end(); ++it) {
 					m_dof[n] = *it;
@@ -96,10 +115,8 @@ namespace piper {
             // dof
             tinyxml2::XMLElement* xmlDof;
             xmlDof = element->GetDocument()->NewElement("Dof");
-            std::vector<bool> vdof;
-            for (size_t n=0; n<6; n++)
-                vdof.push_back( m_dof.at(n));
-            serializeValue(xmlDof, vdof);
+            xmlDof->SetAttribute("constrainedDofType", constrainedDofTypeToStr[m_constrainedDofType].c_str());
+            serializeValueCont(xmlDof, m_dof);
             element->InsertEndChild(xmlDof);
 		}
 

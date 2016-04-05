@@ -12,8 +12,7 @@
 #	define HBM_EXPORT
 #endif
 
-#include "ParserFormatRule.h"
-#include "ParserModelDescription.h"
+
 #include "ParserContext.h"
 #include "Metadata.h"
 
@@ -57,10 +56,10 @@ namespace piper {
 				*
 				*  \param femodel: pointer to FEModel instance
 				*  \param modelfile:  file path to FE model file
-				*  \param whole:  true: parse all keywords defined in format rules; false: parse only nodes and element (for environment model)
-				*
+                *  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
+                *
 				*/
-				void doParsing( FEModel* femodel, std::string const& modelfile, bool whole=true);
+                void doParsing(FEModel* femodel, std::string const& modelfile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 
 
 				/*!
@@ -78,12 +77,11 @@ namespace piper {
 
 			private:
 
-				ParserFormatRule m_formatrules;
-				ParserModelDescription m_modeldescription;
+
 				ParserContext m_context;
 
-				void parsefile(  FEModel* femodel, const std::string filename);
-				void updatefile( FEModel* femodel, const std::string& source, const std::string& target, std::vector<std::string> const& msg);
+				void parsefile(  const std::string& filename);
+				void updatefile( const std::string& source, const std::string& target, std::vector<std::string> const& msg);
 
 			};
 

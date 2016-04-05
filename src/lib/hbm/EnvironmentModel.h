@@ -71,10 +71,7 @@ public:
 	*
 	*  return absolute path of the main FE file of the environement
 	*
-	*  \param originpath: path of the piper model
-	*
 	*/
-	//std::string const file(std::string const& originpath) const;
 	std::string const file() const { return m_file; }
 	/*!
 	*  \brief
@@ -97,10 +94,8 @@ public:
 	*
 	*  return absolute path of the format rule file
 	*
-	*  \param originpath: path of the piper model
 	*
 	*/
-	//std::string sourceFormat(std::string const& originpath) const;
 	std::string sourceFormat() const;
 
 	void clear();

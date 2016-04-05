@@ -1,5 +1,6 @@
 #include "gtest/gtest.h"
 #include "common/Project.h"
+#include "common/logging.h"
 
 #include <boost/filesystem.hpp>
 
@@ -44,6 +45,7 @@ TEST_F(Project_test, write) {
 
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
+    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }

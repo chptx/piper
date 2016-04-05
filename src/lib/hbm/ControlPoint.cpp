@@ -19,7 +19,7 @@ void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
     }
 
     parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
-    parseIds(this->groupNodeId, element->FirstChildElement("nodeId"));
+    parseValueCont(this->groupNodeId, element->FirstChildElement("nodeId"));
 }
 
 void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
@@ -35,7 +35,7 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
     if(groupNodeId.size()){
         tinyxml2::XMLElement* xmlNodeIds;
         xmlNodeIds = element->GetDocument()->NewElement("nodeId");
-        serializeIds(xmlNodeIds, groupNodeId);
+        serializeValueCont(xmlNodeIds, groupNodeId);
         element->InsertEndChild(xmlNodeIds);
     }
 
@@ -49,7 +49,7 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
     //if(this->groupNodeId.size()){
     //    tinyxml2::XMLElement* xmlNodeIds;
     //    xmlNodeIds = element->GetDocument()->NewElement("nodeId");
-    //    serializeIds(xmlNodeIds, this->groupNodeId);
+    //    serializeValueCont(xmlNodeIds, this->groupNodeId);
     //    element->InsertEndChild(xmlNodeIds);
     //}
 }
@@ -152,7 +152,7 @@ void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)
     if(element && element->Attribute("role")){
         setControlPointRole(element->Attribute("role"));
     }
-    parseValue(weightCont, element->FirstChildElement("weight"));
+    parseValueCont(weightCont, element->FirstChildElement("weight"));
 }
 
 void InteractionControlPoint::doSerializeXml(tinyxml2::XMLElement* element) const
@@ -165,7 +165,7 @@ void InteractionControlPoint::doSerializeXml(tinyxml2::XMLElement* element) cons
     if(weightCont.size()){
         tinyxml2::XMLElement* xmlWeight;
         xmlWeight = element->GetDocument()->NewElement("weight");
-        serializeValue(xmlWeight, weightCont);
+        serializeValueCont(xmlWeight, weightCont);
         element->InsertEndChild(xmlWeight);
     }
 

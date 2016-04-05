@@ -78,8 +78,6 @@ namespace piper {
 			return false;
 		};
 
-		void copyline(std::ofstream &outfile, std::vector<std::string> &line);
-		void copyline(std::ofstream &outfile, std::string &line);
 		void copyline_comments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
 		void copyline_onlycomments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
 
@@ -126,11 +124,13 @@ namespace piper {
 			return result;
         }
 
-        /** Compute the least square sphere \param center \param radius which best fits the \param points. It uses a maximim number of \param maxIterations for the fixed-point algorithm.
+        /** Compute the least square sphere \param center \param radius which best fits the \param points . It uses a maximim number of \param maxIterations for the fixed-point algorithm.
          * \see Theory from http://www.geometrictools.com/Documentation/LeastSquaresFitting.pdf
          * @return the effective number of iteration of the fixed-point algorithm.
          */
         unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsigned int maxIterations=1000);
+
+
 
 	}
 }

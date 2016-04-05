@@ -1,7 +1,10 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
+import QtQuick.Dialogs 1.2
+
 import piper.Kriging 1.0
+import "qrc:///qml"
 
 Item {
 
@@ -23,11 +26,11 @@ Item {
         readOnly: true
         text:myKriging.info
         Button {
-           anchors.top: parent.top
-           anchors.topMargin: margin
-           anchors.right: parent.right
-           anchors.rightMargin: margin
-           action: applyKriging
+            anchors.top: parent.top
+            anchors.topMargin: margin
+            anchors.right: parent.right
+            anchors.rightMargin: margin
+            action: applyKriging
         }
     }
 
@@ -35,7 +38,28 @@ Item {
         id: applyKriging
         text: qsTr("ApplyKriging")
         shortcut: StandardKey.Refresh
-        onTriggered: myKriging.doKriging()
+        onTriggered: {
+            if (myKriging.doKriging()===true) {
+                myModelValidator.open()
+            }
+        }
+    }
+
+    ModelValidationDialog {
+        id: myModelValidator
+        text: context.getValidHistoryName(qsTr("Model_Kriging"))
+        onYes: warningDialog.open()
+    }
+
+
+    MessageDialog {
+        id: warningDialog
+        title: "WARNING:"
+        icon: StandardIcon.Warning
+        text: "Kriging module not supports model History. History will be reset. Do you want to continue?"
+        standardButtons: StandardButton.Ok | StandardButton.Cancel
+        onAccepted: myKriging.setResultinHistory(qsTr("*"+myModelValidator.text))
+        onRejected: context.logInfo(qsTr("Model is not saved in history"))
     }
 
 }

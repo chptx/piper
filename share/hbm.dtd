@@ -1,4 +1,4 @@
-<!ELEMENT piper (source,mesh,model_rules,format_rules,units,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,hbmParameter*,genericmetadata*,GroupNode*,GroupElements3D*,GroupElements2D*,
+<!ELEMENT piper (source,mesh,model_rules,format_rules,units,model_name,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,hbmParameter*,genericmetadata*,GroupNode*,GroupElements3D*,GroupElements2D*,
 GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,
 conversionIdGroupNode*,conversionIdGroupE1D*,conversionIdGroupE2D*,conversionIdGroupE3D*,conversionIdGroupGroup*,
 conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
@@ -15,6 +15,8 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 
 <!ELEMENT units EMPTY>
 <!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
+
+<!ELEMENT model_name (#PCDATA)>
 
 <!ELEMENT genericmetadata (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
 
@@ -40,7 +42,8 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT jointEntity (name, FrameId)>
 
 <!ELEMENT Dof (#PCDATA)>
-
+<!ATTLIST Dof constrainedDofType (hard|soft) #IMPLIED>
+<!ELEMENT FrameId (#PCDATA)>
 
 <!ELEMENT contact (name,type,entity1,entity2,groupId1,groupId2,keepThickness,thickness?)> <!-- TODO ! -->
 <!ELEMENT type (#PCDATA)>
@@ -77,10 +80,6 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT SecondDirectionNorm (#PCDATA)>
 <!ATTLIST SecondDirectionNorm normalized CDATA #REQUIRED>
 <!ELEMENT PlaneAxis (#PCDATA)>
-
-<!ELEMENT FEJoints (name,Id,Type,FrameId,Dof)>
-<!ELEMENT Type (#PCDATA)>
-<!ELEMENT FrameId (#PCDATA)>
 
 <!ELEMENT ModelParameters (Id,Parameter+)>
 <!ELEMENT Parameter (name,values)>

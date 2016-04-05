@@ -15,7 +15,7 @@
 #include "common/logging.h"
 #include "common/XMLValidationProcess.h"
 
-#include "hbm/IdGenerator.h"
+#include "hbmscalingparameter/HbmScalingParameter.h"
 
 #include <fstream>
 #include <string>
@@ -106,9 +106,6 @@ void ScalingParameter::initscaling()
 {
 	//m_info.clear();
 	m_tablemodel->clear();
-	m_scalefactor.clear();
-
-	//QTextStream out(&m_info, QIODevice::WriteOnly);
 
     Metadata::HbmParameterCont& hbmparam = Context::instance().project().model().metadata().hbmParameters();
     std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().project().target().scalingparameter;
@@ -116,8 +113,8 @@ void ScalingParameter::initscaling()
         std::list<ScalingParameterTarget>::iterator itt = hbmparamtarget.begin();
         bool spy = false;
         for (auto itt = hbmparamtarget.begin(); itt != hbmparamtarget.end(); ++itt) {
-            if (itt->hbmparameter == it->first) {
-                spy = true;
+            if (itt->name() == it->first) {
+                spy = true; //a target for this scaling parameter is already defined in the project
                 m_scalefactor[it->first] = itt->value();
                 it->second.setScaleFactor(itt->value());
             }
@@ -128,14 +125,13 @@ void ScalingParameter::initscaling()
             // add target
             ScalingParameterTarget newtarget;
             newtarget.setName(it->first);
-            newtarget.hbmparameter = it->first;
             newtarget.setValue(it->second.scaleFactor());
             hbmparamtarget.push_back(newtarget);
         }
 
     }
 
-	m_tablemodel->construct(m_scalefactor);
+    m_tablemodel->construct(m_scalefactor);
 
 }
 
@@ -153,29 +149,19 @@ void ScalingParameter::doScaling(){
 
 void ScalingParameter::doScalingParameter(){
 
-	for (auto it = m_tablemodel->items.begin() ; it != m_tablemodel->items.end() ; ++it ) {
-		m_scalefactor[(*it)->m_name.toStdString()] = (*it)->m_scalefactor;
-	}
-    // update targets
-    std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().project().target().scalingparameter;
-    for (std::list<ScalingParameterTarget>::iterator it = hbmparamtarget.begin(); it != hbmparamtarget.end(); ++it) {
-        it->setValue(m_scalefactor[it->hbmparameter]);
+    TargetList& target = Context::instance().project().target();
+    Metadata& metadata = Context::instance().project().model().metadata();
+    for (auto it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
+        std::string name = (*it)->m_name.toStdString();
+        double value = (*it)->m_scalefactor;
+        // defines its targets
+        hbmscalingparameter::defineScalingParameterTarget(target, name, value);
     }
-
-    //update metadaa
-    Metadata::HbmParameterCont& hbmparam = Context::instance().project().model().metadata().hbmParameters();
-    for (auto it = hbmparam.begin(); it != hbmparam.end(); ++it) {
-        it->second.setScaleFactor(m_scalefactor[it->second.name()]);
-    }
-
+    //apply targets
+    hbmscalingparameter::applyScalingParameterTarget(metadata, target);
 }
 
-
 void ScalingParameter::loadScaling( QUrl filename) {
-   // m_info.clear();
-    //QTextStream out(&m_info, QIODevice::WriteOnly);
- 
-
 	std::ifstream myFile;
     myFile.open(filename.toLocalFile().toStdString());
     if(!myFile.is_open()){

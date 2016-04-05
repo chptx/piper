@@ -90,22 +90,32 @@ PIPERCOMMON_EXPORT QDebug operator<<(QDebug debug, std::string const& str);
  */
 class PIPERCOMMON_EXPORT LoggingParameter {
 public:
+
+    enum class VerboseLevel {
+        DEFAULT=0, ///< all messages are displayed, except debug messages
+        VERBOSE, ///< display also debug messages.
+        VERY_VERBOSE ///< display also messages from 3rd party libraries
+    };
+
     /// @return the unique logging parameters instance
     static LoggingParameter& instance();
 
-    /// all messages are displayed, except debug messages
-    void setLevelDefault();
-    /// display also debug messages.
-    void setLevelVerbose();
-    /// display also messages from 3rd party libraries
-    void setLevelVeryVerbose();
+    /// set the verbosity level to \a level
+    void setVerboseLevel(VerboseLevel level);
+    VerboseLevel verboseLevel() const {return m_verboseLevel;}
 
+    /// filepath to use with the logFileMessageHandler
+    void setLogFilePath(QString const& filePath) {m_filePath=filePath;}
+    QString const& logFilePath() const {return m_filePath;}
 
     void addMessageHandler(QtMessageHandler handler);
     void removeMessageHandler(QtMessageHandler handler);
     void clearMessageHandler();
 
 private:
+    VerboseLevel m_verboseLevel;
+    QString m_filePath;
+
     friend void piperMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
     // singleton design pattern
     LoggingParameter();
@@ -123,6 +133,8 @@ PIPERCOMMON_EXPORT void logPanelMessageHandler(QtMsgType type, const QMessageLog
  * \ingroup logging
  */
 PIPERCOMMON_EXPORT void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
+
+PIPERCOMMON_EXPORT void logFileMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
 }
 

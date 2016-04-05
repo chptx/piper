@@ -104,18 +104,24 @@ int main(int argc, char *argv[])
     QCommandLineOption veryVerboseOption(QStringList() << "very_verbose" << "VV",
                                          "Make the application even more verbose");
     argumentParser.addOption(veryVerboseOption);
+    QCommandLineOption logToFileOption(QStringList() << "log_to_file" << "l",
+                                     "Write application log to file");
+    argumentParser.addOption(logToFileOption);
     argumentParser.process(app);
 
     if (argumentParser.isSet(veryVerboseOption)) {
-        LoggingParameter::instance().setLevelVeryVerbose();
+        LoggingParameter::instance().setVerboseLevel(LoggingParameter::VerboseLevel::VERY_VERBOSE);
         // TODO redirect sofa messages to the piper log
     }
     else if (argumentParser.isSet(verboseOption)) {
-        LoggingParameter::instance().setLevelVerbose();
+        LoggingParameter::instance().setVerboseLevel(LoggingParameter::VerboseLevel::VERBOSE);
         sofa::helper::logging::MessageDispatcher::clearHandlers();
     }
     else {
         sofa::helper::logging::MessageDispatcher::clearHandlers();
+    }
+    if (argumentParser.isSet(logToFileOption)) {
+        LoggingParameter::instance().addMessageHandler(piper::logFileMessageHandler);
     }
 
     // anatomyDB initialization
@@ -249,6 +255,9 @@ int main(int argc, char *argv[])
         LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
         LoggingParameter::instance().addMessageHandler(piper::logPanelMessageHandler);
         pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
+        if (argumentParser.isSet(logToFileOption))
+            pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
+
 
         VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
 

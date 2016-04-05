@@ -4,6 +4,10 @@
 
 #include <QTextStream>
 #include <QTextDocument>
+#include <QFile>
+#include <QFileInfo>
+#include <QDir>
+#include <QDateTime>
 
 #include "common/Context.h"
 
@@ -63,17 +67,21 @@ void verboseCategoryFilter(QLoggingCategory * category)
 
 void veryVerboseCategoryFilter(QLoggingCategory * category)
 {
-    if (strcmp(category->categoryName(),"piper.app") != 0)
-        category->setEnabled(QtDebugMsg, false);
-    else
-        // enable piper.app debug messages
+    if (strcmp(category->categoryName(),"piper.app") == 0 || strcmp(category->categoryName(),"qml") == 0)
+        // enable piper.app and qml debug messages
         category->setEnabled(QtDebugMsg, true);
+    else
+        category->setEnabled(QtDebugMsg, false);
 }
 
 LoggingParameter::LoggingParameter()
 {
     qInstallMessageHandler(piper::piperMessageHandler);
-    setLevelDefault();
+    setVerboseLevel(VerboseLevel::DEFAULT);
+    QString logDir = QDir::homePath()+"/.piper";
+    if (!QFileInfo::exists(logDir))
+        QDir().mkpath(logDir);
+    setLogFilePath(logDir+"/"+ QDateTime::currentDateTime().toString("yyyy_MM_dd_hh_mm_ss")+".log");
 }
 
 LoggingParameter& LoggingParameter::instance() {
@@ -81,19 +89,20 @@ LoggingParameter& LoggingParameter::instance() {
     return logParam;
 }
 
-void LoggingParameter::setLevelDefault()
+void LoggingParameter::setVerboseLevel(VerboseLevel level)
 {
-    QLoggingCategory::installFilter(defaultCategoryFilter);
-}
-
-void LoggingParameter::setLevelVerbose()
-{
-    QLoggingCategory::installFilter(verboseCategoryFilter);
-}
-
-void LoggingParameter::setLevelVeryVerbose()
-{
-    QLoggingCategory::installFilter(veryVerboseCategoryFilter);
+    m_verboseLevel = level;
+    switch (level) {
+    case VerboseLevel::DEFAULT:
+        QLoggingCategory::installFilter(defaultCategoryFilter);
+        break;
+    case VerboseLevel::VERBOSE:
+        QLoggingCategory::installFilter(verboseCategoryFilter);
+        break;
+    case VerboseLevel::VERY_VERBOSE:
+        QLoggingCategory::installFilter(veryVerboseCategoryFilter);
+        break;
+    }
 }
 
 void LoggingParameter::addMessageHandler(QtMessageHandler handler)
@@ -115,12 +124,20 @@ void LoggingParameter::clearMessageHandler()
  * message handlers
  */
 
+void appendCategory(QTextStream& stream, const QMessageLogContext &context)
+{
+    // TODO align field to a constant number of chars using &nbsp;
+    stream << QString::fromStdString("<font face=\"monospace\" color=\"dimgrey\">["+std::string(context.category)+"]&nbsp;</font>");
+}
+
 void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
     static QTextStream stream(&Context::instance().m_logMessage, QIODevice::Append);
+    if (LoggingParameter::VerboseLevel::VERY_VERBOSE == LoggingParameter::instance().verboseLevel())
+        appendCategory(stream, context);
     switch (type) {
     case QtDebugMsg:
-        stream << DEBUG << msg << endl;
+        stream << DEBUGMSG << msg << endl;
         break;
     case QtInfoMsg:
         stream << msg << endl;
@@ -146,32 +163,69 @@ void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, co
     static QTextDocument document;
     static QString formatedMessage;
     static QTextStream messageFormater(&formatedMessage, QIODevice::Append);
+    formatedMessage.clear();
+    if (LoggingParameter::VerboseLevel::VERY_VERBOSE == LoggingParameter::instance().verboseLevel())
+        appendCategory(messageFormater, context);
     switch (type) {
     case QtDebugMsg:
-        formatedMessage.clear();
-        messageFormater << DEBUG << msg;
-        document.setHtml(formatedMessage);
-        qStdout << document.toPlainText() << ::endl;
+        messageFormater << DEBUGMSG << msg;
         break;
     case QtInfoMsg:
-        document.setHtml(msg);
-        qStdout << document.toPlainText() << ::endl;
+        messageFormater << msg;
         break;
     case QtWarningMsg:
-        formatedMessage.clear();
         messageFormater << WARNING << msg;
-        document.setHtml(formatedMessage);
-        qStdout << document.toPlainText() << ::endl;
         break;
     case QtCriticalMsg:
     case QtFatalMsg:
-        formatedMessage.clear();
         messageFormater << ERRORMSG << msg;
         document.setHtml(formatedMessage);
         qStderr << document.toPlainText() << ::endl;
         qStderr.flush();
+        return;
     }
+    document.setHtml(formatedMessage);
+    qStdout << document.toPlainText() << ::endl;
     qStdout.flush();
+}
+
+void logFileMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+    static bool errorMessageDisplayed = false;
+    QFile logFile(LoggingParameter::instance().logFilePath());
+    if (!logFile.open(QIODevice::Text | QIODevice::Append | QIODevice::Unbuffered)) {
+        if (!errorMessageDisplayed) {
+            QTextStream(stderr) << "Cannot write to log file " << LoggingParameter::instance().logFilePath() << ::endl;
+            errorMessageDisplayed = true;
+        }
+        return;
+    }
+
+    // this QTextDocument is used to convert from rich text content to plain text content suitable for console or log file output
+    static QTextDocument document;
+    static QString formatedMessage;
+    static QTextStream messageFormater(&formatedMessage, QIODevice::Append);
+    formatedMessage.clear();
+    if (LoggingParameter::VerboseLevel::VERY_VERBOSE == LoggingParameter::instance().verboseLevel())
+        appendCategory(messageFormater, context);
+    switch (type) {
+    case QtDebugMsg:
+        messageFormater << DEBUGMSG << msg;
+        break;
+    case QtInfoMsg:
+        messageFormater << msg;
+        break;
+    case QtWarningMsg:
+        messageFormater << WARNING << msg;
+        break;
+    case QtCriticalMsg:
+    case QtFatalMsg:
+        messageFormater << ERRORMSG << msg;
+    }
+    document.setHtml(formatedMessage);
+    logFile.write(document.toPlainText().toUtf8());
+    logFile.write(QString('\n').toUtf8());
+    logFile.close();
 }
 
 }

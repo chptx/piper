@@ -32,6 +32,7 @@ set(HEADER_FILES
 	ParserHelper.h
 	ParserHelper.inl
 	ParserContext.h
+	ParserContext.inl
 	ParserModelDescription.h
 	ParserModelFile.h
 	ParserFormatRule.h
@@ -53,6 +54,9 @@ set(HEADER_FILES
 	vtkSelectionTools.h
 	BaseMetadata.h
     GenericMetadata.h
+    History.h
+    History.inl
+
 )
 
 set(SOURCE_FILES

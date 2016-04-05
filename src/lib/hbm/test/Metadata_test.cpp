@@ -85,16 +85,19 @@ protected:
 		EXPECT_EQ("Entity_2", metadata.joint("Joint_1").getEntity2());
 		EXPECT_EQ(1, metadata.joint("Joint_1").getEntity1FrameId());
 		EXPECT_EQ(1, metadata.joint("Joint_1").getEntity2FrameId());
+        EXPECT_EQ(EntityJoint::ConstrainedDofType::HARD, metadata.joint("Joint_1").getConstrainedDofType());
 		EXPECT_NE(metadata.joints().end(), metadata.joints().find("Joint_2"));
 		EXPECT_EQ("Entity_1", metadata.joint("Joint_2").getEntity1());
 		EXPECT_EQ("Entity_5_Auto", metadata.joint("Joint_2").getEntity2());
 		EXPECT_EQ(0, metadata.joint("Joint_2").getEntity1FrameId());
 		EXPECT_EQ(0, metadata.joint("Joint_2").getEntity2FrameId());
+        EXPECT_EQ(EntityJoint::ConstrainedDofType::HARD, metadata.joint("Joint_2").getConstrainedDofType());
 		EXPECT_NE(metadata.joints().end(), metadata.joints().find("Joint_3_generalized_spring"));
 		EXPECT_EQ("Entity_1", metadata.joint("Joint_3_generalized_spring").getEntity1());
 		EXPECT_EQ("Entity_5_Auto", metadata.joint("Joint_3_generalized_spring").getEntity2());
 		EXPECT_EQ(3, metadata.joint("Joint_3_generalized_spring").getEntity1FrameId());
 		EXPECT_EQ(3, metadata.joint("Joint_3_generalized_spring").getEntity2FrameId());
+        EXPECT_EQ(EntityJoint::ConstrainedDofType::SOFT, metadata.joint("Joint_3_generalized_spring").getConstrainedDofType());
 	}
 
 	void checkContacts() {

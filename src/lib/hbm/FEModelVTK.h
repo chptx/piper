@@ -49,14 +49,30 @@ namespace piper {
 			/// Gets the list of entity meshes. Each entity is denoted by its name.
 			/// </summary>
 			/// <returns>List of entity meshes. Each entity is denoted by its name.</returns>
-			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> getVTKEntityMesh() {
-				return m_entitymesh;
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *getVTKEntityMesh() {
+				return &m_entitymesh;
 			};
 			
-			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> getVTKLandmarkMesh() {
-				return m_landmarks;
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *getVTKLandmarkMesh() {
+				return &m_landmarks;
 			};
-
+            
+            /// <summary>
+            /// Returns the mesh of a single entity of the current FEModel.
+            /// </summary>
+            /// <param name="name">The name of the entity.</param>
+            /// <returns>The entity as a vtkUnstructuredGrid. Note that the "points" of this entity (that you can get through getPoints) are
+            /// ALL the nodes of the mesh. To get indices of only the nodes this entity is made of, use "getEntityNodes".
+            /// If there is no such entity present, returns NULL.</returns>
+            vtkSmartPointer<vtkUnstructuredGrid> getEntity(std::string name);
+            
+            /// <summary>
+            /// Gets the list of node IDs of nodes that a given entity is made of.
+            /// </summary>
+            /// <param name="name">The name of the entity.</param>
+            /// <param name="entityNodes">List of node IDs the entity is made of, i.e. nodes that are used by the elements of this entity. These indices
+            /// point to the array you can obtain by calling getPoints on your entity.</param>
+            void getEntityNodesIDs(std::string name, hbm::VId &entityNodes);
 
 			/// <summary>
 			/// Converts the FEModel into a vtk representation.

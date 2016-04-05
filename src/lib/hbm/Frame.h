@@ -141,8 +141,8 @@ namespace piper {
 			*  \brief get quaternion of orientation of the frame
 			*
 			*  \param org: coord of origin
-			*  \param first: coord of point along first direction
-			*  \param plane: coord of point on plane
+			*  \param cfirst: coord of point along first direction
+			*  \param cplane: coord of point on plane
 			*  \param firstdirection: description of the first direction
 			*  \param SecondDirection: description of the plane
 			*  \param quat: quaternion to represent frame orientation
