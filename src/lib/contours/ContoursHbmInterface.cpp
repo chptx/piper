@@ -180,6 +180,14 @@ namespace piper {
 			return coordvec;
 		}
 
+		Eigen::Vector3d ContoursHbmInterface::NodeCoordEigenVector(hbm::Node coordinate){
+			Eigen::Vector3d coordvec;
+			coordvec << coordinate.getCoordX()
+				, coordinate.getCoordY()
+				, coordinate.getCoordZ();
+			return coordvec;
+		}
+
 
 
 

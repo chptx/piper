@@ -69,13 +69,21 @@ namespace piper {
 			/// <param name="all_bones">all_bones a vector of Node. If there are bone nodes present then this param will contains all information of all bone nodes.</param>
 			void writeDelaunayInput(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
 
-
 			/// <summary>
 			/// Convert Node Corrdinate into a vector of double.
 			/// </summary>
 			/// <param name="coodinate">Node coordinate. Refers to a point</param>
 			/// <returns>A vector of corresponding node coordinates.</returns>
 			std::vector<double> NodeCoordVector(hbm::Node coordinate);
+
+
+			/// <summary>
+			/// Convert Node Corrdinate into an Eigen vectro3d.
+			/// </summary>
+			/// <param name="coodinate">Node coordinate. Refers to a point</param>
+			/// <returns>An Eigen Vector3d of corresponding node coordinates.</returns>
+			Eigen::Vector3d NodeCoordEigenVector(hbm::Node coordinate);
+
 
 
 

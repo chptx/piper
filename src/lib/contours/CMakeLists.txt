@@ -23,6 +23,13 @@ set(HEADER_FILES
     lsn.h
     poly34.h
     ContoursHbmInterface.h
+    SpaceTransform.h
+    ContoursDeformation.h
+    ParserContourFile.h
+    Joint.h
+    Spline.h
+    HbmSkeleton.h
+    BodyRegion.h
 )
 
 SET(SOURCE_FILES 
@@ -35,8 +42,13 @@ SET(SOURCE_FILES
                  lsn.cpp
                  poly34.cpp
                  ContoursHbmInterface.cpp  
-
-
+                 SpaceTransform.cpp
+                 ContoursDeformation.cpp
+                 ParserContourFile.cpp
+                 Joint.cpp
+                 Spline.cpp
+                 HbmSkeleton.cpp
+                 BodyRegion.cpp
 )
 
 
