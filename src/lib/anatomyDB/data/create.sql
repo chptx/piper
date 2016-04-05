@@ -90,27 +90,37 @@ INSERT INTO fromBibliography(entity,fromBibliography) SELECT name, bibliography_
 DROP TABLE landmark_tmp;
 
 -- populate database - anatomicalFrames.csv
-.import anatomical_frames.csv anatomical_frames_tmp
-INSERT INTO entity(name,description) SELECT name,description FROM anatomical_frames_tmp WHERE NOT name="";
-INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT synonym_01="";
-INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM anatomical_frames_tmp WHERE NOT name="" AND NOT subClassOf="";
-INSERT INTO partOf(entity,partOf)  SELECT name,partOf FROM anatomical_frames_tmp WHERE NOT name="" AND NOT partOf="";
-INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_00 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT bibliography_00="";
-INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT bibliography_01="";
-INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_01="";
-INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_02 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_02="";
-INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_03 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_03="";
-INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_04 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_04="";
-INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_05 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_05="";
-DROP TABLE anatomical_frames_tmp;
+--.import anatomical_frames.csv anatomical_frames_tmp
+--INSERT INTO entity(name,description) SELECT name,description FROM anatomical_frames_tmp WHERE NOT name="";
+--INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT synonym_01="";
+--INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM anatomical_frames_tmp WHERE NOT name="" AND NOT subClassOf="";
+--INSERT INTO partOf(entity,partOf)  SELECT name,partOf FROM anatomical_frames_tmp WHERE NOT name="" AND NOT partOf="";
+--INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_00 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT bibliography_00="";
+--INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT bibliography_01="";
+--INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_01="";
+--INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_02 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_02="";
+--INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_03 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_03="";
+--INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_04 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_04="";
+--INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_05 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_05="";
+--DROP TABLE anatomical_frames_tmp;
 
 -- populate database - joint_extra_info.csv
 .import joint_extra_info.csv joint_extra_info_tmp
 INSERT INTO partOf(entity,partof) SELECT entityPartOfJoint_01, joint FROM joint_extra_info_tmp WHERE NOT entityPartOfJoint_01="";
 INSERT INTO partOf(entity,partof) SELECT entityPartOfJoint_02, joint FROM joint_extra_info_tmp WHERE NOT entityPartOfJoint_02="";
+INSERT INTO entity(name,description) SELECT framePartOfJoint_01,frameDescription_01 FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_01="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT framePartOfJoint_01,'Anatomical_frame' FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_01="";
+INSERT INTO partOf(entity,partOf)  SELECT framePartOfJoint_01,entityPartOfJoint_01 FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_01="" AND NOT entityPartOfJoint_01="";
+INSERT INTO fromBibliography(entity, fromBibliography) SELECT framePartOfJoint_01, bibliography_00 FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_01="" AND NOT bibliography_00="";
+INSERT INTO entity(name,description) SELECT framePartOfJoint_02,frameDescription_02 FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_02="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT framePartOfJoint_02, 'Anatomical_frame' FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_02="";
+INSERT INTO partOf(entity,partOf)  SELECT framePartOfJoint_02,entityPartOfJoint_02 FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_02="" AND NOT entityPartOfJoint_02="";
+INSERT INTO fromBibliography(entity, fromBibliography) SELECT framePartOfJoint_02, bibliography_00 FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_02="" AND NOT bibliography_00="";
+-- Need for frame synonyms ?
+
 INSERT INTO partOf(entity,partof) SELECT framePartOfJoint_01, joint FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_01="";
 INSERT INTO partOf(entity,partof) SELECT framePartOfJoint_02, joint FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_02="";
-INSERT INTO fromBibliography(entity,fromBibliography) SELECT joint, bibliography_01 FROM joint_extra_info_tmp WHERE NOT joint="" AND NOT bibliography_01="";
+INSERT INTO fromBibliography(entity,fromBibliography) SELECT joint, bibliography_00 FROM joint_extra_info_tmp WHERE NOT joint="" AND NOT bibliography_00="";
 DROP TABLE joint_extra_info_tmp;
 
 .tables
