@@ -12,6 +12,8 @@
 #endif
 #include "hbm/HumanBodyModel.h"
 #include "Spline.h"
+#include "BodyRegion.h"
+#include "hbm/Metadata.h"
 namespace piper {
 	namespace contours {
 
@@ -23,39 +25,30 @@ namespace piper {
 		* @author Aditya Chhabra @date 2016 
 		*/
 
-
-		class CONTOURS_EXPORT Edge {
-		public:
-
-			Edge();
-			~Edge();
-			Eigen::MatrixXd pointe1;
-			Eigen::MatrixXd pointe2;
-
-
-		};
-
 		class CONTOURS_EXPORT Joint {
 		public:
 
 			Joint();
 			~Joint();
 
+			std::string name;
 			Spline joint_spline;
 			std::vector<Joint*> joint_children;
 			Joint* joint_parent;
-			Edge incoming_edge;
-			Edge outgoing_edge;
-			Eigen::MatrixXd global_pos;
-			Eigen::MatrixXd local_pos;
-			int Depth; /// length of path from root to current Joint.
-			int Height; /// Length of path from current Joint to Leaf.
+			BodyRegion *parent_body_region;
+			BodyRegion *child_body_region;
 			/// \todo Define a function to compute the initial Joint Angle 
 			double joint_angle;
-			int dof;
-			double max_hinge_joint_flexion;
-			double max_hinge_joint_extension;
-
+			std::vector<Contour*> contour;
+			std::string parent_entity_name, child_entity_name;
+			std::array<bool, 6> c_dof;
+			std::array<double, 3> c_max_angle;
+			std::array<double, 3> c_min_angle;
+			EntityJoint* c_entity_joint;
+			std::vector<Landmark*> flexion_axis;
+			std::vector<Bone*> associated_parent_bone;
+			std::vector<Bone*> associated_child_bone;
+			std::vector<Bone*> associated_bone;
 		};
 
 

@@ -28,11 +28,27 @@ namespace piper {
 			BodyRegion();
 			~BodyRegion();
 
+			std::string name;
 			std::vector<Joint*> joint_children;
 			std::vector<Eigen::Vector3d> control_points;
 			bool flexible;
+			std::string entity_name;
+
 
 		};
+
+		class CONTOURS_EXPORT Bone {
+		public:
+
+			Bone();
+			~Bone();
+
+			std::string name;
+			std::string entity_name;
+			std::vector<Landmark*> twist_axis;
+
+		};
+
 
 
 
