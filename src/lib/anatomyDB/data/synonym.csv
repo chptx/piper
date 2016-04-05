@@ -40,3 +40,5 @@ Left_scapula,Scapula_L
 Right_scapula,Scapula_R
 Left_clavicle,Clavicle_L
 Right_clavicle,Clavicle_R
+Skeleton_of_left_forearm,Forearm_L
+Skeleton_of_right_forearm,Forearm_R
