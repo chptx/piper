@@ -303,12 +303,26 @@ void _Pelvis_Hip(Frame &frame, Vector3 const& HJC, Vector3 const& r_ASIS, Vector
 REGISTER_FRAME(Pelvis_right_hip, [](Frame& frame, LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.get("Right_acetabular_center"), landmark.get("RASIS"), landmark.get("LASIS"), landmark.get("RPSIS"), landmark.get("LPSIS")); });
 REGISTER_FRAME(Pelvis_left_hip, [](Frame& frame, LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.get("Left_acetabular_center"), landmark.get("RASIS"), landmark.get("LASIS"), landmark.get("RPSIS"), landmark.get("LPSIS")); });
 
+void Femur(Frame& frame, Vector3 const& HJC, Vector3 const& FE_L, Vector3 const& FE_M, Side side)
+{
+    frame.translation()=HJC;
+
+    // v
+    frame.linear().col(1)=HJC-(FE_L+FE_M)*0.5; frame.linear().col(1).normalize();
+    // w
+    frame.linear().col(2)=((FE_L-HJC).cross(FE_M-HJC)).cross(frame.linear().col(1)); frame.linear().col(2).normalize();
+    if (side!=Side::RIGHT)
+        frame.linear().col(2)*=-1.;
+    // u
+    frame.linear().col(0)=frame.linear().col(1).cross(frame.linear().col(2));
+
+    frame.linear().transpose();
+}
+
 //compute Femur JCS for Hip
-void _Femur_Knee(Frame& frame, Vector3 const& HJC, Vector3 const& FE_L, Vector3 const& FE_M, Side side);
 void _Femur_Hip(Frame& frame, Vector3 const& HJC, Vector3 const& FE_L, Vector3 const& FE_M, Side side)
 {
-    _Femur_Knee(frame, HJC, FE_L,FE_M,side);
-    frame.translation()=HJC;
+    Femur(frame, HJC, FE_L,FE_M,side);
 }
 
 REGISTER_FRAME(Left_femur_hip, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Hip(frame, landmark.get("Head_center_of_left_femur"), landmark.get("Lateral_epicondyle_of_left_femur"), landmark.get("Medial_epicondyle_of_left_femur"), Side::LEFT); });
@@ -318,18 +332,23 @@ REGISTER_FRAME(Right_femur_hip, [](Frame& frame, LandmarkCont const& landmark){ 
 // inputs: hip joint center (HJC), lateral and medial femoral epicondyles (FE_L,FE_M), and side
 void _Femur_Knee(Frame& frame, Vector3 const& HJC, Vector3 const& FE_L, Vector3 const& FE_M, Side side)
 {
-    Vector3 MFE = (FE_L+FE_M)*0.5;
-    frame.translation()=MFE;
-    // v
-    frame.linear().col(1)=HJC-MFE; frame.linear().col(1).normalize();
-    // u
-    frame.linear().col(0) = (HJC-FE_L).cross(HJC-FE_M); frame.linear().col(0).normalize();
-    if (side!=Side::RIGHT)
-        frame.linear().col(0)*=-1;
-    // w
-    frame.linear().col(2) = frame.linear().col(0).cross(frame.linear().col(1));
 
-    frame.linear().transpose();
+    Femur(frame, HJC, FE_L, FE_M, side);
+    frame.translation()=(FE_L+FE_M)*0.5;
+
+    // definition in 1983 paper not consistent with the one in the 2002 paper...
+//    Vector3 MFE = (FE_L+FE_M)*0.5;
+//    frame.translation()=MFE;
+//    // v
+//    frame.linear().col(1)=HJC-MFE; frame.linear().col(1).normalize();
+//    // u
+//    frame.linear().col(0) = (HJC-FE_L).cross(HJC-FE_M); frame.linear().col(0).normalize();
+//    if (side!=Side::RIGHT)
+//        frame.linear().col(0)*=-1;
+//    // w
+//    frame.linear().col(2) = frame.linear().col(0).cross(frame.linear().col(1));
+
+//    frame.linear().transpose();
 }
 
 REGISTER_FRAME(Left_femur_knee, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Knee(frame, landmark.get("Head_center_of_left_femur"), landmark.get("Lateral_epicondyle_of_left_femur"), landmark.get("Medial_epicondyle_of_left_femur"), Side::LEFT); });
