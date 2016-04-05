@@ -17,16 +17,41 @@ void _Scapula_GH(Frame &frame,  Vector3 const& HHC, Side /*side*/) // AI, AA, TS
 REGISTER_FRAME(Left_scapula_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Scapula_GH(frame, l.get("Head_center_of_left_humerus"), Side::LEFT); });
 REGISTER_FRAME(Right_scapula_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Scapula_GH(frame, l.get("Head_center_of_right_humerus"), Side::RIGHT); });
 
-// returns the Scapula JCS for Glenohumeral joint based on ISB recommendations
-// inputs: humerus head center (HHC)
-void _Humerus_GH(Frame &frame,  Vector3 const& HHC, Side /*side*/)
+// Body segment CS: Humerus 1st option
+void Humerus_1(Frame &frame, Vector3 const& GH, Vector3 const& EL, Vector3 const& EM, Side side)
 {
-    frame.translation() = HHC;
-    frame.linear().setIdentity();
+    frame.translation() = GH;
+    // v
+    frame.linear().col(1)=GH-(EL+EM)*0.5; frame.linear().col(1).normalize();
+    // u
+    frame.linear().col(0)=(GH-EL).cross(GH-EM); frame.linear().col(0).normalize();
+    if (side!=Side::RIGHT)
+        frame.linear().col(0)*=-1.;
+    // w
+    frame.linear().col(2) = frame.linear().col(0).cross(frame.linear().col(1));
+
+    frame.linear().transpose();
 }
 
-REGISTER_FRAME(Left_humerus_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Humerus_GH(frame, l.get("Head_center_of_left_humerus"), Side::LEFT); });
-REGISTER_FRAME(Right_humerus_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Humerus_GH(frame, l.get("Head_center_of_right_humerus"), Side::RIGHT); });
+// returns the Scapula JCS for Glenohumeral joint based on ISB recommendations
+// inputs: humerus head center (HHC)
+void _Humerus_GH(Frame &frame,  Vector3 const& GH, Vector3 const& EL, Vector3 const& EM, Side side)
+{
+    Humerus_1(frame, GH, EL, EM, side);
+}
+
+REGISTER_FRAME(Left_humerus_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Humerus_GH(
+                frame,
+                l.get("Head_center_of_left_humerus"),
+                l.get("Lateral_epicondyle_of_left_humerus"),
+                l.get("Medial_epicondyle_of_left_humerus"),
+                Side::LEFT); });
+REGISTER_FRAME(Right_humerus_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Humerus_GH(
+                frame,
+                l.get("Head_center_of_right_humerus"),
+                l.get("Lateral_epicondyle_of_right_humerus"),
+                l.get("Medial_epicondyle_of_right_humerus"),
+                Side::RIGHT); });
 
 // compute the scapula JCS for acromioclavicular joint (no ISB recommendation)
 // inputs: scapula and clavicle acromioclavicular surface
