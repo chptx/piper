@@ -3,6 +3,7 @@
 
 /* This file defines anatomical frames (mainly) as defined by ISB publications.
  * Frames functions are sorted from head to toe.
+ * Refer to publications for landmark
  */
 namespace anatomydb {
 
@@ -98,6 +99,93 @@ void _Sternum_SC(Frame &frame, Vector3 const& Clavicle_SC, Vector3 const& Sternu
 
 REGISTER_FRAME(Sternum_left_sternoclavicular, [](Frame& frame, LandmarkCont const& l){_Sternum_SC(frame, l.get("Left_clavicle_sternoclavicular_joint"), l.get("Left_sternum_sternoclavicular_joint"), Side::LEFT); });
 REGISTER_FRAME(Sternum_right_sternoclavicular, [](Frame& frame, LandmarkCont const& l){_Sternum_SC(frame, l.get("Right_clavicle_sternoclavicular_joint"), l.get("Right_sternum_sternoclavicular_joint"), Side::RIGHT); });
+
+void Forearm(Frame &frame, Vector3 const& US, Vector3 const& RS, Vector3 const& EL, Vector3 const& EM, Side side)
+{
+    frame.translation() = US;
+    Vector3 mid_EL_EM=(EL-EM)*0.5;
+    // v
+    frame.linear().col(1)=mid_EL_EM-US; frame.linear().col(1).normalize();
+    // u
+    frame.linear().col(0)=(RS-mid_EL_EM).cross(US-mid_EL_EM); frame.linear().col(0).normalize();
+    if (side!=Side::RIGHT)
+        frame.linear().col(0)*=-1.;
+    // w
+    frame.linear().col(2) = frame.linear().col(0).cross(frame.linear().col(1));
+
+    frame.linear().transpose();
+}
+
+void Ulna(Frame &frame, Vector3 const& US, Vector3 const& EL, Vector3 const& EM, Side side)
+{
+    frame.translation() = US;
+    Vector3 mid_EL_EM=(EL-EM)*0.5;
+    // v
+    frame.linear().col(1)=mid_EL_EM-US; frame.linear().col(1).normalize();
+    // u
+    frame.linear().col(0)=(US-EM).cross(US-EL); frame.linear().col(0).normalize();
+    if (side!=Side::RIGHT)
+        frame.linear().col(0)*=-1.;
+    // w
+    frame.linear().col(2) = frame.linear().col(0).cross(frame.linear().col(1));
+
+    frame.linear().transpose();
+}
+
+void Radius(Frame &frame, Vector3 const& US, Vector3 const& RS, Vector3 const& EL, Side side)
+{
+    frame.translation() = RS;
+    // v
+    frame.linear().col(1)=EL-RS; frame.linear().col(1).normalize();
+    // u
+    frame.linear().col(0)=(RS-EL).cross(US-EL); frame.linear().col(0).normalize();
+    if (side!=Side::RIGHT)
+        frame.linear().col(0)*=-1.;
+    // w
+    frame.linear().col(2) = frame.linear().col(0).cross(frame.linear().col(1));
+
+    frame.linear().transpose();
+}
+
+// compute the humerus JCS for humeroulnar joint (ISB recommendation)
+void _Humerus_HU(Frame &frame, Vector3 const& GH, Vector3 const& EL, Vector3 const& EM, Side side)
+{
+    Humerus_1(frame, GH, EL, EM, side);
+    frame.translation() = (EL+EM)*0.5;
+}
+
+REGISTER_FRAME(Left_humerus_humeroulnar, [](Frame& frame, LandmarkCont const& l){_Humerus_HU(
+                frame,
+                l.get("Head_center_of_left_humerus"),
+                l.get("Lateral_epicondyle_of_left_humerus"),
+                l.get("Medial_epicondyle_of_left_humerus"),
+                Side::LEFT); });
+REGISTER_FRAME(Right_humerus_humeroulnar, [](Frame& frame, LandmarkCont const& l){_Humerus_HU(
+                frame,
+                l.get("Head_center_of_right_humerus"),
+                l.get("Lateral_epicondyle_of_right_humerus"),
+                l.get("Medial_epicondyle_of_right_humerus"),
+                Side::RIGHT); });
+
+// compute the ulna JCS for humeroulnar joint (ISB recommendation)
+void _Ulna_HU(Frame &frame, Vector3 const& US, Vector3 const& EL, Vector3 const& EM, Side side)
+{
+    Ulna(frame, US, EL, EM, side);
+    frame.translation() = (EL+EM)*0.5;
+}
+
+REGISTER_FRAME(Left_ulna_humeroulnar, [](Frame& frame, LandmarkCont const& l){_Ulna_HU(
+                frame,
+                l.get("Styloid_process_of_left_ulna"),
+                l.get("Lateral_epicondyle_of_left_humerus"),
+                l.get("Medial_epicondyle_of_left_humerus"),
+                Side::LEFT); });
+REGISTER_FRAME(Right_ulna_humeroulnar, [](Frame& frame, LandmarkCont const& l){_Ulna_HU(
+                frame,
+                l.get("Styloid_process_of_right_ulna"),
+                l.get("Lateral_epicondyle_of_right_humerus"),
+                l.get("Medial_epicondyle_of_right_humerus"),
+                Side::RIGHT); });
 
 
 //Lateral_epicondyle_of_left_humerus
