@@ -23,7 +23,7 @@ namespace anatomydb {
 /** A simple map container for landmarks, the internal key to index landmarks is obtained from the db.
  * It is currently the referenceName. Set useNameAsKey to true to bypass this mechanism and only use given names.
  */
-class LandmarkCont : public std::map<std::string, Vector3> {
+    class ANATOMYDB_EXPORT LandmarkCont : public std::map<std::string, Vector3> {
 public:
     typedef std::map<std::string, Vector3> ContType;
 
