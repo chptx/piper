@@ -1,5 +1,5 @@
-name,description,subClassOf
-FMA,Foundation Model of Anatomy (http://xiphoid.biostr.washington.edu/fma/index.html),Bibliography
-Kepple1997,,Bibliography
-ISB_JCS,"3 publications which define joint coordinate systems for knee, anckle, hip, spine, shoulder, elbow, wrist and hand",Bibliography
-Dugaillay2010,In vitro 3D-kinematics of the upper cervical spine helical axis and simulation for axial rotation and flexion extension,Bibliography
+name,description
+FMA,Foundation Model of Anatomy (http://xiphoid.biostr.washington.edu/fma/index.html)
+Kepple1997,
+ISB_JCS,"3 publications which define joint coordinate systems for knee, anckle, hip, spine, shoulder, elbow, wrist and hand"
+Dugaillay2010,In vitro 3D-kinematics of the upper cervical spine helical axis and simulation for axial rotation and flexion extension

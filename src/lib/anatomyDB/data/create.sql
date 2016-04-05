@@ -59,7 +59,7 @@ DROP TABLE class_tmp;
 -- populate database - bibliography.csv
 .import bibliography.csv bibliography_tmp
 INSERT INTO entity(name,description) SELECT name,description FROM bibliography_tmp;
-INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM bibliography_tmp;
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,'Bibliography' FROM bibliography_tmp WHERE NOT name="";
 DROP TABLE bibliography_tmp;
 
 -- populate database - entity_mycf_doNotEdit.csv
@@ -83,7 +83,7 @@ INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM landmark_tmp WHE
 INSERT INTO synonym(entity,synonym) SELECT name,synonym_02 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_02="";
 INSERT INTO synonym(entity,synonym) SELECT name,synonym_03 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_03="";
 INSERT INTO synonym(entity,synonym) SELECT name,synonym_04 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_04="";
-INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM landmark_tmp WHERE NOT name="" AND NOT subClassOf="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,'Landmark' FROM landmark_tmp WHERE NOT name="";
 INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM landmark_tmp WHERE NOT name="" AND NOT partOf="";
 INSERT INTO fromBibliography(entity,fromBibliography) SELECT name, bibliography_00 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_00="";
 INSERT INTO fromBibliography(entity,fromBibliography) SELECT name, bibliography_01 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_01="";
