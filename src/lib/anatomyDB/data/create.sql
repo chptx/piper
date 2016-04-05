@@ -109,11 +109,11 @@ DROP TABLE landmark_tmp;
 INSERT INTO partOf(entity,partof) SELECT entityPartOfJoint_01, joint FROM joint_extra_info_tmp WHERE NOT entityPartOfJoint_01="";
 INSERT INTO partOf(entity,partof) SELECT entityPartOfJoint_02, joint FROM joint_extra_info_tmp WHERE NOT entityPartOfJoint_02="";
 INSERT INTO entity(name,description) SELECT framePartOfJoint_01,frameDescription_01 FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_01="";
-INSERT INTO subClassOf(entity,subClassOf) SELECT framePartOfJoint_01,'Anatomical_frame' FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_01="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT framePartOfJoint_01,'Frame' FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_01="";
 INSERT INTO partOf(entity,partOf)  SELECT framePartOfJoint_01,entityPartOfJoint_01 FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_01="" AND NOT entityPartOfJoint_01="";
 INSERT INTO fromBibliography(entity, fromBibliography) SELECT framePartOfJoint_01, bibliography_00 FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_01="" AND NOT bibliography_00="";
 INSERT INTO entity(name,description) SELECT framePartOfJoint_02,frameDescription_02 FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_02="";
-INSERT INTO subClassOf(entity,subClassOf) SELECT framePartOfJoint_02, 'Anatomical_frame' FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_02="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT framePartOfJoint_02, 'Frame' FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_02="";
 INSERT INTO partOf(entity,partOf)  SELECT framePartOfJoint_02,entityPartOfJoint_02 FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_02="" AND NOT entityPartOfJoint_02="";
 INSERT INTO fromBibliography(entity, fromBibliography) SELECT framePartOfJoint_02, bibliography_00 FROM joint_extra_info_tmp WHERE NOT framePartOfJoint_02="" AND NOT bibliography_00="";
 -- Need for frame synonyms ?
