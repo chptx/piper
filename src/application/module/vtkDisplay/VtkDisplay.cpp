@@ -689,6 +689,22 @@ namespace piper {
 	}
 
 	/// <summary>
+	/// Set the width of a line,contour,frames 
+	/// Note that the default VTK width is 1.0
+	/// </summary>
+	/// <param name="name">The name of the actor. If not found in this VtkDisplay, nothing will happen.</param>
+	/// <param name="width"> Width in float,expressed in screen units. The default is 1.0
+	/// </param>
+	void VtkDisplay::SetObjectWidth(std::string name, float width)
+	{
+		if (actors.find(name) != actors.end()) // if there is such object
+		{
+			actors[name]->GetProperty()->SetLineWidth(width);
+		}
+	}
+
+
+	/// <summary>
 	/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
 	/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
 	/// </summary>
@@ -772,7 +788,6 @@ namespace piper {
 	void VtkDisplay::displayEntity()
 	{
         pInfo() << START << QStringLiteral("VTK Entity display...") ;
-
 		// Get the fem model and intilize the VTK Unstructured grid
 		HumanBodyModel* m_hbm = &Context::instance().project().model();
 		Metadata::EntityCont const& entities = m_hbm->metadata().entities();
@@ -853,9 +868,9 @@ namespace piper {
 		HumanBodyModel* m_hbm = &Context::instance().project().model();
 		FEModel& fem = m_hbm->fem();
 		fem.updateVTKRepresentation();
-		FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
-		vtkUnstructuredEntityMesh->setMeshAsLandmarks(m_hbm->metadata().landmarks(), fem, true);
-		auto map = vtkUnstructuredEntityMesh->getVTKLandmarkMesh();
+		FEModelVTK* vtkUnstructuredLandmarkMesh = fem.getFEModelVTK();
+		vtkUnstructuredLandmarkMesh->setMeshAsLandmarks(m_hbm->metadata().landmarks(), fem, true);
+		auto map = vtkUnstructuredLandmarkMesh->getVTKLandmarkMesh();
 		// for each entity, create its actor
 		for (auto it = map->begin(); it != map->end(); it++)
 		{

@@ -2,6 +2,16 @@
 using namespace std;
 using namespace piper::hbm;
 
+#define TIMING_ANALYSIS
+#ifdef TIMING_ANALYSIS
+#include <chrono>
+#endif
+
+#ifdef TIMING_ANALYSIS
+using namespace std::chrono;
+#endif
+
+
 namespace piper {
 	namespace contours {
 
@@ -1728,6 +1738,7 @@ namespace piper {
 			std::vector<point> vec_point;
 			vec_point.clear();
 
+#ifdef TETGEN_CODE
 			/*!< Asking for preprocessing */
 
 			if (del_map == true){
@@ -1739,6 +1750,9 @@ namespace piper {
 
 			}
 
+#endif
+			//
+			vec_point = dmp.ProcessTetMapping(initial_node_list, final_node_list , Left_dev_lower_leg_ini,vtk_tet_list);  	/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
 				Node* p = fem.get<Node>(vec_point.at(i).point_id);
@@ -1765,6 +1779,62 @@ namespace piper {
 			vec_point.clear();
 			tibia.close();
 		}
+
+
+
+//Compute Dalaunay
+	void MainRepositioning::ProcessDelaunay(bool IsModified, HBM_contours* m_hbm_contours, vector<Node> all_bones)
+	{
+        //Store Final Node List
+		if (IsModified){
+
+			for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+				for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+					for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->final_contour_points.size(); k++){
+						final_node_list.push_back(m_hbm_contours->full_body.at(i).at(j)->final_contour_points.at(k));
+					}
+				}
+			}
+
+			for (vector<Node>::iterator it = all_bones.begin(); it != all_bones.end(); ++it) {
+					final_node_list.push_back(*it);
+			}
+
+
+		}
+		else{ //Store Initial Node List
+
+			for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+				for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+					for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->initial_contour_points.size(); k++){
+						initial_node_list.push_back(m_hbm_contours->full_body.at(i).at(j)->initial_contour_points.at(k));
+					}
+				}
+			}
+
+			for (vector<Node>::iterator it = all_bones.begin(); it != all_bones.end(); ++it) {
+					initial_node_list.push_back(*it);
+			}
+
+			//Call VTK Base Delaunay Routines
+			vtkdelaunay.SetDataForDelaunay(initial_node_list);
+#ifdef TIMING_ANALYSIS
+			high_resolution_clock::time_point t1 = high_resolution_clock::now();
+#endif
+			vtkdelaunay.ComputeDelaunay();
+#ifdef TIMING_ANALYSIS
+			high_resolution_clock::time_point t2 = high_resolution_clock::now();
+			auto duration = duration_cast<microseconds>( t2 - t1 ).count();
+			std::cout << "Left_Leg_Repositioning Duration:  " << duration<< std::endl;
+#endif
+
+			vtkdelaunay.GetTets(vtk_tet_list);
+
+		}
+
+
+	}
+
 
 
 
@@ -2089,10 +2159,16 @@ namespace piper {
 			* Write Delaunnay Input File in .node format for initial and final contour points
 			* all_bones_initial and all_bones_final contains nodes of bone if present
 			*/
+
+			//Process the Node Lists and Compute VTK Based Delaunay
+			ProcessDelaunay(false, &meta_ent.m_hbm_contours, all_bones_initial);
+			ProcessDelaunay(true, &meta_ent.m_hbm_contours, all_bones_final);
+#ifdef TETGEN_CODE
 			contHbm.writeDelaunayInput("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
 			contHbm.writeDelaunayInput("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
 //			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
 //			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
+#endif
 			/// clearing of all vectors
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();

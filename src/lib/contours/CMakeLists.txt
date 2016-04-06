@@ -13,7 +13,6 @@ find_package(VTK REQUIRED)
 include(${VTK_USE_FILE})
 
 set(HEADER_FILES
-
     vector_func.h 
     delaunnay_data_struct.h
     processing_func.h
@@ -30,27 +29,27 @@ set(HEADER_FILES
     Spline.h
     HbmSkeleton.h
     BodyRegion.h
+    VtkDelaunay.h
 )
 
-SET(SOURCE_FILES 
-
-                 vector_func.cpp
-                 delaunnay_data_struct.cpp
-                 delaunnay_func.cpp
-                 main_repositioning.cpp
-                 processing_func.cpp
-                 lsn.cpp
-                 poly34.cpp
-                 ContoursHbmInterface.cpp  
-                 SpaceTransform.cpp
-                 ContoursDeformation.cpp
-                 ParserContourFile.cpp
-                 Joint.cpp
-                 Spline.cpp
-                 HbmSkeleton.cpp
-                 BodyRegion.cpp
+SET(SOURCE_FILES
+    vector_func.cpp
+    delaunnay_data_struct.cpp
+    delaunnay_func.cpp
+    main_repositioning.cpp
+    processing_func.cpp
+    lsn.cpp
+    poly34.cpp
+    ContoursHbmInterface.cpp  
+    SpaceTransform.cpp
+    ContoursDeformation.cpp
+    ParserContourFile.cpp
+    Joint.cpp
+    Spline.cpp
+    HbmSkeleton.cpp
+    BodyRegion.cpp
+    VtkDelaunay.cpp
 )
-
 
 
 

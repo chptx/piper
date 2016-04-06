@@ -1,4 +1,5 @@
 #include "processing_func.h"
+#include "VtkDelaunay.h"
 
 using namespace std;
 using namespace piper::hbm;
@@ -411,6 +412,9 @@ namespace piper {
 
 		}
 
+
+
+
 		/// Write Delaunnay For left Knee Contours
 		void ProcessingFunc::write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, vector<Node> all_bones)
 		{
@@ -420,6 +424,7 @@ namespace piper {
 			pch = strtok(fname, ".");
 			string delaunay_file = string(pch) + ".node";
 			string key_file = string(pch) + ".k";
+            VtkDelaunay vtkdelaunay;
 
 			int num = 0;
 			vector<Node> c_point;
@@ -446,6 +451,8 @@ namespace piper {
 			for (vector<Node>::iterator it = all_bones.begin(); it != all_bones.end(); ++it) {
 				c_point.push_back(*it);
 			}
+
+
 
 			if (c_point.size() != 0)
 			{
