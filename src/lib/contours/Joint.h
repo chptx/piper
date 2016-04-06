@@ -33,8 +33,9 @@ namespace piper {
 
 			std::string j_name;
 			Spline joint_spline;
-			BodyRegion parent_body_region; 
-//			BodyRegion* parent_body_region;
+			BodyRegion* parent_body_region; 
+			BodyRegion* child_body_region;
+			Joint* children;
 //			BodyRegion* child_body_region;
 			/// \todo Define a function to compute the initial Joint Angle 
 			double joint_angle;
