@@ -6,7 +6,6 @@ import QtQuick.Dialogs 1.1
 import QtQuick.Controls.Styles 1.2
 
 import SofaBasics 1.0
-import SofaTools 1.0
 import SofaWidgets 1.0
 
 import piper.iitd 1.0
