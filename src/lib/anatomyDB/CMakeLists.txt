@@ -94,9 +94,15 @@ install(FILES ${ANATOMYDB_FILE} DESTINATION bin)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.anatomyDB python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})
-    if(WIN32)
-        include_directories(${PYTHON_INCLUDE_PATH}/../Lib/site-packages/numpy/core/include)
+
+    find_path(PYTHON_NUMPY_INCLUDE_PATH "numpy/numpyconfig.h" "${PYTHON_INCLUDE_PATH}" "${PYTHON_INCLUDE_PATH}/../Lib/site-packages/numpy/core/include")
+    if (DEFINED PYTHON_NUMPY_INCLUDE_PATH)
+        message(STATUS "Found numpy headers in ${PYTHON_NUMPY_INCLUDE_PATH}")
+        include_directories(${PYTHON_NUMPY_INCLUDE_PATH})
+    else()
+        message(FATAL_ERROR "python numpy includes were not found, set the PYTHON_NUMPY_INCLUDE_PATH variable")
     endif()
+
     include(${SWIG_USE_FILE})
 
     set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
