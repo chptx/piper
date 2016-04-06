@@ -35,7 +35,7 @@ set(DATA_CSV_FILES
     data/entity_mycf_doNotEdit.csv
     data/synonym.csv
     data/landmark.csv
-    data/anatomical_frames.csv
+#    data/frames.csv
     data/joint_extra_info.csv
 )
 

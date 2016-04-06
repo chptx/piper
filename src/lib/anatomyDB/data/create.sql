@@ -89,20 +89,20 @@ INSERT INTO fromBibliography(entity,fromBibliography) SELECT name, bibliography_
 INSERT INTO fromBibliography(entity,fromBibliography) SELECT name, bibliography_01 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_01="";
 DROP TABLE landmark_tmp;
 
--- populate database - anatomicalFrames.csv
---.import anatomical_frames.csv anatomical_frames_tmp
---INSERT INTO entity(name,description) SELECT name,description FROM anatomical_frames_tmp WHERE NOT name="";
---INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT synonym_01="";
---INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM anatomical_frames_tmp WHERE NOT name="" AND NOT subClassOf="";
---INSERT INTO partOf(entity,partOf)  SELECT name,partOf FROM anatomical_frames_tmp WHERE NOT name="" AND NOT partOf="";
---INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_00 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT bibliography_00="";
---INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT bibliography_01="";
---INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_01 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_01="";
---INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_02 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_02="";
---INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_03 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_03="";
---INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_04 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_04="";
---INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_05 FROM anatomical_frames_tmp WHERE NOT name="" AND NOT definedBy_05="";
---DROP TABLE anatomical_frames_tmp;
+-- populate database - frames.csv
+--.import frames.csv frames_tmp
+--INSERT INTO entity(name,description) SELECT name,description FROM frames_tmp WHERE NOT name="";
+--INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM frames_tmp WHERE NOT name="" AND NOT synonym_01="";
+--INSERT INTO subClassOf(entity,subClassOf) SELECT name,'Frame' FROM frames_tmp WHERE NOT name="" AND NOT subClassOf="";
+--INSERT INTO partOf(entity,partOf)  SELECT name,partOf FROM frames_tmp WHERE NOT name="" AND NOT partOf="";
+--INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_00 FROM frames_tmp WHERE NOT name="" AND NOT bibliography_00="";
+--INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_01 FROM frames_tmp WHERE NOT name="" AND NOT bibliography_01="";
+--INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_01 FROM frames_tmp WHERE NOT name="" AND NOT definedBy_01="";
+--INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_02 FROM frames_tmp WHERE NOT name="" AND NOT definedBy_02="";
+--INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_03 FROM frames_tmp WHERE NOT name="" AND NOT definedBy_03="";
+--INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_04 FROM frames_tmp WHERE NOT name="" AND NOT definedBy_04="";
+--INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_05 FROM frames_tmp WHERE NOT name="" AND NOT definedBy_05="";
+--DROP TABLE frames_tmp;
 
 -- populate database - joint_extra_info.csv
 .import joint_extra_info.csv joint_extra_info_tmp
