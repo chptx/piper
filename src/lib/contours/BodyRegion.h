@@ -11,7 +11,6 @@
 #	define CONTOURS_EXPORT
 #endif
 #include "hbm/HumanBodyModel.h"
-//#include "Joint.h"
 namespace piper {
 	namespace contours {
 
@@ -22,6 +21,8 @@ namespace piper {
 		* @author Aditya Chhabra @date 2016 
 		*/
 
+		class Joint;
+
 		class CONTOURS_EXPORT BodyRegion {
 		public:
 
@@ -29,7 +30,7 @@ namespace piper {
 			~BodyRegion();
 
 			std::string b_name;
-//			std::vector<Joint*> joint_children;
+			std::vector<Joint*> joint_children;
 			std::vector<Eigen::Vector3d> control_points;
 			bool flexible;
 			std::string entity_name;

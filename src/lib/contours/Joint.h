@@ -24,6 +24,8 @@ namespace piper {
 		*
 		* @author Aditya Chhabra @date 2016 
 		*/
+		class BodyRegion;
+		class Bone;
 
 		class CONTOURS_EXPORT Joint {
 		public:
@@ -36,7 +38,6 @@ namespace piper {
 			BodyRegion* parent_body_region; 
 			BodyRegion* child_body_region;
 			Joint* children;
-//			BodyRegion* child_body_region;
 			/// \todo Define a function to compute the initial Joint Angle 
 			double joint_angle;
 			std::vector<hbm::Contour*> contour;
@@ -46,9 +47,9 @@ namespace piper {
 			std::array<double, 3> c_min_angle;
 			hbm::EntityJoint* c_entity_joint;
 			std::vector<hbm::Landmark*> flexion_axis;
-//			std::vector<Bone*> associated_parent_bone;
-//			std::vector<Bone*> associated_child_bone;
-//			std::vector<Bone*> associated_bone;
+			std::vector<Bone*> associated_parent_bone;
+			std::vector<Bone*> associated_child_bone;
+			std::vector<Bone*> associated_bone;
 		};
 
 
