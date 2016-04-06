@@ -1738,7 +1738,6 @@ namespace piper {
 			std::vector<point> vec_point;
 			vec_point.clear();
 
-#ifdef TETGEN_CODE
 			/*!< Asking for preprocessing */
 
 			if (del_map == true){
@@ -1750,9 +1749,11 @@ namespace piper {
 
 			}
 
+#ifdef VTK_DELAUNAY
+			vec_point = dmp.ProcessTetMapping(initial_node_list, final_node_list , Left_dev_lower_leg_ini,vtk_tet_list);
 #endif
-			//
-			vec_point = dmp.ProcessTetMapping(initial_node_list, final_node_list , Left_dev_lower_leg_ini,vtk_tet_list);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+
+/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			for (int i = 0; i < vec_point.size(); i++){
 				Node* p = fem.get<Node>(vec_point.at(i).point_id);
@@ -2159,16 +2160,15 @@ namespace piper {
 			* Write Delaunnay Input File in .node format for initial and final contour points
 			* all_bones_initial and all_bones_final contains nodes of bone if present
 			*/
-
+#ifdef VTK_DELAUNAY
 			//Process the Node Lists and Compute VTK Based Delaunay
 			ProcessDelaunay(false, &meta_ent.m_hbm_contours, all_bones_initial);
 			ProcessDelaunay(true, &meta_ent.m_hbm_contours, all_bones_final);
-#ifdef TETGEN_CODE
+#endif
 			contHbm.writeDelaunayInput("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
 			contHbm.writeDelaunayInput("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
 //			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
 //			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
-#endif
 			/// clearing of all vectors
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();
