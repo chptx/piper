@@ -139,6 +139,17 @@ int main(int argc, char *argv[])
     PyRun_SimpleString(pythonInit.toUtf8());
     pDebug() << "Python initialised";
 
+
+//	QString route = QCoreApplication::applicationDirPath();
+	//std::cout << route << std::endl;
+	//engine.rootContext()->setContextProperty("workingDirectory", QUrl::fromLocalFile(app.applicationDirPath()));
+
+	//QQmlApplicationEngine engine;
+
+
+	//std::cout  QGuiApplication::applicationDirPath() << std::endl;
+	
+
     // Sofa ressources configuration
     pDebug() << "Sofa prefix: " << sofa::helper::Utils::getSofaPathPrefix();
 #ifdef WIN32
@@ -211,6 +222,10 @@ int main(int argc, char *argv[])
         sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
 
         QQmlApplicationEngine engine;
+		
+		//Send the application path to QML in variable applicationDirPath
+		engine.rootContext()->setContextProperty("applicationDirPath", QGuiApplication::applicationDirPath());		
+		engine.load(QUrl(QStringLiteral("qrc:/main.qml")));
         engine.addImportPath("qrc:/");
 
         // register modules

@@ -8,6 +8,8 @@ import Qt.labs.settings 1.0
 import piper.Kriging 1.0
 import piper.BodyDimTargetGen 1.0
 
+import QtWebKit.experimental 1.0
+
 import SofaBasics 1.0
 import SofaApplication 1.0
 
@@ -43,6 +45,12 @@ ApplicationWindow {
 //        target: context
 //        onModelChanged: sofaScene.reload()
 //    }
+
+	//Needed to get the application path sent by main.cpp in applicationDirPath
+	//Used to open de user manual
+	Connections {
+		target: applicationDirPath
+	}
 
     Component.onCompleted: {
         SofaApplication.defaultInteractorName= "MoveCamera";
@@ -318,6 +326,18 @@ ApplicationWindow {
         onTriggered: aboutDialog.open()
     }
 
+	//Open the User manual
+	Action {
+        id: openUserManualAction
+        text: qsTr("User Manual")
+		shortcut: "F1"
+		onTriggered:
+		{
+			Qt.openUrlExternally( "file:///"+ applicationDirPath +"/../../userManual/html/index.html"); 
+		}
+    }
+
+
     Action {
         id: showLogPanelAction
         shortcut: "F3"
@@ -552,6 +572,7 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
+			MenuItem { action: openUserManualAction }
         }
     }
 
