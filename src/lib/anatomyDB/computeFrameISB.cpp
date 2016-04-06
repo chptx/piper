@@ -322,7 +322,7 @@ void Femur(Frame& frame, Vector3 const& HJC, Vector3 const& FE_L, Vector3 const&
 //compute Femur JCS for Hip
 void _Femur_Hip(Frame& frame, Vector3 const& HJC, Vector3 const& FE_L, Vector3 const& FE_M, Side side)
 {
-    Femur(frame, HJC, FE_L,FE_M,side);
+    Femur(frame, HJC, FE_L, FE_M, side);
 }
 
 REGISTER_FRAME(Left_femur_hip, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Hip(frame, landmark.get("Head_center_of_left_femur"), landmark.get("Lateral_epicondyle_of_left_femur"), landmark.get("Medial_epicondyle_of_left_femur"), Side::LEFT); });
