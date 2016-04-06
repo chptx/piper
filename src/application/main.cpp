@@ -139,17 +139,6 @@ int main(int argc, char *argv[])
     PyRun_SimpleString(pythonInit.toUtf8());
     pDebug() << "Python initialised";
 
-
-//	QString route = QCoreApplication::applicationDirPath();
-	//std::cout << route << std::endl;
-	//engine.rootContext()->setContextProperty("workingDirectory", QUrl::fromLocalFile(app.applicationDirPath()));
-
-	//QQmlApplicationEngine engine;
-
-
-	//std::cout  QGuiApplication::applicationDirPath() << std::endl;
-	
-
     // Sofa ressources configuration
     pDebug() << "Sofa prefix: " << sofa::helper::Utils::getSofaPathPrefix();
 #ifdef WIN32
