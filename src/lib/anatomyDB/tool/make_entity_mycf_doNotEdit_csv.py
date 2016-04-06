@@ -58,6 +58,9 @@ entityDict["Right_tibia"].partOf="Skeleton_of_right_leg"
 entityDict["Right_fibula"].partOf="Skeleton_of_right_leg"
 entityDict["Right_knee_joints"].name = "Right_knee_joint"
 entityDict["Left_knee_joints"].name = "Left_knee_joint"
+entityDict["Left_calcaneus"].partOf="Skeleton_of_left_foot"
+entityDict["Right_calcaneus"].partOf="Skeleton_of_right_foot"
+
 
 def writeCsvLine(csvWriter, e):
     csvWriter.writerow([e.name,"","",e.subClassOf[0] if len(e.subClassOf) > 0 else "",e.subClassOf[1] if len(e.subClassOf) > 1 else "",e.partOf])

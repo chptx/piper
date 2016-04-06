@@ -1,10 +1,10 @@
 joint,entityPartOfJoint_01,entityPartOfJoint_02,framePartOfJoint_01,frameDescription_01,subClassOfFrame_01,framePartOfJoint_02,frameDescription_02,bibliography_00
-Right_ankle_joint,,,,,,,,
+Right_ankle_joint,Right_tibia,Right_calcaneus,,,,,,
 Right_tibiofemoral_joint,Right_femur,Right_tibia,,,,,,
 Right_patellofemoral_joint,Right_femur,Right_patella,,,,,,
 Right_hip_joint,Right_hip_bone,Right_femur,Pelvis_right_hip,pelvis JCS for right hip,Anatomical_frame,Right_femur_hip,femur JCS for right hip,ISB_JCS
 Right_sacro-iliac_joint,Sacrum,Right_hip_bone,,,,,,
-Left_ankle_joint,,,,,,,,
+Left_ankle_joint,Left_tibia,Left_calcaneus,,,,,,
 Left_tibiofemoral_joint,Left_femur,Left_tibia,,,,,,
 Left_patellofemoral_joint,Left_femur,Left_patella,,,,,,
 Left_hip_joint,Left_hip_bone,Left_femur,Pelvis_left_hip,pelvis JCS for left hip,Anatomical_frame,Left_femur_hip,femur JCS for left hip,ISB_JCS
