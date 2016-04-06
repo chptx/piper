@@ -240,7 +240,6 @@ namespace piper {
 				VId surfaceBoneNodes = hbm->findBoneNodes(true, false, true);
 				VId controlNodesCandidates;
 				hbm->metadata().entity("Skin").getEntityNodesIds(*m_fem, controlNodesCandidates);
-				std::cout << "number of skin nodes: " << controlNodesCandidates.size() << ", number of surface bone nodes: " << surfaceBoneNodes.size();
 				// nuggets
 				std::vector<double> ctrlPtWeight;
 				ctrlPtWeight.resize(control_nodes->GetNumberOfTuples());
@@ -258,17 +257,18 @@ namespace piper {
 				for (int i = 0; i < control_nodes->GetNumberOfTuples(); i++)
 					ctrlPtWeight[i] = -1 * sqrt(vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),
 						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(originalWholeMesh->GetPoint(i)))));
-				// now rewrite nugget values for nodes that belong to bones to 0 and skin nodes the right skin value
+				// now rewrite nugget values for nodes that belong to bones to 0
 				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
 					ctrlPtWeight[*it] = 0;
+                // now rewrite nugget values for nodes that belong to skin to 0 - controlNodesCandidates currently contains only skin nodes
+                for (auto it = controlNodesCandidates.begin(); it != controlNodesCandidates.end(); it++)
+                    ctrlPtWeight[*it] = 0;
 
 				// combine both skin and bones list to make a list of control points candidates
 				controlNodesCandidates.insert(controlNodesCandidates.end(), surfaceBoneNodes.begin(), surfaceBoneNodes.end());
 				std::sort(controlNodesCandidates.begin(), controlNodesCandidates.end());
 				auto it = std::unique(controlNodesCandidates.begin(), controlNodesCandidates.end());
 				controlNodesCandidates.resize(std::distance(controlNodesCandidates.begin(), it));
-				std::cout << ", combined: " << controlNodesCandidates.size() << std::endl;
-
 				
 				vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
 				st->AddInputData(wholeMesh); // set the data on which to perform the selection
