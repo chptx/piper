@@ -1,7 +1,7 @@
 #include "ParserContourFile.h"
 
 #ifndef XMLCheckResult
-#define XMLCheckResult(a_eResult) if (a_eResult != XML_SUCCESS) { printf("Error: %i\n", a_eResult);  }
+#define XMLCheckResult(a_eResult) if (a_eResult != XML_SUCCESS) { printf("Error: %i\n", a_eResult); }
 #endif
 using namespace std;
 using namespace piper::hbm;
@@ -55,6 +55,43 @@ namespace piper {
 			XMLDocument xmlDoc;
 			XMLError eResult = xmlDoc.LoadFile("HBM_skeleton.xml");
 			XMLCheckResult(eResult);
+
+			//extracting data
+			XMLNode * pRoot = xmlDoc.FirstChild();
+			if (pRoot == nullptr) cout << XML_ERROR_FILE_READ_ERROR;
+
+			int child;
+
+			XMLElement * pElement = pRoot->FirstChildElement("BodyRegion");
+			if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+
+			pElement = pRoot->FirstChildElement("name");
+			if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+
+			pElement = pRoot->FirstChildElement("depth");
+			if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+
+			pElement = pRoot->FirstChildElement("children");
+			if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+
+			eResult = pElement->QueryIntText(&child);
+			std::cout << child;
+			XMLCheckResult(eResult);
+
+			std::cout << "1";
+			/*
+				pElement = pRoot->FirstChildElement("Joint");
+				if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+
+				XMLElement * pListElement = pElement->FirstChildElement("name");
+				if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+
+				pListElement = pElement->FirstChildElement("depth");
+				if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+
+				pListElement = pElement->FirstChildElement("children");
+				if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+				*/
 
 
 		}

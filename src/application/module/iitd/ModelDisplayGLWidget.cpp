@@ -3304,6 +3304,7 @@ void ModelDisplayGLWidget::repositioning(){
 		 
 //@		}
 		parser.ReadHbmSkeleton();
+		std::cout << "hey";
 		/*
 		if (m_meta.hasEntity("Pelvic_skeleton")){
 			SId nidcontent;
