@@ -14,7 +14,6 @@
 #include "ModelDisplayGLWidget.h"
 #include "ContourDisplay.h"
 
-
 #define PI 3.1415926535897932384626433832795
 using namespace	piper::hbm;
 using namespace Eigen;
@@ -3086,9 +3085,31 @@ void ModelDisplayGLWidget::repositioning(){
 
 				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
                     pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle ;
+#ifdef TIMING_ANALYSIS
+					high_resolution_clock::time_point t1 = high_resolution_clock::now();
+#endif
 
 					main_repo.Left_Leg_Repositioning(flexion_angle, fem1,  m_meta);
+#ifdef TIMING_ANALYSIS
+					high_resolution_clock::time_point t2 = high_resolution_clock::now();
+					auto duration = duration_cast<microseconds>( t2 - t1 ).count();
+					std::cout << "Left_Leg_Repositioning Duration:  " << duration<< std::endl;
+#endif
+
+
+
+#ifdef TIMING_ANALYSIS
+             t1 = high_resolution_clock::now();
+#endif
+
 					main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,  MAPPING_REPOSITIONING);
+#ifdef TIMING_ANALYSIS
+					t2 = high_resolution_clock::now();
+               duration = duration_cast<microseconds>( t2 - t1 ).count();
+              std::cout << "Delaunay_Left_Leg_Repositioning Duration:  " << duration<< std::endl;
+
+#endif
+
 
 
 //					act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);

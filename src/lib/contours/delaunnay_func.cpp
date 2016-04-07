@@ -90,6 +90,72 @@ namespace piper {
 		}
 
 
+
+
+		void DelaunnayFunc::DebugTets()
+		{
+
+			std::cout << "Inside   " << __FUNCTION__ << std::endl;
+
+			std::cout << "tet_node_list.size()   " << tet_node_list.size() << std::endl;
+			for (int i = 0; i < tet_node_list.size(); i++)
+			{
+				std::cout << tet_node_list[i].point_id << std::endl;
+				std::cout << tet_node_list[i].p_x << " " << tet_node_list[i].p_y << " " << tet_node_list[i].p_z << std::endl;
+			}
+
+			std::cout << "tet_list.size()   " << tet_list.size() << std::endl;
+			for (int i = 0; i < tet_list.size(); i++)
+			{
+				std::cout << tet_list[i].id_label << std::endl;
+				std::cout << tet_list[i].v_label[0] << " " << tet_list[i].v_label[1] << " " << tet_list[i].v_label[2] << std::endl;
+			}
+
+
+		}
+
+
+
+
+		void DelaunnayFunc::readNodes(vector<Node> node_list)
+		{
+
+			int nodeid;
+			//When I checked file the Nodeids were same. Not Sure why this Hash map of nodeids is created.
+			//Since I know the results, I am assigning the iterator value as the node id hash map
+			for (int i = 0; i < node_list.size(); i++)
+			{
+				nodeid = i;
+				point newpoint(nodeid, node_list[i].getCoordX(),node_list[i].getCoordY(),node_list[i].getCoordZ());
+				tet_node_list.push_back(newpoint);
+				hash_tet_node.insert((pair<int, int>(nodeid, i)));
+			}
+
+		}
+
+
+		void DelaunnayFunc::readTets(vector<tet_element> vtk_tet_list, int calc_volume)
+		{
+			int number_of_tets = vtk_tet_list.size();
+			int tet_id;
+			std::vector<int> vertices;
+			for (int i = 0; i < number_of_tets; i++)
+			{
+				tet_id = vtk_tet_list[i].id_label;
+				vertices = vtk_tet_list[i].v_label;
+				tet_element new_tet(tet_id, vertices);
+				vertices.clear();
+				if (calc_volume == 0)
+				{
+					new_tet.volume = tet_volume(new_tet);
+				}
+				tet_list.push_back(new_tet);
+				hash_tet.insert(pair<int, int>(tet_list.at(i).id_label, i));
+			}
+		}
+
+
+
 		void DelaunnayFunc::readTetListFile(string fileName, int calc_volume){
 
 			const int MAXLEN = 512;
@@ -201,6 +267,44 @@ namespace piper {
 			hash_tet_node.clear();
 
 		}
+
+
+		std::vector<point> DelaunnayFunc::ProcessTetMapping(vector<Node> initial_node_list,vector<Node> final_node_list,
+				vector<Node*>& mapping_nodes, std::vector<tet_element> vtk_tet_list)
+		{
+			//Read Initial Nodes
+			readNodes(initial_node_list);
+
+			//Read the tets
+			readTets( vtk_tet_list);
+
+			//Map the Nodes to Tets
+			mappingNodesToTet4(mapping_nodes);
+
+			//Print the Tet Details on console
+			//DebugTets();
+
+			//Clear all the buffers.
+			clear_all();
+
+			//Read Final Nodes
+			readNodes(final_node_list);
+
+			//Compute Volume as well
+			readTets(vtk_tet_list, 1);
+
+			//Picks the previously mapped file o/p of mappingNodesToTet4
+			mappingNodesToTxTets(mapNode2TetOutputFileName);
+
+			//Print the Tet Details on console
+			//DebugTets();
+
+			clear_all();
+			//This is a ridiculous way of returning, just keeping it for Legacy reasons.
+			return vec_pt;
+		}
+
+
 
 
 		std::vector<point> DelaunnayFunc::call_delaunay(string tetGen_file, string final_tet_file, vector<Node*>& mapping_nodes){

@@ -86,7 +86,6 @@ namespace piper {
 			* @return void
 			*/
 			void write_delaunay_input_file_2(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
-
 			void write_delaunay_input_file_1(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node*> all_bones);
 
 			void delaunayTetGen(std::string fileName);
