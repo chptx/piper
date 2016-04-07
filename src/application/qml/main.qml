@@ -318,6 +318,18 @@ ApplicationWindow {
         onTriggered: aboutDialog.open()
     }
 
+	//Open the User manual
+	Action {
+        id: openUserManualAction
+        text: qsTr("User Manual")
+		shortcut: "F1"
+		onTriggered:
+		{
+            Qt.openUrlExternally("file://"+ context.applicationDirPath +"/../share/doc/piper/html/index.html");
+		}
+    }
+
+
     Action {
         id: showLogPanelAction
         shortcut: "F3"
@@ -552,6 +564,7 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
+			MenuItem { action: openUserManualAction }
         }
     }
 
