@@ -453,13 +453,13 @@ namespace piper {
 	VtkDisplay::VtkDisplay() : frameBuffer(nullptr)
 	{
 		st = vtkSmartPointer<vtkSelectionTools>::New();
-		SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::LANDMARKS);
+		SetDisplayMode(DISPLAY_MODE::ENTITIES);
 	}
 
 	VtkDisplay::VtkDisplay(std::string displayNameInQML) : frameBuffer(nullptr)
 	{
 		st = vtkSmartPointer<vtkSelectionTools>::New();
-		SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::LANDMARKS);
+		SetDisplayMode(DISPLAY_MODE::ENTITIES);
 		this->RegisterToQmlContextAs(displayNameInQML);
 	}
 
