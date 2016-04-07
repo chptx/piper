@@ -3303,6 +3303,8 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 //@		}
+		parser.ReadHbmSkeleton();
+		/*
 		if (m_meta.hasEntity("Pelvic_skeleton")){
 			SId nidcontent;
 			nidcontent = c_interface.getEntityNodeids(fem1,m_meta,"Pelvic_skeleton");
@@ -3311,6 +3313,7 @@ void ModelDisplayGLWidget::repositioning(){
 		else{
 			pCritical() << "missing Right_KneeFlesh metadata name" ;
 		}
+		*/
 ///		parser.WriteContourXml();
 		break;
 	}

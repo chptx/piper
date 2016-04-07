@@ -43,6 +43,8 @@ namespace piper {
 
 			void WriteContourXml(hbm::Metadata& c_meta);
 
+			void ReadHbmSkeleton();
+
 
 		};
 	}
