@@ -224,7 +224,6 @@ int main(int argc, char *argv[])
 		}
 		//Set htmlDocFound as a context variable, give it a value and send it to main.qml
 		engine.rootContext()->setContextProperty("htmlDocFound", htmlDocFound);
-		engine.load(QUrl(QStringLiteral("qrc:/main.qml")));
 	    engine.addImportPath("qrc:/");
 
         // register modules

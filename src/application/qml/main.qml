@@ -8,8 +8,6 @@ import Qt.labs.settings 1.0
 import piper.Kriging 1.0
 import piper.BodyDimTargetGen 1.0
 
-import QtWebKit.experimental 1.0
-
 import SofaBasics 1.0
 import SofaApplication 1.0
 
