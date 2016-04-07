@@ -428,4 +428,42 @@ REGISTER_FRAME(Right_tibia_ankle, [](Frame& frame, LandmarkCont const& l){ _Tibi
                 l.get("Tip_medial_malleolus_of_right_tibia"),
                 Side::RIGHT); });
 
+void Calcaneus(Frame& frame, Vector3 const& LC, Vector3 const& MC, Vector3 const& LM, Vector3 const& MM, Side side)
+{
+    Vector3 IM = (LM+MM)*0.5;
+    frame.translation() = IM;
+    // v
+    frame.linear().col(1) = (LC+MC)*0.5-frame.translation(); frame.linear().col(1).normalize();
+    // u
+    frame.linear().col(0) = (MC-IM).cross(LC-IM); frame.linear().col(0).normalize();
+    if (side!=Side::RIGHT)
+        frame.linear().col(0)*=-1.;
+    // w
+    frame.linear().col(2) = frame.linear().col(0).cross(frame.linear().col(1));
+
+    frame.linear().transpose();
 }
+
+void _Calcaneus_Ankle(Frame& frame, Vector3 const& LC, Vector3 const& MC, Vector3 const& LM, Vector3 const& MM, Side side)
+{
+    Calcaneus(frame, LC, MC, LM, MM, side);
+}
+
+REGISTER_FRAME(Left_calcaneus_ankle, [](Frame& frame, LandmarkCont const& l){ _Calcaneus_Ankle(
+                frame,
+                l.get("Lateral_point_lateral_condyle_of_left_tibia"),
+                l.get("Medial_point_medial_condyle_of_left_tibia"),
+                l.get("Tip_lateral_malleolus_of_left_fibula"),
+                l.get("Tip_medial_malleolus_of_left_tibia"),
+                Side::LEFT); });
+REGISTER_FRAME(Right_calcaneus_ankle, [](Frame& frame, LandmarkCont const& l){ _Calcaneus_Ankle(
+                frame,
+                l.get("Lateral_point_lateral_condyle_of_right_tibia"),
+                l.get("Medial_point_medial_condyle_of_right_tibia"),
+                l.get("Tip_lateral_malleolus_of_right_fibula"),
+                l.get("Tip_medial_malleolus_of_right_tibia"),
+                Side::RIGHT); });
+
+
+}
+
