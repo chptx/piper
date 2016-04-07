@@ -46,12 +46,6 @@ ApplicationWindow {
 //        onModelChanged: sofaScene.reload()
 //    }
 
-	//Needed to get the application path sent by main.cpp in applicationDirPath
-	//Used to open de user manual
-	Connections {
-		target: applicationDirPath
-	}
-
     Component.onCompleted: {
         SofaApplication.defaultInteractorName= "MoveCamera";
         context.projectFileChanged.connect(recentProjects.onProjectOpened);
@@ -326,18 +320,6 @@ ApplicationWindow {
         onTriggered: aboutDialog.open()
     }
 
-	//Open the User manual
-	Action {
-        id: openUserManualAction
-        text: qsTr("User Manual")
-		shortcut: "F1"
-		onTriggered:
-		{
-			Qt.openUrlExternally( "file:///"+ applicationDirPath +"/../../userManual/html/index.html"); 
-		}
-    }
-
-
     Action {
         id: showLogPanelAction
         shortcut: "F3"
@@ -348,6 +330,28 @@ ApplicationWindow {
         onTriggered: {
             logMessage.visible = !logMessage.visible;
         }
+    }
+
+	//Open the User manual
+	Action {
+        id: openUserManualAction
+        text: qsTr("User Manual")
+		shortcut: "F1"
+		onTriggered:
+		{
+			//If the file doesn't exist
+			if(htmlDocFound === false){
+				//Print warning in log panel
+				context.logWarning("No documentation found !");
+				//Show log panel if hidden
+				if(!logMessage.visible){
+					 logMessage.visible = true;
+				}	
+			}else{
+				//Open the documentation file
+				Qt.openUrlExternally(context.applicationDirPath+"/../share/doc/piper/html/index.html"); 
+			}   			
+		}
     }
 
     Action {

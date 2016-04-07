@@ -9,7 +9,6 @@
 //#endif
 
 #include <cstdio>
-#include <cstdlib>
 
 #include <QtDebug>
 #include <QString>
@@ -211,11 +210,22 @@ int main(int argc, char *argv[])
         sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
 
         QQmlApplicationEngine engine;
-		
-		//Send the application path to QML in variable applicationDirPath
-		engine.rootContext()->setContextProperty("applicationDirPath", QGuiApplication::applicationDirPath());		
+		bool htmlDocFound;
+		//Get the html user doc file
+		//ifstream ifile(QGuiApplication::applicationDirPath().toStdString() + "/../../userManual/html/index.html");
+		ifstream ifile(QGuiApplication::applicationDirPath().toStdString() +"/../share/doc/piper/html/index.html");
+
+		//If he exists, Set htmlDocFound to true, else set htmlDocFound to false
+		if (ifile){
+			htmlDocFound = true;
+		}
+		else{
+			htmlDocFound = false;
+		}
+		//Set htmlDocFound as a context variable, give it a value and send it to main.qml
+		engine.rootContext()->setContextProperty("htmlDocFound", htmlDocFound);
 		engine.load(QUrl(QStringLiteral("qrc:/main.qml")));
-        engine.addImportPath("qrc:/");
+	    engine.addImportPath("qrc:/");
 
         // register modules
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
