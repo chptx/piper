@@ -187,6 +187,46 @@ REGISTER_FRAME(Right_ulna_humeroulnar, [](Frame& frame, LandmarkCont const& l){_
                 l.get("Medial_epicondyle_of_right_humerus"),
                 Side::RIGHT); });
 
+// compute the ulna JCS for radiocarpal joint (ISB recommendation not clear...)
+void _Radius_RC(Frame &frame, Vector3 const& US, Vector3 const& RS, Vector3 const& EL, Side side)
+{
+    Radius(frame, US, RS, EL, side);
+    frame.translation() = (US+RS)*0.5;
+}
+
+REGISTER_FRAME(Left_radius_radiocarpal, [](Frame& frame, LandmarkCont const& l){_Radius_RC(
+                frame,
+                l.get("Styloid_process_of_left_ulna"),
+                l.get("Styloid_process_of_left_radius"),
+                l.get("Lateral_epicondyle_of_left_humerus"),
+                Side::LEFT); });
+REGISTER_FRAME(Right_radius_radiocarpal, [](Frame& frame, LandmarkCont const& l){_Radius_RC(
+                frame,
+                l.get("Styloid_process_of_right_ulna"),
+                l.get("Styloid_process_of_right_radius"),
+                l.get("Lateral_epicondyle_of_right_humerus"),
+                Side::RIGHT); });
+
+
+// compute the carpal JCS for radiocarpal joint (ISB recommendation not clear...)
+void _Carpal_RC(Frame &frame, Vector3 const& US, Vector3 const& RS, Vector3 const& EL, Side side)
+{
+    _Radius_RC(frame, US, RS, EL, side);
+}
+
+REGISTER_FRAME(Left_carpal_radiocarpal, [](Frame& frame, LandmarkCont const& l){_Carpal_RC(
+                frame,
+                l.get("Styloid_process_of_left_ulna"),
+                l.get("Styloid_process_of_left_radius"),
+                l.get("Lateral_epicondyle_of_left_humerus"),
+                Side::LEFT); });
+REGISTER_FRAME(Right_carpal_radiocarpal, [](Frame& frame, LandmarkCont const& l){_Carpal_RC(
+                frame,
+                l.get("Styloid_process_of_right_ulna"),
+                l.get("Styloid_process_of_right_radius"),
+                l.get("Lateral_epicondyle_of_right_humerus"),
+                Side::RIGHT); });
+
 
 //Lateral_epicondyle_of_left_humerus
 //Medial_epicondyle_of_left_humerus
@@ -407,7 +447,7 @@ void _Tibia_Ankle(Frame& frame, Vector3 const& LC, Vector3 const& MC, Vector3 co
         frame.linear().col(2)*=-1.;
         frame.linear().col(0)*=-1.;
     }
-    // w
+    // v
     frame.linear().col(1) = frame.linear().col(2).cross(frame.linear().col(0));
 
     frame.linear().transpose();
@@ -466,4 +506,8 @@ REGISTER_FRAME(Right_calcaneus_ankle, [](Frame& frame, LandmarkCont const& l){ _
 
 
 }
+
+
+
+
 

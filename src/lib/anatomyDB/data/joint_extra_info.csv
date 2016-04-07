@@ -1,10 +1,10 @@
 joint,entityPartOfJoint_01,entityPartOfJoint_02,framePartOfJoint_01,frameDescription_01,framePartOfJoint_02,frameDescription_02,bibliography_00
-Right_ankle_joint,Right_tibia,Right_calcaneus,,,,,
+Right_ankle_joint,Right_tibia,Right_calcaneus,Right_tibia_ankle,,Right_calcaneus_ankle,,ISB_JCS
 Right_tibiofemoral_joint,Right_femur,Right_tibia,,,,,
 Right_patellofemoral_joint,Right_femur,Right_patella,,,,,
 Right_hip_joint,Right_hip_bone,Right_femur,Pelvis_right_hip,pelvis JCS for right hip,Right_femur_hip,femur JCS for right hip,ISB_JCS
 Right_sacro-iliac_joint,Sacrum,Right_hip_bone,,,,,
-Left_ankle_joint,Left_tibia,Left_calcaneus,,,,,
+Left_ankle_joint,Left_tibia,Left_calcaneus,Left_tibia_ankle,,Left_calcaneus_ankle,,ISB_JCS
 Left_tibiofemoral_joint,Left_femur,Left_tibia,,,,,
 Left_patellofemoral_joint,Left_femur,Left_patella,,,,,
 Left_hip_joint,Left_hip_bone,Left_femur,Pelvis_left_hip,pelvis JCS for left hip,Left_femur_hip,femur JCS for left hip,ISB_JCS
@@ -44,3 +44,5 @@ Left_sternoclavicular_joint,Sternum,Left_clavicle,Sternum_left_sternoclavicular,
 Right_sternoclavicular_joint,Sternum,Right_clavicle,Sternum_right_sternoclavicular,,Right_clavicle_sternoclavicular,,ISB_JCS
 Left_humeroulnar_joint,Left_humerus,Left_ulna,Left_humerus_humeroulnar,,Left_ulna_humeroulnar,,ISB_JCS
 Right_humeroulnar_joint,Right_humerus,Right_ulna,Right_humerus_humeroulnar,,Right_ulna_humeroulnar,,ISB_JCS
+Left_wrist_joint,Left_radius,Skeleton_of_left_hand,Left_radius_radiocarpal,,Left_carpal_radiocarpal,,ISB_JCS
+Right_wrist_joint,Right_radius,Skeleton_of_right_hand,Right_radius_radiocarpal,,Right_carpal_radiocarpal,,ISB_JCS
