@@ -1,15 +1,16 @@
 #include "ParserContourFile.h"
 
 #ifndef XMLCheckResult
-#define XMLCheckResult(a_eResult) if (a_eResult != XML_SUCCESS) { printf("Error: %i\n", a_eResult); return a_eResult;  }
+#define XMLCheckResult(a_eResult) if (a_eResult != XML_SUCCESS) { printf("Error: %i\n", a_eResult);  }
 #endif
-
 using namespace std;
 using namespace piper::hbm;
 using namespace tinyxml2;
 
 namespace piper {
 	namespace contours {
+
+
 
 		ParserContourFile::ParserContourFile() {
 		}
@@ -53,15 +54,9 @@ namespace piper {
 		void ParserContourFile::ReadHbmSkeleton(){
 			XMLDocument xmlDoc;
 			XMLError eResult = xmlDoc.LoadFile("HBM_skeleton.xml");
-//			XMLCheckResult(eResult);
+			XMLCheckResult(eResult);
 
-			XMLNode * pRoot = xmlDoc.FirstChild();
-//			if (pRoot == nullptr) return XML_ERROR_FILE_READ_ERROR;
 
-			XMLElement * pElement = pRoot->FirstChildElement("bodyRegion");
-			string name;
-			int children;
-			eResult = pElement->QueryIntText(&children);
 		}
 
 
