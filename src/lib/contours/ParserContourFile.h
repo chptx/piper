@@ -47,7 +47,7 @@ namespace piper {
 
 			void ReadHbmSkeletonHierarchy();
 
-
+			void parseBodyRegion(tinyxml2::XMLElement * element);
 		};
 	}
 }
