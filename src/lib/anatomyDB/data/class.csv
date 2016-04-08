@@ -4,4 +4,5 @@ Landmark,anatomical landmark
 Joint,
 Articular_capsule, articular capsule
 Anatomical_entity,
+Frame,anatomical frame
 Bibliography,

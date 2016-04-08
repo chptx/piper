@@ -32,3 +32,13 @@ Skeleton_of_right_foot,Right_foot_skeleton
 Skeleton_of_left_foot,Left_foot_skeleton
 Axis,C2
 Atlas,C1
+Left_femur,Femur_L
+Right_femur,Femur_R
+Left_humerus,Humerus_L
+Right_humerus,Humerus_R
+Left_scapula,Scapula_L
+Right_scapula,Scapula_R
+Left_clavicle,Clavicle_L
+Right_clavicle,Clavicle_R
+Skeleton_of_left_forearm,Forearm_L
+Skeleton_of_right_forearm,Forearm_R

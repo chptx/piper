@@ -330,6 +330,28 @@ ApplicationWindow {
         }
     }
 
+	//Open the User manual
+	Action {
+        id: openUserManualAction
+        text: qsTr("User Manual")
+		shortcut: "F1"
+		onTriggered:
+		{
+			//If the file doesn't exist
+			if(htmlDocFound === false){
+				//Print warning in log panel
+				context.logWarning("No documentation found !");
+				//Show log panel if hidden
+				if(!logMessage.visible){
+					 logMessage.visible = true;
+				}	
+			}else{
+				//Open the documentation file
+				Qt.openUrlExternally(context.applicationDirPath+"/../share/doc/piper/html/index.html"); 
+			}   			
+		}
+    }
+
     Action {
         id: renameCurrentModelAction
         text: "Rename current model"
@@ -552,6 +574,7 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
+			MenuItem { action: openUserManualAction }
         }
     }
 
