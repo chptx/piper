@@ -475,7 +475,7 @@ namespace piper {
                 boost::filesystem::path modelFilePath(getFileRessourceParse().getFilename());
                 boost::filesystem::path modelIncPath(file);
                 string tmp;
-                if (modelIncPath.has_parent_path())
+                if (!modelIncPath.has_parent_path() && modelFilePath.has_parent_path())
                     tmp = modelFilePath.parent_path().string() + "/" + file;
                 else
                     tmp = file;
