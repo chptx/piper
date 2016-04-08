@@ -42,4 +42,4 @@ echo "Calling cmake with the following options:"
 echo "$cmake_options" | tr -s '\\' '\n'
 
 cd "$build_dir"
-cmake -G"Unix Makefiles" "$cmake_options" "$src_dir"
+cmake -G"Unix Makefiles" $cmake_options $src_dir
