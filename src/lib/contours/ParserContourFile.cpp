@@ -226,6 +226,15 @@ namespace piper {
 
 		}
 
+		void ParserContourFile::parseJoint(tinyxml2::XMLElement * element){
+			element = element->FirstChildElement("joint");
+			while (element != nullptr){
+				string brname = element->Attribute("name");
+				cout << brname;
+				parseBodyRegion(element);
+			}
+			element = element->NextSiblingElement("joint");
+		}
 
 		void ParserContourFile::parseBodyRegion(tinyxml2::XMLElement * element){
 			element = element->FirstChildElement("bodyRegion");
@@ -236,5 +245,6 @@ namespace piper {
 			}
 			element = element->NextSiblingElement("bodyRegion");
 		}
+
 	}
 }
