@@ -50,7 +50,6 @@ namespace piper {
 		void ParserContourFile::WriteContourXml(hbm::Metadata& c_meta){
 		}
 
-
 		void ParserContourFile::ReadHbmSkeleton(){
 			XMLDocument xmlDoc;
 			XMLError eResult = xmlDoc.LoadFile("SavedData.xml");
@@ -153,6 +152,64 @@ namespace piper {
 
 		}
 
+		void ParserContourFile::ReadHbmSkeletonHierarchy(){
 
+			tinyxml2::XMLDocument model;
+			model.LoadFile("SavedData.xml");
+			if (model.Error()) {
+				std::stringstream str;
+				str << "Failed to load model file: " << "SavedData.xml" << std::endl;
+				if (model.ErrorName())	    str << model.ErrorName() << std::endl;
+				if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+				if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+				throw std::runtime_error(str.str().c_str());
+
+			}
+
+			tinyxml2::XMLElement* element;
+
+			string brname = model.FirstChildElement("hbmSkeleton")->FirstChildElement("bodyRegion")->Attribute("name");
+			cout << brname << endl;
+			
+			element = model.FirstChildElement("hbmSkeleton")->FirstChildElement("bodyRegion")->FirstChildElement("joint");
+			while (element != nullptr) {
+				string jname = model.FirstChildElement("hbmSkeleton")->FirstChildElement("bodyRegion")->FirstChildElement("joint")->Attribute("name");
+				cout << jname << endl;
+				tinyxml2::XMLElement* element1;
+				element1 = element->FirstChildElement("bodyRegion");
+				while (element1 != nullptr){
+					brname = element1->Attribute("name");
+					cout << brname << endl;
+					XMLElement * element2;
+					element2 = element1->FirstChildElement("joint");
+					while (element2 != nullptr){
+						jname = element2->Attribute("name");
+						cout << jname << endl;
+						XMLElement * element3;
+						element3 = element2->FirstChildElement("bodyRegion");
+						while (element3 != nullptr){
+							brname = element3->Attribute("name");
+							cout << brname << endl;
+							element3 = element2->NextSiblingElement("bodyRegion");
+						}
+						element2 = element2->NextSiblingElement("joint");
+					}
+					element1 = element1->NextSiblingElement("bodyRegion");
+				}
+				element = element->NextSiblingElement("joint");
+			}
+
+/*			element = model.FirstChildElement("hbmSkeleton")->FirstChildElement("bodyRegion")->FirstChildElement("joint")->FirstChildElement("bodyRegion");
+			while (element != nullptr) {
+				brname = model.FirstChildElement("hbmSkeleton")->FirstChildElement("bodyRegion")->FirstChildElement("joint")->FirstChildElement("bodyRegion")->Attribute("name");
+				cout << brname << endl;
+				element = element->NextSiblingElement("bodyRegion");
+			}
+			*/
+	
+
+
+
+		}
 	}
 }

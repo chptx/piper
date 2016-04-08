@@ -45,6 +45,8 @@ namespace piper {
 
 			void ReadHbmSkeleton();
 
+			void ReadHbmSkeletonHierarchy();
+
 
 		};
 	}

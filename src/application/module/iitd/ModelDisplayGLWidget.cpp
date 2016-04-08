@@ -3303,7 +3303,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 		 
 //@		}
-		parser.ReadHbmSkeleton();
+		parser.ReadHbmSkeletonHierarchy();
 		std::cout << "hey";
 		/*
 		if (m_meta.hasEntity("Pelvic_skeleton")){
