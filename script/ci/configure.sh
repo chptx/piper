@@ -34,6 +34,7 @@ cmake_options='-DCMAKE_COLOR_MAKEFILE=OFF \
 -DQt5_DIR=/local/usr/Qt/5.5/gcc_64/lib/cmake/Qt5 \
 -DVTK_DIR=/local/usr/vtk/lib/cmake/vtk-6.3 \
 -DMesquite_DIR=/local/usr/trilinos/lib/cmake/Mesquite \
+-DSWIG_EXECUTABLE=/local/usr/swig/bin/swig \
 -DSOFA_ROOT=/local/usr/sofa '
 
 echo "Calling cmake with the following options:"
