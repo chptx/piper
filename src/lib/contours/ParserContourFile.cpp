@@ -53,30 +53,87 @@ namespace piper {
 
 		void ParserContourFile::ReadHbmSkeleton(){
 			XMLDocument xmlDoc;
-			XMLError eResult = xmlDoc.LoadFile("HBM_skeleton.xml");
+			XMLError eResult = xmlDoc.LoadFile("SavedData.xml");
 			XMLCheckResult(eResult);
 
 			//extracting data
 			XMLNode * pRoot = xmlDoc.FirstChild();
 			if (pRoot == nullptr) cout << XML_ERROR_FILE_READ_ERROR;
 
-			int child;
+			XMLElement * pElement = pRoot->FirstChildElement("bodyRegion");
+			if (pElement == nullptr) cout <<  XML_ERROR_PARSING_ELEMENT;
 
-			XMLElement * pElement = pRoot->FirstChildElement("BodyRegion");
+			XMLElement * pElement1 = pElement->FirstChildElement("name");
+			if (pElement1 == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+			string text;
+			text = pElement1->GetText();
+			cout << text;
+
+			pElement1 = pElement->FirstChildElement("children");
+			if (pElement1 == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+			int children;
+			pElement1->QueryIntText(&children);
+			cout << children;
+
+			pElement1 = pElement->FirstChildElement("joint");
+			if (pElement1 == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+
+
+			XMLElement * pElement2 = pElement1->FirstChildElement("name");
+			if (pElement2 == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+			text = pElement2->GetText();
+			cout << text;
+			
+			pElement2 = pElement1->FirstChildElement("children");
+			if (pElement2 == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+			pElement2->QueryIntText(&children);
+			cout << children;
+
+			XMLElement * pElement3 = pElement2->FirstChildElement("bodyRegion");
+			if (pElement3 == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+
+/*			XMLElement * pElement4 = pElement3->FirstChildElement("name");
+			if (pElement4 == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+			text = pElement4->GetText();
+			cout << text;
+*/
+			pElement->FirstChildElement("joint")->FirstChildElement("bodyRegion")->FirstChildElement("name");
+//			if (pElement4 == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+//			pElement4->QueryIntText(&children);
+//			cout << children;
+			cout << "finish";
+
+			/*
+			pElement4 = pElement3->FirstChildElement("joint");
+			if (pElement4 == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+
+
+			XMLElement * pElement5 = pElement4->FirstChildElement("name");
+			if (pElement5 == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+			text = pElement5->GetText();
+			cout << text;
+
+			pElement5 = pElement4->FirstChildElement("children");
+			if (pElement5 == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
+			pElement5->QueryIntText(&children);
+			cout << children;
+
+			*/
+
+
+/*			pElement = pRoot->FirstChildElement("name");
 			if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
-
-			pElement = pRoot->FirstChildElement("name");
-			if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
-
+//			text = pElement->GetText();
+			
 			pElement = pRoot->FirstChildElement("depth");
 			if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
 
 			pElement = pRoot->FirstChildElement("children");
 			if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
-
-			eResult = pElement->QueryIntText(&child);
-			std::cout << child;
-			XMLCheckResult(eResult);
+			*/
+//			eResult = pElement->QueryIntText(&child);
+//			std::cout << child;
+//			XMLCheckResult(eResult);
 
 			std::cout << "1";
 			/*
