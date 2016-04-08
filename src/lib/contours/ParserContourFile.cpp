@@ -190,6 +190,20 @@ namespace piper {
 						while (element3 != nullptr){
 							brname = element3->Attribute("name");
 							cout << brname << endl;
+							XMLElement * element4;
+							element4 = element3->FirstChildElement("joint");
+							while (element4 != nullptr){
+								jname = element4->Attribute("name");
+								cout << jname << endl;
+								XMLElement * element5;
+								element5 = element4->FirstChildElement("bodyRegion");
+								while (element5 != nullptr){
+									brname = element5->Attribute("name");
+									cout << brname << endl;
+									element5 = element4->NextSiblingElement("bodyregion");
+								}
+								element4 = element3->NextSiblingElement("joint");
+							}
 							element3 = element2->NextSiblingElement("bodyRegion");
 						}
 						element2 = element2->NextSiblingElement("joint");
