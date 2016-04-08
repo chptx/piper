@@ -15,7 +15,7 @@ class Environment_test : public ::testing::Test {
 protected:
 
 	virtual void SetUp() {
-        env.addModel("Env_test", "data/env.dyn", "../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", piper::units::Length::cm);
+        env.addModel("Env_test", "env.dyn", "../formatrules/Formatrules_LSDyna_Fixed.pfr", piper::units::Length::cm);
 	}
 	EnvironmentModels env;
 
@@ -38,14 +38,14 @@ TEST_F(Environment_test, addModel) {
 
 TEST_F(Environment_test, read) {
 	env.clear();
-    env.readandImport("data/project_withEnv.ppj", piper::units::Length::mm);
+    env.readandImport("project_withEnv.ppj", piper::units::Length::mm);
 	check();
 	env.clear();
 }
 
 TEST_F(Environment_test, write) {
 	env.clear();
-    env.readandImport("data/project_withEnv.ppj", piper::units::Length::mm);
+    env.readandImport("project_withEnv.ppj", piper::units::Length::mm);
 	// write current model to tmp
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
 	tmp /= "piper_hbm_test_EnvModel.ppj";

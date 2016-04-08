@@ -21,9 +21,9 @@ protected:
 	virtual void SetUp() {
 
 		if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0) {
-			modelfile="data/model_01.dyn";
-			rulefile = "../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr";
-			modeldescrfile = "data/model_01_description_LSDyna.pmr";
+			modelfile="model_01.dyn";
+			rulefile = "../formatrules/Formatrules_LSDyna_Fixed.pfr";
+			modeldescrfile = "model_01_description_LSDyna.pmr";
 			//Node
 			kwnode = "*NODE";
 			nbnode=36;
@@ -47,9 +47,9 @@ protected:
 			kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) {
-			modelfile="data/model_01_separator.dyn";
-			rulefile = "../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr";
-			modeldescrfile = "data/model_01_description_LSDyna.pmr";
+			modelfile="model_01_separator.dyn";
+			rulefile = "../formatrules/Formatrules_LSDyna_Separator.pfr";
+			modeldescrfile = "model_01_description_LSDyna.pmr";
 			//Node
 			kwnode = "*NODE";
 			nbnode=36;
@@ -73,9 +73,9 @@ protected:
 			kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
-			modelfile="data/model_01.pc";
-			rulefile = "../../../../share/formatrules/Formatrules_PamCrash.pfr";
-			modeldescrfile = "data/model_01_description_PamCrash.pmr";
+			modelfile="model_01.pc";
+			rulefile = "../formatrules/Formatrules_PamCrash.pfr";
+			modeldescrfile = "model_01_description_PamCrash.pmr";
 			//Node
 			kwnode = "NODE";
 			nbnode=35;
@@ -384,7 +384,7 @@ INSTANTIATE_TEST_CASE_P(InstantiationName,
 
 TEST(FEModel_test, modelHistory) {
     FEModel model;
-    model.readModel("data/model_01.vtu");
+    model.readModel("model_01.vtu");
     Nodes const& firstnodes = model.getNodes();
     model.addNewHistory("test_1");
     model.addNewHistory("test_2");
@@ -417,7 +417,7 @@ TEST(FEModel_test, modelHistory) {
 
 TEST(FEModel_test, modelHistory_unicity) {
     FEModel model;
-    model.readModel("data/model_01.vtu");
+    model.readModel("model_01.vtu");
     model.addNewHistory("test_10");
     model.addNewHistory("test_1b");
     model.addNewHistory("test");
@@ -432,10 +432,10 @@ TEST(FEModel_test, modelHistory_unicity) {
 TEST(FEModel_test, doubleRead)
 {
 	FEModel model;
-	model.readModel("data/model_01.vtu");
+	model.readModel("model_01.vtu");
 	EXPECT_EQ(36, model.getNbNode());
 	model.clear();
-	model.readModel("data/model_01.vtu");
+	model.readModel("model_01.vtu");
 	EXPECT_EQ(36, model.getNbNode());
     model.clear();
 }
@@ -443,7 +443,7 @@ TEST(FEModel_test, doubleRead)
 TEST(FEModel_test, readWritePreserveModelIntegrity)
 {
 	piper::hbm::FEModel modelRead;
-	std::string modelReadPath = "data/model_01b.vtu";
+	std::string modelReadPath = "model_01b.vtu";
 
 	modelRead.readModel(modelReadPath);
 	EXPECT_EQ(21,modelRead.getNbNode());
@@ -507,8 +507,8 @@ TEST(FEModel_test, defaultvalue)
 {
     FEModel femodel;
     parser::ParserModelFile* p;
-    p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
-    femodel.parse(p, "data/model_01_separator.dyn");
+    p = new parser::ParserModelFile("../formatrules/Formatrules_LSDyna_Separator.pfr", "model_01_description_LSDyna.pmr");
+    femodel.parse(p, "model_01_separator.dyn");
     Id id;
     FEModelParameter* pp = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
     std::vector<double> cur = pp->get("Thickness");
@@ -517,9 +517,9 @@ TEST(FEModel_test, defaultvalue)
 
     //export et reimport to check
     boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
-    femodel.update(p, "data/model_01_separator.dyn", updatefiles.string());
+    femodel.update(p, "model_01_separator.dyn", updatefiles.string());
     femodel.clear();
-    p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
+    p = new parser::ParserModelFile("../formatrules/Formatrules_LSDyna_Separator.pfr", "model_01_description_LSDyna.pmr");
     femodel.parse(p, updatefiles.string()+"/model_01_separator.dyn");
     FEModelParameter* curr = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
     std::vector<double> cur2 = curr->get("Thickness");
@@ -530,8 +530,8 @@ TEST(FEModel_test, defaultvalue)
 TEST(FEModel_test, parse_nodeonly) {
     FEModel femodel;
     parser::ParserModelFile* p;
-    p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
-    femodel.parse(p, "data/model_01_separator.dyn", PARSER_OPTION::NODES_ONLY);
+    p = new parser::ParserModelFile("../formatrules/Formatrules_LSDyna_Separator.pfr", "model_01_description_LSDyna.pmr");
+    femodel.parse(p, "model_01_separator.dyn", PARSER_OPTION::NODES_ONLY);
     EXPECT_EQ(33, femodel.getNbNode());
     EXPECT_EQ(0, femodel.getNbElement1D());
     EXPECT_EQ(0, femodel.getNbElement2D());
@@ -550,8 +550,8 @@ TEST(FEModel_test, parse_meshonly) {
     FEModel femodel;
     parser::ParserModelFile* p;
     femodel.clear();
-    p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
-    femodel.parse(p, "data/model_01_separator.dyn", PARSER_OPTION::MESH_ONLY);
+    p = new parser::ParserModelFile("../formatrules/Formatrules_LSDyna_Separator.pfr", "model_01_description_LSDyna.pmr");
+    femodel.parse(p, "model_01_separator.dyn", PARSER_OPTION::MESH_ONLY);
     EXPECT_EQ(33, femodel.getNbNode());
     EXPECT_EQ(3, femodel.getNbElement1D());
     EXPECT_EQ(4, femodel.getNbElement2D());

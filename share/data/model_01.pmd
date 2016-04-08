@@ -4,7 +4,7 @@
     <source>model_01.dyn</source>
     <mesh>model_01.vtu</mesh>
     <model_rules>model_01_description_LSDyna.pmr</model_rules>
-    <format_rules format="LSDyna">../../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
+    <format_rules format="LSDyna">../formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
     <units length="cm" />
 	<model_name>test_model</model_name>
     <entity>

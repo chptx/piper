@@ -161,6 +161,7 @@ include_directories(extlibs)
 include_directories(extlibs/gtest/include)
 enable_testing()
 set(GTEST_OUTPUT "xml:${CMAKE_BINARY_DIR}/test-reports/")
+set(PIPER_DATA_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../share/data/")
 
 
 # piper libraries
@@ -254,4 +255,4 @@ if(DOXYGEN_FOUND)
     )
 else()
     message(WARNING "Doxygen not found, documentation generation is not available")
-endif()
+endif() 
