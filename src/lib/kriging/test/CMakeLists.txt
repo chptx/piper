@@ -18,10 +18,10 @@ target_link_libraries(test_kriging ${Boost_LIBRARIES} hbm KrigingDeformation gte
 
 if(MSVC_IDE)
 foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-    add_test(NAME test_kriging_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_kriging CONFIGURATIONS ${CONFIGURATION})
+    add_test(NAME test_kriging_${CONFIGURATION} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_kriging CONFIGURATIONS ${CONFIGURATION})
 endforeach()
 else()
-    add_test(NAME test_kriging WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_kriging --gtest_output=${GTEST_OUTPUT})
+    add_test(NAME test_kriging WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_kriging --gtest_output=${GTEST_OUTPUT})
 endif()
 
 find_package(VTK 6.2 REQUIRED)
@@ -38,7 +38,7 @@ IF(MSVC_IDE)
 		PYTHONPATH=${PYTHON_DIR}
 		PYTHONHOME=${PYTHON_DIR}
 		PYTHONUSERBASE=${PYTHON_DIR}")
-	SET(USERFILE_WORKINGDIR "${CMAKE_CURRENT_SOURCE_DIR}")
+	SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
     # Configure the template file
     SET(USER_FILE test_kriging.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
