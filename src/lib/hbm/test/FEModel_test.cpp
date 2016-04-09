@@ -443,7 +443,7 @@ TEST(FEModel_test, doubleRead)
 TEST(FEModel_test, readWritePreserveModelIntegrity)
 {
 	piper::hbm::FEModel modelRead;
-	std::string modelReadPath = "model_01b.vtu";
+	std::string modelReadPath = "model_readWritePreserveModelIntegrity.vtu";
 
 	modelRead.readModel(modelReadPath);
 	EXPECT_EQ(21,modelRead.getNbNode());
@@ -453,7 +453,7 @@ TEST(FEModel_test, readWritePreserveModelIntegrity)
 
 	piper::hbm::FEModel modelWrote;
 	boost::filesystem::path modelWrotePath = boost::filesystem::temp_directory_path();
-	modelWrotePath /= "model_01b_check.vtu";
+	modelWrotePath /= "model_readWritePreserveModelIntegrity_check.vtu";
 
 	modelRead.writeModel(modelWrotePath.string()); 
 
