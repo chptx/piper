@@ -11,9 +11,10 @@ using namespace piper::hbm;
 std::unique_ptr<HumanBodyModel> hbm_ptr;
 
 TEST(Kriging_test, testMove3DPointsToFEModel){
-    std::string modelFile = "Kriging_model_01.pmd";
+    std::string modelFile = "model_01.pmd";
     HumanBodyModel hbmCOPY(modelFile);
-    Id initialnbnode = *hbmCOPY.fem().getNodes().listId().rbegin();
+	int initialnbnode = hbmCOPY.fem().getNbNode();
+	int lastid = Node::getLastId();
     int nbnodeSrc = hbmCOPY.metadata().interactionControlPoints().at(0).getControlPt3dCont().size();
     int nbnodeTarget = hbmCOPY.metadata().interactionControlPoints().at(1).getControlPt3dCont().size();
 
@@ -23,12 +24,12 @@ TEST(Kriging_test, testMove3DPointsToFEModel){
     EXPECT_EQ(nbnodeTarget, hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().size());
     EXPECT_EQ(hbmCOPY.fem().getNbNode(), initialnbnode + nbnodeSrc + nbnodeTarget);
 
-    EXPECT_EQ(initialnbnode + 1, *hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().begin());
-    EXPECT_EQ(initialnbnode +  nbnodeSrc,
+	EXPECT_EQ(lastid + 1, *hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().begin());
+	EXPECT_EQ(lastid + nbnodeSrc,
         *hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().rbegin());
 
-    EXPECT_EQ(initialnbnode + 1 + nbnodeSrc, *hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().begin());
-    EXPECT_EQ(initialnbnode +  nbnodeSrc + nbnodeTarget,
+	EXPECT_EQ(lastid + 1 + nbnodeSrc, *hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().begin());
+	EXPECT_EQ(lastid + nbnodeSrc + nbnodeTarget,
         *hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().rbegin());
 
 
