@@ -6,10 +6,12 @@
 using namespace std;
 using namespace piper::hbm;
 using namespace tinyxml2;
+#include "HbmSkeleton.h"
 
 namespace piper {
 	namespace contours {
 
+		HbmSkeleton * head;
 
 
 		ParserContourFile::ParserContourFile() {
@@ -249,6 +251,7 @@ namespace piper {
 		}
 
 		void ParserContourFile::parseTree(){
+			head = NULL;
 			tinyxml2::XMLDocument model;
 			model.LoadFile("hbmSkeleton1.xml");
 			if (model.Error()) {

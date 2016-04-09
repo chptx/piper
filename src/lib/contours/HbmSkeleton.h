@@ -13,6 +13,7 @@
 #include "hbm/HumanBodyModel.h"
 #include "Joint.h"
 #include "BodyRegion.h"
+#include"Joint.h"
 namespace piper {
 	namespace contours {
 
@@ -49,9 +50,14 @@ namespace piper {
 
 			HbmSkeleton();
 			~HbmSkeleton();
-			Joint neck, head, shoulder_l, elbow_l, wrist_l, shoulder_r, elbow_r, wrist_r, hip_l, knee_l, ankle_l, hip_r, knee_r, ankle_r;
-			BodyRegion pelvis, torso, foot_l, foot_r, ankle_to_calf_l, ankle_to_calf_r, thigh_l, thigh_r, spine, edgeneck, edgehead, upperarm_l, lowerarm_l, forehand_l, upeerarm_r, lowerarm_r, forehand_r;
 
+			bool datastruc;
+			int noOfChildren;
+			Joint* jT;
+			Joint * head;
+			std::vector<Joint*> children;
+
+			void insert(string jointname);
 
 		};
 

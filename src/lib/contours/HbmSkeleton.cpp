@@ -12,7 +12,12 @@ namespace piper {
 		{
 		}
 
-
+		void HbmSkeleton::insertskeleton(string jointname){
+			Joint* temp;
+			temp->j_name = jointname;
+			if (head != NULL) temp->children = head;
+			head = temp;
+		}
 
 
 
