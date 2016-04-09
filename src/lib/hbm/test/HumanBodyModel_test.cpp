@@ -26,12 +26,12 @@ TEST(HumanBodyModel_test, doubleread) {
 	hbm.read("model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(3, hbm.metadata().landmarks().size());
+	EXPECT_EQ(4, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 	hbm.read("model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(3, hbm.metadata().landmarks().size());
+	EXPECT_EQ(4, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 }
 
@@ -136,7 +136,7 @@ TEST(HumanBodyModel_test, write) {
 	HumanBodyModel hbm02(tmp.string());
 	EXPECT_EQ(36, hbm02.fem().getNbNode());
 	EXPECT_EQ(4, hbm02.metadata().entities().size());
-	EXPECT_EQ(3, hbm02.metadata().landmarks().size());
+	EXPECT_EQ(4, hbm02.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm02.metadata().joints().size());
 }
 

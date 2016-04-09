@@ -59,23 +59,23 @@ protected:
         p = std::find(Entity_4_Auto.get_groupElement2D().begin(), Entity_4_Auto.get_groupElement2D().end(), 2);
         EXPECT_NE(Entity_4_Auto.get_groupElement2D().end(), p);
         EXPECT_EQ(1, Entity_4_Auto.get_groupElement3D().size());
-        p = std::find(Entity_4_Auto.get_groupElement3D().begin(), Entity_4_Auto.get_groupElement3D().end(), 1);
+        p = std::find(Entity_4_Auto.get_groupElement3D().begin(), Entity_4_Auto.get_groupElement3D().end(), 0);
         EXPECT_NE(Entity_4_Auto.get_groupElement3D().end(), p);
         EXPECT_TRUE(Entity_4_Auto.get_groupGroup().empty());
 	}
 
 	void checkLandmark() {
-		EXPECT_EQ(3, metadata.landmarks().size());
-		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_1"));
-        EXPECT_EQ(metadata.landmark("Landmark_1").type(),Landmark::Type::POINT);
-        EXPECT_EQ(1,metadata.landmark("Landmark_1").node.size());
-        auto p = std::find(metadata.landmark("Landmark_1").node.begin(), metadata.landmark("Landmark_1").node.end(), 10);
-        EXPECT_NE(metadata.landmark("Landmark_1").node.end(), p);
+		EXPECT_EQ(4, metadata.landmarks().size());
+		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("LandMark_1_point"));
+        EXPECT_EQ(metadata.landmark("LandMark_1_point").type(),Landmark::Type::POINT);
+		EXPECT_EQ(1, metadata.landmark("LandMark_1_point").get_groupNode().size());
+		auto p = std::find(metadata.landmark("LandMark_1_point").get_groupNode().begin(), metadata.landmark("LandMark_1_point").get_groupNode().end(), 6);
+		EXPECT_NE(metadata.landmark("LandMark_1_point").get_groupNode().end(), p);
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_2"));
         EXPECT_EQ(metadata.landmark("Landmark_2").type(),Landmark::Type::SPHERE);
         EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_3"));
         EXPECT_EQ(metadata.landmark("Landmark_3").type(), Landmark::Type::IITD_WORKAROUND_GOUPNODE);
-        EXPECT_TRUE(metadata.landmark("Landmark_3").node.size()==3);
+		EXPECT_TRUE(metadata.landmark("Landmark_3").get_groupNode().size() == 1);
 	}
 
 	void checkJoint() {
@@ -83,14 +83,14 @@ protected:
 		EXPECT_NE(metadata.joints().end(), metadata.joints().find("Joint_1"));
 		EXPECT_EQ("Entity_1", metadata.joint("Joint_1").getEntity1());
 		EXPECT_EQ("Entity_2", metadata.joint("Joint_1").getEntity2());
-		EXPECT_EQ(1, metadata.joint("Joint_1").getEntity1FrameId());
-		EXPECT_EQ(1, metadata.joint("Joint_1").getEntity2FrameId());
+		EXPECT_EQ(2, metadata.joint("Joint_1").getEntity1FrameId());
+		EXPECT_EQ(2, metadata.joint("Joint_1").getEntity2FrameId());
         EXPECT_EQ(EntityJoint::ConstrainedDofType::HARD, metadata.joint("Joint_1").getConstrainedDofType());
 		EXPECT_NE(metadata.joints().end(), metadata.joints().find("Joint_2"));
 		EXPECT_EQ("Entity_1", metadata.joint("Joint_2").getEntity1());
 		EXPECT_EQ("Entity_5_Auto", metadata.joint("Joint_2").getEntity2());
-		EXPECT_EQ(0, metadata.joint("Joint_2").getEntity1FrameId());
-		EXPECT_EQ(0, metadata.joint("Joint_2").getEntity2FrameId());
+		EXPECT_EQ(1, metadata.joint("Joint_2").getEntity1FrameId());
+		EXPECT_EQ(1, metadata.joint("Joint_2").getEntity2FrameId());
         EXPECT_EQ(EntityJoint::ConstrainedDofType::HARD, metadata.joint("Joint_2").getConstrainedDofType());
 		EXPECT_NE(metadata.joints().end(), metadata.joints().find("Joint_3_generalized_spring"));
 		EXPECT_EQ("Entity_1", metadata.joint("Joint_3_generalized_spring").getEntity1());
@@ -106,17 +106,17 @@ protected:
 		EXPECT_EQ("SLIDING", EntityContactType_str[(unsigned int) metadata.contact( "contact_1").type()]);
 		EXPECT_EQ("Entity_1", metadata.contact( "contact_1").entity1());
 		EXPECT_EQ("Entity_2", metadata.contact( "contact_1").entity2());
-		EXPECT_EQ(10, metadata.contact( "contact_1").group1());
-		EXPECT_EQ(13, metadata.contact( "contact_1").group2());
-		EXPECT_FALSE( metadata.contact( "contact_1").keepThickness());
-        EXPECT_FLOAT_EQ(0.5, metadata.contact( "contact_1").thickness());
+		EXPECT_EQ(6, metadata.contact( "contact_1").group1());
+		EXPECT_EQ(14, metadata.contact( "contact_1").group2());
+		EXPECT_TRUE( metadata.contact( "contact_1").keepThickness());
 		EXPECT_TRUE( metadata.hasContact( "contact_2"));
 		EXPECT_EQ("SLIDING", EntityContactType_str[(unsigned int) metadata.contact( "contact_2").type()]);
 		EXPECT_EQ("Entity_1", metadata.contact( "contact_2").entity1());
 		EXPECT_EQ("Entity_4_Auto", metadata.contact( "contact_2").entity2());
-		EXPECT_EQ(10, metadata.contact( "contact_2").group1());
-		EXPECT_EQ(11, metadata.contact( "contact_2").group2());
-		EXPECT_TRUE( metadata.contact( "contact_2").keepThickness());
+		EXPECT_EQ(6, metadata.contact( "contact_2").group1());
+		EXPECT_EQ(7, metadata.contact( "contact_2").group2());
+		EXPECT_FALSE( metadata.contact( "contact_2").keepThickness());
+		EXPECT_FLOAT_EQ(0.5, metadata.contact("contact_2").thickness());
 	}
 
 	void checkHbmParameters() {
@@ -126,33 +126,33 @@ protected:
 		EXPECT_EQ("density", metadata.hbmParameter("density_1").source());
 		EXPECT_EQ(1.0, metadata.hbmParameter("density_1").scaleFactor());
 		VId vcheck;
-		vcheck.push_back(5);
+		vcheck.push_back(2);
 		EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("density_1").FEparameters));
 		
 		EXPECT_TRUE(metadata.hasHbmParameter("density_2"));
 		EXPECT_EQ("density", metadata.hbmParameter("density_2").source());
         EXPECT_FLOAT_EQ(1.0, metadata.hbmParameter("density_2").scaleFactor());
 		vcheck.clear();
-		vcheck.push_back(4);
-		vcheck.push_back(6);
+		vcheck.push_back(0);
+		vcheck.push_back(3);
 		EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("density_2").FEparameters));
 		
 		EXPECT_TRUE(metadata.hasHbmParameter("youngmodulus_1"));
 		EXPECT_EQ("youngmodulus", metadata.hbmParameter("youngmodulus_1").source());
 		EXPECT_EQ(1.0, metadata.hbmParameter("youngmodulus_1").scaleFactor());
 		vcheck.clear();
-		vcheck.push_back(5);
-		vcheck.push_back(6);
+		vcheck.push_back(2);
+		vcheck.push_back(3);
 		EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("youngmodulus_1").FEparameters));
 		
 		EXPECT_TRUE(metadata.hasHbmParameter("thickness_1"));
 		EXPECT_EQ("thickness", metadata.hbmParameter("thickness_1").source());
         EXPECT_FLOAT_EQ(1.0, metadata.hbmParameter("thickness_1").scaleFactor());
 		vcheck.clear();
-		vcheck.push_back(0);
-		vcheck.push_back(1);
-		vcheck.push_back(2);
-		vcheck.push_back(3);
+		vcheck.push_back(4);
+		vcheck.push_back(5);
+		vcheck.push_back(6);
+		vcheck.push_back(7);
 		EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("thickness_1").FEparameters));
 
 	}
