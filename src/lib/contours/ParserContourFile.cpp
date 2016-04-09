@@ -250,10 +250,10 @@ namespace piper {
 
 		void ParserContourFile::parseTree(){
 			tinyxml2::XMLDocument model;
-			model.LoadFile("SavedData.xml");
+			model.LoadFile("hbmSkeleton1.xml");
 			if (model.Error()) {
 				std::stringstream str;
-				str << "Failed to load model file: " << "SavedData.xml" << std::endl;
+				str << "Failed to load model file: " << "hbmSkeleton1.xml" << std::endl;
 				if (model.ErrorName())	    str << model.ErrorName() << std::endl;
 				if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
 				if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
@@ -263,9 +263,20 @@ namespace piper {
 
 			tinyxml2::XMLElement* element;
 			element = model.FirstChildElement("hbmSkeleton");
-			string name = element->FirstChildElement("bodyRegion")->Attribute("name");
-			cout << name << endl;
-			parseBodyRegion(element);
+			element = element->FirstChildElement("bodyRegion");
+			while (element != nullptr){
+				string brname = element->Attribute("name");
+				cout << brname << endl;
+				element = element->NextSiblingElement("bodyRegion");
+			}
+
+			element = model.FirstChildElement("hbmSkeleton")->FirstChildElement("joint");
+			while (element != nullptr){
+				string jname = element->Attribute("name");
+				cout << jname << endl;
+				element = element->NextSiblingElement("joint");
+			}
+			
 		}
 
 	}
