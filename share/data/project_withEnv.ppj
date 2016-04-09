@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE piper SYSTEM "piper.dtd">
-<piper version="0.5">
-    <EnvironmentModel name="Env_test">
-        <format_rules>../formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
-        <file>env.dyn</file>
-        <units length="cm"/>
-    </EnvironmentModel>
-</piper>
