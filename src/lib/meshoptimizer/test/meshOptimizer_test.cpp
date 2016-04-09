@@ -17,35 +17,10 @@ protected:
     virtual void SetUp()
     {
         hbm::Node(); //to force offset id
-        hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/description_empty_model.pmr", "data/data_test_optim.dyn", piper::units::Length::mm);
-        //hbm.fem().writeModel("data/data_test_optim.vtu");
-        //myOptimizer.setMesh(hbm.fem());
-        //hbm.fem().setMeshDef_INDEX();
-        //myOptimizer.setMesh(femodel);
+        hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "description_empty_model.pmr", "meshoptimizer_optim.dyn", piper::units::Length::mm);
 
-        //femodel.readModel("data/data_test_optim.vtu");
         femodel = hbm.fem();
-        //femodel.setMeshDef_INDEX();
         myOptimizer.setMesh(femodel);
-        //femodel.setMeshDef_NID();
-
-        //if (strncmp(TestWithParam<const char*>::GetParam(), "VTK", 3) == 0) {
-        //    femodel.setMeshDef_INDEX();
-        //    // compute quality of initiale mesh
-        //    myQuality.setMesh(femodel);
-        //    myQuality.computeQuality();
-        //    hbm::VId vid = femodel.getElements3D().listId();
-        //    double valuecur;
-        //    for (size_t i = 0; i < vid.size(); i++) {
-        //        myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], valuecur);
-        //        myJacobian3D.push_back(valuecur);
-        //        myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SIZE_SHAPE, vid[i], valuecur);
-        //        myShapeMetrics3D.push_back(valuecur);
-        //    }
-        //}
-        //else if (strncmp(TestWithParam<const char*>::GetParam(), "MES", 3) == 0) {
-        //    int a = 1;
-        //}
 
     }
 
