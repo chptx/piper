@@ -47,9 +47,13 @@ namespace piper {
 
 			void ReadHbmSkeletonHierarchy();
 
-			void parseBodyRegion(tinyxml2::XMLElement * element);
+			void parseBodyRegion(tinyxml2::XMLElement * element_addr);
 
-			void parseJoint(tinyxml2::XMLElement * element);
+			void parseJoint(tinyxml2::XMLElement * element_addr);
+
+			void parseTree();
+
+			void abc();
 		};
 	}
 }

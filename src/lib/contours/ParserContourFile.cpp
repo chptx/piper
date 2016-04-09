@@ -226,24 +226,46 @@ namespace piper {
 
 		}
 
-		void ParserContourFile::parseJoint(tinyxml2::XMLElement * element){
-			element = element->FirstChildElement("joint");
-			while (element != nullptr){
-				string brname = element->Attribute("name");
-				cout << brname;
-				parseBodyRegion(element);
-			}
-			element = element->NextSiblingElement("joint");
+		void ParserContourFile::abc(){
+			std::cout << "hey";
 		}
 
-		void ParserContourFile::parseBodyRegion(tinyxml2::XMLElement * element){
-			element = element->FirstChildElement("bodyRegion");
- 			while (element != nullptr){
-				string brname = element->Attribute("name");
-				cout << brname;
-				parseJoint(element);
+		void ParserContourFile::parseJoint(tinyxml2::XMLElement* element){
+			element = element->FirstChildElement("joint");
+			while (element != nullptr){
+				string jname = element->Attribute("name");
+				cout << jname << endl;
+				element = element->NextSiblingElement("joint");
 			}
-			element = element->NextSiblingElement("bodyRegion");
+		}
+
+		void ParserContourFile::parseBodyRegion(tinyxml2::XMLElement* element){
+			element = element->FirstChildElement("bodyRegion");
+			while (element != nullptr){
+				string brname = element->Attribute("name");
+				cout << brname << endl;
+				element = element->NextSiblingElement("bodyRegion");
+			}
+		}
+
+		void ParserContourFile::parseTree(){
+			tinyxml2::XMLDocument model;
+			model.LoadFile("SavedData.xml");
+			if (model.Error()) {
+				std::stringstream str;
+				str << "Failed to load model file: " << "SavedData.xml" << std::endl;
+				if (model.ErrorName())	    str << model.ErrorName() << std::endl;
+				if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+				if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+				throw std::runtime_error(str.str().c_str());
+
+			}
+
+			tinyxml2::XMLElement* element;
+			element = model.FirstChildElement("hbmSkeleton");
+			string name = element->FirstChildElement("bodyRegion")->Attribute("name");
+			cout << name << endl;
+			parseBodyRegion(element);
 		}
 
 	}
