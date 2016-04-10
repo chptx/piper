@@ -38,9 +38,7 @@ void Project::read(std::string const& projectFile)
     pInfo() << START << "Open project: " << projectFile;
     clear();
     // validity check
-	std::cout << "before check" << std::endl;
     validateXml(projectFile, "piper.dtd");
-	std::cout << "after check" << std::endl;
 
     boost::filesystem::path projectFileDirectory = boost::filesystem::absolute(boost::filesystem::path(projectFile)).parent_path();
 
@@ -263,7 +261,6 @@ void Project::addEnvironment(std::string const& name, std::string const& envMode
 void Project::validateXml(std::string const& file, std::string const& dtd) {
     static XMLValidationProcess xmllint;
     xmllint.setInput(QString::fromStdString(file), QString::fromStdString(dtd));
-	std::cout << file << std::endl;
     if (!xmllint.canBeStarted())
         throw std::runtime_error("File validity check cannot be started");
     else if (!xmllint.isValid())
