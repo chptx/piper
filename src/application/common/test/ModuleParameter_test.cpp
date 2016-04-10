@@ -16,7 +16,7 @@ TEST(ModuleParameter_test, init) {
 TEST(ModuleParameter_test, parseXml) {
     ModuleParameter parameter;
     tinyxml2::XMLDocument xmlProject;
-    xmlProject.LoadFile("data/project_01.ppj");
+    xmlProject.LoadFile("model_01.ppj");
     ASSERT_FALSE(xmlProject.Error());
     parameter.parseXml(xmlProject.RootElement());
     EXPECT_EQ(10,parameter.getUInt("PhysPosiInter","affineDensity"));
