@@ -1,15 +1,15 @@
 #ifndef IDGENERATOR__H
 #define IDGENERATOR__H
 
-//#ifdef WIN32
-//#	ifdef hbm_EXPORTS
-//#		define HBM_EXPORT __declspec( dllexport )
-//#	else
-//#		define HBM_EXPORT __declspec( dllimport )
-//#	endif
-//#else
-//#	define HBM_EXPORT
-//#endif
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
 
 #include "types.h"
 
@@ -23,7 +23,7 @@ namespace piper {
 		* \ingroup libhbm
 		*/
 		template <typename T>
-        class IdGenerator {
+		class HBM_EXPORT IdGenerator {
 
 		public:
 			IdGenerator() {
@@ -53,10 +53,10 @@ namespace piper {
                     lastId = value;
             }
 		};
-		template <typename T>
-		int IdGenerator<T>::lastId = -1;
-		template <typename T>
-		unsigned int IdGenerator<T>::counter = 0;
+		//template <typename T>
+		//int IdGenerator<T>::lastId = -1;
+		//template <typename T>
+		//unsigned int IdGenerator<T>::counter = 0;
 	}
 }
 //#include "IdGenerator.inl"

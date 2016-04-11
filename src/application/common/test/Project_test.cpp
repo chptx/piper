@@ -13,7 +13,7 @@ class Project_test : public ::testing::Test {
 protected:
 
     virtual void SetUp() {
-        project.read("data/project_01.ppj");
+        project.read("model_01.ppj");
     }
 
     void checkProject() {

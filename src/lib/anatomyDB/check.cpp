@@ -5,7 +5,6 @@
 #include <QVariant>
 #include <QSqlQuery>
 
-namespace piper {
 namespace anatomydb {
 
 bool checkSynonymUnicity()
@@ -23,5 +22,4 @@ bool checkSynonymUnicity()
     }
 }
 
-}
 }

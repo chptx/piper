@@ -49,6 +49,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
 //    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName) Where is it used ?
 
 public:
+
     /// @return the unique context
     static Context& instance();
 
@@ -167,6 +168,7 @@ signals:
      */
     void operationFinished();
     void logMessageChanged();
+    void makeLogPanelVisible();
 
 private:
 //    FRIEND_TEST(common_test, read);

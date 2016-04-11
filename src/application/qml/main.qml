@@ -340,10 +340,6 @@ ApplicationWindow {
 			if(context.htmlDocFound === false){
 				//Print warning in log panel
 				context.logWarning("No documentation found !");
-				//Show log panel if hidden
-				if(!logMessage.visible){
-					 logMessage.visible = true;
-				}	
 			}else{
 				//Open the documentation file
 				Qt.openUrlExternally(context.applicationDirPath+"/../share/doc/piper/html/index.html"); 
@@ -747,10 +743,15 @@ ApplicationWindow {
                 text: context.logMessage
 				function scroll_to_bottom() {
 					logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
-					return;
-				}
+                    return;
+                }
+                function onMakeLogPanelVisible() {
+                    visible=true;
+                }
+
 				Component.onCompleted: {
 					context.logMessageChanged.connect(logMessage.scroll_to_bottom);
+                    context.makeLogPanelVisible.connect(logMessage.onMakeLogPanelVisible);
 					onHeightChanged.connect(logMessage.scroll_to_bottom);
 				}
                 ColumnLayout {
