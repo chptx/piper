@@ -67,6 +67,7 @@ TEST_F(ContoursTest, test_m_hbm_contours_size){
 	/// test_m_hbm_contours_size : test name
 	EXPECT_EQ(15, size_RightFoot);
 	EXPECT_EQ(15, size_LeftFoot);
+
 }
 
 TEST_F(ContoursTest, test_m_hbm_contours_empty){
@@ -81,6 +82,10 @@ TEST_F(ContoursTest, test_m_hbm_contours_empty){
 	EXPECT_TRUE(m_hbm.Left_Thigh.size() != 0);
 	EXPECT_TRUE(m_hbm.Right_Thigh.size() != 0);
 	EXPECT_TRUE(m_hbm.Hip.size() != 0);
+	EXPECT_TRUE(m_hbm.Left_Abdomen.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Abdomen.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Thorax.size() != 0);
+	EXPECT_TRUE(m_hbm.Left_Thorax.size() != 0);
 	EXPECT_TRUE(m_hbm.Abdomen.size() == 0);
 	EXPECT_TRUE(m_hbm.Thorax.size() == 0);
 	EXPECT_TRUE(m_hbm.Neck.size() != 0);
@@ -94,9 +99,7 @@ TEST_F(ContoursTest, test_m_hbm_contours_empty){
 	EXPECT_TRUE(m_hbm.Left_Elbow_lower.size() != 0);
 	EXPECT_TRUE(m_hbm.Left_Elbow_upper.size() == 0);
 	EXPECT_TRUE(m_hbm.Right_Biceps.size() != 0);
-
-	
-
-
-
+	EXPECT_TRUE(m_hbm.Left_Biceps.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_biceps_to_shoulder.size() != 0);
+	EXPECT_TRUE(m_hbm.Left_biceps_to_shoulder.size() != 0);
 }
