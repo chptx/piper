@@ -329,8 +329,12 @@ namespace piper {
 		std::vector<double> ContoursDeformation::ContourPlaneABCD(Contour cont){
 			std::vector<double> abcd;
 			vector<Node*> plane_temp;
+			cout << "size " << cont.contour_points.size() << endl;
 			cont.get_points_for_plane();
-			plane_temp = cont.plane_points;	/// member function of Contours class returns a vector of pointer to three nodes 
+			plane_temp = cont.plane_points;	/// member function of Contours class returns a vector of pointer to three nodes
+			cout << "node1 " << plane_temp.at(0)->getCoordX() << "  " << plane_temp.at(0)->getCoordY() << "  " << plane_temp.at(0)->getCoordZ() << endl;
+			cout << "node2 " << plane_temp.at(1)->getCoordX() << "  " << plane_temp.at(1)->getCoordY() << "  " << plane_temp.at(1)->getCoordZ() << endl;
+			cout << "node3 " << plane_temp.at(2)->getCoordX() << "  " << plane_temp.at(2)->getCoordY() << "  " << plane_temp.at(2)->getCoordZ() << endl;
 			///\todo have another eigen vector conversion function for pointer to nodes
 			/*
 			for (std::vector<Node*>::iterator it = plane_temp.begin(); it != plane_temp.end(); ++it) {

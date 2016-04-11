@@ -1,5 +1,6 @@
 #include "hbm/HumanBodyModel.h"
 #include "contours/main_repositioning.h"
+#include "contours/ContoursDeformation.h"
 
 #include <memory>
 #include <boost/filesystem.hpp>
@@ -14,6 +15,7 @@ std::unique_ptr<HumanBodyModel> hbm_ptr;
 class ContoursTest : public::testing::Test{
 	protected:  // either public or protected cannot be private
 		MainRepositioning repo;
+		ContoursDeformation cont_deform;
 		int size_RightFoot;                   /// body_region = 1
 		int size_LeftFoot;                    /// body_region = 2
 		int	size_Right_Ankle_to_Calf;		  /// body_region = 3
@@ -48,6 +50,7 @@ class ContoursTest : public::testing::Test{
 		int	size_Left_Abdomen;   			  /// body_region = 32
 		int	size_Right_Thorax;   			  /// body_region = 33
 		int	size_Left_Thorax;   			  /// body_region = 34
+		std::vector<double> c_test_abcd;
 		virtual void SetUp() {
 			m_hbm = repo.readContour("data/contours.txt");
 			size_RightFoot = m_hbm.Right_Foot.size();
@@ -83,6 +86,7 @@ class ContoursTest : public::testing::Test{
 			size_Right_Thorax = m_hbm.Right_Thorax.size();
 			size_Left_Abdomen = m_hbm.Left_Abdomen.size();
 			size_Right_Abdomen = m_hbm.Right_Abdomen.size();
+			c_test_abcd = cont_deform.ContourPlaneABCD(*m_hbm.Right_Thigh.at(1));
 			//			size_RightFoot = 5;
 			}
 		virtual void TearDown(){
@@ -163,4 +167,8 @@ TEST_F(ContoursTest, test_m_hbm_contours_empty){
 	EXPECT_TRUE(m_hbm.Left_Biceps.size() != 0);
 	EXPECT_TRUE(m_hbm.Right_biceps_to_shoulder.size() != 0);
 	EXPECT_TRUE(m_hbm.Left_biceps_to_shoulder.size() != 0);
+}
+
+TEST_F(ContoursTest, test_contour_deformation_contourPlaneABCD){
+	EXPECT_TRUE(c_test_abcd.size() != 0);
 }

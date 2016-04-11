@@ -3304,9 +3304,17 @@ void ModelDisplayGLWidget::repositioning(){
 		 
 //@		}
 //		parser.ReadHbmSkeletonHierarchy();
-		std::cout << std::endl << "hey" << std::endl;
+//		std::cout << std::endl << "hey" << std::endl;
 
-		parser.parseTree();
+
+		std::vector<double> c_abcd = contdeform.ContourPlaneABCD(*m_meta.m_hbm_contours.Right_Thigh.at(1));
+		std::cout << "A " << c_abcd.at(0) << std::endl;
+		std::cout << "B " << c_abcd.at(1) << std::endl;
+		std::cout << "C " << c_abcd.at(2) << std::endl;
+		std::cout << "D " << c_abcd.at(3) << std::endl;
+
+
+//		parser.parseTree();
 //		std::cout << "hey";
 		/*
 		if (m_meta.hasEntity("Pelvic_skeleton")){
@@ -4400,7 +4408,7 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 //	m_meta.read_contour(contourFile, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont, &frames);
 	
 	m_meta.m_hbm_contours = main_repo.readContour(contourFile);
-	
+
 	/*
 	if (fileType == ".xml"){
 		m_meta.readXML(contourFile, &vec_node_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
