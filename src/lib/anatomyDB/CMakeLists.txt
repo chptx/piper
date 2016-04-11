@@ -1,32 +1,29 @@
 cmake_minimum_required(VERSION 2.8.12)
 project(anatomyDB)
 
-# in case anatomyDB is compiled standalone
-if (NOT CMAKE_SWIG_OUTDIR)
-    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
-    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-    if(MSVC_IDE)
-        set(CMAKE_SWIG_OUTDIR ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/lib/python2.7/site-packages/piper)
-    else()
-        set(CMAKE_SWIG_OUTDIR ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/python2.7/site-packages/piper)
-    endif()
-    set(CMAKE_INCLUDE_CURRENT_DIR ON)
-    include_directories(..)
-    add_subdirectory(../../extlibs/gtest gtest)
-    include_directories(../../extlibs/gtest/include)
-    enable_testing()
+find_package(SWIG 3)
+find_package(PythonLibs)
+
+if (NOT PIPER_SOURCE_DIR)
+    set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR}/../..)
+    include(${PIPER_SOURCE_DIR}/cmake/common.cmake)
+    include_directories(${PIPER_SOURCE_DIR}/extlibs/eigen-3.2.3)
 endif()
 
 find_package(Qt5 COMPONENTS Core Sql)
 
 set(HEADER_FILES
+    types.h
     query.h
     check.h
+    FrameFactory.h
 )
 
 set(SOURCE_FILES
     query.cpp
     check.cpp
+    FrameFactory.cpp
+    computeFrameISB.cpp
 )
 
 set(SWIG_FILE
@@ -38,11 +35,13 @@ set(DATA_CSV_FILES
     data/entity_mycf_doNotEdit.csv
     data/synonym.csv
     data/landmark.csv
+#    data/frames.csv
+    data/joint_extra_info.csv
 )
 
 set(ANATOMYDB_FILE "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/anatomyDB.sqlite")
 
-add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE} ${ANATOMYDB_FILE})
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE} ${ANATOMYDB_FILE} data/create.sql)
 target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Sql)
 
 ## generate the database sqlite file at compile time
@@ -92,13 +91,18 @@ endif()
 install(FILES ${HEADER_FILES} DESTINATION include/piper/anatomyDB)
 install(FILES ${ANATOMYDB_FILE} DESTINATION bin)
 
-find_package(SWIG)
-IF(NOT PYTHONLIBS_FOUND)
-    find_package(PythonLibs)
-endif()
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.anatomyDB python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})
+
+    find_path(PYTHON_NUMPY_INCLUDE_PATH "numpy/numpyconfig.h" "${PYTHON_INCLUDE_PATH}" "${PYTHON_INCLUDE_PATH}/../Lib/site-packages/numpy/core/include")
+    if (DEFINED PYTHON_NUMPY_INCLUDE_PATH)
+        message(STATUS "Found numpy headers in ${PYTHON_NUMPY_INCLUDE_PATH}")
+        include_directories(${PYTHON_NUMPY_INCLUDE_PATH})
+    else()
+        message(FATAL_ERROR "python numpy includes were not found, set the PYTHON_NUMPY_INCLUDE_PATH variable")
+    endif()
+
     include(${SWIG_USE_FILE})
 
     set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)

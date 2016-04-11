@@ -14,7 +14,7 @@ protected:
 
     virtual void SetUp()
     {
-        targetList.read("data/target_01.ptt");
+        targetList.read("target_01.ptt");
     }
 
     void checkSize()

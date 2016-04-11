@@ -9,7 +9,6 @@
 //#endif
 
 #include <cstdio>
-#include <cstdlib>
 
 #include <QtDebug>
 #include <QString>
@@ -211,7 +210,7 @@ int main(int argc, char *argv[])
         sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
 
         QQmlApplicationEngine engine;
-        engine.addImportPath("qrc:/");
+	    engine.addImportPath("qrc:/");
 
         // register modules
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");

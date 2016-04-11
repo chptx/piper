@@ -25,7 +25,7 @@ TEST(ScalingParameter_test, applyScalingValue) {
     Id idparam1, idparam2;
     std::string source1, source2;
     std::vector<double> valuesbefore1, valuesbefore2, valuesafter1, valuesafter2, valuesupdated1, valuesupdated2;
-    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", piper::units::Length::mm);
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
     //get parameter before scaling
     idparam1 = hbm.metadata().hbmParameter("density_1").FEparameters[0];
     source1 = hbm.metadata().hbmParameter("density_1").source();
@@ -57,7 +57,7 @@ TEST(ScalingParameter_test, applyScalingValue) {
     hbm.clear();
     //re import and check updated value
     tmp /= "model_01.dyn";
-    hbmexport.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", tmp.string(), piper::units::Length::mm);
+    hbmexport.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", tmp.string(), piper::units::Length::mm);
     //re import and check updated value
     valuesupdated1 = hbmexport.fem().get<FEModelParameter>(idparam1)->get(source1);
     EXPECT_TRUE(VectorMatch(valuesupdated1, valuescheck1));

@@ -14,7 +14,6 @@
 #include <string>
 #include <vector>
 
-namespace piper {
 namespace anatomydb {
 
 /** This function check for synonym/entity name duplication.
@@ -23,7 +22,13 @@ namespace anatomydb {
  */
 ANATOMYDB_EXPORT bool checkSynonymUnicity();
 
+/// TODO
+//ANATOMYDB_EXPORT bool checkFrameExistance();
+
+/// TODO check that all entities in the fromBibliography column are subclass of Bibliographiy
+//ANATOMYDB_EXPORT bool checkBibliography();
+
+
 } // anatomydb
-} // piper
 
 #endif // PIPER_ANATOMYDB_CHECK_H

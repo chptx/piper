@@ -125,7 +125,7 @@ public:
         dofVec.insert(dofVec.begin(), self->getDof().begin(), self->getDof().end());
         return dofVec;
     }
-};
+}
 
 class EntityContact {
 public:
@@ -146,7 +146,7 @@ public:
 std::string const& typeStr() const {
     return piper::hbm::EntityContactType_str[(unsigned int)self->type()];
 }
-};
+}
 
 
 class Frame {
@@ -193,7 +193,7 @@ public:
         vec.push_back(c[0]);vec.push_back(c[1]);vec.push_back(c[2]);
         return vec;
     }
-};
+}
 
 class InteractionControlPoint {
 public: 
@@ -214,7 +214,6 @@ piper::hbm::VId get_groupNode();
 
 %nodefaultctor Metadata;
 %nodefaultdtor Metadata;
-
 class Metadata {
 public:
 
@@ -255,7 +254,6 @@ public:
 
 %nodefaultctor TargetUnit;
 %nodefaultdtor TargetUnit;
-
 class TargetUnit {
 public:
     piper::units::Length lengthUnit;

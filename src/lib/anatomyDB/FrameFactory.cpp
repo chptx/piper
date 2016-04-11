@@ -1,0 +1,85 @@
+#include "FrameFactory.h"
+
+#include <exception>
+
+#include "query.h"
+
+namespace anatomydb {
+
+void LandmarkCont::add(std::string const& name, Vector3 const& coord)
+{
+    std::string refName = name;
+    if (exists(name))
+        refName = getReferenceName(name);
+    if (find(refName) != end())
+        throw std::runtime_error("Landmark already existing: "+name+" ("+refName+")");
+    insert(std::make_pair(refName, coord));
+}
+
+Vector3 const& LandmarkCont::get(std::string const& name) const
+{
+    std::string refName = name;
+    if (exists(name))
+        refName = getReferenceName(name);
+    const_iterator it = find(refName);
+    if (it == end())
+        throw std::runtime_error("Unknown landmark: "+name+" ("+refName+")");
+    return it->second;
+}
+
+FrameFactory::FrameFactory()
+{}
+
+FrameFactory& FrameFactory::instance()
+{
+    static FrameFactory f;
+    return f;
+}
+
+bool FrameFactory::registerFrame(std::string const& name, ComputeFrame computeFrame)
+{
+    if (m_computeFrame.find(name) != m_computeFrame.end())
+        throw std::runtime_error("Frame already registred "+name);
+    m_computeFrame.insert(std::make_pair(name, computeFrame));
+    return true;
+}
+
+bool FrameFactory::isFrameRegistered(std::string const& name)
+{
+    return m_computeFrame.find(name) != m_computeFrame.end();
+}
+
+std::list<std::string> FrameFactory::registeredFrameList() const
+{
+    std::list<std::string> list;
+    for (auto const& name_compute: m_computeFrame)
+         list.push_back(name_compute.first);
+    return list;
+}
+
+void FrameFactory::computeFrame(std::string const& name, Frame& frame)
+{
+    ComputeFrameCont::const_iterator it = m_computeFrame.find(name);
+    if (it == m_computeFrame.end())
+        throw std::runtime_error("Unknown frame: "+name);
+    frame.setIdentity();
+    try {
+        it->second(frame, m_landmark);
+    }
+    catch(std::runtime_error &e) {
+        throw std::runtime_error("Error while computating frame "+name+"\n"+e.what());
+    }
+}
+
+bool FrameFactory::computeFrameNoThrow(std::string const& name, Frame& frame)
+{
+    try {
+        computeFrame(name, frame);
+    }
+    catch(...) {
+        return false;
+    }
+    return true;
+}
+
+}

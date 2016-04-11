@@ -11,7 +11,6 @@
 #include <QSqlQuery>
 #include <QVariant>
 
-namespace piper {
 namespace anatomydb {
 
 void init(std::string const& databaseFile)
@@ -61,6 +60,16 @@ std::string getReferenceName(std::string const& name)
     if (!query.next())
         throw std::runtime_error("anatomyDB: unknown name "+name);
     return query.value(0).toString().toStdString();
+}
+
+std::string getReferenceNameNoThrow(std::string const& name)
+{
+    try {
+        return getReferenceName(name);
+    }
+    catch(...) {
+        return "";
+    }
 }
 
 std::vector<std::string> getSynonymList(std::string const& name)
@@ -116,6 +125,18 @@ bool isLandmark(std::string const& name)
     return isEntitySubClassOf(name,"Landmark");
 }
 
+std::vector<std::string> getSubClassOfList(std::string const& className)
+{
+    std::vector<std::string> entityList;
+    QSqlQuery query;
+    query.prepare("SELECT subClassOf.entity FROM subClassOf WHERE subClassOf.subClassOf=:className");
+    query.bindValue(":className", QString::fromStdString(className));
+    query.exec();
+    while (query.next())
+        entityList.push_back(query.value(0).toString().toStdString());
+    return entityList;
+}
+
 std::vector<std::string> getParentClassList(std::string const& name)
 {
     std::vector<std::string> parentClassList;
@@ -166,7 +187,7 @@ std::vector<std::string> getEntityBibliographyList(std::string const& name)
 {
     std::vector<std::string> bibliographyList;
     QSqlQuery query;
-    query.prepare("SELECT partOf FROM partOf,subClassOf WHERE partOf.entity=:name AND subClassOf.entity=partOf.partOf AND subClassOf.subClassOf='Bibliography'");
+    query.prepare("SELECT fromBibliography FROM fromBibliography WHERE fromBibliography.entity=:name");
     query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
     query.exec();
     while (query.next())
@@ -192,7 +213,7 @@ std::vector<std::string> getLandmarkBoneList(std::string const& name)
     return entityList;
 }
 
-void getSubClassOfList(std::string className, std::vector<std::string> &entityList)
+void getSubClassOfList(std::string const& className, std::vector<std::string> &entityList)
 {
     entityList.clear();
     QSqlQuery query;
@@ -218,5 +239,19 @@ void getJointList(std::vector<std::string> &jointList)
     getSubClassOfList("Joint", jointList);
 }
 
+std::list<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography)
+{
+    std::list<std::string> entityList;
+    QSqlQuery query;
+    query.prepare("SELECT subClassOf.entity FROM subClassOf,fromBibliography "
+                  "WHERE subClassOf.entity=fromBibliography.entity "
+                  "AND subClassOf.subClassOf=:className AND fromBibliography.fromBibliography=:bibliography");
+    query.bindValue(":className", QString::fromStdString(className));
+    query.bindValue(":bibliography", QString::fromStdString(bibliography));
+    query.exec();
+    while (query.next())
+        entityList.push_back(query.value(0).toString().toStdString());
+    return entityList;
+}
+
 } // anatomydb
-} // piper
