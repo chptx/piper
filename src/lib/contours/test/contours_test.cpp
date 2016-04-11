@@ -52,6 +52,37 @@ class ContoursTest : public::testing::Test{
 			m_hbm = repo.readContour("data/contours.txt");
 			size_RightFoot = m_hbm.Right_Foot.size();
 			size_LeftFoot = m_hbm.Left_Foot.size();
+			size_Right_Ankle_to_Calf = m_hbm.Right_Ankle_to_Calf.size();
+			size_Left_Ankle_to_Calf = m_hbm.Left_Ankle_to_Calf.size();
+			size_Left_Knee_lower = m_hbm.Left_Knee_lower.size();
+			size_Right_Knee_lower = m_hbm.Right_Knee_lower.size();
+			size_Left_Knee_upper = m_hbm.Right_Knee_upper.size();
+			size_Right_Knee_upper = m_hbm.Right_Knee_upper.size();
+			size_Right_Palm = m_hbm.Right_Palm.size();
+			size_Left_Palm = m_hbm.Left_Palm.size();
+			size_Left_Abdomen = m_hbm.Left_Abdomen.size();
+			size_Right_Abdomen = m_hbm.Right_Abdomen.size();
+			size_Hip = m_hbm.Hip.size();
+			size_Abdomen = m_hbm.Abdomen.size();
+			size_Thorax = m_hbm.Thorax.size();
+			size_Neck = m_hbm.Neck.size();
+			size_Head = m_hbm.Head.size();
+			size_Left_Forearm = m_hbm.Left_Forearm.size();
+			size_Right_Forearm = m_hbm.Right_Forearm.size();
+			size_Right_Elbow_lower = m_hbm.Right_Elbow_lower.size();
+			size_Left_Elbow_lower = m_hbm.Left_Elbow_lower.size();
+			size_Right_Elbow_upper = m_hbm.Right_Elbow_upper.size();
+			size_Left_Elbow_upper = m_hbm.Left_Elbow_upper.size();
+			size_Right_Biceps = m_hbm.Right_Biceps.size();
+			size_Left_Biceps = m_hbm.Left_Biceps.size();
+			size_Left_biceps_to_shoulder = m_hbm.Left_biceps_to_shoulder.size();
+			size_Right_biceps_to_shoulder = m_hbm.Right_biceps_to_shoulder.size();
+			size_Hip_left = m_hbm.Hip_left.size();
+			size_Hip_right = m_hbm.Hip_right.size();
+			size_Left_Thorax = m_hbm.Left_Thorax.size();
+			size_Right_Thorax = m_hbm.Right_Thorax.size();
+			size_Left_Abdomen = m_hbm.Left_Abdomen.size();
+			size_Right_Abdomen = m_hbm.Right_Abdomen.size();
 			//			size_RightFoot = 5;
 			}
 		virtual void TearDown(){
@@ -67,7 +98,37 @@ TEST_F(ContoursTest, test_m_hbm_contours_size){
 	/// test_m_hbm_contours_size : test name
 	EXPECT_EQ(15, size_RightFoot);
 	EXPECT_EQ(15, size_LeftFoot);
-
+	EXPECT_EQ(62, size_Right_Ankle_to_Calf);
+	EXPECT_EQ(62, size_Left_Ankle_to_Calf);
+	EXPECT_EQ(5, size_Right_Knee_lower);
+	EXPECT_EQ(5, size_Left_Knee_lower);
+	EXPECT_EQ(0, size_Left_Knee_upper);
+	EXPECT_EQ(0, size_Right_Knee_upper);
+	EXPECT_EQ(0, size_Left_Palm);
+	EXPECT_EQ(0, size_Right_Palm);
+	EXPECT_EQ(7, size_Left_Abdomen);
+	EXPECT_EQ(7, size_Right_Abdomen);
+	EXPECT_EQ(13, size_Hip);
+	EXPECT_EQ(0, size_Abdomen);
+	EXPECT_EQ(0, size_Thorax);
+	EXPECT_EQ(4, size_Neck);
+	EXPECT_EQ(21, size_Head);
+	EXPECT_EQ(28, size_Left_Forearm);
+	EXPECT_EQ(28, size_Right_Forearm);
+	EXPECT_EQ(3, size_Left_Elbow_lower);
+	EXPECT_EQ(3, size_Right_Elbow_lower);
+	EXPECT_EQ(0, size_Left_Elbow_upper);
+	EXPECT_EQ(0, size_Right_Elbow_upper);
+	EXPECT_EQ(10, size_Right_Biceps);
+	EXPECT_EQ(10, size_Left_Biceps);
+	EXPECT_EQ(14, size_Left_biceps_to_shoulder);
+	EXPECT_EQ(14, size_Right_biceps_to_shoulder);
+	EXPECT_EQ(0, size_Hip_left);
+	EXPECT_EQ(0, size_Hip_right);
+	EXPECT_EQ(9, size_Left_Thorax);
+	EXPECT_EQ(9, size_Right_Thorax);
+	EXPECT_EQ(7, size_Left_Abdomen);
+	EXPECT_EQ(7, size_Right_Abdomen);
 }
 
 TEST_F(ContoursTest, test_m_hbm_contours_empty){
