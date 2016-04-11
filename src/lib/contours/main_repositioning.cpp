@@ -6783,8 +6783,6 @@ namespace piper {
 
 		HBM_contours MainRepositioning::readContour(std::string filename)
 		{
-
-			std::cout << "size" << sizeof(double) << "float"  << sizeof(float)  << "long double" << sizeof(long double) << endl;
 			const int MAXLEN = 512;
 			char line[MAXLEN];
 			std::ifstream k_file(filename);
@@ -7419,6 +7417,38 @@ namespace piper {
 			m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Thorax);
 
 
+			cout << "m_hbm_contours.Right_Ankle_to_Calf.size() " << m_hbm_contours.Right_Ankle_to_Calf.size() << endl;
+			cout << "m_hbm_contours.Left_Ankle_to_Calf.size() " << m_hbm_contours.Left_Ankle_to_Calf.size() << endl;
+			cout << "m_hbm_contours.Right_Foot.size() " << m_hbm_contours.Right_Foot.size() << endl;
+			cout << "m_hbm_contours.Left_Foot.size() " << m_hbm_contours.Left_Foot.size() << endl;
+			cout << "m_hbm_contours.Right_Knee_lower.size() " << m_hbm_contours.Right_Knee_lower.size() << endl;
+			cout << "m_hbm_contours.Left_Knee_lower.size() " << m_hbm_contours.Left_Knee_lower.size() << endl;
+			cout << "m_hbm_contours.Right_Thigh.size() " << m_hbm_contours.Left_Knee_lower.size() << endl;
+			cout << "m_hbm_contours.Left_Thigh.size()" << m_hbm_contours.Left_Knee_lower.size() << endl;
+			cout << "m_hbm_contours.Right_Palm.size()" << m_hbm_contours.Right_Palm.size() << endl;
+			cout << "m_hbm_contours.Left_Palm.size()" << m_hbm_contours.Left_Palm.size() << endl;
+			cout << "m_hbm_contours.Right_Abdomen.size()" << m_hbm_contours.Right_Abdomen.size() << std::endl;
+			cout << "m_hbm_contours.Right_Ankle_to_Calf.size()" << m_hbm_contours.Right_Ankle_to_Calf.size() << endl;
+			cout << "m_hbm_contours.Right_Biceps.size()" << m_hbm_contours.Right_Biceps.size() << endl;
+			cout << "m_hbm_contours.Right_biceps_to_shoulder.size()" << m_hbm_contours.Right_biceps_to_shoulder.size() << endl;
+			cout << "m_hbm_contours.Hip.size() " << m_hbm_contours.Hip.size() << endl;
+			
+
+			/*
+			
+				EXPECT_TRUE(m_hbm.Left_Ankle_to_Calf.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Ankle_to_Calf.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Foot.size() != 0);
+	EXPECT_TRUE(m_hbm.Left_Foot.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Knee_lower.size() != 0);
+	EXPECT_TRUE(m_hbm.Left_Knee_lower.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Knee_upper.size() == 0);
+	EXPECT_TRUE(m_hbm.Left_Knee_upper.size() == 0);
+	EXPECT_TRUE(m_hbm.Left_Thigh.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Thigh.size() != 0);
+	EXPECT_TRUE(m_hbm.Hip.size() != 0);
+	EXPECT_TRUE(m_hbm.Abdomen.size() != 0);
+			*/
 
 			return m_hbm_contours;
 

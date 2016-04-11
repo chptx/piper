@@ -11,7 +11,7 @@ using namespace tinyxml2;
 namespace piper {
 	namespace contours {
 
-		HbmSkeleton * head;
+		HbmSkeleton skele;
 
 
 		ParserContourFile::ParserContourFile() {
@@ -251,7 +251,7 @@ namespace piper {
 		}
 
 		void ParserContourFile::parseTree(){
-			head = NULL;
+			skele.head = NULL;
 			tinyxml2::XMLDocument model;
 			model.LoadFile("hbmSkeleton1.xml");
 			if (model.Error()) {
@@ -276,10 +276,11 @@ namespace piper {
 			element = model.FirstChildElement("hbmSkeleton")->FirstChildElement("joint");
 			while (element != nullptr){
 				string jname = element->Attribute("name");
+				skele.insertskeleton(jname);
 				cout << jname << endl;
 				element = element->NextSiblingElement("joint");
 			}
-			
+			skele.printSkeleton();
 		}
 
 	}

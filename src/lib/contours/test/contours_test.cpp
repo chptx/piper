@@ -14,8 +14,40 @@ std::unique_ptr<HumanBodyModel> hbm_ptr;
 class ContoursTest : public::testing::Test{
 	protected:  // either public or protected cannot be private
 		MainRepositioning repo;
-		int size_RightFoot;
-		int size_LeftFoot;
+		int size_RightFoot;                   /// body_region = 1
+		int size_LeftFoot;                    /// body_region = 2
+		int	size_Right_Ankle_to_Calf;		  /// body_region = 3
+		int	size_Left_Ankle_to_Calf;	      /// body_region = 4
+		int	size_Right_Knee_lower;			  /// body_region = 5
+		int	size_Left_Knee_lower;			  /// body_region = 6
+		int	size_Right_Knee_upper;			  /// body_region = 7
+		int	size_Left_Knee_upper;			  /// body_region = 8
+		int	size_Right_Thigh;				  /// body_region = 9
+		int	size_Left_Thigh;				  /// body_region = 10
+		int	size_Hip;						  /// body_region = 11
+		int	size_Abdomen;					  /// body_region = 12
+		int	size_Thorax;				      /// body_region = 13
+		int	size_Neck;						  /// body_region = 14
+		int size_Head;						  /// body_region = 15
+		int	size_Right_Palm;				  /// body_region = 16
+		int	size_Left_Palm;					  /// body_region = 17
+		int	size_Right_Forearm;				  /// body_region = 18
+		int	size_Left_Forearm;				  /// body_region = 19
+		int	size_Right_Elbow_lower;			  /// body_region = 20
+		int	size_Left_Elbow_lower;			  /// body_region = 21
+		int	size_Right_Elbow_upper;			  /// body_region = 22
+		int	size_Left_Elbow_upper;			  /// body_region = 23
+		int	size_Right_Biceps;				  /// body_region = 24
+		int	size_Left_Biceps;				  /// body_region = 25
+		int	size_Right_biceps_to_shoulder;	  /// body_region = 26
+		int	size_Left_biceps_to_shoulder;	  /// body_region = 27
+		int	size_Hip_right;   				  /// body_region = 28
+		int	size_Hip_left;   				  /// body_region = 29
+		int	size_Keypoints;   				  /// body_region = 30
+		int	size_Right_Abdomen;   		      /// body_region = 31
+		int	size_Left_Abdomen;   			  /// body_region = 32
+		int	size_Right_Thorax;   			  /// body_region = 33
+		int	size_Left_Thorax;   			  /// body_region = 34
 		virtual void SetUp() {
 			m_hbm = repo.readContour("data/contours.txt");
 			size_RightFoot = m_hbm.Right_Foot.size();
@@ -40,5 +72,30 @@ TEST_F(ContoursTest, test_m_hbm_contours_size){
 TEST_F(ContoursTest, test_m_hbm_contours_empty){
 	EXPECT_TRUE(m_hbm.Left_Ankle_to_Calf.size() != 0);
 	EXPECT_TRUE(m_hbm.Right_Ankle_to_Calf.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Foot.size() != 0);
+	EXPECT_TRUE(m_hbm.Left_Foot.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Knee_lower.size() != 0);
+	EXPECT_TRUE(m_hbm.Left_Knee_lower.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Knee_upper.size() == 0);
+	EXPECT_TRUE(m_hbm.Left_Knee_upper.size() == 0);
+	EXPECT_TRUE(m_hbm.Left_Thigh.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Thigh.size() != 0);
+	EXPECT_TRUE(m_hbm.Hip.size() != 0);
+	EXPECT_TRUE(m_hbm.Abdomen.size() != 0);
+/*	EXPECT_TRUE(m_hbm.Thorax.size() != 0);
+	EXPECT_TRUE(m_hbm.Neck.size() != 0);
+	EXPECT_TRUE(m_hbm.Head.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Palm.size() != 0);
+	EXPECT_TRUE(m_hbm.Left_Palm.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Forearm.size() != 0);
+	EXPECT_TRUE(m_hbm.Left_Forearm.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Elbow_lower.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Elbow_upper.size() != 0);
+	EXPECT_TRUE(m_hbm.Left_Elbow_lower.size() != 0);
+	EXPECT_TRUE(m_hbm.Left_Elbow_upper.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Biceps.size() != 0);
+	*/
+
+
 
 }

@@ -19,7 +19,14 @@ namespace piper {
 			head = temp;
 		}
 
-
+		void HbmSkeleton::printSkeleton(){
+			Joint* temp = head;
+			cout << "list is: ";
+			while (temp != NULL){
+				cout << temp->j_name << endl;
+				temp = temp->children;
+			}
+		}
 
 
 
