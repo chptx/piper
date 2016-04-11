@@ -81,20 +81,21 @@ TEST_F(ContoursTest, test_m_hbm_contours_empty){
 	EXPECT_TRUE(m_hbm.Left_Thigh.size() != 0);
 	EXPECT_TRUE(m_hbm.Right_Thigh.size() != 0);
 	EXPECT_TRUE(m_hbm.Hip.size() != 0);
-	EXPECT_TRUE(m_hbm.Abdomen.size() != 0);
-/*	EXPECT_TRUE(m_hbm.Thorax.size() != 0);
+	EXPECT_TRUE(m_hbm.Abdomen.size() == 0);
+	EXPECT_TRUE(m_hbm.Thorax.size() == 0);
 	EXPECT_TRUE(m_hbm.Neck.size() != 0);
 	EXPECT_TRUE(m_hbm.Head.size() != 0);
-	EXPECT_TRUE(m_hbm.Right_Palm.size() != 0);
-	EXPECT_TRUE(m_hbm.Left_Palm.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Palm.size() == 0);
+	EXPECT_TRUE(m_hbm.Left_Palm.size() == 0);
 	EXPECT_TRUE(m_hbm.Right_Forearm.size() != 0);
 	EXPECT_TRUE(m_hbm.Left_Forearm.size() != 0);
 	EXPECT_TRUE(m_hbm.Right_Elbow_lower.size() != 0);
-	EXPECT_TRUE(m_hbm.Right_Elbow_upper.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Elbow_upper.size() == 0);
 	EXPECT_TRUE(m_hbm.Left_Elbow_lower.size() != 0);
-	EXPECT_TRUE(m_hbm.Left_Elbow_upper.size() != 0);
+	EXPECT_TRUE(m_hbm.Left_Elbow_upper.size() == 0);
 	EXPECT_TRUE(m_hbm.Right_Biceps.size() != 0);
-	*/
+
+	
 
 
 

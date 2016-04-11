@@ -7417,22 +7417,44 @@ namespace piper {
 			m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Thorax);
 
 
-			cout << "m_hbm_contours.Right_Ankle_to_Calf.size() " << m_hbm_contours.Right_Ankle_to_Calf.size() << endl;
-			cout << "m_hbm_contours.Left_Ankle_to_Calf.size() " << m_hbm_contours.Left_Ankle_to_Calf.size() << endl;
-			cout << "m_hbm_contours.Right_Foot.size() " << m_hbm_contours.Right_Foot.size() << endl;
-			cout << "m_hbm_contours.Left_Foot.size() " << m_hbm_contours.Left_Foot.size() << endl;
-			cout << "m_hbm_contours.Right_Knee_lower.size() " << m_hbm_contours.Right_Knee_lower.size() << endl;
-			cout << "m_hbm_contours.Left_Knee_lower.size() " << m_hbm_contours.Left_Knee_lower.size() << endl;
-			cout << "m_hbm_contours.Right_Thigh.size() " << m_hbm_contours.Left_Knee_lower.size() << endl;
+			cout << "m_hbm_contours.Right_Ankle_to_Calf.size() " << m_hbm_contours.Right_Ankle_to_Calf.size() << endl;  // size : 62
+			cout << "m_hbm_contours.Left_Ankle_to_Calf.size() " << m_hbm_contours.Left_Ankle_to_Calf.size() << endl;   // size : 62
+			cout << "m_hbm_contours.Right_Foot.size() " << m_hbm_contours.Right_Foot.size() << endl;  // size : 15
+			cout << "m_hbm_contours.Left_Foot.size() " << m_hbm_contours.Left_Foot.size() << endl;  // size : 15
+			cout << "m_hbm_contours.Right_Knee_lower.size() " << m_hbm_contours.Right_Knee_lower.size() << endl;    ///  size  : 5
+			cout << "m_hbm_contours.Left_Knee_lower.size() " << m_hbm_contours.Left_Knee_lower.size() << endl;      /// size : 5
+			cout << "m_hbm_contours.Right_Thigh.size() " << m_hbm_contours.Left_Knee_lower.size() << endl;        
 			cout << "m_hbm_contours.Left_Thigh.size()" << m_hbm_contours.Left_Knee_lower.size() << endl;
-			cout << "m_hbm_contours.Right_Palm.size()" << m_hbm_contours.Right_Palm.size() << endl;
-			cout << "m_hbm_contours.Left_Palm.size()" << m_hbm_contours.Left_Palm.size() << endl;
-			cout << "m_hbm_contours.Right_Abdomen.size()" << m_hbm_contours.Right_Abdomen.size() << std::endl;
-			cout << "m_hbm_contours.Right_Ankle_to_Calf.size()" << m_hbm_contours.Right_Ankle_to_Calf.size() << endl;
-			cout << "m_hbm_contours.Right_Biceps.size()" << m_hbm_contours.Right_Biceps.size() << endl;
-			cout << "m_hbm_contours.Right_biceps_to_shoulder.size()" << m_hbm_contours.Right_biceps_to_shoulder.size() << endl;
-			cout << "m_hbm_contours.Hip.size() " << m_hbm_contours.Hip.size() << endl;
-			
+			cout << "m_hbm_contours.Right_Palm.size()" << m_hbm_contours.Right_Palm.size() << endl;             /// size : 0
+			cout << "m_hbm_contours.Left_Palm.size()" << m_hbm_contours.Left_Palm.size() << endl;               /// size : 0
+			cout << "m_hbm_contours.Right_Abdomen.size()" << m_hbm_contours.Right_Abdomen.size() << std::endl;     /// size : 7
+			cout << "m_hbm_contours.Left_Abdomen.size()" << m_hbm_contours.Left_Abdomen.size() << std::endl;     
+			cout << "m_hbm_contours.Right_Biceps.size()" << m_hbm_contours.Right_Biceps.size() << endl;          /// size: 10
+			cout << "m_hbm_contours.Right_biceps_to_shoulder.size()" << m_hbm_contours.Right_biceps_to_shoulder.size() << endl;     /// size : 14
+			cout << "m_hbm_contours.Hip.size() " << m_hbm_contours.Hip.size() << endl;             /// size : 13 
+			cout << "m_hbm_contours.Abdomen.size() " << m_hbm_contours.Abdomen.size() << endl;         /// size : 0
+			cout << "m_hbm_contours.Thorax.size() " << m_hbm_contours.Thorax.size() << endl;          /// size:0
+			cout << "m_hbm_contours.Neck.size() " << m_hbm_contours.Neck.size() << endl;            /// size: 4
+			cout << "m_hbm_contours.Head.size() " << m_hbm_contours.Head.size() << endl;           /// size: 21
+			cout << "m_hbm_contours.Right_Palm.size() " << m_hbm_contours.Right_Palm.size() << endl;         /// size: 0
+			cout << "m_hbm_contours.Left_Palm.size() " << m_hbm_contours.Left_Palm.size() << endl;           /// size: 0
+			cout << "m_hbm_contours.Right_Forearm.size() " << m_hbm_contours.Right_Forearm.size() << endl;    /// size: 28
+			cout << "m_hbm_contours.Left_Forearm.size() " << m_hbm_contours.Left_Forearm.size() << endl;       /// size: 28
+			cout << "m_hbm_contours.Right_Elbow_lower.size() " << m_hbm_contours.Right_Elbow_lower.size() << endl;   /// size: 3  
+			cout << "m_hbm_contours.Left_Elbow_lower.size() " << m_hbm_contours.Left_Elbow_lower.size() << endl;      ///size: 3
+			cout << "m_hbm_contours.Left_Elbow_upper.size() " << m_hbm_contours.Left_Elbow_upper.size() << endl;  /// size: 0
+			cout << "m_hbm_contours.Right_Elbow_upper.size() " << m_hbm_contours.Right_Elbow_upper.size() << endl;    /// size: 0
+			cout << "m_hbm_contours.Right_Biceps.size() " << m_hbm_contours.Right_Biceps.size() << endl;           /// size: 10
+			cout << "m_hbm_contours.Left_Biceps.size() " << m_hbm_contours.Left_Biceps.size() << endl;             /// size: 10  
+			cout << "m_hbm_contours.Right_biceps_to_shoulder.size() " << m_hbm_contours.Right_biceps_to_shoulder.size() << endl;   ///size: 14
+			cout << "m_hbm_contours.Left_biceps_to_shoulder.size() " << m_hbm_contours.Left_biceps_to_shoulder.size() << endl;     ///size: 14
+			cout << "m_hbm_contours.Hip_left.size() " << m_hbm_contours.Hip_left.size() << endl;    ///size: 0
+			cout << "m_hbm_contours.Hip_right.size() " << m_hbm_contours.Hip_left.size() << endl;   /// size: 0
+			cout << "m_hbm_contours.Left_Abdomen.size() " << m_hbm_contours.Left_Abdomen.size() << endl;  /// size: 7
+			cout << "m_hbm_contours.Right_Abdomen.size() " << m_hbm_contours.Right_Abdomen.size() << endl;   /// size: 7
+			cout << "m_hbm_contours.Right_Thorax.size() " << m_hbm_contours.Right_Thorax.size() << endl;   /// size: 9
+			cout << "m_hbm_contours.Left_Thorax.size() " << m_hbm_contours.Left_Thorax.size() << endl;     /// size: 9 
+			cout << "m_hbm_contours.Keypoints.size() " << m_hbm_contours.Keypoints.size() << endl;   /// size: 0
 
 			/*
 			
