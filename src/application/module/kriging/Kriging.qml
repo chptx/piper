@@ -26,11 +26,19 @@ Item {
         readOnly: true
         text:myKriging.info
         Button {
+            id: buttonapply
             anchors.top: parent.top
             anchors.topMargin: margin
             anchors.right: parent.right
             anchors.rightMargin: margin
             action: applyKriging
+        }
+        Button {
+            anchors.top: buttonapply.bottom
+            anchors.topMargin: margin
+            anchors.right: parent.right
+            anchors.rightMargin: margin
+            action: applyANSUR_controlpoints
         }
     }
 
@@ -43,6 +51,14 @@ Item {
                 myModelValidator.open()
             }
         }
+    }
+
+    Action {
+        id: applyANSUR_controlpoints
+        text: qsTr("ANSUR_controlpoints")
+        shortcut: StandardKey.Refresh
+        onTriggered:
+            myKriging.doANSUR_controlpoint
     }
 
     ModelValidationDialog {

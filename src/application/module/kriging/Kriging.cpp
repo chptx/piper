@@ -19,6 +19,8 @@
 #include "hbm/Metadata.h"
 #include "hbm/Landmark.h"
 
+#include "anatomyDB/query.h"
+
 
 namespace piper {
     namespace kriging {
@@ -499,6 +501,51 @@ void Kriging::setResultinHistory(std::string const& name) {
 
 
 }
+
+bool Kriging::doANSUR_controlpoint() {
+    std::cout << " i am here" << std::endl;
+    QTextStream out(&m_info, QIODevice::WriteOnly);
+
+    // shortcut
+    HumanBodyModel& hbmref = Context::instance().project().model();
+    // check metadata
+    std::vector<std::string> listlandmarks;
+    listlandmarks.push_back("Center_of_posterior_calcaneal_face_of_left_foot");
+    listlandmarks.push_back("Distal_extremity_of_first_left_phalanx");
+    listlandmarks.push_back("Distal_extremity_of_fifth_left_phalanx");
+    listlandmarks.push_back("Anterior_neck_of_left_talus");
+    listlandmarks.push_back("Medial_tubercule_of_left_tibia");
+    listlandmarks.push_back("Left_pelvis_joint");
+    listlandmarks.push_back("Left_ischial_tuberosity");
+    listlandmarks.push_back("Center_of_posterior_calcaneal_face_of_Right_foot");
+    listlandmarks.push_back("Distal_extremity_of_first_Right_phalanx");
+    listlandmarks.push_back("Distal_extremity_of_fifth_Right_phalanx");
+    listlandmarks.push_back("Anterior_neck_of_Right_talus");
+    listlandmarks.push_back("Medial_tubercule_of_Right_tibia");
+    listlandmarks.push_back("Right_pelvis_joint");
+    listlandmarks.push_back("Right_ischial_tuberosity");
+
+
+    std::vector<std::string> syn = anatomydb::getSynonymList("Center_of_posterior_calcaneal_face_of_left_foot");
+    bool test = false;
+    for (auto const& landmark : listlandmarks) {
+        std::vector<std::string> syn = anatomydb::getSynonymList(landmark);
+        for (auto const& cur : syn) {
+            if (hbmref.metadata().hasLandmark(cur)) {
+                out << INFO << "Landmark " << QString::fromStdString(landmark) << " is defined (" << QString::fromStdString(cur) << ")." << endl;
+                emit infoChanged();
+                break;
+            }
+            out << ERRORMSG << "Landmark " << QString::fromStdString(landmark) << " is not defined." << endl;
+            emit infoChanged();
+        }
+    }
+
+
+
+}
+
+
 }
 
 }

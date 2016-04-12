@@ -28,6 +28,9 @@ public:
     Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
     Q_INVOKABLE void setResultinHistory(QString const& name);
 
+    Q_INVOKABLE bool doANSUR_controlpoint();
+
+
 
 public slots:
     void kriging();
