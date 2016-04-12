@@ -54,6 +54,8 @@ namespace piper {
 			void parseTree();
 
 			void abc();
+
+			void jointparse();
 		};
 	}
 }

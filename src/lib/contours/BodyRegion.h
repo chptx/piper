@@ -34,6 +34,7 @@ namespace piper {
 			std::vector<Eigen::Vector3d> control_points;
 			bool flexible;
 			std::string entity_name;
+			Joint* child;
 
 
 		};

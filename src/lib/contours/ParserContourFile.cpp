@@ -156,6 +156,8 @@ namespace piper {
 
 		void ParserContourFile::ReadHbmSkeletonHierarchy(){
 
+			skele.head = NULL;
+			skele.root = NULL;
 			tinyxml2::XMLDocument model;
 			model.LoadFile("SavedData.xml");
 			if (model.Error()) {
@@ -172,10 +174,12 @@ namespace piper {
 
 			string brname = model.FirstChildElement("hbmSkeleton")->FirstChildElement("bodyRegion")->Attribute("name");
 			cout << brname << endl;
+			skele.insertFirstNode(brname);
 			
 			element = model.FirstChildElement("hbmSkeleton")->FirstChildElement("bodyRegion")->FirstChildElement("joint");
 			while (element != nullptr) {
 				string jname = model.FirstChildElement("hbmSkeleton")->FirstChildElement("bodyRegion")->FirstChildElement("joint")->Attribute("name");
+				
 				cout << jname << endl;
 				tinyxml2::XMLElement* element1;
 				element1 = element->FirstChildElement("bodyRegion");
@@ -224,7 +228,7 @@ namespace piper {
 			*/
 	
 
-
+			skele.printnode();
 
 		}
 
@@ -237,6 +241,7 @@ namespace piper {
 			while (element != nullptr){
 				string jname = element->Attribute("name");
 				cout << jname << endl;
+				parseJoint(element);
 				element = element->NextSiblingElement("joint");
 			}
 		}
@@ -282,6 +287,33 @@ namespace piper {
 			}
 //			skele.printSkeleton();
 		}
+
+
+		void ParserContourFile::jointparse(){
+			tinyxml2::XMLDocument model;
+			model.LoadFile("joint.xml");
+			if (model.Error()) {
+				std::stringstream str;
+				str << "Failed to load model file: " << "hbmSkeleton1.xml" << std::endl;
+				if (model.ErrorName())	    str << model.ErrorName() << std::endl;
+				if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+				if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+				throw std::runtime_error(str.str().c_str());
+
+			}
+
+			tinyxml2::XMLElement* element;
+			element = model.FirstChildElement("hbmSkeleton");
+			element = element->FirstChildElement("joint");
+			while (element != nullptr){
+				string jname = element->Attribute("name");
+				cout << jname << endl;
+				parseJoint(element);
+				element = element->NextSiblingElement("joint");
+			}
+
+		}
+
 
 	}
 }

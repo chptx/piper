@@ -28,7 +28,34 @@ namespace piper {
 			}
 		}
 
+		void HbmSkeleton::insertjoint(string nodename){
+			Joint* temp;
+			temp->j_name = nodename;
+			if (head != NULL) temp->child_body_region = headd;
+			head = temp;
+		}
 
+		void HbmSkeleton::insertbodyregion(string nodename){
+			BodyRegion* temp;
+			temp->b_name = nodename;
+
+		}
+
+		void HbmSkeleton::insertFirstNode(std::string nodename){
+			BodyRegion* temp;
+			temp->b_name = nodename;
+			root = temp;
+		}
+
+		void HbmSkeleton::printnode(){
+			BodyRegion* temp = root;
+			Joint* tempo;
+			cout << "list is " << endl;
+			while (tempo != NULL){
+				cout << temp->b_name;
+				tempo = temp->child;
+			}
+		}
 
 	}
 }

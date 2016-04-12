@@ -55,13 +55,16 @@ namespace piper {
 			int noOfChildren;
 			Joint* jT;
 			Joint * head;
+			BodyRegion* headd;
 			std::vector<Joint*> children;
+			BodyRegion* root;
 
 			void insertskeleton(std::string jointname);
-
+			void insertjoint(std::string nodename);
 			void printSkeleton();
-
-
+			void insertbodyregion(std::string nodename);
+			void insertFirstNode(std::string nodename);
+			void printnode();
 		};
 
 
