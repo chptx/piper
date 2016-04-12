@@ -92,7 +92,6 @@ namespace piper {
 			zk.push_back(b);
 			zk.push_back(c);
 			zk.push_back(d);
-			cout << endl << zk.at(0) << endl;
 			// determine display quad from 3 points
 			/*disp_p1 = p1;
 			disp_p2 = p2;
