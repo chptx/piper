@@ -5,6 +5,6 @@
 #install(DIRECTORY "${VTK_DIR}/lib" DESTINATION .)
 
 # sofa
-install(DIRECTORY "${SOFA_ROOT}/bin" DESTINATION .)
-install(DIRECTORY "${SOFA_ROOT}/lib" DESTINATION .)
-install(DIRECTORY "${SOFA_ROOT}/etc" DESTINATION .)
+install(DIRECTORY "${SOFA_ROOT}/bin" DESTINATION bin)
+install(DIRECTORY "${SOFA_ROOT}/lib" DESTINATION lib)
+install(DIRECTORY "${SOFA_ROOT}/etc" DESTINATION etc)
