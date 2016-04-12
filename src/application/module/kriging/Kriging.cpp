@@ -502,8 +502,7 @@ void Kriging::setResultinHistory(std::string const& name) {
 
 }
 
-bool Kriging::doANSUR_controlpoint() {
-    std::cout << " i am here" << std::endl;
+void Kriging::doANSUR_controlpoint() {
     QTextStream out(&m_info, QIODevice::WriteOnly);
 
     // shortcut
@@ -517,17 +516,13 @@ bool Kriging::doANSUR_controlpoint() {
     listlandmarks.push_back("Medial_tubercule_of_left_tibia");
     listlandmarks.push_back("Left_pelvis_joint");
     listlandmarks.push_back("Left_ischial_tuberosity");
-    listlandmarks.push_back("Center_of_posterior_calcaneal_face_of_Right_foot");
-    listlandmarks.push_back("Distal_extremity_of_first_Right_phalanx");
-    listlandmarks.push_back("Distal_extremity_of_fifth_Right_phalanx");
-    listlandmarks.push_back("Anterior_neck_of_Right_talus");
-    listlandmarks.push_back("Medial_tubercule_of_Right_tibia");
+    listlandmarks.push_back("Center_of_posterior_calcaneal_face_of_right_foot");
+    listlandmarks.push_back("Distal_extremity_of_first_right_phalanx");
+    listlandmarks.push_back("Distal_extremity_of_fifth_right_phalanx");
+    listlandmarks.push_back("Anterior_neck_of_right_talus");
+    listlandmarks.push_back("Medial_tubercule_of_right_tibia");
     listlandmarks.push_back("Right_pelvis_joint");
     listlandmarks.push_back("Right_ischial_tuberosity");
-
-
-    std::vector<std::string> syn = anatomydb::getSynonymList("Center_of_posterior_calcaneal_face_of_left_foot");
-    bool test = false;
     for (auto const& landmark : listlandmarks) {
         std::vector<std::string> syn = anatomydb::getSynonymList(landmark);
         for (auto const& cur : syn) {
@@ -541,9 +536,39 @@ bool Kriging::doANSUR_controlpoint() {
         }
     }
 
+    std::vector<std::string> listgenericmetadata;
+    listgenericmetadata.push_back("Skin_thorax");
+    listgenericmetadata.push_back("Skin_neck");
+    listgenericmetadata.push_back("Skin_pelvis");
+    listgenericmetadata.push_back("Skin_left_leg");
+    listgenericmetadata.push_back("Skin_right_leg");
+    listgenericmetadata.push_back("Skin_left_arm");
+    listgenericmetadata.push_back("Skin_right_arm");
+    for (auto const& genemetadata : listgenericmetadata) {
+        if (hbmref.metadata().hasGenericmetadata(genemetadata)) {
+            out << INFO << "Genericmetadata " << QString::fromStdString(genemetadata) << " is defined." << endl;
+            emit infoChanged();
+        }
+        else {
+            out << ERRORMSG << "Genericmetadata " << QString::fromStdString(genemetadata) << " is not defined." << endl;
+            emit infoChanged();
+        }
+    }
+
+    definePlaneSection(hbmref, "Skin_left_leg", "Medial_tubercule_of_left_tibia", "Anterior_neck_of_left_talus");
+}
+
+
+void Kriging::definePlaneSection(piper::hbm::HumanBodyModel& model, std::string const& skin, std::string const& proxlandmark, std::string const& distlandmark, double const position) {
+    std::vector<double> axis;
+    VId idgroup, idnodes;
+
+    idgroup = model.metadata().landmark(proxlandmark).get_groupNode();
+    idnodes = model.metadata().landmark(proxlandmark).node;
 
 
 }
+
 
 
 }

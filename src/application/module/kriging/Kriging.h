@@ -28,7 +28,7 @@ public:
     Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
     Q_INVOKABLE void setResultinHistory(QString const& name);
 
-    Q_INVOKABLE bool doANSUR_controlpoint();
+    Q_INVOKABLE void doANSUR_controlpoint();
 
 
 
@@ -43,6 +43,8 @@ signals:
 private:
     QString m_info;
     piper::hbm::Nodes m_nodes;
+
+    void definePlaneSection(piper::hbm::HumanBodyModel& model, std::string const& skin, std::string const& proxlandmarks, std::string const& distlandmarks, double const position);
 
 };
 

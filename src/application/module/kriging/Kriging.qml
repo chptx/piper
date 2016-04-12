@@ -58,7 +58,7 @@ Item {
         text: qsTr("ANSUR_controlpoints")
         shortcut: StandardKey.Refresh
         onTriggered:
-            myKriging.doANSUR_controlpoint
+            myKriging.doANSUR_controlpoint()
     }
 
     ModelValidationDialog {
