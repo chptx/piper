@@ -79,7 +79,7 @@ namespace piper {
                 Factory<TermDescription>::Register("entity", new AssociationEntity);
                 Factory<TermDescription>::Register("landmarks", new AssociationLandmarks);
                 Factory<TermDescription>::Register("joint", new AssociationJoint);
-                Factory<TermDescription>::Register("controlpoint", new AssociationControlPoint);
+                Factory<TermDescription>::Register("controlPoint", new AssociationControlPoint);
                 Factory<TermDescription>::Register("hbm_parameter", new Associationparameter);
                 Factory<TermDescription>::Register("contact", new AssociationContact);
             }
