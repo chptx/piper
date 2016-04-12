@@ -7416,7 +7416,7 @@ namespace piper {
 			m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Thorax);
 			m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Thorax);
 
-
+			/*
 			cout << "m_hbm_contours.Right_Ankle_to_Calf.size() " << m_hbm_contours.Right_Ankle_to_Calf.size() << endl;  // size : 62
 			cout << "m_hbm_contours.Left_Ankle_to_Calf.size() " << m_hbm_contours.Left_Ankle_to_Calf.size() << endl;   // size : 62
 			cout << "m_hbm_contours.Right_Foot.size() " << m_hbm_contours.Right_Foot.size() << endl;  // size : 15
@@ -7455,7 +7455,7 @@ namespace piper {
 			cout << "m_hbm_contours.Right_Thorax.size() " << m_hbm_contours.Right_Thorax.size() << endl;   /// size: 9
 			cout << "m_hbm_contours.Left_Thorax.size() " << m_hbm_contours.Left_Thorax.size() << endl;     /// size: 9 
 			cout << "m_hbm_contours.Keypoints.size() " << m_hbm_contours.Keypoints.size() << endl;   /// size: 0
-
+			*/
 			/*
 			
 				EXPECT_TRUE(m_hbm.Left_Ankle_to_Calf.size() != 0);

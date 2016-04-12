@@ -3307,14 +3307,7 @@ void ModelDisplayGLWidget::repositioning(){
 //		std::cout << std::endl << "hey" << std::endl;
 
 
-		std::vector<double> c_abcd = contdeform.ContourPlaneABCD(*m_meta.m_hbm_contours.Right_Thigh.at(1));
-		std::cout << "A " << c_abcd.at(0) << std::endl;
-		std::cout << "B " << c_abcd.at(1) << std::endl;
-		std::cout << "C " << c_abcd.at(2) << std::endl;
-		std::cout << "D " << c_abcd.at(3) << std::endl;
-
-
-//		parser.parseTree();
+		parser.parseTree();
 //		std::cout << "hey";
 		/*
 		if (m_meta.hasEntity("Pelvic_skeleton")){

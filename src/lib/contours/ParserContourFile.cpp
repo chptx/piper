@@ -276,11 +276,11 @@ namespace piper {
 			element = model.FirstChildElement("hbmSkeleton")->FirstChildElement("joint");
 			while (element != nullptr){
 				string jname = element->Attribute("name");
-				skele.insertskeleton(jname);
+//				skele.insertskeleton(jname);
 				cout << jname << endl;
 				element = element->NextSiblingElement("joint");
 			}
-			skele.printSkeleton();
+//			skele.printSkeleton();
 		}
 
 	}

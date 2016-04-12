@@ -46,6 +46,7 @@ namespace piper {
 			std::array<double, 3> c_max_angle;
 			std::array<double, 3> c_min_angle;
 			hbm::EntityJoint* c_entity_joint;
+			double joint_center;
 			std::vector<hbm::Landmark*> flexion_axis;
 			std::vector<Bone*> associated_parent_bone;
 			std::vector<Bone*> associated_child_bone;
