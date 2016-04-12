@@ -5,6 +5,10 @@ Right_posterior_superior_iliac_spine,FMA,Right Posterior Superior Iliac Spine,RP
 Left_posterior_superior_iliac_spine,FMA,Left Posterior Superior Iliac Spine,LPSIS,Kepple1997,posterior_superior_iliac_spine_L,left PSIS [Wu2002]-left IPS [VanSint2007],Ilium_IPS_L,VanSint2007,PSIS_L,Wu2002,Left_hip_bone,palpable,Left Gluteus Maximus superior fibers,,
 Right_acetabular_center,,Center of the Right acetabular cup,RHJCPEL,Kepple1997,Cotyle_R,right O [Wu2002,Ilium_IAC_R,VanSint2007,,,Right_hip_bone,joint center,,,
 Left_acetabular_center,,Center of the Left acetabular cup,LHJCPEL,Kepple1997,Cotyle_L,left O [Wu2002,Ilium_IAC_L,VanSint2007,,,Left_hip_bone,joint center,,,
+Right_pelvis_joint,,,,,pelvis_joint_R,,Ilium_IPJ_R,VanSint2007,,,Right_hip_bone,,,,
+Left_pelvis_joint,,,,,pelvis_joint_L,,Ilium_IPJ_L,VanSint2007,,,Left_hip_bone,,,,
+Right_ischial_tuberosity,,,,,ischial_tuberosity_R,,Ilium_IIT_R,VanSint2007,,,Right_hip_bone,,,,
+Left_ischial_tuberosity,,,,,ischial_tuberosity_L,,Ilium_IIT_L,VanSint2007,,,Left_hip_bone,,,,
 RPIPSSCIATIC,,Most superior point on posterior surface of Right ischial tuberosity at height of lesser sciatic notch,,Kepple1997,,,LMK_RPIPSSCIATIC,,,,Pelvic_skeleton,muscle origin,Right Obturator Internus, Gemelli,
 LPIPSSCIATIC,,Most superior point on posterior surface of Left ischial tuberosity at height of lesser sciatic notch,,Kepple1997,,,LMK_LPIPSSCIATIC,,,,Pelvic_skeleton,muscle origin,Left Obturator Internus, Gemelli,
 RPIPMEDIALP,,Posterior most point on medial border of posterior surface of the Right ischial tuberosity,,Kepple1997,,,LMK_RPIPMEDIALP,,,,Pelvic_skeleton,muscle origin,Right Biceps Femoris long head, Semitendinosus,
@@ -95,6 +99,7 @@ RPOSGROOPOPLIT,,posterior end of the groove for Popliteus tendon on the lateral 
 RMEDLATCONDYL,,on the medial surface of the lateral condyle posterior and superior to the short raised ridge,,Kepple1997,,,LMK_RMEDLATCONDYL,,,,Right_femur,ligament,,,Anterior Cruciate Ligament
 RLATMEDCONDYL,,on the lateral surface of the medial condyle distal and anterior to the margin of the fossa,,Kepple1997,,,LMK_RLATMEDCONDYL,,,,Right_femur,ligament,,,Posterior Cruciate Ligament
 RCENTERMEDEPIC,,center of the depression on the medial epicondyle posterior to the most medial point,,Kepple1997,,,LMK_RCENTERMEDEPIC,,,,Right_femur,ligament,,,Medial Collateral Ligament
+Medial_tubercule_of_right_tibia,,medial intercondylar tubercule epicondyle ,,,Medial_tubercule_of_tibia_R,,,,,,Right_tibia,,,,
 Right_tibial_tuberosity,,most anterior point on tibial tubercle,RTIATUB,Kepple1997,tibial_tuberosity_R,,Tibia_TTC_R,VanSint2007,TT_R,Wu2002,Right_tibia,palpable,,,
 RFILATMALL,,most lateral point on fibular malleolus,,Kepple1997,,,LMK_RFILATMALL,,,,Right_fibula,palpable,,,
 RTIMEDMALL,,most medial point on tibial medial malleolus,,Kepple1997,,,LMK_RTIMEDMALL,,,,Right_tibia,palpable,,,
@@ -194,6 +199,7 @@ LSUPLATLATCOND,,superior lateral corner of lateral condyle,,Kepple1997,,,LMK_LSU
 LPOSGROOPOPLIT,,posterior end of the groove for Popliteus tendon on the lateral epicondyle,,Kepple1997,,,LMK_LPOSGROOPOPLIT,,,,Left_femur,ligament,,Anterior Cruciate Ligament,
 LMEDLATCONDYL,,on the medial surface of the lateral condyle posterior and superior to the short raised ridge,,Kepple1997,,,LMK_LMEDLATCONDYL,,,,Left_femur,ligament,,Posterior Cruciate Ligament,
 LLATMEDCONDYL,,on the lateral surface of the medial condyle distal and anterior to the margin of the fossa,,Kepple1997,,,LMK_LLATMEDCONDYL,,,,Left_femur,ligament,,Medial Collateral Ligament,
+Medial_tubercule_of_left_tibia,,medial intercondylar tubercule epicondyle ,,,Medial_tubercule_of_tibia_L,,,,,,Left_tibia,,,,
 LCENTERMEDEPIC,,center of the depression on the medial epicondyle posterior to the most medial point,,Kepple1997,,,LMK_LCENTERMEDEPIC,,,,Left_tibia,palpable,,,
 LFILATMALL,,most lateral point on fibular malleolus,,Kepple1997,,,LMK_LFILATMALL,,,,Left_tibia,palpable,,,
 LTIMEDMALL,,most medial point on tibial medial malleolus,,Kepple1997,,,LMK_LTIMEDMALL,,,,Left_tibia,muscle connector,Semitendinosus,,
