@@ -30,7 +30,7 @@
 #include "types.h"
 #include "target.h"
 #include "FEModelVTK.h"
-#include "History.h"
+#include "History.inl"
 
 namespace piper {
     namespace hbm {

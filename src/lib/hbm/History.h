@@ -110,6 +110,5 @@ namespace piper {
 
     }
 }
-#include "History.inl"
 
 #endif // PIPER_HISTORY_H
