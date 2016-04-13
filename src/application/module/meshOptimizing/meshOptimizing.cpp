@@ -340,7 +340,6 @@ namespace piper {
         }
 
         void MeshOptimizing::optimMesh() {
-            pInfo() << START << QStringLiteral("Apply mesh optimization...") ;
             Context::instance().setOperationSignals(true, false, false);
             setOperationSignals(true, true, true); // TODO check signals to emit
 
@@ -349,6 +348,7 @@ namespace piper {
        }
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
+            pInfo() << START << QStringLiteral("Apply mesh optimization...");
             // determine node id of the skin
             hbm::VId vidSkin;
             hbm->metadata().entity("Skin").getEntityNodesIds(hbm->fem(), vidSkin);
@@ -395,6 +395,7 @@ namespace piper {
                     }
                 }
             }
+            pInfo() << DONE;
         }
 
         void MeshOptimizing::computeQuality() {
@@ -414,22 +415,22 @@ namespace piper {
             pInfo() << START << "Compute quality..." ;
 			// make sure vtk rep is up to date - it would be better if this did not have to be called here, but instead right after whatever deformation modified the nodes
 			hbm->fem().updateVTKRepresentation();
-            if (hbm->fem().getNbElement3D()>0) {
-                if (!myoptimizer->isQualityComputed()) {	
+            if (hbm->fem().getNbElement3D() > 0) {
+                if (!myoptimizer->isQualityComputed()) {
                     myoptimizer->initialize(hbm->fem());
-					myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
-					myoptimizer->updateThresholds(m_tablemodel->getThreshold());
+                    myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
+                    myoptimizer->updateThresholds(m_tablemodel->getThreshold());
                     myoptimizer->computeMeshQuality();
                     emit qualityStatusChanged();
                 }
                 if (myoptimizer->isOptimized())
                     myoptimizer->setOptimized(false);
                 hbm::FEModel const& fem = hbm->fem();
-				
+
                 hbm::VId vid_ignore;
                 if (!m_option[QUALITY_OPT::evaluatedBone]) {
                     // ignore bones entities: define ids of elements of bone entities to be ignored when part with poor quality are identified
-					vid_ignore = hbm->findBoneElements();
+                    vid_ignore = hbm->findBoneElements();
                 }
 
                 std::vector<std::vector<int>> vnum;
@@ -442,7 +443,7 @@ namespace piper {
                 std::vector<std::string> vpartname;
                 std::vector<std::string> vpartkeywords;
                 if (vid.size() > 0) {
-                    pInfo() << INFO << "Identify parts according to threshold value..." ;
+                    pInfo() << INFO << "Identify parts according to threshold value...";
                     for (hbm::VId::const_iterator it = vid.begin(); it != vid.end(); ++it) {
                         fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid);
                         vpartid.push_back(curid.id);
@@ -451,9 +452,13 @@ namespace piper {
                     }
                 }
                 m_tablemodel->construct(vid, vpartid, vpartname, vnum);
-
-				setupVisualization(hbm);
+                pInfo() << DONE;
+                pInfo() << START << "Setting up visualization";
+                setupVisualization(hbm);
             }
+            else
+                pInfo() << WARNING << "No 3D elements in mesh, quality not computed.";
+            pInfo() << DONE;
         }
 		
 		/// <summary>
@@ -467,13 +472,14 @@ namespace piper {
 		}
 
 		void MeshOptimizing::doLoadOriginalMesh(std::string const& modelFile) {
+            pInfo() << START << "Loading mesh in the initial position...";
 			hbm_orig.read(modelFile);
 			isOrigModelLoaded = true;
 			emit origModelLoadedChanged();
+            pInfo() << DONE;
 		}
 
 		void MeshOptimizing::smoothSurface(){
-            pInfo() << START << QStringLiteral("Apply mesh surface smoothing...") ;
 			Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSmoothSurface, &Context::instance().project().model()));
 		}
 		
@@ -482,7 +488,7 @@ namespace piper {
 		/// </summary>
 		/// <param name="hbm">The hbm mesh.</param>
 		void MeshOptimizing::doSmoothSurface(hbm::HumanBodyModel* hbm) {
-
+            pInfo() << START << "Apply mesh surface smoothing...";
 			if (optionTaubinFIR()) {
 				pInfo() << INFO << "Applying mesh surface smoothing by Taubin F";
 				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm);
@@ -498,6 +504,7 @@ namespace piper {
 			myoptimizer->computeMeshQuality(); // recompute quality for the smoothed surface
 			setupVisualization(hbm);
 		//	display.Refresh();
+            pInfo() << DONE;
 		}
 
 		void MeshOptimizing::setupVisualization(hbm::HumanBodyModel* hbm)
