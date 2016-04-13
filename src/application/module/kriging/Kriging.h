@@ -44,7 +44,7 @@ private:
     QString m_info;
     piper::hbm::Nodes m_nodes;
 
-	void definePlaneSection(piper::hbm::HumanBodyModel& model, std::string const& entityname, std::string const& proxlandmark, std::string const& distlandmark, std::string const& skin, double const position);
+    void definePlaneSection(piper::hbm::HumanBodyModel& model, std::string const& entityname, std::string const& entityframename, std::string const& proxlandmark, std::string const& distlandmark, std::string const& skin, double const position);
 
 };
 
