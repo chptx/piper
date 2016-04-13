@@ -47,6 +47,7 @@ Item {
                     frameController.init();
                     // back to the default value
                     sofaPositioning.scenePreparation = true;
+                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false)
                 }
             }
         }
@@ -81,6 +82,29 @@ Item {
                     width: parent.width
                     SimuController {
                         width: parent.width
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        CheckBox {
+                            text: "Compute all nodes"
+                            checked: false
+                            onClicked: {
+                                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", checked)
+                                if (!sofaScene.playing)
+                                    sofaScene.step(); // needed to update nodes positions
+                                updateModelButton.enabled = checked;
+                            }
+                        }
+                        Button {
+                            id: updateModelButton
+                            text: "Update Model"
+                            enabled: true
+                            onClicked: {
+                                sofaScene.sendGUIEvent("","exportFullModel","");
+                                sofaScene.sendGUIEvent("","exportEntities","");
+                                context.logInfo("Model updated");
+                            }
+                        }
                     }
                     Button {
                         Layout.alignment: Qt.AlignRight
