@@ -51,6 +51,10 @@ public:
      * ids are sorted by increasing value and appear only once.
      */
     void getEntityNodesIds(const FEModel& femodel, VId & vecNodeId) const;
+	/** gather element definition that composed the entity in \a vecElemDef
+	*/
+	void getEntityElemDef(const FEModel& femodel, std::vector<ElemDef> & vecElemDef) const;
+
 
     const VId& get_groupElement1D() const { return groupElement1D; }
     const VId& get_groupElement2D() const { return groupElement2D; }
