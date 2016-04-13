@@ -15,6 +15,8 @@
 #	define MESHOPTIMIZER_EXPORT
 #endif
 
+class vtkOBBNode; // forward declaration, defined in vtkOBBTree.h (included in meshOptimizer.cpp)
+
 namespace piper {
 
 	namespace hbm {
@@ -39,7 +41,6 @@ namespace piper {
 			ELE_INV_KRIG
 		};
 
-
         class MESHOPTIMIZER_EXPORT meshOptimizerInterface {
         public:
             meshOptimizerInterface();
@@ -63,6 +64,32 @@ namespace piper {
             void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore);
 
             void optimizeMeshQuality();
+
+            
+            /// <summary>
+            /// Performs kriging in a box over the specified boxes. The result (i.e. new node positions) is written directly 
+            /// into the "deformedMesh" - make a copy of it if you want it intact.
+            /// </summary>
+            /// <param name="deformedMesh">The mesh that contains the state of the mesh after the transformation that should be smoothed.</param>
+            /// <param name="originalMesh">The initial state of the mesh to use as a reference.</param>
+            /// <param name="controlNodesCandidates">The control nodes candidates. This vector should contain IDs of only those nodes,
+            /// which should be considered for control points - for example only nodes of bone surfaces if only those should be used as control points.
+            /// Only the subset of these nodes that is also inside the given box will be used as the actual control points.</param>
+            /// <param name="ctrlPtWeight">The nuggets for ALL the points in the mesh. Of course, only those that are used as control points will be used,
+            /// but it is not know beforehand exactly what points will end up being used (it can change based on the chosen "spliting policy" of the boxes),
+            /// so define them for all the points.</param>
+            /// <param name="OBBNodes">A set of oriented bounding boxes inside which to smooth the transformation using kriging.</param>
+            /// <param name="fixedNodes">IDs of nodes to which not to apply the kriging. Commonly this will contain IDs of bone nodes.</param>
+            /// <param name="progressiveKriging">If a node is contained in more boxes, kriging of each box will assign new position to that node. This means multiple values
+            /// for one point. The available solution is either progressive handling - this variable set to true (default) - or cummulative (this variable set to false).
+            /// Progressive handling = position computed in one box will be used as the target for the next box.
+            /// Cummulative = target is always the same, results are cummulated and in the end, after all boxes are processed, averaged.</param>
+            /// <param name="decimateControlPoints">If set to true, the number of control points will be reduces by removing those points
+            /// that have another control point as a direct neighbour, i.e. there is an edge between them. Default false.</param>
+            void doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkUnstructuredGrid *originalMesh,
+                hbm::VId &controlNodesCandidates, boost::container::vector<double> &ctrlPtWeight,
+                boost::container::vector<vtkOBBNode *> &OBBNodes, hbm::VId &fixedNodes, bool progressiveKriging = true, bool decimateControlPoints = false);
+
 			/// <summary>
 			/// Smoothes the mesh based on its surface.
 			/// </summary>
