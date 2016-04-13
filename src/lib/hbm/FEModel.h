@@ -38,20 +38,13 @@ namespace piper {
             class ParserModelFile;
             class Associationparameter;
         }
-        //class ModelWriter;
-        //class ModelReader;
-        enum class FE_FORMAT{ UNDEFINED = 0, LS_DYNA, SIZE }; // SIZE must be the last element
-
 
 		/// Option for parsing FE HBM model files
         enum PARSER_OPTION {
 			NODES_ONLY, ///< parse only nodes 
-			MESH_ONLY, ///< parse only nodes, elements ad parameters 
+            MESH_ONLY, ///< parse only nodes, elements and parameters
 			WHOLE ///< parse all components 
 		};
-
-        const std::array<std::string, 2> FE_FORMAT_str = { "undefined", "lsdyna" };
-		
 
         /**
          * @brief The FEmodel class stores a Finite Element
