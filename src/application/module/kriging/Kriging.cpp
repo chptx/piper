@@ -20,6 +20,7 @@
 #include "hbm/Landmark.h"
 
 #include "anatomyDB/query.h"
+#include "anatomyDB/FrameFactory.h"
 
 
 namespace piper {
@@ -508,6 +509,7 @@ void Kriging::doANSUR_controlpoint() {
     // shortcut
     HumanBodyModel& hbmref = Context::instance().project().model();
     // check metadata
+	bool check = true;
     std::vector<std::string> listlandmarks;
     listlandmarks.push_back("Center_of_posterior_calcaneal_face_of_left_foot");
     listlandmarks.push_back("Distal_extremity_of_first_left_phalanx");
@@ -531,6 +533,7 @@ void Kriging::doANSUR_controlpoint() {
                 emit infoChanged();
                 break;
             }
+			check = false;
             out << ERRORMSG << "Landmark " << QString::fromStdString(landmark) << " is not defined." << endl;
             emit infoChanged();
         }
@@ -550,21 +553,62 @@ void Kriging::doANSUR_controlpoint() {
             emit infoChanged();
         }
         else {
-            out << ERRORMSG << "Genericmetadata " << QString::fromStdString(genemetadata) << " is not defined." << endl;
+			check = false;
+			out << ERRORMSG << "Genericmetadata " << QString::fromStdString(genemetadata) << " is not defined." << endl;
             emit infoChanged();
         }
     }
+	std::vector<std::string> listentity;
+	listentity.push_back("Left_tibia");
+	listentity.push_back("Right_tibia");
+	listentity.push_back("Left_femur");
+	listentity.push_back("Right_femur");
+	for (auto const& entity : listentity) {
+		std::vector<std::string> syn = anatomydb::getSynonymList(entity);
+		for (auto const& cur : syn) {
+			if (hbmref.metadata().hasEntity(cur)) {
+				out << INFO << "Entity " << QString::fromStdString(entity) << " is defined (" << QString::fromStdString(cur) << ")." << endl;
+				emit infoChanged();
+				break;
+			}
+			check = false;
+			out << ERRORMSG << "Entity " << QString::fromStdString(entity) << " is not defined." << endl;
+			emit infoChanged();
+		}
+	}
 
-    definePlaneSection(hbmref, "Skin_left_leg", "Medial_tubercule_of_left_tibia", "Anterior_neck_of_left_talus");
+	if (!check) {//some metada are missing
+		out << ERRORMSG << "Metadata are incomplete to perform an ANSUR personnalisation." << endl;
+		return;
+	}
+
+	std::cout << "i am here0" << std::endl;
+	definePlaneSection(hbmref, "Left_tibia", "Medial_tubercule_of_left_tibia", "Anterior_neck_of_left_talus", "Skin_left_leg", 0.3);
 }
 
 
-void Kriging::definePlaneSection(piper::hbm::HumanBodyModel& model, std::string const& skin, std::string const& proxlandmark, std::string const& distlandmark, double const position) {
+void Kriging::definePlaneSection(piper::hbm::HumanBodyModel& model, std::string const& entityname, std::string const& proxlandmark, std::string const& distlandmark, std::string const& skin, double const position) {
     std::vector<double> axis;
-    VId idgroup, idnodes;
+    
+	std::cout << "i am here1" << std::endl;
+	Coord prox = model.metadata().landmark(proxlandmark).position(model.fem());
+	Coord dist = model.metadata().landmark(distlandmark).position(model.fem());
 
-    idgroup = model.metadata().landmark(proxlandmark).get_groupNode();
-    idnodes = model.metadata().landmark(proxlandmark).node;
+	std::cout << "i am here2a" << std::endl;
+	anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
+	std::cout << "i am here2b" << std::endl;
+	anatomydb::Frame entityFrame;
+	std::cout << "i am here2c: " << entityname << std::endl;
+	ff.computeFrame(entityname, entityFrame);
+
+
+	std::cout << "i am here3" << std::endl;
+	VId skinnode;
+	model.metadata().entity(entityname).getEntityNodesIds(model.fem(), skinnode);
+	std::vector<ElemDef> skinelemdef;
+	model.metadata().entity(entityname).getEntityElemDef(model.fem(), skinelemdef);
+
+	std::cout << "i am here4" << std::endl;
 
 
 }

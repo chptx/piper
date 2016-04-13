@@ -2,7 +2,7 @@
 #include <QString>
 #include <QUrl>
 
-#include "hbm/FEModel.h"
+#include "hbm/HumanBodyModel.h"
 
 namespace piper {
 namespace kriging {
@@ -44,7 +44,7 @@ private:
     QString m_info;
     piper::hbm::Nodes m_nodes;
 
-    void definePlaneSection(piper::hbm::HumanBodyModel& model, std::string const& skin, std::string const& proxlandmarks, std::string const& distlandmarks, double const position);
+	void definePlaneSection(piper::hbm::HumanBodyModel& model, std::string const& entityname, std::string const& proxlandmark, std::string const& distlandmark, std::string const& skin, double const position);
 
 };
 
