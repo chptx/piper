@@ -198,7 +198,7 @@ Item {
         }
     }
 
-    ModelValidationDialog {
+    ModelHistoryNameDialog {
         id: myModelValidator
         text: "Physics positioning"
         onAccepted: {

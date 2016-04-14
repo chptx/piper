@@ -45,7 +45,7 @@ Item {
         }
     }
 
-    ModelValidationDialog {
+    ModelHistoryNameDialog {
         id: myModelValidator
         text: context.getValidHistoryName("Model_Kriging")
         onAccepted: warningDialog.open()
