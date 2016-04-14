@@ -36,7 +36,7 @@ Item {
 
     Action {
         id: applyKriging
-        text: qsTr("ApplyKriging")
+        text: "ApplyKriging"
         shortcut: StandardKey.Refresh
         onTriggered: {
             if (myKriging.doKriging()===true) {
@@ -47,8 +47,8 @@ Item {
 
     ModelValidationDialog {
         id: myModelValidator
-        text: context.getValidHistoryName(qsTr("Model_Kriging"))
-        onYes: warningDialog.open()
+        text: context.getValidHistoryName("Model_Kriging")
+        onAccepted: warningDialog.open()
     }
 
 
