@@ -400,7 +400,7 @@ namespace piper {
             /// \brief From a proposed name, generate a history name with no duplication in history
             /// 
             /// \param trame The string that identifies the porposed name history
-            std::string getAvailableNameHistory(std::string const& trame);
+            std::string getValidHistoryName(std::string const& trame);
                 
             /// \brief Returns vector of node id that are not used in element definition
             /// \return vector of node id

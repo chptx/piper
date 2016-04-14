@@ -489,7 +489,7 @@ void Kriging::setResultinHistory(QString const& name) {
 
 void Kriging::setResultinHistory(std::string const& name) {
     FEModel& femodel = Context::instance().project().model().fem(); //shortcut
-    std::string historyname = femodel.getAvailableNameHistory(name);
+    std::string historyname = femodel.getValidHistoryName(name);
     // to date, kriging breaks history as it add odes as metadata inside kriging module instead inside the upcoming metadata module
     femodel.addNewHistory(historyname);
     // copy new nodes coordinates in the cuurent model in history

@@ -423,7 +423,7 @@ TEST(FEModel_test, modelHistory_unicity) {
     model.addNewHistory("test");
     model.addNewHistory("test_123");
     model.addNewHistory("test_test_124");
-    std::string newhistoryname = model.getAvailableNameHistory("test");
+    std::string newhistoryname = model.getValidHistoryName("test");
     EXPECT_TRUE(newhistoryname == "test_124");
     model.clear();
 }
