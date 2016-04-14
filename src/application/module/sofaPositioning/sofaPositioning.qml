@@ -10,6 +10,8 @@ import SofaApplication 1.0
 
 import piper.QTargetLoader 1.0
 
+import "qrc:///qml"
+
 Item {
 
     id: sofaPositioning
@@ -100,9 +102,8 @@ Item {
                             text: "Update Model"
                             enabled: true
                             onClicked: {
-                                sofaScene.sendGUIEvent("","exportFullModel","");
-                                sofaScene.sendGUIEvent("","exportEntities","");
-                                context.logInfo("Model updated");
+                                sofaScene.animate = false;
+                                myModelValidator.open();
                             }
                         }
                     }
@@ -196,4 +197,17 @@ Item {
             }
         }
     }
+
+    ModelValidationDialog {
+        id: myModelValidator
+        text: "Physics positioning"
+        onAccepted: {
+            context.addNewHistory(myModelValidator.text);
+            sofaScene.sendGUIEvent("","exportFullModel","");
+            sofaScene.sendGUIEvent("","exportEntities","");
+            context.modelChanged();
+            context.logInfo("Model "+context.currentModel+" updated");
+        }
+    }
+
 }
