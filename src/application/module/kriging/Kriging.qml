@@ -56,10 +56,10 @@ Item {
         id: warningDialog
         title: "WARNING:"
         icon: StandardIcon.Warning
-        text: "Kriging module not supports model History. History will be reset. Do you want to continue?"
-        standardButtons: StandardButton.Ok | StandardButton.Cancel
-        onAccepted: myKriging.setResultinHistory(qsTr("*"+myModelValidator.text))
-        onRejected: context.logInfo(qsTr("Model is not saved in history"))
+        text: "Kriging module does not support model History. History will be reset. Do you want to continue?"
+        standardButtons: StandardButton.Yes | StandardButton.No
+        onYes: myKriging.setResultinHistory(qsTr("*"+myModelValidator.text))
+        onNo: context.logInfo(qsTr("Model is not saved in history"))
     }
 
 }
