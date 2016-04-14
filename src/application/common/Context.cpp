@@ -232,8 +232,16 @@ QStringList const Context::getHistory() {
 
 }
 
-QString Context::getValidHistoryName(QString const& proposal) {
-    return QString::fromStdString(m_project.model().fem().getValidHistoryName(proposal.toStdString()));
+QString Context::getValidHistoryName(QString const& historyName)
+{
+    return QString::fromStdString(m_project.model().fem().getValidHistoryName(historyName.toStdString()));
+}
+
+void Context::addNewHistory(QString const& historyName)
+{
+    m_project.model().fem().addNewHistory(
+                m_project.model().fem().getValidHistoryName(historyName.toStdString())
+            );
 }
 
 void Context::renameCurrentModel(QString const& proposal) {
