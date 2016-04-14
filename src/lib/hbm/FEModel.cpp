@@ -1491,8 +1491,8 @@ namespace piper {
             m_nodes.addNewHistory(stringID);
         }
 
-        std::string FEModel::getValidHistoryName(std::string const& trame) {
-            return m_nodes.makeAvailableHistroyName(trame);
+        std::string FEModel::getValidHistoryName(std::string const& historyName) {
+            return m_nodes.makeAvailableHistroyName(historyName);
         }
 
         void FEModel::setCurrentModel(std::string const& stringID) {
