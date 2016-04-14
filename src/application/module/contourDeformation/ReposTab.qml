@@ -41,7 +41,7 @@ ScrollView {
                             title: qsTr("Open Contour File...")
                             nameFilters: ["Contour files (*.txt *.xml)"]
                             onAccepted: {
-                                myContourDeformation.openContour(openContourDialog.fileUrl);
+                                myContourDeformation.ui_openContour(openContourDialog.fileUrl);
                                 myReposTabContent.enabled = true;
                             }
                         }
@@ -58,7 +58,7 @@ ScrollView {
                             selectExisting: false
                             nameFilters: ["Contour files (*.xml)"]
                             onAccepted: {
-                                myContourDeformation.saveContour(saveAsDialog.fileUrl)
+                                myContourDeformation.ui_saveContour(saveAsDialog.fileUrl)
                             }
                         }
                     }
@@ -82,7 +82,7 @@ ScrollView {
                             contour: "Elbow"
                         }
                        ListElement {
-                            contour: "Knne Spline"
+                            contour: "Knee Spline"
                         }
                         ListElement {
                             contour: "Foot"
@@ -99,7 +99,7 @@ ScrollView {
                         focus: false
 
                         function processClickedItem(index) {
-                            myContourDeformation.setReposFunc(index);
+                            myContourDeformation.ui_setReposFunc(index);
                         }
 
                         TableViewColumn {
@@ -119,17 +119,17 @@ ScrollView {
                                 ExclusiveGroup { id: radioType }
                                 RadioButton {id: clipFlex; text: "Flexion"; exclusiveGroup: radioType ; checked: true ;property int a: 0;
                                     onClicked:{
-                                        myContourDeformation.setReposType(a)
+                                        myContourDeformation.ui_setReposType(a)
                                     }
                                 }
                                 /*RadioButton {id: clipAbd; text: "Abduction"; exclusiveGroup: radioType;property int a: 1;
                                     onClicked:{
-                                        myContourDeformation.setReposType(a)
+                                        myContourDeformation.ui_setReposType(a)
                                     }
                                 }
                                 RadioButton {id: clipTwist; text: "Twisting"; exclusiveGroup: radioType;property int a: 2;
                                     onClicked:{
-                                        myContourDeformation.setReposType(a)
+                                        myContourDeformation.ui_setReposType(a)
                                     }
                                 }*/
                             }
@@ -137,12 +137,12 @@ ScrollView {
                                 ExclusiveGroup { id: radioSides }
                                 RadioButton {id: reposLeft; text: "Left"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
                                     onClicked:{
-                                        myContourDeformation.setReposSide(a);
+                                        myContourDeformation.ui_setReposSide(a);
                                     }
                                 }
                                 RadioButton {id: reposRight; text: "Right"; exclusiveGroup: radioSides;property int a: 1;
                                     onClicked:{
-                                        myContourDeformation.setReposSide(a);
+                                        myContourDeformation.ui_setReposSide(a);
                                     }
                                 }
                             }
@@ -155,14 +155,14 @@ ScrollView {
                                     stepSize: 1
                                     value: 0
                                     onValueChanged: {
-                                        myContourDeformation.setReposAngle(angle.value);
+                                        myContourDeformation.ui_setReposAngle(angle.value);
                                     }
                                 }
                             }
                             CheckBox {id: reposMap;  text: "Pre-processing"; checked: false;
                                 onClicked:
                                 {
-                                    myContourDeformation.setReposMap(checked)
+                                    myContourDeformation.ui_setReposMap(checked)
                                 }
                             }
                             RowLayout{
@@ -172,7 +172,7 @@ ScrollView {
                                     tooltip: "Start"
                                     onClicked: {
                                         viewMod.checked = true;
-                                        myContourDeformation.repositioning();
+                                        myContourDeformation.ui_repositioning();
                                         modelViews.enabled = true;
                                     }
                                 }
@@ -188,14 +188,14 @@ ScrollView {
                                 ExclusiveGroup { id: radioView }
                                 RadioButton {id: viewOrg; text: "Original Model"; exclusiveGroup: radioView ; checked: true ;property int a: 0;
                                     onClicked:{
-                                        myContourDeformation.setModifiedState(a);
+                                        myContourDeformation.ui_setModifiedState(a);
                                     }
                                 }
                             }
                             RowLayout {
                                 RadioButton {id: viewMod; text: "Modified Model"; exclusiveGroup: radioView;property int a: 1;
                                     onClicked:{
-                                        myContourDeformation.setModifiedState(a);
+                                        myContourDeformation.ui_setModifiedState(a);
                                     }
                                 }
                             }
@@ -205,7 +205,7 @@ ScrollView {
                                     text: "Apply"
                                     tooltip: "Apply"
                                     onClicked: {
-                                        myContourDeformation.applyState();
+                                        myContourDeformation.ui_applyState();
                                         viewOrg.checked = true;
                                         modelViews.enabled = false;
                                     }

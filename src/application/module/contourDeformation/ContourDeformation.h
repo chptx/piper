@@ -1,5 +1,12 @@
 #include "module/vtkDisplay/VtkDisplay.h"
 
+#include "common/Context.h"
+#include "common/message.h"
+#include "hbm/HumanBodyModel.h"
+#include "contours/main_repositioning.h"
+#include "contours/ContoursHbmInterface.h"
+#include "contours/ParserContourFile.h"
+
 namespace piper {
 	namespace contourdeformation {
 
@@ -14,11 +21,73 @@ namespace piper {
 				Q_INVOKABLE void displayModel();
 				Q_INVOKABLE VtkDisplay *getDisplay();
 
+			public slots:
+				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
+				void ui_SaveContour(const QUrl& modelFile) { saveContour(modelFile.toLocalFile().toStdString()); }
+
+				void ui_repositioning();
+				void ui_applyState();
+				void ui_setReposFunc(int n);
+				void ui_setReposType(int n);
+				void ui_setReposSide(int n);
+				void ui_setReposAngle(double n);
+
+				void ui_setReposMap(bool mapping);
+				void ui_setPersMap(bool mapping);
+
+				void ui_personalize(double a1, double a2, double a3, double a4, double a5, double a6, double
+					a7, double a8, double a9, double a10, double a11, double a12, double
+					a13, double a14, double a15, double a16, double a17, double a18, double
+
+					b1, double b2, double b3, double b4, double b5, double b6, double
+					b7, double b8, double b9, double b10, double b11, double b12, double
+					b13, double b14, double b15, double b16, double b17);
+
 			signals:
 				void displayChanged();
 
 			private:
 				VtkDisplay display;
+
+			protected:
+				void openContour(std::string const& modelFile);
+				void saveContour(std::string const& modelFile);
+
+				void readContourFile(string const& contourFile);
+
+				void refreshDisplay();
+				void repositioning();
+				void personalize(std::vector<double> vals);
+				void applyState();
+
+				bool MODIFIED_STATE = false;
+
+				std::vector<piper::hbm::Node*> vec_node;
+				std::vector<piper::hbm::Node*> vec_node_new;
+				std::vector<piper::hbm::Node*> vec_spline_new;
+				std::map<int, piper::hbm::Plane*> contour_plane;
+				std::map<int, piper::hbm::Plane*> contour_plane_new;
+				std::map<int, piper::hbm::Contour*> contour_map;
+				std::vector<piper::hbm::Contour*> vec_circle_cont;
+				std::vector<piper::hbm::Contour*> vec_spline_cont;
+				std::vector<piper::hbm::Contour*> vec_poly_cont;
+				std::vector<unsigned int> frames;
+
+				std::vector<piper::hbm::Contour*> contour_poly;
+				std::set<piper::hbm::Id> sidnode;
+
+				int reposFunc = 1, reposType = 0, reposSide = 0;
+				bool MAPPING_REPOSITIONING = false, MAPPING_PERSONALIZATION = false;
+				double reposAngle = 30.00;	
+
+				piper::contours::ProcessingFunc repo;
+				piper::hbm::HBM_contours m_hbm_contours;
+				piper::hbm::contour_detail cont_det;
+				piper::hbm::Metadata* m_meta;
+				piper::hbm::Plane* m_plane;
+				piper::contours::MainRepositioning main_repo;
+				piper::contours::ContoursHbmInterface c_interface;
+				piper::contours::ParserContourFile parser;
 		};
 
 	}

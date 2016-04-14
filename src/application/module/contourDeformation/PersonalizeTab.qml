@@ -469,7 +469,7 @@ ScrollView {
                     RadioButton {id: geBodVals; text: "BodyDim TargetGen"; exclusiveGroup: persVals;property int a: 4;
                         property variant vals;
                         onClicked:{
-                            vals = myContourDeformation.setGebodVals();
+                            vals = myContourDeformation.ui_setGebodVals();
                             a1.text = vals.WEIGHT;	a2.text = vals.STANDING_HEIGHT;	a3.text = vals.SHOULDER_HEIGHT;	a4.text = vals.ARMPIT_HEIGHT;	a5.text = vals.WAIST_HEIGHT;	a6.text = vals.SEATED_HEIGHT;
                             a7.text = vals.HEAD_LENGTH;	a8.text = vals.HEAD_BREADTH;	a9.text = vals.HEAD_TO_CHIN_HEIGHT;	a10.text = vals.NECK_CIRCUMFERENCE;	a11.text = vals.SHOULDER_BREADTH;	a12.text = vals.CHEST_DEPTH;
                             a13.text = vals.CHEST_BREADTH;	a14.text = vals.WAIST_DEPTH;	a15.text = vals.WAIST_BREADTH;	a16.text = vals.BUTTOCK_DEPTH;	a17.text = vals.HIP_BREADTH_STANDING;	a18.text = vals.SHOULDER_TO_ELBOW_LENGTH;
@@ -482,7 +482,7 @@ ScrollView {
                     CheckBox {id: persMap;  text: "Pre-processing"; checked: false;
                         onClicked:
                         {
-                            myContourDeformation.setPersMap(checked)
+                            myContourDeformation.ui_setPersMap(checked)
                         }
                     }
                     Button {
@@ -491,7 +491,7 @@ ScrollView {
                         tooltip: "Start"
                         onClicked: {
 								viewMod.checked = true;
-                                myContourDeformation.personalize(a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
+                                myContourDeformation.ui_personalize(a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
                                                       a7.text,	a8.text,	a9.text,	a10.text,	a11.text,	a12.text,
                                                       a13.text, a14.text,	a15.text,	a16.text,	a17.text,	a18.text,
 
@@ -511,14 +511,14 @@ ScrollView {
 								ExclusiveGroup { id: radioView }
 								RadioButton {id: viewOrg; text: "Original Model"; exclusiveGroup: radioView ; checked: true ;property int a: 0;
 									onClicked:{
-                                        myContourDeformation.setModifiedState(a);
+                                        myContourDeformation.ui_setModifiedState(a);
 									}
 								}
 							}
 							RowLayout {
 								RadioButton {id: viewMod; text: "Modified Model"; exclusiveGroup: radioView;property int a: 1;
 									onClicked:{
-                                        myContourDeformation.setModifiedState(a);
+                                        myContourDeformation.ui_setModifiedState(a);
 									}
 								}
 							}
@@ -528,7 +528,7 @@ ScrollView {
 									text: "Apply"
 									tooltip: "Apply"
 									onClicked: {
-                                        myContourDeformation.applyState();
+                                        myContourDeformation.ui_applyState();
 										viewOrg.checked = true;
 										modelViews.enabled = false;
 									}
