@@ -58,7 +58,7 @@ Item {
         text: qsTr("ANSUR_controlpoints")
         shortcut: StandardKey.Refresh
         onTriggered:
-            myKriging.doANSUR_controlpoint()
+            openANSURDialog.open()
     }
 
     ModelValidationDialog {
@@ -76,6 +76,14 @@ Item {
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         onAccepted: myKriging.setResultinHistory(qsTr("*"+myModelValidator.text))
         onRejected: context.logInfo(qsTr("Model is not saved in history"))
+    }
+
+    FileDialog {
+        id: openANSURDialog
+        title: qsTr("open ANSUR_Section file")
+        onAccepted: {
+            myKriging.doANSUR_controlpoint(openANSURDialog.fileUrl)
+        }
     }
 
 }

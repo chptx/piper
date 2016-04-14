@@ -6,6 +6,9 @@
 
 namespace piper {
 namespace kriging {
+
+
+
 /** @brief Kriging module.
  *
  * @author Thomas Dupeux @date 2015
@@ -28,7 +31,6 @@ public:
     Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
     Q_INVOKABLE void setResultinHistory(QString const& name);
 
-    Q_INVOKABLE void doANSUR_controlpoint();
 
 
 
@@ -44,9 +46,12 @@ private:
     QString m_info;
     piper::hbm::Nodes m_nodes;
 
-    void definePlaneSection(piper::hbm::HumanBodyModel& model, std::string const& entityname, std::string const& entityframename, std::string const& proxlandmark, std::string const& distlandmark, std::string const& skin, double const position);
+
+
+
 
 };
+
 
 }
 } // namespace piper
