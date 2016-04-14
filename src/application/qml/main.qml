@@ -528,7 +528,7 @@ ApplicationWindow {
 
         Menu {
             id: menuHistory
-            enabled: !context.isBusy
+            enabled: !context.isBusy && context.hasModel
             title: qsTr("Model History")
             Menu {
                 id: menuHistoryAction
