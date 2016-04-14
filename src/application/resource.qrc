@@ -63,5 +63,8 @@
         <file>icon/module_VTKdisplay.png</file>
         <file>module/sofaPositioning/FixedBoneController.qml</file>
         <file>qml/ModelValidationDialog.qml</file>
+		    <file>module/contourDeformation/contourDeformation.qml</file>
+		    <file>module/contourDeformation/PersonalizeTab.qml</file>
+		    <file>module/contourDeformation/ReposTab.qml</file>
     </qresource>
 </RCC>

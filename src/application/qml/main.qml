@@ -452,6 +452,16 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/iitd/iitd.qml")
             }
         }
+         Action {
+            id: contourDeformationAction
+            checkable: true
+            text: qsTr("Contour based Deformation Module")
+            tooltip: qsTr("Contour based Deformation Module")
+            iconSource: "qrc:///icon/module_iitd.png"
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/contourDeformation/contourDeformation.qml")
+            }
+        }
 		}
 
 			
@@ -672,6 +682,19 @@ ApplicationWindow {
                         Button {
                             id: iitModuleButton
                             action: iitModuleAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+                        Button {
+                            id: contourDeformationButton
+                            action: contourDeformationAction
                             text: ""
                             style: ButtonStyle {
                                 padding {
