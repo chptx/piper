@@ -116,6 +116,57 @@ Item {
 
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
+                    title: "Pickers"
+                    ColumnLayout{
+                        RowLayout{
+                            ColumnLayout {
+                              anchors.centerIn: parent
+                              RowLayout{
+                                  anchors.centerIn: parent;
+                                  Button{
+                                      iconSource: "qrc:///module/iitd/icon/cursor.png"
+                                      tooltip: "Entity Picker"
+                                      checkable: true
+                                      exclusiveGroup: group
+                                      onClicked:{
+                                          myMetaEditor.setPickingType(3);
+                                      }
+                                  }
+                                  Button{
+                                      tooltip: "Node Picker"
+                                      checkable: true
+                                      exclusiveGroup: group
+                                      iconSource: "qrc:///module/iitd/icon/cursor.png"
+                                      onClicked:{
+                                          myMetaEditor.setPickingType(0);
+                                      }
+                                  }
+                                  Button{
+                                      tooltip: "Face Picker"
+                                      checkable: true
+                                      exclusiveGroup: group
+                                      iconSource: "qrc:///module/iitd/icon/cursor.png"
+                                      onClicked:{
+                                          myMetaEditor.setPickingType(1);
+                                      }
+                                  }
+                                  Button{
+                                      tooltip: "Element Picker"
+                                      checkable: true
+                                      exclusiveGroup: group
+                                      iconSource: "qrc:///module/iitd/icon/cursor.png"
+                                      onClicked:{
+                                          myMetaEditor.setPickingType(2);
+                                      }
+                                  }
+                              }
+                            }
+                        }
+                    }
+                }
+
+                CollapsibleGroupBox {
+                    Layout.fillWidth: true
                     title: "Tools"
                     ColumnLayout{
                         RowLayout{
