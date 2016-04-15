@@ -23,11 +23,12 @@ public:
 
 
 	void readANSUR_section(std::string file);
-
+    void apply(hbm::HumanBodyModel& hbmref);
+    std::vector<std::string> getListANSURSection() const;
 
 private:
 
-	void apply(hbm::HumanBodyModel& hbmref);
+    void check(hbm::HumanBodyModel& hbmref);
 
 
 	ANSUR_sectionCont m_ansurdim;

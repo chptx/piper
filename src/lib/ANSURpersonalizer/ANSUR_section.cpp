@@ -68,7 +68,6 @@ void ANSUR_section::setType(const char* type){
 }
 
 void ANSUR_section::definePlaneSection(piper::hbm::HumanBodyModel& model) {
-	std::ofstream myfile;
 
 
 	// define segment axis from landmarks
@@ -91,11 +90,7 @@ void ANSUR_section::definePlaneSection(piper::hbm::HumanBodyModel& model) {
 	// Define position along axis to define section
 	hbm::Coord localcenter = proxcenter + axis * axisnorm * m_position;
 
-	std::string axisfile = "D:/Users/Wan/DevCpp/01-PIPER/TMP/" + m_name + "_axisfile.txt";
-	myfile.open(axisfile);
-	myfile << distcenter(0) << "," << distcenter(1) << "," << distcenter(2) << std::endl;
-	myfile << proxcenter(0) << "," << proxcenter(1) << "," << proxcenter(2) << std::endl;
-	myfile.close();
+
 
 	//compute entity frame
 	anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
@@ -117,16 +112,6 @@ void ANSUR_section::definePlaneSection(piper::hbm::HumanBodyModel& model) {
 	sectionframe.translation() = localcenter;
 	Eigen::Isometry3d sectionframeInv = sectionframe.inverse();
 
-	std::string sectionframe2 = "D:/Users/Wan/DevCpp/01-PIPER/TMP/" + m_name + "_sectionframe.txt";
-	myfile.open(sectionframe2);
-	myfile << sectionframe.linear()(0, 0) << "," << sectionframe.linear()(0, 1) << "," << sectionframe.linear()(0, 2)
-		<< "," << sectionframe.translation()(0) << std::endl;
-	myfile << sectionframe.linear()(1, 0) << "," << sectionframe.linear()(1, 1) << "," << sectionframe.linear()(1, 2)
-		<< "," << sectionframe.translation()(1) << std::endl;
-	myfile << sectionframe.linear()(2, 0) << "," << sectionframe.linear()(2, 1) << "," << sectionframe.linear()(2, 2)
-		<< "," << sectionframe.translation()(2) << std::endl;
-	myfile << "0,0,0,1" << std::endl;
-	myfile.close();
 
 	// define egde of elements of the skin segment
 	hbm::VId skinnode, skine2d;
@@ -167,13 +152,6 @@ void ANSUR_section::definePlaneSection(piper::hbm::HumanBodyModel& model) {
 		count++;
 	}
 
-	std::string fileskinnode = "D:/Users/Wan/DevCpp/01-PIPER/TMP/" + m_name + "_fileskinnode.txt";
-	myfile.open(fileskinnode);
-	for (size_t n = 0; n < coordnodes.cols(); ++n) {
-		myfile << coordnodes(2, n) << "," << coordnodes(3, n) << "," << coordnodes(4, n) << std::endl;
-		myfile << coordnodes(5, n) << "," << coordnodes(6, n) << "," << coordnodes(7, n) << std::endl;
-	}
-	myfile.close();
 
 	Eigen::VectorXd signprod = coordnodes.row(2 + indaxeref).array() * coordnodes.row(5 + indaxeref).array();
 	Eigen::Matrix<bool, Eigen::Dynamic, 1> criteria = signprod.array() < 0;
@@ -182,30 +160,62 @@ void ANSUR_section::definePlaneSection(piper::hbm::HumanBodyModel& model) {
 		I.data(), I.data() + I.size(), [&criteria](int i){return criteria(i); }) - I.data());
 
 
-	std::string fileskinedge = "D:/Users/Wan/DevCpp/01-PIPER/TMP/" + m_name + "_fileedgenodes.txt";
-	myfile.open(fileskinedge);
-	for (size_t n = 0; n < I.size(); ++n) {
-		myfile << coordnodes(2, I(n)) << "," << coordnodes(3, I(n)) << "," << coordnodes(4, I(n)) << std::endl;
-		myfile << coordnodes(5, I(n)) << "," << coordnodes(6, I(n)) << "," << coordnodes(7, I(n)) << std::endl;
-	}
-	myfile.close();
 
 	// determine intersection between edge and plane
 	Eigen::Matrix3Xd Pt_inter;
 	Pt_inter.resize(3, I.size());
 	hbm::Coord normalplane(0, 0, 0);
 	normalplane(indaxeref) = 1;
-	for (size_t n = 0; n < I.size(); ++n) {
+	for (int n = 0; n < I.size(); ++n) {
 		hbm::Coord D = coordnodes.col(I(n)).segment(5, 3) - coordnodes.col(I(n)).segment(2, 3);
 		D.normalize();
 		double x = -(normalplane.dot(coordnodes.col(I(n)).segment(2, 3))) / normalplane.dot(D);
 		Pt_inter.col(n) = coordnodes.col(I(n)).segment(2, 3) + x * D;
 	}
 
-	if (m_type == Type::CIRC) {
+
+    std::ofstream myfile;
+    std::string root = "E:/TMP/";
+    std::string axisfile = root + m_name + "_axisfile.txt";
+    myfile.open(axisfile);
+    myfile << distcenter(0) << "," << distcenter(1) << "," << distcenter(2) << std::endl;
+    myfile << proxcenter(0) << "," << proxcenter(1) << "," << proxcenter(2) << std::endl;
+    myfile.close();
+
+
+    std::string sectionframe2 = root + m_name + "_sectionframe.txt";
+    myfile.open(sectionframe2);
+    myfile << sectionframe.linear()(0, 0) << "," << sectionframe.linear()(0, 1) << "," << sectionframe.linear()(0, 2)
+    	<< "," << sectionframe.translation()(0) << std::endl;
+    myfile << sectionframe.linear()(1, 0) << "," << sectionframe.linear()(1, 1) << "," << sectionframe.linear()(1, 2)
+    	<< "," << sectionframe.translation()(1) << std::endl;
+    myfile << sectionframe.linear()(2, 0) << "," << sectionframe.linear()(2, 1) << "," << sectionframe.linear()(2, 2)
+    	<< "," << sectionframe.translation()(2) << std::endl;
+    myfile << "0,0,0,1" << std::endl;
+    myfile.close();
+    
+    std::string fileskinnode = root + m_name + "_fileskinnode.txt";
+    myfile.open(fileskinnode);
+    for (size_t n = 0; n < coordnodes.cols(); ++n) {
+    	myfile << coordnodes(2, n) << "," << coordnodes(3, n) << "," << coordnodes(4, n) << std::endl;
+    	myfile << coordnodes(5, n) << "," << coordnodes(6, n) << "," << coordnodes(7, n) << std::endl;
+    }
+    myfile.close();
+
+
+    std::string fileskinedge = root + m_name + "_fileedgenodes.txt";
+    myfile.open(fileskinedge);
+    for (size_t n = 0; n < I.size(); ++n) {
+    	myfile << coordnodes(2, I(n)) << "," << coordnodes(3, I(n)) << "," << coordnodes(4, I(n)) << std::endl;
+    	myfile << coordnodes(5, I(n)) << "," << coordnodes(6, I(n)) << "," << coordnodes(7, I(n)) << std::endl;
+    }
+    myfile.close();
+
+
+    if (m_type == Type::CIRC) {
 		// order Pt_inter
 		std::vector<std::pair<size_t, double>> orderpair;
-		for (size_t n = 0; n < I.size(); ++n) {
+		for (int n = 0; n < I.size(); ++n) {
 			std::pair<size_t, double> curpair = std::make_pair(n, std::atan2(Pt_inter.col(n)(1), Pt_inter.col(n)(0)));
 			orderpair.push_back(curpair);
 		}
@@ -220,7 +230,7 @@ void ANSUR_section::definePlaneSection(piper::hbm::HumanBodyModel& model) {
 
 		//compute circumference value
 		m_value = 0;
-		for (size_t n = 0; n < I.size() - 1; ++n) {
+		for (int n = 0; n < I.size() - 1; ++n) {
 			m_value += (Pt_inter_order.col(n) - Pt_inter_order.col(n + 1)).norm();
 		}
 		std::cout << m_name << " - " << m_value << std::endl;
@@ -238,13 +248,16 @@ void ANSUR_section::definePlaneSection(piper::hbm::HumanBodyModel& model) {
 		m_controlpoints.push_back(Pt_inter_order.col(index));
 		// add center of section
 		m_controlpoints.push_back(hbm::Coord(0.0, 0.0, 0.0));
-		std::string controlpoints = "D:/Users/Wan/DevCpp/01-PIPER/TMP/" + m_name + "_controlpoints.txt";
-		myfile.open(controlpoints);
-		for (size_t n = 0; n < m_controlpoints.size(); ++n) {
-			myfile << m_controlpoints[n](0) << "," << m_controlpoints[n](1) << "," << m_controlpoints[n](2) << std::endl;
-		}
-		myfile.close();
-		Pt_inter_order.row(0).maxCoeff(&index); // max X
+
+        std::string controlpoints = root + m_name + "_controlpoints.txt";
+        myfile.open(controlpoints);
+        for (size_t n = 0; n < m_controlpoints.size(); ++n) {
+            myfile << m_controlpoints[n](0) << "," << m_controlpoints[n](1) << "," << m_controlpoints[n](2) << std::endl;
+        }
+        myfile.close();
+        
+        
+        Pt_inter_order.row(0).maxCoeff(&index); // max X
 		m_controlpoints.push_back(sectionframe*Pt_inter_order.col(index));
 		Pt_inter_order.row(0).minCoeff(&index); // min X
 		m_controlpoints.push_back(sectionframe*Pt_inter_order.col(index));
@@ -255,14 +268,15 @@ void ANSUR_section::definePlaneSection(piper::hbm::HumanBodyModel& model) {
 		// add center of section
 		m_controlpoints.push_back(sectionframe.translation());
 
-		std::string fileskininter = "D:/Users/Wan/DevCpp/01-PIPER/TMP/" + m_name + "_fileskininter.txt";
+
+
+        std::string fileskininter = root + m_name + "_fileskininter.txt";
 		myfile.open(fileskininter);
 		for (size_t n = 0; n < I.size(); ++n) {
 			myfile << Pt_inter_order(0, n) << "," << Pt_inter_order(1, n) << "," << Pt_inter_order(2, n) << std::endl;
 		}
 		myfile.close();
 	}
-	//determine width and depth
 
 
 }

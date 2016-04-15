@@ -470,7 +470,16 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/iitd/iitd.qml")
             }
         }
-		}
+         Action {
+            id: ansurModuleAction
+            checkable: true
+            text: qsTr("ANSUR Module")
+            tooltip: qsTr("ANSUR Module")
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/ansurPersonalizing/ansurPersonalizing.qml")
+            }
+        }
+    }
 
 			
 	menuBar: MenuBar {
@@ -714,7 +723,20 @@ ApplicationWindow {
                                 }
                             }
                         }
-					}
+                        Button {
+                            id: ansurButton
+                            action: ansurModuleAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+                    }
                 }
                 Button {
                     anchors.bottom: leftPanel.bottom

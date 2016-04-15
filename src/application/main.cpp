@@ -55,6 +55,7 @@
 #include <module/iitd/LandmarksTable.h>
 #include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include <module/iitd/ContourDisplay.h>
+#include <module/ansurPersonalizing/ansurPersonalizing.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
 #include "pathHelper.h"
@@ -233,6 +234,7 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
+        qmlRegisterType<piper::AnsurPersonalizing::AnsurPersonalizing>("piper.AnsurPersonalizing", 1, 0, "AnsurPersonalizing");
 
         qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
         qmlRegisterType<piper::VtkDisplay>("piper.VtkDisplay",1,0,"VtkDisplay");
