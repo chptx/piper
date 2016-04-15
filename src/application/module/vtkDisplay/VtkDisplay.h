@@ -166,6 +166,11 @@ namespace piper {
 		/// <param name="name">The name by which to register this display. This name can be then used in the qml to refer to this display.</param>
 		void RegisterToQmlContextAs(std::string name = "myVtkDisplay");
 
+		/// <summary>
+		/// Returns vtkRenderWindow
+		/// </summary>
+		vtkSmartPointer<vtkRenderWindow> GetRenderWindow();
+
 
 	public slots:
 
