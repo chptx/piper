@@ -108,8 +108,21 @@ namespace piper {
 				cout << "list is " << endl;
 				cout << temp->j_name << endl;
 				temp = temp->left;
-				
+				if (temp->right != NULL){
+					temp1 = temp->right;
+					while (temp1 != NULL){
+						temp1 = temp1->left;
+						cout << temp1->j_name;
+					}
 				}
+				if (temp->middle != NULL){
+					temp1 = temp->right;
+					while (temp1 != NULL){
+						temp1 = temp1->left;
+						cout << temp1->j_name;
+					}
+				}
+			}
 
 			
 
