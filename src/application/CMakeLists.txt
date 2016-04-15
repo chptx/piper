@@ -33,7 +33,8 @@ set(HEADER_FILES
 	module/iitd/FrameDisplay.h
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
-module/iitd/LandmarksTable.h
+	module/iitd/LandmarksTable.h
+	module/contourDeformation/ContourDeformation.h
 )
 
 set(SOURCE_FILES
@@ -53,7 +54,8 @@ set(SOURCE_FILES
 	module/iitd/FrameDisplay.cpp
 	module/iitd/EntityDisplay.cpp
 	module/iitd/ContourDisplay.cpp
-module/iitd/LandmarksTable.cpp
+	module/iitd/LandmarksTable.cpp
+	module/contourDeformation/ContourDeformation.cpp
 )
 
 set(QML_FILES
@@ -90,8 +92,11 @@ set(QML_FILES
 	module/iitd/ContoursTab.qml
 	module/iitd/ReposTab.qml
 	module/iitd/PersonalizeTab.qml
-    module/iitd/LandmarksTab.qml
-    qml/ModelHistoryNameDialog.qml
+	module/iitd/LandmarksTab.qml
+    qml/ModelValidationDialog.qml
+	module/contourDeformation/contourDeformation.qml
+	module/contourDeformation/PersonalizeTab.qml
+	module/contourDeformation/ReposTab.qml
 )
 
 set(SOFA_SCENES
