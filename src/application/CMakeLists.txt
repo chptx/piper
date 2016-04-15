@@ -93,7 +93,6 @@ set(QML_FILES
 	module/iitd/ReposTab.qml
 	module/iitd/PersonalizeTab.qml
 	module/iitd/LandmarksTab.qml
-#    qml/ModelValidationDialog.qml
 	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizeTab.qml
 	module/contourDeformation/ReposTab.qml
