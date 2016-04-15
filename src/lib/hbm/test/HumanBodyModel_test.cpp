@@ -26,12 +26,12 @@ TEST(HumanBodyModel_test, doubleread) {
 	hbm.read("model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(4, hbm.metadata().landmarks().size());
+	EXPECT_EQ(5, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 	hbm.read("model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(4, hbm.metadata().landmarks().size());
+	EXPECT_EQ(5, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 }
 
@@ -40,7 +40,7 @@ TEST(HumanBodyModel_test, setSource) {
     hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(4, hbm.metadata().landmarks().size());
+	EXPECT_EQ(5, hbm.metadata().landmarks().size());
     EXPECT_EQ(3, hbm.metadata().joints().size());
     EXPECT_EQ(4, hbm.metadata().hbmParameters().size());
     EXPECT_EQ(3, hbm.metadata().genericmetadatas().size());
@@ -62,7 +62,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_EQ(2, hbm.metadata().entity("Entity_2").get_groupElement2D().size());
     EXPECT_EQ(0, hbm.metadata().entity("Entity_2").get_groupElement3D().size());
 	//landmarks
-	EXPECT_EQ(4, hbm.metadata().landmarks().size());
+	EXPECT_EQ(5, hbm.metadata().landmarks().size());
 	EXPECT_TRUE( hbm.metadata().hasLandmark("LandMark_1_point"));
 	EXPECT_TRUE( hbm.metadata().landmark("LandMark_1_point").type()==Landmark::Type::POINT);
 	EXPECT_TRUE( hbm.metadata().hasLandmark("LandMark_11_point"));
@@ -136,7 +136,7 @@ TEST(HumanBodyModel_test, write) {
 	HumanBodyModel hbm02(tmp.string());
 	EXPECT_EQ(36, hbm02.fem().getNbNode());
 	EXPECT_EQ(4, hbm02.metadata().entities().size());
-	EXPECT_EQ(4, hbm02.metadata().landmarks().size());
+	EXPECT_EQ(5, hbm02.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm02.metadata().joints().size());
 }
 

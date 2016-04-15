@@ -342,15 +342,26 @@ namespace piper {
 			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) const {
                 if (key.size()>0) {
                     if ((!isAuto()) && (key.size() == 1)) {
-                        if (femodel->get<GroupNode>(*key.begin(), *vidkey.begin()->begin()) == nullptr) {
-							stringstream str;
-                            str << "For landmarks: " << name << endl;
-                            str << " Group (" << *key.begin() << " - " << vidkey.begin()->begin()->infoId() << ") is not defined in model" << endl;
-							throw std::runtime_error(str.str().c_str());
-						}
-						Landmark newlandmark(name, m_typelandmark);
-                        newlandmark.get_groupNode().push_back(femodel->get<GroupNode>(*key.begin(), *vidkey.begin()->begin())->getId());
-						metadata.addLandmark(newlandmark);
+                        Landmark newlandmark(name, m_typelandmark);
+                        auto itt = vidkey.begin();
+                        for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+                            for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
+                                GroupNode* cur = femodel->get<GroupNode>(*it, *itid);
+                                Node* curn = femodel->get<Node>(*it, *itid);
+                                if (cur == nullptr && curn == nullptr) {
+                                    stringstream str;
+                                    str << "For landmarks: " << name << endl;
+                                    str << " Group or Nodes (" << *it << " - " << itid->infoId() << ") is not defined in model" << endl;
+                                    throw std::runtime_error(str.str().c_str());
+                                }
+                                if (cur != nullptr)            						
+                                    newlandmark.get_groupNode().push_back(cur->getId());
+                                else if (curn != nullptr)
+                                    newlandmark.node.push_back(curn->getId());                                                                      
+                            }
+                            itt++;
+                        }
+	             		metadata.addLandmark(newlandmark); 
 					}
 					else {
                         auto itt = vidkey.begin();
