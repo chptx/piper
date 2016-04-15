@@ -471,7 +471,7 @@ namespace piper {
 	{
 		this->createActorFromContextHBM();
 		this->createActorsEntitybasedContextHBM();
-		this->createActorsLandmarksContextHBM();
+//		this->createActorsLandmarksContextHBM();
 	}
 
 	void VtkDisplay::display()

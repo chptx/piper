@@ -12,7 +12,7 @@ namespace piper {
 	namespace contours {
 
 		HbmSkeleton skele;
-
+		Joint* love;
 
 		ParserContourFile::ParserContourFile() {
 		}
@@ -241,10 +241,116 @@ namespace piper {
 			while (element != nullptr){
 				string jname = element->Attribute("name");
 				cout << jname << endl;
+				tinyxml2::XMLElement* el = element->FirstChildElement("depth");
+				int iOutInt;
+				el->QueryIntText(&iOutInt);
 				parseJoint(element);
 				element = element->NextSiblingElement("joint");
 			}
 		}
+
+
+		void ParserContourFile::parserishabh(tinyxml2::XMLElement* element){
+			element = element->FirstChildElement("joint");
+			while (element != nullptr){
+				string jname = element->Attribute("name");
+//				cout << jname << endl;
+				Joint* temp = new Joint();
+				temp->j_name = jname;
+				tinyxml2::XMLElement* el = element->FirstChildElement("depth");
+				int iOutInt;
+				el->QueryIntText(&iOutInt);
+				parserishabh(element);
+				if (skele.head != NULL) {
+//					cout << "hey";
+					temp->left = skele.head;
+				}
+				skele.head = temp;
+				element = element->NextSiblingElement("joint");
+				if (element != NULL){
+					if (skele.head != NULL) {
+						//					cout << "hey";
+						temp->right = skele.head;
+					}
+				}
+			}
+		}
+
+
+
+		Joint* ParserContourFile::abcdef(tinyxml2::XMLElement* element){
+			if (skele.head==NULL)
+				element = element->FirstChildElement("joint");
+			int lef = 0;
+			string jname = element->Attribute("name");
+			Joint* temp = new Joint();
+			temp->j_name = jname;
+			if (skele.head == NULL){
+				skele.head = temp;
+			}
+
+			element = element->FirstChildElement("joint");
+			temp->left = NULL; 
+			temp->right = NULL;
+			temp->middle= NULL;
+			while (element != nullptr){
+				if (lef == 0)
+				{
+					temp->left = abcdef(element);
+					cout << "lef" << temp->left->j_name << "par" << temp->j_name << endl;
+					//lef++;
+				}
+				if (lef == 1)
+				{
+					temp->middle = abcdef(element);
+					cout << "mid" << temp->middle->j_name << "par" << temp->j_name << endl;
+					//lef++;
+				}
+				if (lef == 2)
+				{
+					temp->right = abcdef(element);
+					cout << "right" << temp->right->j_name << "par" << temp->j_name << endl;
+					//lef++;
+				}
+				lef++;
+				element = element->NextSiblingElement("joint");
+				
+			}
+			return temp;
+
+		}
+
+
+		void ParserContourFile::parseJoint2(tinyxml2::XMLElement* element, Joint& next){
+			element = element->FirstChildElement("joint");
+			while (element != nullptr){
+				string jname = element->Attribute("name");
+				cout << jname << endl;
+				Joint* temp = new Joint();
+				temp->j_name = jname;
+				if (skele.head == NULL){
+					skele.head = temp;
+					parseJoint2(element, *skele.head->left);
+				}
+				else{
+					next = *temp;
+					tinyxml2::XMLElement* el = element->FirstChildElement("depth");
+					int iOutInt;
+					el->QueryIntText(&iOutInt);
+					parseJoint2(element, *next.left);
+				}
+				element = element->NextSiblingElement("joint");
+				/*if (element != NULL){
+					if (next->right != NULL){
+						next = next->right;
+					}
+					else{
+						next = next->middle;
+					}
+				}*/
+			}
+		}
+
 
 		void ParserContourFile::parseBodyRegion(tinyxml2::XMLElement* element){
 			element = element->FirstChildElement("bodyRegion");
@@ -289,9 +395,11 @@ namespace piper {
 		}
 
 
-		void ParserContourFile::jointparse(){
+		void ParserContourFile::parseHbmSkeleton(){
+			love = NULL;
+			skele.head = NULL;
 			tinyxml2::XMLDocument model;
-			model.LoadFile("joint.xml");
+			model.LoadFile("jointbackup.xml");
 			if (model.Error()) {
 				std::stringstream str;
 				str << "Failed to load model file: " << "hbmSkeleton1.xml" << std::endl;
@@ -304,14 +412,33 @@ namespace piper {
 
 			tinyxml2::XMLElement* element;
 			element = model.FirstChildElement("hbmSkeleton");
-			element = element->FirstChildElement("joint");
-			while (element != nullptr){
+			std::string no = model.FirstChildElement("hbmSkeleton")->Attribute("name");
+			
+//			skele.insertHbmSkelHead(no);
+//			skele.printHeadSkele();
+//			element = element->FirstChildElement("joint");
+			
+
+//			parseJoint(element);
+//			parseJoint(element);
+
+//@			parserishabh(element);
+			Joint* xe =  abcdef(element);
+
+
+			skele.finalprint();
+			std::cout << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n";
+			skele.printtreeparse();
+//			skele.printwhole(skele.head);
+//			cout << "second is " << skele.head->left->j_name << endl;
+			
+			/*			while (element != nullptr){
 				string jname = element->Attribute("name");
 				cout << jname << endl;
 				parseJoint(element);
 				element = element->NextSiblingElement("joint");
 			}
-
+			*/
 		}
 
 

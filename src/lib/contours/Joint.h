@@ -38,6 +38,12 @@ namespace piper {
 			BodyRegion* parent_body_region; 
 			BodyRegion* child_body_region;
 			Joint* children;
+			Joint* left;
+			Joint* right;
+			Joint* middle;
+			
+			std::array<bool, 3> hierarchy_side;
+			int depth;
 			/// \todo Define a function to compute the initial Joint Angle 
 			double joint_angle;
 			std::vector<hbm::Contour*> contour;

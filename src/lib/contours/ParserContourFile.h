@@ -12,6 +12,7 @@
 #endif
 
 #include "hbm/HumanBodyModel.h"
+#include "Joint.h"
 #define PI 3.1415926535897932384626433832795
 
 namespace piper {
@@ -51,11 +52,19 @@ namespace piper {
 
 			void parseJoint(tinyxml2::XMLElement * element_addr);
 
+			void parserishabh(tinyxml2::XMLElement * element_addr);
+
+
+			Joint* abcdef(tinyxml2::XMLElement * element_addr);
+
+
+			void parseJoint2(tinyxml2::XMLElement * element_addr, Joint& next );
+
 			void parseTree();
 
 			void abc();
 
-			void jointparse();
+			void parseHbmSkeleton();
 		};
 	}
 }

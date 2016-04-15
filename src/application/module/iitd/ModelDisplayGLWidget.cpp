@@ -3305,7 +3305,7 @@ void ModelDisplayGLWidget::repositioning(){
 //@		}
 //		parser.ReadHbmSkeletonHierarchy();
 //		std::cout << std::endl << "hey" << std::endl;
-		parser.jointparse();
+		parser.parseHbmSkeleton();
 //		parser.ReadHbmSkeletonHierarchy();
 //		parser.parseTree();
 //		std::cout << "hey";

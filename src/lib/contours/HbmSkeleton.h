@@ -14,6 +14,7 @@
 #include "Joint.h"
 #include "BodyRegion.h"
 #include"Joint.h"
+#include <queue>
 namespace piper {
 	namespace contours {
 
@@ -65,6 +66,11 @@ namespace piper {
 			void insertbodyregion(std::string nodename);
 			void insertFirstNode(std::string nodename);
 			void printnode();
+			void insertHbmSkelHead(std::string jname);
+			void printHeadSkele();
+			void printwhole(Joint* jnt);
+			void printtreeparse();
+			void finalprint();
 		};
 
 

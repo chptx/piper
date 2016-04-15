@@ -57,5 +57,64 @@ namespace piper {
 			}
 		}
 
+		void HbmSkeleton::insertHbmSkelHead(string jname){
+			Joint* temp = new Joint;
+			temp->j_name = jname;
+  			head = temp;
+		}
+
+		void HbmSkeleton::printHeadSkele(){
+			Joint* temp = head;
+			cout << endl << endl << temp->j_name << endl;
+		}
+
+
+		void HbmSkeleton::printwhole(Joint* jnt){
+			Joint* temp = head;
+			while (temp != NULL){
+				cout << "list is " << endl;
+				cout << temp->j_name << endl;
+				temp = temp->right;
+			}
+		}
+
+		void HbmSkeleton::printtreeparse(){
+			Joint* temp = head;
+			cout << "list is " << endl;
+			std::queue<Joint*> local;
+			local.push(head);
+			while (local.size() != 0){
+				Joint* temp1 = local.front();
+
+				cout << temp1->j_name << endl;
+				local.pop();
+				if (temp1->left != NULL)
+					local.push(temp1->left);
+				if (temp1->middle != NULL)
+					local.push(temp1->middle);
+				if (temp1->right != NULL)
+					local.push(temp1->right);
+					
+			}
+
+		}
+
+
+		void HbmSkeleton::finalprint(){
+			Joint* temp = head;
+			Joint* temp1;
+			Joint* temp2;
+			while (temp != NULL){
+				cout << "list is " << endl;
+				cout << temp->j_name << endl;
+				temp = temp->left;
+				
+				}
+
+			
+
+		}
+
+
 	}
 }
