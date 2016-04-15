@@ -191,7 +191,6 @@ namespace piper {
         void meshOptimizerInterface::doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkUnstructuredGrid *originalMesh,
             VId &controlNodesCandidates, vector<double> &ctrlPtWeight, vector<vtkOBBNode *> &OBBNodes, VId &fixedNodes, bool progressiveKriging, bool decimateControlPoints)
         {
-            std::cout << "in kriging" << std::endl;
             // selected points will be kriged - obtain the sel_prim array
             vtkSmartPointer<vtkSignedCharArray> sel_nodes = vtkSelectionTools::ObtainSelectionArrayPoints(deformedMesh, false);
 
@@ -222,7 +221,6 @@ namespace piper {
                 timesModified->SetValue(i, 0);
                 result->SetPoint(i, 0, 0, 0);
             }
-            std::cout << "starting loop" << std::endl;
             for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++) // for each OBB, do separate kriging
             {
                 // reset selection
@@ -456,7 +454,6 @@ namespace piper {
 				bonePointsHolder->SetPoints(bonePoints);
 				bonePointsLocator->SetDataSet(bonePointsHolder);
 				bonePointsLocator->BuildLocator();
-                std::cout << "locator built" << std::endl;
 				// set the nuggets for all points as if they were internal flesh. set it equal to the squared distance to the closest surface bone node
                 for (int i = 0; i < wholeMesh->GetNumberOfPoints(); i++)
 					ctrlPtWeight[i] = -1 * sqrt(vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),

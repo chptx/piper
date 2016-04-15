@@ -470,7 +470,6 @@ namespace piper {
 			Nodes nodes;
 			Node n;
 			Coord c;
-
 			// prepare data
 			for (int i = 0; i < selectedIDs->GetNumberOfTuples(); i++)
 			{
@@ -501,8 +500,8 @@ namespace piper {
 				}
 			}
 
-			std::cout << "number of control nodes: " << targetControlPoints.size()
-				<< "number of nodes" << nodes.size() << std::endl;
+            std::cout << "number of control nodes: " << targetControlPoints.size()
+                << "number of nodes" << nodes.size() << std::endl;
 
 			if (srcControlPoints.size() < 5 || nodes.size() < 60)
 			{
@@ -510,14 +509,13 @@ namespace piper {
 					delete *it; //clean up allocated memory
 				return false; // no point in processing if there is no usable data
 			}
-
 			// run kriging
 			KrigingPiperInterface k;
-			k.setControlPoints(srcControlPoints, targetControlPoints, ctrlPtWeightFiltered);
-			k.compute();
-			k.clearSystemMatrix();
+            
+            k.setControlPoints(srcControlPoints, targetControlPoints, ctrlPtWeightFiltered);
+			k.compute(true);
+            k.clearSystemMatrix();
 			k.applyDeformation(nodes, &nodes);
-
 			// write output nodes
 			for (auto it = nodes.begin(); it != nodes.end(); it++)
 			{
