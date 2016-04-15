@@ -34,6 +34,16 @@ namespace piper {
 			applyState();
 		}
 
+		void ContourDeformation::ui_setModifiedState(int n){
+			if (n == 1){
+				MODIFIED_STATE = true;
+			}
+			else{
+				MODIFIED_STATE = false;
+			}
+			refreshDisplay();
+		}
+
 		void ContourDeformation::ui_setReposFunc(int n){
 			reposFunc = n;
 		}

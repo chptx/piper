@@ -66,5 +66,9 @@
         <file>module/contourDeformation/contourDeformation.qml</file>
         <file>module/contourDeformation/PersonalizeTab.qml</file>
         <file>module/contourDeformation/ReposTab.qml</file>
+		<file>module/metaEditor/metaEditor.qml</file>
+        <file>module/metaEditor/DisplayTab.qml</file>
+        <file>module/metaEditor/ToolsTab.qml</file>
+		<file>module/metaEditor/ContoursTab.qml</file>
     </qresource>
 </RCC>
