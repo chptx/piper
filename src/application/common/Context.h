@@ -118,7 +118,8 @@ public:
 
     QString const currentModel();
     QStringList const getHistory();
-    Q_INVOKABLE QString getValidHistoryName(QString const& proposal);
+    Q_INVOKABLE QString getValidHistoryName(QString const& historyName);
+    Q_INVOKABLE void addNewHistory(QString const& historyName);
 	Q_INVOKABLE void renameCurrentModel(QString const& proposal);
 
 public slots:

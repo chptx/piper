@@ -19,6 +19,9 @@
 namespace piper {
     namespace hbm {
 
+        /**
+         * \todo add a textual description of an item in the history
+         */
         template<class T>
         class History {
         public:
@@ -110,6 +113,5 @@ namespace piper {
 
     }
 }
-#include "History.inl"
 
 #endif // PIPER_HISTORY_H

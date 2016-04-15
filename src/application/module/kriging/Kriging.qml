@@ -36,7 +36,7 @@ Item {
 
     Action {
         id: applyKriging
-        text: qsTr("ApplyKriging")
+        text: "ApplyKriging"
         shortcut: StandardKey.Refresh
         onTriggered: {
             if (myKriging.doKriging()===true) {
@@ -45,10 +45,10 @@ Item {
         }
     }
 
-    ModelValidationDialog {
+    ModelHistoryNameDialog {
         id: myModelValidator
-        text: context.getValidHistoryName(qsTr("Model_Kriging"))
-        onYes: warningDialog.open()
+        text: context.getValidHistoryName("Model_Kriging")
+        onAccepted: warningDialog.open()
     }
 
 
@@ -56,10 +56,10 @@ Item {
         id: warningDialog
         title: "WARNING:"
         icon: StandardIcon.Warning
-        text: "Kriging module not supports model History. History will be reset. Do you want to continue?"
-        standardButtons: StandardButton.Ok | StandardButton.Cancel
-        onAccepted: myKriging.setResultinHistory(qsTr("*"+myModelValidator.text))
-        onRejected: context.logInfo(qsTr("Model is not saved in history"))
+        text: "Kriging module does not support model History. History will be reset. Do you want to continue?"
+        standardButtons: StandardButton.Yes | StandardButton.No
+        onYes: myKriging.setResultinHistory(qsTr("*"+myModelValidator.text))
+        onNo: context.logInfo(qsTr("Model is not saved in history"))
     }
 
 }

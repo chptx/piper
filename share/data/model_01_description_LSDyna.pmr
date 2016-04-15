@@ -63,6 +63,11 @@
 			<id>1</id>
 		</keyword>
 	</landmarks>
+	<landmarks name="Landmark_Node" type="point">
+		<keyword kw="*NODE">
+			<id>7020597</id>
+		</keyword>
+	</landmarks>
 	<!-- JOINT -->
 	<joint name="Joint_1"> 
 		<entity_master name="Entity_1">
