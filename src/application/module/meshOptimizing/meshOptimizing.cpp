@@ -394,6 +394,11 @@ namespace piper {
                         (*it)->setAfter(tmpafter);
                     }
                 }
+                // create a new history node
+                std::stringstream historyName;
+                historyName << "optimized " << (m_option[QUALITY_OPT::ElementInverted] ? "inv. ele. " : "" )
+                    << (m_option[QUALITY_OPT::ElementMeaRation] ? "mean ratio" : "");
+                hbm->fem().addNewHistory(hbm->fem().getAvailableNameHistory(historyName.str()));
             }
             pInfo() << DONE;
         }
@@ -489,18 +494,25 @@ namespace piper {
 		/// <param name="hbm">The hbm mesh.</param>
 		void MeshOptimizing::doSmoothSurface(hbm::HumanBodyModel* hbm) {
             pInfo() << START << "Apply mesh surface smoothing...";
+            std::stringstream historyName;
 			if (optionTaubinFIR()) {
-				pInfo() << INFO << "Applying mesh surface smoothing by Taubin F";
+				pInfo() << INFO << "Applying mesh surface smoothing by Taubin FIR filter.";
+                historyName << "Skin smooth - Taubin FIR";
 				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm);
 			}
 			else if (optionKrigBox()) {
-				pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
+                pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
+                historyName << "Smooth by kriging-in-box";
 				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm);
 			}
 			else if (optionElementInvertedKriging()) {
-				pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
+                pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
+                historyName << "Remove inv. ele. by kriging-in-box";
 				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm);
 			}
+            // create a new history node
+            hbm->fem().addNewHistory(hbm->fem().getAvailableNameHistory(historyName.str()));
+
 			myoptimizer->computeMeshQuality(); // recompute quality for the smoothed surface
 			setupVisualization(hbm);
 		//	display.Refresh();

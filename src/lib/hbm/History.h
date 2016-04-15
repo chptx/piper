@@ -108,7 +108,7 @@ namespace piper {
             /// from a proposed name,generate a history name with duplication in history
             /// </summary>
             /// <param name="stringID">The string that identifies the porposed name history</param>
-            std::string makeAvailableHistroyName(std::string const& trame);
+            std::string makeAvailableHistoryName(std::string const& trame);
 
         private:
             std::unordered_map<std::string, T*> m_maphistory;

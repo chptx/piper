@@ -154,7 +154,7 @@ namespace piper {
 
 
         template<class T>
-        std::string History<T>::makeAvailableHistroyName(std::string const& trame) {
+        std::string History<T>::makeAvailableHistoryName(std::string const& trame) {
             // find history name that starts with trame
             std::vector<unsigned int> storenumber;
             for (auto const& hist : m_orderhistory) {
