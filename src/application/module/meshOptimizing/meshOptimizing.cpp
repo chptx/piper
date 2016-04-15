@@ -397,7 +397,7 @@ namespace piper {
                 // create a new history node
                 std::stringstream historyName;
                 historyName << "optimized " << (m_option[QUALITY_OPT::ElementInverted] ? "inv. ele. " : "" )
-                    << (m_option[QUALITY_OPT::ElementMeaRation] ? "mean ratio" : "");
+                    << (m_option[QUALITY_OPT::ElementMeaRation] ? (m_option[QUALITY_OPT::ElementInverted] ? " and mean ratio": "mean ratio") : "");
                 hbm->fem().addNewHistory(hbm->fem().getAvailableNameHistory(historyName.str()));
             }
             pInfo() << DONE;
@@ -485,6 +485,9 @@ namespace piper {
 		}
 
 		void MeshOptimizing::smoothSurface(){
+            Context::instance().setOperationSignals(true, false, false);
+            setOperationSignals(true, false, false); // TODO check signals to emit
+
 			Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSmoothSurface, &Context::instance().project().model()));
 		}
 		
@@ -509,14 +512,12 @@ namespace piper {
                 pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
                 historyName << "Remove inv. ele. by kriging-in-box";
 				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm);
-			}
+            }
             // create a new history node
             hbm->fem().addNewHistory(hbm->fem().getAvailableNameHistory(historyName.str()));
-
-			myoptimizer->computeMeshQuality(); // recompute quality for the smoothed surface
-			setupVisualization(hbm);
-		//	display.Refresh();
             pInfo() << DONE;
+            pInfo() << INFO << "Smoothing done, recomputing quality.";
+            computeQuality();
 		}
 
 		void MeshOptimizing::setupVisualization(hbm::HumanBodyModel* hbm)

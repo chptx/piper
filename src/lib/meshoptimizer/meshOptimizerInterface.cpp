@@ -566,6 +566,7 @@ namespace piper {
 
 			// propagate the changes back to the FE model
 			mdd->GetDeformedModel()->updateFEmodelNodes(m_fem);
+            m_isQualityComputed = false; // invalidate quality
 		}
 
         void meshOptimizerInterface::optimizeMeshQuality(Id const id) {
