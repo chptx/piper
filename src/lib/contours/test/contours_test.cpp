@@ -2,6 +2,7 @@
 #include "contours/main_repositioning.h"
 #include "contours/ContoursDeformation.h"
 #include "contours/ContoursHbmInterface.h"
+#include "contours/ParserContourFile.h"
 
 #include <memory>
 #include <boost/filesystem.hpp>
@@ -178,4 +179,22 @@ TEST_F(ContoursTest, test_contour_deformation_contourPlaneABCD){
 	
 }
 
+
+
+class hbmSkeletonTest : public::testing::Test{
+protected:  // either public or protected cannot be private
+	MainRepositioning repo;
+	ContoursDeformation cont_deform;
+	ContoursHbmInterface c_test_hbm_interface;
+	ParserContourFile cont_parse;
+
+	virtual void SetUp() {
+		cont_parse.parseHbmSkeleton();
+		//			size_RightFoot = 5;
+	}
+	virtual void TearDown(){
+
+	}
+	HBM_contours m_hbm;
+};
 

@@ -426,7 +426,7 @@ namespace piper {
 			Joint* xe =  abcdef(element);
 
 
-			skele.finalprint();
+//			skele.finalprint();
 			std::cout << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n";
 			skele.printtreeparse();
 //			skele.printwhole(skele.head);
