@@ -422,7 +422,7 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Metadata Editor")
             tooltip: qsTr("Metadata Editor")
-            iconSource : "qrc:///icon/module_VTKdisplay.png"
+            iconSource : "qrc:///icon/module_metadata_editor.png"
             onToggled: {
                 if (checked){
                     moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml")
@@ -486,7 +486,7 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Contour based Deformation Module")
             tooltip: qsTr("Contour based Deformation Module")
-            iconSource: "qrc:///icon/module_iitd.png"
+            iconSource: "qrc:///icon/module_contour_deformation.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/contourDeformation/contourDeformation.qml")
             }
