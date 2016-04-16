@@ -57,7 +57,11 @@ namespace piper {
 				return &m_landmarks;
 			};
             
-            /// <summary>
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *getVTKEnvEntityMesh() {
+				return &m_enventitymesh;
+			};
+			
+			/// <summary>
             /// Returns the mesh of a single entity of the current FEModel.
             /// </summary>
             /// <param name="name">The name of the entity.</param>
@@ -93,6 +97,17 @@ namespace piper {
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
 			void setMeshAsEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes);
+
+			/// <summary>
+			/// Converts envelop of each entity of the HumanBodyModel into a vtk representation and stores it. Unlike setMesh,
+			/// this does not create the return value for getVTKMesh, only for the getVTKEntityMesh!
+			/// </summary>
+			/// <param name="entities">List of entities of the FE model.</param>
+			/// <param name="fem">The femodel to convert.</param>
+			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
+			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
+			/// If set to true, nodes will be extracted.</param>
+			void setMeshAsEnvEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes);
 
 			void setMeshAsLandmarks(Metadata::LandmarkCont const& landmarks, FEModel& fem, bool resetNodes);
 
@@ -167,6 +182,7 @@ namespace piper {
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_entitymesh;
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_enventitymesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_landmarks;
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh;
 
@@ -180,6 +196,9 @@ namespace piper {
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
 			void addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
+
+			void addEntityEnvMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
+
         };
 
     }
