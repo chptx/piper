@@ -40,7 +40,7 @@ SplitView {
                     function getList() {
                         vals = myMetaEditor.getFrameList();
                         for(var i =0; i<vals.length; i++){
-                            framesList.append({contour: vals[i]});
+                            framesList.append({frames: vals[i]});
                         }
                     }
 

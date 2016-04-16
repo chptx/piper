@@ -38,9 +38,9 @@ SplitView {
                     property variant vals;
 
                     function getList() {
-                        vals = myMetaEditor.getFrameList();
+                        vals = myMetaEditor.getLandmarkList();
                         for(var i =0; i<vals.length; i++){
-                            landmarksList.append({contour: vals[i]});
+                            landmarksList.append({landmark: vals[i]});
                         }
                     }
 
@@ -54,7 +54,7 @@ SplitView {
                     }
 
                     TableViewColumn {
-                        role: "landmarks"
+                        role: "landmark"
                         title: "Landmarks"
                     }
                     onClicked:processClickedItem(row)

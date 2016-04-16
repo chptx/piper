@@ -62,6 +62,8 @@ namespace piper {
 			void setPickingType(int = 0);
 
 			//TABLES ---
+			QList<QString> getEntityList();
+			QList<QString> getLandmarkList();
 			QList<int> getFrameList();
 			QList<int> getContourList(int bodyRegionNo = NULL, int contourNo = NULL);
 			QList<QString> getElementSetList();

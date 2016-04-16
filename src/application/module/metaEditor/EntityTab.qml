@@ -38,9 +38,9 @@ SplitView {
                     property variant vals;
 
                     function getList() {
-                        vals = myMetaEditor.getFrameList();
+                        vals = myMetaEditor.getEntityList();
                         for(var i =0; i<vals.length; i++){
-                            entitiesList.append({contour: vals[i]});
+                            entitiesList.append({entities: vals[i]});
                         }
                     }
 

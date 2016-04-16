@@ -67,11 +67,36 @@ namespace piper {
 			rw->GetInteractor()->SetInteractorStyle(style);
 		}
 
-		//TABLES---
+#pragma region Tables
+
+		QList<QString> MetaEditor::getEntityList(){
+			QList<QString> dataList;
+			if (!Context::instance().project().model().empty()) {
+				hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
+				piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+				Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
+				for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
+					dataList.append(QString::fromStdString(it->second.name()));
+				}
+			}
+			return dataList;
+		}
+
+		QList<QString> MetaEditor::getLandmarkList(){
+			QList<QString> dataList;
+			if (!Context::instance().project().model().empty()) {
+				hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
+				piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+				Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
+					dataList.append(QString::fromStdString(it->second.name()));
+				}
+			}
+			return dataList;
+		}
 
 		QList<int> MetaEditor::getFrameList(){
 			QList<int> dataList;
-
 			if (!Context::instance().project().model().empty()) {
 				hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
 				piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
@@ -82,18 +107,14 @@ namespace piper {
 					dataList.append(id);
 				}
 			}
-
 			return dataList;
 		}
 
 		QList<int> MetaEditor::getContourList(int bodyRegionNo, int contourNo){
 			QList<int> dataList;
-
 			Metadata& m_meta = Context::instance().project().model().metadata();
-
 			std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, bodyRegionNo);
 			int i = 0;
-
 			if (contourNo == NULL){
 				for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); it++){
 					dataList.append(bodyRegion.at(i)->contid);
@@ -107,13 +128,11 @@ namespace piper {
 					i++;
 				}
 			}
-
 			return dataList;
 		}
 
 		QList<QString> MetaEditor::getElementSetList(){
 			QList<QString> dataList;
-
 			if (!Context::instance().project().model().empty()) {
 				int i = 0;
 				for (auto it = activeElementSets.begin(); it != activeElementSets.end(); ++it)
@@ -123,11 +142,11 @@ namespace piper {
 					i++;
 				}
 			}
-
 			return dataList;
-		}
+		}		
+#pragma endregion
 
-		//UI CALLS ---
+#pragma region UICalls
 
 		void MetaEditor::frameDisplay(int visible, int frameNo){
 			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
@@ -552,7 +571,7 @@ namespace piper {
 			}
 		}
 
-
+#pragma endregion
 	}
 }
 

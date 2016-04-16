@@ -6,15 +6,8 @@ import QtQuick.Dialogs 1.1
 
 ScrollView {
     id: myDisplayTab
-
-	
     horizontalScrollBarPolicy: Qt.ScrollBarAlwaysOff
     Layout.fillWidth: true
-
-//    Component.onCompleted: {
-//        sofaScene.statusChanged.connect(updateListViewModelNSelection)
-//        sofaScene.statusChanged.connect(resetDisplayOptionsMenus)
-//    }
 
     Rectangle {
         Layout.fillWidth: true
@@ -99,78 +92,47 @@ ScrollView {
                     }
 
                 }
-				TableView {
-					objectName: "entitytable"
-					id: listparamnames
-					Layout.minimumHeight: 100
-                    Layout.fillHeight: true
-                    Layout.fillWidth: true
-					clip: true
-					focus: false
-					headerVisible:true
-                    selectionMode:SelectionMode.MultiSelection
-                    model: myWebDisplay.getModel()
+                ListModel{
+                    id:entitiesList
+                }
 
-					function processClickedItem(index) {
-						if(listparamnames.selection.contains(index)) {
-							myIitd.selectiveEntityDisplay(index,true)
-						}
-						else {
-							myIitd.selectiveEntityDisplay(index,false)
-						}
-					}
-
-					function test(row_index) {
-						console.log("Inside test:", row_index)
-						listparamnames.selection.select(row_index);
-					}
-					
-
-					TableViewColumn {
-						id: valueColumn
-						role: "ValueRole"
-						title: "Entities"
-						movable: false
-						resizable: false
-					} // TableViewColumn
-                    onClicked:processClickedItem(row)
-				} //
-                /*TableView  {
-                    id : listView
-
+                TableView {
+                    id: listView
                     Layout.minimumHeight: 100
                     Layout.fillHeight: true
                     Layout.fillWidth: true
-                    enabled: false
                     clip: true
-                    //model: myIitd.SofaEntities(sofaScene)
                     focus: false
-                    function activateItem(index) {
-                        myIitd.setItemActivated(sofaScene,listView.model[index],true)
-                    }
-                    function processClickedItem(index) {
-                        if(listView.selection.contains(index)){
-                            myIitd.setItemActivated(sofaScene,listView.model[index],true)
-                        }
-                        else {
-                           myIitd.setItemActivated(sofaScene,listView.model[index],false)
+                    headerVisible:true
+                    selectionMode:SelectionMode.MultiSelection
+                    model: entitiesList
+                    property variant vals;
+
+                    function getList() {
+                        vals = myMetaEditor.getEntityList();
+                        for(var i =0; i<vals.length; i++){
+                            entitiesList.append({entities: vals[i]});
                         }
                     }
 
-                    Component.onCompleted: {
-                        listView.selection.selectAll()
+                    function processClickedItem(index) {
+                        if(listView.selection.contains(index)) {
+                            myMetaEditor.frameDisplay(1,index+1)
+                        }
+                        else {
+                            myMetaEditor.frameDisplay(0,index+1)
+                        }
                     }
+
                     TableViewColumn {
-                        role: "text"
+                        role: "entities"
                         title: "Entities"
                     }
-                    headerVisible:true
-                    selectionMode:SelectionMode.MultiSelection
-                    selection.onSelectionChanged :{
-                    }
                     onClicked:processClickedItem(row)
-                    onDoubleClicked:processClickedItem(row)
-                }*/
+                    Component.onCompleted: {
+                        getList()
+                    }
+                }
 
                 GroupBox {
                     id:elementBox
