@@ -4,10 +4,10 @@ import Qt.labs.settings 1.0
 import QtQuick.Controls 1.2
 import QtQuick.Dialogs 1.1
 
-ScrollView {
-    id: myToolsTab
-    Layout.fillWidth: true
-
+SplitView {
+    id: myEntityTab
+    anchors.fill: parent
+    orientation: Qt.Horizontal
     Rectangle {
         Layout.fillWidth: true
         height:childrenRect.height
@@ -20,9 +20,9 @@ ScrollView {
                 id: displayTools
                 Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
-   
+
                 ListModel{
-                    id:framesList
+                    id:entitiesList
                 }
 
                 TableView {
@@ -34,13 +34,13 @@ ScrollView {
                     focus: false
                     headerVisible:true
                     selectionMode:SelectionMode.MultiSelection
-                    model: framesList
+                    model: entitiesList
                     property variant vals;
 
                     function getList() {
                         vals = myMetaEditor.getFrameList();
                         for(var i =0; i<vals.length; i++){
-                            framesList.append({contour: vals[i]});
+                            entitiesList.append({contour: vals[i]});
                         }
                     }
 
@@ -54,8 +54,8 @@ ScrollView {
                     }
 
                     TableViewColumn {
-                        role: "frames"
-                        title: "Frames"
+                        role: "entities"
+                        title: "Entities"
                     }
                     onClicked:processClickedItem(row)
                     Component.onCompleted: {
@@ -63,6 +63,70 @@ ScrollView {
                     }
                 }
 
+                Button {
+                    text: "Edit Entities"
+                    tooltip: "Edit Entities"
+                    checkable: true
+                    onClicked: {
+                        if(editSection.visible == true){
+                            editSection.visible = false
+                        }else{
+                            editSection.visible = true
+                        }
+                    }
+                }
+
+            }
+        }
+    }
+    Rectangle {
+        id:editSection
+        visible: false
+        width: 250
+        Text {
+            id:editorHeading
+            text: "ENTITY EDITOR"
+            anchors.left: parent.left
+            anchors.top: parent.top
+            width: parent.width
+            horizontalAlignment : Text.AlignHCenter
+        }
+        ColumnLayout{
+            width: parent.width
+            anchors.top: editorHeading.bottom
+            Layout.fillHeight: true
+            RowLayout{
+                width: parent.width
+                Button{
+                    text:"Element Picker"
+                    tooltip: "Element Picker"
+                    checkable: true
+                    exclusiveGroup: group
+                    iconSource: "qrc:///module/iitd/icon/cursor.png"
+                    onClicked:{
+                        myMetaEditor.setPickingType(2);
+                    }
+                }
+            }
+            RowLayout{
+                Label {
+                    text: "Name"
+                }
+                TextField {
+                    id:addElementSetName;
+                    placeholderText: qsTr("Name")
+                }
+                Button {
+                    id: addElementSet
+                    text: "Add"
+                    tooltip: "Add"
+                    onClicked: {
+                        myMetaEditor.addElementSet(addElementSetName.text);
+                        listView2.getList();
+                    }
+                }
+            }
+            RowLayout{
                 ListModel{
                     id:elementSetList
                 }
@@ -100,46 +164,7 @@ ScrollView {
                         getList()
                     }
                 }
-
-                RowLayout{
-                    Label {
-                        text: "Name"
-                    }
-                    TextField {
-                        id:addElementSetName;
-                        placeholderText: qsTr("Name")
-                    }
-                    Button {
-                        id: addElementSet
-                        text: "Add"
-                        tooltip: "Add"
-                        onClicked: {
-                            myMetaEditor.addElementSet(addElementSetName.text);
-                            listView2.getList();
-                        }
-                    }
-                }
-
-
-                /*
-                GroupBox{
-                    title:"Frame Line Options"
-                    RowLayout{
-                        Label{ text:"Width"}
-                        SpinBox { id: lineWidth;
-                            decimals: 2
-                            minimumValue: 0
-                            maximumValue: 999
-                            stepSize: 1
-                            value: 3.00
-                            onValueChanged: {
-                                updateLine()
-                            }
-                        }
-                    }
-                }*/
-
             }
-        }        
+        }
     }
 }

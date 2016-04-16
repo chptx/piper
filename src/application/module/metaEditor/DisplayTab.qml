@@ -3,7 +3,7 @@ import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
 import QtQuick.Controls 1.2
 import QtQuick.Dialogs 1.1
-import piper.Web 1.0
+
 ScrollView {
     id: myDisplayTab
 
@@ -17,10 +17,6 @@ ScrollView {
 //    }
 
     Rectangle {
-        Web {
-       id: myWebDisplay
-    }
-
         Layout.fillWidth: true
         height:childrenRect.height
 

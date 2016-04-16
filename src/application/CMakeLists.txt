@@ -104,8 +104,10 @@ set(QML_FILES
 	module/contourDeformation/ReposTab.qml
 	module/metaEditor/metaEditor.qml
 	module/metaEditor/DisplayTab.qml
-	module/metaEditor/ToolsTab.qml	
-	module/metaEditor/ContoursTab.qml
+	module/metaEditor/EntityTab.qml	
+	module/metaEditor/LandmarkTab.qml	
+	module/metaEditor/FrameTab.qml	
+	module/metaEditor/ContourTab.qml
 )
 
 set(SOFA_SCENES

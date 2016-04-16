@@ -263,6 +263,7 @@ namespace piper {
 		void MetaEditor::contourDisplay(int visible, int body_region, int contour_no, int point_no){
 			//Display Contours in a Body Region
 			if (contour_no == NULL){
+				cout << body_region << "\n";
 				vtkSmartPointer<vtkPropCollection> collection = vtkSmartPointer<vtkPropCollection>::New();
 				contourAssemblies.at(body_region)->GetActors(collection);
 				collection->InitTraversal();
