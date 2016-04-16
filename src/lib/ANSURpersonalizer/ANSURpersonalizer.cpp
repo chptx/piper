@@ -111,7 +111,8 @@ void ANSURpersonalizer::apply(hbm::HumanBodyModel& hbmref) {
 	anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
 	hbm::Metadata::LandmarkCont ldk = hbmref.metadata().landmarks();
 	for (auto const& cur : ldk) {
-		ff.landmark().add(cur.first, hbmref.metadata().landmark(cur.first).position(hbmref.fem()));
+		if (ff.landmark().find(cur.first) == ff.landmark().end())
+			ff.landmark().add(cur.first, hbmref.metadata().landmark(cur.first).position(hbmref.fem()));
 	}
 	// determine points to support dimensions
 	for (auto & curdim : m_ansurdim) {
