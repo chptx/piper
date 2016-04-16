@@ -609,6 +609,20 @@ ApplicationWindow {
                     ColumnLayout {
                         anchors.fill: parent
                         Button {
+                            id: ansurButton
+                            action: ansurModuleAction
+                            width: parent.width*0.5
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+                        Button {
                             id: infoButton
                             action: checkAction
                             text: ""
@@ -713,19 +727,6 @@ ApplicationWindow {
                         Button {
                             id: meshoptimizingButton
                             action: meshoptimizingAction
-                            text: ""
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: ansurButton
-                            action: ansurModuleAction
                             text: ""
                             style: ButtonStyle {
                                 padding {

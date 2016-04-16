@@ -3,6 +3,9 @@ import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 import QtQuick.Dialogs 1.2
 
+import VtkQuick 1.0
+import piper.VtkDisplay 1.0
+
 import piper.AnsurPersonalizing 1.0
 import "qrc:///qml"
 
@@ -17,20 +20,48 @@ Item {
     }
 
     property int margin: 10
-
-    anchors.fill: parent
-    TextArea {
-        id: display
+    SplitView {
         anchors.fill: parent
-        textFormat: TextEdit.RichText
-        readOnly: true
-        text:myAnsurPersonalizing.info
-        Button {
-            anchors.top: buttonapply.bottom
-            anchors.topMargin: margin
+        orientation: Qt.Horizontal
+        Rectangle{
+            id: visDisplay
+            Layout.minimumWidth : 400
+            Layout.fillHeight : true
+            Layout.fillWidth : true
+            color : "black"
+            Component.onCompleted : {
+                visible = true;
+            }
+            VtkRenderWindow{
+                id: ansurRenderWindow
+                objectName : "ansurRenderWindow"
+                anchors.fill : parent
+                Component.onCompleted : {
+                    ansurDisplay.frameBuffer = Qt.binding(function(){ return ansurRenderWindow })
+                    ansurDisplay.initialize()
+                    ansurDisplay.loadContextData()
+                    ansurDisplay.display()
+                }
+            }
+
+        }
+
+        Rectangle {
+            id: optimGUI
+            width: 300
+            color: "#aaa2a2"
+            Layout.minimumWidth: 300
+            Layout.fillHeight: true
+            anchors.top: parent.top
             anchors.right: parent.right
-            anchors.rightMargin: margin
-            action: importAnsurSection
+
+            Button {
+                anchors.top: buttonapply.bottom
+                anchors.topMargin: margin
+                anchors.right: parent.right
+                anchors.rightMargin: margin
+                action: importAnsurSection
+            }
         }
     }
 

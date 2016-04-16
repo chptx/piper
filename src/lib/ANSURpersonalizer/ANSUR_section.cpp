@@ -175,7 +175,8 @@ void ANSUR_section::definePlaneSection(piper::hbm::HumanBodyModel& model) {
 
 
     std::ofstream myfile;
-    std::string root = "E:/TMP/";
+	std::string root = "D:/Users/Wan/DevCpp/01 - PIPER/TMP/";
+	//std::string root = "E:/TMP/";
     std::string axisfile = root + m_name + "_axisfile.txt";
     myfile.open(axisfile);
     myfile << distcenter(0) << "," << distcenter(1) << "," << distcenter(2) << std::endl;
@@ -256,7 +257,11 @@ void ANSUR_section::definePlaneSection(piper::hbm::HumanBodyModel& model) {
         }
         myfile.close();
         
-        
+		// add center of section
+		m_controlpoints.clear();
+		hbm::Coord center = hbm::Coord(0.0, 0.0, 0.0);
+		m_controlpoints.push_back(sectionframe * center);
+
         Pt_inter_order.row(0).maxCoeff(&index); // max X
 		m_controlpoints.push_back(sectionframe*Pt_inter_order.col(index));
 		Pt_inter_order.row(0).minCoeff(&index); // min X
@@ -265,8 +270,6 @@ void ANSUR_section::definePlaneSection(piper::hbm::HumanBodyModel& model) {
 		m_controlpoints.push_back(sectionframe*Pt_inter_order.col(index));
 		Pt_inter_order.row(1).minCoeff(&index); // min Y
 		m_controlpoints.push_back(sectionframe*Pt_inter_order.col(index));
-		// add center of section
-		m_controlpoints.push_back(sectionframe.translation());
 
 
 

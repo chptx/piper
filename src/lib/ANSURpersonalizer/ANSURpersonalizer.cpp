@@ -113,8 +113,6 @@ void ANSURpersonalizer::apply(hbm::HumanBodyModel& hbmref) {
 	for (auto const& cur : ldk) {
 		ff.landmark().add(cur.first, hbmref.metadata().landmark(cur.first).position(hbmref.fem()));
 	}
-
-
 	// determine points to support dimensions
 	for (auto & curdim : m_ansurdim) {
 		curdim.second.definePlaneSection(hbmref);
@@ -129,3 +127,8 @@ std::vector<std::string> ANSURpersonalizer::getListANSURSection() const {
     return listANSURsections;
 }
 
+std::vector<hbm::Coord> const& ANSURpersonalizer::getANSURcontrolpoints(std::string const& namedimension) const {
+	ANSUR_sectionCont::const_iterator it = m_ansurdim.find(namedimension);
+	if (it != m_ansurdim.end())
+		return it->second.getControlPoints();
+}
