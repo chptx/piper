@@ -12,8 +12,7 @@
 #endif
 
 #include "hbm/HumanBodyModel.h"
-#include "ANSUR_section.h"
-
+#include "ANSUR_dimension.h"
 
 using namespace piper;
 
@@ -23,17 +22,21 @@ public:
 
 
 	void readANSUR_section(std::string file);
-    void apply(hbm::HumanBodyModel& hbmref);
-    std::vector<std::string> getListANSURSection() const;
+	void defineSections(hbm::HumanBodyModel& hbmref);
+	void computeDimensions();
+	std::vector<std::string> getListANSURSection() const;
+	std::vector<std::string> getListANSURdimension() const;
 	std::vector<hbm::Coord> const& getANSURcontrolpoints(std::string const& namedimension) const;
+
+	//std::vector<hbm::Coord> const& getANSURDimensionValue(std::string const& namedimension) const;
 
 private:
 
     void check(hbm::HumanBodyModel& hbmref);
 
 
-	ANSUR_sectionCont m_ansurdim;
-
+	ANSUR_sectionCont m_ansursection;
+	ANSUR_dimensionCont m_ansurdimension;
 
 };
 

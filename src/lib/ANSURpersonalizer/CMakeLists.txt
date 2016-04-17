@@ -11,10 +11,11 @@ if(MSVC)
 endif()
 
 SET(HEADER_FILES ANSURpersonalizer.h
-	ANSUR_section.h)
+	ANSUR_dimension.h
+	)
 
 SET(SOURCE_FILES ANSURpersonalizer.cpp 
-	ANSUR_section.cpp)
+	ANSUR_dimension.cpp)
 
 find_package(VTK 6.2 REQUIRED)
 include(${VTK_USE_FILE})

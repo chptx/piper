@@ -4,7 +4,7 @@
 #include "anatomyDB/FrameFactory.h"
 
 void ANSURpersonalizer::readANSUR_section(std::string file) {
-	m_ansurdim.clear();
+	m_ansursection.clear();
 	tinyxml2::XMLDocument model;
 	model.LoadFile(file.c_str());
 	if (model.Error()) {
@@ -18,16 +18,28 @@ void ANSURpersonalizer::readANSUR_section(std::string file) {
 
 	tinyxml2::XMLElement* element;
 
-	// GenericMetadata
-	m_ansurdim.clear();
-	element = model.FirstChildElement("ANSUR_dimension")->FirstChildElement("dimension");
+	// section definition
+	m_ansursection.clear();
+	element = model.FirstChildElement("ANSUR_dimension")->FirstChildElement("section");
 	while (element != nullptr) {
 		ANSUR_section dim(element);
-		std::pair<ANSUR_sectionCont::iterator, bool> ret = m_ansurdim.insert(std::make_pair(dim.name(), dim));
+		std::pair<ANSUR_sectionCont::iterator, bool> ret = m_ansursection.insert(std::make_pair(dim.name(), dim));
 		if (!ret.second)
-			std::cerr << "[WARNING] Duplicated ANSUR dimension ignored: " << dim.name() << std::endl;
+			std::cerr << "[WARNING] Duplicated ANSUR section ignored: " << dim.name() << std::endl;
+		element = element->NextSiblingElement("section");
+	}
+	// dimensions
+	element = model.FirstChildElement("ANSUR_dimension")->FirstChildElement("dimension");
+	while (element != nullptr) {
+		ANSUR_dimension dim(element);
+		std::pair<ANSUR_dimensionCont::iterator, bool> ret = m_ansurdimension.insert(std::make_pair(dim.name(), dim));
+		if (!ret.second)
+			std::cerr << "[WARNING] Duplicated ANSUR section ignored: " << dim.name() << std::endl;
 		element = element->NextSiblingElement("dimension");
 	}
+
+	// check taht all required section are defined
+
 }
 
 void ANSURpersonalizer::check(hbm::HumanBodyModel& hbmref) {
@@ -35,74 +47,14 @@ void ANSURpersonalizer::check(hbm::HumanBodyModel& hbmref) {
     // get instance of frame factory
     anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
     
-    // for each dimension, check metadata
-    for (auto const& curdim : m_ansurdim) {
-    	std::string curnamedim = curdim.second.name();
-    	// landmarks
-    	std::vector<std::string> listlandmarks;
-    	listlandmarks.insert(listlandmarks.end(), curdim.second.m_dist_axis.begin(), curdim.second.m_dist_axis.end());
-    	listlandmarks.insert(listlandmarks.end(), curdim.second.m_prox_axis.begin(), curdim.second.m_prox_axis.end());
-    	for (auto const& landmark : listlandmarks) {
-            std::vector<std::string> syn;
-            if (anatomydb::isLandmark(landmark))
-                syn = anatomydb::getSynonymList(landmark);
-            else
-                syn.push_back(landmark);
-    		for (auto const& cur : syn) {
-    			if (hbmref.metadata().hasLandmark(cur)) {
-    				break;
-    			}
-                std::stringstream str;
-                str << "[FAILED] Definition of ANSUR section: " << endl;
-                str << "For dimension " << curnamedim << ": Landmark " << landmark << " or synonym is not defined." << endl;
-                throw std::runtime_error(str.str().c_str());
-    		}
-    	}
-    	// generic metadata
-    	std::vector<std::string> listgenericmetadata;
-    	listgenericmetadata.insert(listgenericmetadata.end(), curdim.second.m_skinpart.begin(), curdim.second.m_skinpart.end());
-    	for (auto const& genemetadata : listgenericmetadata) {
-            if (!hbmref.metadata().hasGenericmetadata(genemetadata)) {
-                std::stringstream str;
-                str << "[FAILED] Definition of ANSUR section: " << endl;
-                str << "For dimension " << curnamedim << ": Genericmetadata " << genemetadata << " is not defined." << endl;
-                throw std::runtime_error(str.str().c_str());
-            }
-    	}
-    	// segment entity
-    	std::vector<std::string> listentity;
-    	listentity.push_back(curdim.second.m_entitysegment);
-    	for (auto const& entity : listentity) {
-    		std::vector<std::string> syn = anatomydb::getSynonymList(entity);
-    		for (auto const& cur : syn) {
-    			if (hbmref.metadata().hasEntity(cur)) {
-    				break;
-    			}
-                std::stringstream str;
-                str << "[FAILED] Definition of ANSUR section: " << endl;
-                str << "For dimension " << curnamedim << ": Entity " << entity << " or synonym is not defined." << endl;
-                throw std::runtime_error(str.str().c_str());
-    		}
-    	}
-    	// frame entity
-    	std::vector<std::string> listframeentity;
-    	listframeentity.push_back(curdim.second.m_entityframe);
-    	for (auto const& cur : listframeentity) {
-            if (!ff.isFrameRegistered(cur)) {
-                std::stringstream str;
-                str << "[FAILED] Definition of ANSUR section: " << endl;
-                str << "For dimension " << curnamedim << ": Entity frame " << cur << " is not defined." << endl;
-                throw std::runtime_error(str.str().c_str());
-            }
-    	}
-    }
-
-
+    // for each section, check metadata
+    for (auto const& curdim : m_ansursection)
+		curdim.second.checkmetadata(hbmref );
 }
 
 
 
-void ANSURpersonalizer::apply(hbm::HumanBodyModel& hbmref) {
+void ANSURpersonalizer::defineSections(hbm::HumanBodyModel& hbmref) {
 
     // check required metadata
     check(hbmref);
@@ -111,11 +63,15 @@ void ANSURpersonalizer::apply(hbm::HumanBodyModel& hbmref) {
 	anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
 	hbm::Metadata::LandmarkCont ldk = hbmref.metadata().landmarks();
 	for (auto const& cur : ldk) {
-		if (ff.landmark().find(cur.first) == ff.landmark().end())
+		std::string refname = cur.first;
+		if (anatomydb::exists(cur.first))
+			refname = anatomydb::getReferenceName(cur.first);
+
+		if (ff.landmark().find(refname) == ff.landmark().end())
 			ff.landmark().add(cur.first, hbmref.metadata().landmark(cur.first).position(hbmref.fem()));
 	}
 	// determine points to support dimensions
-	for (auto & curdim : m_ansurdim) {
+	for (auto & curdim : m_ansursection) {
 		curdim.second.definePlaneSection(hbmref);
 	}
 
@@ -123,13 +79,41 @@ void ANSURpersonalizer::apply(hbm::HumanBodyModel& hbmref) {
 
 std::vector<std::string> ANSURpersonalizer::getListANSURSection() const {
     std::vector<std::string> listANSURsections;
-    for (auto const& cur : m_ansurdim)
+    for (auto const& cur : m_ansursection)
         listANSURsections.push_back(cur.first);
     return listANSURsections;
 }
 
+std::vector<std::string> ANSURpersonalizer::getListANSURdimension() const {
+	std::vector<std::string> listANSURdimensions;
+	for (auto const& cur : m_ansurdimension)
+		listANSURdimensions.push_back(cur.first);
+	return listANSURdimensions;
+}
+
 std::vector<hbm::Coord> const& ANSURpersonalizer::getANSURcontrolpoints(std::string const& namedimension) const {
-	ANSUR_sectionCont::const_iterator it = m_ansurdim.find(namedimension);
-	if (it != m_ansurdim.end())
+	ANSUR_sectionCont::const_iterator it = m_ansursection.find(namedimension);
+	if (it != m_ansursection.end())
 		return it->second.getControlPoints();
+}
+
+void ANSURpersonalizer::computeDimensions() {
+
+	for (auto const& cur : m_ansurdimension) {
+		std::vector<std::string>const & list = cur.second.getSectionNames();
+		// check if sections are defined
+		for (auto const& section : list) {
+			if (m_ansursection.find(section) != m_ansursection.end()) {
+				double value = cur.second.getValue(m_ansursection[section]);
+				std::cout << cur.first << " - " << section << " : " << value << std::endl;
+			}
+			else {
+				std::stringstream str;
+				str << "Definition of ANSUR dimension: " << endl;
+				str << "For dimension " << cur.first << ": the section " << section << " is not defined." << endl;
+				throw std::runtime_error(str.str().c_str());
+			}
+		}
+	}
+
 }

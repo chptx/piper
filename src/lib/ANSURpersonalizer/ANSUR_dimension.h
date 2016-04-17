@@ -1,0 +1,120 @@
+#ifndef ANSUR_DIMENSION
+#define ANSUR_DIMENSION
+
+#ifdef WIN32
+#	ifdef ANSURpersonalizer_EXPORTS
+#		define ANSURPERSONALIZER_EXPORT __declspec( dllexport )
+#	else
+#		define ANSURPERSONALIZER_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define ANSURPERSONALIZER_EXPORT
+#endif
+
+
+#include "hbm/HumanBodyModel.h"
+#include <hbm/types.h>
+#include <hbm/xmlTools.h>
+
+#include "anatomyDB/query.h"
+#include "anatomyDB/FrameFactory.h"
+
+namespace piper {
+
+	enum class ANSUR_Dimension_Type {
+		CIRC,     ///< defined a skin circumference
+	};
+
+	static const std::array<std::string, 4> AxisName_str = { { "X", "Y", "Z" } };
+
+	class ANSUR_section;
+	class ANSURPERSONALIZER_EXPORT ANSUR_dimension {
+	public:
+
+		ANSUR_dimension();
+		ANSUR_dimension(std::string const& name, ANSUR_Dimension_Type type);
+		ANSUR_dimension(tinyxml2::XMLElement* element);
+		~ANSUR_dimension();
+
+		std::string const& name() const;
+		double getValue(ANSUR_section const& section) const;
+		std::vector<std::string> const& getSectionNames() const { return m_sections; }
+		ANSUR_Dimension_Type const& getType() const { return m_type; }
+
+	private:
+		std::string m_name;
+		ANSUR_Dimension_Type m_type;
+		std::vector<std::string> m_sections;
+
+		void setType(const char* type);
+		void parseXml(tinyxml2::XMLElement* element);
+	};
+
+	class ANSURPERSONALIZER_EXPORT ANSUR_section {
+	public:
+		enum class AxisName { X = 0, Y, Z, SIZE }; // SIZE must be the last element
+
+		ANSUR_section();
+		ANSUR_section(std::string const& name);
+		ANSUR_section(tinyxml2::XMLElement* element);
+		~ANSUR_section();
+
+		std::string const& name() const;
+		std::vector<hbm::Coord> const& getControlPoints() const;
+
+		void setSkinRegion(std::vector<std::string> const& regionnames);
+
+		void definePlaneSection(piper::hbm::HumanBodyModel& model);
+
+		bool setCenterSection(piper::hbm::HumanBodyModel& model);
+		void getFrameSection(piper::hbm::HumanBodyModel& model, anatomydb::Frame& sectionframe);
+
+		void checkmetadata(piper::hbm::HumanBodyModel& model) const;
+
+		double getValue(ANSUR_Dimension_Type const& type) const;
+
+	private:
+		std::string m_name;
+		std::vector<hbm::Coord> m_controlpoints;
+		int m_number;
+		// skin region
+		std::vector<std::string> m_skinregion;
+		std::vector<hbm::ElemDef> m_skinedge;
+		bool m_isRegionDefined;
+		//section center and normale
+		hbm::Coord m_sectioncenter, m_axis;
+		//section contour
+		Eigen::Matrix3Xd m_contour;
+		//
+		std::vector<std::string> m_prox_axis;
+		std::vector<std::string> m_dist_axis;
+		double m_position;
+		AxisName m_axeWidth;
+		AxisName m_axeDepth;
+		AxisName m_axisSegment;
+
+		std::string m_nameframe; //todo: to remove when pose frame are available in anatomyDB
+
+
+		void parseXml(tinyxml2::XMLElement* element);
+
+		static AxisName getAxisName(const std::string& dir);
+		static size_t getAxisIndex(AxisName& axisname);
+		void setSkinRegion(piper::hbm::HumanBodyModel& model);
+
+
+		struct sort_pred {
+			bool operator()(const std::pair<size_t, double> &left, const std::pair<size_t, double> &right) {
+				return left.second < right.second;
+			}
+		};
+
+	};
+
+	typedef std::map<std::string, ANSUR_section> ANSUR_sectionCont;
+	typedef std::map<std::string, ANSUR_dimension> ANSUR_dimensionCont;
+
+
+}
+
+#endif

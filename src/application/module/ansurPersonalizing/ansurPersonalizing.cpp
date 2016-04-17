@@ -105,10 +105,20 @@ namespace piper {
 				for (size_t n = 1; n < listing.size(); ++n)
 				    msg = msg + " - " + listing[n];
 				pInfo() << INFO << "Determine ANSUR section : " << msg;
-				myANSURpersonalizer.apply(hbmref);
-				pInfo() << DONE;
+				myANSURpersonalizer.defineSections(hbmref);
 				displayDimensions();
 				display.Refresh();
+
+				//determine value of ANSUR dim
+				std::vector<std::string> listingdim = myANSURpersonalizer.getListANSURdimension();
+				std::string msgdim;
+				msgdim = listingdim[0];
+				for (size_t n = 1; n < listingdim.size(); ++n)
+					msgdim = msgdim + " - " + listingdim[n];
+				pInfo() << INFO << "Determine ANSUR dimensions : " << msgdim;
+				myANSURpersonalizer.computeDimensions();
+
+				pInfo() << DONE;
 
 			}
 			catch (std::exception const& e) {
