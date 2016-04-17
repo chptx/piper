@@ -396,7 +396,6 @@ namespace piper {
 
 
 		void ParserContourFile::parseHbmSkeleton(){
-			love = NULL;
 			skele.head = NULL;
 			tinyxml2::XMLDocument model;
 			model.LoadFile("jointbackup.xml");

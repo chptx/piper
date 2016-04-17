@@ -3,6 +3,7 @@
 #include "contours/ContoursDeformation.h"
 #include "contours/ContoursHbmInterface.h"
 #include "contours/ParserContourFile.h"
+#include "contours/HbmSkeleton.h"
 
 #include <memory>
 #include <boost/filesystem.hpp>
@@ -191,10 +192,12 @@ protected:  // either public or protected cannot be private
 	virtual void SetUp() {
 		cont_parse.parseHbmSkeleton();
 		//			size_RightFoot = 5;
+		
 	}
 	virtual void TearDown(){
 
 	}
-	HBM_contours m_hbm;
+	
+	HbmSkeleton skl;
 };
 

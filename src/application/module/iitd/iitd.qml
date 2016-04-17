@@ -73,13 +73,13 @@ Item {
                             id: myPersonalizeTab
                         }
                     }
-//                    Tab {
-//                        title: "Landmarks"
-//                        Layout.fillWidth: true
-//                        LandmarksTab {
-//                            id: myLandmarksTab
-//                        }
-//                    }
+                    Tab {
+                        title: "Skeleton"
+                        Layout.fillWidth: true
+                        LandmarksTab {
+                            id: myLandmarksTab
+                        }
+                    }
                 }
             }
             Rectangle {
