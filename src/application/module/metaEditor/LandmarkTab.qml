@@ -21,12 +21,68 @@ SplitView {
                 Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
 
+                ColumnLayout {
+                    id: buttonsColumn
+                    width:childrenRect.width
+                    ColumnLayout {
+                        id: landmarksButtonsColumn
+                        width:childrenRect.width
+
+                        Button {
+                            id: clearSelectionBtn
+                            text: "none"
+                            tooltip: "clear selection"
+
+                            onClicked: {
+                                landmarksTableView.selection.clear();
+                                myMetaEditor.landmarkDisplay(0, 'none');
+                            }
+                        }
+
+                        Button {
+                            id: selectAllBtn
+                            text: "all"
+                            tooltip: "select all"
+
+                            onClicked: {
+                                landmarksTableView.selection.selectAll();
+                                myMetaEditor.landmarkDisplay(1, 'all');
+                            }
+                        }
+
+                        function invertNSetSelectedLandmarksActivated(){
+                            for(var i=0;i<landmarksTableView.model.length;i++){ // ou voir listView.selection.forEach(callback)
+                                if(landmarksTableView.selection.contains(i)){
+                                        landmarksTableView.selection.deselect(i)
+                                        myMetaEditor.landmarkDisplay(0, landmarksList.get(i).landmark);
+                                    }
+                                else{
+                                    landmarksTableView.selection.select(i)
+                                    myMetaEditor.landmarkDisplay(1, landmarksList.get(i).landmark);
+                                }
+                            }
+                        }
+
+                        Button {
+                            id: invertSelectionBtn
+                            text: "invert"
+                            tooltip: "invert selection"
+
+                            onClicked: {
+                                invertNSetSelectedLandmarksActivated()
+                            }
+                        }
+
+                    }
+
+                }
+
                 ListModel{
                     id:landmarksList
                 }
 
                 TableView {
-                    id: listView
+                    id: landmarksTableView
                     Layout.minimumHeight: 100
                     Layout.fillHeight: true
                     Layout.fillWidth: true
@@ -42,14 +98,15 @@ SplitView {
                         for(var i =0; i<vals.length; i++){
                             landmarksList.append({landmark: vals[i]});
                         }
+                        landmarksTableView.selection.selectAll();
                     }
 
-                    function processClickedItem(index) {
-                        if(listView.selection.contains(index)) {
-                            myMetaEditor.frameDisplay(1,index+1)
+                    function togglelandmarkDisplay(index) {
+                        if(landmarksTableView.selection.contains(index)){
+                           myMetaEditor.landmarkDisplay(1, landmarksList.get(index).landmark);
                         }
                         else {
-                            myMetaEditor.frameDisplay(0,index+1)
+                           myMetaEditor.landmarkDisplay(0, landmarksList.get(index).landmark);
                         }
                     }
 
@@ -57,9 +114,12 @@ SplitView {
                         role: "landmark"
                         title: "Landmarks"
                     }
-                    onClicked:processClickedItem(row)
+
+                    onClicked:togglelandmarkDisplay(row);
+
                     Component.onCompleted: {
-                        getList()
+                        getList();
+                        landmarksTableView.selection.selectAll();
                     }
                 }
 

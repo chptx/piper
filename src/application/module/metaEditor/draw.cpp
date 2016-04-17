@@ -135,11 +135,11 @@ namespace piper {
 		rw->Render();
 	}
 
-	vtkSmartPointer<vtkActor> Draw::point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z){
+	vtkSmartPointer<vtkActor> Draw::point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z, double radius){
 		// Create a sphere
 		vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
 		sphereSource->SetCenter(x, y, z);
-		sphereSource->SetRadius(3.0);
+		sphereSource->SetRadius(radius);
 
 		vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
 		mapper->SetInputConnection(sphereSource->GetOutputPort());

@@ -28,17 +28,15 @@ ScrollView {
 
                         RadioButton {id: entitiesBtn; text: "Entities"; exclusiveGroup: radioGroup ;
                             onClicked:{
-                                //myIitd.entityModelDisplay()
-								myIitd.setEntityDisplayActivated(true)
-                                listparamnames.enabled = true
+                                myMetaEditor.modelDisplay(1)
+                                entitiesTableView.enabled = true
                                 entitiesButtonsColumn.enabled = true
                             }
                         }
                         RadioButton {id: fullModelBtn; text: "FullModel"; exclusiveGroup: radioGroup; checked: true ;
                             onClicked:{
-                                //myIitd.setEntitiesActivated(sofaScene,false)
-								myIitd.setEntityDisplayActivated(false)
-                                listparamnames.enabled = false
+                                myMetaEditor.modelDisplay(0)
+                                entitiesTableView.enabled = false
                                 entitiesButtonsColumn.enabled = false
                             }
                         }
@@ -55,28 +53,40 @@ ScrollView {
                     width:childrenRect.width
                     ColumnLayout {
                         id: entitiesButtonsColumn
-                        enabled:false
                         width:childrenRect.width
-
+                        enabled: false
                         Button {
                             id: clearSelectionBtn
                             text: "none"
-                            tooltip: "select all"
+                            tooltip: "clear selection"
 
                             onClicked: {
-								listparamnames.selection.selectAll()
-								myIitd.ClearAllEntityDisplay()
+                                entitiesTableView.selection.clear();
+                                myMetaEditor.entityDisplay(0, 'none');
                             }
                         }
 
                         Button {
                             id: selectAllBtn
                             text: "all"
-                            tooltip: "clear selection"
+                            tooltip: "select all"
 
                             onClicked: {
-                                listparamnames.selection.clear()
-								myIitd.ShowAllEntityDisplay()
+                                entitiesTableView.selection.selectAll();
+                                myMetaEditor.entityDisplay(1, 'all');
+                            }
+                        }
+
+                        function invertNSetSelectedEntitiesActivated(){
+                            for(var i=0;i<entitiesTableView.model.length;i++){ // ou voir listView.selection.forEach(callback)
+                                if(entitiesTableView.selection.contains(i)){
+                                        entitiesTableView.selection.deselect(i)
+                                        myMetaEditor.entityDisplay(0, entitiesList.get(i).entity);
+                                    }
+                                else{
+                                    entitiesTableView.selection.select(i)
+                                    myMetaEditor.entityDisplay(1, entitiesList.get(i).entity);
+                                }
                             }
                         }
 
@@ -84,20 +94,23 @@ ScrollView {
                             id: invertSelectionBtn
                             text: "invert"
                             tooltip: "invert selection"
+
                             onClicked: {
-								console.log("Calling invert")
-								myIitd.ToggleEntityDisplay()
-							}
+                                invertNSetSelectedEntitiesActivated()
+                            }
                         }
+
                     }
 
                 }
+
                 ListModel{
                     id:entitiesList
                 }
 
                 TableView {
-                    id: listView
+                    id: entitiesTableView
+                    enabled:false
                     Layout.minimumHeight: 100
                     Layout.fillHeight: true
                     Layout.fillWidth: true
@@ -111,26 +124,30 @@ ScrollView {
                     function getList() {
                         vals = myMetaEditor.getEntityList();
                         for(var i =0; i<vals.length; i++){
-                            entitiesList.append({entities: vals[i]});
+                            entitiesList.append({entity: vals[i]});
                         }
+                        entitiesTableView.selection.selectAll();
                     }
 
-                    function processClickedItem(index) {
-                        if(listView.selection.contains(index)) {
-                            myMetaEditor.frameDisplay(1,index+1)
+                    function toggleEntityDisplay(index) {
+                        if(entitiesTableView.selection.contains(index)){
+                           myMetaEditor.entityDisplay(1, entitiesList.get(index).entity);
                         }
                         else {
-                            myMetaEditor.frameDisplay(0,index+1)
+                           myMetaEditor.entityDisplay(0, entitiesList.get(index).entity);
                         }
                     }
 
                     TableViewColumn {
-                        role: "entities"
+                        role: "entity"
                         title: "Entities"
                     }
-                    onClicked:processClickedItem(row)
+
+                    onClicked:toggleEntityDisplay(row);
+
                     Component.onCompleted: {
-                        getList()
+                        getList();
+                        entitiesTableView.selection.selectAll();
                     }
                 }
 
@@ -142,43 +159,43 @@ ScrollView {
                         CheckBox {id: barsChkBx;  text: "1d Bars"; checked: true;
                             onClicked:
                             {
-                                myIitd.setElementTypeActivated("bars",checked)
+                                myMetaEditor.setElementTypeActivated("bars",checked)
                             }
                         }
                         CheckBox {id: trianglesChkBx;  text: "2d Triangles"; checked: true;
                             onClicked:
                             {
-                                myIitd.setElementTypeActivated("triangles",checked)
+                                myMetaEditor.setElementTypeActivated("triangles",checked)
                             }
                         }
                         CheckBox {id: quadsChkBx;  text: "2d Quads"; checked: true;
                             onClicked:
                             {
-                                myIitd.setElementTypeActivated("quads",checked)
+                                myMetaEditor.setElementTypeActivated("quads",checked)
                             }
                         }
                         CheckBox {id: tetraChkBx;  text: "3d Tetrahedra"; checked: true;
                             onClicked:
                             {
-                                myIitd.setElementTypeActivated("tetrahedra",checked)
+                                myMetaEditor.setElementTypeActivated("tetrahedra",checked)
                             }
                         }
                         CheckBox {id: hexaChkBx; text: "3d Hexahedra"; checked: true;
                             onClicked:
                             {
-                                myIitd.setElementTypeActivated("hexahedra",checked)
+                                myMetaEditor.setElementTypeActivated("hexahedra",checked)
                             }
                         }
                         CheckBox {id: pentaChkBx; text: "3d Pentahedra"; checked: true;
                             onClicked:
                             {
-                                myIitd.setElementTypeActivated("pentahedra",checked)
+                                myMetaEditor.setElementTypeActivated("pentahedra",checked)
                             }
                         }
                         CheckBox { id: pyramidsChkBx; text: "3d Pyramids"; checked: true;
                             onClicked:
                             {
-                                myIitd.setElementTypeActivated("pyramids",checked)
+                                myMetaEditor.setElementTypeActivated("pyramids",checked)
                             }
                         }
                     }
@@ -186,14 +203,6 @@ ScrollView {
             }
         }
     }
-
-
-	function highlightTablerow(row_index){
-		console.log("Got message:", row_index)
-		//listparamnames.selection.select(row_index);
-		listparamnames.test(row_index)
-		return "some return value"
-	}
 
 
 

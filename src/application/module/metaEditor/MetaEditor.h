@@ -3,7 +3,10 @@
 
 namespace piper {
 	namespace metaeditor {
-
+		/** @brief 	A class for Metadata Editing Module.
+		*
+		* @author Sachiv Paruchuri @date 2016
+		*/
 		class MetaEditor : public QObject
 		{
 			Q_OBJECT
@@ -70,6 +73,10 @@ namespace piper {
 
 			//UI CALLS
 			void openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
+
+			void modelDisplay(int type);
+			void entityDisplay(int visible, QString name);
+			void landmarkDisplay(int visible, QString name);
 
 		private:
 			VtkDisplay display;

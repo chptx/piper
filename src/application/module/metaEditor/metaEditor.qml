@@ -187,10 +187,11 @@ Item {
                                       iconSource: "qrc:///module/iitd/icon/cursor.png"
                                       tooltip: "Default Cursor"
                                       checkable: true
-                                      checked: true
+                                      checked: false
                                       exclusiveGroup: group
                                       onClicked:{
-                                          myMetaEditor.selectBoxWidget(false);
+                                          //myMetaEditor.selectBoxWidget(false);
+                                          myMetaEditor.test();
                                       }
                                   }
                                   Button{

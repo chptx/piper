@@ -22,7 +22,7 @@ namespace piper {
 			void plane(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
 			void frame(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
 			void cube(vtkSmartPointer<vtkRenderWindow> rw, double center[3]);
-			vtkSmartPointer<vtkActor> point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z);
+			vtkSmartPointer<vtkActor> point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z, double radius = 3.0);
 			vtkSmartPointer<vtkActor> polyLine(vtkSmartPointer<vtkRenderWindow> rw, vtkSmartPointer<vtkPoints> points);
 			vtkSmartPointer<vtkActor> polygon(vtkSmartPointer<vtkRenderWindow> rw, vtkSmartPointer<vtkPoints> picker);
 	};

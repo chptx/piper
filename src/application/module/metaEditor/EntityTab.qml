@@ -21,12 +21,68 @@ SplitView {
                 Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
 
+                ColumnLayout {
+                    id: buttonsColumn
+                    width:childrenRect.width
+                    ColumnLayout {
+                        id: entitiesButtonsColumn
+                        width:childrenRect.width
+
+                        Button {
+                            id: clearSelectionBtn
+                            text: "none"
+                            tooltip: "clear selection"
+
+                            onClicked: {
+                                entitiesTableView.selection.clear();
+                                myMetaEditor.entityDisplay(0, 'none');
+                            }
+                        }
+
+                        Button {
+                            id: selectAllBtn
+                            text: "all"
+                            tooltip: "select all"
+
+                            onClicked: {
+                                entitiesTableView.selection.selectAll();
+                                myMetaEditor.entityDisplay(1, 'all');
+                            }
+                        }
+
+                        function invertNSetSelectedEntitiesActivated(){
+                            for(var i=0;i<entitiesTableView.model.length;i++){ // ou voir listView.selection.forEach(callback)
+                                if(entitiesTableView.selection.contains(i)){
+                                        entitiesTableView.selection.deselect(i)
+                                        myMetaEditor.entityDisplay(0, entitiesList.get(i).entity);
+                                    }
+                                else{
+                                    entitiesTableView.selection.select(i)
+                                    myMetaEditor.entityDisplay(1, entitiesList.get(i).entity);
+                                }
+                            }
+                        }
+
+                        Button {
+                            id: invertSelectionBtn
+                            text: "invert"
+                            tooltip: "invert selection"
+
+                            onClicked: {
+                                invertNSetSelectedEntitiesActivated()
+                            }
+                        }
+
+                    }
+
+                }
+
                 ListModel{
                     id:entitiesList
                 }
 
                 TableView {
-                    id: listView
+                    id: entitiesTableView
                     Layout.minimumHeight: 100
                     Layout.fillHeight: true
                     Layout.fillWidth: true
@@ -40,26 +96,30 @@ SplitView {
                     function getList() {
                         vals = myMetaEditor.getEntityList();
                         for(var i =0; i<vals.length; i++){
-                            entitiesList.append({entities: vals[i]});
+                            entitiesList.append({entity: vals[i]});
                         }
+                        entitiesTableView.selection.selectAll();
                     }
 
-                    function processClickedItem(index) {
-                        if(listView.selection.contains(index)) {
-                            myMetaEditor.frameDisplay(1,index+1)
+                    function toggleEntityDisplay(index) {
+                        if(entitiesTableView.selection.contains(index)){
+                           myMetaEditor.entityDisplay(1, entitiesList.get(index).entity);
                         }
                         else {
-                            myMetaEditor.frameDisplay(0,index+1)
+                           myMetaEditor.entityDisplay(0, entitiesList.get(index).entity);
                         }
                     }
 
                     TableViewColumn {
-                        role: "entities"
+                        role: "entity"
                         title: "Entities"
                     }
-                    onClicked:processClickedItem(row)
+
+                    onClicked:toggleEntityDisplay(row);
+
                     Component.onCompleted: {
-                        getList()
+                        getList();
+                        entitiesTableView.selection.selectAll();
                     }
                 }
 

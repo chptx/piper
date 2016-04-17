@@ -30,7 +30,7 @@ namespace piper {
 
 		void MetaEditor::displayModel(){
 			display.loadContextData();
-			display.Refresh();
+			modelDisplay(0); // Show Full Model by Default
 
 			rw = display.GetRenderWindow();
 			renderer = rw->GetRenderers()->GetFirstRenderer();
@@ -69,6 +69,10 @@ namespace piper {
 
 #pragma region Tables
 
+		/// <summary>
+		/// Fill Entites QML List
+		/// </summary>
+		/// <returns>QList of QStings containing Entity Names</returns>
 		QList<QString> MetaEditor::getEntityList(){
 			QList<QString> dataList;
 			if (!Context::instance().project().model().empty()) {
@@ -82,6 +86,10 @@ namespace piper {
 			return dataList;
 		}
 
+		/// <summary>
+		/// Fill Landmarks QML List
+		/// </summary>
+		/// <returns>QList of QStings containing Landmark Names</returns>
 		QList<QString> MetaEditor::getLandmarkList(){
 			QList<QString> dataList;
 			if (!Context::instance().project().model().empty()) {
@@ -90,11 +98,23 @@ namespace piper {
 				Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
 				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
 					dataList.append(QString::fromStdString(it->second.name()));
+					/*
+					//Display Landmarks
+					const VId& grpNodes = it->second.get_groupNode();
+					for (auto it = grpNodes.begin(); it != grpNodes.end(); ++it)
+					{
+						Node node = m_fem.getNode(*it);
+						draw.point(rw, node.getCoordX(), node.getCoordY(), node.getCoordZ(), 1.0);
+					}*/
 				}
 			}
 			return dataList;
 		}
 
+		/// <summary>
+		/// Fill Frames QML List
+		/// </summary>
+		/// <returns>QList of QStings containing Frame Names</returns>
 		QList<int> MetaEditor::getFrameList(){
 			QList<int> dataList;
 			if (!Context::instance().project().model().empty()) {
@@ -110,6 +130,10 @@ namespace piper {
 			return dataList;
 		}
 
+		/// <summary>
+		/// Fill Contours QML List
+		/// </summary>
+		/// <returns>QList of QStings containing Contour Nubmers</returns>
 		QList<int> MetaEditor::getContourList(int bodyRegionNo, int contourNo){
 			QList<int> dataList;
 			Metadata& m_meta = Context::instance().project().model().metadata();
@@ -131,6 +155,10 @@ namespace piper {
 			return dataList;
 		}
 
+		/// <summary>
+		/// Fill Newly Created Elemet Set QML List
+		/// </summary>
+		/// <returns>QList of QStings containing Element Set Names</returns>
 		QList<QString> MetaEditor::getElementSetList(){
 			QList<QString> dataList;
 			if (!Context::instance().project().model().empty()) {
@@ -148,6 +176,91 @@ namespace piper {
 
 #pragma region UICalls
 
+		/// <summary>
+		/// Switch between Entity/Full Model Display
+		/// </summary>
+		/// <param name="type">The type of model wich has to be shown. 0: FULL_MESH, 1: ENTITIES</param>
+		void MetaEditor::modelDisplay(int type){
+			if (type == 0){
+				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+				display.Refresh();
+			}
+			else{
+				display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
+				display.Refresh();
+			}
+		}
+
+		/// <summary>
+		/// Show/hide Specific Entity
+		/// </summary>
+		/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
+		/// <param name="name">QSting value indicating the name of Entity</param>
+		void MetaEditor::entityDisplay(int visible, QString name){
+			// Get the fem model and intilize the VTK Unstructured grid
+			HumanBodyModel* m_hbm = &Context::instance().project().model();
+
+			FEModel& fem = m_hbm->fem();
+			fem.updateVTKRepresentation();
+			FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
+			vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm->metadata().entities(), fem, true);
+			auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
+			// for each entity, create its actor
+			for (auto it = map->begin(); it != map->end(); it++)
+			{
+				if (name.toStdString() == "all"){
+					display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.3);
+				}
+				else if (name.toStdString() == "none"){
+					display.SetObjectColor(it->first, 0.0, 0.0, 0.0, 0.0);
+				}
+				else if (it->first == name.toStdString()){
+					if (visible == 0){
+						display.SetObjectColor(it->first, 0.0, 0.0, 0.0, 0.0);
+					}
+					else{
+						display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.3);
+					}
+				}
+			}
+			display.GetRenderWindow()->Render();
+		}
+
+		// TODO Fix Landmark Display and display from getVTKLandmarkMesh
+		/// <summary>
+		/// Show/hide Specific Landmark
+		/// </summary>
+		/// <param name="visible">Integer value indicating the visibility of Landmark, 0: Hide, 1: Show</param>
+		/// <param name="name">QSting value indicating the name of Landmark</param>
+		void MetaEditor::landmarkDisplay(int visible, QString name){
+			if (!Context::instance().project().model().empty()) {
+				hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
+				piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+				Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
+					if (it->second.name() == name.toStdString()){
+						const VId& grpNodes = it->second.get_groupNode();
+						for (auto it = grpNodes.begin(); it != grpNodes.end(); ++it)
+						{
+							Node node = m_fem.getNode(*it);
+							vtkSmartPointer<vtkActor> actor = draw.point(rw, node.getCoordX(), node.getCoordY(), node.getCoordZ(), 1.0);
+							if (visible == 0){
+								actor->GetProperty()->SetOpacity(0.0);
+							}
+							else{
+								actor->GetProperty()->SetOpacity(1.0);
+							}
+						}
+					}
+				}
+			}
+		}
+
+		/// <summary>
+		/// Show/hide Specific Frame
+		/// </summary>
+		/// <param name="visible">Integer value indicating the visibility of Frame, 0: Hide, 1: Show</param>
+		/// <param name="name">QSting value indicating the name of Frame</param>
 		void MetaEditor::frameDisplay(int visible, int frameNo){
 			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
 			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
@@ -181,6 +294,91 @@ namespace piper {
 			}
 		}
 
+		/// <summary>
+		/// Show/hide a specific Contour Body Region, Single Contour or Single Contour Point 
+		/// </summary>
+		void MetaEditor::contourDisplay(int visible, int body_region, int contour_no, int point_no){
+			//Display Contours in a Body Region
+			if (contour_no == NULL){
+				cout << body_region << "\n";
+				vtkSmartPointer<vtkPropCollection> collection = vtkSmartPointer<vtkPropCollection>::New();
+				contourAssemblies.at(body_region)->GetActors(collection);
+				collection->InitTraversal();
+				for (vtkIdType i = 0; i < collection->GetNumberOfItems(); i++)
+				{
+					if (visible == 1){
+						vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty()->SetOpacity(1);
+					}
+					else{
+						vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty()->SetOpacity(0);
+					}
+				}
+			}
+			//Display Single Contour
+			else if (point_no == NULL){
+				vtkSmartPointer<vtkPropCollection> collection = vtkSmartPointer<vtkPropCollection>::New();
+				contourAssemblies.at(body_region)->GetActors(collection);
+				collection->InitTraversal();
+				for (vtkIdType i = 0; i < collection->GetNumberOfItems(); i++)
+				{
+					if (i == contour_no){
+						if (visible == 1){
+							vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty()->SetOpacity(1);
+						}
+						else{
+							vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty()->SetOpacity(0);
+						}
+					}
+					else{
+						vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty();
+					}
+				}
+			}
+			//Display Single Contour Point
+			else{
+				if (visible == 0){
+					renderer->RemoveActor(renderer->GetActors()->GetLastActor());
+				}
+				else{
+					Metadata& m_meta = Context::instance().project().model().metadata();
+					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
+					vtkSmartPointer<vtkActor> actor;
+					actor = draw.point(rw, bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
+					actor->GetProperty()->SetColor(1.0, 0.0, 0.0);
+				}
+			}
+			rw->Render();
+		}
+		
+		/// <summary>
+		/// Show/hide newly created element sets
+		/// </summary>
+		/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
+		/// <param name="name">QSting value indicating the name of Entity</param>
+		void MetaEditor::elementSetDisplay(int index){
+			std::vector <element> Elements = activeElementSets.at(index).Elements;
+			int i = 0;
+			for (auto it = Elements.begin(); it != Elements.end(); ++it){
+				std::vector <point> Points = Elements.at(i).Points;
+				int j = 0;
+				vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();;
+				for (auto itt = Points.begin(); itt != Points.end(); ++itt){
+					pts->InsertNextPoint(Points.at(j).cords);
+					j++;
+				}
+				vtkSmartPointer<vtkActor> actor;
+				actor = draw.polygon(rw, pts);
+				actor->GetProperty()->SetColor(0.0, 0.0, 1.0);
+				i++;
+			}
+			rw->Render();
+		}
+
+		/// <summary>
+		/// Open Contour from an external .txt/.xml file and create respective actors
+		/// </summary>
+		/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
+		/// <param name="name">QSting value indicating the name of Entity</param>
 		void MetaEditor::openContour(std::string const& contourFile){
 			QUrl m_contourFile; ///< current contour file
 			//Context::log() << START << "Open contour: " << m_contourFile.path() << lendl;
@@ -236,6 +434,9 @@ namespace piper {
 			}
 		}
 
+		/// <summary>
+		/// Switch case to access a specific Contour Body Region vector from a given integer
+		/// </summary>
 		std::vector<piper::hbm::Contour*> MetaEditor::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
 			if (!Context::instance().project().model().empty()) {
 				std::vector<piper::hbm::Contour*> bodyRegion;
@@ -279,59 +480,9 @@ namespace piper {
 			}
 		}
 
-		void MetaEditor::contourDisplay(int visible, int body_region, int contour_no, int point_no){
-			//Display Contours in a Body Region
-			if (contour_no == NULL){
-				cout << body_region << "\n";
-				vtkSmartPointer<vtkPropCollection> collection = vtkSmartPointer<vtkPropCollection>::New();
-				contourAssemblies.at(body_region)->GetActors(collection);
-				collection->InitTraversal();
-				for (vtkIdType i = 0; i < collection->GetNumberOfItems(); i++)
-				{
-					if (visible == 1){
-						vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty()->SetOpacity(1);
-					}
-					else{
-						vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty()->SetOpacity(0);
-					}
-				}
-			}
-			//Display Single Contour
-			else if (point_no == NULL){
-				vtkSmartPointer<vtkPropCollection> collection = vtkSmartPointer<vtkPropCollection>::New();
-				contourAssemblies.at(body_region)->GetActors(collection);
-				collection->InitTraversal();
-				for (vtkIdType i = 0; i < collection->GetNumberOfItems(); i++)
-				{
-					if (i == contour_no){
-						if (visible == 1){
-							vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty()->SetOpacity(1);
-						}
-						else{
-							vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty()->SetOpacity(0);
-						}
-					}
-					else{
-						vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty();
-					}
-				}
-			}
-			//Display Single Contour Point
-			else{
-				if (visible == 0){
-					renderer->RemoveActor(renderer->GetActors()->GetLastActor());
-				}
-				else{
-					Metadata& m_meta = Context::instance().project().model().metadata();
-					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
-					vtkSmartPointer<vtkActor> actor;
-					actor = draw.point(rw, bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
-					actor->GetProperty()->SetColor(1.0, 0.0, 0.0);
-				}
-			}
-			rw->Render();
-		}
-
+		/// <summary>
+		/// Add newly created Element Set to local vectors
+		/// </summary>
 		void MetaEditor::addElementSet(QString name){
 			int j = 0;
 			std::vector<vtkSmartPointer<vtkCellPicker>> selectedElements = style->getSelectedElements();
@@ -361,26 +512,7 @@ namespace piper {
 			}
 			activeElementSets.push_back(eleSet);
 
-		}
-
-		void MetaEditor::elementSetDisplay(int index){
-			std::vector <element> Elements = activeElementSets.at(index).Elements;
-			int i = 0;
-			for (auto it = Elements.begin(); it != Elements.end(); ++it){
-				std::vector <point> Points = Elements.at(i).Points;
-				int j = 0;
-				vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();;
-				for (auto itt = Points.begin(); itt != Points.end(); ++itt){
-					pts->InsertNextPoint(Points.at(j).cords);
-					j++;
-				}
-				vtkSmartPointer<vtkActor> actor;
-				actor = draw.polygon(rw, pts);
-				actor->GetProperty()->SetColor(0.0, 0.0, 1.0);
-				i++;
-			}
-			rw->Render();
-		}
+		}		
 
 		void MetaEditor::clip(){
 			// Get the fem model and intilize the VTK Unstructured grid
