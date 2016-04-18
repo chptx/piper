@@ -1,6 +1,7 @@
 #include "ANSUR_dimension.h"
 
-
+#define _USE_MATH_DEFINES
+#include <math.h>
  
 namespace piper {
 	ANSUR_dimension::ANSUR_dimension() {}
@@ -49,17 +50,25 @@ namespace piper {
 			hbm::parseValueCont(m_sections, element->FirstChildElement("section"));
 	}
 
-	ANSUR_section::ANSUR_section() {}
+	ANSUR_section::ANSUR_section() : m_isRegionDefined(false), m_minmaxWidth(false), m_minmaxDepth(false), m_center(false), m_isSectionDefined(false) {}
 	ANSUR_section::~ANSUR_section() {}
 
 
 	ANSUR_section::ANSUR_section(std::string const& name)
 		: m_name(name)
 		, m_isRegionDefined(false)
+		, m_minmaxWidth(false)
+		, m_minmaxDepth(false)
+		, m_center(false)
+		, m_isSectionDefined(false)
 	{}
 
 	ANSUR_section::ANSUR_section(tinyxml2::XMLElement* element)
-	{
+		: m_isRegionDefined(false)
+		, m_minmaxWidth(false)
+		, m_minmaxDepth(false)
+		, m_center(false)
+		, m_isSectionDefined(false)	{
 		parseXml(element);
 	}
 
@@ -92,10 +101,18 @@ namespace piper {
 			std::stringstream elemValue(element->FirstChildElement("segment")->FirstChildElement("position")->GetText());
 			elemValue >> m_position;
 		}
-		m_number = element->FirstChildElement("numberPoints")->IntAttribute("n");
 		std::vector<std::string> listregions;
 		hbm::parseValueCont(listregions, element->FirstChildElement("skinRegion"));
 		setSkinRegion(listregions);
+		element->FirstChildElement("controlPoint")->QueryBoolAttribute("center", &m_center);
+		element->FirstChildElement("controlPoint")->QueryBoolAttribute("minmaxWidth", &m_minmaxWidth);
+		element->FirstChildElement("controlPoint")->QueryBoolAttribute("minmaxDepth", &m_minmaxDepth);
+		hbm::parseValueCont(m_pos_controlpoints, element->FirstChildElement("controlPoint")); //todo, have a unit for angle
+		for (auto & cur : m_pos_controlpoints) {
+			if (cur > 180)
+				cur -= 360;
+			//cur = cur * M_PI / 180;
+		}
 	}
 
 
@@ -104,11 +121,10 @@ namespace piper {
 		if (!m_isRegionDefined)
 			setSkinRegion(model);
 
-		anatomydb::Frame sectionentity;
-		getFrameSection(model, sectionentity);
+		getFrameSection(model, m_sectionentity);
 
 		size_t indaxeref = getAxisIndex(m_axisSegment);
-		Eigen::Isometry3d sectionentityInv = sectionentity.inverse();
+		Eigen::Isometry3d sectionentityInv = m_sectionentity.inverse();
 
 		Eigen::Matrix<double, 8, Eigen::Dynamic> coordnodes; // rows: nid1, nid2, x1, y1, z1, x2, y2, z2
 		coordnodes.resize(8, m_skinedge.size());
@@ -152,21 +168,48 @@ namespace piper {
 			m_contour.col(countorder) = Pt_inter.col(cur.first);
 			countorder++;
 		}
+
+		m_isSectionDefined = true;
+	}
+	
+	void ANSUR_section::defineControlPoints(piper::hbm::HumanBodyModel& model) {
 		// add center of section
-		int index;
 		m_controlpoints.clear();
-		hbm::Coord center = hbm::Coord(0.0, 0.0, 0.0);
-		m_controlpoints.push_back(sectionentity * center);
+		if (m_center) {
+			hbm::Coord center = hbm::Coord(0.0, 0.0, 0.0);
+			m_controlpoints.push_back(m_sectionentity * center);
+		}
 
-		m_contour.row(0).maxCoeff(&index); // max X
-		m_controlpoints.push_back(sectionentity*m_contour.col(index));
-		m_contour.row(0).minCoeff(&index); // min X
-		m_controlpoints.push_back(sectionentity*m_contour.col(index));
-		m_contour.row(1).maxCoeff(&index); // max Y
-		m_controlpoints.push_back(sectionentity*m_contour.col(index));
-		m_contour.row(1).minCoeff(&index); // min Y
-		m_controlpoints.push_back(sectionentity*m_contour.col(index));
+		size_t indaxeWidth = getAxisIndex(m_axeWidth);
+		size_t indaxeDepth = getAxisIndex(m_axeDepth);
 
+		if (m_minmaxWidth) {
+			int index;
+			m_contour.row(indaxeWidth).maxCoeff(&index); // max 
+			m_controlpoints.push_back(m_sectionentity*m_contour.col(index));
+			m_contour.row(indaxeWidth).minCoeff(&index); // min 
+			m_controlpoints.push_back(m_sectionentity*m_contour.col(index));
+		}
+
+		if (m_minmaxDepth) {
+			int index;
+			m_contour.row(indaxeDepth).maxCoeff(&index); // max X
+			m_controlpoints.push_back(m_sectionentity*m_contour.col(index));
+			m_contour.row(indaxeDepth).minCoeff(&index); // min X
+			m_controlpoints.push_back(m_sectionentity*m_contour.col(index));
+		}
+
+		if (m_pos_controlpoints.size() > 0) {
+			Eigen::VectorXd angle;
+			angle.resize(m_contour.cols());
+			for (int n = 0; n < m_contour.cols(); ++n)
+				angle(n) = std::atan2(m_contour.col(n)(indaxeWidth), m_contour.col(n)(indaxeDepth)) * 180 / M_PI;
+			for (auto const& cur : m_pos_controlpoints) {
+				int index;
+				(angle.array() - cur).abs().matrix().minCoeff(&index);
+				m_controlpoints.push_back(m_sectionentity*m_contour.col(index));
+			}
+		}
 	}
 
 	ANSUR_section::AxisName ANSUR_section::getAxisName(const std::string& dir) {
@@ -201,7 +244,6 @@ namespace piper {
 			hbm::VId vidcur = model.metadata().genericmetadata(cur).get_groupElement2D();
 			vid.insert(vid.end(), vidcur.begin(), vidcur.end());
 		}
-		std::cout << "vid : " << vid.size() << std::endl;
 
 		for (auto const& cur : vid)
 			skine2d.insert(skine2d.end(), model.fem().getGroupElements2D(cur).get().begin(), model.fem().getGroupElements2D(cur).get().end());
@@ -342,16 +384,13 @@ namespace piper {
 
 	double ANSUR_section::getValue(ANSUR_Dimension_Type const& type) const {
 		double value = 0;
-		std::cout << "m_contour.cols() : " << m_contour.cols() << std::endl;
 		if (m_contour.cols() > 0) {
 			if (type == ANSUR_Dimension_Type::CIRC) {
-				std::cout << " i am circ value determination " << std::endl;
 				//compute circumference value
 				for (int n = 0; n < m_contour.cols() - 1; ++n)
 					value += (m_contour.col(n) - m_contour.col(n + 1)).norm();
 			}
 		}
-		std::cout << " value : " << value << std::endl;
 		return value;
 	}
 

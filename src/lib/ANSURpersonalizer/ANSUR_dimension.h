@@ -65,6 +65,7 @@ namespace piper {
 		void setSkinRegion(std::vector<std::string> const& regionnames);
 
 		void definePlaneSection(piper::hbm::HumanBodyModel& model);
+		void defineControlPoints(piper::hbm::HumanBodyModel& model);
 
 		bool setCenterSection(piper::hbm::HumanBodyModel& model);
 		void getFrameSection(piper::hbm::HumanBodyModel& model, anatomydb::Frame& sectionframe);
@@ -83,8 +84,13 @@ namespace piper {
 		bool m_isRegionDefined;
 		//section center and normale
 		hbm::Coord m_sectioncenter, m_axis;
+		anatomydb::Frame m_sectionentity;
 		//section contour
+		bool m_isSectionDefined;
 		Eigen::Matrix3Xd m_contour;
+		//control point
+		bool m_minmaxWidth, m_minmaxDepth, m_center;
+		std::vector<double> m_pos_controlpoints;
 		//
 		std::vector<std::string> m_prox_axis;
 		std::vector<std::string> m_dist_axis;

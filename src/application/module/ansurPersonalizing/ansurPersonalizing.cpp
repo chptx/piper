@@ -97,7 +97,6 @@ namespace piper {
 			HumanBodyModel& hbmref = Context::instance().project().model();
 			pInfo() << START << "Read ANSUR section file";
 			try {
-				//myANSURpersonalizer.readANSUR_section(filename.toLocalFile().toStdString());
 				myANSURpersonalizer.readANSUR_section(filename);
 				std::vector<std::string> listing = myANSURpersonalizer.getListANSURSection();
 				std::string msg;
