@@ -58,7 +58,7 @@ namespace piper {
 					count++;
 					if (count==NB_MAX_ELEMENT_PER_LINE) {
 						xmlIds = element->GetDocument()->NewElement("Content");
-						serializeIds(xmlIds, cursid);
+						serializeValueCont(xmlIds, cursid);
 						element->InsertEndChild(xmlIds);
 						cursid.clear();
 						count=0;	
@@ -66,7 +66,7 @@ namespace piper {
 				}
 				if (count!=0) {
 					xmlIds = element->GetDocument()->NewElement("Content");
-					serializeIds(xmlIds, cursid);
+					serializeValueCont(xmlIds, cursid);
 					element->InsertEndChild(xmlIds);
 					cursid.clear();
 				}
@@ -75,7 +75,7 @@ namespace piper {
             bool isPart() const { return m_partflag; }
 		private:
 			void parseXml(tinyxml2::XMLElement* element) {
-				//parseIds(m_def, element->FirstChildElement("Content"));				
+				//parseValueCont(m_def, element->FirstChildElement("Content"));				
 				std::stringstream ids(element->FirstChildElement("Id")->GetText());
 				ids >> this->m_id;
 				this->m_name = element->FirstChildElement("name")->GetText();
@@ -89,7 +89,7 @@ namespace piper {
 				tinyxml2::XMLElement* elt = element->FirstChildElement("Content");
 				while ( elt != nullptr) {
 					VId cursid;
-					parseIds(cursid, elt);
+					parseValueCont(cursid, elt);
 					this->m_def.insert(this->m_def.end(), cursid.begin(), cursid.end());
 					elt = elt->NextSiblingElement("Content");
 				}

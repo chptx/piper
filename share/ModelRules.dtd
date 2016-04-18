@@ -41,11 +41,13 @@
 <!-- ************************************* -->
 <!-- ASSOCIATION JOINT-->
 <!-- ************************************* -->
-<!ELEMENT joint					(entity_master,entity_slave,setDof)>
+<!ELEMENT joint					(entity_master,entity_slave,setDof,setConstrainedDofType?)>
 <!ATTLIST joint
 		  name					CDATA			#REQUIRED
 >
 <!ELEMENT setDof				(#PCDATA)>
+<!ELEMENT setConstrainedDofType EMPTY>
+<!ATTLIST setConstrainedDofType value (hard|soft) #REQUIRED >
 <!ELEMENT entity_master			(setFrame)>
 <!ATTLIST entity_master
 		  name					CDATA			#REQUIRED
@@ -102,4 +104,4 @@
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT model_description 	(entity|contact|landmarks|joint|hbm_parameter|genericmetadata)*>
+<!ELEMENT model_description 	(entity|contact|landmarks|joint|hbm_parameter|genericmetadata|controlPoint)*>

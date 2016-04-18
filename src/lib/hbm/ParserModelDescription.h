@@ -110,7 +110,8 @@ namespace piper {
 
 			};
 
-			class AssociationJoint: public TermDescription {
+            /// \todo test it in FEModel_test
+            class AssociationJoint: public TermDescription {
 			public:
 				AssociationJoint() {}
 				bool parseXml( tinyxml2::XMLElement* element);
@@ -124,6 +125,7 @@ namespace piper {
 				std::string typeFrameA;
 				std::string typeFrameB;
 				std::vector<bool> dof;
+                std::string constrainedDofType;
 			};
 
 			class Associationparameter: public TermDescription {

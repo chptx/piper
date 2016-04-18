@@ -17,39 +17,39 @@ protected:
 
 TEST(HumanBodyModel_test, read) {
 	HumanBodyModel hbm;
-	hbm.read("data/model_01.pmd");
+	hbm.read("model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 }
 TEST(HumanBodyModel_test, doubleread) {
 	HumanBodyModel hbm;
-	hbm.read("data/model_01.pmd");
+	hbm.read("model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(3, hbm.metadata().landmarks().size());
+	EXPECT_EQ(5, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
-	hbm.read("data/model_01.pmd");
+	hbm.read("model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(3, hbm.metadata().landmarks().size());
+	EXPECT_EQ(5, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 }
 
 TEST(HumanBodyModel_test, setSource) {
 	HumanBodyModel hbm;
-    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", piper::units::Length::mm);
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(4, hbm.metadata().landmarks().size());
+	EXPECT_EQ(5, hbm.metadata().landmarks().size());
     EXPECT_EQ(3, hbm.metadata().joints().size());
     EXPECT_EQ(4, hbm.metadata().hbmParameters().size());
     EXPECT_EQ(3, hbm.metadata().genericmetadatas().size());
 }
 
 TEST(HumanBodyModel_test, new_model_parse) {
-	std::string sourceModelFile="data/model_01.dyn";
-	std::string sourceModelDescrFile="data/model_01_description_LSDyna.pmr";
-	std::string ruleFile="../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr";
+	std::string sourceModelFile="model_01.dyn";
+	std::string sourceModelDescrFile="model_01_description_LSDyna.pmr";
+	std::string ruleFile="../formatrules/Formatrules_LSDyna_Fixed.pfr";
     HumanBodyModel hbm;
     hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile, piper::units::Length::mm);
 	EXPECT_EQ(36, hbm.fem().getNbNode());
@@ -62,7 +62,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_EQ(2, hbm.metadata().entity("Entity_2").get_groupElement2D().size());
     EXPECT_EQ(0, hbm.metadata().entity("Entity_2").get_groupElement3D().size());
 	//landmarks
-	EXPECT_EQ(4, hbm.metadata().landmarks().size());
+	EXPECT_EQ(5, hbm.metadata().landmarks().size());
 	EXPECT_TRUE( hbm.metadata().hasLandmark("LandMark_1_point"));
 	EXPECT_TRUE( hbm.metadata().landmark("LandMark_1_point").type()==Landmark::Type::POINT);
 	EXPECT_TRUE( hbm.metadata().hasLandmark("LandMark_11_point"));
@@ -127,7 +127,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
 
 
 TEST(HumanBodyModel_test, write) {
-	HumanBodyModel hbm01("data/model_01.pmd");
+	HumanBodyModel hbm01("model_01.pmd");
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
 	tmp /= "piper_hbm_test_HumanBodyModel.pmd";
 	hbm01.write(tmp.string());
@@ -136,7 +136,7 @@ TEST(HumanBodyModel_test, write) {
 	HumanBodyModel hbm02(tmp.string());
 	EXPECT_EQ(36, hbm02.fem().getNbNode());
 	EXPECT_EQ(4, hbm02.metadata().entities().size());
-	EXPECT_EQ(3, hbm02.metadata().landmarks().size());
+	EXPECT_EQ(5, hbm02.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm02.metadata().joints().size());
 }
 
@@ -144,7 +144,7 @@ TEST(HumanBodyModel_test, write) {
 TEST(HumanBodyModel_test, new_write_read)
 {
 	HumanBodyModel hbm;
-    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", piper::units::Length::mm);
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
 
 	//read ls-dyna
 	std::size_t nbNode = hbm.fem().getNbNode();
@@ -206,7 +206,7 @@ TEST(HumanBodyModel_test, new_write_read)
 
 TEST(getEntityEnvelop, HumanBodyModel_test) {
 	HumanBodyModel hbm;
-	hbm.read("data/model_01.pmd");
+	hbm.read("model_01.pmd");
 	Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
 
 	std::vector<ElemDef> v3d, v2d;
@@ -235,7 +235,7 @@ TEST(getEntityEnvelop, HumanBodyModel_test) {
 
 TEST(getEntityNodesIds, HumanBodyModel_test) {
     HumanBodyModel hbm;
-    hbm.read("data/model_01.pmd");
+    hbm.read("model_01.pmd");
     Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
     VId vid;
     entity.getEntityNodesIds(hbm.fem(), vid);
@@ -245,7 +245,7 @@ TEST(getEntityNodesIds, HumanBodyModel_test) {
 TEST(HumanBodyModel_test, updated_model)
 {
 	HumanBodyModel hbm;
-    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", piper::units::Length::mm);
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
 
 	//read ls-dyna
 	unsigned int nbNode = hbm.fem().getNbNode();
@@ -277,7 +277,7 @@ TEST(HumanBodyModel_test, updated_model)
 
 	HumanBodyModel hbm2;
 	tmp /= "model_01.dyn";
-    hbm2.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", tmp.string(), piper::units::Length::mm);
+    hbm2.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", tmp.string(), piper::units::Length::mm);
 
 
 
@@ -308,7 +308,7 @@ TEST(HumanBodyModel_test, updated_model)
 
 TEST(HumanBodyModel_test, readmodel_andreloadbaseline) {
     HumanBodyModel hbm;
-    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", piper::units::Length::mm);
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
     // get coordinates of nodes
     double xmodif, ymodif, zmodif;
     xmodif = hbm.fem().getNode(0).getCoordX() + 10.0;

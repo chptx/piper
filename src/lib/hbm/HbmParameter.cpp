@@ -37,11 +37,11 @@ namespace piper {
             tinyxml2::XMLElement* xmlScaleFactor = element->GetDocument()->NewElement("scalefactor");
             std::vector<double> tmp;
             tmp.push_back(m_scalefactor);
-            serializeValue(xmlScaleFactor, tmp);
+            serializeValueCont(xmlScaleFactor, tmp);
             element->InsertEndChild(xmlScaleFactor);
             tinyxml2::XMLElement* xmlIds = element->GetDocument()->NewElement("feparameter");
 			if (!this->FEparameters.empty()) {
-				serializeIds(xmlIds, this->FEparameters);
+                serializeValueCont(xmlIds, this->FEparameters);
 				element->InsertEndChild(xmlIds);
 			}
 		}
@@ -52,9 +52,9 @@ namespace piper {
 
 			m_source = element->FirstChildElement("source")->GetText();
             std::vector<double> tmp;
-			parseIds(this->FEparameters, element->FirstChildElement("feparameter"));
+            parseValueCont(this->FEparameters, element->FirstChildElement("feparameter"));
             if (element->FirstChildElement("scalefactor")) {
-                parseValue(tmp, element->FirstChildElement("scalefactor"));
+                parseValueCont(tmp, element->FirstChildElement("scalefactor"));
                 m_scalefactor = tmp[0];
             }
             else

@@ -9,10 +9,10 @@ target_link_libraries(test_common Qt5::Core pipercommon gtest)
 
 if(MSVC_IDE)
 foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-    add_test(NAME test_common_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_common CONFIGURATIONS ${CONFIGURATION})
+    add_test(NAME test_common_${CONFIGURATION} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_common CONFIGURATIONS ${CONFIGURATION})
 endforeach()
 else()
-    add_test(NAME test_common WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_common --gtest_output=${GTEST_OUTPUT})
+    add_test(NAME test_common WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_common --gtest_output=${GTEST_OUTPUT})
 endif()
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
@@ -27,7 +27,7 @@ IF(MSVC_IDE)
 		PYTHONHOME=${PYTHON_DIR}/
 		PYTHONUSERBASE=${PYTHON_DIR}/")
 
-	SET(USERFILE_WORKINGDIR "${CMAKE_CURRENT_SOURCE_DIR}")
+	SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
     # Configure the template file
     SET(USER_FILE test_common.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})

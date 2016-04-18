@@ -90,8 +90,8 @@ set(QML_FILES
 	module/iitd/ContoursTab.qml
 	module/iitd/ReposTab.qml
 	module/iitd/PersonalizeTab.qml
-module/iitd/LandmarksTab.qml
-    qml/ModelValidationDialog.qml
+    module/iitd/LandmarksTab.qml
+    qml/ModelHistoryNameDialog.qml
 )
 
 set(SOFA_SCENES

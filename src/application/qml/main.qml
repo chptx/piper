@@ -7,7 +7,6 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 import piper.Kriging 1.0
 import piper.BodyDimTargetGen 1.0
-
 import SofaBasics 1.0
 import SofaApplication 1.0
 
@@ -65,11 +64,11 @@ ApplicationWindow {
          id: myBodyDimTargetGen
      }
 
-     ModelValidationDialog {
-         id: myModelValidationDialog
+     ModelHistoryNameDialog {
+         id: renameModelHistoryDialog
          title: qsTr("Rename the current model")
          text: context.currentModel
-         onYes: context.renameCurrentModel(text)
+         onAccepted: context.renameCurrentModel(text)
      }
 
 
@@ -325,16 +324,34 @@ ApplicationWindow {
         tooltip: "show/hide log panel (F3)"
         checkable: true
         checked: logMessage.visible
-        onTriggered: {
+		onTriggered: {
             logMessage.visible = !logMessage.visible;
-        }
+		}
+    }
+
+	//Open the User manual
+	Action {
+        id: openUserManualAction
+        text: qsTr("User Manual")
+		shortcut: "F1"
+		onTriggered:
+		{
+			//If the file doesn't exist
+			if(context.htmlDocFound === false){
+				//Print warning in log panel
+				context.logWarning("No documentation found !");
+			}else{
+				//Open the documentation file
+				Qt.openUrlExternally(context.applicationDirPath+"/../share/doc/piper/html/index.html"); 
+			}   			
+		 }
     }
 
     Action {
         id: renameCurrentModelAction
         text: "Rename current model"
         onTriggered: {
-            myModelValidationDialog.open()
+            renameModelHistoryDialog.open()
         }
     }
 
@@ -511,7 +528,7 @@ ApplicationWindow {
 
         Menu {
             id: menuHistory
-            enabled: !context.isBusy
+            enabled: !context.isBusy && context.hasModel
             title: qsTr("Model History")
             Menu {
                 id: menuHistoryAction
@@ -552,6 +569,7 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
+			MenuItem { action: openUserManualAction }
         }
     }
 
@@ -700,9 +718,9 @@ ApplicationWindow {
                 Button {
                     anchors.bottom: leftPanel.bottom
                     anchors.right: leftPanel.right
-                    action: showLogPanelAction
+                    action: showLogPanelAction					
                 }
-            }
+        }
         SplitView {
             Layout.fillHeight: true
             Layout.fillWidth: true
@@ -725,10 +743,15 @@ ApplicationWindow {
                 text: context.logMessage
 				function scroll_to_bottom() {
 					logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
-					return;
-					}
+                    return;
+                }
+                function onMakeLogPanelVisible() {
+                    visible=true;
+                }
+
 				Component.onCompleted: {
 					context.logMessageChanged.connect(logMessage.scroll_to_bottom);
+                    context.makeLogPanelVisible.connect(logMessage.onMakeLogPanelVisible);
 					onHeightChanged.connect(logMessage.scroll_to_bottom);
 				}
                 ColumnLayout {
@@ -769,15 +792,26 @@ ApplicationWindow {
 
     statusBar: StatusBar {
         RowLayout {
-            Label { text: "Project:" }
-            Label {
-                id:projectStatus
-                text: context.projectFile
+            spacing: 20
+            RowLayout {
+                spacing: 5
+                Label { text: "Project:" }
+                Label {
+                    id: projectStatus
+                    text: {
+                        if (context.projectFile.toString().length==0)
+                            {font.italic=true; "not yet saved";}
+                        else
+                            {font.italic=false; context.projectFile;}}
+                }
             }
-            Label { text: "Current Model:" }
-            Label {
-                id:modelStatus
-                text: context.currentModel
+            RowLayout {
+                spacing: 5
+                Label { text: "Current Model:" }
+                Label {
+                    id:modelStatus
+                    text: context.currentModel
+                }
             }
         }
     }

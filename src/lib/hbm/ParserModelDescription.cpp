@@ -79,7 +79,7 @@ namespace piper {
                 Factory<TermDescription>::Register("entity", new AssociationEntity);
                 Factory<TermDescription>::Register("landmarks", new AssociationLandmarks);
                 Factory<TermDescription>::Register("joint", new AssociationJoint);
-                Factory<TermDescription>::Register("controlpoint", new AssociationControlPoint);
+                Factory<TermDescription>::Register("controlPoint", new AssociationControlPoint);
                 Factory<TermDescription>::Register("hbm_parameter", new Associationparameter);
                 Factory<TermDescription>::Register("contact", new AssociationContact);
             }
@@ -342,15 +342,26 @@ namespace piper {
 			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) const {
                 if (key.size()>0) {
                     if ((!isAuto()) && (key.size() == 1)) {
-                        if (femodel->get<GroupNode>(*key.begin(), *vidkey.begin()->begin()) == nullptr) {
-							stringstream str;
-                            str << "For landmarks: " << name << endl;
-                            str << " Group (" << *key.begin() << " - " << vidkey.begin()->begin()->infoId() << ") is not defined in model" << endl;
-							throw std::runtime_error(str.str().c_str());
-						}
-						Landmark newlandmark(name, m_typelandmark);
-                        newlandmark.get_groupNode().push_back(femodel->get<GroupNode>(*key.begin(), *vidkey.begin()->begin())->getId());
-						metadata.addLandmark(newlandmark);
+                        Landmark newlandmark(name, m_typelandmark);
+                        auto itt = vidkey.begin();
+                        for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+                            for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
+                                GroupNode* cur = femodel->get<GroupNode>(*it, *itid);
+                                Node* curn = femodel->get<Node>(*it, *itid);
+                                if (cur == nullptr && curn == nullptr) {
+                                    stringstream str;
+                                    str << "For landmarks: " << name << endl;
+                                    str << " Group or Nodes (" << *it << " - " << itid->infoId() << ") is not defined in model" << endl;
+                                    throw std::runtime_error(str.str().c_str());
+                                }
+                                if (cur != nullptr)            						
+                                    newlandmark.get_groupNode().push_back(cur->getId());
+                                else if (curn != nullptr)
+                                    newlandmark.node.push_back(curn->getId());                                                                      
+                            }
+                            itt++;
+                        }
+	             		metadata.addLandmark(newlandmark); 
 					}
 					else {
                         auto itt = vidkey.begin();
@@ -439,13 +450,15 @@ namespace piper {
                 keyFrameB = tmpkey[0];
                 idFrameB = tmpidkey[0][0];
 
-				parseValue(dof, element->FirstChildElement("setDof"));
+                parseValueCont(dof, element->FirstChildElement("setDof"));
 				if (dof.size()!=6) {
 					stringstream str;
                     str << "For joint: " << name << endl;
 					str << " dof size is is not equal to 6 "<<endl;
 					throw std::runtime_error(str.str().c_str());
 				}
+                if (element->FirstChildElement("setConstrainedDofType"))
+                    constrainedDofType = element->FirstChildElement("setConstrainedDofType")->Attribute("value");
 				return true;
 			}
 
@@ -529,6 +542,8 @@ namespace piper {
 					n++;
 				}
 				newJoint.setDof( arraydof);
+                if (!constrainedDofType.empty())
+                    newJoint.setConstrainedDofType( EntityJoint::strToConstrainedDofType[constrainedDofType]);
 				//
 				metadata.addJoint( newJoint);
 			}

@@ -3,10 +3,10 @@
 
 <piper version="0.1">
 	<!-- <source format="lsdyna" >model_01.dyn</source> -->
-	<source>model_01.dyn</source>
-	<mesh format="vtk" >model_01.vtu</mesh>
+	<source>Kriging_model_01.dyn</source>
+	<mesh format="vtk" >Kriging_model_01.vtu</mesh>
 	<model_rules>model_01_description_LSDyna.pmr</model_rules>
-	<format_rules  format="LSDyna" >../../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
+	<format_rules  format="LSDyna" >../formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
     <units length="mm" />
 	<model_name>test_model</model_name>
 	<controlPoint id="0"><!-- source -->

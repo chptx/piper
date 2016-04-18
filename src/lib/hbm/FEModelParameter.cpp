@@ -57,7 +57,7 @@ namespace piper {
 				xmlParamName->SetText( it->first.c_str());
 				xmlParam->InsertEndChild(xmlParamName);
 				tinyxml2::XMLElement* xmlParamValue = xmlParam->GetDocument()->NewElement("values");
-				serializeValue( xmlParamValue, it->second);
+                serializeValueCont( xmlParamValue, it->second);
 				xmlParam->InsertEndChild(xmlParamValue);
 			}
 		}
@@ -70,7 +70,7 @@ namespace piper {
 				string name;
 				stringstream names(elementparam->FirstChildElement("name")->GetText());
 				vector<double> values;
-				parseValue(values, elementparam->FirstChildElement("values"));
+                parseValueCont(values, elementparam->FirstChildElement("values"));
 				if (names >> name) {
 					string lowervaluename( name);
 					std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);

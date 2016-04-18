@@ -25,11 +25,11 @@ target_link_libraries(test_meshoptimizer meshoptimizer gtest_main anatomyDB Krig
 
 if(MSVC_IDE)
 foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-    add_test(NAME test_meshoptimizer_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_meshoptimizer CONFIGURATIONS ${CONFIGURATION})
+    add_test(NAME test_meshoptimizer_${CONFIGURATION} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_meshoptimizer CONFIGURATIONS ${CONFIGURATION})
 endforeach()
 else()
-    add_test(NAME test_meshoptimizer WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_meshoptimizer --gtest_output=${GTEST_OUTPUT})
-    file(COPY "data" DESTINATION .)
+    add_test(NAME test_meshoptimizer WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_meshoptimizer --gtest_output=${GTEST_OUTPUT})
+    file(COPY ${PIPER_DATA_PATH} DESTINATION .)
 endif()
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
@@ -40,7 +40,7 @@ IF(MSVC_IDE)
 	PYTHONHOME=${PYTHON_DIR}/
 	PYTHONUSERBASE=${PYTHON_DIR}/")
 
-	SET(USERFILE_WORKINGDIR "${CMAKE_CURRENT_SOURCE_DIR}")
+	SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
     # Configure the template file
     SET(USER_FILE test_meshoptimizer.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})

@@ -1,5 +1,6 @@
 #include "gtest/gtest.h"
 #include "common/Project.h"
+#include "common/logging.h"
 
 #include <boost/filesystem.hpp>
 
@@ -12,7 +13,7 @@ class Project_test : public ::testing::Test {
 protected:
 
     virtual void SetUp() {
-        project.read("data/project_01.ppj");
+        project.read("model_01.ppj");
     }
 
     void checkProject() {
@@ -44,6 +45,7 @@ TEST_F(Project_test, write) {
 
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
+    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }

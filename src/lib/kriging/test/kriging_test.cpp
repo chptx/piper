@@ -11,9 +11,10 @@ using namespace piper::hbm;
 std::unique_ptr<HumanBodyModel> hbm_ptr;
 
 TEST(Kriging_test, testMove3DPointsToFEModel){
-    std::string modelFile = "data/model_01.pmd";
+    std::string modelFile = "model_01.pmd";
     HumanBodyModel hbmCOPY(modelFile);
-    Id initialnbnode = *hbmCOPY.fem().getNodes().listId().rbegin();
+	int initialnbnode = hbmCOPY.fem().getNbNode();
+	int lastid = Node::getLastId();
     int nbnodeSrc = hbmCOPY.metadata().interactionControlPoints().at(0).getControlPt3dCont().size();
     int nbnodeTarget = hbmCOPY.metadata().interactionControlPoints().at(1).getControlPt3dCont().size();
 
@@ -23,12 +24,12 @@ TEST(Kriging_test, testMove3DPointsToFEModel){
     EXPECT_EQ(nbnodeTarget, hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().size());
     EXPECT_EQ(hbmCOPY.fem().getNbNode(), initialnbnode + nbnodeSrc + nbnodeTarget);
 
-    EXPECT_EQ(initialnbnode + 1, *hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().begin());
-    EXPECT_EQ(initialnbnode +  nbnodeSrc,
+	EXPECT_EQ(lastid + 1, *hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().begin());
+	EXPECT_EQ(lastid + nbnodeSrc,
         *hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().rbegin());
 
-    EXPECT_EQ(initialnbnode + 1 + nbnodeSrc, *hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().begin());
-    EXPECT_EQ(initialnbnode +  nbnodeSrc + nbnodeTarget,
+	EXPECT_EQ(lastid + 1 + nbnodeSrc, *hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().begin());
+	EXPECT_EQ(lastid + nbnodeSrc + nbnodeTarget,
         *hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().rbegin());
 
 
@@ -79,7 +80,7 @@ TEST(Kriging_test, applyDeformationKrigingSystem){
     m.readModel(tmp02.string());
     EXPECT_GE(1e-6,kriging.getRelativeError(m.getNodes()));
     piper::hbm::FEModel m2;
-    std::string cmprModel = "data/model_01_transformed_linear_DK.vtu";
+    std::string cmprModel = "Kriging_model_01_transformed_linear.vtu";
     m2.readModel(cmprModel);
     EXPECT_GE(3e-3,kriging.getRelativeError(m2.getNodes()));
     m.clear();
@@ -87,7 +88,7 @@ TEST(Kriging_test, applyDeformationKrigingSystem){
 }
 
 TEST(Kriging_test, applyDeformationKrigingSystemWithDuplicatedCtrlPt){
-    std::string modelFile="data/model_01-withCtrlPtDuplication.pmd";
+    std::string modelFile="Kriging_model_01-withCtrlPtDuplication.pmd";
     HumanBodyModel hbm(modelFile);
  
     KrigingPiperInterface kriging;
@@ -96,7 +97,7 @@ TEST(Kriging_test, applyDeformationKrigingSystemWithDuplicatedCtrlPt){
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbm.fem().getNodes(),&hbm.fem().getNodes());
     piper::hbm::FEModel m2;
-    std::string cmprModel = "data/model_01_transformed_linear_DK.vtu";
+    std::string cmprModel = "Kriging_model_01_transformed_linear.vtu";
     m2.readModel(cmprModel);
     EXPECT_GE(3e-3,kriging.getRelativeError(m2.getNodes()));
     m2.clear();
@@ -105,7 +106,7 @@ TEST(Kriging_test, applyDeformationKrigingSystemWithDuplicatedCtrlPt){
 
 
 int main(int argc, char **argv) {
-  std::string modelFile="data/model_01.pmd";
+  std::string modelFile="Kriging_model_01.pmd";
   hbm_ptr = std::unique_ptr<HumanBodyModel>(new HumanBodyModel(modelFile));
   
   ::testing::InitGoogleTest(&argc, argv);

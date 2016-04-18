@@ -56,7 +56,7 @@ namespace piper {
 				*
 				*  \param femodel: pointer to FEModel instance
 				*  \param modelfile:  file path to FE model file
-                *  \pram option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
+                *  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
                 *
 				*/
                 void doParsing(FEModel* femodel, std::string const& modelfile, PARSER_OPTION option = PARSER_OPTION::WHOLE);

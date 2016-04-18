@@ -92,6 +92,7 @@ set(SOURCE_FILES
 	vtkSelectionTools.cpp
     BaseMetadata.cpp
     GenericMetadata.cpp
+    IdGenerator.cpp
 )
 
 set(SWIG_FILES

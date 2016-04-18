@@ -19,6 +19,9 @@
 namespace piper {
     namespace hbm {
 
+        /**
+         * \todo add a textual description of an item in the history
+         */
         template<class T>
         class History {
         public:
@@ -28,72 +31,62 @@ namespace piper {
 
             void clear();
 
-            /// <summary>
-            /// Returns the all history string identifiers
-            /// </summary>
-            /// <returns>vector string identifier</returns>
+            /// \brief Returns the all history string identifiers
+            /// 
+            /// \return vector of string identifier 
             std::vector<std::string> const getHistoryList() const;
 
-            /// <summary>
-            /// Returns the string identifier to the active of the history
-            /// </summary>
-            /// <returns>The string identifier</returns>
+            /// \brief Returns the string identifier to the active of the history
+            /// 
+            /// \return The string identifier 
             std::string const& getActiveStringId() const { return m_id; }
 
-            /// <summary>
-            /// Returns the string identifier to the current active history
-            /// </summary>
-            /// <param name="stringID">The string that identifies the node history</param>
-            /// <returns>returns true if history identified by stringID exists<returns>
+            /// \brief Returns the string identifier to the current active history
+            /// 
+            /// \param stringID: The string that identifies the node history
+            /// \return returns true if history identified by stringID exists 
             bool isHistoryId(std::string const& stringID) const;
 
-            /// <summary>
-            /// set active a new node history with string identifier. It copies the top history in the new one.
-            /// </summary>
-            /// <param name="stringID">The string that identifies the new node history</param>
+            /// \brief set active a new node history with string identifier. It copies the top history in the new one.
+            /// 
+            /// \param stringID: The string that identifies the new node history 
             void addNewHistory(std::string const& stringID);
 
-            /// <summary>
-            /// set active the node history identified by a string identifier. it delete all history after this one
-            /// </summary>
-            /// <param name="stringID">The string that identifies the node history to set active</param>
-            /// <returns>returns true if the resquested history is set active<returns>
+            /// \brief set active the node history identified by a string identifier. it delete all history after this one
+            /// 
+            /// \param stringID: The string that identifies the node history to set active 
+            /// \return returns true if the resquested history is set active 
             bool resetHistoryTo(std::string const& stringID);
 
-            /// <summary>
-            /// set active the node history identified by a string identifier.
-            /// </summary>
-            /// <param name="stringID">The string that identifies the node history to set active</param>
+            /// \brief set active the node history identified by a string identifier.
+            /// 
+            /// \param stringID: The string that identifies the node history to set active 
             void setActive(std::string const& stringID);
 
-            /// <summary>
-            /// rename active history
-            /// </summary>
-            /// <param name="stringID">new string to identify active history</param>
+            /// \brief rename active history
+            /// 
+            /// \param stringID: new string to identify active history 
             void renameActiveHistory(std::string const& stringID);
 
-            /// <summary>
-            /// get pointer to active history
-            /// </summary>
-            /// <return>pointer to active history</return>
-            T* getActive() { return m_active; };
+            /// \brief get pointer to active history
+            ///  
+            /// \return pointer to active history 
+            T* getActive() { return m_active; }
 
-            /// <summary>
-            /// get pointer to active history
-            /// </summary>
-            /// <return>pointer to active history</return>
-            T const* getActive() const { return m_active; };
+            /// \brief get pointer to active history
+            ///  
+            /// \return pointer to active history 
+            T const* getActive() const { return m_active; }
 
-            /// <summary>
-            /// get pointer to history with stringID
-            /// </summary>
-            /// <return>pointer to active history</return>
+            /// \brief get pointer to history with stringID
+            /// 
+			/// param: stringID identifier of the histroy
+            /// \return pointer to history identified by \a stringID
             T* getHistory(std::string const& stringID);
 
-            /// <summary>
-            /// constt pointer to history with stringID
-            /// </summary>
-            /// <return>pointer to active history</return>
+            /// \brief constt pointer to history with stringID
+            ///  
+            /// \return pointer to active history
             T const* getHistory(std::string const& stringID) const;
 
             ///// <summary>
@@ -104,10 +97,9 @@ namespace piper {
             //bool moveTopHistoryTo(std::string const& stringID);
 
 
-            /// <summary>
-            /// from a proposed name,generate a history name with duplication in history
-            /// </summary>
-            /// <param name="stringID">The string that identifies the porposed name history</param>
+            /// \brief from a proposed name,generate a history name with duplication in history
+            /// 
+            /// \param trame: The trame to construct available  history string identifier
             std::string makeAvailableHistoryName(std::string const& trame);
 
         private:
@@ -121,6 +113,5 @@ namespace piper {
 
     }
 }
-#include "History.inl"
 
 #endif // PIPER_HISTORY_H
