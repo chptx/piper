@@ -420,6 +420,13 @@ namespace piper {
 		rw->Render();
 	}
 
+    void VtkDisplay::RemoveAllActors()
+    {
+        actors.clear();
+        actorModes.clear();
+        rw->GetRenderers()->GetFirstRenderer()->RemoveAllViewProps();
+    }
+
 	void VtkDisplay::Start()
 	{
 		Refresh();

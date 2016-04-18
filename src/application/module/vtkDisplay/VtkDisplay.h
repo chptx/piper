@@ -152,6 +152,8 @@ namespace piper {
 		/// </summary>
 		void Refresh();
 
+        void RemoveAllActors();
+
 
 		/// <summary>
 		/// Sets what type of data should be visualized.
