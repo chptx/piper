@@ -134,8 +134,8 @@ namespace piper {
         void EndRotation();
 
       private:
-		vtkActor    *LastPickedActor;
-		vtkProperty *LastPickedProperty;
+		vtkSmartPointer<vtkActor> LastPickedActor;
+		vtkSmartPointer<vtkProperty> LastPickedProperty;
 		SELECTION_TARGET targetType;
 
 
@@ -236,8 +236,8 @@ namespace piper {
 
 		if (1 == picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer())) {
 			// Picking an Actor -- This is used for highlighting a particular Entity
-			if (this->LastPickedActor) {
-				this->LastPickedActor->GetProperty()->DeepCopy(this->LastPickedProperty);
+            if (this->LastPickedActor) {
+                this->LastPickedActor->GetProperty()->DeepCopy(this->LastPickedProperty);
 			}
 			this->LastPickedActor = picker->GetActor();
 
@@ -253,8 +253,11 @@ namespace piper {
 		else
 		{
 			// de-select on miss
-			if (this->LastPickedActor)
-				this->LastPickedActor->GetProperty()->DeepCopy(this->LastPickedProperty);
+            if (this->LastPickedActor)
+            {
+                this->LastPickedActor->GetProperty()->DeepCopy(this->LastPickedProperty);
+                this->LastPickedActor = NULL;
+            }
 		}
 
 
