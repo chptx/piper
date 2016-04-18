@@ -141,7 +141,7 @@ namespace piper {
 			/// setMeshAsEntities must be called before this!
 			/// </summary>
 			/// <returns>A new polydata. Its points array is shared with this FEModelVTK!</returns>
-			vtkSmartPointer<vtkPolyData> FEModelVTK::getSkin2DElements();
+			vtkSmartPointer<vtkPolyData> getSkin2DElements();
 			
 			/// <summary>
 			/// Converts ALL elements of this model into 2D cells (triangles and quads).
