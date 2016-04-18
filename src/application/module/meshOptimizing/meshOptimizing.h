@@ -204,6 +204,9 @@ class MeshOptimizing : public QObject
 	Q_PROPERTY(bool optionTaubinFIR READ optionTaubinFIR WRITE setOptionTaubinFIR NOTIFY optionTaubinFIRChanged)
 	Q_PROPERTY(bool optionKrigBox READ optionKrigBox WRITE setOptionKrigBox NOTIFY optionKrigBoxChanged)
 	Q_PROPERTY(bool optionElementInvertedKriging READ optionElementInvertedKriging WRITE setOptionElementInvertedKriging NOTIFY optionElementInvertedKrigingChanged)
+    Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
+    Q_PROPERTY(bool optionVisualizeBoxSelection READ optionVisualizeBoxSelection WRITE setOptionVisualizeBoxSelection NOTIFY optionVisualizeBoxSelectionChanged)
+    Q_PROPERTY(bool optionVisualizeSkinOnly READ optionVisualizeSkinOnly WRITE setOptionVisualizeSkinOnly NOTIFY optionVisualizeSkinOnlyChanged)
     Q_PROPERTY(QString metric READ metric WRITE setMetric NOTIFY metricChanged)
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
@@ -238,7 +241,10 @@ public:
     void setOptionElementMeanRatio(const QVariant &value);
 	void setOptionTaubinFIR(const QVariant &value);
 	void setOptionKrigBox(const QVariant &value);
-	void setOptionElementInvertedKriging(const QVariant &value);
+    void setOptionElementInvertedKriging(const QVariant &value);
+    void setOptionVisualizeBoxes(const QVariant &value);
+    void setOptionVisualizeBoxSelection(const QVariant &value);
+    void setOptionVisualizeSkinOnly(const QVariant &value);
 
 	/// <summary>
 	/// Loads the version of the mesh before deformation.
@@ -248,11 +254,17 @@ public:
 	/// <param name="modelFile">The path to the model file.</param>
 	void loadOriginalMesh(std::string const& modelFile);
 	void doLoadOriginalMesh(std::string const& modelFile);
-	/// <summary>
-	/// Sets up the display for visualizatino of the results of the optimization results.
-	/// </summary>
-	/// <param name="hbm">The HBM mesh for which quality was computed.</param>
-	void setupVisualization(hbm::HumanBodyModel* hbm);
+    
+    /// <summary>
+    /// A wrapper for doSetupVisualization - schedules doSetupVisualization using the Qt operationWatcher and the context.instance().project.model as the data to use.
+    /// </summary>
+    void setupVisualization();
+
+    /// <summary>
+    /// Sets up the display for visualization of the results of the optimization results.
+    /// </summary>
+    /// <param name="hbm">The HBM mesh for which quality was computed.</param>
+    void doSetupVisualization(hbm::HumanBodyModel* hbm);
 
     void setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged);
 
@@ -271,7 +283,10 @@ public slots:
     bool optionElementMeanRatio() const;
 	bool optionTaubinFIR() const;
 	bool optionKrigBox() const;
-	bool optionElementInvertedKriging() const;
+    bool optionElementInvertedKriging() const;
+    bool optionVisualizeBoxes() const;
+    bool optionVisualizeBoxSelection() const;
+    bool optionVisualizeSkinOnly() const;
     QString metric() const;
     bool qualityStatus() const;
     bool optimStatus() const;
@@ -283,7 +298,10 @@ signals:
     void optionBoneChanged();
     void optionElementInvChanged();
 	void optionElementMeanRatioChanged();
-	bool optionElementInvertedKrigingChanged();
+    bool optionElementInvertedKrigingChanged();
+    bool optionVisualizeBoxesChanged();
+    bool optionVisualizeBoxSelectionChanged();
+    bool optionVisualizeSkinOnlyChanged();
 	bool optionTaubinFIRChanged();
 	bool optionKrigBoxChanged();
     void qualityStatusChanged();
@@ -313,6 +331,10 @@ private:
     meshoptimizer::METRIC_TYPE m_metric;
 
 	VtkDisplay display; // a display for visualizing the quality metrics
+    // visualization options accesible from the GUI
+    bool visualizeBoxes = false;
+    bool visualizeBoxSelection = false;
+    bool visualizeSkinOnly = true;
 };
 
 }
