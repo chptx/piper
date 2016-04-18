@@ -24,10 +24,7 @@ namespace piper {
 			Q_INVOKABLE void elementSetDisplay(int index);
 
 			//CONTOURS ---
-
-			// VTK Assemblies
-			std::vector<vtkSmartPointer<vtkAssembly>> contourPtAssemblies;
-			std::vector<vtkSmartPointer<vtkAssembly>> contourAssemblies;
+			std::vector<std::vector<vtkSmartPointer<vtkActor>>> contourBRSet;
 
 			std::vector<piper::hbm::Contour*> getBodyRegion(piper::hbm::Metadata& m_meta, int body_region);
 			std::string getBodyRegionName(int body_region);
@@ -43,8 +40,7 @@ namespace piper {
 			std::vector<piper::hbm::Contour*> vec_circle_cont;
 			std::vector<piper::hbm::Contour*> vec_spline_cont;
 			std::vector<piper::hbm::Contour*> vec_poly_cont;
-
-			Q_INVOKABLE void contourDisplay(int visible, int bodyRegion, int contourNo = NULL, int pointNo = NULL);
+						
 			int maxBodyRegions = 34;
 
 			//CONTOURS ---
@@ -77,6 +73,9 @@ namespace piper {
 			void modelDisplay(int type);
 			void entityDisplay(int visible, QString name);
 			void landmarkDisplay(int visible, QString name);
+			void contourBodyRegionDisplay(int visible, int bodyRegion);
+			void contourDisplay(int visible, int bodyRegion, int contourNo);
+			void contourPointDisplay(int visible, int bodyRegion, int contourNo, int point_no);
 
 		private:
 			VtkDisplay display;

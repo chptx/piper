@@ -297,55 +297,49 @@ namespace piper {
 		/// <summary>
 		/// Show/hide a specific Contour Body Region, Single Contour or Single Contour Point 
 		/// </summary>
-		void MetaEditor::contourDisplay(int visible, int body_region, int contour_no, int point_no){
-			//Display Contours in a Body Region
-			if (contour_no == NULL){
-				cout << body_region << "\n";
-				vtkSmartPointer<vtkPropCollection> collection = vtkSmartPointer<vtkPropCollection>::New();
-				contourAssemblies.at(body_region)->GetActors(collection);
-				collection->InitTraversal();
-				for (vtkIdType i = 0; i < collection->GetNumberOfItems(); i++)
-				{
-					if (visible == 1){
-						vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty()->SetOpacity(1);
-					}
-					else{
-						vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty()->SetOpacity(0);
-					}
-				}
-			}
-			//Display Single Contour
-			else if (point_no == NULL){
-				vtkSmartPointer<vtkPropCollection> collection = vtkSmartPointer<vtkPropCollection>::New();
-				contourAssemblies.at(body_region)->GetActors(collection);
-				collection->InitTraversal();
-				for (vtkIdType i = 0; i < collection->GetNumberOfItems(); i++)
-				{
-					if (i == contour_no){
-						if (visible == 1){
-							vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty()->SetOpacity(1);
-						}
-						else{
-							vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty()->SetOpacity(0);
-						}
-					}
-					else{
-						vtkActor::SafeDownCast(collection->GetNextProp())->GetProperty();
-					}
-				}
-			}
-			//Display Single Contour Point
-			else{
-				if (visible == 0){
-					renderer->RemoveActor(renderer->GetActors()->GetLastActor());
+		void MetaEditor::contourBodyRegionDisplay(int visible, int body_region){
+			int i = 0;
+			for (auto itt = contourBRSet.at(body_region).begin(); itt != contourBRSet.at(body_region).end(); ++itt)
+			{
+				if (visible == 1){
+					vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->GetProperty()->SetOpacity(1);
 				}
 				else{
-					Metadata& m_meta = Context::instance().project().model().metadata();
-					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
-					vtkSmartPointer<vtkActor> actor;
-					actor = draw.point(rw, bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
-					actor->GetProperty()->SetColor(1.0, 0.0, 0.0);
+					vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->GetProperty()->SetOpacity(0);
 				}
+				i++;
+			}
+			rw->Render();
+		}
+
+		void MetaEditor::contourDisplay(int visible, int body_region, int contour_no){
+			int i = 0;
+			for (auto itt = contourBRSet.at(body_region).begin(); itt != contourBRSet.at(body_region).end(); ++itt)
+			{
+				if (i == contour_no){
+					if (visible == 1){
+						vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->GetProperty()->SetOpacity(1);
+					}
+					else{
+						vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->GetProperty()->SetOpacity(0);
+					}
+				}
+				i++;
+			}
+			rw->Render();
+		}
+
+		void MetaEditor::contourPointDisplay(int visible, int body_region, int contour_no, int point_no){
+			if (visible == 0){
+				renderer->RemoveActor(renderer->GetActors()->GetLastActor());
+			}
+			else{
+				Metadata& m_meta = Context::instance().project().model().metadata();
+				std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
+				vtkSmartPointer<vtkActor> actor;
+				cout << bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX();
+				actor = draw.point(rw, bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
+				actor->GetProperty()->SetColor(1.0, 0.0, 0.0);
 			}
 			rw->Render();
 		}
@@ -396,14 +390,13 @@ namespace piper {
 
 				//Draw All Contours		
 				m_meta.m_hbm_contours.sort_all();
-				for (int body_region = 1; body_region <= maxBodyRegions; body_region++){
+				for (int body_region = 0; body_region < maxBodyRegions; body_region++){
 					int i = 0;
 					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
-					vtkSmartPointer<vtkAssembly> contourAssembly = vtkSmartPointer<vtkAssembly>::New();
+					std::vector<vtkSmartPointer<vtkActor>> contourSet;
 					for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); ++it){
 						int j = 0;
 						int contouroriginstr = bodyRegion.at(i)->contid;
-
 						if (bodyRegion.at(i)->contour_points.size()){
 
 							// Create a vtkPoints object and store the points in it
@@ -420,15 +413,14 @@ namespace piper {
 							points->InsertNextPoint(pt);
 
 							vtkSmartPointer<vtkActor> actor = draw.polyLine(rw, points);
-							contourAssembly->AddPart(actor);
+							contourSet.push_back(actor);
 						}
 						else{
 							//Context::log() << INFO << "Empty Contour Body Region No : " << i << endl;
 						}
-						contourAssemblies.push_back(contourAssembly);
 						i++;
 					}
-
+					contourBRSet.push_back(contourSet);
 					rw->Render();
 				}
 			}
@@ -441,40 +433,40 @@ namespace piper {
 			if (!Context::instance().project().model().empty()) {
 				std::vector<piper::hbm::Contour*> bodyRegion;
 				switch (body_region){
-				case 1:		bodyRegion = m_meta.m_hbm_contours.Right_Foot;	break;
-				case 2:		bodyRegion = m_meta.m_hbm_contours.Left_Foot;	break;
-				case 3:		bodyRegion = m_meta.m_hbm_contours.Right_Ankle_to_Calf;	break;
-				case 4:		bodyRegion = m_meta.m_hbm_contours.Left_Ankle_to_Calf;	break;
-				case 5:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_lower;	break;
-				case 6:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_lower;	break;
-				case 7:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_upper;	break;
-				case 8:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_upper;	break;
-				case 9:		bodyRegion = m_meta.m_hbm_contours.Right_Thigh;	break;
-				case 10:	bodyRegion = m_meta.m_hbm_contours.Left_Thigh;	break;
-				case 11:	bodyRegion = m_meta.m_hbm_contours.Hip;	break;
-				case 12:	bodyRegion = m_meta.m_hbm_contours.Abdomen;	break;
-				case 13:	bodyRegion = m_meta.m_hbm_contours.Thorax;	break;
-				case 14:	bodyRegion = m_meta.m_hbm_contours.Neck;	break;
-				case 15:	bodyRegion = m_meta.m_hbm_contours.Head;	break;
-				case 16:	bodyRegion = m_meta.m_hbm_contours.Right_Palm;	break;
-				case 17:	bodyRegion = m_meta.m_hbm_contours.Left_Palm;	break;
-				case 18:	bodyRegion = m_meta.m_hbm_contours.Right_Forearm;	break;
-				case 19:	bodyRegion = m_meta.m_hbm_contours.Left_Forearm;	break;
-				case 20:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_lower;	break;
-				case 21:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_lower;	break;
-				case 22:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_upper;	break;
-				case 23:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_upper;	break;
-				case 24:	bodyRegion = m_meta.m_hbm_contours.Right_Biceps;	break;
-				case 25:	bodyRegion = m_meta.m_hbm_contours.Left_Biceps;	break;
-				case 26:	bodyRegion = m_meta.m_hbm_contours.Right_biceps_to_shoulder;	break;
-				case 27:	bodyRegion = m_meta.m_hbm_contours.Left_biceps_to_shoulder;	break;
-				case 28:	bodyRegion = m_meta.m_hbm_contours.Hip_right;	break;
-				case 29:	bodyRegion = m_meta.m_hbm_contours.Hip_left;	break;
-				case 30:	bodyRegion = m_meta.m_hbm_contours.Keypoints;	break;
-				case 31:	bodyRegion = m_meta.m_hbm_contours.Right_Abdomen;	break;
-				case 32:	bodyRegion = m_meta.m_hbm_contours.Left_Abdomen;	break;
-				case 33:	bodyRegion = m_meta.m_hbm_contours.Right_Thorax;	break;
-				case 34:	bodyRegion = m_meta.m_hbm_contours.Left_Thorax;	break;
+				case 0:		bodyRegion = m_meta.m_hbm_contours.Right_Foot;	break;
+				case 1:		bodyRegion = m_meta.m_hbm_contours.Left_Foot;	break;
+				case 2:		bodyRegion = m_meta.m_hbm_contours.Right_Ankle_to_Calf;	break;
+				case 3:		bodyRegion = m_meta.m_hbm_contours.Left_Ankle_to_Calf;	break;
+				case 4:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_lower;	break;
+				case 5:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_lower;	break;
+				case 6:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_upper;	break;
+				case 7:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_upper;	break;
+				case 8:		bodyRegion = m_meta.m_hbm_contours.Right_Thigh;	break;
+				case 9:		bodyRegion = m_meta.m_hbm_contours.Left_Thigh;	break;
+				case 10:	bodyRegion = m_meta.m_hbm_contours.Hip;	break;
+				case 11:	bodyRegion = m_meta.m_hbm_contours.Abdomen;	break;
+				case 12:	bodyRegion = m_meta.m_hbm_contours.Thorax;	break;
+				case 13:	bodyRegion = m_meta.m_hbm_contours.Neck;	break;
+				case 14:	bodyRegion = m_meta.m_hbm_contours.Head;	break;
+				case 15:	bodyRegion = m_meta.m_hbm_contours.Right_Palm;	break;
+				case 16:	bodyRegion = m_meta.m_hbm_contours.Left_Palm;	break;
+				case 17:	bodyRegion = m_meta.m_hbm_contours.Right_Forearm;	break;
+				case 18:	bodyRegion = m_meta.m_hbm_contours.Left_Forearm;	break;
+				case 19:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_lower;	break;
+				case 20:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_lower;	break;
+				case 21:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_upper;	break;
+				case 22:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_upper;	break;
+				case 23:	bodyRegion = m_meta.m_hbm_contours.Right_Biceps;	break;
+				case 24:	bodyRegion = m_meta.m_hbm_contours.Left_Biceps;	break;
+				case 25:	bodyRegion = m_meta.m_hbm_contours.Right_biceps_to_shoulder;	break;
+				case 26:	bodyRegion = m_meta.m_hbm_contours.Left_biceps_to_shoulder;	break;
+				case 27:	bodyRegion = m_meta.m_hbm_contours.Hip_right;	break;
+				case 28:	bodyRegion = m_meta.m_hbm_contours.Hip_left;	break;
+				case 29:	bodyRegion = m_meta.m_hbm_contours.Keypoints;	break;
+				case 30:	bodyRegion = m_meta.m_hbm_contours.Right_Abdomen;	break;
+				case 31:	bodyRegion = m_meta.m_hbm_contours.Left_Abdomen;	break;
+				case 32:	bodyRegion = m_meta.m_hbm_contours.Right_Thorax;	break;
+				case 33:	bodyRegion = m_meta.m_hbm_contours.Left_Thorax;	break;
 				}
 				return bodyRegion;
 			}

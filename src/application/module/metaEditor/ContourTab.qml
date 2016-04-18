@@ -41,7 +41,6 @@ SplitView {
                             onAccepted: {
                                 myMetaEditor.openContour(openContourDialog.fileUrl);
                                 contourTools.enabled = true;
-                                listView.selection.selectAll()
                             }
                         }
                         Action {
@@ -67,114 +66,147 @@ SplitView {
                     id: contourTools
                     enabled: false;
                     ListModel {
-                        id: model1
+                        id: contourBRList
                         ListElement {
+                            nb: 1
                             contour: "Right_Foot"
                         }
                         ListElement {
+                            nb: 2
                             contour: "Left_Foot"
-                        }				  // body_region = 2
+                        }
                         ListElement {
+                            nb: 3
                             contour: "Right_Ankle_to_Calf"
-                        }	  // body_region = 3
+                        }
                         ListElement {
+                            nb: 4
                             contour: "Left_Ankle_to_Calf"
-                        }		  // body_region = 4
+                        }
                         ListElement {
+                            nb: 5
                             contour: "Right_Knee_lower"
-                        }		  // body_region = 5
+                        }
                         ListElement {
+                            nb: 6
                             contour: "Left_Knee_lower"
-                        }		  // body_region = 6
+                        }
                         ListElement {
+                            nb: 7
                             contour: "Right_Knee_upper"
-                        }		  // body_region = 7
+                        }
                         ListElement {
+                            nb: 8
                             contour: "Left_Knee_upper"
-                        }		  // body_region = 8
+                        }
                         ListElement {
+                            nb: 9
                             contour: "Right_Thigh"
-                        }			  // body_region = 9
+                        }
                         ListElement {
+                            nb: 10
                             contour: "Left_Thigh"
-                        }				  // body_region = 10
+                        }
                         ListElement {
+                            nb: 11
                             contour: "Hip"
-                        }					  // body_region = 11
+                        }
                         ListElement {
+                            nb: 12
                             contour: "Abdomen"
-                        }				  // body_region = 12
+                        }
                         ListElement {
+                            nb: 13
                             contour: "Thorax"
-                        }					  // body_region = 13
+                        }
                         ListElement {
+                            nb: 14
                             contour: "Neck"
-                        }					  // body_region = 14
+                        }
                         ListElement {
+                            nb: 15
                             contour: "Head"
-                        }					  // body_region = 15
+                        }
                         ListElement {
+                            nb: 16
                             contour: "Right_Palm"
-                        }				  // body_region = 16
+                        }
                         ListElement {
+                            nb: 17
                             contour: "Left_Palm"
-                        }				  // body_region = 17
+                        }
                         ListElement {
+                            nb: 18
                             contour: "Right_Forearm"
-                        }			  // body_region = 18
+                        }
                         ListElement {
+                            nb: 19
                             contour: "Left_Forearm"
-                        }			  // body_region = 19
+                        }
                         ListElement {
+                            nb: 20
                             contour: "Right_Elbow_lower"
-                        }		  // body_region = 20
+                        }
                         ListElement {
+                            nb: 21
                             contour: "Left_Elbow_lower"
-                        }		  // body_region = 21
+                        }
                         ListElement {
+                            nb: 22
                             contour: "Right_Elbow_upper"
-                        }		  // body_region = 22
+                        }
                         ListElement {
+                            nb: 23
                             contour: "Left_Elbow_upper"
-                        }		  // body_region = 23
+                        }
                         ListElement {
+                            nb: 24
                             contour: "Right_Biceps"
-                        }			  // body_region = 24
+                        }
                         ListElement {
+                            nb: 25
                             contour: "Left_Biceps"
-                        }			  // body_region = 25
+                        }
                         ListElement {
+                            nb: 26
                             contour: "Right_biceps_to_shoulder"
-                        }  // body_region = 26
+                        }
                         ListElement {
+                            nb: 27
                             contour: "Left_biceps_to_shoulder"
-                        }  // body_region = 27
+                        }
                         ListElement {
+                            nb: 28
                             contour: "Hip_right"
-                        }   				  // body_region = 28
+                        }
                         ListElement {
+                            nb: 29
                             contour: "Hip_left"
-                        }   				  // body_region = 29
+                        }
                         ListElement {
+                            nb: 30
                             contour: "Keypoints"
-                        }   				  // body_region = 30
+                        }
                         ListElement {
+                            nb: 31
                             contour: "Right_Abdomen"
-                        }   		      // body_region = 31
+                        }
                         ListElement {
+                            nb: 32
                             contour: "Left_Abdomen"
-                        }   			  // body_region = 32
+                        }
                         ListElement {
+                            nb: 33
                             contour: "Right_Thorax"
-                        }   			  // body_region = 33
+                        }
                         ListElement {
+                            nb: 34
                             contour: "Left_Thorax"
                         }
                     }
 
                     TableView  {
                         id : listView
-                        selectionMode:SelectionMode.MultiSelection
                         Layout.minimumHeight: 100
                         Layout.fillHeight: true
                         Layout.fillWidth: true
@@ -183,25 +215,38 @@ SplitView {
                         focus: false
                         property variant vals;
                         function processClickedItem(index) {
-                            listView2.selection.selectAll()
-                            vals = myMetaEditor.getContourList(index+1);
+                            contoursColumn.title =  contourBRList.get(index).contour + " Contours"
+                            vals = myMetaEditor.getContourList(contourBRList.get(index).nb);
+                            contoursList.clear()
                             for(var i =0; i<vals.length; i++){
-                                contoursList.append({contour: vals[i]});
-                            }
-
-                            if(listView.selection.contains(index)){
-                                myMetaEditor.contourDisplay(1,index+1)
-                            }
-                            else {
-                               myMetaEditor.contourDisplay(0,index+1)
+                                contoursList.append({nb: i+1,contour: vals[i]});
                             }
                         }
 
                         TableViewColumn {
-                            role: "contour"
-                            title: "Contours"
+                            role: "nb"
+                            title: "No."
+                            width: 20
                         }
-                        model: model1
+                        TableViewColumn {
+                              role: "enabled"
+                              width:20
+                              delegate: CheckBox {
+                                 checked:true
+                                 onClicked: {
+                                     if(checked == true){
+                                         myMetaEditor.contourBodyRegionDisplay(1,model.nb - 1)
+                                     }else{
+                                         myMetaEditor.contourBodyRegionDisplay(0,model.nb - 1)
+                                     }
+                                 }
+                              }
+                           }
+                        TableViewColumn {
+                            role: "contour"
+                            title: "Contour Body Regions"
+                        }
+                        model: contourBRList
                         headerVisible:true
                         onClicked:processClickedItem(row)
                     }
@@ -218,24 +263,38 @@ SplitView {
                         clip: true
                         focus: false
                         headerVisible:true
-                        selectionMode:SelectionMode.MultiSelection
                         model: contoursList
                         property variant vals;
                         function processClickedItem2(index) {
-                            vals = myMetaEditor.getContourList(listView.currentRow+1,index+1);
+                            contourPtsColumn.title = "Contour Points of "+ contoursList.get(index).contour
+                            vals = myMetaEditor.getContourList(listView.currentRow,index);
+                            contourPointsList.clear()
                             for(var i =0; i<vals.length; i++){
                                 contourPointsList.append({contour: vals[i]});
-                            }
-
-                            if(listView2.selection.contains(index)){
-                                myMetaEditor.contourDisplay(1,listView.currentRow+1,index+1)
-                            }
-                            else {
-                               myMetaEditor.contourDisplay(0,listView.currentRow+1,index+1)
                             }
                         }
 
                         TableViewColumn {
+                            role: "nb"
+                            title: "No."
+                            width: 20
+                        }
+                        TableViewColumn {
+                          role: "enabled"
+                          width:20
+                          delegate: CheckBox {
+                             checked:true
+                             onClicked: {
+                                 if(checked == true){
+                                     myMetaEditor.contourDisplay(1,listView.currentRow,model.nb - 1)
+                                 }else{
+                                     myMetaEditor.contourDisplay(0,listView.currentRow,model.nb - 1)
+                                 }
+                             }
+                          }
+                       }
+                        TableViewColumn {
+                            id:contoursColumn
                             role: "contour"
                             title: "Contours"
                         }
@@ -259,15 +318,15 @@ SplitView {
 
                         function processClickedItem3(index) {
                             if(listView3.selection.contains(index)){
-                                myMetaEditor.contourDisplay(1,listView.currentRow+1,listView2.currentRow+1,index+1)
+                                myMetaEditor.contourPointDisplay(1,listView.currentRow,listView2.currentRow,index)
                             }
                             else {
-                               myMetaEditor.contourDisplay(0,listView.currentRow+1,listView2.currentRow+1,index+1)
+                               myMetaEditor.contourPointDisplay(0,listView.currentRow,listView2.currentRow,index)
                             }
                         }
 
                         TableViewColumn {
-                            id: valueColumn3
+                            id:contourPtsColumn
                             role: "ValueRole"
                             title: "Contour Points"
                             movable: false
