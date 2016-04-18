@@ -398,7 +398,7 @@ namespace piper {
                 std::stringstream historyName;
                 historyName << "optimized " << (m_option[QUALITY_OPT::ElementInverted] ? "inv. ele. " : "" )
                     << (m_option[QUALITY_OPT::ElementMeaRation] ? (m_option[QUALITY_OPT::ElementInverted] ? " and mean ratio": "mean ratio") : "");
-                hbm->fem().addNewHistory(hbm->fem().getAvailableNameHistory(historyName.str()));
+                hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
             }
             pInfo() << DONE;
         }
@@ -514,7 +514,7 @@ namespace piper {
 				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm);
             }
             // create a new history node
-            hbm->fem().addNewHistory(hbm->fem().getAvailableNameHistory(historyName.str()));
+            hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
             pInfo() << DONE;
             pInfo() << INFO << "Smoothing done, recomputing quality.";
             computeQuality();

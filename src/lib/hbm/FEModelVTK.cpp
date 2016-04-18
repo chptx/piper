@@ -270,7 +270,6 @@ namespace piper {
 				m_mesh2Drep = NULL;
 			}
             femodel.setMeshDef_NID();
-			}
 		}
 
         void FEModelVTK::setMesh(FEModel& femodel, bool resetNodes) {
@@ -347,12 +346,12 @@ namespace piper {
             m_mesh->GetCellData()->AddArray(eid);
             eid->Delete();
 
-		if (spy)
-		{
-			m_2DElementMesh = NULL;
-			m_mesh2Drep = NULL;
-		}
-                femodel.setMeshDef_NID();
+		    if (spy)
+		    {
+		    	m_2DElementMesh = NULL;
+		    	m_mesh2Drep = NULL;
+		    }
+            femodel.setMeshDef_NID();
         }
 
 
