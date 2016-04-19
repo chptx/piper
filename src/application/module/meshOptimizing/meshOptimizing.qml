@@ -756,7 +756,7 @@ Item {
             }
 			ComboBox{
 				id: smoothAlg
-				model : ["Taubin FIR-like smooth", "Kriging in box", "Inverted elements removal by kriging"]
+				model : ["Taubin FIR-like smooth", "Kriging in box"]//, "Inverted elements removal by kriging"] not working correctly right now
 				anchors.bottom : applySaveQuality.top
 				anchors.bottomMargin : 20
 				anchors.right : optimGUI.right
