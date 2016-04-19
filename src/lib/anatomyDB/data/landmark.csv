@@ -56,7 +56,7 @@ LANTSACRUM,,Anterior surface of the Left sacrum between second and third foramen
 RLATGRTTROCH,,most lateral point on greater trochanter RIGHT,,Kepple1997,,,LMK_RLATGRTTROCH,,,,Right_femur,palpable,,,
 Lateral_epicondyle_of_right_femur,FMA,most lateral point on lateral epicondyle,RLATEPIC,Kepple1997,,,Femur_FLE_R,VanSint2007,FEL_R,Wu2002,Right_femur,palpable,,,
 Medial_epicondyle_of_right_femur,FMA,most medial point on medial epicondyle,RMEDEPIC,Kepple1997,,,Femur_FME_R,VanSint2007,FEM_R,Wu2002,Right_femur,palpable,,,
-Head_center_of_right_femur,,,,,head_center_femur_R,,Femur_FCH_R,VanSint2007,,,,,,,
+Head_center_of_right_femur,,,,,head_center_femur_R,,Femur_FCH_R,VanSint2007,,,Right_femur,,,,
 RHEADFEMUR,,most superior point on head of femur,,Kepple1997,,,LMK_RHEADFEMUR,,,,Right_femur,anthropometric,,,
 RSFOVEAACET,,superior margin of fovea of acetabular ligament,,Kepple1997,,,LMK_RSFOVEAACET,,,,Right_femur,joint center,,,
 RASUPGRTTROCH,,most anterior superior point on greater trochanter,,Kepple1997,,,LMK_RASUPGRTTROCH,,,,Right_femur,muscle insertion,Piriformus,,
