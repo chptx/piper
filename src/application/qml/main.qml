@@ -418,6 +418,18 @@ ApplicationWindow {
             }
         }
         Action {
+            id: metaEditorAction
+            checkable: true
+            text: qsTr("Metadata Editor")
+            tooltip: qsTr("Metadata Editor")
+            iconSource : "qrc:///icon/module_metadata_editor.png"
+            onToggled: {
+                if (checked){
+                    moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml")
+                }
+            }
+        }
+        Action {
             id: physPositioningInteractiveAction
             checkable: true
             text: qsTr("Positioning")
@@ -474,7 +486,7 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Contour based Deformation Module")
             tooltip: qsTr("Contour based Deformation Module")
-            iconSource: "qrc:///icon/module_iitd.png"
+            iconSource: "qrc:///icon/module_contour_deformation.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/contourDeformation/contourDeformation.qml")
             }
@@ -638,6 +650,19 @@ ApplicationWindow {
                             id: vtkDisplayButton
 							action: vtkDisplayAction
 							text : ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+                        Button {
+                            id: metaEditorButton
+                            action: metaEditorAction
+                            text : ""
                             style: ButtonStyle {
                                 padding {
                                     left: 5

@@ -880,6 +880,10 @@ namespace piper {
 		}
 	}
 
+	vtkSmartPointer<vtkRenderWindow> VtkDisplay::GetRenderWindow(){
+		return rw;
+	}
+
 
 #pragma endregion
 

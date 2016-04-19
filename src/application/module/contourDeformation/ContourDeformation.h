@@ -27,6 +27,7 @@ namespace piper {
 
 				void ui_repositioning();
 				void ui_applyState();
+				void ui_setModifiedState(int n);
 				void ui_setReposFunc(int n);
 				void ui_setReposType(int n);
 				void ui_setReposSide(int n);
