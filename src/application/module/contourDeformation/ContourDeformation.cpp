@@ -347,7 +347,10 @@ namespace piper {
 
 
 				//@		}
-				if (m_meta.hasEntity("Pelvic_skeleton")){
+
+				parser.WriteContourXml("hel",m_meta);
+
+/*@				if (m_meta.hasEntity("Pelvic_skeleton")){
 					SId nidcontent;
 					nidcontent = c_interface.getEntityNodeids(fem1, m_meta, "Pelvic_skeleton");
 					std::cout << nidcontent.size();
@@ -355,6 +358,8 @@ namespace piper {
 				else{
 					pCritical() << "missing Right_KneeFlesh metadata name";
 				}
+
+				@*/
 				///		parser.WriteContourXml();
 				break;
 			}

@@ -38,7 +38,9 @@ namespace piper {
 			/// </summary>
 			/// <param name="file_name">Name of the contour input file to be read</param>
 			/// <param name="c_meta">an object of Metadata. To use the metadata of the current context instance.</param>
-			void ReadContourXml(std::string filename, hbm::Metadata& c_meta);
+			void WriteContourXml(std::string filename, hbm::Metadata& c_meta);
+
+			void ReadContXml(hbm::Metadata& c_meta);
 
 			void WriteContourExampleXml();
 

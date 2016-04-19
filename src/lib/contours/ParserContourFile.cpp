@@ -7,6 +7,7 @@ using namespace std;
 using namespace piper::hbm;
 using namespace tinyxml2;
 #include "HbmSkeleton.h"
+#include "hbm/Contour.h"
 
 namespace piper {
 	namespace contours {
@@ -21,7 +22,41 @@ namespace piper {
 		{
 		}
 
-		void ParserContourFile::ReadContourXml(std::string filename, hbm::Metadata& c_meta){
+
+
+
+		void ParserContourFile::WriteContourXml(std::string filename, hbm::Metadata& c_meta){
+
+			XMLDocument ContourFullBodyXml;
+			XMLNode * hbmContours = ContourFullBodyXml.NewElement("hbmContours");
+			ContourFullBodyXml.InsertFirstChild(hbmContours);
+
+			XMLElement * bodyRegion = ContourFullBodyXml.NewElement("BodyRegion");
+			bodyRegion->SetAttribute("brid", 1);
+			for (int i = 0; i < c_meta.m_hbm_contours.Right_Ankle_to_Calf.size(); i++){
+				XMLElement * contour = ContourFullBodyXml.NewElement("contour");
+				contour->SetAttribute("contid", c_meta.m_hbm_contours.Right_Ankle_to_Calf.at(i)->contid);
+				contour->SetAttribute("seqno", i);
+				for (int j = 0; j < c_meta.m_hbm_contours.Right_Ankle_to_Calf.at(j)->contour_points.size(); j++){
+					XMLElement * node = ContourFullBodyXml.NewElement("node");
+					XMLElement * piperid = ContourFullBodyXml.NewElement("piperid");
+					piperid->SetText(c_meta.m_hbm_contours.Right_Ankle_to_Calf.at(j)->contour_points.at(j)->getId());
+					XMLElement * xcord = ContourFullBodyXml.NewElement("xcord");
+					xcord->SetText(c_meta.m_hbm_contours.Right_Ankle_to_Calf.at(j)->contour_points.at(j)->getId());
+					XMLElement * ycord = ContourFullBodyXml.NewElement("ycord");
+					ycord->SetText(c_meta.m_hbm_contours.Right_Ankle_to_Calf.at(j)->contour_points.at(j)->getId());
+					XMLElement * zcord = ContourFullBodyXml.NewElement("zcord");
+					zcord->SetText(c_meta.m_hbm_contours.Right_Ankle_to_Calf.at(j)->contour_points.at(j)->getId());
+					hbmContours->InsertEndChild(node);
+					hbmContours->InsertEndChild(piperid);
+					hbmContours->InsertEndChild(xcord);
+					hbmContours->InsertEndChild(ycord);
+					hbmContours->InsertEndChild(zcord);
+				}
+					hbmContours->InsertEndChild(contour);
+			}
+			hbmContours->InsertEndChild(bodyRegion);
+			XMLError eResult = ContourFullBodyXml.SaveFile("SavedData.xml");
 
 		}
 
