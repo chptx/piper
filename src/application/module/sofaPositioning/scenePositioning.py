@@ -32,9 +32,10 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
 
-    sceneCommon.scene.param.contactCompliance = 1e-4
-    sceneCommon.scene.param.jointIsComplianceByTag["soft"]=True
-    sceneCommon.scene.param.jointComplianceByTag["soft"]=0
+    sceneCommon.scene.param.jointIsComplianceByTag["default"]=True
+    sceneCommon.scene.param.jointComplianceByTag["default"]=0
+    sceneCommon.scene.param.jointIsComplianceByTag["soft"]=False
+    sceneCommon.scene.param.jointComplianceByTag["soft"]=1e-4
 
     if (sceneCommon.currentModule == "physPosiDeform"):
         sceneCommon.scene.param.loadShapeFunction = True
