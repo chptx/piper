@@ -59,6 +59,21 @@ public:
 
     /// export the current model to @param directory
     void exportModel(std::string const& directory, std::vector<std::string> const& msg = std::vector<std::string>());
+	
+	/// <summary>
+	/// Finds all elements that belong to any bone.
+	/// </summary>
+	/// <returns>IDs of all elements belonging to a bone.</returns>
+	VId findBoneElements();
+
+	/// <summary>
+	/// Finds all nodes that belong to any bone.
+	/// </summary>
+	/// <param name="skip1D">If true, nodes belonging to 1D elements will not be added to the output list.</param>
+	/// <param name="skip2D">If true, nodes belonging to 2D elements will not be added to the output list.</param>
+	/// <param name="skip3D">If true, nodes belonging to 3D elements will not be added to the output list.</param>
+	/// <returns>IDs of all nodes belonging to a bone.</returns>
+	VId findBoneNodes(bool skip1D = false, bool skip2D = false, bool skip3D = false);
 
 private:
 

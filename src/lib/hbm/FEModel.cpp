@@ -1492,7 +1492,7 @@ namespace piper {
         }
 
         std::string FEModel::getValidHistoryName(std::string const& historyName) {
-            return m_nodes.makeAvailableHistroyName(historyName);
+            return m_nodes.makeAvailableHistoryName(historyName);
         }
 
         void FEModel::setCurrentModel(std::string const& stringID) {

@@ -4,6 +4,7 @@
 #include "hbm/FEModel.h"
 #include "MeshMesquiteTag.h"
 #include "vtkPolyData.h"
+#include "vtkSignedCharArray.h"
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -42,9 +43,26 @@ namespace piper {
 			/// <param name="mesh">The mesh to smooth.</param>
 			/// <param name="useSelectiveSmoothing">If set to <c>true</c>, only vertices marked by 1 in the point data scalar array 
 			/// SELECTED_PRIMITIVES (macro defined in hbm/vtkSelectionTools.h) will be smoothed.</param>
-			void optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh, bool useSelectiveSmoothing);
+			void optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh, bool useSelectiveSmoothing);			
 
-        public:
+			/// <summary>
+			/// Performs kriging on selected vertices of the targetMesh based on selected primitives.
+			/// The vertices of the targetMesh will be modified based on the kriging.
+			/// </summary>
+			/// <param name="originalMeshPoints">The points of the original mesh - before deformation.</param>
+			/// <param name="targetMeshPoints">The points of target mesh - after smoothing.</param>
+			/// <param name="resultCummulative">All points that are modified (all that are marked in selectedIDs) will be ADDED (accumulated) to this array.</param>
+			/// <param name="selectedIDs">An array with value for each node of the model
+			/// denoting to which points kriging should be applied: 1 for those, -1 for those that should be left alone.</param>
+			/// <param name="controlIDs">An array with value for each node of the model
+			/// denoting which points to use as control points: 1 for those, -1 for all else.</param>
+			/// <param name="ctrlPtWeight">The weights for all points in the mesh. 
+			/// Weights relevant only for the subset that is selected will be extracted inside this method, so provide the full weight array.</param>
+			/// <returns>True if kriging was performed, false if it was not (due to low amount of nodes / control points).</returns>
+			bool optimizeMesh_KrigingSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,
+				vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkPoints> resultCummulative, vtkSmartPointer<vtkSignedCharArray> selectedIDs,
+				vtkSmartPointer<vtkSignedCharArray> controlIDs, boost::container::vector<double> ctrlPtWeight);
+
             meshOptimizer() : myTags(new MeshMesquiteTag){};
             //meshOptimizer(hbm::FEModel& femodel, hbm::VId eidordering);
             void setMesh(hbm::FEModel& femodel, DIM dim=DIM::ALL);

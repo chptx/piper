@@ -122,24 +122,45 @@ namespace piper {
 			/// Extracts 2D elements (triangles and quads) from this instance of the grid and stores
 			/// them as a vtkPolyData, including connectivity and scalar attributes.
 			/// This in essence converts this FEModelVTK to vtkPolyData, assuming there are some 2D elements in the grid.
-			/// This does NOT create any new data and does NOT extract surface from 3D element-based model. Use extractSurface for that.
+			/// This does NOT create any new data and does NOT extract surface from 3D element-based model. Use generatePolyDataRep for that.
 			/// </summary>
-			/// <seealso cref="extractSurface" />
+			/// <seealso cref="generatePolyDataRep" />
+			/// <param name="rebuild">If true, the return object will be re-created even if it already exists.</param>
 			/// <returns>
 			/// vtkPolyData representation of the surface of this FEModelVTK -
 			/// vertex position data is shared between the returned object and this FEModelVTK,
 			/// so altering the returned object will alter this one as well. Do not dispose of the returned object, it will be disposed
 			/// together with this FEModelVTK (make your own copy of the polydata if you want to dispose of the un.grid but keep the polydata).
+			/// The return object is stored inside FEModelVTK and created only if it does not exist, so do not be afraid to call this method multiple times,
+			/// the builiding process will happen only once (unless you specify rebuild = true).
 			/// </returns>
-			vtkPolyData *get2DElements();
+			vtkSmartPointer<vtkPolyData> get2DElements(bool rebuild);
 			
 			/// <summary>
-			/// Uses vtkDataSetSurfaceFilter to extract the surface "shell" of the given unstructured grid.
-			/// NOT IMPLEMENTED YET
+			/// Returns a new instance of vtkPolydata containing only 2D elements beloging to the sking of the specified fem model.
+			/// setMeshAsEntities must be called before this!
+			/// </summary>
+			/// <returns>A new polydata. Its points array is shared with this FEModelVTK!</returns>
+			vtkSmartPointer<vtkPolyData> getSkin2DElements();
+			
+			/// <summary>
+			/// Converts ALL elements of this model into 2D cells (triangles and quads).
+			/// All scalar arrays are converted in such a way that each new cell that belonged to a given element will have the same scalar value as that element.
+			/// Esentially, the difference between using this and vtkDataSetSurfaceFilter is that this keeps ALL faces, not just boundary ones
+			/// - even those that are shared by more elements. It duplicates those faces as well, i.e. if a given face is shared by two elements,
+			/// it will be twice in the data set - but each can have different scalar values assigned if the two original elements had different scalar values.
 			/// </summary>
 			/// <seealso cref="get2DElements" />
-			/// <returns>A newly created triangular mesh.</returns>
-			vtkPolyData *extractSurface();
+			/// <param name="rebuild">If true, the return object will be re-created even if it already exists.</param>
+			/// <returns>
+			/// vtkPolyData representation of this FEModelVTK -
+			/// vertex position data is shared between the returned object and this FEModelVTK,
+			/// so altering the returned object will alter this one as well. Do not dispose of the returned object, it will be disposed
+			/// together with this FEModelVTK (make your own copy of the polydata if you want to dispose of this object but keep the polydata).
+			/// The return object is stored inside FEModelVTK and created only if it does not exist, so do not be afraid to call this method multiple times,
+			/// the builiding process will happen only once (unless you specify rebuild = true).
+			/// </returns>
+			vtkPolyData *getPolyDataRep(bool rebuild);
 
 			
 			/// <summary>
@@ -163,12 +184,13 @@ namespace piper {
 			/// </summary>
 			/// <param name="femodel">The FE model to which the elements will be assigned.</param>
 			void generateFEmodelNodes(FEModel& femodel);
-
+			
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_entitymesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_landmarks;
-			vtkSmartPointer<vtkPolyData> m_2DElementMesh;
+			vtkSmartPointer<vtkPolyData> m_2DElementMesh; // only 2D elements of the mesh
+			vtkSmartPointer<vtkPolyData> m_mesh2Drep; // all elements converted to 2D elements
 
 			/// <summary>
 			/// Converts a single selected entity of one FEModel to a vtk representation. 

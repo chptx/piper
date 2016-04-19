@@ -228,6 +228,8 @@ Item {
                         tablemesquite.visible=false
 						tablesurfsmooth.visible = false
                         tablevtk.visible=true
+						rectSurfDmgDet.visible = false
+                        rectVisOptions.visible = false
                         tablevtk.width=tablemesquite.width
                     }
                     else if (currentIndex===1) {
@@ -235,11 +237,15 @@ Item {
                         tablemesquite.visible=true
                         tablevtk.visible=false
 						tablesurfsmooth.visible=false
+						rectSurfDmgDet.visible = false
+                        rectVisOptions.visible = false
                         tablemesquite.width=tablevtk.width
                     }
 					else if (currentIndex===2) {
 						tablesurfsmooth.model=myMeshoptimizing.getModel()
 						tablesurfsmooth.visible=true
+						rectSurfDmgDet.visible = true
+                        rectVisOptions.visible = true
 						tablemesquite.visible=false
 						tablevtk.visible=false
 						tablemesquite.width=tablevtk.width
@@ -538,148 +544,270 @@ Item {
                 }
             }//rectMES
 			Rectangle{
-				id: rectSurfSmooth
+				id: rectSurfDmgDet
 				border.color : "black"
-				anchors.top : computeQuality.bottom
+				anchors.top : loadOriginalMesh.bottom
 				anchors.topMargin : 10
-				anchors.bottom : optimGUI.bottom
-				anchors.bottomMargin : 80
 				anchors.right : optimGUI.right
 				anchors.rightMargin : 5
 				anchors.left : optimGUI.left
 				anchors.leftMargin : 5
-				Component.onCompleted : visible = myMeshoptimizing.qualityStatus
+				height: 150
 				Connections{
-				target: myMeshoptimizing
+					target: myMeshoptimizing
 					onQualityStatusChanged : {
 					if (myMeshoptimizing.metric===qsTr("Surface smoothing")) {
-						rectSurfSmooth.visible = myMeshoptimizing.qualityStatus
+						rectSurfDmgDet.visible = true
 						diAngleThresholdSlider.value = myMeshoptimizing.getThreshold(qsTr("diAngleThreshold"))
 						clusterSizePercSlider.value = myMeshoptimizing.getThreshold(qsTr("clusterSizePerc"))
 					}
 					else {
-						rectSurfSmooth.visible = false
+						rectSurfDmgDet.visible = false
 						}
 					}
 				}
-					Text{
+                Text{
+                    id: damageDetectorOptions
+                    text : qsTr("Skin damage detection options")
+                    font.pointSize : 12
+                    width : rectSurfDmgDet.width
+                    horizontalAlignment : Text.AlignHCenter
+                    anchors.top : rectSurfDmgDet.top
+                    anchors.topMargin : 10
+                }
+				Text{
 					id: thresholdmetricDiAngle
 					text : qsTr("Dihedral angle threshold: ")
-						   font.pointSize : 9
-					   horizontalAlignment : Text.AlignLeft
-										 width : 2 * rectSurfSmooth.width / 3
-												 anchors.top : rectSurfSmooth.top
-												 anchors.topMargin : 10
-												 anchors.left : rectSurfSmooth.left
-												 anchors.leftMargin : 10
+					font.pointSize : 9
+					horizontalAlignment : Text.AlignLeft
+					width : 2 * rectSurfDmgDet.width / 3
+                    anchors.top : damageDetectorOptions.bottom
+					anchors.topMargin : 10
+					anchors.left : rectSurfDmgDet.left
+					anchors.leftMargin : 10
 				}
-					TextInput{
+				TextInput{
 					id: thresholdmetricDiAngleInput
 					text : diAngleThresholdSlider.value.toPrecision(5)
-						   font.pointSize : 9
-					   width : parent.width
-							   anchors.top : rectSurfSmooth.top
-							   anchors.topMargin : 10
-							   anchors.right : rectSurfSmooth.right
-							   anchors.rightMargin : 10
-							   anchors.left : thresholdmetricDiAngle.right
-							   anchors.leftMargin : 10
-						   horizontalAlignment : Text.AlignHCenter
-					}
-					Text{
+					font.pointSize : 9
+					width : parent.width
+                    anchors.top : damageDetectorOptions.bottom
+					anchors.topMargin : 10
+					anchors.right : rectSurfDmgDet.right
+					anchors.rightMargin : 10
+					anchors.left : thresholdmetricDiAngle.right
+					anchors.leftMargin : 10
+					horizontalAlignment : Text.AlignHCenter
+				}
+				Text{
 					id: thresholdmetricClusterSize
 					text : qsTr("Cluster Percentage: ")
-						   font.pointSize : 9
-					   horizontalAlignment : Text.AlignLeft
-										 width : 2 * rectSurfSmooth.width / 3
-												 anchors.top : rectSurfSmooth.top
-												 anchors.topMargin : 20
-												 anchors.left : rectSurfSmooth.left
-												 anchors.leftMargin : 10
-					}
-					TextInput{
+					font.pointSize : 9
+					horizontalAlignment : Text.AlignLeft
+					width : 2 * rectSurfDmgDet.width / 3
+					anchors.top : diAngleThresholdSlider.bottom
+					anchors.topMargin : 10
+					anchors.left : rectSurfDmgDet.left
+					anchors.leftMargin : 10
+				}
+				TextInput{
 					id: thresholdmetricClusterSizeInput
 					text : clusterSizePercSlider.value.toPrecision(5)
-						   font.pointSize : 9
-					   width : parent.width
-							   anchors.top : rectSurfSmooth.top
-							   anchors.topMargin : 20
-							   anchors.right : rectSurfSmooth.right
-							   anchors.rightMargin : 10
-							   anchors.left : thresholdmetricDiAngle.right
-							   anchors.leftMargin : 10
-						   horizontalAlignment : Text.AlignHCenter
-					}
-					Slider{
+					font.pointSize : 9
+					width : parent.width
+					anchors.top : diAngleThresholdSlider.bottom
+					anchors.topMargin : 10
+					anchors.right : rectSurfDmgDet.right
+					anchors.rightMargin : 10
+					anchors.left : thresholdmetricDiAngle.right
+					anchors.leftMargin : 10
+					horizontalAlignment : Text.AlignHCenter
+				}
+				Slider{
 					id: diAngleThresholdSlider
 					stepSize : 0.5
-							   anchors.top : rectSurfSmooth.top
-							   anchors.topMargin : 60
-							   anchors.right : rectSurfSmooth.right
-							   anchors.rightMargin : 10
-							   anchors.left : rectSurfSmooth.left
-							   anchors.leftMargin : 10
-						   maximumValue : 90
-									  minimumValue : 0.0
-													 //value: 0.15
-												 updateValueWhileDragging : true
-																		onPressedChanged : {
+					anchors.top : thresholdmetricDiAngle.bottom
+					anchors.topMargin : 10
+					anchors.right : rectSurfDmgDet.right
+					anchors.rightMargin : 10
+					anchors.left : rectSurfDmgDet.left
+					anchors.leftMargin : 10
+					maximumValue : 90
+					minimumValue : 0.0
+					//value: 0.15
+					updateValueWhileDragging : true
+					onPressedChanged : {
 						if (pressed == false) {
 							myMeshoptimizing.setThreshold(qsTr("diAngleThreshold"), value)
-								myMeshoptimizing.resetQualityStatus()
+							myMeshoptimizing.resetQualityStatus()
 						}
 					}
-					}
-					Slider{
+				}
+				Slider{
 					id: clusterSizePercSlider
 					stepSize : 0.01
-							   anchors.top : rectSurfSmooth.top
-							   anchors.topMargin : 80
-							   anchors.right : rectSurfSmooth.right
-							   anchors.rightMargin : 10
-							   anchors.left : rectSurfSmooth.left
-							   anchors.leftMargin : 10
-						   maximumValue : 1.0
-									  minimumValue : 0.0
-													 //value: 0.15
-												 updateValueWhileDragging : true
-																		onPressedChanged : {
+					anchors.top : thresholdmetricClusterSize.bottom
+					anchors.topMargin : 10
+					anchors.right : rectSurfDmgDet.right
+					anchors.rightMargin : 10
+					anchors.left : rectSurfDmgDet.left
+					anchors.leftMargin : 10
+					maximumValue : 1.0
+					minimumValue : 0.0
+					//value: 0.15
+					updateValueWhileDragging : true
+					onPressedChanged : {
 						if (pressed == false) {
 							myMeshoptimizing.setThreshold(qsTr("clusterSizePerc"), value)
-								myMeshoptimizing.resetQualityStatus()
+							myMeshoptimizing.resetQualityStatus()
 						}
 					}
+				}
+			}
+            Rectangle{
+                id: rectVisOptions
+                border.color : "black"
+                anchors.top : rectSurfDmgDet.bottom
+                anchors.topMargin : 10
+                anchors.right : optimGUI.right
+                anchors.rightMargin : 5
+                anchors.left : optimGUI.left
+                anchors.leftMargin : 5
+                height : 150
+                Connections{
+                    target: myMeshoptimizing
+                    onQualityStatusChanged : {
+                        if (myMeshoptimizing.metric === qsTr("Surface smoothing")) {
+                            rectVisOptions.visible = true
+                            optionVisualizeBoxes.checked = myMeshoptimizing.optionVisualizeBoxes
+                            optionVisualizeBoxSelection.checked = myMeshoptimizing.optionVisualizeBoxSelection
+                            optionVisualizeSkinOnly.checked = myMeshoptimizing.optionVisualizeSkinOnly
+                        }
+                        else {
+                            rectVisOptions.visible = false
+                        }
+                    }
+                }
+                Text{
+                    id: visualizationOptions
+                    text : qsTr("Visualization options")
+                    font.pointSize : 12
+                    width : rectVisOptions.width
+                    horizontalAlignment : Text.AlignHCenter
+                    anchors.top : rectVisOptions.top
+                    anchors.topMargin : 10
+                }
+                CheckBox{
+                    id: optionVisualizeBoxes
+                    anchors.top : visualizationOptions.bottom
+                    anchors.topMargin : 10
+                    anchors.right : rectVisOptions.right
+                    anchors.rightMargin : 10
+                    anchors.left : rectVisOptions.left
+                    anchors.leftMargin : 10
+                    text : qsTr("See bounding boxes of damaged areas")
+                    onClicked : myMeshoptimizing.optionVisualizeBoxes = checked
+                    Component.onCompleted : checked = myMeshoptimizing.optionVisualizeBoxes
+                    Connections{
+                        target: myMeshoptimizing
+                        onOptionVisualizeBoxesChanged : optionVisualizeBoxes.checked = myMeshoptimizing.optionVisualizeBoxes
+                    }
+                }
+                CheckBox{
+                    id: optionVisualizeBoxSelection
+                    anchors.top : optionVisualizeBoxes.bottom
+                    anchors.topMargin : 10
+                    anchors.right : rectVisOptions.right
+                    anchors.rightMargin : 10
+                    anchors.left : rectVisOptions.left
+                    anchors.leftMargin : 10
+                    text : qsTr("See selection by boxes instead of by damage detector")
+                  // apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
+                  //  tooltip : qsTr("Warning - ~10s might be needed to setup the visualization if you want to see the selection by bounding boxes. This option visualizes all nodes selected in the mesh by bounding boxes. If it is turned off, elements of the skin evaluated as damaged are instead visualized.")
+                    onClicked :  myMeshoptimizing.optionVisualizeBoxSelection = checked
+                    Component.onCompleted : checked = myMeshoptimizing.optionVisualizeBoxSelection
+                    Connections{
+                        target: myMeshoptimizing
+                        onOptionVisualizeBoxSelectionChanged : {
+                            optionVisualizeBoxSelection.checked = myMeshoptimizing.optionVisualizeBoxSelection
+                        }
+                    }
+                }
+                CheckBox{
+                    id: optionVisualizeSkinOnly
+                    anchors.top : optionVisualizeBoxSelection.bottom
+                    anchors.topMargin : 10
+                    anchors.right : rectVisOptions.right
+                    anchors.rightMargin : 10
+                    anchors.left : rectVisOptions.left
+                    anchors.leftMargin : 10
+                    text : qsTr("See skin only instead of whole mesh")
+                    // apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
+                    // tooltip : qsTr("Only skin will be visualized, with the damaged elements colored in red. Note that if you want to visualize the vertices selected by bounding boxes of the damage, the whole model (and not only the skin) must be visualized. And on the other hand, skin damaged is not visualized on the whole model - only on the simplified skin model.")
+                    onClicked : myMeshoptimizing.optionVisualizeSkinOnly = checked
+                    Component.onCompleted : checked = myMeshoptimizing.optionVisualizeSkinOnly
+                    Connections{
+                        target: myMeshoptimizing
+                        onOptionVisualizeSkinOnlyChanged : {
+                            optionVisualizeSkinOnly.checked = myMeshoptimizing.optionVisualizeSkinOnly
+                        }
+                    }
+                }
+            }
+			ComboBox{
+				id: smoothAlg
+				model : ["Taubin FIR-like smooth", "Kriging in box"]//, "Inverted elements removal by kriging"] not working correctly right now
+				anchors.bottom : applySaveQuality.top
+				anchors.bottomMargin : 20
+				anchors.right : optimGUI.right
+				anchors.rightMargin : 5
+				anchors.left : optimGUI.left
+				anchors.leftMargin : 5
+				Component.onCompleted : {
+					if (myMeshoptimizing.optionTaubinFIR === true)
+						smoothAlg.currentIndex = 0
+					else if (myMeshoptimizing.optionKrigBox === true)
+						smoothAlg.currentIndex = 1
+					else if (myMeshoptimizing.optionElementInvertedKriging === true)
+						smoothAlg.currentIndex = 2
+					if (myMeshoptimizing.metric === qsTr("Surface smoothing"))
+						smoothAlg.visible = myMeshoptimizing.qualityStatus
+					else
+						smoothAlg.visible = false
+				}
+				Connections{
+					target: myMeshoptimizing
+					onOptionTaubinFIRChanged : {
+						if (myMeshoptimizing.optionTaubinFIR === true)
+							smoothAlg.currentIndex = 0
+						else if (myMeshoptimizing.optionKrigBox === true)
+							smoothAlg.currentIndex = 1
+						else if (myMeshoptimizing.optionElementInvertedKriging === true)
+							smoothAlg.currentIndex = 2
 					}
-				Column{
-					anchors.top: clusterSizePercSlider.bottom
-					anchors.topMargin : 10
-					anchors.left : rectSurfSmooth.left
-					anchors.leftMargin : 5
-					id : optionssurfsmooth
-					CheckBox{
-						id: optionInclude2D
-						text : qsTr("Smooth surfaces of 2D element meshes")
-						onClicked : myMeshoptimizing.optionSurfaceSmoothing2D = checked
-						Component.onCompleted : {
-								checked = true
-								myMeshoptimizing.optionSurfaceSmoothing2D = true
-						}
-						Connections{
-							target: myMeshoptimizing
-							onOptionElementInvChanged : optionInclude2D.checked = myMeshoptimizing.optionSurfaceSmoothing2D
-						}
+					onQualityStatusChanged: {
+						if (myMeshoptimizing.metric === qsTr("Surface smoothing"))
+							smoothAlg.visible = myMeshoptimizing.qualityStatus
+						else
+							smoothAlg.visible = false
 					}
-					CheckBox{
-						id: optionInclude3D
-						text : qsTr("Smooth surfaces of 3D element meshes")
-						onClicked : myMeshoptimizing.optionSurfaceSmoothing3D = checked
-						Component.onCompleted: enabled = false
-						Connections{
-							target: myMeshoptimizing
-								onOptionElementMeanRatioChanged : optionInclude3D.checked = myMeshoptimizing.optionSurfaceSmoothing3D
-						}
+				}
+				onCurrentIndexChanged: {
+					if (currentIndex === 0) {
+						myMeshoptimizing.optionTaubinFIR = true
+						myMeshoptimizing.optionKrigBox = false
+						myMeshoptimizing.optionElementInvertedKriging = false
 					}
-					
+					else if (currentIndex === 1) {
+						myMeshoptimizing.optionTaubinFIR = false
+						myMeshoptimizing.optionKrigBox = true
+						myMeshoptimizing.optionElementInvertedKriging = false
+					}
+					else if (currentIndex === 2) {
+						myMeshoptimizing.optionTaubinFIR = false
+						myMeshoptimizing.optionKrigBox = false
+						myMeshoptimizing.optionElementInvertedKriging = true
+					}
 				}
 			}//rectMES
         } // Rectangle
