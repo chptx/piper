@@ -120,7 +120,10 @@ void Check::check()
                 if (warningOccured)
                     out << endl;
                 warningOccured = false;
-                out << QString::fromStdString( id_joint.second.name()) << ", ";
+                out << QString::fromStdString( id_joint.second.name());
+                if (id_joint.second.getConstrainedDofType() == EntityJoint::ConstrainedDofType::SOFT)
+                    out << " (SOFT)";
+                out << ", ";
                 if (model.metadata().entities().find(id_joint.second.getEntity1()) == model.metadata().entities().end()) {
                     out << endl << WARNING << "Entity " << QString::fromStdString(id_joint.second.getEntity1()) << " does not exist";
                     warningOccured=true;
