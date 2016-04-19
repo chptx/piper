@@ -17,6 +17,7 @@
 #include <QStringList>
 #include <QTextStream>
 #include <QCoreApplication>
+#include <QFileInfo>
 
 #include <QFutureWatcher>
 
@@ -44,15 +45,15 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
     Q_PROPERTY(QStringList historylist READ getHistory NOTIFY modelChanged)
     Q_PROPERTY(QString currentModel READ currentModel NOTIFY modelChanged)
-
+	Q_PROPERTY(bool htmlDocFound READ htmlDocFound)
 //    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName) Where is it used ?
 
 public:
+
     /// @return the unique context
     static Context& instance();
 
 	bool isBusy() const;
-
     QUrl const& projectFile() const { return m_projectFile; }
     Project& project() { return m_project; }
     Project const& project() const { return m_project; }
@@ -83,6 +84,12 @@ public:
     /// @todo remove this when it is avaible in a standard qml module
     QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
 
+	// Tells us if the html doc files are found on user's computer
+	bool htmlDocFound() const{
+		QFileInfo userDocHtmlFile(Context::applicationDirPath() + "/../share/doc/piper/html/index.html");
+		return userDocHtmlFile.exists();
+	}
+	
 //    QString bodyDimDBFileName();
 
     ///Call function with args, catch any exception and display an error message to the log.
@@ -111,7 +118,8 @@ public:
 
     QString const currentModel();
     QStringList const getHistory();
-    Q_INVOKABLE QString getValidHistoryName(QString const& proposal);
+    Q_INVOKABLE QString getValidHistoryName(QString const& historyName);
+    Q_INVOKABLE void addNewHistory(QString const& historyName);
 	Q_INVOKABLE void renameCurrentModel(QString const& proposal);
 
 public slots:
@@ -161,6 +169,7 @@ signals:
      */
     void operationFinished();
     void logMessageChanged();
+    void makeLogPanelVisible();
 
 private:
 //    FRIEND_TEST(common_test, read);
@@ -168,13 +177,13 @@ private:
     // singleton design pattern
     Context();
     Context(Context const&) { }
+
 //    Context& operator=(Context const&) { } //must return a value
 
     QFutureWatcher<void> m_operationWatcher; ///< object to monitor operations worker thread
 
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
     // boolean: true if current operation are related to open/save project operations
-
     Project m_project;
     QUrl m_projectFile; ///< current project file
 

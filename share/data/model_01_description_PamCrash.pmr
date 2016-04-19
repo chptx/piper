@@ -27,7 +27,11 @@
 			<id>7000000</id>
 		</keyword>
 	</hbm_parameter>
-	
+	<landmarks name="Landmark_Node" type="point">
+		<keyword kw="NODE">
+			<id>7020597</id>
+		</keyword>
+	</landmarks>	
 
 
 </model_description>

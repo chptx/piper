@@ -100,6 +100,8 @@ include_directories(extlibs/eigen-3.2.3)
 include_directories(extlibs/glm)
 include_directories(extlibs)
 
+set(PIPER_DATA_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../share/data/")
+
 # piper libraries
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}) # to include application/common
 
@@ -190,4 +192,4 @@ if(DOXYGEN_FOUND)
     )
 else()
     message(WARNING "Doxygen not found, documentation generation is not available")
-endif()
+endif() 

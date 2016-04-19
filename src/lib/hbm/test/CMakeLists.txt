@@ -28,11 +28,11 @@ target_link_libraries(test_hbm ${Boost_LIBRARIES} hbm gtest_main)
 
 if(MSVC_IDE)
 foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-    add_test(NAME test_hbm_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_hbm CONFIGURATIONS ${CONFIGURATION})
+    add_test(NAME test_hbm_${CONFIGURATION} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_hbm CONFIGURATIONS ${CONFIGURATION})
 endforeach()
 else()
-    add_test(NAME test_hbm WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_hbm --gtest_output=${GTEST_OUTPUT})
-    file(COPY "data" DESTINATION .)
+    add_test(NAME test_hbm WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_hbm --gtest_output=${GTEST_OUTPUT})
+    file(COPY ${PIPER_DATA_PATH} DESTINATION .)
 endif()
     
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
@@ -47,7 +47,7 @@ IF(MSVC_IDE)
 		PYTHONHOME=${PYTHON_DIR}/
 		PYTHONUSERBASE=${PYTHON_DIR}/")
 
-	SET(USERFILE_WORKINGDIR "${CMAKE_CURRENT_SOURCE_DIR}")
+	SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
     # Configure the template file
     SET(USER_FILE test_hbm.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})

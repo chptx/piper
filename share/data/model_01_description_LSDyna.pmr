@@ -63,6 +63,11 @@
 			<id>1</id>
 		</keyword>
 	</landmarks>
+	<landmarks name="Landmark_Node" type="point">
+		<keyword kw="*NODE">
+			<id>7020597</id>
+		</keyword>
+	</landmarks>
 	<!-- JOINT -->
 	<joint name="Joint_1"> 
 		<entity_master name="Entity_1">
@@ -97,6 +102,7 @@
 			</setFrame>
 		</entity_slave>
 		<setDof>0 0 0 0 1 0</setDof>
+        <setConstrainedDofType value="hard"></setConstrainedDofType>
 	</joint>		
 	<joint name="Joint_3_generalized_spring">
 		<entity_master name="Entity_1">
@@ -114,6 +120,7 @@
 			</setFrame>
 		</entity_slave>
 		<setDof>0 0 0 1 0 1</setDof>
+        <setConstrainedDofType value="soft"></setConstrainedDofType>
 	</joint>	
 	<hbm_parameter name="Density_1" source="Density">
 		<keyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">

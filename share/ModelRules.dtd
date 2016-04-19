@@ -104,4 +104,4 @@
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT model_description 	(entity|contact|landmarks|joint|hbm_parameter|genericmetadata)*>
+<!ELEMENT model_description 	(entity|contact|landmarks|joint|hbm_parameter|genericmetadata|controlPoint)*>

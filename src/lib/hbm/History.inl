@@ -1,3 +1,4 @@
+#include "History.h"
 
 namespace piper {
     namespace hbm {

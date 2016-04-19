@@ -16,9 +16,8 @@ protected:
 
     virtual void SetUp()
     {
-        //model.readModel("data/data_test_optim.vtu");
         if (strncmp(TestWithParam<const char*>::GetParam(), "VTK", 3) == 0) {
-            model.readModel("data/model_quality.vtu");
+            model.readModel("meshoptimizer_optim_quality.vtu");
             myQuality = new meshoptimizer::meshQualityVTK();
             myQuality->setMesh(model);
             valueCheck_VTK_SizeShape2D.clear();
@@ -45,7 +44,7 @@ protected:
         }
 
         else if (strncmp(TestWithParam<const char*>::GetParam(), "MES1", 4) == 0) {
-            model.readModel("data/data_test_quality_1.vtu");
+            model.readModel("meshoptimizer_optim_quality_1.vtu");
             myQuality = new meshoptimizer::meshQualityMesquite();
             myQuality->setMesh(model);
 
@@ -84,7 +83,7 @@ protected:
         }
 
         else if (strncmp(TestWithParam<const char*>::GetParam(), "MES2", 4) == 0) {
-            model.readModel("data/data_test_quality_2.vtu");
+            model.readModel("meshoptimizer_optim_quality_2.vtu");
             myQuality = new meshoptimizer::meshQualityMesquite();
             myQuality->setMesh(model);
 
