@@ -22,7 +22,6 @@ void ANSURpersonalizer::readANSUR_section(std::string file) {
 	m_ansursection.clear();
 	element = model.FirstChildElement("ANSUR_dimension")->FirstChildElement("section");
 	while (element != nullptr) {
-		std::cout << " i al read section " << std::endl;
 		ANSUR_section dim(element);
 		std::pair<ANSUR_sectionCont::iterator, bool> ret = m_ansursection.insert(std::make_pair(dim.name(), dim));
 		if (!ret.second)
@@ -38,17 +37,6 @@ void ANSURpersonalizer::readANSUR_section(std::string file) {
 			std::cerr << "[WARNING] Duplicated ANSUR section ignored: " << dim.name() << std::endl;
 		element = element->NextSiblingElement("dimension");
 	}
-
-	//
-	std::cout << "antan2 0° : " << std::atan2(0, 1) * 180 / 3.141592653589793238462643 << std::endl;
-	std::cout << "antan2 45° : " << std::atan2(1, 1) * 180 / 3.141592653589793238462643 << std::endl;
-	std::cout << "antan2 90° : " << std::atan2(1, 0) * 180 / 3.141592653589793238462643 << std::endl;
-	std::cout << "antan2 135° : " << std::atan2(1, -1) * 180 / 3.141592653589793238462643 << std::endl;
-	std::cout << "antan2 180° : " << std::atan2(0, -1) * 180 / 3.141592653589793238462643 << std::endl;
-	std::cout << "antan2 225° : " << std::atan2(-1, -1) * 180 / 3.141592653589793238462643 << std::endl;
-	std::cout << "antan2 270° : " << std::atan2(-1, 0) * 180 / 3.141592653589793238462643 << std::endl;
-	std::cout << "antan2 315° : " << std::atan2(-1, 1) * 180 / 3.141592653589793238462643 << std::endl;
-	std::cout << "antan2 360° : " << std::atan2(0, 1) * 180 / 3.141592653589793238462643 << std::endl;
 }
 
 void ANSURpersonalizer::check(hbm::HumanBodyModel& hbmref) {

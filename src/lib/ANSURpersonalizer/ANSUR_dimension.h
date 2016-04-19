@@ -85,6 +85,7 @@ namespace piper {
 		//section center and normale
 		hbm::Coord m_sectioncenter, m_axis;
 		anatomydb::Frame m_sectionentity;
+        double m_rotY, m_rotaxis;
 		//section contour
 		bool m_isSectionDefined;
 		Eigen::Matrix3Xd m_contour;

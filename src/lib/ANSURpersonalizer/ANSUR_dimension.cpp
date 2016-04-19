@@ -50,7 +50,14 @@ namespace piper {
 			hbm::parseValueCont(m_sections, element->FirstChildElement("section"));
 	}
 
-	ANSUR_section::ANSUR_section() : m_isRegionDefined(false), m_minmaxWidth(false), m_minmaxDepth(false), m_center(false), m_isSectionDefined(false) {}
+	ANSUR_section::ANSUR_section()
+        : m_isRegionDefined(false)
+        , m_minmaxWidth(false)
+        , m_minmaxDepth(false)
+        , m_center(false)
+        , m_isSectionDefined(false)
+        , m_rotY(0.0)
+        , m_rotaxis(0.0) {}
 	ANSUR_section::~ANSUR_section() {}
 
 
@@ -60,7 +67,9 @@ namespace piper {
 		, m_minmaxWidth(false)
 		, m_minmaxDepth(false)
 		, m_center(false)
-		, m_isSectionDefined(false)
+        , m_isSectionDefined(false)
+        , m_rotY(0.0)
+        , m_rotaxis(0.0)
 	{}
 
 	ANSUR_section::ANSUR_section(tinyxml2::XMLElement* element)
@@ -68,7 +77,9 @@ namespace piper {
 		, m_minmaxWidth(false)
 		, m_minmaxDepth(false)
 		, m_center(false)
-		, m_isSectionDefined(false)	{
+        , m_isSectionDefined(false)
+        , m_rotY(0.0)
+        , m_rotaxis(0.0) {
 		parseXml(element);
 	}
 
@@ -104,6 +115,18 @@ namespace piper {
 		std::vector<std::string> listregions;
 		hbm::parseValueCont(listregions, element->FirstChildElement("skinRegion"));
 		setSkinRegion(listregions);
+        //
+        if (element->FirstChildElement("orient") != nullptr) {
+            std::stringstream elemValue(element->FirstChildElement("orient")->GetText());
+            elemValue >>m_rotY;
+            std::cout << "value m_rotY : " << m_rotY << std::endl;
+        }
+        if (element->FirstChildElement("rotAxis") != nullptr) {
+            std::stringstream elemValue(element->FirstChildElement("rotAxis")->GetText());
+            elemValue >> m_rotaxis ;
+            std::cout << "value m_rotaxis : " << m_rotaxis << std::endl;
+        }
+        //
 		element->FirstChildElement("controlPoint")->QueryBoolAttribute("center", &m_center);
 		element->FirstChildElement("controlPoint")->QueryBoolAttribute("minmaxWidth", &m_minmaxWidth);
 		element->FirstChildElement("controlPoint")->QueryBoolAttribute("minmaxDepth", &m_minmaxDepth);
@@ -314,7 +337,6 @@ namespace piper {
 		else {
 			// move entity frame to position on axis
 			sectionframe.translation() = hbm::Coord(0, 0, 0);
-
 			// re-orient entityFrame Z with axis 
 			size_t indaxeref = getAxisIndex(m_axisSegment);
 			Eigen::Vector3d axisref = m_axis.cross(sectionframe.linear().col(indaxeref));
@@ -327,6 +349,31 @@ namespace piper {
 			sectionframe = transformation * sectionframe;
 			sectionframe.translation() = m_sectioncenter;
 		}
+
+        if (m_rotY != 0.0) {
+            std::cout << "perform rotY" << std::endl;
+            double m_rotY_rad = m_rotY * M_PI / 180;
+            size_t indaxeWidth = getAxisIndex(m_axeWidth);
+            Eigen::AngleAxisd rotation(m_rotY_rad, sectionframe.linear().col(indaxeWidth));
+            Eigen::Isometry3d transformation;
+            transformation.setIdentity();
+            transformation = rotation * transformation;
+            sectionframe.translation() = hbm::Coord(0, 0, 0);
+            sectionframe = transformation * sectionframe;
+            sectionframe.translation() = m_sectioncenter;
+        }
+
+        if (m_rotaxis != 0.0) {
+            std::cout << "perform rotaxis" << std::endl;
+            double m_rotaxis_rad = m_rotaxis * M_PI / 180;
+            Eigen::AngleAxisd rotation(m_rotaxis_rad, m_axis);
+            Eigen::Isometry3d transformation;
+            transformation.setIdentity();
+            transformation = rotation * transformation;
+            sectionframe.translation() = hbm::Coord(0, 0, 0);
+            sectionframe = rotation * sectionframe;
+            sectionframe.translation() = m_sectioncenter;
+        }
 	}
 
 	void ANSUR_section::checkmetadata(piper::hbm::HumanBodyModel& model) const {
