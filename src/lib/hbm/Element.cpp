@@ -220,7 +220,6 @@ namespace piper {
 					vedge.push_back(edgecur);
 				}
 			}
-			vector<ElemDef> freeedge;
 			size_t fullsize = vedge.size();
 			std::sort(vedge.begin(), vedge.end(), OrderElemDef());
 			vector<ElemDef>::iterator itresize = std::unique(vedge.begin(), vedge.end(), TestEqualElemDef);
