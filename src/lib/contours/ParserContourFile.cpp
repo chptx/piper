@@ -314,18 +314,42 @@ namespace piper {
 
 
 		Joint* ParserContourFile::abcdef(tinyxml2::XMLElement* element){
-			if (skele.head==NULL)
+
+			if(skele.head == NULL){
 				element = element->FirstChildElement("joint");
+			}
+
 			int lef = 0;
+
 			string jname = element->Attribute("name");
 			Joint* temp = new Joint();
+
+			tinyxml2::XMLElement* element1 = element->FirstChildElement("bodyregion");
+			if (element1 != NULL){
+				string bname = element1->Attribute("name");
+				temp->brname = bname;
+				tinyxml2::XMLElement* element2 = element1->FirstChildElement("proximal");
+				string proximal = element2->Attribute("name");
+				element2 = element1->FirstChildElement("distal");
+				string distal = element2->Attribute("name");
+				temp->proximal_landmark = proximal;
+				temp->distal_landmark = distal;
+				cout << temp->distal_landmark << endl;
+				cout << temp->proximal_landmark << endl;
+				cout << temp->brname << endl;
+
+			}
 			temp->j_name = jname;
+//			temp->brname = bname;
+
 			if (skele.head == NULL){
 				skele.head = temp;
 			}
 
 			element = element->FirstChildElement("joint");
-			temp->left = NULL; 
+
+
+			temp->left = NULL;
 			temp->right = NULL;
 			temp->middle= NULL;
 			while (element != nullptr){

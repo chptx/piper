@@ -87,6 +87,9 @@ namespace piper {
 				Joint* temp1 = local.front();
 
 				cout << temp1->j_name << endl;
+				cout << temp1->brname << endl;
+				cout << temp1->proximal_landmark << endl;
+				cout << temp1->distal_landmark << endl;
 				local.pop();
 				if (temp1->left != NULL)
 					local.push(temp1->left);

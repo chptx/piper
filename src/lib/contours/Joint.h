@@ -41,6 +41,13 @@ namespace piper {
 			Joint* left;
 			Joint* right;
 			Joint* middle;
+
+			std::string brname;
+			Eigen::MatrixXd proximalbr;
+			Eigen::MatrixXd distalbr;
+
+			std::string proximal_landmark;
+			std::string distal_landmark;
 			
 			std::array<bool, 3> hierarchy_side;
 			int depth;
