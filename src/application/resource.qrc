@@ -62,6 +62,6 @@
         <file>module/vtkDisplay/vtkDisplay.qml</file>
         <file>icon/module_VTKdisplay.png</file>
         <file>module/sofaPositioning/FixedBoneController.qml</file>
-        <file>qml/ModelValidationDialog.qml</file>
+        <file>qml/ModelHistoryNameDialog.qml</file>
     </qresource>
 </RCC>

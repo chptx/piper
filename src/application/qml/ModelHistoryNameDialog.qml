@@ -5,11 +5,18 @@ import QtQuick.Dialogs 1.2
 import QtQuick.Controls.Styles 1.4
 
 Dialog {
-    id: modelValidationDialog
+    id: root
 
-    title: "Model validation"
-    standardButtons: StandardButton.No | StandardButton.Yes
-    Component.onCompleted: {width=500;validAction.enabled=false;}
+    title: "Model name"
+    standardButtons: StandardButton.Ok | StandardButton.Cancel
+    Component.onCompleted: {
+        width=500;
+    }
+
+    onVisibleChanged: {
+        if (visible)
+            text=context.getValidHistoryName(text);
+    }
 
     property alias text: modelname.text
 
@@ -22,9 +29,8 @@ Dialog {
         Label {
             id: label
             Layout.alignment: Qt.AlignLeft
-            text: "Name of model in history"
+            text: "Name of model in history:"
         }
-
 
 
         Button {
@@ -37,23 +43,8 @@ Dialog {
 
         TextField {
             id: modelname
-            font.pixelSize: 16
-            font.bold: false
-
             Layout.fillWidth: true
             focus: true
-
-            onTextChanged: validAction.enabled=true
-            style: TextFieldStyle {
-                textColor: "black"
-                background: Rectangle {
-                    radius: 2
-                    implicitWidth: 100
-                    implicitHeight: 24
-                    border.color: "#333"
-                    border.width: 1
-                }
-            }
         }
 
 
@@ -62,8 +53,7 @@ Dialog {
             id: validAction
             text: qsTr("Check")
             onTriggered: {
-                modelValidationDialog.text = context.getValidHistoryName(modelValidationDialog.text)
-                validAction.enabled=false
+                root.text = context.getValidHistoryName(root.text)
             }
         }
     }

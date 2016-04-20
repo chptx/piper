@@ -10,7 +10,10 @@
 #include "vtkSignedCharArray.h"
 #include "vtkMath.h"
 #include "vtkPolygon.h"
+#include "vtkOBBTree.h"
+#include "boost/container/vector.hpp"
 
+using namespace boost::container;
 
 namespace piper {
 	namespace hbm {
@@ -45,12 +48,18 @@ namespace piper {
 						vtkPointSet *data = vtkPointSet::SafeDownCast(input);
 						if (data)
 						{
-							vtkSignedCharArray *scalarArray = vtkSignedCharArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
-							for (int i = 0; i < scalarArray->GetNumberOfTuples(); i++)
-								scalarArray->SetValue(i, -1);
+							vtkSmartPointer<vtkSignedCharArray> scalarArray = vtkSignedCharArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+							if (scalarArray)
+							{
+								for (int i = 0; i < scalarArray->GetNumberOfTuples(); i++)
+									scalarArray->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+							}
 							scalarArray = vtkSignedCharArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
-							for (int i = 0; i < scalarArray->GetNumberOfTuples(); i++)
-								scalarArray->SetValue(i, -1);
+							if (scalarArray)
+							{
+								for (int i = 0; i < scalarArray->GetNumberOfTuples(); i++)
+									scalarArray->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+							}
 						}
 					}
 				}
@@ -108,16 +117,16 @@ namespace piper {
 						vtkSmartPointer<vtkIntArray>ret = 0;
 						// select all points by checking them against all planes of the box, using the clipMask to reduce the number of tested points in each iteration
 						for (int i = 0; i < 6; i++)
-							ret = cullPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
+							ret = CullPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
 						markPointsAsSelected(data, ret);
 					}
-					if ((targetType & 4) == SELECTION_TARGET::ELEMENTS)
+					if ((targetType & 4) == SELECTION_TARGET::ELEMENTS || (targetType & 2) == SELECTION_TARGET::FACES)
 					{
 						// first cull only cells that have all vertices outside any of the plane
 						// that leaves us only with cells that are inside or in a close vicinity of the box
 						vtkSmartPointer<vtkIntArray>ret = 0;
 						for (int i = 0; i < 6; i++)
-							ret = cullCellsByClipPlane(planeNormals[i], planePoints[i], data, ret);
+							ret = CullCellsByClipPlane(planeNormals[i], planePoints[i], data, ret);
 						// now check the points of the remaining cells, if at least one is inside all six planes, the cell is withing the box
 						vtkSmartPointer<vtkIntArray> isDefinetelyInside = vtkSmartPointer<vtkIntArray>::New();
 						vtkSmartPointer<vtkIntArray> needToCheckEdges = vtkSmartPointer<vtkIntArray>::New();
@@ -255,6 +264,162 @@ namespace piper {
 			output->InsertNextCell(VTK_QUAD, 4, ptIds);
 		}
 
+		vector<vtkOBBNode *> vtkSelectionTools::GenerateOBBs(vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
+			bool mergeOverlapping)
+		{
+			int k = 0;
+			double size[3];
+			vector<vtkOBBNode *> OBBNodes;
+			for (auto it = meshes.begin(); it != meshes.end(); it++, k++)
+			{
+				vtkOBBNode *node = new vtkOBBNode();
+				vtkOBBTree::ComputeOBB((*it)->GetPoints(), node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
+
+				OBBNodes.push_back(node); // pointer to the thirst item = pointer to the beggining of the array
+			}
+			if (mergeOverlapping)
+				MergeOverlappingBoxes(OBBNodes);
+			return OBBNodes;
+		}
+
+		void vtkSelectionTools::MergeOverlappingBoxes(vector<vtkOBBNode *> &OBBNodes)
+		{
+			vector<vtkSmartPointer<vtkPolyData>> OBBs;
+			// first create a polydata representation for the boxes
+			for (int i = 0; i < OBBNodes.size(); i++) // for each OBB
+			{
+				vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
+				OBB->Allocate();
+				vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
+				pts->Initialize();
+				OBB->SetPoints(pts);
+				vtkSelectionTools::GeneratePolygonOBBRepresentation(OBBNodes[i]->Corner, OBBNodes[i]->Axes, OBB);
+				OBBs.push_back(OBB);
+			}
+			// merge overlapping bounding boxes					
+			vtkOBBTree *tree = vtkOBBTree::New();
+			double size[3]; // not used
+			for (int i = 0; i < OBBNodes.size(); i++) // for each OBB
+			{
+				vtkOBBNode *node1 = OBBNodes[i];
+
+				for (int k = i + 1; k < OBBNodes.size(); k++) // test against each other OBB for intersection
+				{
+					vtkOBBNode *node2 = OBBNodes[k];
+					if (!tree->DisjointOBBNodes(node1, node2, 0)) // if they are not disjoint (returns 0 if they are overlapping)
+					{
+						// insert all points of the second OBB to the first polydata 
+						OBBs[i]->GetPoints()->InsertPoints(OBBs[i]->GetPoints()->GetNumberOfPoints(),
+							OBBs[k]->GetPoints()->GetNumberOfPoints(), 0, OBBs[k]->GetPoints());
+						// recompute the OBB and erase the second one
+						vtkOBBTree::ComputeOBB(OBBs[i]->GetPoints(), node1->Corner, node1->Axes[0], node1->Axes[1], node1->Axes[2], size);
+						delete OBBNodes[k];
+						OBBNodes.erase(OBBNodes.begin() + k);
+						OBBs.erase(OBBs.begin() + k);
+						// reset the loops - a bit inefficient but should be ok
+						i = -1;
+						break;
+					}
+				}
+			}
+		}
+
+		/// <summary>
+		/// Splits the specified OBB recursively until none of the newly created OBBs have more than the specified amount of points inside of it.
+		/// </summary>
+		/// <param name="OBB">The initial OBB to split.</param>
+		/// <param name="data">The data containing the points this OBB is build upon.</param>
+		/// <param name="pointIndicesAndLimits">Indices into the data's points array of points that are inside this OBB together
+		/// with a number of maximum points from this set of points to allow inside a box. There can be multiple such sets, hence
+		/// the usage of vector, but in general, most often there will be only one entry in the vector.</param>
+		/// <param name="overlap">A percentage (0-0.5) by which the boxes should overlap after splitting. E.g. setting it to 0.25
+		/// will make the split in the middle, but then add 25% of edge length beyond the splitplane to each of the two newly created boxes,
+		/// making them share 50% of the total size of the original box (and remaining 25% of each end of the box goes to one of the new boxes).
+		/// So for 0.5, it will add half of the length to each box, effectively making each of the splitting boxes just as big as the original one.</param>
+		/// <returns>A list of new OBBs together with the list of indices of points that are inside that OBB for each of the sets defined in pointIndicesAndLimits.</returns>
+		boost::container::vector<std::pair<vtkOBBNode *, vector<vtkSmartPointer<vtkIntArray>>>> vtkSelectionTools::SplitOBBRecursivelyByPoints
+			(vtkOBBNode *OBB, vtkSmartPointer<vtkPoints> data, vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> pointIndicesAndLimits, double overlap)
+		{
+			vector<std::pair<vtkOBBNode *, vector<vtkSmartPointer<vtkIntArray>>>> ret;
+			vector<vtkSmartPointer<vtkIntArray>> limitIntArrays;
+			for (auto it = pointIndicesAndLimits.begin(); it != pointIndicesAndLimits.end(); it++)
+			{
+				if ((*it).first->GetNumberOfTuples() < (*it).second) // if there is no need to subdivide the box based on this criteria, store it
+					limitIntArrays.push_back(((*it).first));
+			}
+			if (limitIntArrays.size() == pointIndicesAndLimits.size()) // if all criteria has been satisfied, return
+			{
+				ret.push_back(std::pair<vtkOBBNode *, vector<vtkSmartPointer<vtkIntArray>>>(OBB, limitIntArrays));
+				return ret;
+			}
+			// the inverse normal for the splitting plane - for culling on the other direction
+			double normalReversed[3];
+			double secondHalfEnpoint[3];
+			// split the longest side - it is the one on index zero, create the two bounding boxes
+			vtkOBBNode *firstHalf = new vtkOBBNode();
+			vtkOBBNode *secondHalf = new vtkOBBNode();
+			for (int i = 0; i < 3; i++)
+			{
+				normalReversed[i] = -OBB->Axes[0][i];
+
+				// create bounding boxes - they are the same boxes only with different corners
+				firstHalf->Axes[0][i] = OBB->Axes[0][i] * (0.5 + overlap);
+				firstHalf->Axes[1][i] = OBB->Axes[1][i];
+				firstHalf->Axes[2][i] = OBB->Axes[2][i];
+				firstHalf->Corner[i] = OBB->Corner[i] + (OBB->Axes[0][i] * (0.5 - overlap)); // split the box in the middle of longest side - overlap
+
+				// the second one only needs to halve the first axis, otherwise its the remnants of the original box
+				secondHalf->Axes[0][i] = firstHalf->Axes[0][i];
+				secondHalf->Axes[1][i] = firstHalf->Axes[1][i];
+				secondHalf->Axes[2][i] = firstHalf->Axes[2][i];
+				secondHalf->Corner[i] = OBB->Corner[i];
+
+				secondHalfEnpoint[i] = secondHalf->Corner[i] + secondHalf->Axes[0][i]; // this is a point in the second half's splitting plane
+			}
+			// reorder axes lengths so that 0 is longest, 2 is shortest for both boxes
+			for (int i = 1; i < 3; i++)
+			{
+				if (vtkMath::Dot(firstHalf->Axes[i - 1], firstHalf->Axes[i - 1]) < vtkMath::Dot(firstHalf->Axes[i], firstHalf->Axes[i]))
+				{
+					for (int j = 0; j < 3; j++)
+					{
+						double temp = firstHalf->Axes[i - 1][j];
+						firstHalf->Axes[i - 1][j] = firstHalf->Axes[i][j];
+						firstHalf->Axes[i][j] = temp;
+					}
+				}
+				if (vtkMath::Dot(secondHalf->Axes[i - 1], secondHalf->Axes[i - 1]) < vtkMath::Dot(secondHalf->Axes[i], secondHalf->Axes[i]))
+				{
+					for (int j = 0; j < 3; j++)
+					{
+						double temp = secondHalf->Axes[i - 1][j];
+						secondHalf->Axes[i - 1][j] = secondHalf->Axes[i][j];
+						secondHalf->Axes[i][j] = temp;
+					}
+				}
+			}
+			vector<std::pair<vtkSmartPointer<vtkIntArray>, int >> firstHalfPointsIndc;
+			vector<std::pair<vtkSmartPointer<vtkIntArray>, int >> secondHalfPointsIndc;
+			// for each limit array and both halves, do the culling
+			for (auto it = pointIndicesAndLimits.begin(); it != pointIndicesAndLimits.end(); it++)
+			{
+				// the first half is the one with the new corner - cull everything that is behind this new corner
+				firstHalfPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
+					(CullPointsByClipPlane(normalReversed, firstHalf->Corner, data, (*it).first), (*it).second));
+				// the second half is the one with original corner - cull everything after the endpoint along the main axis
+				secondHalfPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
+					(CullPointsByClipPlane(OBB->Axes[0], secondHalfEnpoint, data, (*it).first), (*it).second));
+			}
+
+			// recursively subdivide both halves and add the results to the return vector
+			auto firstHalfResult = SplitOBBRecursivelyByPoints(firstHalf, data, firstHalfPointsIndc, overlap);
+			ret.insert(ret.end(), firstHalfResult.begin(), firstHalfResult.end()); 
+			auto secondHalfResult = SplitOBBRecursivelyByPoints(secondHalf, data, secondHalfPointsIndc, overlap);
+			ret.insert(ret.end(), secondHalfResult.begin(), secondHalfResult.end());
+			delete OBB; // delete the original box - it is now replaced by two new ones
+			return ret;
+		}
+
 
 		/// <summary>
 		/// Creates a color look-up table for only two colors - useful for color-coding boolean scalar data.
@@ -310,59 +475,58 @@ namespace piper {
 			return lut;
 		}
 
-		/// <summary>
-		/// Fills the SELECTED_PRIMITIVES point data array according to the indices array.
-		/// All points with IDs listed in the indices array will be marked as selected.
-		/// If the SELECTED_PRIMITIVES point data array is not created, this method creates it.
-		/// </summary>
-		/// <param name="data">The dataset which has the points to be selected.</param>
-		/// <param name="indices">The indices of the selected points that should be marked.</param>
-		void vtkSelectionTools::markPointsAsSelected(vtkPointSet *data, vtkIntArray *indices)
+		vtkSmartPointer<vtkSignedCharArray> vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet *data, bool reset)
 		{
-			vtkSmartPointer<vtkSignedCharArray> selected_primitives = vtkSignedCharArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
-			if (selected_primitives == NULL || selected_primitives->GetNumberOfTuples() != data->GetNumberOfPoints()) // if it does not exist or is not correctly sized
+			if (!data) return NULL;
+			vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSignedCharArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
+			if (!sel_prim || sel_prim->GetNumberOfTuples() != data->GetNumberOfCells()) // if it does not have anything selected, initialize the selection array
 			{
-				selected_primitives = vtkSmartPointer<vtkSignedCharArray>::New(); // create it
-				selected_primitives->SetNumberOfValues(data->GetNumberOfPoints()); // initialize it as nothing selected
-				for (int i = 0; i < data->GetNumberOfPoints(); i++)
-					selected_primitives->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
-				selected_primitives->SetName(SELECTED_PRIMITIVES); // name it
-				data->GetPointData()->AddArray(selected_primitives); // add it to the data
+				sel_prim = vtkSmartPointer<vtkSignedCharArray>::New();
+				sel_prim->SetNumberOfValues(data->GetNumberOfCells());
+				sel_prim->SetName(SELECTED_PRIMITIVES);
+				for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+					sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+				data->GetCellData()->AddArray(sel_prim);
 			}
-			for (int i = 0; i < indices->GetNumberOfTuples(); i++)
+			else if (reset)
 			{
-				int index = indices->GetValue(i);
-				if (index >= 0 && index < data->GetNumberOfPoints()) // only select it if it actually is actually an index of a point...maybe unnecessary to check for this?
-					selected_primitives->SetValue(index, IS_PRIMITIVE_SELECTED);
+				for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+					sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 			}
+			return sel_prim;
 		}
 
 		/// <summary>
-		/// Fills the SELECTED_PRIMITIVES cell data array according to the indices array.
-		/// All cells with IDs listed in the indices array will be marked as selected.
-		/// If the SELECTED_PRIMITIVES cell data array is not created, this method creates it.
+		/// For a specified dataset, obtains the selection array (SELECTED_PRIMITIVES) of points.
+		/// If the dataset does not have such array, it will be created, initialized (all points not selected),
+		/// assigned to the data set and the pointer will be returned.
 		/// </summary>
-		/// <param name="data">The dataset which has the cells to be selected.</param>
-		/// <param name="indices">The indices of the selected cells that should be marked.</param>
-		void vtkSelectionTools::markCellsAsSelected(vtkPointSet *data, vtkIntArray *indices)
+		/// <param name="data">The dataset for which to get the array.</param>
+		/// <param name="reset">If true, the array will be reset for all primitives to be not selected. 
+		/// Note that if the array does not exist, it will always be reset on initialization to not-selected for all primitives.</param>
+		/// <returns>A pointer to the array. Unless the data is NULL, this array will always be
+		/// initialized and have the proper size and name and will be linked to the dataset.</returns>
+		vtkSmartPointer<vtkSignedCharArray> vtkSelectionTools::ObtainSelectionArrayPoints(vtkPointSet *data, bool reset)
 		{
-			vtkSmartPointer<vtkSignedCharArray> selected_primitives = vtkSignedCharArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
-			if (selected_primitives == NULL || selected_primitives->GetNumberOfTuples() != data->GetNumberOfCells()) // if it does not exist or is not correctly sized
+			if (!data) return NULL;
+			vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSignedCharArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+			if (!sel_prim || sel_prim->GetNumberOfTuples() != data->GetNumberOfPoints()) // if it does not have anything selected, or is wrong size initialize the selection array
 			{
-				selected_primitives = vtkSmartPointer<vtkSignedCharArray>::New(); // create it
-				selected_primitives->SetNumberOfValues(data->GetNumberOfCells()); // initialize it as nothing selected
-				for (int i = 0; i < data->GetNumberOfCells(); i++)
-					selected_primitives->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
-				selected_primitives->SetName(SELECTED_PRIMITIVES); // name it
-				data->GetCellData()->AddArray(selected_primitives); // add it to the data
+				sel_prim = vtkSmartPointer<vtkSignedCharArray>::New();
+				sel_prim->SetNumberOfValues(data->GetNumberOfPoints());
+				sel_prim->SetName(SELECTED_PRIMITIVES);
+				for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+					sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+				data->GetPointData()->AddArray(sel_prim);
 			}
-			for (int i = 0; i < indices->GetNumberOfTuples(); i++)
+			else if (reset)
 			{
-				int index = indices->GetValue(i);
-				if (index >= 0 && index < data->GetNumberOfCells()) // only select it if it actually is actually an index of a cell...maybe unnecessary to check for this?
-					selected_primitives->SetValue(index, IS_PRIMITIVE_SELECTED);
+				for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+					sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 			}
+			return sel_prim;
 		}
+
 
 		/// <summary>
 		/// Culls all points that are "above" a given plane (i.e. normal points "inside" the culled points).
@@ -374,7 +538,7 @@ namespace piper {
 		/// - you can set clipMask = to the result of the previous cullPointsByClipPlane call. If you are clipping by only one plane,
 		/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
 		/// <returns>Vector of point IDs that are NOT culled.</returns>
-		vtkSmartPointer<vtkIntArray> vtkSelectionTools::cullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkSmartPointer<vtkIntArray> clipMask)
+		vtkSmartPointer<vtkIntArray> vtkSelectionTools::CullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkSmartPointer<vtkIntArray> clipMask)
 		{
 			vtkSmartPointer<vtkIntArray> selected = vtkSmartPointer<vtkIntArray>::New();
 			selected->Initialize();
@@ -407,7 +571,7 @@ namespace piper {
 		/// - you can set clipMask = to the result of the previous cullCellsByClipPlane call. If you are clipping by only one plane,
 		/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
 		/// <returns>Vector of cell IDs that are NOT culled.</returns>
-		vtkSmartPointer<vtkIntArray> vtkSelectionTools::cullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkSmartPointer<vtkIntArray> clipMask)
+		vtkSmartPointer<vtkIntArray> vtkSelectionTools::CullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkSmartPointer<vtkIntArray> clipMask)
 		{
 			vtkSmartPointer<vtkIntArray> selected = vtkSmartPointer<vtkIntArray>::New();
 			selected->Initialize();
@@ -437,6 +601,42 @@ namespace piper {
 			return selected;
 		}
 
+		/// <summary>
+		/// Fills the SELECTED_PRIMITIVES point data array according to the indices array.
+		/// All points with IDs listed in the indices array will be marked as selected.
+		/// If the SELECTED_PRIMITIVES point data array is not created, this method creates it.
+		/// </summary>
+		/// <param name="data">The dataset which has the points to be selected.</param>
+		/// <param name="indices">The indices of the selected points that should be marked.</param>
+		void vtkSelectionTools::markPointsAsSelected(vtkPointSet *data, vtkIntArray *indices)
+		{
+			vtkSmartPointer<vtkSignedCharArray> selected_primitives = ObtainSelectionArrayPoints(data, false);
+			for (int i = 0; i < indices->GetNumberOfTuples(); i++)
+			{
+				int index = indices->GetValue(i);
+				if (index >= 0 && index < data->GetNumberOfPoints()) // only select it if it actually is actually an index of a point...maybe unnecessary to check for this?
+					selected_primitives->SetValue(index, IS_PRIMITIVE_SELECTED);
+			}
+		}
+
+		/// <summary>
+		/// Fills the SELECTED_PRIMITIVES cell data array according to the indices array.
+		/// All cells with IDs listed in the indices array will be marked as selected.
+		/// If the SELECTED_PRIMITIVES cell data array is not created, this method creates it.
+		/// </summary>
+		/// <param name="data">The dataset which has the cells to be selected.</param>
+		/// <param name="indices">The indices of the selected cells that should be marked.</param>
+		void vtkSelectionTools::markCellsAsSelected(vtkPointSet *data, vtkIntArray *indices)
+		{
+			vtkSmartPointer<vtkSignedCharArray> selected_primitives = ObtainSelectionArrayCells(data, false);
+			for (int i = 0; i < indices->GetNumberOfTuples(); i++)
+			{
+				int index = indices->GetValue(i);
+				if (index >= 0 && index < data->GetNumberOfCells()) // only select it if it actually is actually an index of a cell...maybe unnecessary to check for this?
+					selected_primitives->SetValue(index, IS_PRIMITIVE_SELECTED);
+			}
+		}
+		
 		/// <summary>
 		/// Check each edge of a given cell for intersection with a given OBB.
 		/// </summary>

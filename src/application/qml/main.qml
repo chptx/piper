@@ -66,11 +66,11 @@ ApplicationWindow {
          id: myBodyDimTargetGen
      }
 
-     ModelValidationDialog {
-         id: myModelValidationDialog
+     ModelHistoryNameDialog {
+         id: renameModelHistoryDialog
          title: qsTr("Rename the current model")
          text: context.currentModel
-         onYes: context.renameCurrentModel(text)
+         onAccepted: context.renameCurrentModel(text)
      }
 
 
@@ -352,7 +352,7 @@ ApplicationWindow {
         id: renameCurrentModelAction
         text: "Rename current model"
         onTriggered: {
-            myModelValidationDialog.open()
+            renameModelHistoryDialog.open()
         }
     }
 
@@ -538,7 +538,7 @@ ApplicationWindow {
 
         Menu {
             id: menuHistory
-            enabled: !context.isBusy
+            enabled: !context.isBusy && context.hasModel
             title: qsTr("Model History")
             Menu {
                 id: menuHistoryAction

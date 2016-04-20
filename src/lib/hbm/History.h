@@ -19,6 +19,9 @@
 namespace piper {
     namespace hbm {
 
+        /**
+         * \todo add a textual description of an item in the history
+         */
         template<class T>
         class History {
         public:
@@ -97,7 +100,7 @@ namespace piper {
             /// \brief from a proposed name,generate a history name with duplication in history
             /// 
             /// \param trame: The trame to construct available  history string identifier
-            std::string makeAvailableHistroyName(std::string const& trame);
+            std::string makeAvailableHistoryName(std::string const& trame);
 
         private:
             std::unordered_map<std::string, T*> m_maphistory;
@@ -110,6 +113,5 @@ namespace piper {
 
     }
 }
-#include "History.inl"
 
 #endif // PIPER_HISTORY_H

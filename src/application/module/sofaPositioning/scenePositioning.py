@@ -34,7 +34,7 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene.param.contactCompliance = 1e-3
 
-    if (sceneCommon.currentModule == "physPosiDeform"):
+    if True: # (sceneCommon.currentModule == "physPosiDeform"):
         sceneCommon.scene.param.loadShapeFunction = True
     else:
         sceneCommon.scene.param.loadShapeFunction = False
@@ -81,7 +81,7 @@ def createSceneAndController(rootNode):
 #    if not sceneCommon.scene.nodes["dofAffine"] is None:
 #        sceneCommon.scene.nodes["dofAffine"].createObject('UniformVelocityDampingForceField', template="Affine", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(1))
 
-    if sceneCommon.currentModule == "physPosiDeform":
+    if True: #sceneCommon.currentModule == "physPosiDeform":
         skinLabels = sceneCommon.scene.entitiesProp.getSolidLabelsByTag(sceneCommon.model, "skin")
         # all model nodes, to be exported
         sceneCommon.allNodes = sceneCommon.scene.nodes["dof"].createChild("allNodes")

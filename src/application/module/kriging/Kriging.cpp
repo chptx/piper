@@ -480,24 +480,17 @@ void  Kriging::loadCtrlPtNugget(QUrl filename){
       
     }
 
-void Kriging::setResultinHistory(QString const& name) {
-    setResultinHistory(name.toStdString());
-    std::string curmodel = Context::instance().project().model().fem().getcurrentModelId();
-    pInfo() << DONE << "Model after Kriging deformation is saved in histoy as " + curmodel + ".";
-    emit modelChanged();
-}
-
-void Kriging::setResultinHistory(std::string const& name) {
+void Kriging::setResultinHistory(QString const& historyName) {
     FEModel& femodel = Context::instance().project().model().fem(); //shortcut
-    std::string historyname = femodel.getAvailableNameHistory(name);
     // to date, kriging breaks history as it add odes as metadata inside kriging module instead inside the upcoming metadata module
-    femodel.addNewHistory(historyname);
-    // copy new nodes coordinates in the cuurent model in history
+    Context::instance().addNewHistory(historyName);
+    // copy new nodes coordinates in the current model in history
     for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it) {
         femodel.getNode((*it)->getId()).set((*it)->get());
     }
-
-
+    std::string curmodel = Context::instance().project().model().fem().getcurrentModelId();
+    pInfo() << DONE << "Model after Kriging deformation is saved in histoy as " << curmodel;
+    emit modelChanged();
 }
 }
 
