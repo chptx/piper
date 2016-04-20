@@ -8,32 +8,42 @@
 #include "vtkSmartPointer.h"
 #include "vtkPolyData.h"
 #include "vtkFloatArray.h"
-#include "vtkPoints.h"
-#include "vtkCellType.h"
-#include "vtkIdTypeArray.h"
 #include "vtkIntArray.h"
 #include "vtkPointData.h"
-#include "vtkPoints.h"
 
+//For VTK path
+#include "vtkNew.h"
+#include "vtkPath.h"
+#include "vtkPoints.h"
 
 #include "hbm/HumanBodyModel.h"
 #include "hbm/Metadata.h"
 
 
+#include "SpaceTransform.h"
+
+
 using namespace std;
 using namespace piper::hbm;
+using Eigen::MatrixXd;
+
 namespace piper {
     namespace contours {
 class VtkSkeleton {
     public:
         VtkSkeleton();
 	    //Set VTK Unstructured Grid of points
-	    void SetDataForSkeleton(const vector<Node>& node_list);
+	    void ComputeJointSkeleton();
 	    void ComputeSkeleton();
 
 
         private:
+	        MatrixXd spline_matrix;
+	        MatrixXd bezier_ctrl_pts;
+	        vtkNew<vtkPath> SkeletonJoint;
+	        SpaceTransform transformObj;
 
+	        void ComputeBezierCurve();
 
     };
 }
