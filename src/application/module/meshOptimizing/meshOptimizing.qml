@@ -24,153 +24,160 @@ Item {
     SplitView {
         anchors.fill: parent
 		orientation: Qt.Horizontal
-		 Rectangle{
-			id: visDisplay
-			Layout.minimumWidth : 400
-			Layout.fillHeight : true
-			Layout.fillWidth : true
-			color : "black"
-			Component.onCompleted : {
-				visible = false;
-			}
-			VtkRenderWindow{
-				id: optimizationRenderWindow
-				objectName : "meshOptimizingRenderWindow"
-				anchors.fill : parent
-				Component.onCompleted : {
-					optimizationDisplay.frameBuffer = Qt.binding(function(){ return optimizationRenderWindow })
-					optimizationDisplay.initialize()		
-				}
-			}
 
-		}
-        Rectangle {
+        Rectangle{
+            id: parentRectangle
             Layout.minimumWidth: 400
             Layout.fillHeight: true
             Layout.fillWidth: true
-			anchors.fill: parent
-			id:rect
-            TableView {
-                id: tablevtk
-                Layout.minimumWidth: rect.width
-                Layout.fillHeight: true
-                Layout.fillWidth: true
+
+		     Rectangle{
+			    id: visDisplay
                 anchors.fill: parent
-                selectionMode:SelectionMode.NoSelection
-                model: myMeshoptimizing.getModel()
-                visible: true
-                //itemDelegate: editableDelegate
-                TableViewColumn {
-                    id: partid
-                    role: "Part Id"
-                    title: "Part Id"
-                    movable: false
-                    resizable: true
-                } // TableViewColumn
-                TableViewColumn {
-                    id: partname
-                    role: "Part Name"
-                    title: "Part Name"
-                    movable: false
-                    resizable: true
-                } // TableViewColumn
-                TableViewColumn {
-                    id: numbefore
-                    role: "Nb Elements before Optimization"
-                    title: "Nb Elements before"
-                    movable: false
-                    resizable: false
-                } // TableViewColumn
-                TableViewColumn {
-                    id: numafter
-                    role: "Nb Elements after Optimization"
-                    title: "Nb Elements after"
-                    movable: false
-                    resizable: false
-                    visible: false
-                } // TableViewColumn
-            } // TableView VTK
-            TableView {
-                id: tablemesquite
-                Layout.minimumWidth: rect.width
+			    Layout.minimumWidth : 400
+			    color : "black"
+			    Component.onCompleted : {
+				    visible = false;
+			    }
+			    VtkRenderWindow{
+				    id: optimizationRenderWindow
+				    objectName : "meshOptimizingRenderWindow"
+				    anchors.fill : parent
+				    Component.onCompleted : {
+					    optimizationDisplay.frameBuffer = Qt.binding(function(){ return optimizationRenderWindow })
+					    optimizationDisplay.initialize()		
+				    }
+			    }
+
+		    }
+            Rectangle {
+                Layout.minimumWidth: 400
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                anchors.fill: rect
-                selectionMode:SelectionMode.NoSelection
-                model: myMeshoptimizing.getModel()
-                visible: false
-                //itemDelegate: editableDelegate
-                TableViewColumn {
-                    id: partidmes
-                    role: "Part Id"
-                    title: "Part Id"
-                    movable: false
-                    resizable: true
-                } // TableViewColumn
-                TableViewColumn {
-                    id: partnamemes
-                    role: "Part Name"
-                    title: "Part Name"
-                    movable: false
-                    resizable: true
-                } // TableViewColumn
-                TableViewColumn {
-                    id: invbefore
-                    role: "Nb Elements Inverted before Optimization"
-                    title: "Nb Elements Inverted before"
-                    movable: false
-                    resizable: false
-                } // TableViewColumn
-                TableViewColumn {
-                    id: meanrationbefore
-                    role: "MeanRatio before Optimization"
-                    title: "MeanRatio before"
-                    movable: false
-                    resizable: false
-                } // TableViewColumn
-                TableViewColumn {
-                    id: invafter
-                    role: "Nb Elements Inverted after Optimization"
-                    title: "Nb Elements Inverted after"
-                    movable: false
-                    resizable: false
+			    anchors.fill: parent
+			    id:rect
+                TableView {
+                    id: tablevtk
+                    Layout.minimumWidth: rect.width
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                    anchors.fill: parent
+                    selectionMode:SelectionMode.NoSelection
+                    model: myMeshoptimizing.getModel()
+                    visible: true
+                    //itemDelegate: editableDelegate
+                    TableViewColumn {
+                        id: partid
+                        role: "Part Id"
+                        title: "Part Id"
+                        movable: false
+                        resizable: true
+                    } // TableViewColumn
+                    TableViewColumn {
+                        id: partname
+                        role: "Part Name"
+                        title: "Part Name"
+                        movable: false
+                        resizable: true
+                    } // TableViewColumn
+                    TableViewColumn {
+                        id: numbefore
+                        role: "Nb Elements before Optimization"
+                        title: "Nb Elements before"
+                        movable: false
+                        resizable: false
+                    } // TableViewColumn
+                    TableViewColumn {
+                        id: numafter
+                        role: "Nb Elements after Optimization"
+                        title: "Nb Elements after"
+                        movable: false
+                        resizable: false
+                        visible: false
+                    } // TableViewColumn
+                } // TableView VTK
+                TableView {
+                    id: tablemesquite
+                    Layout.minimumWidth: rect.width
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                    anchors.fill: rect
+                    selectionMode:SelectionMode.NoSelection
+                    model: myMeshoptimizing.getModel()
                     visible: false
-                } // TableViewColumn
-                TableViewColumn {
-                    id: meanrationafter
-                    role: "MeanRatio after Optimization"
-                    title: "MeanRatio after"
-                    movable: false
-                    resizable: false
-                    visible: false
-                } // TableViewColumn
-            } // TableView Mesquite
-			TableView {
-				id: tablesurfsmooth
-				Layout.minimumWidth : rect.width
-				Layout.fillHeight : true
-				Layout.fillWidth : true
-				anchors.fill : rect
-				selectionMode : SelectionMode.NoSelection
-				model : myMeshoptimizing.getModel()
-				visible : false
-				  //itemDelegate: editableDelegate
-				 TableViewColumn{
-					id: partidsurfsmooth
-					role: "Part Id"
-					title: "Part Id"
-					movable: false
-					resizable: true
-				} // TableViewColumn
-				TableViewColumn{
-					id: partnamesurfsmooth
-					role : "Part Name"
-					title : "Part Name"
-					movable : false
-					resizable : true
-				} // TableViewColumn
-			} // TableView surfsmooth
-        }//Rectangle
+                    //itemDelegate: editableDelegate
+                    TableViewColumn {
+                        id: partidmes
+                        role: "Part Id"
+                        title: "Part Id"
+                        movable: false
+                        resizable: true
+                    } // TableViewColumn
+                    TableViewColumn {
+                        id: partnamemes
+                        role: "Part Name"
+                        title: "Part Name"
+                        movable: false
+                        resizable: true
+                    } // TableViewColumn
+                    TableViewColumn {
+                        id: invbefore
+                        role: "Nb Elements Inverted before Optimization"
+                        title: "Nb Elements Inverted before"
+                        movable: false
+                        resizable: false
+                    } // TableViewColumn
+                    TableViewColumn {
+                        id: meanrationbefore
+                        role: "MeanRatio before Optimization"
+                        title: "MeanRatio before"
+                        movable: false
+                        resizable: false
+                    } // TableViewColumn
+                    TableViewColumn {
+                        id: invafter
+                        role: "Nb Elements Inverted after Optimization"
+                        title: "Nb Elements Inverted after"
+                        movable: false
+                        resizable: false
+                        visible: false
+                    } // TableViewColumn
+                    TableViewColumn {
+                        id: meanrationafter
+                        role: "MeanRatio after Optimization"
+                        title: "MeanRatio after"
+                        movable: false
+                        resizable: false
+                        visible: false
+                    } // TableViewColumn
+                } // TableView Mesquite
+			    TableView {
+				    id: tablesurfsmooth
+				    Layout.minimumWidth : rect.width
+				    Layout.fillHeight : true
+				    Layout.fillWidth : true
+				    anchors.fill : rect
+				    selectionMode : SelectionMode.NoSelection
+				    model : myMeshoptimizing.getModel()
+				    visible : false
+				      //itemDelegate: editableDelegate
+				     TableViewColumn{
+					    id: partidsurfsmooth
+					    role: "Part Id"
+					    title: "Part Id"
+					    movable: false
+					    resizable: true
+				    } // TableViewColumn
+				    TableViewColumn{
+					    id: partnamesurfsmooth
+					    role : "Part Name"
+					    title : "Part Name"
+					    movable : false
+					    resizable : true
+				    } // TableViewColumn
+			    } // TableView surfsmooth
+            }//Rectangle
+        }//ParentRectangle
 
 		Rectangle {
             id: optimGUI
