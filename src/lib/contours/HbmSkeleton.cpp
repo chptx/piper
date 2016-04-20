@@ -78,18 +78,38 @@ namespace piper {
 			}
 		}
 
-		void HbmSkeleton::printtreeparse(){
+		void HbmSkeleton::printtreeparse(hbm::FEModel& c_fem, hbm::Metadata& c_meta){
 			Joint* temp = head;
 			cout << "list is " << endl;
 			std::queue<Joint*> local;
 			local.push(head);
 			while (local.size() != 0){
 				Joint* temp1 = local.front();
-
+				hbm::SId newnode;
 				cout << temp1->j_name << endl;
 				cout << temp1->brname << endl;
-				cout << temp1->proximal_landmark << endl;
-				cout << temp1->distal_landmark << endl;
+				cout << temp1->proximal_landmark;
+				ContoursHbmInterface conthbm;
+				newnode = conthbm.getLandmarkNodeids(c_fem,c_meta, temp1->proximal_landmark);
+				std::set<Id>::iterator it;
+				for (it = newnode.begin(); it != newnode.end(); ++it)
+				{
+					int x = *it; 
+					Node* iter = c_fem.get<Node>(*it);
+					cout << "  " << x << iter->getCoordX() << "  "  << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+
+				}
+				cout << temp1->distal_landmark;
+
+				std::set<Id>::iterator it2;
+				newnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->distal_landmark);
+				for (it = newnode.begin(); it != newnode.end(); ++it)
+				{
+					int x = *it;
+					Node* iter = c_fem.get<Node>(*it);
+					cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+				}
+
 				local.pop();
 				if (temp1->left != NULL)
 					local.push(temp1->left);

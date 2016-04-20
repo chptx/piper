@@ -11,6 +11,7 @@
 #	define CONTOURS_EXPORT
 #endif
 #include "hbm/HumanBodyModel.h"
+#include "contourshbminterface.h"
 #include "Joint.h"
 #include "BodyRegion.h"
 #include"Joint.h"
@@ -46,6 +47,8 @@ namespace piper {
 		* @author Aditya Chhabra @date 2016 
 		*/
 
+
+		
 		class CONTOURS_EXPORT HbmSkeleton {
 		public:
 
@@ -69,7 +72,7 @@ namespace piper {
 			void insertHbmSkelHead(std::string jname);
 			void printHeadSkele();
 			void printwhole(Joint* jnt);
-			void printtreeparse();
+			void printtreeparse(hbm::FEModel& c_fem12, hbm::Metadata& c_meta12);
 			void finalprint();
 		};
 

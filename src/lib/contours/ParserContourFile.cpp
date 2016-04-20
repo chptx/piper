@@ -454,7 +454,7 @@ namespace piper {
 		}
 
 
-		void ParserContourFile::parseHbmSkeleton(){
+		void ParserContourFile::parseHbmSkeleton(FEModel& c_fem,hbm::Metadata& c_meta){
 			skele.head = NULL;
 			tinyxml2::XMLDocument model;
 			model.LoadFile("jointbackup.xml");
@@ -486,7 +486,7 @@ namespace piper {
 
 //			skele.finalprint();
 			std::cout << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n";
-			skele.printtreeparse();
+			skele.printtreeparse(c_fem,c_meta);
 //			skele.printwhole(skele.head);
 //			cout << "second is " << skele.head->left->j_name << endl;
 			

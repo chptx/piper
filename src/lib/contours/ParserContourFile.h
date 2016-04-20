@@ -66,7 +66,7 @@ namespace piper {
 
 			void abc();
 
-			void parseHbmSkeleton();
+			void parseHbmSkeleton(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
 		};
 	}
 }

@@ -188,9 +188,10 @@ protected:  // either public or protected cannot be private
 	ContoursDeformation cont_deform;
 	ContoursHbmInterface c_test_hbm_interface;
 	ParserContourFile cont_parse;
-
+	
+	
 	virtual void SetUp() {
-		cont_parse.parseHbmSkeleton();
+//		cont_parse.parseHbmSkeleton(&fem,&meta);
 		//			size_RightFoot = 5;
 		
 	}

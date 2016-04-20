@@ -3305,7 +3305,10 @@ void ModelDisplayGLWidget::repositioning(){
 //@		}
 //		parser.ReadHbmSkeletonHierarchy();
 //		std::cout << std::endl << "hey" << std::endl;
-		parser.parseHbmSkeleton();
+		FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
+
+		Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
+		parser.parseHbmSkeleton(fem1, m_meta);
 //		parser.ReadHbmSkeletonHierarchy();
 //		parser.parseTree();
 //		std::cout << "hey";
