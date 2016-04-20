@@ -605,7 +605,6 @@ ApplicationWindow {
                 
     }
 
-
     RowLayout {
         anchors.fill: parent
         ColumnLayout {
@@ -618,7 +617,6 @@ ApplicationWindow {
             anchors.topMargin: 30
             enabled: !context.isBusy
 
-                
             Flickable {
                 id: flickZone
                 anchors.fill: parent
@@ -815,7 +813,6 @@ ApplicationWindow {
                     onHeightChanged.connect(logMessage.scroll_to_bottom);
                 }
 
-
                 ColumnLayout {
                     anchors.top: parent.top
                     anchors.topMargin: itemTopMargin
@@ -823,7 +820,6 @@ ApplicationWindow {
                     anchors.rightMargin: itemRightMargin
                     width: 100
                     ComboBox {
-                        z:101
                         Layout.fillWidth: true
                         model: ListModel {
                             ListElement {text: "Default" }
@@ -835,7 +831,6 @@ ApplicationWindow {
                     }
                     Button {
                         Layout.fillWidth: true
-                        z:101
                         text: "clear"
                         onClicked: {
                             context.clearLog();
@@ -864,9 +859,8 @@ ApplicationWindow {
                         }
                     }
                 }
-
              }//TextArea
-        }//SplitVieuw
+        }//SplitView
     }
 
     BusyIndicator {
