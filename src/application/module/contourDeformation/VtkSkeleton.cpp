@@ -80,6 +80,12 @@ namespace piper {
  
 	void VtkSkeleton::ComputeSkeleton()
 	{
+        //Init the Bezier Curve
+        ComputeBezierCurve();
+
+        //Get the joint skeleton
+        ComputeJointSkeleton();
+
 
 	}
 

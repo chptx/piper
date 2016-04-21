@@ -20,6 +20,8 @@ namespace piper {
 		void ContourDeformation::displayModel(){
 			display.loadContextData();
 			display.Refresh();
+            rw = display.GetRenderWindow();
+			renderer = rw->GetRenderers()->GetFirstRenderer();
 		}
 #pragma endregion
 
@@ -844,6 +846,16 @@ namespace piper {
 
 			MODIFIED_STATE = true;
 		}
+
+
+///Parse and Display vtk based skeleton
+        void ContourDeformation::DisplaySkeleton()
+        {
+            VtkSkeleton skeleton(renderer);
+            skeleton.ComputeSkeleton();
+
+        }
+
 	}
 }
 

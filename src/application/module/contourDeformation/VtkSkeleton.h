@@ -42,17 +42,17 @@ class VtkSkeleton {
         VtkSkeleton( vtkSmartPointer<vtkRenderer> renderer);
         ~VtkSkeleton();
 	    //Set VTK Unstructured Grid of points
-	    void ComputeJointSkeleton();
 	    void ComputeSkeleton();
-        std::vector<double> ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u);
 
         private:
 	        MatrixXd spline_matrix;
 	        MatrixXd bezier_ctrl_pts;
 	        SpaceTransform transformObj;
 
+	        void ComputeJointSkeleton();
 	        void ComputeBezierCurve();
-        
+            std::vector<double> ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u);
+
 			vtkSmartPointer<vtkRenderer> skeleton_renderer;
 
     };

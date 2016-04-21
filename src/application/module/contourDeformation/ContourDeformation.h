@@ -6,7 +6,10 @@
 #include "contours/main_repositioning.h"
 #include "contours/ContoursHbmInterface.h"
 #include "contours/ParserContourFile.h"
-
+#include <vtkRenderWindow.h>
+#include <vtkRenderer.h>
+#include <vtkRendererCollection.h>
+#include "VtkSkeleton.h"
 namespace piper {
 	namespace contourdeformation {
 
@@ -20,6 +23,8 @@ namespace piper {
 				~ContourDeformation();
 				Q_INVOKABLE void displayModel();
 				Q_INVOKABLE VtkDisplay *getDisplay();
+
+                void DisplaySkeleton();
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
@@ -49,6 +54,8 @@ namespace piper {
 
 			private:
 				VtkDisplay display;
+                vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
+                vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
 			protected:
 				void openContour(std::string const& modelFile);
