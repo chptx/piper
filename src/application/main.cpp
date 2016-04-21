@@ -148,6 +148,7 @@ int main(int argc, char *argv[])
     sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()+"/../lib"); // SofaPiper plugin compiled with piper
 #endif
     sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
+    sofa::helper::system::DataRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/share/sofa");
 
     if (argumentParser.isSet(batchOption)) {
         /*

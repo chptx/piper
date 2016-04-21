@@ -71,6 +71,9 @@ def createSceneAndController(rootNode):
 
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename=__file__, classname="DisplayQmlInteractor")
     rootNode.createObject('PythonScriptController', name="targetInteractor", filename=__file__, classname="TargetQmlInteractor")
+
+    rootNode.createObject("OrderIndependentTransparencyManager")
+
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
 #    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1, neglecting_compliance_forces_in_geometric_stiffness=False)
