@@ -6,6 +6,7 @@ namespace piper {
 	namespace contours {
 
 		Joint::Joint() {
+			
 		}
 
 		Joint::~Joint()

@@ -88,7 +88,17 @@ namespace piper {
 				hbm::SId newnode;
 				cout << temp1->j_name << endl;
 				cout << temp1->brname << endl;
+				if (temp1->sp){
+					cout << "joint sppline 1st point" << temp1->joint_spline.u0x << "  " << temp1->joint_spline.u0y << "  " << temp1->joint_spline.u0z << endl;
+					cout << "joint sppline 2nd point" << temp1->joint_spline.u1x << "  " << temp1->joint_spline.u1y << "  " << temp1->joint_spline.u1z << endl;
+					cout << "joint sppline tangent at p0" << temp1->joint_spline.t1x << "  " << temp1->joint_spline.t1y << "  " << temp1->joint_spline.t1z << endl;
+					cout << "joint sppline tangent at p1" << temp1->joint_spline.t2x << "  " << temp1->joint_spline.t2y << "  " << temp1->joint_spline.t2z << endl;
+
+				}
+
 				cout << temp1->proximal_landmark;
+
+
 				ContoursHbmInterface conthbm;
 				newnode = conthbm.getLandmarkNodeids(c_fem,c_meta, temp1->proximal_landmark);
 				std::set<Id>::iterator it;

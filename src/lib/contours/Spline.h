@@ -27,6 +27,18 @@ namespace piper {
 			Spline();
 			~Spline();
 
+			float u0x;
+			double u0y;
+			double u0z;
+			double u1x;
+			double u1y;
+			double u1z;
+			double t1x;
+			double t1y;
+			double t1z;
+			double t2x;
+			double t2y;
+			double t2z;
 		};
 
 

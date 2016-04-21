@@ -337,7 +337,48 @@ namespace piper {
 				cout << temp->distal_landmark << endl;
 				cout << temp->proximal_landmark << endl;
 				cout << temp->brname << endl;
-
+				element2 = element1->FirstChildElement("spline");
+				if (element2 != NULL){
+					temp->sp = true;
+					float iOutInt;
+					tinyxml2::XMLElement* el = element2->FirstChildElement("u0x");
+					el->QueryFloatText(&iOutInt);
+					temp->joint_spline.u0x = iOutInt;
+					el = element2->FirstChildElement("u0y");
+					el->QueryFloatText(&iOutInt);
+					temp->joint_spline.u0y = iOutInt;
+					el = element2->FirstChildElement("u0z");
+					el->QueryFloatText(&iOutInt);
+					temp->joint_spline.u0z = iOutInt;
+					el = element2->FirstChildElement("u1x");
+					el->QueryFloatText(&iOutInt);
+					temp->joint_spline.u1x = iOutInt;
+					el = element2->FirstChildElement("u1y");
+					el->QueryFloatText(&iOutInt);
+					temp->joint_spline.u1y = iOutInt;
+					el = element2->FirstChildElement("u1z");
+					el->QueryFloatText(&iOutInt);
+					temp->joint_spline.u1z = iOutInt;
+					el = element2->FirstChildElement("t0x");
+					el->QueryFloatText(&iOutInt);
+					temp->joint_spline.t1x = iOutInt;
+					el = element2->FirstChildElement("t0y");
+					el->QueryFloatText(&iOutInt);
+					temp->joint_spline.t1y = iOutInt;
+					el = element2->FirstChildElement("t0z");
+					el->QueryFloatText(&iOutInt);
+					temp->joint_spline.t1z = iOutInt;
+					el = element2->FirstChildElement("t1x");
+					el->QueryFloatText(&iOutInt);
+					temp->joint_spline.t2x = iOutInt;
+					el = element2->FirstChildElement("t1y");
+					el->QueryFloatText(&iOutInt);
+					temp->joint_spline.t2y = iOutInt;
+					el = element2->FirstChildElement("t1z");
+					el->QueryFloatText(&iOutInt);
+					temp->joint_spline.t2z = iOutInt;
+				}
+				cout << "123" << endl;
 			}
 			temp->j_name = jname;
 //			temp->brname = bname;
