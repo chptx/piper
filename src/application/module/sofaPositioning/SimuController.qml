@@ -47,6 +47,7 @@ ColumnLayout {
                                     + sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "getNbIteration")
                                     + " - max dof velocity: "
                                     + sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "getMaxCartesianVelocity")
+                                    + "m/s"
                                     );
             }
 //            onStepEnd: {
