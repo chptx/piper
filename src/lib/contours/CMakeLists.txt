@@ -30,7 +30,6 @@ set(HEADER_FILES
     HbmSkeleton.h
     BodyRegion.h
     VtkDelaunay.h
-    VtkSkeleton.h
 )
 
 SET(SOURCE_FILES
@@ -50,7 +49,6 @@ SET(SOURCE_FILES
     HbmSkeleton.cpp
     BodyRegion.cpp
     VtkDelaunay.cpp
-    VtkSkeleton.cpp
 )
 
 

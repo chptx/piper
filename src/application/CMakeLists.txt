@@ -35,6 +35,7 @@ set(HEADER_FILES
 	module/iitd/ContourDisplay.h
 	module/iitd/LandmarksTable.h
 	module/contourDeformation/ContourDeformation.h
+    module/contourDeformation/VtkSkeleton.h
 	module/metaEditor/MetaEditor.h
 	module/metaEditor/interactors.h
 	module/metaEditor/draw.h
@@ -59,6 +60,7 @@ set(SOURCE_FILES
 	module/iitd/ContourDisplay.cpp
 	module/iitd/LandmarksTable.cpp
 	module/contourDeformation/ContourDeformation.cpp
+    module/contourDeformation/VtkSkeleton.cpp
 	module/metaEditor/MetaEditor.cpp
 	module/metaEditor/interactors.cpp
 	module/metaEditor/draw.cpp
