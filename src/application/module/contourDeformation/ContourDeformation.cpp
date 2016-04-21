@@ -19,10 +19,11 @@ namespace piper {
 
 		void ContourDeformation::displayModel(){
 			display.loadContextData();
-			display.Refresh();
             rw = display.GetRenderWindow();
 			renderer = rw->GetRenderers()->GetFirstRenderer();
-		}
+            DisplaySkeleton();
+			display.Refresh();
+            		}
 #pragma endregion
 
 #pragma region UICalls
@@ -850,8 +851,9 @@ namespace piper {
 
 ///Parse and Display vtk based skeleton
         void ContourDeformation::DisplaySkeleton()
-        {
+        {std::cout<< __LINE__ << __FUNCTION__ << std::endl;
             VtkSkeleton skeleton(renderer);
+std::cout<< __LINE__ << __FUNCTION__ << std::endl;
             skeleton.ComputeSkeleton();
 
         }

@@ -25,6 +25,9 @@ namespace piper {
 				Q_INVOKABLE VtkDisplay *getDisplay();
 
                 void DisplaySkeleton();
+                vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
+                vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
+
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
@@ -54,9 +57,6 @@ namespace piper {
 
 			private:
 				VtkDisplay display;
-                vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
-                vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
-
 			protected:
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);

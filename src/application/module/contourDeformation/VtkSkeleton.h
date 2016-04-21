@@ -33,7 +33,7 @@ using namespace piper::hbm;
 using namespace piper::contours;
 using Eigen::MatrixXd;
 using Eigen::VectorXd;
-
+using Eigen::RowVectorXd;
 namespace piper {
     namespace contourdeformation {
 class VtkSkeleton {
@@ -45,7 +45,7 @@ class VtkSkeleton {
 	    void ComputeSkeleton();
 
         private:
-	        MatrixXd spline_matrix;
+	       // MatrixXd spline_matrix(4,3);
 	        MatrixXd bezier_ctrl_pts;
 	        SpaceTransform transformObj;
 

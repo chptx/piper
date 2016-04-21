@@ -5,12 +5,7 @@ namespace piper {
 
     VtkSkeleton::VtkSkeleton( vtkSmartPointer<vtkRenderer> renderer)
     {
-    	/*Init for knee joint*/
-    	//TODO: There should be Get spline fcuntions in contour lib. Or some other nice way to get the splines.
-    	spline_matrix << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
-    			, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
-				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
-				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
+ // skeleton_renderer = vtkSmartPointer<vtkRenderer>::New();
 
         skeleton_renderer = renderer; 
 
@@ -72,9 +67,9 @@ namespace piper {
 
         vtkSmartPointer<vtkActor> actor = 
             vtkSmartPointer<vtkActor>::New();
-
         actor->SetMapper(mapper);
         skeleton_renderer->AddActor(actor);
+
 }
 
  
@@ -82,7 +77,6 @@ namespace piper {
 	{
         //Init the Bezier Curve
         ComputeBezierCurve();
-
         //Get the joint skeleton
         ComputeJointSkeleton();
 
@@ -94,10 +88,16 @@ namespace piper {
 ///Compute bezier control points from hermite curve
 	void VtkSkeleton::ComputeBezierCurve()
 	{
-		MatrixXd pointx(3, 1);
-		MatrixXd pointy(3, 1);
-		MatrixXd pointz(3, 1);
-		bezier_ctrl_pts = transformObj.convertSplineToBezier(spline_matrix);
+MatrixXd spline_matrix(4,3);
+        //spline_matrix(4,3);
+    	/*Init for knee joint*/
+    	//TODO: There should be Get spline fcuntions in contour lib. Or some other nice way to get the splines.
+    	spline_matrix << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
+    			, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
+				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
+				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
+
+		bezier_ctrl_pts = transformObj.convertSplineToBezier(spline_matrix);std::cout<< __LINE__ << __FUNCTION__ << std::endl;
 	}
 
 
@@ -105,29 +105,31 @@ namespace piper {
     std::vector<double> VtkSkeleton::ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u)
     {
         double mum1,mum13,mu3;
-
-        VectorXd temp_vector;
+        VectorXd temp_vector(3);
         vector<double> p,p1,p2,p3,p4;
 
+        std::cout << bezier_ctrl_pts.row(0) << std::endl;
         temp_vector =  bezier_ctrl_pts.row(0);
+        p1.resize(temp_vector.size());
         VectorXd::Map(&p1[0], temp_vector.size()) = temp_vector;
 
         temp_vector =  bezier_ctrl_pts.row(1);
+        p2.resize(temp_vector.size());
         VectorXd::Map(&p2[0], temp_vector.size()) = temp_vector;
 
         temp_vector =  bezier_ctrl_pts.row(2);
+        p3.resize(temp_vector.size());
         VectorXd::Map(&p3[0], temp_vector.size()) = temp_vector;
 
         temp_vector =  bezier_ctrl_pts.row(3);
+        p4.resize(temp_vector.size());
         VectorXd::Map(&p4[0], temp_vector.size()) = temp_vector;
-
-
 
 
         mum1 = 1 - u;
         mum13 = mum1 * mum1 * mum1;
         mu3 = u*u*u;
-
+        p.resize(3);
         p[0] = mum13*p1[0] + 3*u*mum1*mum1*p2[0] + 3*u*u*mum1*p3[0] + mu3*p4[0];
         p[1] = mum13*p1[1] + 3*u*mum1*mum1*p2[1] + 3*u*u*mum1*p3[1] + mu3*p4[1];
         p[2] = mum13*p1[2] + 3*u*mum1*mum1*p2[2] + 3*u*u*mum1*p3[2] + mu3*p4[2];
