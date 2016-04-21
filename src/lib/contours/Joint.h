@@ -41,6 +41,7 @@ namespace piper {
 			Joint* left;
 			Joint* right;
 			Joint* middle;
+			bool sp = false;
 
 			std::string brname;
 			Eigen::MatrixXd proximalbr;
