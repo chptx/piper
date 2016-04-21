@@ -171,6 +171,11 @@ namespace piper {
 		/// </summary>
 		vtkSmartPointer<vtkRenderWindow> GetRenderWindow();
 
+		/// <summary>
+		/// Returns an actor involved in the current scene
+		/// </summary>
+		vtkSmartPointer<vtkActor> GetSceneActor(std::string name);
+
 
 	public slots:
 
