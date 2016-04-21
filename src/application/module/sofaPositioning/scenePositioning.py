@@ -31,30 +31,36 @@ def createSceneAndController(rootNode):
     rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
 
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
+    param = sceneCommon.scene.param # shortcut
 
-    sceneCommon.scene.param.jointIsComplianceByTag["default"]=True
-    sceneCommon.scene.param.jointComplianceByTag["default"]=0
-    sceneCommon.scene.param.jointIsComplianceByTag["soft"]=False
-    sceneCommon.scene.param.jointComplianceByTag["soft"]=1e-4
+    param.jointIsComplianceByTag["default"]=True
+    param.jointComplianceByTag["default"]=0
+    param.jointIsComplianceByTag["soft"]=False
+    param.jointComplianceByTag["soft"]=1e-4
+
+    param.contactCompliance = 1e-2 # s^2/kg
+    param.slidingContactRejectBoundary = True
+    param.collisionIsSymmetric=True
+
 
     if True: # (sceneCommon.currentModule == "physPosiDeform"):
-        sceneCommon.scene.param.loadShapeFunction = True
+        param.loadShapeFunction = True
     else:
-        sceneCommon.scene.param.loadShapeFunction = False
-    sceneCommon.scene.param.showRigid=False
-    sceneCommon.scene.param.showRigidScale=0.05
-    sceneCommon.scene.param.showOffset=False
-    sceneCommon.scene.param.showOffsetScale=0.04
-    sceneCommon.scene.param.showAffine=False
-    sceneCommon.scene.param.showAffineScale=0.02
-    sceneCommon.scene.param.showGP=False
-    sceneCommon.scene.param.showGPScale=0.005
-    sceneCommon.scene.param.color["skin"]=[1.,0.75,0.75,0.7]
+        param.loadShapeFunction = False
+    param.showRigid=False
+    param.showRigidScale=0.05
+    param.showOffset=False
+    param.showOffsetScale=0.04
+    param.showAffine=False
+    param.showAffineScale=0.02
+    param.showGP=False
+    param.showGPScale=0.005
+    param.color["skin"]=[1.,0.75,0.75,0.7]
 
-    sceneCommon.scene.param.GPType = "332"
+    param.GPType = "332"
 
-    sceneCommon.scene.param.collisionOffset = 0 # m
-    sceneCommon.scene.param.collisionNbClosestVertex = 5
+    param.collisionOffset = 0 # m
+    param.collisionNbClosestVertex = 5
 
     sceneCommon.scene.createScene()
 
