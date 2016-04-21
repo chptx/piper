@@ -15,46 +15,102 @@ namespace piper {
     }
 
 
-
+///Compute the joint skeleton, which is a spline
 	void VtkSkeleton::ComputeJointSkeleton()
     {
-/*
-		double p0[3] = bezier_ctrl_pts.data();
-		double p1[3] = bezier_ctrl_pts(1);
-		double p2[3] = bezier_ctrl_pts(2);
-		double p3[3] = bezier_ctrl_pts(3);
 
-		// Create a vtkPoints object and store the points in it
-		vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+        vector<double> curve_point;
 
-		//Allocate for 4 control points of the joint being represented by a bezier curve
-		SkeletonJoint->Allocate(4);
+        curve_point = ComputePointsFromBezier(bezier_ctrl_pts,0.0);
+		double p0[3] = { curve_point[0],curve_point[1],curve_point[2]};
 
-		SkeletonJoint->InsertNextPoint(p0, vtkPath::MOVE_TO);
-		SkeletonJoint->InsertNextPoint(p1, vtkPath::CUBIC_CURVE);
-		SkeletonJoint->InsertNextPoint(p2, vtkPath::CUBIC_CURVE);
-		SkeletonJoint->InsertNextPoint(p3, vtkPath::CUBIC_CURVE);
-*/
-	}
+        curve_point = ComputePointsFromBezier(bezier_ctrl_pts,0.35);
+		double p1[3] = { curve_point[0],curve_point[1],curve_point[2]};
+
+        curve_point = ComputePointsFromBezier(bezier_ctrl_pts,0.65);
+		double p2[3] = { curve_point[0],curve_point[1],curve_point[2]};
 
 
+        curve_point = ComputePointsFromBezier(bezier_ctrl_pts,1.0);
+		double p3[3] = { curve_point[0],curve_point[1],curve_point[2]};
 
+
+        // Create a vtkPoints object and store the points in it
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+        points->InsertNextPoint(p0);
+        points->InsertNextPoint(p1);
+        points->InsertNextPoint(p2);
+        points->InsertNextPoint(p3);
+
+        vtkSmartPointer<vtkParametricSpline> spline =
+            vtkSmartPointer<vtkParametricSpline>::New();
+        spline->SetPoints(points);
+
+        vtkSmartPointer<vtkParametricFunctionSource> functionSource =
+            vtkSmartPointer<vtkParametricFunctionSource>::New();
+        functionSource->SetParametricFunction(spline);
+        functionSource->Update();
+
+        // Setup actor and mapper
+        vtkSmartPointer<vtkPolyDataMapper> mapper =
+            vtkSmartPointer<vtkPolyDataMapper>::New();
+        mapper->SetInputConnection(functionSource->GetOutputPort());
+
+
+    }
+
+ 
 	void VtkSkeleton::ComputeSkeleton()
 	{
 
 	}
 
 
+
+///Compute bezier control points from hermite curve
 	void VtkSkeleton::ComputeBezierCurve()
 	{
-		Eigen::MatrixXd pointx(3, 1);
-		Eigen::MatrixXd pointy(3, 1);
-		Eigen::MatrixXd pointz(3, 1);
+		MatrixXd pointx(3, 1);
+		MatrixXd pointy(3, 1);
+		MatrixXd pointz(3, 1);
 		bezier_ctrl_pts = transformObj.convertSplineToBezier(spline_matrix);
 	}
 
 
+///Compute the point for a bezier curve from a given u value
+    std::vector<double> VtkSkeleton::ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u)
+    {
+        double mum1,mum13,mu3;
 
+        VectorXd temp_vector;
+        vector<double> p,p1,p2,p3,p4;
+
+        temp_vector =  bezier_ctrl_pts.row(0);
+        VectorXd::Map(&p1[0], temp_vector.size()) = temp_vector;
+
+        temp_vector =  bezier_ctrl_pts.row(1);
+        VectorXd::Map(&p2[0], temp_vector.size()) = temp_vector;
+
+        temp_vector =  bezier_ctrl_pts.row(2);
+        VectorXd::Map(&p3[0], temp_vector.size()) = temp_vector;
+
+        temp_vector =  bezier_ctrl_pts.row(3);
+        VectorXd::Map(&p4[0], temp_vector.size()) = temp_vector;
+
+
+
+
+        mum1 = 1 - u;
+        mum13 = mum1 * mum1 * mum1;
+        mu3 = u*u*u;
+
+        p[0] = mum13*p1[0] + 3*u*mum1*mum1*p2[0] + 3*u*u*mum1*p3[0] + mu3*p4[0];
+        p[1] = mum13*p1[1] + 3*u*mum1*mum1*p2[1] + 3*u*u*mum1*p3[1] + mu3*p4[1];
+        p[2] = mum13*p1[2] + 3*u*mum1*mum1*p2[2] + 3*u*u*mum1*p3[2] + mu3*p4[2];
+
+        return(p);
+
+    }
 
 }
 
