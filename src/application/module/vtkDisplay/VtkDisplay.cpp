@@ -781,7 +781,11 @@ namespace piper {
 		FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
 
 		//Create a mapper and actor
-		AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), Context::instance().objectName().toStdString(), DISPLAY_MODE::FULL_MESH);
+		std::string name = "full_model";
+		if (Context::instance().objectName().toStdString() != ""){
+			name = Context::instance().objectName().toStdString();
+		}
+		AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), name, DISPLAY_MODE::FULL_MESH);
 	}
 
 
@@ -882,6 +886,10 @@ namespace piper {
 
 	vtkSmartPointer<vtkRenderWindow> VtkDisplay::GetRenderWindow(){
 		return rw;
+	}
+
+	vtkSmartPointer<vtkActor> VtkDisplay::GetSceneActor(std::string name){
+		return actors[name];
 	}
 
 

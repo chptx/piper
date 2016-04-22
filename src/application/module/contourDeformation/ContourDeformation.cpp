@@ -19,10 +19,10 @@ namespace piper {
 
 		void ContourDeformation::displayModel(){
 			display.loadContextData();
-			display.Refresh();
             rw = display.GetRenderWindow();
 			renderer = rw->GetRenderers()->GetFirstRenderer();
-		}
+			display.Refresh();
+            		}
 #pragma endregion
 
 #pragma region UICalls
@@ -90,6 +90,16 @@ namespace piper {
 			refreshDisplay();
 
 			pInfo() << INFO << QStringLiteral("Personalization complete !") << endl;
+		}
+
+		void ContourDeformation::ui_skeletonDisplay(int visible){
+			if (visible == 1){
+				pInfo() << INFO << QStringLiteral("Show Skeleton") << endl;
+				DisplaySkeleton();
+			}
+			else{
+				pInfo() << INFO << QStringLiteral("Hide Skeleton") << endl;
+			}
 		}
 
 #pragma endregion
@@ -857,8 +867,9 @@ namespace piper {
 
 ///Parse and Display vtk based skeleton
         void ContourDeformation::DisplaySkeleton()
-        {
+        {std::cout<< __LINE__ << __FUNCTION__ << std::endl;
             VtkSkeleton skeleton(renderer);
+std::cout<< __LINE__ << __FUNCTION__ << std::endl;
             skeleton.ComputeSkeleton();
 
         }

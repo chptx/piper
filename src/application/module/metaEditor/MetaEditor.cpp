@@ -30,7 +30,7 @@ namespace piper {
 
 		void MetaEditor::displayModel(){
 			display.loadContextData();
-			modelDisplay(0); // Show Full Model by Default
+			modelDisplay(1); // Show Full Model by Default
 
 			rw = display.GetRenderWindow();
 			renderer = rw->GetRenderers()->GetFirstRenderer();
@@ -174,21 +174,31 @@ namespace piper {
 		}		
 #pragma endregion
 
-#pragma region UICalls
+#pragma region DisplayUICalls
 
 		/// <summary>
 		/// Switch between Entity/Full Model Display
 		/// </summary>
 		/// <param name="type">The type of model wich has to be shown. 0: FULL_MESH, 1: ENTITIES</param>
 		void MetaEditor::modelDisplay(int type){
-			if (type == 0){
-				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
-				display.Refresh();
+			switch (type){
+				case 0:
+					display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+					break;
+				case 1:
+					display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
+					break;
+				case 2:
+					display.SetDisplayMode(DISPLAY_MODE::LANDMARKS);
+					break;
+				case 3:
+					display.SetDisplayMode(DISPLAY_MODE::ALL);
+					break;
+				default:
+					display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+					break;
 			}
-			else{
-				display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
-				display.Refresh();
-			}
+			display.Refresh();
 		}
 
 		/// <summary>
@@ -295,7 +305,7 @@ namespace piper {
 		}
 
 		/// <summary>
-		/// Show/hide a specific Contour Body Region, Single Contour or Single Contour Point 
+		/// Show/hide a specific Contour Body Region
 		/// </summary>
 		void MetaEditor::contourBodyRegionDisplay(int visible, int body_region){
 			int i = 0;
@@ -312,6 +322,9 @@ namespace piper {
 			rw->Render();
 		}
 
+		/// <summary>
+		/// Show/hide a specific Contour 
+		/// </summary>
 		void MetaEditor::contourDisplay(int visible, int body_region, int contour_no){
 			int i = 0;
 			for (auto itt = contourBRSet.at(body_region).begin(); itt != contourBRSet.at(body_region).end(); ++itt)
@@ -329,6 +342,9 @@ namespace piper {
 			rw->Render();
 		}
 
+		/// <summary>
+		/// Show/hide a specific Contour Point 
+		/// </summary>
 		void MetaEditor::contourPointDisplay(int visible, int body_region, int contour_no, int point_no){
 			if (visible == 0){
 				renderer->RemoveActor(renderer->GetActors()->GetLastActor());
@@ -367,6 +383,8 @@ namespace piper {
 			}
 			rw->Render();
 		}
+
+#pragma endregion
 
 		/// <summary>
 		/// Open Contour from an external .txt/.xml file and create respective actors
@@ -695,7 +713,15 @@ namespace piper {
 			}
 		}
 
-#pragma endregion
+		void MetaEditor::setOpacity(float value){
+			// Get the fem model and intilize the VTK Unstructured grid
+			display.GetSceneActor("full_model")->GetProperty()->SetOpacity(value);
+			display.Refresh();
+		}
+
+		void MetaEditor::testr(){
+			cout << "Testr\n";
+		}
 	}
 }
 

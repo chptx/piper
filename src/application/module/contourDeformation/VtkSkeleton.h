@@ -1,5 +1,9 @@
 #ifndef PIPER_CONTOUR_VTKSKELETON_H
 #define PIPER_CONTOUR_VTKSKELETON_H
+/** @brief 	A class for visualization of HBM Skeleton.
+	*
+	* @author Sukhraj Singh @date 2016
+	*/
 
 
 #include <vector>
@@ -20,20 +24,24 @@
 #include <vtkDoubleArray.h>
 #include <vtkActor.h>
 #include <vtkRenderer.h>
+#include <vtkLineSource.h>
+#include <vtkProperty.h>
 
 #include "hbm/HumanBodyModel.h"
 #include "hbm/Metadata.h"
-
+#include "common/Context.h"
 
 #include "contours/SpaceTransform.h"
-
+#include "contours/ParserContourFile.h"
+#include "contours/Joint.h"
+#include "contours/ContoursHbmInterface.h"
 
 using namespace std;
 using namespace piper::hbm;
 using namespace piper::contours;
 using Eigen::MatrixXd;
 using Eigen::VectorXd;
-
+using Eigen::RowVectorXd;
 namespace piper {
     namespace contourdeformation {
 class VtkSkeleton {
@@ -45,16 +53,18 @@ class VtkSkeleton {
 	    void ComputeSkeleton();
 
         private:
-	        MatrixXd spline_matrix;
+	       // MatrixXd spline_matrix(4,3);
 	        MatrixXd bezier_ctrl_pts;
 	        SpaceTransform transformObj;
 
 	        void ComputeJointSkeleton();
-	        void ComputeBezierCurve();
+	        void ComputeBezierCurve(MatrixXd spline_matrix);
             std::vector<double> ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u);
 
 			vtkSmartPointer<vtkRenderer> skeleton_renderer;
-
+            void AddLinearSkeletonElement(double* p0,double* p1);
+            void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
+            contours::ParserContourFile parser;
     };
 }
  

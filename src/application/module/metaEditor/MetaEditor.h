@@ -77,6 +77,9 @@ namespace piper {
 			void contourDisplay(int visible, int bodyRegion, int contourNo);
 			void contourPointDisplay(int visible, int bodyRegion, int contourNo, int point_no);
 
+			void setOpacity(float value);
+			void testr();
+
 		private:
 			VtkDisplay display;
 

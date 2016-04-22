@@ -214,6 +214,17 @@ ScrollView {
                         }
                     }
                 }
+                CheckBox {
+                    id: showSkeleton
+                     text: qsTr("HBM Skeleton")
+                     onClicked: {
+                         if(checked == true){
+                             myContourDeformation.ui_skeletonDisplay(1);
+                         }else{
+                             myContourDeformation.ui_skeletonDisplay(0);
+                         }
+                     }
+                  }
 
         }
     }

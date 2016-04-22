@@ -1,6 +1,11 @@
 #ifndef PIPER_CONTOUR_VTKDELAUNAY_H
 #define PIPER_CONTOUR_VTKDELAUNAY_H
 
+/** @brief 	A class for using VTK Delaunay Implementation for Repositioning.
+	*
+	* @author Sukhraj Singh @date 2016
+	*/
+
 
 #include <vector>
 //Include file for VTK Delaunay

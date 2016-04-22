@@ -107,7 +107,7 @@ namespace piper {
 				cout << temp1->proximal_landmark;
 
 
-				ContoursHbmInterface conthbm;
+				//ContoursHbmInterface conthbm;
 				newnode = conthbm.getLandmarkNodeids(c_fem,c_meta, temp1->proximal_landmark);
 				std::set<Id>::iterator it;
 				for (it = newnode.begin(); it != newnode.end(); ++it)

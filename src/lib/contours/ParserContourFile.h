@@ -11,13 +11,13 @@
 #	define CONTOURS_EXPORT
 #endif
 
+#include "HbmSkeleton.h"
 #include "hbm/HumanBodyModel.h"
 #include "Joint.h"
 #define PI 3.1415926535897932384626433832795
 
 namespace piper {
 	namespace contours {
-
 		/**
 		* @brief A class which involves functions for parsing the contour input file.
 		* It is intended for reading or writing thecontour file
@@ -67,6 +67,8 @@ namespace piper {
 			void abc();
 
 			void parseHbmSkeleton(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
+
+            HbmSkeleton skele;
 		};
 	}
 }

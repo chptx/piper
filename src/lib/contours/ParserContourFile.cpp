@@ -8,11 +8,11 @@ using namespace piper::hbm;
 using namespace tinyxml2;
 #include "HbmSkeleton.h"
 #include "hbm/Contour.h"
-
+#include "ParserContourFile.h"
 namespace piper {
 	namespace contours {
 
-		HbmSkeleton skele;
+		//HbmSkeleton skele;
 		Joint* love;
 
 		ParserContourFile::ParserContourFile() {

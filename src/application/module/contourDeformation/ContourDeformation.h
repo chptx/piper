@@ -25,6 +25,9 @@ namespace piper {
 				Q_INVOKABLE VtkDisplay *getDisplay();
 
                 void DisplaySkeleton();
+                vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
+                vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
+
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
@@ -49,14 +52,13 @@ namespace piper {
 					b7, double b8, double b9, double b10, double b11, double b12, double
 					b13, double b14, double b15, double b16, double b17);
 
+				void ui_skeletonDisplay(int visible);
+
 			signals:
 				void displayChanged();
 
 			private:
 				VtkDisplay display;
-                vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
-                vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
-
 			protected:
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);
