@@ -42,7 +42,6 @@ Item {
                 color: "lightgrey"
                 Layout.fillWidth: true
                 height:250
-
                 TabView {
                     id: tabView
                     anchors.fill: parent
@@ -56,7 +55,7 @@ Item {
                         DisplayTab {
                             id: myDisplayTab
                         }
-                    }
+                    }/*
                     Tab {
                         title: "Entities"
                         Layout.fillWidth: true
@@ -84,7 +83,7 @@ Item {
                         ContourTab {
                             id: myContourTab
                         }
-                    }
+                    }*/
                 }
             }
 

@@ -52,6 +52,8 @@ namespace piper {
 					b7, double b8, double b9, double b10, double b11, double b12, double
 					b13, double b14, double b15, double b16, double b17);
 
+				void ui_skeletonDisplay(int visible);
+
 			signals:
 				void displayChanged();
 

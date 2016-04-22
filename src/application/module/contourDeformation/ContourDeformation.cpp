@@ -93,6 +93,15 @@ namespace piper {
 			pInfo() << INFO << QStringLiteral("Personalization complete !") << endl;
 		}
 
+		void ContourDeformation::ui_skeletonDisplay(int visible){
+			if (visible == 1){
+				pInfo() << INFO << QStringLiteral("Show Skeleton") << endl;
+			}
+			else{
+				pInfo() << INFO << QStringLiteral("Hide Skeleton") << endl;
+			}
+		}
+
 #pragma endregion
 
 		void ContourDeformation::openContour(std::string const& contourFile){
