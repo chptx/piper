@@ -101,7 +101,7 @@ def createSceneAndController(rootNode):
         modelNode = sceneCommon.allNodes.createChild("model_allNodes")
         modelNode.createObject("PiperMeshLoader", name="loader", loadAllNodes=True)
         allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
-        modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src="@"+sceneCommon.scene.labelImage.getImagePath(), labels=SofaPython.Tools.listToStr(skinLabels))
+        modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src=sceneCommon.scene.labelImage.getImagePath(), labels=SofaPython.Tools.listToStr(skinLabels))
         Flexible.API.insertLinearMapping(modelNode,
             dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
         modelNode.createObject("PiperExporter", template="Vec3", name="exporter_model", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
@@ -117,7 +117,7 @@ def createSceneAndController(rootNode):
             SofaPiper.tools.meshLoader(boneNode, filename=solid.id, name="loader")
             allNodesMO = boneNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
             boneNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position",
-                src="@"+sceneCommon.scene.labelImage.getImagePath(),
+                src=sceneCommon.scene.labelImage.getImagePath(),
                 labels=SofaPython.Tools.listToStr(sceneCommon.scene.entitiesProp.entities[solid.id].allLabels()) )
             Flexible.API.insertLinearMapping(boneNode,
                 dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
