@@ -240,7 +240,7 @@ void Project::loadTarget(std::string const& targetFile)
     validateXml(targetFile, "target.dtd");
     m_target.read(targetFile);
     m_target.convertToUnit(m_model.metadata().lengthUnit());
-    pInfo() << DONE;
+    pInfo() << DONE << "Loaded " << m_target.size() << " targets";
 }
 
 void Project::saveTarget(std::string const& targetFile)
