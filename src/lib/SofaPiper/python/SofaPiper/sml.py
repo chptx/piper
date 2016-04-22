@@ -51,6 +51,7 @@ class Model(SofaPython.sml.Model):
                     solid.tags.add("ligament")
             elif "Skin" in entity.name() or "skin" in entity.name() :
                 solid.tags.add("skin")
+#                solid.meshAttributes[mesh.id].collision = False # TODO optimization
             self.solids[solid.id] = solid
 
         # create joints from piper entities joints
