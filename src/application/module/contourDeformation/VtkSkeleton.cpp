@@ -69,6 +69,7 @@ namespace piper {
             vtkSmartPointer<vtkActor>::New();
         actor->SetMapper(mapper);
         skeleton_renderer->AddActor(actor);
+        actor->GetProperty()->SetLineWidth(5);
 
 }
 
@@ -93,8 +94,8 @@ namespace piper {
 	void VtkSkeleton::ComputeBezierCurve(MatrixXd spline_matrix)
 	{
 
-#if 0 //Hardcoded Spline
-MatrixXd spline_matrix(4,3);
+//#if 0 //Hardcoded Spline
+/*MatrixXd* spline_matrix(4,3);
         //spline_matrix(4,3);
     	/*Init for knee joint*/
     	//TODO: There should be Get spline fcuntions in contour lib. Or some other nice way to get the splines.
@@ -102,8 +103,15 @@ MatrixXd spline_matrix(4,3);
     			, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
 				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
 				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
-#endif
+//#endif
+
+    	std::cout << "spline_matrix" << std::endl;
+    	std::cout << spline_matrix << std::endl;
+
 		bezier_ctrl_pts = transformObj.convertSplineToBezier(spline_matrix);
+
+		std::cout << "bezier_ctrl_pts" << std::endl;
+		std::cout << bezier_ctrl_pts << std::endl;
 	}
 
 
@@ -140,6 +148,9 @@ MatrixXd spline_matrix(4,3);
         p[1] = mum13*p1[1] + 3*u*mum1*mum1*p2[1] + 3*u*u*mum1*p3[1] + mu3*p4[1];
         p[2] = mum13*p1[2] + 3*u*mum1*mum1*p2[2] + 3*u*u*mum1*p3[2] + mu3*p4[2];
 
+        std::cout << "Coords on curve " << std::endl;
+        std::cout << p[0] <<" " << p[1] <<" " << p[2] << std::endl;
+
         return(p);
 
     }
@@ -161,7 +172,7 @@ MatrixXd spline_matrix(4,3);
         vtkSmartPointer<vtkActor> actor = 
             vtkSmartPointer<vtkActor>::New();
         actor->SetMapper(mapper);
-        actor->GetProperty()->SetLineWidth(2);
+        actor->GetProperty()->SetLineWidth(5);
 
         skeleton_renderer->AddActor(actor);
 
