@@ -152,6 +152,7 @@ public slots:
     void log(QString const& message);
     void logSuccess(QString const& message);
     void logInfo(QString const& message);
+    void logDebug(QString const& message);
     void logStart(QString const& message);
     void logDone(QString const& message="");
     void logWarning(QString const& message);

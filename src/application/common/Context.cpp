@@ -142,6 +142,9 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::logInfo(QString const& message) {
         pInfo() << piper::INFO << message;
     }
+    void Context::logDebug(QString const& message) {
+        pDebug() << message;
+    }
     void Context::logStart(QString const& message) {
         pInfo() << piper::START << message;
     }
