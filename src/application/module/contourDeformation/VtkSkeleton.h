@@ -29,7 +29,9 @@
 
 #include "hbm/HumanBodyModel.h"
 #include "hbm/Metadata.h"
+#include "hbm/EntityJoint.h"
 #include "common/Context.h"
+#include "module/metaEditor/draw.h"
 
 #include "contours/SpaceTransform.h"
 #include "contours/ParserContourFile.h"
@@ -53,6 +55,7 @@ class VtkSkeleton {
 	    void ComputeSkeleton();
 
         private:
+	        Draw draw;
 	       // MatrixXd spline_matrix(4,3);
 	        MatrixXd bezier_ctrl_pts;
 	        SpaceTransform transformObj;

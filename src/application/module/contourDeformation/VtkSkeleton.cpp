@@ -70,8 +70,7 @@ namespace piper {
         actor->SetMapper(mapper);
         skeleton_renderer->AddActor(actor);
         actor->GetProperty()->SetLineWidth(5);
-
-}
+    }
 
  
 	void VtkSkeleton::ComputeSkeleton()
@@ -178,7 +177,8 @@ namespace piper {
 
     }
 
-void VtkSkeleton::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta){
+    void VtkSkeleton::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
+    {
             Joint* temp = parser.skele.head; //Not an elegatn way, skele was already made a global variable.
 			cout << "list is " << endl;
 			std::queue<Joint*> local;
@@ -201,13 +201,34 @@ void VtkSkeleton::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_me
                     
                     //Get the spline type joint skeleton
                     ComputeJointSkeleton();
+
+
+                    //Get the joint info
+                    EntityJoint ent_joint(temp1->entityjointname);
+                    cout << "piperid 1" << ent_joint.getEntity1FrameId() << std::endl;
+                    cout << "piperid 2" << ent_joint.getEntity2FrameId() << std::endl; //0
+
+
+                    //Get Origin for the frame
+                    const Id& originId = m_fem.getFrame(ent_joint.getEntity1FrameId()).getOriginId();
+                    Node const& nodeorigin = m_fem.getNode(originId);
+
+                    //Get First dir for the frame
+                    const Id& firstdirid = m_fem.getFrame(ent_joint.getEntity1FrameId()).getFirstDirectionId();
+                    Node const& nodefirstdir = m_fem.getNode(firstdirid);
+
+                    //Get Second point in plane
+                    const Id& seconddirid = m_fem.getFrame(ent_joint.getEntity1FrameId()).getPlaneId();
+                    Node const& nodeseconddir = m_fem.getNode(seconddirid);
+                    draw.frame(skeleton_renderer->GetRenderWindow(), nodeorigin, nodefirstdir, nodeseconddir);
+                    draw.plane(skeleton_renderer->GetRenderWindow(), nodeorigin, nodefirstdir, nodeseconddir);
+
 				}
 
 
                 double proximal[3],distal[3];
                 
                 //Get Proximal Landmark
-		//		ContoursHbmInterface conthbm;    Check this part !!
 				newnode = parser.skele.conthbm.getLandmarkNodeids(m_fem,m_meta, temp1->proximal_landmark);
 				std::set<Id>::iterator it;
 				for (it = newnode.begin(); it != newnode.end(); ++it)
@@ -242,8 +263,8 @@ void VtkSkeleton::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_me
 					local.push(temp1->middle);
 				if (temp1->right != NULL)
 					local.push(temp1->right);
-        }
-}
+			}
+    }
 
 }
 

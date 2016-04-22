@@ -1,3 +1,6 @@
+#ifndef PIPER_METAEDITOR_DRAW_H
+#define PIPER_METAEDITOR_DRAW_H
+
 #include <QObject>
 #include <QString>
 #include <QQmlApplicationEngine>
@@ -27,3 +30,6 @@ namespace piper {
 			vtkSmartPointer<vtkActor> polygon(vtkSmartPointer<vtkRenderWindow> rw, vtkSmartPointer<vtkPoints> picker);
 	};
 }
+
+
+#endif//PIPER_METAEDITOR_DRAW_H
