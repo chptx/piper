@@ -75,19 +75,25 @@ namespace piper {
  
 	void VtkSkeleton::ComputeSkeleton()
 	{
-        //Init the Bezier Curve
-        ComputeBezierCurve();
-        //Get the joint skeleton
-        ComputeJointSkeleton();
 
+        //Init hierarchy
+        FEModel& m_fem = Context::instance().project().model().fem();
+		Metadata& m_meta = Context::instance().project().model().metadata();
+		parser.parseHbmSkeleton(m_fem, m_meta);
+        
+        //Populate the VTK DS from the intitalized hierarchy
+        PopulateVTKConstructs(m_fem,m_meta);
 
+ 
 	}
 
 
 
 ///Compute bezier control points from hermite curve
-	void VtkSkeleton::ComputeBezierCurve()
+	void VtkSkeleton::ComputeBezierCurve(MatrixXd spline_matrix)
 	{
+
+#if 0 //Hardcoded Spline
 MatrixXd spline_matrix(4,3);
         //spline_matrix(4,3);
     	/*Init for knee joint*/
@@ -96,8 +102,8 @@ MatrixXd spline_matrix(4,3);
     			, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
 				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
 				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
-
-		bezier_ctrl_pts = transformObj.convertSplineToBezier(spline_matrix);std::cout<< __LINE__ << __FUNCTION__ << std::endl;
+#endif
+		bezier_ctrl_pts = transformObj.convertSplineToBezier(spline_matrix);
 	}
 
 
@@ -137,6 +143,96 @@ MatrixXd spline_matrix(4,3);
         return(p);
 
     }
+
+    void VtkSkeleton::AddLinearSkeletonElement(double* p0,double* p1)
+    {
+        vtkSmartPointer<vtkLineSource> lineSource = 
+            vtkSmartPointer<vtkLineSource>::New();
+
+        lineSource->SetPoint1(p0);
+        lineSource->SetPoint2(p1);
+        lineSource->Update();
+
+
+        vtkSmartPointer<vtkPolyDataMapper> mapper = 
+            vtkSmartPointer<vtkPolyDataMapper>::New();
+        mapper->SetInputConnection(lineSource->GetOutputPort());
+
+        vtkSmartPointer<vtkActor> actor = 
+            vtkSmartPointer<vtkActor>::New();
+        actor->SetMapper(mapper);
+        actor->GetProperty()->SetLineWidth(2);
+
+        skeleton_renderer->AddActor(actor);
+
+    }
+
+void VtkSkeleton::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta){
+            Joint* temp = parser.skele.head; //Not an elegatn way, skele was already made a global variable.
+			cout << "list is " << endl;
+			std::queue<Joint*> local;
+			local.push(parser.skele.head);
+			while (local.size() != 0){
+				Joint* temp1 = local.front();
+				hbm::SId newnode;
+				cout << temp1->j_name << endl;
+				cout << temp1->brname << endl;
+				if (temp1->sp){
+
+                    MatrixXd spline_matrix(4,3);
+                    spline_matrix << temp1->joint_spline.u0x,temp1->joint_spline.u0y,temp1->joint_spline.u0z,
+                                    temp1->joint_spline.u1x,temp1->joint_spline.u1y,temp1->joint_spline.u1z,
+                                    temp1->joint_spline.t1x,temp1->joint_spline.t1y,temp1->joint_spline.t1z,
+                                    temp1->joint_spline.t2x,temp1->joint_spline.t2y,temp1->joint_spline.t2z;
+
+                    //Init the Bezier Curve
+                    ComputeBezierCurve(spline_matrix);
+                    
+                    //Get the spline type joint skeleton
+                    ComputeJointSkeleton();
+				}
+
+
+                double proximal[3],distal[3];
+                
+                //Get Proximal Landmark
+		//		ContoursHbmInterface conthbm;    Check this part !!
+				newnode = parser.skele.conthbm.getLandmarkNodeids(m_fem,m_meta, temp1->proximal_landmark);
+				std::set<Id>::iterator it;
+				for (it = newnode.begin(); it != newnode.end(); ++it)
+				{
+					int x = *it; 
+					Node* iter = m_fem.get<Node>(*it);
+                    proximal[0] = iter->getCoordX();
+                    proximal[1] = iter->getCoordY();
+                    proximal[2] = iter->getCoordZ();
+				}
+
+                //Get Distal Landmark
+				std::set<Id>::iterator it2;
+				newnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->distal_landmark);
+				for (it = newnode.begin(); it != newnode.end(); ++it)
+				{
+					int x = *it;
+					Node* iter = m_fem.get<Node>(*it);
+                    
+                    distal[0] = iter->getCoordX();
+                    distal[1] = iter->getCoordY();
+                    distal[2] = iter->getCoordZ();
+
+				}
+
+                AddLinearSkeletonElement(proximal,distal);
+
+				local.pop();
+				if (temp1->left != NULL)
+					local.push(temp1->left);
+				if (temp1->middle != NULL)
+					local.push(temp1->middle);
+				if (temp1->right != NULL)
+					local.push(temp1->right);
+        }
+}
 
 }
 

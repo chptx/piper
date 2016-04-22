@@ -62,6 +62,7 @@ namespace piper {
 			BodyRegion* headd;
 			std::vector<Joint*> children;
 			BodyRegion* root;
+            ContoursHbmInterface conthbm;
 
 			void insertskeleton(std::string jointname);
 			void insertjoint(std::string nodename);

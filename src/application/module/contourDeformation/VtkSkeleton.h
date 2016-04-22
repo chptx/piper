@@ -20,13 +20,17 @@
 #include <vtkDoubleArray.h>
 #include <vtkActor.h>
 #include <vtkRenderer.h>
+#include <vtkLineSource.h>
+#include <vtkProperty.h>
 
 #include "hbm/HumanBodyModel.h"
 #include "hbm/Metadata.h"
-
+#include "common/Context.h"
 
 #include "contours/SpaceTransform.h"
-
+#include "contours/ParserContourFile.h"
+#include "contours/Joint.h"
+#include "contours/ContoursHbmInterface.h"
 
 using namespace std;
 using namespace piper::hbm;
@@ -50,11 +54,13 @@ class VtkSkeleton {
 	        SpaceTransform transformObj;
 
 	        void ComputeJointSkeleton();
-	        void ComputeBezierCurve();
+	        void ComputeBezierCurve(MatrixXd spline_matrix);
             std::vector<double> ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u);
 
 			vtkSmartPointer<vtkRenderer> skeleton_renderer;
-
+            void AddLinearSkeletonElement(double* p0,double* p1);
+            void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
+            contours::ParserContourFile parser;
     };
 }
  
