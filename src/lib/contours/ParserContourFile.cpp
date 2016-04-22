@@ -378,8 +378,13 @@ namespace piper {
 					el->QueryFloatText(&iOutInt);
 					temp->joint_spline.t2z = iOutInt;
 				}
-				cout << "123" << endl;
+				element2 = element1->FirstChildElement("entityjoint");
+				if (element2 != NULL){
+					temp->entityjointname = element2->GetText();
+				}
+
 			}
+
 			temp->j_name = jname;
 //			temp->brname = bname;
 

@@ -93,7 +93,15 @@ namespace piper {
 					cout << "joint sppline 2nd point" << temp1->joint_spline.u1x << "  " << temp1->joint_spline.u1y << "  " << temp1->joint_spline.u1z << endl;
 					cout << "joint sppline tangent at p0" << temp1->joint_spline.t1x << "  " << temp1->joint_spline.t1y << "  " << temp1->joint_spline.t1z << endl;
 					cout << "joint sppline tangent at p1" << temp1->joint_spline.t2x << "  " << temp1->joint_spline.t2y << "  " << temp1->joint_spline.t2z << endl;
-
+					
+					EntityJoint as(temp1->entityjointname);
+					std::array<bool, 6> mdof = as.getDof();
+//					cout << mdof[0,0] << endl;
+//					cout << mdof[1] << endl;
+//					cout << mdof[2] << endl;
+//					cout << mdof[3] << endl;
+					cout << "piperid" << as.getEntity1FrameId() << endl;  
+					cout << "piperid" << as.getEntity2FrameId() << endl; //0
 				}
 
 				cout << temp1->proximal_landmark;
