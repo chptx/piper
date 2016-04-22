@@ -336,6 +336,7 @@ void Context::renameCurrentModel(QString const& proposal) {
         m_project.target().clear();
         pInfo() << INFO << "Cleared " << s << " target(s)" ;
         emit targetChanged();
+        emit operationFinished();
     }
 
     void Context::setProjectFile(QUrl const& projectFile)
