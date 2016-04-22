@@ -78,8 +78,11 @@ ColumnLayout {
     RowLayout {
         Switch {
     //                            tooltip: "Enable/Disable bone collision"
-            checked: moduleParameter.PhysPosi_boneCollision
-            enabled: moduleParameter.PhysPosi_boneCollision
+            Component.onCompleted: {
+                checked = moduleParameter.PhysPosi_boneCollision;
+                enabled = moduleParameter.PhysPosi_boneCollision;
+            }
+
             onCheckedChanged: {
                 if (sofaScene.ready)
                     sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setBoneCollision", checked);
