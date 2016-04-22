@@ -262,8 +262,8 @@ void Check::check()
 
     // Target
     if (!Context::instance().project().target().empty()) {
-        out << INFO << "Targets :" << endl;
         TargetList const& targetList = Context::instance().project().target();
+        out << INFO << "Targets : (" << targetList.size() << ")" << endl;
         for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
             out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
         for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
