@@ -34,7 +34,7 @@ CollapsibleGroupBox {
     }
 
     function addController(jointName, initialValue) {
-        var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointsCombo.currentText);
+        var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
         if (!controllerCreated)
             return false;
         var mask = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getMask", jointName);
