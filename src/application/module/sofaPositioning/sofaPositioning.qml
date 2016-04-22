@@ -146,18 +146,30 @@ Item {
                     onStarted: { nbTarget=0; }
                     onFixedBone: {
                         var success = fixedBoneController.setBoneFixed(boneName);
-                        if (success)
+                        if (success) {
+                            context.logDebug("Fixed bone target added: "+boneName)
                             ++nbTarget;
+                        }
+                        else
+                            context.logWarning("Fixed bone target failed: "+boneName);
                     }
                     onNewJointTarget : {
                         var success = jointController.addController(jointName, value);
-                        if (success)
+                        if (success) {
+                            context.logDebug("Joint target added: "+targetName)
                             ++nbTarget;
+                        }
+                        else
+                            context.logWarning("Joint target failed: "+targetName);
                     }
                     onNewFrameToFrameTarget: {
                         var success = frameController.addController(frameSource, frameTarget, mask, value);
-                        if (success)
+                        if (success) {
+                            context.logDebug("Frame target added: "+targetName)
                             ++nbTarget;
+                        }
+                        else
+                            context.logWarning("Frame target failed: "+targetName);
                     }
                     onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
 
