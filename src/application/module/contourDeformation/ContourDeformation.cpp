@@ -21,7 +21,6 @@ namespace piper {
 			display.loadContextData();
             rw = display.GetRenderWindow();
 			renderer = rw->GetRenderers()->GetFirstRenderer();
-            DisplaySkeleton();
 			display.Refresh();
             		}
 #pragma endregion
@@ -96,6 +95,7 @@ namespace piper {
 		void ContourDeformation::ui_skeletonDisplay(int visible){
 			if (visible == 1){
 				pInfo() << INFO << QStringLiteral("Show Skeleton") << endl;
+				DisplaySkeleton();
 			}
 			else{
 				pInfo() << INFO << QStringLiteral("Hide Skeleton") << endl;

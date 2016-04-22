@@ -1,5 +1,9 @@
 #ifndef PIPER_CONTOUR_VTKSKELETON_H
 #define PIPER_CONTOUR_VTKSKELETON_H
+/** @brief 	A class for visualization of HBM Skeleton.
+	*
+	* @author Sukhraj Singh @date 2016
+	*/
 
 
 #include <vector>
