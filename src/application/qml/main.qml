@@ -305,7 +305,7 @@ ApplicationWindow {
 
     Action {
         id: moduleParameterAction
-        text: "Modules &parameters"
+        text: "Modules parameters"
         tooltip: "Edit modules parameters"
         iconSource: "qrc:///icon/configure.png"
         onTriggered: moduleParameterDialog.open()
