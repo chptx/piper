@@ -1,5 +1,8 @@
 "name","description","synonym","subClassOf_01","subClassOf_02","partOf"
 "Skin","","","Anatomical_entity","",""
+"Skin_of_left_arm","","","Anatomical_entity","",""
+"Skin_of_right_arm","","","Anatomical_entity","",""
+"Skin_of_trunc","","","Anatomical_entity","",""
 "Atlas","","","Bone","Anatomical_entity","Vertebral_column"
 "Atypical_rib","","","Bone","Anatomical_entity","Skeleton_of_rib_cage"
 "Auditory_ossicle","","","Bone","Anatomical_entity","Skull"
