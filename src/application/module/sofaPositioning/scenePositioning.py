@@ -38,7 +38,7 @@ def createSceneAndController(rootNode):
     param.jointIsComplianceByTag["soft"]=False
     param.jointComplianceByTag["soft"]=1e-4
 
-    param.contactCompliance = 1e-2 # s^2/kg
+    param.contactCompliance = 1e-4 # s^2/kg
     param.slidingContactRejectBoundary = True
     param.collisionIsSymmetric=True
 
