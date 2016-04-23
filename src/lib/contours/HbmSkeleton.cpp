@@ -94,6 +94,39 @@ namespace piper {
 					cout << "joint sppline tangent at p0" << temp1->joint_spline.t1x << "  " << temp1->joint_spline.t1y << "  " << temp1->joint_spline.t1z << endl;
 					cout << "joint sppline tangent at p1" << temp1->joint_spline.t2x << "  " << temp1->joint_spline.t2y << "  " << temp1->joint_spline.t2z << endl;
 					
+					cout << temp->joint_spline.point0;
+					cout << temp->joint_spline.point1;
+
+					cout << "point0 spline" << endl;
+
+					//ContoursHbmInterface conthbm;
+					hbm::SId gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp->joint_spline.point0);
+					std::set<Id>::iterator it;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+
+					}
+
+					cout << "point 1 spline" << endl;
+
+					//ContoursHbmInterface conthbm;
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp->joint_spline.point1);
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+
+					}
+
+
+
+
+
+
 					EntityJoint as(temp1->entityjointname);
 					std::array<bool, 6> mdof = as.getDof();
 //					cout << mdof[0,0] << endl;

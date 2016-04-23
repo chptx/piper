@@ -27,6 +27,9 @@ namespace piper {
 			Spline();
 			~Spline();
 
+
+			std::string point0;
+			std::string point1;
 			float u0x;
 			double u0y;
 			double u0z;

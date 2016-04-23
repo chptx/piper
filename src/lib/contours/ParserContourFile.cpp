@@ -340,6 +340,16 @@ namespace piper {
 				element2 = element1->FirstChildElement("spline");
 				if (element2 != NULL){
 					temp->sp = true;
+					tinyxml2::XMLElement* elem = element2->FirstChildElement("p0");
+					string point0 = elem->GetText();
+					temp->joint_spline.point0 = point0;
+					cout << temp->joint_spline.point0 << endl;
+
+					elem = element2->FirstChildElement("p1");
+					string point1 = elem->GetText();
+					temp->joint_spline.point1 = point1;
+					cout << temp->joint_spline.point1 << endl;
+
 					float iOutInt;
 					tinyxml2::XMLElement* el = element2->FirstChildElement("u0x");
 					el->QueryFloatText(&iOutInt);
