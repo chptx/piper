@@ -219,6 +219,20 @@ namespace piper {
 
 	void MousePicking::PickPointWC()
 	{
+		//Clear selections if Shift key is not held down
+		if (!this->Interactor->GetShiftKey())
+		{
+			if (selectedPoints->GetNumberOfItems() >= 1){
+				// Clear selections			
+				for (vtkIdType i = selectedPoints->GetNumberOfItems() - 1; i >= 0; i--)
+				{
+					vtkSmartPointer<vtkActor> actor = selectedPoints->GetLastActor();
+					this->GetDefaultRenderer()->RemoveActor(actor);
+					selectedPoints->RemoveItem(i);
+				}
+				selectedElements.clear();
+			}
+		}
 
 		int* clickPos = this->GetInteractor()->GetEventPosition();
 
@@ -232,34 +246,16 @@ namespace piper {
 
 		std::cout << "Pick position is: " << worldPosition[0] << " " << worldPosition[1]
 			<< " " << worldPosition[2] << std::endl;
-
-
 		std::cout << "Picked actor: " << picker->GetActor() << std::endl;
+
 		//Create a sphere
 		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
 		actor = draw.point(this->GetDefaultRenderer()->GetRenderWindow(), worldPosition[0], worldPosition[1], worldPosition[2]);
 		actor->GetProperty()->SetColor(0, 1.0, 1.0);
 
-		//Multi-select on holding down Shift key
-		if (this->Interactor->GetShiftKey())
-		{
-			//Add to Multiple selected Actors
-			selectedElements.push_back(picker);
-			selectedPoints->AddItem(actor);
-		}
-		else{
-			// Clear Multiple selections					
-			for (vtkIdType i = selectedPoints->GetNumberOfItems() - 1; i >= 0; i--)
-			{
-				vtkSmartPointer<vtkActor> actor = selectedPoints->GetLastActor();
-				this->GetDefaultRenderer()->RemoveActor(actor);
-				selectedPoints->RemoveItem(i);
-			}
-
-			selectedElements.clear();
-
-		}
-
+		//Add to selected Actors
+		selectedElements.push_back(picker);
+		selectedPoints->AddItem(actor);		
 	}
 
 	void MousePicking::PickElement()
