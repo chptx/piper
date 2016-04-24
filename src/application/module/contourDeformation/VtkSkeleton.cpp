@@ -93,7 +93,7 @@ namespace piper {
 	void VtkSkeleton::ComputeBezierCurve(MatrixXd spline_matrix)
 	{
 
-//#if 0 //Hardcoded Spline
+#if 0 //Hardcoded Spline
 /*MatrixXd* spline_matrix(4,3);
         //spline_matrix(4,3);
     	/*Init for knee joint*/
@@ -102,7 +102,7 @@ namespace piper {
     			, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
 				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
 				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
-//#endif
+#endif
 
     	std::cout << "spline_matrix" << std::endl;
     	std::cout << spline_matrix << std::endl;
@@ -177,6 +177,85 @@ namespace piper {
 
     }
 
+
+    MatrixXd VtkSkeleton::GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
+    {
+		Eigen::MatrixXd p0(3,1);
+		Eigen::MatrixXd p1(3, 1);
+		Eigen::MatrixXd z1(3, 1);
+		Eigen::MatrixXd z2(3, 1);
+		Eigen::MatrixXd tant1(3, 1);
+		Eigen::MatrixXd tant2(3, 1);
+
+		//Get First Extrimity
+		hbm::SId gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->joint_spline.point0);
+		std::set<Id>::iterator it;
+		for (it = gnode.begin(); it != gnode.end(); ++it)
+		{
+			int x = *it;
+			Node* iter = m_fem.get<Node>(*it);
+			cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+			p0 << iter->getCoordX()
+				, iter->getCoordY()
+				, iter->getCoordZ();
+		}
+
+		cout << "point 1 spline" << endl;
+
+		//Get Second Extrimity
+		gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->joint_spline.point1);
+		cout << endl << "sizeee" << gnode.size() << endl;
+		for (it = gnode.begin(); it != gnode.end(); ++it)
+		{
+			int x = *it;
+			Node* iter = m_fem.get<Node>(*it);
+			cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+			p1 << iter->getCoordX()
+				, iter->getCoordY()
+				, iter->getCoordZ();
+		}
+		
+        //Get Tangent 1
+		gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->joint_spline.tangent1);
+        cout << endl << "sizeee" << gnode.size() << endl;
+        for (it = gnode.begin(); it != gnode.end(); ++it)
+        {
+			int x = *it;
+			Node* iter = m_fem.get<Node>(*it);
+			cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+			z1 << iter->getCoordX()
+				, iter->getCoordY()
+				, iter->getCoordZ();
+
+		}
+
+		//Get Tangent 2
+		gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->joint_spline.tangent2);
+		cout << endl << "sizeee" << gnode.size() << endl;
+		for (it = gnode.begin(); it != gnode.end(); ++it)
+		{
+			int x = *it;
+		    Node* iter = m_fem.get<Node>(*it);
+			cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+			z2 << iter->getCoordX()
+				, iter->getCoordY()
+				, iter->getCoordZ();
+        }
+
+        tant1 << (p0(0, 0) - z1(0, 0)) / 1.5
+            , (p0(1, 0) - z1(1, 0)) / 1.5
+		    , (p0(2, 0) - z1(2, 0)) / 1.5;
+
+		tant2 << (p1(0, 0) - z2(0, 0)) / 1.2
+			, (p1(1, 0) - z2(1, 0)) / 1.2
+			, (p1(2, 0) - z2(2, 0)) / 1.2;
+
+        MatrixXd spline_matrix(4,3);
+        spline_matrix << p0,p1,tant1,tant2;
+        
+        std::cout << __LINE__<< spline_matrix<< std::endl;
+    }
+
     void VtkSkeleton::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
     {
             Joint* temp = parser.skele.head; //Not an elegatn way, skele was already made a global variable.
@@ -190,11 +269,17 @@ namespace piper {
 				cout << temp1->brname << endl;
 				if (temp1->sp){
 
-                    MatrixXd spline_matrix(4,3);
+ //                   MatrixXd spline_matrix(4,3);
+                    
+                    MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, temp1);
+/*
                     spline_matrix << temp1->joint_spline.u0x,temp1->joint_spline.u0y,temp1->joint_spline.u0z,
                                     temp1->joint_spline.u1x,temp1->joint_spline.u1y,temp1->joint_spline.u1z,
                                     temp1->joint_spline.t1x,temp1->joint_spline.t1y,temp1->joint_spline.t1z,
                                     temp1->joint_spline.t2x,temp1->joint_spline.t2y,temp1->joint_spline.t2z;
+*/
+                    
+                    std::cout << __LINE__<< spline_matrix<< std::endl;
 
                     //Init the Bezier Curve
                     ComputeBezierCurve(spline_matrix);

@@ -63,7 +63,7 @@ class VtkSkeleton {
 	        void ComputeJointSkeleton();
 	        void ComputeBezierCurve(MatrixXd spline_matrix);
             std::vector<double> ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u);
-
+            MatrixXd GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
 			vtkSmartPointer<vtkRenderer> skeleton_renderer;
             void AddLinearSkeletonElement(double* p0,double* p1);
             void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
