@@ -289,7 +289,7 @@ namespace piper {
                     //Get the spline type joint skeleton
                     ComputeJointSkeleton();
 
-
+#if 0
                     //Get the joint info
                     EntityJoint ent_joint(temp1->entityjointname);
                     cout << "piperid 1" << ent_joint.getEntity1FrameId() << std::endl;
@@ -309,7 +309,7 @@ namespace piper {
                     Node const& nodeseconddir = m_fem.getNode(seconddirid);
                     draw.frame(skeleton_renderer->GetRenderWindow(), nodeorigin, nodefirstdir, nodeseconddir);
                     draw.plane(skeleton_renderer->GetRenderWindow(), nodeorigin, nodefirstdir, nodeseconddir);
-
+#endif
 				}
 
 

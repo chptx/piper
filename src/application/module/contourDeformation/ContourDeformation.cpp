@@ -30,6 +30,7 @@ namespace piper {
 		void ContourDeformation::ui_repositioning(){
 			repositioning();			
 			refreshDisplay();
+			DisplaySkeleton();
 		}
 
 		void ContourDeformation::ui_applyState(){
