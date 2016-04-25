@@ -93,11 +93,22 @@ namespace piper {
 		int ResetPixelDistance;
 
 		std::vector<vtkSmartPointer<vtkCellPicker>> selectedElements;
-		vtkSmartPointer<vtkActorCollection> selectedPoints = vtkSmartPointer<vtkActorCollection>::New();
+		vtkSmartPointer<vtkActorCollection> selectedActors = vtkSmartPointer<vtkActorCollection>::New();
 		vtkSmartPointer<vtkPolyData> Points;
 		vtkSmartPointer<vtkDataSetMapper> SelectedMapper;
 
 		Draw draw;
+
+		struct point{
+			double cords[3];
+		};
+
+		struct element {
+			int Type;
+			std::vector <point> Points;
+		};
+
+		std::vector<element> activeElements;
 	};
 
 	class vtkBoxCallback : public vtkCommand

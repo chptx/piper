@@ -222,13 +222,13 @@ namespace piper {
 		//Clear selections if Shift key is not held down
 		if (!this->Interactor->GetShiftKey())
 		{
-			if (selectedPoints->GetNumberOfItems() >= 1){
+			if (selectedActors->GetNumberOfItems() >= 1){
 				// Clear selections			
-				for (vtkIdType i = selectedPoints->GetNumberOfItems() - 1; i >= 0; i--)
+				for (vtkIdType i = selectedActors->GetNumberOfItems() - 1; i >= 0; i--)
 				{
-					vtkSmartPointer<vtkActor> actor = selectedPoints->GetLastActor();
+					vtkSmartPointer<vtkActor> actor = selectedActors->GetLastActor();
 					this->GetDefaultRenderer()->RemoveActor(actor);
-					selectedPoints->RemoveItem(i);
+					selectedActors->RemoveItem(i);
 				}
 				selectedElements.clear();
 			}
@@ -255,7 +255,7 @@ namespace piper {
 
 		//Add to selected Actors
 		selectedElements.push_back(picker);
-		selectedPoints->AddItem(actor);		
+		selectedActors->AddItem(actor);		
 	}
 
 	void MousePicking::PickElement()
@@ -264,52 +264,62 @@ namespace piper {
 		int* clickPos = this->GetInteractor()->GetEventPosition();
 
 		vtkSmartPointer<vtkCellPicker> picker = vtkSmartPointer<vtkCellPicker>::New();
-
 		// Pick from this location.
 		picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer());
 		//std::cout << "Cell ID: " << picker->GetCellId() << " | Point ID:" << picker->GetPointId() << " | Cell Type: " << picker->GetDataSet()->GetCell(picker->GetCellId())->GetCellType() << "\n";
 
 		if (picker->GetCellId() != -1){
-			vtkSmartPointer<vtkPoints> pts = picker->GetDataSet()->GetCell(picker->GetCellId())->GetPoints();
 
-			vtkSmartPointer<vtkActor> polygonActor = vtkSmartPointer<vtkActor>::New();
-			int nbPoints = pts->GetNumberOfPoints();
-			for (int i = 0; i < nbPoints; i++){
-				//Multi-select on holding down Shift key
-				if (this->Interactor->GetShiftKey())
-				{
-					//Create a sphere
-					double p[3];
-					pts->GetPoint(i, p);
-					vtkSmartPointer<vtkActor> actor = draw.point(this->GetDefaultRenderer()->GetRenderWindow(), p[0], p[1], p[2]);
-					actor->GetProperty()->SetPointSize(2.0);
-					actor->GetProperty()->SetColor(1.0,0,0);
-					selectedPoints->AddItem(actor);
-				}
-				else{
-					// Clear Multiple selections					
-					for (vtkIdType i = selectedPoints->GetNumberOfItems() - 1; i >= 0; i--)
-					{
-						vtkSmartPointer<vtkActor> actor = selectedPoints->GetLastActor();
-						this->GetDefaultRenderer()->RemoveActor(actor);
-						selectedPoints->RemoveItem(i);
-					}
-				}
-			}
-
-			polygonActor = draw.polygon(this->GetDefaultRenderer()->GetRenderWindow(), pts);
-
-			//Multi-select on holding down Shift key
-			if (this->Interactor->GetShiftKey())
+			//Clear selections if Shift key is not held down
+			if (!this->Interactor->GetShiftKey())
 			{
-				//Add to Multiple selected Actors
-				selectedElements.push_back(picker);
+				if (selectedActors->GetNumberOfItems() >= 1){
+					// Clear selections			
+					for (vtkIdType i = selectedActors->GetNumberOfItems() - 1; i >= 0; i--)
+					{
+						vtkSmartPointer<vtkActor> actor = selectedActors->GetLastActor();
+						this->GetDefaultRenderer()->RemoveActor(actor);
+						selectedActors->RemoveItem(i);
+					}
+					selectedElements.clear();
+				}
+				vtkSmartPointer<vtkPoints> pts = picker->GetDataSet()->GetCell(picker->GetCellId())->GetPoints();
+				draw.polygon(this->GetDefaultRenderer()->GetRenderWindow(), pts);
 			}
 			else{
-				// Clear Multiple selections					
-				selectedElements.clear();
+				vtkSmartPointer<vtkPoints> pts = picker->GetDataSet()->GetCell(picker->GetCellId())->GetPoints();
+				selectedElements.push_back(picker);
+				vtkSmartPointer<vtkActor> actor;
+				actor = draw.polygon(this->GetDefaultRenderer()->GetRenderWindow(), pts);
+				selectedActors->AddItem(actor);
+				element ele;
+				for (int i = 0; i < pts->GetNumberOfPoints(); i++){
+					double x[3];
+					pts->GetPoint(i, x);
+					point pt;
+					pt.cords[0] = x[0];
+					pt.cords[1] = x[1];
+					pt.cords[2] = x[2];
+					ele.Points.push_back(pt);
+				}
+				activeElements.push_back(ele);
+
+				int i = 0;
+				for (auto it = activeElements.begin(); it != activeElements.end(); ++it){
+					std::vector <point> Points = activeElements.at(i).Points;
+					int j = 0;
+					vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();;
+					for (auto itt = Points.begin(); itt != Points.end(); ++itt){
+						pts->InsertNextPoint(Points.at(j).cords);
+						j++;
+					}
+					vtkSmartPointer<vtkActor> actor;
+					actor = draw.polygon(this->GetDefaultRenderer()->GetRenderWindow(), pts);
+					i++;				
+				}
+				this->GetDefaultRenderer()->GetRenderWindow()->Render();
 			}
-		}		
+		}
 	}
 
 
