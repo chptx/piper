@@ -148,11 +148,14 @@ namespace piper {
 		/// Starts a rendering loop in the Qt context.
 		/// </summary>
 		void Start();
-
+	
 		/// <summary>
 		/// Forces the display to render its content.
 		/// </summary>
 		void Refresh();
+
+        void RemoveAllActors();
+
 
 		/// <summary>
 		/// Sets what type of data should be visualized.

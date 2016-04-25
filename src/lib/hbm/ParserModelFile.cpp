@@ -155,7 +155,7 @@ namespace piper {
                     time(&rawtime);
                     timeinfo = localtime(&rawtime);
                     std::stringstream headertime;
-					headertime << (char)(m_context.getParserFormatRule().m_format.commcar[0]) << " " << std::asctime(timeinfo);
+                    headertime  << (char)(m_context.getParserFormatRule().m_format.commcar[0]) << " " << std::asctime(timeinfo);
                     m_context.getFileRessourceUpdate().write(headertime.str());
                 }
 

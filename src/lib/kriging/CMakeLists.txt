@@ -18,7 +18,8 @@ SET(SOURCE_FILES krigingdeformation.cpp
 IF(MSVC)
     ADD_DEFINITIONS(/arch:SSE2)
 else(NOT MSVC)
-    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2")
+    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2 -fPIC")
+    set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC")
 ENDIF(MSVC)
 
 find_package(VTK 6.2 REQUIRED)
