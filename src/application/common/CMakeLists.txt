@@ -15,6 +15,7 @@ set(HEADER_FILES
     XMLValidationProcess.h
     ModuleParameter.h
     batch.h
+    UpdateMemoryUsageThread.h
 )
 
 set(SOURCE_FILES
@@ -27,6 +28,7 @@ set(SOURCE_FILES
     ModuleParameter.cpp
     batch_sofaPositioning.cpp
     batch_scalingParameter.cpp
+    UpdateMemoryUsageThread.cpp
 )
 
 set(SWIG_FILE app.i)

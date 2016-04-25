@@ -13,6 +13,13 @@ import SofaApplication 1.0
 import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
+
+    //Update the value of memory usage in the status bar
+    function onMemoryUsageUpdated( number ){
+        memValue.text = number;
+    }
+
+
     id: applicationWindow
     title: "Piper "+Qt.application.version
     visible: true
@@ -893,6 +900,16 @@ ApplicationWindow {
                     id:modelStatus
                     text: context.currentModel
                 }
+            }
+            RowLayout {
+                id: memUse
+                objectName: "memUse"
+                spacing: 5
+                Label { text: "Current Memory Use: " }
+                Label { 
+                    id: memValue
+                }
+                Label { text: " Kb" }
             }
         }
     }

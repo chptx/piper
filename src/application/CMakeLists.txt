@@ -33,7 +33,8 @@ set(HEADER_FILES
 	module/iitd/FrameDisplay.h
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
-module/iitd/LandmarksTable.h
+    module/iitd/LandmarksTable.h
+    common/UpdateMemoryUsageThread.h
 )
 
 set(SOURCE_FILES
@@ -53,7 +54,8 @@ set(SOURCE_FILES
 	module/iitd/FrameDisplay.cpp
 	module/iitd/EntityDisplay.cpp
 	module/iitd/ContourDisplay.cpp
-module/iitd/LandmarksTable.cpp
+    module/iitd/LandmarksTable.cpp
+    common/UpdateMemoryUsageThread.cpp
 )
 
 set(QML_FILES

@@ -33,8 +33,8 @@
 #include <SofaPiper/tools.h>
 #include <sofa/gui/BaseGUI.h>
 
-
 #include "version.h"
+#include "common/UpdateMemoryUsageThread.h"
 
 #include <common/logging.h>
 #include <common/Context.h>
@@ -71,8 +71,12 @@ void applicationCleanUp()
     QDir(QString::fromStdString(piper::tempDirectoryPath())).removeRecursively();
 }
 
+
+
 int main(int argc, char *argv[])
 {
+    UpdateMemoryUsageThread t;
+
     // TODO: this command disable the multithreaded render loop, currently we need this on Linux/OSX because our implementation of the sofa interface is not thread-safe
     qputenv("QSG_RENDER_LOOP", "basic");
     QGuiApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
@@ -83,7 +87,9 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationVersion(QString("%1.%2").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR));
 
     QApplication app(argc, argv);
+
     QObject::connect(&app, &QCoreApplication::aboutToQuit, applicationCleanUp);
+    QObject::connect(&t, SIGNAL(finished()), &app, SLOT(quit()));
 
     // log initialization, until the gui is initialized, messages go to the console
     LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
@@ -250,6 +256,13 @@ int main(int argc, char *argv[])
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
+        //Get a pointer on the main window
+        QObject *topLevel = engine.rootObjects().value(0);
+        QQuickWindow *main = qobject_cast<QQuickWindow *>(topLevel);
+        //Connect the memory use update thread with main application window
+        QObject::connect(&t, SIGNAL(memoryUsageUpdated(QVariant)), main, SLOT(onMemoryUsageUpdated(QVariant)));
+
+
         // once the gui is loaded, messages can be sent to the log panel
         LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
         LoggingParameter::instance().addMessageHandler(piper::logPanelMessageHandler);
@@ -263,6 +276,9 @@ int main(int argc, char *argv[])
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));
 
+        //Launch memory use thread
+        t.start();
         return app.exec();
+
     }
 }
