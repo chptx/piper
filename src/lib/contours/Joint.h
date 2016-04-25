@@ -37,19 +37,26 @@ namespace piper {
 			Spline joint_spline;
 			BodyRegion* parent_body_region; 
 			BodyRegion* child_body_region;
+
 			Joint* children;
+
 			Joint* left;
 			Joint* right;
 			Joint* middle;
+
 			bool sp = false;
 
 			std::string brname;
+
+
 			Eigen::MatrixXd proximalbr;
 			Eigen::MatrixXd distalbr;
 
 			std::string proximal_landmark;
 			std::string distal_landmark;
-			
+//			EntityJoint("Left_tibiofemoral_joint");
+
+			std::string entityjointname;
 			std::array<bool, 3> hierarchy_side;
 			int depth;
 			/// \todo Define a function to compute the initial Joint Angle 

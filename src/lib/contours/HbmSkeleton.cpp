@@ -93,13 +93,114 @@ namespace piper {
 					cout << "joint sppline 2nd point" << temp1->joint_spline.u1x << "  " << temp1->joint_spline.u1y << "  " << temp1->joint_spline.u1z << endl;
 					cout << "joint sppline tangent at p0" << temp1->joint_spline.t1x << "  " << temp1->joint_spline.t1y << "  " << temp1->joint_spline.t1z << endl;
 					cout << "joint sppline tangent at p1" << temp1->joint_spline.t2x << "  " << temp1->joint_spline.t2y << "  " << temp1->joint_spline.t2z << endl;
+					
 
+					cout << endl << "ab nest" << endl;
+					cout << temp1->joint_spline.point0;
+					cout << temp1->joint_spline.point1;
+					cout << endl << "ab nest" << endl;
+
+					cout << "point0 spline" << endl;
+					Eigen::MatrixXd p0(3,1);
+					Eigen::MatrixXd p1(3, 1);
+					Eigen::MatrixXd z1(3, 1);
+					Eigen::MatrixXd z2(3, 1);
+					Eigen::MatrixXd tant1(3, 1);
+					Eigen::MatrixXd tant2(3, 1);
+
+					//ContoursHbmInterface conthbm;
+					hbm::SId gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->joint_spline.point0);
+					cout << endl << "sizeee" << gnode.size() << endl;
+					std::set<Id>::iterator it;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						p0 << iter->getCoordX()
+							, iter->getCoordY()
+							, iter->getCoordZ();
+					}
+
+					cout << "point 1 spline" << endl;
+
+					//ContoursHbmInterface conthbm;
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->joint_spline.point1);
+					cout << endl << "sizeee" << gnode.size() << endl;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						p1 << iter->getCoordX()
+							, iter->getCoordY()
+							, iter->getCoordZ();
+					}
+
+
+					//ContoursHbmInterface conthbm;
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->joint_spline.tangent1);
+					cout << endl << "sizeee" << gnode.size() << endl;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						z1 << iter->getCoordX()
+							, iter->getCoordY()
+							, iter->getCoordZ();
+
+					}
+
+
+					//ContoursHbmInterface conthbm;
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->joint_spline.tangent2);
+					cout << endl << "sizeee" << gnode.size() << endl;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						z2 << iter->getCoordX()
+							, iter->getCoordY()
+							, iter->getCoordZ();
+
+					}
+
+					
+
+					tant1 << (p0(0, 0) - z1(0, 0)) / 1.5
+						, (p0(1, 0) - z1(1, 0)) / 1.5
+						, (p0(2, 0) - z1(2, 0)) / 1.5;
+
+
+					tant2 << (p1(0, 0) - z2(0, 0)) / 1.2
+						, (p1(1, 0) - z2(1, 0)) / 1.2
+						, (p1(2, 0) - z2(2, 0)) / 1.2;
+
+
+					cout << "/****************************************************************" << endl;
+					cout << p0 <<endl;
+					cout << p1 << endl;
+					cout << tant1 << endl;
+					cout << tant2 << endl;
+					cout << "/****************************************************************" << endl;
+
+
+					EntityJoint as(temp1->entityjointname);
+					std::array<bool, 6> mdof = as.getDof();
+//					cout << mdof[0,0] << endl;
+//					cout << mdof[1] << endl;
+//					cout << mdof[2] << endl;
+//					cout << mdof[3] << endl;
+					cout << "piperid" << as.getEntity1FrameId() << endl;  
+					cout << "piperid" << as.getEntity2FrameId() << endl; //0
 				}
 
 				cout << temp1->proximal_landmark;
 
 
-				ContoursHbmInterface conthbm;
+				//ContoursHbmInterface conthbm;
 				newnode = conthbm.getLandmarkNodeids(c_fem,c_meta, temp1->proximal_landmark);
 				std::set<Id>::iterator it;
 				for (it = newnode.begin(); it != newnode.end(); ++it)

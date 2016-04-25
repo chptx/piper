@@ -19,10 +19,10 @@ namespace piper {
 
 		void ContourDeformation::displayModel(){
 			display.loadContextData();
-			display.Refresh();
             rw = display.GetRenderWindow();
 			renderer = rw->GetRenderers()->GetFirstRenderer();
-		}
+			display.Refresh();
+            		}
 #pragma endregion
 
 #pragma region UICalls
@@ -95,6 +95,7 @@ namespace piper {
 		void ContourDeformation::ui_skeletonDisplay(int visible){
 			if (visible == 1){
 				pInfo() << INFO << QStringLiteral("Show Skeleton") << endl;
+				DisplaySkeleton();
 			}
 			else{
 				pInfo() << INFO << QStringLiteral("Hide Skeleton") << endl;
@@ -369,7 +370,14 @@ namespace piper {
 
 				//@		}
 
-				parser.WriteContourXml("hel",m_meta);
+
+				FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
+
+				Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
+				parser.parseHbmSkeleton(fem1, m_meta);
+
+
+//@				parser.WriteContourXml("hel",m_meta);
 
 /*@				if (m_meta.hasEntity("Pelvic_skeleton")){
 					SId nidcontent;
@@ -859,8 +867,9 @@ namespace piper {
 
 ///Parse and Display vtk based skeleton
         void ContourDeformation::DisplaySkeleton()
-        {
+        {std::cout<< __LINE__ << __FUNCTION__ << std::endl;
             VtkSkeleton skeleton(renderer);
+std::cout<< __LINE__ << __FUNCTION__ << std::endl;
             skeleton.ComputeSkeleton();
 
         }

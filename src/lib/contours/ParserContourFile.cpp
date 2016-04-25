@@ -8,11 +8,11 @@ using namespace piper::hbm;
 using namespace tinyxml2;
 #include "HbmSkeleton.h"
 #include "hbm/Contour.h"
-
+#include "ParserContourFile.h"
 namespace piper {
 	namespace contours {
 
-		HbmSkeleton skele;
+		//HbmSkeleton skele;
 		Joint* love;
 
 		ParserContourFile::ParserContourFile() {
@@ -340,6 +340,26 @@ namespace piper {
 				element2 = element1->FirstChildElement("spline");
 				if (element2 != NULL){
 					temp->sp = true;
+					tinyxml2::XMLElement* elem = element2->FirstChildElement("p0");
+					string pt0 = elem->GetText();
+					temp->joint_spline.point0 = pt0;
+					cout << temp->joint_spline.point0 << endl;
+
+					elem = element2->FirstChildElement("p1");
+					string pt1 = elem->GetText();
+					temp->joint_spline.point1 = pt1;
+					cout << temp->joint_spline.point1 << endl;
+
+					elem = element2->FirstChildElement("t1");
+					string t1 = elem->GetText();
+					temp->joint_spline.tangent1 = t1;
+					cout << temp->joint_spline.tangent1 << endl;
+
+					elem = element2->FirstChildElement("t2");
+					string t2 = elem->GetText();
+					temp->joint_spline.tangent2 = t2;
+					cout << temp->joint_spline.tangent2 << endl;
+
 					float iOutInt;
 					tinyxml2::XMLElement* el = element2->FirstChildElement("u0x");
 					el->QueryFloatText(&iOutInt);
@@ -378,8 +398,13 @@ namespace piper {
 					el->QueryFloatText(&iOutInt);
 					temp->joint_spline.t2z = iOutInt;
 				}
-				cout << "123" << endl;
+				element2 = element1->FirstChildElement("entityjoint");
+				if (element2 != NULL){
+					temp->entityjointname = element2->GetText();
+				}
+
 			}
+
 			temp->j_name = jname;
 //			temp->brname = bname;
 
