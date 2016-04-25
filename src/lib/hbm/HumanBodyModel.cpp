@@ -1,4 +1,6 @@
 #include "HumanBodyModel.h"
+#include "anatomyDB/query.h"
+
 namespace piper {
 namespace hbm {
 
@@ -37,6 +39,8 @@ void HumanBodyModel::read(std::string const& file)
     m_metadata.read(file);
     m_fem.readModel(m_metadata.meshPath());
     m_fem.readModelMetadata( file);
+
+	m_fem.getFEModelVTK()->setMeshAsEntities(this->m_metadata.entities(), m_fem, true);
 }
 
 void HumanBodyModel::reloadFEMesh() {
@@ -58,6 +62,46 @@ void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::
     m_fem.normalizedFrame(m_metadata.lengthUnit());
     // restore scaling to parameter 
     m_fem.restoreFEModelParameters(m_metadata.hbmParameters());
+}
+
+VId HumanBodyModel::findBoneElements()
+{
+	hbm::VId ret;
+	Metadata::EntityCont entities = this->metadata().entities();
+	for (auto it = entities.begin(); it != entities.end(); ++it) {
+		//std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
+		if (anatomydb::isBone(it->first)) {
+			for (auto itt = it->second.get_groupElement3D().begin(); itt != it->second.get_groupElement3D().end(); ++itt) {
+				const hbm::VId& vidcur = this->m_fem.get<hbm::GroupElements3D>(*itt)->get();
+				ret.insert(ret.end(), vidcur.begin(), vidcur.end());
+			}
+			for (auto itt = it->second.get_groupElement2D().begin(); itt != it->second.get_groupElement2D().end(); ++itt) {
+				const hbm::VId& vidcur = this->m_fem.get<hbm::GroupElements2D>(*itt)->get();
+				ret.insert(ret.end(), vidcur.begin(), vidcur.end());
+			}
+			for (auto itt = it->second.get_groupElement1D().begin(); itt != it->second.get_groupElement1D().end(); ++itt) {
+				const hbm::VId& vidcur = this->m_fem.get<hbm::GroupElements1D>(*itt)->get();
+				ret.insert(ret.end(), vidcur.begin(), vidcur.end());
+			}
+		}
+	}
+	return ret;
+}
+
+VId HumanBodyModel::findBoneNodes(bool skip1D, bool skip2D, bool skip3D)
+{
+	hbm::VId ret;
+	Metadata::EntityCont entities = this->metadata().entities();
+	for (auto it = entities.begin(); it != entities.end(); ++it) {
+	//	std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
+		if (anatomydb::isBone(it->first))
+		{
+			hbm::VId vidcur;
+			it->second.getEntityNodesIds(m_fem, vidcur, skip1D, skip2D, skip3D);
+			ret.insert(ret.end(), vidcur.begin(), vidcur.end());
+		}
+	}
+	return ret;
 }
 
 }
