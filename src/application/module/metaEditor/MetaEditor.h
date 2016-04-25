@@ -105,6 +105,7 @@ namespace piper {
 			Draw draw;
 
 			vtkSmartPointer<vtkBoxWidget2> boxWidget;
+			std::map<int, vtkSmartPointer<vtkAxesActor>> drawnFrames;
 
 
 		};

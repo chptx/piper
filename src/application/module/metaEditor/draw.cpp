@@ -83,7 +83,7 @@ namespace piper {
 		rw->Render();
 	}
 
-	void Draw::frame(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
+	vtkSmartPointer<vtkAxesActor> Draw::frame(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
 
 		double v1[3] = { (nodefirstdir.getCoordX() - nodeorigin.getCoordX()), (nodefirstdir.getCoordY() - nodeorigin.getCoordY()), (nodefirstdir.getCoordZ() - nodeorigin.getCoordZ()) };
 		double v2[3] = { 1,0,0 };
@@ -148,6 +148,8 @@ namespace piper {
 
 		rw->GetRenderers()->GetFirstRenderer()->AddActor(axes);
 		rw->Render();
+
+		return axes;
 	}
 
 	void Draw::cube(vtkSmartPointer<vtkRenderWindow> rw, double center[3]){

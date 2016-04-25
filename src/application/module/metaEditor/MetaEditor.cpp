@@ -283,21 +283,47 @@ namespace piper {
 					{
 						if (visible == 1)
 						{
-							const Frame* pFrame = coordframes.curDef(it);
+							// Show Frame if already drawn
+							if (drawnFrames.find(frameNo) != drawnFrames.end()){
+								drawnFrames[frameNo]->GetXAxisTipProperty()->SetOpacity(1);
+								drawnFrames[frameNo]->GetYAxisTipProperty()->SetOpacity(1);
+								drawnFrames[frameNo]->GetZAxisTipProperty()->SetOpacity(1);
 
-							//Get Origin
-							const Id& originId = pFrame->getOriginId();
-							Node const& nodeorigin = m_fem.getNode(originId);
+								drawnFrames[frameNo]->GetXAxisShaftProperty()->SetOpacity(1);
+								drawnFrames[frameNo]->GetYAxisShaftProperty()->SetOpacity(1);
+								drawnFrames[frameNo]->GetZAxisShaftProperty()->SetOpacity(1);
 
-							//Get First dir
-							const Id& firstdirid = pFrame->getFirstDirectionId();
-							Node const& nodefirstdir = m_fem.getNode(firstdirid);
+								rw->Render();
+							}
+							else{
+								// Draw Frame if not drawn
+								const Frame* pFrame = coordframes.curDef(it);
 
-							//Get Second point in plane
-							const Id& seconddirid = pFrame->getPlaneId();
-							Node const& nodeseconddir = m_fem.getNode(seconddirid);
-							draw.frame(rw, nodeorigin, nodefirstdir, nodeseconddir);
-							draw.plane(rw, nodeorigin, nodefirstdir, nodeseconddir);
+								//Get Origin
+								const Id& originId = pFrame->getOriginId();
+								Node const& nodeorigin = m_fem.getNode(originId);
+
+								//Get First dir
+								const Id& firstdirid = pFrame->getFirstDirectionId();
+								Node const& nodefirstdir = m_fem.getNode(firstdirid);
+
+								//Get Second point in plane
+								const Id& seconddirid = pFrame->getPlaneId();
+								Node const& nodeseconddir = m_fem.getNode(seconddirid);
+
+								drawnFrames[frameNo] = draw.frame(rw, nodeorigin, nodefirstdir, nodeseconddir);
+							}
+						}
+						else if (visible == 0){
+							drawnFrames[frameNo]->GetXAxisTipProperty()->SetOpacity(0);
+							drawnFrames[frameNo]->GetYAxisTipProperty()->SetOpacity(0);
+							drawnFrames[frameNo]->GetZAxisTipProperty()->SetOpacity(0);
+
+							drawnFrames[frameNo]->GetXAxisShaftProperty()->SetOpacity(0);
+							drawnFrames[frameNo]->GetYAxisShaftProperty()->SetOpacity(0);
+							drawnFrames[frameNo]->GetZAxisShaftProperty()->SetOpacity(0);
+
+							rw->Render();
 						}
 					}
 				}
@@ -716,7 +742,7 @@ namespace piper {
 		void MetaEditor::setOpacity(float value){
 			// Get the fem model and intilize the VTK Unstructured grid
 			display.GetSceneActor("full_model")->GetProperty()->SetOpacity(value);
-			display.Refresh();
+			rw->Render();
 		}
 
 		void MetaEditor::testr(){
