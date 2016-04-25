@@ -85,8 +85,53 @@ namespace piper {
 
 	void Draw::frame(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
 
+		double v1[3] = { (nodefirstdir.getCoordX() - nodeorigin.getCoordX()), (nodefirstdir.getCoordY() - nodeorigin.getCoordY()), (nodefirstdir.getCoordZ() - nodeorigin.getCoordZ()) };
+		double v2[3] = { 1,0,0 };
+		double dot = vtkMath::Dot(v1, v2);
+		if (dot > 1.0)
+		{
+			dot = 1.0;
+		}
+		else if (dot < -1.0)
+		{
+			dot = -1.0;
+		}
+		double angleX = vtkMath::DegreesFromRadians(acos(dot));
+
+		double vy1[3] = { (nodeseconddir.getCoordX() - nodeorigin.getCoordX()), (nodeseconddir.getCoordY() - nodeorigin.getCoordY()), (nodeseconddir.getCoordZ() - nodeorigin.getCoordZ()) };
+		double vy2[3] = { 0, 1, 0 };
+		double doty = vtkMath::Dot(vy1, vy2);
+		if (doty > 1.0)
+		{
+			doty = 1.0;
+		}
+		else if (doty < -1.0)
+		{
+			doty = -1.0;
+		}
+		double angleY = vtkMath::DegreesFromRadians(acos(doty));
+
+		double thirddir[3];
+		vtkMath::Cross(vy1, vy2, thirddir);
+
+		double vz1[3] = { (thirddir[0] - 0), (thirddir[1] - 0), (thirddir[2] - 0) };
+		double vz2[3] = { 0, 0, 1 };
+		double dotz = vtkMath::Dot(vz1, vz2);
+		if (dotz > 1.0)
+		{
+			dotz = 1.0;
+		}
+		else if (dotz < -1.0)
+		{
+			dotz = -1.0;
+		}
+		double angleZ = vtkMath::DegreesFromRadians(acos(dotz));
+
 		vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
 		transform->Translate(nodeorigin.getCoordX(), nodeorigin.getCoordY(), nodeorigin.getCoordZ());
+		transform->RotateX(angleX);
+		transform->RotateX(angleY);
+		transform->RotateX(angleZ);
 
 		vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
 
