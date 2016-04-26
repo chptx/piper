@@ -167,18 +167,28 @@ ScrollView {
                             }
                             RowLayout{
                                 Button {
-                                    id: repos
-                                    text: "Start"
-                                    tooltip: "Start"
+                                    text: "Deform Contour"
+                                    tooltip: "Deform Contour"
                                     onClicked: {
-                                        viewMod.checked = true;
-                                        myContourDeformation.ui_repositioning();
-                                        modelViews.enabled = true;
+                                        //viewMod.checked = true;
+                                        myContourDeformation.ui_deformContours();
+                                        //modelViews.enabled = true;
+                                    }
+                                }
+                            }
+							RowLayout{
+                                Button {
+                                    text: "Reposition"
+                                    tooltip: "Reposition"
+                                    onClicked: {
+                                        //viewMod.checked = true;
+                                        myContourDeformation.ui_perfomDelaunnay();
+                                        //modelViews.enabled = true;
                                     }
                                 }
                             }
                         }
-                    }
+                    }/*
                     GroupBox{
                         id: modelViews
                         enabled: false
@@ -212,7 +222,7 @@ ScrollView {
                                 }
                             }
                         }
-                    }
+                    }*/
                 }
                 CheckBox {
                     id: showSkeleton

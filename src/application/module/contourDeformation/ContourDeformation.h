@@ -33,7 +33,8 @@ namespace piper {
 				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
 				void ui_SaveContour(const QUrl& modelFile) { saveContour(modelFile.toLocalFile().toStdString()); }
 
-				void ui_repositioning();
+				void ui_deformContours();
+				void ui_perfomDelaunnay();
 				void ui_applyState();
 				void ui_setModifiedState(int n);
 				void ui_setReposFunc(int n);
@@ -59,6 +60,7 @@ namespace piper {
 
 			private:
 				VtkDisplay display;
+
 			protected:
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);
@@ -66,7 +68,8 @@ namespace piper {
 				void readContourFile(string const& contourFile);
 
 				void refreshDisplay();
-				void repositioning();
+				void deformContours();
+				void performDelaunnay();
 				void personalize(std::vector<double> vals);
 				void applyState();
 
@@ -93,11 +96,19 @@ namespace piper {
 				piper::contours::ProcessingFunc repo;
 				piper::hbm::HBM_contours m_hbm_contours;
 				piper::hbm::contour_detail cont_det;
-				piper::hbm::Metadata* m_meta;
 				piper::hbm::Plane* m_plane;
 				piper::contours::MainRepositioning main_repo;
 				piper::contours::ContoursHbmInterface c_interface;
 				piper::contours::ParserContourFile parser;
+
+				FEModel const& fem = Context::instance().project().model().fem();
+				FEModel& fem1 = Context::instance().project().model().fem();
+				Metadata& m_meta = Context::instance().project().model().metadata();
+				std::vector<piper::hbm::Contour*> getBodyRegion(piper::hbm::Metadata& m_meta, int body_region);
+
+				Draw draw;
+
+				int maxBodyRegions = 34;
 		};
 
 	}
