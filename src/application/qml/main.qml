@@ -582,6 +582,26 @@ ApplicationWindow {
         }
     }
 
+    Component {
+        id: moduleButtonStyle
+        ButtonStyle {
+            padding {
+                left: 5
+                right: 5
+                top: 5
+                bottom: 5
+            }
+            label: ColumnLayout {
+                Image {
+                    source: control.iconSource
+                }
+                Label {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: control.text
+                }
+            }
+        }
+    }
 
     RowLayout {
         anchors.fill: parent
@@ -614,126 +634,54 @@ ApplicationWindow {
                     Button {
                         id: infoButton
                         action: checkAction
-                        text: ""
                         activeFocusOnPress: true
-                        style: ButtonStyle {
-                            padding {
-                                left: 5
-                                right: 5
-                                top: 5
-                                bottom: 5
-                            }
-                        }
+                        style: moduleButtonStyle
                     }
                     Button {
                         id: sofaDisplayButton
                         action: sofaDisplayAction
-                        text: ""
                         activeFocusOnPress: true
-                        style: ButtonStyle {
-                            padding {
-                                left: 5
-                                right: 5
-                                top: 5
-                                bottom: 5
-                            }
-                        }
+                        style: moduleButtonStyle
                     }
                     Button {
                         id: vtkDisplayButton
                         action: vtkDisplayAction
-                        text : ""
                         activeFocusOnPress: true
-                        style: ButtonStyle {
-                            padding {
-                                left: 5
-                                right: 5
-                                top: 5
-                                bottom: 5
-                            }
-                        }
+                        style: moduleButtonStyle
                     }
                     Button {
                         id: krigingButton
                         action: krigingAction
-                        text: ""
                         activeFocusOnPress: true
-                        style: ButtonStyle {
-                            padding {
-                                left: 5
-                                right: 5
-                                top: 5
-                                bottom: 5
-                            }
-                        }
+                        style: moduleButtonStyle
                     }
                     Button {
                         action: physPositioningInteractiveAction
-                        text: ""
                         activeFocusOnPress: true
-                        style: ButtonStyle {
-                            padding {
-                                left: 5
-                                right: 5
-                                top: 5
-                                bottom: 5
-                            }
-                        }
+                        style: moduleButtonStyle
                     }
                     Button {
                         action: physPositioningDeformationAction
-                        text: ""
                         activeFocusOnPress: true
-                        style: ButtonStyle {
-                            padding {
-                                left: 5
-                                right: 5
-                                top: 5
-                                bottom: 5
-                            }
-                        }
+                        style: moduleButtonStyle
                     }
                     Button {
                         id: scalingparameterButton
                         action: scalingParameterAction
-                        text: ""
                         activeFocusOnPress: true
-                        style: ButtonStyle {
-                            padding {
-                                left: 5
-                                right: 5
-                                top: 5
-                                bottom: 5
-                            }
-                        }
+                        style: moduleButtonStyle
                     }
                     Button {
                         id: iitModuleButton
                         action: iitModuleAction
-                        text: ""
                         activeFocusOnPress: true
-                        style: ButtonStyle {
-                            padding {
-                                left: 5
-                                right: 5
-                                top: 5
-                                bottom: 5
-                            }
-                        }
+                        style: moduleButtonStyle
                     }
                     Button {
                         id: meshoptimizingButton
                         action: meshoptimizingAction
-                        text: ""
                         activeFocusOnPress: true
-                        style: ButtonStyle {
-                            padding {
-                                left: 5
-                                right: 5
-                                top: 5
-                                bottom: 5
-                            }
-                        }
+                        style: moduleButtonStyle
                     }
                 }
             }
