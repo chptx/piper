@@ -339,6 +339,29 @@ namespace piper {
 			}
     }
 
+    void VtkSkeleton::RemoveSkeletonActors()
+    {
+        std::cout << "Remove Actors:" << std::endl;
+        vtkActorCollection* actorCollection = skeleton_renderer->GetActors();
+        actorCollection->InitTraversal();
+ 
+        for(vtkIdType i = 0; i < actorCollection->GetNumberOfItems(); i++)
+        {
+            vtkActor* nextActor = actorCollection->GetNextActor();
+            std::cout << "nextActor " << i << " : " << nextActor->GetClassName() << std::endl;
+            if(nextActor->IsA("vtkLineSource") || nextActor->IsA("vtkParametricFunctionSource"))
+            {
+                std::cout << "nextActor " << i << " is a skeleton element" << std::endl;
+            }
+            else
+            {
+                std::cout << "nextActor " << i << " is NOT a skeleton element" << std::endl;
+            }
+        }
+
+    }
+
+
 }
 
 }

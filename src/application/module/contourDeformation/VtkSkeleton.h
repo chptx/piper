@@ -51,9 +51,8 @@ class VtkSkeleton {
         VtkSkeleton();
         VtkSkeleton( vtkSmartPointer<vtkRenderer> renderer);
         ~VtkSkeleton();
-	    //Set VTK Unstructured Grid of points
 	    void ComputeSkeleton();
-
+        void RemoveSkeletonActors();
         private:
 	        Draw draw;
 	       // MatrixXd spline_matrix(4,3);

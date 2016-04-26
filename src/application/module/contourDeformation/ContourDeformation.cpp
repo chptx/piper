@@ -6,7 +6,9 @@ namespace piper {
 	namespace contourdeformation {
 
 #pragma region Display
-		ContourDeformation::ContourDeformation() : display("contourDeformationDisplay"){}
+		ContourDeformation::ContourDeformation() : display("contourDeformationDisplay"){
+
+        }
 
 		ContourDeformation::~ContourDeformation() { }
 
@@ -179,7 +181,9 @@ namespace piper {
 				DisplaySkeleton();
 			}
 			else{
+
 				pInfo() << INFO << QStringLiteral("Hide Skeleton") << endl;
+                HideSkeleton();
 			}
 		}
 
@@ -926,12 +930,22 @@ namespace piper {
 
 ///Parse and Display vtk based skeleton
         void ContourDeformation::DisplaySkeleton()
-        {std::cout<< __LINE__ << __FUNCTION__ << std::endl;
-            VtkSkeleton skeleton(renderer);
-std::cout<< __LINE__ << __FUNCTION__ << std::endl;
-            skeleton.ComputeSkeleton();
+        {
+            pskeleton = new VtkSkeleton(renderer);
+           // VtkSkeleton skeleton(renderer);
+            pskeleton->ComputeSkeleton();
 
         }
+
+///Hide vtk based skeleton
+        void ContourDeformation::HideSkeleton()
+        {
+            //TODO Hide of skeleton
+           // pskeleton->RemoveSkeletonActors();
+           // delete pskeleton;
+
+        }
+
 
 	}
 }
