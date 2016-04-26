@@ -21,8 +21,7 @@ ApplicationWindow {
     width: settingsWindow.width
     height: settingsWindow.height
 
-    property int itemTopMargin: 10
-    property int itemRightMargin: 20
+    property int itemMargin: 10
     property string moduleName: ""
 
     property var sofaScene: SofaScene { }
@@ -584,176 +583,155 @@ ApplicationWindow {
     }
 
 
-    //Rectangle to hide the modules icons behind the option buttons
-    Rectangle {
-        z: 99	
-        color: Qt.rgba(0.9411764, 0.9411764, 0.9411764, 1)
-        height: 30
-        width: 100
-        anchors.top: parent.top
-
-        GridLayout {
-            id: iconGrid
-            z: 100
-            Layout.alignment: Qt.AlignTop
-            columnSpacing: 0
-            columns: 3
-            ToolButton { action: openAction }
-            ToolButton { action: saveAction }
-            ToolButton { action: moduleParameterAction }
-        }
-                
-    }
-
     RowLayout {
         anchors.fill: parent
         ColumnLayout {
             id: leftPanel
-            Layout.minimumWidth: 90
             Layout.fillHeight: true
             anchors.top: parent.top 
             anchors.bottom: parent.bottom
+            anchors.left: parent.left
             anchors.margins: 5
-            anchors.topMargin: 30
             enabled: !context.isBusy
 
-            Flickable {
-                id: flickZone
-                anchors.fill: parent
-                contentHeight: iconesModules.height
-                boundsBehavior: Flickable.StopAtBounds
-                bottomMargin: 15
+            GridLayout {
+                id: iconGrid
+                Layout.alignment: Qt.AlignTop
+                columnSpacing: 0
+                columns: 3
+                ToolButton { action: openAction }
+                ToolButton { action: saveAction }
+                ToolButton { action: moduleParameterAction }
+            }
 
-                GroupBox {
-                    id: iconesModules
-                    width: parent.width
-                    title:qsTr("Modules")
+            ScrollView {
+                implicitWidth: parent.width
+                anchors.top: iconGrid.bottom
+                anchors.bottom: logPanelButton.top
+                anchors.margins: 5
 
-
-                    ColumnLayout {
-                        anchors.fill: parent
-                        Button {
-                            id: infoButton
-                            action: checkAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
+                ColumnLayout {
+                    Button {
+                        id: infoButton
+                        action: checkAction
+                        text: ""
+                        activeFocusOnPress: true
+                        style: ButtonStyle {
+                            padding {
+                                left: 5
+                                right: 5
+                                top: 5
+                                bottom: 5
                             }
                         }
-                        Button {
-                            id: sofaDisplayButton
-                            action: sofaDisplayAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
+                    }
+                    Button {
+                        id: sofaDisplayButton
+                        action: sofaDisplayAction
+                        text: ""
+                        activeFocusOnPress: true
+                        style: ButtonStyle {
+                            padding {
+                                left: 5
+                                right: 5
+                                top: 5
+                                bottom: 5
                             }
                         }
-                        Button {
-                            id: vtkDisplayButton
-                            action: vtkDisplayAction
-                            text : ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
+                    }
+                    Button {
+                        id: vtkDisplayButton
+                        action: vtkDisplayAction
+                        text : ""
+                        activeFocusOnPress: true
+                        style: ButtonStyle {
+                            padding {
+                                left: 5
+                                right: 5
+                                top: 5
+                                bottom: 5
                             }
                         }
-                        Button {
-                            id: krigingButton
-                            action: krigingAction
-                            text: ""
-                            activeFocusOnPress: true							
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
+                    }
+                    Button {
+                        id: krigingButton
+                        action: krigingAction
+                        text: ""
+                        activeFocusOnPress: true
+                        style: ButtonStyle {
+                            padding {
+                                left: 5
+                                right: 5
+                                top: 5
+                                bottom: 5
                             }
                         }
-                        Button {
-                            action: physPositioningInteractiveAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
+                    }
+                    Button {
+                        action: physPositioningInteractiveAction
+                        text: ""
+                        activeFocusOnPress: true
+                        style: ButtonStyle {
+                            padding {
+                                left: 5
+                                right: 5
+                                top: 5
+                                bottom: 5
                             }
                         }
-                        Button {
-                            action: physPositioningDeformationAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
+                    }
+                    Button {
+                        action: physPositioningDeformationAction
+                        text: ""
+                        activeFocusOnPress: true
+                        style: ButtonStyle {
+                            padding {
+                                left: 5
+                                right: 5
+                                top: 5
+                                bottom: 5
                             }
                         }
-                        Button {
-                            id: scalingparameterButton
-                            action: scalingParameterAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
+                    }
+                    Button {
+                        id: scalingparameterButton
+                        action: scalingParameterAction
+                        text: ""
+                        activeFocusOnPress: true
+                        style: ButtonStyle {
+                            padding {
+                                left: 5
+                                right: 5
+                                top: 5
+                                bottom: 5
                             }
                         }
-                        Button {
-                            id: iitModuleButton
-                            action: iitModuleAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
+                    }
+                    Button {
+                        id: iitModuleButton
+                        action: iitModuleAction
+                        text: ""
+                        activeFocusOnPress: true
+                        style: ButtonStyle {
+                            padding {
+                                left: 5
+                                right: 5
+                                top: 5
+                                bottom: 5
                             }
                         }
-                        Button {
-                            id: meshoptimizingButton
-                            action: meshoptimizingAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
+                    }
+                    Button {
+                        id: meshoptimizingButton
+                        action: meshoptimizingAction
+                        text: ""
+                        activeFocusOnPress: true
+                        style: ButtonStyle {
+                            padding {
+                                left: 5
+                                right: 5
+                                top: 5
+                                bottom: 5
                             }
                         }
                     }
@@ -762,20 +740,10 @@ ApplicationWindow {
 
             Button {
                 id: logPanelButton
-                z: 100
                 anchors.bottom: leftPanel.bottom//applicationWindow.bottom
                 anchors.right: leftPanel.right
-                anchors.left: leftPanel.left
+                anchors.rightMargin: itemMargin
                 action: showLogPanelAction	
-            }
-            //Rectangle to hide the modules icons behind the log panel button
-            Rectangle {
-                color: Qt.rgba(0.9411764, 0.9411764, 0.9411764, 1)
-                x: logPanelButton.x
-                y: logPanelButton.y
-                z: 99
-                height: 50
-                width: 100
             }
         }
 
@@ -815,9 +783,8 @@ ApplicationWindow {
 
                 ColumnLayout {
                     anchors.top: parent.top
-                    anchors.topMargin: itemTopMargin
                     anchors.right: parent.right
-                    anchors.rightMargin: itemRightMargin
+                    anchors.margins: itemMargin
                     width: 100
                     ComboBox {
                         Layout.fillWidth: true
@@ -855,7 +822,7 @@ ApplicationWindow {
                         from: ""; to: "closing"; reversible: true
                         ParallelAnimation
                         {
-                            NumberAnimation{ properties: "height"; duration: 200; easing.type: Easing.InOutQuad; }
+                            NumberAnimation{ properties: "height"; duration: 500; easing.type: Easing.InOutQuad; }
                         }
                     }
                 }
