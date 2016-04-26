@@ -411,7 +411,7 @@ ApplicationWindow {
         Action {
             id: vtkDisplayAction
             checkable: true
-            text: qsTr("Vtk 3D Display")
+            text: qsTr("3D Display")
             iconSource : "qrc:///icon/module_VTKdisplay.png"
             tooltip : qsTr("Vtk 3D Display")
             onToggled: {
@@ -448,7 +448,7 @@ ApplicationWindow {
          Action {
             id: scalingParameterAction
             checkable: true
-            text: qsTr("Scaling Parameter")
+            text: qsTr("Parameter")
             tooltip: qsTr("Scaling Parameter")
             iconSource: "qrc:///icon/module_parameter.png"
             onTriggered: {
@@ -459,7 +459,7 @@ ApplicationWindow {
          Action {
             id: meshoptimizingAction
             checkable: true
-            text: qsTr("Mesh Optimization")
+            text: qsTr("Mesh")
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
             onTriggered: {
