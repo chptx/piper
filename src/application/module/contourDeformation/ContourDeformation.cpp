@@ -30,6 +30,43 @@ namespace piper {
 			deformContours();
 			refreshDisplay();
 			DisplaySkeleton();
+
+			if (!Context::instance().project().model().empty()) {
+				m_meta.cont_det.contour_map = contour_map;
+				m_meta.m_hbm_contours.sort_all();
+
+				//Draw All Contours		
+				m_meta.m_hbm_contours.sort_all();
+				for (int body_region = 0; body_region < maxBodyRegions; body_region++){
+					int i = 0;
+					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
+					std::vector<vtkSmartPointer<vtkActor>> contourSet;
+					for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); ++it){
+						int j = 0;
+						int contouroriginstr = bodyRegion.at(i)->contid;
+						if (bodyRegion.at(i)->contour_points.size()){
+
+							// Create a vtkPoints object and store the points in it
+							vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+
+							for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
+								double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
+								points->InsertNextPoint(pt);
+								j++;
+							}
+
+							//Join Last Point to First to close the Contour
+							double pt[3] = { bodyRegion.at(i)->contour_points.at(0)->getCoordX(), bodyRegion.at(i)->contour_points.at(0)->getCoordY(), bodyRegion.at(i)->contour_points.at(0)->getCoordZ() };
+							points->InsertNextPoint(pt);
+
+							vtkSmartPointer<vtkActor> actor = draw.polyLine(rw, points);
+							contourSet.push_back(actor);
+						}
+						i++;
+					}
+					rw->Render();
+				}
+			}
 		}
 
 		void ContourDeformation::ui_perfomDelaunnay(){
@@ -37,6 +74,43 @@ namespace piper {
 			performDelaunnay();	
 			refreshDisplay();
 			DisplaySkeleton();
+
+			if (!Context::instance().project().model().empty()) {
+				m_meta.cont_det.contour_map = contour_map;
+				m_meta.m_hbm_contours.sort_all();
+
+				//Draw All Contours		
+				m_meta.m_hbm_contours.sort_all();
+				for (int body_region = 0; body_region < maxBodyRegions; body_region++){
+					int i = 0;
+					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
+					std::vector<vtkSmartPointer<vtkActor>> contourSet;
+					for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); ++it){
+						int j = 0;
+						int contouroriginstr = bodyRegion.at(i)->contid;
+						if (bodyRegion.at(i)->contour_points.size()){
+
+							// Create a vtkPoints object and store the points in it
+							vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+
+							for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
+								double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
+								points->InsertNextPoint(pt);
+								j++;
+							}
+
+							//Join Last Point to First to close the Contour
+							double pt[3] = { bodyRegion.at(i)->contour_points.at(0)->getCoordX(), bodyRegion.at(i)->contour_points.at(0)->getCoordY(), bodyRegion.at(i)->contour_points.at(0)->getCoordZ() };
+							points->InsertNextPoint(pt);
+
+							vtkSmartPointer<vtkActor> actor = draw.polyLine(rw, points);
+							contourSet.push_back(actor);
+						}
+						i++;
+					}
+					rw->Render();
+				}
+			}
 		}
 
 		void ContourDeformation::ui_applyState(){
