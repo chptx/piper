@@ -40,6 +40,18 @@ namespace piper {
 			style->SetDefaultRenderer(renderer);
 
 			rw->GetInteractor()->SetInteractorStyle(style);
+			HumanBodyModel* m_hbm = &Context::instance().project().model();
+			FEModel& fem = m_hbm->fem();
+			fem.updateVTKRepresentation();
+			FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
+			vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm->metadata().entities(), fem, true);
+			auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
+			// for each entity, create its actor
+			for (auto it = map->begin(); it != map->end(); it++)
+			{
+				display.SetObjectColor(it->first, 0.0, 0.0, 0.0, 0.0);
+			}
+			display.GetRenderWindow()->Render();
 		}
 
 		void MetaEditor::setPickingType(int type){
@@ -279,7 +291,7 @@ namespace piper {
 				for (Frames::const_iterator it = coordframes.begin(); it != coordframes.end(); ++it)
 				{
 					const Id& id = coordframes.curId(it);
-					if (id == frameNo)
+					if (id == frameNo && frameNo < 34)
 					{
 						if (visible == 1)
 						{
@@ -296,6 +308,7 @@ namespace piper {
 								rw->Render();
 							}
 							else{
+								cout << frameNo << "\n";
 								// Draw Frame if not drawn
 								const Frame* pFrame = coordframes.curDef(it);
 

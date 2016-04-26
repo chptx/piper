@@ -28,8 +28,12 @@ SplitView {
                              onClicked: {
                                  if(checked == true){
                                      entityBox.visible = true
+                                     entitiesTableView.selection.selectAll();
+                                     myMetaEditor.entityDisplay(1, 'all');
                                  }else{
                                      entityBox.visible = false
+                                     entitiesTableView.selection.clear();
+                                     myMetaEditor.entityDisplay(0, 'none');
                                  }
                              }
                           }
@@ -38,8 +42,12 @@ SplitView {
                              onClicked: {
                                  if(checked == true){
                                      landmarkBox.visible = true
+                                     landmarksTableView.selection.selectAll();
+                                     myMetaEditor.landmarkDisplay(1, 'all');
                                  }else{
                                      landmarkBox.visible = false
+                                     landmarksTableView.selection.clear();
+                                     myMetaEditor.landmarkDisplay(0, 'none');
                                  }
                              }
                           }
@@ -48,8 +56,12 @@ SplitView {
                              onClicked: {
                                  if(checked == true){
                                      frameBox.visible = true
+                                     allFramesSelection()
+                                     framesTableView.selection.selectAll();
                                  }else{
                                      frameBox.visible = false
+                                     noneFramesSelection()
+                                     framesTableView.selection.clear();
                                  }
                              }
                           }
@@ -1253,13 +1265,13 @@ SplitView {
     }
 
     function noneFramesSelection(){
-        for(var i=0;i<nb_frames.length;i++){
+        for(var i=0;i<nb_frames;i++){
             myMetaEditor.frameDisplay(0, framesList.get(i).frame);
         }
     }
 
     function allFramesSelection(){
-        for(var i=0;i<nb_frames.length;i++){
+        for(var i=0;i<nb_frames;i++){
             myMetaEditor.frameDisplay(1, framesList.get(i).frame);
         }
     }
