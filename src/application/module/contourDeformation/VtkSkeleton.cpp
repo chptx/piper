@@ -236,6 +236,7 @@ namespace piper {
 				, iter->getCoordZ();
         }
 
+#if 0
         tant1 << (p0(0, 0) - z1(0, 0)) / 1.5
             , (p0(1, 0) - z1(1, 0)) / 1.5
 		    , (p0(2, 0) - z1(2, 0)) / 1.5;
@@ -243,6 +244,16 @@ namespace piper {
 		tant2 << (p1(0, 0) - z2(0, 0)) / 1.2
 			, (p1(1, 0) - z2(1, 0)) / 1.2
 			, (p1(2, 0) - z2(2, 0)) / 1.2;
+#endif
+
+		tant1 << (p0(0, 0) - z1(0, 0)) / 1.5
+				, (p0(1, 0) - z1(1, 0)) / 1.5
+				, (p0(2, 0) - z1(2, 0)) / 1.5;
+
+		tant2 << (z2(0, 0) - p1(0, 0)) / 1.2
+				, (z2(1, 0) - p1(1, 0)) / 1.2
+				, (z2(2, 0) - p1(2, 0)) / 1.2;
+
 
         MatrixXd spline_matrix(4,3);
         
@@ -289,7 +300,7 @@ namespace piper {
                     //Get the spline type joint skeleton
                     ComputeJointSkeleton();
 
-
+#if 0
                     //Get the joint info
                     EntityJoint ent_joint(temp1->entityjointname);
                     cout << "piperid 1" << ent_joint.getEntity1FrameId() << std::endl;
@@ -309,7 +320,7 @@ namespace piper {
                     Node const& nodeseconddir = m_fem.getNode(seconddirid);
                     draw.frame(skeleton_renderer->GetRenderWindow(), nodeorigin, nodefirstdir, nodeseconddir);
                     draw.plane(skeleton_renderer->GetRenderWindow(), nodeorigin, nodefirstdir, nodeseconddir);
-
+#endif
 				}
 
 

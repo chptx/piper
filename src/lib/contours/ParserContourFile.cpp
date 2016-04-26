@@ -359,8 +359,8 @@ namespace piper {
 					string t2 = elem->GetText();
 					temp->joint_spline.tangent2 = t2;
 					cout << temp->joint_spline.tangent2 << endl;
-
-					float iOutInt;
+					cout << "hey";
+/*					float iOutInt;
 					tinyxml2::XMLElement* el = element2->FirstChildElement("u0x");
 					el->QueryFloatText(&iOutInt);
 					temp->joint_spline.u0x = iOutInt;
@@ -397,6 +397,7 @@ namespace piper {
 					el = element2->FirstChildElement("t1z");
 					el->QueryFloatText(&iOutInt);
 					temp->joint_spline.t2z = iOutInt;
+					*/
 				}
 				element2 = element1->FirstChildElement("entityjoint");
 				if (element2 != NULL){
