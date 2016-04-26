@@ -84,7 +84,8 @@ namespace piper {
         
         //Populate the VTK DS from the intitalized hierarchy
         PopulateVTKConstructs(m_fem,m_meta);
-
+        
+        //Render the skeleton
         skeleton_renderer->GetRenderWindow()->Render();
 	}
 
@@ -162,6 +163,7 @@ namespace piper {
             vtkSmartPointer<vtkActor>::New();
         actor->SetMapper(mapper);
         actor->GetProperty()->SetLineWidth(5);
+        actor->GetProperty()->SetColor(1,1,0);
 
         skeleton_renderer->AddActor(actor);
 
@@ -184,7 +186,6 @@ namespace piper {
 		{
 			int x = *it;
 			Node* iter = m_fem.get<Node>(*it);
-			cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 			p0 << iter->getCoordX()
 				, iter->getCoordY()
 				, iter->getCoordZ();
