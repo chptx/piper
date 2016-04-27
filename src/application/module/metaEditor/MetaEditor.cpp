@@ -258,19 +258,22 @@ namespace piper {
 			if (!Context::instance().project().model().empty()) {
 				hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
 				piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+				piper::hbm::Metadata& m_meta = m_humanBodyModel.metadata();
+				SId nid_content;
 				Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+				//cout << "1\n";
 				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
-					if (it->second.name() == name.toStdString()){
-						const VId& grpNodes = it->second.get_groupNode();
-						for (auto it = grpNodes.begin(); it != grpNodes.end(); ++it)
-						{
-							Node node = m_fem.getNode(*it);
-							vtkSmartPointer<vtkActor> actor = draw.point(rw, node.getCoordX(), node.getCoordY(), node.getCoordZ(), 1.0);
-							if (visible == 0){
-								actor->GetProperty()->SetOpacity(0.0);
-							}
-							else{
-								actor->GetProperty()->SetOpacity(1.0);
+					if (m_meta.hasLandmark(it->second.name()))
+					{
+						//cout << "true\n";
+						VId idgroupe = m_meta.landmark(it->second.name()).get_groupNode();
+						for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it){
+							//cout << *it << "\n";
+							nid_content.insert(m_fem.get<GroupNode>(*it)->get().begin(), m_fem.get<GroupNode>(*it)->get().end());
+							for (auto itt = nid_content.begin(); itt != nid_content.end(); ++itt){
+								//cout << *itt << "\n";
+								Node* x = m_fem.get<Node>(*itt);
+								draw.point(rw, x->getCoordX(), x->getCoordY(), x->getCoordZ());
 							}
 						}
 					}
