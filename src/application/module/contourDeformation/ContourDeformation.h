@@ -60,6 +60,9 @@ namespace piper {
 
 				void ui_skeletonDisplay(int visible);
 
+				void displayModel(int value);
+				void setOpacity(float value);
+
 			signals:
 				void displayChanged();
 
@@ -114,6 +117,8 @@ namespace piper {
 				Draw draw;
 
 				int maxBodyRegions = 34;
+
+				boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;
 		};
 
 	}
