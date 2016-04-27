@@ -728,6 +728,75 @@ namespace piper {
 			rw->Render();
 		}
 
+		void MetaEditor::makeFrame(){
+			std::vector<vtkSmartPointer<vtkActor>> selectedPoints = style->getSelectedActors();
+
+			double origin[3] = { selectedPoints.at(0)->GetCenter()[0], selectedPoints.at(0)->GetCenter()[1], selectedPoints.at(0)->GetCenter()[2] };
+			double d1[3] = { selectedPoints.at(1)->GetCenter()[0], selectedPoints.at(1)->GetCenter()[1], selectedPoints.at(1)->GetCenter()[2] };
+			double d2[3] = { selectedPoints.at(2)->GetCenter()[0], selectedPoints.at(2)->GetCenter()[1], selectedPoints.at(2)->GetCenter()[2] };
+
+			double v1[3] = { (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]) };
+			double v2[3] = { 1, 0, 0 };
+			double dot = vtkMath::Dot(v1, v2);
+			if (dot > 1.0)
+			{
+				dot = 1.0;
+			}
+			else if (dot < -1.0)
+			{
+				dot = -1.0;
+			}
+			double angleX = vtkMath::DegreesFromRadians(acos(dot));
+
+			double vy1[3] = { (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]) };
+			double vy2[3] = { 0, 1, 0 };
+			double doty = vtkMath::Dot(vy1, vy2);
+			if (doty > 1.0)
+			{
+				doty = 1.0;
+			}
+			else if (doty < -1.0)
+			{
+				doty = -1.0;
+			}
+			double angleY = vtkMath::DegreesFromRadians(acos(doty));
+
+			double thirddir[3];
+			vtkMath::Cross(vy1, vy2, thirddir);
+
+			double vz1[3] = { (thirddir[0] - 0), (thirddir[1] - 0), (thirddir[2] - 0) };
+			double vz2[3] = { 0, 0, 1 };
+			double dotz = vtkMath::Dot(vz1, vz2);
+			if (dotz > 1.0)
+			{
+				dotz = 1.0;
+			}
+			else if (dotz < -1.0)
+			{
+				dotz = -1.0;
+			}
+			double angleZ = vtkMath::DegreesFromRadians(acos(dotz));
+
+			vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+			transform->Translate(selectedPoints.at(0)->GetCenter()[0], selectedPoints.at(0)->GetCenter()[1], selectedPoints.at(0)->GetCenter()[2]);
+
+			vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
+
+			// The axes are positioned with a user transform
+			axes->SetUserTransform(transform);
+
+			// axis label		
+			axes->SetXAxisLabelText("");
+			axes->SetYAxisLabelText("");
+			axes->SetZAxisLabelText("");
+
+			double v[3] = { 200.0, 200.0, 200.0 };
+			axes->SetTotalLength(v);
+
+			rw->GetRenderers()->GetFirstRenderer()->AddActor(axes);
+			rw->Render();
+		}
+
 		void MetaEditor::selectBoxWidget(QString state){
 			if (state == "true"){
 				if (style->selectedActor != NULL){

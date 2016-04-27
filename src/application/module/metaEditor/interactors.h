@@ -74,6 +74,7 @@ namespace piper {
 
 		//metaEditor
 		std::vector<vtkSmartPointer<vtkCellPicker>> getSelectedElements();
+		std::vector<vtkSmartPointer<vtkActor>> getSelectedActors();
 		vtkSmartPointer<vtkActor> selectedActor;
 
 	private:
@@ -93,6 +94,7 @@ namespace piper {
 		int ResetPixelDistance;
 
 		std::vector<vtkSmartPointer<vtkCellPicker>> selectedElements;
+		std::vector<vtkSmartPointer<vtkActor>> selectedPoints;
 		vtkSmartPointer<vtkActorCollection> selectedActors = vtkSmartPointer<vtkActorCollection>::New();
 		vtkSmartPointer<vtkPolyData> Points;
 		vtkSmartPointer<vtkDataSetMapper> SelectedMapper;

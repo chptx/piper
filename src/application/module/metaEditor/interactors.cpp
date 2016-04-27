@@ -231,6 +231,7 @@ namespace piper {
 					selectedActors->RemoveItem(i);
 				}
 				selectedElements.clear();
+				selectedPoints.clear();
 			}
 		}
 
@@ -255,7 +256,8 @@ namespace piper {
 
 		//Add to selected Actors
 		selectedElements.push_back(picker);
-		selectedActors->AddItem(actor);		
+		selectedActors->AddItem(actor);	
+		selectedPoints.push_back(actor);
 	}
 
 	void MousePicking::PickElement()
@@ -337,6 +339,10 @@ namespace piper {
 
 	std::vector<vtkSmartPointer<vtkCellPicker>> MousePicking::getSelectedElements(){
 		return selectedElements;
+	}
+
+	std::vector<vtkSmartPointer<vtkActor>> MousePicking::getSelectedActors(){
+		return selectedPoints;
 	}
 
 	vtkStandardNewMacro(MousePicking);
