@@ -70,7 +70,7 @@ ScrollView {
                     ListModel {
                         id: model1
                         ListElement {
-                            contour: "Knee"
+                            contour: "Knee Spline"
                         }
                         ListElement {
                             contour: "Hip"
@@ -82,7 +82,7 @@ ScrollView {
                             contour: "Elbow"
                         }
                        ListElement {
-                            contour: "Knee Spline"
+                            contour: "Knee"
                         }
                         ListElement {
                             contour: "Foot"
@@ -100,6 +100,7 @@ ScrollView {
 
                         function processClickedItem(index) {
                             myContourDeformation.ui_setReposFunc(index);
+							typeBox.enabled = true
                         }
 
                         TableViewColumn {
@@ -113,7 +114,9 @@ ScrollView {
                     }
 
                     GroupBox{
+						id:typeBox
                         title:"Type"
+						enabled:false
                         ColumnLayout{
                             RowLayout {
                                 ExclusiveGroup { id: radioType }
@@ -158,13 +161,7 @@ ScrollView {
                                         myContourDeformation.ui_setReposAngle(angle.value);
                                     }
                                 }
-                            }
-                            CheckBox {id: reposMap;  text: "Pre-processing"; checked: false;
-                                onClicked:
-                                {
-                                    myContourDeformation.ui_setReposMap(checked)
-                                }
-                            }
+                            }                            
                             RowLayout{
                                 Button {
                                     text: "Deform Contour"
@@ -173,11 +170,23 @@ ScrollView {
                                         //viewMod.checked = true;
                                         myContourDeformation.ui_deformContours();
                                         //modelViews.enabled = true;
+										prePros.enabled = true;
+										reposButton.enabled = true
                                     }
+                                }
+                            }
+							CheckBox {text: "Pre-processing"; checked: false;
+								id:prePros
+								enabled: false
+                                onClicked:
+                                {
+                                    myContourDeformation.ui_setReposMap(checked)
                                 }
                             }
 							RowLayout{
                                 Button {
+									id:reposButton
+									enabled: false
                                     text: "Reposition"
                                     tooltip: "Reposition"
                                     onClicked: {
