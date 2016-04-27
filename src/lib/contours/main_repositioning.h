@@ -118,7 +118,7 @@ namespace piper {
 
 			void HingJointContourRepos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string axis_name_a, std::string axis_name_b, Eigen::MatrixXd splineMat);
 
-
+			void MainRepositioning::Right_arm_twist(double angle, hbm::FEModel& fem1, hbm::Metadata& meta_ent);
 		};
 
 
