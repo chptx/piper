@@ -70,6 +70,7 @@ namespace piper {
         actor->SetMapper(mapper);
         skeleton_renderer->AddActor(actor);
         actor->GetProperty()->SetLineWidth(5);
+        actor->GetProperty()->SetColor(1,1,0);
     }
 
  
@@ -83,8 +84,9 @@ namespace piper {
         
         //Populate the VTK DS from the intitalized hierarchy
         PopulateVTKConstructs(m_fem,m_meta);
-
- 
+        
+        //Render the skeleton
+        skeleton_renderer->GetRenderWindow()->Render();
 	}
 
 
@@ -92,17 +94,6 @@ namespace piper {
 ///Compute bezier control points from hermite curve
 	void VtkSkeleton::ComputeBezierCurve(MatrixXd spline_matrix)
 	{
-
-#if 0 //Hardcoded Spline
-/*MatrixXd* spline_matrix(4,3);
-        //spline_matrix(4,3);
-    	/*Init for knee joint*/
-    	//TODO: There should be Get spline fcuntions in contour lib. Or some other nice way to get the splines.
-    	spline_matrix << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
-    			, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
-				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
-				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
-#endif
 
     	std::cout << "spline_matrix" << std::endl;
     	std::cout << spline_matrix << std::endl;
@@ -172,6 +163,7 @@ namespace piper {
             vtkSmartPointer<vtkActor>::New();
         actor->SetMapper(mapper);
         actor->GetProperty()->SetLineWidth(5);
+        actor->GetProperty()->SetColor(1,1,0);
 
         skeleton_renderer->AddActor(actor);
 
@@ -194,7 +186,6 @@ namespace piper {
 		{
 			int x = *it;
 			Node* iter = m_fem.get<Node>(*it);
-			cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 			p0 << iter->getCoordX()
 				, iter->getCoordY()
 				, iter->getCoordZ();
@@ -236,15 +227,6 @@ namespace piper {
 				, iter->getCoordZ();
         }
 
-#if 0
-        tant1 << (p0(0, 0) - z1(0, 0)) / 1.5
-            , (p0(1, 0) - z1(1, 0)) / 1.5
-		    , (p0(2, 0) - z1(2, 0)) / 1.5;
-
-		tant2 << (p1(0, 0) - z2(0, 0)) / 1.2
-			, (p1(1, 0) - z2(1, 0)) / 1.2
-			, (p1(2, 0) - z2(2, 0)) / 1.2;
-#endif
 
 		tant1 << (p0(0, 0) - z1(0, 0)) / 1.5
 				, (p0(1, 0) - z1(1, 0)) / 1.5
@@ -281,17 +263,9 @@ namespace piper {
 				cout << temp1->brname << endl;
 				if (temp1->sp){
 
- //                   MatrixXd spline_matrix(4,3);
                     
                     MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, temp1);
-/*
-                    spline_matrix << temp1->joint_spline.u0x,temp1->joint_spline.u0y,temp1->joint_spline.u0z,
-                                    temp1->joint_spline.u1x,temp1->joint_spline.u1y,temp1->joint_spline.u1z,
-                                    temp1->joint_spline.t1x,temp1->joint_spline.t1y,temp1->joint_spline.t1z,
-                                    temp1->joint_spline.t2x,temp1->joint_spline.t2y,temp1->joint_spline.t2z;
-*/
                     
-                    std::cout <<"AT "  << __LINE__<< std::endl;
                     std::cout << spline_matrix << std::endl;
 
                     //Init the Bezier Curve
@@ -300,6 +274,7 @@ namespace piper {
                     //Get the spline type joint skeleton
                     ComputeJointSkeleton();
 
+//Joint Frame info is coming wrong
 #if 0
                     //Get the joint info
                     EntityJoint ent_joint(temp1->entityjointname);
@@ -363,6 +338,29 @@ namespace piper {
 					local.push(temp1->right);
 			}
     }
+
+    void VtkSkeleton::RemoveSkeletonActors()
+    {
+        std::cout << "Remove Actors:" << std::endl;
+        vtkActorCollection* actorCollection = skeleton_renderer->GetActors();
+        actorCollection->InitTraversal();
+ 
+        for(vtkIdType i = 0; i < actorCollection->GetNumberOfItems(); i++)
+        {
+            vtkActor* nextActor = actorCollection->GetNextActor();
+            std::cout << "nextActor " << i << " : " << nextActor->GetClassName() << std::endl;
+            if(nextActor->IsA("vtkLineSource") || nextActor->IsA("vtkParametricFunctionSource"))
+            {
+                std::cout << "nextActor " << i << " is a skeleton element" << std::endl;
+            }
+            else
+            {
+                std::cout << "nextActor " << i << " is NOT a skeleton element" << std::endl;
+            }
+        }
+
+    }
+
 
 }
 

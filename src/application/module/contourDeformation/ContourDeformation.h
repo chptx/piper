@@ -1,3 +1,7 @@
+#ifndef PIPER_CONTOURDEFORMATION_H
+#define PIPER_CONTOURDEFORMATION_H
+
+
 #include "module/vtkDisplay/VtkDisplay.h"
 
 #include "common/Context.h"
@@ -25,6 +29,7 @@ namespace piper {
 				Q_INVOKABLE VtkDisplay *getDisplay();
 
                 void DisplaySkeleton();
+                void HideSkeleton();
                 vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
@@ -59,8 +64,8 @@ namespace piper {
 				void displayChanged();
 
 			private:
-				VtkDisplay display;
-
+                VtkDisplay display;
+                VtkSkeleton* pskeleton = NULL;
 			protected:
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);
@@ -113,3 +118,4 @@ namespace piper {
 
 	}
 }
+#endif
