@@ -451,8 +451,41 @@ namespace piper {
 			case 4:{
 				//Elbow
 
-				if (m_meta.hasGenericmetadata("right_flesh_leg") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a") && m_meta.hasLandmark("ulna_axis_b") && m_meta.hasLandmark("radius_axis_a") && m_meta.hasLandmark("radius_axis_b")){
-					cout << "yo";
+				if (m_meta.hasGenericmetadata("right_flesh_hand") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a") && m_meta.hasLandmark("ulna_axis_b") && m_meta.hasLandmark("radius_axis_a") && m_meta.hasLandmark("radius_axis_b")){
+					
+
+					double angle = flexion_angle;	
+					
+					std::set<hbm::Id> radius;
+					radius = c_interface.getGenericMetadataNodeids(fem1, m_meta, "radius_right");
+					std::cout << "radius " << radius.size() << std::endl;
+
+					std::set<hbm::Id> ulna;
+					ulna = c_interface.getGenericMetadataNodeids(fem1, m_meta, "ulna_right");
+					std::cout << "ulna " << ulna.size() << std::endl;
+
+					std::set<hbm::Id> hand;
+					hand = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_hand_skeleton");
+					std::cout << "hand " << hand.size() << std::endl;
+
+					std::set<hbm::Id> skin;
+					skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_flesh_hand");
+					std::cout << "skin " << skin.size() << std::endl;
+
+
+					std::set<hbm::Id> flesh;
+					std::set<hbm::Id> humerus;
+					std::set<hbm::Id> tempselector;
+
+					std::string radius_axis_a = "radius_axis_a";
+					std::string radius_axis_b = "radius_axis_b";
+					std::string ulna_axis_a = "ulna_axis_a";
+					std::string ulna_axis_b = "ulna_axis_b";
+
+					main_repo.Right_arm_twist( radius_axis_a,  radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
+
+
+
 				}
 
 

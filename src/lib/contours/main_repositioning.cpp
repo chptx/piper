@@ -8658,7 +8658,7 @@ namespace piper {
 			return flexion_angle;
 		}
 
-		void MainRepositioning::HingJointContourRepos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string axis_name_a, std::string axis_name_b, Eigen::MatrixXd splineMat){
+		void MainRepositioning::HingJointContourRepos( double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string axis_name_a, std::string axis_name_b, Eigen::MatrixXd splineMat){
 			
 			std::ofstream hingJoint("Hingjoint.txt");
 			int size; // size of the corresponding vector of Contour*
@@ -8876,6 +8876,128 @@ namespace piper {
 			repo.write_delaunay_input_file_2("initial_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
 			repo.write_delaunay_input_file_2("final_contour.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
 			/// clearing of all vectors
+
+		}
+
+
+
+		void MainRepositioning::Right_arm_twist(std::string radius_axis_a, std::string radius_axis_b, std::string ulna_axis_a, std::string ulna_axis_b, double angle, std::set<hbm::Id> radius, std::set<hbm::Id> ulna, std::set<hbm::Id> hand, std::set<hbm::Id> skin, std::set<hbm::Id> flesh, std::set<hbm::Id> humerus, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent)
+		{
+
+			//  std::set<hbm::Id> radio_ulnar_distal, std::set<hbm::Id> radius, std::set<hbm::Id> ulna, std::set<hbm::Id> hand, std::set<hbm::Id> skin, std::set<hbm::Id> flesh, std::set<hbm::Id> humerus, std::set<hbm::Id> tempselector,
+
+		
+			
+			Node* ul_ax1;
+			Node* ul_ax2;
+			Node* rd_ax1;
+			Node* rd_ax2;
+			SId nid_content;
+
+			nid_content = repo.getLandmarks(fem1, meta_ent, radius_axis_a);
+			rd_ax1 = fem1.get<Node>(*nid_content.begin());
+
+			nid_content = repo.getLandmarks(fem1, meta_ent, radius_axis_b);
+			rd_ax2 = fem1.get<Node>(*nid_content.begin());
+
+			nid_content = repo.getLandmarks(fem1, meta_ent, ulna_axis_a);
+			ul_ax1 = fem1.get<Node>(*nid_content.begin());
+
+			nid_content = repo.getLandmarks(fem1, meta_ent, ulna_axis_b);
+			ul_ax2 = fem1.get<Node>(*nid_content.begin());
+
+
+			for (auto it = flesh.begin(); it != flesh.end(); it++)
+			{
+				//if (fem1.get<Node>(*it)->getCoordY()<0)
+				//	lselector.push_back(fem1.get<Node>(*it));
+				int idx1, idx2;
+				double dis1 = 1e6, dis2 = 1e6;
+				int mcount = 0;
+				Node* tin = fem1.get<Node>(*it);
+				for (auto itj = ulna.begin(); itj != ulna.end(); itj++)
+				{
+					if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
+					{
+						dis1 = (vectors(fem1.get<Node>(*itj)).operator-(vectors(fem1.get<Node>(*it)))).mod();
+						idx1 = mcount;
+					}
+					mcount++;
+				}
+				mcount = 0;
+				for (auto itj = humerus.begin(); itj != humerus.end(); itj++)
+				{
+					if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
+					{
+						dis1 = (vectors(fem1.get<Node>(*itj)).operator-(vectors(fem1.get<Node>(*it)))).mod();
+						idx1 = mcount;
+					}
+					mcount++;
+				}
+				if (dis1<dis2)
+				{
+					tin = repo.perform_rotation(tin, angle*std::min(1.0, abs((vectors(tin).operator-(ul_ax2)).dot((vectors(ul_ax1).operator-(ul_ax2)).unit()) / (vectors(ul_ax1).operator-(ul_ax2)).mod())), ul_ax2, ul_ax1);
+					//hipcont_node[i] = repo.perform_rotation(hipcont_node[i], (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);
+				}
+			}
+			for (auto it = skin.begin(); it != skin.end(); it++)
+			{
+				//if (fem1.get<Node>(*it)->getCoordY()<0)
+				//	lselector.push_back(fem1.get<Node>(*it));
+				int idx1, idx2;
+				double dis1 = 1e6, dis2 = 1e6;
+				int mcount = 0;
+				Node* tin = fem1.get<Node>(*it);
+				for (auto itj = ulna.begin(); itj != ulna.end(); itj++)
+				{
+					if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
+					{
+						dis1 = (vectors(fem1.get<Node>(*itj)).operator-(vectors(fem1.get<Node>(*it)))).mod();
+						idx1 = mcount;
+					}
+					mcount++;
+				}
+				mcount = 0;
+				for (auto itj = humerus.begin(); itj != humerus.end(); itj++)
+				{
+					if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
+					{
+						dis1 = (vectors(fem1.get<Node>(*itj)).operator-(vectors(fem1.get<Node>(*it)))).mod();
+						idx1 = mcount;
+					}
+					mcount++;
+				}
+				if (dis1<dis2)
+				{
+					tin = repo.perform_rotation(tin, angle*std::min(1.0, abs((vectors(tin).operator-(ul_ax2)).dot((vectors(ul_ax1).operator-(ul_ax2)).unit()) / (vectors(ul_ax1).operator-(ul_ax2)).mod())), ul_ax2, ul_ax1);
+					//hipcont_node[i] = repo.perform_rotation(hipcont_node[i], (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);
+				}
+			}
+
+			vector<Node*> new_ulna, new_radius;
+			for (auto it = ulna.begin(); it != ulna.end(); it++)
+			{
+				new_ulna.push_back(repo.perform_rotation(fem1.get<Node>(*it), angle, ul_ax2, ul_ax1));
+			}
+			for (auto it = hand.begin(); it != hand.end(); it++)
+			{
+				Node* tin = fem1.get<Node>(*it);
+				tin = repo.perform_rotation(tin, angle, ul_ax2, ul_ax1);
+			}
+			Node* rdcopy = new Node();
+			Id id = rdcopy->getId(); //piper id attributed to the new node
+			rdcopy->setCoord(rd_ax1->getCoordX(), rd_ax1->getCoordY(), rd_ax1->getCoordZ());
+			Node* new_rd_ax1 = repo.perform_rotation(rdcopy, angle, ul_ax2, ul_ax1);
+			for (auto it = radius.begin(); it != radius.end(); it++)
+			{
+				Node* tin = fem1.get<Node>(*it);
+				tin = repo.perform_rotation(tin, angle*((vectors(tin).operator-(rd_ax2)).dot((vectors(rd_ax1).operator-(rd_ax2)).unit()) / (vectors(rd_ax1).operator-(rd_ax2)).mod()), ul_ax2, ul_ax1);
+			}
+			for (auto it = radius.begin(); it != radius.end(); it++)
+			{
+				Node* tin = fem1.get<Node>(*it);
+				tin = (repo.perform_rotation(tin, angle, rd_ax2, new_rd_ax1));
+			}
 
 		}
 
