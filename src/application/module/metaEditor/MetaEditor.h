@@ -51,6 +51,7 @@ namespace piper {
 
 			Q_INVOKABLE void clip();
 			Q_INVOKABLE void makeContour();
+			Q_INVOKABLE void makeFrame();
 			Q_INVOKABLE void selectBoxWidget(QString state);
 			Q_INVOKABLE void boundSelector();
 

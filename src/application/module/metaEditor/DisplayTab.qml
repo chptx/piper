@@ -1087,7 +1087,8 @@ SplitView {
                     exclusiveGroup: group
                     iconSource: "qrc:///module/iitd/icon/frame_make.png"
                     onClicked:{
-                        myMetaEditor.makeFrames(framesNumb.value);
+                        //myMetaEditor.makeFrames(framesNumb.value);
+                        myMetaEditor.makeFrame();
                     }
                 }
             }
