@@ -1,5 +1,6 @@
 #include "module/vtkDisplay/VtkDisplay.h"
 #include "interactors.h"
+#include <boost/container/map.hpp>
 
 namespace piper {
 	namespace metaeditor {
@@ -107,6 +108,8 @@ namespace piper {
 
 			vtkSmartPointer<vtkBoxWidget2> boxWidget;
 			std::map<int, vtkSmartPointer<vtkAxesActor>> drawnFrames;
+
+			boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;
 
 
 		};

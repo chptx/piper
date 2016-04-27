@@ -40,18 +40,8 @@ namespace piper {
 			style->SetDefaultRenderer(renderer);
 
 			rw->GetInteractor()->SetInteractorStyle(style);
-			HumanBodyModel* m_hbm = &Context::instance().project().model();
-			FEModel& fem = m_hbm->fem();
-			fem.updateVTKRepresentation();
-			FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
-			vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm->metadata().entities(), fem, true);
-			auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
-			// for each entity, create its actor
-			for (auto it = map->begin(); it != map->end(); it++)
-			{
-				display.SetObjectColor(it->first, 0.0, 0.0, 0.0, 0.0);
-			}
-			display.GetRenderWindow()->Render();
+
+			actors = display.GetSceneActors();
 		}
 
 		void MetaEditor::setPickingType(int type){
@@ -219,36 +209,22 @@ namespace piper {
 		/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
 		/// <param name="name">QSting value indicating the name of Entity</param>
 		void MetaEditor::entityDisplay(int visible, QString name){
-			// Get the fem model and intilize the VTK Unstructured grid
-			HumanBodyModel* m_hbm = &Context::instance().project().model();
-
-			FEModel& fem = m_hbm->fem();
-			fem.updateVTKRepresentation();
-			FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
-			vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm->metadata().entities(), fem, true);
-			auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
-			// for each entity, create its actor
-			for (auto it = map->begin(); it != map->end(); it++)
-			{
-				if (name.toStdString() == "all"){
-					display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.3);
+			if (visible == 0){
+				if (actors.find(name.toStdString()) != actors.end()) // if there is such object
+				{
+					actors[name.toStdString()]->GetProperty()->SetOpacity(0);
 				}
-				else if (name.toStdString() == "none"){
-					display.SetObjectColor(it->first, 0.0, 0.0, 0.0, 0.0);
-				}
-				else if (it->first == name.toStdString()){
-					if (visible == 0){
-						display.SetObjectColor(it->first, 0.0, 0.0, 0.0, 0.0);
-					}
-					else{
-						display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.3);
-					}
+			}
+			else{
+				if (actors.find(name.toStdString()) != actors.end()) // if there is such object
+				{
+					actors[name.toStdString()]->GetProperty()->SetOpacity(1);
 				}
 			}
 			display.GetRenderWindow()->Render();
 		}
 
-		// TODO Fix Landmark Display and display from getVTKLandmarkMesh
+		// TODO Calculate centroid and plot landmarks
 		/// <summary>
 		/// Show/hide Specific Landmark
 		/// </summary>
@@ -261,22 +237,19 @@ namespace piper {
 				piper::hbm::Metadata& m_meta = m_humanBodyModel.metadata();
 				SId nid_content;
 				Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
-				//cout << "1\n";
 				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
 					if (m_meta.hasLandmark(it->second.name()))
 					{
-						//cout << "true\n";
 						VId idgroupe = m_meta.landmark(it->second.name()).get_groupNode();
 						for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it){
-							//cout << *it << "\n";
 							nid_content.insert(m_fem.get<GroupNode>(*it)->get().begin(), m_fem.get<GroupNode>(*it)->get().end());
 							for (auto itt = nid_content.begin(); itt != nid_content.end(); ++itt){
-								//cout << *itt << "\n";
 								Node* x = m_fem.get<Node>(*itt);
 								draw.point(rw, x->getCoordX(), x->getCoordY(), x->getCoordZ());
 							}
 						}
 					}
+					cout << it->second.name() << " :: " << nid_content.size() << "\n";
 				}
 			}
 		}
@@ -826,7 +799,7 @@ namespace piper {
 
 		void MetaEditor::setOpacity(float value){
 			// Get the fem model and intilize the VTK Unstructured grid
-			display.GetSceneActor("full_model")->GetProperty()->SetOpacity(value);
+			actors["full_model"]->GetProperty()->SetOpacity(value);
 			rw->Render();
 		}
 

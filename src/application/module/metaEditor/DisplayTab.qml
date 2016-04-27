@@ -28,12 +28,10 @@ SplitView {
                              onClicked: {
                                  if(checked == true){
                                      entityBox.visible = true
-                                     entitiesTableView.selection.selectAll();
-                                     myMetaEditor.entityDisplay(1, 'all');
+                                     allEntitiesSelection();
                                  }else{
                                      entityBox.visible = false
-                                     entitiesTableView.selection.clear();
-                                     myMetaEditor.entityDisplay(0, 'none');
+                                     noneEntitiesSelection();
                                  }
                              }
                           }
@@ -42,8 +40,8 @@ SplitView {
                              onClicked: {
                                  if(checked == true){
                                      landmarkBox.visible = true
-                                     landmarksTableView.selection.selectAll();
-                                     myMetaEditor.landmarkDisplay(1, 'all');
+                                     //landmarksTableView.selection.selectAll();
+                                     //myMetaEditor.landmarkDisplay(1, 'all');
                                  }else{
                                      landmarkBox.visible = false
                                      landmarksTableView.selection.clear();
@@ -127,10 +125,7 @@ SplitView {
                                     text: "None"
                                     tooltip: "Clear Selection"
 
-                                    onClicked: {
-                                        entitiesTableView.selection.clear();
-                                        myMetaEditor.entityDisplay(0, 'none');
-                                    }
+                                    onClicked: noneEntitiesSelection();
                                 }
 
                                 Button {
@@ -138,10 +133,7 @@ SplitView {
                                     text: "All"
                                     tooltip: "select all"
 
-                                    onClicked: {
-                                        entitiesTableView.selection.selectAll();
-                                        myMetaEditor.entityDisplay(1, 'all');
-                                    }
+                                    onClicked: allEntitiesSelection();
                                 }
 
                                 Button {
@@ -198,6 +190,7 @@ SplitView {
                             Component.onCompleted: {
                                 getList();
                                 entitiesTableView.selection.selectAll();
+                                noneEntitiesSelection();
                             }
                         }
                     }
@@ -1236,6 +1229,20 @@ SplitView {
                 entitiesTableView.selection.select(i)
                 myMetaEditor.entityDisplay(1, entitiesList.get(i).entity);
             }
+        }
+    }
+
+    function noneEntitiesSelection(){
+        entitiesTableView.selection.clear();
+        for(var i=0;i<nb_entities;i++){
+            myMetaEditor.entityDisplay(0, entitiesList.get(i).entity);
+        }
+    }
+
+    function allEntitiesSelection(){
+        entitiesTableView.selection.selectAll();
+        for(var i=0;i<nb_entities;i++){
+            myMetaEditor.entityDisplay(1, entitiesList.get(i).entity);
         }
     }
 

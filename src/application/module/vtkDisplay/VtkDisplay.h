@@ -177,7 +177,7 @@ namespace piper {
 		/// <summary>
 		/// Returns an actor involved in the current scene
 		/// </summary>
-		vtkSmartPointer<vtkActor> GetSceneActor(std::string name);
+		boost::container::map<std::string, vtkSmartPointer<vtkActor>> GetSceneActors();
 
 
 	public slots:
