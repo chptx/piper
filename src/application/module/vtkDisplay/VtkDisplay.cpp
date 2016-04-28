@@ -896,10 +896,9 @@ namespace piper {
 		return rw;
 	}
 
-	vtkSmartPointer<vtkActor> VtkDisplay::GetSceneActor(std::string name){
-		return actors[name];
+	boost::container::map<std::string, vtkSmartPointer<vtkActor>> VtkDisplay::GetSceneActors(){
+		return actors;
 	}
-
 
 #pragma endregion
 

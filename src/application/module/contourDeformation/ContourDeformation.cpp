@@ -22,10 +22,28 @@ namespace piper {
             rw = display.GetRenderWindow();
 			renderer = rw->GetRenderers()->GetFirstRenderer();
 			display.Refresh();
+
+			actors = display.GetSceneActors();
         }
 #pragma endregion
 
 #pragma region UICalls
+
+		void ContourDeformation::displayModel(int value){
+			if (value == 0){
+				display.SetDisplayMode(DISPLAY_MODE::ALL);
+			}
+			else{
+				display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
+			}
+			display.Refresh();
+		}
+
+		void ContourDeformation::setOpacity(float value){
+			for (auto it = actors.begin(); it != actors.end(); ++it)
+				it->second->GetProperty()->SetOpacity(value);
+			rw->Render();
+		}
 
 		void ContourDeformation::ui_deformContours(){
 			cout << "ui_deformContours called\n";

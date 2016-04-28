@@ -233,17 +233,49 @@ ScrollView {
                         }
                     }*/
                 }
-                CheckBox {
-                    id: showSkeleton
-                     text: qsTr("HBM Skeleton")
-                     onClicked: {
-                         if(checked == true){
-                             myContourDeformation.ui_skeletonDisplay(1);
-                         }else{
-                             myContourDeformation.ui_skeletonDisplay(0);
-                         }
-                     }
-                  }
+                GroupBox{
+                    ColumnLayout{
+                        RowLayout{
+                            CheckBox {
+                                id: showSkeleton
+                                 text: qsTr("HBM Skeleton")
+                                 onClicked: {
+                                     if(checked == true){
+                                         myContourDeformation.ui_skeletonDisplay(1);
+                                     }else{
+                                         myContourDeformation.ui_skeletonDisplay(0);
+                                     }
+                                 }
+                              }
+                        }
+                        RowLayout{
+                            CheckBox {
+                                 text: qsTr("Full Model")
+                                 onClicked: {
+                                     if(checked == true){
+                                        myContourDeformation.displayModel(0);
+                                     }else{
+                                         myContourDeformation.displayModel(1);
+                                     }
+                                 }
+                              }
+                        }
+                        RowLayout{
+                            Label{text:"Model Opacity"}
+                            SpinBox {
+                                id: fullModelOpacity;
+                                decimals: 2
+                                minimumValue: 0.00
+                                maximumValue: 1.00
+                                stepSize: 0.10
+                                value: 1.00
+                                onValueChanged: {
+                                    myContourDeformation.setOpacity(fullModelOpacity.value);
+                                }
+                            }
+                        }
+                    }
+                }
 
         }
     }
