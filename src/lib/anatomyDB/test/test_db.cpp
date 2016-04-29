@@ -40,7 +40,7 @@ TEST(AnatomyDB_test, isBone) {
     EXPECT_FALSE( anatomydb::isBone("Skin") );
 }
 
-TEST(AnatomyDB_test, isLAndmark) {
+TEST(AnatomyDB_test, isLandmark) {
     EXPECT_FALSE( anatomydb::isLandmark("Left_femur") );
     EXPECT_TRUE( anatomydb::isLandmark("Right_anterior_superior_iliac_spine") );
 }
