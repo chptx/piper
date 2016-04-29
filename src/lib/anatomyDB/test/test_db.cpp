@@ -29,6 +29,10 @@ TEST(AnatomyDB_test, getReferenceName) {
     EXPECT_EQ("First_thoracic_vertebra", anatomydb::getReferenceName("T1"));
 }
 
+TEST(AnatomyDB_test, getEntityDescription) {
+    EXPECT_GT(anatomydb::getEntityDescription("Bone").size(), 0);
+}
+
 TEST(AnatomyDB_test, isAnatomicalEntity) {
     EXPECT_TRUE( anatomydb::isAnatomicalEntity("Skin") );
     EXPECT_TRUE( anatomydb::isAnatomicalEntity("Left_femur") );
