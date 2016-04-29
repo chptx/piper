@@ -399,6 +399,9 @@ namespace piper {
                 historyName << "optimized " << (m_option[QUALITY_OPT::ElementInverted] ? "inv. ele. " : "" )
                     << (m_option[QUALITY_OPT::ElementMeaRation] ? (m_option[QUALITY_OPT::ElementInverted] ? " and mean ratio": "mean ratio") : "");
                 hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
+                pInfo() << INFO << "Optimization done, recomputing quality.";
+                Context::instance().modelChanged(); // signal to notify model history to be updated
+                computeQuality();
             }
             pInfo() << DONE;
         }
@@ -485,9 +488,6 @@ namespace piper {
 		}
 
 		void MeshOptimizing::smoothSurface(){
-            Context::instance().setOperationSignals(true, false, false);
-            setOperationSignals(true, false, false); // TODO check signals to emit
-
 			Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSmoothSurface, &Context::instance().project().model()));
 		}
 		
@@ -517,11 +517,11 @@ namespace piper {
             hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
             pInfo() << DONE;
             pInfo() << INFO << "Smoothing done, recomputing quality.";
+            Context::instance().modelChanged(); // signal to notify model history to be updated
             computeQuality();
 		}
 
         void MeshOptimizing::setupVisualization() {
-            Context::instance().setOperationSignals(false, false, false);
             // some modes of visualization need special computations -> it can be time consuming -> use operationWatcher
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSetupVisualization, &Context::instance().project().model()));
         }
