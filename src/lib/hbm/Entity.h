@@ -47,14 +47,19 @@ public:
     std::map<Id, unsigned int> const& getEnvelopNodesToIndexMap(FEModel const& femodel) const;
     /// @return the ids of the 2D elements which make up the envelop of the entity
     std::vector<ElemDef> const& getEnvelopElements(FEModel const& femodel) const;
-    /** gather nodes ids that composed the entity in \a vecId
-     * ids are sorted by increasing value and appear only once.
-     */
-    void getEntityNodesIds(const FEModel& femodel, VId & vecNodeId) const;
+    
+	/// gather nodes ids that composed the entity in \a vecId
+    /// ids are sorted by increasing value and appear only once.
+    ///
 	/** gather element definition that composed the entity in \a vecElemDef
 	*/
 	void getEntityElemDef(const FEModel& femodel, std::vector<ElemDef> & vecElemDef) const;
 
+	/// <param name="femodel">The femodel.</param>
+	/// <param name="skip1D">If true, nodes belonging to 1D elements will not be added to the output list.</param>
+	/// <param name="skip2D">If true, nodes belonging to 2D elements will not be added to the output list.</param>
+	/// <param name="skip3D">If true, nodes belonging to 3D elements will not be added to the output list.</param>
+    void getEntityNodesIds(const FEModel& femodel, VId & vecNodeId, bool skip1D = false, bool skip2D = false, bool skip3D = false) const;
 
     const VId& get_groupElement1D() const { return groupElement1D; }
     const VId& get_groupElement2D() const { return groupElement2D; }

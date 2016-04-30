@@ -10,6 +10,8 @@ import SofaApplication 1.0
 
 import piper.QTargetLoader 1.0
 
+import "qrc:///qml"
+
 Item {
 
     id: sofaPositioning
@@ -47,6 +49,7 @@ Item {
                     frameController.init();
                     // back to the default value
                     sofaPositioning.scenePreparation = true;
+                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false)
                 }
             }
         }
@@ -81,6 +84,28 @@ Item {
                     width: parent.width
                     SimuController {
                         width: parent.width
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        CheckBox {
+                            text: "Compute all nodes"
+                            checked: false
+                            onClicked: {
+                                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", checked)
+                                if (!sofaScene.playing)
+                                    sofaScene.step(); // needed to update nodes positions
+                                updateModelButton.enabled = checked;
+                            }
+                        }
+                        Button {
+                            id: updateModelButton
+                            text: "Update Model"
+                            enabled: true
+                            onClicked: {
+                                sofaScene.animate = false;
+                                myModelValidator.open();
+                            }
+                        }
                     }
                     Button {
                         Layout.alignment: Qt.AlignRight
@@ -172,4 +197,17 @@ Item {
             }
         }
     }
+
+    ModelHistoryNameDialog {
+        id: myModelValidator
+        text: "Physics positioning"
+        onAccepted: {
+            context.addNewHistory(myModelValidator.text);
+            sofaScene.sendGUIEvent("","exportFullModel","");
+            sofaScene.sendGUIEvent("","exportEntities","");
+            context.modelChanged();
+            context.logInfo("Model "+context.currentModel+" updated");
+        }
+    }
+
 }

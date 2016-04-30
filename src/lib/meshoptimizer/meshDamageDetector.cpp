@@ -47,7 +47,7 @@ inline double dotProduct(double v1[3], double v2[3])
 /// If anybody feels like you can use it and want to move this function to some more easily accesible location, feel free to do so.
 /// </summary>
 /// <param name="mesh">The mesh for which to compute normals without altering anything about it (except for adding the normals ;))</param>
-void computeNormalizedNormalsInPlace(vtkPolyData *mesh)
+void computeNormalizedNormalsInPlace(vtkSmartPointer<vtkPolyData> mesh)
 {
 	vtkSmartPointer<vtkDoubleArray> normals = vtkSmartPointer<vtkDoubleArray>::New();
 	normals->SetNumberOfComponents(3); // x,y,z for each normal
@@ -101,8 +101,8 @@ namespace piper {
 
 		void meshDamageDetector::SetOriginalModel(vtkPolyData *original) { this->original = original; }
 		void meshDamageDetector::SetDeformedModel(vtkPolyData *deformed) { this->deformed = deformed; }
-		vtkPolyData *meshDamageDetector::GetOriginalModelPolys() { return this->original; }
-		vtkPolyData *meshDamageDetector::GetDeformedModelPolys() { return this->deformed; }
+		vtkSmartPointer<vtkPolyData> meshDamageDetector::GetOriginalModelPolys() { return this->original; }
+		vtkSmartPointer<vtkPolyData> meshDamageDetector::GetDeformedModelPolys() { return this->deformed; }
 		piper::hbm::FEModelVTK *meshDamageDetector::GetOriginalModel() { return this->m_modelOrig; }
 		piper::hbm::FEModelVTK *meshDamageDetector::GetDeformedModel() { return this->m_model; }
 
@@ -115,7 +115,7 @@ namespace piper {
 
 
 		/// <summary>
-		/// Creates a new vtkUnstructuredGrid instance for each of the damaged clusters.
+		/// Creates a new vtkUnstructuredGrid instance for each of the damaged clusters that contains only points and cells of the damaged elements.
 		/// </summary>
 		/// <returns>An array of pointers to the meshes representing the damaged clusters.
 		/// Note that each has separate and unique points and cells arrays, so their indices do not match the indices of the parent mesh.</returns>
@@ -136,7 +136,7 @@ namespace piper {
 					vtkSmartPointer<vtkIdTypeArray>::New();
 				ids->SetNumberOfComponents(1);
 
-				// Set values
+				// Set elements
 				for (auto it = currCluster.begin(); it != currCluster.end(); it++)
 					ids->InsertNextValue(*it);
 				selectNode->SetSelectionList(ids);
@@ -162,8 +162,11 @@ namespace piper {
 			{
 				m_modelOrig = m_fem_Orig->getFEModelVTK();
 				m_model = m_fem->getFEModelVTK();
-				original = m_modelOrig->get2DElements();
-				deformed = m_model->get2DElements();
+				//original = m_modelOrig->get2DElements(false);
+				//deformed = m_model->get2DElements(false);
+
+				original = m_modelOrig->getSkin2DElements();
+				deformed = m_model->getSkin2DElements();
 			}
 			generateClusters();
 			identifyDamagedClusters();
@@ -325,13 +328,11 @@ namespace piper {
 		void meshDamageDetector::identifyDamagedClusters()
 		{
 			vtkSmartPointer<vtkIntArray> isBoundary = vtkIntArray::SafeDownCast(deformed->GetCellData()->GetArray(IS_ON_CLUSTER_BOUND));
+			damagedClusters.clear();
 
 			// initialize array for marking damaged vertices and cells
-			vtkSmartPointer<vtkSignedCharArray> selectedPoints = vtkSmartPointer<vtkSignedCharArray>::New();
-			selectedPoints->SetNumberOfValues(deformed->GetNumberOfPoints());
-			selectedPoints->SetName(SELECTED_PRIMITIVES);
-			for (int i = 0; i < deformed->GetNumberOfPoints(); i++)
-				selectedPoints->SetValue(i, IS_NOT_PRIMITIVE_SELECTED); // in the beggining, mark all vertices as not selected
+			vtkSmartPointer<vtkSignedCharArray> selectedPoints = piper::hbm::vtkSelectionTools::ObtainSelectionArrayPoints(deformed, true);
+
 			vtkSmartPointer<vtkIntArray> cellClusterAssociation = vtkSmartPointer<vtkIntArray>::New();
 			cellClusterAssociation->SetNumberOfValues(deformed->GetNumberOfCells());
 			for (int i = 0; i < deformed->GetNumberOfCells(); i++)
@@ -416,9 +417,10 @@ namespace piper {
 				}
 			}
 
-			vtkSmartPointer<vtkSignedCharArray> selectedCells = vtkSmartPointer<vtkSignedCharArray>::New();
-			selectedCells->SetNumberOfValues(deformed->GetNumberOfCells());
-			selectedCells->SetName(SELECTED_PRIMITIVES);
+			vtkSmartPointer<vtkSignedCharArray> selectedCells = piper::hbm::vtkSelectionTools::ObtainSelectionArrayCells(deformed, false);
+
+			std::cout << "no Of clusters: " << clusters.size() << ", damaged clusters: "
+				<< damagedClusters.size() << ", noOfCells: " << deformed->GetNumberOfCells() << std::endl;
 
 			// remove the now empty clusters (remnants of the one that were merged) and reindex them correctly in the damagedClusters vector
 			int indexChange = 0;
@@ -436,13 +438,12 @@ namespace piper {
 				{
 					// set the SELECTED_PRIMITIVES cell values to the default +1/-1
 					for (auto it = clusters[damagedClusters[currClIndex]].begin(); it != clusters[damagedClusters[currClIndex]].end(); it++)
-						selectedCells->SetValue(*it, cellClusterAssociation->GetValue(*it) == IS_NOT_PRIMITIVE_SELECTED ? 
-													IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
+						selectedCells->SetValue(*it, cellClusterAssociation->GetValue(*it) == IS_NOT_PRIMITIVE_SELECTED ?
+							IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
 				}
 			}
 
-			deformed->GetPointData()->AddArray(selectedPoints);
-			deformed->GetCellData()->AddArray(selectedCells);
+			std::cout << "no Of damaged clusters after merge: " << damagedClusters.size() << std::endl;
 		}
 
 #pragma region vtkWindowedSincPolyDataFilterSelective

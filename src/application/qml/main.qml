@@ -7,7 +7,6 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 import piper.Kriging 1.0
 import piper.BodyDimTargetGen 1.0
-
 import SofaBasics 1.0
 import SofaApplication 1.0
 
@@ -22,7 +21,9 @@ ApplicationWindow {
     width: settingsWindow.width
     height: settingsWindow.height
 
-    property int itemMargin: 10
+    property int itemTopMargin: 10
+    property int itemRightMargin: 20
+    property string moduleName: ""
 
     property var sofaScene: SofaScene { }
     Connections {
@@ -65,11 +66,11 @@ ApplicationWindow {
          id: myBodyDimTargetGen
      }
 
-     ModelValidationDialog {
-         id: myModelValidationDialog
+     ModelHistoryNameDialog {
+         id: renameModelHistoryDialog
          title: qsTr("Rename the current model")
          text: context.currentModel
-         onYes: context.renameCurrentModel(text)
+         onAccepted: context.renameCurrentModel(text)
      }
 
 
@@ -88,19 +89,19 @@ ApplicationWindow {
         tooltip: qsTr("New Empty Project")
         shortcut: StandardKey.New
         onTriggered: {
-			context.newEmptyProject()
-			}
-		}
+            context.newEmptyProject()
+            }
+        }
 
-	Action {
+    Action {
         id: modelPropertiesAction
         text: qsTr("Model properties")
         tooltip: qsTr("Model properties")
         //shortcut: StandardKey.New
         onTriggered: modelPropertiesDialog.open()
     }
-	
-	Action {
+    
+    Action {
         id: openAction
         text: qsTr("Open")
         tooltip: qsTr("Open Project")
@@ -246,12 +247,12 @@ ApplicationWindow {
 
      Action {
         id: importModelAction
- 		enabled: true
+        enabled: true
         text: qsTr("Import Piper HBM")
         tooltip: qsTr("Import a Piper model, geometry and metadata")
         onTriggered: importModelDialog.open()
     }
-	
+    
      Action {
         id: importTargetAction
         enabled: context.hasModel
@@ -266,38 +267,38 @@ ApplicationWindow {
         onTriggered: context.clearTarget()
     }
 
-	Action {
+    Action {
         id: importenvAction
-		enabled: context.hasModel
+        enabled: context.hasModel
         text: qsTr("Manage &environment models")
         tooltip: qsTr("Manage finite element environment models")
         onTriggered: importEnvModelDialog.open()
     }
-	
-	Action {
+    
+    Action {
         id: exportFEmodelAction
-		enabled: context.hasModel
+        enabled: context.hasModel
         text: qsTr("Export HBM to vendor files")
         tooltip: qsTr("Export a human body finite element model copying/updating its original vendor files")
         onTriggered: exportDialog.open();
     }
-	
-	Action {
+    
+    Action {
         id: exportModelAction
-		enabled: context.hasModel
+        enabled: context.hasModel
         text: qsTr("Export Piper model")
         tooltip: qsTr("Export Piper model, geometry and metadata")
         onTriggered: exportModelDialog.open();
     }
-	
-	Action {
+    
+    Action {
         id: exportTargetAction
         text: qsTr("Export targets")
         tooltip: qsTr("Export targets to file")
         onTriggered: exportTargetDialog.open()
     }
-	
-	Action {
+    
+    Action {
         id: quitAction
         text: qsTr("Quit")
         shortcut: StandardKey.Quit
@@ -330,29 +331,28 @@ ApplicationWindow {
         }
     }
 
-	//Open the User manual
-	Action {
+    //Open the User manual
+    Action {
         id: openUserManualAction
         text: qsTr("User Manual")
-		shortcut: "F1"
-		onTriggered:
-		{
-			//If the file doesn't exist
-			if(htmlDocFound === false){
-				//Print warning in log panel
-				context.logWarning("No documentation found !");
-			}else{
-				//Open the documentation file
-				Qt.openUrlExternally(context.applicationDirPath+"/../share/doc/piper/html/index.html"); 
-			}   			
-		}
+        shortcut: "F1"
+        onTriggered:{
+            //If the file doesn't exist
+            if(context.htmlDocFound === false){
+                //Print warning in log panel
+                context.logWarning("No documentation found !");
+            }else{
+                //Open the documentation file
+                Qt.openUrlExternally(context.applicationDirPath+"/../share/doc/piper/html/index.html"); 
+            }   			
+         }
     }
 
     Action {
         id: renameCurrentModelAction
         text: "Rename current model"
         onTriggered: {
-            myModelValidationDialog.open()
+            renameModelHistoryDialog.open()
         }
     }
 
@@ -374,26 +374,28 @@ ApplicationWindow {
             tooltip: qsTr("Check the current model")
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/check/Check.qml")
+                applicationWindow.title= "Piper "+Qt.application.version+" | "+checkAction.text+" Module"
             }
         }
-		 Action {
+         Action {
             id: krigingAction
             checkable: true
             text: qsTr("Kriging")
             iconSource: "qrc:///icon/module_personalizing_kriging.png"
-			tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
+            tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml")
+                applicationWindow.title= "Piper "+Qt.application.version+" | "+krigingAction.text+" Module"
             }
-		}
+        }
         Action {
             id: bodyDimTargetGenAction
             //checkable: true
             text: qsTr("BodyDimTargetGen")
             //iconSource: "qrc:///icon/module_personalizing_kriging.png"
-			tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
+            tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
             onTriggered: myBodyDimTargetGenDialog.open()
-		}
+        }
         Action {
             id: sofaDisplayAction
             checkable: true
@@ -403,18 +405,20 @@ ApplicationWindow {
             onToggled: {
                 if (checked){
                     moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml")
+                    applicationWindow.title= "Piper "+Qt.application.version+" | "+sofaDisplayAction.text+" Module"
                 }
             }
         }
         Action {
             id: vtkDisplayAction
             checkable: true
-			text: qsTr("Vtk 3D Display")
-			iconSource : "qrc:///icon/module_VTKdisplay.png"
-			tooltip : qsTr("Vtk 3D Display")
+            text: qsTr("Vtk 3D Display")
+            iconSource : "qrc:///icon/module_VTKdisplay.png"
+            tooltip : qsTr("Vtk 3D Display")
             onToggled: {
                 if (checked){
                     moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml")
+                    applicationWindow.title= "Piper "+Qt.application.version+" | "+vtkDisplayAction.text+" Module"
                 }
             }
         }
@@ -427,6 +431,7 @@ ApplicationWindow {
             onToggled: {
                 if (checked)
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
+                    applicationWindow.title= "Piper "+Qt.application.version+" | "+physPositioningInteractiveAction.text+" Module"
             }
         }
         Action {
@@ -438,6 +443,7 @@ ApplicationWindow {
             onToggled: {
                 if (checked)
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml")
+                    applicationWindow.title= "Piper "+Qt.application.version+" | "+physPositioningDeformationAction.text+" Module"
             }
         }
          Action {
@@ -448,6 +454,7 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_parameter.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
+                applicationWindow.title= "Piper "+Qt.application.version+" | "+scalingParameterAction.text+" Module"
             }
         }
          Action {
@@ -458,6 +465,7 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_smoothing.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml")
+                applicationWindow.title= "Piper "+Qt.application.version+" | "+meshoptimizingAction.text+" Module"
             }
         }
          Action {
@@ -468,6 +476,7 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_iitd.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/iitd/iitd.qml")
+                applicationWindow.title= "Piper "+Qt.application.version+" | "+iitModuleAction.text+" Module"
             }
         }
          Action {
@@ -481,8 +490,8 @@ ApplicationWindow {
         }
     }
 
-			
-	menuBar: MenuBar {
+            
+    menuBar: MenuBar {
         Menu {
             enabled: !context.isBusy
             title: qsTr("&Project")
@@ -497,25 +506,25 @@ ApplicationWindow {
             MenuItem { action: saveAction }
             MenuItem { action: saveAsAction }
             MenuSeparator { }
-			Menu {
-				id: menuImport
+            Menu {
+                id: menuImport
                 title: qsTr("Import...")
-				MenuItem { action: importFEmodelAction }
-				MenuItem { action: importModelAction }
-			}
+                MenuItem { action: importFEmodelAction }
+                MenuItem { action: importModelAction }
+            }
             //MenuItem { action: importFEmodelAction }
- 			Menu {
-				id: menuExport
+            Menu {
+                id: menuExport
                 title: qsTr("Export...")
-				MenuItem { action: exportFEmodelAction }
-				MenuItem { action: exportModelAction }
-			}
-			//MenuItem { action: exportFEmodelAction }
+                MenuItem { action: exportFEmodelAction }
+                MenuItem { action: exportModelAction }
+            }
+            //MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
             MenuItem { action: importenvAction }
             MenuItem { action: modelPropertiesAction }
             MenuItem { action: moduleParameterAction }
-			MenuSeparator { }
+            MenuSeparator { }
             MenuItem { action: quitAction }
         }
         Menu {
@@ -538,7 +547,7 @@ ApplicationWindow {
 
         Menu {
             id: menuHistory
-            enabled: !context.isBusy
+            enabled: !context.isBusy && context.hasModel
             title: qsTr("Model History")
             Menu {
                 id: menuHistoryAction
@@ -579,32 +588,56 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
-			MenuItem { action: openUserManualAction }
+            MenuItem { action: openUserManualAction }
         }
+    }
+
+
+    //Rectangle to hide the modules icons behind the option buttons
+    Rectangle {
+        z: 99	
+        color: Qt.rgba(0.9411764, 0.9411764, 0.9411764, 1)
+        height: 30
+        width: 100
+        anchors.top: parent.top
+
+        GridLayout {
+            id: iconGrid
+            z: 100
+            Layout.alignment: Qt.AlignTop
+            columnSpacing: 0
+            columns: 3
+            ToolButton { action: openAction }
+            ToolButton { action: saveAction }
+            ToolButton { action: moduleParameterAction }
+        }
+                
     }
 
     RowLayout {
         anchors.fill: parent
-            ColumnLayout {
-                id: leftPanel
-                Layout.minimumWidth: 90
-                Layout.fillHeight: true
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.margins: 5
-                enabled: !context.isBusy
-                GridLayout {
-                    id: iconGrid
-                    Layout.alignment: Qt.AlignTop
-                    columnSpacing: 0
-                    columns: 3
-                    ToolButton { action: openAction }
-                    ToolButton { action: saveAction }
-                    ToolButton { action: moduleParameterAction }
-                }
+        ColumnLayout {
+            id: leftPanel
+            Layout.minimumWidth: 90
+            Layout.fillHeight: true
+            anchors.top: parent.top 
+            anchors.bottom: parent.bottom
+            anchors.margins: 5
+            anchors.topMargin: 30
+            enabled: !context.isBusy
+
+            Flickable {
+                id: flickZone
+                anchors.fill: parent
+                contentHeight: iconesModules.height
+                boundsBehavior: Flickable.StopAtBounds
+                bottomMargin: 15
+
                 GroupBox {
+                    id: iconesModules
                     width: parent.width
                     title:qsTr("Modules")
+
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -626,6 +659,7 @@ ApplicationWindow {
                             id: infoButton
                             action: checkAction
                             text: ""
+                            activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
                                     left: 5
@@ -639,6 +673,7 @@ ApplicationWindow {
                             id: sofaDisplayButton
                             action: sofaDisplayAction
                             text: ""
+                            activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
                                     left: 5
@@ -650,8 +685,9 @@ ApplicationWindow {
                         }
                         Button {
                             id: vtkDisplayButton
-							action: vtkDisplayAction
-							text : ""
+                            action: vtkDisplayAction
+                            text : ""
+                            activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
                                     left: 5
@@ -661,10 +697,11 @@ ApplicationWindow {
                                 }
                             }
                         }
-						Button {
-							id: krigingButton
-                        	action: krigingAction
+                        Button {
+                            id: krigingButton
+                            action: krigingAction
                             text: ""
+                            activeFocusOnPress: true							
                             style: ButtonStyle {
                                 padding {
                                     left: 5
@@ -673,10 +710,11 @@ ApplicationWindow {
                                     bottom: 5
                                 }
                             }
-						}
-						Button {
+                        }
+                        Button {
                             action: physPositioningInteractiveAction
                             text: ""
+                            activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
                                     left: 5
@@ -689,6 +727,7 @@ ApplicationWindow {
                         Button {
                             action: physPositioningDeformationAction
                             text: ""
+                            activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
                                     left: 5
@@ -702,6 +741,7 @@ ApplicationWindow {
                             id: scalingparameterButton
                             action: scalingParameterAction
                             text: ""
+                            activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
                                     left: 5
@@ -715,6 +755,7 @@ ApplicationWindow {
                             id: iitModuleButton
                             action: iitModuleAction
                             text: ""
+                            activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
                                     left: 5
@@ -728,6 +769,7 @@ ApplicationWindow {
                             id: meshoptimizingButton
                             action: meshoptimizingAction
                             text: ""
+                            activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
                                     left: 5
@@ -739,23 +781,39 @@ ApplicationWindow {
                         }
                     }
                 }
-                Button {
-                    anchors.bottom: leftPanel.bottom
-                    anchors.right: leftPanel.right
-                    action: showLogPanelAction
-                }
             }
+
+            Button {
+                id: logPanelButton
+                z: 100
+                anchors.bottom: leftPanel.bottom//applicationWindow.bottom
+                anchors.right: leftPanel.right
+                anchors.left: leftPanel.left
+                action: showLogPanelAction	
+            }
+            //Rectangle to hide the modules icons behind the log panel button
+            Rectangle {
+                color: Qt.rgba(0.9411764, 0.9411764, 0.9411764, 1)
+                x: logPanelButton.x
+                y: logPanelButton.y
+                z: 99
+                height: 50
+                width: 100
+            }
+        }
+
         SplitView {
             Layout.fillHeight: true
             Layout.fillWidth: true
             orientation: Qt.Vertical
-			Loader {
+            Loader {
                 id: moduleLoader
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-				Layout.minimumHeight: 100
+                Layout.minimumHeight: 100
                 enabled: !context.isBusy
             }
+
             TextArea {
                 id: logMessage
                 Layout.fillWidth: true
@@ -765,24 +823,24 @@ ApplicationWindow {
                 frameVisible: true
                 readOnly: true
                 text: context.logMessage
-				function scroll_to_bottom() {
-					logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
+                function scroll_to_bottom() {
+                    logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
                     return;
                 }
                 function onMakeLogPanelVisible() {
                     visible=true;
                 }
-
-				Component.onCompleted: {
-					context.logMessageChanged.connect(logMessage.scroll_to_bottom);
+                Component.onCompleted: {
+                    context.logMessageChanged.connect(logMessage.scroll_to_bottom);
                     context.makeLogPanelVisible.connect(logMessage.onMakeLogPanelVisible);
-					onHeightChanged.connect(logMessage.scroll_to_bottom);
-				}
+                    onHeightChanged.connect(logMessage.scroll_to_bottom);
+                }
+
                 ColumnLayout {
                     anchors.top: parent.top
-                    anchors.topMargin: itemMargin
+                    anchors.topMargin: itemTopMargin
                     anchors.right: parent.right
-                    anchors.rightMargin: itemMargin
+                    anchors.rightMargin: itemRightMargin
                     width: 100
                     ComboBox {
                         Layout.fillWidth: true
@@ -801,9 +859,31 @@ ApplicationWindow {
                             context.clearLog();
                         }
                     }
+
+                    states: State
+                    {
+                        name: "closing"; 
+                        when: {
+                            logPanelButton.pressed == true;
+                        }
+                        PropertyChanges
+                        {
+                            target: logMessage;
+                            height: 0;
+                        }
+                    }
+
+                    transitions: Transition
+                    {
+                        from: ""; to: "closing"; reversible: true
+                        ParallelAnimation
+                        {
+                            NumberAnimation{ properties: "height"; duration: 200; easing.type: Easing.InOutQuad; }
+                        }
+                    }
                 }
-            }
-        }
+             }//TextArea
+        }//SplitView
     }
 
     BusyIndicator {
@@ -858,7 +938,7 @@ ApplicationWindow {
          id: myBodyDimTargetGenDialog
     }
 
-	ImportEnvModelDialog {
+    ImportEnvModelDialog {
         id: importEnvModelDialog
     }
 
@@ -884,8 +964,8 @@ ApplicationWindow {
             context.loadModel(importModelDialog.fileUrl)
         }
     }
-	
-	FileDialog {
+    
+    FileDialog {
         id: importTargetDialog
         title: qsTr("Import Target...")
         nameFilters: ["Target files (*.ptt)"]
@@ -952,7 +1032,7 @@ onAccepted: {
             context.saveProject(saveAsDialog.fileUrl)
         }
     }
-	
+    
     FileDialog {
         id: exportModelDialog
         title: qsTr("save model as...")
@@ -962,19 +1042,19 @@ onAccepted: {
             context.saveModel(exportModelDialog.fileUrl)
         }
     }
-	
-	FileDialog {
+    
+    FileDialog {
         id: exportDialog
         title: qsTr("Export FE model - Select the destination folder")
-		selectMultiple: true
+        selectMultiple: true
         selectExisting: true
-		selectFolder: true
+        selectFolder: true
         onAccepted: {
             context.exportModel(exportDialog.fileUrl)
         }
     }
-	
-	MessageDialog {
+    
+    MessageDialog {
         id: aboutDialog
         icon: StandardIcon.Information
         title: "About"

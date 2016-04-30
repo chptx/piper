@@ -201,8 +201,12 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool optionBone READ optionBone WRITE setOptionBone NOTIFY optionBoneChanged)
     Q_PROPERTY(bool optionElementInv READ optionElementInv WRITE setOptionElementInv NOTIFY optionElementInvChanged)
     Q_PROPERTY(bool optionElementMeanRatio READ optionElementMeanRatio WRITE setOptionElementMeanRatio NOTIFY optionElementMeanRatioChanged)
-	Q_PROPERTY(bool optionSurfaceSmoothing2D READ optionSurfaceSmoothing2D WRITE setOptionSurfaceSmoothing2D NOTIFY optionSurfaceSmoothing2DChanged)
-	Q_PROPERTY(bool optionSurfaceSmoothing3D READ optionSurfaceSmoothing3D WRITE setOptionSurfaceSmoothing3D NOTIFY optionSurfaceSmoothing3DChanged)
+	Q_PROPERTY(bool optionTaubinFIR READ optionTaubinFIR WRITE setOptionTaubinFIR NOTIFY optionTaubinFIRChanged)
+	Q_PROPERTY(bool optionKrigBox READ optionKrigBox WRITE setOptionKrigBox NOTIFY optionKrigBoxChanged)
+	Q_PROPERTY(bool optionElementInvertedKriging READ optionElementInvertedKriging WRITE setOptionElementInvertedKriging NOTIFY optionElementInvertedKrigingChanged)
+    Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
+    Q_PROPERTY(bool optionVisualizeBoxSelection READ optionVisualizeBoxSelection WRITE setOptionVisualizeBoxSelection NOTIFY optionVisualizeBoxSelectionChanged)
+    Q_PROPERTY(bool optionVisualizeSkinOnly READ optionVisualizeSkinOnly WRITE setOptionVisualizeSkinOnly NOTIFY optionVisualizeSkinOnlyChanged)
     Q_PROPERTY(QString metric READ metric WRITE setMetric NOTIFY metricChanged)
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
@@ -235,15 +239,32 @@ public:
     void setOptionBone(const QVariant &value);
     void setOptionElementInv(const QVariant &value);
     void setOptionElementMeanRatio(const QVariant &value);
-	void setOptionSurfaceSmoothing2D(const QVariant &value);
-	void setOptionSurfaceSmoothing3D(const QVariant &value);
+	void setOptionTaubinFIR(const QVariant &value);
+	void setOptionKrigBox(const QVariant &value);
+    void setOptionElementInvertedKriging(const QVariant &value);
+    void setOptionVisualizeBoxes(const QVariant &value);
+    void setOptionVisualizeBoxSelection(const QVariant &value);
+    void setOptionVisualizeSkinOnly(const QVariant &value);
 
-	void loadOriginalMesh(std::string const& modelFile); 	
 	/// <summary>
-	/// Sets up the display for visualizatino of the results of the optimization results.
+	/// Loads the version of the mesh before deformation.
+	/// It is expected that the loaded mesh has the same nodes and elements as the current one (only different node coordinates),
+	/// otherwise the behaviour is undefined.
 	/// </summary>
-	/// <param name="hbm">The HBM mesh for which quality was computed.</param>
-	void setupVisualization(hbm::HumanBodyModel* hbm);
+	/// <param name="modelFile">The path to the model file.</param>
+	void loadOriginalMesh(std::string const& modelFile);
+	void doLoadOriginalMesh(std::string const& modelFile);
+    
+    /// <summary>
+    /// A wrapper for doSetupVisualization - schedules doSetupVisualization using the Qt operationWatcher and the context.instance().project.model as the data to use.
+    /// </summary>
+    void setupVisualization();
+
+    /// <summary>
+    /// Sets up the display for visualization of the results of the optimization results.
+    /// </summary>
+    /// <param name="hbm">The HBM mesh for which quality was computed.</param>
+    void doSetupVisualization(hbm::HumanBodyModel* hbm);
 
     void setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged);
 
@@ -260,8 +281,12 @@ public slots:
     bool optionBone() const;
     bool optionElementInv() const;
     bool optionElementMeanRatio() const;
-	bool optionSurfaceSmoothing2D() const;
-	bool optionSurfaceSmoothing3D() const;
+	bool optionTaubinFIR() const;
+	bool optionKrigBox() const;
+    bool optionElementInvertedKriging() const;
+    bool optionVisualizeBoxes() const;
+    bool optionVisualizeBoxSelection() const;
+    bool optionVisualizeSkinOnly() const;
     QString metric() const;
     bool qualityStatus() const;
     bool optimStatus() const;
@@ -273,8 +298,12 @@ signals:
     void optionBoneChanged();
     void optionElementInvChanged();
 	void optionElementMeanRatioChanged();
-	bool optionSurfaceSmoothing2DChanged();
-	bool optionSurfaceSmoothing3DChanged();
+    bool optionElementInvertedKrigingChanged();
+    bool optionVisualizeBoxesChanged();
+    bool optionVisualizeBoxSelectionChanged();
+    bool optionVisualizeSkinOnlyChanged();
+	bool optionTaubinFIRChanged();
+	bool optionKrigBoxChanged();
     void qualityStatusChanged();
     void optimStatusChanged();
 	void origModelLoadedChanged();
@@ -290,17 +319,22 @@ private:
 
 	//options
     enum class QUALITY_OPT {
-        ElementInverted,
-        ElementMeaRation,
-        evaluatedBone,
-		SurfaceSmoothing2D,
-		SurfaceSmoothing3D
+		ElementInverted,
+		ElementMeaRation,
+		evaluatedBone,
+		TaubinFIR,
+		KrigBox,
+		ElementInvertedKriging
     };
     std::map<QUALITY_OPT, bool> m_option;
 
     meshoptimizer::METRIC_TYPE m_metric;
 
 	VtkDisplay display; // a display for visualizing the quality metrics
+    // visualization options accesible from the GUI
+    bool visualizeBoxes = false;
+    bool visualizeBoxSelection = false;
+    bool visualizeSkinOnly = true;
 };
 
 }

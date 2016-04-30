@@ -23,13 +23,12 @@ public:
     ~Kriging();
 
     QString info() const;
-    void setResultinHistory(std::string const& name);
 
     Q_INVOKABLE bool doKriging();
     Q_INVOKABLE void loadCtrlPtSrc(QUrl filename);
     Q_INVOKABLE void loadCtrlPtDest(QUrl filename);
     Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
-    Q_INVOKABLE void setResultinHistory(QString const& name);
+    Q_INVOKABLE void setResultinHistory(QString const& historyName);
 
 
 
