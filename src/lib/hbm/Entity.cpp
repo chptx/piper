@@ -85,7 +85,7 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
                 v2d.push_back( femodel.getElement2D(*it2).get());
             }
         }
-		spy = Element2D::checkFreeEdge(v2d);
+		//spy = Element2D::checkFreeEdge(v2d);
     }
 
     //std::cout << "v2d.size() : " << v2d.size() << std::endl;
