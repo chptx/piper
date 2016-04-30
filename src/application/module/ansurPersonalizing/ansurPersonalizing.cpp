@@ -67,8 +67,11 @@ namespace piper {
 			pInfo() << DONE;
 		}
 
-		AnsurPersonalizing::AnsurPersonalizing() : display("ansurDisplay")
+		AnsurPersonalizing::AnsurPersonalizing()
+			: display("ansurDisplay")
+			, myANSURpersonalizer(Context::instance().project().model())
         {
+			
             connect(&Context::instance(), &Context::modelChanged, this, &AnsurPersonalizing::computeSections);
             connect(this, &AnsurPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
         }
@@ -86,15 +89,12 @@ namespace piper {
 
         void AnsurPersonalizing::importAnsurSection(QUrl filename){
             //shortcut
-            HumanBodyModel& hbmref = Context::instance().project().model();
 			Context::instance().setOperationSignals(false, false, false);
 			Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &AnsurPersonalizing::importAnsurSectionfile, filename.toLocalFile().toStdString()));
 
         }
 
 		void AnsurPersonalizing::importAnsurSectionfile(std::string const& filename) {
-			//shortcut
-			HumanBodyModel& hbmref = Context::instance().project().model();
 			pInfo() << START << "Read ANSUR section file";
 			try {
 				myANSURpersonalizer.readANSUR_section(filename);
@@ -104,7 +104,7 @@ namespace piper {
 				for (size_t n = 1; n < listing.size(); ++n)
 				    msg = msg + " - " + listing[n];
 				pInfo() << INFO << "Determine ANSUR section : " << msg;
-				myANSURpersonalizer.defineSections(hbmref);
+				myANSURpersonalizer.defineSections();
 				displayDimensions();
 				display.Refresh();
 

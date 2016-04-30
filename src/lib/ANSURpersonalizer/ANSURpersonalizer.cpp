@@ -3,6 +3,10 @@
 #include "anatomyDB/query.h"
 #include "anatomyDB/FrameFactory.h"
 
+ANSURpersonalizer::ANSURpersonalizer(hbm::HumanBodyModel& hbmref)
+	: m_hbm(hbmref)
+{}
+
 void ANSURpersonalizer::readANSUR_section(std::string file) {
 	m_ansursection.clear();
 	tinyxml2::XMLDocument model;
@@ -39,38 +43,39 @@ void ANSURpersonalizer::readANSUR_section(std::string file) {
 	}
 }
 
-void ANSURpersonalizer::check(hbm::HumanBodyModel& hbmref) {
+void ANSURpersonalizer::check() {
 
     // get instance of frame factory
     anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
     
     // for each section, check metadata
     for (auto const& curdim : m_ansursection)
-		curdim.second.checkmetadata(hbmref );
+		curdim.second.checkmetadata(m_hbm);
 }
 
 
 
-void ANSURpersonalizer::defineSections(hbm::HumanBodyModel& hbmref) {
+void ANSURpersonalizer::defineSections() {
 
     // check required metadata
-    check(hbmref);
+	check();
 
     // get instance of frame factory & fill landmark for frame factory
 	anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
-	hbm::Metadata::LandmarkCont ldk = hbmref.metadata().landmarks();
+	hbm::Metadata::LandmarkCont ldk = m_hbm.metadata().landmarks();
 	for (auto const& cur : ldk) {
 		std::string refname = cur.first;
 		if (anatomydb::exists(cur.first))
 			refname = anatomydb::getReferenceName(cur.first);
 
 		if (ff.landmark().find(refname) == ff.landmark().end())
-			ff.landmark().add(cur.first, hbmref.metadata().landmark(cur.first).position(hbmref.fem()));
+			ff.landmark().add(cur.first, m_hbm.metadata().landmark(cur.first).position(m_hbm.fem()));
 	}
 	// determine points to support dimensions
 	for (auto & curdim : m_ansursection) {
-		curdim.second.definePlaneSection(hbmref);
-		curdim.second.defineControlPoints(hbmref);	}
+		curdim.second.definePlaneSection(m_hbm);
+		curdim.second.defineControlPoints(m_hbm);
+	}
 
 }
 

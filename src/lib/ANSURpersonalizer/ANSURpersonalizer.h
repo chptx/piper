@@ -19,10 +19,10 @@ using namespace piper;
 class ANSURPERSONALIZER_EXPORT ANSURpersonalizer {
 public:
 
-
+	ANSURpersonalizer(hbm::HumanBodyModel& hbmref);
 
 	void readANSUR_section(std::string file);
-	void defineSections(hbm::HumanBodyModel& hbmref);
+	void defineSections();
 	void computeDimensions();
 	std::vector<std::string> getListANSURSection() const;
 	std::vector<std::string> getListANSURdimension() const;
@@ -32,7 +32,9 @@ public:
 
 private:
 
-    void check(hbm::HumanBodyModel& hbmref);
+	hbm::HumanBodyModel& m_hbm;
+
+    void check();
 
 
 	ANSUR_sectionCont m_ansursection;
