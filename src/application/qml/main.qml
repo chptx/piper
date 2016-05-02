@@ -585,19 +585,21 @@ ApplicationWindow {
     Component {
         id: moduleButtonStyle
         ButtonStyle {
-            padding {
-                left: 5
-                right: 5
-                top: 5
-                bottom: 5
+            background : Rectangle {
+                implicitWidth: 100
+                border.width: 0
+                color: control.checked ? "dimgray" : "transparent"
             }
             label: ColumnLayout {
                 Image {
+                    Layout.alignment: Qt.AlignHCenter
                     source: control.iconSource
                 }
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     text: control.text
+                    font.bold: true
+                    color: "black"
                 }
             }
         }
@@ -607,6 +609,7 @@ ApplicationWindow {
         anchors.fill: parent
         ColumnLayout {
             id: leftPanel
+            width: 115
             Layout.fillHeight: true
             anchors.top: parent.top 
             anchors.bottom: parent.bottom
@@ -628,13 +631,14 @@ ApplicationWindow {
                 implicitWidth: parent.width
                 anchors.top: iconGrid.bottom
                 anchors.bottom: logPanelButton.top
-                anchors.margins: 5
-
+                anchors.margins: 0
                 ColumnLayout {
+                    spacing: 0
                     Button {
                         id: infoButton
                         action: checkAction
                         activeFocusOnPress: true
+                        Layout.alignment: Qt.AlignHCenter
                         style: moduleButtonStyle
                     }
                     Button {
