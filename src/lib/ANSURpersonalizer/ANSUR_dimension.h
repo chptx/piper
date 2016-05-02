@@ -64,7 +64,11 @@ namespace piper {
 		~ANSUR_section();
 
 		std::string const& name() const;
+
 		std::vector<hbm::Coord> const& getControlPoints() const;
+
+		bool hasControlPointatCenter() const { return m_center; }
+		void setControlPointatCenter(bool const& value) { m_center = value; }
 
 		std::vector<vtkSmartPointer<vtkCutter>> getBodySectionCutters();
 

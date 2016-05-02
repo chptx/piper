@@ -92,6 +92,7 @@ namespace piper {
         {
             Q_OBJECT
 				Q_PROPERTY(ListBodySection* m_listmodel READ getModel NOTIFY BodySectionChanged)
+				Q_PROPERTY(bool optionCenter READ optionCenter WRITE setOptionCenter NOTIFY optionCenterChanged)
 
         public:
             AnsurPersonalizing();
@@ -100,6 +101,7 @@ namespace piper {
 			Q_INVOKABLE ListBodySection* getModel();
             Q_INVOKABLE void importAnsurSection(QUrl filename);
 			Q_INVOKABLE void setCurrent(QString sectionname);
+			Q_INVOKABLE void setOptionCenter(const QVariant &value);
 
 			void setOperationSignals(bool model, bool bodysection);
 
@@ -107,10 +109,15 @@ namespace piper {
         public slots:
             void init();
 
+			bool optionCenter() const;
+			void updateBodySectioncontrolPoints();
+			void updateDisplayCurrent();
 
         signals:
             void modelChanged();
 			void BodySectionChanged();
+			void optionCenterChanged();
+			void controlPointsChanged();
 
 		private:
 			ListBodySection* m_listmodel;

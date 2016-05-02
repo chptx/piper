@@ -101,12 +101,25 @@ Item {
                 Label {
                     id: controlpointsTitle
                     Layout.fillWidth: true
-                    anchors.top: parent.top
+                    anchors.top: bodysectionTableView.bottom
                     text: "Control Points"
                     font.bold: true
                     horizontalAlignment: TextInput.AlignHCenter
                 }
-
+                CheckBox {
+                    id: optionCenter
+                    anchors.top: controlpointsTitle.bottom
+                    anchors.topMargin: margin
+                    anchors.left: parent.left
+                    anchors.rightMargin: margin
+                    text: qsTr("at Center")
+                    onClicked: myAnsurPersonalizing.optionCenter=checked
+                    Component.onCompleted: checked = myAnsurPersonalizing.optionCenter
+                    Connections {
+                        target: myAnsurPersonalizing
+                        onOptionCenterChanged: optionCenter.checked = myAnsurPersonalizing.optionCenter
+                    }
+                }
 
 
 

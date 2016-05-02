@@ -196,8 +196,9 @@ namespace piper {
         {
 			connect(&Context::instance(), &Context::modelChanged, this, &AnsurPersonalizing::init);
             connect(this, &AnsurPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
-
-        }
+			connect(this, &AnsurPersonalizing::optionCenterChanged, this, &AnsurPersonalizing::updateBodySectioncontrolPoints);
+			connect(this, &AnsurPersonalizing::controlPointsChanged, this, &AnsurPersonalizing::updateDisplayCurrent);
+		}
 
         AnsurPersonalizing::~AnsurPersonalizing() {
 			m_listmodel->clear();
@@ -314,26 +315,8 @@ namespace piper {
 			display.SetObjectColor(m_current, 1, 1, 1);
 			m_current = sectionname.toStdString();
 			display.SetObjectColor(m_current, 1, 0, 0);
-			display.Refresh();
-			// display section frame
-			vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
-			ANSUR_section& current = myANSURpersonalizer.getBodySection(m_current);
-			double const* tmp = current.getMatrix();
-			double tmp_transpose[16];
-			std::cout << "vtk::matrix :" << std::endl;
-			for (int i = 0; i < 4; ++i) {
-				for (int j = 0; j < 4; ++j) {
-					double value = tmp[i + j * 4];
-					tmp_transpose[j + i * 4] = value;
-				}
-			}
-			transform->SetMatrix(tmp_transpose);
-			display.sectionframe->SetUserTransform(transform);
-			display.addActorToScene(display.sectionframe, "bodysectionframe");
-			// display control points
-			std::vector<hbm::Coord> const& points = current.getControlPoints();
-			for (auto const& cur : points)
-				Draw_point(display.getRender(), cur[0], cur[1], cur[2], 5);
+			emit optionCenterChanged();
+			updateDisplayCurrent();
 		}
 
 		void AnsurPersonalizing::setOperationSignals(bool model, bool bodysection) {
@@ -342,6 +325,52 @@ namespace piper {
 			if (bodysection)
 				connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &AnsurPersonalizing::BodySectionChanged);
 
+		}
+
+		bool AnsurPersonalizing::optionCenter() const  {
+			if (m_current.size() > 0)
+				return myANSURpersonalizer.getBodySection(m_current).hasControlPointatCenter();
+			else return false;
+		}
+
+		void AnsurPersonalizing::setOptionCenter(const QVariant &value) {
+			std::cout << "new option center : " << value.toBool() << std::endl;
+			myANSURpersonalizer.getBodySection(m_current).setControlPointatCenter(value.toBool());
+			emit optionCenterChanged();
+		}
+
+		void AnsurPersonalizing::updateBodySectioncontrolPoints() {
+			std::cout << "updating control points : "  << std::endl;
+			if (m_current.size() > 0)
+				myANSURpersonalizer.computeControlPoints(m_current);
+			emit controlPointsChanged();
+		}
+
+		void AnsurPersonalizing::updateDisplayCurrent() {
+			std::cout << "updating display : " << std::endl;
+			//display
+			display.Refresh();
+			// display section frame
+			if (m_current.size() > 0) {
+				ANSUR_section& current = myANSURpersonalizer.getBodySection(m_current);
+				vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+				double const* tmp = current.getMatrix();
+				double tmp_transpose[16];
+				for (int i = 0; i < 4; ++i) {
+					for (int j = 0; j < 4; ++j) {
+						double value = tmp[i + j * 4];
+						tmp_transpose[j + i * 4] = value;
+					}
+				}
+				transform->SetMatrix(tmp_transpose);
+				display.sectionframe->SetUserTransform(transform);
+				display.addActorToScene(display.sectionframe, "bodysectionframe");
+				// display control points
+				std::vector<hbm::Coord> const& points = current.getControlPoints();
+				std::cout << "nb control points : " << points.size() << std::endl;
+				for (auto const& cur : points)
+					Draw_point(display.getRender(), cur[0], cur[1], cur[2], 5);
+			}
 		}
 
 

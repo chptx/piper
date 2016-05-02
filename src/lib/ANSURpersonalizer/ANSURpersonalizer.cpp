@@ -77,6 +77,10 @@ void ANSURpersonalizer::computeControlPoints() {
 		curdim.second.defineControlPoints(m_hbm);
 }
 
+void ANSURpersonalizer::computeControlPoints(std::string const& sectionname) {
+	m_ansursection[sectionname].defineControlPoints(m_hbm);
+}
+
 std::vector<std::string> ANSURpersonalizer::getListANSURSection() const {
     std::vector<std::string> listANSURsections;
     for (auto const& cur : m_ansursection)
@@ -123,6 +127,10 @@ void ANSURpersonalizer::computeDimensions() {
 
 ANSUR_section& ANSURpersonalizer::getBodySection(std::string const& sectionname) {
 	return m_ansursection[sectionname];
+}
+
+ANSUR_section const& ANSURpersonalizer::getBodySection(std::string const& sectionname) const {
+	return m_ansursection.at(sectionname);
 }
 
 

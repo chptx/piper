@@ -21,15 +21,19 @@ public:
 	ANSURpersonalizer(hbm::HumanBodyModel& hbmref);
 	void setModel(hbm::HumanBodyModel& hbmref);
 	void readANSUR_section(std::string file);
-	void computeBodySection();
-	void computeControlPoints();
 	void computeDimensions();
 	std::vector<std::string> getListANSURSection() const;
 	std::vector<std::string> getListANSURdimension() const;
 
+	void computeControlPoints();
+	void computeControlPoints(std::string const& sectionname);
 	std::vector<hbm::Coord> const& getBodySectioncontrolpoints(std::string const& namedimension) const;
-	ANSUR_section& getBodySection(std::string const& sectionname);
+
+
+	void computeBodySection();
 	void computeBodySection(std::string const& sectionname);
+	ANSUR_section& getBodySection(std::string const& sectionname);
+	ANSUR_section const& getBodySection(std::string const& sectionname) const;
 	//std::vector<hbm::Coord> const& getANSURDimensionValue(std::string const& namedimension) const;
 
 	void check();
