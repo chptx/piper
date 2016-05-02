@@ -377,9 +377,11 @@ ApplicationWindow {
             id: checkAction
             checkable: true
             text: qsTr("Check")
-            iconSource: "qrc:///icon/module_check.png"
+            //iconSource: checkAction.checked? "qrc:///icon/module_check.png" :  "qrc:///icon/module_check_clicked.png"
+            iconSource: checkAction.checked? "qrc:///icon/module_check_clicked.png" :  "qrc:///icon/module_check.png"
             tooltip: qsTr("Check the current model")
             onTriggered: {
+
                 moduleLoader.setSource("qrc:///module/check/Check.qml")
                 applicationWindow.title= "Piper "+Qt.application.version+" | "+checkAction.text+" Module"
             }
@@ -388,7 +390,9 @@ ApplicationWindow {
             id: krigingAction
             checkable: true
             text: qsTr("Kriging")
-            iconSource: "qrc:///icon/module_personalizing_kriging.png"
+            //iconSource: "qrc:///icon/module_personalizing_kriging.png"
+            //iconSource: krigingAction.checked? "qrc:///icon/module_personalizing_kriging.png" :  "qrc:///icon/module_personalizing_kriging_clicked.png"
+            iconSource: krigingAction.checked? "qrc:///icon/module_personalizing_kriging_clicked.png" :  "qrc:///icon/module_personalizing_kriging.png"
             tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml")
@@ -399,7 +403,8 @@ ApplicationWindow {
             id: bodyDimTargetGenAction
             //checkable: true
             text: qsTr("BodyDimTargetGen")
-            //iconSource: "qrc:///icon/module_personalizing_kriging.png"
+            //iconSource: bodyDimTargetGenAction.checked? "qrc:///icon/module_personalizing_kriging.png" :  "qrc:///icon/module_personalizing_kriging_clicked.png"
+            iconSource: bodyDimTargetGenAction.checked? "qrc:///icon/module_personalizing_kriging_clicked.png" :  "qrc:///icon/module_personalizing_kriging.png"
             tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
             onTriggered: myBodyDimTargetGenDialog.open()
         }
@@ -407,7 +412,9 @@ ApplicationWindow {
             id: sofaDisplayAction
             checkable: true
             text: qsTr("3D Display")
-            iconSource: "qrc:///icon/module_display.png"
+            //iconSource: "qrc:///icon/module_display.png"
+            //iconSource: sofaDisplayAction.checked? "qrc:///icon/module_display.png" :   "qrc:///icon/module_display_clicked.png"
+            iconSource: sofaDisplayAction.checked? "qrc:///icon/module_display_clicked.png" :   "qrc:///icon/module_display.png"
             tooltip: qsTr("3D Display")
             onToggled: {
                 if (checked){
@@ -420,10 +427,13 @@ ApplicationWindow {
             id: vtkDisplayAction
             checkable: true
             text: qsTr("Vtk 3D Display")
-            iconSource : "qrc:///icon/module_VTKdisplay.png"
+            //iconSource : "qrc:///icon/module_VTKdisplay.png"
+            //iconSource: vtkDisplayAction.checked? "qrc:///icon/module_VTKdisplay.png" :  "qrc:///icon/module_VTKdisplay_clicked.png"
+            iconSource: vtkDisplayAction.checked? "qrc:///icon/module_VTKdisplay_clicked.png" :  "qrc:///icon/module_VTKdisplay.png"
             tooltip : qsTr("Vtk 3D Display")
             onToggled: {
                 if (checked){
+                    iconSource: "qrc:///icon/module_iitd.png"
                     moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml")
                     applicationWindow.title= "Piper "+Qt.application.version+" | "+vtkDisplayAction.text+" Module"
                 }
@@ -434,9 +444,11 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Positioning")
             tooltip: qsTr("Physics based Interactive Positioning")
-            iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
+            //iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
+            //iconSource: physPositioningInteractiveAction.checked? "qrc:///icon/module_physics_positioning_interactive.png" :   "qrc:///icon/module_physics_positioning_interactive_clicked.png"
+            iconSource: physPositioningInteractiveAction.checked? "qrc:///icon/module_physics_positioning_interactive_clicked.png" :   "qrc:///icon/module_physics_positioning_interactive.png"
             onToggled: {
-                if (checked)
+                
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
                     applicationWindow.title= "Piper "+Qt.application.version+" | "+physPositioningInteractiveAction.text+" Module"
             }
@@ -446,7 +458,9 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Deformation")
             tooltip: qsTr("Physics based Positioning Deformation")
-            iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
+            //iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
+            //iconSource: physPositioningDeformationAction.checked? "qrc:///icon/module_physics_positioning_deformation.png" :  "qrc:///icon/module_physics_positioning_deformation_clicked.png"
+            iconSource: physPositioningDeformationAction.checked? "qrc:///icon/module_physics_positioning_deformation_clicked.png" :  "qrc:///icon/module_physics_positioning_deformation.png"
             onToggled: {
                 if (checked)
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml")
@@ -458,7 +472,9 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Scaling Parameter")
             tooltip: qsTr("Scaling Parameter")
-            iconSource: "qrc:///icon/module_parameter.png"
+            //iconSource: "qrc:///icon/module_parameter.png"
+            //iconSource: scalingParameterAction.checked? "qrc:///icon/module_parameter.png" :  "qrc:///icon/module_parameter_clicked.png"
+            iconSource: scalingParameterAction.checked? "qrc:///icon/module_parameter_clicked.png" :  "qrc:///icon/module_parameter.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
                 applicationWindow.title= "Piper "+Qt.application.version+" | "+scalingParameterAction.text+" Module"
@@ -469,7 +485,9 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Mesh Optimization")
             tooltip: qsTr("Mesh Optimization")
-            iconSource: "qrc:///icon/module_smoothing.png"
+            //iconSource: "qrc:///icon/module_smoothing.png"
+            //iconSource: meshoptimizingAction.checked? "qrc:///icon/module_smoothing.png" :  "qrc:///icon/module_smoothing_clicked.png"
+            iconSource: meshoptimizingAction.checked? "qrc:///icon/module_smoothing_clicked.png" :  "qrc:///icon/module_smoothing.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml")
                 applicationWindow.title= "Piper "+Qt.application.version+" | "+meshoptimizingAction.text+" Module"
@@ -481,6 +499,7 @@ ApplicationWindow {
             text: qsTr("IITD Module")
             tooltip: qsTr("IITD Module")
             iconSource: "qrc:///icon/module_iitd.png"
+            //iconSource: checkAction.checked? "qrc:///icon/module_personalizing_kriging.png" :  "qrc:///icon/module_personalizing_kriging_clicked.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/iitd/iitd.qml")
                 applicationWindow.title= "Piper "+Qt.application.version+" | "+iitModuleAction.text+" Module"
@@ -618,11 +637,18 @@ ApplicationWindow {
             id: leftPanel
             Layout.minimumWidth: 90
             Layout.fillHeight: true
+            Layout.fillWidth: true
             anchors.top: parent.top 
             anchors.bottom: parent.bottom
             anchors.margins: 5
             anchors.topMargin: 30
             enabled: !context.isBusy
+
+            Rectangle {
+
+              anchors.fill: parent
+              color: Qt.rgba(0.9411764, 0.9411764, 0.9411764, 1)
+              //color:"grey"
 
             Flickable {
                 id: flickZone
@@ -646,8 +672,8 @@ ApplicationWindow {
                             activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
-                                    left: 5
-                                    right: 5
+                                    left: 16
+                                    right: 16
                                     top: 5
                                     bottom: 5
                                 }
@@ -660,8 +686,8 @@ ApplicationWindow {
                             activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
-                                    left: 5
-                                    right: 5
+                                    left: 16
+                                    right: 16
                                     top: 5
                                     bottom: 5
                                 }
@@ -674,8 +700,8 @@ ApplicationWindow {
                             activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
-                                    left: 5
-                                    right: 5
+                                    left: 16
+                                    right: 16
                                     top: 5
                                     bottom: 5
                                 }
@@ -688,8 +714,8 @@ ApplicationWindow {
                             activeFocusOnPress: true							
                             style: ButtonStyle {
                                 padding {
-                                    left: 5
-                                    right: 5
+                                    left: 16
+                                    right: 16
                                     top: 5
                                     bottom: 5
                                 }
@@ -701,8 +727,8 @@ ApplicationWindow {
                             activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
-                                    left: 5
-                                    right: 5
+                                    left: 16
+                                    right: 16
                                     top: 5
                                     bottom: 5
                                 }
@@ -714,8 +740,8 @@ ApplicationWindow {
                             activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
-                                    left: 5
-                                    right: 5
+                                    left: 16
+                                    right: 16
                                     top: 5
                                     bottom: 5
                                 }
@@ -728,8 +754,8 @@ ApplicationWindow {
                             activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
-                                    left: 5
-                                    right: 5
+                                    left: 16
+                                    right: 16
                                     top: 5
                                     bottom: 5
                                 }
@@ -742,8 +768,8 @@ ApplicationWindow {
                             activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
-                                    left: 5
-                                    right: 5
+                                    left: 16
+                                    right: 16
                                     top: 5
                                     bottom: 5
                                 }
@@ -756,8 +782,8 @@ ApplicationWindow {
                             activeFocusOnPress: true
                             style: ButtonStyle {
                                 padding {
-                                    left: 5
-                                    right: 5
+                                    left: 16
+                                    right: 16
                                     top: 5
                                     bottom: 5
                                 }
@@ -766,6 +792,8 @@ ApplicationWindow {
                     }
                 }
             }
+        }
+
 
             Button {
                 id: logPanelButton

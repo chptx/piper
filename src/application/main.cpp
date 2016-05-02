@@ -71,8 +71,6 @@ void applicationCleanUp()
     QDir(QString::fromStdString(piper::tempDirectoryPath())).removeRecursively();
 }
 
-
-
 int main(int argc, char *argv[])
 {
     UpdateMemoryUsageThread t;
