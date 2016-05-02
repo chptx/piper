@@ -85,13 +85,12 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
                 v2d.push_back( femodel.getElement2D(*it2).get());
             }
         }
-        if (groupElement3D.size() > 0)
-            spy = Element2D::checkFreeEdge( v2d);
+		spy = Element2D::checkFreeEdge(v2d);
     }
 
     //std::cout << "v2d.size() : " << v2d.size() << std::endl;
 
-    if (spy && groupElement3D.size() > 0) {
+    if (groupElement3D.size() > 0) {
         std::vector<ElemDef> v3d, v2dadd;
         for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
             const VId& sid = femodel.getGroupElements3D(*it).get();

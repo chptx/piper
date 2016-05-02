@@ -28,8 +28,7 @@ ApplicationWindow {
     width: settingsWindow.width
     height: settingsWindow.height
 
-    property int itemTopMargin: 10
-    property int itemRightMargin: 20
+    property int itemMargin: 10
     property string moduleName: ""
 
     property var sofaScene: SofaScene { }
@@ -426,7 +425,7 @@ ApplicationWindow {
         Action {
             id: vtkDisplayAction
             checkable: true
-            text: qsTr("Vtk 3D Display")
+            text: qsTr("3D Display")
             //iconSource : "qrc:///icon/module_VTKdisplay.png"
             //iconSource: vtkDisplayAction.checked? "qrc:///icon/module_VTKdisplay.png" :  "qrc:///icon/module_VTKdisplay_clicked.png"
             iconSource: vtkDisplayAction.checked? "qrc:///icon/module_VTKdisplay_clicked.png" :  "qrc:///icon/module_VTKdisplay.png"
@@ -470,7 +469,7 @@ ApplicationWindow {
          Action {
             id: scalingParameterAction
             checkable: true
-            text: qsTr("Scaling Parameter")
+            text: qsTr("Parameter")
             tooltip: qsTr("Scaling Parameter")
             //iconSource: "qrc:///icon/module_parameter.png"
             //iconSource: scalingParameterAction.checked? "qrc:///icon/module_parameter.png" :  "qrc:///icon/module_parameter_clicked.png"
@@ -483,7 +482,7 @@ ApplicationWindow {
          Action {
             id: meshoptimizingAction
             checkable: true
-            text: qsTr("Mesh Optimization")
+            text: qsTr("Mesh")
             tooltip: qsTr("Mesh Optimization")
             //iconSource: "qrc:///icon/module_smoothing.png"
             //iconSource: meshoptimizingAction.checked? "qrc:///icon/module_smoothing.png" :  "qrc:///icon/module_smoothing_clicked.png"
@@ -609,293 +608,208 @@ ApplicationWindow {
         }
     }
 
-
-    //Rectangle to hide the modules icons behind the option buttons
-    Rectangle {
-        z: 99	
-        color: Qt.rgba(0.9411764, 0.9411764, 0.9411764, 1)
-        height: 30
-        width: 100
-        anchors.top: parent.top
-
-        GridLayout {
-            id: iconGrid
-            z: 100
-            Layout.alignment: Qt.AlignTop
-            columnSpacing: 0
-            columns: 3
-            ToolButton { action: openAction }
-            ToolButton { action: saveAction }
-            ToolButton { action: moduleParameterAction }
+    Component {
+        id: moduleButtonStyle
+        ButtonStyle {
+            background : Rectangle {
+                implicitWidth: 100
+                border.width: 0
+                color: control.checked ? "dimgray" : "transparent"
+            }
+            label: ColumnLayout {
+                Image {
+                    Layout.alignment: Qt.AlignHCenter
+                    source: control.iconSource
+                }
+                Label {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: control.text
+                    font.bold: true
+                    color: "black"
+                }
+            }
         }
-                
     }
 
     RowLayout {
         anchors.fill: parent
         ColumnLayout {
             id: leftPanel
-            Layout.minimumWidth: 90
+            width: 115
             Layout.fillHeight: true
             Layout.fillWidth: true
             anchors.top: parent.top 
             anchors.bottom: parent.bottom
+            anchors.left: parent.left
             anchors.margins: 5
-            anchors.topMargin: 30
             enabled: !context.isBusy
 
-            Rectangle {
-
-              anchors.fill: parent
-              color: Qt.rgba(0.9411764, 0.9411764, 0.9411764, 1)
-              //color:"grey"
-
-            Flickable {
-                id: flickZone
-                anchors.fill: parent
-                contentHeight: iconesModules.height
-                boundsBehavior: Flickable.StopAtBounds
-                bottomMargin: 15
-
-                GroupBox {
-                    id: iconesModules
-                    width: parent.width
-                    title:qsTr("Modules")
-
-
-                    ColumnLayout {
-                        anchors.fill: parent
-                        Button {
-                            id: infoButton
-                            action: checkAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 16
-                                    right: 16
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: sofaDisplayButton
-                            action: sofaDisplayAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 16
-                                    right: 16
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: vtkDisplayButton
-                            action: vtkDisplayAction
-                            text : ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 16
-                                    right: 16
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: krigingButton
-                            action: krigingAction
-                            text: ""
-                            activeFocusOnPress: true							
-                            style: ButtonStyle {
-                                padding {
-                                    left: 16
-                                    right: 16
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            action: physPositioningInteractiveAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 16
-                                    right: 16
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            action: physPositioningDeformationAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 16
-                                    right: 16
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: scalingparameterButton
-                            action: scalingParameterAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 16
-                                    right: 16
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: iitModuleButton
-                            action: iitModuleAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 16
-                                    right: 16
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: meshoptimizingButton
-                            action: meshoptimizingAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 16
-                                    right: 16
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-
-            Button {
-                id: logPanelButton
-                z: 100
-                anchors.bottom: leftPanel.bottom//applicationWindow.bottom
-                anchors.right: leftPanel.right
-                anchors.left: leftPanel.left
-                action: showLogPanelAction	
-            }
-            //Rectangle to hide the modules icons behind the log panel button
-            Rectangle {
-                color: Qt.rgba(0.9411764, 0.9411764, 0.9411764, 1)
-                x: logPanelButton.x
-                y: logPanelButton.y
-                z: 99
-                height: 50
-                width: 100
-            }
-        }
-
-        SplitView {
-            Layout.fillHeight: true
-            Layout.fillWidth: true
-            orientation: Qt.Vertical
-            Loader {
-                id: moduleLoader
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-                Layout.minimumHeight: 100
-                enabled: !context.isBusy
+            GridLayout {
+                id: iconGrid
+                Layout.alignment: Qt.AlignTop
+                columnSpacing: 0
+                columns: 3
+                ToolButton { action: openAction }
+                ToolButton { action: saveAction }
+                ToolButton { action: moduleParameterAction }
             }
 
-            TextArea {
-                id: logMessage
-                Layout.fillWidth: true
-                Layout.minimumHeight: 100
-                enabled: true
-                textFormat: TextEdit.RichText
-                frameVisible: true
-                readOnly: true
-                text: context.logMessage
-                function scroll_to_bottom() {
-                    logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
-                    return;
-                }
-                function onMakeLogPanelVisible() {
-                    visible=true;
-                }
-                Component.onCompleted: {
-                    context.logMessageChanged.connect(logMessage.scroll_to_bottom);
-                    context.makeLogPanelVisible.connect(logMessage.onMakeLogPanelVisible);
-                    onHeightChanged.connect(logMessage.scroll_to_bottom);
-                }
+            ScrollView {
+                implicitWidth: parent.width
+                anchors.top: iconGrid.bottom
+                anchors.bottom: logPanelButton.top
+                anchors.margins: 0
 
                 ColumnLayout {
-                    anchors.top: parent.top
-                    anchors.topMargin: itemTopMargin
-                    anchors.right: parent.right
-                    anchors.rightMargin: itemRightMargin
-                    width: 100
-                    ComboBox {
-                        Layout.fillWidth: true
-                        model: ListModel {
-                            ListElement {text: "Default" }
-                            ListElement {text: "Verbose"}
-                            ListElement {text: "Very Verbose"}
-                        }
-                        currentIndex: context.verboseLevel()
-                        onCurrentIndexChanged : {context.setVerboseLevel(currentIndex);}
+                    spacing: 0
+                    Button {
+                        id: infoButton
+                        action: checkAction
+                        activeFocusOnPress: true
+                        Layout.alignment: Qt.AlignHCenter
+                        style: moduleButtonStyle
                     }
                     Button {
-                        Layout.fillWidth: true
-                        text: "clear"
-                        onClicked: {
-                            context.clearLog();
-                        }
+                        id: sofaDisplayButton
+                        action: sofaDisplayAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
                     }
-
-                    states: State
-                    {
-                        name: "closing"; 
-                        when: {
-                            logPanelButton.pressed == true;
-                        }
-                        PropertyChanges
-                        {
-                            target: logMessage;
-                            height: 0;
-                        }
+                    Button {
+                        id: vtkDisplayButton
+                        action: vtkDisplayAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
                     }
-
-                    transitions: Transition
-                    {
-                        from: ""; to: "closing"; reversible: true
-                        ParallelAnimation
-                        {
-                            NumberAnimation{ properties: "height"; duration: 200; easing.type: Easing.InOutQuad; }
-                        }
+                    Button {
+                        id: krigingButton
+                        action: krigingAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        action: physPositioningInteractiveAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        action: physPositioningDeformationAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: scalingparameterButton
+                        action: scalingParameterAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: iitModuleButton
+                        action: iitModuleAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: meshoptimizingButton
+                        action: meshoptimizingAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
                     }
                 }
-             }//TextArea
-        }//SplitView
+            }
+        }
+
+
+        Button {
+            id: logPanelButton
+            anchors.bottom: leftPanel.bottom//applicationWindow.bottom
+            anchors.right: leftPanel.right
+            anchors.rightMargin: itemMargin
+            action: showLogPanelAction	
+        }
+    }
+
+    SplitView {
+        Layout.fillHeight: true
+        Layout.fillWidth: true
+        orientation: Qt.Vertical
+        Loader {
+            id: moduleLoader
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            Layout.minimumHeight: 100
+            enabled: !context.isBusy
+        }
+
+        TextArea {
+            id: logMessage
+            Layout.fillWidth: true
+            Layout.minimumHeight: 100
+            enabled: true
+            textFormat: TextEdit.RichText
+            frameVisible: true
+            readOnly: true
+            text: context.logMessage
+            function scroll_to_bottom() {
+                logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
+                return;
+            }
+            function onMakeLogPanelVisible() {
+                visible=true;
+            }
+            Component.onCompleted: {
+                context.logMessageChanged.connect(logMessage.scroll_to_bottom);
+                context.makeLogPanelVisible.connect(logMessage.onMakeLogPanelVisible);
+                onHeightChanged.connect(logMessage.scroll_to_bottom);
+            }
+
+            ColumnLayout {
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: itemMargin
+                width: 100
+                ComboBox {
+                    Layout.fillWidth: true
+                    model: ListModel {
+                        ListElement {text: "Default" }
+                        ListElement {text: "Verbose"}
+                        ListElement {text: "Very Verbose"}
+                    }
+                    currentIndex: context.verboseLevel()
+                    onCurrentIndexChanged : {context.setVerboseLevel(currentIndex);}
+                }
+                Button {
+                    Layout.fillWidth: true
+                    text: "clear"
+                    onClicked: {
+                        context.clearLog();
+                    }
+                }
+
+                states: State
+                {
+                    name: "closing"; 
+                    when: {
+                        logPanelButton.pressed == true;
+                    }
+                    PropertyChanges
+                    {
+                        target: logMessage;
+                        height: 0;
+                    }
+                }
+
+                transitions: Transition
+                {
+                    from: ""; to: "closing"; reversible: true
+                    ParallelAnimation
+                    {
+                        NumberAnimation{ properties: "height"; duration: 500; easing.type: Easing.InOutQuad; }
+                    }
+                }
+            }
+            }//TextArea
+    }//SplitView
     }
 
     BusyIndicator {
