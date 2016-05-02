@@ -67,11 +67,14 @@ void ANSURpersonalizer::check() {
 
 void ANSURpersonalizer::computeBodySection() {
 	// determine points to support dimensions
-	for (auto & curdim : m_ansursection) {
+	for (auto & curdim : m_ansursection)
 		curdim.second.defineBodySection(m_hbm);
-		//curdim.second.defineControlPoints(m_hbm);
-	}
+}
 
+void ANSURpersonalizer::computeControlPoints() {
+	// determine points to support dimensions
+	for (auto & curdim : m_ansursection)
+		curdim.second.defineControlPoints(m_hbm);
 }
 
 std::vector<std::string> ANSURpersonalizer::getListANSURSection() const {

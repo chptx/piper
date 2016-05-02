@@ -138,7 +138,7 @@ namespace piper {
 
 
 	
-	void ANSUR_section::getControlPoints(piper::hbm::HumanBodyModel& model) {
+	void ANSUR_section::defineControlPoints(piper::hbm::HumanBodyModel& model) {
 		// add center of section
 		m_controlpoints.clear();
 		if (m_center) {
@@ -340,7 +340,6 @@ namespace piper {
 			cur.second->SetCutFunction(plane);
 			cur.second->SetInputData(model.fem().getFEModelVTK()->getVTKEnvEntityMesh()->at(cur.first));
 			cur.second->Update();
-			vtkPoints * points = cur.second->GetOutput()->GetPoints();
 		}
 	}
 
@@ -359,7 +358,7 @@ namespace piper {
 		// compute intersection betwee skin region entity and plan section
 		defineCutter(model);
 		// get contour
-
+		defineContour(model);
 	}
 
 	void ANSUR_section::orientFrameSection() {
@@ -398,5 +397,38 @@ namespace piper {
 		return &(m_sectionentity.matrix()(0));
 	}
 
+	void ANSUR_section::defineContour(piper::hbm::HumanBodyModel& model) {
+		Eigen::Isometry3d sectionentityInv = m_sectionentity.inverse();
+		m_contour.resize(3, 0);
+		int nbcols = 0;
+		for (auto & cur : m_cutter) {
+			// get points from cutter
+			vtkSmartPointer<vtkPoints> points = cur.second->GetOutput()->GetPoints();
+			int nb = points->GetNumberOfPoints();
+			m_contour.conservativeResize(3, nbcols + nb);
+			for (int i = 0; i < nb; ++i) {
+				double coord[3]; 
+				points->GetPoint(i, coord);
+				m_contour.col(nbcols + i)[0] = coord[0];
+				m_contour.col(nbcols + i)[1] = coord[1];
+				m_contour.col(nbcols + i)[2] = coord[2];
+				m_contour.col(nbcols + i) = sectionentityInv * m_contour.col(nbcols + i);
+			}
+			nbcols = m_contour.cols();
+		}
+		// order Pt_inter
+		std::vector<std::pair<size_t, double>> orderpair;
+		for (int n = 0; n < m_contour.cols(); ++n) {
+			std::pair<size_t, double> curpair = std::make_pair(n, std::atan2(m_contour.col(n)(1), m_contour.col(n)(0)));
+			orderpair.push_back(curpair);
+		}
+		Eigen::Matrix3Xd tmp(m_contour);
+		std::sort(orderpair.begin(), orderpair.end(), sort_pred());
+		int countorder = 0;
+		for (auto const& cur : orderpair) {
+			m_contour.col(countorder) = tmp.col(cur.first);
+			countorder++;
+		}
+	}
 
 }

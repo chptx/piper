@@ -33,6 +33,7 @@
 #include <vtkRenderer.h>
 #include <vtkRendererCollection.h>
 #include <vtkProperty.h>
+#include <vtkSphereSource.h>
 
 using namespace hbm;
 
@@ -41,6 +42,30 @@ namespace piper {
     using namespace hbm;
 
     namespace AnsurPersonalizing {
+
+		vtkSmartPointer<vtkActor> Draw_point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z, double radius) {
+			// Create a sphere
+			vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+			sphereSource->SetCenter(x, y, z);
+			sphereSource->SetRadius(radius);
+
+			vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+			mapper->SetInputConnection(sphereSource->GetOutputPort());
+
+			vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+			actor->SetMapper(mapper);
+
+			// Setup render window, renderer, and interactor
+			rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
+
+			rw->Render();
+
+			return actor;
+		}
+
+
+
+
 		AnsurDisplay::AnsurDisplay(std::string displayNameInQML)
 			: VtkDisplay(displayNameInQML)
 			, sectionframe(nullptr)
@@ -199,7 +224,9 @@ namespace piper {
 			//std::cout << " send emit" << std::endl;
 			//emit this->BodySectionChanged();
 			myANSURpersonalizer.computeBodySection();
+			myANSURpersonalizer.computeControlPoints();
 			displayBodySections();
+			//displayBodySectionsControlPoints();
 			display.Refresh();
 			display.addActorToScene(display.sectionframe, "bodysectionframe");
 		}
@@ -246,26 +273,6 @@ namespace piper {
 		}
 
 		void AnsurPersonalizing::displayBodySections() {
-			//std::vector<std::string> listdim = myANSURpersonalizer.getListANSURSection();
-			//for (auto const& cur : listdim) {
-			//	std::vector<hbm::Coord> const& controlpoints = myANSURpersonalizer.getANSURcontrolpoints(cur);
-			//	vtkSmartPointer<vtkUnstructuredGrid> controlpointsVTK = vtkSmartPointer<vtkUnstructuredGrid>::New();
-			//	controlpointsVTK->Allocate();
-			//	vtkIdType list[100];
-			//	for (auto n = 1; n < controlpoints.size(); ++n) {
-			//		list[0] = 0;
-			//		list[1] = n;
-			//		controlpointsVTK->InsertNextCell(VTK_LINE, 2, list);
-			//	}
-			//	vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-			//	points->SetNumberOfPoints(controlpoints.size());
-			//	for (auto n = 0; n < controlpoints.size(); ++n)
-			//		points->SetPoint(n, controlpoints[n][0], controlpoints[n][1], controlpoints[n][2]);
-			//	controlpointsVTK->SetPoints(points);
-			//	//
-			//	display.AddVtkPointSet(controlpointsVTK, cur);
-			//}
-
 			// display of VTK to generate contour of intersections
 			std::vector<std::string> listBodySections = myANSURpersonalizer.getListANSURSection();
 			for (auto const& cur : listBodySections) {
@@ -274,6 +281,29 @@ namespace piper {
 					display.AddVtkPointSet(cutter->GetOutput(), cur);
 			}
 		}
+
+		//void AnsurPersonalizing::displayBodySectionsControlPoints() {
+		//	//std::vector<std::string> listdim = myANSURpersonalizer.getListANSURSection();
+		//	//for (auto const& cur : listdim) {
+		//	//	std::vector<hbm::Coord> const& controlpoints = myANSURpersonalizer.getANSURcontrolpoints(cur);
+		//	//	vtkSmartPointer<vtkUnstructuredGrid> controlpointsVTK = vtkSmartPointer<vtkUnstructuredGrid>::New();
+		//	//	controlpointsVTK->Allocate();
+		//	//	vtkIdType list[100];
+		//	//	for (auto n = 1; n < controlpoints.size(); ++n) {
+		//	//		list[0] = 0;
+		//	//		list[1] = n;
+		//	//		controlpointsVTK->InsertNextCell(VTK_LINE, 2, list);
+		//	//	}
+		//	//	vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+		//	//	points->SetNumberOfPoints(controlpoints.size());
+		//	//	for (auto n = 0; n < controlpoints.size(); ++n)
+		//	//		points->SetPoint(n, controlpoints[n][0], controlpoints[n][1], controlpoints[n][2]);
+		//	//	controlpointsVTK->SetPoints(points);
+		//	//	//
+		//	//	display.AddVtkPointSet(controlpointsVTK, cur);
+		//	//}
+		//}
+
 
 		ListBodySection* AnsurPersonalizing::getModel()  {
 			return m_listmodel;
@@ -285,6 +315,7 @@ namespace piper {
 			m_current = sectionname.toStdString();
 			display.SetObjectColor(m_current, 1, 0, 0);
 			display.Refresh();
+			// display section frame
 			vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
 			ANSUR_section& current = myANSURpersonalizer.getBodySection(m_current);
 			double const* tmp = current.getMatrix();
@@ -299,6 +330,10 @@ namespace piper {
 			transform->SetMatrix(tmp_transpose);
 			display.sectionframe->SetUserTransform(transform);
 			display.addActorToScene(display.sectionframe, "bodysectionframe");
+			// display control points
+			std::vector<hbm::Coord> const& points = current.getControlPoints();
+			for (auto const& cur : points)
+				Draw_point(display.getRender(), cur[0], cur[1], cur[2], 5);
 		}
 
 		void AnsurPersonalizing::setOperationSignals(bool model, bool bodysection) {

@@ -59,6 +59,7 @@ Item {
                 Layout.fillWidth: true
                 anchors.top: parent.top
                 text: "Body Section"
+                font.bold: true
                 horizontalAlignment: TextInput.AlignHCenter
             }
 
@@ -96,6 +97,17 @@ Item {
                     resizable: false
                 }
                 onCurrentRowChanged: myAnsurPersonalizing.setCurrent(model.get(currentRow))
+
+                Label {
+                    id: controlpointsTitle
+                    Layout.fillWidth: true
+                    anchors.top: parent.top
+                    text: "Control Points"
+                    font.bold: true
+                    horizontalAlignment: TextInput.AlignHCenter
+                }
+
+
 
 
 //                Menu { id: contextMenu

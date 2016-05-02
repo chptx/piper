@@ -22,6 +22,7 @@ public:
 	void setModel(hbm::HumanBodyModel& hbmref);
 	void readANSUR_section(std::string file);
 	void computeBodySection();
+	void computeControlPoints();
 	void computeDimensions();
 	std::vector<std::string> getListANSURSection() const;
 	std::vector<std::string> getListANSURdimension() const;

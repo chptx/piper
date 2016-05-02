@@ -12,6 +12,8 @@
 namespace piper {
 
     namespace AnsurPersonalizing {
+		vtkSmartPointer<vtkActor> Draw_point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z, double radius);
+
 
 		class AnsurDisplay : public VtkDisplay {
 			Q_OBJECT
@@ -34,7 +36,7 @@ namespace piper {
 			void addActorToScene(vtkAxesActor *actor, std::string name);
 
 			vtkSmartPointer<vtkAxesActor> sectionframe;
-
+			vtkSmartPointer<vtkRenderWindow>& getRender() { return rw; };
 
 			public slots:
 			// loads data from the current context hbm and prepares them for rendering
@@ -110,7 +112,7 @@ namespace piper {
             void modelChanged();
 			void BodySectionChanged();
 
-        private:
+		private:
 			ListBodySection* m_listmodel;
             ANSURpersonalizer myANSURpersonalizer;
 			AnsurDisplay display; // a display for visualizing
@@ -120,6 +122,7 @@ namespace piper {
 			void update();
 
 			void displayBodySections();
+			//void displayBodySectionsControlPoints();
 
 
         };

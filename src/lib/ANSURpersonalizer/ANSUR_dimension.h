@@ -72,7 +72,7 @@ namespace piper {
 
 		void defineBodySection(piper::hbm::HumanBodyModel& model);
 
-		void getControlPoints(piper::hbm::HumanBodyModel& model);
+		void defineControlPoints(piper::hbm::HumanBodyModel& model);
 
 		hbm::Coord const getCenterSection() const;
 		double const* getMatrix() const;
@@ -115,6 +115,7 @@ namespace piper {
 
 		void parseXml(tinyxml2::XMLElement* element);
 		void defineCutter(piper::hbm::HumanBodyModel& model);
+		void defineContour(piper::hbm::HumanBodyModel& model);
 
 
 
