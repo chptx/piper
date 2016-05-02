@@ -19,6 +19,9 @@
 #include "anatomyDB/query.h"
 #include "anatomyDB/FrameFactory.h"
 
+#include <vtkCutter.h>
+
+
 namespace piper {
 
 	enum class ANSUR_Dimension_Type {
@@ -46,6 +49,7 @@ namespace piper {
 		ANSUR_Dimension_Type m_type;
 		std::vector<std::string> m_sections;
 
+
 		void setType(const char* type);
 		void parseXml(tinyxml2::XMLElement* element);
 	};
@@ -62,29 +66,35 @@ namespace piper {
 		std::string const& name() const;
 		std::vector<hbm::Coord> const& getControlPoints() const;
 
+		std::vector<vtkSmartPointer<vtkCutter>> getBodySectionCutters();
+
 		void setSkinRegion(std::vector<std::string> const& regionnames);
 
-		void definePlaneSection(piper::hbm::HumanBodyModel& model);
-		void defineControlPoints(piper::hbm::HumanBodyModel& model);
+		void defineBodySection(piper::hbm::HumanBodyModel& model);
 
-		bool setCenterSection(piper::hbm::HumanBodyModel& model);
-		void getFrameSection(piper::hbm::HumanBodyModel& model, anatomydb::Frame& sectionframe);
+		void getControlPoints(piper::hbm::HumanBodyModel& model);
+
+		hbm::Coord const getCenterSection() const;
+		double const* getMatrix() const;
+
+
+
+		//void getFrameSection(piper::hbm::HumanBodyModel& model, anatomydb::Frame& sectionframe);
 
 		void checkmetadata(piper::hbm::HumanBodyModel& model) const;
 
 		double getValue(ANSUR_Dimension_Type const& type) const;
 
 	private:
+		// body section description
 		std::string m_name;
 		std::vector<hbm::Coord> m_controlpoints;
-		int m_number;
+		std::map<std::string, vtkSmartPointer<vtkCutter>> m_cutter;
+		anatomydb::Frame m_sectionentity;
+
 		// skin region
 		std::vector<std::string> m_skinregion;
-		std::vector<hbm::ElemDef> m_skinedge;
-		bool m_isRegionDefined;
 		//section center and normale
-		hbm::Coord m_sectioncenter, m_axis;
-		anatomydb::Frame m_sectionentity;
         double m_rotY, m_rotaxis;
 		//section contour
 		bool m_isSectionDefined;
@@ -98,16 +108,20 @@ namespace piper {
 		double m_position;
 		AxisName m_axeWidth;
 		AxisName m_axeDepth;
-		AxisName m_axisSegment;
+		AxisName m_axisNormal;
 
 		std::string m_nameframe; //todo: to remove when pose frame are available in anatomyDB
 
 
 		void parseXml(tinyxml2::XMLElement* element);
+		void defineCutter(piper::hbm::HumanBodyModel& model);
+
+
 
 		static AxisName getAxisName(const std::string& dir);
 		static size_t getAxisIndex(AxisName& axisname);
-		void setSkinRegion(piper::hbm::HumanBodyModel& model);
+		void ComputeFrameSection(piper::hbm::HumanBodyModel& model);
+		void orientFrameSection();
 
 
 		struct sort_pred {

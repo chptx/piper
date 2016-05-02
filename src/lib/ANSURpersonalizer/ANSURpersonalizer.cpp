@@ -5,7 +5,19 @@
 
 ANSURpersonalizer::ANSURpersonalizer(hbm::HumanBodyModel& hbmref)
 	: m_hbm(hbmref)
-{}
+{
+	// get instance of frame factory & fill landmark for frame factory
+	anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
+	hbm::Metadata::LandmarkCont ldk = m_hbm.metadata().landmarks();
+	for (auto const& cur : ldk) {
+		std::string refname = cur.first;
+		if (anatomydb::exists(cur.first))
+			refname = anatomydb::getReferenceName(cur.first);
+
+		if (ff.landmark().find(refname) == ff.landmark().end())
+			ff.landmark().add(cur.first, m_hbm.metadata().landmark(cur.first).position(m_hbm.fem()));
+	}
+}
 
 void ANSURpersonalizer::readANSUR_section(std::string file) {
 	m_ansursection.clear();
@@ -45,8 +57,6 @@ void ANSURpersonalizer::readANSUR_section(std::string file) {
 
 void ANSURpersonalizer::check() {
 
-    // get instance of frame factory
-    anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
     
     // for each section, check metadata
     for (auto const& curdim : m_ansursection)
@@ -55,26 +65,11 @@ void ANSURpersonalizer::check() {
 
 
 
-void ANSURpersonalizer::defineSections() {
-
-    // check required metadata
-	check();
-
-    // get instance of frame factory & fill landmark for frame factory
-	anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
-	hbm::Metadata::LandmarkCont ldk = m_hbm.metadata().landmarks();
-	for (auto const& cur : ldk) {
-		std::string refname = cur.first;
-		if (anatomydb::exists(cur.first))
-			refname = anatomydb::getReferenceName(cur.first);
-
-		if (ff.landmark().find(refname) == ff.landmark().end())
-			ff.landmark().add(cur.first, m_hbm.metadata().landmark(cur.first).position(m_hbm.fem()));
-	}
+void ANSURpersonalizer::computeBodySection() {
 	// determine points to support dimensions
 	for (auto & curdim : m_ansursection) {
-		curdim.second.definePlaneSection(m_hbm);
-		curdim.second.defineControlPoints(m_hbm);
+		curdim.second.defineBodySection(m_hbm);
+		//curdim.second.defineControlPoints(m_hbm);
 	}
 
 }
@@ -93,7 +88,7 @@ std::vector<std::string> ANSURpersonalizer::getListANSURdimension() const {
 	return listANSURdimensions;
 }
 
-std::vector<hbm::Coord> const& ANSURpersonalizer::getANSURcontrolpoints(std::string const& namedimension) const {
+std::vector<hbm::Coord> const& ANSURpersonalizer::getBodySectioncontrolpoints(std::string const& namedimension) const {
 	ANSUR_sectionCont::const_iterator it = m_ansursection.find(namedimension);
 	if (it != m_ansursection.end())
 		return it->second.getControlPoints();
@@ -118,4 +113,26 @@ void ANSURpersonalizer::computeDimensions() {
 		}
 	}
 
+
+
+
+}
+
+ANSUR_section& ANSURpersonalizer::getBodySection(std::string const& sectionname) {
+	return m_ansursection[sectionname];
+}
+
+
+void ANSURpersonalizer::computeBodySection(std::string const& sectionname) {
+	std::cout << sectionname << std::endl;
+	m_ansursection[sectionname].defineBodySection(m_hbm);
+}
+
+void ANSURpersonalizer::clear() {
+	m_ansursection.clear();
+	m_ansurdimension.clear();
+}
+
+void ANSURpersonalizer::setModel(hbm::HumanBodyModel& hbmref) {
+	m_hbm = hbmref;
 }

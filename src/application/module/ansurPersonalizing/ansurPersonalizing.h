@@ -1,16 +1,19 @@
 #include <QObject>
 #include <QString>
 #include <QUrl>
+#include <QtCore>
 
 #include "hbm/HumanBodyModel.h"
 #include "ANSURpersonalizer/ANSURpersonalizer.h"
 #include "module/vtkDisplay/VtkDisplay.h"
 
+#include <vtkAxesActor.h>
+
 namespace piper {
 
     namespace AnsurPersonalizing {
 
-		class AnsurDisplay : VtkDisplay {
+		class AnsurDisplay : public VtkDisplay {
 			Q_OBJECT
 			//Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY onFrameBufferChanged)
 
@@ -22,12 +25,16 @@ namespace piper {
 			/// this display will be added as a context property to the root Qt context so that you can access it in your qml file using this name.
 			/// </summary>
 			/// <param name="displayNameInQML">The display name to be used in qml files.</param>
-			AnsurDisplay(std::string displayNameInQML) : VtkDisplay(displayNameInQML) {}
-			~AnsurDisplay() {}
+			AnsurDisplay(std::string displayNameInQML);
+			~AnsurDisplay();
 
 
 			void Refresh() { VtkDisplay::Refresh(); }
 			void AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL) { VtkDisplay::AddVtkPointSet(model, name, activeIn); }
+			void addActorToScene(vtkAxesActor *actor, std::string name);
+
+			vtkSmartPointer<vtkAxesActor> sectionframe;
+
 
 			public slots:
 			// loads data from the current context hbm and prepares them for rendering
@@ -38,6 +45,43 @@ namespace piper {
 
 		};
 
+
+		struct BodySectionItem {
+			BodySectionItem(QString name) : m_name(name) {}
+			QString m_name;
+		};
+
+		class ListBodySection : public QAbstractListModel
+		{
+			Q_OBJECT
+		public:
+			ListBodySection(QObject *parent = 0) : QAbstractListModel(parent) {}
+			ListBodySection(std::vector<std::string>& listnames, QObject *parent = 0);
+			//implement abstract method of QAbstractTableModel
+			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+			Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
+			int rowCount(const QModelIndex &parent) const;
+			int columnCount(const QModelIndex &parent) const;
+			QHash<int, QByteArray> roleNames() const;
+			enum Roles {
+				NameRole = Qt::UserRole + 1,
+			};
+			bool setData(const QModelIndex &index, const QVariant &value, int role);
+			Q_INVOKABLE bool setData(int row, int column, const QVariant value)
+			{
+				int role = Qt::UserRole + 1 + column;
+				return setData(index(row, 0), value, role);
+			}
+			Qt::ItemFlags flags(const QModelIndex &index) const;
+
+
+			void construct(const std::vector<std::string>& listnames);
+			void clear();
+			//private:
+			QList<BodySectionItem*> items;
+		};
+
+
 		/** @brief AnsurPersonalizing module.
          *
          * @author Erwan Jolivet @date 2016
@@ -45,34 +89,43 @@ namespace piper {
         class AnsurPersonalizing : public QObject
         {
             Q_OBJECT
+				Q_PROPERTY(ListBodySection* m_listmodel READ getModel NOTIFY BodySectionChanged)
 
         public:
             AnsurPersonalizing();
             ~AnsurPersonalizing();
 
-
+			Q_INVOKABLE ListBodySection* getModel();
             Q_INVOKABLE void importAnsurSection(QUrl filename);
+			Q_INVOKABLE void setCurrent(QString sectionname);
+
+			void setOperationSignals(bool model, bool bodysection);
 
 
         public slots:
-            void computeSections();
+            void init();
 
 
         signals:
             void modelChanged();
-
+			void BodySectionChanged();
 
         private:
+			ListBodySection* m_listmodel;
             ANSURpersonalizer myANSURpersonalizer;
+			AnsurDisplay display; // a display for visualizing
+			std::string m_current;
 
 			void importAnsurSectionfile(std::string const& filename);
+			void update();
 
-			void displayDimensions();
+			void displayBodySections();
 
-			AnsurDisplay display; // a display for visualizing
 
         };
 
     }
 
 } // namespace piper
+
+Q_DECLARE_METATYPE(piper::AnsurPersonalizing::ListBodySection*)

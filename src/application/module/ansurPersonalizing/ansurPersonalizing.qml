@@ -16,6 +16,7 @@ Item {
     }
 
     Component.onCompleted: {
+        console.log(" onCompleted ")
         visible = true;
     }
 
@@ -46,39 +47,115 @@ Item {
 
         }
 
-        Rectangle {
-            id: optimGUI
-            width: 300
-            color: "#aaa2a2"
-            Layout.minimumWidth: 300
+        ColumnLayout {
+            Layout.minimumWidth: 200
             Layout.fillHeight: true
             anchors.top: parent.top
             anchors.right: parent.right
 
+
+            Label {
+                id: bodySectionTitle
+                Layout.fillWidth: true
+                anchors.top: parent.top
+                text: "Body Section"
+                horizontalAlignment: TextInput.AlignHCenter
+            }
+
             Button {
-                anchors.top: buttonapply.bottom
+                id: loadButton
+                Layout.fillWidth: true
+                anchors.top: bodySectionTitle.bottom
                 anchors.topMargin: margin
-                anchors.right: parent.right
-                anchors.rightMargin: margin
                 action: importAnsurSection
             }
+
+
+            Button {
+                id: newBodySectionButton
+                Layout.fillWidth: true
+                anchors.top: loadButton.bottom
+                anchors.topMargin: margin
+                action: newSection
+            }
+
+            TableView {
+                id: bodysectionTableView
+                Layout.fillWidth: true
+                Layout.minimumHeight: 150
+                anchors.top: newBodySectionButton.bottom
+                anchors.topMargin: margin
+                anchors.left: parent.left
+                anchors.rightMargin: margin
+                model: myAnsurPersonalizing.getModel()
+                headerVisible: false
+                selectionMode: SelectionMode.SingleSelection
+                TableViewColumn {
+                    role: "NameRole"
+                    title: "Name"
+                    resizable: false
+                }
+                onCurrentRowChanged: myAnsurPersonalizing.setCurrent(model.get(currentRow))
+
+
+//                Menu { id: contextMenu
+//                    MenuItem {
+//                        text: qsTr('Delete')
+//                        action: deleteAction
+//                    }
+//                }
+//                rowDelegate: Item {
+//                    Rectangle {
+//                        anchors {
+//                            left: parent.left
+//                            right: parent.right
+//                            verticalCenter: parent.verticalCenter
+//                        }//anchors
+//                        height: parent.height
+//                        color: styleData.selected ? 'lightblue' : 'white'
+//                        MouseArea {
+//                            anchors.fill: parent
+//                            acceptedButtons: Qt.RightButton
+//                            propagateComposedEvents: true
+//                            onReleased: {
+//                                if (typeof styleData.row === 'number') {
+//                                    bodysectionTableView.currentRow = styleData.row
+//                                    if (mouse.button === Qt.RightButton) { // never true
+//                                        contextMenu.popup()
+//                                    }//if
+//                                }//if
+//                                mouse.accepted = false
+//                            }//onReleased
+//                        }//MouseArea
+//                    }//Rectangle
+//                }//rowDelegate
+        }
+
         }
     }
 
-
     Action {
         id: importAnsurSection
-        text: qsTr("ANSUR_controlpoints")
+        text: qsTr("Load Body Sections")
         shortcut: StandardKey.Refresh
         onTriggered:
-            openANSURDialog.open()
+            openBodySectionDialog.open()
+    }
+
+    Action {
+        id: newSection
+        text: qsTr("Add New Body Section")
+        shortcut: StandardKey.Refresh
+//        onTriggered:
+//            openBodySectionDialog.open()
     }
 
     FileDialog {
-        id: openANSURDialog
-        title: qsTr("open ANSUR_Section file")
+        id: openBodySectionDialog
+        title: qsTr("open Body Section file")
         onAccepted: {
-            myAnsurPersonalizing.importAnsurSection(openANSURDialog.fileUrl)
+            myAnsurPersonalizing.importAnsurSection(openBodySectionDialog.fileUrl)
+            myAnsurPersonalizing.update();
         }
     }
 
