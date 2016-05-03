@@ -137,7 +137,6 @@ ANSUR_section const& ANSURpersonalizer::getBodySection(std::string const& sectio
 
 
 void ANSURpersonalizer::computeBodySection(std::string const& sectionname) {
-	std::cout << sectionname << std::endl;
 	m_ansursection[sectionname].defineBodySection(m_hbm);
 }
 

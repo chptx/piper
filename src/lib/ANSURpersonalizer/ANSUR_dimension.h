@@ -78,7 +78,7 @@ namespace piper {
         std::string getSkinRegion() const;
         void setSkinRegion(std::string const& reg);
 
-		std::vector<vtkSmartPointer<vtkCutter>> getBodySectionCutters();
+		std::map<std::string, vtkSmartPointer<vtkCutter>>& getBodySectionCutters();
 
 		void setSkinRegion(std::vector<std::string> const& regionnames);
 

@@ -83,19 +83,36 @@ namespace piper {
 			QList<BodySectionItem*> items;
 		};
 
+		class ListSkinRegion : public QObject {
+			Q_OBJECT
+				Q_PROPERTY(QStringList data  READ data NOTIFY dataChanged)
 
+		public:
+			ListSkinRegion();
+			Q_INVOKABLE void init();
+			Q_INVOKABLE int getindex(QString const& value);
+
+			QStringList data() const { return m_data; }
+			//void setData(const QStringList &data);
+
+		signals:
+			void dataChanged();
+
+		private:
+			QStringList m_data;
+		};
 
 		/** @brief AnsurPersonalizing module.
-         *
-         * @author Erwan Jolivet @date 2016
+		 *
+		 * @author Erwan Jolivet @date 2016
          */
         class AnsurPersonalizing : public QObject
         {
             Q_OBJECT
 				Q_PROPERTY(ListBodySection* m_listmodel READ getModel NOTIFY BodySectionChanged)
-                Q_PROPERTY(QStringList m_listSkinRegion READ getSkinRegion)
+				//Q_PROPERTY(QStringList m_listSkinRegion READ getSkinRegion NOTIFY listSkinRegionChanged)
 
-                Q_PROPERTY(QString skinRegion READ skinRegion WRITE setSkinRegion NOTIFY skinRegionChanged)
+				Q_PROPERTY(QString skinRegion READ skinRegion WRITE setSkinRegion NOTIFY skinRegionChanged)
 
 				Q_PROPERTY(bool optionCenter READ optionCenter WRITE setOptionCenter NOTIFY optionCenterChanged)
                 Q_PROPERTY(bool optionMinMaxWidth READ optionMinMaxWidth WRITE setOptionMinMaxWidth NOTIFY optionMinMaxWidthChanged)
@@ -107,7 +124,7 @@ namespace piper {
             ~AnsurPersonalizing();
 
 			Q_INVOKABLE ListBodySection* getModel();
-            Q_INVOKABLE QStringList getSkinRegion();
+            //Q_INVOKABLE QStringList getSkinRegion();
 
             Q_INVOKABLE void importAnsurSection(QUrl filename);
 			Q_INVOKABLE void setCurrent(QString sectionname);
@@ -115,19 +132,19 @@ namespace piper {
             Q_INVOKABLE void setOptionMinMaxWidth(const QVariant &value);
             Q_INVOKABLE void setOptionMinMaxDepth(const QVariant &value);
             Q_INVOKABLE void setOptionPosition(const QString &value);
-            Q_INVOKABLE void setSkinRegion(const QString &value);
+			Q_INVOKABLE void setSkinRegion(const QString &value);
 
             void setOperationSignals(bool model, bool bodysection);
 
 
         public slots:
-            void init();
+			Q_INVOKABLE void init();
 
 			bool optionCenter() const;
             bool optionMinMaxWidth() const;
             bool optionMinMaxDepth() const;
             QString optionPosition() const;
-            int skinRegion() const;
+			QString skinRegion() const;
             void updateBodySectioncontrolPoints();
 			void updateDisplayCurrent();
 
@@ -139,19 +156,22 @@ namespace piper {
             void optionMinMaxDepthChanged();
             void optionPositionChanged();
             void skinRegionChanged();
+			//void listSkinRegionChanged();
 
 			//void controlPointsChanged();
             void currentSectionChanged();
 
 		private:
 			ListBodySection* m_listmodel;
-            QStringList m_listSkinRegion;
+            //QStringList m_listSkinRegion;
             ANSURpersonalizer myANSURpersonalizer;
 			AnsurDisplay display; // a display for visualizing
 			std::string m_current;
+			bool m_setcurrent;
 
 			void importAnsurSectionfile(std::string const& filename);
 			void update();
+			void update(std::string const& sectionname);
 
 			void displayBodySections();
 			//void displayBodySectionsControlPoints();

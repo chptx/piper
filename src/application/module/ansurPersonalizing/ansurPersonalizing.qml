@@ -7,6 +7,8 @@ import VtkQuick 1.0
 import piper.VtkDisplay 1.0
 
 import piper.AnsurPersonalizing 1.0
+import piper.ListSkinRegion 1.0
+
 import "qrc:///qml"
 
 Item {
@@ -14,7 +16,9 @@ Item {
     AnsurPersonalizing {
         id: myAnsurPersonalizing
     }
-
+    ListSkinRegion {
+        id: myListSkinRegion
+    }
     Component.onCompleted: {
         console.log(" onCompleted ")
         visible = true;
@@ -42,6 +46,7 @@ Item {
                     ansurDisplay.initialize()
                     ansurDisplay.loadContextData()
                     ansurDisplay.display()
+                    myListSkinRegion.init()
                 }
             }
 
@@ -90,15 +95,16 @@ Item {
                     ComboBox {
                         id: skinregionCombo
                         Layout.fillWidth: true
-                        model: myAnsurPersonalizing.getSkinRegion
-//                        Connections {
-//                            target: myAnsurPersonalizing
-//                            onSkinRegionChanged: skinregionCombo.currentIndex = myAnsurPersonalizing.skinRegion
-//                        }
-//                        onCurrentIndexChanged: myAnsurPersonalizing.setSkinRegion(currentText)
+                        model: myListSkinRegion.data
+                        Connections {
+                            target: myAnsurPersonalizing
+                            onSkinRegionChanged: skinregionCombo.currentIndex = myListSkinRegion.getindex(myAnsurPersonalizing.skinRegion)
+                        }
+                        onCurrentIndexChanged: myAnsurPersonalizing.setSkinRegion(skinregionCombo.currentText)
                     }
                 }
             }
+
             GroupBox {
                 id: controlPointGroup
                 title: "Control Points"

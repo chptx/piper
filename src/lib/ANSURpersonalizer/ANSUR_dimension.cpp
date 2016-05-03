@@ -325,11 +325,11 @@ namespace piper {
 		return value;
 	}
 
-	std::vector<vtkSmartPointer<vtkCutter>> ANSUR_section::getBodySectionCutters() {
-		std::vector<vtkSmartPointer<vtkCutter>> cutters;
-		for (auto & cur : m_cutter)
-			cutters.push_back(cur.second);
-		return cutters;
+	std::map<std::string, vtkSmartPointer<vtkCutter>>& ANSUR_section::getBodySectionCutters() {
+		//std::vector<vtkSmartPointer<vtkCutter>> cutters;
+		//for (auto & cur : m_cutter)
+		//	cutters.push_back(cur.second);
+		return m_cutter;
 	}
 
 	void ANSUR_section::defineCutter(piper::hbm::HumanBodyModel& model) {
@@ -467,8 +467,9 @@ namespace piper {
     }
 
     void ANSUR_section::setSkinRegion(std::string const& reg) {
-        m_skinregion.clear();
-        m_skinregion.push_back(reg);
+		std::vector<std::string> tmpreg;
+		tmpreg.push_back(reg);
+		setSkinRegion(tmpreg);
     }
 
 }

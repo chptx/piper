@@ -188,11 +188,32 @@ namespace piper {
 			this->endResetModel();
 		}
 
+		ListSkinRegion::ListSkinRegion() {
+			connect(&Context::instance(), &Context::modelChanged, this, &ListSkinRegion::init);
+			//init();
+		}
+
+		void ListSkinRegion::init() {
+			m_data.clear();
+			hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
+			for (auto const& cur : entities) {
+				if (cur.first.substr(0, 4) == "Skin")
+					m_data.append(QString::fromStdString(cur.first));
+			}
+			emit dataChanged();
+		}
+
+		int ListSkinRegion::getindex(QString const& value) {
+			if (m_data.contains( value))
+				return m_data.indexOf(value);
+			else return 0;
+		}
 
 		AnsurPersonalizing::AnsurPersonalizing()
 			: display("ansurDisplay")
 			, myANSURpersonalizer(Context::instance().project().model())
 			, m_listmodel(new ListBodySection())
+			, m_setcurrent(false)
         {
             //signals related to hbm status
 			connect(&Context::instance(), &Context::modelChanged, this, &AnsurPersonalizing::init);
@@ -201,7 +222,8 @@ namespace piper {
             connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::optionCenterChanged);
             connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::optionMinMaxWidthChanged);
             connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::optionMinMaxDepthChanged);
-            connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::optionPositionChanged);
+			connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::optionPositionChanged);
+			connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::skinRegionChanged);
             // signal to update control points
             //connect(this, &AnsurPersonalizing::optionCenterChanged, this, &AnsurPersonalizing::updateBodySectioncontrolPoints);
 
@@ -220,14 +242,17 @@ namespace piper {
 
 
         void AnsurPersonalizing::init() {
-            //init m_listSkinRegion
-            m_listSkinRegion.clear();
-            hbm::HumanBodyModel hbm = Context::instance().project().model();
-            hbm::Metadata::EntityCont const& entities = hbm.metadata().entities();
-            for (auto const& cur : entities) {
-                if (cur.first.substr(0, 4) == "Skin")
-                    m_listSkinRegion.append(QString::fromStdString(cur.first));
-            }
+   //         //init m_listSkinRegion
+   //         m_listSkinRegion.clear();
+   //         hbm::HumanBodyModel hbm = Context::instance().project().model();
+   //         hbm::Metadata::EntityCont const& entities = hbm.metadata().entities();
+   //         for (auto const& cur : entities) {
+   //             if (cur.first.substr(0, 4) == "Skin")
+   //                 m_listSkinRegion.append(QString::fromStdString(cur.first));
+   //         }
+			//std::cout << "m_listSkinRegion : " << m_listSkinRegion.size() << std::endl;
+			//emit listSkinRegionChanged();
+
 
 
 			//m_listmodel->clear();
@@ -251,9 +276,17 @@ namespace piper {
 			displayBodySections();
 			//displayBodySectionsControlPoints();
 			display.Refresh();
-			display.addActorToScene(display.sectionframe, "bodysectionframe");
+			//display.addActorToScene(display.sectionframe, "bodysectionframe");
 		}
 
+		void AnsurPersonalizing::update(std::string const& sectionname) {
+			if (!m_setcurrent) {
+				myANSURpersonalizer.computeBodySection(m_current);
+				myANSURpersonalizer.computeControlPoints(m_current);
+				displayBodySections();
+				setCurrent(QString::fromStdString(sectionname));
+			}
+		}
 
         void AnsurPersonalizing::importAnsurSection(QUrl filename){
 			Context::instance().setBusy();
@@ -268,12 +301,10 @@ namespace piper {
         }
 
 		void AnsurPersonalizing::importAnsurSectionfile(std::string const& filename) {
-            std::cout << "start init" << std::endl;
-            init();
-            std::cout << "end init" << std::endl;
             pInfo() << START << "Read ANSUR section file";
 			try {
 				myANSURpersonalizer.readANSUR_section(filename);
+
 				std::vector<std::string> listing = myANSURpersonalizer.getListANSURSection();
 				std::string msg;
 				msg = listing[0];
@@ -302,9 +333,9 @@ namespace piper {
 			// display of VTK to generate contour of intersections
 			std::vector<std::string> listBodySections = myANSURpersonalizer.getListANSURSection();
 			for (auto const& cur : listBodySections) {
-				std::vector<vtkSmartPointer<vtkCutter>> cutters = myANSURpersonalizer.getBodySection(cur).getBodySectionCutters();
+				std::map<std::string, vtkSmartPointer<vtkCutter>>& cutters = myANSURpersonalizer.getBodySection(cur).getBodySectionCutters();
 				for (auto const& cutter : cutters)
-					display.AddVtkPointSet(cutter->GetOutput(), cur);
+					display.AddVtkPointSet(cutter.second->GetOutput(), cur);
 			}
 		}
 
@@ -335,17 +366,19 @@ namespace piper {
 			return m_listmodel;
 		}
 
-        QStringList AnsurPersonalizing::getSkinRegion() {
-            return m_listSkinRegion;
-        }
+        //QStringList AnsurPersonalizing::getSkinRegion() {
+        //    return m_listSkinRegion;
+        //}
 
 		void AnsurPersonalizing::setCurrent(QString sectionname) {
+			m_setcurrent = true;
 			//std::cout << "current changed " << m_current << " to " << sectionname.toStdString() << std::endl;
 			display.SetObjectColor(m_current, 1, 1, 1);
 			m_current = sectionname.toStdString();
 			display.SetObjectColor(m_current, 1, 0, 0);
             updateDisplayCurrent();
 			emit currentSectionChanged();
+			m_setcurrent = false;
 		}
 
 		void AnsurPersonalizing::setOperationSignals(bool model, bool bodysection) {
@@ -370,7 +403,6 @@ namespace piper {
                 myANSURpersonalizer.getBodySection(m_current).setControlPointatCenter(value.toBool());
                 //std::cout << "check option center : " << m_current << " " << myANSURpersonalizer.getBodySection(m_current).hasControlPointatCenter() << std::endl;
                 updateBodySectioncontrolPoints();
-                //emit optionCenterChanged();
             }
 		}
 
@@ -418,19 +450,18 @@ namespace piper {
             }
         }
 
-        int AnsurPersonalizing::skinRegion() const  {
+        QString AnsurPersonalizing::skinRegion() const  {
             if (m_current.size() > 0) {
-                return m_listSkinRegion.indexOf(QString::fromStdString(myANSURpersonalizer.getBodySection(m_current).getSkinRegion()));
-                //return QString::fromStdString(myANSURpersonalizer.getBodySection(m_current).getSkinRegion());
+                //return m_listSkinRegion.indexOf(QString::fromStdString(myANSURpersonalizer.getBodySection(m_current).getSkinRegion()));
+                return QString::fromStdString(myANSURpersonalizer.getBodySection(m_current).getSkinRegion());
             }
+			else return "";
         }
 
-        void AnsurPersonalizing::setSkinRegion(const QString &value) {
+		void AnsurPersonalizing::setSkinRegion(const QString &value) {
             if (m_current.size() > 0) {
-                myANSURpersonalizer.getBodySection(m_current).setSkinRegion(value.toStdString());
-                myANSURpersonalizer.computeBodySection(m_current);
-                myANSURpersonalizer.computeControlPoints(m_current);
-                updateDisplayCurrent();
+				myANSURpersonalizer.getBodySection(m_current).setSkinRegion(value.toStdString());
+				update(m_current);
             }
         }
 
@@ -476,7 +507,6 @@ namespace piper {
                 ss << cur << ";";
             ss << std::endl;
             std::string out = ss.str();
-            std::cout << out << std::endl;
             return QString::fromStdString(out);
         }
 
