@@ -124,6 +124,9 @@ namespace piper {
 
 			vector<double> curve_fitCoeff(vector<Node*>p);
 
+			Node* cent(vector<Node*> a);
+
+
 		};
 
 

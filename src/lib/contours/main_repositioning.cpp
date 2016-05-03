@@ -9226,7 +9226,24 @@ namespace piper {
 
 		}
 
+		Node* MainRepositioning::cent(vector<Node*> a)
+		{
+			double x, y, z;
 
+			for (int i = 0; i < a.size(); i++)
+			{
+				x += a[i]->getCoordX();
+				y += a[i]->getCoordY();
+				z += a[i]->getCoordZ();
+			}
+			x = x / a.size();
+			y = y / a.size();
+			z = z / a.size();
+
+			Node* ret = new Node();
+			ret->setCoord(x, y, z);
+			return ret;
+		};
 
 
 }
