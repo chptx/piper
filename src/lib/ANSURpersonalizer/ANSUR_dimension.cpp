@@ -462,4 +462,13 @@ namespace piper {
         m_pos_controlpoints = values;
     }
 
+    std::string ANSUR_section::getSkinRegion() const {
+        return m_skinregion[0];
+    }
+
+    void ANSUR_section::setSkinRegion(std::string const& reg) {
+        m_skinregion.clear();
+        m_skinregion.push_back(reg);
+    }
+
 }

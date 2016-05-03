@@ -211,20 +211,32 @@ namespace piper {
 		}
 
         AnsurPersonalizing::~AnsurPersonalizing() {
-			m_listmodel->clear();
-			delete m_listmodel;
+            if (m_listmodel != nullptr) {
+                m_listmodel->clear();
+                delete m_listmodel;
+            }
         }
 
 
 
         void AnsurPersonalizing::init() {
-			m_listmodel->clear();
-			myANSURpersonalizer.clear();
-			myANSURpersonalizer.setModel(Context::instance().project().model());
-			myANSURpersonalizer.setModel(Context::instance().project().model());
+            //init m_listSkinRegion
+            m_listSkinRegion.clear();
+            hbm::HumanBodyModel hbm = Context::instance().project().model();
+            hbm::Metadata::EntityCont const& entities = hbm.metadata().entities();
+            for (auto const& cur : entities) {
+                if (cur.first.substr(0, 4) == "Skin")
+                    m_listSkinRegion.append(QString::fromStdString(cur.first));
+            }
+
+
+			//m_listmodel->clear();
+			//myANSURpersonalizer.clear();
+			//myANSURpersonalizer.setModel(Context::instance().project().model());
+			//myANSURpersonalizer.setModel(Context::instance().project().model());
 			// get bodysection description in context TODO EJ
-			myANSURpersonalizer.check();
-			update();
+			//myANSURpersonalizer.check();
+			//update();
         }
 
 
@@ -256,7 +268,10 @@ namespace piper {
         }
 
 		void AnsurPersonalizing::importAnsurSectionfile(std::string const& filename) {
-			pInfo() << START << "Read ANSUR section file";
+            std::cout << "start init" << std::endl;
+            init();
+            std::cout << "end init" << std::endl;
+            pInfo() << START << "Read ANSUR section file";
 			try {
 				myANSURpersonalizer.readANSUR_section(filename);
 				std::vector<std::string> listing = myANSURpersonalizer.getListANSURSection();
@@ -319,6 +334,10 @@ namespace piper {
 		ListBodySection* AnsurPersonalizing::getModel()  {
 			return m_listmodel;
 		}
+
+        QStringList AnsurPersonalizing::getSkinRegion() {
+            return m_listSkinRegion;
+        }
 
 		void AnsurPersonalizing::setCurrent(QString sectionname) {
 			//std::cout << "current changed " << m_current << " to " << sectionname.toStdString() << std::endl;
@@ -398,6 +417,23 @@ namespace piper {
                 updateBodySectioncontrolPoints();
             }
         }
+
+        int AnsurPersonalizing::skinRegion() const  {
+            if (m_current.size() > 0) {
+                return m_listSkinRegion.indexOf(QString::fromStdString(myANSURpersonalizer.getBodySection(m_current).getSkinRegion()));
+                //return QString::fromStdString(myANSURpersonalizer.getBodySection(m_current).getSkinRegion());
+            }
+        }
+
+        void AnsurPersonalizing::setSkinRegion(const QString &value) {
+            if (m_current.size() > 0) {
+                myANSURpersonalizer.getBodySection(m_current).setSkinRegion(value.toStdString());
+                myANSURpersonalizer.computeBodySection(m_current);
+                myANSURpersonalizer.computeControlPoints(m_current);
+                updateDisplayCurrent();
+            }
+        }
+
 
         void AnsurPersonalizing::updateBodySectioncontrolPoints() {
 			//std::cout << "updating control points : "  << std::endl;

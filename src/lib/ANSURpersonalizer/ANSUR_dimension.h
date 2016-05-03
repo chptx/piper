@@ -75,6 +75,8 @@ namespace piper {
         void setControlPointatMinMaxDepth(bool const& value);
         std::vector<double> const& getcontrolPointsPosition() const;
         void setcontrolPointsPosition(std::vector<double> const& values);
+        std::string getSkinRegion() const;
+        void setSkinRegion(std::string const& reg);
 
 		std::vector<vtkSmartPointer<vtkCutter>> getBodySectionCutters();
 

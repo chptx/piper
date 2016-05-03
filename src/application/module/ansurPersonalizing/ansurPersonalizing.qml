@@ -83,9 +83,21 @@ Item {
             }
             GroupBox {
                 id: currentSectionGroup
-                title: "Control Points"
+                title: "Current Body Section"
                 Layout.fillWidth: true
-
+                ColumnLayout {
+                    width:parent.width
+                    ComboBox {
+                        id: skinregionCombo
+                        Layout.fillWidth: true
+                        model: myAnsurPersonalizing.getSkinRegion
+//                        Connections {
+//                            target: myAnsurPersonalizing
+//                            onSkinRegionChanged: skinregionCombo.currentIndex = myAnsurPersonalizing.skinRegion
+//                        }
+//                        onCurrentIndexChanged: myAnsurPersonalizing.setSkinRegion(currentText)
+                    }
+                }
             }
             GroupBox {
                 id: controlPointGroup
