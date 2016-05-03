@@ -453,6 +453,44 @@ namespace piper {
 
 
 
+				if (!m_meta.hasGenericmetadata("right_flesh_hand")){
+					pInfo() << ERRORMSG << "Missing metadata name right_flesh_hand" << endl;
+				}
+
+				if (!m_meta.hasGenericmetadata("right_hand_skeleton")){
+					pInfo() << ERRORMSG << "Missing metadata name right_hand_skeleton" << endl;
+				}
+
+				if (!m_meta.hasGenericmetadata("radius_right")){
+					pInfo() << ERRORMSG << "Missing metadata name radius_right" << endl;
+				}
+
+				if (!m_meta.hasGenericmetadata("humerus_right")){
+					pInfo() << ERRORMSG << "Missing metadata name humerus_right" << endl;
+				}
+
+				if (!m_meta.hasGenericmetadata("ulna_right")){
+					pInfo() << ERRORMSG << "Missing metadata name ulna_right" << endl;
+				}
+
+				if (!m_meta.hasLandmark("ulna_axis_a_left")){
+					pInfo() << ERRORMSG << "Missing metadata name ulna_axis_a_left" << endl;
+				}
+
+				if (!m_meta.hasLandmark("ulna_axis_b_left")){
+					pInfo() << ERRORMSG << "Missing metadata name ulna_axis_b_left" << endl;
+				}
+
+				if (!m_meta.hasLandmark("radius_axis_a_left")){
+					pInfo() << ERRORMSG << "Missing metadata name radius_axis_a_left" << endl;
+				}
+				if (!m_meta.hasLandmark("radius_axis_b_left")){
+					pInfo() << ERRORMSG << "Missing metadata name radius_axis_b_left" << endl;
+				}
+
+			
+
+
 
 
 

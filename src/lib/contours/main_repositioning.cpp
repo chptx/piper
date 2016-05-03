@@ -8940,10 +8940,17 @@ namespace piper {
 					//hipcont_node[i] = repo.perform_rotation(hipcont_node[i], (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);
 				}
 			}*/
+			std::cout << "beginning\n";
+			ofstream debugger("mydebugger.txt");
+			debugger << skin.size() << endl;
+			debugger << humerus.size() << endl;
+			debugger << ulna.size() << endl;
+			//system("pause");
 			for (auto it = skin.begin(); it != skin.end(); it++)
 			{
 				//if (fem1.get<Node>(*it)->getCoordY()<0)
 				//	lselector.push_back(fem1.get<Node>(*it));
+				debugger << "skin\n";
 				int idx1, idx2;
 				double dis1 = 1e6, dis2 = 1e6;
 				int mcount = 0;
@@ -8974,7 +8981,8 @@ namespace piper {
 					//hipcont_node[i] = repo.perform_rotation(hipcont_node[i], (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);
 				}
 			}
-
+			std::cout << "skindone\n";
+			//system("pause");
 			vector<Node*> new_ulna, new_radius;
 			for (auto it = ulna.begin(); it != ulna.end(); it++)
 			{
