@@ -9160,5 +9160,74 @@ namespace piper {
 			std::cout << "Leaving humerus\n";
 		};
 
+
+
+		vector<double> MainRepositioning::curve_fitCoeff(vector<Node*>p)
+		{
+			typedef Eigen::MatrixXd Matrix;
+			vector <point> ret;
+			//deletethis
+			double max = -10000, min = 10000;
+			for (int i = 0; i<p.size(); i++){
+				if (p[i]->getCoordZ()>max) max = p[i]->getCoordZ();
+				if (p[i]->getCoordZ()<min) min = p[i]->getCoordZ();
+			}
+			//upto here
+			Matrix y(4, 1);
+			//cout << "Matrix y------ \n";
+			for (int i = 0; i<4; i++){
+				y(i, 0) = 0;
+				for (int j = 0; j<p.size(); j++){
+					y(i, 0) += p[j]->getCoordX()*pow(p[i]->getCoordZ(), i);
+				}
+				//cout << y(i, 0) << endl;
+			}
+
+			Matrix x(4, 4);
+			//cout << "Matrix x ------ \n";
+			for (int i = 0; i<4; i++){
+				for (int j = 0; j<4; j++){
+					x(i, j) = 0;
+					for (int k = 0; k<p.size(); k++){
+						x(i, j) += pow(p[k]->getCoordZ(), i + j);
+					}
+					//cout << x(i, j) << '\t';
+				}
+				//cout << endl;
+			}
+
+			Matrix xinv(4, 4);
+
+			xinv = x.inverse();
+			//cout << "Inverse x ----- \n";
+			for (int i = 0; i<4; i++){
+				for (int j = 0; j<4; j++){
+					//	cout << xinv(i, j) << '\t';
+				}
+				//cout << endl;
+			}
+
+
+			Matrix a(4, 1);
+			for (int i = 0; i<4; i++)
+				a(i, 0) = 0;
+
+			for (int i = 0; i<4; i++){
+				for (int j = 0; j<4; j++){
+					a(i, 0) += xinv(i, j)*y(j, 0);
+				}
+			}
+
+
+			vector<double > ret2;
+			for (int i = 0; i<4; i++)
+				ret2.push_back(a(i, 0));
+			return ret2;
+
+		}
+
+
+
+
 }
 }
