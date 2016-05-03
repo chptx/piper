@@ -67,8 +67,14 @@ namespace piper {
 
 		std::vector<hbm::Coord> const& getControlPoints() const;
 
-		bool hasControlPointatCenter() const { return m_center; }
-		void setControlPointatCenter(bool const& value) { m_center = value; }
+        bool hasControlPointatCenter() const;
+        void setControlPointatCenter(bool const& value);
+        bool hasControlPointatMinMaxWidth() const;
+        void setControlPointatMinMaxWidth(bool const& value);
+        bool hasControlPointatMinMaxDepth() const;
+        void setControlPointatMinMaxDepth(bool const& value);
+        std::vector<double> const& getcontrolPointsPosition() const;
+        void setcontrolPointsPosition(std::vector<double> const& values);
 
 		std::vector<vtkSmartPointer<vtkCutter>> getBodySectionCutters();
 

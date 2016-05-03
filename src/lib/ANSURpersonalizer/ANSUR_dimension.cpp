@@ -142,6 +142,7 @@ namespace piper {
 		// add center of section
 		m_controlpoints.clear();
 		if (m_center) {
+            //std::cout << "adding center" << std::endl;
 			hbm::Coord center = hbm::Coord(0.0, 0.0, 0.0);
 			m_controlpoints.push_back(m_sectionentity * center);
 		}
@@ -430,5 +431,35 @@ namespace piper {
 			countorder++;
 		}
 	}
+
+    bool ANSUR_section::hasControlPointatCenter() const {
+        //std::cout << "i am returning hasControlPointatCenter : " << m_name << "with m_center = " << m_center << std::endl;
+        return m_center;
+    }
+    void ANSUR_section::setControlPointatCenter(bool const& value) {
+        //std::cout << "i am set ControlPointatCenter value : " << m_name << "with m_center = " << value << std::endl;
+        m_center = value;
+    }
+
+    bool ANSUR_section::hasControlPointatMinMaxWidth() const {
+        return m_minmaxWidth;
+    }
+    void ANSUR_section::setControlPointatMinMaxWidth(bool const& value) {
+        m_minmaxWidth = value;
+    }
+    bool ANSUR_section::hasControlPointatMinMaxDepth() const {
+        return m_minmaxDepth;
+    }
+    void ANSUR_section::setControlPointatMinMaxDepth(bool const& value) {
+        m_minmaxDepth = value;
+    }
+
+    std::vector<double> const& ANSUR_section::getcontrolPointsPosition() const {
+        return m_pos_controlpoints;
+    }
+
+    void ANSUR_section::setcontrolPointsPosition(std::vector<double> const& values) {
+        m_pos_controlpoints = values;
+    }
 
 }

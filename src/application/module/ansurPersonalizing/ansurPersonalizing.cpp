@@ -194,10 +194,20 @@ namespace piper {
 			, myANSURpersonalizer(Context::instance().project().model())
 			, m_listmodel(new ListBodySection())
         {
+            //signals related to hbm status
 			connect(&Context::instance(), &Context::modelChanged, this, &AnsurPersonalizing::init);
             connect(this, &AnsurPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
-			connect(this, &AnsurPersonalizing::optionCenterChanged, this, &AnsurPersonalizing::updateBodySectioncontrolPoints);
-			connect(this, &AnsurPersonalizing::controlPointsChanged, this, &AnsurPersonalizing::updateDisplayCurrent);
+            // connection signal to update GUI
+            connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::optionCenterChanged);
+            connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::optionMinMaxWidthChanged);
+            connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::optionMinMaxDepthChanged);
+            connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::optionPositionChanged);
+            // signal to update control points
+            //connect(this, &AnsurPersonalizing::optionCenterChanged, this, &AnsurPersonalizing::updateBodySectioncontrolPoints);
+
+            //signal to update the VTK display
+            //connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::updateDisplayCurrent);
+            //connect(this, &AnsurPersonalizing::controlPointsChanged, this, &AnsurPersonalizing::updateDisplayCurrent);
 		}
 
         AnsurPersonalizing::~AnsurPersonalizing() {
@@ -311,12 +321,12 @@ namespace piper {
 		}
 
 		void AnsurPersonalizing::setCurrent(QString sectionname) {
-			std::cout << "current changed " << m_current << " to " << sectionname.toStdString() << std::endl;
+			//std::cout << "current changed " << m_current << " to " << sectionname.toStdString() << std::endl;
 			display.SetObjectColor(m_current, 1, 1, 1);
 			m_current = sectionname.toStdString();
 			display.SetObjectColor(m_current, 1, 0, 0);
-			emit optionCenterChanged();
-			updateDisplayCurrent();
+            updateDisplayCurrent();
+			emit currentSectionChanged();
 		}
 
 		void AnsurPersonalizing::setOperationSignals(bool model, bool bodysection) {
@@ -328,26 +338,77 @@ namespace piper {
 		}
 
 		bool AnsurPersonalizing::optionCenter() const  {
-			if (m_current.size() > 0)
-				return myANSURpersonalizer.getBodySection(m_current).hasControlPointatCenter();
+            if (m_current.size() > 0) {
+                //std::cout << "get option center : " << m_current  << " " << myANSURpersonalizer.getBodySection(m_current).hasControlPointatCenter() << std::endl;
+                return myANSURpersonalizer.getBodySection(m_current).hasControlPointatCenter();
+            }
 			else return false;
 		}
 
 		void AnsurPersonalizing::setOptionCenter(const QVariant &value) {
-			std::cout << "new option center : " << value.toBool() << std::endl;
-			myANSURpersonalizer.getBodySection(m_current).setControlPointatCenter(value.toBool());
-			emit optionCenterChanged();
+            if (m_current.size() > 0) {
+                //std::cout << "new option center : " << value.toBool() << std::endl;
+                myANSURpersonalizer.getBodySection(m_current).setControlPointatCenter(value.toBool());
+                //std::cout << "check option center : " << m_current << " " << myANSURpersonalizer.getBodySection(m_current).hasControlPointatCenter() << std::endl;
+                updateBodySectioncontrolPoints();
+                //emit optionCenterChanged();
+            }
 		}
 
-		void AnsurPersonalizing::updateBodySectioncontrolPoints() {
-			std::cout << "updating control points : "  << std::endl;
-			if (m_current.size() > 0)
-				myANSURpersonalizer.computeControlPoints(m_current);
-			emit controlPointsChanged();
+        bool AnsurPersonalizing::optionMinMaxWidth() const  {
+            if (m_current.size() > 0) {
+                return myANSURpersonalizer.getBodySection(m_current).hasControlPointatMinMaxWidth();
+            }
+            else return false;
+        }
+
+        void AnsurPersonalizing::setOptionMinMaxWidth(const QVariant &value) {
+            if (m_current.size() > 0) {
+                myANSURpersonalizer.getBodySection(m_current).setControlPointatMinMaxWidth(value.toBool());
+                updateBodySectioncontrolPoints();
+            }
+        }
+        
+        bool AnsurPersonalizing::optionMinMaxDepth() const  {
+            if (m_current.size() > 0) {
+                return myANSURpersonalizer.getBodySection(m_current).hasControlPointatMinMaxDepth();
+            }
+            else return false;
+        }
+
+        void AnsurPersonalizing::setOptionMinMaxDepth(const QVariant &value) {
+            if (m_current.size() > 0) {
+                myANSURpersonalizer.getBodySection(m_current).setControlPointatMinMaxDepth(value.toBool());
+                updateBodySectioncontrolPoints();
+            }
+        }
+
+        QString AnsurPersonalizing::optionPosition() const  {
+            if (m_current.size() > 0) {
+                QString strvalues = angularPositiontoQstring(myANSURpersonalizer.getBodySection(m_current).getcontrolPointsPosition());
+                return strvalues;
+            }
+            else return false;
+        }
+
+        void AnsurPersonalizing::setOptionPosition(const QString &value) {
+            if (m_current.size() > 0) {
+                std::vector<double> newpos = angularPositiontoQstring(value);
+                myANSURpersonalizer.getBodySection(m_current).setcontrolPointsPosition(newpos);
+                updateBodySectioncontrolPoints();
+            }
+        }
+
+        void AnsurPersonalizing::updateBodySectioncontrolPoints() {
+			//std::cout << "updating control points : "  << std::endl;
+            if (m_current.size() > 0) {
+                myANSURpersonalizer.computeControlPoints(m_current);
+                updateDisplayCurrent();
+            }
 		}
 
 		void AnsurPersonalizing::updateDisplayCurrent() {
-			std::cout << "updating display : " << std::endl;
+			//std::cout << "updating display : " << std::endl;
 			//display
 			display.Refresh();
 			// display section frame
@@ -367,11 +428,34 @@ namespace piper {
 				display.addActorToScene(display.sectionframe, "bodysectionframe");
 				// display control points
 				std::vector<hbm::Coord> const& points = current.getControlPoints();
-				std::cout << "nb control points : " << points.size() << std::endl;
+				//std::cout << "nb control points : " << points.size() << std::endl;
 				for (auto const& cur : points)
 					Draw_point(display.getRender(), cur[0], cur[1], cur[2], 5);
 			}
 		}
+
+        QString AnsurPersonalizing::angularPositiontoQstring(std::vector<double> const& values) {
+            std::stringstream ss;
+            for (auto const& cur : values)
+                ss << cur << ";";
+            ss << std::endl;
+            std::string out = ss.str();
+            std::cout << out << std::endl;
+            return QString::fromStdString(out);
+        }
+
+        std::vector<double> AnsurPersonalizing::angularPositiontoQstring(QString const& valuestr) {
+            std::vector<double> values;
+            std::stringstream ss(valuestr.toStdString());
+            double i;
+            while (ss >> i) {
+                values.push_back(i);
+                if (ss.peek() == ';')
+                    ss.ignore();
+            }
+            return values;
+        }
+
 
 
     }

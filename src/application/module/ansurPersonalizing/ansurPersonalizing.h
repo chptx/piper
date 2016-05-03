@@ -93,6 +93,9 @@ namespace piper {
             Q_OBJECT
 				Q_PROPERTY(ListBodySection* m_listmodel READ getModel NOTIFY BodySectionChanged)
 				Q_PROPERTY(bool optionCenter READ optionCenter WRITE setOptionCenter NOTIFY optionCenterChanged)
+                Q_PROPERTY(bool optionMinMaxWidth READ optionMinMaxWidth WRITE setOptionMinMaxWidth NOTIFY optionMinMaxWidthChanged)
+                Q_PROPERTY(bool optionMinMaxDepth READ optionMinMaxDepth WRITE setOptionMinMaxDepth NOTIFY optionMinMaxDepthChanged)
+                Q_PROPERTY(QString optionPosition READ optionPosition WRITE setOptionPosition NOTIFY optionPositionChanged)
 
         public:
             AnsurPersonalizing();
@@ -102,22 +105,32 @@ namespace piper {
             Q_INVOKABLE void importAnsurSection(QUrl filename);
 			Q_INVOKABLE void setCurrent(QString sectionname);
 			Q_INVOKABLE void setOptionCenter(const QVariant &value);
-
-			void setOperationSignals(bool model, bool bodysection);
+            Q_INVOKABLE void setOptionMinMaxWidth(const QVariant &value);
+            Q_INVOKABLE void setOptionMinMaxDepth(const QVariant &value);
+            Q_INVOKABLE void setOptionPosition(const QString &value);
+            void setOperationSignals(bool model, bool bodysection);
 
 
         public slots:
             void init();
 
 			bool optionCenter() const;
-			void updateBodySectioncontrolPoints();
+            bool optionMinMaxWidth() const;
+            bool optionMinMaxDepth() const;
+            QString optionPosition() const;
+            void updateBodySectioncontrolPoints();
 			void updateDisplayCurrent();
 
         signals:
             void modelChanged();
 			void BodySectionChanged();
 			void optionCenterChanged();
-			void controlPointsChanged();
+            void optionMinMaxWidthChanged();
+            void optionMinMaxDepthChanged();
+            void optionPositionChanged();
+
+			//void controlPointsChanged();
+            void currentSectionChanged();
 
 		private:
 			ListBodySection* m_listmodel;
@@ -130,8 +143,8 @@ namespace piper {
 
 			void displayBodySections();
 			//void displayBodySectionsControlPoints();
-
-
+            static QString angularPositiontoQstring(std::vector<double> const& values);
+            static std::vector<double> angularPositiontoQstring(QString const& valuestr);
         };
 
     }

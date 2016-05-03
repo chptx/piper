@@ -46,118 +46,113 @@ Item {
             }
 
         }
-
         ColumnLayout {
             Layout.minimumWidth: 200
-            Layout.fillHeight: true
-            anchors.top: parent.top
-            anchors.right: parent.right
-
-
-            Label {
-                id: bodySectionTitle
+            Layout.fillWidth: true
+            GroupBox{
+                id: bodySectionGroup
+                title: "Body Section"
                 Layout.fillWidth: true
-                anchors.top: parent.top
-                text: "Body Section"
-                font.bold: true
-                horizontalAlignment: TextInput.AlignHCenter
-            }
-
-            Button {
-                id: loadButton
-                Layout.fillWidth: true
-                anchors.top: bodySectionTitle.bottom
-                anchors.topMargin: margin
-                action: importAnsurSection
-            }
-
-
-            Button {
-                id: newBodySectionButton
-                Layout.fillWidth: true
-                anchors.top: loadButton.bottom
-                anchors.topMargin: margin
-                action: newSection
-            }
-
-            TableView {
-                id: bodysectionTableView
-                Layout.fillWidth: true
-                Layout.minimumHeight: 150
-                anchors.top: newBodySectionButton.bottom
-                anchors.topMargin: margin
-                anchors.left: parent.left
-                anchors.rightMargin: margin
-                model: myAnsurPersonalizing.getModel()
-                headerVisible: false
-                selectionMode: SelectionMode.SingleSelection
-                TableViewColumn {
-                    role: "NameRole"
-                    title: "Name"
-                    resizable: false
-                }
-                onCurrentRowChanged: myAnsurPersonalizing.setCurrent(model.get(currentRow))
-
-                Label {
-                    id: controlpointsTitle
-                    Layout.fillWidth: true
-                    anchors.top: bodysectionTableView.bottom
-                    text: "Control Points"
-                    font.bold: true
-                    horizontalAlignment: TextInput.AlignHCenter
-                }
-                CheckBox {
-                    id: optionCenter
-                    anchors.top: controlpointsTitle.bottom
-                    anchors.topMargin: margin
-                    anchors.left: parent.left
-                    anchors.rightMargin: margin
-                    text: qsTr("at Center")
-                    onClicked: myAnsurPersonalizing.optionCenter=checked
-                    Component.onCompleted: checked = myAnsurPersonalizing.optionCenter
-                    Connections {
-                        target: myAnsurPersonalizing
-                        onOptionCenterChanged: optionCenter.checked = myAnsurPersonalizing.optionCenter
+                width:parent.width
+                ColumnLayout {
+                    width:parent.width
+                    Button {
+                        id: loadButton
+                        Layout.fillWidth: true
+                        action: importAnsurSection
+                    }
+                    Button {
+                        id: newBodySectionButton
+                        Layout.fillWidth: true
+                        action: newSection
+                    }
+                    TableView {
+                        id: bodysectionTableView
+                        Layout.fillWidth: true
+                        model: myAnsurPersonalizing.getModel()
+                        headerVisible: false
+                        selectionMode: SelectionMode.SingleSelection
+                        TableViewColumn {
+                            role: "NameRole"
+                            title: "Name"
+                            resizable: false
+                        }
+                        onCurrentRowChanged: myAnsurPersonalizing.setCurrent(model.get(currentRow))
                     }
                 }
+            }
+            GroupBox {
+                id: currentSectionGroup
+                title: "Control Points"
+                Layout.fillWidth: true
+
+            }
+            GroupBox {
+                id: controlPointGroup
+                title: "Control Points"
+                Layout.fillWidth: true
+                ColumnLayout {
+                    width:parent.width
+                    Label {
+                        id: positionTitle
+                        Layout.fillWidth: true
+                        anchors.top: parent.top
+                        text: "angular Positions (°)"
+                        horizontalAlignment: TextInput.AlignHCenter
+                    }
+                    TextField {
+                        id: positionText
+                        Layout.fillWidth: true
+                        placeholderText:qsTr("values separated by ;")
+                        onEditingFinished: {
+                            myAnsurPersonalizing.optionPosition = text
+                        }
+                        Component.onCompleted: text = myAnsurPersonalizing.optionPosition
+                        Connections {
+                            target: myAnsurPersonalizing
+                            onOptionCenterChanged: positionText.text = myAnsurPersonalizing.optionPosition
+                        }
+                    }
+                    CheckBox {
+                        id: optionCenterCheck
+                        text: qsTr("at Center")
+                        onClicked: myAnsurPersonalizing.optionCenter=checked
+                        Component.onCompleted: checked = myAnsurPersonalizing.optionCenter
+                        Connections {
+                            target: myAnsurPersonalizing
+                            onOptionCenterChanged: optionCenterCheck.checked = myAnsurPersonalizing.optionCenter
+                        }
+                    }
+                    CheckBox {
+                        id: optionMinMaxWidthCheck
+                        text: qsTr("Min. Max Width")
+                        onClicked: myAnsurPersonalizing.optionMinMaxWidth=checked
+                        Component.onCompleted: checked = myAnsurPersonalizing.optionMinMaxWidth
+                        Connections {
+                            target: myAnsurPersonalizing
+                            onOptionMinMaxWidthChanged: optionMinMaxWidthCheck.checked = myAnsurPersonalizing.optionMinMaxWidth
+                        }
+                    }
+                    CheckBox {
+                        id: optionMinMaxDepthCheck
+                        text: qsTr("Min. Max Depth")
+                        onClicked: myAnsurPersonalizing.optionMinMaxDepth=checked
+                        Component.onCompleted: checked = myAnsurPersonalizing.optionMinMaxDepth
+                        Connections {
+                            target: myAnsurPersonalizing
+                            onOptionMinMaxDepthChanged: optionMinMaxDepthCheck.checked = myAnsurPersonalizing.optionMinMaxDepth
+                        }
+                    }
 
 
-
-//                Menu { id: contextMenu
-//                    MenuItem {
-//                        text: qsTr('Delete')
-//                        action: deleteAction
-//                    }
-//                }
-//                rowDelegate: Item {
-//                    Rectangle {
-//                        anchors {
-//                            left: parent.left
-//                            right: parent.right
-//                            verticalCenter: parent.verticalCenter
-//                        }//anchors
-//                        height: parent.height
-//                        color: styleData.selected ? 'lightblue' : 'white'
-//                        MouseArea {
-//                            anchors.fill: parent
-//                            acceptedButtons: Qt.RightButton
-//                            propagateComposedEvents: true
-//                            onReleased: {
-//                                if (typeof styleData.row === 'number') {
-//                                    bodysectionTableView.currentRow = styleData.row
-//                                    if (mouse.button === Qt.RightButton) { // never true
-//                                        contextMenu.popup()
-//                                    }//if
-//                                }//if
-//                                mouse.accepted = false
-//                            }//onReleased
-//                        }//MouseArea
-//                    }//Rectangle
-//                }//rowDelegate
+                }
+            }
         }
 
-        }
+
     }
+
+
 
     Action {
         id: importAnsurSection
@@ -171,8 +166,8 @@ Item {
         id: newSection
         text: qsTr("Add New Body Section")
         shortcut: StandardKey.Refresh
-//        onTriggered:
-//            openBodySectionDialog.open()
+        //        onTriggered:
+        //            openBodySectionDialog.open()
     }
 
     FileDialog {

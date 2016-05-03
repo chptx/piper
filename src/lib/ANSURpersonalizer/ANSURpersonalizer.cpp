@@ -130,7 +130,9 @@ ANSUR_section& ANSURpersonalizer::getBodySection(std::string const& sectionname)
 }
 
 ANSUR_section const& ANSURpersonalizer::getBodySection(std::string const& sectionname) const {
-	return m_ansursection.at(sectionname);
+    if (m_ansursection.find(sectionname) != m_ansursection.end()) {
+        return m_ansursection.at(sectionname);
+    }
 }
 
 
