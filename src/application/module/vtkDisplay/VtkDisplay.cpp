@@ -459,7 +459,6 @@ namespace piper {
 	{
 		st = vtkSmartPointer<vtkSelectionTools>::New();
 		SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::LANDMARKS);
-        std::cout << "vtkdisplay constructor" << std::endl;
 	}
 
 	VtkDisplay::VtkDisplay(std::string displayNameInQML) : frameBuffer(nullptr)
@@ -467,7 +466,6 @@ namespace piper {
 		st = vtkSmartPointer<vtkSelectionTools>::New();
 		SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::LANDMARKS);
 		this->RegisterToQmlContextAs(displayNameInQML);
-        std::cout << "vtkdisplay constructor" << std::endl;
 	}
 
 	VtkDisplay::~VtkDisplay()
@@ -488,13 +486,6 @@ namespace piper {
 
         bool hasTransparentObjects = false;
 
-        vtkOpenGLExtensionManager *extensions = vtkOpenGLExtensionManager::New();
-        extensions->SetRenderWindow(rw);
-        extensions->Update();
-        if (extensions->ExtensionSupported("GL_VERSION_1_4"))
-            std::cout << "rw supports";
-        else std::cout << "rw does not support; supported GL version : " << extensions->GetDriverGLRenderer() << "" << extensions->GetExtensionsString();
-        
 		// activate actors based on current display mode
 		for (auto it = actors.begin(); it != actors.end(); it++)
 		{
@@ -516,16 +507,24 @@ namespace piper {
         // use depth peeling for rendering transluscent objects. TODO - print a warning message when hardware does not support depth peeling
         if (hasTransparentObjects)
         {
-            std::cout << "hasTransparentObjects" << std::endl;
-            rw->SetAlphaBitPlanes(1);
-            rw->SetMultiSamples(0);
-            rw->GetRenderers()->GetFirstRenderer()->SetUseDepthPeeling(1);
-            rw->GetRenderers()->GetFirstRenderer()->SetMaximumNumberOfPeels(500);
-            rw->GetRenderers()->GetFirstRenderer()->SetOcclusionRatio(0.1);
+            vtkOpenGLExtensionManager *extensions = vtkOpenGLExtensionManager::New();
+            extensions->SetRenderWindow(rw);
+            extensions->Update();
+            // if the necessary prerequisities are available, enable depth-peeling
+            if (extensions->ExtensionSupported("GL_VERSION_2_0") && 
+                extensions->ExtensionSupported("GL_ARB_texture_rectangle")) // http://www.vtk.org/Wiki/VTK/Depth_Peeling#Required_OpenGL_extensions
+            {
+                rw->SetAlphaBitPlanes(1);
+                rw->SetMultiSamples(0);
+                rw->GetRenderers()->GetFirstRenderer()->SetUseDepthPeeling(1);
+                rw->GetRenderers()->GetFirstRenderer()->SetMaximumNumberOfPeels(500);
+                rw->GetRenderers()->GetFirstRenderer()->SetOcclusionRatio(0.1);
+            }
+            else pInfo() << WARNING << 
+                "OpenGL 2.0-compatible hardware is required to correctly render transluscent objects, but was not detected. Transluscent objects might incorrectly appear to be \"behind\" or \"in front\" of other objects.";
+
+            extensions->Delete();
         }
-        rw->Render();
-        if (rw->GetRenderers()->GetFirstRenderer()->GetLastRenderingUsedDepthPeeling())
-            std::cout << "render depth peeling" << std::endl;
 	}
 
 	/// <summary>
@@ -544,8 +543,6 @@ namespace piper {
 	{
 		display(); // make sure that the correct actors are loaded
 		rw->Render();
-        if (rw->GetRenderers()->GetFirstRenderer()->GetLastRenderingUsedDepthPeeling())
-            std::cout << "render depth peeling" << std::endl;
 	}
 
     void VtkDisplay::RemoveAllActors()
@@ -596,10 +593,9 @@ namespace piper {
 	/// </summary>
 	void VtkDisplay::initialize()
 	{
-        std::cout << "vtkdisplay initialize" << std::endl;
 		if (rw == nullptr)
 		{
-            std::cout << "vtkdisplay rw null" << std::endl;
+            std::cout << "vtkdisplay initialize, vtkdisplay rw null" << std::endl;
 			// if it is rendered by the qt, the source qml document should have a VtkRenderWindow
 			// (which is actually a qt-registered name for QVTKFrameBufferObjectItem) component
 			if (frameBuffer)
@@ -862,7 +858,7 @@ namespace piper {
 		for (auto it = map->begin(); it != map->end(); it++)
 		{
 			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES);
-			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
+			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.5);
 		}
 
 #ifdef AREA_PICKING

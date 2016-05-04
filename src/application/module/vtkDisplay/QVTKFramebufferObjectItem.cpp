@@ -96,7 +96,6 @@ public:
       m_framebufferObject(0)
    {
        m_vtkRenderWindow = rw;
-       m_vtkRenderWindow->SetAlphaBitPlanes(1);
 
       m_vtkRenderWindow->Register(NULL);
       m_vtkRenderWindow->QtParentRenderer = this;
@@ -233,6 +232,8 @@ QVTKFrameBufferObjectItem::QVTKFrameBufferObjectItem(QQuickItem *parent) : QQuic
     m_irenAdapter = new QVTKInteractorAdapter(this);
     m_win = vtkInternalOpenGLRenderWindow::New();
     
+    // make a connection between the vtk signals and qt slots so that an initialized and madeCurrent opengl context is given to the vtk
+    // we probably need only the Start(), MakeCurrent() and End() one, but just to be sure...
     mConnect = vtkSmartPointer<vtkEventQtSlotConnect>::New();
     mConnect->Connect(m_win, vtkCommand::WindowMakeCurrentEvent, this, SLOT(MakeCurrent()));
     mConnect->Connect(m_win, vtkCommand::WindowIsCurrentEvent, this, SLOT(IsCurrent(vtkObject*, unsigned long, void*, void*)));
