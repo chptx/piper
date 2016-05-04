@@ -315,13 +315,14 @@ namespace piper {
         void AnsurPersonalizing::updateDimensions() {
             m_dimensions->clear();
             m_dimensions->construct(myANSURpersonalizer.getListANSURdimension());
+            display.refresh();
+            displayBodySections();
         }
 
 		void AnsurPersonalizing::update(std::string const& sectionname) {
 			if (!m_setcurrent) {
 				myANSURpersonalizer.computeBodySection(m_current);
 				myANSURpersonalizer.computeControlPoints(m_current);
-				displayBodySections();
 				setCurrent(QString::fromStdString(sectionname));
 			}
 		}
@@ -403,29 +404,6 @@ namespace piper {
 			}
 		}
 
-		//void AnsurPersonalizing::displayBodySectionsControlPoints() {
-		//	//std::vector<std::string> listdim = myANSURpersonalizer.getListANSURSection();
-		//	//for (auto const& cur : listdim) {
-		//	//	std::vector<hbm::Coord> const& controlpoints = myANSURpersonalizer.getANSURcontrolpoints(cur);
-		//	//	vtkSmartPointer<vtkUnstructuredGrid> controlpointsVTK = vtkSmartPointer<vtkUnstructuredGrid>::New();
-		//	//	controlpointsVTK->Allocate();
-		//	//	vtkIdType list[100];
-		//	//	for (auto n = 1; n < controlpoints.size(); ++n) {
-		//	//		list[0] = 0;
-		//	//		list[1] = n;
-		//	//		controlpointsVTK->InsertNextCell(VTK_LINE, 2, list);
-		//	//	}
-		//	//	vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-		//	//	points->SetNumberOfPoints(controlpoints.size());
-		//	//	for (auto n = 0; n < controlpoints.size(); ++n)
-		//	//		points->SetPoint(n, controlpoints[n][0], controlpoints[n][1], controlpoints[n][2]);
-		//	//	controlpointsVTK->SetPoints(points);
-		//	//	//
-		//	//	display.AddVtkPointSet(controlpointsVTK, cur);
-		//	//}
-		//}
-
-
 		ListBodySection* AnsurPersonalizing::getModel()  {
             return m_listmodel;
 		}
@@ -457,10 +435,12 @@ namespace piper {
 			//std::cout << "current changed " << m_current << " to " << sectionname.toStdString() << std::endl;
 			display.SetObjectColor(m_current, 1, 1, 1);
 			m_current = sectionname.toStdString();
-			display.SetObjectColor(m_current, 1, 0, 0);
+            if (m_current.size() > 0) {
+                display.SetObjectColor(m_current, 1, 0, 0);
+            }
             updateDisplayCurrent();
-			emit currentSectionChanged();
-			m_setcurrent = false;
+            emit currentSectionChanged();
+            m_setcurrent = false;
 		}
 
         void AnsurPersonalizing::setCurrentDimension(QString dimname) {
@@ -472,7 +452,7 @@ namespace piper {
             ////emit signal to inform currentDimensions has changed
             //emit currentDimensionChanged();
 
-            //m_setcurrent = false;
+            m_setcurrent = false;
         }
 
 

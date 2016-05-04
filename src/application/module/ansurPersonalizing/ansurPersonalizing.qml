@@ -39,7 +39,13 @@ Item {
             //            bodysection.enabled=false
             //            bodysectiondim.enabled=true
         }
-        ansurDisplay.refresh();
+        // delesctall
+        bodysectionTableView.selection.clear()
+        bodysegment1TableView.selection.clear()
+        bodysegment2TableView.selection.clear()
+        bodydimTableView.selection.clear()
+        // set current empty name to reinit display
+        myAnsurPersonalizing.setCurrent("")
     }
 
 
