@@ -32,7 +32,7 @@ protected:
     // called from render thread while the GUI thread is blocked.
     virtual void init();
 
-    vtkInternalOpenGLRenderWindow *m_win;
+    vtkSmartPointer<vtkInternalOpenGLRenderWindow> m_win;
     QVTKInteractorAdapter* m_irenAdapter;
     vtkSmartPointer<vtkEventQtSlotConnect> mConnect;
 

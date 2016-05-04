@@ -92,7 +92,7 @@ class QVTKFramebufferObjectRenderer : public QQuickFramebufferObject::Renderer
    friend class vtkInternalOpenGLRenderWindow;
 
 public:
-   QVTKFramebufferObjectRenderer(vtkInternalOpenGLRenderWindow *rw) :
+    QVTKFramebufferObjectRenderer(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw) :
       m_framebufferObject(0)
    {
        m_vtkRenderWindow = rw;
@@ -144,7 +144,7 @@ public:
       return m_framebufferObject;
    }
 
-   vtkInternalOpenGLRenderWindow *m_vtkRenderWindow;
+   vtkSmartPointer<vtkInternalOpenGLRenderWindow> m_vtkRenderWindow;
    QOpenGLFramebufferObject *m_framebufferObject;
 };
 
@@ -230,14 +230,13 @@ QVTKFrameBufferObjectItem::QVTKFrameBufferObjectItem(QQuickItem *parent) : QQuic
     setAcceptedMouseButtons(Qt::AllButtons);
 
     m_irenAdapter = new QVTKInteractorAdapter(this);
-    m_win = vtkInternalOpenGLRenderWindow::New();
+    m_win = vtkSmartPointer<vtkInternalOpenGLRenderWindow>::New();
     
     // make a connection between the vtk signals and qt slots so that an initialized and madeCurrent opengl context is given to the vtk
     // we probably need only the Start(), MakeCurrent() and End() one, but just to be sure...
     mConnect = vtkSmartPointer<vtkEventQtSlotConnect>::New();
     mConnect->Connect(m_win, vtkCommand::WindowMakeCurrentEvent, this, SLOT(MakeCurrent()));
     mConnect->Connect(m_win, vtkCommand::WindowIsCurrentEvent, this, SLOT(IsCurrent(vtkObject*, unsigned long, void*, void*)));
-    mConnect->Connect(m_win, vtkCommand::WindowFrameEvent, this, SLOT(Frame()));
     mConnect->Connect(m_win, vtkCommand::StartEvent, this, SLOT(Start()));
     mConnect->Connect(m_win, vtkCommand::EndEvent, this, SLOT(End()));
     mConnect->Connect(m_win, vtkCommand::WindowIsDirectEvent, this, SLOT(IsDirect(vtkObject*, unsigned long, void*, void*)));
@@ -247,7 +246,6 @@ QVTKFrameBufferObjectItem::QVTKFrameBufferObjectItem(QQuickItem *parent) : QQuic
 
 QVTKFrameBufferObjectItem::~QVTKFrameBufferObjectItem()
 {
-   m_win->Delete();
    delete m_irenAdapter;
 }
 
