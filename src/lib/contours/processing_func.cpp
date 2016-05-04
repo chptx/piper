@@ -1264,6 +1264,9 @@ namespace piper {
 				if (q[0] <= 1 && q[0] >= 0){
 					return q[0];
 				}
+				else{
+					return 50;
+				}
 			}
 
 

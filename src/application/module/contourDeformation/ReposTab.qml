@@ -76,7 +76,7 @@ ScrollView {
                             contour: "Hip"
                         }
                         ListElement {
-                            contour: "Upper"
+                            contour: "Elbow Twist"
                         }
                         ListElement {
                             contour: "Elbow"
