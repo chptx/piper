@@ -17,8 +17,17 @@
 #include <vtkSmartPointer.h>
 #include <vtkRendererCollection.h>
 #include <vtkCamera.h>
+#include <vtkOpenGLExtensionManager.h>
+
+#include <qimage.h>
+
+#include <qquickwindow.h>
+#include <qglfunctions.h>
+
 
 class QVTKFramebufferObjectRenderer;
+
+QQmlApplicationEngine* QVTKFrameBufferObjectItem::qmlEngine = nullptr;
 
 class vtkInternalOpenGLRenderWindow : public vtkGenericOpenGLRenderWindow, protected QOpenGLFunctions
 {
@@ -28,7 +37,7 @@ public:
 
   virtual void OpenGLInitState()
   {
-     Superclass::OpenGLInitState();
+     vtkOpenGLRenderWindow::OpenGLInitState();
 
      // Before any of the gl* functions in QOpenGLFunctions are called for a
      // given OpenGL context, an initialization must be run within that context
@@ -48,7 +57,7 @@ public:
   // Do the actual OpenGL rendering
   void InternalRender()
   {	  
-     Superclass::Render();
+      vtkOpenGLRenderWindow::Render();
   }
 
   // Provides a convenient way to set the protected FBO ivars from an existing
@@ -80,9 +89,11 @@ class QVTKFramebufferObjectRenderer : public QQuickFramebufferObject::Renderer
 
 public:
    QVTKFramebufferObjectRenderer(vtkInternalOpenGLRenderWindow *rw) :
-      m_vtkRenderWindow(rw),
       m_framebufferObject(0)
    {
+       m_vtkRenderWindow = rw;
+       m_vtkRenderWindow->SetAlphaBitPlanes(1);
+
       m_vtkRenderWindow->Register(NULL);
       m_vtkRenderWindow->QtParentRenderer = this;
    }
@@ -112,7 +123,7 @@ public:
       m_vtkRenderWindow->OpenGLInitState();
 	  // flip y-axis, its the other way in Qt and openGL
 	  glScalef(1.0, -1.0, 1.0);
-	  glFrontFace(GL_CW); // due to the mirroring, CCW faces are now CW and vice versa - change it
+	 // glFrontFace(GL_CW); // due to the mirroring, CCW faces are now CW and vice versa - change it
 
       m_vtkRenderWindow->InternalRender(); // vtkXOpenGLRenderWindow renders the scene to the FBO
       m_vtkRenderWindow->PopState();
@@ -150,6 +161,7 @@ void vtkInternalOpenGLRenderWindow::Render()
    if (this->QtParentRenderer)
    {
       this->QtParentRenderer->update();
+    //  this->QtParentRenderer->render();
    }
 }
 
@@ -180,12 +192,60 @@ void vtkInternalOpenGLRenderWindow::SetFramebufferObject(QOpenGLFramebufferObjec
 // QVTKFrameBufferObjectItem Definitions
 //
 
-QVTKFrameBufferObjectItem::QVTKFrameBufferObjectItem()
+
+void QVTKFrameBufferObjectItem::Start()
+{
+    this->window()->openglContext()->makeCurrent(this->window());
+    m_win->PushState();
+    m_win->OpenGLInitState();
+}
+
+void QVTKFrameBufferObjectItem::End()
+{
+    m_win->PopState();
+}
+
+
+void QVTKFrameBufferObjectItem::MakeCurrent()
+{
+    this->window()->openglContext()->makeCurrent(this->window());
+}
+
+void QVTKFrameBufferObjectItem::IsCurrent(vtkObject*, unsigned long, void*, void* call_data)
+{
+    bool* ptr = reinterpret_cast<bool*>(call_data);
+    *ptr = this->window()->openglContext();
+}
+
+void QVTKFrameBufferObjectItem::IsDirect(vtkObject*, unsigned long, void*, void* call_data)
+{
+    int* ptr = reinterpret_cast<int*>(call_data);
+    *ptr = QGLFormat::fromSurfaceFormat(this->window()->openglContext()->format()).directRendering();
+}
+
+void QVTKFrameBufferObjectItem::SupportsOpenGL(vtkObject*, unsigned long, void*, void* call_data)
+{
+    int* ptr = reinterpret_cast<int*>(call_data);
+    *ptr = QGLFormat::hasOpenGL();
+}
+
+
+QVTKFrameBufferObjectItem::QVTKFrameBufferObjectItem(QQuickItem *parent) : QQuickFramebufferObject(parent)
 {
     setAcceptedMouseButtons(Qt::AllButtons);
-    m_win = vtkInternalOpenGLRenderWindow::New();
 
     m_irenAdapter = new QVTKInteractorAdapter(this);
+    m_win = vtkInternalOpenGLRenderWindow::New();
+    
+    mConnect = vtkSmartPointer<vtkEventQtSlotConnect>::New();
+    mConnect->Connect(m_win, vtkCommand::WindowMakeCurrentEvent, this, SLOT(MakeCurrent()));
+    mConnect->Connect(m_win, vtkCommand::WindowIsCurrentEvent, this, SLOT(IsCurrent(vtkObject*, unsigned long, void*, void*)));
+    mConnect->Connect(m_win, vtkCommand::WindowFrameEvent, this, SLOT(Frame()));
+    mConnect->Connect(m_win, vtkCommand::StartEvent, this, SLOT(Start()));
+    mConnect->Connect(m_win, vtkCommand::EndEvent, this, SLOT(End()));
+    mConnect->Connect(m_win, vtkCommand::WindowIsDirectEvent, this, SLOT(IsDirect(vtkObject*, unsigned long, void*, void*)));
+    mConnect->Connect(m_win, vtkCommand::WindowSupportsOpenGLEvent, this, SLOT(SupportsOpenGL(vtkObject*, unsigned long, void*, void*)));
+    
 }
 
 QVTKFrameBufferObjectItem::~QVTKFrameBufferObjectItem()
@@ -196,7 +256,7 @@ QVTKFrameBufferObjectItem::~QVTKFrameBufferObjectItem()
 
 QQuickFramebufferObject::Renderer *QVTKFrameBufferObjectItem::createRenderer() const
 {
-   return new QVTKFramebufferObjectRenderer(static_cast<vtkInternalOpenGLRenderWindow*>(m_win));
+   return new QVTKFramebufferObjectRenderer(m_win);
 }
 
 vtkGenericOpenGLRenderWindow *QVTKFrameBufferObjectItem::GetRenderWindow() const

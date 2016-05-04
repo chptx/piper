@@ -7,7 +7,6 @@ Rectangle {
 	objectName: "VtkDisplayModuleRoot"
     id: root
     anchors.fill: parent
-    color: "black"
 
 
     VtkRenderWindow {
