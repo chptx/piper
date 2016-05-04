@@ -203,18 +203,17 @@ namespace piper {
 
 	void ANSUR_section::ComputeFrameSection(piper::hbm::HumanBodyModel& model) {
 		hbm::Coord sectioncenter;
-		Eigen::Matrix3Xd prox, dist;
 		if (m_prox_axis.size() > 0 && m_dist_axis.size() > 0) {
 			// define segment axis from landmarks
 			prox.resize(3, m_prox_axis.size());
 			for (size_t n = 0; n < m_prox_axis.size(); ++n)
 				prox.col(n) = model.metadata().landmark(m_prox_axis[n]).position(model.fem());
-			hbm::Coord proxcenter = prox.rowwise().sum().array() / m_prox_axis.size();
+			proxcenter = prox.rowwise().sum().array() / m_prox_axis.size();
 			//
 			dist.resize(3, m_dist_axis.size());
 			for (size_t n = 0; n < m_dist_axis.size(); ++n)
 				dist.col(n) = model.metadata().landmark(m_dist_axis[n]).position(model.fem());
-			hbm::Coord distcenter = dist.rowwise().sum().array() / m_dist_axis.size();
+			distcenter = dist.rowwise().sum().array() / m_dist_axis.size();
 			//
 			hbm::Coord normalsection = distcenter - proxcenter;
 			double axisnorm = normalsection.norm();
@@ -242,14 +241,16 @@ namespace piper {
 			dist.resize(3, m_dist_axis.size());
 			for (size_t n = 0; n < m_dist_axis.size(); ++n)
 				dist.col(n) = model.metadata().landmark(m_dist_axis[n]).position(model.fem());
-			m_sectionentity.translation() = dist.rowwise().sum().array() / m_dist_axis.size();
+            distcenter = dist.rowwise().sum().array() / m_dist_axis.size();
+            m_sectionentity.translation() = distcenter;
 		} 
 		else if (m_prox_axis.size() > 0 && m_dist_axis.size() == 0) {
 			//
 			prox.resize(3, m_prox_axis.size());
 			for (size_t n = 0; n < m_prox_axis.size(); ++n)
 				prox.col(n) = model.metadata().landmark(m_prox_axis[n]).position(model.fem());
-			m_sectionentity.translation() = prox.rowwise().sum().array() / m_prox_axis.size();
+            proxcenter = prox.rowwise().sum().array() / m_prox_axis.size();
+            m_sectionentity.translation() = proxcenter;
 
 		}
 	}
@@ -472,4 +473,44 @@ namespace piper {
 		setSkinRegion(tmpreg);
     }
 
+    double ANSUR_section::getRotationAngleAxial() const {
+        return m_rotaxis;
+    }
+
+    void ANSUR_section::setRotationAngleAxial(double const& value) {
+        m_rotaxis = value;
+    }
+
+    double ANSUR_section::getTiltangle() const {
+        return m_rotY;
+    }
+
+    void ANSUR_section::setTiltangle(double const& value) {
+        m_rotY = value;
+    }
+
+    std::vector<std::string> const& ANSUR_section::getProxLandmarks() const {
+        return m_prox_axis;
+    }
+
+    Eigen::Matrix3Xd ANSUR_section::getProxLandmarksCoord() const {
+        return prox;
+    }
+
+    hbm::Coord ANSUR_section::getProxCenterCoord() const {
+        return proxcenter;
+    }
+
+
+    std::vector<std::string> const& ANSUR_section::getDistLandmarks() const {
+        return m_dist_axis;
+    }
+
+    Eigen::Matrix3Xd ANSUR_section::getDistLandmarksCoord() const {
+        return dist;
+    }
+
+    hbm::Coord ANSUR_section::getDistCenterCoord() const {
+        return distcenter;
+    }
 }

@@ -21,7 +21,6 @@ public:
 	ANSURpersonalizer(hbm::HumanBodyModel& hbmref);
 	void setModel(hbm::HumanBodyModel& hbmref);
 	void readANSUR_section(std::string file);
-	void computeDimensions();
 	std::vector<std::string> getListANSURSection() const;
 	std::vector<std::string> getListANSURdimension() const;
 
@@ -34,6 +33,11 @@ public:
 	void computeBodySection(std::string const& sectionname);
 	ANSUR_section& getBodySection(std::string const& sectionname);
 	ANSUR_section const& getBodySection(std::string const& sectionname) const;
+
+    void computeDimensions();
+    ANSUR_dimension& getBodyDimension(std::string const& dimname);
+    ANSUR_dimension const& getDimension(std::string const& dimname) const;
+
 	//std::vector<hbm::Coord> const& getANSURDimensionValue(std::string const& namedimension) const;
 
 	void check();

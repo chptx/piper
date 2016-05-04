@@ -77,8 +77,19 @@ namespace piper {
         void setcontrolPointsPosition(std::vector<double> const& values);
         std::string getSkinRegion() const;
         void setSkinRegion(std::string const& reg);
+        double getRotationAngleAxial() const;
+        void setRotationAngleAxial(double const& value);
+        double getTiltangle() const;
+        void setTiltangle(double const& value);
 
-		std::map<std::string, vtkSmartPointer<vtkCutter>>& getBodySectionCutters();
+        std::vector<std::string> const& getProxLandmarks() const;
+        Eigen::Matrix3Xd getProxLandmarksCoord() const;
+        hbm::Coord getProxCenterCoord() const;
+        std::vector<std::string> const& getDistLandmarks() const;
+        Eigen::Matrix3Xd getDistLandmarksCoord() const;
+        hbm::Coord getDistCenterCoord() const;
+
+        std::map<std::string, vtkSmartPointer<vtkCutter>>& getBodySectionCutters();
 
 		void setSkinRegion(std::vector<std::string> const& regionnames);
 
@@ -87,6 +98,8 @@ namespace piper {
 		void defineControlPoints(piper::hbm::HumanBodyModel& model);
 
 		hbm::Coord const getCenterSection() const;
+
+
 		double const* getMatrix() const;
 
 
@@ -117,6 +130,8 @@ namespace piper {
 		//
 		std::vector<std::string> m_prox_axis;
 		std::vector<std::string> m_dist_axis;
+        Eigen::Matrix3Xd prox, dist;
+        hbm::Coord proxcenter, distcenter;
 		double m_position;
 		AxisName m_axeWidth;
 		AxisName m_axeDepth;

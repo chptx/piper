@@ -135,6 +135,18 @@ ANSUR_section const& ANSURpersonalizer::getBodySection(std::string const& sectio
     }
 }
 
+ANSUR_dimension& ANSURpersonalizer::getBodyDimension(std::string const& dimname) {
+    if (m_ansurdimension.find(dimname) != m_ansurdimension.end()) {
+        return m_ansurdimension.at(dimname);
+    }
+}
+
+ANSUR_dimension const& ANSURpersonalizer::getDimension(std::string const& dimname) const {
+    if (m_ansurdimension.find(dimname) != m_ansurdimension.end()) {
+        return m_ansurdimension.at(dimname);
+    }
+}
+
 
 void ANSURpersonalizer::computeBodySection(std::string const& sectionname) {
 	m_ansursection[sectionname].defineBodySection(m_hbm);

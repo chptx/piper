@@ -43,7 +43,7 @@ namespace piper {
 
     namespace AnsurPersonalizing {
 
-		vtkSmartPointer<vtkActor> Draw_point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z, double radius) {
+        vtkSmartPointer<vtkActor> Draw_point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z, double radius, float r, float g, float b) {
 			// Create a sphere
 			vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
 			sphereSource->SetCenter(x, y, z);
@@ -54,6 +54,8 @@ namespace piper {
 
 			vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
 			actor->SetMapper(mapper);
+
+            actor->GetProperty()->SetDiffuseColor(r, g, b);
 
 			// Setup render window, renderer, and interactor
 			rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
@@ -209,11 +211,37 @@ namespace piper {
 			else return 0;
 		}
 
+        ListLandmarks::ListLandmarks() {
+            connect(&Context::instance(), &Context::modelChanged, this, &ListLandmarks::init);
+            //init();
+        }
+
+        void ListLandmarks::init() {
+            m_data.clear();
+            hbm::Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+            m_data.append("");
+            for (auto const& cur : landmarks) {
+                //if (anatomydb::isLandmark(cur.first)) //get principal name
+                //    m_data.append(QString::fromStdString(anatomydb::getReferenceName(cur.first)));
+                //else
+                m_data.append(QString::fromStdString(cur.first));
+            }
+            emit dataChanged();
+        }
+
+        int ListLandmarks::getindex(QString const& value) {
+            if (m_data.contains(value))
+                return m_data.indexOf(value);
+            else return 0;
+        }
 		AnsurPersonalizing::AnsurPersonalizing()
 			: display("ansurDisplay")
 			, myANSURpersonalizer(Context::instance().project().model())
 			, m_listmodel(new ListBodySection())
-			, m_setcurrent(false)
+            , m_lislandmarkprox(new ListBodySection())
+            , m_lislandmarkdist(new ListBodySection())
+            , m_dimensions(new ListBodySection())
+            , m_setcurrent(false)
         {
             //signals related to hbm status
 			connect(&Context::instance(), &Context::modelChanged, this, &AnsurPersonalizing::init);
@@ -224,6 +252,10 @@ namespace piper {
             connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::optionMinMaxDepthChanged);
 			connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::optionPositionChanged);
 			connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::skinRegionChanged);
+            connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::anglerotationaxeChanged);
+            connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::angletiltChanged);
+            connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::lislandmarkproxChanged);
+            connect(this, &AnsurPersonalizing::currentSectionChanged, this, &AnsurPersonalizing::lislandmarkdistChanged);
             // signal to update control points
             //connect(this, &AnsurPersonalizing::optionCenterChanged, this, &AnsurPersonalizing::updateBodySectioncontrolPoints);
 
@@ -266,18 +298,24 @@ namespace piper {
 
 
 		void AnsurPersonalizing::update() {
+            // update model for defined sections
 			m_listmodel->clear();
 			std::vector<std::string> listing = myANSURpersonalizer.getListANSURSection();
 			m_listmodel->construct(listing);
-			//std::cout << " send emit" << std::endl;
+            //std::cout << " send emit" << std::endl;
 			//emit this->BodySectionChanged();
 			myANSURpersonalizer.computeBodySection();
 			myANSURpersonalizer.computeControlPoints();
 			displayBodySections();
 			//displayBodySectionsControlPoints();
-			display.Refresh();
+			display.refresh();
 			//display.addActorToScene(display.sectionframe, "bodysectionframe");
 		}
+
+        void AnsurPersonalizing::updateDimensions() {
+            m_dimensions->clear();
+            m_dimensions->construct(myANSURpersonalizer.getListANSURdimension());
+        }
 
 		void AnsurPersonalizing::update(std::string const& sectionname) {
 			if (!m_setcurrent) {
@@ -288,10 +326,35 @@ namespace piper {
 			}
 		}
 
+        void AnsurPersonalizing::updateProxLandmarks(QString const& name) {
+            std::cout << "update land prox : " << name.toStdString() << std::endl;
+            std::vector<std::string> land = myANSURpersonalizer.getBodySection(m_current).getProxLandmarks();
+            std::vector<std::string>::const_iterator it = land.begin();
+            it = find(land.begin(), land.end(), name.toStdString());
+            if (it != land.end()) {
+                std::cout << "find it" << std::endl;
+                hbm::Coord pos = Context::instance().project().model().metadata().landmark(name.toStdString()).position(Context::instance().project().model().fem());
+                Draw_point(display.getRender(), pos[0], pos[1], pos[2], 5, 0.0, 1.0, 0.0);
+            }
+        }
+
+        void AnsurPersonalizing::updateDistLandmarks(QString const& name) {
+            std::cout << "update land dist : " << name.toStdString() << std::endl;
+            std::vector<std::string> land = myANSURpersonalizer.getBodySection(m_current).getDistLandmarks();
+            std::vector<std::string>::const_iterator it = land.begin();
+            it = find(land.begin(), land.end(), name.toStdString());
+            if (it != land.end()) {
+                std::cout << "find it" << std::endl;
+                hbm::Coord pos = Context::instance().project().model().metadata().landmark(name.toStdString()).position(Context::instance().project().model().fem());
+                Draw_point(display.getRender(), pos[0], pos[1], pos[2], 5, 0.0, 1.0, 0.0);
+            }
+        }
+
         void AnsurPersonalizing::importAnsurSection(QUrl filename){
 			Context::instance().setBusy();
 			importAnsurSectionfile(filename.toLocalFile().toStdString());
 			this->BodySectionChanged();
+            this->dimensionsChanged();
 			Context::instance().setNotBusy();
 
             //shortcut
@@ -313,14 +376,15 @@ namespace piper {
 				pInfo() << INFO << "Determine ANSUR section : " << msg;
 				update();
 
-				////determine value of ANSUR dim
-				//std::vector<std::string> listingdim = myANSURpersonalizer.getListANSURdimension();
-				//std::string msgdim;
-				//msgdim = listingdim[0];
-				//for (size_t n = 1; n < listingdim.size(); ++n)
-				//	msgdim = msgdim + " - " + listingdim[n];
-				//pInfo() << INFO << "Determine ANSUR dimensions : " << msgdim;
+				//determine value of ANSUR dim
+				std::vector<std::string> listingdim = myANSURpersonalizer.getListANSURdimension();
+				std::string msgdim;
+				msgdim = listingdim[0];
+				for (size_t n = 1; n < listingdim.size(); ++n)
+					msgdim = msgdim + " - " + listingdim[n];
+				pInfo() << INFO << "Determine ANSUR dimensions : " << msgdim;
 				//myANSURpersonalizer.computeDimensions();
+                updateDimensions();
 
 				pInfo() << DONE;
 			}
@@ -363,8 +427,26 @@ namespace piper {
 
 
 		ListBodySection* AnsurPersonalizing::getModel()  {
-			return m_listmodel;
+            return m_listmodel;
 		}
+
+        ListBodySection* AnsurPersonalizing::lislandmarkprox()  {
+            m_lislandmarkprox->clear();
+            if (m_current.size()> 0)
+                m_lislandmarkprox->construct(myANSURpersonalizer.getBodySection(m_current).getProxLandmarks());
+            return m_lislandmarkprox;
+        }
+
+        ListBodySection* AnsurPersonalizing::lislandmarkdist()  {
+            m_lislandmarkdist->clear();
+            if (m_current.size()> 0)
+                m_lislandmarkdist->construct(myANSURpersonalizer.getBodySection(m_current).getDistLandmarks());
+            return m_lislandmarkdist;
+        }
+
+        ListBodySection* AnsurPersonalizing::dimensions() {
+            return m_dimensions;
+        }
 
         //QStringList AnsurPersonalizing::getSkinRegion() {
         //    return m_listSkinRegion;
@@ -380,6 +462,19 @@ namespace piper {
 			emit currentSectionChanged();
 			m_setcurrent = false;
 		}
+
+        void AnsurPersonalizing::setCurrentDimension(QString dimname) {
+            m_setcurrent = true;
+            // get list of associated bodysections
+            std::vector<std::string> const& listbodysections = myANSURpersonalizer.getBodyDimension(m_currentDim).getSectionNames();
+            // set them in red
+
+            ////emit signal to inform currentDimensions has changed
+            //emit currentDimensionChanged();
+
+            //m_setcurrent = false;
+        }
+
 
 		void AnsurPersonalizing::setOperationSignals(bool model, bool bodysection) {
 			if (model)
@@ -465,6 +560,33 @@ namespace piper {
             }
         }
 
+        double AnsurPersonalizing::anglerotationaxe() const  {
+            if (m_current.size() > 0) {
+                return myANSURpersonalizer.getBodySection(m_current).getRotationAngleAxial();
+            }
+            else return 0.0;
+        }
+
+        void AnsurPersonalizing::setAnglerotationaxe(const double &value) {
+            if (m_current.size() > 0) {
+                myANSURpersonalizer.getBodySection(m_current).setRotationAngleAxial(value);
+                update(m_current);
+            }
+        }
+
+        double AnsurPersonalizing::angletilt() const  {
+            if (m_current.size() > 0) {
+                return myANSURpersonalizer.getBodySection(m_current).getTiltangle();
+            }
+            else return 0.0;
+        }
+
+        void AnsurPersonalizing::setAngletilt(const double &value) {
+            if (m_current.size() > 0) {
+                myANSURpersonalizer.getBodySection(m_current).setTiltangle(value);
+                update(m_current);
+            }
+        }
 
         void AnsurPersonalizing::updateBodySectioncontrolPoints() {
 			//std::cout << "updating control points : "  << std::endl;
@@ -477,9 +599,10 @@ namespace piper {
 		void AnsurPersonalizing::updateDisplayCurrent() {
 			//std::cout << "updating display : " << std::endl;
 			//display
-			display.Refresh();
+			display.refresh();
 			// display section frame
 			if (m_current.size() > 0) {
+                // display section frame
 				ANSUR_section& current = myANSURpersonalizer.getBodySection(m_current);
 				vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
 				double const* tmp = current.getMatrix();
@@ -498,6 +621,21 @@ namespace piper {
 				//std::cout << "nb control points : " << points.size() << std::endl;
 				for (auto const& cur : points)
 					Draw_point(display.getRender(), cur[0], cur[1], cur[2], 5);
+                // display prox/Dist landmarks
+                std::vector<std::string> proxL, distL;
+                proxL = current.getProxLandmarks();
+                distL = current.getDistLandmarks();
+                if (proxL.size() > 0) {
+                    Eigen::Matrix3Xd proxcoord = current.getProxLandmarksCoord();
+                    for (int n = 0; n < proxcoord.cols(); ++n)
+                        Draw_point(display.getRender(), proxcoord.col(n)[0], proxcoord.col(n)[1], proxcoord.col(n)[2], 5);
+                }
+                if (distL.size() > 0) {
+                    Eigen::Matrix3Xd distcoord = current.getDistLandmarksCoord();
+                    for (int n = 0; n < distcoord.cols(); ++n)
+                        Draw_point(display.getRender(), distcoord.col(n)[0], distcoord.col(n)[1], distcoord.col(n)[2], 5);
+                }
+
 			}
 		}
 
@@ -522,7 +660,7 @@ namespace piper {
             return values;
         }
 
-
+        
 
     }
 
