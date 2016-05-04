@@ -172,7 +172,7 @@ Item {
                         }
                     }
                 }
-
+/*
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
                     title: "Tools"
@@ -286,7 +286,7 @@ Item {
                             }
                         }
                     }
-                }
+                }*/
             }
         }
     }

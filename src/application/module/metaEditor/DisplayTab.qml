@@ -190,7 +190,6 @@ SplitView {
                             Component.onCompleted: {
                                 getList();
                                 entitiesTableView.selection.selectAll();
-                                noneEntitiesSelection();
                             }
                         }
                     }
@@ -439,9 +438,9 @@ SplitView {
                     id: contourBox
                     title: "Contours"
                     visible: false
+                    Layout.alignment: Qt.AlignTop
+                    height:childrenRect.height
                     RowLayout {
-                        Layout.alignment: Qt.AlignTop
-
                         Rectangle {
                             Layout.fillWidth: true
                             height:childrenRect.height
@@ -896,11 +895,10 @@ SplitView {
             RowLayout{
                 width: parent.width
                 Button{
-                    text:"Element Picker"
-                    tooltip: "Element Picker"
+                    text: "Select Elements"
+                    tooltip: "Select Elements"
                     checkable: true
                     exclusiveGroup: group
-                    iconSource: "qrc:///module/iitd/icon/cursor.png"
                     onClicked:{
                         myMetaEditor.setPickingType(2);
                     }
@@ -985,11 +983,10 @@ SplitView {
             RowLayout{
                 width: parent.width
                 Button{
-                    text: "Node Picker"
-                    tooltip: "Node Picker"
+                    text: "Select Nodes"
+                    tooltip: "Select Nodes"
                     checkable: true
                     exclusiveGroup: group
-                    iconSource: "qrc:///module/iitd/icon/cursor.png"
                     onClicked:{
                         myMetaEditor.setPickingType(0);
                     }
@@ -1068,55 +1065,99 @@ SplitView {
             horizontalAlignment : Text.AlignHCenter
         }
         ColumnLayout{
-            width: parent.width
             anchors.top: frameEditorHeading.bottom
-            Layout.fillHeight: true
-            RowLayout{
+            width: parent.width
+            ColumnLayout{
                 width: parent.width
-                Button{
-                    id: framesMake
-                    tooltip: "Make Frames"
-                    checkable: true
-                    exclusiveGroup: group
-                    iconSource: "qrc:///module/iitd/icon/frame_make.png"
-                    onClicked:{
-                        //myMetaEditor.makeFrames(framesNumb.value);
-                        myMetaEditor.makeFrame();
-                    }
-                }
-            }
-            RowLayout{
-                width: parent.width
+                GroupBox{
+                    title:"Create a Frame"
                 ColumnLayout{
-                    anchors.centerIn: parent
-                    GroupBox{
-                        id: makeFramesOptions
-                        title:"Make Frames"
+                    width: parent.width
+                    Layout.fillHeight: true
+
+                        RowLayout{
+                            width: parent.width
+                            Button{
+                                text: "Select 3 Nodes"
+                                tooltip: "Select 3 Nodes"
+                                checkable: true
+                                exclusiveGroup: group
+                                onClicked:{
+                                    myMetaEditor.setPickingType(0);
+                                    framesMake.enabled = true
+                                }
+                            }
+                        }
+                        RowLayout{
+                            width: parent.width
+                            Button{
+                                id: framesMake
+                                enabled: false
+                                text: "Create a Frame"
+                                tooltip: "Create a Frame"
+                                checkable: true
+                                exclusiveGroup: group
+                                //iconSource: "qrc:///module/iitd/icon/frame_make.png"
+                                onClicked:{
+                                    //myMetaEditor.makeFrames(framesNumb.value);
+                                    myMetaEditor.makeFrame();
+                                }
+                            }
+                        }
+                    }
+
+                    /*
+                    RowLayout{
+                        width: parent.width
                         ColumnLayout{
-                            RowLayout{
-                                Label{ text:"No. of Frames"}
-                                SpinBox { id: framesNumb;
-                                    decimals: 0
-                                    minimumValue: 1
-                                    maximumValue: 999
-                                    stepSize: 1
-                                    value: 1
-                                    onValueChanged: {
-                                        frameNumb.maximumValue = framesNumb.value;
-                                        myMetaEditor.makeFrames(framesNumb.value);
+                            anchors.centerIn: parent
+                            GroupBox{
+                                id: makeFramesOptions
+                                title:"Make Frames"
+                                ColumnLayout{
+                                    RowLayout{
+                                        Label{ text:"No. of Frames"}
+                                        SpinBox { id: framesNumb;
+                                            decimals: 0
+                                            minimumValue: 1
+                                            maximumValue: 999
+                                            stepSize: 1
+                                            value: 1
+                                            onValueChanged: {
+                                                frameNumb.maximumValue = framesNumb.value;
+                                                myMetaEditor.makeFrames(framesNumb.value);
+                                            }
+                                        }
+                                    }
+                                    RowLayout{
+                                        Label{ text:"Frame No."}
+                                        SpinBox { id: frameNumb;
+                                            decimals: 0
+                                            minimumValue: 1
+                                            maximumValue: 999
+                                            stepSize: 1
+                                            value: 1
+                                        }
                                     }
                                 }
                             }
-                            RowLayout{
-                                Label{ text:"Frame No."}
-                                SpinBox { id: frameNumb;
-                                    decimals: 0
-                                    minimumValue: 1
-                                    maximumValue: 999
-                                    stepSize: 1
-                                    value: 1
-                                }
-                            }
+                        }
+                    }*/
+                }
+            }
+            ColumnLayout{
+                width:parent.width
+                GroupBox{
+                    title: "Instructions"
+                    ColumnLayout{
+                        width:parent.width
+                        Label{
+                            width:parent.width
+                            text:"1) Select 3 points to create a Frame"
+                        }
+                        Label{
+                            width:parent.width
+                            text:"2) Click on Create frame"
                         }
                     }
                 }
@@ -1142,6 +1183,7 @@ SplitView {
             Layout.fillHeight: true
             RowLayout{
                 width: parent.width
+                /*
                 Button{
                     tooltip: "Contour Editing"
                     checkable: true
@@ -1150,7 +1192,7 @@ SplitView {
                     onClicked:{
                         myMetaEditor.selectBoxWidget(true);
                     }
-                }
+                }*/
                 Button {
                     id: makeContour
                     iconSource: "qrc:///module/iitd/icon/contour_make.png"
