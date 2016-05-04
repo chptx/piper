@@ -1,6 +1,7 @@
 #include "module/vtkDisplay/VtkDisplay.h"
 #include "interactors.h"
 #include <boost/container/map.hpp>
+#include "MetaDisplay.h"
 
 namespace piper {
 	namespace metaeditor {
@@ -11,79 +12,36 @@ namespace piper {
 		class MetaEditor : public QObject
 		{
 			Q_OBJECT
-				Q_PROPERTY(VtkDisplay *display READ getDisplay NOTIFY displayChanged)
 
 		public:
 			MetaEditor();
-			~MetaEditor();
-			Q_INVOKABLE void displayModel();
-			Q_INVOKABLE VtkDisplay *getDisplay();
+			~MetaEditor();					
 
-			//UI CALLS ---
+		public slots:
+			void displayModel();		
 
-			Q_INVOKABLE void frameDisplay(int visible, int frameNo);
-			Q_INVOKABLE void elementSetDisplay(int index);
-
-			//CONTOURS ---
-			std::vector<std::vector<vtkSmartPointer<vtkActor>>> contourBRSet;
-
-			std::vector<piper::hbm::Contour*> getBodyRegion(piper::hbm::Metadata& m_meta, int body_region);
-			std::string getBodyRegionName(int body_region);
-
-			piper::contours::MainRepositioning main_repo;
-
-			std::vector<piper::hbm::Node*> vec_node;
-			std::vector<piper::hbm::Node*> vec_node_new;
-			std::vector<piper::hbm::Node*> vec_spline_new;
-			std::map<int, piper::hbm::Plane*> contour_plane;
-			std::map<int, piper::hbm::Plane*> contour_plane_new;
-			std::map<int, piper::hbm::Contour*> contour_map;
-			std::vector<piper::hbm::Contour*> vec_circle_cont;
-			std::vector<piper::hbm::Contour*> vec_spline_cont;
-			std::vector<piper::hbm::Contour*> vec_poly_cont;
-						
-			int maxBodyRegions = 34;
-
-			//CONTOURS ---
-
-			void openContour(std::string const& modelFile);
-
-			Q_INVOKABLE void addElementSet(QString name);
-
-			Q_INVOKABLE void clip();
-			Q_INVOKABLE void makeContour();
-			Q_INVOKABLE void makeFrame();
-			Q_INVOKABLE void selectBoxWidget(QString state);
-			Q_INVOKABLE void boundSelector();
-
-		signals:
-			void displayChanged();
-
-			public slots:
 			void setPickingType(int = 0);
 
-			//TABLES ---
-			QList<QString> getEntityList();
-			QList<QString> getLandmarkList();
-			QList<int> getFrameList();
-			QList<int> getContourList(int bodyRegionNo = NULL, int contourNo = NULL);
-			QList<QString> getElementSetList();
-
-			//UI CALLS
-			void openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
-
+			//DISPLAY --
 			void modelDisplay(int type);
-			void entityDisplay(int visible, QString name);
-			void landmarkDisplay(int visible, QString name);
-			void contourBodyRegionDisplay(int visible, int bodyRegion);
-			void contourDisplay(int visible, int bodyRegion, int contourNo);
-			void contourPointDisplay(int visible, int bodyRegion, int contourNo, int point_no);
+			void elementSetDisplay(int index);
 
-			void setOpacity(float value);
 			void testr();
+
+			void addElementSet(QString name);
+
+			void clip();
+			void makeContour();
+			void makeFrame();
+			void selectBoxWidget(QString state);
+			void boundSelector();
+
+			//TABLES --
+			QList<QString> getElementSetList();
 
 		private:
 			VtkDisplay display;
+			MetaDisplay metaDisplay;
 
 			vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
 			vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
@@ -107,8 +65,6 @@ namespace piper {
 			Draw draw;
 
 			vtkSmartPointer<vtkBoxWidget2> boxWidget;
-			std::map<int, vtkSmartPointer<vtkAxesActor>> drawnFrames;
-
 			boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;
 
 

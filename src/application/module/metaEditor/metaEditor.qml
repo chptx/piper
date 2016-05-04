@@ -12,6 +12,7 @@ import SofaWidgets 1.0
 import piper.MetaEditor 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
+import piper.MetaDisplay 1.0
 
 Item {
     objectName: "MetaEditorModuleRoot"
@@ -102,8 +103,9 @@ Item {
                     objectName : "metadataEditorRenderWindow"
                     anchors.fill : parent
                     Component.onCompleted : {
-                        metaEditorDisplay.frameBuffer = Qt.binding(function(){ return metaEditorRenderWindow })
-                        metaEditorDisplay.initialize()
+                        metaEditor.frameBuffer = Qt.binding(function(){ return metaEditorRenderWindow })
+                        metaEditor.initialize()
+                        metaDisplay.test()
                     }
                 }
             }
