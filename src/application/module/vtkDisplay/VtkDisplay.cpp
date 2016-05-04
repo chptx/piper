@@ -517,8 +517,8 @@ namespace piper {
                 rw->SetAlphaBitPlanes(1);
                 rw->SetMultiSamples(0);
                 rw->GetRenderers()->GetFirstRenderer()->SetUseDepthPeeling(1);
-                rw->GetRenderers()->GetFirstRenderer()->SetMaximumNumberOfPeels(500);
-                rw->GetRenderers()->GetFirstRenderer()->SetOcclusionRatio(0.1);
+                rw->GetRenderers()->GetFirstRenderer()->SetMaximumNumberOfPeels(10);
+                rw->GetRenderers()->GetFirstRenderer()->SetOcclusionRatio(0.01);
             }
             else pInfo() << WARNING << 
                 "OpenGL 2.0-compatible hardware is required to correctly render transluscent objects, but was not detected. Transluscent objects might incorrectly appear to be \"behind\" or \"in front\" of other objects.";
@@ -858,7 +858,7 @@ namespace piper {
 		for (auto it = map->begin(); it != map->end(); it++)
 		{
 			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES);
-			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.5);
+			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
 		}
 
 #ifdef AREA_PICKING
