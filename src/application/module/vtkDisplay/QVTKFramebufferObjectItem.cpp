@@ -44,6 +44,10 @@ public:
      this->MakeCurrent();
      initializeOpenGLFunctions();
 
+     // flip y-axis, its the other way in Qt and openGL
+     glScalef(1.0, -1.0, 1.0);
+     glFrontFace(GL_CW); // due to the mirroring, CCW faces are now CW and vice versa - change it
+
      glUseProgram(0); // Shouldn't Superclass::OpenGLInitState() handle this?
 //     glDisable(GL_DEPTH_TEST); // depth buffer fighting between the cone and the backround without this
 //     glDisable(GL_BLEND);      // doesn't seem crucial (?) but it is one of the differnces that showed up in apitrace analysis
@@ -119,21 +123,14 @@ public:
    virtual void render()
    {
 
-      m_vtkRenderWindow->PushState();
-      m_vtkRenderWindow->OpenGLInitState();
-	  // flip y-axis, its the other way in Qt and openGL
-	  glScalef(1.0, -1.0, 1.0);
-	 // glFrontFace(GL_CW); // due to the mirroring, CCW faces are now CW and vice versa - change it
+      //m_vtkRenderWindow->PushState();
+     
+      // The initialization and storing/restoring gl state is now being done using the start/end slots
+      // m_vtkRenderWindow->OpenGLInitState();
 
-      m_vtkRenderWindow->InternalRender(); // vtkXOpenGLRenderWindow renders the scene to the FBO
-      m_vtkRenderWindow->PopState();
+        m_vtkRenderWindow->InternalRender(); // vtkXOpenGLRenderWindow renders the scene to the FBO
 
-//       // Dolly camera back and forth - FOR DEMONSTRATION PURPOSES ONLY
-//       static int callCount = 0;
-//       ++callCount;
-//       double dolly = 1.0 + ((callCount % 200) > 100 ? -0.001 : 0.001);
-//       m_vtkRenderWindow->GetRenderers()->GetFirstRenderer()->GetActiveCamera()->Dolly(dolly);
-//       this->update();
+     //  m_vtkRenderWindow->PopState();
    }
 
    QOpenGLFramebufferObject *createFramebufferObject(const QSize &size)
@@ -161,7 +158,6 @@ void vtkInternalOpenGLRenderWindow::Render()
    if (this->QtParentRenderer)
    {
       this->QtParentRenderer->update();
-    //  this->QtParentRenderer->render();
    }
 }
 
