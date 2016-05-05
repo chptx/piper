@@ -3779,9 +3779,9 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
     FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
 
     Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
-
+	std::cout << "entering" << std::endl;
     pInfo() << "Parallelization starts" ;
-	main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals);
+	main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals, m_meta);
 //	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
 
 	std::set<Id> totnodes;
@@ -4403,8 +4403,8 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 
 //	m_meta.read_contour(contourFile, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont, &frames);
 	
-	m_meta.m_hbm_contours = main_repo.readContour(contourFile);
-
+	m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map);
+	std::cout << "mapsize" << m_meta.cont_det.contour_map.size() << std::endl;
 	/*
 	if (fileType == ".xml"){
 		m_meta.readXML(contourFile, &vec_node_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
@@ -4419,7 +4419,7 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 	*/
     pInfo() << QStringLiteral("Checking contour...read from contours lib") << endl;
     if (!Context::instance().project().model().empty()) {
-		m_meta.cont_det.contour_map = contour_map;
+//		m_meta.cont_det.contour_map = contour_map;
 		m_meta.m_hbm_contours.sort_all();
 		pInfo() << DONE ;
 		pInfo() << INFO << QStringLiteral("Contour reading complete !") << endl;
