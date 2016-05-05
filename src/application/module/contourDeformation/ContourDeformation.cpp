@@ -6,7 +6,7 @@ namespace piper {
 	namespace contourdeformation {
 
 #pragma region Display
-		ContourDeformation::ContourDeformation() : display("contourDeformationDisplay"){
+		ContourDeformation::ContourDeformation() : display("contourDeformationDisplay"), metaDisplay("metaDisplay"){
 
         }
 
@@ -19,15 +19,45 @@ namespace piper {
 
 		void ContourDeformation::displayModel(){
 			display.loadContextData();
-            rw = display.GetRenderWindow();
+			modelDisplay(3);
+
+			rw = display.GetRenderWindow();
 			renderer = rw->GetRenderers()->GetFirstRenderer();
-			display.Refresh();
 
 			actors = display.GetSceneActors();
+			actors["full_model"]->GetProperty()->SetOpacity(0.0);
+
+			metaDisplay.initialize(rw);
+			metaDisplay.SetSceneActors(actors);
         }
 #pragma endregion
 
 #pragma region UICalls
+
+		/// <summary>
+		/// Switch between Entity/Full Model Display
+		/// </summary>
+		/// <param name="type">The type of model wich has to be shown. 0: FULL_MESH, 1: ENTITIES</param>
+		void ContourDeformation::modelDisplay(int type){
+			switch (type){
+			case 0:
+				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+				break;
+			case 1:
+				display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
+				break;
+			case 2:
+				display.SetDisplayMode(DISPLAY_MODE::LANDMARKS);
+				break;
+			case 3:
+				display.SetDisplayMode(DISPLAY_MODE::ALL);
+				break;
+			default:
+				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+				break;
+			}
+			display.Refresh();
+		}
 
 		void ContourDeformation::displayModel(int value){
 			if (value == 0){

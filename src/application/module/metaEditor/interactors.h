@@ -1,3 +1,6 @@
+#ifndef INTERACTORS_H_
+#define INTERACTORS_H_
+
 #include "common/message.h"
 #include "common/Context.h"
 #include "draw.h"
@@ -163,3 +166,5 @@ namespace piper {
 #pragma endregion 
 
 }
+
+#endif

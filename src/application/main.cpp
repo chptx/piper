@@ -48,6 +48,7 @@
 #include <module/sofaDisplay/SofaDisplay.h>
 #include <module/vtkDisplay/QVTKFramebufferObjectItem.h>
 #include <module/vtkDisplay/VtkDisplay.h>
+#include <module/metaEditor/metaDisplay.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/iitd/iitd.h>
 #include <module/iitd/FrameDisplay.h>
@@ -224,6 +225,7 @@ int main(int argc, char *argv[])
 
         qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
         qmlRegisterType<piper::VtkDisplay>("piper.VtkDisplay",1,0,"VtkDisplay");
+		qmlRegisterType<piper::MetaDisplay>("piper.MetaDisplay", 1, 0, "MetaDisplay");
 
         qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
 		qmlRegisterType<piper::iit::iitd>("piper.iitd",1,0,"Iitd");
@@ -238,6 +240,7 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::meshoptimizing::TableQualityModelMES*>("TableQualityModelMES*");
 		qRegisterMetaType<piper::meshoptimizing::TableQualityModelSurfSmooth*>("TableQualityModelSurfSmooth*");
 		qRegisterMetaType<piper::VtkDisplay*>("VtkDisplay*");
+		qRegisterMetaType<piper::MetaDisplay*>("MetaDisplay*");
 
 		qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
 		qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
@@ -261,6 +264,7 @@ int main(int argc, char *argv[])
         if (argumentParser.isSet(logToFileOption))
             pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
         VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
+		MetaDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
 
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));

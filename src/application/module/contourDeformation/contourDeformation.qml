@@ -12,6 +12,7 @@ import SofaWidgets 1.0
 import piper.ContourDeformation 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
+import piper.MetaDisplay 1.0
 
 Item {
     objectName: "ContourDeformationModuleRoot"
@@ -62,6 +63,11 @@ Item {
                         PersonalizeTab {
                             id: myPersonalizeTab
                         }
+                    }
+                    Tab {
+                        title: "Display Options"
+                        Layout.fillWidth: true
+                        source: "qrc:///module/metaEditor/DisplayTab.qml";
                     }
                 }
             }

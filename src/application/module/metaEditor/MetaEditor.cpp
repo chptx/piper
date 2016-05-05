@@ -15,33 +15,32 @@
 using namespace piper::metaeditor;
 namespace piper {
 	namespace metaeditor {
-		MetaEditor::MetaEditor() : display("metaEditorDisplay")
+		MetaEditor::MetaEditor() : display("metaEditor"), metaDisplay("metaDisplay")
 		{
 		}
 
 		MetaEditor::~MetaEditor() { }
 
-		VtkDisplay* MetaEditor::getDisplay()
-		{
-			return &display;
-		}
-
 		vtkSmartPointer<MousePicking> style;
 
 		void MetaEditor::displayModel(){
 			display.loadContextData();
-			modelDisplay(1); // Show Full Model by Default
+			modelDisplay(3);		
 
 			rw = display.GetRenderWindow();
 			renderer = rw->GetRenderers()->GetFirstRenderer();
+
+			actors = display.GetSceneActors();
+			actors["full_model"]->GetProperty()->SetOpacity(0.0);
 
 			style = vtkSmartPointer<MousePicking>::New();
 			style->setPickingType(SELECTION_TARGET::ENTITIES);
 			style->SetDefaultRenderer(renderer);
 
 			rw->GetInteractor()->SetInteractorStyle(style);
-
-			actors = display.GetSceneActors();
+			
+			metaDisplay.initialize(rw);
+			metaDisplay.SetSceneActors(actors);
 		}
 
 		void MetaEditor::setPickingType(int type){
@@ -72,92 +71,6 @@ namespace piper {
 #pragma region Tables
 
 		/// <summary>
-		/// Fill Entites QML List
-		/// </summary>
-		/// <returns>QList of QStings containing Entity Names</returns>
-		QList<QString> MetaEditor::getEntityList(){
-			QList<QString> dataList;
-			if (!Context::instance().project().model().empty()) {
-				hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
-				piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
-				Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-				for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-					dataList.append(QString::fromStdString(it->second.name()));
-				}
-			}
-			return dataList;
-		}
-
-		/// <summary>
-		/// Fill Landmarks QML List
-		/// </summary>
-		/// <returns>QList of QStings containing Landmark Names</returns>
-		QList<QString> MetaEditor::getLandmarkList(){
-			QList<QString> dataList;
-			if (!Context::instance().project().model().empty()) {
-				hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
-				piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
-				Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
-				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
-					dataList.append(QString::fromStdString(it->second.name()));
-					/*
-					//Display Landmarks
-					const VId& grpNodes = it->second.get_groupNode();
-					for (auto it = grpNodes.begin(); it != grpNodes.end(); ++it)
-					{
-						Node node = m_fem.getNode(*it);
-						draw.point(rw, node.getCoordX(), node.getCoordY(), node.getCoordZ(), 1.0);
-					}*/
-				}
-			}
-			return dataList;
-		}
-
-		/// <summary>
-		/// Fill Frames QML List
-		/// </summary>
-		/// <returns>QList of QStings containing Frame Names</returns>
-		QList<int> MetaEditor::getFrameList(){
-			QList<int> dataList;
-			if (!Context::instance().project().model().empty()) {
-				hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
-				piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
-				const Frames& coordframes = m_fem.getFrames();
-				for (Frames::const_iterator it = coordframes.begin(); it != coordframes.end(); ++it)
-				{
-					const Id& id = coordframes.curId(it);
-					dataList.append(id);
-				}
-			}
-			return dataList;
-		}
-
-		/// <summary>
-		/// Fill Contours QML List
-		/// </summary>
-		/// <returns>QList of QStings containing Contour Nubmers</returns>
-		QList<int> MetaEditor::getContourList(int bodyRegionNo, int contourNo){
-			QList<int> dataList;
-			Metadata& m_meta = Context::instance().project().model().metadata();
-			std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, bodyRegionNo);
-			int i = 0;
-			if (contourNo == NULL){
-				for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); it++){
-					dataList.append(bodyRegion.at(i)->contid);
-					i++;
-				}
-			}
-			else{
-				for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contourNo)->contour_points.begin(); itt != bodyRegion.at(contourNo)->contour_points.end(); ++itt){
-					int contNo = i;
-					dataList.append(contNo);
-					i++;
-				}
-			}
-			return dataList;
-		}
-
-		/// <summary>
 		/// Fill Newly Created Elemet Set QML List
 		/// </summary>
 		/// <returns>QList of QStings containing Element Set Names</returns>
@@ -174,6 +87,7 @@ namespace piper {
 			}
 			return dataList;
 		}		
+
 #pragma endregion
 
 #pragma region DisplayUICalls
@@ -184,195 +98,23 @@ namespace piper {
 		/// <param name="type">The type of model wich has to be shown. 0: FULL_MESH, 1: ENTITIES</param>
 		void MetaEditor::modelDisplay(int type){
 			switch (type){
-				case 0:
-					display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
-					break;
-				case 1:
-					display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
-					break;
-				case 2:
-					display.SetDisplayMode(DISPLAY_MODE::LANDMARKS);
-					break;
-				case 3:
-					display.SetDisplayMode(DISPLAY_MODE::ALL);
-					break;
-				default:
-					display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
-					break;
+			case 0:
+				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+				break;
+			case 1:
+				display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
+				break;
+			case 2:
+				display.SetDisplayMode(DISPLAY_MODE::LANDMARKS);
+				break;
+			case 3:
+				display.SetDisplayMode(DISPLAY_MODE::ALL);
+				break;
+			default:
+				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+				break;
 			}
 			display.Refresh();
-		}
-
-		/// <summary>
-		/// Show/hide Specific Entity
-		/// </summary>
-		/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
-		/// <param name="name">QSting value indicating the name of Entity</param>
-		void MetaEditor::entityDisplay(int visible, QString name){
-			if (visible == 0){
-				if (actors.find(name.toStdString()) != actors.end()) // if there is such object
-				{
-					actors[name.toStdString()]->GetProperty()->SetOpacity(0);
-				}
-			}
-			else{
-				if (actors.find(name.toStdString()) != actors.end()) // if there is such object
-				{
-					actors[name.toStdString()]->GetProperty()->SetOpacity(1);
-				}
-			}
-			display.GetRenderWindow()->Render();
-		}
-
-		// TODO Calculate centroid and plot landmarks
-		/// <summary>
-		/// Show/hide Specific Landmark
-		/// </summary>
-		/// <param name="visible">Integer value indicating the visibility of Landmark, 0: Hide, 1: Show</param>
-		/// <param name="name">QSting value indicating the name of Landmark</param>
-		void MetaEditor::landmarkDisplay(int visible, QString name){
-			if (!Context::instance().project().model().empty()) {
-				hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
-				piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
-				piper::hbm::Metadata& m_meta = m_humanBodyModel.metadata();
-				SId nid_content;
-				Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
-				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
-					if (m_meta.hasLandmark(it->second.name()))
-					{
-						VId idgroupe = m_meta.landmark(it->second.name()).get_groupNode();
-						for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it){
-							nid_content.insert(m_fem.get<GroupNode>(*it)->get().begin(), m_fem.get<GroupNode>(*it)->get().end());
-							for (auto itt = nid_content.begin(); itt != nid_content.end(); ++itt){
-								Node* x = m_fem.get<Node>(*itt);
-								draw.point(rw, x->getCoordX(), x->getCoordY(), x->getCoordZ());
-							}
-						}
-					}
-					cout << it->second.name() << " :: " << nid_content.size() << "\n";
-				}
-			}
-		}
-
-		/// <summary>
-		/// Show/hide Specific Frame
-		/// </summary>
-		/// <param name="visible">Integer value indicating the visibility of Frame, 0: Hide, 1: Show</param>
-		/// <param name="name">QSting value indicating the name of Frame</param>
-		void MetaEditor::frameDisplay(int visible, int frameNo){
-			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
-			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
-			if (m_fem.getNbFrames() > 0) {
-				const Frames& coordframes = m_fem.getFrames();
-				for (Frames::const_iterator it = coordframes.begin(); it != coordframes.end(); ++it)
-				{
-					const Id& id = coordframes.curId(it);
-					if (id == frameNo && frameNo < 34)
-					{
-						if (visible == 1)
-						{
-							// Show Frame if already drawn
-							if (drawnFrames.find(frameNo) != drawnFrames.end()){
-								drawnFrames[frameNo]->GetXAxisTipProperty()->SetOpacity(1);
-								drawnFrames[frameNo]->GetYAxisTipProperty()->SetOpacity(1);
-								drawnFrames[frameNo]->GetZAxisTipProperty()->SetOpacity(1);
-
-								drawnFrames[frameNo]->GetXAxisShaftProperty()->SetOpacity(1);
-								drawnFrames[frameNo]->GetYAxisShaftProperty()->SetOpacity(1);
-								drawnFrames[frameNo]->GetZAxisShaftProperty()->SetOpacity(1);
-
-								rw->Render();
-							}
-							else{
-								cout << frameNo << "\n";
-								// Draw Frame if not drawn
-								const Frame* pFrame = coordframes.curDef(it);
-
-								//Get Origin
-								const Id& originId = pFrame->getOriginId();
-								Node const& nodeorigin = m_fem.getNode(originId);
-
-								//Get First dir
-								const Id& firstdirid = pFrame->getFirstDirectionId();
-								Node const& nodefirstdir = m_fem.getNode(firstdirid);
-
-								//Get Second point in plane
-								const Id& seconddirid = pFrame->getPlaneId();
-								Node const& nodeseconddir = m_fem.getNode(seconddirid);
-
-								drawnFrames[frameNo] = draw.frame(rw, nodeorigin, nodefirstdir, nodeseconddir);
-							}
-						}
-						else if (visible == 0){
-							drawnFrames[frameNo]->GetXAxisTipProperty()->SetOpacity(0);
-							drawnFrames[frameNo]->GetYAxisTipProperty()->SetOpacity(0);
-							drawnFrames[frameNo]->GetZAxisTipProperty()->SetOpacity(0);
-
-							drawnFrames[frameNo]->GetXAxisShaftProperty()->SetOpacity(0);
-							drawnFrames[frameNo]->GetYAxisShaftProperty()->SetOpacity(0);
-							drawnFrames[frameNo]->GetZAxisShaftProperty()->SetOpacity(0);
-
-							rw->Render();
-						}
-					}
-				}
-			}
-		}
-
-		/// <summary>
-		/// Show/hide a specific Contour Body Region
-		/// </summary>
-		void MetaEditor::contourBodyRegionDisplay(int visible, int body_region){
-			int i = 0;
-			for (auto itt = contourBRSet.at(body_region).begin(); itt != contourBRSet.at(body_region).end(); ++itt)
-			{
-				if (visible == 1){
-					vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->GetProperty()->SetOpacity(1);
-				}
-				else{
-					vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->GetProperty()->SetOpacity(0);
-				}
-				i++;
-			}
-			rw->Render();
-		}
-
-		/// <summary>
-		/// Show/hide a specific Contour 
-		/// </summary>
-		void MetaEditor::contourDisplay(int visible, int body_region, int contour_no){
-			int i = 0;
-			for (auto itt = contourBRSet.at(body_region).begin(); itt != contourBRSet.at(body_region).end(); ++itt)
-			{
-				if (i == contour_no){
-					if (visible == 1){
-						vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->GetProperty()->SetOpacity(1);
-					}
-					else{
-						vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->GetProperty()->SetOpacity(0);
-					}
-				}
-				i++;
-			}
-			rw->Render();
-		}
-
-		/// <summary>
-		/// Show/hide a specific Contour Point 
-		/// </summary>
-		void MetaEditor::contourPointDisplay(int visible, int body_region, int contour_no, int point_no){
-			if (visible == 0){
-				renderer->RemoveActor(renderer->GetActors()->GetLastActor());
-			}
-			else{
-				Metadata& m_meta = Context::instance().project().model().metadata();
-				std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
-				vtkSmartPointer<vtkActor> actor;
-				cout << bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX();
-				actor = draw.point(rw, bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
-				actor->GetProperty()->SetColor(1.0, 0.0, 0.0);
-			}
-			rw->Render();
 		}
 		
 		/// <summary>
@@ -399,6 +141,7 @@ namespace piper {
 			rw->Render();
 		}
 
+/*<<<<<<< HEAD
 #pragma endregion
 
 		/// <summary>
@@ -504,6 +247,10 @@ namespace piper {
 				return bodyRegion;
 			}
 		}
+=======
+*/
+#pragma endregion	
+//>>>>>>> 2ddba07f414808d97760efc5bc82b863eaf3735f
 
 		/// <summary>
 		/// Add newly created Element Set to local vectors
@@ -795,13 +542,7 @@ namespace piper {
 				boxWidget->EnabledOff();
 				rw->Render();
 			}
-		}
-
-		void MetaEditor::setOpacity(float value){
-			// Get the fem model and intilize the VTK Unstructured grid
-			actors["full_model"]->GetProperty()->SetOpacity(value);
-			rw->Render();
-		}
+		}		
 
 		void MetaEditor::testr(){
 			cout << "Testr\n";

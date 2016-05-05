@@ -41,11 +41,11 @@ SplitView {
                                  if(checked == true){
                                      landmarkBox.visible = true
                                      //landmarksTableView.selection.selectAll();
-                                     //myMetaEditor.landmarkDisplay(1, 'all');
+                                     //metaDisplay.landmarkDisplay(1, 'all');
                                  }else{
                                      landmarkBox.visible = false
                                      landmarksTableView.selection.clear();
-                                     myMetaEditor.landmarkDisplay(0, 'none');
+                                     metaDisplay.landmarkDisplay(0, 'none');
                                  }
                              }
                           }
@@ -81,22 +81,25 @@ SplitView {
                              text: qsTr("Full Model")
                              onClicked: {
                                  if(checked == true){
-                                     myMetaEditor.modelDisplay(3);
+                                     metaDisplay.setOpacity(fullModelOpacity.value);
+                                     fullModelOpacity.enabled =true
                                  }else{
-                                     myMetaEditor.modelDisplay(1);
+                                     metaDisplay.setOpacity(0.0);
+                                     fullModelOpacity.enabled = false
                                  }
                              }
                           }
                         Label{text:"Opacity"}
                         SpinBox {
                             id: fullModelOpacity;
+                            enabled: false
                             decimals: 2
                             minimumValue: 0.00
                             maximumValue: 1.00
                             stepSize: 0.10
                             value: 1.00
                             onValueChanged: {
-                                myMetaEditor.setOpacity(fullModelOpacity.value);
+                                metaDisplay.setOpacity(fullModelOpacity.value);
                             }
                         }
                     }
@@ -163,7 +166,7 @@ SplitView {
                             property variant vals;
 
                             function getList() {
-                                vals = myMetaEditor.getEntityList();
+                                vals = metaDisplay.getEntityList();
                                 for(var i =0; i<vals.length; i++){
                                     entitiesList.append({entity: vals[i]});
                                     nb_entities++;
@@ -173,10 +176,10 @@ SplitView {
 
                             function toggleEntityDisplay(index) {
                                 if(entitiesTableView.selection.contains(index)){
-                                   myMetaEditor.entityDisplay(1, entitiesList.get(index).entity);
+                                   metaDisplay.entityDisplay(1, entitiesList.get(index).entity);
                                 }
                                 else {
-                                   myMetaEditor.entityDisplay(0, entitiesList.get(index).entity);
+                                   metaDisplay.entityDisplay(0, entitiesList.get(index).entity);
                                 }
                             }
 
@@ -190,7 +193,6 @@ SplitView {
                             Component.onCompleted: {
                                 getList();
                                 entitiesTableView.selection.selectAll();
-                                noneEntitiesSelection();
                             }
                         }
                     }
@@ -233,7 +235,7 @@ SplitView {
 
                                     onClicked: {
                                         landmarksTableView.selection.clear();
-                                        myMetaEditor.landmarkDisplay(0, 'none');
+                                        metaDisplay.landmarkDisplay(0, 'none');
                                     }
                                 }
 
@@ -243,7 +245,7 @@ SplitView {
 
                                     onClicked: {
                                         landmarksTableView.selection.selectAll();
-                                        myMetaEditor.landmarkDisplay(1, 'all');
+                                        metaDisplay.landmarkDisplay(1, 'all');
                                     }
                                 }
 
@@ -277,7 +279,7 @@ SplitView {
                             property variant vals;
 
                             function getList() {
-                                vals = myMetaEditor.getLandmarkList();
+                                vals = metaDisplay.getLandmarkList();
                                 for(var i =0; i<vals.length; i++){
                                     landmarksList.append({landmark: vals[i]});
                                     nb_landmarks++;
@@ -287,10 +289,10 @@ SplitView {
 
                             function togglelandmarkDisplay(index) {
                                 if(landmarksTableView.selection.contains(index)){
-                                   myMetaEditor.landmarkDisplay(1, landmarksList.get(index).landmark);
+                                   metaDisplay.landmarkDisplay(1, landmarksList.get(index).landmark);
                                 }
                                 else {
-                                   myMetaEditor.landmarkDisplay(0, landmarksList.get(index).landmark);
+                                   metaDisplay.landmarkDisplay(0, landmarksList.get(index).landmark);
                                 }
                             }
 
@@ -388,7 +390,7 @@ SplitView {
                             property variant vals;
 
                             function getList() {
-                                vals = myMetaEditor.getFrameList();
+                                vals = metaDisplay.getFrameList();
                                 for(var i =0; i<vals.length; i++){
                                     framesList.append({frame: vals[i]});
                                     nb_frames++;
@@ -397,10 +399,10 @@ SplitView {
 
                             function toggleFrameDisplay(index) {
                                 if(framesTableView.selection.contains(index)){
-                                   myMetaEditor.frameDisplay(1, framesList.get(index).frame);
+                                   metaDisplay.frameDisplay(1, framesList.get(index).frame);
                                 }
                                 else {
-                                   myMetaEditor.frameDisplay(0, framesList.get(index).frame);
+                                   metaDisplay.frameDisplay(0, framesList.get(index).frame);
                                 }
                             }
 
@@ -439,9 +441,9 @@ SplitView {
                     id: contourBox
                     title: "Contours"
                     visible: false
+                    Layout.alignment: Qt.AlignTop
+                    height:childrenRect.height
                     RowLayout {
-                        Layout.alignment: Qt.AlignTop
-
                         Rectangle {
                             Layout.fillWidth: true
                             height:childrenRect.height
@@ -470,7 +472,7 @@ SplitView {
                                                 title: qsTr("Open Contour File...")
                                                 nameFilters: ["Contour files (*.txt *.xml)"]
                                                 onAccepted: {
-                                                    myMetaEditor.openContour(openContourDialog.fileUrl);
+                                                    metaDisplay.openContour(openContourDialog.fileUrl);
                                                     contourTools.enabled = true;
                                                     listView.visible =true
                                                 }
@@ -488,7 +490,7 @@ SplitView {
                                                 selectExisting: false
                                                 nameFilters: ["Contour files (*.xml)"]
                                                 onAccepted: {
-                                                    myMetaEditor.saveContour(saveAsDialog.fileUrl)
+                                                    metaDisplay.saveContour(saveAsDialog.fileUrl)
                                                 }
                                             }
                                         }
@@ -650,7 +652,7 @@ SplitView {
                                             function processClickedItem(index) {
                                                 listView2.visible = true
                                                 contoursColumn.title =  contourBRList.get(index).contour + " Contours"
-                                                vals = myMetaEditor.getContourList(contourBRList.get(index).nb);
+                                                vals = metaDisplay.getContourList(contourBRList.get(index).nb);
                                                 contoursList.clear()
                                                 for(var i =0; i<vals.length; i++){
                                                     contoursList.append({nb: i+1,contour: vals[i]});
@@ -669,9 +671,9 @@ SplitView {
                                                      checked:true
                                                      onClicked: {
                                                          if(checked == true){
-                                                             myMetaEditor.contourBodyRegionDisplay(1,model.nb - 1)
+                                                             metaDisplay.contourBodyRegionDisplay(1,model.nb - 1)
                                                          }else{
-                                                             myMetaEditor.contourBodyRegionDisplay(0,model.nb - 1)
+                                                             metaDisplay.contourBodyRegionDisplay(0,model.nb - 1)
                                                          }
                                                      }
                                                   }
@@ -703,7 +705,7 @@ SplitView {
                                             function processClickedItem2(index) {
                                                 listView3.visible = true
                                                 contourPtsColumn.title = "Contour Points of "+ contoursList.get(index).contour
-                                                vals = myMetaEditor.getContourList(listView.currentRow,index);
+                                                vals = metaDisplay.getContourList(listView.currentRow,index);
                                                 contourPointsList.clear()
                                                 for(var i =0; i<vals.length; i++){
                                                     contourPointsList.append({contour: vals[i]});
@@ -722,9 +724,9 @@ SplitView {
                                                  checked:true
                                                  onClicked: {
                                                      if(checked == true){
-                                                         myMetaEditor.contourDisplay(1,listView.currentRow,model.nb - 1)
+                                                         metaDisplay.contourDisplay(1,listView.currentRow,model.nb - 1)
                                                      }else{
-                                                         myMetaEditor.contourDisplay(0,listView.currentRow,model.nb - 1)
+                                                         metaDisplay.contourDisplay(0,listView.currentRow,model.nb - 1)
                                                      }
                                                  }
                                               }
@@ -755,10 +757,10 @@ SplitView {
 
                                             function processClickedItem3(index) {
                                                 if(listView3.selection.contains(index)){
-                                                    myMetaEditor.contourPointDisplay(1,listView.currentRow,listView2.currentRow,index)
+                                                    metaDisplay.contourPointDisplay(1,listView.currentRow,listView2.currentRow,index)
                                                 }
                                                 else {
-                                                   myMetaEditor.contourPointDisplay(0,listView.currentRow,listView2.currentRow,index)
+                                                   metaDisplay.contourPointDisplay(0,listView.currentRow,listView2.currentRow,index)
                                                 }
                                             }
 
@@ -808,17 +810,17 @@ SplitView {
                             }
                         }
                         function clipping(){
-                            myMetaEditor.setClipAxis(3);
-                            myMetaEditor.clipPlane();
+                            metaDisplay.setClipAxis(3);
+                            metaDisplay.clipPlane();
                         }
 
                         function slicing(){
-                            myMetaEditor.setSliceAxis(3);
-                            myMetaEditor.slicePlane();
+                            metaDisplay.setSliceAxis(3);
+                            metaDisplay.slicePlane();
                         }
 
                         function updateLine(){
-                            myMetaEditor.updateContourLine(lineWidth.value)
+                            metaDisplay.updateContourLine(lineWidth.value)
                         }
 
                     }
@@ -832,43 +834,43 @@ SplitView {
                         CheckBox {id: barsChkBx;  text: "1d Bars"; checked: true;
                             onClicked:
                             {
-                                myMetaEditor.setElementTypeActivated("bars",checked)
+                                metaDisplay.setElementTypeActivated("bars",checked)
                             }
                         }
                         CheckBox {id: trianglesChkBx;  text: "2d Triangles"; checked: true;
                             onClicked:
                             {
-                                myMetaEditor.setElementTypeActivated("triangles",checked)
+                                metaDisplay.setElementTypeActivated("triangles",checked)
                             }
                         }
                         CheckBox {id: quadsChkBx;  text: "2d Quads"; checked: true;
                             onClicked:
                             {
-                                myMetaEditor.setElementTypeActivated("quads",checked)
+                                metaDisplay.setElementTypeActivated("quads",checked)
                             }
                         }
                         CheckBox {id: tetraChkBx;  text: "3d Tetrahedra"; checked: true;
                             onClicked:
                             {
-                                myMetaEditor.setElementTypeActivated("tetrahedra",checked)
+                                metaDisplay.setElementTypeActivated("tetrahedra",checked)
                             }
                         }
                         CheckBox {id: hexaChkBx; text: "3d Hexahedra"; checked: true;
                             onClicked:
                             {
-                                myMetaEditor.setElementTypeActivated("hexahedra",checked)
+                                metaDisplay.setElementTypeActivated("hexahedra",checked)
                             }
                         }
                         CheckBox {id: pentaChkBx; text: "3d Pentahedra"; checked: true;
                             onClicked:
                             {
-                                myMetaEditor.setElementTypeActivated("pentahedra",checked)
+                                metaDisplay.setElementTypeActivated("pentahedra",checked)
                             }
                         }
                         CheckBox { id: pyramidsChkBx; text: "3d Pyramids"; checked: true;
                             onClicked:
                             {
-                                myMetaEditor.setElementTypeActivated("pyramids",checked)
+                                metaDisplay.setElementTypeActivated("pyramids",checked)
                             }
                         }
                     }
@@ -896,11 +898,10 @@ SplitView {
             RowLayout{
                 width: parent.width
                 Button{
-                    text:"Element Picker"
-                    tooltip: "Element Picker"
+                    text: "Select Elements"
+                    tooltip: "Select Elements"
                     checkable: true
                     exclusiveGroup: group
-                    iconSource: "qrc:///module/iitd/icon/cursor.png"
                     onClicked:{
                         myMetaEditor.setPickingType(2);
                     }
@@ -985,11 +986,10 @@ SplitView {
             RowLayout{
                 width: parent.width
                 Button{
-                    text: "Node Picker"
-                    tooltip: "Node Picker"
+                    text: "Select Nodes"
+                    tooltip: "Select Nodes"
                     checkable: true
                     exclusiveGroup: group
-                    iconSource: "qrc:///module/iitd/icon/cursor.png"
                     onClicked:{
                         myMetaEditor.setPickingType(0);
                     }
@@ -1068,55 +1068,99 @@ SplitView {
             horizontalAlignment : Text.AlignHCenter
         }
         ColumnLayout{
-            width: parent.width
             anchors.top: frameEditorHeading.bottom
-            Layout.fillHeight: true
-            RowLayout{
+            width: parent.width
+            ColumnLayout{
                 width: parent.width
-                Button{
-                    id: framesMake
-                    tooltip: "Make Frames"
-                    checkable: true
-                    exclusiveGroup: group
-                    iconSource: "qrc:///module/iitd/icon/frame_make.png"
-                    onClicked:{
-                        //myMetaEditor.makeFrames(framesNumb.value);
-                        myMetaEditor.makeFrame();
-                    }
-                }
-            }
-            RowLayout{
-                width: parent.width
+                GroupBox{
+                    title:"Create a Frame"
                 ColumnLayout{
-                    anchors.centerIn: parent
-                    GroupBox{
-                        id: makeFramesOptions
-                        title:"Make Frames"
+                    width: parent.width
+                    Layout.fillHeight: true
+
+                        RowLayout{
+                            width: parent.width
+                            Button{
+                                text: "Select 3 Nodes"
+                                tooltip: "Select 3 Nodes"
+                                checkable: true
+                                exclusiveGroup: group
+                                onClicked:{
+                                    myMetaEditor.setPickingType(0);
+                                    framesMake.enabled = true
+                                }
+                            }
+                        }
+                        RowLayout{
+                            width: parent.width
+                            Button{
+                                id: framesMake
+                                enabled: false
+                                text: "Create a Frame"
+                                tooltip: "Create a Frame"
+                                checkable: true
+                                exclusiveGroup: group
+                                //iconSource: "qrc:///module/iitd/icon/frame_make.png"
+                                onClicked:{
+                                    //myMetaEditor.makeFrames(framesNumb.value);
+                                    myMetaEditor.makeFrame();
+                                }
+                            }
+                        }
+                    }
+
+                    /*
+                    RowLayout{
+                        width: parent.width
                         ColumnLayout{
-                            RowLayout{
-                                Label{ text:"No. of Frames"}
-                                SpinBox { id: framesNumb;
-                                    decimals: 0
-                                    minimumValue: 1
-                                    maximumValue: 999
-                                    stepSize: 1
-                                    value: 1
-                                    onValueChanged: {
-                                        frameNumb.maximumValue = framesNumb.value;
-                                        myMetaEditor.makeFrames(framesNumb.value);
+                            anchors.centerIn: parent
+                            GroupBox{
+                                id: makeFramesOptions
+                                title:"Make Frames"
+                                ColumnLayout{
+                                    RowLayout{
+                                        Label{ text:"No. of Frames"}
+                                        SpinBox { id: framesNumb;
+                                            decimals: 0
+                                            minimumValue: 1
+                                            maximumValue: 999
+                                            stepSize: 1
+                                            value: 1
+                                            onValueChanged: {
+                                                frameNumb.maximumValue = framesNumb.value;
+                                                myMetaEditor.makeFrames(framesNumb.value);
+                                            }
+                                        }
+                                    }
+                                    RowLayout{
+                                        Label{ text:"Frame No."}
+                                        SpinBox { id: frameNumb;
+                                            decimals: 0
+                                            minimumValue: 1
+                                            maximumValue: 999
+                                            stepSize: 1
+                                            value: 1
+                                        }
                                     }
                                 }
                             }
-                            RowLayout{
-                                Label{ text:"Frame No."}
-                                SpinBox { id: frameNumb;
-                                    decimals: 0
-                                    minimumValue: 1
-                                    maximumValue: 999
-                                    stepSize: 1
-                                    value: 1
-                                }
-                            }
+                        }
+                    }*/
+                }
+            }
+            ColumnLayout{
+                width:parent.width
+                GroupBox{
+                    title: "Instructions"
+                    ColumnLayout{
+                        width:parent.width
+                        Label{
+                            width:parent.width
+                            text:"1) Select 3 points to create a Frame"
+                        }
+                        Label{
+                            width:parent.width
+                            text:"2) Click on Create frame"
                         }
                     }
                 }
@@ -1142,6 +1186,7 @@ SplitView {
             Layout.fillHeight: true
             RowLayout{
                 width: parent.width
+                /*
                 Button{
                     tooltip: "Contour Editing"
                     checkable: true
@@ -1150,7 +1195,7 @@ SplitView {
                     onClicked:{
                         myMetaEditor.selectBoxWidget(true);
                     }
-                }
+                }*/
                 Button {
                     id: makeContour
                     iconSource: "qrc:///module/iitd/icon/contour_make.png"
@@ -1204,14 +1249,14 @@ SplitView {
                             ListElement {text: "Left Thorax";bodyRegion: "34";}
                         }
                         width: 200
-                        //onCurrentIndexChanged: myMetaEditor.setBodyRegion(currentIndex+1)
+                        //onCurrentIndexChanged: metaDisplay.setBodyRegion(currentIndex+1)
                     }
                     Button {
                         id: addContour
                         text: "Add Contour"
                         tooltip: "Add Contour"
                         onClicked: {
-                            myMetaEditor.displayModel();
+                            metaDisplay.displayModel();
                         }
                     }
                 }
@@ -1223,11 +1268,11 @@ SplitView {
         for(var i=0;i<nb_entities;i++){
             if(entitiesTableView.selection.contains(i)){
                 entitiesTableView.selection.deselect(i)
-                myMetaEditor.entityDisplay(0, entitiesList.get(i).entity);
+                metaDisplay.entityDisplay(0, entitiesList.get(i).entity);
                 }
             else{
                 entitiesTableView.selection.select(i)
-                myMetaEditor.entityDisplay(1, entitiesList.get(i).entity);
+                metaDisplay.entityDisplay(1, entitiesList.get(i).entity);
             }
         }
     }
@@ -1235,14 +1280,14 @@ SplitView {
     function noneEntitiesSelection(){
         entitiesTableView.selection.clear();
         for(var i=0;i<nb_entities;i++){
-            myMetaEditor.entityDisplay(0, entitiesList.get(i).entity);
+            metaDisplay.entityDisplay(0, entitiesList.get(i).entity);
         }
     }
 
     function allEntitiesSelection(){
         entitiesTableView.selection.selectAll();
         for(var i=0;i<nb_entities;i++){
-            myMetaEditor.entityDisplay(1, entitiesList.get(i).entity);
+            metaDisplay.entityDisplay(1, entitiesList.get(i).entity);
         }
     }
 
@@ -1250,11 +1295,11 @@ SplitView {
         for(var i=0;i<nb_landmarks;i++){
             if(landmarksTableView.selection.contains(i)){
                 landmarksTableView.selection.deselect(i)
-                myMetaEditor.landmarkDisplay(0, landmarksList.get(i).landmark);
+                metaDisplay.landmarkDisplay(0, landmarksList.get(i).landmark);
                 }
             else{
                 landmarksTableView.selection.select(i)
-                myMetaEditor.landmarkDisplay(1, landmarksList.get(i).landmark);
+                metaDisplay.landmarkDisplay(1, landmarksList.get(i).landmark);
             }
         }
     }
@@ -1263,24 +1308,24 @@ SplitView {
         for(var i=0;i<nb_frames;i++){
             if(framesTableView.selection.contains(i)){
                 framesTableView.selection.deselect(i)
-                myMetaEditor.frameDisplay(0, framesList.get(i).frame);
+                metaDisplay.frameDisplay(0, framesList.get(i).frame);
                 }
             else{
                 framesTableView.selection.select(i)
-                myMetaEditor.frameDisplay(1, framesList.get(i).frame);
+                metaDisplay.frameDisplay(1, framesList.get(i).frame);
             }
         }
     }
 
     function noneFramesSelection(){
         for(var i=0;i<nb_frames;i++){
-            myMetaEditor.frameDisplay(0, framesList.get(i).frame);
+            metaDisplay.frameDisplay(0, framesList.get(i).frame);
         }
     }
 
     function allFramesSelection(){
         for(var i=0;i<nb_frames;i++){
-            myMetaEditor.frameDisplay(1, framesList.get(i).frame);
+            metaDisplay.frameDisplay(1, framesList.get(i).frame);
         }
     }
 }
