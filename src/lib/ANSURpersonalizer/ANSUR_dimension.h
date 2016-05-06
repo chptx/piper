@@ -44,6 +44,9 @@ namespace piper {
 		std::vector<std::string> const& getSectionNames() const { return m_sections; }
 		ANSUR_Dimension_Type const& getType() const { return m_type; }
 
+		void setBodysection(std::string const& nameBodysection);
+		void removeBodysection(std::string const& nameBodysection);
+
 	private:
 		std::string m_name;
 		ANSUR_Dimension_Type m_type;
@@ -81,13 +84,21 @@ namespace piper {
         void setRotationAngleAxial(double const& value);
         double getTiltangle() const;
         void setTiltangle(double const& value);
+		double getPosition() const;
+		void setPosition(double const& value);
 
         std::vector<std::string> const& getProxLandmarks() const;
         Eigen::Matrix3Xd getProxLandmarksCoord() const;
+		void addProxLandmarks(std::string const& name);
+		void removeProxLandmarks(std::string const& name);
+
         hbm::Coord getProxCenterCoord() const;
+		hbm::Coord getDistCenterCoord() const;
+
         std::vector<std::string> const& getDistLandmarks() const;
         Eigen::Matrix3Xd getDistLandmarksCoord() const;
-        hbm::Coord getDistCenterCoord() const;
+		void addDistLandmarks(std::string const& name);
+		void removeDistLandmarks(std::string const& name);
 
         std::map<std::string, vtkSmartPointer<vtkCutter>>& getBodySectionCutters();
 

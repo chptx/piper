@@ -141,7 +141,7 @@ ANSUR_dimension& ANSURpersonalizer::getBodyDimension(std::string const& dimname)
     }
 }
 
-ANSUR_dimension const& ANSURpersonalizer::getDimension(std::string const& dimname) const {
+ANSUR_dimension const& ANSURpersonalizer::getBodyDimension(std::string const& dimname) const {
     if (m_ansurdimension.find(dimname) != m_ansurdimension.end()) {
         return m_ansurdimension.at(dimname);
     }

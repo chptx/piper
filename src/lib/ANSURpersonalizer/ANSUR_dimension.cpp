@@ -53,13 +53,27 @@ namespace piper {
 			hbm::parseValueCont(m_sections, element->FirstChildElement("section"));
 	}
 
+
+	void ANSUR_dimension::setBodysection(std::string const& nameBodysection) {
+		m_sections.push_back(nameBodysection);
+		std::sort(m_sections.begin(), m_sections.end());
+		auto it = std::unique(m_sections.begin(), m_sections.end());
+		m_sections.erase(it, m_sections.end());
+	}
+
+	void ANSUR_dimension::removeBodysection(std::string const& nameBodysection) {
+		m_sections.erase(std::remove(m_sections.begin(), m_sections.end(), nameBodysection), m_sections.end());
+	}
+
 	ANSUR_section::ANSUR_section()
         : m_minmaxWidth(false)
         , m_minmaxDepth(false)
         , m_center(false)
         , m_isSectionDefined(false)
         , m_rotY(0.0)
-        , m_rotaxis(0.0) {}
+        , m_rotaxis(0.0)
+		, m_position(0.0)
+	{}
 	ANSUR_section::~ANSUR_section() {}
 
 
@@ -71,6 +85,7 @@ namespace piper {
         , m_isSectionDefined(false)
         , m_rotY(0.0)
         , m_rotaxis(0.0)
+		, m_position(0.0)
 	{}
 
 	ANSUR_section::ANSUR_section(tinyxml2::XMLElement* element)
@@ -79,7 +94,8 @@ namespace piper {
 		, m_center(false)
         , m_isSectionDefined(false)
         , m_rotY(0.0)
-        , m_rotaxis(0.0) {
+        , m_rotaxis(0.0)
+		, m_position(0.0) {
 		parseXml(element);
 	}
 
@@ -513,4 +529,34 @@ namespace piper {
     hbm::Coord ANSUR_section::getDistCenterCoord() const {
         return distcenter;
     }
+
+	double ANSUR_section::getPosition() const {
+		return m_position;
+	}
+
+	void ANSUR_section::setPosition(double const& value) {
+		m_position = value;
+	}
+
+	void ANSUR_section::addProxLandmarks(std::string const& name) {
+		m_prox_axis.push_back(name);
+		std::sort(m_prox_axis.begin(), m_prox_axis.end());
+		auto it = std::unique(m_prox_axis.begin(), m_prox_axis.end());
+		m_prox_axis.erase(it, m_prox_axis.end());
+	}
+
+	void ANSUR_section::removeProxLandmarks(std::string const& name) {
+		m_prox_axis.erase(std::remove(m_prox_axis.begin(), m_prox_axis.end(), name), m_prox_axis.end());
+	}
+
+	void ANSUR_section::addDistLandmarks(std::string const& name) {
+		m_dist_axis.push_back(name);
+		std::sort(m_dist_axis.begin(), m_dist_axis.end());
+		auto it = std::unique(m_dist_axis.begin(), m_dist_axis.end());
+		m_dist_axis.erase(it, m_dist_axis.end());
+	}
+
+	void ANSUR_section::removeDistLandmarks(std::string const& name) {
+		m_dist_axis.erase(std::remove(m_dist_axis.begin(), m_dist_axis.end(), name), m_dist_axis.end());
+	}
 }

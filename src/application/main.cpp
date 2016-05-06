@@ -221,9 +221,8 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
         qmlRegisterType<piper::AnsurPersonalizing::AnsurPersonalizing>("piper.AnsurPersonalizing", 1, 0, "AnsurPersonalizing");
-		qRegisterMetaType<piper::AnsurPersonalizing::ListBodySection*>("ListBodySection*");
-		qmlRegisterType<piper::AnsurPersonalizing::ListSkinRegion>("piper.ListSkinRegion", 1, 0, "ListSkinRegion");
-        qmlRegisterType<piper::AnsurPersonalizing::ListLandmarks>("piper.ListLandmarks", 1, 0, "ListLandmarks");
+		qRegisterMetaType<piper::AnsurPersonalizing::ModelTable*>("ModelTable*");
+		qmlRegisterType<piper::AnsurPersonalizing::ListModel>("piper.ListModel", 1, 0, "ListModel");
 
 		qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
         qmlRegisterType<piper::VtkDisplay>("piper.VtkDisplay",1,0,"VtkDisplay");

@@ -64,5 +64,6 @@
         <file>module/sofaPositioning/FixedBoneController.qml</file>
         <file>qml/ModelHistoryNameDialog.qml</file>
         <file>module/ansurPersonalizing/ansurPersonalizing.qml</file>
+        <file>module/ansurPersonalizing/ComboTableComponent.qml</file>
     </qresource>
 </RCC>

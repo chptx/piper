@@ -48,17 +48,17 @@ namespace piper {
 		};
 
 
-		struct BodySectionItem {
-			BodySectionItem(QString name) : m_name(name) {}
+		struct ModeItem {
+			ModeItem(QString name) : m_name(name) {}
 			QString m_name;
 		};
 
-		class ListBodySection : public QAbstractListModel
+		class ModelTable : public QAbstractListModel
 		{
 			Q_OBJECT
 		public:
-			ListBodySection(QObject *parent = 0) : QAbstractListModel(parent) {}
-			ListBodySection(std::vector<std::string>& listnames, QObject *parent = 0);
+			ModelTable(QObject *parent = 0) : QAbstractListModel(parent) {}
+			ModelTable(std::vector<std::string>& listnames, QObject *parent = 0);
 			//implement abstract method of QAbstractTableModel
 			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
 			Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
@@ -80,36 +80,25 @@ namespace piper {
 			void construct(const std::vector<std::string>& listnames);
 			void clear();
 			//private:
-			QList<BodySectionItem*> items;
+			QList<ModeItem*> items;
 		};
 
-		class ListSkinRegion : public QObject {
+
+		class ListModel : public QObject {
 			Q_OBJECT
 				Q_PROPERTY(QStringList data  READ data NOTIFY dataChanged)
 		public:
-			ListSkinRegion();
-			Q_INVOKABLE void init();
+			//ListModel();
+			Q_INVOKABLE void init(const std::vector<std::string>& values);
 			Q_INVOKABLE int getindex(QString const& value);
 			QStringList data() const { return m_data; }
+			void append(QString const& value) { m_data.append(value); }
+			void clear() { m_data.clear(); }
 		signals:
 			void dataChanged();
 		private:
 			QStringList m_data;
 		};
-
-        class ListLandmarks : public QObject {
-            Q_OBJECT
-                Q_PROPERTY(QStringList data  READ data NOTIFY dataChanged)
-        public:
-            ListLandmarks();
-            Q_INVOKABLE void init();
-            Q_INVOKABLE int getindex(QString const& value);
-            QStringList data() const { return m_data; }
-        signals:
-            void dataChanged();
-        private:
-            QStringList m_data;
-        };
         
         /** @brief AnsurPersonalizing module.
 		 *
@@ -118,12 +107,18 @@ namespace piper {
         class AnsurPersonalizing : public QObject
         {
             Q_OBJECT
-                // BODY SECTION
-				Q_PROPERTY(ListBodySection* m_listmodel READ getModel NOTIFY BodySectionChanged)
-                Q_PROPERTY(ListBodySection* m_lislandmarkprox READ lislandmarkprox NOTIFY lislandmarkproxChanged)
-                Q_PROPERTY(ListBodySection* m_lislandmarkdist READ lislandmarkdist NOTIFY lislandmarkdistChanged)
-                //Q_PROPERTY(QStringList m_listSkinRegion READ getSkinRegion NOTIFY listSkinRegionChanged)
+				//PROPERTY RELATED TO HBM in CONTEXT
+				Q_PROPERTY(QStringList hbmlandmarks READ hbmlandmarks NOTIFY hbmlandmarksChanged)
+				Q_PROPERTY(QStringList hbmskinentities READ hbmskinentities NOTIFY hbmskinentitiesChanged)
 
+
+                // BODY SECTION
+				Q_PROPERTY(ModelTable* modelBodysection READ modelBodysection NOTIFY modelBodysectionChanged)
+				Q_PROPERTY(QStringList listBodysection READ listBodysection NOTIFY listBodysectionChanged)
+				
+				
+				Q_PROPERTY(ModelTable* lislandmarkprox READ lislandmarkprox NOTIFY lislandmarkproxChanged)
+                Q_PROPERTY(ModelTable* lislandmarkdist READ lislandmarkdist NOTIFY lislandmarkdistChanged)
 				Q_PROPERTY(QString skinRegion READ skinRegion WRITE setSkinRegion NOTIFY skinRegionChanged)
                 Q_PROPERTY(double anglerotationaxe READ anglerotationaxe WRITE setAnglerotationaxe NOTIFY anglerotationaxeChanged)
                 Q_PROPERTY(double angletilt READ angletilt WRITE setAngletilt NOTIFY angletiltChanged)
@@ -131,102 +126,136 @@ namespace piper {
 				Q_PROPERTY(bool optionCenter READ optionCenter WRITE setOptionCenter NOTIFY optionCenterChanged)
                 Q_PROPERTY(bool optionMinMaxWidth READ optionMinMaxWidth WRITE setOptionMinMaxWidth NOTIFY optionMinMaxWidthChanged)
                 Q_PROPERTY(bool optionMinMaxDepth READ optionMinMaxDepth WRITE setOptionMinMaxDepth NOTIFY optionMinMaxDepthChanged)
-                Q_PROPERTY(QString optionPosition READ optionPosition WRITE setOptionPosition NOTIFY optionPositionChanged)
+				Q_PROPERTY(QString optionAngularPosition READ optionAngularPosition WRITE setOptionAngularPosition NOTIFY optionAngularPositionChanged)
+				Q_PROPERTY(double position READ position WRITE setPosition NOTIFY positionChanged)
 
                 // BODY DIMENSION
-                Q_PROPERTY(ListBodySection* m_dimensions READ dimensions NOTIFY dimensionsChanged)
+				Q_PROPERTY(ModelTable* modelBodydim READ modelBodydim NOTIFY modelBodydimChanged)
+				Q_PROPERTY(ModelTable* modelBodysectiondim READ modelBodysectiondim NOTIFY modelBodysectiondimChanged)
 
         public:
             AnsurPersonalizing();
             ~AnsurPersonalizing();
 
-			Q_INVOKABLE ListBodySection* getModel();
-            Q_INVOKABLE ListBodySection* lislandmarkprox();
-            Q_INVOKABLE ListBodySection* lislandmarkdist();
-            Q_INVOKABLE ListBodySection* dimensions();
+			// get PROPERTY RELATED TO HBM in CONTEXT
+			Q_INVOKABLE QStringList hbmlandmarks() const;
+			Q_INVOKABLE QStringList hbmskinentities() const;
 
+			Q_INVOKABLE ModelTable* modelBodysection() const;
+			Q_INVOKABLE QStringList listBodysection() const;
 
-            //Q_INVOKABLE QStringList getSkinRegion();
-
-            Q_INVOKABLE void importAnsurSection(QUrl filename);
-            Q_INVOKABLE void setCurrent(QString sectionname);
-            Q_INVOKABLE void setCurrentDimension(QString dimname);
+			Q_INVOKABLE void importAnsurSection(QUrl filename);
+			Q_INVOKABLE void setCurrentBodysection(QString sectionname);
 			Q_INVOKABLE void setOptionCenter(const QVariant &value);
-            Q_INVOKABLE void setOptionMinMaxWidth(const QVariant &value);
-            Q_INVOKABLE void setOptionMinMaxDepth(const QVariant &value);
-            Q_INVOKABLE void setOptionPosition(const QString &value);
+			Q_INVOKABLE void setOptionMinMaxWidth(const QVariant &value);
+			Q_INVOKABLE void setOptionMinMaxDepth(const QVariant &value);
 			Q_INVOKABLE void setSkinRegion(const QString &value);
-            Q_INVOKABLE void setAnglerotationaxe(const double &value);
-            Q_INVOKABLE void setAngletilt(const double &value);
-            //Q_INVOKABLE void setLandmarkProx(const double &value) {};
-            //Q_INVOKABLE void setLislandmarkdist(const double &value) {};
+			Q_INVOKABLE void setAnglerotationaxe(const double &value);
+			Q_INVOKABLE void setAngletilt(const double &value);
+			Q_INVOKABLE void setPosition(const double &value);
+			Q_INVOKABLE void setOptionAngularPosition(const QString &value);
+			Q_INVOKABLE ModelTable* lislandmarkprox();
+            Q_INVOKABLE ModelTable* lislandmarkdist();
 
-            Q_INVOKABLE void updateProxLandmarks(QString const& name);
-            Q_INVOKABLE void updateDistLandmarks(QString const& name);
+			Q_INVOKABLE void updateProxLandmarks(QString const& name);
+			Q_INVOKABLE void updateDistLandmarks(QString const& name);
 
+			Q_INVOKABLE ModelTable* modelBodydim() const;
+			Q_INVOKABLE ModelTable* modelBodysectiondim() const;
+			Q_INVOKABLE void setCurrentBodydim(QString const& dimname);
+			Q_INVOKABLE void setCurrentBodysectiondim(QString const& dimname);
+			Q_INVOKABLE void addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
+			Q_INVOKABLE void removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
+			Q_INVOKABLE void addProxLandBodySection(QString const& nameBodysection, QString const& nameLand);
+			Q_INVOKABLE void removeProxLandBodySection(QString const& nameBodysection, QString const& nameLand);
+			Q_INVOKABLE void addDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
+			Q_INVOKABLE void removeDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
 
             void setOperationSignals(bool model, bool bodysection);
 
 
         public slots:
-			Q_INVOKABLE void init();
+			void updateBodysectionDisplay();
+			void updateBodysectioncontrolPoints();
+			void updateCurrentBodysection(); //update the display for the current body section
+			void updateCurrentBodysectionDisplay();
+			void updateCurrentBodydimDisplay();
+
 
 			bool optionCenter() const;
             bool optionMinMaxWidth() const;
             bool optionMinMaxDepth() const;
-            QString optionPosition() const;
+            QString optionAngularPosition() const;
+			double position() const;
 			QString skinRegion() const;
             double anglerotationaxe() const;
             double angletilt() const;
-            void updateBodySectioncontrolPoints();
-			void updateDisplayCurrent();
 
-        signals:
-            void modelChanged();
-			void BodySectionChanged();
+		signals:
+			// signal PROPERTY RELATED TO HBM in CONTEXT
+			void hbmlandmarksChanged();
+			void hbmskinentitiesChanged();
+			//
+			void modelChanged();
+			void personalizerChanged();
+			//void bodysectionChanged();
+			void listBodysectionChanged();
+			void modelBodysectionChanged();
+			void currentBodysectionChanged();
+
+
+			void modelBodydimChanged();
+			void currentBodydimChanged();
+			void modelBodysectiondimChanged();
+
 			void optionCenterChanged();
             void optionMinMaxWidthChanged();
             void optionMinMaxDepthChanged();
-            void optionPositionChanged();
+            void positionChanged();
             void skinRegionChanged();
             void anglerotationaxeChanged();
             void angletiltChanged();
             void lislandmarkproxChanged();
             void lislandmarkdistChanged();
-            void dimensionsChanged();
+			void optionAngularPositionChanged();
 
-            //void listSkinRegionChanged();
 
-			//void controlPointsChanged();
-            void currentSectionChanged();
-            void currentDimensionChanged();
 
 		private:
-			ListBodySection* m_listmodel;
-            ListBodySection* m_lislandmarkprox;
-            ListBodySection* m_lislandmarkdist;
-            ListBodySection* m_dimensions;
 
-            //QStringList m_listSkinRegion;
-            ANSURpersonalizer myANSURpersonalizer;
+			ANSURpersonalizer myANSURpersonalizer;
 			AnsurDisplay display; // a display for visualizing
 
-            // current body sections
-			std::string m_current;
-            // current body dim
-            std::string m_currentDim;
+			//member model PROPERTY RELATED TO HBM in CONTEXT
+			ListModel* m_hbmlandmarks;
+			ListModel* m_hbmskinentities;
 
+			ModelTable* m_modelBodysection;
+			ListModel* m_listBodysection;			
+			ModelTable* m_lislandmarkprox;
+            ModelTable* m_lislandmarkdist;
+            // current body sections
+			std::string m_currentBodysection;
 			bool m_setcurrent;
 
+			ModelTable* m_modelBodydim;
+			ModelTable* m_modelBodysectiondim;
+
+
+
+
+            // current body dim
+            std::string m_currentBodydim;
+
+
+			void init();
+			void initpersonalizer();
+			void initDisplay();			
+			void updateListBodysection();
+
+
 			void importAnsurSectionfile(std::string const& filename);
-			void update(); // update the body section from ansurpersonalizer
-            void updateDimensions(); // update the body dimenions from ansurpersonalizer
 
-			void update(std::string const& sectionname); //update the display for the current body section
-
-
-			void displayBodySections();
-			//void displayBodySectionsControlPoints();
             static QString angularPositiontoQstring(std::vector<double> const& values);
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);
         };
@@ -237,4 +266,4 @@ namespace piper {
 
 } // namespace piper
 
-Q_DECLARE_METATYPE(piper::AnsurPersonalizing::ListBodySection*)
+Q_DECLARE_METATYPE(piper::AnsurPersonalizing::ModelTable*)

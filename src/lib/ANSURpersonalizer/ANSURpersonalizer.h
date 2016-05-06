@@ -36,7 +36,7 @@ public:
 
     void computeDimensions();
     ANSUR_dimension& getBodyDimension(std::string const& dimname);
-    ANSUR_dimension const& getDimension(std::string const& dimname) const;
+	ANSUR_dimension const& getBodyDimension(std::string const& dimname) const;
 
 	//std::vector<hbm::Coord> const& getANSURDimensionValue(std::string const& namedimension) const;
 
