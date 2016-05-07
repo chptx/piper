@@ -12,15 +12,26 @@ ColumnLayout {
     property variant internalComboList
     property variant internalTableModel
     property int implicitTableHeight
+    property string title
 
     signal addInTable(string  comboItem)
     signal setCurrentItem(string tableItem)
     signal removeCurrentItem(string tableItem)
+    Label {
+        id: bodysegment1Text
+        anchors.left: parent.left
+        anchors.right: parent.right
+        width:parent.width
+        text: title
+        horizontalAlignment: TextInput.AlignHCenter
+    }
+
     ComboBox {
         id: myCombo
         Layout.fillWidth: true
         anchors.right: parent.right
         anchors.left: parent.left
+        width:parent.width
         model: parent.internalComboList
         onCurrentIndexChanged: {
             if (currentIndex >0) {
@@ -35,6 +46,7 @@ ColumnLayout {
         Layout.fillWidth: true
         anchors.right: parent.right
         anchors.left: parent.left
+        width:parent.width
         model: parent.internalTableModel
         headerVisible: false
         selectionMode: SelectionMode.SingleSelection

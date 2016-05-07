@@ -43,8 +43,8 @@ Item {
         }
         // delesctall
         bodysectionTableView.selection.clear()
-//        bodysegment1TableView.selection.clear()
-//        bodysegment2TableView.selection.clear()
+        //        bodysegment1TableView.selection.clear()
+        //        bodysegment2TableView.selection.clear()
         bodydimTableView.selection.clear()
         // set current empty name to reinit display
         console.log("reinit display")
@@ -91,46 +91,41 @@ Item {
         }
 
 
-
         ColumnLayout {
-            id: bodysectionColumnLayout
-            Layout.minimumWidth: 300
-            Layout.fillWidth: true
-            //Layout.fillHeight: true
+            id: rect
+            Layout.minimumWidth: 150
+            //            anchor.top: parent.top
+            //            anchors.bottom: parent.bottom
 
+            //===== STEP 0 ======
             ColumnLayout {
                 id: bodysection
-                Layout.fillWidth: true
-                anchors.right: parent.right
                 anchors.left: parent.left
+                anchors.right: parent.right
                 GroupBox{
                     id: bodySectionGroup
                     title: "Body Section"
-                    Layout.fillWidth: true
-                    width:parent.width
-                    anchors.right: parent.right
                     anchors.left: parent.left
+                    anchors.right: parent.right
                     ColumnLayout {
-                        width:parent.width
+                        anchors.left: parent.left
+                        anchors.right: parent.right
                         Button {
                             id: loadButton
-                            Layout.fillWidth: true
-                            anchors.right: parent.right
                             anchors.left: parent.left
+                            anchors.right: parent.right
                             action: importAnsurSection
                         }
                         Button {
                             id: newBodysectionButton
-                            Layout.fillWidth: true
-                            anchors.right: parent.right
                             anchors.left: parent.left
+                            anchors.right: parent.right
                             action: newSection
                         }
                         TableView {
                             id: bodysectionTableView
-                            Layout.fillWidth: true
-                            anchors.right: parent.right
                             anchors.left: parent.left
+                            anchors.right: parent.right
                             model: myAnsurPersonalizing.modelBodysection
                             headerVisible: false
                             selectionMode: SelectionMode.SingleSelection
@@ -150,16 +145,15 @@ Item {
                     property double value_tilt: 0;
                     property double value_position: 0;
                     title: "Current Body Section"
-                    Layout.fillWidth: true
-                    anchors.right: parent.right
                     anchors.left: parent.left
+                    anchors.right: parent.right
                     ColumnLayout {
-                        width:parent.width
+                        anchors.left: parent.left
+                        anchors.right: parent.right
                         ComboBox {
                             id: skinregionCombo
-                            Layout.fillWidth: true
-                            anchors.right: parent.right
                             anchors.left: parent.left
+                            anchors.right: parent.right
                             model: myAnsurPersonalizing.hbmskinentities
                             Connections {
                                 target: myAnsurPersonalizing
@@ -167,17 +161,11 @@ Item {
                             }
                             onCurrentIndexChanged: myAnsurPersonalizing.setSkinRegion(skinregionCombo.currentText)
                         }
-                        Label {
-                            id: bodysegment1Text
-                            Layout.fillWidth: true
-                            anchors.right: parent.right
-                            anchors.left: parent.left
-                            text: "Body Segment Axis 1:"
-                            horizontalAlignment: TextInput.AlignHCenter
-                        }
                         ComboTableComponent {
                             id: bodysegment1
-                            width: parent.width
+                            title: "Body Segment Axis 1:"
+                            anchors.left: parent.left
+                            anchors.right: parent.right
                             implicitTableHeight: 60
                             internalComboList: myAnsurPersonalizing.hbmlandmarks
                             internalTableModel: myAnsurPersonalizing.lislandmarkprox
@@ -185,44 +173,11 @@ Item {
                             onSetCurrentItem: myAnsurPersonalizing.updateProxLandmarks( tableItem)
                             onRemoveCurrentItem: myAnsurPersonalizing.removeProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
                         }
-                        //                        ComboBox {
-                        //                            id: bodysegment1Combo
-                        //                            Layout.fillWidth: true
-                        //                            anchors.right: parent.right
-                        //                            anchors.left: parent.left
-                        //                            model: myAnsurPersonalizing.hbmlandmarks
-                        //                            //onCurrentIndexChanged: myAnsurPersonalizing.updateDistLandmarks(skinregionCombo.currentText)
-                        //                        }
-                        //                        TableView {
-                        //                            id: bodysegment1TableView
-                        //                            Layout.fillWidth: true
-                        //                            anchors.right: parent.right
-                        //                            anchors.left: parent.left
-                        //                            model: myAnsurPersonalizing.lislandmarkprox
-                        //                            headerVisible: false
-                        //                            selectionMode: SelectionMode.SingleSelection
-                        //                            implicitHeight: 60
-                        //                            TableViewColumn {
-                        //                                role: "NameRole"
-                        //                                title: "Name"
-                        //                                resizable: false
-                        //                            }
-                        //                            onCurrentRowChanged: myAnsurPersonalizing.updateProxLandmarks(model.get(currentRow))
-                        //                        }
-
-
-
-                        Label {
-                            id: bodysegment2Text
-                            Layout.fillWidth: true
-                            anchors.right: parent.right
-                            anchors.left: parent.left
-                            text: "Body Segment Axis 2:"
-                            horizontalAlignment: TextInput.AlignHCenter
-                        }
                         ComboTableComponent {
                             id: bodysegment2
-                            width: parent.width
+                            title: "Body Segment Axis 2:"
+                            anchors.left: parent.left
+                            anchors.right: parent.right
                             implicitTableHeight: 60
                             internalComboList: myAnsurPersonalizing.hbmlandmarks
                             internalTableModel: myAnsurPersonalizing.lislandmarkdist
@@ -230,198 +185,75 @@ Item {
                             onSetCurrentItem: myAnsurPersonalizing.updateDistLandmarks( tableItem)
                             onRemoveCurrentItem: myAnsurPersonalizing.removeDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
                         }
-                        //                        ComboBox {
-                        //                            id: bodysegment2Combo
-                        //                            Layout.fillWidth: true
-                        //                            anchors.right: parent.right
-                        //                            anchors.left: parent.left
-                        //                            model: myAnsurPersonalizing.hbmlandmarks
-                        //                            //onCurrentIndexChanged: myAnsurPersonalizing.addProxLandmarks(skinregionCombo.currentText)
-                        //                        }
-                        //                        TableView {
-                        //                            id: bodysegment2TableView
-                        //                            Layout.fillWidth: true
-                        //                            anchors.right: parent.right
-                        //                            anchors.left: parent.left
-                        //                            model: myAnsurPersonalizing.lislandmarkdist
-                        //                            headerVisible: false
-                        //                            selectionMode: SelectionMode.SingleSelection
-                        //                            implicitHeight: 60
-                        //                            TableViewColumn {
-                        //                                role: "NameRole"
-                        //                                title: "Name"
-                        //                                resizable: false
-                        //                            }
-                        //                            onCurrentRowChanged: myAnsurPersonalizing.updateDistLandmarks(model.get(currentRow))
-                        //                        }
-
-
-
-                        Label {
-                            id: positionTitle
-                            anchors.right: parent.right
+                        SpinSliderComponent {
+                            id: position
+                            title: "position"
                             anchors.left: parent.left
-                            Layout.fillWidth: true
-                            text: "position"
-                            horizontalAlignment: TextInput.AlignHCenter
-                        }
-                        RowLayout {
-                            width:parent.width
-                            Layout.fillWidth: true
                             anchors.right: parent.right
-                            anchors.left: parent.left
-                            SpinBox  {
-                                id: positionSpin
-                                anchors.left: parent.left
-                                Layout.fillWidth: true
-                                stepSize: 0.1
-                                maximumValue: 1
-                                minimumValue: 0
-                                decimals: 1
-                                value: currentSectionGroup.value_position
-                                onValueChanged: {
-                                    console
-                                    currentSectionGroup.value_position = value;
-                                    myAnsurPersonalizing.setPosition(value)
-                                }
-                                Connections {
-                                    target: myAnsurPersonalizing
-                                    onAnglerotationaxeChanged: currentSectionGroup.value_position = myAnsurPersonalizing.position
-                                }
-                            }
-                            Slider {
-                                id: positionSlider
-                                anchors.right: parent.right
-                                Layout.fillWidth: true
-                                stepSize: 0.1
-                                maximumValue: 1
-                                minimumValue: 0
-                                updateValueWhileDragging: false
-                                value: currentSectionGroup.value_position
-                                onValueChanged: currentSectionGroup.value_position = value;
+                            incValue: 0.1
+                            maxValue: 1
+                            minValue: 0
+                            decimals: 1
+                            valueComponent: currentSectionGroup.value_position
+                            onSetValueComponent: myAnsurPersonalizing.setPosition( newValue)
+                            Connections {
+                                target: myAnsurPersonalizing
+                                onAnglerotationaxeChanged: valueComponent = myAnsurPersonalizing.position
                             }
                         }
-                        Label {
-                            id: rotationTitle
-                            anchors.right: parent.right
+                        SpinSliderComponent {
+                            id: rotation
+                            title: "Rotation / normal section (°)"
                             anchors.left: parent.left
-                            Layout.fillWidth: true
-                            text: "Rotation / normal section (°)"
-                            horizontalAlignment: TextInput.AlignHCenter
-                        }
-                        RowLayout {
-                            width:parent.width
-                            Layout.fillWidth: true
                             anchors.right: parent.right
+                            incValue: 10
+                            maxValue: 180
+                            minValue: -180
+                            decimals: 1
+                            valueComponent: currentSectionGroup.value_axialrot
+                            onSetValueComponent: myAnsurPersonalizing.setAnglerotationaxe( newValue)
+                            Connections {
+                                target: myAnsurPersonalizing
+                                onAnglerotationaxeChanged: valueComponent = myAnsurPersonalizing.anglerotationaxe
+                            }
+                        }
+                        SpinSliderComponent {
+                            id: tilt
+                            title: "Tilt section (°)"
                             anchors.left: parent.left
-                            SpinBox  {
-                                id: rotationnormaleTSpin
-                                anchors.left: parent.left
-                                Layout.fillWidth: true
-                                stepSize: 10
-                                maximumValue: 180
-                                minimumValue: -180
-                                decimals: 1
-                                value: currentSectionGroup.value_axialrot
-                                onValueChanged: {
-                                    console
-                                    currentSectionGroup.value_axialrot = value;
-                                    myAnsurPersonalizing.setAnglerotationaxe(value)
-                                }
-                                Connections {
-                                    target: myAnsurPersonalizing
-                                    onAnglerotationaxeChanged: currentSectionGroup.value_axialrot = myAnsurPersonalizing.anglerotationaxe
-                                }
-                            }
-                            Slider {
-                                id: rotationnormaleSlider
-                                anchors.right: parent.right
-                                Layout.fillWidth: true
-                                stepSize: 10
-                                maximumValue: 180
-                                minimumValue: -180
-                                updateValueWhileDragging: false
-                                value: currentSectionGroup.value_axialrot
-                                onValueChanged: currentSectionGroup.value_axialrot = value;
-                            }
-                            //                        TextInput {
-                            //                            validator: DoubleValidator {
-                            //                                bottom: -180
-                            //                                top: 180
-                            //                            }
-                            //                            text: currentSectionGroup.value_axialrot
-                            //                            onTextChanged: currentSectionGroup.value_axialrot = Number(text)
-                            //                        }
-                        }
-                        Label {
-                            id: tiltTitle
-                            Layout.fillWidth: true
-                            text: "tilt section (°)"
-                            horizontalAlignment: TextInput.AlignHCenter
-                        }
-                        RowLayout {
-                            width:parent.width
-                            Layout.fillWidth: true
                             anchors.right: parent.right
-                            anchors.left: parent.left
-                            SpinBox  {
-                                id: tiltSpin
-                                anchors.left: parent.left
-                                Layout.fillWidth: true
-                                stepSize: 10
-                                maximumValue: 90
-                                minimumValue: -90
-                                decimals: 1
-                                value: currentSectionGroup.value_tilt
-                                onValueChanged: {
-                                    currentSectionGroup.value_tilt = value;
-                                    myAnsurPersonalizing.setAngletilt(value)
-                                }
-                                Connections {
-                                    target: myAnsurPersonalizing
-                                    onAngletiltChanged: currentSectionGroup.value_tilt = myAnsurPersonalizing.angletilt
-                                }
+                            incValue: 10
+                            maxValue: 90
+                            minValue: -90
+                            decimals: 1
+                            valueComponent: currentSectionGroup.value_tilt
+                            onSetValueComponent: myAnsurPersonalizing.setAngletilt( newValue)
+                            Connections {
+                                target: myAnsurPersonalizing
+                                onAnglerotationaxeChanged: valueComponent = myAnsurPersonalizing.myAnsurPersonalizing
                             }
-                            Slider {
-                                id: tiltSlider
-                                anchors.right: parent.right
-                                Layout.fillWidth: true
-                                stepSize: 10
-                                maximumValue: 90
-                                minimumValue: -90
-                                updateValueWhileDragging: false
-                                value: currentSectionGroup.value_tilt
-                                onValueChanged: currentSectionGroup.value_tilt = value;
-                            }
-                            //                        TextInput {
-                            //                            validator: DoubleValidator {
-                            //                                bottom: -90
-                            //                                top: 90
-                            //                            }
-                            //                            text: currentSectionGroup.value_tilt
-                            //                            onTextChanged: currentSectionGroup.value_tilt = Number(text)
-                            //                        }
                         }
                     }
                 }
                 GroupBox {
                     id: controlPointGroup
                     title: "Control Points"
-                    Layout.fillWidth: true
-                    anchors.right: parent.right
                     anchors.left: parent.left
+                    anchors.right: parent.right
                     ColumnLayout {
-                        width:parent.width
+                        anchors.left: parent.left
+                        anchors.right: parent.right
                         Label {
                             id: angularpositionTitle
-                            Layout.fillWidth: true
-                            anchors.top: parent.top
+                            anchors.left: parent.left
+                            anchors.right: parent.right
                             text: "angular Positions (°)"
                             horizontalAlignment: TextInput.AlignHCenter
                         }
                         TextField {
                             id: angularpositionText
-                            Layout.fillWidth: true
+                            anchors.left: parent.left
+                            anchors.right: parent.right
                             placeholderText:qsTr("values separated by ;")
                             onEditingFinished: {
                                 myAnsurPersonalizing.optionAngularPosition = text
@@ -433,12 +265,16 @@ Item {
                             }
                         }
                         RowLayout {
-                            width:parent.width
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            Layout.fillWidth: true
                             CheckBox {
                                 id: optionCenterCheck
                                 text: qsTr("at Center")
                                 onClicked: myAnsurPersonalizing.optionCenter=checked
                                 Component.onCompleted: checked = myAnsurPersonalizing.optionCenter
+                                width: parent.width/3
+                                Layout.fillWidth: true
                                 Connections {
                                     target: myAnsurPersonalizing
                                     onOptionCenterChanged: optionCenterCheck.checked = myAnsurPersonalizing.optionCenter
@@ -449,6 +285,8 @@ Item {
                                 text: qsTr("Min. Max Width")
                                 onClicked: myAnsurPersonalizing.optionMinMaxWidth=checked
                                 Component.onCompleted: checked = myAnsurPersonalizing.optionMinMaxWidth
+                                width: parent.width/3
+                                Layout.fillWidth: true
                                 Connections {
                                     target: myAnsurPersonalizing
                                     onOptionMinMaxWidthChanged: optionMinMaxWidthCheck.checked = myAnsurPersonalizing.optionMinMaxWidth
@@ -459,44 +297,43 @@ Item {
                                 text: qsTr("Min. Max Depth")
                                 onClicked: myAnsurPersonalizing.optionMinMaxDepth=checked
                                 Component.onCompleted: checked = myAnsurPersonalizing.optionMinMaxDepth
+                                width: parent.width/3
+                                Layout.fillWidth: true
                                 Connections {
                                     target: myAnsurPersonalizing
                                     onOptionMinMaxDepthChanged: optionMinMaxDepthCheck.checked = myAnsurPersonalizing.optionMinMaxDepth
                                 }
                             }
                         }
-
                     }
-                    //                    }
                 }
-
             }
 
+
+            //===== STEP 1 ======
             ColumnLayout {
                 id: bodysectiondim
-                Layout.fillWidth: true
-                anchors.right: parent.right
-                anchors.left: parent.left
                 visible: false
+                anchors.left: parent.left
+                anchors.right: parent.right
                 GroupBox {
                     id: bodydimGroup
                     anchors.right: parent.right
                     anchors.left: parent.left
                     title: "Body Dimensions"
                     ColumnLayout {
-                        width:parent.width
+                        anchors.left: parent.left
+                        anchors.right: parent.right
                         Button {
                             id: newBodyDimButton
-                            Layout.fillWidth: true
-                            anchors.right: parent.right
                             anchors.left: parent.left
+                            anchors.right: parent.right
                             action: newDim
                         }
                         TableView {
                             id: bodydimTableView
-                            Layout.fillWidth: true
-                            anchors.right: parent.right
                             anchors.left: parent.left
+                            anchors.right: parent.right
                             model: myAnsurPersonalizing.modelBodydim
                             headerVisible: false
                             selectionMode: SelectionMode.SingleSelection
@@ -511,12 +348,16 @@ Item {
                 }
                 GroupBox {
                     id:bodydimsectionass
-                    Layout.fillWidth: true
-                    anchors.right: parent.right
                     anchors.left: parent.left
-                    title: "Associated Body Sections:"
+                    anchors.right: parent.right
+                    Layout.fillWidth: true
+                    width: parent.width
+                    title: "Current Body dimension:"
                     ComboTableComponent {
                         id: bodydimsection
+                        title: "Associated Body Sections:"
+                        anchors.left: parent.left
+                        anchors.right: parent.right
                         width: parent.width
                         implicitTableHeight: 80
                         internalComboList: myAnsurPersonalizing.listBodysection
@@ -525,90 +366,29 @@ Item {
                         onSetCurrentItem: myAnsurPersonalizing.setCurrentBodysectiondim( tableItem)
                         onRemoveCurrentItem: myAnsurPersonalizing.removeBodySectiondim(bodydimTableView.model.get(bodydimTableView.currentRow), tableItem)
                     }
-                    //                    ColumnLayout {
-                    //                        width:parent.width
-                    //                        ComboBox {
-                    //                            id: bodydimsectionCombo
-                    //                            Layout.fillWidth: true
-                    //                            anchors.right: parent.right
-                    //                            anchors.left: parent.left
-                    //                            model: myAnsurPersonalizing.listBodysection
-                    //                            onCurrentIndexChanged: {
-                    //                                if (currentIndex >0) {
-                    //                                    myAnsurPersonalizing.addBodySectiondim(bodydimTableView.model.get(bodydimTableView.currentRow), bodydimsectionCombo.currentText)
-                    //                                }
-                    //                                currentIndex=0
-                    //                            }
-                    //                        }
-
-                    //                        TableView {
-                    //                            id: bodysectiondimTableView
-                    //                            Layout.fillWidth: true
-                    //                            anchors.right: parent.right
-                    //                            anchors.left: parent.left
-                    //                            model: myAnsurPersonalizing.modelBodysectiondim
-                    //                            headerVisible: false
-                    //                            selectionMode: SelectionMode.SingleSelection
-                    //                            TableViewColumn {
-                    //                                role: "NameRole"
-                    //                                title: "Name"
-                    //                                resizable: false
-                    //                            }
-                    //                            onCurrentRowChanged: myAnsurPersonalizing.setCurrentBodysectiondim( model.get(currentRow))
-                    //                            Menu { id: contextMenu
-                    //                                MenuItem {
-                    //                                    text: qsTr('Delete')
-                    //                                    action: deleteBodysectiondimAction
-                    //                                }
-                    //                            }
-                    //                            rowDelegate: Item {
-                    //                                Rectangle {
-                    //                                    anchors {
-                    //                                        left: parent.left
-                    //                                        right: parent.right
-                    //                                        verticalCenter: parent.verticalCenter
-                    //                                    }//anchors
-                    //                                    height: parent.height
-                    //                                    color: styleData.selected ? 'lightblue' : 'white'
-                    //                                    MouseArea {
-                    //                                        anchors.fill: parent
-                    //                                        acceptedButtons: Qt.RightButton
-                    //                                        propagateComposedEvents: true
-                    //                                        onReleased: {
-                    //                                            bodysectiondimTableView.currentRow = styleData.row
-                    //                                            if (mouse.button === Qt.RightButton) {
-                    //                                                contextMenu.popup()
-                    //                                            }//if
-                    //                                            mouse.accepted = false
-                    //                                        }//onReleased
-                    //                                    }//MouseArea
-                    //                                }//Rectangle
-                    //                            }//rowDelegate
-                    //                        }
-                    //                    }
                 }
             }
 
-
+            //===== STEP 2 ======
             ColumnLayout {
                 id: bodydeform
-                Layout.fillWidth: true
-                anchors.right: parent.right
-                anchors.left: parent.left
                 visible: false
+                anchors.left: parent.left
+                anchors.right: parent.right
                 GroupBox {
                     id: bodydeformGroup
-                    anchors.right: parent.right
                     anchors.left: parent.left
+                    anchors.right: parent.right
                     title: "Body Dimenions"
                     ColumnLayout {
-                        width:parent.width
+                        anchors.left: parent.left
+                        anchors.right: parent.right
                         Button {
                             id: loadtargetButton
-                            Layout.fillWidth: true
-                            anchors.right: parent.right
                             anchors.left: parent.left
+                            anchors.right: parent.right
                             //action: newDim
+
                         }
                     }
                 }
@@ -619,16 +399,19 @@ Item {
             GroupBox {
                 id: stepGroup
                 title: "STEP"
-                Layout.fillWidth: true
-                anchors.right: parent.right
                 anchors.left: parent.left
+                anchors.right: parent.right
+                Layout.fillWidth: true
                 RowLayout {
-                    width:parent.width
+                    anchors.left: parent.left
+                    anchors.right: parent.right
                     Button {
                         id: previousButton
                         text: "Previous"
                         iconSource: "qrc:///icon/arrow-left.png"
                         enabled: false
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: true
                         onClicked: {
                             ansurItem.curStep = ansurItem.curStep-1
                             updateStepButton(ansurItem.curStep)
@@ -638,6 +421,8 @@ Item {
                         id: nextButton
                         text: "Next"
                         iconSource: "qrc:///icon/arrow-right.png"
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: true
                         onClicked: {
                             ansurItem.curStep = ansurItem.curStep+1
                             updateStepButton(ansurItem.curStep)
