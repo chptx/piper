@@ -147,6 +147,7 @@ Item {
                     title: "Current Body Section"
                     anchors.left: parent.left
                     anchors.right: parent.right
+
                     ColumnLayout {
                         anchors.left: parent.left
                         anchors.right: parent.right
@@ -186,7 +187,7 @@ Item {
                             onRemoveCurrentItem: myAnsurPersonalizing.removeDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
                         }
                         SpinSliderComponent {
-                            id: position
+                            id: positionComp
                             title: "position"
                             anchors.left: parent.left
                             anchors.right: parent.right
@@ -195,15 +196,18 @@ Item {
                             minValue: 0
                             decimals: 1
                             valueComponent: currentSectionGroup.value_position
-                            onSetValueComponent: myAnsurPersonalizing.setPosition( newValue)
+                            onValueComponentChanged: {
+                                currentSectionGroup.value_position = valueComponent
+                                myAnsurPersonalizing.setPosition( valueComponent)
+                            }
                             Connections {
                                 target: myAnsurPersonalizing
-                                onAnglerotationaxeChanged: valueComponent = myAnsurPersonalizing.position
+                                onPositionChanged: currentSectionGroup.value_position = myAnsurPersonalizing.position
                             }
                         }
                         SpinSliderComponent {
-                            id: rotation
-                            title: "Rotation / normal section (°)"
+                            id: rotationComp
+                            title: "Rotation / normal section (-180° <-> 180°)"
                             anchors.left: parent.left
                             anchors.right: parent.right
                             incValue: 10
@@ -211,15 +215,18 @@ Item {
                             minValue: -180
                             decimals: 1
                             valueComponent: currentSectionGroup.value_axialrot
-                            onSetValueComponent: myAnsurPersonalizing.setAnglerotationaxe( newValue)
+                            onValueComponentChanged: {
+                                currentSectionGroup.value_axialrot = valueComponent
+                                myAnsurPersonalizing.setAnglerotationaxe( valueComponent)
+                            }
                             Connections {
                                 target: myAnsurPersonalizing
-                                onAnglerotationaxeChanged: valueComponent = myAnsurPersonalizing.anglerotationaxe
+                                onAnglerotationaxeChanged: currentSectionGroup.value_axialrot = myAnsurPersonalizing.anglerotationaxe
                             }
                         }
                         SpinSliderComponent {
-                            id: tilt
-                            title: "Tilt section (°)"
+                            id: tiltComp
+                            title: "Tilt section (-90° <-> 90°)"
                             anchors.left: parent.left
                             anchors.right: parent.right
                             incValue: 10
@@ -227,10 +234,13 @@ Item {
                             minValue: -90
                             decimals: 1
                             valueComponent: currentSectionGroup.value_tilt
-                            onSetValueComponent: myAnsurPersonalizing.setAngletilt( newValue)
+                            onValueComponentChanged: {
+                                currentSectionGroup.value_tilt = valueComponent
+                                myAnsurPersonalizing.setAngletilt( valueComponent)
+                            }
                             Connections {
                                 target: myAnsurPersonalizing
-                                onAnglerotationaxeChanged: valueComponent = myAnsurPersonalizing.myAnsurPersonalizing
+                                onAngletiltChanged: currentSectionGroup.value_tilt = myAnsurPersonalizing.angletilt
                             }
                         }
                     }
@@ -261,7 +271,7 @@ Item {
                             Component.onCompleted: text = myAnsurPersonalizing.optionAngularPosition
                             Connections {
                                 target: myAnsurPersonalizing
-                                onOptionAngularPositionChanged: positionText.text = myAnsurPersonalizing.optionAngularPosition
+                                onOptionAngularPositionChanged: angularpositionText.text = myAnsurPersonalizing.optionAngularPosition
                             }
                         }
                         RowLayout {

@@ -567,7 +567,9 @@ namespace piper {
 		}
 
 		void AnsurPersonalizing::setOptionCenter(const QVariant &value) {
-            if (m_currentBodysection.size() > 0) {
+			if (value == optionCenter())
+				return;
+			if (m_currentBodysection.size() > 0) {
                 //std::cout << "new option center : " << value.toBool() << std::endl;
 				myANSURpersonalizer.getBodySection(m_currentBodysection).setControlPointatCenter(value.toBool());
                 //std::cout << "check option center : " << m_currentBodysection << " " << myANSURpersonalizer.getBodysection(m_currentBodysection).hasControlPointatCenter() << std::endl;
@@ -582,8 +584,10 @@ namespace piper {
             else return false;
         }
 
-        void AnsurPersonalizing::setOptionMinMaxWidth(const QVariant &value) {
-            if (m_currentBodysection.size() > 0) {
+		void AnsurPersonalizing::setOptionMinMaxWidth(const QVariant &value) {
+			if (value == optionMinMaxDepth())
+				return;
+			if (m_currentBodysection.size() > 0) {
 				myANSURpersonalizer.getBodySection(m_currentBodysection).setControlPointatMinMaxWidth(value.toBool());
                 updateBodysectioncontrolPoints();
             }
@@ -597,14 +601,16 @@ namespace piper {
         }
 
         void AnsurPersonalizing::setOptionMinMaxDepth(const QVariant &value) {
-            if (m_currentBodysection.size() > 0) {
+			if (value == optionMinMaxDepth())
+				return;
+			if (m_currentBodysection.size() > 0) {
 				myANSURpersonalizer.getBodySection(m_currentBodysection).setControlPointatMinMaxDepth(value.toBool());
                 updateBodysectioncontrolPoints();
             }
         }
 
         QString AnsurPersonalizing::optionAngularPosition() const  {
-            if (m_currentBodysection.size() > 0) {
+			if (m_currentBodysection.size() > 0) {
 				QString strvalues = angularPositiontoQstring(myANSURpersonalizer.getBodySection(m_currentBodysection).getcontrolPointsPosition());
                 return strvalues;
             }
@@ -614,7 +620,9 @@ namespace piper {
 
 		
 		void AnsurPersonalizing::setOptionAngularPosition(const QString &value) {
-            if (m_currentBodysection.size() > 0) {
+			if (value == optionAngularPosition())
+				return;
+			if (m_currentBodysection.size() > 0) {
                 std::vector<double> newpos = angularPositiontoQstring(value);
 				myANSURpersonalizer.getBodySection(m_currentBodysection).setcontrolPointsPosition(newpos);
                 updateBodysectioncontrolPoints();
@@ -630,10 +638,14 @@ namespace piper {
 		}
 		
 		void AnsurPersonalizing::setPosition(const double &value) {
+			if (value == position())
+				return;
+			//std::cout << "set position :" << m_currentBodysection << " - " << value << std::endl;
 			if (m_currentBodysection.size() > 0) {
 				myANSURpersonalizer.getBodySection(m_currentBodysection).setPosition(value);
 				updateCurrentBodysection();
 			}
+
 		}
 
 		QString AnsurPersonalizing::skinRegion() const  {
@@ -645,7 +657,9 @@ namespace piper {
         }
 
 		void AnsurPersonalizing::setSkinRegion(const QString &value) {
-            if (m_currentBodysection.size() > 0) {
+			if (value == skinRegion())
+				return;
+			if (m_currentBodysection.size() > 0) {
 				myANSURpersonalizer.getBodySection(m_currentBodysection).setSkinRegion(value.toStdString());
 				updateCurrentBodysection();
             }
@@ -659,7 +673,9 @@ namespace piper {
         }
 
         void AnsurPersonalizing::setAnglerotationaxe(const double &value) {
-            if (m_currentBodysection.size() > 0) {
+			if (value == anglerotationaxe())
+				return;
+			if (m_currentBodysection.size() > 0) {
 				myANSURpersonalizer.getBodySection(m_currentBodysection).setRotationAngleAxial(value);
                 updateCurrentBodysection();
             }
@@ -673,7 +689,9 @@ namespace piper {
         }
 
         void AnsurPersonalizing::setAngletilt(const double &value) {
-            if (m_currentBodysection.size() > 0) {
+			if (value == angletilt())
+				return;    
+			if (m_currentBodysection.size() > 0) {
 				myANSURpersonalizer.getBodySection(m_currentBodysection).setTiltangle(value);
                 updateCurrentBodysection();
             }
