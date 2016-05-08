@@ -56,14 +56,14 @@ Item {
                         DisplayTab {
                             id: myDisplayTab
                         }
-                    }/*
-                    Tab {
-                        title: "Entities"
-                        Layout.fillWidth: true
-                        EntityTab {
-                            id: myEntityTab
-                        }
                     }
+                    Tab {
+                        title: "Editor"
+                        Layout.fillWidth: true
+                        EditorTab {
+                            id: myEditorTab
+                        }
+                    }/*
                     Tab {
                         title: "Landmarks"
                         Layout.fillWidth: true
