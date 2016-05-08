@@ -3305,10 +3305,33 @@ void ModelDisplayGLWidget::repositioning(){
 //@		}
 //		parser.ReadHbmSkeletonHierarchy();
 //		std::cout << std::endl << "hey" << std::endl;
+
+
+
+
+		Entity const& entity2 = Context::instance().project().model().metadata().entity("Right_tibia");
+
+		VId a = entity2.get_groupGroup();
+
+
+		VId b = entity2.get_groupElement2D();
+		VId c = entity2.get_groupElement3D();
+
+
+		std::cout << a.size() << std::endl;
+		std::cout << b.size() << std::endl;
+		std::cout << c.size() << std::endl;
+
+
+
+		/*
 		FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
 
 		Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 		parser.parseHbmSkeleton(fem1, m_meta);
+
+		*/
+		
 //		parser.ReadHbmSkeletonHierarchy();
 //		parser.parseTree();
 //		std::cout << "hey";
