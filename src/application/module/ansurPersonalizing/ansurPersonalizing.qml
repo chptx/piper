@@ -2,6 +2,7 @@ import QtQuick 2.3
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 import QtQuick.Dialogs 1.2
+import QtQuick.Controls.Styles 1.2
 
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
@@ -115,12 +116,32 @@ Item {
                             anchors.left: parent.left
                             anchors.right: parent.right
                             action: importAnsurSection
+                            implicitHeight: bodySectionGroup.height*0.13
+                            style: ButtonStyle {
+                                label: Text {
+                                    renderType: Text.NativeRendering
+                                    verticalAlignment: Text.AlignVCenter
+                                    horizontalAlignment: Text.AlignHCenter
+                                    font.pixelSize: loadButton.height*0.7
+                                    text: loadButton.action.text
+                                }
+                            }
                         }
                         Button {
                             id: newBodysectionButton
                             anchors.left: parent.left
                             anchors.right: parent.right
                             action: newSection
+                            implicitHeight: bodySectionGroup.height*0.13
+                            style: ButtonStyle {
+                                label: Text {
+                                    renderType: Text.NativeRendering
+                                    verticalAlignment: Text.AlignVCenter
+                                    horizontalAlignment: Text.AlignHCenter
+                                    font.pixelSize: newBodysectionButton.height*0.7
+                                    text: newBodysectionButton.action.text
+                                }
+                            }
                         }
                         TableView {
                             id: bodysectionTableView
@@ -135,6 +156,10 @@ Item {
                                 title: "Name"
                                 resizable: false
                             }
+//                            itemDelegate: Text {
+//                                text: modelData
+//                                font.pixelSize: bodySectionGroup.height*0.09
+//                            }
                             onCurrentRowChanged: myAnsurPersonalizing.setCurrentBodysection(model.get(currentRow))
                         }
                     }
@@ -162,9 +187,17 @@ Item {
                             }
                             onCurrentIndexChanged: myAnsurPersonalizing.setSkinRegion(skinregionCombo.currentText)
                         }
+                        Label {
+                            id: bodysegmentText
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            width:parent.width
+                            text: "Body Segment Axis"
+                            horizontalAlignment: TextInput.AlignHCenter
+                        }
                         ComboTableComponent {
                             id: bodysegment1
-                            title: "Body Segment Axis 1:"
+//                            title: "Body Segment Axis 1:"
                             anchors.left: parent.left
                             anchors.right: parent.right
                             implicitTableHeight: 60
@@ -176,7 +209,7 @@ Item {
                         }
                         ComboTableComponent {
                             id: bodysegment2
-                            title: "Body Segment Axis 2:"
+//                            title: "Body Segment Axis 2:"
                             anchors.left: parent.left
                             anchors.right: parent.right
                             implicitTableHeight: 60
@@ -363,9 +396,17 @@ Item {
                     Layout.fillWidth: true
                     width: parent.width
                     title: "Current Body dimension:"
+                    Label {
+                        id: bodydimsectionText
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        width:parent.width
+                        text: "Associated Body Sections:"
+                        horizontalAlignment: TextInput.AlignHCenter
+                    }
                     ComboTableComponent {
                         id: bodydimsection
-                        title: "Associated Body Sections:"
+//                        title: "Associated Body Sections:"
                         anchors.left: parent.left
                         anchors.right: parent.right
                         width: parent.width

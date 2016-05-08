@@ -17,14 +17,14 @@ ColumnLayout {
     signal addInTable(string  comboItem)
     signal setCurrentItem(string tableItem)
     signal removeCurrentItem(string tableItem)
-    Label {
-        id: bodysegment1Text
-        anchors.left: parent.left
-        anchors.right: parent.right
-        width:parent.width
-        text: title
-        horizontalAlignment: TextInput.AlignHCenter
-    }
+//    Label {
+//        id: bodysegment1Text
+//        anchors.left: parent.left
+//        anchors.right: parent.right
+//        width:parent.width
+//        text: title
+//        horizontalAlignment: TextInput.AlignHCenter
+//    }
 
     ComboBox {
         id: myCombo
