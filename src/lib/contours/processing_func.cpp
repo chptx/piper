@@ -212,6 +212,7 @@ namespace piper {
 			double dist = distance(a, b), ratio;
 			double x, y, z, cx, cy, cz;
 			ratio = translate_distance / dist;
+			std::cout << "ratio" << ratio << std::endl;
 			cx = c->getCoordX();
 			cy = c->getCoordY();
 			cz = c->getCoordZ();
@@ -219,21 +220,26 @@ namespace piper {
 			x = (b.getCoordX() - a.getCoordX()) * ratio + cx;
 			y = (b.getCoordY() - a.getCoordY()) * ratio + cy;
 			z = (b.getCoordZ() - a.getCoordZ()) * ratio + cz;
-
+			std::cout << "x" << x << std::endl;
 			c->setCoord(x, y, z);
 		}
 
 		void ProcessingFunc::translate_contour(map<int, piper::hbm::Contour*> cont_map, int cont_id, double distance, Node a, Node b){
 
+			std::cout << "andar" << std::endl;
+			std::cout << "size" << cont_map.size();
+
 			map<int, piper::hbm::Contour*> cmap = cont_map;
 			int total_points = cmap[cont_id]->contour_points.size();
-
+			std::cout << "total_points" << total_points << std::endl;
 			if (cmap[cont_id]->body_region == 9){
 			}
 
+			std::cout << "12" << std::endl;
 
 			for (int i = 0; i < total_points; i++){
 				Node* t = cmap[cont_id]->contour_points.at(i);
+				std::cout << t->getCoordX() << std::endl;
 				translate1(t, a, b, distance);
 			}
 

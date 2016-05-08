@@ -241,7 +241,7 @@ namespace piper {
 			QUrl m_contourFile;
 			m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
 
-			m_meta.m_hbm_contours = main_repo.readContour(contourFile);
+			m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map);
 
 			if (!Context::instance().project().model().empty()) {
 				m_meta.cont_det.contour_map = contour_map;
@@ -335,7 +335,7 @@ namespace piper {
 			m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
 			Metadata& m_meta = Context::instance().project().model().metadata();
 
-			m_meta.m_hbm_contours = main_repo.readContour(contourFile);
+			m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map);
 
 			pInfo() << QStringLiteral("Checking contour...read from contours lib") << endl;
 			if (!Context::instance().project().model().empty()) {
@@ -971,9 +971,9 @@ namespace piper {
 			Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 
 			pInfo() << "Parallelization starts";
-			main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals);
+			main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals, m_meta);
 			//	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
-
+			std::cout << "after personalize" << std::endl;
 			std::set<Id> totnodes;
 			Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 			for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {

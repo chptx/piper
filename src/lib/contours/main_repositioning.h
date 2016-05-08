@@ -44,7 +44,7 @@ namespace piper {
 
 
 		public:
-			void Personalization(hbm::FEModel const& fem,  hbm::HBM_contours* m_hbm_contours,  hbm::contour_detail cont_detail, std::vector<double> gebod_value);
+			void Personalization(hbm::FEModel const& fem, hbm::HBM_contours* m_hbm_contours, hbm::contour_detail cont_detail, std::vector<double> gebod_value,  hbm::Metadata& meta_ent);
 
 			void DelaunayPersonalization(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
 
@@ -94,7 +94,7 @@ namespace piper {
 
 			void tetgenerationop();
 
-			hbm::HBM_contours readContour(std::string filename);
+			hbm::HBM_contours readContour(std::string filename, std::map<int, piper::hbm::Contour*>* cmap);
 
 			void CubicBezier(hbm::FEModel& fem, hbm::Metadata& meta_ent);
 

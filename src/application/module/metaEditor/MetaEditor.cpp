@@ -141,7 +141,116 @@ namespace piper {
 			rw->Render();
 		}
 
+/*<<<<<<< HEAD
+#pragma endregion
+
+		/// <summary>
+		/// Open Contour from an external .txt/.xml file and create respective actors
+		/// </summary>
+		/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
+		/// <param name="name">QSting value indicating the name of Entity</param>
+		void MetaEditor::openContour(std::string const& contourFile){
+			QUrl m_contourFile; ///< current contour file
+			//Context::log() << START << "Open contour: " << m_contourFile.path() << lendl;
+			m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
+			Metadata& m_meta = Context::instance().project().model().metadata();
+
+			m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map);
+
+			//Context::log() << QStringLiteral("Checking contour...read from contours lib") << endl;
+			if (!Context::instance().project().model().empty()) {
+				m_meta.cont_det.contour_map = contour_map;
+				m_meta.m_hbm_contours.sort_all();
+				//Context::log() << DONE << lendl;
+				//Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
+
+				//Draw All Contours		
+				m_meta.m_hbm_contours.sort_all();
+				for (int body_region = 0; body_region < maxBodyRegions; body_region++){
+					int i = 0;
+					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
+					std::vector<vtkSmartPointer<vtkActor>> contourSet;
+					for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); ++it){
+						int j = 0;
+						int contouroriginstr = bodyRegion.at(i)->contid;
+						if (bodyRegion.at(i)->contour_points.size()){
+
+							// Create a vtkPoints object and store the points in it
+							vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+
+							for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
+								double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
+								points->InsertNextPoint(pt);
+								j++;
+							}
+
+							//Join Last Point to First to close the Contour
+							double pt[3] = { bodyRegion.at(i)->contour_points.at(0)->getCoordX(), bodyRegion.at(i)->contour_points.at(0)->getCoordY(), bodyRegion.at(i)->contour_points.at(0)->getCoordZ() };
+							points->InsertNextPoint(pt);
+
+							vtkSmartPointer<vtkActor> actor = draw.polyLine(rw, points);
+							contourSet.push_back(actor);
+						}
+						else{
+							//Context::log() << INFO << "Empty Contour Body Region No : " << i << endl;
+						}
+						i++;
+					}
+					contourBRSet.push_back(contourSet);
+					rw->Render();
+				}
+			}
+		}
+
+		/// <summary>
+		/// Switch case to access a specific Contour Body Region vector from a given integer
+		/// </summary>
+		std::vector<piper::hbm::Contour*> MetaEditor::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
+			if (!Context::instance().project().model().empty()) {
+				std::vector<piper::hbm::Contour*> bodyRegion;
+				switch (body_region){
+				case 0:		bodyRegion = m_meta.m_hbm_contours.Right_Foot;	break;
+				case 1:		bodyRegion = m_meta.m_hbm_contours.Left_Foot;	break;
+				case 2:		bodyRegion = m_meta.m_hbm_contours.Right_Ankle_to_Calf;	break;
+				case 3:		bodyRegion = m_meta.m_hbm_contours.Left_Ankle_to_Calf;	break;
+				case 4:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_lower;	break;
+				case 5:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_lower;	break;
+				case 6:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_upper;	break;
+				case 7:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_upper;	break;
+				case 8:		bodyRegion = m_meta.m_hbm_contours.Right_Thigh;	break;
+				case 9:		bodyRegion = m_meta.m_hbm_contours.Left_Thigh;	break;
+				case 10:	bodyRegion = m_meta.m_hbm_contours.Hip;	break;
+				case 11:	bodyRegion = m_meta.m_hbm_contours.Abdomen;	break;
+				case 12:	bodyRegion = m_meta.m_hbm_contours.Thorax;	break;
+				case 13:	bodyRegion = m_meta.m_hbm_contours.Neck;	break;
+				case 14:	bodyRegion = m_meta.m_hbm_contours.Head;	break;
+				case 15:	bodyRegion = m_meta.m_hbm_contours.Right_Palm;	break;
+				case 16:	bodyRegion = m_meta.m_hbm_contours.Left_Palm;	break;
+				case 17:	bodyRegion = m_meta.m_hbm_contours.Right_Forearm;	break;
+				case 18:	bodyRegion = m_meta.m_hbm_contours.Left_Forearm;	break;
+				case 19:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_lower;	break;
+				case 20:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_lower;	break;
+				case 21:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_upper;	break;
+				case 22:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_upper;	break;
+				case 23:	bodyRegion = m_meta.m_hbm_contours.Right_Biceps;	break;
+				case 24:	bodyRegion = m_meta.m_hbm_contours.Left_Biceps;	break;
+				case 25:	bodyRegion = m_meta.m_hbm_contours.Right_biceps_to_shoulder;	break;
+				case 26:	bodyRegion = m_meta.m_hbm_contours.Left_biceps_to_shoulder;	break;
+				case 27:	bodyRegion = m_meta.m_hbm_contours.Hip_right;	break;
+				case 28:	bodyRegion = m_meta.m_hbm_contours.Hip_left;	break;
+				case 29:	bodyRegion = m_meta.m_hbm_contours.Keypoints;	break;
+				case 30:	bodyRegion = m_meta.m_hbm_contours.Right_Abdomen;	break;
+				case 31:	bodyRegion = m_meta.m_hbm_contours.Left_Abdomen;	break;
+				case 32:	bodyRegion = m_meta.m_hbm_contours.Right_Thorax;	break;
+				case 33:	bodyRegion = m_meta.m_hbm_contours.Left_Thorax;	break;
+				}
+				return bodyRegion;
+			}
+		}
+=======
+*/
 #pragma endregion	
+//>>>>>>> 2ddba07f414808d97760efc5bc82b863eaf3735f
 
 		/// <summary>
 		/// Add newly created Element Set to local vectors
