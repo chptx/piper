@@ -11,7 +11,7 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
-#include <Project.h>
+#include "common/Project.h"
 
 namespace piper {
 
