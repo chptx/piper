@@ -7,6 +7,7 @@ Rectangle {
 	objectName: "VtkDisplayModuleRoot"
     id: root
     anchors.fill: parent
+    color : "grey"
 
 
     VtkRenderWindow {
@@ -22,7 +23,7 @@ Rectangle {
 		Component.onCompleted : {
 			myVtkDisplay.initialize()
 			myVtkDisplay.loadContextData()
-			myVtkDisplay.display()
+			myVtkDisplay.Refresh()
 		}
 	}
 

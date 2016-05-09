@@ -479,12 +479,12 @@ namespace piper {
 		this->createActorsLandmarksContextHBM();
 	}
 
-	void VtkDisplay::display()
+    void VtkDisplay::setupScene()
 	{
 		initialize(); // just in case someone forgets to call initialize themselves
 		rw->GetRenderers()->GetFirstRenderer()->RemoveAllViewProps(); // remove all actors
 
-        bool hasTransparentObjects = false;
+        rw->hasTransparentObjects = false;
 
 		// activate actors based on current display mode
 		for (auto it = actors.begin(); it != actors.end(); it++)
@@ -500,48 +500,14 @@ namespace piper {
             {
                     addActorToScene((*it).second, (*it).first);
                     if ((*it).second->GetProperty()->GetOpacity() < 1)
-                        hasTransparentObjects = true;
+                        rw->hasTransparentObjects = true;
             }
 		}
-
-        // use depth peeling for rendering transluscent objects. TODO - print a warning message when hardware does not support depth peeling
-        if (hasTransparentObjects)
-        {
-            vtkOpenGLExtensionManager *extensions = vtkOpenGLExtensionManager::New();
-            extensions->SetRenderWindow(rw);
-            extensions->Update();
-            // if the necessary prerequisities are available, enable depth-peeling
-            if (extensions->ExtensionSupported("GL_VERSION_2_0") && 
-                extensions->ExtensionSupported("GL_ARB_texture_rectangle")) // http://www.vtk.org/Wiki/VTK/Depth_Peeling#Required_OpenGL_extensions
-            {
-                rw->SetAlphaBitPlanes(1);
-                rw->SetMultiSamples(0);
-                rw->GetRenderers()->GetFirstRenderer()->SetUseDepthPeeling(1);
-                rw->GetRenderers()->GetFirstRenderer()->SetMaximumNumberOfPeels(10);
-                rw->GetRenderers()->GetFirstRenderer()->SetOcclusionRatio(0.01);
-            }
-            else pInfo() << WARNING << 
-                "OpenGL 2.0-compatible hardware is required to correctly render transluscent objects, but was not detected. Transluscent objects might incorrectly appear to be \"behind\" or \"in front\" of other objects.";
-
-            extensions->Delete();
-        }
-	}
-
-	/// <summary>
-	/// Starts a blocking rendering loop (application will halt until the render window is closed).
-	/// </summary>
-	void VtkDisplay::StartNoQT()
-	{
-		initializeNoQT();
-
-		rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
-
-		render();
 	}
 
 	void VtkDisplay::Refresh()
 	{
-		display(); // make sure that the correct actors are loaded
+        setupScene(); // make sure that the correct actors are loaded
 		rw->Render();
 	}
 
@@ -551,11 +517,6 @@ namespace piper {
         actorModes.clear();
         rw->GetRenderers()->GetFirstRenderer()->RemoveAllViewProps();
     }
-
-	void VtkDisplay::Start()
-	{
-		Refresh();
-	}
 
 	/// <summary>
 	/// Sets what type of data should be visualized.
@@ -569,16 +530,6 @@ namespace piper {
 	void VtkDisplay::RegisterToQmlContextAs(std::string name)
 	{
 		qmlEngine->rootContext()->setContextProperty(name.c_str(), this);
-	}
-
-	   /// <summary>
-	/// Explicitly starts rendering loop. Assumes QT is not used to control the rendering loop
-	/// </summary>
-	void VtkDisplay::render()
-	{
-		rw->SetSize(800, 800);
-		rw->GetInteractor()->Start();
-
 	}
 
 	//#define AREA_PICKING 1
@@ -595,19 +546,15 @@ namespace piper {
 	{
 		if (rw == nullptr)
 		{
-            std::cout << "vtkdisplay initialize, vtkdisplay rw null" << std::endl;
 			// if it is rendered by the qt, the source qml document should have a VtkRenderWindow
 			// (which is actually a qt-registered name for QVTKFrameBufferObjectItem) component
 			if (frameBuffer)
 			{
-                std::cout << "vtkdisplay has framebuffer" << std::endl;
 				rw = frameBuffer->GetRenderWindow();
 			}
-			else // if it doesnt, create a stock render window...but in all likelihood, that will not work very well with the QTinteractor anyway...
-				/// maybe it is better to let the app prints out an error message that the window has to be defined in the qml and do not create this one
+			else
 			{
-                std::cout << "vtkdisplay does not have framebuffer" << std::endl;
-				rw = vtkSmartPointer<vtkRenderWindow>::New();
+                pInfo() << ERROR << "Rendering target for VtkDisplay not found in the QML definition. Check that the QML files (GUI) are valid.";
 			}
 		}
 		if (!isInitialized)
@@ -639,46 +586,7 @@ namespace piper {
 			isInitialized = true;
 		}
 	}
-
-	/// <summary>
-	/// Creates a new rw if it is not existent yet and creates a new renderer and default interactor
-	/// </summary>
-	void VtkDisplay::initializeNoQT()
-	{
-
-		if (rw == nullptr)
-			rw = vtkSmartPointer<vtkRenderWindow>::New();
-		if (!isInitialized)
-		{
-			vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
-			rw->AddRenderer(renderer);
-
-			// now set the default style
-#ifdef AREA_PICKING
-			style = vtkSmartPointer<InteractorStyle>::New();
-			// now set the default style
-#else
-			style = vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
-			style->setPickingType(SELECTION_TARGET::ENTITIES);
-#endif
-			style->SetDefaultRenderer(renderer);
-
-			// create a default interactor
-			vtkSmartPointer<vtkRenderWindowInteractor> iren = vtkSmartPointer<vtkRenderWindowInteractor>::New();
-			iren->Initialize();
-#ifdef AREA_PICKING
-			vtkSmartPointer<vtkAreaPicker> areaPicker =
-				vtkSmartPointer<vtkAreaPicker>::New();
-			iren->SetPicker(areaPicker);
-#endif
-			iren->SetInteractorStyle(style);
-
-			rw->SetInteractor(iren);
-			isInitialized = true;
-
-		}
-	}
-
+    
 	void VtkDisplay::addActorToScene(vtkActor *actor, std::string name)
 	{
 		if (actors[name])
@@ -686,8 +594,6 @@ namespace piper {
 		rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
 		rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 	}
-
-
 
 	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn)
 	{
