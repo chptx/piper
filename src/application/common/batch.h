@@ -15,6 +15,9 @@
 
 namespace piper {
 
+// init Sofa when used without the sofa GUI
+PIPERCOMMON_EXPORT void sofaInit();
+
 /// \addtogroup batch Batch Mode API
 /// \{
 
