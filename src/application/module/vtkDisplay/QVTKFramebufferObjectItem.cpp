@@ -43,8 +43,8 @@ void vtkInternalOpenGLRenderWindow::OpenGLInitState()
             extensionsManager->Update();
         }
         // if the necessary prerequisities are available, enable depth-peeling
-        if (extensionsManager->ExtensionSupported("GL_VERSION_2_0"))// && 
-            //   extensions->ExtensionSupported("GL_ARB_texture_rectangle")) // http://www.vtk.org/Wiki/VTK/Depth_Peeling#Required_OpenGL_extensions
+        if (extensionsManager->ExtensionSupported("GL_VERSION_2_0") && 
+            extensionsManager->ExtensionSupported("GL_ARB_texture_rectangle")) // http://www.vtk.org/Wiki/VTK/Depth_Peeling#Required_OpenGL_extensions
         {
             this->SetAlphaBitPlanes(1);
             this->SetMultiSamples(0);
