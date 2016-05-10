@@ -12,6 +12,7 @@ find_package(SWIG 3 REQUIRED)
 find_package(PythonLibs REQUIRED)
 
 set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR})
+set(PIPER_SHARE_DIR "${CMAKE_SOURCE_DIR}/../share")
 include(${PIPER_SOURCE_DIR}/cmake/common.cmake)
 
 # versioning
