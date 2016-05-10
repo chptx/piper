@@ -656,7 +656,6 @@ namespace piper {
 
 			actors[name]->GetMapper()->SetScalarModeToUseCellData();
 			actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
-			vtkSmartPointer<vtkSignedCharArray> sel = vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false);
 		}
 	}
 
