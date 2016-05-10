@@ -136,22 +136,7 @@ namespace piper {
 		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
 		/// <param name="radius">The size of the sphere for each point.</param>
 		void HighlightSelectedPoints(std::string name, double radius);
-
-		/// <summary>
-		/// Starts a blocking rendering loop (application will halt until the render window is closed) in a vtk context (no QT).
-		/// </summary>
-		void StartNoQT();
 	
-		/// <summary>
-		/// Starts a rendering loop in the Qt context.
-		/// </summary>
-		void Start();
-	
-		/// <summary>
-		/// Forces the display to render its content.
-		/// </summary>
-		void Refresh();
-
         void RemoveAllActors();
 
 
@@ -170,8 +155,11 @@ namespace piper {
 
 	public slots:
 
-		// initializes rendering based on the current DISPLAY_MODE
-		void display();
+        /// <summary>
+        /// Forces the display to render its content.
+        /// </summary>
+        void Refresh();
+    
 		// loads data from the current context hbm and prepares them for rendering
 		void loadContextData();
 
@@ -199,19 +187,15 @@ namespace piper {
 		unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
 	
 
-		vtkSmartPointer<hbm::vtkSelectionTools> st;
+        vtkSmartPointer<hbm::vtkSelectionTools> st;
+        vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
 
 
-		/// <summary>
-		/// Creates a new rw if it is not existent yet and creates a new renderer and default interactor
-		/// </summary>
-		void initializeNoQT();
-
-		/// <summary>
-		/// Explicitly starts rendering loop. Assumes QT is not used to control the rendering loop
-		/// </summary>
-		void render();
-		
+        /// <summary>
+        /// Initializes the scene based on the current DISPLAY_MODE, i.e. sets which actors are active and which are not.
+        /// </summary>
+        void setupScene();
+	
 		/// <summary>
 		/// Adds the actor to the scene - stores it in the actors map and interconnects it with the rendering pipeline (adds it to the default renderer).
 		/// </summary>
@@ -219,7 +203,6 @@ namespace piper {
 		/// <param name="name">The name of the actor as you want it to appear in the GUI. Should be unique, otherwise it will rewrite other actor.</param>
 		void addActorToScene(vtkActor *actor, std::string name);
 
-		vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
 
 
 		// converts the whole context HBM into a single mesh
