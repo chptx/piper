@@ -1,13 +1,16 @@
 #include <Python.h>
 
 #include <cstdlib>
+#include <iostream>
 #include <string>
 #include <list>
 
 #include "gtest/gtest.h"
 
 #include <QCoreApplication>
+#include <QProcessEnvironment>
 #include <QString>
+#include <QFileInfo>
 #include <QDir>
 
 #include <common/init.h>
@@ -16,16 +19,16 @@
 static std::string piperShareDir;
 
 static std::list<std::string> selfTestFileList = {"selfTest_01.py"};
-static std::list<std::string> integrationTestFileList = {};
+static std::list<std::string> integrationTestFileList = {"test_phys-defo.py"};
 
 class BatchTest : public ::testing::TestWithParam<std::string> {
 };
 
 TEST_P(BatchTest, run) {
     QString scriptFile = QString::fromStdString(piperShareDir+"/test/"+GetParam());
-    QDir::setCurrent(QFileInfo(scriptFile).absoluteDir().absolutePath());
-    FILE *fp = fopen(GetParam().c_str(), "r");
-    EXPECT_EQ(0, PyRun_SimpleFileExFlags(fp, GetParam().c_str(), true, nullptr));
+    ASSERT_TRUE(QFileInfo::exists(scriptFile));
+    FILE *fp = fopen(scriptFile.toUtf8(), "r");
+    EXPECT_EQ(0, PyRun_SimpleFileExFlags(fp, scriptFile.toUtf8(), true, nullptr));
 }
 
 INSTANTIATE_TEST_CASE_P( SelfTest,
@@ -43,10 +46,19 @@ int main(int argc, char *argv[])
     ::testing::InitGoogleTest(&argc, argv);
 
     QCoreApplication app(argc, argv);
-    QDir::setCurrent(QString::fromStdString(piperShareDir+"/data"));
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    if (!env.contains("PIPER_MODEL_PATH")) {
+        std::cerr << "ERROR: Missing PIPER_MODEL_PATH environment variable" << std::endl;
+        std::exit(EXIT_FAILURE);
+    }
+    // to access model files
+    QDir::setCurrent(env.value("PIPER_MODEL_PATH"));
+    pDebug() << "Current directory: " << QDir::currentPath();
 
     Py_SetProgramName(argv[0]);
+    piper::LoggingParameter::instance().setVerboseLevel(piper::LoggingParameter::VerboseLevel::VERBOSE);
     piper::init();
+
 
     return RUN_ALL_TESTS();
 }
