@@ -19,7 +19,6 @@
 #include <QQmlContext>
 
 #include <sofa/helper/Utils.h>
-#include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/PluginManager.h>
 #include <sofa/helper/logging/MessageDispatcher.h>
 #include <SofaPiper/tools.h>
@@ -32,8 +31,6 @@
 #include <common/logging.h>
 #include <common/Context.h>
 #include <common/helper.h>
-
-#include <anatomyDB/query.h>
 
 #include <module/check/Check.h>
 #include <module/kriging/Kriging.h>
@@ -68,8 +65,8 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     QObject::connect(&app, &QCoreApplication::aboutToQuit, piper::cleanup);
 
-    // log initialization, until the gui is initialized, messages go to the console
-    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
+    Py_SetProgramName(argv[0]);
+    piper::init();
 
     // command line arguments
     QCommandLineParser argumentParser;
@@ -105,32 +102,6 @@ int main(int argc, char *argv[])
     if (argumentParser.isSet(logToFileOption)) {
         LoggingParameter::instance().addMessageHandler(piper::logFileMessageHandler);
     }
-
-    // anatomyDB initialization
-    anatomydb::init();
-
-    // python initialization
-    Py_SetProgramName(argv[0]);
-    Py_Initialize();
-    // add piper package path
-    QString pythonInit =
-            "import sys\n"
-            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python2.7/site-packages')\n"
-            "import locale\n"
-            "locale.setlocale(locale.LC_ALL, 'C')\n";
-    PyRun_SimpleString(pythonInit.toUtf8());
-    pDebug() << "Python initialised";
-
-    // Sofa ressources configuration
-    pDebug() << "Sofa prefix: " << sofa::helper::Utils::getSofaPathPrefix();
-#ifdef WIN32
-        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin"); // plugins distributed with sofa
-        sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()); // SofaPiper plugin compiled with piper
-#else
-    sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib"); // plugins distributed with sofa
-    sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()+"/../lib"); // SofaPiper plugin compiled with piper
-#endif
-    sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
 
     if (argumentParser.isSet(batchOption)) {
         /*
