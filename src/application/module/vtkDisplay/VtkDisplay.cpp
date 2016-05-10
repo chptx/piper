@@ -554,7 +554,7 @@ namespace piper {
 			}
 			else
 			{
-                pInfo() << ERROR << "Rendering target for VtkDisplay not found in the QML definition. Check that the QML files (GUI) are valid.";
+                pCritical() << "Rendering target for VtkDisplay not found in the QML definition. Check that the QML files (GUI) are valid.";
 			}
 		}
 		if (!isInitialized)
