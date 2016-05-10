@@ -65,9 +65,6 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     QObject::connect(&app, &QCoreApplication::aboutToQuit, piper::cleanup);
 
-    Py_SetProgramName(argv[0]);
-    piper::init();
-
     // command line arguments
     QCommandLineParser argumentParser;
     argumentParser.setApplicationDescription("Piper application");
@@ -102,6 +99,9 @@ int main(int argc, char *argv[])
     if (argumentParser.isSet(logToFileOption)) {
         LoggingParameter::instance().addMessageHandler(piper::logFileMessageHandler);
     }
+
+    Py_SetProgramName(argv[0]);
+    piper::init();
 
     if (argumentParser.isSet(batchOption)) {
         /*
