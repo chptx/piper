@@ -12,6 +12,12 @@ The integration tests are started with the \c test_piper executable which is bui
 PIPER_MODEL_PATH=/local/piper/model ./bin/test_piper
 \endcode
 
+When using the \c ctest command, all the tests (unitary and integration) are run, it can be desirable to skip the time consuming integration tests with :
+
+\code{.sh}
+ctest -V -E test_piper
+\endcode
+
 \section secTestDefine Defining a new test
 
 Each test is defined in a separate python file, which is a normal \ref pageBatchMode file and is placed in the \c share/test/ folder. Errors which could occur during the processing are already reported, additional testing commands described in \ref groupTestAPI are available to report even more errors.
