@@ -19,28 +19,18 @@
 #include <QQmlContext>
 
 #include <sofa/helper/Utils.h>
-#include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/PluginManager.h>
 #include <sofa/helper/logging/MessageDispatcher.h>
-#include <sofa/simulation/graph/init.h>
-#include <sofa/simulation/graph/DAGSimulation.h>
-#include <SofaComponentCommon/initComponentCommon.h>
-#include <SofaComponentBase/initComponentBase.h>
-#include <SofaComponentGeneral/initComponentGeneral.h>
-#include <SofaComponentAdvanced/initComponentAdvanced.h>
-#include <SofaComponentMisc/initComponentMisc.h>
-#include <SofaPython/PythonEnvironment.h>
 #include <SofaPiper/tools.h>
 #include <sofa/gui/BaseGUI.h>
 
-
 #include "version.h"
 
+#include <common/init.h>
+#include <common/batch.h>
 #include <common/logging.h>
 #include <common/Context.h>
 #include <common/helper.h>
-
-#include <anatomyDB/query.h>
 
 #include <module/check/Check.h>
 #include <module/kriging/Kriging.h>
@@ -61,16 +51,6 @@
 
 using namespace piper;
 
-void applicationCleanUp()
-{
-    // Sofa cleanup
-    sofa::simulation::setSimulation(nullptr);
-    sofa::simulation::graph::cleanup();
-
-    // remove tmp directory
-    QDir(QString::fromStdString(piper::tempDirectoryPath())).removeRecursively();
-}
-
 int main(int argc, char *argv[])
 {
     // TODO: this command disable the multithreaded render loop, currently we need this on Linux/OSX because our implementation of the sofa interface is not thread-safe
@@ -83,10 +63,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationVersion(QString("%1.%2").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR));
 
     QApplication app(argc, argv);
-    QObject::connect(&app, &QCoreApplication::aboutToQuit, applicationCleanUp);
-
-    // log initialization, until the gui is initialized, messages go to the console
-    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, piper::cleanup);
 
     // command line arguments
     QCommandLineParser argumentParser;
@@ -123,31 +100,8 @@ int main(int argc, char *argv[])
         LoggingParameter::instance().addMessageHandler(piper::logFileMessageHandler);
     }
 
-    // anatomyDB initialization
-    anatomydb::init();
-
-    // python initialization
     Py_SetProgramName(argv[0]);
-    Py_Initialize();
-    // add piper package path
-    QString pythonInit =
-            "import sys\n"
-            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python2.7/site-packages')\n"
-            "import locale\n"
-            "locale.setlocale(locale.LC_ALL, 'C')\n";
-    PyRun_SimpleString(pythonInit.toUtf8());
-    pDebug() << "Python initialised";
-
-    // Sofa ressources configuration
-    pDebug() << "Sofa prefix: " << sofa::helper::Utils::getSofaPathPrefix();
-#ifdef WIN32
-        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin"); // plugins distributed with sofa
-        sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()); // SofaPiper plugin compiled with piper
-#else
-    sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib"); // plugins distributed with sofa
-    sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()+"/../lib"); // SofaPiper plugin compiled with piper
-#endif
-    sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
+    piper::init();
 
     if (argumentParser.isSet(batchOption)) {
         /*
@@ -158,17 +112,7 @@ int main(int argc, char *argv[])
         }
 
         // Sofa initialization
-        sofa::simulation::graph::init();
-        sofa::component::initComponentBase();
-        sofa::component::initComponentCommon();
-        sofa::component::initComponentGeneral();
-        sofa::component::initComponentAdvanced();
-        sofa::component::initComponentMisc();
-
-        sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
-
-        sofa::helper::system::PluginManager::getInstance().loadPlugin("SofaPython");
-        sofa::helper::system::PluginManager::getInstance().init();
+        piper::sofaInit();
 
         pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
 
@@ -179,9 +123,7 @@ int main(int argc, char *argv[])
         FILE *fp = fopen(scriptFile.toUtf8(), "r");
         int errorCode = PyRun_SimpleFileExFlags(fp, scriptFile.toUtf8(), true, nullptr);
 
-        // Sofa cleanup
-        sofa::simulation::setSimulation(nullptr);
-        sofa::simulation::graph::cleanup();
+        piper::cleanup();
 
         std::exit(errorCode);
     }

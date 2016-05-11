@@ -7,6 +7,7 @@ link_directories(${SOFA_LIBRARY_DIRS})
 include_directories(${SOFA_INCLUDE_DIRS})
 
 set(HEADER_FILES
+    init.h
     message.h
     logging.h
     helper.h
@@ -18,6 +19,7 @@ set(HEADER_FILES
 )
 
 set(SOURCE_FILES
+    init.cpp
     message.cpp
     logging.cpp
     helper.cpp
@@ -25,6 +27,7 @@ set(SOURCE_FILES
     Project.cpp
     XMLValidationProcess.cpp
     ModuleParameter.cpp
+    batch.cpp
     batch_sofaPositioning.cpp
     batch_scalingParameter.cpp
 )
