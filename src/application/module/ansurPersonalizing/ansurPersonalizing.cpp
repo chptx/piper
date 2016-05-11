@@ -43,7 +43,7 @@ namespace piper {
 
     namespace AnsurPersonalizing {
 
-        vtkSmartPointer<vtkActor> Draw_point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z, double radius, float r, float g, float b) {
+        vtkSmartPointer<vtkActor> Draw_point(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double x, double y, double z, double radius, float r, float g, float b) {
 			// Create a sphere
 			vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
 			sphereSource->SetCenter(x, y, z);
@@ -77,7 +77,9 @@ namespace piper {
 
 
 		void AnsurDisplay::loadContextData() {
-			this->createActorsEnvEntitybasedContextHBM();
+            VtkDisplay::loadContextData();
+
+			//this->createActorsEnvEntitybasedContextHBM();
 			//
 			sectionframe = vtkSmartPointer<vtkAxesActor>::New();
 			vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
@@ -96,35 +98,30 @@ namespace piper {
 			sectionframe->SetTotalLength(v);
 		}
 
-		void AnsurDisplay::createActorsEnvEntitybasedContextHBM() {
-			pInfo() << START << QStringLiteral("VTK Entity based HBM display...");
+		//void AnsurDisplay::createActorsEnvEntitybasedContextHBM() {
+		//	pInfo() << START << QStringLiteral("VTK Entity based HBM display...");
 
-#if renderByQt
-#else
-			// Initialize rendering
-			initializeNoQT();
-#endif
 
-			// Get the fem model and intilize the VTK Unstructured grid
-			HumanBodyModel* m_hbm = &Context::instance().project().model();
+		//	// Get the fem model and intilize the VTK Unstructured grid
+		//	HumanBodyModel* m_hbm = &Context::instance().project().model();
 
-			FEModel& fem = m_hbm->fem();
-			fem.updateVTKRepresentation();
-			FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
-			vtkUnstructuredEntityMesh->setMeshAsEnvEntities(m_hbm->metadata().entities(), fem, true);
-			auto map = vtkUnstructuredEntityMesh->getVTKEnvEntityMesh();
-			// for each entity, create its actor
-			for (auto it = map->begin(); it != map->end(); it++) {
-				AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES);
-				//if (anatomydb::getReferenceName(it->first) == "Skin")
-				if (it->first.substr(0,4) == "Skin")
-					SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.2);
-				else
-					SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
+		//	FEModel& fem = m_hbm->fem();
+		//	fem.updateVTKRepresentation();
+		//	FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
+		//	vtkUnstructuredEntityMesh->setMeshAsEnvEntities(m_hbm->metadata().entities(), fem, true);
+		//	auto map = vtkUnstructuredEntityMesh->getVTKEnvEntityMesh();
+		//	// for each entity, create its actor
+		//	for (auto it = map->begin(); it != map->end(); it++) {
+		//		AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES);
+		//		//if (anatomydb::getReferenceName(it->first) == "Skin")
+		//		if (it->first.substr(0,4) == "Skin")
+		//			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.2);
+		//		else
+		//			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
 
-			}
-			pInfo() << DONE;
-		}
+		//	}
+		//	pInfo() << DONE;
+		//}
 
 
 		void AnsurDisplay::addActorToScene(vtkAxesActor *actor, std::string name) {
@@ -338,7 +335,7 @@ namespace piper {
 			//std::cout << "initDisplay" << std::endl;
 			display.initialize();
 			display.loadContextData();
-			display.display();
+			//display.display();
 			display.refresh();
 		}
 
@@ -381,16 +378,16 @@ namespace piper {
 						tmp_transpose[j + i * 4] = value;
 					}
 				}
-				transform->SetMatrix(tmp_transpose);
-				display.sectionframe->SetUserTransform(transform);
-				display.addActorToScene(display.sectionframe, "bodysectionframe");
+                transform->SetMatrix(tmp_transpose);
+                display.sectionframe->SetUserTransform(transform);
+                display.addActorToScene(display.sectionframe, "bodysectionframe");
 				// display control points
 				std::vector<hbm::Coord> const& points = current.getControlPoints();
 				//std::cout << "nb control points : " << points.size() << std::endl;
 				for (auto const& cur : points)
 					Draw_point(display.getRender(), cur[0], cur[1], cur[2], 5);
 				// display prox/Dist landmarks
-				std::vector<std::string> proxL, distL;
+                std::vector<std::string> proxL, distL;
 				proxL = current.getProxLandmarks();
 				distL = current.getDistLandmarks();
 				if (proxL.size() > 0) {
@@ -423,6 +420,7 @@ namespace piper {
 				myANSURpersonalizer.computeBodySection(m_currentBodysection);
 				myANSURpersonalizer.computeControlPoints(m_currentBodysection);
 			}
+            std::cout << "i am reday to update display" << std::endl;
 			updateCurrentBodysectionDisplay();
 		}
 

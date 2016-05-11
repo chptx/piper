@@ -75,7 +75,7 @@ Item {
             Layout.minimumWidth : 400
             Layout.fillHeight : true
             Layout.fillWidth : true
-            color : "black"
+            color : "grey"
             Component.onCompleted : {
                 visible = true;
             }

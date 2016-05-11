@@ -356,7 +356,7 @@ namespace piper {
 			plane->SetOrigin(&m_sectionentity.translation()[0]);
 			plane->SetNormal(&m_sectionentity.linear().col(2)[0]);
 			cur.second->SetCutFunction(plane);
-			cur.second->SetInputData(model.fem().getFEModelVTK()->getVTKEnvEntityMesh()->at(cur.first));
+			cur.second->SetInputData(model.fem().getFEModelVTK()->getVTKEntityMesh()->at(cur.first));
 			cur.second->Update();
 		}
 	}

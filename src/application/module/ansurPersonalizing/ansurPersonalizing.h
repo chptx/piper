@@ -12,7 +12,7 @@
 namespace piper {
 
     namespace AnsurPersonalizing {
-        vtkSmartPointer<vtkActor> Draw_point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z, double radius, float r=1.0, float g=1.0, float b=1.0);
+        vtkSmartPointer<vtkActor> Draw_point(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double x, double y, double z, double radius, float r = 1.0, float g = 1.0, float b = 1.0);
 
 
 		class AnsurDisplay : public VtkDisplay {
@@ -36,14 +36,14 @@ namespace piper {
 			void addActorToScene(vtkAxesActor *actor, std::string name);
 
 			vtkSmartPointer<vtkAxesActor> sectionframe;
-			vtkSmartPointer<vtkRenderWindow>& getRender() { return rw; };
+			vtkSmartPointer<vtkInternalOpenGLRenderWindow>& getRender() { return rw; };
 
 			public slots:
 			// loads data from the current context hbm and prepares them for rendering
 			void loadContextData();
 		protected:
 			// converts the hbm in the context of the app into a set of envelop of entities, displays each in a different color
-			void createActorsEnvEntitybasedContextHBM(); 
+			//void createActorsEnvEntitybasedContextHBM(); 
 
 		};
 
