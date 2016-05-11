@@ -42,7 +42,7 @@ piper.test.expect_true(os.path.exists(chilpExportDir+"/LBMC.dyn"), "Child model 
 
 The test need to be added to a list which contains the list of scripts to be run. In \c test/main.cpp :
 \code{.cpp}
-static std::list<std::string> integrationTestFileList = {"test_child_import_save_export.py"};
+static std::list<std::string> integrationTestFileList = {"child_import_save_export.py"};
 \endcode
 
 The tests are run in sequence, which means the result of a first script (a project file saved for instance) can be reused in a following script. This helps to save running time.

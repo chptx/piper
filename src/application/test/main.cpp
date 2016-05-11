@@ -21,7 +21,7 @@ using namespace piper;
 static std::string piperTestDir = std::string(PIPER_SHARE_DIR)+"/test";
 
 static std::list<std::string> selfTestFileList = {"selfTest_01.py"};
-static std::list<std::string> integrationTestFileList = {"test_phys-defo.py"};
+static std::list<std::string> integrationTestFileList = {"child_import_save_export.py"};
 
 class BatchTest : public ::testing::TestWithParam<std::string> {
 };
