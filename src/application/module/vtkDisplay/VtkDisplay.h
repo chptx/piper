@@ -123,11 +123,18 @@ namespace piper {
 		/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
 		/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
 		/// </summary>
-		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.
+        /// If no name is specified, coloring will be turned on for every model.</param>
 		/// <param name="lut">A binary LUT with the color mapping you want to use.
 		/// If the model does not have any LUT assigned and you do not provide one, a default one will be created, using the colorOfSelection.
 		/// </param>
-		void ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut = 0);
+		void ColorElementsBySelection(std::string name = "", vtkSmartPointer<vtkLookupTable> lut = 0);
+        
+        /// <summary>
+        /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
+        /// </summary>
+        /// <param name="name">The name of the model. If the name is not specified, coloring will be turned off for every model.</param>
+        void ColorElementsByScalarsOff(std::string name = "");
 
 		/// <summary>
 		/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and set it for rendering.

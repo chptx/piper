@@ -645,19 +645,49 @@ namespace piper {
 	/// </param>
 	void VtkDisplay::ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut)
 	{
-		if (actors.find(name) != actors.end()) // if there is such object
+        auto actorsIterator = actors.begin();
+        bool singleActor = false;
+        if (name != "")
+        {
+            actorsIterator = actors.find(name); // if the name is specified, start from it
+            singleActor = true; // mark that the user wants to apply the changes to only one actor
+        }
+        for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if name was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
 		{
+            vtkMapper *actorsMapper = actorsIterator->second->GetMapper(); // list->second == current actor
 			if (lut == NULL) // if lut has not been specified...
 			{
-				if (actors[name]->GetMapper()->GetLookupTable() == NULL) // ...and the model does not have any assigned
-					actors[name]->GetMapper()->SetLookupTable(st->CreateBinaryColorLUT(0.9, 0.9, 0.9, 1, _p_colorOfSelection)); //create a new default one
+                if (actorsMapper->GetLookupTable() == NULL) // ...and the model does not have any assigned
+                    actorsMapper->SetLookupTable(st->CreateBinaryColorLUT(0.9, 0.9, 0.9, 1, _p_colorOfSelection)); //create a new default one
 			}
-			else actors[name]->GetMapper()->SetLookupTable(lut); // use the specified one
+            else actorsMapper->SetLookupTable(lut); // use the specified one
 
-			actors[name]->GetMapper()->SetScalarModeToUseCellData();
-			actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
+            actorsMapper->SetScalarVisibility(1);
+            actorsMapper->SetScalarModeToUseCellData();
+            actorsMapper->GetInput()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
+            
+            if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
+                return;
 		}
 	}
+
+    void VtkDisplay::ColorElementsByScalarsOff(std::string name)
+    {
+        auto actorsIterator = actors.begin();
+        bool singleActor = false;
+        if (name != "")
+        {
+            actorsIterator = actors.find(name); // if the name is specified, start from it
+            singleActor = true; // mark that the user wants to apply the changes to only one actor
+        }
+        for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if name was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
+        {
+            actorsIterator->second->GetMapper()->SetScalarVisibility(0);
+
+            if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
+                return;
+        }
+    }
 
 	/// <summary>
 	/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and et it for rendering.
