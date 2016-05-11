@@ -1,7 +1,7 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
-import QtQuick.Dialogs 1.2
+import QtQuick.Dialogs 1.0
 
 
 
@@ -17,21 +17,25 @@ ColumnLayout {
     signal addInTable(string  comboItem)
     signal setCurrentItem(string tableItem)
     signal removeCurrentItem(string tableItem)
-//    Label {
-//        id: bodysegment1Text
-//        anchors.left: parent.left
-//        anchors.right: parent.right
-//        width:parent.width
-//        text: title
-//        horizontalAlignment: TextInput.AlignHCenter
-//    }
+
+    property int nbobjet: 2
+    property int nbsize: 3
+
+
+
+
+    height: parent.height
 
     ComboBox {
         id: myCombo
-        Layout.fillWidth: true
-        anchors.right: parent.right
-        anchors.left: parent.left
-        width:parent.width
+        property int occupation:1
+        Layout.fillWidth : true
+        Layout.fillHeight : true
+//        Layout.minimumWidth: 100
+//        Layout.preferredWidth: 150
+        Layout.minimumHeight: 15/*((bodySectionGroup.Layout.minimumHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
+        Layout.preferredHeight: 17/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
+        Layout.maximumHeight: 25/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
         model: parent.internalComboList
         onCurrentIndexChanged: {
             if (currentIndex >0) {
@@ -43,14 +47,17 @@ ColumnLayout {
 
     TableView {
         id: myTable
-        Layout.fillWidth: true
-        anchors.right: parent.right
-        anchors.left: parent.left
-        width:parent.width
+        property int occupation:2
+        Layout.fillWidth : true
+        Layout.fillHeight : true
+//        Layout.minimumWidth: 100
+//        Layout.preferredWidth: 150
+        Layout.minimumHeight: 50/*((bodySectionGroup.Layout.minimumHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
+        Layout.preferredHeight: 60/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
+        Layout.maximumHeight: 90/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
         model: parent.internalTableModel
         headerVisible: false
         selectionMode: SelectionMode.SingleSelection
-        implicitHeight: myComboTable.implicitTableHeight
         TableViewColumn {
             role: "NameRole"
             title: "Name"

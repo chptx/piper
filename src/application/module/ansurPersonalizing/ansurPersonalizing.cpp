@@ -327,6 +327,7 @@ namespace piper {
 			m_modelBodysection->construct(listing);
 			myANSURpersonalizer.computeBodySection();
 			myANSURpersonalizer.computeControlPoints();
+            //std::cout << "personalizer is init" << std::endl;
 			emit this->modelBodysectionChanged();
 			m_modelBodydim->clear();
 			m_modelBodydim->construct(myANSURpersonalizer.getListANSURdimension());
@@ -354,7 +355,7 @@ namespace piper {
 			// display of VTK to generate contour of intersections
 			std::vector<std::string> listBodysections = myANSURpersonalizer.getListANSURSection();
 			for (auto const& cur : listBodysections) {
-				std::map<std::string, vtkSmartPointer<vtkCutter>>& cutters = myANSURpersonalizer.getBodySection(cur).getBodySectionCutters();
+                std::map<std::string, vtkSmartPointer<vtkCutter>>& cutters = myANSURpersonalizer.getBodySection(cur).getBodySectionCutters();
 				for (auto const& cutter : cutters)
 					display.AddVtkPointSet(cutter.second->GetOutput(), cur);
 			}
@@ -533,7 +534,7 @@ namespace piper {
 
 		void AnsurPersonalizing::setCurrentBodysection(QString sectionname) {
 			m_setcurrent = true;
-			std::cout << "current changed " << m_currentBodysection << " to " << sectionname.toStdString() << std::endl;
+			//std::cout << "current changed " << m_currentBodysection << " to " << sectionname.toStdString() << std::endl;
 			display.SetObjectColor(m_currentBodysection, 1, 1, 1);
 			m_currentBodysection = sectionname.toStdString();
             emit currentBodysectionChanged();
@@ -585,7 +586,7 @@ namespace piper {
         }
 
 		void AnsurPersonalizing::setOptionMinMaxWidth(const QVariant &value) {
-			if (value == optionMinMaxDepth())
+			if (value == optionMinMaxWidth())
 				return;
 			if (m_currentBodysection.size() > 0) {
 				myANSURpersonalizer.getBodySection(m_currentBodysection).setControlPointatMinMaxWidth(value.toBool());
