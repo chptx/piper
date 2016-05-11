@@ -48,7 +48,6 @@
 #include <module/sofaDisplay/SofaDisplay.h>
 #include <module/vtkDisplay/QVTKFramebufferObjectItem.h>
 #include <module/vtkDisplay/VtkDisplay.h>
-#include <module/metaEditor/metaDisplay.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/iitd/iitd.h>
 #include <module/iitd/FrameDisplay.h>
