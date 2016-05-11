@@ -1,5 +1,5 @@
 
-## \addtogroup test
+## \addtogroup groupTestAPI Batch test API
 ## \{
 
 ## if \a b is false, add a failure to googletest with \a message
