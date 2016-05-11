@@ -96,6 +96,19 @@ namespace piper {
 		/// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
 		/// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
 		void AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL);
+        
+        /// <summary>
+        /// Creates an actor for the model and add it to the current render window.
+        /// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
+        /// </summary>
+        /// <param name="model">The model.
+        /// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
+        /// <param name="lut">The look up table for colors. The colors must be already set as a scalar array named "elemColorIndex" (ELEM_COLOR_INDEX_ARRAY)
+        /// in the mesh. The values of the scalar array are indices into the lut, which contains different colors to use for coloring the elements.</param>
+        /// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
+        /// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
+        /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
+        void AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn);
 	
 		/// <summary>
 		/// Sets the diffuse color of the object and opacity.
@@ -142,7 +155,7 @@ namespace piper {
 		/// </summary>
 		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
 		/// <param name="radius">The size of the sphere for each point.</param>
-		void HighlightSelectedPoints(std::string name, double radius);
+		void HighlightSelectedPoints(std::string name, double radius = 0.5);
 	
         void RemoveAllActors();
 

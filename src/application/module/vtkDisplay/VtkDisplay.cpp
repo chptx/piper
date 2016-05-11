@@ -595,7 +595,12 @@ namespace piper {
 		rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 	}
 
-	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn)
+    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn)
+    {
+        AddVtkPointSet(model, name, (unsigned int)activeIn);
+    }
+
+    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn)
 	{
 		//Create a mapper and actor
 		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
@@ -615,12 +620,12 @@ namespace piper {
 		// register the actor
 		actors[name] = actor;
 		// register the mode in which the actor is active
-		actorModes[name] = (unsigned int)activeIn;
+		actorModes[name] = activeIn;
 	}
 
 	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn)
 	{
-		AddVtkPointSet(model, name, activeIn);
+		AddVtkPointSet(model, name, (unsigned int)activeIn);
 		actors[name]->GetMapper()->SetScalarRange(0, lut->GetNumberOfTableValues() - 1);
 		actors[name]->GetMapper()->SetLookupTable(lut);
 		actors[name]->GetMapper()->SetScalarModeToUseCellData();
@@ -726,7 +731,7 @@ namespace piper {
 				appender->Update();
 				std::stringstream nameOfSpheres;
 				nameOfSpheres << name << "_elementHighlights";
-				AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str(), DISPLAY_MODE::ALL);
+				AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str(), actorModes[name]);
 				SetObjectColor(nameOfSpheres.str(), _p_colorOfSelection);
 			}
 			// else it is not set - do nothing

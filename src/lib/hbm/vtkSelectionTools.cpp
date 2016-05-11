@@ -12,6 +12,9 @@
 #include "vtkPolygon.h"
 #include "vtkOBBTree.h"
 #include "boost/container/vector.hpp"
+#include "vtkThreshold.h"
+#include "vtkInformation.h"
+#include "vtkInformationVector.h"
 
 using namespace boost::container;
 
@@ -69,117 +72,62 @@ namespace piper {
 		}
 
 
-		/// <summary>
-		/// Performs the selection.
-		/// </summary>
-		int vtkSelectionTools::RequestDataObject(vtkInformation* request, vtkInformationVector** inputVector, vtkInformationVector* outputVector)
+        int vtkSelectionTools::RequestData(vtkInformation* request, vtkInformationVector** inputVector, vtkInformationVector* outputVector)
+        {
+            // get the info objects
+            vtkInformation *inInfo = inputVector[0]->GetInformationObject(0);
+            vtkInformation *outInfo = outputVector->GetInformationObject(0);
+
+            // get the input and output
+            vtkDataSet *input = vtkDataSet::SafeDownCast(
+                inInfo->Get(vtkDataObject::DATA_OBJECT()));
+            vtkUnstructuredGrid *output = vtkUnstructuredGrid::SafeDownCast(
+                outInfo->Get(vtkDataObject::DATA_OBJECT()));
+
+            // based on the selected tool, run the appropriate algorithm
+            switch (currentTool)
+            {
+                case SELECTION_TOOL::OBB:
+                {
+                    selectByOrientedBox();
+                    break;
+                }
+                case SELECTION_TOOL::SECTION:
+                {
+                    selectBySection(output);
+                    break;
+                }
+            }
+            return 1;
+        }
+
+
+		void vtkSelectionTools::UseSelectByOrientedBox(double origin[3], double axes[3][3])
 		{
-			// TODO
-			return 1;
+
+            std::cout << "in USE select by ori box" << std::endl;
+            // copy input values
+            for (int i = 0; i < 3; i++) // for each axis
+            {
+                this->OBBOrigin[i] = origin[i];
+                for (int j = 0; j < 3; j++) // for x, y, z component
+                    this->OBBAxes[i][j] = axes[i][j];
+            }
+            currentTool = SELECTION_TOOL::OBB;
+            this->Modified();
 		}
 
-
-		/// <summary>
-		/// Selects everything of the input data that is inside of a given box . Writes the result to the output variable.
-		/// </summary>
-		/// <param name="origin">An arbitrary point of the box to use as the reference point.</param>
-		/// <param name="axes">Axis vectors, each effectively representing an endpoint (origin+axes[i]=endpoint) of one of the edges connected to origin.</param>
-		void vtkSelectionTools::SelectByOrientedBox(double origin[3], double axes[3][3])
-		{
-			// create a representation of the box as six planes for convenience
-			double planePoints[6][3];
-			double planeNormals[6][3];
-			for (int i = 0; i < 3; i++) // for each axis
-			{
-				for (int j = 0; j < 3; j++) // for x, y, z component
-				{
-					// first three planes can use the origin, the other three can use the endpoints of the axes, one for each remaining plane
-					// order the planes so that opposite ones are next to each other - should make culling more efficient 
-					// (first cull by one plane, then by the opposite one, by then most primitives should be culled)
-					planePoints[i * 2][j] = origin[j];
-					planePoints[i * 2 + 1][j] = origin[j] + axes[i][j];
-					// for the three planes using the axes endpoints, normals are equal to the axes
-					planeNormals[i * 2 + 1][j] = axes[i][j];
-					// for the planes using the origin, normals are opposite to the axes. the order is arbitrary
-					planeNormals[i * 2][j] = -axes[i][j];
-				}
-			}
-
-			// now select for every input dataset
-			for (int currConn = 0; currConn < GetNumberOfInputConnections(0); currConn++)
-			{
-				vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, currConn));
-				if (data)
-				{
-					if ((targetType & 1) == SELECTION_TARGET::NODES) // if we wanted to select nodes, we just need to mark them, they are already found
-					{
-						vtkPoints *dataPoints = data->GetPoints();
-						vtkSmartPointer<vtkIntArray>ret = 0;
-						// select all points by checking them against all planes of the box, using the clipMask to reduce the number of tested points in each iteration
-						for (int i = 0; i < 6; i++)
-							ret = CullPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
-						markPointsAsSelected(data, ret);
-					}
-					if ((targetType & 4) == SELECTION_TARGET::ELEMENTS || (targetType & 2) == SELECTION_TARGET::FACES)
-					{
-						// first cull only cells that have all vertices outside any of the plane
-						// that leaves us only with cells that are inside or in a close vicinity of the box
-						vtkSmartPointer<vtkIntArray>ret = 0;
-						for (int i = 0; i < 6; i++)
-							ret = CullCellsByClipPlane(planeNormals[i], planePoints[i], data, ret);
-						// now check the points of the remaining cells, if at least one is inside all six planes, the cell is withing the box
-						vtkSmartPointer<vtkIntArray> isDefinetelyInside = vtkSmartPointer<vtkIntArray>::New();
-						vtkSmartPointer<vtkIntArray> needToCheckEdges = vtkSmartPointer<vtkIntArray>::New();
-						isDefinetelyInside->Initialize();
-						isDefinetelyInside->SetNumberOfComponents(1);
-						needToCheckEdges->Initialize();
-						needToCheckEdges->SetNumberOfComponents(1);
-						double currPoint[3];
-						double currPointToPlanePoint[3];
-						for (int i = 0; i < ret->GetNumberOfTuples(); i++) // for each remaining cell
-						{
-							vtkCell *currCell = data->GetCell(ret->GetValue(i));
-							int j = 0;
-							for (; j < currCell->GetNumberOfPoints(); j++) // for each point of that cell
-							{
-								int k = 0;
-								for (; k < 6; k++) // for each plane
-								{
-									data->GetPoint(currCell->GetPointId(j), currPoint);
-									vtkMath::Subtract(currPoint, planePoints[k], currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
-									// if the angle between the normal and point-to-plane vector is lower than 90 deg (cos > 0), the point is outside
-									if (vtkMath::Dot(currPointToPlanePoint, planeNormals[k]) > 0)
-										break; // this point is outside, need to check another one
-								}
-								if (k == 6) // k == 6 unless the previous test failed (ended by the break), so this means at least this point is inside the box -> the cell will be selected
-								{
-									isDefinetelyInside->InsertNextValue(ret->GetValue(i));
-									break;
-								}
-							}
-							if (j == currCell->GetNumberOfPoints()) // all points have been checked without breaking -> none of them is inside the box, have to run the next test for this cell
-								needToCheckEdges->InsertNextValue(ret->GetValue(i));
-						}
-						// lastly, for the remaining cells, check if their edges cross at least one wall of the box, if they dont, cull them
-						// create polygonal representation of the walls of the box
-						vtkSmartPointer<vtkPolyData> OBBpoly = vtkSmartPointer<vtkPolyData>::New();
-						OBBpoly->Allocate();
-						vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
-						pts->Initialize();
-						OBBpoly->SetPoints(pts);
-						GeneratePolygonOBBRepresentation(origin, axes, OBBpoly);
-						for (int i = 0; i < needToCheckEdges->GetNumberOfTuples(); i++)
-						{
-							if (intersectsCellEdgesWithOBB(data, needToCheckEdges->GetValue(i), OBBpoly))
-								isDefinetelyInside->InsertNextValue(needToCheckEdges->GetValue(i));
-						}
-						// finally, mark the selected cells
-						markCellsAsSelected(data, isDefinetelyInside);
-					}
-				}
-				// else it is not a pointSet we dont process it, maybe print a warning? should never happen though
-			}
-		}
+        void vtkSelectionTools::UseSelectBySection(double pointInPlane[3], double planeNormal[3])
+        {
+            // copy input values
+            for (int i = 0; i < 3; i++) // for each axis
+            {
+                this->pointInPlane[i] = pointInPlane[i];
+                this->planeNormal[i] = planeNormal[i];
+            }
+            currentTool = SELECTION_TOOL::SECTION;
+            this->Modified();
+        }
 		
 		/// <summary>
 		/// Creates a visualizable representation of a bounding box.
@@ -527,6 +475,139 @@ namespace piper {
 			return sel_prim;
 		}
 
+        void vtkSelectionTools::selectByOrientedBox()
+        {
+            std::cout << "in select by ori box" << std::endl;
+            // create a representation of the box as six planes for convenience
+            double planePoints[6][3];
+            double planeNormals[6][3];
+            for (int i = 0; i < 3; i++) // for each axis
+            {
+                for (int j = 0; j < 3; j++) // for x, y, z component
+                {
+                    // first three planes can use the origin, the other three can use the endpoints of the axes, one for each remaining plane
+                    // order the planes so that opposite ones are next to each other - should make culling more efficient 
+                    // (first cull by one plane, then by the opposite one, by then most primitives should be culled)
+                    planePoints[i * 2][j] = OBBOrigin[j];
+                    planePoints[i * 2 + 1][j] = OBBOrigin[j] + OBBAxes[i][j];
+                    // for the three planes using the axes endpoints, normals are equal to the axes
+                    planeNormals[i * 2 + 1][j] = OBBAxes[i][j];
+                    // for the planes using the origin, normals are opposite to the axes. the order is arbitrary
+                    planeNormals[i * 2][j] = -OBBAxes[i][j];
+                }
+            }
+
+            // now select for every input dataset
+            for (int currConn = 0; currConn < GetNumberOfInputConnections(0); currConn++)
+            {
+                vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, currConn));
+                if (data)
+                {
+                    if ((targetType & 1) == SELECTION_TARGET::NODES) // if we wanted to select nodes, we just need to mark them, they are already found
+                    {
+                        vtkPoints *dataPoints = data->GetPoints();
+                        vtkSmartPointer<vtkIntArray>ret = 0;
+                        // select all points by checking them against all planes of the box, using the clipMask to reduce the number of tested points in each iteration
+                        for (int i = 0; i < 6; i++)
+                            ret = CullPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
+                        markPointsAsSelected(data, ret);
+                    }
+                    if ((targetType & 4) == SELECTION_TARGET::ELEMENTS || (targetType & 2) == SELECTION_TARGET::FACES)
+                    {
+                        // first cull only cells that have all vertices outside any of the plane
+                        // that leaves us only with cells that are inside or in a close vicinity of the box
+                        vtkSmartPointer<vtkIntArray>ret = 0;
+                        for (int i = 0; i < 6; i++)
+                            ret = CullCellsByClipPlane(planeNormals[i], planePoints[i], data, ret);
+                        // now check the points of the remaining cells, if at least one is inside all six planes, the cell is within the box
+                        vtkSmartPointer<vtkIntArray> isDefinetelyInside = vtkSmartPointer<vtkIntArray>::New();
+                        vtkSmartPointer<vtkIntArray> needToCheckEdges = vtkSmartPointer<vtkIntArray>::New();
+                        isDefinetelyInside->Initialize();
+                        isDefinetelyInside->SetNumberOfComponents(1);
+                        needToCheckEdges->Initialize();
+                        needToCheckEdges->SetNumberOfComponents(1);
+                        double currPoint[3];
+                        double currPointToPlanePoint[3];
+                        for (int i = 0; i < ret->GetNumberOfTuples(); i++) // for each remaining cell
+                        {
+                            vtkCell *currCell = data->GetCell(ret->GetValue(i));
+                            int j = 0;
+                            for (; j < currCell->GetNumberOfPoints(); j++) // for each point of that cell
+                            {
+                                int k = 0;
+                                for (; k < 6; k++) // for each plane
+                                {
+                                    data->GetPoint(currCell->GetPointId(j), currPoint);
+                                    vtkMath::Subtract(currPoint, planePoints[k], currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
+                                    // if the angle between the normal and point-to-plane vector is lower than 90 deg (cos > 0), the point is outside
+                                    if (vtkMath::Dot(currPointToPlanePoint, planeNormals[k]) > 0)
+                                        break; // this point is outside, need to check another one
+                                }
+                                if (k == 6) // k == 6 unless the previous test failed (ended by the break), so this means at least this point is inside the box -> the cell will be selected
+                                {
+                                    isDefinetelyInside->InsertNextValue(ret->GetValue(i));
+                                    break;
+                                }
+                            }
+                            if (j == currCell->GetNumberOfPoints()) // all points have been checked without breaking -> none of them is inside the box, have to run the next test for this cell
+                                needToCheckEdges->InsertNextValue(ret->GetValue(i));
+                        }
+                        // lastly, for the remaining cells, check if their edges cross at least one wall of the box, if they dont, cull them
+                        // create polygonal representation of the walls of the box
+                        vtkSmartPointer<vtkPolyData> OBBpoly = vtkSmartPointer<vtkPolyData>::New();
+                        OBBpoly->Allocate();
+                        vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
+                        pts->Initialize();
+                        OBBpoly->SetPoints(pts);
+                        GeneratePolygonOBBRepresentation(OBBOrigin, OBBAxes, OBBpoly);
+                        for (int i = 0; i < needToCheckEdges->GetNumberOfTuples(); i++)
+                        {
+                            if (intersectsCellEdgesWithOBB(data, needToCheckEdges->GetValue(i), OBBpoly))
+                                isDefinetelyInside->InsertNextValue(needToCheckEdges->GetValue(i));
+                        }
+                        // finally, mark the selected cells
+                        markCellsAsSelected(data, isDefinetelyInside);
+                    }
+                }
+                // else it is not a pointSet we dont process it, maybe print a warning? should never happen though
+            }
+        }
+
+        void vtkSelectionTools::selectBySection(vtkSmartPointer<vtkUnstructuredGrid> output)
+        {
+            // threshold filter for removing the cells / points that are not selected in order to create the new output unstructured grid
+            vtkSmartPointer<vtkThreshold> threshold = vtkSmartPointer<vtkThreshold>::New();
+            // threshold by what is not selected because the culling method finds primitives on the negative side of the plane -> we need inverse selection
+            threshold->ThresholdByLower(IS_NOT_PRIMITIVE_SELECTED);
+            // select for only the first data set
+            vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, 0));
+            if (data)
+            {
+                if (targetType == SELECTION_TARGET::ELEMENTS || targetType == SELECTION_TARGET::FACES)
+                {
+                    vtkSmartPointer<vtkIntArray> ret = CullCellsByClipPlane(planeNormal, pointInPlane, data); // find the cells on the negative side of the plane
+                    markCellsAsSelected(data, ret); // marke them in the selection array
+                    // create the sectioned mesh
+                    threshold->SetInputData(data);
+                    threshold->SetInputArrayToProcess(0, 0, 0, vtkDataObject::FIELD_ASSOCIATION_CELLS, SELECTED_PRIMITIVES);
+                    threshold->Update();
+                    // write it to the output
+                    output->DeepCopy(threshold->GetOutput());
+                }
+                if (targetType == SELECTION_TARGET::NODES)
+                {
+                    vtkSmartPointer<vtkIntArray> ret = CullPointsByClipPlane(planeNormal, pointInPlane, data->GetPoints());
+                    markPointsAsSelected(data, ret);
+
+                    threshold->SetInputData(data);
+                    threshold->SetInputArrayToProcess(0, 0, 0, vtkDataObject::FIELD_ASSOCIATION_POINTS, SELECTED_PRIMITIVES);
+                    threshold->Update();
+                    // write it to the output
+                    output->DeepCopy(threshold->GetOutput());
+                }
+                else return;
+            }
+        }
 
 		/// <summary>
 		/// Culls all points that are "above" a given plane (i.e. normal points "inside" the culled points).
@@ -550,8 +631,8 @@ namespace piper {
 			for (int i = 0; i < size; i++) // for each point
 			{
 				// check the direction it has in regard to the plane
-				int currPointID = isMaskOff ? i : clipMask->GetValue(i);
-				data->GetPoint(currPointID, currPoint); // I assume the compiler will optimize this to not check it in every iteration, otherwise two different loops might be better
+				int currPointID = isMaskOff ? i : clipMask->GetValue(i);// I assume the compiler will optimize this to not check it in every iteration, otherwise two different loops might be better
+				data->GetPoint(currPointID, currPoint); 
 				vtkMath::Subtract(currPoint, pointInPlane, currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
 				// if the angle between the normal and point-to-plane vector is higher than 90 deg (cos < 0), select the point, otherwise it will be culled
 				if (vtkMath::Dot(currPointToPlanePoint, normal) < 0)
