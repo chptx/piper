@@ -444,6 +444,10 @@ namespace piper {
 
 
 					//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+					std::cout << "hip_test.size()" << hip_test.size() << std::endl;
+					std::cout << "sidnodes.size()" << sidnodes.size() << std::endl;
+					std::cout << "tempselector.size()" << tempselector.size() << std::endl;
+
 
 					main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 

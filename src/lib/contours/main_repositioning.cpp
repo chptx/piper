@@ -6115,7 +6115,6 @@ namespace piper {
 
 			for (int i = 0; i<lselector.size(); i++)
 			{
-				hip_result << "in";
 				double xcord, ycord, zcord;
 				double dis = 1000000000;
 				for (int tmp3 = 0; tmp3 < tempnodes3.size(); tmp3++)
@@ -6167,12 +6166,10 @@ namespace piper {
 				{
 					lselector[i] = repo.perform_rotation(lselector[i], angle, flexion_axis_hip_a, flexion_axis_hip_b);
 				}
-				hip_result << "out";
 			}// replaced 185 by max_y
 			hip_result << "rselector" << std::endl;
 			for (int i = 0; i<rselector.size(); i++)
 			{
-				hip_result << "in";
 
 				double dis = 1000000000000000;
 				double xcord, ycord, zcord;
@@ -6227,14 +6224,11 @@ namespace piper {
 					rselector[i] = repo.perform_rotation(rselector[i], angle / 3, flexion_axis_hip_a, flexion_axis_hip_b);
 				}
 
-				hip_result << "out";
 			}// replaced 185 by max_y 
 			// hip rotation
-
-			hip_result << "hipn" << std::endl;
+			std::cout << "hipnsize" << hipn.size() << std::endl;
 			for (int i = 0; i < hipn.size(); i++){
 
-				hip_result << "in";
 
 				//		ratio=0.000625;
 				/////////////// Adding more ///////////////
@@ -6278,7 +6272,6 @@ namespace piper {
 				k++;
 
 
-				hip_result << "out";
 			}
 
 
