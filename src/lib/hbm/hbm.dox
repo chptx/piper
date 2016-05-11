@@ -1,5 +1,5 @@
 /*! \defgroup libhbm Human Body Model library
 
-The Human Body Model library (libhbm) defines the data structure to store a Finite Element Model piper::hbm::FEModel along with additionnal data piper::hbm::Metadata. The main class to represent a model is piper::hbm::HumanBodyModel.
+\brief The Human Body Model library (libhbm) defines the data structure to store a Finite Element Model piper::hbm::FEModel along with additionnal data piper::hbm::Metadata. The main class to represent a model is piper::hbm::HumanBodyModel.
 
 */
