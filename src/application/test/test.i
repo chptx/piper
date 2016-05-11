@@ -15,13 +15,9 @@ void _add_failure_at(std::string const& file_path, unsigned int line_number, std
 
 %}
 
-%pythoncode %{
-
-import inspect
-
-def expect_true(b, message="Test failed"):
-    if not b:
-        caller = inspect.getframeinfo(inspect.stack()[1][0])
-        _add_failure_at(caller.filename, caller.lineno, message);
-
+%pythonbegin %{
+    import inspect
 %}
+
+%pythoncode "test.py"
+

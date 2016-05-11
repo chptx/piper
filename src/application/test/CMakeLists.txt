@@ -14,15 +14,20 @@ set(SOURCE_FILES
     main.cpp
 )
 
+set(PYTHON_FILES
+    test.py
+)
+
 set(SWIG_FILE test.i)
 
-add_executable(piper-test ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(piper-test ${PYTHON_LIBRARIES} gtest Qt5::Core pipercommon)
+add_executable(test_piper ${HEADER_FILES} ${SOURCE_FILES} ${PYTHON_FILES})
+target_link_libraries(test_piper ${PYTHON_LIBRARIES} gtest Qt5::Core pipercommon)
+add_definitions(-DPIPER_SHARE_DIR="${PIPER_SHARE_DIR}")
 
 find_package(SWIG)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.test python package generation using SWIG")
-    include_directories(${PYTHON_INCLUDE_PATH})
+    include_directories(${CMAKE_CURRENT_SOURCE_DIR} ${PYTHON_INCLUDE_PATH})
     include(${SWIG_USE_FILE})
     set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
     swig_add_module(test python ${SWIG_FILE})
@@ -36,4 +41,4 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     endif()
 endif()
 
-add_test(NAME test_piper WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND piper-test ${PIPER_SHARE_DIR} --gtest_output=${GTEST_OUTPUT})
+add_test(NAME test_piper WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_piper --gtest_output=${GTEST_OUTPUT})
