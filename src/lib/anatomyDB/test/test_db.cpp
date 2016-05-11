@@ -12,6 +12,12 @@ TEST(AnatomyDB_test, synonymUnicity) {
     EXPECT_TRUE( anatomydb::checkSynonymUnicity() );
 }
 
+TEST(AnatomyDB_test, getEntityId) {
+    EXPECT_NO_THROW( anatomydb::getEntityId("Left_femur") );
+    EXPECT_NO_THROW( anatomydb::getEntityId("C5") );
+    EXPECT_THROW( anatomydb::getEntityId("blablabla"), std::runtime_error );
+}
+
 TEST(AnatomyDB_test, exists) {
     EXPECT_TRUE( anatomydb::exists("Left_femur") );
     EXPECT_TRUE( anatomydb::exists("C5") );
@@ -21,6 +27,10 @@ TEST(AnatomyDB_test, exists) {
 TEST(AnatomyDB_test, getReferenceName) {
     EXPECT_EQ("Left_femur", anatomydb::getReferenceName("Left_femur"));
     EXPECT_EQ("First_thoracic_vertebra", anatomydb::getReferenceName("T1"));
+}
+
+TEST(AnatomyDB_test, getEntityDescription) {
+    EXPECT_GT(anatomydb::getEntityDescription("Bone").size(), 0);
 }
 
 TEST(AnatomyDB_test, isAnatomicalEntity) {
@@ -40,7 +50,7 @@ TEST(AnatomyDB_test, isBone) {
     EXPECT_FALSE( anatomydb::isBone("Skin") );
 }
 
-TEST(AnatomyDB_test, isLAndmark) {
+TEST(AnatomyDB_test, isLandmark) {
     EXPECT_FALSE( anatomydb::isLandmark("Left_femur") );
     EXPECT_TRUE( anatomydb::isLandmark("Right_anterior_superior_iliac_spine") );
 }
@@ -84,7 +94,6 @@ TEST(AnatomyDB_test, getSubPartOfList) {
     EXPECT_EQ(2, frameList.size());
     EXPECT_TRUE( std::find(frameList.begin(), frameList.end(), "Pelvis_left_hip")!=frameList.end() );
     EXPECT_TRUE( std::find(frameList.begin(), frameList.end(), "Left_femur_hip")!=frameList.end() );
-
 }
 
 TEST(AnatomyDB_test, getSynonymList) {

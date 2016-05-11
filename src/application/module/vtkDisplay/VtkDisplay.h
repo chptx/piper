@@ -96,6 +96,19 @@ namespace piper {
 		/// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
 		/// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
 		void AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL);
+        
+        /// <summary>
+        /// Creates an actor for the model and add it to the current render window.
+        /// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
+        /// </summary>
+        /// <param name="model">The model.
+        /// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
+        /// <param name="lut">The look up table for colors. The colors must be already set as a scalar array named "elemColorIndex" (ELEM_COLOR_INDEX_ARRAY)
+        /// in the mesh. The values of the scalar array are indices into the lut, which contains different colors to use for coloring the elements.</param>
+        /// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
+        /// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
+        /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
+        void AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn);
 	
 		/// <summary>
 		/// Sets the diffuse color of the object and opacity.
@@ -125,11 +138,18 @@ namespace piper {
 		/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
 		/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
 		/// </summary>
-		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.
+        /// If no name is specified, coloring will be turned on for every model.</param>
 		/// <param name="lut">A binary LUT with the color mapping you want to use.
 		/// If the model does not have any LUT assigned and you do not provide one, a default one will be created, using the colorOfSelection.
 		/// </param>
-		void ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut = 0);
+		void ColorElementsBySelection(std::string name = "", vtkSmartPointer<vtkLookupTable> lut = 0);
+        
+        /// <summary>
+        /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
+        /// </summary>
+        /// <param name="name">The name of the model. If the name is not specified, coloring will be turned off for every model.</param>
+        void ColorElementsByScalarsOff(std::string name = "");
 
 		/// <summary>
 		/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and set it for rendering.
@@ -137,23 +157,8 @@ namespace piper {
 		/// </summary>
 		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
 		/// <param name="radius">The size of the sphere for each point.</param>
-		void HighlightSelectedPoints(std::string name, double radius);
-
-		/// <summary>
-		/// Starts a blocking rendering loop (application will halt until the render window is closed) in a vtk context (no QT).
-		/// </summary>
-		void StartNoQT();
+		void HighlightSelectedPoints(std::string name, double radius = 0.5);
 	
-		/// <summary>
-		/// Starts a rendering loop in the Qt context.
-		/// </summary>
-		void Start();
-	
-		/// <summary>
-		/// Forces the display to render its content.
-		/// </summary>
-		void Refresh();
-
         void RemoveAllActors();
 
 
@@ -182,8 +187,11 @@ namespace piper {
 
 	public slots:
 
-		// initializes rendering based on the current DISPLAY_MODE
-		void display();
+        /// <summary>
+        /// Forces the display to render its content.
+        /// </summary>
+        void Refresh();
+    
 		// loads data from the current context hbm and prepares them for rendering
 		void loadContextData();
 
@@ -211,19 +219,15 @@ namespace piper {
 		unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
 	
 
-		vtkSmartPointer<hbm::vtkSelectionTools> st;
+        vtkSmartPointer<hbm::vtkSelectionTools> st;
+        vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
 
 
-		/// <summary>
-		/// Creates a new rw if it is not existent yet and creates a new renderer and default interactor
-		/// </summary>
-		void initializeNoQT();
-
-		/// <summary>
-		/// Explicitly starts rendering loop. Assumes QT is not used to control the rendering loop
-		/// </summary>
-		void render();
-		
+        /// <summary>
+        /// Initializes the scene based on the current DISPLAY_MODE, i.e. sets which actors are active and which are not.
+        /// </summary>
+        void setupScene();
+	
 		/// <summary>
 		/// Adds the actor to the scene - stores it in the actors map and interconnects it with the rendering pipeline (adds it to the default renderer).
 		/// </summary>
@@ -231,7 +235,6 @@ namespace piper {
 		/// <param name="name">The name of the actor as you want it to appear in the GUI. Should be unique, otherwise it will rewrite other actor.</param>
 		void addActorToScene(vtkActor *actor, std::string name);
 
-		vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
 
 
 		// converts the whole context HBM into a single mesh

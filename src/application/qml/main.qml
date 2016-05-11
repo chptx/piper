@@ -21,8 +21,7 @@ ApplicationWindow {
     width: settingsWindow.width
     height: settingsWindow.height
 
-    property int itemTopMargin: 10
-    property int itemRightMargin: 20
+    property int itemMargin: 10
     property string moduleName: ""
 
     property var sofaScene: SofaScene { }
@@ -412,7 +411,7 @@ ApplicationWindow {
         Action {
             id: vtkDisplayAction
             checkable: true
-            text: qsTr("Vtk 3D Display")
+            text: qsTr("3D Display")
             iconSource : "qrc:///icon/module_VTKdisplay.png"
             tooltip : qsTr("Vtk 3D Display")
             onToggled: {
@@ -461,7 +460,7 @@ ApplicationWindow {
          Action {
             id: scalingParameterAction
             checkable: true
-            text: qsTr("Scaling Parameter")
+            text: qsTr("Parameter")
             tooltip: qsTr("Scaling Parameter")
             iconSource: "qrc:///icon/module_parameter.png"
             onTriggered: {
@@ -472,7 +471,7 @@ ApplicationWindow {
          Action {
             id: meshoptimizingAction
             checkable: true
-            text: qsTr("Mesh Optimization")
+            text: qsTr("Mesh")
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
             onTriggered: {
@@ -605,38 +604,39 @@ ApplicationWindow {
         }
     }
 
-
-    //Rectangle to hide the modules icons behind the option buttons
-    Rectangle {
-        z: 99	
-        color: Qt.rgba(0.9411764, 0.9411764, 0.9411764, 1)
-        height: 30
-        width: 100
-        anchors.top: parent.top
-
-        GridLayout {
-            id: iconGrid
-            z: 100
-            Layout.alignment: Qt.AlignTop
-            columnSpacing: 0
-            columns: 3
-            ToolButton { action: openAction }
-            ToolButton { action: saveAction }
-            ToolButton { action: moduleParameterAction }
+    Component {
+        id: moduleButtonStyle
+        ButtonStyle {
+            background : Rectangle {
+                implicitWidth: 100
+                border.width: 0
+                color: control.checked ? "dimgray" : "transparent"
+            }
+            label: ColumnLayout {
+                Image {
+                    Layout.alignment: Qt.AlignHCenter
+                    source: control.iconSource
+                }
+                Label {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: control.text
+                    font.bold: true
+                    color: "black"
+                }
+            }
         }
-                
     }
 
     RowLayout {
         anchors.fill: parent
         ColumnLayout {
             id: leftPanel
-            Layout.minimumWidth: 90
+            width: 115
             Layout.fillHeight: true
             anchors.top: parent.top 
             anchors.bottom: parent.bottom
+            anchors.left: parent.left
             anchors.margins: 5
-            anchors.topMargin: 30
             enabled: !context.isBusy
 
             Flickable {
@@ -804,26 +804,85 @@ ApplicationWindow {
                                 }
                             }
                         }
+            GridLayout {
+                id: iconGrid
+                Layout.alignment: Qt.AlignTop
+                columnSpacing: 0
+                columns: 3
+                ToolButton { action: openAction }
+                ToolButton { action: saveAction }
+                ToolButton { action: moduleParameterAction }
+            }
+
+            ScrollView {
+                implicitWidth: parent.width
+                anchors.top: iconGrid.bottom
+                anchors.bottom: logPanelButton.top
+                anchors.margins: 0
+                ColumnLayout {
+                    spacing: 0
+                    Button {
+                        id: infoButton
+                        action: checkAction
+                        activeFocusOnPress: true
+                        Layout.alignment: Qt.AlignHCenter
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: sofaDisplayButton
+                        action: sofaDisplayAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: vtkDisplayButton
+                        action: vtkDisplayAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: krigingButton
+                        action: krigingAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        action: physPositioningInteractiveAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        action: physPositioningDeformationAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: scalingparameterButton
+                        action: scalingParameterAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: iitModuleButton
+                        action: iitModuleAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: meshoptimizingButton
+                        action: meshoptimizingAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
                     }
                 }
             }
 
             Button {
                 id: logPanelButton
-                z: 100
                 anchors.bottom: leftPanel.bottom//applicationWindow.bottom
                 anchors.right: leftPanel.right
-                anchors.left: leftPanel.left
+                anchors.rightMargin: itemMargin
                 action: showLogPanelAction	
-            }
-            //Rectangle to hide the modules icons behind the log panel button
-            Rectangle {
-                color: Qt.rgba(0.9411764, 0.9411764, 0.9411764, 1)
-                x: logPanelButton.x
-                y: logPanelButton.y
-                z: 99
-                height: 50
-                width: 100
             }
         }
 
@@ -863,9 +922,8 @@ ApplicationWindow {
 
                 ColumnLayout {
                     anchors.top: parent.top
-                    anchors.topMargin: itemTopMargin
                     anchors.right: parent.right
-                    anchors.rightMargin: itemRightMargin
+                    anchors.margins: itemMargin
                     width: 100
                     ComboBox {
                         Layout.fillWidth: true
@@ -903,7 +961,7 @@ ApplicationWindow {
                         from: ""; to: "closing"; reversible: true
                         ParallelAnimation
                         {
-                            NumberAnimation{ properties: "height"; duration: 200; easing.type: Easing.InOutQuad; }
+                            NumberAnimation{ properties: "height"; duration: 500; easing.type: Easing.InOutQuad; }
                         }
                     }
                 }

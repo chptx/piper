@@ -32,6 +32,15 @@ class vtkOBBNode;
 
 namespace piper {
 	namespace hbm {
+        
+        /// <summary>
+        /// Defines what tool to use for the selection
+        /// </summary>
+        enum class SELECTION_TOOL
+        {
+            OBB, // will select everything inside a specified OBB
+            SECTION // will select everything on the positive side of a specified section plane
+        };
 
 		/// Defines what type of primitives to take into account for selection.
 		/// Use bitwise "or" to combine selection modes or "and" to mask them.
@@ -118,6 +127,7 @@ namespace piper {
 			
 			/// <summary>
 			/// Selects what is inside a given rectangle on a screen in the data and marks it in the SELECTED_PRIMITIVES scalar array.
+            /// NOT IMPLEMENTED YET.
 			/// </summary>
 			/// <param name="data">The data which to search.</param>
 			/// <param name="ren">The renderer that was used to render the data and the selection rectangle.</param>
@@ -125,15 +135,33 @@ namespace piper {
 			/// <param name="width">The width of the rectangle.</param>
 			/// <param name="height">The height of the rectangle.</param>		
 			static void SelectByRectangle(vtkPointSet *data, vtkRenderer *ren, double topLeftCorner[2], double width, double height) {} //TODO - implement
-
-
+            
 
 			/// <summary>
-			/// Selects everything of the input data that is inside of a given box . Writes the result to the SELECTED_PRIMITIVES scalar arrays.
+			/// Sets the selection mode of the selection tool to selects everything of the input data that is inside of a given box. 
+            /// Results will be written to the SELECTED_PRIMITIVES scalar arrays. DOES NOT PUT ANYTHING TO THE OUTPUT PORT!
+            /// Note that this method alone does not run the computation, you have to make sure that the filter is updated to get the results (e.g. by calling Update()).
 			/// </summary>
 			/// <param name="origin">An arbitrary point of the box to use as the reference point.</param>
 			/// <param name="axes">Axis vectors, each effectively representing an endpoint (origin+axes[i]=endpoint) of one of the edges connected to origin.</param>
-			void SelectByOrientedBox(double origin[3], double axes[3][3]);
+			void UseSelectByOrientedBox(double origin[3], double axes[3][3]);
+
+
+            /// <summary>
+            /// Sets the selection mode of the selection tool to selects the portion of the mesh that is above a specified plane.
+            /// The selected cells will be marked in the input's SELECTED_PRIMITIVES array.
+            /// Also, a vtkUnstructuredGrid containing only the selected portion of the model will be set as the output of this filter.
+            /// If the selection target is set to elements/faces, only elements that are FULLY above the plane will be selected.
+            /// If the selection target is set to nodes, only elements that have all points above the plane will be in the output.
+            /// Simply - this method will NOT cut any cells - if they are not fully above the plane, they will not be selected.
+            /// If selection target is not elements, faces or nodes, nothing will be selected.
+            /// Because there can be only one output mesh, only the first input mesh will be considered. If you need to do a section of 
+            /// multiple meshes, do SelectBySection for each of them separately (changing the input / using a different instance of vtkSelectionTools).
+            /// Note that this method alone does not run the computation, you have to make sure that the filter is updated to get the results (e.g. by calling Update()).
+            /// </summary>
+            /// <param name="pointInPlane">An arbitrary point in the section plane.</param>
+            /// <param name="planeNormal">The plane normal.</param>
+            void UseSelectBySection(double pointInPlane[3], double planeNormal[3]);
 			
 			/// <summary>
 			/// Creates a visualizable representation of a bounding box.
@@ -260,7 +288,7 @@ namespace piper {
 			/// - you can set clipMask = to the result of the previous cullPointsByClipPlane call. If you are clipping by only one plane,
 			/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
 			/// <returns>Vector of point IDs that are NOT culled.</returns>
-			vtkSmartPointer<vtkIntArray> CullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkSmartPointer<vtkIntArray> clipMask);
+			vtkSmartPointer<vtkIntArray> CullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkSmartPointer<vtkIntArray> clipMask = 0);
 
 			/// <summary>
 			/// NOT AN EXACT CLIPPING.
@@ -273,7 +301,7 @@ namespace piper {
 			/// - you can set clipMask = to the result of the previous cullCellsByClipPlane call. If you are clipping by only one plane,
 			/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
 			/// <returns>Vector of cell IDs that are NOT culled.</returns>
-			vtkSmartPointer<vtkIntArray> CullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkSmartPointer<vtkIntArray> clipMask);
+			vtkSmartPointer<vtkIntArray> CullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkSmartPointer<vtkIntArray> clipMask = 0);
 
 		protected:
 			
@@ -284,37 +312,34 @@ namespace piper {
 			// Description:
 			// This is called by the superclass.
 			// This is the method you should override.
-			int RequestDataObject(vtkInformation* request,
+		/*	int RequestDataObject(vtkInformation* request,
 				vtkInformationVector** inputVector,
-				vtkInformationVector* outputVector);
+				vtkInformationVector* outputVector);*/
 
 			// Description:
 			// This is called by the superclass.
 			// This is the method you should override.
-			int RequestData(vtkInformation*,
-				vtkInformationVector**,
-				vtkInformationVector*) {
-				return 1;
-			};
+            int RequestData(vtkInformation*,
+                vtkInformationVector**,
+                vtkInformationVector*);
 
-			// Description:
-			// This is called by the superclass.
-			// This is the method you should override.
-			int ExecuteInformation(vtkInformation*,
-				vtkInformationVector**,
-				vtkInformationVector*) {
-				return 1;
-			};
+            /// <summary>
+            /// Performs the selection inside of a given box. See UseSelectByOrientedBox for details.
+            /// </summary>
+            /// <param name="origin">An arbitrary point of the box to use as the reference point.</param>
+            /// <param name="axes">Axis vectors, each effectively representing an endpoint (origin+axes[i]=endpoint) of one of the edges connected to origin.</param>
+            /// <seealso cref="UseSelectByOrientedBox" />
+            void selectByOrientedBox();
 
-			// Description:
-			// This is called by the superclass.
-			// This is the method you should override.
-			int ComputeInputUpdateExtent(vtkInformation*,
-				vtkInformationVector**,
-				vtkInformationVector*)
-			{
-				return 1;
-			};
+
+            /// <summary>
+            /// Performs the selection by section. See UseSelectBySection for details.
+            /// </summary>
+            /// <param name="pointInPlane">An arbitrary point in the section plane.</param>
+            /// <param name="planeNormal">The plane normal.</param>
+            /// <param name="output">The output containing the sectioned mesh.</param>
+            /// <seealso cref="UseSelectBySection" />
+            void selectBySection(vtkSmartPointer<vtkUnstructuredGrid> output);
 			
 			/// <summary>
 			/// Fills the SELECTED_PRIMITIVES point data array according to the indices array.
@@ -346,7 +371,14 @@ namespace piper {
 			bool intersectsCellEdgesWithOBB(vtkPointSet *data, int cellID, vtkPolyData *OBB);
 
 			vtkSmartPointer<vtkExtractSelection> output; // a concatenation of results of all the result querries since the last ResetResults() call
-			unsigned int targetType; // type of the primitives that the user wants to select; see SELECTION_TARGET enum for details
+
+            // input parameters
+            SELECTION_TOOL currentTool;
+            unsigned int targetType; // type of the primitives that the user wants to select; see SELECTION_TARGET enum for details
+            double planeNormal[3];
+            double pointInPlane[3];
+            double OBBOrigin[3];
+            double OBBAxes[3][3];
 		};
 	}
 }

@@ -30,6 +30,11 @@ namespace anatomydb {
  */
 ANATOMYDB_EXPORT void init(std::string const& databaseFile = "");
 
+/** @return the unique id of entity \a name
+* \throw runtime_error on unknown entity
+*/
+ANATOMYDB_EXPORT unsigned int getEntityId(std::string const& name);
+
 /// @return true if \a name exists in the database (either as a reference name or a synonym)
 ANATOMYDB_EXPORT bool exists(std::string const& name);
 

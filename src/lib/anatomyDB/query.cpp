@@ -31,6 +31,22 @@ void init(std::string const& databaseFile)
         throw std::runtime_error(db.lastError().text().toStdString());
 }
 
+unsigned int getEntityId(std::string const& name)
+{
+    QSqlQuery query;
+    query.prepare("SELECT id FROM entity WHERE entity.name=:name");
+    query.bindValue(":name", QString::fromStdString(name));
+    query.exec();
+    if (query.next())
+        return query.value(0).toUInt();
+    query.prepare("SELECT entity FROM synonym WHERE synonym=:name");
+    query.bindValue(":name", QString::fromStdString(name));
+    query.exec();
+    if (!query.next())
+        throw std::runtime_error("anatomyDB: unknown name "+name);
+    return query.value(0).toUInt();
+}
+
 bool exists(std::string const& name)
 {
     QSqlQuery query;
@@ -54,7 +70,7 @@ std::string getReferenceName(std::string const& name)
     if (query.next())
         return name;
 
-    query.prepare("SELECT entity FROM synonym WHERE synonym=:name");
+    query.prepare("SELECT entity.name FROM entity,synonym WHERE entity.id=synonym.entity AND synonym=:name");
     query.bindValue(":name", QString::fromStdString(name));
     query.exec();
     if (!query.next())
@@ -78,8 +94,8 @@ std::vector<std::string> getSynonymList(std::string const& name)
     synonymList.push_back(getReferenceName(name));
 
     QSqlQuery query;
-    query.prepare("SELECT synonym.synonym FROM synonym WHERE synonym.entity=:name");
-    query.bindValue(":name", QString::fromStdString(synonymList.front()));
+    query.prepare("SELECT synonym FROM synonym WHERE synonym.entity=:id");
+    query.bindValue(":id", getEntityId(synonymList.front()));
     query.exec();
     while (query.next())
         synonymList.push_back(query.value(0).toString().toStdString());
@@ -90,8 +106,8 @@ std::vector<std::string> getSynonymList(std::string const& name)
 std::string getEntityDescription(std::string const& name)
 {
     QSqlQuery query;
-    query.prepare("SELECT entity.description FROM entity WHERE entity.name=:name");
-    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
+    query.prepare("SELECT entity.description FROM entity WHERE entity.id=:id");
+    query.bindValue(":id", getEntityId(name));
     query.exec();
     if (query.next())
         return query.value(0).toString().toStdString();
@@ -102,10 +118,12 @@ bool isEntitySubClassOf(std::string const& name, std::string const& className)
 {
     if (!exists(name))
         return false;
+    if (!exists(className))
+        return false;
     QSqlQuery query;
-    query.prepare("SELECT * FROM subClassOf WHERE subClassOf.entity=:name AND subClassOf.subClassOf = :class");
-    query.bindValue(":class", QString::fromStdString(className));
-    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
+    query.prepare("SELECT * FROM subClassOf WHERE subClassOf.entity=:entityId AND subClassOf.subClassOf=:classId");
+    query.bindValue(":classId", getEntityId(className));
+    query.bindValue(":entityId", getEntityId(name));
     query.exec();
     return query.next();
 }
@@ -129,8 +147,8 @@ std::vector<std::string> getSubClassOfList(std::string const& className)
 {
     std::vector<std::string> entityList;
     QSqlQuery query;
-    query.prepare("SELECT subClassOf.entity FROM subClassOf WHERE subClassOf.subClassOf=:className");
-    query.bindValue(":className", QString::fromStdString(className));
+    query.prepare("SELECT name FROM entity,subClassOf WHERE subClassOf.subClassOf=:classId AND entity.id=subclassOf.entity");
+    query.bindValue(":classId", getEntityId(className));
     query.exec();
     while (query.next())
         entityList.push_back(query.value(0).toString().toStdString());
@@ -142,8 +160,9 @@ std::vector<std::string> getParentClassList(std::string const& name)
     std::vector<std::string> parentClassList;
 
     QSqlQuery query;
-    query.prepare("SELECT subClassOf.subClassOf FROM subClassOf WHERE subClassOf.entity=:name");
-    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
+    query.prepare("SELECT entity.name FROM entity,subClassOf "
+                  "WHERE subClassOf.entity=:id AND entity.id=subClassOf.subClassOf");
+    query.bindValue(":id", getEntityId(name));
     query.exec();
     while (query.next())
         parentClassList.push_back(query.value(0).toString().toStdString());
@@ -156,10 +175,12 @@ std::vector<std::string> getPartOfList(std::string const& name, const std::strin
     std::vector<std::string> partOfList;
 
     QSqlQuery query;
-    query.prepare("SELECT partOf.partOf FROM partOf,subClassOf WHERE partOf.entity=:name "
-                  "AND subClassOf.entity=partOf.partOf AND subClassOf.subClassOf=:class");
-    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
-    query.bindValue(":class", QString::fromStdString(className));
+    query.prepare("SELECT entity.name FROM entity,partOf,subClassOf "
+                  "WHERE partOf.entity=:id "
+                  "AND subClassOf.entity=partOf.partOf AND subClassOf.subClassOf=:classId "
+                  "AND partOf.partOf=entity.id");
+    query.bindValue(":id", getEntityId(name));
+    query.bindValue(":classId", getEntityId(className));
     query.exec();
     while (query.next())
         partOfList.push_back(query.value(0).toString().toStdString());
@@ -172,10 +193,12 @@ std::vector<std::string> getSubPartOfList(std::string const& name, const std::st
     std::vector<std::string> subPartOfList;
 
     QSqlQuery query;
-    query.prepare("SELECT partOf.entity FROM partOf,subClassOf WHERE partOf.partOf=:name "
-                  "AND subClassOf.entity=partOf.entity AND subClassOf.subClassOf=:class");
-    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
-    query.bindValue(":class", QString::fromStdString(className));
+    query.prepare("SELECT entity.name FROM entity,partOf,subClassOf "
+                  "WHERE partOf.partOf=:id "
+                  "AND subClassOf.entity=partOf.entity AND subClassOf.subClassOf=:classId "
+                  "AND partOf.entity=entity.id");
+    query.bindValue(":id", getEntityId(name));
+    query.bindValue(":classId", getEntityId(className));
     query.exec();
     while (query.next())
         subPartOfList.push_back(query.value(0).toString().toStdString());
@@ -187,8 +210,9 @@ std::vector<std::string> getEntityBibliographyList(std::string const& name)
 {
     std::vector<std::string> bibliographyList;
     QSqlQuery query;
-    query.prepare("SELECT fromBibliography FROM fromBibliography WHERE fromBibliography.entity=:name");
-    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
+    query.prepare("SELECT entity.name FROM entity,fromBibliography "
+                  "WHERE fromBibliography.entity=:id AND entity.id=fromBibliography.fromBibliography");
+    query.bindValue(":id", getEntityId(name));
     query.exec();
     while (query.next())
         bibliographyList.push_back(query.value(0).toString().toStdString());
@@ -200,14 +224,15 @@ std::vector<std::string> getLandmarkBoneList(std::string const& name)
 {
     std::vector<std::string> entityList;
     QSqlQuery query;
-    query.prepare("SELECT partOf.partOf FROM partOf,subClassOf "
-                  "WHERE partOf.entity=:name "
-                  "AND subClassOf.entity=partOf.partOf AND subClassOf.subClassOf='Bone'" );
-    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
+    query.prepare("SELECT entity.name FROM entity,partOf,subClassOf "
+                  "WHERE partOf.entity=:id AND entity.id=partOf.partOf "
+                  "AND subClassOf.entity=partOf.partOf AND subClassOf.subClassOf=:boneClassId" );
+    query.bindValue(":id", getEntityId(name));
+    query.bindValue(":boneClassId", getEntityId("Bone"));
     query.exec();
     while (query.next()) {
         entityList.push_back(query.value(0).toString().toStdString());
-        query.bindValue(":name", QString::fromStdString(entityList.back()));
+        query.bindValue(":id", getEntityId(entityList.back()));
         query.exec();
     }
     return entityList;
@@ -217,8 +242,9 @@ void getSubClassOfList(std::string const& className, std::vector<std::string> &e
 {
     entityList.clear();
     QSqlQuery query;
-    query.prepare("SELECT subClassOf.entity FROM subClassOf WHERE subClassOf.subClassOf=:className");
-    query.bindValue(":className", QString::fromStdString(className));
+    query.prepare("SELECT entity.name FROM entity,subClassOf "
+                  "WHERE subClassOf.subClassOf=:classId AND subClassOf.entity=entity.id");
+    query.bindValue(":classId", getEntityId(className));
     query.exec();
     while (query.next())
         entityList.push_back(query.value(0).toString().toStdString());
@@ -243,11 +269,12 @@ std::list<std::string> getSubClassOfFromBibliographyList(std::string const& clas
 {
     std::list<std::string> entityList;
     QSqlQuery query;
-    query.prepare("SELECT subClassOf.entity FROM subClassOf,fromBibliography "
+    query.prepare("SELECT entity.name FROM entity,subClassOf,fromBibliography "
                   "WHERE subClassOf.entity=fromBibliography.entity "
-                  "AND subClassOf.subClassOf=:className AND fromBibliography.fromBibliography=:bibliography");
-    query.bindValue(":className", QString::fromStdString(className));
-    query.bindValue(":bibliography", QString::fromStdString(bibliography));
+                  "AND entity.id=subClassOf.entity "
+                  "AND subClassOf.subClassOf=:classId AND fromBibliography.fromBibliography=:bibliographyId");
+    query.bindValue(":classId", getEntityId(className));
+    query.bindValue(":bibliographyId", getEntityId(bibliography));
     query.exec();
     while (query.next())
         entityList.push_back(query.value(0).toString().toStdString());

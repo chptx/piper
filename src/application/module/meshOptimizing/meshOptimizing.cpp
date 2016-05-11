@@ -399,6 +399,9 @@ namespace piper {
                 historyName << "optimized " << (m_option[QUALITY_OPT::ElementInverted] ? "inv. ele. " : "" )
                     << (m_option[QUALITY_OPT::ElementMeaRation] ? (m_option[QUALITY_OPT::ElementInverted] ? " and mean ratio": "mean ratio") : "");
                 hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
+                pInfo() << INFO << "Optimization done, recomputing quality.";
+                Context::instance().modelChanged(); // signal to notify model history to be updated
+                computeQuality();
             }
             pInfo() << DONE;
         }
@@ -485,9 +488,6 @@ namespace piper {
 		}
 
 		void MeshOptimizing::smoothSurface(){
-            Context::instance().setOperationSignals(true, false, false);
-            setOperationSignals(true, false, false); // TODO check signals to emit
-
 			Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSmoothSurface, &Context::instance().project().model()));
 		}
 		
@@ -517,11 +517,11 @@ namespace piper {
             hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
             pInfo() << DONE;
             pInfo() << INFO << "Smoothing done, recomputing quality.";
+            Context::instance().modelChanged(); // signal to notify model history to be updated
             computeQuality();
 		}
 
         void MeshOptimizing::setupVisualization() {
-            Context::instance().setOperationSignals(false, false, false);
             // some modes of visualization need special computations -> it can be time consuming -> use operationWatcher
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSetupVisualization, &Context::instance().project().model()));
         }
@@ -542,7 +542,7 @@ namespace piper {
 
 					// Create a lookup table to map cell data to colors
 					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
-					vtkSmartPointer<vtkSignedCharArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, false);
+					vtkSmartPointer<vtkSignedCharArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, true);
 
 					vtkSmartPointer<vtkLookupTable> lut;
 					lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
@@ -599,15 +599,8 @@ namespace piper {
                             if (visualizeBoxSelection)
                             {
                                 // select all vertices inside the bounding boxes
-                                boost::container::vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> limits;
-                                st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
-                                vtkSmartPointer<vtkIntArray> nodeIndices = vtkSmartPointer<vtkIntArray>::New();
-                                nodeIndices->SetNumberOfComponents(1);
-                                for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
-                                {
-                                    if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED)
-                                        nodeIndices->InsertNextValue(i);
-                                }
+                                st->UseSelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
+                                st->Update();
                             }
 
                             if (visualizeBoxes)

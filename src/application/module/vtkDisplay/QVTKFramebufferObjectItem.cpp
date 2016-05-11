@@ -1,77 +1,77 @@
 #include "QVTKFramebufferObjectItem.h"
 
-// Use the OpenGL API abstraction from Qt instead of from VTK because vtkgl.h
-// and other Qt OpenGL-related headers do not play nice when included in the
-// same compilation unit
-#include <QOpenGLFunctions>
 
 #include <QQuickFramebufferObject>
 #include <QQuickWindow>
 #include <QOpenGLFramebufferObject>
 #include <QVTKInteractorAdapter.h>
 
-#include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkRenderWindowInteractor.h>
 #include <vtkObjectFactory.h>
 
 #include <vtkSmartPointer.h>
 #include <vtkRendererCollection.h>
 #include <vtkCamera.h>
+#include <vtkOpenGLExtensionManager.h>
+
+#include <qglfunctions.h>
+
+#include "common/logging.h"
+#include "common/message.h"
+
 
 class QVTKFramebufferObjectRenderer;
 
-class vtkInternalOpenGLRenderWindow : public vtkGenericOpenGLRenderWindow, protected QOpenGLFunctions
-{
-public:
-  static vtkInternalOpenGLRenderWindow* New();
-  vtkTypeMacro(vtkInternalOpenGLRenderWindow, vtkGenericOpenGLRenderWindow)
-
-  virtual void OpenGLInitState()
-  {
-     Superclass::OpenGLInitState();
-
-     // Before any of the gl* functions in QOpenGLFunctions are called for a
-     // given OpenGL context, an initialization must be run within that context
-     this->MakeCurrent();
-     initializeOpenGLFunctions();
-
-     glUseProgram(0); // Shouldn't Superclass::OpenGLInitState() handle this?
-//     glDisable(GL_DEPTH_TEST); // depth buffer fighting between the cone and the backround without this
-//     glDisable(GL_BLEND);      // doesn't seem crucial (?) but it is one of the differnces that showed up in apitrace analysis
-  }
-
-  // Override to use deferred rendering - Tell the QSG that we need to
-  // be rendered which will then, at the appropriate time, call
-  // InternalRender to do the actual OpenGL rendering.
-  virtual void Render();
-
-  // Do the actual OpenGL rendering
-  void InternalRender()
-  {	  
-     Superclass::Render();
-  }
-
-  // Provides a convenient way to set the protected FBO ivars from an existing
-  // FBO that was created and owned by Qt's FBO abstraction class
-  // QOpenGLFramebufferObject
-  void SetFramebufferObject(QOpenGLFramebufferObject *fbo);
-
-  QVTKFramebufferObjectRenderer *QtParentRenderer;
-
-protected:
-  vtkInternalOpenGLRenderWindow() :
-     QtParentRenderer(0)
-  {
-  }
-
-  ~vtkInternalOpenGLRenderWindow()
-  {
-     // Prevent superclass destructors from destroying the framebuffer object.
-     // QOpenGLFramebufferObject owns the FBO and manages it's lifecyle.
-     this->OffScreenRendering = 0;
-  }
-};
 vtkStandardNewMacro(vtkInternalOpenGLRenderWindow);
+
+void vtkInternalOpenGLRenderWindow::OpenGLInitState()
+{
+    vtkOpenGLRenderWindow::OpenGLInitState();
+
+    // Before any of the gl* functions in QOpenGLFunctions are called for a
+    // given OpenGL context, an initialization must be run within that context
+    this->MakeCurrent();
+    initializeOpenGLFunctions();
+    
+    // use depth peeling for rendering transluscent objects
+    if (hasTransparentObjects)
+    {
+        if (!extensionsManager) // if extensions manager wasnt created yet, create it
+        {
+            extensionsManager = vtkOpenGLExtensionManager::New();
+            extensionsManager->SetRenderWindow(this);
+            extensionsManager->Update();
+        }
+        // if the necessary prerequisities are available, enable depth-peeling
+        if (extensionsManager->ExtensionSupported("GL_VERSION_2_0") && 
+            extensionsManager->ExtensionSupported("GL_ARB_texture_rectangle")) // http://www.vtk.org/Wiki/VTK/Depth_Peeling#Required_OpenGL_extensions
+        {
+            this->SetAlphaBitPlanes(1);
+            this->SetMultiSamples(0);
+            this->GetRenderers()->GetFirstRenderer()->SetUseDepthPeeling(1);
+            this->GetRenderers()->GetFirstRenderer()->SetMaximumNumberOfPeels(10);
+            this->GetRenderers()->GetFirstRenderer()->SetOcclusionRatio(0.01);
+        }
+        else
+        {
+            pInfo() << piper::WARNING <<
+                "OpenGL 2.0-compatible hardware is required to correctly render transluscent objects, but was not detected. Transluscent objects might incorrectly appear to be \"behind\" or \"in front\" of other objects.";
+        }
+    }
+
+    // flip y-axis, its the other way in Qt and openGL
+    glScalef(1.0, -1.0, 1.0);
+    glFrontFace(GL_CW); // due to the mirroring, CCW faces are now CW and vice versa - change it
+
+    glUseProgram(0); // Shouldn't Superclass::OpenGLInitState() handle this?
+    //     glDisable(GL_DEPTH_TEST); // depth buffer fighting between the cone and the backround without this
+    //     glDisable(GL_BLEND);      // doesn't seem crucial (?) but it is one of the differnces that showed up in apitrace analysis
+}
+
+void vtkInternalOpenGLRenderWindow::InternalRender()
+{
+    vtkOpenGLRenderWindow::Render();
+}
 
 
 class QVTKFramebufferObjectRenderer : public QQuickFramebufferObject::Renderer
@@ -79,18 +79,17 @@ class QVTKFramebufferObjectRenderer : public QQuickFramebufferObject::Renderer
    friend class vtkInternalOpenGLRenderWindow;
 
 public:
-   QVTKFramebufferObjectRenderer(vtkInternalOpenGLRenderWindow *rw) :
-      m_vtkRenderWindow(rw),
+    QVTKFramebufferObjectRenderer(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw) :
       m_framebufferObject(0)
    {
-      m_vtkRenderWindow->Register(NULL);
-      m_vtkRenderWindow->QtParentRenderer = this;
+        m_vtkRenderWindow = rw;
+
+        m_vtkRenderWindow->QtParentRenderer = this;
    }
 
    ~QVTKFramebufferObjectRenderer()
    {
       m_vtkRenderWindow->QtParentRenderer = 0;
-      m_vtkRenderWindow->Delete();
    }
 
    virtual void synchronize(QQuickFramebufferObject * item)
@@ -108,21 +107,14 @@ public:
    virtual void render()
    {
 
-      m_vtkRenderWindow->PushState();
-      m_vtkRenderWindow->OpenGLInitState();
-	  // flip y-axis, its the other way in Qt and openGL
-	  glScalef(1.0, -1.0, 1.0);
-	  glFrontFace(GL_CW); // due to the mirroring, CCW faces are now CW and vice versa - change it
+      //m_vtkRenderWindow->PushState();
+     
+      // The initialization and storing/restoring gl state is now being done using the start/end slots
+      // m_vtkRenderWindow->OpenGLInitState();
 
-      m_vtkRenderWindow->InternalRender(); // vtkXOpenGLRenderWindow renders the scene to the FBO
-      m_vtkRenderWindow->PopState();
+        m_vtkRenderWindow->InternalRender(); // vtkXOpenGLRenderWindow renders the scene to the FBO
 
-//       // Dolly camera back and forth - FOR DEMONSTRATION PURPOSES ONLY
-//       static int callCount = 0;
-//       ++callCount;
-//       double dolly = 1.0 + ((callCount % 200) > 100 ? -0.001 : 0.001);
-//       m_vtkRenderWindow->GetRenderers()->GetFirstRenderer()->GetActiveCamera()->Dolly(dolly);
-//       this->update();
+     //  m_vtkRenderWindow->PopState();
    }
 
    QOpenGLFramebufferObject *createFramebufferObject(const QSize &size)
@@ -137,7 +129,7 @@ public:
       return m_framebufferObject;
    }
 
-   vtkInternalOpenGLRenderWindow *m_vtkRenderWindow;
+   vtkSmartPointer<vtkInternalOpenGLRenderWindow> m_vtkRenderWindow;
    QOpenGLFramebufferObject *m_framebufferObject;
 };
 
@@ -180,26 +172,75 @@ void vtkInternalOpenGLRenderWindow::SetFramebufferObject(QOpenGLFramebufferObjec
 // QVTKFrameBufferObjectItem Definitions
 //
 
-QVTKFrameBufferObjectItem::QVTKFrameBufferObjectItem()
+
+void QVTKFrameBufferObjectItem::Start()
+{
+    this->window()->openglContext()->makeCurrent(this->window());
+    m_win->PushState();
+    m_win->OpenGLInitState();
+}
+
+void QVTKFrameBufferObjectItem::End()
+{
+    m_win->PopState();
+}
+
+
+void QVTKFrameBufferObjectItem::MakeCurrent()
+{
+    this->window()->openglContext()->makeCurrent(this->window());
+}
+
+void QVTKFrameBufferObjectItem::IsCurrent(vtkObject*, unsigned long, void*, void* call_data)
+{
+    bool* ptr = reinterpret_cast<bool*>(call_data);
+    *ptr = this->window()->openglContext();
+}
+
+void QVTKFrameBufferObjectItem::IsDirect(vtkObject*, unsigned long, void*, void* call_data)
+{
+    int* ptr = reinterpret_cast<int*>(call_data);
+    *ptr = QGLFormat::fromSurfaceFormat(this->window()->openglContext()->format()).directRendering();
+}
+
+void QVTKFrameBufferObjectItem::SupportsOpenGL(vtkObject*, unsigned long, void*, void* call_data)
+{
+    int* ptr = reinterpret_cast<int*>(call_data);
+    *ptr = QGLFormat::hasOpenGL();
+}
+
+
+QVTKFrameBufferObjectItem::QVTKFrameBufferObjectItem(QQuickItem *parent) : QQuickFramebufferObject(parent)
 {
     setAcceptedMouseButtons(Qt::AllButtons);
-    m_win = vtkInternalOpenGLRenderWindow::New();
 
     m_irenAdapter = new QVTKInteractorAdapter(this);
+    m_win = vtkSmartPointer<vtkInternalOpenGLRenderWindow>::New();
+    
+    // make a connection between the vtk signals and qt slots so that an initialized and madeCurrent opengl context is given to the vtk
+    // we probably need only the Start(), MakeCurrent() and End() one, but just to be sure...
+    mConnect = vtkSmartPointer<vtkEventQtSlotConnect>::New();
+    mConnect->Connect(m_win, vtkCommand::WindowMakeCurrentEvent, this, SLOT(MakeCurrent()));
+    mConnect->Connect(m_win, vtkCommand::WindowIsCurrentEvent, this, SLOT(IsCurrent(vtkObject*, unsigned long, void*, void*)));
+    mConnect->Connect(m_win, vtkCommand::StartEvent, this, SLOT(Start()));
+    mConnect->Connect(m_win, vtkCommand::EndEvent, this, SLOT(End()));
+    mConnect->Connect(m_win, vtkCommand::WindowIsDirectEvent, this, SLOT(IsDirect(vtkObject*, unsigned long, void*, void*)));
+    mConnect->Connect(m_win, vtkCommand::WindowSupportsOpenGLEvent, this, SLOT(SupportsOpenGL(vtkObject*, unsigned long, void*, void*)));
 }
 
 QVTKFrameBufferObjectItem::~QVTKFrameBufferObjectItem()
 {
-   m_win->Delete();
-   delete m_irenAdapter;
+    mConnect->Disconnect(); // disconnect all slots
+    if (m_irenAdapter)
+        delete m_irenAdapter;
 }
 
 QQuickFramebufferObject::Renderer *QVTKFrameBufferObjectItem::createRenderer() const
 {
-   return new QVTKFramebufferObjectRenderer(static_cast<vtkInternalOpenGLRenderWindow*>(m_win));
+   return new QVTKFramebufferObjectRenderer(m_win);
 }
 
-vtkGenericOpenGLRenderWindow *QVTKFrameBufferObjectItem::GetRenderWindow() const
+vtkSmartPointer<vtkInternalOpenGLRenderWindow> QVTKFrameBufferObjectItem::GetRenderWindow() const
 {
    return m_win;
 }
