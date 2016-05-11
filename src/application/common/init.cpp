@@ -20,8 +20,12 @@ namespace piper {
 
 void init()
 {
-    // log initialization, until the gui is initialized, messages go to the console
+    // log initialization, by default messages go to the console
     LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
+
+    // create this piper instance temporary path
+    tempDirectoryPath("", true);
+    pDebug() << "Temporary directory: " << tempDirectoryPath();
 
     // anatomyDB initialization
     anatomydb::init();
@@ -51,6 +55,7 @@ void init()
 
 void cleanup()
 {
+    pDebug() << "Cleaning up Piper...";
     // Sofa cleanup
     sofa::simulation::setSimulation(nullptr);
     sofa::simulation::graph::cleanup();
