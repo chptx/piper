@@ -19,6 +19,7 @@ namespace piper {
 PIPERCOMMON_EXPORT void sofaInit();
 
 /// \addtogroup batch Batch Mode API
+/// \todo integrate also documentation for piper.hbm and other piper.app functionnalities, same for anatomDB
 /// \{
 
 /**
