@@ -5,14 +5,19 @@
 #include <QCoreApplication>
 #include <QString>
 
+#include "logging.h"
+
 namespace piper {
 
-std::string tempDirectoryPath(std::string const& module)
+std::string tempDirectoryPath(std::string const& module, bool doCreateNotExisting)
 {
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
     tmp /= "piper-"+QString::number(QCoreApplication::applicationPid()).toStdString();
     if (!module.empty())
         tmp /= module;
+    if (doCreateNotExisting && !boost::filesystem::exists(tmp))
+        if (!boost::filesystem::create_directory(tmp))
+            pCritical() << "Temporary path could not be created: " << tmp.string();
     return tmp.string();
 }
 

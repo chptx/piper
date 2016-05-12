@@ -7,6 +7,7 @@ link_directories(${SOFA_LIBRARY_DIRS})
 include_directories(${SOFA_INCLUDE_DIRS})
 
 set(HEADER_FILES
+    init.h
     message.h
     logging.h
     helper.h
@@ -18,6 +19,7 @@ set(HEADER_FILES
 )
 
 set(SOURCE_FILES
+    init.cpp
     message.cpp
     logging.cpp
     helper.cpp
@@ -25,6 +27,7 @@ set(SOURCE_FILES
     Project.cpp
     XMLValidationProcess.cpp
     ModuleParameter.cpp
+    batch.cpp
     batch_sofaPositioning.cpp
     batch_scalingParameter.cpp
 )
@@ -36,7 +39,7 @@ find_package(SofaPython REQUIRED)
 
 
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE})
-target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent Qt5::Gui Qt5::Qml SofaSimulationCommon SofaSimulationGraph tinyxml2 hbm SofaPiper SofaPython HbmScalingParameter)
+target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::OpenGL Qt5::Concurrent Qt5::Gui Qt5::Qml SofaSimulationCommon SofaSimulationGraph tinyxml2 hbm SofaPiper SofaPython HbmScalingParameter)
 
 if(WIN32)
     install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)

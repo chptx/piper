@@ -16,6 +16,7 @@ include(${VTK_USE_FILE})
 include_directories(.)
 
 add_subdirectory(common)
+add_subdirectory(test)
 
 set(HEADER_FILES
     module/check/Check.h

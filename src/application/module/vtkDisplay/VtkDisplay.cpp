@@ -22,6 +22,7 @@
 #include <vtkSelectionNode.h>
 #include <vtkSelection.h>
 #include <vtkExtractSelection.h>
+#include <vtkDataSet.h>
 
 #include <vtkSphereSource.h>
 
@@ -47,8 +48,9 @@
 
 #include <QVTKInteractor.h>
 
+#include <vtkCell.h>
 
-#include <functional>
+#include <vtkOpenGLExtensionManager.h>
 
 /*
 VtkDisplay requires calling an initialization method. They create a vtkRenderWindow if the rw variable is null, create a default renderer and interactor 
@@ -477,40 +479,35 @@ namespace piper {
 		//this->createActorsLandmarksContextHBM();
 	}
 
-	void VtkDisplay::display()
+    void VtkDisplay::setupScene()
 	{
 		initialize(); // just in case someone forgets to call initialize themselves
 		rw->GetRenderers()->GetFirstRenderer()->RemoveAllViewProps(); // remove all actors
+
+        rw->hasTransparentObjects = false;
+
 		// activate actors based on current display mode
 		for (auto it = actors.begin(); it != actors.end(); it++)
 		{
 			// add it to the scene if it fits at least one of the display modes, otherwise remove it from the scene
-			if (
-				((actorModes[(*it).first] & 1) == DISPLAY_MODE::FULL_MESH && (currentDisplayMode & 1) == DISPLAY_MODE::FULL_MESH)
-				||
-				((actorModes[(*it).first] & 2) == DISPLAY_MODE::ENTITIES && (currentDisplayMode & 2) == DISPLAY_MODE::ENTITIES)
-				||
-				((actorModes[(*it).first] & 4) == DISPLAY_MODE::LANDMARKS && (currentDisplayMode & 4) == DISPLAY_MODE::LANDMARKS)
-				)
-				addActorToScene((*it).second, (*it).first);
+            if (
+                ((actorModes[(*it).first] & 1) == DISPLAY_MODE::FULL_MESH && (currentDisplayMode & 1) == DISPLAY_MODE::FULL_MESH)
+                ||
+                ((actorModes[(*it).first] & 2) == DISPLAY_MODE::ENTITIES && (currentDisplayMode & 2) == DISPLAY_MODE::ENTITIES)
+                ||
+                ((actorModes[(*it).first] & 4) == DISPLAY_MODE::LANDMARKS && (currentDisplayMode & 4) == DISPLAY_MODE::LANDMARKS)
+                )
+            {
+                    addActorToScene((*it).second, (*it).first);
+                    if ((*it).second->GetProperty()->GetOpacity() < 1)
+                        rw->hasTransparentObjects = true;
+            }
 		}
-	}
-
-	/// <summary>
-	/// Starts a blocking rendering loop (application will halt until the render window is closed).
-	/// </summary>
-	void VtkDisplay::StartNoQT()
-	{
-		initializeNoQT();
-
-		rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
-
-		render();
 	}
 
 	void VtkDisplay::Refresh()
 	{
-		display(); // make sure that the correct actors are loaded
+        setupScene(); // make sure that the correct actors are loaded
 		rw->Render();
 	}
 
@@ -520,11 +517,6 @@ namespace piper {
         actorModes.clear();
         rw->GetRenderers()->GetFirstRenderer()->RemoveAllViewProps();
     }
-
-	void VtkDisplay::Start()
-	{
-		Refresh();
-	}
 
 	/// <summary>
 	/// Sets what type of data should be visualized.
@@ -538,16 +530,6 @@ namespace piper {
 	void VtkDisplay::RegisterToQmlContextAs(std::string name)
 	{
 		qmlEngine->rootContext()->setContextProperty(name.c_str(), this);
-	}
-
-	   /// <summary>
-	/// Explicitly starts rendering loop. Assumes QT is not used to control the rendering loop
-	/// </summary>
-	void VtkDisplay::render()
-	{
-		rw->SetSize(800, 800);
-		rw->GetInteractor()->Start();
-
 	}
 
 	//#define AREA_PICKING 1
@@ -570,10 +552,9 @@ namespace piper {
 			{
 				rw = frameBuffer->GetRenderWindow();
 			}
-			else // if it doesnt, create a stock render window...but in all likelihood, that will not work very well with the QTinteractor anyway...
-				/// maybe it is better to let the app prints out an error message that the window has to be defined in the qml and do not create this one
+			else
 			{
-				rw = vtkSmartPointer<vtkRenderWindow>::New();
+                pCritical() << "Rendering target for VtkDisplay not found in the QML definition. Check that the QML files (GUI) are valid.";
 			}
 		}
 		if (!isInitialized)
@@ -605,46 +586,7 @@ namespace piper {
 			isInitialized = true;
 		}
 	}
-
-	/// <summary>
-	/// Creates a new rw if it is not existent yet and creates a new renderer and default interactor
-	/// </summary>
-	void VtkDisplay::initializeNoQT()
-	{
-
-		if (rw == nullptr)
-			rw = vtkSmartPointer<vtkRenderWindow>::New();
-		if (!isInitialized)
-		{
-			vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
-			rw->AddRenderer(renderer);
-
-			// now set the default style
-#ifdef AREA_PICKING
-			style = vtkSmartPointer<InteractorStyle>::New();
-			// now set the default style
-#else
-			style = vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
-			style->setPickingType(SELECTION_TARGET::ENTITIES);
-#endif
-			style->SetDefaultRenderer(renderer);
-
-			// create a default interactor
-			vtkSmartPointer<vtkRenderWindowInteractor> iren = vtkSmartPointer<vtkRenderWindowInteractor>::New();
-			iren->Initialize();
-#ifdef AREA_PICKING
-			vtkSmartPointer<vtkAreaPicker> areaPicker =
-				vtkSmartPointer<vtkAreaPicker>::New();
-			iren->SetPicker(areaPicker);
-#endif
-			iren->SetInteractorStyle(style);
-
-			rw->SetInteractor(iren);
-			isInitialized = true;
-
-		}
-	}
-
+    
 	void VtkDisplay::addActorToScene(vtkActor *actor, std::string name)
 	{
 		if (actors[name])
@@ -653,9 +595,12 @@ namespace piper {
 		rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 	}
 
+    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn)
+    {
+        AddVtkPointSet(model, name, (unsigned int)activeIn);
+    }
 
-
-	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn)
+    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn)
 	{
 		//Create a mapper and actor
 		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
@@ -663,7 +608,7 @@ namespace piper {
 		{		
 			vtkSmartPointer<vtkDataSetMapper>mapper = vtkSmartPointer<vtkDataSetMapper>::New();
 			mapper->SetInputData(model);
-			actor->SetMapper(mapper);
+            actor->SetMapper(mapper);
 		}
 		else if (model->GetDataObjectType() == VTK_POLY_DATA)
 		{
@@ -675,12 +620,12 @@ namespace piper {
 		// register the actor
 		actors[name] = actor;
 		// register the mode in which the actor is active
-		actorModes[name] = (unsigned int)activeIn;
+		actorModes[name] = activeIn;
 	}
 
 	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn)
 	{
-		AddVtkPointSet(model, name, activeIn);
+		AddVtkPointSet(model, name, (unsigned int)activeIn);
 		actors[name]->GetMapper()->SetScalarRange(0, lut->GetNumberOfTableValues() - 1);
 		actors[name]->GetMapper()->SetLookupTable(lut);
 		actors[name]->GetMapper()->SetScalarModeToUseCellData();
@@ -721,20 +666,49 @@ namespace piper {
 	/// </param>
 	void VtkDisplay::ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut)
 	{
-		if (actors.find(name) != actors.end()) // if there is such object
+        auto actorsIterator = actors.begin();
+        bool singleActor = false;
+        if (name != "")
+        {
+            actorsIterator = actors.find(name); // if the name is specified, start from it
+            singleActor = true; // mark that the user wants to apply the changes to only one actor
+        }
+        for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if name was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
 		{
+            vtkMapper *actorsMapper = actorsIterator->second->GetMapper(); // list->second == current actor
 			if (lut == NULL) // if lut has not been specified...
 			{
-				if (actors[name]->GetMapper()->GetLookupTable() == NULL) // ...and the model does not have any assigned
-					actors[name]->GetMapper()->SetLookupTable(st->CreateBinaryColorLUT(0.9, 0.9, 0.9, 1, _p_colorOfSelection)); //create a new default one
+                if (actorsMapper->GetLookupTable() == NULL) // ...and the model does not have any assigned
+                    actorsMapper->SetLookupTable(st->CreateBinaryColorLUT(0.9, 0.9, 0.9, 1, _p_colorOfSelection)); //create a new default one
 			}
-			else actors[name]->GetMapper()->SetLookupTable(lut); // use the specified one
+            else actorsMapper->SetLookupTable(lut); // use the specified one
 
-			actors[name]->GetMapper()->SetScalarModeToUseCellData();
-			actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
-			vtkSmartPointer<vtkSignedCharArray> sel = vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false);
+            actorsMapper->SetScalarVisibility(1);
+            actorsMapper->SetScalarModeToUseCellData();
+            actorsMapper->GetInput()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
+            
+            if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
+                return;
 		}
 	}
+
+    void VtkDisplay::ColorElementsByScalarsOff(std::string name)
+    {
+        auto actorsIterator = actors.begin();
+        bool singleActor = false;
+        if (name != "")
+        {
+            actorsIterator = actors.find(name); // if the name is specified, start from it
+            singleActor = true; // mark that the user wants to apply the changes to only one actor
+        }
+        for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if name was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
+        {
+            actorsIterator->second->GetMapper()->SetScalarVisibility(0);
+
+            if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
+                return;
+        }
+    }
 
 	/// <summary>
 	/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and et it for rendering.
@@ -773,7 +747,7 @@ namespace piper {
 				appender->Update();
 				std::stringstream nameOfSpheres;
 				nameOfSpheres << name << "_elementHighlights";
-				AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str(), DISPLAY_MODE::ALL);
+				AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str(), actorModes[name]);
 				SetObjectColor(nameOfSpheres.str(), _p_colorOfSelection);
 			}
 			// else it is not set - do nothing
@@ -843,7 +817,7 @@ namespace piper {
 		for (auto it = map->begin(); it != map->end(); it++)
 		{
 			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES);
-			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.3);
+			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
 		}
 
 #ifdef AREA_PICKING
