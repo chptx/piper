@@ -424,12 +424,13 @@ ApplicationWindow {
         Action {
             id: metaEditorAction
             checkable: true
-            text: qsTr("Metadata Editor")
-            tooltip: qsTr("Metadata Editor")
+            text: qsTr("MetaEditor")
+            tooltip: qsTr("MetaEditor")
             iconSource : "qrc:///icon/module_metadata_editor.png"
             onToggled: {
                 if (checked){
                     moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml")
+					applicationWindow.title= "Piper "+Qt.application.version+" | "+metaEditorAction.text+" Module"
                 }
             }
         }
@@ -493,11 +494,12 @@ ApplicationWindow {
          Action {
             id: contourDeformationAction
             checkable: true
-            text: qsTr("Contour based Deformation Module")
-            tooltip: qsTr("Contour based Deformation Module")
+            text: qsTr("Contour")
+            tooltip: qsTr("Contour")
             iconSource: "qrc:///icon/module_contour_deformation.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/contourDeformation/contourDeformation.qml")
+				applicationWindow.title= "Piper "+Qt.application.version+" | "+contourDeformationAction.text+" Module"
             }
         }
     }
