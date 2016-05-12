@@ -27,6 +27,7 @@ class BatchTest : public ::testing::TestWithParam<std::string> {
 };
 
 TEST_P(BatchTest, run) {
+    pInfo() << piper::INFO << "Start batch test: " << GetParam();
     QString scriptFile = QString::fromStdString(piperTestDir+"/"+GetParam());
     ASSERT_TRUE(QFileInfo::exists(scriptFile)) << "scriptFile: " << scriptFile.toStdString();
     FILE *fp = fopen(scriptFile.toUtf8(), "r");
