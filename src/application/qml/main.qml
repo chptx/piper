@@ -422,18 +422,6 @@ ApplicationWindow {
             }
         }
         Action {
-            id: metaEditorAction
-            checkable: true
-            text: qsTr("Metadata Editor")
-            tooltip: qsTr("Metadata Editor")
-            iconSource : "qrc:///icon/module_metadata_editor.png"
-            onToggled: {
-                if (checked){
-                    moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml")
-                }
-            }
-        }
-        Action {
             id: physPositioningInteractiveAction
             checkable: true
             text: qsTr("Positioning")
@@ -488,16 +476,6 @@ ApplicationWindow {
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/iitd/iitd.qml")
                 applicationWindow.title= "Piper "+Qt.application.version+" | "+iitModuleAction.text+" Module"
-            }
-        }
-         Action {
-            id: contourDeformationAction
-            checkable: true
-            text: qsTr("Contour based Deformation Module")
-            tooltip: qsTr("Contour based Deformation Module")
-            iconSource: "qrc:///icon/module_contour_deformation.png"
-            onTriggered: {
-                moduleLoader.setSource("qrc:///module/contourDeformation/contourDeformation.qml")
             }
         }
     }
@@ -639,172 +617,6 @@ ApplicationWindow {
             anchors.margins: 5
             enabled: !context.isBusy
 
-/*            Flickable {
-                id: flickZone
-                anchors.fill: parent
-                contentHeight: iconesModules.height
-                boundsBehavior: Flickable.StopAtBounds
-                bottomMargin: 15
-
-                GroupBox {
-                    id: iconesModules
-                    width: parent.width
-                    title:qsTr("Modules")
-
-
-                    ColumnLayout {
-                        anchors.fill: parent
-                        Button {
-                            id: infoButton
-                            action: checkAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: sofaDisplayButton
-                            action: sofaDisplayAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: vtkDisplayButton
-                            action: vtkDisplayAction
-                            text : ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: metaEditorButton
-                            action: metaEditorAction
-                            text : ""
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-						Button {
-							id: krigingButton
-                            action: krigingAction
-                            text: ""
-                            activeFocusOnPress: true							
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            action: physPositioningInteractiveAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            action: physPositioningDeformationAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: scalingparameterButton
-                            action: scalingParameterAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: iitModuleButton
-                            action: iitModuleAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: contourDeformationButton
-                            action: contourDeformationAction
-                            text: ""
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        Button {
-                            id: meshoptimizingButton
-                            action: meshoptimizingAction
-                            text: ""
-                            activeFocusOnPress: true
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
-                        */
             GridLayout {
                 id: iconGrid
                 Layout.alignment: Qt.AlignTop
