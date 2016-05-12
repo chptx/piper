@@ -7,9 +7,15 @@
 #include <QCoreApplication>
 
 #include <sofa/helper/Utils.h>
+#include <sofa/helper/system/FileRepository.h>
 #include <sofa/simulation/graph/init.h>
 #include <sofa/simulation/graph/DAGSimulation.h>
-#include <sofa/helper/system/FileRepository.h>
+#include <SofaComponentCommon/initComponentCommon.h>
+#include <SofaComponentBase/initComponentBase.h>
+#include <SofaComponentGeneral/initComponentGeneral.h>
+#include <SofaComponentAdvanced/initComponentAdvanced.h>
+#include <SofaComponentMisc/initComponentMisc.h>
+#include <sofa/helper/system/PluginManager.h>
 
 #include <anatomyDB/query.h>
 
@@ -62,6 +68,21 @@ void cleanup()
 
     // remove tmp directory
     QDir(QString::fromStdString(piper::tempDirectoryPath())).removeRecursively();
+}
+
+void sofaInit()
+{
+	sofa::simulation::graph::init();
+	sofa::component::initComponentBase();
+	sofa::component::initComponentCommon();
+	sofa::component::initComponentGeneral();
+	sofa::component::initComponentAdvanced();
+	sofa::component::initComponentMisc();
+
+	sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
+
+	sofa::helper::system::PluginManager::getInstance().loadPlugin("SofaPython");
+	sofa::helper::system::PluginManager::getInstance().init();
 }
 
 }
