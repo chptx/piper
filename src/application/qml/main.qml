@@ -639,7 +639,7 @@ ApplicationWindow {
             anchors.margins: 5
             enabled: !context.isBusy
 
-            Flickable {
+/*            Flickable {
                 id: flickZone
                 anchors.fill: parent
                 contentHeight: iconesModules.height
@@ -804,6 +804,7 @@ ApplicationWindow {
                                 }
                             }
                         }
+                        */
             GridLayout {
                 id: iconGrid
                 Layout.alignment: Qt.AlignTop
