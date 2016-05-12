@@ -14,10 +14,13 @@
 namespace piper {
 
 /** This function initializes : logging, anatomyDB, python, sofa paths
- *
  */
 PIPERCOMMON_EXPORT void init();
 PIPERCOMMON_EXPORT void cleanup();
+
+/** init Sofa when used without the sofa GUI, that is to say in batch mode
+*/
+PIPERCOMMON_EXPORT void sofaInit();
 
 }
 

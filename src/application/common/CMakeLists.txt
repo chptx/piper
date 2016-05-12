@@ -27,7 +27,6 @@ set(SOURCE_FILES
     Project.cpp
     XMLValidationProcess.cpp
     ModuleParameter.cpp
-    batch.cpp
     batch_sofaPositioning.cpp
     batch_scalingParameter.cpp
 )
