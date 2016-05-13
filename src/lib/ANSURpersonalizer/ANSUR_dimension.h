@@ -42,6 +42,7 @@ namespace piper {
 		std::string const& name() const;
 		double getValue(ANSUR_section const& section) const;
 		std::vector<std::string> const& getSectionNames() const { return m_sections; }
+		std::vector<std::string>& getSectionNames() { return m_sections; }
 		ANSUR_Dimension_Type const& getType() const { return m_type; }
 
 		void setBodysection(std::string const& nameBodysection);
@@ -66,7 +67,10 @@ namespace piper {
 		ANSUR_section(tinyxml2::XMLElement* element);
 		~ANSUR_section();
 
+
+
 		std::string const& name() const;
+		void setName(std::string const& newname);
 
 		std::vector<hbm::Coord> const& getControlPoints() const;
 
@@ -86,6 +90,8 @@ namespace piper {
         void setTiltangle(double const& value);
 		double getPosition() const;
 		void setPosition(double const& value);
+		std::string getRefFrameName() const;
+		void setRefFrameName(std::string const& value);
 
         std::vector<std::string> const& getProxLandmarks() const;
         Eigen::Matrix3Xd getProxLandmarksCoord() const;

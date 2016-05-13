@@ -4,6 +4,7 @@ import QtQuick.Layouts 1.0
 import QtQuick.Dialogs 1.0
 import QtQuick.Controls.Styles 1.2
 //import QtQuick.Controls.Private 1.0
+import QtQuick.Dialogs 1.2
 
 
 import VtkQuick 1.0
@@ -155,7 +156,7 @@ Item {
                                     Layout.fillHeight : true
                                     Layout.minimumWidth: bodySectionGroup.Layout.minimumWidth
                                     Layout.preferredWidth: bodySectionGroup.Layout.preferredWidth
-                                    Layout.minimumHeight: 15
+                                    Layout.minimumHeight: 10
                                     Layout.preferredHeight: 20
                                     Layout.maximumHeight: 25
                                     action: importAnsurSectionAction
@@ -166,7 +167,7 @@ Item {
                                     Layout.fillWidth : true
                                     Layout.fillHeight : true
                                     Layout.minimumWidth: bodySectionGroup.Layout.minimumWidth
-                                    Layout.minimumHeight: 15
+                                    Layout.minimumHeight: 10
                                     Layout.preferredHeight: 20
                                     Layout.maximumHeight: 25
                                     action: newSection
@@ -179,7 +180,7 @@ Item {
                                     Layout.fillHeight : true
                                     Layout.minimumWidth: bodySectionGroup.Layout.preferredWidth
                                     Layout.preferredWidth: bodySectionGroup.Layout.preferredWidth
-                                    Layout.minimumHeight: 60
+                                    Layout.minimumHeight: 10
                                     Layout.preferredHeight: 120
                                     Layout.maximumHeight: 150
                                     model: myAnsurPersonalizing.modelBodysection
@@ -191,6 +192,41 @@ Item {
                                         resizable: false
                                     }
                                     onCurrentRowChanged: myAnsurPersonalizing.setCurrentBodysection(model.get(currentRow))
+                                    Menu { id: contextMenuBodySection
+                                        MenuItem {
+//                                            text: qsTr('Rename')
+                                            action: renameBodysectionAction
+                                        }
+                                        MenuItem {
+//                                            text: qsTr('Delete')
+                                            action: deleteBodysectionAction
+                                        }
+                                    }
+                                    rowDelegate: Item {
+                                        Rectangle {
+                                            anchors {
+                                                left: parent.left
+                                                right: parent.right
+                                                verticalCenter: parent.verticalCenter
+                                            }//anchors
+                                            height: parent.height
+                                            color: styleData.selected ? 'lightblue' : 'white'
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                acceptedButtons: Qt.RightButton
+                                                propagateComposedEvents: true
+                                                onReleased: {
+                                                    if (typeof styleData.row === 'number') {
+                                                        bodysectionTableView.currentRow = styleData.row
+                                                        if (mouse.button === Qt.RightButton) {
+                                                            contextMenuBodySection.popup()
+                                                        }//if
+                                                    }//if
+                                                    mouse.accepted = false
+                                                }//onReleased
+                                            }//MouseArea
+                                        }//Rectangle
+                                    }//rowDelegate
                                 }
                             }
                         }
@@ -212,14 +248,13 @@ Item {
                                     id: rowSkin
                                     Label {
                                         id: skinregionText
-                                        property int occupation: 5
                                         Layout.fillWidth : true
                                         Layout.fillHeight : true
                                         Layout.minimumWidth: step0Rect.Layout.minimumWidth/3
                                         Layout.preferredWidth: step0Rect.Layout.preferredWidth/3
-                                        Layout.minimumHeight: 15/*((bodySectionGroup.Layout.minimumHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
-                                        Layout.preferredHeight: 20/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
-                                        Layout.maximumHeight: 25/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
+                                        Layout.minimumHeight: 10
+                                        Layout.preferredHeight: 20
+                                        Layout.maximumHeight: 25
                                         text: "Skin region"
                                         fontSizeMode: Text.Fit
                                         minimumPixelSize: 5
@@ -228,20 +263,22 @@ Item {
                                     }
                                     ComboBox {
                                         id: skinregionCombo
-                                        property int occupation: 5
                                         Layout.fillWidth : true
                                         Layout.fillHeight : true
                                         Layout.minimumWidth: step0Rect.Layout.minimumWidth*2/3
                                         Layout.preferredWidth: step0Rect.Layout.preferredWidth*2/3
-                                        Layout.minimumHeight: 15
+                                        Layout.minimumHeight: 10
                                         Layout.preferredHeight: 20
                                         Layout.maximumHeight: 25
                                         model: myAnsurPersonalizing.hbmskinentities
                                         Connections {
                                             target: myAnsurPersonalizing
-                                            onSkinRegionChanged: skinregionCombo.currentIndex = myAnsurPersonalizing.hbmskinentities.getindex(myAnsurPersonalizing.skinRegion)
+                                            onSkinRegionChanged: {
+//                                                if (skinregionCombo.currentIndex !== skinregionCombo.find(myAnsurPersonalizing.skinRegion))
+                                                    skinregionCombo.currentIndex = skinregionCombo.find(myAnsurPersonalizing.skinRegion)
+                                            }
                                         }
-                                        onCurrentIndexChanged: myAnsurPersonalizing.setSkinRegion(skinregionCombo.currentText)
+                                        onCurrentIndexChanged: myAnsurPersonalizing.setSkinRegion( skinregionCombo.textAt(skinregionCombo.currentIndex))
                                     }
                                 }
                                 RowLayout {
@@ -253,7 +290,7 @@ Item {
                                         Layout.fillHeight : true
                                         Layout.minimumWidth: step0Rect.Layout.minimumWidth/3
                                         Layout.preferredWidth: step0Rect.Layout.preferredWidth/3
-                                        Layout.minimumHeight: 15
+                                        Layout.minimumHeight: 10
                                         Layout.preferredHeight: 20
                                         Layout.maximumHeight: 25
                                         text: "Reference Frame"
@@ -264,20 +301,22 @@ Item {
                                     }
                                     ComboBox {
                                         id: refframeCombo
-                                        property int occupation: 5
                                         Layout.fillWidth : true
                                         Layout.fillHeight : true
                                         Layout.minimumWidth: step0Rect.Layout.minimumWidth*2/3
                                         Layout.preferredWidth: step0Rect.Layout.preferredWidth*2/3
-                                        Layout.minimumHeight: 15
+                                        Layout.minimumHeight: 10
                                         Layout.preferredHeight: 20
                                         Layout.maximumHeight: 25
-                                        model: myAnsurPersonalizing.hbmskinentities
+                                        model: myAnsurPersonalizing.hbmframeentities
                                         Connections {
                                             target: myAnsurPersonalizing
-                                            onSkinRegionChanged: skinregionCombo.currentIndex = myAnsurPersonalizing.hbmskinentities.getindex(myAnsurPersonalizing.skinRegion)
+                                            onRefFrameChanged: {
+//                                                if (refframeCombo.currentIndex !== refframeCombo.find(myAnsurPersonalizing.refFrame))
+                                                    refframeCombo.currentIndex = refframeCombo.find(myAnsurPersonalizing.refFrame)
+                                            }
                                         }
-                                        onCurrentIndexChanged: myAnsurPersonalizing.setSkinRegion(skinregionCombo.currentText)
+                                        onCurrentIndexChanged: myAnsurPersonalizing.setRefFrame( refframeCombo.textAt(refframeCombo.currentIndex))
                                     }
                                 }
                                 Label {
@@ -286,7 +325,7 @@ Item {
                                     Layout.fillHeight : true
                                     Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
                                     Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
-                                    Layout.minimumHeight: 15
+                                    Layout.minimumHeight: 10
                                     Layout.preferredHeight: 20
                                     Layout.maximumHeight: 25
                                     text: "Body Segment Axis"
@@ -334,8 +373,8 @@ Item {
                                     decimals: 1
                                     valueComponent: currentSectionGroup.value_position
                                     onValueComponentChanged: {
-                                        currentSectionGroup.value_position = valueComponent
-                                        myAnsurPersonalizing.setPosition( valueComponent)
+                                        currentSectionGroup.value_position = positionComp.valueComponent
+                                        myAnsurPersonalizing.setPosition( positionComp.valueComponent)
                                     }
                                     Connections {
                                         target: myAnsurPersonalizing
@@ -495,15 +534,7 @@ Item {
                                 }
                             }
                         }
-
-
-
-
                     }
-
-
-
-
 
 
                     //===== STEP 1 ======
@@ -639,7 +670,6 @@ Item {
                         }
                     }
 
-
                 }
 
 
@@ -692,12 +722,6 @@ Item {
                     }
                 }
 
-
-
-
-
-
-
             }
         }
     }
@@ -712,8 +736,20 @@ Item {
     Action {
         id: newSection
         text: qsTr("Add New Body Section")
-        //        onTriggered:
-        //            openBodysectionDialog.open()
+        onTriggered:
+            nameDialog.open()
+    }
+    Action {
+        id: deleteBodysectionAction
+        text: qsTr("Delete")
+        onTriggered: {
+            myAnsurPersonalizing.deleteBodysection(myAnsurPersonalizing.modelBodysection.get( bodysectionTableView.currentRow))
+        }
+    }
+    Action {
+        id: renameBodysectionAction
+        text: qsTr("Rename")
+        onTriggered: renameDialog.open()
     }
     Action {
         id: newDim
@@ -724,10 +760,62 @@ Item {
     FileDialog {
         id: openBodySectionDialog
         title: qsTr("open Body Section file")
+        onAccepted: myAnsurPersonalizing.importAnsurSection(openBodySectionDialog.fileUrl)
+    }
+    Dialog {
+        id: nameDialog
+        title: qsTr("Name of the new Body Section")
+        standardButtons: StandardButton.Ok | StandardButton.Cancel
+        property bool spy
         onAccepted: {
-            myAnsurPersonalizing.importAnsurSection(openBodySectionDialog.fileUrl)
-            myAnsurPersonalizing.update();
+            spy = myAnsurPersonalizing.newBodysection(modelname.text)
+            modelname.text=""
+            if (!(spy))
+                warningDialog.open()
         }
+        TextField {
+            id: modelname
+            Layout.fillWidth: true
+            anchors.left: parent.left
+            anchors.right: parent.right
+            focus: true
+            text: ""
+        }
+        Component.onCompleted: {
+            width=500;
+            modelname.test=""
+        }
+    }
+    Dialog {
+        id: renameDialog
+        title: qsTr("New name of the Body Section")
+        standardButtons: StandardButton.Ok | StandardButton.Cancel
+        property bool spy
+        onAccepted: {
+            spy = myAnsurPersonalizing.renameBodysection(myAnsurPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
+            modelrename.text=""
+            if (!(spy))
+                warningDialog.open()
+        }
+        TextField {
+            id: modelrename
+            Layout.fillWidth: true
+            anchors.left: parent.left
+            anchors.right: parent.right
+            focus: true
+            text: ""
+        }
+        Component.onCompleted: {
+            width=500;
+            modelrename.test=""
+        }
+    }
+    MessageDialog {
+        id: warningDialog
+        title: "WARNING:"
+        icon: StandardIcon.Warning
+        text: "This Body section name already exist."
+        standardButtons: StandardButton.Ok
     }
 
     // Style

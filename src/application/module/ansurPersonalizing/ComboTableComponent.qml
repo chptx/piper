@@ -50,11 +50,10 @@ ColumnLayout {
         property int occupation:2
         Layout.fillWidth : true
         Layout.fillHeight : true
-//        Layout.minimumWidth: 100
-//        Layout.preferredWidth: 150
-        Layout.minimumHeight: 50/*((bodySectionGroup.Layout.minimumHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
-        Layout.preferredHeight: 60/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
-        Layout.maximumHeight: 90/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
+
+        Layout.minimumHeight: 30
+        Layout.preferredHeight: 60
+        Layout.maximumHeight: 90
         model: parent.internalTableModel
         headerVisible: false
         selectionMode: SelectionMode.SingleSelection
@@ -66,8 +65,7 @@ ColumnLayout {
         onCurrentRowChanged: myComboTable.setCurrentItem(model.get(currentRow))
         Menu { id: contextMenu
             MenuItem {
-                text: qsTr('Delete')
-                action: deleteAction
+                action: removeAction
             }
         }
         rowDelegate: Item {
@@ -84,9 +82,11 @@ ColumnLayout {
                     acceptedButtons: Qt.RightButton
                     propagateComposedEvents: true
                     onReleased: {
-                        myTable.currentRow = styleData.row
-                        if (mouse.button === Qt.RightButton) {
-                            contextMenu.popup()
+                        if (typeof styleData.row === 'number') {
+                            myTable.currentRow = styleData.row
+                            if (mouse.button === Qt.RightButton) { // never true
+                                contextMenu.popup()
+                            }//if
                         }//if
                         mouse.accepted = false
                     }//onReleased
@@ -95,11 +95,10 @@ ColumnLayout {
         }//rowDelegate
     }
     Action {
-        id: deleteAction
-        text: qsTr("Delete")
+        id: removeAction
+        text: qsTr("Remove")
         onTriggered: {
-            conlose.log("delete action")
-            myComboTable.removeCurrentItem(model.get(currentRow))
+            myComboTable.removeCurrentItem(myTable.model.get(myTable.model.currentRow))
         }
     }
 }

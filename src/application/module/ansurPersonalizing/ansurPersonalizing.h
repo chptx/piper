@@ -34,6 +34,7 @@ namespace piper {
 			void refresh() { VtkDisplay::Refresh(); }
 			void AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL) { VtkDisplay::AddVtkPointSet(model, name, activeIn); }
 			void addActorToScene(vtkAxesActor *actor, std::string name);
+			void deleteActor(std::string name);
 
 			vtkSmartPointer<vtkAxesActor> sectionframe;
 			vtkSmartPointer<vtkInternalOpenGLRenderWindow>& getRender() { return rw; };
@@ -44,6 +45,7 @@ namespace piper {
 		protected:
 			// converts the hbm in the context of the app into a set of envelop of entities, displays each in a different color
 			//void createActorsEnvEntitybasedContextHBM(); 
+
 
 		};
 
@@ -110,6 +112,7 @@ namespace piper {
 				//PROPERTY RELATED TO HBM in CONTEXT
 				Q_PROPERTY(QStringList hbmlandmarks READ hbmlandmarks NOTIFY hbmlandmarksChanged)
 				Q_PROPERTY(QStringList hbmskinentities READ hbmskinentities NOTIFY hbmskinentitiesChanged)
+				Q_PROPERTY(QStringList hbmframeentities READ hbmframeentities NOTIFY hbmframeentitiesChanged)
 
 
                 // BODY SECTION
@@ -120,6 +123,7 @@ namespace piper {
 				Q_PROPERTY(ModelTable* lislandmarkprox READ lislandmarkprox NOTIFY lislandmarkproxChanged)
                 Q_PROPERTY(ModelTable* lislandmarkdist READ lislandmarkdist NOTIFY lislandmarkdistChanged)
 				Q_PROPERTY(QString skinRegion READ skinRegion WRITE setSkinRegion NOTIFY skinRegionChanged)
+				Q_PROPERTY(QString refFrame READ refFrame WRITE setRefFrame NOTIFY refFrameChanged)
                 Q_PROPERTY(double anglerotationaxe READ anglerotationaxe WRITE setAnglerotationaxe NOTIFY anglerotationaxeChanged)
                 Q_PROPERTY(double angletilt READ angletilt WRITE setAngletilt NOTIFY angletiltChanged)
 
@@ -140,16 +144,22 @@ namespace piper {
 			// get PROPERTY RELATED TO HBM in CONTEXT
 			Q_INVOKABLE QStringList hbmlandmarks() const;
 			Q_INVOKABLE QStringList hbmskinentities() const;
+			Q_INVOKABLE QStringList hbmframeentities() const;
 
 			Q_INVOKABLE ModelTable* modelBodysection() const;
 			Q_INVOKABLE QStringList listBodysection() const;
 
 			Q_INVOKABLE void importAnsurSection(QUrl filename);
-			Q_INVOKABLE void setCurrentBodysection(QString sectionname);
+			Q_INVOKABLE void setCurrentBodysection(QString const& sectionname);
+			Q_INVOKABLE bool renameBodysection(QString const& oldname, QString const& newname);
+			Q_INVOKABLE void deleteBodysection(QString const& sectionname);
+			Q_INVOKABLE bool newBodysection(QString const& sectionname);
+
 			Q_INVOKABLE void setOptionCenter(const QVariant &value);
 			Q_INVOKABLE void setOptionMinMaxWidth(const QVariant &value);
 			Q_INVOKABLE void setOptionMinMaxDepth(const QVariant &value);
 			Q_INVOKABLE void setSkinRegion(const QString &value);
+			Q_INVOKABLE void setRefFrame(const QString &value);
 			Q_INVOKABLE void setAnglerotationaxe(const double &value);
 			Q_INVOKABLE void setAngletilt(const double &value);
 			Q_INVOKABLE void setPosition(const double &value);
@@ -188,6 +198,7 @@ namespace piper {
             QString optionAngularPosition() const;
 			double position() const;
 			QString skinRegion() const;
+			QString refFrame() const;
             double anglerotationaxe() const;
             double angletilt() const;
 
@@ -195,6 +206,7 @@ namespace piper {
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
 			void hbmskinentitiesChanged();
+			void hbmframeentitiesChanged();
 			//
 			void modelChanged();
 			void personalizerChanged();
@@ -212,7 +224,8 @@ namespace piper {
             void optionMinMaxWidthChanged();
             void optionMinMaxDepthChanged();
             void positionChanged();
-            void skinRegionChanged();
+			void skinRegionChanged();
+			void refFrameChanged();
             void anglerotationaxeChanged();
             void angletiltChanged();
             void lislandmarkproxChanged();
@@ -229,6 +242,7 @@ namespace piper {
 			//member model PROPERTY RELATED TO HBM in CONTEXT
 			ListModel* m_hbmlandmarks;
 			ListModel* m_hbmskinentities;
+			ListModel* m_hbmframeentities;
 
 			ModelTable* m_modelBodysection;
 			ListModel* m_listBodysection;			
@@ -250,14 +264,20 @@ namespace piper {
 
 			void init();
 			void initpersonalizer();
-			void initDisplay();			
+			void initDisplay();		
+			void updateModelBodysection();
 			void updateListBodysection();
+			void updateModelBodydim();
 
 
 			void importAnsurSectionfile(std::string const& filename);
 
             static QString angularPositiontoQstring(std::vector<double> const& values);
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);
+
+			void deleteModuleActors();
+			std::map<std::string, std::vector<std::string>> moduleActors;
+
         };
 
 

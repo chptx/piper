@@ -160,3 +160,45 @@ void ANSURpersonalizer::clear() {
 void ANSURpersonalizer::setModel(hbm::HumanBodyModel& hbmref) {
 	m_hbm = hbmref;
 }
+
+
+void ANSURpersonalizer::deleteBodysection(std::string const& name) {
+	if (m_ansursection.find(name) != m_ansursection.end()) {
+		m_ansursection.erase(name);
+	}
+	for (auto & cur : m_ansurdimension)
+		cur.second.removeBodysection(name);
+}
+
+bool ANSURpersonalizer::renameBodysection(std::string const& oldname, std::string const& newname) {
+	if (m_ansursection.find(newname) != m_ansursection.end())
+		return false;
+	if (m_ansursection.find(oldname) == m_ansursection.end())
+		return false;
+	else {
+		addNewBodySection(newname);
+		m_ansursection[newname] = m_ansursection[oldname];
+		m_ansursection[newname].setName(newname);
+		m_ansursection.erase(oldname);
+		for (auto & cur : m_ansurdimension) {
+			std::vector<std::string>& cursections = cur.second.getSectionNames();
+			std::vector<std::string>::iterator it;
+			it = std::find(cursections.begin(), cursections.end(), oldname);
+			if (it != cursections.end()) {
+				cur.second.removeBodysection(oldname);
+				cur.second.setBodysection(newname);
+			}
+		}
+	}
+	return true;
+}
+
+bool ANSURpersonalizer::addNewBodySection(std::string const& name) {
+	if (m_ansursection.find(name) == m_ansursection.end()) {
+		m_ansursection[name] = ANSUR_section(name);
+		return true;
+	}
+	else return false;
+}
+
+

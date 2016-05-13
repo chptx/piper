@@ -11,27 +11,21 @@ ColumnLayout {
     property int decimals
     property string title
 
-//    property alias valueComponent: mySpin.value
-    property double valueComponent
+    property alias valueComponent: mySpin.value
+    property double internal_value
 
     width: parent.width
     height: parent.height
-//    Layout.minimumHeight: parent.Layout.minimumHeight
-//    Layout.preferredHeight: parent.Layout.preferredHeight
 
-    property int nbobjet: 2
-    property int nbsize: 2
-    property int margin: 0
+
     Label {
         id: myTitle
-        property int occupation:1
         Layout.fillWidth : true
         Layout.fillHeight : true
-//        Layout.minimumWidth: 100
-//        Layout.preferredWidth: 150
-        Layout.minimumHeight: 15/*((bodySectionGroup.Layout.minimumHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
-        Layout.preferredHeight: 17/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
-        Layout.maximumHeight: 25/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
+
+        Layout.minimumHeight: 12
+        Layout.preferredHeight: 17
+        Layout.maximumHeight: 25
         text: title
         horizontalAlignment: TextInput.AlignHCenter
         fontSizeMode: Text.Fit
@@ -40,20 +34,16 @@ ColumnLayout {
     }
     RowLayout {
         id: myRow
-        property int nbobjetW: 2
-        property int nbsizeW: 10
         SpinBox  {
             id: mySpin
-            property int occupation:2
-            property int occupationW:2
             Layout.fillWidth : true
             Layout.fillHeight : true
             Layout.minimumWidth: mySpinSlider.widt/4
             Layout.preferredWidth: mySpinSlider.widt/4
             Layout.maximumWidth: mySpinSlider.widt/4
-            Layout.minimumHeight: 15/*((bodySectionGroup.Layout.minimumHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
-            Layout.preferredHeight: 17/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
-            Layout.maximumHeight: 25/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
+            Layout.minimumHeight: 12
+            Layout.preferredHeight: 17
+            Layout.maximumHeight: 25
 
 
             stepSize: mySpinSlider.incValue
@@ -62,19 +52,21 @@ ColumnLayout {
             decimals: mySpinSlider.decimals
             value: mySpinSlider.valueComponent
             onValueChanged: mySpinSlider.valueComponent = value;
+            Connections {
+                target: mySlider
+                onValueChanged: mySpin.value = mySpinSlider.valueComponent
+            }
         }
         Slider {
             id: mySlider
-            property int occupation:2
-            property int occupationW:8
             Layout.fillWidth : true
             Layout.fillHeight : true
             Layout.minimumWidth: mySpinSlider.widt*3/4
             Layout.preferredWidth: mySpinSlider.widt*3/4
             Layout.maximumWidth: mySpinSlider.widt*3/4
-            Layout.minimumHeight: 15/*((bodySectionGroup.Layout.minimumHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
-            Layout.preferredHeight: 17/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
-            Layout.maximumHeight: 25/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
+            Layout.minimumHeight: 12
+            Layout.preferredHeight: 17
+            Layout.maximumHeight: 25
 
             stepSize: mySpinSlider.incValue
             maximumValue: mySpinSlider.maxValue
@@ -82,6 +74,10 @@ ColumnLayout {
             updateValueWhileDragging: false
             value: mySpinSlider.valueComponent
             onValueChanged: mySpinSlider.valueComponent = value;
+            Connections {
+                target: mySpin
+                onValueChanged: mySlider.value = mySpinSlider.valueComponent
+            }
         }
     }
 }

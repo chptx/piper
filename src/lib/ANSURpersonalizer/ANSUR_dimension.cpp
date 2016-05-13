@@ -104,6 +104,9 @@ namespace piper {
 		return m_name;
 	}
 
+	void ANSUR_section::setName(std::string const& newname) {
+		m_name = newname;
+	}
 
 
 	std::vector<hbm::Coord> const& ANSUR_section::getControlPoints() const
@@ -559,4 +562,12 @@ namespace piper {
 	void ANSUR_section::removeDistLandmarks(std::string const& name) {
 		m_dist_axis.erase(std::remove(m_dist_axis.begin(), m_dist_axis.end(), name), m_dist_axis.end());
 	}
+
+	std::string ANSUR_section::getRefFrameName() const {
+		return m_nameframe;
+	}
+	void ANSUR_section::setRefFrameName(std::string const& value) {
+		m_nameframe = value;
+	}
+
 }

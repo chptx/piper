@@ -33,6 +33,9 @@ public:
 	void computeBodySection(std::string const& sectionname);
 	ANSUR_section& getBodySection(std::string const& sectionname);
 	ANSUR_section const& getBodySection(std::string const& sectionname) const;
+	void deleteBodysection(std::string const& name);
+	bool renameBodysection(std::string const& oldname, std::string const& newname);
+	bool addNewBodySection(std::string const& name);
 
     void computeDimensions();
     ANSUR_dimension& getBodyDimension(std::string const& dimname);
