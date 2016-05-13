@@ -4,9 +4,6 @@
 
 using namespace std;
 using namespace piper::hbm;
-
-using namespace std;
-using namespace piper::hbm;
 namespace piper {
 namespace iit {
 

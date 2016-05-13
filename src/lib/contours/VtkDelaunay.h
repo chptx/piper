@@ -33,7 +33,6 @@
 
 #include "delaunnay_data_struct.h"
 
-using namespace std;
 using namespace piper::hbm;
 namespace piper {
     namespace contours {
@@ -41,9 +40,9 @@ class VtkDelaunay {
     public:
         VtkDelaunay();
 	    //Set VTK Unstructured Grid of points
-	    void SetDataForDelaunay(const vector<Node>& node_list);
+	    void SetDataForDelaunay(const std::vector<Node>& node_list);
 	    void ComputeDelaunay();
-        void GetTets(vector<tet_element>& vtk_tet_list);
+        void GetTets(std::vector<tet_element>& vtk_tet_list);
 
         private:
             vtkSmartPointer<vtkUnstructuredGrid> delaunay_input_mesh;

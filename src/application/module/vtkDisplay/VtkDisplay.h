@@ -12,6 +12,7 @@
 #include <boost/container/map.hpp>
 #include "lib/hbm/vtkSelectionTools.h"
 #include "QVTKFramebufferObjectItem.h"
+#include "module/metaEditor/VtkDisplayHighlighters.h"
 
 namespace piper {
 
@@ -128,7 +129,7 @@ namespace piper {
 		void SetObjectColor(std::string name, unsigned int color)
 		{
 			float r, g, b, a;
-			piper::hbm::colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
+			colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
 			SetObjectColor(name, r, g, b, a);
 		}
 
@@ -183,6 +184,9 @@ namespace piper {
 		/// Returns an actor involved in the current scene
 		/// </summary>
 		boost::container::map<std::string, vtkSmartPointer<vtkActor>> GetSceneActors();
+
+        // a generator of highlighting primitives for this display
+        VtkDisplayHighlighters highlights;
 
 
 	public slots:

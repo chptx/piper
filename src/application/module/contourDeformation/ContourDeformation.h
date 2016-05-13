@@ -79,7 +79,7 @@ namespace piper {
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);
 
-				void readContourFile(string const& contourFile);
+				void readContourFile(std::string const& contourFile);
 
 				void refreshDisplay();
 				void deformContours();
@@ -120,7 +120,7 @@ namespace piper {
 				Metadata& m_meta = Context::instance().project().model().metadata();
 				std::vector<piper::hbm::Contour*> getBodyRegion(piper::hbm::Metadata& m_meta, int body_region);
 
-				Draw draw;
+                VtkDisplayHighlighters draw;
 
 				int maxBodyRegions = 34;
 

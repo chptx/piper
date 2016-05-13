@@ -3,7 +3,7 @@
 
 #include "common/message.h"
 #include "common/Context.h"
-#include "draw.h"
+#include "VtkDisplayHighlighters.h"
 #include <vtkObjectFactory.h>
 #include <vtkRenderer.h>
 #include <vtkGenericOpenGLRenderWindow.h>
@@ -38,19 +38,20 @@
 #include <vtkCommand.h>
 #include <vtkTransform.h>
 
-using namespace piper::hbm;
-
 namespace piper {
-#pragma region Interactors
-
-	class MousePicking : public vtkInteractorStyleTrackballCamera
+    
+    /// <summary>
+    /// Interactor style for basic mouse picking of elements, points and whole meshes.
+    /// </summary>
+    /// <seealso cref="vtkInteractorStyleTrackballCamera" />
+    class vtkMousePickStylePIPER : public vtkInteractorStyleTrackballCamera
 	{
 	public:
-		static MousePicking* New();
-		vtkTypeMacro(MousePicking, vtkInteractorStyleTrackballCamera)
+        static vtkMousePickStylePIPER* New();
+        vtkTypeMacro(vtkMousePickStylePIPER, vtkInteractorStyleTrackballCamera)
 
-		MousePicking();
-		virtual ~MousePicking();
+            vtkMousePickStylePIPER();
+        virtual ~vtkMousePickStylePIPER();
 
 		virtual void OnLeftButtonDown();
 		virtual void OnLeftButtonUp();
@@ -102,7 +103,7 @@ namespace piper {
 		vtkSmartPointer<vtkPolyData> Points;
 		vtkSmartPointer<vtkDataSetMapper> SelectedMapper;
 
-		Draw draw;
+        VtkDisplayHighlighters draw;
 
 		struct point{
 			double cords[3];
@@ -145,14 +146,17 @@ namespace piper {
 
 		vtkBoxCallback(){}
 	};
-
-	// Define interaction style
-	class InteractStyle : public vtkInteractorStyleRubberBandPick
+	
+    /// <summary>
+    /// Interactor style for rectangle (rubber band) picking.
+    /// </summary>
+    /// <seealso cref="vtkInteractorStyleRubberBandPick" />
+    class vtkRubberBandPickStylePIPER : public vtkInteractorStyleRubberBandPick
 	{
 	public:
-		static InteractStyle* New();
-		vtkTypeMacro(InteractStyle, vtkInteractorStyleRubberBandPick);
-		InteractStyle();
+        static vtkRubberBandPickStylePIPER* New();
+        vtkTypeMacro(vtkRubberBandPickStylePIPER, vtkInteractorStyleRubberBandPick);
+        vtkRubberBandPickStylePIPER();
 		virtual void OnLeftButtonUp();
 		void SetPoints(vtkSmartPointer<vtkPolyData> points);
 
@@ -162,8 +166,6 @@ namespace piper {
 		vtkSmartPointer<vtkDataSetMapper> SelectedMapper;
 
 	};
-
-#pragma endregion 
 
 }
 

@@ -31,14 +31,13 @@
 #include "hbm/Metadata.h"
 #include "hbm/EntityJoint.h"
 #include "common/Context.h"
-#include "module/metaEditor/draw.h"
+#include "module/metaEditor/VtkDisplayHighlighters.h"
 
 #include "contours/SpaceTransform.h"
 #include "contours/ParserContourFile.h"
 #include "contours/Joint.h"
 #include "contours/ContoursHbmInterface.h"
 
-using namespace std;
 using namespace piper::hbm;
 using namespace piper::contours;
 using Eigen::MatrixXd;
@@ -54,7 +53,7 @@ class VtkSkeleton {
 	    void ComputeSkeleton();
         void RemoveSkeletonActors();
         private:
-	        Draw draw;
+            VtkDisplayHighlighters draw;
 	       // MatrixXd spline_matrix(4,3);
 	        MatrixXd bezier_ctrl_pts;
 	        SpaceTransform transformObj;

@@ -21,7 +21,7 @@ namespace piper {
 
 		MetaEditor::~MetaEditor() { }
 
-		vtkSmartPointer<MousePicking> style;
+		vtkSmartPointer<vtkMousePickStylePIPER> style;
 
 		void MetaEditor::displayModel(){
 			display.loadContextData();
@@ -33,7 +33,7 @@ namespace piper {
 			actors = display.GetSceneActors();
 			actors["full_model"]->GetProperty()->SetOpacity(0.0);
 
-			style = vtkSmartPointer<MousePicking>::New();
+            style = vtkSmartPointer<vtkMousePickStylePIPER>::New();
 			style->setPickingType(SELECTION_TARGET::ENTITIES);
 			style->SetDefaultRenderer(renderer);
 
@@ -44,7 +44,7 @@ namespace piper {
 		}
 
 		void MetaEditor::setPickingType(int type){
-			style = vtkSmartPointer<MousePicking>::New();
+            style = vtkSmartPointer<vtkMousePickStylePIPER>::New();
 
 			switch (type){
 			case 0:

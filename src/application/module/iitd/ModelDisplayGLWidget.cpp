@@ -18,11 +18,6 @@
 using namespace	piper::hbm;
 using namespace Eigen;
 using namespace std;
-
-using namespace Eigen;
-using namespace std;
-using namespace piper::hbm;
-
 namespace piper {
 namespace iit {
 

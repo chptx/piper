@@ -1,11 +1,11 @@
-#include "interactors.h"
+#include "VtkMouseInteract.h"
 
 using namespace piper::hbm;
 
 namespace piper {
 #pragma region Interactors
 
-	MousePicking::MousePicking()
+	vtkMousePickStylePIPER::vtkMousePickStylePIPER()
 	{
 		LastPickedActor = NULL;
 		LastPickedProperty = vtkProperty::New();
@@ -16,12 +16,12 @@ namespace piper {
 		actionBinding["LMB"] = "pick";
 	}
 
-	MousePicking::~MousePicking()
+	vtkMousePickStylePIPER::~vtkMousePickStylePIPER()
 	{
 		LastPickedProperty->Delete();
 	}
 
-	void MousePicking::OnLeftButtonDown()
+	void vtkMousePickStylePIPER::OnLeftButtonDown()
 	{
 		this->NumberOfClicks++;
 		int pickPosition[2];
@@ -81,27 +81,27 @@ namespace piper {
 		}
 	}
 
-	void MousePicking::OnLeftButtonUp()
+	void vtkMousePickStylePIPER::OnLeftButtonUp()
 	{
 		performBoundAction("LMB", false);
 	}
 
-	void MousePicking::OnRightButtonDown()
+	void vtkMousePickStylePIPER::OnRightButtonDown()
 	{
 		performBoundAction("RMB", true);
 	}
 
-	void MousePicking::OnRightButtonUp()
+	void vtkMousePickStylePIPER::OnRightButtonUp()
 	{
 		performBoundAction("RMB", false);
 	}
 
-	void MousePicking::OnMiddleButtonDown()
+	void vtkMousePickStylePIPER::OnMiddleButtonDown()
 	{
 		performBoundAction("MMB", true);
 	}
 
-	void MousePicking::OnMiddleButtonUp()
+	void vtkMousePickStylePIPER::OnMiddleButtonUp()
 	{
 		performBoundAction("MMB", false);
 	}
@@ -112,7 +112,7 @@ namespace piper {
 	/// <param name="buttonName">Name of the button - "LMB" for left mouse button, "RMB" for right, "MMB" for middle.</param>
 	/// <param name="buttonDown">If set to <c>true</c>, it will call the action bound for pressing down the button. If set to <c>false</c>,
 	/// the action for button up (release) will be called.</param>
-	void MousePicking::performBoundAction(std::string buttonName, bool buttonDown)
+	void vtkMousePickStylePIPER::performBoundAction(std::string buttonName, bool buttonDown)
 	{
 		if (actionBinding[buttonName] == "rotate")
 		{
@@ -134,7 +134,7 @@ namespace piper {
 	/// <summary>
 	/// Starts the picking routine.
 	/// </summary>
-	void MousePicking::Picking()
+	void vtkMousePickStylePIPER::Picking()
 	{
 		switch (targetType)
 		{
@@ -162,31 +162,31 @@ namespace piper {
 		this->Interactor->Render();
 	}
 
-	void MousePicking::InitPanning()
+	void vtkMousePickStylePIPER::InitPanning()
 	{
-		// panning is bound to the middle mouse button down in the parrent class - call it
+		// panning is bound to the middle mouse button down in the parent class - call it
 		vtkInteractorStyleTrackballCamera::OnMiddleButtonDown();
 	}
 
-	void MousePicking::EndPanning()
+	void vtkMousePickStylePIPER::EndPanning()
 	{
-		// panning is bound to the middle mouse button down in the parrent class - call it
+		// panning is bound to the middle mouse button down in the parent class - call it
 		vtkInteractorStyleTrackballCamera::OnMiddleButtonUp();
 	}
 
-	void MousePicking::InitRotation()
+	void vtkMousePickStylePIPER::InitRotation()
 	{
-		// rotation is bound to the left mouse button down in the parrent class - call it
+		// rotation is bound to the left mouse button down in the parent class - call it
 		vtkInteractorStyleTrackballCamera::OnLeftButtonDown();
 	}
 
-	void MousePicking::EndRotation()
+	void vtkMousePickStylePIPER::EndRotation()
 	{
-		// rotation is bound to the left mouse button up in the parrent class - call it
+		// rotation is bound to the left mouse button up in the parent class - call it
 		vtkInteractorStyleTrackballCamera::OnLeftButtonUp();
 	}
 
-	void MousePicking::PickEntity()
+	void vtkMousePickStylePIPER::PickEntity()
 	{
 		int* clickPos = this->GetInteractor()->GetEventPosition();
 
@@ -217,7 +217,7 @@ namespace piper {
 	}
 
 
-	void MousePicking::PickPointWC()
+	void vtkMousePickStylePIPER::PickPointWC()
 	{
 		//Clear selections if Shift key is not held down
 		if (!this->Interactor->GetShiftKey())
@@ -244,11 +244,6 @@ namespace piper {
 		picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer());
 		double* worldPosition = picker->GetPickPosition();
 
-
-		std::cout << "Pick position is: " << worldPosition[0] << " " << worldPosition[1]
-			<< " " << worldPosition[2] << std::endl;
-		std::cout << "Picked actor: " << picker->GetActor() << std::endl;
-
 		//Create a sphere
 		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
 		actor = draw.point(this->GetDefaultRenderer()->GetRenderWindow(), worldPosition[0], worldPosition[1], worldPosition[2]);
@@ -260,7 +255,7 @@ namespace piper {
 		selectedPoints.push_back(actor);
 	}
 
-	void MousePicking::PickElement()
+	void vtkMousePickStylePIPER::PickElement()
 	{
 		// Get the location of the click (in window coordinates)
 		int* clickPos = this->GetInteractor()->GetEventPosition();
@@ -325,38 +320,37 @@ namespace piper {
 	}
 
 
-	void MousePicking::setPickingType(SELECTION_TARGET target)
+	void vtkMousePickStylePIPER::setPickingType(SELECTION_TARGET target)
 	{
 		targetType = target;
 	}
 
 
-	void MousePicking::setStyleData(vtkPolyData* vtkStyleData)
+	void vtkMousePickStylePIPER::setStyleData(vtkPolyData* vtkStyleData)
 	{
-		std::cout << "Inside " << __FUNCTION__ << std::endl;
 		Data = vtkStyleData;
 	}
 
-	std::vector<vtkSmartPointer<vtkCellPicker>> MousePicking::getSelectedElements(){
+	std::vector<vtkSmartPointer<vtkCellPicker>> vtkMousePickStylePIPER::getSelectedElements(){
 		return selectedElements;
 	}
 
-	std::vector<vtkSmartPointer<vtkActor>> MousePicking::getSelectedActors(){
+	std::vector<vtkSmartPointer<vtkActor>> vtkMousePickStylePIPER::getSelectedActors(){
 		return selectedPoints;
 	}
 
-	vtkStandardNewMacro(MousePicking);
+	vtkStandardNewMacro(vtkMousePickStylePIPER);
 
 	// Define interaction style
 
-	InteractStyle::InteractStyle()
+	vtkRubberBandPickStylePIPER::vtkRubberBandPickStylePIPER()
 	{
 		this->SelectedMapper = vtkSmartPointer<vtkDataSetMapper>::New();
 		this->SelectedActor = vtkSmartPointer<vtkActor>::New();
 		this->SelectedActor->SetMapper(SelectedMapper);
 	}
 
-	void InteractStyle::OnLeftButtonUp()
+	void vtkRubberBandPickStylePIPER::OnLeftButtonUp()
 	{
 		// Forward events
 		vtkInteractorStyleRubberBandPick::OnLeftButtonUp();
@@ -394,11 +388,10 @@ namespace piper {
 		this->HighlightProp(NULL);
 	}
 
-	void InteractStyle::SetPoints(vtkSmartPointer<vtkPolyData> points) {
-		std::cout << "Inside " << __FUNCTION__ << std::endl;
+	void vtkRubberBandPickStylePIPER::SetPoints(vtkSmartPointer<vtkPolyData> points) {
 		this->Points = points;
 	}
-	vtkStandardNewMacro(InteractStyle);
+	vtkStandardNewMacro(vtkRubberBandPickStylePIPER);
 
 #pragma endregion 
 

@@ -1,5 +1,6 @@
 #include "module/vtkDisplay/VtkDisplay.h"
-#include "interactors.h"
+#include "VtkDisplayHighlighters.h"
+#include "VtkMouseInteract.h"
 #include <boost/container/map.hpp>
 #include "MetaDisplay.h"
 
@@ -62,7 +63,7 @@ namespace piper {
 
 			std::vector<elementSet> activeElementSets;
 
-			Draw draw;
+            VtkDisplayHighlighters draw;
 
 			vtkSmartPointer<vtkBoxWidget2> boxWidget;
 			boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;

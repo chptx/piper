@@ -39,8 +39,8 @@ set(HEADER_FILES
     module/contourDeformation/VtkSkeleton.h
 	module/metaEditor/MetaDisplay.h
 	module/metaEditor/MetaEditor.h
-	module/metaEditor/interactors.h
-	module/metaEditor/draw.h
+	module/metaEditor/VtkMouseInteract.h
+	module/metaEditor/VtkDisplayHighlighters.h
 )
 
 set(SOURCE_FILES
@@ -65,8 +65,8 @@ set(SOURCE_FILES
     module/contourDeformation/VtkSkeleton.cpp
 	module/metaEditor/MetaDisplay.cpp
 	module/metaEditor/MetaEditor.cpp
-	module/metaEditor/interactors.cpp
-	module/metaEditor/draw.cpp
+	module/metaEditor/VtkMouseInteract.cpp
+	module/metaEditor/VtkDisplayHighlighters.cpp
 )
 
 set(QML_FILES

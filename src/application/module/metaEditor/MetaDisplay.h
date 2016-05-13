@@ -6,7 +6,7 @@
 #include <QQmlApplicationEngine>
 
 #include "module/vtkDisplay/VtkDisplay.h"
-#include "interactors.h"
+#include "VtkDisplayHighlighters.h"
 #include <boost/container/map.hpp>
 
 namespace piper {
@@ -55,7 +55,7 @@ namespace piper {
 			vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
 			vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
-			Draw draw;
+            VtkDisplayHighlighters draw;
 
 			std::map<int, vtkSmartPointer<vtkAxesActor>> drawnFrames;
 

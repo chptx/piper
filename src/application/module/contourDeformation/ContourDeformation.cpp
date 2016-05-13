@@ -1,6 +1,7 @@
 #include "ContourDeformation.h"
 #include "lib/hbm/vtkSelectionTools.h"
 
+using namespace std;
 using namespace piper::contourdeformation;
 namespace piper {
 	namespace contourdeformation {
@@ -285,8 +286,8 @@ namespace piper {
 		/// Switch case to access a specific Contour Body Region vector from a given integer
 		/// </summary>
 		std::vector<piper::hbm::Contour*> ContourDeformation::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
+            std::vector<piper::hbm::Contour*> bodyRegion;
 			if (!Context::instance().project().model().empty()) {
-				std::vector<piper::hbm::Contour*> bodyRegion;
 				switch (body_region){
 				case 0:		bodyRegion = m_meta.m_hbm_contours.Right_Foot;	break;
 				case 1:		bodyRegion = m_meta.m_hbm_contours.Left_Foot;	break;
@@ -323,8 +324,8 @@ namespace piper {
 				case 32:	bodyRegion = m_meta.m_hbm_contours.Right_Thorax;	break;
 				case 33:	bodyRegion = m_meta.m_hbm_contours.Left_Thorax;	break;
 				}
-				return bodyRegion;
-			}
+            }
+            return bodyRegion;
 		}
 
 		void ContourDeformation::saveContour(std::string const& contourFile){}
