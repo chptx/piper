@@ -33,7 +33,7 @@ namespace piper {
 			actors["full_model"]->GetProperty()->SetOpacity(0.0);
 
             style = vtkSmartPointer<vtkMousePickStylePIPER>::New();
-			style->setPickingType(SELECTION_TARGET::ENTITIES);
+			style->setPickingType(SELECTION_TARGET::NONE);
 			style->SetDefaultRenderer(renderer);
 
 			rw->GetInteractor()->SetInteractorStyle(style);
@@ -45,7 +45,10 @@ namespace piper {
 		void MetaEditor::setPickingType(int type){
             style = vtkSmartPointer<vtkMousePickStylePIPER>::New();
 
-			switch (type){
+            switch (type){
+            case -1:
+                style->setPickingType(SELECTION_TARGET::NONE);
+                break;
 			case 0:
 				style->setPickingType(SELECTION_TARGET::NODES);
 				break;
@@ -59,7 +62,7 @@ namespace piper {
 				style->setPickingType(SELECTION_TARGET::ENTITIES);
 				break;
 			default:
-				style->setPickingType(SELECTION_TARGET::ENTITIES);
+				style->setPickingType(SELECTION_TARGET::NONE);
 				break;
 			}
 

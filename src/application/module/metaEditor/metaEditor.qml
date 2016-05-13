@@ -117,12 +117,6 @@ Item {
             Layout.fillHeight: true
             ColumnLayout {
                 width: parent.width
-                ExclusiveGroup {
-                    id: group
-                    onCurrentChanged: {
-                        current.checked = true
-                    }
-                }
 
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
@@ -133,40 +127,61 @@ Item {
                               anchors.centerIn: parent
                               RowLayout{
                                   anchors.centerIn: parent;
+                                  id: pickerButtons
                                   Button{
                                       iconSource: "qrc:///module/iitd/icon/cursor.png"
                                       tooltip: "Entity Picker"
                                       checkable: true
-                                      exclusiveGroup: group
                                       onClicked:{
-                                          myMetaEditor.setPickingType(3);
+                                          if (checked)
+                                          {
+                                              uncheckPickerButtons();
+                                              checked = true;
+                                              myMetaEditor.setPickingType(3)
+                                          }
+                                          else myMetaEditor.setPickingType(-1)
                                       }
                                   }
                                   Button{
                                       tooltip: "Node Picker"
                                       checkable: true
-                                      exclusiveGroup: group
                                       iconSource: "qrc:///module/iitd/icon/cursor.png"
                                       onClicked:{
-                                          myMetaEditor.setPickingType(0);
+                                        if (checked)
+                                        {
+                                            uncheckPickerButtons();
+                                            checked = true;
+                                            myMetaEditor.setPickingType(0);
+                                        }
+                                        else myMetaEditor.setPickingType(-1);
                                       }
                                   }
                                   Button{
                                       tooltip: "Face Picker"
                                       checkable: true
-                                      exclusiveGroup: group
                                       iconSource: "qrc:///module/iitd/icon/cursor.png"
                                       onClicked:{
+                                        if (checked)
+                                        {
+                                          uncheckPickerButtons();
+                                          checked = true;
                                           myMetaEditor.setPickingType(1);
+                                        }
+                                        else myMetaEditor.setPickingType(-1);
                                       }
                                   }
                                   Button{
                                       tooltip: "Element Picker"
                                       checkable: true
-                                      exclusiveGroup: group
                                       iconSource: "qrc:///module/iitd/icon/cursor.png"
                                       onClicked:{
+                                        if (checked)
+                                        {
+                                          uncheckPickerButtons();
+                                          checked = true;
                                           myMetaEditor.setPickingType(2);
+                                        }
+                                        else myMetaEditor.setPickingType(-1);
                                       }
                                   }
                               }
@@ -290,6 +305,14 @@ Item {
                     }
                 }*/
             }
+        }
+    }
+    // uncheck all the buttons in the pickerButtons panel
+    function uncheckPickerButtons()
+    {
+        for (var i = 0; i < pickerButtons.children.length; i++)
+        {
+            pickerButtons.children[i].checked = false;
         }
     }
 }

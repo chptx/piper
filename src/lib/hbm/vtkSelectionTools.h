@@ -46,6 +46,7 @@ namespace piper {
 		/// E.g. (SELECTION_TARGET::NODES | SELECTION_TARGET::FACES) will activate selection of both faces and vertices.
 		enum class SELECTION_TARGET 
 		{
+            NONE=0, // turn off selection
 			NODES=1, // nodes will be marked as selected
 			FACES=2, // faces will be marked as selected - for 2D elements is equal to selecting ELEMENTS, for 3D elements, this can select only a part of the element
 			ELEMENTS=4, // whole elements will be marked - for 2D this is equal to selecting FACES

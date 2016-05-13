@@ -13,7 +13,10 @@ namespace piper {
 		// bind actions to the default buttons - TODO - load from a configuration file?
 		actionBinding["RMB"] = "rotate";
 		actionBinding["MMB"] = "pan";
-		actionBinding["LMB"] = "pick";
+		actionBinding["LMB"] = "none";
+        actionBinding["LMBD"] = "pick"; // left mouse double click
+        actionBinding["MMBD"] = "none"; // middle mouse double click
+        actionBinding["RMBD"] = "none"; // right mouse double click
 	}
 
 	vtkMousePickStylePIPER::~vtkMousePickStylePIPER()
@@ -23,62 +26,7 @@ namespace piper {
 
 	void vtkMousePickStylePIPER::OnLeftButtonDown()
 	{
-		this->NumberOfClicks++;
-		int pickPosition[2];
-		this->GetInteractor()->GetEventPosition(pickPosition);
-
-		int xdist = pickPosition[0] - this->PreviousPosition[0];
-		int ydist = pickPosition[1] - this->PreviousPosition[1];
-
-		this->PreviousPosition[0] = pickPosition[0];
-		this->PreviousPosition[1] = pickPosition[1];
-
-		int moveDistance = (int)sqrt((double)(xdist*xdist + ydist*ydist));
-
-		// Reset numClicks - If mouse moved further than resetPixelDistance
-		if (moveDistance > this->ResetPixelDistance)
-		{
-			this->NumberOfClicks = 1;
-		}
-
-		//Double Click
-		if (this->NumberOfClicks == 2)
-		{
-			if (this->Interactor->GetControlKey()){ //Double Click + Control Key
-				int* clickPos = this->GetInteractor()->GetEventPosition();
-
-				// Pick from this location.
-				vtkSmartPointer<vtkCellPicker>  picker = vtkSmartPointer<vtkCellPicker>::New();
-
-				if (1 == picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer())) {
-					// Picking an Actor -- This is used for highlighting a particular Entity
-					if (this->LastPickedActor) {
-						this->LastPickedActor->GetProperty()->DeepCopy(this->LastPickedProperty);
-					}
-					this->LastPickedActor = picker->GetActor();
-
-					if (this->LastPickedActor) {
-						this->LastPickedProperty->DeepCopy(this->LastPickedActor->GetProperty());
-						// Highlight the picked actor by changing its properties
-						selectedActor = this->LastPickedActor;
-						this->LastPickedActor->GetProperty()->SetColor(0.0, 0.0, 1.0);
-						this->LastPickedActor->GetProperty()->SetDiffuse(1.0);
-						this->LastPickedActor->GetProperty()->SetSpecular(0.0);
-					}
-				}
-				else
-				{
-					// de-select on miss
-					if (this->LastPickedActor)
-						this->LastPickedActor->GetProperty()->DeepCopy(this->LastPickedProperty);
-				}
-			}
-			else{
-				performBoundAction("LMB", true);
-			}
-
-			this->NumberOfClicks = 0;
-		}
+        performBoundAction("LMB", true);
 	}
 
 	void vtkMousePickStylePIPER::OnLeftButtonUp()
@@ -106,29 +54,61 @@ namespace piper {
 		performBoundAction("MMB", false);
 	}
 
+
+    void vtkMousePickStylePIPER::preprocessMouseClick()
+    {
+        this->NumberOfClicks++;
+        int pickPosition[2];
+        this->GetInteractor()->GetEventPosition(pickPosition);
+
+        int xdist = pickPosition[0] - this->PreviousPosition[0];
+        int ydist = pickPosition[1] - this->PreviousPosition[1];
+
+        this->PreviousPosition[0] = pickPosition[0];
+        this->PreviousPosition[1] = pickPosition[1];
+
+        int moveDistance = (int)sqrt((double)(xdist*xdist + ydist*ydist));
+
+        // Reset numClicks - If mouse moved further than resetPixelDistance
+        if (moveDistance > this->ResetPixelDistance)
+        {
+            this->NumberOfClicks = 1;
+        }
+
+    }
+
 	/// <summary>
 	/// Performs the action bound to the button with the specified name.
 	/// </summary>
 	/// <param name="buttonName">Name of the button - "LMB" for left mouse button, "RMB" for right, "MMB" for middle.</param>
 	/// <param name="buttonDown">If set to <c>true</c>, it will call the action bound for pressing down the button. If set to <c>false</c>,
 	/// the action for button up (release) will be called.</param>
-	void vtkMousePickStylePIPER::performBoundAction(std::string buttonName, bool buttonDown)
+    void vtkMousePickStylePIPER::performBoundAction(std::string buttonName, bool buttonDown)
 	{
+        if (buttonDown) // preprocess mouse click only on pressing the button, not on releasing
+            preprocessMouseClick();
+        if (NumberOfClicks == 2) // if it is a doubleclick, append D -> different actions can be mapped to LMBD then to LMB etc.
+            buttonName.append("D"); 
+
 		if (actionBinding[buttonName] == "rotate")
 		{
-			if (buttonDown) InitRotation();
-			else EndRotation();
+            if (buttonDown) InitRotation();
+            else EndRotation();
 		}
 		else if (actionBinding[buttonName] == "pan")
 		{
-			if (buttonDown) InitPanning();
-			else EndPanning();
+            if (buttonDown) InitPanning();
+            else EndPanning();
 		}
 		else if (actionBinding[buttonName] == "pick")
 		{
-			if (buttonDown) Picking();
+            if (buttonDown) Picking();
 			// else for button up will be useful for picking by rectangle (mouse dragging)
 		}
+
+        // if this was a double click, reset the click counter
+        if (NumberOfClicks == 2)
+            NumberOfClicks = 0;
 	}
 
 	/// <summary>
@@ -143,6 +123,7 @@ namespace piper {
 			break;
 
 		case SELECTION_TARGET::FACES:
+            PickElement();
 			break;
 
 		case SELECTION_TARGET::ELEMENTS:
@@ -152,9 +133,8 @@ namespace piper {
 		case SELECTION_TARGET::ENTITIES:
 			PickEntity();
 			break;
-
+        case SELECTION_TARGET::NONE:
 		default:
-			std::cout << "Incorrect Target" << std::endl;
 			break;
 		}
 
@@ -201,9 +181,10 @@ namespace piper {
 			this->LastPickedActor = picker->GetActor();
 
 			if (this->LastPickedActor) {
-				this->LastPickedProperty->DeepCopy(this->LastPickedActor->GetProperty());
-				// Highlight the picked actor by changing its properties
-				this->LastPickedActor->GetProperty()->SetColor(1.0, 0.0, 0.0);
+                this->LastPickedProperty->DeepCopy(this->LastPickedActor->GetProperty());
+                // Highlight the picked actor by changing its properties
+                selectedActor = this->LastPickedActor;
+				this->LastPickedActor->GetProperty()->SetColor(0.2, 0.0, 0.8);
 				this->LastPickedActor->GetProperty()->SetDiffuse(1.0);
 				this->LastPickedActor->GetProperty()->SetSpecular(0.0);
 			}

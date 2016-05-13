@@ -174,7 +174,7 @@ namespace piper {
 			// now set the default style
 #else
             style = vtkSmartPointer<vtkMousePickStylePIPER>::New(); // picking demo
-			style->setPickingType(SELECTION_TARGET::ENTITIES);
+			style->setPickingType(SELECTION_TARGET::NONE); // turn off selection by default
 #endif
 			style->SetDefaultRenderer(renderer);
 

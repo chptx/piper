@@ -79,7 +79,6 @@ namespace piper {
 		void PickElement();
 		void setStyleData(vtkPolyData* pStyleData);
 
-		void performBoundAction(std::string buttonName, bool buttonDown);
 		// actions that can be bound to buttons        
 		void Picking();
 		void InitPanning();
@@ -93,6 +92,25 @@ namespace piper {
 		vtkSmartPointer<vtkActor> selectedActor;
 
 	private:
+        
+        /// <summary>
+        /// Updates the NumberOfClicks variable based on whether user clicked once or twice and updates the previousPosititon (of mouse click during previous event).
+        /// Should be called before handling any mouse events.
+        /// </summary>
+        void preprocessMouseClick();
+        
+        /// <summary>
+        /// Performs the action bound to the button with the specified name.
+        /// </summary>
+        /// <param name="buttonName">Name of the button - "LMB" for left mouse button, "RMB" for right, "MMB" for middle.</param>
+        /// <param name="buttonDown">If set to <c>true</c>, it will call the action bound for pressing down the button. If set to <c>false</c>,
+        /// the action for button up (release) will be called.</param>
+        /// <param name="shiftKey">Indicate if shift was held while pressing the button that initiated the action.</param>
+        /// <param name="ctrlKey">Indicate if control was held while pressing the button that initiated the action.</param>
+        /// <param name="doubleClick">Indicate whether the input was single or double click.</param>
+        void performBoundAction(std::string buttonName, bool buttonDown);
+
+
 		vtkActor    *LastPickedActor;
 		vtkProperty *LastPickedProperty;
 		hbm::SELECTION_TARGET targetType;
@@ -104,9 +122,9 @@ namespace piper {
 		std::map<std::string, std::string> actionBinding; // a map that binds mouse/keyboard buttons to actions
 		
 		//MetaEditor
-		unsigned int NumberOfClicks;
+		unsigned int NumberOfClicks = 0;
 		int PreviousPosition[2];
-		int ResetPixelDistance;
+		int ResetPixelDistance = 0;
 
 		std::vector<vtkSmartPointer<vtkCellPicker>> selectedElements;
 		std::vector<vtkSmartPointer<vtkActor>> selectedPoints;
