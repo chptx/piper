@@ -125,17 +125,18 @@ namespace piper {
 
 
 		void AnsurDisplay::addActorToScene(vtkAxesActor *actor, std::string name) {
-			if (actors[name]) {
-				rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
-				rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
-				rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
-			}
+            if (actors[name]) {
+                rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
+            }
+            rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
+            rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 		}
 
 		void AnsurDisplay::deleteActor(std::string name) {
 			if (actors[name]) {
 				rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
 				actors.erase(name);
+                actorModes.erase(name);
 				rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 			}
 		}
@@ -425,14 +426,14 @@ namespace piper {
 		}
 
 		void AnsurPersonalizing::updateCurrentBodysectionDisplay() {			
-			display.refresh();
+			//display.refresh();
 			// display section frame
 			if (m_currentBodysection.size() > 0) {
 				for (auto const& cur : moduleActors[m_currentBodysection])
 					display.SetObjectColor(m_currentBodysection + cur, 1, 0, 0);
 				// display section frame
 				ANSUR_section& current = myANSURpersonalizer.getBodySection(m_currentBodysection);
-				vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+				vtkSmartPointer<vtkTransform> transformSection = vtkSmartPointer<vtkTransform>::New();
 				double const* tmp = current.getMatrix();
 				double tmp_transpose[16];
 				for (int i = 0; i < 4; ++i) {
@@ -441,8 +442,8 @@ namespace piper {
 						tmp_transpose[j + i * 4] = value;
 					}
 				}
-                transform->SetMatrix(tmp_transpose);
-                display.sectionframe->SetUserTransform(transform);
+                transformSection->SetMatrix(tmp_transpose);
+                display.sectionframe->SetUserTransform(transformSection);
                 display.addActorToScene(display.sectionframe, "bodysectionframe");
 				// display control points
 				std::vector<hbm::Coord> const& points = current.getControlPoints();
