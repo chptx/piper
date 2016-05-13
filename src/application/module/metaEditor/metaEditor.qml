@@ -137,9 +137,9 @@ Item {
                                           {
                                               uncheckPickerButtons();
                                               checked = true;
-                                              myMetaEditor.setPickingType(3)
+                                              myMetaEditor.SetPickingType(3)
                                           }
-                                          else myMetaEditor.setPickingType(-1)
+                                          else myMetaEditor.SetPickingType(-1)
                                       }
                                   }
                                   Button{
@@ -151,9 +151,9 @@ Item {
                                         {
                                             uncheckPickerButtons();
                                             checked = true;
-                                            myMetaEditor.setPickingType(0);
+                                            myMetaEditor.SetPickingType(0);
                                         }
-                                        else myMetaEditor.setPickingType(-1);
+                                        else myMetaEditor.SetPickingType(-1);
                                       }
                                   }
                                   Button{
@@ -165,9 +165,9 @@ Item {
                                         {
                                           uncheckPickerButtons();
                                           checked = true;
-                                          myMetaEditor.setPickingType(1);
+                                          myMetaEditor.SetPickingType(1);
                                         }
-                                        else myMetaEditor.setPickingType(-1);
+                                        else myMetaEditor.SetPickingType(-1);
                                       }
                                   }
                                   Button{
@@ -179,9 +179,9 @@ Item {
                                         {
                                           uncheckPickerButtons();
                                           checked = true;
-                                          myMetaEditor.setPickingType(2);
+                                          myMetaEditor.SetPickingType(2);
                                         }
-                                        else myMetaEditor.setPickingType(-1);
+                                        else myMetaEditor.SetPickingType(-1);
                                       }
                                   }
                               }

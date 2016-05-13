@@ -21,7 +21,7 @@ namespace piper {
 		public slots:
 			void displayModel();		
 
-			void setPickingType(int = 0);
+			void SetPickingType(int = 0);
 
 			//DISPLAY --
 			void modelDisplay(int type);
@@ -64,6 +64,8 @@ namespace piper {
 			std::vector<elementSet> activeElementSets;
 
             VtkDisplayHighlighters draw;
+
+            vtkSmartPointer<vtkMousePickStylePIPER> style;
 
 			vtkSmartPointer<vtkBoxWidget2> boxWidget;
 			boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;

@@ -174,7 +174,8 @@ namespace piper {
 			// now set the default style
 #else
             style = vtkSmartPointer<vtkMousePickStylePIPER>::New(); // picking demo
-			style->setPickingType(SELECTION_TARGET::NONE); // turn off selection by default
+			style->SetPickingType(SELECTION_TARGET::NONE); // turn off selection by default
+            style->SetParentDisplay(this);
 #endif
 			style->SetDefaultRenderer(renderer);
 
@@ -228,6 +229,8 @@ namespace piper {
 		actors[name] = actor;
 		// register the mode in which the actor is active
 		actorModes[name] = activeIn;
+        selectedActors[actor] = false; // set it as not selected
+        actor->GetProperty()->GetDiffuseColor(originalActorColor[actor].GetData()); // store the original color
 	}
 
 	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn)
@@ -244,6 +247,7 @@ namespace piper {
 		{
 			actors[name]->GetProperty()->SetDiffuseColor(r, g, b);
 			actors[name]->GetProperty()->SetOpacity(alpha);
+            actors[name]->GetProperty()->GetDiffuseColor(originalActorColor[actors[name]].GetData()); // store the original color - for selection purposes
 		}
 	}
 
@@ -262,6 +266,39 @@ namespace piper {
 		}
 	}
 
+    void VtkDisplay::SelectActor(vtkSmartPointer<vtkActor> actor, bool select)
+    {
+        auto actorsIterator = selectedActors.begin();
+        bool singleActor = false;
+        if (actor != 0)
+        {
+            actorsIterator = selectedActors.find(actor); // if the name is specified, start from it
+            singleActor = true; // mark that the user wants to apply the changes to only one actor
+        }
+        for (; actorsIterator != selectedActors.end(); actorsIterator++) // for each actor...if one was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
+        {
+            // if we are selecting and the actor is not selected - if it is, it will be deselected
+            if (select && !actorsIterator->second)
+            {
+                actorsIterator->second = true; // mark the selection
+                // change the color. in case we want something more sophisticated, we will need a copy of the whole property and store it
+                actorsIterator->first->GetProperty()->GetDiffuseColor(originalActorColor[actorsIterator->first].GetData()); // store the current color
+                float a, r, g, b;
+                colorFormatTransferUINTtoFLOAT(_p_colorOfSelection, &a, &r, &g, &b);
+                actorsIterator->first->GetProperty()->SetDiffuseColor(r, g, b); // write the selection color
+            }
+            else // deselecting - restore the original color
+            {
+                actorsIterator->second = false; // mark the deselection
+                actorsIterator->first->GetProperty()->SetDiffuseColor(originalActorColor[actorsIterator->first].GetData());
+            }
+
+            if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
+                break;
+        }
+
+        rw->Render();
+    }
 
 	/// <summary>
 	/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.

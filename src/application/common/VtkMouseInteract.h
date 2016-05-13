@@ -50,7 +50,9 @@
 #include <vtkTransform.h>
 
 namespace piper {
-    
+
+    class VtkDisplay;
+
     /// <summary>
     /// Interactor style for basic mouse picking of elements, points and whole meshes.
     /// </summary>
@@ -58,11 +60,16 @@ namespace piper {
     class PIPERCOMMON_EXPORT vtkMousePickStylePIPER : public vtkInteractorStyleTrackballCamera
 	{
 	public:
+        
+        /// <summary>
+        /// Create a new instance of this picker. Be sure to set the parent display using SetParentDisplay()
+        /// </summary>
+        /// <returns>New instance of vtkMousePickStylePIPER</returns>
         static vtkMousePickStylePIPER* New();
         vtkTypeMacro(vtkMousePickStylePIPER, vtkInteractorStyleTrackballCamera)
 
-            vtkMousePickStylePIPER();
-        virtual ~vtkMousePickStylePIPER();
+        vtkMousePickStylePIPER();
+        ~vtkMousePickStylePIPER();
 
 		virtual void OnLeftButtonDown();
 		virtual void OnLeftButtonUp();
@@ -70,12 +77,18 @@ namespace piper {
 		virtual void OnRightButtonUp();
 		virtual void OnMiddleButtonDown();
 		virtual void OnMiddleButtonUp();
+        
+        /// <summary>
+        /// Sets the parent VtkDisplay.
+        /// </summary>
+        /// <param name="parent">The parent VtkDisplay that uses this interactor. Selection results are passed to it when the interactor evaluates them.</param>
+        void SetParentDisplay(VtkDisplay *parent);
 
 
 		//Functions for Picking
-		void setPickingType(hbm::SELECTION_TARGET target);
+		void SetPickingType(hbm::SELECTION_TARGET target);
 		void PickEntity();
-		void PickPointWC();
+        void CreatePointWC();
 		void PickElement();
 		void setStyleData(vtkPolyData* pStyleData);
 
@@ -115,13 +128,14 @@ namespace piper {
 		vtkProperty *LastPickedProperty;
 		hbm::SELECTION_TARGET targetType;
 
+        VtkDisplay *parent; // the parent display which to notify about changes in selection results
+
 
 		vtkSmartPointer<vtkPolyData> Data;
 		vtkSmartPointer<vtkDataSetMapper> selectedMapper;
 
 		std::map<std::string, std::string> actionBinding; // a map that binds mouse/keyboard buttons to actions
-		
-		//MetaEditor
+
 		unsigned int NumberOfClicks = 0;
 		int PreviousPosition[2];
 		int ResetPixelDistance = 0;

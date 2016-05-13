@@ -23,6 +23,7 @@
 #include "lib/hbm/vtkSelectionTools.h"
 #include "QVTKFramebufferObjectItem.h"
 #include "VtkDisplayHighlighters.h"
+#include "vtkColor.h"
 
 namespace piper {
 
@@ -144,6 +145,21 @@ namespace piper {
 		}
 
         void SetObjectWidth(std::string name, float width);
+        
+        /// <summary>
+        /// Marks the specified actor as selected. Then refreshes the display so that the actor is properly highlighted.
+        /// </summary>
+        /// <param name="actor">The actor to be selected. In case this actor is not in the scene or is already selected, nothing happens. 
+        /// If no actor is specified, selects all actors.</param>
+        /// <param name="select">If set to <c>true</c> (default), selects the actor. If false, it deselects it.</param>
+        void SelectActor(vtkSmartPointer<vtkActor> actor = 0, bool select = true);
+        
+        /// <summary>
+        /// Marks the specified actor as not selected. Then refreshes the display so that the actor is properly highlighted.
+        /// </summary>
+        /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.
+        /// If no actor is specified, deselects all actors.</param>
+        void DeselectActor(vtkSmartPointer<vtkActor> actor = 0) { SelectActor(actor, false); }
 	
 		/// <summary>
 		/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
@@ -227,6 +243,10 @@ namespace piper {
 		bool isInitialized = false; // tracks whether the render and interactors were initialized
 		boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors; // map of all actors involved in the current scene, mapped by name specified during insertion
 		boost::container::map<std::string, unsigned int> actorModes; // maps the names of actors based on in which rendering mode they should be active
+
+        boost::container::map<vtkSmartPointer<vtkActor>, bool> selectedActors; // for each actor, holds a value indicating whether it is selected or not
+        // for each actor, holds its original color - used with selection to roll back from the "selection highlight color" to the original color after the actor is de-selected
+        boost::container::map<vtkSmartPointer<vtkActor>, vtkColor3d> originalActorColor;
 
 		// visualization parameters
 		double _p_LandmarkPointSize = 10; // the point size of landmarks to be used during rendering

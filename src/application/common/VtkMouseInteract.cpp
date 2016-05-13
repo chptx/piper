@@ -1,4 +1,5 @@
 #include "VtkMouseInteract.h"
+#include "VtkDisplay.h"
 
 using namespace piper::hbm;
 
@@ -7,6 +8,7 @@ namespace piper {
 
 	vtkMousePickStylePIPER::vtkMousePickStylePIPER()
 	{
+        parent = NULL;
 		LastPickedActor = NULL;
 		LastPickedProperty = vtkProperty::New();
 
@@ -116,30 +118,30 @@ namespace piper {
 	/// </summary>
 	void vtkMousePickStylePIPER::Picking()
 	{
-		switch (targetType)
-		{
-		case SELECTION_TARGET::NODES:
-			PickPointWC();
-			break;
+        if (parent) // if no VtkDisplay is associated, there is no point in picking
+        {
+            switch (targetType)
+            {
+            case SELECTION_TARGET::NODES:
+                CreatePointWC();
+                break;
 
-		case SELECTION_TARGET::FACES:
-            PickElement();
-			break;
+            case SELECTION_TARGET::FACES:
+                PickElement();
+                break;
 
-		case SELECTION_TARGET::ELEMENTS:
-			PickElement();
-			break;
+            case SELECTION_TARGET::ELEMENTS:
+                PickElement();
+                break;
 
-		case SELECTION_TARGET::ENTITIES:
-			PickEntity();
-			break;
-        case SELECTION_TARGET::NONE:
-		default:
-			break;
-		}
-
-		// Re-render the scene
-		this->Interactor->Render();
+            case SELECTION_TARGET::ENTITIES:
+                PickEntity();
+                break;
+            case SELECTION_TARGET::NONE:
+            default:
+                break;
+            }
+        }
 	}
 
 	void vtkMousePickStylePIPER::InitPanning()
@@ -173,32 +175,19 @@ namespace piper {
 		// Pick from this location.
 		vtkSmartPointer<vtkCellPicker>  picker = vtkSmartPointer<vtkCellPicker>::New();
 
-		if (1 == picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer())) {
-			// Picking an Actor -- This is used for highlighting a particular Entity
-			if (this->LastPickedActor) {
-				this->LastPickedActor->GetProperty()->DeepCopy(this->LastPickedProperty);
-			}
-			this->LastPickedActor = picker->GetActor();
+        if (1 == picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer()))
+        {
+            if (!GetInteractor()->GetShiftKey()) // if the user is not holding shift, deselect everything before marking the selection
+                parent->DeselectActor();
+            parent->SelectActor(picker->GetActor());
+        }
+        else // deselect all on clicking outside
+            parent->DeselectActor();
 
-			if (this->LastPickedActor) {
-                this->LastPickedProperty->DeepCopy(this->LastPickedActor->GetProperty());
-                // Highlight the picked actor by changing its properties
-                selectedActor = this->LastPickedActor;
-				this->LastPickedActor->GetProperty()->SetColor(0.2, 0.0, 0.8);
-				this->LastPickedActor->GetProperty()->SetDiffuse(1.0);
-				this->LastPickedActor->GetProperty()->SetSpecular(0.0);
-			}
-		}
-		else
-		{
-			// de-select on miss
-			if (this->LastPickedActor)
-				this->LastPickedActor->GetProperty()->DeepCopy(this->LastPickedProperty);
-		}
 	}
 
 
-	void vtkMousePickStylePIPER::PickPointWC()
+	void vtkMousePickStylePIPER::CreatePointWC()
 	{
 		//Clear selections if Shift key is not held down
 		if (!this->Interactor->GetShiftKey())
@@ -300,8 +289,13 @@ namespace piper {
 		}
 	}
 
+    void vtkMousePickStylePIPER::SetParentDisplay(VtkDisplay *parent)
+    {
+        this->parent = parent;
+    }
 
-	void vtkMousePickStylePIPER::setPickingType(SELECTION_TARGET target)
+
+	void vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target)
 	{
 		targetType = target;
 	}
