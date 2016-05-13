@@ -1,10 +1,10 @@
 #include "VtkDisplay.h"
 #include "hbm/FEModelVTK.h"
 
-#include "common/message.h"
-#include "common/logging.h"
-#include "common/Context.h"
-#include "module/metaEditor/VtkMouseInteract.h"
+#include "message.h"
+#include "logging.h"
+#include "Context.h"
+#include "VtkMouseInteract.h"
 
 #include <QObject>
 #include <QQmlContext>
@@ -15,7 +15,6 @@
 #include <vtkXMLUnstructuredGridReader.h>
 #include <vtkDataSetMapper.h>
 #include <vtkPolyDataMapper.h>
-#include <vtkInteractorStyleTrackballCamera.h>
 #include <vtkIdTypeArray.h>
 #include <vtkFloatArray.h>
 #include <vtkPropPicker.h>
@@ -39,18 +38,13 @@
 
 
 //Area picking
-#include <vtkAreaPicker.h>
 #include <vtkExtractGeometry.h>
 #include <vtkVertexGlyphFilter.h>
 #include <vtkPlanes.h>
 #include <vtkGeometryFilter.h>
 #include <vtkAppendFilter.h>
 
-#include <QVTKInteractor.h>
-
 #include <vtkCell.h>
-
-#include <vtkOpenGLExtensionManager.h>
 
 /*
 VtkDisplay requires calling an initialization method. They create a vtkRenderWindow if the rw variable is null, create a default renderer and interactor 

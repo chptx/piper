@@ -31,13 +31,13 @@
 #include <common/logging.h>
 #include <common/Context.h>
 #include <common/helper.h>
+#include <common/QVTKFramebufferObjectItem.h>
+#include <common/VtkDisplay.h>
 
 #include <module/check/Check.h>
 #include <module/kriging/Kriging.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
-#include <module/vtkDisplay/QVTKFramebufferObjectItem.h>
-#include <module/vtkDisplay/VtkDisplay.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/iitd/iitd.h>
 #include <module/iitd/FrameDisplay.h>

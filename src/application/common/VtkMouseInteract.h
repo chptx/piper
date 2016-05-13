@@ -1,8 +1,19 @@
-#ifndef INTERACTORS_H_
-#define INTERACTORS_H_
+#ifndef PIPER_INTERACTORS_H_
+#define PIPER_INTERACTORS_H_
 
-#include "common/message.h"
-#include "common/Context.h"
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
+
+#include "message.h"
+#include "Context.h"
 #include "VtkDisplayHighlighters.h"
 #include <vtkObjectFactory.h>
 #include <vtkRenderer.h>
@@ -44,7 +55,7 @@ namespace piper {
     /// Interactor style for basic mouse picking of elements, points and whole meshes.
     /// </summary>
     /// <seealso cref="vtkInteractorStyleTrackballCamera" />
-    class vtkMousePickStylePIPER : public vtkInteractorStyleTrackballCamera
+    class PIPERCOMMON_EXPORT vtkMousePickStylePIPER : public vtkInteractorStyleTrackballCamera
 	{
 	public:
         static vtkMousePickStylePIPER* New();
@@ -62,7 +73,7 @@ namespace piper {
 
 
 		//Functions for Picking
-		void setPickingType(SELECTION_TARGET target);
+		void setPickingType(hbm::SELECTION_TARGET target);
 		void PickEntity();
 		void PickPointWC();
 		void PickElement();
@@ -84,7 +95,7 @@ namespace piper {
 	private:
 		vtkActor    *LastPickedActor;
 		vtkProperty *LastPickedProperty;
-		SELECTION_TARGET targetType;
+		hbm::SELECTION_TARGET targetType;
 
 
 		vtkSmartPointer<vtkPolyData> Data;
@@ -169,4 +180,4 @@ namespace piper {
 
 }
 
-#endif
+#endif //PIPER_INTERACTORS_H_

@@ -1,6 +1,16 @@
 #ifndef VTKDISPLAY_PIPER_H
 #define VTKDISPLAY_PIPER_H
 
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
 #include <QObject>
 #include <QString>
 #include <QQmlApplicationEngine>
@@ -12,7 +22,7 @@
 #include <boost/container/map.hpp>
 #include "lib/hbm/vtkSelectionTools.h"
 #include "QVTKFramebufferObjectItem.h"
-#include "module/metaEditor/VtkDisplayHighlighters.h"
+#include "VtkDisplayHighlighters.h"
 
 namespace piper {
 
@@ -22,17 +32,17 @@ namespace piper {
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
 	enum class DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, ALL = 0x7FFFFFFF };
 
-	inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
+    PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
 		return static_cast<DISPLAY_MODE>(static_cast<int>(a) | static_cast<int>(b));
 	}
 
-	inline DISPLAY_MODE operator&(DISPLAY_MODE a, DISPLAY_MODE b)
+    PIPERCOMMON_EXPORT inline DISPLAY_MODE operator&(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
 		return static_cast<DISPLAY_MODE>(static_cast<int>(a)& static_cast<int>(b));
 	}
 
-	inline bool operator==(unsigned int a, DISPLAY_MODE b)
+    PIPERCOMMON_EXPORT inline bool operator==(unsigned int a, DISPLAY_MODE b)
 	{
 		return static_cast<int>(a) == static_cast<int>(b);
 	}
@@ -55,7 +65,7 @@ namespace piper {
 	*
 	* @author Thomas Lemaire @date 2014, Tomas Janak @date 2016, Sukhraj Singh @date 2016
 	*/
-	class VtkDisplay : public QObject
+    class PIPERCOMMON_EXPORT VtkDisplay : public QObject
 	{
 		Q_OBJECT
 		Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY onFrameBufferChanged)

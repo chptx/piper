@@ -1,7 +1,7 @@
 #include "VtkDisplayHighlighters.h"
 
-#include "common/message.h"
-#include "common/Context.h"
+#include "message.h"
+#include "Context.h"
 
 #include <vtkObjectFactory.h>
 #include <vtkRenderer.h>

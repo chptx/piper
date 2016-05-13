@@ -1,6 +1,6 @@
-#include "module/vtkDisplay/VtkDisplay.h"
-#include "VtkDisplayHighlighters.h"
-#include "VtkMouseInteract.h"
+#include "common/VtkDisplay.h"
+#include "common/VtkDisplayHighlighters.h"
+#include "common/VtkMouseInteract.h"
 #include <boost/container/map.hpp>
 #include "MetaDisplay.h"
 

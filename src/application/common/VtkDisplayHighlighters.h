@@ -1,5 +1,17 @@
-#ifndef PIPER_METAEDITOR_DRAW_H
-#define PIPER_METAEDITOR_DRAW_H
+#ifndef PIPER_HIHGLIGHTERS_H
+#define PIPER_HIHGLIGHTERS_H
+
+
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
 
 #include <QObject>
 #include <QString>
@@ -11,7 +23,6 @@
 #include <string>
 #include <boost/container/map.hpp>
 #include "lib/hbm/vtkSelectionTools.h"
-#include "contours/main_repositioning.h"
 
 #include <vtkSmartPointer.h>
 #include <vtkAssembly.h>
@@ -30,7 +41,7 @@ namespace piper {
     /// <param name="r">The r channel of color as float.</param>
     /// <param name="g">The g channel of color as float.</param>
     /// <param name="b">The b channel of color as float.</param>
-    inline void colorFormatTransferUINTtoFLOAT(unsigned int color, float *a, float *r, float *g, float *b)
+    PIPERCOMMON_EXPORT inline void colorFormatTransferUINTtoFLOAT(unsigned int color, float *a, float *r, float *g, float *b)
     {
         *a = (color & 0xFF000000) / 255.0;
         *r = (color & 0x00FF0000) / 255.0;
@@ -46,7 +57,7 @@ namespace piper {
     /// <param name="r">The r channel of color as float.</param>
     /// <param name="g">The g channel of color as float.</param>
     /// <param name="b">The b channel of color as float.</param>
-    inline void colorFormatTransferFLOATtoUINT(unsigned int *color, float a, float r, float g, float b)
+    PIPERCOMMON_EXPORT inline void colorFormatTransferFLOATtoUINT(unsigned int *color, float a, float r, float g, float b)
     {
         *color = ((unsigned int)(a * 255) << 24) | ((unsigned int)(r * 255) << 16) | ((unsigned int)(g * 255) << 8) | (unsigned int)(b * 255);
     }
@@ -54,7 +65,7 @@ namespace piper {
     /// <summary>
     /// A class providing supporting graphic primitives for the VtkDisplay to highlight selection results and render miscellaneous objects (frames, planes etc.).
     /// </summary>
-    class VtkDisplayHighlighters
+    class PIPERCOMMON_EXPORT VtkDisplayHighlighters
 	{
 		public:
 			void plane(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
@@ -117,4 +128,4 @@ namespace piper {
 }
 
 
-#endif//PIPER_METAEDITOR_DRAW_H
+#endif//PIPER_HIHGLIGHTERS_H

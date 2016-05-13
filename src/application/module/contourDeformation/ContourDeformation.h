@@ -2,10 +2,10 @@
 #define PIPER_CONTOURDEFORMATION_H
 
 
-#include "module/vtkDisplay/VtkDisplay.h"
-
+#include "common/VtkDisplay.h"
 #include "common/Context.h"
 #include "common/message.h"
+
 #include "hbm/HumanBodyModel.h"
 #include "contours/main_repositioning.h"
 #include "contours/ContoursHbmInterface.h"

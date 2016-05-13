@@ -31,7 +31,7 @@
 #include "hbm/Metadata.h"
 #include "hbm/EntityJoint.h"
 #include "common/Context.h"
-#include "module/metaEditor/VtkDisplayHighlighters.h"
+#include "common/VtkDisplayHighlighters.h"
 
 #include "contours/SpaceTransform.h"
 #include "contours/ParserContourFile.h"

@@ -5,8 +5,10 @@
 #include <QString>
 #include <QQmlApplicationEngine>
 
-#include "module/vtkDisplay/VtkDisplay.h"
-#include "VtkDisplayHighlighters.h"
+#include "common/VtkDisplay.h"
+#include "common/VtkDisplayHighlighters.h"
+#include "contours/main_repositioning.h"
+
 #include <boost/container/map.hpp>
 
 namespace piper {

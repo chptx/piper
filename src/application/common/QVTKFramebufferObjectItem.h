@@ -1,6 +1,18 @@
 #ifndef QVTKFrameBufferObjectItem_h_
 #define QVTKFrameBufferObjectItem_h_
 
+
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
+
 #include <QtQuick/QQuickFramebufferObject>
 // Use the OpenGL API abstraction from Qt instead of from VTK because vtkgl.h
 // and other Qt OpenGL-related headers do not play nice when included in the
@@ -26,7 +38,7 @@ class QVTKFramebufferObjectRenderer;
 /// make sure that all rendering is done with the open-GL context properly initialized and within the Qt's rendering thread.
 /// </summary>
 /// <seealso cref="QQuickFramebufferObject" />
-class QVTKFrameBufferObjectItem : public QQuickFramebufferObject
+class PIPERCOMMON_EXPORT QVTKFrameBufferObjectItem : public QQuickFramebufferObject
 {
     Q_OBJECT
 

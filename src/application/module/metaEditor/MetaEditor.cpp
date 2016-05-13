@@ -1,5 +1,4 @@
 #include "MetaEditor.h"
-#include "module/vtkDisplay/VtkDisplay.h"
 #include "lib/hbm/vtkSelectionTools.h"
 
 #include <vtkPlane.h>

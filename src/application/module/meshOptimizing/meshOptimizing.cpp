@@ -21,7 +21,6 @@
 #include <fstream>
 
 // for visualization
-#include "module/vtkDisplay/VtkDisplay.h"
 #include "vtkLookupTable.h"
 #include "vtkCellData.h"
 #include "vtkPointData.h"
