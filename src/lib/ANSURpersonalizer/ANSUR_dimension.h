@@ -25,10 +25,13 @@
 namespace piper {
 
 	enum class ANSUR_Dimension_Type {
-		CIRC,     ///< defined a skin circumference
-	};
+        CIRC = 0,     ///< defined a skin circumference
+        WIDTH,     ///< defined a skin width
+        BREADTH,     ///< defined a skin breadth
+    };
 
 	static const std::array<std::string, 4> AxisName_str = { { "X", "Y", "Z" } };
+    static const std::array<std::string, 4> DimensionType_str = { { "CIRC", "WIDTH", "BREADTH" } };
 
 	class ANSUR_section;
 	class ANSURPERSONALIZER_EXPORT ANSUR_dimension {
@@ -43,7 +46,10 @@ namespace piper {
 		double getValue(ANSUR_section const& section) const;
 		std::vector<std::string> const& getSectionNames() const { return m_sections; }
 		std::vector<std::string>& getSectionNames() { return m_sections; }
-		ANSUR_Dimension_Type const& getType() const { return m_type; }
+
+
+        void setType(const char* type);
+        ANSUR_Dimension_Type const& getType() const { return m_type; }
 
 		void setBodysection(std::string const& nameBodysection);
 		void removeBodysection(std::string const& nameBodysection);
@@ -54,7 +60,6 @@ namespace piper {
 		std::vector<std::string> m_sections;
 
 
-		void setType(const char* type);
 		void parseXml(tinyxml2::XMLElement* element);
 	};
 

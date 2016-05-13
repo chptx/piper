@@ -194,11 +194,9 @@ Item {
                                     onCurrentRowChanged: myAnsurPersonalizing.setCurrentBodysection(model.get(currentRow))
                                     Menu { id: contextMenuBodySection
                                         MenuItem {
-//                                            text: qsTr('Rename')
                                             action: renameBodysectionAction
                                         }
                                         MenuItem {
-//                                            text: qsTr('Delete')
                                             action: deleteBodysectionAction
                                         }
                                     }
@@ -565,10 +563,7 @@ Item {
                                     Layout.fillHeight : true
                                     Layout.minimumWidth: bodydimGroup.Layout.minimumWidth
                                     Layout.preferredWidth: bodydimGroup.Layout.preferredWidth
-                                    width: 17
-                                    //                                    Layout.minimumHeight: 15
-                                    //                                    Layout.preferredHeight: 20
-                                    //                                    Layout.maximumHeight: 25
+
                                     action: newDim
                                     style: buttonStyle
                                 }
@@ -578,18 +573,70 @@ Item {
                                     Layout.fillHeight : true
                                     Layout.minimumWidth: bodydimGroup.Layout.preferredWidth
                                     Layout.preferredWidth: bodydimGroup.Layout.preferredWidth
-                                    //                                    Layout.minimumHeight: 60
-                                    //                                    Layout.preferredHeight: 120
-                                    //                                    Layout.maximumHeight: 150
+
                                     height: 150
                                     model: myAnsurPersonalizing.modelBodydim
-                                    headerVisible: false
+                                    headerVisible: true
                                     selectionMode: SelectionMode.SingleSelection
                                     TableViewColumn {
                                         role: "NameRole"
                                         title: "Name"
-                                        resizable: false
+                                        movable: false
+                                        resizable: true
                                     }
+                                    TableViewColumn {
+                                        role:"TypeRole"
+                                        title: "Type"
+                                        resizable: true
+                                        movable: false
+                                        delegate: Item {
+                                            ComboBox {
+                                                id: typeCombo
+//                                                anchors.verticalCenter: parent.verticalCenter
+                                                anchors.fill:parent
+                                                model: ListModel {
+                                                    ListElement {  text: "CIRC" }
+                                                    ListElement {  text: "WIDTH" }
+                                                    ListElement {  text: "BREADTH"  }
+                                                }
+                                                onCurrentIndexChanged: myAnsurPersonalizing.setBodydimType(bodydimTableView.model.get(currentRow),  typeCombo.textAt(typeCombo.currentIndex))
+                                            }
+                                        }
+                                    }
+
+//                                    Menu { id: contextMenuBodyDim
+//                                        MenuItem {
+//                                            action: renameBodysdimAction
+//                                        }
+//                                        MenuItem {
+//                                            action: deleteBodydimAction
+//                                        }
+//                                    }
+//                                    rowDelegate: Item {
+//                                        Rectangle {
+//                                            anchors {
+//                                                left: parent.left
+//                                                right: parent.right
+//                                                verticalCenter: parent.verticalCenter
+//                                            }//anchors
+//                                            height: parent.height
+//                                            color: styleData.selected ? 'lightblue' : 'white'
+//                                            MouseArea {
+//                                                anchors.fill: parent
+//                                                acceptedButtons: Qt.RightButton
+//                                                propagateComposedEvents: true
+//                                                onReleased: {
+//                                                    if (typeof styleData.row === 'number') {
+//                                                        bodydimTableView.currentRow = styleData.row
+//                                                        if (mouse.button === Qt.RightButton) {
+//                                                            contextMenuBodyDim.popup()
+//                                                        }//if
+//                                                    }//if
+//                                                    mouse.accepted = false
+//                                                }//onReleased
+//                                            }//MouseArea
+//                                        }//Rectangle
+//                                    }//rowDelegate
                                     onCurrentRowChanged: myAnsurPersonalizing.setCurrentBodydim(model.get(currentRow))
                                 }
                             }

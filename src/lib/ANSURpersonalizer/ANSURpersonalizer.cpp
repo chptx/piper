@@ -88,10 +88,12 @@ std::vector<std::string> ANSURpersonalizer::getListANSURSection() const {
     return listANSURsections;
 }
 
-std::vector<std::string> ANSURpersonalizer::getListANSURdimension() const {
-	std::vector<std::string> listANSURdimensions;
-	for (auto const& cur : m_ansurdimension)
-		listANSURdimensions.push_back(cur.first);
+std::vector<std::pair<std::string, ANSUR_Dimension_Type>> ANSURpersonalizer::getListANSURdimension() const {
+    std::vector<std::pair<std::string, ANSUR_Dimension_Type>> listANSURdimensions;
+    for (auto const& cur : m_ansurdimension) {
+        std::pair<std::string, ANSUR_Dimension_Type> curpair(cur.first, cur.second.getType());
+        listANSURdimensions.push_back(curpair);
+    }
 	return listANSURdimensions;
 }
 

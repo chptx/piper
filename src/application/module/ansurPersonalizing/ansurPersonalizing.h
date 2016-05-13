@@ -85,6 +85,45 @@ namespace piper {
 			QList<ModeItem*> items;
 		};
 
+        struct ModelcomboItem {
+            ModelcomboItem(QString name, ANSUR_Dimension_Type type);
+            QString m_name;
+            QString m_type;
+        };
+
+
+        class ModelTableCombo : public QAbstractListModel
+        {
+            Q_OBJECT
+        public:
+            ModelTableCombo(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(2){}
+            //ModelTableCombo(std::vector<std::string>& listnames, QObject *parent = 0);
+            //implement abstract method of QAbstractTableModel
+            QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+            Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
+            int rowCount(const QModelIndex &parent) const;
+            int columnCount(const QModelIndex &parent) const;
+            QHash<int, QByteArray> roleNames() const;
+            enum Roles {
+                NameRole = Qt::UserRole + 1,
+                TypeRole,
+            };
+            bool setData(const QModelIndex &index, const QVariant &value, int role);
+            Q_INVOKABLE bool setData(int row, int column, const QVariant value)
+            {
+                int role = Qt::UserRole + 1 + column;
+                return setData(index(row, 0), value, role);
+            }
+            Qt::ItemFlags flags(const QModelIndex &index) const;
+
+
+            void construct(const std::vector<std::pair<std::string, ANSUR_Dimension_Type>>& listnames);
+            void clear();
+            //private:
+            QList<ModelcomboItem*> items;
+        protected:
+            int noOfColumns; // the number of columns in the table
+        };
 
 		class ListModel : public QObject {
 			Q_OBJECT
@@ -134,7 +173,7 @@ namespace piper {
 				Q_PROPERTY(double position READ position WRITE setPosition NOTIFY positionChanged)
 
                 // BODY DIMENSION
-				Q_PROPERTY(ModelTable* modelBodydim READ modelBodydim NOTIFY modelBodydimChanged)
+				Q_PROPERTY(ModelTableCombo* modelBodydim READ modelBodydim NOTIFY modelBodydimChanged)
 				Q_PROPERTY(ModelTable* modelBodysectiondim READ modelBodysectiondim NOTIFY modelBodysectiondimChanged)
 
         public:
@@ -170,9 +209,12 @@ namespace piper {
 			Q_INVOKABLE void updateProxLandmarks(QString const& name);
 			Q_INVOKABLE void updateDistLandmarks(QString const& name);
 
-			Q_INVOKABLE ModelTable* modelBodydim() const;
+            Q_INVOKABLE ModelTableCombo* modelBodydim() const;
 			Q_INVOKABLE ModelTable* modelBodysectiondim() const;
 			Q_INVOKABLE void setCurrentBodydim(QString const& dimname);
+            Q_INVOKABLE void setBodydimType(QString const& dimname, QString const& dimtype);
+
+
 			Q_INVOKABLE void setCurrentBodysectiondim(QString const& dimname);
 			Q_INVOKABLE void addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
 			Q_INVOKABLE void removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
@@ -252,7 +294,7 @@ namespace piper {
 			std::string m_currentBodysection;
 			bool m_setcurrent;
 
-			ModelTable* m_modelBodydim;
+            ModelTableCombo* m_modelBodydim;
 			ModelTable* m_modelBodysectiondim;
 
 
@@ -287,3 +329,4 @@ namespace piper {
 } // namespace piper
 
 Q_DECLARE_METATYPE(piper::AnsurPersonalizing::ModelTable*)
+Q_DECLARE_METATYPE(piper::AnsurPersonalizing::ModelTableCombo*)

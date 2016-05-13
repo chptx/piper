@@ -197,10 +197,66 @@ namespace piper {
 			this->endResetModel();
 		}
 
+ 
+        ModelcomboItem::ModelcomboItem(QString name, ANSUR_Dimension_Type type)
+            : m_name(name)
+            , m_type(QString::fromStdString(DimensionType_str[(unsigned int)type]))
+        {}
 
-		//ListModel::ListModel() {
-		//	connect((this, &ListModel::dataChanged, &AnsurPersonalizing, &AnsurPersonalizing::hbmChanged);
-		//}
+        
+        int ModelTableCombo::columnCount(const QModelIndex &parent) const {
+            Q_UNUSED(parent);
+            return noOfColumns;
+        }
+
+        int ModelTableCombo::rowCount(const QModelIndex &parent) const {
+            Q_UNUSED(parent);
+            return items.count();
+        }
+
+        QVariant ModelTableCombo::data(const QModelIndex &index, int role) const {
+            switch (role) {
+            case NameRole: return items[index.row()]->m_name;
+            case TypeRole: return items[index.row()]->m_type;
+            }
+        }
+
+        QHash<int, QByteArray> ModelTableCombo::roleNames() const {
+            QHash<int, QByteArray> roles;
+            roles[NameRole] = "NameRole";
+            roles[TypeRole] = "TypeRole";
+            return roles;
+        }
+
+        bool ModelTableCombo::setData(const QModelIndex &index, const QVariant &value, int role) {
+            switch (role) {
+            case NameRole: items[index.row()]->m_name = value.toString(); break;
+            case TypeRole: items[index.row()]->m_type = value.toString(); break;
+            }
+            emit dataChanged(index, index);
+            return true;
+        }
+
+        void ModelTableCombo::construct(const std::vector<std::pair<std::string, ANSUR_Dimension_Type>>& listnames) {
+            items.clear();
+            this->beginResetModel();
+            for (auto it = listnames.begin(); it != listnames.end(); ++it)
+                items.append(new ModelcomboItem(QString::fromStdString(it->first), it->second));
+            this->endResetModel();
+        }
+
+        Qt::ItemFlags ModelTableCombo::flags(const QModelIndex &index) const {
+            Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+            if (index.column() > 0)
+                flags |= Qt::ItemIsEditable;
+            return flags;
+        }
+
+        void ModelTableCombo::clear() {
+            items.clear();
+            this->beginResetModel();
+            this->endResetModel();
+        }
 
 		void ListModel::init(const std::vector<std::string>& values) {
 			m_data.clear();
@@ -228,7 +284,7 @@ namespace piper {
 			, m_listBodysection(new ListModel())
 			, m_lislandmarkprox(new ModelTable())
             , m_lislandmarkdist(new ModelTable())
-			, m_modelBodydim(new ModelTable())
+			, m_modelBodydim(new ModelTableCombo())
 			, m_modelBodysectiondim(new ModelTable())
             , m_setcurrent(false)
 			, m_currentBodysection("")
@@ -534,11 +590,11 @@ namespace piper {
 				pInfo() << INFO << "Determine ANSUR section : " << msg;
 
 				//determine value of ANSUR dim
-				std::vector<std::string> listingdim = myANSURpersonalizer.getListANSURdimension();
+                std::vector<std::pair<std::string, ANSUR_Dimension_Type>> listingdim = myANSURpersonalizer.getListANSURdimension();
 				std::string msgdim;
-				msgdim = listingdim[0];
+				msgdim = listingdim[0].first;
 				for (size_t n = 1; n < listingdim.size(); ++n)
-					msgdim = msgdim + " - " + listingdim[n];
+                    msgdim = msgdim + " - " + listingdim[n].first;
 				pInfo() << INFO << "Determine ANSUR dimensions : " << msgdim;
 				emit this->personalizerChanged();
 
@@ -570,7 +626,7 @@ namespace piper {
             return m_lislandmarkdist;
         }
 
-		ModelTable* AnsurPersonalizing::modelBodydim() const {
+		ModelTableCombo* AnsurPersonalizing::modelBodydim() const {
 			return m_modelBodydim;
 		}
 
@@ -634,6 +690,11 @@ namespace piper {
 			m_currentBodydim = dimname.toStdString();
 			emit currentBodydimChanged();
         }
+
+        void AnsurPersonalizing::setBodydimType(QString const& dimname, QString const& dimtype) {
+            myANSURpersonalizer.getBodyDimension(dimname.toStdString()).setType(dimtype.toStdString().c_str());
+        }
+
 
 		void AnsurPersonalizing::setCurrentBodysectiondim(QString const& dimname) {
 			updateCurrentBodydimDisplay();
