@@ -14,6 +14,8 @@ ColumnLayout {
     property alias valueComponent: mySpin.value
     property double internal_value
 
+
+
     width: parent.width
     height: parent.height
 
@@ -45,17 +47,12 @@ ColumnLayout {
             Layout.preferredHeight: 17
             Layout.maximumHeight: 25
 
-
             stepSize: mySpinSlider.incValue
             maximumValue: mySpinSlider.maxValue
             minimumValue: mySpinSlider.minValue
             decimals: mySpinSlider.decimals
-            value: mySpinSlider.valueComponent
-            onValueChanged: mySpinSlider.valueComponent = value;
-            Connections {
-                target: mySlider
-                onValueChanged: mySpin.value = mySpinSlider.valueComponent
-            }
+            onValueChanged: mySpinSlider.internal_value = mySpin.value;
+
         }
         Slider {
             id: mySlider
@@ -72,11 +69,12 @@ ColumnLayout {
             maximumValue: mySpinSlider.maxValue
             minimumValue: mySpinSlider.minValue
             updateValueWhileDragging: false
-            value: mySpinSlider.valueComponent
-            onValueChanged: mySpinSlider.valueComponent = value;
-            Connections {
+            value: mySpinSlider.internal_value
+            Binding {
                 target: mySpin
-                onValueChanged: mySlider.value = mySpinSlider.valueComponent
+                property: "value"
+                value: mySlider.value
+                when: mySlider.pressed
             }
         }
     }
