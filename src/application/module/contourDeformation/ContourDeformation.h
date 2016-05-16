@@ -15,6 +15,16 @@
 #include <vtkRendererCollection.h>
 #include "VtkSkeleton.h"
 
+#include <vtkPolyDataMapper.h>
+#include <vtkPlane.h>
+#include <vtkCutter.h>
+#include <vtkProperty.h>
+#include <vtkActor.h>
+#include <vtkMath.h>
+
+
+
+
 #include "module/metaEditor/MetaDisplay.h"
 
 namespace piper {
@@ -119,6 +129,8 @@ namespace piper {
 				FEModel& fem1 = Context::instance().project().model().fem();
 				Metadata& m_meta = Context::instance().project().model().metadata();
 				std::vector<piper::hbm::Contour*> getBodyRegion(piper::hbm::Metadata& m_meta, int body_region);
+                
+                void GebodVtkContourVisualization();
 
 				Draw draw;
 
