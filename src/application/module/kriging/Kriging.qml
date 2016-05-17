@@ -33,13 +33,6 @@ Item {
             anchors.rightMargin: margin
             action: applyKriging
         }
-        Button {
-            anchors.top: buttonapply.bottom
-            anchors.topMargin: margin
-            anchors.right: parent.right
-            anchors.rightMargin: margin
-            action: applyANSUR_controlpoints
-        }
     }
 
     Action {
@@ -51,14 +44,6 @@ Item {
                 myModelValidator.open()
             }
         }
-    }
-
-    Action {
-        id: applyANSUR_controlpoints
-        text: qsTr("ANSUR_controlpoints")
-        shortcut: StandardKey.Refresh
-        onTriggered:
-            openANSURDialog.open()
     }
 
     ModelValidationDialog {
@@ -76,14 +61,6 @@ Item {
         standardButtons: StandardButton.Yes | StandardButton.No
         onYes: myKriging.setResultinHistory(qsTr("*"+myModelValidator.text))
         onNo: context.logInfo(qsTr("Model is not saved in history"))
-    }
-
-    FileDialog {
-        id: openANSURDialog
-        title: qsTr("open ANSUR_Section file")
-        onAccepted: {
-            myKriging.doANSUR_controlpoint(openANSURDialog.fileUrl)
-        }
     }
 
 }

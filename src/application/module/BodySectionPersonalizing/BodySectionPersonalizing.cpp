@@ -296,7 +296,7 @@ namespace piper {
 		void PersoSourceTargetTable::construct(BodySectionPersonalizer const& personalizer) {
 			items.clear();
 			this->beginResetModel();
-			std::vector<std::pair<std::string, BodyDimensionType>> vbodydim = personalizer.getListANSURdimension();
+			std::vector<std::pair<std::string, BodyDimensionType>> vbodydim = personalizer.getListBodySectionDimension();
 			for (auto const& dim : vbodydim) {
 				std::vector<std::string const> const& listbodysection = personalizer.getAssociatedBodySection(dim.first);
 				for (auto const& section : listbodysection) {
@@ -449,35 +449,31 @@ namespace piper {
 			//
 			// init diplay
 			initDisplay();
-			std::cout << "i am here 08" << std::endl;
-
 			//
 			initpersonalizer();
-			std::cout << "i am here 09" << std::endl;
-
         }
 
 		void BodySectionPersonalizing::initpersonalizer() {
 			m_modelBodysection->clear();
-			std::vector<std::string const> listing = myBodySectionpersonalizer.getListANSURSection();
+			std::vector<std::string const> listing = myBodySectionpersonalizer.getListBodySection();
 			m_modelBodysection->construct(listing);
 			myBodySectionpersonalizer.computeBodySection();
 			myBodySectionpersonalizer.computeControlPoints();
 			emit this->modelBodysectionChanged();
 			m_modelBodydim->clear();
-			m_modelBodydim->construct(myBodySectionpersonalizer.getListANSURdimension());
+			m_modelBodydim->construct(myBodySectionpersonalizer.getListBodySectionDimension());
 			emit this->modelBodydimChanged();
 		}
 
 		void BodySectionPersonalizing::updateModelBodysection() {
 			m_modelBodysection->clear();
-			m_modelBodysection->construct(myBodySectionpersonalizer.getListANSURSection());
+			m_modelBodysection->construct(myBodySectionpersonalizer.getListBodySection());
 			emit this->modelBodysectionChanged();
 		}
 
 		void BodySectionPersonalizing::updateModelBodydim() {
 			m_modelBodydim->clear();
-			m_modelBodydim->construct(myBodySectionpersonalizer.getListANSURdimension());
+			m_modelBodydim->construct(myBodySectionpersonalizer.getListBodySectionDimension());
 			emit this->modelBodydimChanged();
 		}
 
@@ -492,7 +488,7 @@ namespace piper {
 			m_listBodysection->clear();
 			std::vector<std::string> vlist;
 			vlist.push_back("Add");
-			std::vector<std::string const> vbodysection = myBodySectionpersonalizer.getListANSURSection();
+			std::vector<std::string const> vbodysection = myBodySectionpersonalizer.getListBodySection();
 			vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
 			m_listBodysection->init(vlist);
 			//std::cout << "updating body section list : " << vbodysection.size() << std::endl;
@@ -505,7 +501,7 @@ namespace piper {
 			deleteModuleActors();
 			//display.refresh();
 			// display of VTK to generate contour of intersections
-			std::vector<std::string const> listBodysections = myBodySectionpersonalizer.getListANSURSection();
+			std::vector<std::string const> listBodysections = myBodySectionpersonalizer.getListBodySection();
 			//std::cout << "i am updating display body section for : " << listBodysections.size() << std::endl;
 			if (listBodysections.size() > 0) {
 				for (auto const& cur : listBodysections) {
@@ -628,7 +624,7 @@ namespace piper {
             pInfo() << START << "Read Body Section file";
 			try {
 				myBodySectionpersonalizer.readBodySection(filename);
-				std::vector<std::string const> listing = myBodySectionpersonalizer.getListANSURSection();
+				std::vector<std::string const> listing = myBodySectionpersonalizer.getListBodySection();
 
 				std::string msg;
 				msg = listing[0];
@@ -637,7 +633,7 @@ namespace piper {
 				pInfo() << INFO << "Body Sections : " << msg;
 
 				//determine value of ANSUR dim
-                std::vector<std::pair<std::string, BodyDimensionType>> listingdim = myBodySectionpersonalizer.getListANSURdimension();
+                std::vector<std::pair<std::string, BodyDimensionType>> listingdim = myBodySectionpersonalizer.getListBodySectionDimension();
 				std::string msgdim;
 				msgdim = listingdim[0].first;
 				for (size_t n = 1; n < listingdim.size(); ++n)
@@ -717,10 +713,10 @@ namespace piper {
 
 		void BodySectionPersonalizing::deleteBodysection(QString const& sectionname) {
 			//std::cout << " i am deleting : " << sectionname.toStdString() << std::endl;
-			//std::cout << " before : " << myBodySectionpersonalizer.getListANSURSection().size() << std::endl;
+			//std::cout << " before : " << myBodySectionpersonalizer.getListBodySection().size() << std::endl;
 			m_currentBodysection = "";
 			myBodySectionpersonalizer.deleteBodysection(sectionname.toStdString());
-			//std::cout << " after : " << myBodySectionpersonalizer.getListANSURSection().size() << std::endl;
+			//std::cout << " after : " << myBodySectionpersonalizer.getListBodySection().size() << std::endl;
 			updateModelBodysection();
 			updateModelBodydim();
 		}
@@ -980,6 +976,27 @@ namespace piper {
 			m_sourcetarget->construct(myBodySectionpersonalizer);
 			emit this->persoSourceTargetChanged();
 		}
+
+		void BodySectionPersonalizing::loadTargets() {
+			std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
+			std::set<std::string> listbodydim, listtarget;
+			for (auto const& cur : listdim)
+				listbodydim.insert(cur.first);
+			for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
+				if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
+					pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
+				else {
+					std::vector<std::string const> const& listsection = myBodySectionpersonalizer.getAssociatedBodySection(bodysectiondimtarget.name());
+					for (auto const& cur : listsection) {
+						if (listtarget.find(cur) != listtarget.end())
+							pInfo() << WARNING << "Body section  " << cur << " : overlaoad already defined target (" << bodysectiondimtarget.name() << ").";
+						myBodySectionpersonalizer.addTarget(bodysectiondimtarget);
+						listtarget.insert(bodysectiondimtarget.name());
+					}
+				}
+			}
+		}
+
 
     }
 

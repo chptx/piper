@@ -291,8 +291,8 @@ namespace piper {
 					break;
 				}
 				std::stringstream str;
-				str << "[FAILED] Definition of ANSUR section: " << endl;
-				str << "For dimension " << m_name << ": Landmark " << landmark << " or synonym is not defined." << endl;
+				str << "[FAILED] Definition of Body section: " << endl;
+				str << "For Body section " << m_name << ": Landmark " << landmark << " or synonym is not defined." << endl;
 				throw std::runtime_error(str.str().c_str());
 			}
 		}
@@ -302,8 +302,8 @@ namespace piper {
 		for (auto const& cur : m_skinregion) {
 			if (!model.metadata().hasEntity(cur)) {
 				std::stringstream str;
-				str << "[FAILED] Definition of ANSUR section: " << endl;
-				str << "For dimension " << m_name << ": Entity " << cur << " is not defined." << endl;
+				str << "[FAILED] Definition of Body section section: " << endl;
+				str << "For Body section " << m_name << ": Entity " << cur << " is not defined." << endl;
 				throw std::runtime_error(str.str().c_str());
 			}
 		}
@@ -315,8 +315,8 @@ namespace piper {
 			if (cur != "global") {
 				if (!ff.isFrameRegistered(cur)) {
 					std::stringstream str;
-					str << "[FAILED] Definition of ANSUR section: " << endl;
-					str << "For dimension " << m_name << ": Entity frame " << cur << " is not defined." << endl;
+					str << "[FAILED] Definition of Body section: " << endl;
+					str << "For Body section " << m_name << ": Entity frame " << cur << " is not defined." << endl;
 					throw std::runtime_error(str.str().c_str());
 				}
 			}

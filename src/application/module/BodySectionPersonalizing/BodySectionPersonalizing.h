@@ -273,6 +273,9 @@ namespace piper {
 			Q_INVOKABLE void initPersoSourceTarget();
 			Q_INVOKABLE PersoSourceTargetTable* persoSourceTarget();
 
+			Q_INVOKABLE void loadTargets();
+
+
             void setOperationSignals(bool model, bool bodysection);
 
 

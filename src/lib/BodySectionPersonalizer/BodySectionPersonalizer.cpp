@@ -3,6 +3,16 @@
 #include "anatomyDB/query.h"
 #include "anatomyDB/FrameFactory.h"
 
+
+
+BodySectionTarget::BodySectionTarget(std::string const& name)
+	: m_name(name)
+{}
+
+void BodySectionTarget::setTargetValue(double const& value) {
+	m_targetvalue = value;
+}
+
 BodySectionPersonalizer::BodySectionPersonalizer(hbm::HumanBodyModel& hbmref)
 	: m_hbm(hbmref)
 {
@@ -81,20 +91,20 @@ void BodySectionPersonalizer::computeControlPoints(std::string const& sectionnam
 	m_bodysection[sectionname].defineControlPoints(m_hbm);
 }
 
-std::vector<std::string const> BodySectionPersonalizer::getListANSURSection() const {
-    std::vector<std::string const> listANSURsections;
+std::vector<std::string const> BodySectionPersonalizer::getListBodySection() const {
+    std::vector<std::string const> listbodysections;
     for (auto const& cur : m_bodysection)
-        listANSURsections.push_back(cur.first);
-    return listANSURsections;
+		listbodysections.push_back(cur.first);
+	return listbodysections;
 }
 
-std::vector<std::pair<std::string, BodyDimensionType>> BodySectionPersonalizer::getListANSURdimension() const {
-    std::vector<std::pair<std::string, BodyDimensionType>> listANSURdimensions;
+std::vector<std::pair<std::string, BodyDimensionType>> BodySectionPersonalizer::getListBodySectionDimension() const {
+    std::vector<std::pair<std::string, BodyDimensionType>> listbodydimensions;
     for (auto const& cur : m_bodydimension) {
         std::pair<std::string, BodyDimensionType> curpair(cur.first, cur.second.getType());
-        listANSURdimensions.push_back(curpair);
+		listbodydimensions.push_back(curpair);
     }
-	return listANSURdimensions;
+	return listbodydimensions;
 }
 
 std::vector<hbm::Coord> const& BodySectionPersonalizer::getBodySectioncontrolpoints(std::string const& namedimension) const {
@@ -115,7 +125,7 @@ void BodySectionPersonalizer::computeDimensions() {
 			}
 			else {
 				std::stringstream str;
-				str << "Definition of ANSUR dimension: " << endl;
+				str << "Definition of body section dimension: " << endl;
 				str << "For dimension " << cur.first << ": the section " << section << " is not defined." << endl;
 				throw std::runtime_error(str.str().c_str());
 			}
@@ -216,6 +226,37 @@ double BodySectionPersonalizer::getBodySectionValue(std::string const& sectionna
 	if (m_bodysection.find(sectionname) != m_bodysection.end())
 		return m_bodysection.at(sectionname).getValue(type);
 	else return 0;
+}
+
+
+//void BodySectionPersonalizer::loadTargets(piper::hbm::TargetList& target) {
+//	for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : target.anthropometricBodySection) {
+//		if (m_bodydimension.find(bodysectiondimtarget.name) == m_bodydimension.end())
+//			pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name;
+//		std::vector<std::string const> const& listsection = m_bodydimension[bodysectiondimtarget.name].getSectionNames();
+//		for (auto const& cur : listsection) {
+//			if (m_bodysectiontarget.find(cur) != m_bodysectiontarget.end())
+//				pInfo() << WARNING << "Body section  " << cur << " : overlaoad already defined target (" << bodysectiondimtarget.name << ").";
+//			BodySectionTarget newtarget(cur);
+//			newtarget.setTargetValue(bodysectiondimtarget.value());
+//			m_bodysectiontarget[cur] = newtarget;
+//		}
+//	}
+//}
+
+std::vector<std::string> BodySectionPersonalizer::getListTargets() const {
+	std::vector<std::string> listarget;
+	if (m_bodysectiontarget.size() > 0) {
+		for (auto const& cur : m_bodysectiontarget)
+			listarget.push_back(cur.first);
+	}
+	return listarget;
+}
+
+void BodySectionPersonalizer::addTarget(hbm::AnthropometricBodySectiontarget const& target) {
+	BodySectionTarget newtarget(target.name());
+	newtarget.setTargetValue(target.value());
+	m_bodysectiontarget[target.name()] = newtarget;
 }
 
 

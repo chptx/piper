@@ -726,7 +726,7 @@ Item {
                                     id: loadtargetButton
                                     anchors.left: parent.left
                                     anchors.right: parent.right
-                                    //action: newDim
+                                    action: loadtargetAction
 
                                 }
                             }
@@ -833,6 +833,11 @@ Item {
             myBodySectionPersonalizing.initPersoSourceTarget()
             persoSourceTargetDialog.open()
         }
+    }
+    Action {
+        id: loadtargetAction
+        text: qsTr("Load Anthropometric Dimension Target")
+        onTriggered: myBodySectionPersonalizing.loadTargets()
     }
     FileDialog {
         id: openBodySectionDialog

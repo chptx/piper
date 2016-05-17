@@ -12,16 +12,33 @@
 #endif
 
 #include "hbm/HumanBodyModel.h"
+#include "hbm/target.h"
 #include "BodySectionDimension.h"
 
 using namespace piper;
+
+class BodySectionTarget {
+public:
+	BodySectionTarget() {};
+	BodySectionTarget(std::string const& name);
+	void setTargetValue(double const& value);
+private:
+	std::string m_name;
+	std::vector<hbm::Coord> m_controlpoints;
+	Eigen::Matrix3Xd m_contour;
+	double m_targetvalue;
+
+};
+
+typedef std::map<std::string, BodySectionTarget> BodySectionTargetCont;
+
 
 class BODYSECTIONPERSONALIZER_EXPORT BodySectionPersonalizer {
 public:
 	BodySectionPersonalizer(hbm::HumanBodyModel& hbmref);
 	void setModel(hbm::HumanBodyModel& hbmref);
 	void readBodySection(std::string file);
-	std::vector<std::string const> getListANSURSection() const;
+	std::vector<std::string const> getListBodySection() const;
 
 	void computeControlPoints();
 	void computeControlPoints(std::string const& sectionname);
@@ -40,13 +57,17 @@ public:
     void computeDimensions();
     BodySectionDimension& getBodyDimension(std::string const& dimname);
 	BodySectionDimension const& getBodyDimension(std::string const& dimname) const;
-	std::vector<std::pair<std::string, BodyDimensionType>> getListANSURdimension() const;
+	std::vector<std::pair<std::string, BodyDimensionType>> getListBodySectionDimension() const;
 	std::vector<std::string const> const& getAssociatedBodySection(std::string const& bodydim) const;
 
 	//std::vector<hbm::Coord> const& getANSURDimensionValue(std::string const& namedimension) const;
 
 	void check();
 	void clear();
+
+	//void loadTargets(piper::hbm::TargetList& target);
+	std::vector<std::string> getListTargets() const;
+	void addTarget(hbm::AnthropometricBodySectiontarget const& target);
 
 private:
 
@@ -56,6 +77,7 @@ private:
 
 	BodySectionCont m_bodysection;
 	BodySectionDimensionCont m_bodydimension;
+	BodySectionTargetCont m_bodysectiontarget;
 
 };
 
