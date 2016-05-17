@@ -380,8 +380,6 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Check")
             iconSource: checkAction.checked? "qrc:///icon/module_check.png" :  "qrc:///icon/module_check_clicked.png"
-            //iconSource: checkAction.checked? "qrc:///icon/module_check_clicked.png" :  "qrc:///icon/module_check.png"
-            //iconSource: "qrc:///icon/module_check_clicked.png"
             tooltip: qsTr("Check the current model")
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/check/Check.qml")
@@ -393,9 +391,6 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Kriging")
             iconSource: "qrc:///icon/module_personalizing_kriging.png"
-            //iconSource: krigingAction.checked? "qrc:///icon/module_personalizing_kriging.png" :  "qrc:///icon/module_personalizing_kriging_clicked.png"
-            //iconSource: krigingAction.checked? "qrc:///icon/module_personalizing_kriging_clicked.png" :  "qrc:///icon/module_personalizing_kriging.png"
-            //iconSource: "qrc:///icon/module_personalizing_kriging_clicked.png"
             tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml")
@@ -407,8 +402,6 @@ ApplicationWindow {
             //checkable: true
             text: qsTr("BodyDimTargetGen")
             iconSource: bodyDimTargetGenAction.checked? "qrc:///icon/module_personalizing_kriging.png" :  "qrc:///icon/module_personalizing_kriging_clicked.png"
-            //iconSource: bodyDimTargetGenAction.checked? "qrc:///icon/module_personalizing_kriging_clicked.png" :  "qrc:///icon/module_personalizing_kriging.png"
-            //iconSource: "qrc:///icon/module_personalizing_kriging_clicked.png"
             tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
             onTriggered: myBodyDimTargetGenDialog.open()
         }
@@ -417,9 +410,6 @@ ApplicationWindow {
             checkable: true
             text: qsTr("3D Display")
             iconSource: "qrc:///icon/module_display.png"
-            //iconSource: sofaDisplayAction.checked? "qrc:///icon/module_display.png" :   "qrc:///icon/module_display_clicked.png"
-            //iconSource: sofaDisplayAction.checked? "qrc:///icon/module_display_clicked.png" :   "qrc:///icon/module_display.png"
-            //iconSource: "qrc:///icon/module_display_clicked.png"
             tooltip: qsTr("3D Display")
             onToggled: {
                 if (checked){
@@ -433,9 +423,6 @@ ApplicationWindow {
             checkable: true
             text: qsTr("3D Display")
             iconSource : "qrc:///icon/module_VTKdisplay.png"
-            //iconSource: vtkDisplayAction.checked? "qrc:///icon/module_VTKdisplay.png" :  "qrc:///icon/module_VTKdisplay_clicked.png"
-            //iconSource: vtkDisplayAction.checked? "qrc:///icon/module_VTKdisplay_clicked.png" :  "qrc:///icon/module_VTKdisplay.png"
-            //iconSource: "qrc:///icon/module_VTKdisplay_clicked.png"
             tooltip : qsTr("Vtk 3D Display")
             onToggled: {
                 if (checked){
@@ -450,9 +437,6 @@ ApplicationWindow {
             text: qsTr("Positioning")
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
-            //iconSource: physPositioningInteractiveAction.checked? "qrc:///icon/module_physics_positioning_interactive.png" :   "qrc:///icon/module_physics_positioning_interactive_clicked.png"
-            //iconSource: physPositioningInteractiveAction.checked? "qrc:///icon/module_physics_positioning_interactive_clicked.png" :   "qrc:///icon/module_physics_positioning_interactive.png"
-            //iconSource: "qrc:///icon/module_physics_positioning_interactive_clicked.png"
             onToggled: {
                 
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
@@ -465,9 +449,6 @@ ApplicationWindow {
             text: qsTr("Deformation")
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
-            //iconSource: physPositioningDeformationAction.checked? "qrc:///icon/module_physics_positioning_deformation.png" :  "qrc:///icon/module_physics_positioning_deformation_clicked.png"
-            //iconSource: physPositioningDeformationAction.checked? "qrc:///icon/module_physics_positioning_deformation_clicked.png" :  "qrc:///icon/module_physics_positioning_deformation.png"
-            //iconSource: "qrc:///icon/module_physics_positioning_deformation_clicked.png"
             onToggled: {
                 if (checked)
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml")
@@ -480,9 +461,6 @@ ApplicationWindow {
             text: qsTr("Parameter")
             tooltip: qsTr("Scaling Parameter")
             iconSource: "qrc:///icon/module_parameter.png"
-            //iconSource: scalingParameterAction.checked? "qrc:///icon/module_parameter.png" :  "qrc:///icon/module_parameter_clicked.png"
-            //iconSource: scalingParameterAction.checked? "qrc:///icon/module_parameter_clicked.png" :  "qrc:///icon/module_parameter.png"
-            //iconSource: "qrc:///icon/module_parameter_clicked.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
                 onModuleChanged(scalingParameterAction.text);
@@ -494,9 +472,6 @@ ApplicationWindow {
             text: qsTr("Mesh")
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
-            //iconSource: meshoptimizingAction.checked? "qrc:///icon/module_smoothing.png" :  "qrc:///icon/module_smoothing_clicked.png"
-            //iconSource: meshoptimizingAction.checked? "qrc:///icon/module_smoothing_clicked.png" :  "qrc:///icon/module_smoothing.png"
-            //iconSource: "qrc:///icon/module_smoothing_clicked.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml")
                 onModuleChanged(meshoptimizingAction.text);
@@ -508,7 +483,6 @@ ApplicationWindow {
             text: qsTr("IITD Module")
             tooltip: qsTr("IITD Module")
             iconSource: "qrc:///icon/module_iitd.png"
-            //iconSource: checkAction.checked? "qrc:///icon/module_personalizing_kriging.png" :  "qrc:///icon/module_personalizing_kriging_clicked.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/iitd/iitd.qml")
                 onModuleChanged(iitModuleAction.text);
