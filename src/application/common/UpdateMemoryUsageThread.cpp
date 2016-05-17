@@ -51,7 +51,7 @@ void UpdateMemoryUsageThread::GetPiperMemoryInfo()
                 if (GetProcessMemoryInfo(hProcess, &pmc, sizeof(pmc)))
                 {
                     //Emit signal with current memory use value
-                    emit memoryUsageUpdated(QVariant (pmc.PagefileUsage / 1024));
+                    emit memoryUsageUpdated(QVariant (pmc.PagefileUsage / 1024000));
                 }
                 CloseHandle(hProcess);
             }

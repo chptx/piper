@@ -19,9 +19,12 @@ ApplicationWindow {
         memValue.text = number;
     }
 
+    function onModuleChanged( moduleNameUpdated ){
+        moduleName.text = moduleNameUpdated;
+    }
 
     id: applicationWindow
-    title: "Piper "+Qt.application.version
+    title: "Piper "+Qt.application.version+" "+context.projectFile.toString()
     visible: true
     x:settingsWindow.x
     y:settingsWindow.y
@@ -376,34 +379,36 @@ ApplicationWindow {
             id: checkAction
             checkable: true
             text: qsTr("Check")
-            //iconSource: checkAction.checked? "qrc:///icon/module_check.png" :  "qrc:///icon/module_check_clicked.png"
-            iconSource: checkAction.checked? "qrc:///icon/module_check_clicked.png" :  "qrc:///icon/module_check.png"
+            iconSource: checkAction.checked? "qrc:///icon/module_check.png" :  "qrc:///icon/module_check_clicked.png"
+            //iconSource: checkAction.checked? "qrc:///icon/module_check_clicked.png" :  "qrc:///icon/module_check.png"
+            //iconSource: "qrc:///icon/module_check_clicked.png"
             tooltip: qsTr("Check the current model")
             onTriggered: {
-
                 moduleLoader.setSource("qrc:///module/check/Check.qml")
-                applicationWindow.title= "Piper "+Qt.application.version+" | "+checkAction.text+" Module"
+                onModuleChanged(checkAction.text);
             }
         }
          Action {
             id: krigingAction
             checkable: true
             text: qsTr("Kriging")
-            //iconSource: "qrc:///icon/module_personalizing_kriging.png"
+            iconSource: "qrc:///icon/module_personalizing_kriging.png"
             //iconSource: krigingAction.checked? "qrc:///icon/module_personalizing_kriging.png" :  "qrc:///icon/module_personalizing_kriging_clicked.png"
-            iconSource: krigingAction.checked? "qrc:///icon/module_personalizing_kriging_clicked.png" :  "qrc:///icon/module_personalizing_kriging.png"
+            //iconSource: krigingAction.checked? "qrc:///icon/module_personalizing_kriging_clicked.png" :  "qrc:///icon/module_personalizing_kriging.png"
+            //iconSource: "qrc:///icon/module_personalizing_kriging_clicked.png"
             tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml")
-                applicationWindow.title= "Piper "+Qt.application.version+" | "+krigingAction.text+" Module"
+                onModuleChanged(krigingAction.text);
             }
         }
         Action {
             id: bodyDimTargetGenAction
             //checkable: true
             text: qsTr("BodyDimTargetGen")
-            //iconSource: bodyDimTargetGenAction.checked? "qrc:///icon/module_personalizing_kriging.png" :  "qrc:///icon/module_personalizing_kriging_clicked.png"
-            iconSource: bodyDimTargetGenAction.checked? "qrc:///icon/module_personalizing_kriging_clicked.png" :  "qrc:///icon/module_personalizing_kriging.png"
+            iconSource: bodyDimTargetGenAction.checked? "qrc:///icon/module_personalizing_kriging.png" :  "qrc:///icon/module_personalizing_kriging_clicked.png"
+            //iconSource: bodyDimTargetGenAction.checked? "qrc:///icon/module_personalizing_kriging_clicked.png" :  "qrc:///icon/module_personalizing_kriging.png"
+            //iconSource: "qrc:///icon/module_personalizing_kriging_clicked.png"
             tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
             onTriggered: myBodyDimTargetGenDialog.open()
         }
@@ -411,14 +416,15 @@ ApplicationWindow {
             id: sofaDisplayAction
             checkable: true
             text: qsTr("3D Display")
-            //iconSource: "qrc:///icon/module_display.png"
+            iconSource: "qrc:///icon/module_display.png"
             //iconSource: sofaDisplayAction.checked? "qrc:///icon/module_display.png" :   "qrc:///icon/module_display_clicked.png"
-            iconSource: sofaDisplayAction.checked? "qrc:///icon/module_display_clicked.png" :   "qrc:///icon/module_display.png"
+            //iconSource: sofaDisplayAction.checked? "qrc:///icon/module_display_clicked.png" :   "qrc:///icon/module_display.png"
+            //iconSource: "qrc:///icon/module_display_clicked.png"
             tooltip: qsTr("3D Display")
             onToggled: {
                 if (checked){
                     moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml")
-                    applicationWindow.title= "Piper "+Qt.application.version+" | "+sofaDisplayAction.text+" Module"
+                    onModuleChanged(sofaDisplayAction.text);
                 }
             }
         }
@@ -426,15 +432,15 @@ ApplicationWindow {
             id: vtkDisplayAction
             checkable: true
             text: qsTr("3D Display")
-            //iconSource : "qrc:///icon/module_VTKdisplay.png"
+            iconSource : "qrc:///icon/module_VTKdisplay.png"
             //iconSource: vtkDisplayAction.checked? "qrc:///icon/module_VTKdisplay.png" :  "qrc:///icon/module_VTKdisplay_clicked.png"
-            iconSource: vtkDisplayAction.checked? "qrc:///icon/module_VTKdisplay_clicked.png" :  "qrc:///icon/module_VTKdisplay.png"
+            //iconSource: vtkDisplayAction.checked? "qrc:///icon/module_VTKdisplay_clicked.png" :  "qrc:///icon/module_VTKdisplay.png"
+            //iconSource: "qrc:///icon/module_VTKdisplay_clicked.png"
             tooltip : qsTr("Vtk 3D Display")
             onToggled: {
                 if (checked){
-                    iconSource: "qrc:///icon/module_iitd.png"
                     moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml")
-                    applicationWindow.title= "Piper "+Qt.application.version+" | "+vtkDisplayAction.text+" Module"
+                    onModuleChanged(vtkDisplayAction.text);
                 }
             }
         }
@@ -443,13 +449,14 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Positioning")
             tooltip: qsTr("Physics based Interactive Positioning")
-            //iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
+            iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             //iconSource: physPositioningInteractiveAction.checked? "qrc:///icon/module_physics_positioning_interactive.png" :   "qrc:///icon/module_physics_positioning_interactive_clicked.png"
-            iconSource: physPositioningInteractiveAction.checked? "qrc:///icon/module_physics_positioning_interactive_clicked.png" :   "qrc:///icon/module_physics_positioning_interactive.png"
+            //iconSource: physPositioningInteractiveAction.checked? "qrc:///icon/module_physics_positioning_interactive_clicked.png" :   "qrc:///icon/module_physics_positioning_interactive.png"
+            //iconSource: "qrc:///icon/module_physics_positioning_interactive_clicked.png"
             onToggled: {
                 
-                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
-                    applicationWindow.title= "Piper "+Qt.application.version+" | "+physPositioningInteractiveAction.text+" Module"
+                moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
+                onModuleChanged(physPositioningInteractiveAction.text);
             }
         }
         Action {
@@ -457,13 +464,14 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Deformation")
             tooltip: qsTr("Physics based Positioning Deformation")
-            //iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
+            iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
             //iconSource: physPositioningDeformationAction.checked? "qrc:///icon/module_physics_positioning_deformation.png" :  "qrc:///icon/module_physics_positioning_deformation_clicked.png"
-            iconSource: physPositioningDeformationAction.checked? "qrc:///icon/module_physics_positioning_deformation_clicked.png" :  "qrc:///icon/module_physics_positioning_deformation.png"
+            //iconSource: physPositioningDeformationAction.checked? "qrc:///icon/module_physics_positioning_deformation_clicked.png" :  "qrc:///icon/module_physics_positioning_deformation.png"
+            //iconSource: "qrc:///icon/module_physics_positioning_deformation_clicked.png"
             onToggled: {
                 if (checked)
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml")
-                    applicationWindow.title= "Piper "+Qt.application.version+" | "+physPositioningDeformationAction.text+" Module"
+                    onModuleChanged(physPositioningDeformationAction.text);
             }
         }
          Action {
@@ -471,12 +479,13 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Parameter")
             tooltip: qsTr("Scaling Parameter")
-            //iconSource: "qrc:///icon/module_parameter.png"
+            iconSource: "qrc:///icon/module_parameter.png"
             //iconSource: scalingParameterAction.checked? "qrc:///icon/module_parameter.png" :  "qrc:///icon/module_parameter_clicked.png"
-            iconSource: scalingParameterAction.checked? "qrc:///icon/module_parameter_clicked.png" :  "qrc:///icon/module_parameter.png"
+            //iconSource: scalingParameterAction.checked? "qrc:///icon/module_parameter_clicked.png" :  "qrc:///icon/module_parameter.png"
+            //iconSource: "qrc:///icon/module_parameter_clicked.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
-                applicationWindow.title= "Piper "+Qt.application.version+" | "+scalingParameterAction.text+" Module"
+                onModuleChanged(scalingParameterAction.text);
             }
         }
          Action {
@@ -484,12 +493,13 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Mesh")
             tooltip: qsTr("Mesh Optimization")
-            //iconSource: "qrc:///icon/module_smoothing.png"
+            iconSource: "qrc:///icon/module_smoothing.png"
             //iconSource: meshoptimizingAction.checked? "qrc:///icon/module_smoothing.png" :  "qrc:///icon/module_smoothing_clicked.png"
-            iconSource: meshoptimizingAction.checked? "qrc:///icon/module_smoothing_clicked.png" :  "qrc:///icon/module_smoothing.png"
+            //iconSource: meshoptimizingAction.checked? "qrc:///icon/module_smoothing_clicked.png" :  "qrc:///icon/module_smoothing.png"
+            //iconSource: "qrc:///icon/module_smoothing_clicked.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml")
-                applicationWindow.title= "Piper "+Qt.application.version+" | "+meshoptimizingAction.text+" Module"
+                onModuleChanged(meshoptimizingAction.text);
             }
         }
          Action {
@@ -501,7 +511,7 @@ ApplicationWindow {
             //iconSource: checkAction.checked? "qrc:///icon/module_personalizing_kriging.png" :  "qrc:///icon/module_personalizing_kriging_clicked.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/iitd/iitd.qml")
-                applicationWindow.title= "Piper "+Qt.application.version+" | "+iitModuleAction.text+" Module"
+                onModuleChanged(iitModuleAction.text);
             }
         }
     }
@@ -625,7 +635,7 @@ ApplicationWindow {
                     Layout.alignment: Qt.AlignHCenter
                     text: control.text
                     font.bold: true
-                    color: "black"
+                    color: control.checked ? "white" : "black"
                 }
             }
         }
@@ -633,9 +643,10 @@ ApplicationWindow {
 
     RowLayout {
         anchors.fill: parent
+
         ColumnLayout {
             id: leftPanel
-            width: 115
+            width: 117
             Layout.fillHeight: true
             Layout.fillWidth: true
             anchors.top: parent.top 
@@ -654,13 +665,13 @@ ApplicationWindow {
                 ToolButton { action: moduleParameterAction }
             }
 
-            ScrollView {
+           ScrollView {
                 implicitWidth: parent.width
                 anchors.top: iconGrid.bottom
                 anchors.bottom: logPanelButton.top
                 anchors.margins: 0
 
-                ColumnLayout {
+               ColumnLayout {
                     spacing: 0
                     Button {
                         id: infoButton
@@ -717,14 +728,14 @@ ApplicationWindow {
                     }
                 }
             }
-        }
-
+        //}
 
         Button {
             id: logPanelButton
-            anchors.bottom: leftPanel.bottom//applicationWindow.bottom
+            anchors.bottom: leftPanel.bottom
             anchors.right: leftPanel.right
-            anchors.rightMargin: itemMargin
+            anchors.left: leftPanel.left
+            //anchors.rightMargin: itemMargin
             action: showLogPanelAction	
         }
     }
@@ -825,6 +836,17 @@ ApplicationWindow {
             spacing: 20
             RowLayout {
                 spacing: 5
+                Label { 
+                    id: moduleName
+                    font.bold: true
+                }
+                Label {
+                    text: "Module" 
+                    font.bold: true 
+                }
+            }
+            /*RowLayout {
+                spacing: 5
                 Label { text: "Project:" }
                 Label {
                     id: projectStatus
@@ -834,7 +856,7 @@ ApplicationWindow {
                         else
                             {font.italic=false; context.projectFile;}}
                 }
-            }
+            }*/
             RowLayout {
                 spacing: 5
                 Label { text: "Current Model:" }
@@ -844,14 +866,12 @@ ApplicationWindow {
                 }
             }
             RowLayout {
-                id: memUse
-                objectName: "memUse"
                 spacing: 5
                 Label { text: "Current Memory Use: " }
                 Label { 
                     id: memValue
                 }
-                Label { text: " Kb" }
+                Label { text: " Mb" }
             }
         }
     }
