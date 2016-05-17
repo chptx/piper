@@ -4,31 +4,31 @@
 #include <QtCore>
 
 #include "hbm/HumanBodyModel.h"
-#include "ANSURpersonalizer/ANSURpersonalizer.h"
+#include "BodySectionPersonalizer/BodySectionPersonalizer.h"
 #include "module/vtkDisplay/VtkDisplay.h"
 
 #include <vtkAxesActor.h>
 
 namespace piper {
 
-    namespace AnsurPersonalizing {
+    namespace BodySectionPersonalizing {
         vtkSmartPointer<vtkActor> Draw_point(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double x, double y, double z, double radius, float r = 1.0, float g = 1.0, float b = 1.0);
 
 
-		class AnsurDisplay : public VtkDisplay {
+		class moduleDisplay : public VtkDisplay {
 			Q_OBJECT
 			//Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY onFrameBufferChanged)
 
 		public:
-			AnsurDisplay() : VtkDisplay() {}
+			moduleDisplay() : VtkDisplay() {}
 			/// <summary>
 			/// Initializes a new instance of the <see cref="VtkDisplay"/> class.
 			/// Use this constructor if you are initializing the display from within c++ and your qml file does not have a VtkDisplay explicitly created in it -
 			/// this display will be added as a context property to the root Qt context so that you can access it in your qml file using this name.
 			/// </summary>
 			/// <param name="displayNameInQML">The display name to be used in qml files.</param>
-			AnsurDisplay(std::string displayNameInQML);
-			~AnsurDisplay();
+			moduleDisplay(std::string displayNameInQML);
+			~moduleDisplay();
 
 
 			void refresh() { VtkDisplay::Refresh(); }
@@ -86,7 +86,7 @@ namespace piper {
 		};
 
         struct ModelcomboItem {
-            ModelcomboItem(QString name, ANSUR_Dimension_Type type);
+            ModelcomboItem(QString name, BodyDimensionType type);
             QString m_name;
             QString m_type;
         };
@@ -117,7 +117,7 @@ namespace piper {
             Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-            void construct(const std::vector<std::pair<std::string, ANSUR_Dimension_Type>>& listnames);
+            void construct(const std::vector<std::pair<std::string, BodyDimensionType>>& listnames);
             void clear();
             //private:
             QList<ModelcomboItem*> items;
@@ -127,7 +127,7 @@ namespace piper {
 
 
 		struct ModelPersoSourceTargetItem {
-			ModelPersoSourceTargetItem(std::string const& dimName, ANSUR_Dimension_Type const& dimType, std::string const& sectionName, double value);
+			ModelPersoSourceTargetItem(std::string const& dimName, BodyDimensionType const& dimType, std::string const& sectionName, double value);
 			QString m_nameDimension;
 			QString m_typeDimension;
 			QString m_nameSection;
@@ -160,7 +160,7 @@ namespace piper {
 			Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-			void construct(ANSURpersonalizer const& personalizer);
+			void construct(BodySectionPersonalizer const& personalizer);
 			void clear();
 			//private:
 			QList<ModelPersoSourceTargetItem*> items;
@@ -184,11 +184,11 @@ namespace piper {
 			QStringList m_data;
 		};
         
-        /** @brief AnsurPersonalizing module.
+        /** @brief BodySectionPersonalizing module.
 		 *
 		 * @author Erwan Jolivet @date 2016
          */
-        class AnsurPersonalizing : public QObject
+        class BodySectionPersonalizing : public QObject
         {
             Q_OBJECT
 				//PROPERTY RELATED TO HBM in CONTEXT
@@ -224,8 +224,8 @@ namespace piper {
 
 
         public:
-            AnsurPersonalizing();
-            ~AnsurPersonalizing();
+            BodySectionPersonalizing();
+            ~BodySectionPersonalizing();
 
 			// get PROPERTY RELATED TO HBM in CONTEXT
 			Q_INVOKABLE QStringList hbmlandmarks() const;
@@ -235,7 +235,7 @@ namespace piper {
 			Q_INVOKABLE ModelTable* modelBodysection() const;
 			Q_INVOKABLE QStringList listBodysection() const;
 
-			Q_INVOKABLE void importAnsurSection(QUrl filename);
+			Q_INVOKABLE void importBodySection(QUrl filename);
 			Q_INVOKABLE void setCurrentBodysection(QString const& sectionname);
 			Q_INVOKABLE bool renameBodysection(QString const& oldname, QString const& newname);
 			Q_INVOKABLE void deleteBodysection(QString const& sectionname);
@@ -328,8 +328,8 @@ namespace piper {
 
 		private:
 
-			ANSURpersonalizer myANSURpersonalizer;
-			AnsurDisplay display; // a display for visualizing
+			BodySectionPersonalizer myBodySectionpersonalizer;
+			moduleDisplay display; // a display for visualizing
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT
 			ListModel* m_hbmlandmarks;
@@ -362,7 +362,7 @@ namespace piper {
 			void updateModelBodydim();
 
 
-			void importAnsurSectionfile(std::string const& filename);
+			void importBodySectionfile(std::string const& filename);
 
             static QString angularPositiontoQstring(std::vector<double> const& values);
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);
@@ -378,6 +378,6 @@ namespace piper {
 
 } // namespace piper
 
-Q_DECLARE_METATYPE(piper::AnsurPersonalizing::ModelTable*)
-Q_DECLARE_METATYPE(piper::AnsurPersonalizing::ModelTableCombo*)
-Q_DECLARE_METATYPE(piper::AnsurPersonalizing::PersoSourceTargetTable*)
+Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::ModelTable*)
+Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::ModelTableCombo*)
+Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::PersoSourceTargetTable*)

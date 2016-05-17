@@ -63,9 +63,9 @@
         <file>icon/module_VTKdisplay.png</file>
         <file>module/sofaPositioning/FixedBoneController.qml</file>
         <file>qml/ModelHistoryNameDialog.qml</file>
-        <file>module/ansurPersonalizing/ansurPersonalizing.qml</file>
-        <file>module/ansurPersonalizing/ComboTableComponent.qml</file>
-        <file>module/ansurPersonalizing/SpinSliderComponent.qml</file>
-        <file>module/ansurPersonalizing/PersoSourceTargetDialog.qml</file>
+        <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
+        <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
+        <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>
+        <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
     </qresource>
 </RCC>

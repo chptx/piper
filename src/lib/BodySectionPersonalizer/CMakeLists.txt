@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.12)
-project(ANSURpersonalizer)
+project(BodySectionPersonalizer)
 
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIR})
@@ -10,12 +10,12 @@ if(MSVC)
     endif()
 endif()
 
-SET(HEADER_FILES ANSURpersonalizer.h
-	ANSUR_dimension.h
+SET(HEADER_FILES BodySectionPersonalizer.h
+	BodySectionDimension.h
 	)
 
-SET(SOURCE_FILES ANSURpersonalizer.cpp 
-	ANSUR_dimension.cpp)
+SET(SOURCE_FILES BodySectionPersonalizer.cpp 
+	BodySectionDimension.cpp)
 
 find_package(VTK 6.2 REQUIRED)
 include(${VTK_USE_FILE})
@@ -30,6 +30,6 @@ if(WIN32)
 else()
 	install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
 endif()
-install(FILES ${HEADER_FILES} DESTINATION include/piper/ANSURpersonalizer)
+install(FILES ${HEADER_FILES} DESTINATION include/piper/BodySectionPersonalizer)
 
 # add_subdirectory(test)

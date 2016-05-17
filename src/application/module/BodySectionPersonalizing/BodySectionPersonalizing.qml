@@ -10,7 +10,7 @@ import QtQuick.Dialogs 1.2
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
 
-import piper.AnsurPersonalizing 1.0
+import piper.BodySectionPersonalizing 1.0
 
 
 import "qrc:///qml"
@@ -19,19 +19,13 @@ Item {
 
     PersoSourceTargetDialog {
         id: persoSourceTargetDialog
-        //modality: Qt.WindowModal
-        //onRejected: myRect.enabled = false
-        tablemodel: myAnsurPersonalizing.persoSourceTarget
-//        Connections {
-//            target: myAnsurPersonalizing
-//            onPersoSourceTargetChanged: tablemodel = myAnsurPersonalizing.persoSourceTarget
-//        }
+        tablemodel: myBodySectionPersonalizing.persoSourceTarget
     }
 
     function updateStepButton( curstepvalue) {
         var minstep=0;
-        var maxstep=ansurItem.maxStep;
-        if (curstepvalue === ansurItem.maxStep)
+        var maxstep=root.maxStep;
+        if (curstepvalue === root.maxStep)
             nextButton.enabled=false
         else
             nextButton.enabled=true
@@ -61,18 +55,19 @@ Item {
         bodydimTableView.selection.clear()
         // set current empty name to reinit display
         //        console.log("reinit display")
-        myAnsurPersonalizing.setCurrentBodysection("")
-        myAnsurPersonalizing.setCurrentBodydim("")
-        myAnsurPersonalizing.updateBodysectionDisplay()
+        myBodySectionPersonalizing.setCurrentBodysection("")
+        myBodySectionPersonalizing.setCurrentBodydim("")
+        myBodySectionPersonalizing.updateBodysectionDisplay()
     }
 
 
     property int curStep: 0
     property int maxStep: 2
 
-    id: ansurItem
-    AnsurPersonalizing {
-        id: myAnsurPersonalizing
+    id: root
+
+    BodySectionPersonalizing {
+        id: myBodySectionPersonalizing
     }
 
 
@@ -90,14 +85,14 @@ Item {
                 visible = true;
             }
             VtkRenderWindow{
-                id: ansurRenderWindow
-                objectName : "ansurRenderWindow"
+                id: myRenderWindow
+                objectName : "myRenderWindow"
                 anchors.fill : parent
                 Component.onCompleted : {
-                    ansurDisplay.frameBuffer = Qt.binding(function(){ return ansurRenderWindow })
-                    //                    ansurDisplay.initialize()
-                    //                    ansurDisplay.loadContextData()
-                    //                    ansurDisplay.display()
+                    myDisplayWindow.frameBuffer = Qt.binding(function(){ return myRenderWindow })
+                    //                    myDisplay.initialize()
+                    //                    myDisplay.loadContextData()
+                    //                    myDisplay.display()
                 }
             }
 
@@ -168,7 +163,7 @@ Item {
                                     Layout.minimumHeight: 10
                                     Layout.preferredHeight: 20
                                     Layout.maximumHeight: 25
-                                    action: importAnsurSectionAction
+                                    action: importBodySectionAction
                                     style: buttonStyle
                                 }
                                 Button {
@@ -192,7 +187,7 @@ Item {
                                     Layout.minimumHeight: 10
                                     Layout.preferredHeight: 120
                                     Layout.maximumHeight: 150
-                                    model: myAnsurPersonalizing.modelBodysection
+                                    model: myBodySectionPersonalizing.modelBodysection
                                     headerVisible: false
                                     selectionMode: SelectionMode.SingleSelection
                                     TableViewColumn {
@@ -200,7 +195,7 @@ Item {
                                         title: "Name"
                                         resizable: false
                                     }
-                                    onCurrentRowChanged: myAnsurPersonalizing.setCurrentBodysection(model.get(currentRow))
+                                    onCurrentRowChanged: myBodySectionPersonalizing.setCurrentBodysection(model.get(currentRow))
                                     Menu { id: contextMenuBodySection
                                         MenuItem {
                                             action: renameBodysectionAction
@@ -277,15 +272,15 @@ Item {
                                         Layout.minimumHeight: 10
                                         Layout.preferredHeight: 20
                                         Layout.maximumHeight: 25
-                                        model: myAnsurPersonalizing.hbmskinentities
+                                        model: myBodySectionPersonalizing.hbmskinentities
                                         Connections {
-                                            target: myAnsurPersonalizing
+                                            target: myBodySectionPersonalizing
                                             onSkinRegionChanged: {
-//                                                if (skinregionCombo.currentIndex !== skinregionCombo.find(myAnsurPersonalizing.skinRegion))
-                                                    skinregionCombo.currentIndex = skinregionCombo.find(myAnsurPersonalizing.skinRegion)
+//                                                if (skinregionCombo.currentIndex !== skinregionCombo.find(myBodySectionPersonalizing.skinRegion))
+                                                    skinregionCombo.currentIndex = skinregionCombo.find(myBodySectionPersonalizing.skinRegion)
                                             }
                                         }
-                                        onCurrentIndexChanged: myAnsurPersonalizing.setSkinRegion( skinregionCombo.textAt(skinregionCombo.currentIndex))
+                                        onCurrentIndexChanged: myBodySectionPersonalizing.setSkinRegion( skinregionCombo.textAt(skinregionCombo.currentIndex))
                                     }
                                 }
                                 RowLayout {
@@ -315,15 +310,15 @@ Item {
                                         Layout.minimumHeight: 10
                                         Layout.preferredHeight: 20
                                         Layout.maximumHeight: 25
-                                        model: myAnsurPersonalizing.hbmframeentities
+                                        model: myBodySectionPersonalizing.hbmframeentities
                                         Connections {
-                                            target: myAnsurPersonalizing
+                                            target: myBodySectionPersonalizing
                                             onRefFrameChanged: {
-//                                                if (refframeCombo.currentIndex !== refframeCombo.find(myAnsurPersonalizing.refFrame))
-                                                    refframeCombo.currentIndex = refframeCombo.find(myAnsurPersonalizing.refFrame)
+//                                                if (refframeCombo.currentIndex !== refframeCombo.find(myBodySectionPersonalizing.refFrame))
+                                                    refframeCombo.currentIndex = refframeCombo.find(myBodySectionPersonalizing.refFrame)
                                             }
                                         }
-                                        onCurrentIndexChanged: myAnsurPersonalizing.setRefFrame( refframeCombo.textAt(refframeCombo.currentIndex))
+                                        onCurrentIndexChanged: myBodySectionPersonalizing.setRefFrame( refframeCombo.textAt(refframeCombo.currentIndex))
                                     }
                                 }
                                 Label {
@@ -348,11 +343,11 @@ Item {
                                     Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
                                     Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
 
-                                    internalComboList: myAnsurPersonalizing.hbmlandmarks
-                                    internalTableModel: myAnsurPersonalizing.lislandmarkprox
-                                    onAddInTable: myAnsurPersonalizing.addProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
-                                    onSetCurrentItem: myAnsurPersonalizing.updateProxLandmarks( tableItem)
-                                    onRemoveCurrentItem: myAnsurPersonalizing.removeProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
+                                    internalComboList: myBodySectionPersonalizing.hbmlandmarks
+                                    internalTableModel: myBodySectionPersonalizing.lislandmarkprox
+                                    onAddInTable: myBodySectionPersonalizing.addProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                                    onSetCurrentItem: myBodySectionPersonalizing.updateProxLandmarks( tableItem)
+                                    onRemoveCurrentItem: myBodySectionPersonalizing.removeProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
                                 }
                                 ComboTableComponent {
                                     id: bodysegment2
@@ -361,11 +356,11 @@ Item {
                                     Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
                                     Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
 
-                                    internalComboList: myAnsurPersonalizing.hbmlandmarks
-                                    internalTableModel: myAnsurPersonalizing.lislandmarkdist
-                                    onAddInTable: myAnsurPersonalizing.addDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
-                                    onSetCurrentItem: myAnsurPersonalizing.updateDistLandmarks( tableItem)
-                                    onRemoveCurrentItem: myAnsurPersonalizing.removeDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
+                                    internalComboList: myBodySectionPersonalizing.hbmlandmarks
+                                    internalTableModel: myBodySectionPersonalizing.lislandmarkdist
+                                    onAddInTable: myBodySectionPersonalizing.addDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                                    onSetCurrentItem: myBodySectionPersonalizing.updateDistLandmarks( tableItem)
+                                    onRemoveCurrentItem: myBodySectionPersonalizing.removeDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
                                 }
                                 SpinSliderComponent {
                                     id: positionComp
@@ -381,11 +376,11 @@ Item {
                                     valueComponent: currentSectionGroup.value_position
                                     onValueComponentChanged: {
                                         currentSectionGroup.value_position = positionComp.valueComponent
-                                        myAnsurPersonalizing.setPosition( positionComp.valueComponent)
+                                        myBodySectionPersonalizing.setPosition( positionComp.valueComponent)
                                     }
                                     Connections {
-                                        target: myAnsurPersonalizing
-                                        onPositionChanged: currentSectionGroup.value_position = myAnsurPersonalizing.position
+                                        target: myBodySectionPersonalizing
+                                        onPositionChanged: currentSectionGroup.value_position = myBodySectionPersonalizing.position
                                     }
                                 }
                                 SpinSliderComponent {
@@ -402,11 +397,11 @@ Item {
                                     valueComponent: currentSectionGroup.value_axialrot
                                     onValueComponentChanged: {
                                         currentSectionGroup.value_axialrot = valueComponent
-                                        myAnsurPersonalizing.setAnglerotationaxe( valueComponent)
+                                        myBodySectionPersonalizing.setAnglerotationaxe( valueComponent)
                                     }
                                     Connections {
-                                        target: myAnsurPersonalizing
-                                        onAnglerotationaxeChanged: currentSectionGroup.value_axialrot = myAnsurPersonalizing.anglerotationaxe
+                                        target: myBodySectionPersonalizing
+                                        onAnglerotationaxeChanged: currentSectionGroup.value_axialrot = myBodySectionPersonalizing.anglerotationaxe
                                     }
                                 }
                                 SpinSliderComponent {
@@ -423,11 +418,11 @@ Item {
                                     valueComponent: currentSectionGroup.value_tilt
                                     onValueComponentChanged: {
                                         currentSectionGroup.value_tilt = valueComponent
-                                        myAnsurPersonalizing.setAngletilt( valueComponent)
+                                        myBodySectionPersonalizing.setAngletilt( valueComponent)
                                     }
                                     Connections {
-                                        target: myAnsurPersonalizing
-                                        onAngletiltChanged: currentSectionGroup.value_tilt = myAnsurPersonalizing.angletilt
+                                        target: myBodySectionPersonalizing
+                                        onAngletiltChanged: currentSectionGroup.value_tilt = myBodySectionPersonalizing.angletilt
                                     }
                                 }
                             }
@@ -471,12 +466,12 @@ Item {
                                     Layout.maximumHeight: 25
                                     placeholderText:qsTr("values separated by ;")
                                     onEditingFinished: {
-                                        myAnsurPersonalizing.optionAngularPosition = text
+                                        myBodySectionPersonalizing.optionAngularPosition = text
                                     }
-                                    Component.onCompleted: text = myAnsurPersonalizing.optionAngularPosition
+                                    Component.onCompleted: text = myBodySectionPersonalizing.optionAngularPosition
                                     Connections {
-                                        target: myAnsurPersonalizing
-                                        onOptionAngularPositionChanged: angularpositionText.text = myAnsurPersonalizing.optionAngularPosition
+                                        target: myBodySectionPersonalizing
+                                        onOptionAngularPositionChanged: angularpositionText.text = myBodySectionPersonalizing.optionAngularPosition
                                     }
                                 }
                                 RowLayout {
@@ -493,11 +488,11 @@ Item {
                                         Layout.maximumHeight: 25
 
                                         text: qsTr("at Center")
-                                        onClicked: myAnsurPersonalizing.optionCenter=checked
-                                        Component.onCompleted: checked = myAnsurPersonalizing.optionCenter
+                                        onClicked: myBodySectionPersonalizing.optionCenter=checked
+                                        Component.onCompleted: checked = myBodySectionPersonalizing.optionCenter
                                         Connections {
-                                            target: myAnsurPersonalizing
-                                            onOptionCenterChanged: optionCenterCheck.checked = myAnsurPersonalizing.optionCenter
+                                            target: myBodySectionPersonalizing
+                                            onOptionCenterChanged: optionCenterCheck.checked = myBodySectionPersonalizing.optionCenter
                                         }
                                     }
                                     CheckBox {
@@ -512,11 +507,11 @@ Item {
                                         Layout.maximumHeight: 25
 
                                         text: qsTr("Min. Max Width")
-                                        onClicked: myAnsurPersonalizing.optionMinMaxWidth=checked
-                                        Component.onCompleted: checked = myAnsurPersonalizing.optionMinMaxWidth
+                                        onClicked: myBodySectionPersonalizing.optionMinMaxWidth=checked
+                                        Component.onCompleted: checked = myBodySectionPersonalizing.optionMinMaxWidth
                                         Connections {
-                                            target: myAnsurPersonalizing
-                                            onOptionMinMaxWidthChanged: optionMinMaxWidthCheck.checked = myAnsurPersonalizing.optionMinMaxWidth
+                                            target: myBodySectionPersonalizing
+                                            onOptionMinMaxWidthChanged: optionMinMaxWidthCheck.checked = myBodySectionPersonalizing.optionMinMaxWidth
                                         }
                                     }
                                     CheckBox {
@@ -531,11 +526,11 @@ Item {
                                         Layout.maximumHeight: 25
 
                                         text: qsTr("Min. Max Depth")
-                                        onClicked: myAnsurPersonalizing.optionMinMaxDepth=checked
-                                        Component.onCompleted: checked = myAnsurPersonalizing.optionMinMaxDepth
+                                        onClicked: myBodySectionPersonalizing.optionMinMaxDepth=checked
+                                        Component.onCompleted: checked = myBodySectionPersonalizing.optionMinMaxDepth
                                         Connections {
-                                            target: myAnsurPersonalizing
-                                            onOptionMinMaxDepthChanged: optionMinMaxDepthCheck.checked = myAnsurPersonalizing.optionMinMaxDepth
+                                            target: myBodySectionPersonalizing
+                                            onOptionMinMaxDepthChanged: optionMinMaxDepthCheck.checked = myBodySectionPersonalizing.optionMinMaxDepth
                                         }
                                     }
                                 }
@@ -584,7 +579,7 @@ Item {
                                     Layout.preferredWidth: bodydimGroup.Layout.preferredWidth
 
                                     height: 150
-                                    model: myAnsurPersonalizing.modelBodydim
+                                    model: myBodySectionPersonalizing.modelBodydim
                                     headerVisible: true
                                     selectionMode: SelectionMode.SingleSelection
                                     TableViewColumn {
@@ -608,7 +603,7 @@ Item {
                                                     ListElement {  text: "WIDTH" }
                                                     ListElement {  text: "BREADTH"  }
                                                 }
-                                                onCurrentIndexChanged: myAnsurPersonalizing.setBodydimType(bodydimTableView.model.get(currentRow),  typeCombo.textAt(typeCombo.currentIndex))
+                                                onCurrentIndexChanged: myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.get(currentRow),  typeCombo.textAt(typeCombo.currentIndex))
                                             }
                                         }
                                     }
@@ -646,7 +641,7 @@ Item {
 //                                            }//MouseArea
 //                                        }//Rectangle
 //                                    }//rowDelegate
-                                    onCurrentRowChanged: myAnsurPersonalizing.setCurrentBodydim(model.get(currentRow))
+                                    onCurrentRowChanged: myBodySectionPersonalizing.setCurrentBodydim(model.get(currentRow))
                                 }
                             }
                         }
@@ -685,11 +680,11 @@ Item {
                                     Layout.minimumWidth: bodydimsectionass.Layout.minimumWidth
                                     Layout.preferredWidth: bodydimsectionass.Layout.preferredWidth
 
-                                    internalComboList: myAnsurPersonalizing.listBodysection
-                                    internalTableModel: myAnsurPersonalizing.modelBodysectiondim
-                                    onAddInTable: myAnsurPersonalizing.addBodySectiondim(bodydimTableView.model.get(bodydimTableView.currentRow), comboItem)
-                                    onSetCurrentItem: myAnsurPersonalizing.setCurrentBodysectiondim( tableItem)
-                                    onRemoveCurrentItem: myAnsurPersonalizing.removeBodySectiondim(bodydimTableView.model.get(bodydimTableView.currentRow), tableItem)
+                                    internalComboList: myBodySectionPersonalizing.listBodysection
+                                    internalTableModel: myBodySectionPersonalizing.modelBodysectiondim
+                                    onAddInTable: myBodySectionPersonalizing.addBodySectiondim(bodydimTableView.model.get(bodydimTableView.currentRow), comboItem)
+                                    onSetCurrentItem: myBodySectionPersonalizing.setCurrentBodysectiondim( tableItem)
+                                    onRemoveCurrentItem: myBodySectionPersonalizing.removeBodySectiondim(bodydimTableView.model.get(bodydimTableView.currentRow), tableItem)
                                 }
                             }
                         }
@@ -770,8 +765,8 @@ Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             onClicked: {
-                                ansurItem.curStep = ansurItem.curStep-1
-                                updateStepButton(ansurItem.curStep)
+                                root.curStep = root.curStep-1
+                                updateStepButton(root.curStep)
                             }
                         }
                         Button {
@@ -783,8 +778,8 @@ Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             onClicked: {
-                                ansurItem.curStep = ansurItem.curStep+1
-                                updateStepButton(ansurItem.curStep)
+                                root.curStep = root.curStep+1
+                                updateStepButton(root.curStep)
                             }
                         }
                     }
@@ -794,8 +789,11 @@ Item {
         }
     }
 
+
+
+
     Action {
-        id: importAnsurSectionAction
+        id: importBodySectionAction
         text: qsTr("Load Body Sections")
         onTriggered: {
             openBodySectionDialog.open()
@@ -811,7 +809,7 @@ Item {
         id: deleteBodysectionAction
         text: qsTr("Delete")
         onTriggered: {
-            myAnsurPersonalizing.deleteBodysection(myAnsurPersonalizing.modelBodysection.get( bodysectionTableView.currentRow))
+            myBodySectionPersonalizing.deleteBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow))
         }
     }
     Action {
@@ -832,14 +830,14 @@ Item {
         id: showtablesourcetargetDim
         text: qsTr("Dimension value on current HBM")
         onTriggered: {
-            myAnsurPersonalizing.initPersoSourceTarget()
+            myBodySectionPersonalizing.initPersoSourceTarget()
             persoSourceTargetDialog.open()
         }
     }
     FileDialog {
         id: openBodySectionDialog
         title: qsTr("open Body Section file")
-        onAccepted: myAnsurPersonalizing.importAnsurSection(openBodySectionDialog.fileUrl)
+        onAccepted: myBodySectionPersonalizing.importBodySection(openBodySectionDialog.fileUrl)
     }
     Dialog {
         id: nameDialog
@@ -847,7 +845,7 @@ Item {
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         property bool spy
         onAccepted: {
-            spy = myAnsurPersonalizing.newBodysection(modelname.text)
+            spy = myBodySectionPersonalizing.newBodysection(modelname.text)
             modelname.text=""
             if (!(spy))
                 warningDialog.open()
@@ -871,7 +869,7 @@ Item {
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         property bool spy
         onAccepted: {
-            spy = myAnsurPersonalizing.renameBodysection(myAnsurPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
+            spy = myBodySectionPersonalizing.renameBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
             modelrename.text=""
             if (!(spy))
                 warningDialog.open()
@@ -909,15 +907,5 @@ Item {
             text: control.action.text
         }
     }
-    //    property Component checkboxStyle: CheckBoxStyle {
-    //        label: Text {
-    //            renderType: Text.NativeRendering
-    //            verticalAlignment: Text.AlignVCenter
-    //            horizontalAlignment: Text.AlignHCenter
-    //            fontSizeMode: Text.Fit
-    //            minimumPixelSize: 5
-    //            font.pixelSize: 20
-    //            text: control.action.text
-    //        }
-    //    }
+
 }

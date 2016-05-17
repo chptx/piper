@@ -480,12 +480,13 @@ ApplicationWindow {
             }
         }
          Action {
-            id: ansurModuleAction
+            id: bodysectionModuleAction
             checkable: true
-            text: qsTr("ANSUR Module")
-            tooltip: qsTr("ANSUR Module")
+            text: qsTr("Body Section Module")
+            tooltip: qsTr("Body Section Module")
             onTriggered: {
-                moduleLoader.setSource("qrc:///module/ansurPersonalizing/ansurPersonalizing.qml")
+                moduleLoader.setSource("qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml")
+                applicationWindow.title= "Piper "+Qt.application.version+" | "+bodysectionModuleAction.text+" Module"
             }
         }
     }
@@ -645,8 +646,8 @@ ApplicationWindow {
                 ColumnLayout {
                     spacing: 0
                         Button {
-                            id: ansurButton
-                            action: ansurModuleAction
+                            id: bodysectionButton
+                            action: bodysectionModuleAction
                             width: parent.width*0.5
                             text: ""
                             style: ButtonStyle {

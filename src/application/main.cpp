@@ -55,7 +55,7 @@
 #include <module/iitd/LandmarksTable.h>
 #include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include <module/iitd/ContourDisplay.h>
-#include <module/ansurPersonalizing/ansurPersonalizing.h>
+#include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
 #include "pathHelper.h"
@@ -219,12 +219,14 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::SofaDisplay>("piper.SofaDisplay",1,0,"SofaDisplay");
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
+
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
-        qmlRegisterType<piper::AnsurPersonalizing::AnsurPersonalizing>("piper.AnsurPersonalizing", 1, 0, "AnsurPersonalizing");
-        qRegisterMetaType<piper::AnsurPersonalizing::ModelTable*>("ModelTable*");
-		qRegisterMetaType<piper::AnsurPersonalizing::ModelTableCombo*>("ModelTableCombo*");
-		qRegisterMetaType<piper::AnsurPersonalizing::ModelTableCombo*>("PersoSourceTargetTable*");
-		qmlRegisterType<piper::AnsurPersonalizing::ListModel>("piper.ListModel", 1, 0, "ListModel");
+
+        qmlRegisterType<piper::BodySectionPersonalizing::BodySectionPersonalizing>("piper.BodySectionPersonalizing", 1, 0, "BodySectionPersonalizing");
+        qRegisterMetaType<piper::BodySectionPersonalizing::ModelTable*>("ModelTable*");
+		qRegisterMetaType<piper::BodySectionPersonalizing::ModelTableCombo*>("ModelTableCombo*");
+		qRegisterMetaType<piper::BodySectionPersonalizing::PersoSourceTargetTable*>("PersoSourceTargetTable*");
+		qmlRegisterType<piper::BodySectionPersonalizing::ListModel>("piper.ListModel", 1, 0, "ListModel");
 
 		qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
         qmlRegisterType<piper::VtkDisplay>("piper.VtkDisplay",1,0,"VtkDisplay");

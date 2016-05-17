@@ -1,4 +1,4 @@
-﻿#include "ansurPersonalizing.h"
+﻿#include "BodySectionPersonalizing.h"
 
 #include <QDebug>
 #include <QTextStream>
@@ -41,7 +41,7 @@ using namespace hbm;
 namespace piper {
     using namespace hbm;
 
-    namespace AnsurPersonalizing {
+    namespace BodySectionPersonalizing {
 
         vtkSmartPointer<vtkActor> Draw_point(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double x, double y, double z, double radius, float r, float g, float b) {
 			// Create a sphere
@@ -68,15 +68,15 @@ namespace piper {
 
 
 
-		AnsurDisplay::AnsurDisplay(std::string displayNameInQML)
+		moduleDisplay::moduleDisplay(std::string displayNameInQML)
 			: VtkDisplay(displayNameInQML)
 			, sectionframe(nullptr)
 		{}
 
-		AnsurDisplay::~AnsurDisplay() {}
+		moduleDisplay::~moduleDisplay() {}
 
 
-		void AnsurDisplay::loadContextData() {
+		void moduleDisplay::loadContextData() {
             VtkDisplay::loadContextData();
 
 			//this->createActorsEnvEntitybasedContextHBM();
@@ -98,7 +98,7 @@ namespace piper {
 			sectionframe->SetTotalLength(v);
 		}
 
-		void AnsurDisplay::addActorToScene(vtkAxesActor *actor, std::string name) {
+		void moduleDisplay::addActorToScene(vtkAxesActor *actor, std::string name) {
             if (actors[name]) {
                 rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
             }
@@ -106,7 +106,7 @@ namespace piper {
             rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 		}
 
-		void AnsurDisplay::deleteActor(std::string name) {
+		void moduleDisplay::deleteActor(std::string name) {
 			if (actors[name]) {
 				rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
 				actors.erase(name);
@@ -172,9 +172,9 @@ namespace piper {
 		}
 
  
-        ModelcomboItem::ModelcomboItem(QString name, ANSUR_Dimension_Type type)
+        ModelcomboItem::ModelcomboItem(QString name, BodyDimensionType type)
             : m_name(name)
-            , m_type(QString::fromStdString(DimensionType_str[(unsigned int)type]))
+            , m_type(QString::fromStdString(BodyDimensionType_str[(unsigned int)type]))
         {}
         
         int ModelTableCombo::columnCount(const QModelIndex &parent) const {
@@ -210,7 +210,7 @@ namespace piper {
             return true;
         }
 
-        void ModelTableCombo::construct(const std::vector<std::pair<std::string, ANSUR_Dimension_Type>>& listnames) {
+        void ModelTableCombo::construct(const std::vector<std::pair<std::string, BodyDimensionType>>& listnames) {
             items.clear();
             this->beginResetModel();
             for (auto it = listnames.begin(); it != listnames.end(); ++it)
@@ -247,9 +247,9 @@ namespace piper {
 			else return 0;
 		}
 
-		ModelPersoSourceTargetItem::ModelPersoSourceTargetItem(std::string const& dimName, ANSUR_Dimension_Type const& dimType, std::string const& sectionName, double value)
+		ModelPersoSourceTargetItem::ModelPersoSourceTargetItem(std::string const& dimName, BodyDimensionType const& dimType, std::string const& sectionName, double value)
 			: m_nameDimension(QString::fromStdString(dimName))
-			, m_typeDimension(QString::fromStdString(DimensionType_str[(unsigned int)dimType]))
+			, m_typeDimension(QString::fromStdString(BodyDimensionType_str[(unsigned int)dimType]))
 			, m_nameSection(QString::fromStdString(sectionName))
 			, m_valueSource(value)
 		{}
@@ -293,10 +293,10 @@ namespace piper {
 			return true;
 		}
 
-		void PersoSourceTargetTable::construct(ANSURpersonalizer const& personalizer) {
+		void PersoSourceTargetTable::construct(BodySectionPersonalizer const& personalizer) {
 			items.clear();
 			this->beginResetModel();
-			std::vector<std::pair<std::string, ANSUR_Dimension_Type>> vbodydim = personalizer.getListANSURdimension();
+			std::vector<std::pair<std::string, BodyDimensionType>> vbodydim = personalizer.getListANSURdimension();
 			for (auto const& dim : vbodydim) {
 				std::vector<std::string const> const& listbodysection = personalizer.getAssociatedBodySection(dim.first);
 				for (auto const& section : listbodysection) {
@@ -324,9 +324,9 @@ namespace piper {
 
 
 
-		AnsurPersonalizing::AnsurPersonalizing()
-			: display("ansurDisplay")
-			, myANSURpersonalizer(Context::instance().project().model())
+		BodySectionPersonalizing::BodySectionPersonalizing()
+			: display("myDisplayWindow")
+			, myBodySectionpersonalizer(Context::instance().project().model())
 			, m_hbmlandmarks(new ListModel())
 			, m_hbmskinentities(new ListModel())
 			, m_hbmframeentities(new ListModel())
@@ -343,43 +343,43 @@ namespace piper {
         {
 
 			//signals related to hbm/model status
-			connect(&Context::instance(), &Context::modelChanged, this, &AnsurPersonalizing::init);
-            connect(this, &AnsurPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
-			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &AnsurPersonalizing::hbmlandmarksChanged);
-			connect(this->m_hbmskinentities, &ListModel::dataChanged, this, &AnsurPersonalizing::hbmskinentitiesChanged);
-			connect(this->m_hbmframeentities, &ListModel::dataChanged, this, &AnsurPersonalizing::hbmframeentitiesChanged);
+			connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::init);
+            connect(this, &BodySectionPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
+			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
+			connect(this->m_hbmskinentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmskinentitiesChanged);
+			connect(this->m_hbmframeentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmframeentitiesChanged);
 			// connect initialiazers
-			connect(this, &AnsurPersonalizing::personalizerChanged, this, &AnsurPersonalizing::initpersonalizer);
+			connect(this, &BodySectionPersonalizing::personalizerChanged, this, &BodySectionPersonalizing::initpersonalizer);
 			
 			//coonect to display
-			connect(this, &AnsurPersonalizing::modelBodysectionChanged, this, &AnsurPersonalizing::updateBodysectionDisplay);
-			//connect(this, &AnsurPersonalizing::bodysectionChanged, this, &AnsurPersonalizing::modelBodysectionChanged);
-			connect(this, &AnsurPersonalizing::modelBodysectionChanged, this, &AnsurPersonalizing::updateListBodysection);
+			connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
+			//connect(this, &BodySectionPersonalizing::bodysectionChanged, this, &BodySectionPersonalizing::modelBodysectionChanged);
+			connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::updateListBodysection);
 
 
 
             // connection signal to update GUI
-			connect(this, &AnsurPersonalizing::currentBodysectionChanged, this, &AnsurPersonalizing::updateCurrentBodysection);
-            connect(this, &AnsurPersonalizing::currentBodysectionChanged, this, &AnsurPersonalizing::optionMinMaxWidthChanged);
-            connect(this, &AnsurPersonalizing::currentBodysectionChanged, this, &AnsurPersonalizing::optionMinMaxDepthChanged);
-			connect(this, &AnsurPersonalizing::currentBodysectionChanged, this, &AnsurPersonalizing::optionAngularPositionChanged);
-			connect(this, &AnsurPersonalizing::currentBodysectionChanged, this, &AnsurPersonalizing::skinRegionChanged);
-			connect(this, &AnsurPersonalizing::currentBodysectionChanged, this, &AnsurPersonalizing::refFrameChanged);
-            connect(this, &AnsurPersonalizing::currentBodysectionChanged, this, &AnsurPersonalizing::anglerotationaxeChanged);
-            connect(this, &AnsurPersonalizing::currentBodysectionChanged, this, &AnsurPersonalizing::angletiltChanged);
-            connect(this, &AnsurPersonalizing::currentBodysectionChanged, this, &AnsurPersonalizing::lislandmarkproxChanged);
-            connect(this, &AnsurPersonalizing::currentBodysectionChanged, this, &AnsurPersonalizing::lislandmarkdistChanged);
-			connect(this, &AnsurPersonalizing::currentBodysectionChanged, this, &AnsurPersonalizing::optionCenterChanged);
-			connect(this, &AnsurPersonalizing::currentBodysectionChanged, this, &AnsurPersonalizing::positionChanged);
+			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::updateCurrentBodysection);
+            connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::optionMinMaxWidthChanged);
+            connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::optionMinMaxDepthChanged);
+			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::optionAngularPositionChanged);
+			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::skinRegionChanged);
+			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::refFrameChanged);
+            connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::anglerotationaxeChanged);
+            connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::angletiltChanged);
+            connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::lislandmarkproxChanged);
+            connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::lislandmarkdistChanged);
+			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::optionCenterChanged);
+			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::positionChanged);
 
-			connect(this, &AnsurPersonalizing::currentBodydimChanged, this, &AnsurPersonalizing::updateCurrentBodydimDisplay);
-			connect(this, &AnsurPersonalizing::currentBodydimChanged, this, &AnsurPersonalizing::modelBodysectiondimChanged);
+			connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::updateCurrentBodydimDisplay);
+			connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::modelBodysectiondimChanged);
 
 			// launch init
 			//init();
 		}
 
-        AnsurPersonalizing::~AnsurPersonalizing() {
+        BodySectionPersonalizing::~BodySectionPersonalizing() {
 			if (m_hbmlandmarks != nullptr) {
 				m_hbmlandmarks->clear();
 				delete m_hbmlandmarks;
@@ -404,95 +404,95 @@ namespace piper {
 
 
 
-		QStringList AnsurPersonalizing::hbmlandmarks() const {
+		QStringList BodySectionPersonalizing::hbmlandmarks() const {
 			return m_hbmlandmarks->data();
 		}
 
-		QStringList AnsurPersonalizing::hbmskinentities() const {
+		QStringList BodySectionPersonalizing::hbmskinentities() const {
 			return m_hbmskinentities->data();
 		}
 
-		QStringList AnsurPersonalizing::hbmframeentities() const {
+		QStringList BodySectionPersonalizing::hbmframeentities() const {
 			return m_hbmframeentities->data();
 		}
 
 
 
 
-        void AnsurPersonalizing::init() {
+        void BodySectionPersonalizing::init() {
 			// init list hbm landmarks
 			hbm::Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
 			std::vector<std::string> listlandmarks;
 			listlandmarks.push_back("Add");
-			for (auto const& cur : landmarks)
-				listlandmarks.push_back(cur.first);
+			if (landmarks.size() > 0) {
+				for (auto const& cur : landmarks)
+					listlandmarks.push_back(cur.first);
+			}
 			m_hbmlandmarks->init(listlandmarks);
 			// init skin entities from hbm
 			std::vector<std::string> listskins;
 			hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-			for (auto const& cur : entities) {
-				if (cur.first.substr(0, 4) == "Skin")
-					listskins.push_back(cur.first);
+			if (entities.size() > 0) {
+				for (auto const& cur : entities) {
+					if (cur.first.substr(0, 4) == "Skin")
+						listskins.push_back(cur.first);
+				}
 			}
 			m_hbmskinentities->init(listskins);
 			// init bone frame entites
 			std::vector<std::string> listbones;
 			listbones.push_back("global");
-
 			anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
 			std::list<std::string> list = ff.registeredFrameList();
 			listbones.insert(listbones.end(), list.begin(), list.end());
-
-			//for (auto const& cur : entities) {
-			//	//check if it is a bone
-			//	if (anatomydb::isBone(anatomydb::getReferenceNameNoThrow(cur.first)))
-			//		listbones.push_back(cur.first);
-			//}
 			m_hbmframeentities->init(listbones);
 			//
-
 			// init diplay
 			initDisplay();
+			std::cout << "i am here 08" << std::endl;
+
 			//
 			initpersonalizer();
+			std::cout << "i am here 09" << std::endl;
+
         }
 
-		void AnsurPersonalizing::initpersonalizer() {
+		void BodySectionPersonalizing::initpersonalizer() {
 			m_modelBodysection->clear();
-			std::vector<std::string const> listing = myANSURpersonalizer.getListANSURSection();
+			std::vector<std::string const> listing = myBodySectionpersonalizer.getListANSURSection();
 			m_modelBodysection->construct(listing);
-			myANSURpersonalizer.computeBodySection();
-			myANSURpersonalizer.computeControlPoints();
+			myBodySectionpersonalizer.computeBodySection();
+			myBodySectionpersonalizer.computeControlPoints();
 			emit this->modelBodysectionChanged();
 			m_modelBodydim->clear();
-			m_modelBodydim->construct(myANSURpersonalizer.getListANSURdimension());
+			m_modelBodydim->construct(myBodySectionpersonalizer.getListANSURdimension());
 			emit this->modelBodydimChanged();
 		}
 
-		void AnsurPersonalizing::updateModelBodysection() {
+		void BodySectionPersonalizing::updateModelBodysection() {
 			m_modelBodysection->clear();
-			m_modelBodysection->construct(myANSURpersonalizer.getListANSURSection());
+			m_modelBodysection->construct(myBodySectionpersonalizer.getListANSURSection());
 			emit this->modelBodysectionChanged();
 		}
 
-		void AnsurPersonalizing::updateModelBodydim() {
+		void BodySectionPersonalizing::updateModelBodydim() {
 			m_modelBodydim->clear();
-			m_modelBodydim->construct(myANSURpersonalizer.getListANSURdimension());
+			m_modelBodydim->construct(myBodySectionpersonalizer.getListANSURdimension());
 			emit this->modelBodydimChanged();
 		}
 
-		void AnsurPersonalizing::initDisplay() {
+		void BodySectionPersonalizing::initDisplay() {
 			display.initialize();
 			display.loadContextData();
 			//display.display();
 			display.refresh();
 		}
 
-		void AnsurPersonalizing::updateListBodysection() {
+		void BodySectionPersonalizing::updateListBodysection() {
 			m_listBodysection->clear();
 			std::vector<std::string> vlist;
 			vlist.push_back("Add");
-			std::vector<std::string const> vbodysection = myANSURpersonalizer.getListANSURSection();
+			std::vector<std::string const> vbodysection = myBodySectionpersonalizer.getListANSURSection();
 			vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
 			m_listBodysection->init(vlist);
 			//std::cout << "updating body section list : " << vbodysection.size() << std::endl;
@@ -500,16 +500,16 @@ namespace piper {
 		}
 
 
-		void AnsurPersonalizing::updateBodysectionDisplay() {
+		void BodySectionPersonalizing::updateBodysectionDisplay() {
 			// remove module actor:
 			deleteModuleActors();
 			//display.refresh();
 			// display of VTK to generate contour of intersections
-			std::vector<std::string const> listBodysections = myANSURpersonalizer.getListANSURSection();
+			std::vector<std::string const> listBodysections = myBodySectionpersonalizer.getListANSURSection();
 			//std::cout << "i am updating display body section for : " << listBodysections.size() << std::endl;
 			if (listBodysections.size() > 0) {
 				for (auto const& cur : listBodysections) {
-					std::map<std::string, vtkSmartPointer<vtkCutter>>& cutters = myANSURpersonalizer.getBodySection(cur).getBodySectionCutters();
+					std::map<std::string, vtkSmartPointer<vtkCutter>>& cutters = myBodySectionpersonalizer.getBodySection(cur).getBodySectionCutters();
 					for (auto const& cutter : cutters) {
 						display.AddVtkPointSet(cutter.second->GetOutput(), cur + cutter.first);
 						moduleActors[cur].push_back(cutter.first);
@@ -521,7 +521,7 @@ namespace piper {
 			updateCurrentBodysectionDisplay();
 		}
 
-		void AnsurPersonalizing::deleteModuleActors() {
+		void BodySectionPersonalizing::deleteModuleActors() {
 			for (auto & cur : moduleActors) {
 				for (auto it = cur.second.begin(); it != cur.second.end(); ++it)
 					display.deleteActor(cur.first + *it);
@@ -529,14 +529,14 @@ namespace piper {
 			moduleActors.clear();
 		}
 
-		void AnsurPersonalizing::updateCurrentBodysectionDisplay() {			
+		void BodySectionPersonalizing::updateCurrentBodysectionDisplay() {			
 			//display.refresh();
 			// display section frame
 			if (m_currentBodysection.size() > 0) {
 				for (auto const& cur : moduleActors[m_currentBodysection])
 					display.SetObjectColor(m_currentBodysection + cur, 1, 0, 0);
 				// display section frame
-				ANSUR_section& current = myANSURpersonalizer.getBodySection(m_currentBodysection);
+				BodySection& current = myBodySectionpersonalizer.getBodySection(m_currentBodysection);
 				vtkSmartPointer<vtkTransform> transformSection = vtkSmartPointer<vtkTransform>::New();
 				double const* tmp = current.getMatrix();
 				double tmp_transpose[16];
@@ -571,11 +571,11 @@ namespace piper {
 			}
 		}
 
-		void AnsurPersonalizing::updateCurrentBodydimDisplay() {
+		void BodySectionPersonalizing::updateCurrentBodydimDisplay() {
 			updateBodysectionDisplay();
 			// get list of associated bodysections
 			if (m_currentBodydim.size()>0) {
-				std::vector<std::string const> const& listbodysections = myANSURpersonalizer.getBodyDimension(m_currentBodydim).getSectionNames();
+				std::vector<std::string const> const& listbodysections = myBodySectionpersonalizer.getBodyDimension(m_currentBodydim).getSectionNames();
 				for (auto const& cur : listbodysections) {
 					for (auto const& cursection : moduleActors[cur])
 						display.SetObjectColor(cur + cursection, 1, 0, 0);
@@ -584,16 +584,16 @@ namespace piper {
 		}
 
 
-		void AnsurPersonalizing::updateCurrentBodysection() {
+		void BodySectionPersonalizing::updateCurrentBodysection() {
 			if (!m_setcurrent) {
-				myANSURpersonalizer.computeBodySection(m_currentBodysection);
-				myANSURpersonalizer.computeControlPoints(m_currentBodysection);
+				myBodySectionpersonalizer.computeBodySection(m_currentBodysection);
+				myBodySectionpersonalizer.computeControlPoints(m_currentBodysection);
 			}
 			updateBodysectionDisplay();
 		}
 
-        void AnsurPersonalizing::updateProxLandmarks(QString const& name) {
-            std::vector<std::string const> land = myANSURpersonalizer.getBodySection(m_currentBodysection).getProxLandmarks();
+        void BodySectionPersonalizing::updateProxLandmarks(QString const& name) {
+            std::vector<std::string const> land = myBodySectionpersonalizer.getBodySection(m_currentBodysection).getProxLandmarks();
             std::vector<std::string>::const_iterator it = land.begin();
             it = find(land.begin(), land.end(), name.toStdString());
             if (it != land.end()) {
@@ -602,8 +602,8 @@ namespace piper {
             }
         }
 
-        void AnsurPersonalizing::updateDistLandmarks(QString const& name) {
-            std::vector<std::string const> land = myANSURpersonalizer.getBodySection(m_currentBodysection).getDistLandmarks();
+        void BodySectionPersonalizing::updateDistLandmarks(QString const& name) {
+            std::vector<std::string const> land = myBodySectionpersonalizer.getBodySection(m_currentBodysection).getDistLandmarks();
             std::vector<std::string>::const_iterator it = land.begin();
             it = find(land.begin(), land.end(), name.toStdString());
             if (it != land.end()) {
@@ -612,38 +612,37 @@ namespace piper {
             }
         }
 
-        void AnsurPersonalizing::importAnsurSection(QUrl filename){
+        void BodySectionPersonalizing::importBodySection(QUrl filename){
 			Context::instance().setBusy();
-			importAnsurSectionfile(filename.toLocalFile().toStdString());
+			importBodySectionfile(filename.toLocalFile().toStdString());
 			Context::instance().setNotBusy();
 
             //shortcut
 			//Context::instance().setOperationSignals(false, false, false);
 			//setOperationSignals(false, true);
-			//Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &AnsurPersonalizing::importAnsurSectionfile, filename.toLocalFile().toStdString()));
+			//Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &BodySectionPersonalizing::importBodySectionfile, filename.toLocalFile().toStdString()));
         }
 
-		void AnsurPersonalizing::importAnsurSectionfile(std::string const& filename) {
+		void BodySectionPersonalizing::importBodySectionfile(std::string const& filename) {
 			init();
-            pInfo() << START << "Read ANSUR section file";
+            pInfo() << START << "Read Body Section file";
 			try {
-				myANSURpersonalizer.readANSUR_section(filename);
-
-				std::vector<std::string const> listing = myANSURpersonalizer.getListANSURSection();
+				myBodySectionpersonalizer.readBodySection(filename);
+				std::vector<std::string const> listing = myBodySectionpersonalizer.getListANSURSection();
 
 				std::string msg;
 				msg = listing[0];
 				for (size_t n = 1; n < listing.size(); ++n)
 				    msg = msg + " - " + listing[n];
-				pInfo() << INFO << "Determine ANSUR section : " << msg;
+				pInfo() << INFO << "Body Sections : " << msg;
 
 				//determine value of ANSUR dim
-                std::vector<std::pair<std::string, ANSUR_Dimension_Type>> listingdim = myANSURpersonalizer.getListANSURdimension();
+                std::vector<std::pair<std::string, BodyDimensionType>> listingdim = myBodySectionpersonalizer.getListANSURdimension();
 				std::string msgdim;
 				msgdim = listingdim[0].first;
 				for (size_t n = 1; n < listingdim.size(); ++n)
                     msgdim = msgdim + " - " + listingdim[n].first;
-				pInfo() << INFO << "Determine ANSUR dimensions : " << msgdim;
+				pInfo() << INFO << "Body Dimensions : " << msgdim;
 				emit this->personalizerChanged();
 
 
@@ -656,42 +655,42 @@ namespace piper {
 		}
 
 
-		ModelTable* AnsurPersonalizing::modelBodysection() const {
+		ModelTable* BodySectionPersonalizing::modelBodysection() const {
 			return m_modelBodysection;
 		}
 
-        ModelTable* AnsurPersonalizing::lislandmarkprox() const {
+        ModelTable* BodySectionPersonalizing::lislandmarkprox() const {
             m_lislandmarkprox->clear();
 			if (m_currentBodysection.size() > 0)
-				m_lislandmarkprox->construct(myANSURpersonalizer.getBodySection(m_currentBodysection).getProxLandmarks());
+				m_lislandmarkprox->construct(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getProxLandmarks());
             return m_lislandmarkprox;
         }
 
-        ModelTable* AnsurPersonalizing::lislandmarkdist() const {
+        ModelTable* BodySectionPersonalizing::lislandmarkdist() const {
             m_lislandmarkdist->clear();
 			if (m_currentBodysection.size() > 0)
-				m_lislandmarkdist->construct(myANSURpersonalizer.getBodySection(m_currentBodysection).getDistLandmarks());
+				m_lislandmarkdist->construct(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getDistLandmarks());
             return m_lislandmarkdist;
         }
 
-		ModelTableCombo* AnsurPersonalizing::modelBodydim() const {
+		ModelTableCombo* BodySectionPersonalizing::modelBodydim() const {
 			return m_modelBodydim;
 		}
 
-		ModelTable* AnsurPersonalizing::modelBodysectiondim() const {
+		ModelTable* BodySectionPersonalizing::modelBodysectiondim() const {
 			m_modelBodysectiondim->clear();
 			if (m_currentBodydim.size() > 0) {
-				m_modelBodysectiondim->construct(myANSURpersonalizer.getBodyDimension(m_currentBodydim).getSectionNames());
+				m_modelBodysectiondim->construct(myBodySectionpersonalizer.getBodyDimension(m_currentBodydim).getSectionNames());
 			}
             return m_modelBodysectiondim;
         }
 
-		QStringList AnsurPersonalizing::listBodysection() const {
+		QStringList BodySectionPersonalizing::listBodysection() const {
 			return m_listBodysection->data();
 		}
 
 
-		void AnsurPersonalizing::setCurrentBodysection(QString const& sectionname) {
+		void BodySectionPersonalizing::setCurrentBodysection(QString const& sectionname) {
 			m_setcurrent = true;
 			for (auto const& cur : moduleActors[m_currentBodysection])
 				display.SetObjectColor(m_currentBodysection + cur, 1, 1, 1);
@@ -700,10 +699,10 @@ namespace piper {
             m_setcurrent = false;
 		}
 
-		bool AnsurPersonalizing::renameBodysection(QString const& oldname, QString const& newname) {
+		bool BodySectionPersonalizing::renameBodysection(QString const& oldname, QString const& newname) {
 			bool spy=false;
 			if (oldname != newname)
-				spy =  myANSURpersonalizer.renameBodysection(oldname.toStdString(), newname.toStdString());
+				spy =  myBodySectionpersonalizer.renameBodysection(oldname.toStdString(), newname.toStdString());
 			//if (oldname.toStdString() == m_currentBodysection)
 			//	m_currentBodysection = newname.toStdString();
 			if (spy) {
@@ -716,99 +715,99 @@ namespace piper {
 		}
 
 
-		void AnsurPersonalizing::deleteBodysection(QString const& sectionname) {
+		void BodySectionPersonalizing::deleteBodysection(QString const& sectionname) {
 			//std::cout << " i am deleting : " << sectionname.toStdString() << std::endl;
-			//std::cout << " before : " << myANSURpersonalizer.getListANSURSection().size() << std::endl;
+			//std::cout << " before : " << myBodySectionpersonalizer.getListANSURSection().size() << std::endl;
 			m_currentBodysection = "";
-			myANSURpersonalizer.deleteBodysection(sectionname.toStdString());
-			//std::cout << " after : " << myANSURpersonalizer.getListANSURSection().size() << std::endl;
+			myBodySectionpersonalizer.deleteBodysection(sectionname.toStdString());
+			//std::cout << " after : " << myBodySectionpersonalizer.getListANSURSection().size() << std::endl;
 			updateModelBodysection();
 			updateModelBodydim();
 		}
 
-		bool AnsurPersonalizing::newBodysection(QString const& sectionname) {
+		bool BodySectionPersonalizing::newBodysection(QString const& sectionname) {
 			bool spy = false;
-			spy =  myANSURpersonalizer.addNewBodySection(sectionname.toStdString());
+			spy =  myBodySectionpersonalizer.addNewBodySection(sectionname.toStdString());
 			updateModelBodysection();
 			return spy;
 		}
 
 
-		void AnsurPersonalizing::setCurrentBodydim(QString const& dimname) {
+		void BodySectionPersonalizing::setCurrentBodydim(QString const& dimname) {
 			m_currentBodydim = dimname.toStdString();
 			emit currentBodydimChanged();
         }
 
-        void AnsurPersonalizing::setBodydimType(QString const& dimname, QString const& dimtype) {
-            myANSURpersonalizer.getBodyDimension(dimname.toStdString()).setType(dimtype.toStdString().c_str());
+        void BodySectionPersonalizing::setBodydimType(QString const& dimname, QString const& dimtype) {
+            myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).setType(dimtype.toStdString().c_str());
         }
 
 
-		void AnsurPersonalizing::setCurrentBodysectiondim(QString const& dimname) {
+		void BodySectionPersonalizing::setCurrentBodysectiondim(QString const& dimname) {
 			updateCurrentBodydimDisplay();
 			for (auto const& cur : moduleActors[dimname.toStdString()])
 				display.SetObjectColor(dimname.toStdString() + cur, 0, 1, 0);
 		}
 
-		void AnsurPersonalizing::setOperationSignals(bool model, bool bodysection) {
+		void BodySectionPersonalizing::setOperationSignals(bool model, bool bodysection) {
 			//if (model)
-			//	connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &AnsurPersonalizing::modelChanged);
+			//	connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::modelChanged);
 			//if (bodysection)
-			//	connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &AnsurPersonalizing::BodysectionChanged);
+			//	connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::BodysectionChanged);
 
 		}
 
-		bool AnsurPersonalizing::optionCenter() const  {
+		bool BodySectionPersonalizing::optionCenter() const  {
             if (m_currentBodysection.size() > 0) {
-				return myANSURpersonalizer.getBodySection(m_currentBodysection).hasControlPointatCenter();
+				return myBodySectionpersonalizer.getBodySection(m_currentBodysection).hasControlPointatCenter();
             }
 			else return false;
 		}
 
-		void AnsurPersonalizing::setOptionCenter(const QVariant &value) {
+		void BodySectionPersonalizing::setOptionCenter(const QVariant &value) {
 			if (value == optionCenter())
 				return;
 			if (m_currentBodysection.size() > 0) {
-				myANSURpersonalizer.getBodySection(m_currentBodysection).setControlPointatCenter(value.toBool());
+				myBodySectionpersonalizer.getBodySection(m_currentBodysection).setControlPointatCenter(value.toBool());
                 updateBodysectioncontrolPoints();
             }
 		}
 
-        bool AnsurPersonalizing::optionMinMaxWidth() const  {
+        bool BodySectionPersonalizing::optionMinMaxWidth() const  {
             if (m_currentBodysection.size() > 0) {
-				return myANSURpersonalizer.getBodySection(m_currentBodysection).hasControlPointatMinMaxWidth();
+				return myBodySectionpersonalizer.getBodySection(m_currentBodysection).hasControlPointatMinMaxWidth();
             }
             else return false;
         }
 
-		void AnsurPersonalizing::setOptionMinMaxWidth(const QVariant &value) {
+		void BodySectionPersonalizing::setOptionMinMaxWidth(const QVariant &value) {
 			if (value == optionMinMaxWidth())
 				return;
 			if (m_currentBodysection.size() > 0) {
-				myANSURpersonalizer.getBodySection(m_currentBodysection).setControlPointatMinMaxWidth(value.toBool());
+				myBodySectionpersonalizer.getBodySection(m_currentBodysection).setControlPointatMinMaxWidth(value.toBool());
                 updateBodysectioncontrolPoints();
             }
         }
         
-        bool AnsurPersonalizing::optionMinMaxDepth() const  {
+        bool BodySectionPersonalizing::optionMinMaxDepth() const  {
             if (m_currentBodysection.size() > 0) {
-				return myANSURpersonalizer.getBodySection(m_currentBodysection).hasControlPointatMinMaxDepth();
+				return myBodySectionpersonalizer.getBodySection(m_currentBodysection).hasControlPointatMinMaxDepth();
             }
             else return false;
         }
 
-        void AnsurPersonalizing::setOptionMinMaxDepth(const QVariant &value) {
+        void BodySectionPersonalizing::setOptionMinMaxDepth(const QVariant &value) {
 			if (value == optionMinMaxDepth())
 				return;
 			if (m_currentBodysection.size() > 0) {
-				myANSURpersonalizer.getBodySection(m_currentBodysection).setControlPointatMinMaxDepth(value.toBool());
+				myBodySectionpersonalizer.getBodySection(m_currentBodysection).setControlPointatMinMaxDepth(value.toBool());
                 updateBodysectioncontrolPoints();
             }
         }
 
-        QString AnsurPersonalizing::optionAngularPosition() const  {
+        QString BodySectionPersonalizing::optionAngularPosition() const  {
 			if (m_currentBodysection.size() > 0) {
-				QString strvalues = angularPositiontoQstring(myANSURpersonalizer.getBodySection(m_currentBodysection).getcontrolPointsPosition());
+				QString strvalues = angularPositiontoQstring(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getcontrolPointsPosition());
                 return strvalues;
             }
             else return false;
@@ -816,106 +815,106 @@ namespace piper {
 
 
 		
-		void AnsurPersonalizing::setOptionAngularPosition(const QString &value) {
+		void BodySectionPersonalizing::setOptionAngularPosition(const QString &value) {
 			if (value == optionAngularPosition())
 				return;
 			if (m_currentBodysection.size() > 0) {
                 std::vector<double> newpos = angularPositiontoQstring(value);
-				myANSURpersonalizer.getBodySection(m_currentBodysection).setcontrolPointsPosition(newpos);
+				myBodySectionpersonalizer.getBodySection(m_currentBodysection).setcontrolPointsPosition(newpos);
                 updateBodysectioncontrolPoints();
             }
         }
 
-		double AnsurPersonalizing::position() const  {
+		double BodySectionPersonalizing::position() const  {
 			if (m_currentBodysection.size() > 0) {
-				return myANSURpersonalizer.getBodySection(m_currentBodysection).getPosition();
+				return myBodySectionpersonalizer.getBodySection(m_currentBodysection).getPosition();
 			}
 			else return 0;
 		}
 		
-		void AnsurPersonalizing::setPosition(const double &value) {
+		void BodySectionPersonalizing::setPosition(const double &value) {
 			if (value == position())
 				return;
 			if (m_currentBodysection.size() > 0) {
-				myANSURpersonalizer.getBodySection(m_currentBodysection).setPosition(value);
+				myBodySectionpersonalizer.getBodySection(m_currentBodysection).setPosition(value);
 				updateCurrentBodysection();
 			}
 
 		}
 
-		QString AnsurPersonalizing::skinRegion() const  {
+		QString BodySectionPersonalizing::skinRegion() const  {
             if (m_currentBodysection.size() > 0) {
-                //return m_listSkinRegion.indexOf(QString::fromStdString(myANSURpersonalizer.getBodysection(m_currentBodysection).getSkinRegion()));
-				return QString::fromStdString(myANSURpersonalizer.getBodySection(m_currentBodysection).getSkinRegion());
+                //return m_listSkinRegion.indexOf(QString::fromStdString(myBodySectionpersonalizer.getBodysection(m_currentBodysection).getSkinRegion()));
+				return QString::fromStdString(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getSkinRegion());
             }
 			else return "";
         }
 
-		void AnsurPersonalizing::setSkinRegion(const QString &value) {
+		void BodySectionPersonalizing::setSkinRegion(const QString &value) {
 			if (value == skinRegion())
 				return;
 			if (m_currentBodysection.size() > 0) {
-				myANSURpersonalizer.getBodySection(m_currentBodysection).setSkinRegion(value.toStdString());
+				myBodySectionpersonalizer.getBodySection(m_currentBodysection).setSkinRegion(value.toStdString());
 				updateCurrentBodysection();
             }
         }
 
-		QString AnsurPersonalizing::refFrame() const  {
+		QString BodySectionPersonalizing::refFrame() const  {
 			if (m_currentBodysection.size() > 0) {
-				return QString::fromStdString(myANSURpersonalizer.getBodySection(m_currentBodysection).getRefFrameName());
+				return QString::fromStdString(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getRefFrameName());
 			}
 			else return "";
 		}
 
-		void AnsurPersonalizing::setRefFrame(const QString &value) {
+		void BodySectionPersonalizing::setRefFrame(const QString &value) {
 			if (value == refFrame())
 				return;
 			if (m_currentBodysection.size() > 0) {
-				myANSURpersonalizer.getBodySection(m_currentBodysection).setRefFrameName(value.toStdString());
+				myBodySectionpersonalizer.getBodySection(m_currentBodysection).setRefFrameName(value.toStdString());
 				updateCurrentBodysection();
 			}
 		}
 		
-		double AnsurPersonalizing::anglerotationaxe() const  {
+		double BodySectionPersonalizing::anglerotationaxe() const  {
             if (m_currentBodysection.size() > 0) {
-				return myANSURpersonalizer.getBodySection(m_currentBodysection).getRotationAngleAxial();
+				return myBodySectionpersonalizer.getBodySection(m_currentBodysection).getRotationAngleAxial();
             }
             else return 0.0;
         }
 
-        void AnsurPersonalizing::setAnglerotationaxe(const double &value) {
+        void BodySectionPersonalizing::setAnglerotationaxe(const double &value) {
 			if (value == anglerotationaxe())
 				return;
 			if (m_currentBodysection.size() > 0) {
-				myANSURpersonalizer.getBodySection(m_currentBodysection).setRotationAngleAxial(value);
+				myBodySectionpersonalizer.getBodySection(m_currentBodysection).setRotationAngleAxial(value);
                 updateCurrentBodysection();
             }
         }
 
-        double AnsurPersonalizing::angletilt() const  {
+        double BodySectionPersonalizing::angletilt() const  {
             if (m_currentBodysection.size() > 0) {
-				return myANSURpersonalizer.getBodySection(m_currentBodysection).getTiltangle();
+				return myBodySectionpersonalizer.getBodySection(m_currentBodysection).getTiltangle();
             }
             else return 0.0;
         }
 
-        void AnsurPersonalizing::setAngletilt(const double &value) {
+        void BodySectionPersonalizing::setAngletilt(const double &value) {
 			if (value == angletilt())
 				return;    
 			if (m_currentBodysection.size() > 0) {
-				myANSURpersonalizer.getBodySection(m_currentBodysection).setTiltangle(value);
+				myBodySectionpersonalizer.getBodySection(m_currentBodysection).setTiltangle(value);
                 updateCurrentBodysection();
             }
         }
 
-        void AnsurPersonalizing::updateBodysectioncontrolPoints() {
+        void BodySectionPersonalizing::updateBodysectioncontrolPoints() {
             if (m_currentBodysection.size() > 0) {
-                myANSURpersonalizer.computeControlPoints(m_currentBodysection);
+                myBodySectionpersonalizer.computeControlPoints(m_currentBodysection);
 				updateCurrentBodysectionDisplay();
             }
 		}
 
-        QString AnsurPersonalizing::angularPositiontoQstring(std::vector<double> const& values) {
+        QString BodySectionPersonalizing::angularPositiontoQstring(std::vector<double> const& values) {
             std::stringstream ss;
             for (auto const& cur : values)
                 ss << cur << ";";
@@ -924,7 +923,7 @@ namespace piper {
             return QString::fromStdString(out);
         }
 
-        std::vector<double> AnsurPersonalizing::angularPositiontoQstring(QString const& valuestr) {
+        std::vector<double> BodySectionPersonalizing::angularPositiontoQstring(QString const& valuestr) {
             std::vector<double> values;
             std::stringstream ss(valuestr.toStdString());
             double i;
@@ -936,49 +935,49 @@ namespace piper {
             return values;
         }
 
-		void AnsurPersonalizing::addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
-			myANSURpersonalizer.getBodyDimension(nameBodydim.toStdString()).setBodysection(nameBodysection.toStdString());	
+		void BodySectionPersonalizing::addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
+			myBodySectionpersonalizer.getBodyDimension(nameBodydim.toStdString()).setBodysection(nameBodysection.toStdString());	
 			emit currentBodydimChanged();
 		}
 
-		void AnsurPersonalizing::removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
-			myANSURpersonalizer.getBodyDimension(nameBodydim.toStdString()).removeBodysection(nameBodysection.toStdString());
+		void BodySectionPersonalizing::removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
+			myBodySectionpersonalizer.getBodyDimension(nameBodydim.toStdString()).removeBodysection(nameBodysection.toStdString());
 			emit currentBodydimChanged();
 		}
 
-		void AnsurPersonalizing::addProxLandBodySection(QString const& nameBodysection, QString const& nameLand) {
-			myANSURpersonalizer.getBodySection(nameBodysection.toStdString()).addProxLandmarks(nameLand.toStdString());
+		void BodySectionPersonalizing::addProxLandBodySection(QString const& nameBodysection, QString const& nameLand) {
+			myBodySectionpersonalizer.getBodySection(nameBodysection.toStdString()).addProxLandmarks(nameLand.toStdString());
 			updateCurrentBodysection();
 			emit lislandmarkproxChanged();
 		}
 
-		void AnsurPersonalizing::removeProxLandBodySection(QString const& nameBodysection, QString const& nameLand) {
-			myANSURpersonalizer.getBodySection(nameBodysection.toStdString()).removeProxLandmarks(nameLand.toStdString());
+		void BodySectionPersonalizing::removeProxLandBodySection(QString const& nameBodysection, QString const& nameLand) {
+			myBodySectionpersonalizer.getBodySection(nameBodysection.toStdString()).removeProxLandmarks(nameLand.toStdString());
 			updateCurrentBodysection();
 			emit lislandmarkproxChanged();
 		}
 
-		void AnsurPersonalizing::addDistLandBodySection(QString const& nameBodysection, QString const& nameLand) {
-			myANSURpersonalizer.getBodySection(nameBodysection.toStdString()).addDistLandmarks(nameLand.toStdString());
+		void BodySectionPersonalizing::addDistLandBodySection(QString const& nameBodysection, QString const& nameLand) {
+			myBodySectionpersonalizer.getBodySection(nameBodysection.toStdString()).addDistLandmarks(nameLand.toStdString());
 			updateCurrentBodysection();
 			emit lislandmarkdistChanged();
 		}
 
-		void AnsurPersonalizing::removeDistLandBodySection(QString const& nameBodysection, QString const& nameLand) {
+		void BodySectionPersonalizing::removeDistLandBodySection(QString const& nameBodysection, QString const& nameLand) {
 			std::cout << "remove : " << nameLand.toStdString() << " in " << nameBodysection.toStdString() << " " << m_setcurrent << std::endl;
-			myANSURpersonalizer.getBodySection(nameBodysection.toStdString()).removeDistLandmarks(nameLand.toStdString());
+			myBodySectionpersonalizer.getBodySection(nameBodysection.toStdString()).removeDistLandmarks(nameLand.toStdString());
 			updateCurrentBodysection();
 			emit lislandmarkdistChanged();
 		}
 
 
-		PersoSourceTargetTable* AnsurPersonalizing::persoSourceTarget() {
+		PersoSourceTargetTable* BodySectionPersonalizing::persoSourceTarget() {
 			return m_sourcetarget;
 		}
 
-		void AnsurPersonalizing::initPersoSourceTarget() {
+		void BodySectionPersonalizing::initPersoSourceTarget() {
 			m_sourcetarget->clear();
-			m_sourcetarget->construct(myANSURpersonalizer);
+			m_sourcetarget->construct(myBodySectionpersonalizer);
 			emit this->persoSourceTargetChanged();
 		}
 

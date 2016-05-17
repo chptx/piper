@@ -1,0 +1,223 @@
+#include "BodySectionPersonalizer.h"
+
+#include "anatomyDB/query.h"
+#include "anatomyDB/FrameFactory.h"
+
+BodySectionPersonalizer::BodySectionPersonalizer(hbm::HumanBodyModel& hbmref)
+	: m_hbm(hbmref)
+{
+	// get instance of frame factory & fill landmark for frame factory
+	anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
+	hbm::Metadata::LandmarkCont ldk = m_hbm.metadata().landmarks();
+	for (auto const& cur : ldk) {
+		std::string refname = cur.first;
+		if (anatomydb::exists(cur.first))
+			refname = anatomydb::getReferenceName(cur.first);
+
+		if (ff.landmark().find(refname) == ff.landmark().end())
+			ff.landmark().add(cur.first, m_hbm.metadata().landmark(cur.first).position(m_hbm.fem()));
+	}
+}
+
+void BodySectionPersonalizer::readBodySection(std::string file) {
+	m_bodysection.clear();
+
+	tinyxml2::XMLDocument model;
+	model.LoadFile(file.c_str());
+	if (model.Error()) {
+		std::stringstream str;
+		str << "Failed to load model file: " << file << std::endl;
+		if (model.ErrorName())	    str << model.ErrorName() << std::endl;
+		if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+		if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+		throw std::runtime_error(str.str().c_str());
+	}
+
+	tinyxml2::XMLElement* element;
+	// section definition
+	m_bodysection.clear();
+	element = model.FirstChildElement("BodySectionDimension")->FirstChildElement("section");
+	while (element != nullptr) {
+		BodySection dim(element);
+		std::pair<BodySectionCont::iterator, bool> ret = m_bodysection.insert(std::make_pair(dim.name(), dim));
+		if (!ret.second)
+			std::cerr << "[WARNING] Duplicated Body section ignored: " << dim.name() << std::endl;
+		element = element->NextSiblingElement("section");
+	}
+	// dimensions
+	element = model.FirstChildElement("BodySectionDimension")->FirstChildElement("dimension");
+	while (element != nullptr) {
+		BodySectionDimension dim(element);
+		std::pair<BodySectionDimensionCont::iterator, bool> ret = m_bodydimension.insert(std::make_pair(dim.name(), dim));
+		if (!ret.second)
+			std::cerr << "[WARNING] Duplicated Body section dimension ignored: " << dim.name() << std::endl;
+		element = element->NextSiblingElement("dimension");
+	}
+}
+
+void BodySectionPersonalizer::check() {
+
+    
+    // for each section, check metadata
+    for (auto const& curdim : m_bodysection)
+		curdim.second.checkmetadata(m_hbm);
+}
+
+
+
+void BodySectionPersonalizer::computeBodySection() {
+	// determine points to support dimensions
+	for (auto & curdim : m_bodysection)
+		curdim.second.defineBodySection(m_hbm);
+}
+
+void BodySectionPersonalizer::computeControlPoints() {
+	// determine points to support dimensions
+	for (auto & curdim : m_bodysection)
+		curdim.second.defineControlPoints(m_hbm);
+}
+
+void BodySectionPersonalizer::computeControlPoints(std::string const& sectionname) {
+	m_bodysection[sectionname].defineControlPoints(m_hbm);
+}
+
+std::vector<std::string const> BodySectionPersonalizer::getListANSURSection() const {
+    std::vector<std::string const> listANSURsections;
+    for (auto const& cur : m_bodysection)
+        listANSURsections.push_back(cur.first);
+    return listANSURsections;
+}
+
+std::vector<std::pair<std::string, BodyDimensionType>> BodySectionPersonalizer::getListANSURdimension() const {
+    std::vector<std::pair<std::string, BodyDimensionType>> listANSURdimensions;
+    for (auto const& cur : m_bodydimension) {
+        std::pair<std::string, BodyDimensionType> curpair(cur.first, cur.second.getType());
+        listANSURdimensions.push_back(curpair);
+    }
+	return listANSURdimensions;
+}
+
+std::vector<hbm::Coord> const& BodySectionPersonalizer::getBodySectioncontrolpoints(std::string const& namedimension) const {
+	BodySectionCont::const_iterator it = m_bodysection.find(namedimension);
+	if (it != m_bodysection.end())
+		return it->second.getControlPoints();
+}
+
+void BodySectionPersonalizer::computeDimensions() {
+
+	for (auto const& cur : m_bodydimension) {
+		std::vector<std::string const>const & list = cur.second.getSectionNames();
+		// check if sections are defined
+		for (auto const& section : list) {
+			if (m_bodysection.find(section) != m_bodysection.end()) {
+				double value = cur.second.getValue(m_bodysection[section]);
+				std::cout << cur.first << " - " << section << " : " << value << std::endl;
+			}
+			else {
+				std::stringstream str;
+				str << "Definition of ANSUR dimension: " << endl;
+				str << "For dimension " << cur.first << ": the section " << section << " is not defined." << endl;
+				throw std::runtime_error(str.str().c_str());
+			}
+		}
+	}
+
+
+
+
+}
+
+BodySection& BodySectionPersonalizer::getBodySection(std::string const& sectionname) {
+	return m_bodysection[sectionname];
+}
+
+BodySection const& BodySectionPersonalizer::getBodySection(std::string const& sectionname) const {
+    if (m_bodysection.find(sectionname) != m_bodysection.end()) {
+        return m_bodysection.at(sectionname);
+    }
+}
+
+BodySectionDimension& BodySectionPersonalizer::getBodyDimension(std::string const& dimname) {
+    if (m_bodydimension.find(dimname) != m_bodydimension.end()) {
+        return m_bodydimension.at(dimname);
+    }
+}
+
+BodySectionDimension const& BodySectionPersonalizer::getBodyDimension(std::string const& dimname) const {
+    if (m_bodydimension.find(dimname) != m_bodydimension.end()) {
+        return m_bodydimension.at(dimname);
+    }
+}
+
+
+void BodySectionPersonalizer::computeBodySection(std::string const& sectionname) {
+	m_bodysection[sectionname].defineBodySection(m_hbm);
+}
+
+void BodySectionPersonalizer::clear() {
+	m_bodysection.clear();
+	m_bodydimension.clear();
+}
+
+void BodySectionPersonalizer::setModel(hbm::HumanBodyModel& hbmref) {
+	m_hbm = hbmref;
+}
+
+
+void BodySectionPersonalizer::deleteBodysection(std::string const& name) {
+	if (m_bodysection.find(name) != m_bodysection.end()) {
+		m_bodysection.erase(name);
+	}
+	for (auto & cur : m_bodydimension)
+		cur.second.removeBodysection(name);
+}
+
+bool BodySectionPersonalizer::renameBodysection(std::string const& oldname, std::string const& newname) {
+	if (m_bodysection.find(newname) != m_bodysection.end())
+		return false;
+	if (m_bodysection.find(oldname) == m_bodysection.end())
+		return false;
+	else {
+		addNewBodySection(newname);
+		m_bodysection[newname] = m_bodysection[oldname];
+		m_bodysection[newname].setName(newname);
+		m_bodysection.erase(oldname);
+		for (auto & cur : m_bodydimension) {
+			std::vector<std::string const>& cursections = cur.second.getSectionNames();
+			std::vector<std::string>::iterator it;
+			it = std::find(cursections.begin(), cursections.end(), oldname);
+			if (it != cursections.end()) {
+				cur.second.removeBodysection(oldname);
+				cur.second.setBodysection(newname);
+			}
+		}
+	}
+	return true;
+}
+
+bool BodySectionPersonalizer::addNewBodySection(std::string const& name) {
+	if (m_bodysection.find(name) == m_bodysection.end()) {
+		m_bodysection[name] = BodySection(name);
+		return true;
+	}
+	else return false;
+}
+
+std::vector<std::string const> const& BodySectionPersonalizer::getAssociatedBodySection(std::string const& bodydim) const {
+	if (m_bodydimension.find(bodydim) != m_bodydimension.end())
+		return m_bodydimension.at(bodydim).getSectionNames();
+	else {
+		std::vector<std::string const> empty;
+		return empty;
+	}
+}
+
+double BodySectionPersonalizer::getBodySectionValue(std::string const& sectionname, BodyDimensionType type) const {
+	if (m_bodysection.find(sectionname) != m_bodysection.end())
+		return m_bodysection.at(sectionname).getValue(type);
+	else return 0;
+}
+
+
+
+

@@ -1,14 +1,14 @@
-#ifndef ANSUR_DIMENSION
-#define ANSUR_DIMENSION
+#ifndef BODYSECTIONDIMENSION
+#define BODYSECTIONDIMENSION
 
 #ifdef WIN32
-#	ifdef ANSURpersonalizer_EXPORTS
-#		define ANSURPERSONALIZER_EXPORT __declspec( dllexport )
+#	ifdef BodySectionPersonalizer_EXPORTS
+#		define BODYSECTIONPERSONALIZER_EXPORT __declspec( dllexport )
 #	else
-#		define ANSURPERSONALIZER_EXPORT __declspec( dllimport )
+#		define BODYSECTIONPERSONALIZER_EXPORT __declspec( dllimport )
 #	endif
 #else
-#	define ANSURPERSONALIZER_EXPORT
+#	define BODYSECTIONPERSONALIZER_EXPORT
 #endif
 
 
@@ -24,53 +24,53 @@
 
 namespace piper {
 
-	enum class ANSUR_Dimension_Type {
+	enum class BodyDimensionType {
         CIRC = 0,     ///< defined a skin circumference
         WIDTH,     ///< defined a skin width
         BREADTH,     ///< defined a skin breadth
     };
 
 	static const std::array<std::string, 4> AxisName_str = { { "X", "Y", "Z" } };
-    static const std::array<std::string, 4> DimensionType_str = { { "CIRC", "WIDTH", "BREADTH" } };
+    static const std::array<std::string, 4> BodyDimensionType_str = { { "CIRC", "WIDTH", "BREADTH" } };
 
-	class ANSUR_section;
-	class ANSURPERSONALIZER_EXPORT ANSUR_dimension {
+	class BodySection;
+	class BODYSECTIONPERSONALIZER_EXPORT BodySectionDimension {
 	public:
 
-		ANSUR_dimension();
-		ANSUR_dimension(std::string const& name, ANSUR_Dimension_Type type);
-		ANSUR_dimension(tinyxml2::XMLElement* element);
-		~ANSUR_dimension();
+		BodySectionDimension();
+		BodySectionDimension(std::string const& name, BodyDimensionType type);
+		BodySectionDimension(tinyxml2::XMLElement* element);
+		~BodySectionDimension();
 
 		std::string const& name() const;
-		double getValue(ANSUR_section const& section) const;
+		double getValue(BodySection const& section) const;
 		std::vector<std::string const> const& getSectionNames() const { return m_sections; }
 		std::vector<std::string const>& getSectionNames() { return m_sections; }
 
 
         void setType(const char* type);
-        ANSUR_Dimension_Type const& getType() const { return m_type; }
+        BodyDimensionType const& getType() const { return m_type; }
 
 		void setBodysection(std::string const& nameBodysection);
 		void removeBodysection(std::string const& nameBodysection);
 
 	private:
 		std::string m_name;
-		ANSUR_Dimension_Type m_type;
+		BodyDimensionType m_type;
 		std::vector<std::string const> m_sections;
 
 
 		void parseXml(tinyxml2::XMLElement* element);
 	};
 
-	class ANSURPERSONALIZER_EXPORT ANSUR_section {
+	class BODYSECTIONPERSONALIZER_EXPORT BodySection {
 	public:
 		enum class AxisName { X = 0, Y, Z, SIZE }; // SIZE must be the last element
 
-		ANSUR_section();
-		ANSUR_section(std::string const& name);
-		ANSUR_section(tinyxml2::XMLElement* element);
-		~ANSUR_section();
+		BodySection();
+		BodySection(std::string const& name);
+		BodySection(tinyxml2::XMLElement* element);
+		~BodySection();
 
 
 
@@ -130,7 +130,7 @@ namespace piper {
 
 		void checkmetadata(piper::hbm::HumanBodyModel& model) const;
 
-		double getValue(ANSUR_Dimension_Type const& type) const;
+		double getValue(BodyDimensionType const& type) const;
 
 	private:
 		// body section description
@@ -182,8 +182,8 @@ namespace piper {
 
 	};
 
-	typedef std::map<std::string, ANSUR_section> ANSUR_sectionCont;
-	typedef std::map<std::string, ANSUR_dimension> ANSUR_dimensionCont;
+	typedef std::map<std::string, BodySection> BodySectionCont;
+	typedef std::map<std::string, BodySectionDimension> BodySectionDimensionCont;
 
 
 }

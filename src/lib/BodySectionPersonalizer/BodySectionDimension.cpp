@@ -1,4 +1,4 @@
-#include "ANSUR_dimension.h"
+#include "BodySectionDimension.h"
 
 #define _USE_MATH_DEFINES
 #include <math.h>
@@ -7,45 +7,45 @@
 
  
 namespace piper {
-	ANSUR_dimension::ANSUR_dimension() {}
-	ANSUR_dimension::~ANSUR_dimension() {}
+	BodySectionDimension::BodySectionDimension() {}
+	BodySectionDimension::~BodySectionDimension() {}
 
 
-	ANSUR_dimension::ANSUR_dimension(std::string const& name, ANSUR_Dimension_Type type)
+	BodySectionDimension::BodySectionDimension(std::string const& name, BodyDimensionType type)
 		: m_name(name)
 		, m_type(type)
 	{}
 
-	ANSUR_dimension::ANSUR_dimension(tinyxml2::XMLElement* element)
+	BodySectionDimension::BodySectionDimension(tinyxml2::XMLElement* element)
 	{
 		parseXml(element);
 	}
 
-	std::string const& ANSUR_dimension::name() const
+	std::string const& BodySectionDimension::name() const
 	{
 		return m_name;
 	}
 
-	double ANSUR_dimension::getValue(ANSUR_section const& section) const
+	double BodySectionDimension::getValue(BodySection const& section) const
 	{
 		return section.getValue(m_type);
 	}
 
-	void ANSUR_dimension::setType(const char* type){
+	void BodySectionDimension::setType(const char* type){
 		if (!type)
 			throw std::runtime_error("Unknown dimensions type");
 
 		std::string typeStr(type);
 		std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::tolower);
 		if (!typeStr.compare("circ")){
-			m_type = ANSUR_Dimension_Type::CIRC;
+			m_type = BodyDimensionType::CIRC;
 			return;
 		}
 
 		throw std::runtime_error("Unknown dimensions type");
 	}
 
-	void ANSUR_dimension::parseXml(tinyxml2::XMLElement* element)
+	void BodySectionDimension::parseXml(tinyxml2::XMLElement* element)
 	{
 		m_name = element->Attribute("name");
 		setType(element->Attribute("type"));
@@ -54,18 +54,18 @@ namespace piper {
 	}
 
 
-	void ANSUR_dimension::setBodysection(std::string const& nameBodysection) {
+	void BodySectionDimension::setBodysection(std::string const& nameBodysection) {
 		m_sections.push_back(nameBodysection);
 		std::sort(m_sections.begin(), m_sections.end());
 		auto it = std::unique(m_sections.begin(), m_sections.end());
 		m_sections.erase(it, m_sections.end());
 	}
 
-	void ANSUR_dimension::removeBodysection(std::string const& nameBodysection) {
+	void BodySectionDimension::removeBodysection(std::string const& nameBodysection) {
 		m_sections.erase(std::remove(m_sections.begin(), m_sections.end(), nameBodysection), m_sections.end());
 	}
 
-	ANSUR_section::ANSUR_section()
+	BodySection::BodySection()
         : m_minmaxWidth(false)
         , m_minmaxDepth(false)
         , m_center(false)
@@ -74,10 +74,10 @@ namespace piper {
         , m_rotaxis(0.0)
 		, m_position(0.0)
 	{}
-	ANSUR_section::~ANSUR_section() {}
+	BodySection::~BodySection() {}
 
 
-	ANSUR_section::ANSUR_section(std::string const& name)
+	BodySection::BodySection(std::string const& name)
 		: m_name(name)
 		, m_minmaxWidth(false)
 		, m_minmaxDepth(false)
@@ -88,7 +88,7 @@ namespace piper {
 		, m_position(0.0)
 	{}
 
-	ANSUR_section::ANSUR_section(tinyxml2::XMLElement* element)
+	BodySection::BodySection(tinyxml2::XMLElement* element)
 		: m_minmaxWidth(false)
 		, m_minmaxDepth(false)
 		, m_center(false)
@@ -99,22 +99,22 @@ namespace piper {
 		parseXml(element);
 	}
 
-	std::string const& ANSUR_section::name() const
+	std::string const& BodySection::name() const
 	{
 		return m_name;
 	}
 
-	void ANSUR_section::setName(std::string const& newname) {
+	void BodySection::setName(std::string const& newname) {
 		m_name = newname;
 	}
 
 
-	std::vector<hbm::Coord> const& ANSUR_section::getControlPoints() const
+	std::vector<hbm::Coord> const& BodySection::getControlPoints() const
 	{
 		return m_controlpoints;
 	}
 
-	void ANSUR_section::parseXml(tinyxml2::XMLElement* element)
+	void BodySection::parseXml(tinyxml2::XMLElement* element)
 	{
 		m_name = element->Attribute("name");
 		if (element->FirstChildElement("frame") != nullptr) {
@@ -157,7 +157,7 @@ namespace piper {
 
 
 	
-	void ANSUR_section::defineControlPoints(piper::hbm::HumanBodyModel& model) {
+	void BodySection::defineControlPoints(piper::hbm::HumanBodyModel& model) {
 		// add center of section
 		m_controlpoints.clear();
 		if (m_center) {
@@ -198,7 +198,7 @@ namespace piper {
 		}
 	}
 
-	ANSUR_section::AxisName ANSUR_section::getAxisName(const std::string& dir) {
+	BodySection::AxisName BodySection::getAxisName(const std::string& dir) {
 		std::string dirlower(dir);
 		std::transform(dirlower.begin(), dirlower.end(), dirlower.begin(), ::tolower);
 		AxisName axis;
@@ -212,7 +212,7 @@ namespace piper {
 		return axis;
 	}
 
-	size_t ANSUR_section::getAxisIndex(AxisName& axisname) {
+	size_t BodySection::getAxisIndex(AxisName& axisname) {
 		switch (axisname) {
 		case AxisName::X: return 0;
 		case AxisName::Y: return 1;
@@ -220,7 +220,7 @@ namespace piper {
 		}
 	}
 
-	void ANSUR_section::ComputeFrameSection(piper::hbm::HumanBodyModel& model) {
+	void BodySection::ComputeFrameSection(piper::hbm::HumanBodyModel& model) {
 		hbm::Coord sectioncenter;
 		if (m_prox_axis.size() > 0 && m_dist_axis.size() > 0) {
 			// define segment axis from landmarks
@@ -275,7 +275,7 @@ namespace piper {
 	}
 
 
-	void ANSUR_section::checkmetadata(piper::hbm::HumanBodyModel& model) const {
+	void BodySection::checkmetadata(piper::hbm::HumanBodyModel& model) const {
 		// landmarks
 		std::vector<std::string> listlandmarks;
 		listlandmarks.insert(listlandmarks.end(), m_dist_axis.begin(), m_dist_axis.end());
@@ -323,7 +323,7 @@ namespace piper {
 		}
 	}
 
-	void ANSUR_section::setSkinRegion(std::vector<std::string> const& regionnames) {
+	void BodySection::setSkinRegion(std::vector<std::string> const& regionnames) {
 		m_skinregion = regionnames;
 
 		// clear cutter
@@ -333,22 +333,22 @@ namespace piper {
 			m_cutter[cur] = vtkSmartPointer<vtkCutter>::New();
 	}
 
-	double ANSUR_section::getValue(ANSUR_Dimension_Type const& type) const {
+	double BodySection::getValue(BodyDimensionType const& type) const {
 		double value = 0;
 		if (m_contour.cols() > 0) {
 			switch (type) {
-			case ANSUR_Dimension_Type::CIRC: {
+			case BodyDimensionType::CIRC: {
 				for (int n = 0; n < m_contour.cols() - 1; ++n)
 					value += (m_contour.col(n) - m_contour.col(n + 1)).norm();
 				break;
 			}
 
-			case ANSUR_Dimension_Type::WIDTH: {
+			case BodyDimensionType::WIDTH: {
 				value = m_contour.col(0).maxCoeff() - m_contour.col(0).minCoeff();
 				break;
 			}
 
-			case ANSUR_Dimension_Type::BREADTH: {
+			case BodyDimensionType::BREADTH: {
 				value = m_contour.col(21).maxCoeff() - m_contour.col(1).minCoeff();
 				break;
 			}
@@ -357,14 +357,14 @@ namespace piper {
 		}
 	}
 
-	std::map<std::string, vtkSmartPointer<vtkCutter>>& ANSUR_section::getBodySectionCutters() {
+	std::map<std::string, vtkSmartPointer<vtkCutter>>& BodySection::getBodySectionCutters() {
 		//std::vector<vtkSmartPointer<vtkCutter>> cutters;
 		//for (auto & cur : m_cutter)
 		//	cutters.push_back(cur.second);
 		return m_cutter;
 	}
 
-	void ANSUR_section::defineCutter(piper::hbm::HumanBodyModel& model) {
+	void BodySection::defineCutter(piper::hbm::HumanBodyModel& model) {
 		for (auto & cur : m_cutter) {
 			// define cutter
 			vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
@@ -376,7 +376,7 @@ namespace piper {
 		}
 	}
 
-	void ANSUR_section::defineBodySection(piper::hbm::HumanBodyModel& model) {
+	void BodySection::defineBodySection(piper::hbm::HumanBodyModel& model) {
 		//anatomydb::Frame sectionFrame;
 		m_sectionentity.setIdentity();
 		if (m_nameframe != "global") {
@@ -394,7 +394,7 @@ namespace piper {
 		defineContour(model);
 	}
 
-	void ANSUR_section::orientFrameSection() {
+	void BodySection::orientFrameSection() {
 		if (m_rotY != 0.0) {
 			double m_rotY_rad = m_rotY * M_PI / 180;
 			size_t indaxeWidth = getAxisIndex(m_axeWidth);
@@ -422,15 +422,15 @@ namespace piper {
 		}
 	}
 
-	hbm::Coord const ANSUR_section::getCenterSection() const {
+	hbm::Coord const BodySection::getCenterSection() const {
 		return hbm::Coord(m_sectionentity.translation());
 	}
 
-	double const* ANSUR_section::getMatrix() const {
+	double const* BodySection::getMatrix() const {
 		return &(m_sectionentity.matrix()(0));
 	}
 
-	void ANSUR_section::defineContour(piper::hbm::HumanBodyModel& model) {
+	void BodySection::defineContour(piper::hbm::HumanBodyModel& model) {
 		Eigen::Isometry3d sectionentityInv = m_sectionentity.inverse();
 		m_contour.resize(3, 0);
 		int nbcols = 0;
@@ -464,121 +464,121 @@ namespace piper {
 		}
 	}
 
-    bool ANSUR_section::hasControlPointatCenter() const {
+    bool BodySection::hasControlPointatCenter() const {
         //std::cout << "i am returning hasControlPointatCenter : " << m_name << "with m_center = " << m_center << std::endl;
         return m_center;
     }
-    void ANSUR_section::setControlPointatCenter(bool const& value) {
+    void BodySection::setControlPointatCenter(bool const& value) {
         //std::cout << "i am set ControlPointatCenter value : " << m_name << "with m_center = " << value << std::endl;
         m_center = value;
     }
 
-    bool ANSUR_section::hasControlPointatMinMaxWidth() const {
+    bool BodySection::hasControlPointatMinMaxWidth() const {
         return m_minmaxWidth;
     }
-    void ANSUR_section::setControlPointatMinMaxWidth(bool const& value) {
+    void BodySection::setControlPointatMinMaxWidth(bool const& value) {
         m_minmaxWidth = value;
     }
-    bool ANSUR_section::hasControlPointatMinMaxDepth() const {
+    bool BodySection::hasControlPointatMinMaxDepth() const {
         return m_minmaxDepth;
     }
-    void ANSUR_section::setControlPointatMinMaxDepth(bool const& value) {
+    void BodySection::setControlPointatMinMaxDepth(bool const& value) {
         m_minmaxDepth = value;
     }
 
-    std::vector<double> const& ANSUR_section::getcontrolPointsPosition() const {
+    std::vector<double> const& BodySection::getcontrolPointsPosition() const {
         return m_pos_controlpoints;
     }
 
-    void ANSUR_section::setcontrolPointsPosition(std::vector<double> const& values) {
+    void BodySection::setcontrolPointsPosition(std::vector<double> const& values) {
         m_pos_controlpoints = values;
     }
 
-    std::string ANSUR_section::getSkinRegion() const {
+    std::string BodySection::getSkinRegion() const {
         return m_skinregion[0];
     }
 
-    void ANSUR_section::setSkinRegion(std::string const& reg) {
+    void BodySection::setSkinRegion(std::string const& reg) {
 		std::vector<std::string> tmpreg;
 		tmpreg.push_back(reg);
 		setSkinRegion(tmpreg);
     }
 
-    double ANSUR_section::getRotationAngleAxial() const {
+    double BodySection::getRotationAngleAxial() const {
         return m_rotaxis;
     }
 
-    void ANSUR_section::setRotationAngleAxial(double const& value) {
+    void BodySection::setRotationAngleAxial(double const& value) {
         m_rotaxis = value;
     }
 
-    double ANSUR_section::getTiltangle() const {
+    double BodySection::getTiltangle() const {
         return m_rotY;
     }
 
-    void ANSUR_section::setTiltangle(double const& value) {
+    void BodySection::setTiltangle(double const& value) {
         m_rotY = value;
     }
 
-    std::vector<std::string const> const& ANSUR_section::getProxLandmarks() const {
+    std::vector<std::string const> const& BodySection::getProxLandmarks() const {
         return m_prox_axis;
     }
 
-    Eigen::Matrix3Xd ANSUR_section::getProxLandmarksCoord() const {
+    Eigen::Matrix3Xd BodySection::getProxLandmarksCoord() const {
         return prox;
     }
 
-    hbm::Coord ANSUR_section::getProxCenterCoord() const {
+    hbm::Coord BodySection::getProxCenterCoord() const {
         return proxcenter;
     }
 
 
-    std::vector<std::string const> const& ANSUR_section::getDistLandmarks() const {
+    std::vector<std::string const> const& BodySection::getDistLandmarks() const {
         return m_dist_axis;
     }
 
-    Eigen::Matrix3Xd ANSUR_section::getDistLandmarksCoord() const {
+    Eigen::Matrix3Xd BodySection::getDistLandmarksCoord() const {
         return dist;
     }
 
-    hbm::Coord ANSUR_section::getDistCenterCoord() const {
+    hbm::Coord BodySection::getDistCenterCoord() const {
         return distcenter;
     }
 
-	double ANSUR_section::getPosition() const {
+	double BodySection::getPosition() const {
 		return m_position;
 	}
 
-	void ANSUR_section::setPosition(double const& value) {
+	void BodySection::setPosition(double const& value) {
 		m_position = value;
 	}
 
-	void ANSUR_section::addProxLandmarks(std::string const& name) {
+	void BodySection::addProxLandmarks(std::string const& name) {
 		m_prox_axis.push_back(name);
 		std::sort(m_prox_axis.begin(), m_prox_axis.end());
 		auto it = std::unique(m_prox_axis.begin(), m_prox_axis.end());
 		m_prox_axis.erase(it, m_prox_axis.end());
 	}
 
-	void ANSUR_section::removeProxLandmarks(std::string const& name) {
+	void BodySection::removeProxLandmarks(std::string const& name) {
 		m_prox_axis.erase(std::remove(m_prox_axis.begin(), m_prox_axis.end(), name), m_prox_axis.end());
 	}
 
-	void ANSUR_section::addDistLandmarks(std::string const& name) {
+	void BodySection::addDistLandmarks(std::string const& name) {
 		m_dist_axis.push_back(name);
 		std::sort(m_dist_axis.begin(), m_dist_axis.end());
 		auto it = std::unique(m_dist_axis.begin(), m_dist_axis.end());
 		m_dist_axis.erase(it, m_dist_axis.end());
 	}
 
-	void ANSUR_section::removeDistLandmarks(std::string const& name) {
+	void BodySection::removeDistLandmarks(std::string const& name) {
 		m_dist_axis.erase(std::remove(m_dist_axis.begin(), m_dist_axis.end(), name), m_dist_axis.end());
 	}
 
-	std::string ANSUR_section::getRefFrameName() const {
+	std::string BodySection::getRefFrameName() const {
 		return m_nameframe;
 	}
-	void ANSUR_section::setRefFrameName(std::string const& value) {
+	void BodySection::setRefFrameName(std::string const& value) {
 		m_nameframe = value;
 	}
 
