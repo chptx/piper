@@ -66,7 +66,7 @@ class VtkSkeleton {
             MatrixXd GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
 			vtkSmartPointer<vtkRenderer> skeleton_renderer;
             void AddLinearSkeletonElement(double* p0,double* p1);
-            void AddEndPointSpheres(double* p0,double* p1);
+            void AddEndPointSphere(double* p);
             void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
             contours::ParserContourFile parser;
     };
