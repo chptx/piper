@@ -336,13 +336,25 @@ namespace piper {
 	double ANSUR_section::getValue(ANSUR_Dimension_Type const& type) const {
 		double value = 0;
 		if (m_contour.cols() > 0) {
-			if (type == ANSUR_Dimension_Type::CIRC) {
-				//compute circumference value
+			switch (type) {
+			case ANSUR_Dimension_Type::CIRC: {
 				for (int n = 0; n < m_contour.cols() - 1; ++n)
 					value += (m_contour.col(n) - m_contour.col(n + 1)).norm();
+				break;
 			}
+
+			case ANSUR_Dimension_Type::WIDTH: {
+				value = m_contour.col(0).maxCoeff() - m_contour.col(0).minCoeff();
+				break;
+			}
+
+			case ANSUR_Dimension_Type::BREADTH: {
+				value = m_contour.col(21).maxCoeff() - m_contour.col(1).minCoeff();
+				break;
+			}
+			}
+			return value;
 		}
-		return value;
 	}
 
 	std::map<std::string, vtkSmartPointer<vtkCutter>>& ANSUR_section::getBodySectionCutters() {
@@ -508,7 +520,7 @@ namespace piper {
         m_rotY = value;
     }
 
-    std::vector<std::string> const& ANSUR_section::getProxLandmarks() const {
+    std::vector<std::string const> const& ANSUR_section::getProxLandmarks() const {
         return m_prox_axis;
     }
 
@@ -521,7 +533,7 @@ namespace piper {
     }
 
 
-    std::vector<std::string> const& ANSUR_section::getDistLandmarks() const {
+    std::vector<std::string const> const& ANSUR_section::getDistLandmarks() const {
         return m_dist_axis;
     }
 

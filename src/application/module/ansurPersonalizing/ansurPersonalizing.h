@@ -60,7 +60,7 @@ namespace piper {
 			Q_OBJECT
 		public:
 			ModelTable(QObject *parent = 0) : QAbstractListModel(parent) {}
-			ModelTable(std::vector<std::string>& listnames, QObject *parent = 0);
+			ModelTable(std::vector<std::string const>& listnames, QObject *parent = 0);
 			//implement abstract method of QAbstractTableModel
 			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
 			Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
@@ -79,7 +79,7 @@ namespace piper {
 			Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-			void construct(const std::vector<std::string>& listnames);
+			void construct(const std::vector<std::string const>& listnames);
 			void clear();
 			//private:
 			QList<ModeItem*> items;
@@ -124,6 +124,49 @@ namespace piper {
         protected:
             int noOfColumns; // the number of columns in the table
         };
+
+
+		struct ModelPersoSourceTargetItem {
+			ModelPersoSourceTargetItem(std::string const& dimName, ANSUR_Dimension_Type const& dimType, std::string const& sectionName, double value);
+			QString m_nameDimension;
+			QString m_typeDimension;
+			QString m_nameSection;
+			double m_valueSource;
+		};
+
+		class PersoSourceTargetTable : public QAbstractListModel
+		{
+			Q_OBJECT
+		public:
+			PersoSourceTargetTable(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(4){}
+			//implement abstract method of QAbstractTableModel
+			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+			int rowCount(const QModelIndex &parent) const;
+			int columnCount(const QModelIndex &parent) const;
+			QHash<int, QByteArray> roleNames() const;
+			enum Roles {
+				NameDimRole = Qt::UserRole + 1,
+				TypeDimRole,
+				NameSectionRole,
+				ValueRole,
+
+			};
+			bool setData(const QModelIndex &index, const QVariant &value, int role);
+			Q_INVOKABLE bool setData(int row, int column, const QVariant value)
+			{
+				int role = Qt::UserRole + 1 + column;
+				return setData(index(row, 0), value, role);
+			}
+			Qt::ItemFlags flags(const QModelIndex &index) const;
+
+
+			void construct(ANSURpersonalizer const& personalizer);
+			void clear();
+			//private:
+			QList<ModelPersoSourceTargetItem*> items;
+		protected:
+			int noOfColumns; // the number of columns in the table
+		};
 
 		class ListModel : public QObject {
 			Q_OBJECT
@@ -176,6 +219,10 @@ namespace piper {
 				Q_PROPERTY(ModelTableCombo* modelBodydim READ modelBodydim NOTIFY modelBodydimChanged)
 				Q_PROPERTY(ModelTable* modelBodysectiondim READ modelBodysectiondim NOTIFY modelBodysectiondimChanged)
 
+				//source target
+				Q_PROPERTY(PersoSourceTargetTable* persoSourceTarget READ persoSourceTarget NOTIFY persoSourceTargetChanged)
+
+
         public:
             AnsurPersonalizing();
             ~AnsurPersonalizing();
@@ -203,8 +250,8 @@ namespace piper {
 			Q_INVOKABLE void setAngletilt(const double &value);
 			Q_INVOKABLE void setPosition(const double &value);
 			Q_INVOKABLE void setOptionAngularPosition(const QString &value);
-			Q_INVOKABLE ModelTable* lislandmarkprox();
-            Q_INVOKABLE ModelTable* lislandmarkdist();
+			Q_INVOKABLE ModelTable* lislandmarkprox() const;
+            Q_INVOKABLE ModelTable* lislandmarkdist() const;
 
 			Q_INVOKABLE void updateProxLandmarks(QString const& name);
 			Q_INVOKABLE void updateDistLandmarks(QString const& name);
@@ -222,6 +269,9 @@ namespace piper {
 			Q_INVOKABLE void removeProxLandBodySection(QString const& nameBodysection, QString const& nameLand);
 			Q_INVOKABLE void addDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
 			Q_INVOKABLE void removeDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
+
+			Q_INVOKABLE void initPersoSourceTarget();
+			Q_INVOKABLE PersoSourceTargetTable* persoSourceTarget();
 
             void setOperationSignals(bool model, bool bodysection);
 
@@ -274,7 +324,7 @@ namespace piper {
             void lislandmarkdistChanged();
 			void optionAngularPositionChanged();
 
-
+			void persoSourceTargetChanged();
 
 		private:
 
@@ -297,7 +347,7 @@ namespace piper {
             ModelTableCombo* m_modelBodydim;
 			ModelTable* m_modelBodysectiondim;
 
-
+			PersoSourceTargetTable* m_sourcetarget;
 
 
             // current body dim
@@ -330,3 +380,4 @@ namespace piper {
 
 Q_DECLARE_METATYPE(piper::AnsurPersonalizing::ModelTable*)
 Q_DECLARE_METATYPE(piper::AnsurPersonalizing::ModelTableCombo*)
+Q_DECLARE_METATYPE(piper::AnsurPersonalizing::PersoSourceTargetTable*)

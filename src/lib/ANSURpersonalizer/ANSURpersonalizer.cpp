@@ -81,8 +81,8 @@ void ANSURpersonalizer::computeControlPoints(std::string const& sectionname) {
 	m_ansursection[sectionname].defineControlPoints(m_hbm);
 }
 
-std::vector<std::string> ANSURpersonalizer::getListANSURSection() const {
-    std::vector<std::string> listANSURsections;
+std::vector<std::string const> ANSURpersonalizer::getListANSURSection() const {
+    std::vector<std::string const> listANSURsections;
     for (auto const& cur : m_ansursection)
         listANSURsections.push_back(cur.first);
     return listANSURsections;
@@ -106,7 +106,7 @@ std::vector<hbm::Coord> const& ANSURpersonalizer::getBodySectioncontrolpoints(st
 void ANSURpersonalizer::computeDimensions() {
 
 	for (auto const& cur : m_ansurdimension) {
-		std::vector<std::string>const & list = cur.second.getSectionNames();
+		std::vector<std::string const>const & list = cur.second.getSectionNames();
 		// check if sections are defined
 		for (auto const& section : list) {
 			if (m_ansursection.find(section) != m_ansursection.end()) {
@@ -183,7 +183,7 @@ bool ANSURpersonalizer::renameBodysection(std::string const& oldname, std::strin
 		m_ansursection[newname].setName(newname);
 		m_ansursection.erase(oldname);
 		for (auto & cur : m_ansurdimension) {
-			std::vector<std::string>& cursections = cur.second.getSectionNames();
+			std::vector<std::string const>& cursections = cur.second.getSectionNames();
 			std::vector<std::string>::iterator it;
 			it = std::find(cursections.begin(), cursections.end(), oldname);
 			if (it != cursections.end()) {
@@ -202,5 +202,22 @@ bool ANSURpersonalizer::addNewBodySection(std::string const& name) {
 	}
 	else return false;
 }
+
+std::vector<std::string const> const& ANSURpersonalizer::getAssociatedBodySection(std::string const& bodydim) const {
+	if (m_ansurdimension.find(bodydim) != m_ansurdimension.end())
+		return m_ansurdimension.at(bodydim).getSectionNames();
+	else {
+		std::vector<std::string const> empty;
+		return empty;
+	}
+}
+
+double ANSURpersonalizer::getBodySectionValue(std::string const& sectionname, ANSUR_Dimension_Type type) const {
+	if (m_ansursection.find(sectionname) != m_ansursection.end())
+		return m_ansursection.at(sectionname).getValue(type);
+	else return 0;
+}
+
+
 
 

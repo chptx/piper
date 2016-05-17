@@ -222,7 +222,8 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
         qmlRegisterType<piper::AnsurPersonalizing::AnsurPersonalizing>("piper.AnsurPersonalizing", 1, 0, "AnsurPersonalizing");
         qRegisterMetaType<piper::AnsurPersonalizing::ModelTable*>("ModelTable*");
-        qRegisterMetaType<piper::AnsurPersonalizing::ModelTableCombo*>("ModelTableCombo*");
+		qRegisterMetaType<piper::AnsurPersonalizing::ModelTableCombo*>("ModelTableCombo*");
+		qRegisterMetaType<piper::AnsurPersonalizing::ModelTableCombo*>("PersoSourceTargetTable*");
 		qmlRegisterType<piper::AnsurPersonalizing::ListModel>("piper.ListModel", 1, 0, "ListModel");
 
 		qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");

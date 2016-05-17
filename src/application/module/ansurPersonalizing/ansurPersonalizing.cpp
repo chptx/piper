@@ -98,32 +98,6 @@ namespace piper {
 			sectionframe->SetTotalLength(v);
 		}
 
-		//void AnsurDisplay::createActorsEnvEntitybasedContextHBM() {
-		//	pInfo() << START << QStringLiteral("VTK Entity based HBM display...");
-
-
-		//	// Get the fem model and intilize the VTK Unstructured grid
-		//	HumanBodyModel* m_hbm = &Context::instance().project().model();
-
-		//	FEModel& fem = m_hbm->fem();
-		//	fem.updateVTKRepresentation();
-		//	FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
-		//	vtkUnstructuredEntityMesh->setMeshAsEnvEntities(m_hbm->metadata().entities(), fem, true);
-		//	auto map = vtkUnstructuredEntityMesh->getVTKEnvEntityMesh();
-		//	// for each entity, create its actor
-		//	for (auto it = map->begin(); it != map->end(); it++) {
-		//		AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES);
-		//		//if (anatomydb::getReferenceName(it->first) == "Skin")
-		//		if (it->first.substr(0,4) == "Skin")
-		//			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.2);
-		//		else
-		//			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
-
-		//	}
-		//	pInfo() << DONE;
-		//}
-
-
 		void AnsurDisplay::addActorToScene(vtkAxesActor *actor, std::string name) {
             if (actors[name]) {
                 rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
@@ -141,7 +115,7 @@ namespace piper {
 			}
 		}
 
-		ModelTable::ModelTable(std::vector<std::string>& listnames, QObject *parent) : QAbstractListModel(parent) {
+		ModelTable::ModelTable(std::vector<std::string const>& listnames, QObject *parent) : QAbstractListModel(parent) {
 			construct(listnames);
 		}
 
@@ -176,7 +150,7 @@ namespace piper {
 			return true;
 		}
 
-		void ModelTable::construct(const std::vector<std::string>& listnames) {
+		void ModelTable::construct(const std::vector<std::string const>& listnames) {
 			items.clear();
 			this->beginResetModel();
 			for (auto it = listnames.begin(); it != listnames.end(); ++it)
@@ -202,7 +176,6 @@ namespace piper {
             : m_name(name)
             , m_type(QString::fromStdString(DimensionType_str[(unsigned int)type]))
         {}
-
         
         int ModelTableCombo::columnCount(const QModelIndex &parent) const {
             Q_UNUSED(parent);
@@ -274,6 +247,83 @@ namespace piper {
 			else return 0;
 		}
 
+		ModelPersoSourceTargetItem::ModelPersoSourceTargetItem(std::string const& dimName, ANSUR_Dimension_Type const& dimType, std::string const& sectionName, double value)
+			: m_nameDimension(QString::fromStdString(dimName))
+			, m_typeDimension(QString::fromStdString(DimensionType_str[(unsigned int)dimType]))
+			, m_nameSection(QString::fromStdString(sectionName))
+			, m_valueSource(value)
+		{}
+
+		int PersoSourceTargetTable::columnCount(const QModelIndex &parent) const {
+			Q_UNUSED(parent);
+			return noOfColumns;
+		}
+
+		int PersoSourceTargetTable::rowCount(const QModelIndex &parent) const {
+			Q_UNUSED(parent);
+			return items.count();
+		}
+
+		QVariant PersoSourceTargetTable::data(const QModelIndex &index, int role) const {
+			switch (role) {
+			case NameDimRole: return items[index.row()]->m_nameDimension;
+			case TypeDimRole: return items[index.row()]->m_typeDimension;
+			case NameSectionRole: return items[index.row()]->m_nameSection;
+			case ValueRole: return items[index.row()]->m_valueSource;
+			}
+		}
+
+		QHash<int, QByteArray> PersoSourceTargetTable::roleNames() const {
+			QHash<int, QByteArray> roles;
+			roles[NameDimRole] = "NameDimRole";
+			roles[TypeDimRole] = "TypeDimRole";
+			roles[NameSectionRole] = "NameSectionRole";
+			roles[ValueRole] = "ValueRole";
+			return roles;
+		}
+
+		bool PersoSourceTargetTable::setData(const QModelIndex &index, const QVariant &value, int role) {
+			switch (role) {
+			case NameDimRole: items[index.row()]->m_nameDimension = value.toString(); break;
+			case TypeDimRole: items[index.row()]->m_typeDimension = value.toString(); break;
+			case NameSectionRole: items[index.row()]->m_nameSection = value.toString(); break;
+			case ValueRole: items[index.row()]->m_valueSource = value.toDouble(); break;
+			}
+			emit dataChanged(index, index);
+			return true;
+		}
+
+		void PersoSourceTargetTable::construct(ANSURpersonalizer const& personalizer) {
+			items.clear();
+			this->beginResetModel();
+			std::vector<std::pair<std::string, ANSUR_Dimension_Type>> vbodydim = personalizer.getListANSURdimension();
+			for (auto const& dim : vbodydim) {
+				std::vector<std::string const> const& listbodysection = personalizer.getAssociatedBodySection(dim.first);
+				for (auto const& section : listbodysection) {
+					double value = personalizer.getBodySectionValue(section, dim.second);
+					value = round(value * 100) / 100;
+					ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, section, value);
+					items.append(tmp);
+				}
+			}
+			this->endResetModel();
+		}
+
+		Qt::ItemFlags PersoSourceTargetTable::flags(const QModelIndex &index) const {
+			Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+			if (index.column() > 0)
+				flags |= Qt::ItemIsEditable;
+			return flags;
+		}
+
+		void PersoSourceTargetTable::clear() {
+			items.clear();
+			this->beginResetModel();
+			this->endResetModel();
+		}
+
+
+
 		AnsurPersonalizing::AnsurPersonalizing()
 			: display("ansurDisplay")
 			, myANSURpersonalizer(Context::instance().project().model())
@@ -286,6 +336,7 @@ namespace piper {
             , m_lislandmarkdist(new ModelTable())
 			, m_modelBodydim(new ModelTableCombo())
 			, m_modelBodysectiondim(new ModelTable())
+			, m_sourcetarget(new PersoSourceTargetTable())
             , m_setcurrent(false)
 			, m_currentBodysection("")
 			, m_currentBodydim("")
@@ -408,7 +459,7 @@ namespace piper {
 
 		void AnsurPersonalizing::initpersonalizer() {
 			m_modelBodysection->clear();
-			std::vector<std::string> listing = myANSURpersonalizer.getListANSURSection();
+			std::vector<std::string const> listing = myANSURpersonalizer.getListANSURSection();
 			m_modelBodysection->construct(listing);
 			myANSURpersonalizer.computeBodySection();
 			myANSURpersonalizer.computeControlPoints();
@@ -420,11 +471,8 @@ namespace piper {
 
 		void AnsurPersonalizing::updateModelBodysection() {
 			m_modelBodysection->clear();
-			std::vector<std::string> listing = myANSURpersonalizer.getListANSURSection();
-			//std::cout << "updating body section model : " << listing.size() << std::endl;
-			m_modelBodysection->construct(listing);
+			m_modelBodysection->construct(myANSURpersonalizer.getListANSURSection());
 			emit this->modelBodysectionChanged();
-			//updateListBodysection();
 		}
 
 		void AnsurPersonalizing::updateModelBodydim() {
@@ -444,7 +492,7 @@ namespace piper {
 			m_listBodysection->clear();
 			std::vector<std::string> vlist;
 			vlist.push_back("Add");
-			std::vector<std::string > vbodysection = myANSURpersonalizer.getListANSURSection();
+			std::vector<std::string const> vbodysection = myANSURpersonalizer.getListANSURSection();
 			vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
 			m_listBodysection->init(vlist);
 			//std::cout << "updating body section list : " << vbodysection.size() << std::endl;
@@ -457,7 +505,7 @@ namespace piper {
 			deleteModuleActors();
 			//display.refresh();
 			// display of VTK to generate contour of intersections
-			std::vector<std::string> listBodysections = myANSURpersonalizer.getListANSURSection();
+			std::vector<std::string const> listBodysections = myANSURpersonalizer.getListANSURSection();
 			//std::cout << "i am updating display body section for : " << listBodysections.size() << std::endl;
 			if (listBodysections.size() > 0) {
 				for (auto const& cur : listBodysections) {
@@ -506,7 +554,7 @@ namespace piper {
 				for (auto const& cur : points)
 					Draw_point(display.getRender(), cur[0], cur[1], cur[2], 5);
 				// display prox/Dist landmarks
-                std::vector<std::string> proxL, distL;
+                std::vector<std::string const> proxL, distL;
 				proxL = current.getProxLandmarks();
 				distL = current.getDistLandmarks();
 				if (proxL.size() > 0) {
@@ -527,7 +575,7 @@ namespace piper {
 			updateBodysectionDisplay();
 			// get list of associated bodysections
 			if (m_currentBodydim.size()>0) {
-				std::vector<std::string> const& listbodysections = myANSURpersonalizer.getBodyDimension(m_currentBodydim).getSectionNames();
+				std::vector<std::string const> const& listbodysections = myANSURpersonalizer.getBodyDimension(m_currentBodydim).getSectionNames();
 				for (auto const& cur : listbodysections) {
 					for (auto const& cursection : moduleActors[cur])
 						display.SetObjectColor(cur + cursection, 1, 0, 0);
@@ -545,7 +593,7 @@ namespace piper {
 		}
 
         void AnsurPersonalizing::updateProxLandmarks(QString const& name) {
-            std::vector<std::string> land = myANSURpersonalizer.getBodySection(m_currentBodysection).getProxLandmarks();
+            std::vector<std::string const> land = myANSURpersonalizer.getBodySection(m_currentBodysection).getProxLandmarks();
             std::vector<std::string>::const_iterator it = land.begin();
             it = find(land.begin(), land.end(), name.toStdString());
             if (it != land.end()) {
@@ -555,7 +603,7 @@ namespace piper {
         }
 
         void AnsurPersonalizing::updateDistLandmarks(QString const& name) {
-            std::vector<std::string> land = myANSURpersonalizer.getBodySection(m_currentBodysection).getDistLandmarks();
+            std::vector<std::string const> land = myANSURpersonalizer.getBodySection(m_currentBodysection).getDistLandmarks();
             std::vector<std::string>::const_iterator it = land.begin();
             it = find(land.begin(), land.end(), name.toStdString());
             if (it != land.end()) {
@@ -581,7 +629,7 @@ namespace piper {
 			try {
 				myANSURpersonalizer.readANSUR_section(filename);
 
-				std::vector<std::string> listing = myANSURpersonalizer.getListANSURSection();
+				std::vector<std::string const> listing = myANSURpersonalizer.getListANSURSection();
 
 				std::string msg;
 				msg = listing[0];
@@ -612,14 +660,14 @@ namespace piper {
 			return m_modelBodysection;
 		}
 
-        ModelTable* AnsurPersonalizing::lislandmarkprox()  {
+        ModelTable* AnsurPersonalizing::lislandmarkprox() const {
             m_lislandmarkprox->clear();
 			if (m_currentBodysection.size() > 0)
 				m_lislandmarkprox->construct(myANSURpersonalizer.getBodySection(m_currentBodysection).getProxLandmarks());
             return m_lislandmarkprox;
         }
 
-        ModelTable* AnsurPersonalizing::lislandmarkdist()  {
+        ModelTable* AnsurPersonalizing::lislandmarkdist() const {
             m_lislandmarkdist->clear();
 			if (m_currentBodysection.size() > 0)
 				m_lislandmarkdist->construct(myANSURpersonalizer.getBodySection(m_currentBodysection).getDistLandmarks());
@@ -924,6 +972,15 @@ namespace piper {
 		}
 
 
+		PersoSourceTargetTable* AnsurPersonalizing::persoSourceTarget() {
+			return m_sourcetarget;
+		}
+
+		void AnsurPersonalizing::initPersoSourceTarget() {
+			m_sourcetarget->clear();
+			m_sourcetarget->construct(myANSURpersonalizer);
+			emit this->persoSourceTargetChanged();
+		}
 
     }
 

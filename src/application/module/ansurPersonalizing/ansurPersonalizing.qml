@@ -17,7 +17,16 @@ import "qrc:///qml"
 
 Item {
 
-
+    PersoSourceTargetDialog {
+        id: persoSourceTargetDialog
+        //modality: Qt.WindowModal
+        //onRejected: myRect.enabled = false
+        tablemodel: myAnsurPersonalizing.persoSourceTarget
+//        Connections {
+//            target: myAnsurPersonalizing
+//            onPersoSourceTargetChanged: tablemodel = myAnsurPersonalizing.persoSourceTarget
+//        }
+    }
 
     function updateStepButton( curstepvalue) {
         var minstep=0;
@@ -684,6 +693,18 @@ Item {
                                 }
                             }
                         }
+                        Button {
+                            id: sourcebodydimButton
+                            Layout.fillWidth : true
+                            Layout.fillHeight : true
+                            Layout.minimumWidth: step1Rect.Layout.minimumWidth
+                            Layout.minimumHeight: 10
+                            Layout.preferredHeight: 20
+                            Layout.maximumHeight: 25
+                            action: showtablesourcetargetDim
+                            style: buttonStyle
+
+                        }
 
                     }
 
@@ -796,13 +817,24 @@ Item {
     Action {
         id: renameBodysectionAction
         text: qsTr("Rename")
-        onTriggered: renameDialog.open()
+        onTriggered: {
+            myRest.enabled = true
+            renameDialog.open()
+        }
     }
     Action {
         id: newDim
         text: qsTr("Add New Dimension")
         //        onTriggered:
         //            openBodysectionDialog.open()
+    }
+    Action {
+        id: showtablesourcetargetDim
+        text: qsTr("Dimension value on current HBM")
+        onTriggered: {
+            myAnsurPersonalizing.initPersoSourceTarget()
+            persoSourceTargetDialog.open()
+        }
     }
     FileDialog {
         id: openBodySectionDialog
