@@ -1008,8 +1008,9 @@ namespace piper {
         void ContourDeformation::DisplaySkeleton()
         {
             pskeleton = new VtkSkeleton(renderer);
-           // VtkSkeleton skeleton(renderer);
+            VtkSkeleton skeleton(renderer);
             pskeleton->ComputeSkeleton();
+           // GebodVtkContourVisualization();
 
         }
 
@@ -1019,6 +1020,69 @@ namespace piper {
             //TODO Hide of skeleton
            // pskeleton->RemoveSkeletonActors();
            // delete pskeleton;
+
+        }
+
+
+//Function for creating contours on teh Model based on Gebod
+        void ContourDeformation::GebodVtkContourVisualization()
+        {
+
+            //Get the Model Actor
+            //actors = display.GetSceneActors();
+            vtkPolyData *inputPolyData = (vtkPolyData*)(actors["full_model"]->GetMapper()->GetInput());
+            // Create a plane to cut
+            vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
+            plane->SetOrigin(inputPolyData->GetCenter());
+            plane->SetNormal(1,1,1);
+
+            //Get Data Bounds Here
+            double minBound[3];
+            minBound[0] = inputPolyData->GetBounds()[0];
+            minBound[1] = inputPolyData->GetBounds()[2];
+            minBound[2] = inputPolyData->GetBounds()[4];
+
+            double maxBound[3];
+            maxBound[0] = inputPolyData->GetBounds()[1];
+            maxBound[1] = inputPolyData->GetBounds()[3];
+            maxBound[2] = inputPolyData->GetBounds()[5];
+
+            double center[3];
+            center[0] = inputPolyData->GetCenter()[0];
+            center[1] = inputPolyData->GetCenter()[1];
+            center[2] = inputPolyData->GetCenter()[2];
+
+            double distanceMin = sqrt(vtkMath::Distance2BetweenPoints(minBound, center));
+            double distanceMax = sqrt(vtkMath::Distance2BetweenPoints(maxBound, center));
+
+
+            // Create cutter
+            vtkSmartPointer<vtkCutter> cutter = vtkSmartPointer<vtkCutter>::New();
+
+            //Set cutting function- Here a plane
+            cutter->SetCutFunction(plane);
+
+            //Set Cutter Input data
+            cutter->SetInputData(inputPolyData);
+
+            //Set Cutter bounds
+            cutter->GenerateValues(20, -distanceMin, distanceMax);
+
+            //Set cutter mapper
+            vtkSmartPointer<vtkPolyDataMapper> cutterMapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+
+            //Get the data from cutter into the mapper
+            cutterMapper->SetInputConnection( cutter->GetOutputPort());
+            cutterMapper->ScalarVisibilityOff();
+
+            // Create plane actor
+            vtkSmartPointer<vtkActor> planeActor = vtkSmartPointer<vtkActor>::New();
+            planeActor->GetProperty()->SetColor(1.0,1,0);
+            planeActor->GetProperty()->SetLineWidth(4);
+            planeActor->SetMapper(cutterMapper);
+
+            // Add the actor to the renderer
+            renderer->AddActor(planeActor); 
 
         }
 

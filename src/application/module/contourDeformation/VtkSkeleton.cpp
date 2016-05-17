@@ -146,6 +146,26 @@ namespace piper {
 
     }
 
+    void VtkSkeleton::AddEndPointSphere(double* p)
+    {
+        vtkSmartPointer<vtkSphereSource> sphereSource =
+            vtkSmartPointer<vtkSphereSource>::New();
+
+        sphereSource->SetCenter(p);
+        sphereSource->SetRadius(3.0);
+
+        //Create a mapper and actor
+        vtkSmartPointer<vtkPolyDataMapper> mapper =
+            vtkSmartPointer<vtkPolyDataMapper>::New();
+
+        vtkSmartPointer<vtkActor> actor =
+            vtkSmartPointer<vtkActor>::New();
+
+        mapper->SetInputConnection(sphereSource->GetOutputPort());
+        actor->SetMapper(mapper);
+        skeleton_renderer->AddActor(actor);
+    }
+
     void VtkSkeleton::AddLinearSkeletonElement(double* p0,double* p1)
     {
         vtkSmartPointer<vtkLineSource> lineSource = 
@@ -154,7 +174,6 @@ namespace piper {
         lineSource->SetPoint1(p0);
         lineSource->SetPoint2(p1);
         lineSource->Update();
-
 
         vtkSmartPointer<vtkPolyDataMapper> mapper = 
             vtkSmartPointer<vtkPolyDataMapper>::New();
@@ -327,7 +346,8 @@ namespace piper {
                     distal[2] = iter->getCoordZ();
 
 				}
-
+                AddEndPointSphere(proximal);
+                AddEndPointSphere(distal);
                 AddLinearSkeletonElement(proximal,distal);
 
 				local.pop();
