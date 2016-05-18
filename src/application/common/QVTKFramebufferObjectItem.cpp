@@ -18,6 +18,7 @@
 
 #include "common/logging.h"
 #include "common/message.h"
+#include "common/VtkMouseInteract.h"
 
 #include <vtkDataObject.h>
 #include <vtkSelection.h>
@@ -309,6 +310,16 @@ void QVTKFrameBufferObjectItem::mouseReleaseEvent(QMouseEvent * event)
     m_win->GetInteractor()->SetSize(this->width(), this->height());
     QMouseEvent nativeEvent = openGLToNative(*event);
     m_irenAdapter->ProcessEvent(&nativeEvent, this->m_win->GetInteractor());
+}
+
+void QVTKFrameBufferObjectItem::mouseDoubleClickEvent(QMouseEvent * event)
+{
+    // try to convert the interactor style to the default PIPER mouse interactor
+    piper::vtkMousePickStylePIPER *style = piper::vtkMousePickStylePIPER::SafeDownCast(this->m_win->GetInteractor()->GetInteractorStyle());
+    // in case of success, notify the interactor that the following event is a double click. in case of other interactor...well, its up to the author of that interactor
+    if (style != NULL)
+        style->SetIsDoubleClick();
+    m_irenAdapter->ProcessEvent(event, this->m_win->GetInteractor());
 }
 
 void QVTKFrameBufferObjectItem::wheelEvent(QWheelEvent *event)

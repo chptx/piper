@@ -79,6 +79,14 @@ namespace piper {
 		virtual void OnMiddleButtonUp();
         virtual void OnMouseWheelForward();
         virtual void OnMouseWheelBackward();
+
+        /// <summary>
+        /// Notifies the interactor that the next event shall be processed as a double click. Needs to be called before invoking the actual event
+        /// - a neccessary "hack" as the vtk apparently does not have a built in support for recognizing double clicks (and implementing it correctly,
+        /// i.e. with respecting operation system settings of what should be considered double click etc. is too complicated).
+        /// The double click flag will automatically be reset after processing the next event.
+        /// </summary>
+        void SetIsDoubleClick();
         
         /// <summary>
         /// Sets the parent VtkDisplay.
@@ -111,12 +119,6 @@ namespace piper {
 	private:
         
         /// <summary>
-        /// Updates the NumberOfClicks variable based on whether user clicked once or twice and updates the previousPosititon (of mouse click during previous event).
-        /// Should be called before handling any mouse events.
-        /// </summary>
-        void preprocessMouseClick();
-        
-        /// <summary>
         /// Performs the action bound to the button with the specified name.
         /// </summary>
         /// <param name="buttonName">Name of the button - "LMB" for left mouse button, "RMB" for right, "MMB" for middle.</param>
@@ -140,9 +142,7 @@ namespace piper {
 
 		std::map<std::string, std::string> actionBinding; // a map that binds mouse/keyboard buttons to actions
 
-		unsigned int NumberOfClicks = 0;
-		int PreviousPosition[2];
-		int ResetPixelDistance = 0;
+        bool doubleClick = false;
 
 		std::vector<vtkSmartPointer<vtkCellPicker>> selectedElements;
 		std::vector<vtkSmartPointer<vtkActor>> selectedPoints;

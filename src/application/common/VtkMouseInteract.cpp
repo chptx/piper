@@ -68,26 +68,9 @@ namespace piper {
     }
 
 
-    void vtkMousePickStylePIPER::preprocessMouseClick()
+    void vtkMousePickStylePIPER::SetIsDoubleClick()
     {
-        this->NumberOfClicks++;
-        int pickPosition[2];
-        this->GetInteractor()->GetEventPosition(pickPosition);
-
-        int xdist = pickPosition[0] - this->PreviousPosition[0];
-        int ydist = pickPosition[1] - this->PreviousPosition[1];
-
-        this->PreviousPosition[0] = pickPosition[0];
-        this->PreviousPosition[1] = pickPosition[1];
-
-        int moveDistance = (int)sqrt((double)(xdist*xdist + ydist*ydist));
-
-        // Reset numClicks - If mouse moved further than resetPixelDistance
-        if (moveDistance > this->ResetPixelDistance)
-        {
-            this->NumberOfClicks = 1;
-        }
-
+        doubleClick = true;
     }
 
 	/// <summary>
@@ -98,12 +81,8 @@ namespace piper {
 	/// the action for button up (release) will be called.</param>
     void vtkMousePickStylePIPER::performBoundAction(std::string buttonName, bool buttonDown)
 	{
-        if (buttonDown && buttonName != "MW") // preprocess mouse click only on pressing the button, not on releasing and not on mouse wheel
-        {
-            preprocessMouseClick();
-            if (NumberOfClicks == 2) // if it is a doubleclick, append D -> different actions can be mapped to LMBD then to LMB etc.
-                buttonName.append("D");
-        }
+        if (doubleClick) // if it is a doubleclick, append D -> different actions can be mapped to LMBD then to LMB etc.
+            buttonName.append("D");
 
 		if (actionBinding[buttonName] == "rotate")
 		{
@@ -126,9 +105,8 @@ namespace piper {
             else ZoomIn();
         }
 
-        // if this was a double click, reset the click counter
-        if (NumberOfClicks == 2)
-            NumberOfClicks = 0;
+        // reset doubleClick
+        doubleClick = false;
 	}
 
 	/// <summary>
