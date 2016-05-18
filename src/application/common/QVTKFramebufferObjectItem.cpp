@@ -138,6 +138,7 @@ void vtkInternalOpenGLRenderWindow::InternalRender()
     if (!scenePickerUpToDate)
     {
         std::cout << "render pass begin" << std::endl;
+        scenePicker->ClearBuffers();
         pickerRenderPass = true;
         scenePicker->SetArea(0, 0, this->GetSize()[0], this->GetSize()[1]);
         scenePicker->CaptureBuffers();
@@ -298,7 +299,6 @@ void QVTKFrameBufferObjectItem::mouseMoveEvent(QMouseEvent * event)
 
 void QVTKFrameBufferObjectItem::mousePressEvent(QMouseEvent * event)
 {
-    m_win->scenePickerUpToDate = true; // disable update of scene picker during camera motion
     m_win->GetInteractor()->SetSize(this->width(), this->height());
     QMouseEvent nativeEvent = openGLToNative(*event);
     m_irenAdapter->ProcessEvent(&nativeEvent, this->m_win->GetInteractor());
@@ -306,7 +306,6 @@ void QVTKFrameBufferObjectItem::mousePressEvent(QMouseEvent * event)
 
 void QVTKFrameBufferObjectItem::mouseReleaseEvent(QMouseEvent * event)
 {
-    m_win->scenePickerUpToDate = false; // enable update of scene picker after camera motion finished
     m_win->GetInteractor()->SetSize(this->width(), this->height());
     QMouseEvent nativeEvent = openGLToNative(*event);
     m_irenAdapter->ProcessEvent(&nativeEvent, this->m_win->GetInteractor());

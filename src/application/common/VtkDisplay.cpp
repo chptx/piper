@@ -179,6 +179,11 @@ namespace piper {
         rw->GetRenderers()->GetFirstRenderer()->RemoveAllViewProps();
     }
 
+    void VtkDisplay::SetIsCameraInMotion(bool isInMotion)
+    {
+        rw->scenePickerUpToDate = isInMotion;// fake-mark the scene picker as up to date in order to block updating it
+    }
+
 	/// <summary>
 	/// Sets what type of data should be visualized.
 	/// </summary>
@@ -364,6 +369,8 @@ namespace piper {
         {
             // find the actor to which the cell belongs and turn on coloring by selection for it
             vtkSmartPointer<vtkActor> pickedActor = vtkActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
+            vtkPointSet *data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput());
+            auto sel_primitives = st->ObtainSelectionArrayCells(data, false);
             for (auto it = actors.begin(); it != actors.end(); it++)
             {
                 if (it->second == pickedActor)
@@ -372,9 +379,7 @@ namespace piper {
                     break;
                 }
             }
-
-            vtkPointSet *data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput());
-            st->ObtainSelectionArrayCells(data, false)->SetValue(pickedCellID, IS_PRIMITIVE_SELECTED); // do not reset the selection, just mark that one cell
+            sel_primitives->SetValue(pickedCellID, IS_PRIMITIVE_SELECTED); // do not reset the selection, just mark that one cell
         }
         rw->Render();
     }
@@ -537,7 +542,7 @@ namespace piper {
 		for (auto it = map->begin(); it != map->end(); it++)
 		{
 			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES);
-			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
+			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 1);
 		}
 
 #ifdef AREA_PICKING

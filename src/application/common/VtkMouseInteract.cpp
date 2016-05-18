@@ -163,37 +163,43 @@ namespace piper {
 	}
 
 	void vtkMousePickStylePIPER::InitPanning()
-	{
+    {
+        this->parent->SetIsCameraInMotion(true);
 		// panning is bound to the middle mouse button down in the parent class - call it
 		vtkInteractorStyleTrackballCamera::OnMiddleButtonDown();
 	}
 
 	void vtkMousePickStylePIPER::EndPanning()
-	{
+    {
+        this->parent->SetIsCameraInMotion(false);
 		// panning is bound to the middle mouse button down in the parent class - call it
 		vtkInteractorStyleTrackballCamera::OnMiddleButtonUp();
 	}
 
 	void vtkMousePickStylePIPER::InitRotation()
 	{
+        this->parent->SetIsCameraInMotion(true);
 		// rotation is bound to the left mouse button down in the parent class - call it
 		vtkInteractorStyleTrackballCamera::OnLeftButtonDown();
 	}
 
 	void vtkMousePickStylePIPER::EndRotation()
-	{
+    {
+        this->parent->SetIsCameraInMotion(false);
 		// rotation is bound to the left mouse button up in the parent class - call it
-		vtkInteractorStyleTrackballCamera::OnLeftButtonUp();
+        vtkInteractorStyleTrackballCamera::OnLeftButtonUp(); 
 	}
 
     void vtkMousePickStylePIPER::ZoomIn()
     {
+        this->parent->SetIsCameraInMotion(false);
         // zooming is bound to the wheel of the mouse in the parent class - call it
         vtkInteractorStyleTrackballCamera::OnMouseWheelForward();
     }
 
     void vtkMousePickStylePIPER::ZoomOut()
     {
+        this->parent->SetIsCameraInMotion(false);
         // zooming is bound to the wheel of the mouse in the parent class - call it
         vtkInteractorStyleTrackballCamera::OnMouseWheelBackward();
     }

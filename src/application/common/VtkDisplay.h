@@ -194,6 +194,16 @@ namespace piper {
 		void HighlightSelectedPoints(std::string name, double radius = 0.5);
 	
         void RemoveAllActors();
+        
+        /// <summary>
+        /// Sets a flag
+        /// </summary>
+        /// <param name="isInMotion">Flag describing whether the camera is currently being moved.
+        /// Should be set at the beggining of any camera moving events to enhance performance, otherwise some irrelevant 
+        /// calls (updating of selection data structures) might be called during the camera motion, 
+        /// where it would make sense to call them only after the camera is standing still.
+        /// Should be set to false after any camera update to notify the display that the motion has ended and it is needed to update the aforementioned structures.</param>
+        void SetIsCameraInMotion(bool isInMotion);
 
 
 		/// <summary>
