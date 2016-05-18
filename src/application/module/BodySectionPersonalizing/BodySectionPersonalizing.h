@@ -5,7 +5,7 @@
 
 #include "hbm/HumanBodyModel.h"
 #include "BodySectionPersonalizer/BodySectionPersonalizer.h"
-#include "module/vtkDisplay/VtkDisplay.h"
+#include "common/VtkDisplay.h"
 
 #include <vtkAxesActor.h>
 
