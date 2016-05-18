@@ -447,22 +447,19 @@ namespace piper {
 			listbones.insert(listbones.end(), list.begin(), list.end());
 			m_hbmframeentities->init(listbones);
 			//
-			// init diplay
-			initDisplay();
-			//
             initpersonalizer();
         }
 
 		void BodySectionPersonalizing::initpersonalizer() {
 			m_modelBodysection->clear();
 			std::vector<std::string const> listing = myBodySectionpersonalizer.getListBodySection();
-			m_modelBodysection->construct(listing);
-			myBodySectionpersonalizer.computeBodySection();
-			myBodySectionpersonalizer.computeControlPoints();
-			emit this->modelBodysectionChanged();
-			m_modelBodydim->clear();
-			m_modelBodydim->construct(myBodySectionpersonalizer.getListBodySectionDimension());
-			emit this->modelBodydimChanged();
+            m_modelBodysection->construct(listing);
+            myBodySectionpersonalizer.computeBodySection();
+            myBodySectionpersonalizer.computeControlPoints();
+            emit this->modelBodysectionChanged();
+            m_modelBodydim->clear();
+            m_modelBodydim->construct(myBodySectionpersonalizer.getListBodySectionDimension());
+            emit this->modelBodydimChanged();
 		}
 
 		void BodySectionPersonalizing::updateModelBodysection() {
@@ -475,13 +472,6 @@ namespace piper {
 			m_modelBodydim->clear();
 			m_modelBodydim->construct(myBodySectionpersonalizer.getListBodySectionDimension());
 			emit this->modelBodydimChanged();
-		}
-
-		void BodySectionPersonalizing::initDisplay() {
-			display.initialize();
-			display.loadContextData();
-			//display.display();
-			display.refresh();
 		}
 
 		void BodySectionPersonalizing::updateListBodysection() {
@@ -651,7 +641,7 @@ namespace piper {
         }
 
 		void BodySectionPersonalizing::importBodySectionfile(std::string const& filename) {
-			init();
+			//init();
             pInfo() << START << "Read Body Section file";
 			try {
 				myBodySectionpersonalizer.readBodySection(filename);

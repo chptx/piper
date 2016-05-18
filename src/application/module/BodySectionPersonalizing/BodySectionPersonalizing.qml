@@ -90,9 +90,10 @@ Item {
                 anchors.fill : parent
                 Component.onCompleted : {
                     myDisplayWindow.frameBuffer = Qt.binding(function(){ return myRenderWindow })
-                    //                    myDisplay.initialize()
-                    //                    myDisplay.loadContextData()
-                    //                    myDisplay.display()
+                    myDisplayWindow.initialize()
+                    myDisplayWindow.loadContextData()
+                    myDisplayWindow.refresh()
+                    myBodySectionPersonalizing.init()
                 }
             }
 

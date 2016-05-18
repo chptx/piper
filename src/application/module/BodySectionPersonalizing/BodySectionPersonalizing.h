@@ -227,6 +227,9 @@ namespace piper {
             BodySectionPersonalizing();
             ~BodySectionPersonalizing();
 
+            Q_INVOKABLE void init();
+
+
 			// get PROPERTY RELATED TO HBM in CONTEXT
 			Q_INVOKABLE QStringList hbmlandmarks() const;
 			Q_INVOKABLE QStringList hbmskinentities() const;
@@ -357,9 +360,7 @@ namespace piper {
             std::string m_currentBodydim;
 
 
-			void init();
 			void initpersonalizer();
-			void initDisplay();		
 			void updateModelBodysection();
 			void updateListBodysection();
 			void updateModelBodydim();
