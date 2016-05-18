@@ -158,7 +158,6 @@ void BodySectionPersonalizer::computeBodySection(std::string const& sectionname)
 	m_bodysection[sectionname].defineBodySection(m_hbm);
     for (auto const& cur : m_bodydimension) {
         if (std::find(cur.second.getSectionNames().begin(), cur.second.getSectionNames().end(), sectionname) != cur.second.getSectionNames().end()) {
-            std::cout << "recompute target contour : " << BodyDimensionType_str[(unsigned int)cur.second.getType()] << std::endl;
             m_bodysectiontarget[sectionname].updateTargetBodySection(m_bodysection[sectionname], cur.second.getType());
         }
     }

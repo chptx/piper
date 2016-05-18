@@ -604,7 +604,11 @@ Item {
                                                     ListElement {  text: "WIDTH" }
                                                     ListElement {  text: "BREADTH"  }
                                                 }
-                                                onCurrentIndexChanged: myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.get(currentRow),  typeCombo.textAt(typeCombo.currentIndex))
+                                                onCurrentIndexChanged: {
+                                                    if (bodydimTableView.currentRow > -1) {
+                                                        myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.get(bodydimTableView.currentRow),  typeCombo.textAt(typeCombo.currentIndex))
+                                                    }
+                                                }
                                             }
                                         }
                                     }

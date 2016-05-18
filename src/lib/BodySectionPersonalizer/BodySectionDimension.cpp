@@ -41,7 +41,14 @@ namespace piper {
 			m_type = BodyDimensionType::CIRC;
 			return;
 		}
-
+		else if (!typeStr.compare("width")){
+			m_type = BodyDimensionType::WIDTH;
+			return;
+		}
+		else if (!typeStr.compare("breadth")){
+			m_type = BodyDimensionType::WIDTH;
+			return;
+		}
 		throw std::runtime_error("Unknown dimensions type");
 	}
 
@@ -610,11 +617,11 @@ namespace piper {
                 break;
             }
             case BodyDimensionType::WIDTH: {
-                m_contourtarget = m_contourtarget.col(0) * scale;
+				m_contourtarget.row(0) = m_contourtarget.row(0).array() * scale;
                 break;
             }
             case BodyDimensionType::BREADTH: {
-                m_contourtarget = m_contourtarget.col(1) * scale;
+				m_contourtarget.row(1) = m_contourtarget.row(1).array()  * scale;
                 break;
             }
             }
