@@ -344,12 +344,12 @@ namespace piper {
 			}
 
 			case BodyDimensionType::WIDTH: {
-				value = m_contour.col(0).maxCoeff() - m_contour.col(0).minCoeff();
+				value = m_contour.row(0).maxCoeff() - m_contour.row(0).minCoeff();
 				break;
 			}
 
 			case BodyDimensionType::BREADTH: {
-				value = m_contour.col(21).maxCoeff() - m_contour.col(1).minCoeff();
+				value = m_contour.row(1).maxCoeff() - m_contour.row(1).minCoeff();
 				break;
 			}
 			}
