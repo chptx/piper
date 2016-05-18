@@ -77,6 +77,8 @@ namespace piper {
 		virtual void OnRightButtonUp();
 		virtual void OnMiddleButtonDown();
 		virtual void OnMiddleButtonUp();
+        virtual void OnMouseWheelForward();
+        virtual void OnMouseWheelBackward();
         
         /// <summary>
         /// Sets the parent VtkDisplay.
@@ -98,6 +100,8 @@ namespace piper {
 		void EndPanning();
 		void InitRotation();
 		void EndRotation();
+        void ZoomIn();
+        void ZoomOut();
 
 		//metaEditor
 		std::vector<vtkSmartPointer<vtkCellPicker>> getSelectedElements();

@@ -15,8 +15,9 @@ namespace piper {
 		// bind actions to the default buttons - TODO - load from a configuration file?
 		actionBinding["RMB"] = "rotate";
 		actionBinding["MMB"] = "pan";
-		actionBinding["LMB"] = "none";
-        actionBinding["LMBD"] = "pick"; // left mouse double click
+		actionBinding["LMB"] = "pick";
+        actionBinding["MW"] = "zoom"; // mouse wheel
+        actionBinding["LMBD"] = "none"; // left mouse double click
         actionBinding["MMBD"] = "none"; // middle mouse double click
         actionBinding["RMBD"] = "none"; // right mouse double click
 	}
@@ -56,6 +57,16 @@ namespace piper {
 		performBoundAction("MMB", false);
 	}
 
+    void vtkMousePickStylePIPER::OnMouseWheelForward()
+    {
+        performBoundAction("MW", false); // buttonUp false == wheel forward
+    }
+
+    void vtkMousePickStylePIPER::OnMouseWheelBackward()
+    {
+        performBoundAction("MW", true);// buttonUp true == wheel backward
+    }
+
 
     void vtkMousePickStylePIPER::preprocessMouseClick()
     {
@@ -87,10 +98,12 @@ namespace piper {
 	/// the action for button up (release) will be called.</param>
     void vtkMousePickStylePIPER::performBoundAction(std::string buttonName, bool buttonDown)
 	{
-        if (buttonDown) // preprocess mouse click only on pressing the button, not on releasing
+        if (buttonDown && buttonName != "MW") // preprocess mouse click only on pressing the button, not on releasing and not on mouse wheel
+        {
             preprocessMouseClick();
-        if (NumberOfClicks == 2) // if it is a doubleclick, append D -> different actions can be mapped to LMBD then to LMB etc.
-            buttonName.append("D"); 
+            if (NumberOfClicks == 2) // if it is a doubleclick, append D -> different actions can be mapped to LMBD then to LMB etc.
+                buttonName.append("D");
+        }
 
 		if (actionBinding[buttonName] == "rotate")
 		{
@@ -107,6 +120,11 @@ namespace piper {
             if (buttonDown) Picking();
 			// else for button up will be useful for picking by rectangle (mouse dragging)
 		}
+        else if (actionBinding[buttonName] == "zoom")
+        {
+            if (buttonDown) ZoomOut();
+            else ZoomIn();
+        }
 
         // if this was a double click, reset the click counter
         if (NumberOfClicks == 2)
@@ -167,6 +185,18 @@ namespace piper {
 		// rotation is bound to the left mouse button up in the parent class - call it
 		vtkInteractorStyleTrackballCamera::OnLeftButtonUp();
 	}
+
+    void vtkMousePickStylePIPER::ZoomIn()
+    {
+        // zooming is bound to the wheel of the mouse in the parent class - call it
+        vtkInteractorStyleTrackballCamera::OnMouseWheelForward();
+    }
+
+    void vtkMousePickStylePIPER::ZoomOut()
+    {
+        // zooming is bound to the wheel of the mouse in the parent class - call it
+        vtkInteractorStyleTrackballCamera::OnMouseWheelBackward();
+    }
 
 	void vtkMousePickStylePIPER::PickEntity()
 	{
