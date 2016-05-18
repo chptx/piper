@@ -781,8 +781,10 @@ namespace piper {
 
 		void BodySectionPersonalizing::setCurrentBodysectiondim(QString const& dimname) {
 			updateCurrentBodydimDisplay();
-			for (auto const& cur : moduleActors[dimname.toStdString()])
-				display.SetObjectColor(dimname.toStdString() + cur, 0, 1, 0);
+            if (dimname.size() > 0) {
+                for (auto const& cur : moduleActors[dimname.toStdString()])
+                    display.SetObjectColor(dimname.toStdString() + cur, 0, 1, 0);
+            }
 		}
 
 		void BodySectionPersonalizing::setOperationSignals(bool model, bool bodysection) {

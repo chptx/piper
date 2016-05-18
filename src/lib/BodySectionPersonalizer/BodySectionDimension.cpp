@@ -56,8 +56,8 @@ namespace piper {
 	{
 		m_name = element->Attribute("name");
 		setType(element->Attribute("type"));
-		if (element->FirstChildElement("section") != nullptr)
-			hbm::parseValueCont(m_sections, element->FirstChildElement("section"));
+		if (element->FirstChildElement("sectionname") != nullptr)
+			hbm::parseValueCont(m_sections, element->FirstChildElement("sectionname"));
 	}
 
 
@@ -80,6 +80,9 @@ namespace piper {
         , m_rotY(0.0)
         , m_rotaxis(0.0)
 		, m_position(0.0)
+		, m_axeWidth(getAxisName("Y"))
+		, m_axeDepth(getAxisName("X"))
+		, m_axisNormal(getAxisName("Z"))
 	{}
 	BodySection::~BodySection() {}
 
@@ -93,6 +96,9 @@ namespace piper {
         , m_rotY(0.0)
         , m_rotaxis(0.0)
 		, m_position(0.0)
+		, m_axeWidth(getAxisName("Y"))
+		, m_axeDepth(getAxisName("X"))
+		, m_axisNormal(getAxisName("Z"))
 	{}
 
 	BodySection::BodySection(tinyxml2::XMLElement* element)
@@ -102,7 +108,10 @@ namespace piper {
         , m_isSectionDefined(false)
         , m_rotY(0.0)
         , m_rotaxis(0.0)
-		, m_position(0.0) {
+		, m_position(0.0)
+		, m_axeWidth(getAxisName("Y"))
+	    , m_axeDepth(getAxisName("X"))
+		, m_axisNormal(getAxisName("Z")) {
 		parseXml(element);
 	}
 
@@ -126,9 +135,9 @@ namespace piper {
 		m_name = element->Attribute("name");
 		if (element->FirstChildElement("frame") != nullptr) {
 			m_nameframe = element->FirstChildElement("frame")->Attribute("name");
-			m_axeWidth = getAxisName(element->FirstChildElement("frame")->FirstChildElement("axeWidth")->Attribute("name"));
-			m_axeDepth = getAxisName(element->FirstChildElement("frame")->FirstChildElement("axeDepth")->Attribute("name"));
-			m_axisNormal = getAxisName(element->FirstChildElement("frame")->FirstChildElement("axisSegment")->Attribute("name"));
+			//m_axeWidth = getAxisName("Y");
+			//m_axeDepth = getAxisName("X");
+			//m_axisNormal = getAxisName("Z");
 		}
 		else
 			m_nameframe = "global";

@@ -48,15 +48,15 @@ Item {
             step1Rect.visible=false
             step2Rect.visible=true
         }
-        // delesctall
-        bodysectionTableView.selection.clear()
-        //        bodysegment1TableView.selection.clear()
-        //        bodysegment2TableView.selection.clear()
-        bodydimTableView.selection.clear()
-        // set current empty name to reinit display
-        //        console.log("reinit display")
+        //reset step0
         myBodySectionPersonalizing.setCurrentBodysection("")
+        bodysectionTableView.selection.clear()
+        bodysectionTableView.currentRow = -1
+        // reset step1
         myBodySectionPersonalizing.setCurrentBodydim("")
+        bodydimTableView.selection.clear()
+        bodydimTableView.currentRow = -1
+        //reset display
         myBodySectionPersonalizing.updateBodysectionDisplay()
     }
 
@@ -195,7 +195,10 @@ Item {
                                         title: "Name"
                                         resizable: false
                                     }
-                                    onCurrentRowChanged: myBodySectionPersonalizing.setCurrentBodysection(model.get(currentRow))
+                                    onCurrentRowChanged: {
+                                        if (currentRow > -1)
+                                            myBodySectionPersonalizing.setCurrentBodysection(model.get(currentRow))
+                                    }
                                     Menu { id: contextMenuBodySection
                                         MenuItem {
                                             action: renameBodysectionAction
@@ -646,7 +649,10 @@ Item {
 //                                            }//MouseArea
 //                                        }//Rectangle
 //                                    }//rowDelegate
-                                    onCurrentRowChanged: myBodySectionPersonalizing.setCurrentBodydim(model.get(currentRow))
+                                    onCurrentRowChanged: {
+                                        if (currentRow > -1)
+                                            myBodySectionPersonalizing.setCurrentBodydim(model.get(currentRow))
+                                    }
                                 }
                             }
                         }
