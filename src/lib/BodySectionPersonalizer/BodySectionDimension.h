@@ -33,7 +33,24 @@ namespace piper {
 	static const std::array<std::string, 4> AxisName_str = { { "X", "Y", "Z" } };
     static const std::array<std::string, 4> BodyDimensionType_str = { { "CIRC", "WIDTH", "BREADTH" } };
 
-	class BodySection;
+    class BodySection;
+    class BODYSECTIONPERSONALIZER_EXPORT BodySectionTarget {
+    public:
+        BodySectionTarget() {};
+        BodySectionTarget(std::string const& name);
+        void setTargetValue(double const& value);
+        void updateTargetBodySection(BodySection const& bodysection, BodyDimensionType const& type);
+        Eigen::Matrix3Xd const getContour() const;
+
+    private:
+        std::string m_nametarget;
+        std::vector<hbm::Coord> m_controlpointstarget;
+        Eigen::Matrix3Xd m_contourtarget;
+        double m_targetvalue;
+
+    };
+
+	
 	class BODYSECTIONPERSONALIZER_EXPORT BodySectionDimension {
 	public:
 
@@ -64,6 +81,8 @@ namespace piper {
 	};
 
 	class BODYSECTIONPERSONALIZER_EXPORT BodySection {
+        friend class BodySectionTarget;
+
 	public:
 		enum class AxisName { X = 0, Y, Z, SIZE }; // SIZE must be the last element
 
@@ -78,6 +97,7 @@ namespace piper {
 		void setName(std::string const& newname);
 
 		std::vector<hbm::Coord> const& getControlPoints() const;
+        Eigen::Matrix3Xd getContourCoord() const;
 
         bool hasControlPointatCenter() const;
         void setControlPointatCenter(bool const& value);
@@ -181,6 +201,11 @@ namespace piper {
 		};
 
 	};
+
+
+
+    typedef std::map<std::string, BodySectionTarget> BodySectionTargetCont;
+
 
 	typedef std::map<std::string, BodySection> BodySectionCont;
 	typedef std::map<std::string, BodySectionDimension> BodySectionDimensionCont;

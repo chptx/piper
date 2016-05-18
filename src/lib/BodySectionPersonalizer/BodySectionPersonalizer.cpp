@@ -5,13 +5,7 @@
 
 
 
-BodySectionTarget::BodySectionTarget(std::string const& name)
-	: m_name(name)
-{}
 
-void BodySectionTarget::setTargetValue(double const& value) {
-	m_targetvalue = value;
-}
 
 BodySectionPersonalizer::BodySectionPersonalizer(hbm::HumanBodyModel& hbmref)
 	: m_hbm(hbmref)
@@ -162,6 +156,13 @@ BodySectionDimension const& BodySectionPersonalizer::getBodyDimension(std::strin
 
 void BodySectionPersonalizer::computeBodySection(std::string const& sectionname) {
 	m_bodysection[sectionname].defineBodySection(m_hbm);
+    for (auto const& cur : m_bodydimension) {
+        if (std::find(cur.second.getSectionNames().begin(), cur.second.getSectionNames().end(), sectionname) != cur.second.getSectionNames().end()) {
+            std::cout << "recompute target contour : " << BodyDimensionType_str[(unsigned int)cur.second.getType()] << std::endl;
+            m_bodysectiontarget[sectionname].updateTargetBodySection(m_bodysection[sectionname], cur.second.getType());
+        }
+    }
+    
 }
 
 void BodySectionPersonalizer::clear() {
@@ -253,12 +254,25 @@ std::vector<std::string> BodySectionPersonalizer::getListTargets() const {
 	return listarget;
 }
 
-void BodySectionPersonalizer::addTarget(hbm::AnthropometricBodySectiontarget const& target) {
-	BodySectionTarget newtarget(target.name());
+void BodySectionPersonalizer::addTarget(std::string const& name, hbm::AnthropometricBodySectiontarget const& target) {
+    BodySectionTarget newtarget(name);
 	newtarget.setTargetValue(target.value());
-	m_bodysectiontarget[target.name()] = newtarget;
+    m_bodysectiontarget[name] = newtarget;
 }
 
+void BodySectionPersonalizer::updateTargets() {
+    for (auto & cur : m_bodydimension) {
+        std::vector<std::string const> const& listsection = cur.second.getSectionNames();
+        for (auto const& cursection : listsection) {
+            if (m_bodysectiontarget.find(cursection) != m_bodysectiontarget.end())
+                m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection[cursection], cur.second.getType());
+        }
+    }
+}
 
+BodySectionTarget const& BodySectionPersonalizer::getBodySectionTarget(std::string const& targetname) const {
+    if (m_bodysectiontarget.find(targetname) != m_bodysectiontarget.end())
+        return m_bodysectiontarget.at(targetname);
+}
 
 

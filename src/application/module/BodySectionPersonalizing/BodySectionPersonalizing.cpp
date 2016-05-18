@@ -450,7 +450,7 @@ namespace piper {
 			// init diplay
 			initDisplay();
 			//
-			initpersonalizer();
+            initpersonalizer();
         }
 
 		void BodySectionPersonalizing::initpersonalizer() {
@@ -496,30 +496,59 @@ namespace piper {
 		}
 
 
-		void BodySectionPersonalizing::updateBodysectionDisplay() {
-			// remove module actor:
-			deleteModuleActors();
-			//display.refresh();
-			// display of VTK to generate contour of intersections
-			std::vector<std::string const> listBodysections = myBodySectionpersonalizer.getListBodySection();
-			//std::cout << "i am updating display body section for : " << listBodysections.size() << std::endl;
-			if (listBodysections.size() > 0) {
-				for (auto const& cur : listBodysections) {
-					std::map<std::string, vtkSmartPointer<vtkCutter>>& cutters = myBodySectionpersonalizer.getBodySection(cur).getBodySectionCutters();
-					for (auto const& cutter : cutters) {
-						display.AddVtkPointSet(cutter.second->GetOutput(), cur + cutter.first);
-						moduleActors[cur].push_back(cutter.first);
-					}
-				}
-			}
-			display.refresh();
-			// update current bodysection display
-			updateCurrentBodysectionDisplay();
-		}
+        void BodySectionPersonalizing::updateBodysectionDisplay() {
+            // remove module actor:
+            deleteModuleActors();
+            //display.refresh();
+            // display of VTK to generate contour of intersections for source contour
+            std::vector<std::string const> listBodysections = myBodySectionpersonalizer.getListBodySection();
+            //std::cout << "i am updating display body section for : " << listBodysections.size() << std::endl;
+            if (listBodysections.size() > 0) {
+                for (auto const& cur : listBodysections) {
+                    std::map<std::string, vtkSmartPointer<vtkCutter>>& cutters = myBodySectionpersonalizer.getBodySection(cur).getBodySectionCutters();
+                    for (auto const& cutter : cutters) {
+                        display.AddVtkPointSet(cutter.second->GetOutput(), cur + cutter.first);
+                        moduleActors[cur].push_back(cutter.first);
+                    }
+                }
+            }
+            // display of targets
+            std::vector<std::string> listtarget = myBodySectionpersonalizer.getListTargets();
+            if (listtarget.size() > 0) {
+                for (auto const& cur : listtarget) {
+                    Eigen::Matrix3Xd const& curcontour = myBodySectionpersonalizer.getBodySectionTarget(cur).getContour();
+                    vtkSmartPointer<vtkPolyData> vtkcontour = vtkSmartPointer<vtkPolyData>::New();
+                    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+                    vtkcontour->Allocate();
+                    vtkcontour->SetPoints(points);
+                    vtkcontour->GetPoints()->SetNumberOfPoints(curcontour.cols());
+                    vtkIdType list[2];
+                    for (size_t n = 0; n < curcontour.cols(); ++n) {
+                        vtkcontour->GetPoints()->SetPoint(n, curcontour.col(n)[0], curcontour.col(n)[1], curcontour.col(n)[2]);
+                    }
+                    // insert elements 1D
+                    for (auto n = 0; n < curcontour.cols()-1; ++n) {
+                        list[0] = n; list[1] = n + 1;
+                        vtkcontour->InsertNextCell(VTK_LINE, 2, list);
+                    }
+                    list[0] = curcontour.cols() - 1; list[1] = 0;
+                    vtkcontour->InsertNextCell(VTK_LINE, 2, list);
 
-		void BodySectionPersonalizing::deleteModuleActors() {
-			for (auto & cur : moduleActors) {
-				for (auto it = cur.second.begin(); it != cur.second.end(); ++it)
+                    display.AddVtkPointSet(vtkcontour, "target_" + cur);
+                    moduleActors["target_" + cur].push_back("target_" + cur);
+                    display.SetObjectColor("target_" + cur, 0, 0, 1);
+                }
+            }
+
+
+            display.refresh();
+            // update current bodysection display
+            updateCurrentBodysectionDisplay();
+        }
+
+        void BodySectionPersonalizing::deleteModuleActors() {
+            for (auto & cur : moduleActors) {
+                for (auto it = cur.second.begin(); it != cur.second.end(); ++it)
 					display.deleteActor(cur.first + *it);
 			}	
 			moduleActors.clear();
@@ -582,7 +611,9 @@ namespace piper {
 
 		void BodySectionPersonalizing::updateCurrentBodysection() {
 			if (!m_setcurrent) {
+                // update source contour and target contour if defined
 				myBodySectionpersonalizer.computeBodySection(m_currentBodysection);
+                // update source control points and target control poinits if defined
 				myBodySectionpersonalizer.computeControlPoints(m_currentBodysection);
 			}
 			updateBodysectionDisplay();
@@ -736,6 +767,15 @@ namespace piper {
 
         void BodySectionPersonalizing::setBodydimType(QString const& dimname, QString const& dimtype) {
             myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).setType(dimtype.toStdString().c_str());
+            // recompute contour (imapct the target mainly)
+            std::vector<std::string const> const& listsection = myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).getSectionNames();
+            for (auto const& cur : listsection) {
+                // update source contour and target contour if defined
+                myBodySectionpersonalizer.computeBodySection(cur);
+                // update source control points and target control poinits if defined
+                myBodySectionpersonalizer.computeControlPoints(cur);
+            }
+            updateBodysectionDisplay();
         }
 
 
@@ -838,12 +878,10 @@ namespace piper {
 
 		}
 
-		QString BodySectionPersonalizing::skinRegion() const  {
-            if (m_currentBodysection.size() > 0) {
-                //return m_listSkinRegion.indexOf(QString::fromStdString(myBodySectionpersonalizer.getBodysection(m_currentBodysection).getSkinRegion()));
-				return QString::fromStdString(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getSkinRegion());
-            }
-			else return "";
+        QString BodySectionPersonalizing::skinRegion() const  {
+            if (m_currentBodysection.size() > 0)
+                return QString::fromStdString(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getSkinRegion());
+            else return "";
         }
 
 		void BodySectionPersonalizing::setSkinRegion(const QString &value) {
@@ -977,7 +1015,8 @@ namespace piper {
 			emit this->persoSourceTargetChanged();
 		}
 
-		void BodySectionPersonalizing::loadTargets() {
+		
+        void BodySectionPersonalizing::loadTargets() {
 			std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
 			std::set<std::string> listbodydim, listtarget;
 			for (auto const& cur : listdim)
@@ -989,14 +1028,15 @@ namespace piper {
 					std::vector<std::string const> const& listsection = myBodySectionpersonalizer.getAssociatedBodySection(bodysectiondimtarget.name());
 					for (auto const& cur : listsection) {
 						if (listtarget.find(cur) != listtarget.end())
-							pInfo() << WARNING << "Body section  " << cur << " : overlaoad already defined target (" << bodysectiondimtarget.name() << ").";
-						myBodySectionpersonalizer.addTarget(bodysectiondimtarget);
-						listtarget.insert(bodysectiondimtarget.name());
+                            pInfo() << WARNING << "Body section  " << cur << " : overlaod already defined target (" << bodysectiondimtarget.name() << ") for body section " << cur << ".";
+                        myBodySectionpersonalizer.addTarget(cur,bodysectiondimtarget);
+                        listtarget.insert(cur);
 					}
 				}
 			}
+            myBodySectionpersonalizer.updateTargets();
+            updateBodysectionDisplay();
 		}
-
 
     }
 

@@ -17,20 +17,7 @@
 
 using namespace piper;
 
-class BodySectionTarget {
-public:
-	BodySectionTarget() {};
-	BodySectionTarget(std::string const& name);
-	void setTargetValue(double const& value);
-private:
-	std::string m_name;
-	std::vector<hbm::Coord> m_controlpoints;
-	Eigen::Matrix3Xd m_contour;
-	double m_targetvalue;
 
-};
-
-typedef std::map<std::string, BodySectionTarget> BodySectionTargetCont;
 
 
 class BODYSECTIONPERSONALIZER_EXPORT BodySectionPersonalizer {
@@ -67,7 +54,9 @@ public:
 
 	//void loadTargets(piper::hbm::TargetList& target);
 	std::vector<std::string> getListTargets() const;
-	void addTarget(hbm::AnthropometricBodySectiontarget const& target);
+    void addTarget(std::string const& name, hbm::AnthropometricBodySectiontarget const& target);
+    void updateTargets();
+    BodySectionTarget const& getBodySectionTarget(std::string const& targetname) const;
 
 private:
 

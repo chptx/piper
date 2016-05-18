@@ -464,6 +464,10 @@ namespace piper {
 		}
 	}
 
+    Eigen::Matrix3Xd BodySection::getContourCoord() const {
+        return  m_contour;
+    }
+
     bool BodySection::hasControlPointatCenter() const {
         //std::cout << "i am returning hasControlPointatCenter : " << m_name << "with m_center = " << m_center << std::endl;
         return m_center;
@@ -581,5 +585,47 @@ namespace piper {
 	void BodySection::setRefFrameName(std::string const& value) {
 		m_nameframe = value;
 	}
+
+
+    BodySectionTarget::BodySectionTarget(std::string const& name)
+        : m_nametarget(name)
+    {}
+
+    void BodySectionTarget::setTargetValue(double const& value) {
+        m_targetvalue = value;
+    }
+
+    void BodySectionTarget::updateTargetBodySection(BodySection const& bodysection, BodyDimensionType const& type) {
+
+        //define scaling value
+        double sourvevalue = bodysection.getValue(type);
+        double scale = m_targetvalue / sourvevalue;
+        // define target contours
+        if (bodysection.m_contour.cols() > 0) {
+            m_contourtarget.resize(3, bodysection.m_contour.cols());
+            m_contourtarget = bodysection.m_contour;
+            switch (type) {
+            case BodyDimensionType::CIRC: {
+                m_contourtarget = m_contourtarget * scale;
+                break;
+            }
+            case BodyDimensionType::WIDTH: {
+                m_contourtarget = m_contourtarget.col(0) * scale;
+                break;
+            }
+            case BodyDimensionType::BREADTH: {
+                m_contourtarget = m_contourtarget.col(1) * scale;
+                break;
+            }
+            }
+            // define contour in global frame
+            m_contourtarget = bodysection.m_sectionentity*m_contourtarget;
+
+        }    //define target control points
+    }
+
+    Eigen::Matrix3Xd const BodySectionTarget::getContour() const {
+        return m_contourtarget;
+    }
 
 }
