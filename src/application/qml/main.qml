@@ -736,19 +736,23 @@ ApplicationWindow {
         }
 
         SplitView {
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
             Layout.fillHeight: true
             Layout.fillWidth: true
             orientation: Qt.Vertical
             Loader {
                 id: moduleLoader
-                Layout.fillHeight: true
                 Layout.fillWidth: true
-                Layout.minimumHeight: 100
+                Layout.fillHeight: true
+                Layout.minimumHeight: 400
                 enabled: !context.isBusy
             }
 
             TextArea {
                 id: logMessage
+                anchors.left: parent.left
+                anchors.right: parent.right
                 Layout.fillWidth: true
                 Layout.minimumHeight: 100
                 enabled: true

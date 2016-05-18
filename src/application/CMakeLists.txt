@@ -75,6 +75,7 @@ set(QML_FILES
     qml/FormatRulesChooser.qml
     qml/LengthUnitChooser.qml
     qml/ModelPropertiesDialog.qml
+    qml/ModuleLayout.qml
     module/check/Check.qml
     module/sofaDisplay/sofaDisplay.qml
     module/sofaDisplay/DisplayOptionsTab.qml
