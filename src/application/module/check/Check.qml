@@ -2,10 +2,15 @@ import QtQuick 2.3
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import piper.Check 1.0
+import VtkQuick 1.0
+import piper.VtkDisplay 1.0
 
 import "qrc:/qml"
 
+
+
 ModuleLayout {
+    id: root
 
     Check {
         id: myCheck
@@ -17,6 +22,40 @@ ModuleLayout {
 
     anchors.fill: parent
 
+    Component {
+        id: diagnosticContent
+        TextArea {
+            id: display
+            anchors.fill: parent
+            textFormat: TextEdit.RichText
+            readOnly: true
+            text:myCheck.info
+        }
+    }
+
+    Component {
+        id: viewerContent
+
+        Rectangle {
+            anchors.fill: parent
+            color : "dimgrey"
+            VtkDisplay {
+                id: vtkDisplay
+            }
+            VtkRenderWindow {
+                id: vtkRenderWindow
+                objectName: "CheckRenderWindow"
+                anchors.fill: parent
+                Component.onCompleted : {
+                    vtkDisplay.frameBuffer= vtkRenderWindow
+                    vtkDisplay.initialize();
+                    vtkDisplay.loadContextData();
+                    vtkDisplay.Refresh();
+                }
+            }
+        }
+    }
+
     Action {
         id: refreshAction
         text: qsTr("Refresh")
@@ -27,18 +66,11 @@ ModuleLayout {
         }
     }
 
-    contentItem:
-        TextArea {
-            id: display
-            anchors.fill: parent
-            textFormat: TextEdit.RichText
-            readOnly: true
-            text:myCheck.info
-        }
+    contentItem: diagnosticContent
+
 
     controlItem:
         ColumnLayout {
-            id: root
             anchors.right: parent.right
             anchors.left: parent.left
 
@@ -62,6 +94,9 @@ ModuleLayout {
                         checkable: true
                         checked: true
                         exclusiveGroup: displayModeGroup
+                        onCheckedChanged: {
+                            if (checked) root.contentItem = diagnosticContent
+                        }
                     }
 
                     Button {
@@ -71,6 +106,9 @@ ModuleLayout {
                         text: qsTr("3D view")
                         checkable: true
                         exclusiveGroup: displayModeGroup
+                        onCheckedChanged: {
+                            if (checked) root.contentItem = viewerContent
+                        }
                     }
                 }
             }
