@@ -47,7 +47,7 @@ namespace piper {
 			bool sp = false;
 
 			std::string brname;
-
+			std::string circum;
 
 			Eigen::MatrixXd proximalbr;
 			Eigen::MatrixXd distalbr;

@@ -104,6 +104,9 @@ namespace piper {
 					Eigen::MatrixXd tant1(3, 1);
 					Eigen::MatrixXd tant2(3, 1);
 
+					Eigen::MatrixXd cir1(3, 1);
+
+
 					//ContoursHbmInterface conthbm;
 					hbm::SId gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->joint_spline.point0);
 					cout << endl << "sizeee" << gnode.size() << endl;
@@ -164,6 +167,23 @@ namespace piper {
 					}
 
 					
+					std::ofstream piku("piku.txt");
+					// for circumcoordiinates
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->circum);
+					cout << endl << "sizeee" << gnode.size() << endl;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						cir1 << iter->getCoordX()
+							, iter->getCoordY()
+							, iter->getCoordZ();
+					}
+
+					piku << endl << endl << cir1 << endl;
+
+
 
 					tant1 << (p0(0, 0) - z1(0, 0)) / 1.5
 						, (p0(1, 0) - z1(1, 0)) / 1.5
