@@ -495,8 +495,9 @@ ApplicationWindow {
          Action {
             id: bodysectionModuleAction
             checkable: true
-            text: qsTr("Body Section Module")
-            tooltip: qsTr("Body Section Module")
+            text: qsTr("Body Section")
+            tooltip: qsTr("Body Section")
+            iconSource: "qrc:///icon/module_bodysection.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml")
                 applicationWindow.title= "Piper "+Qt.application.version+" | "+bodysectionModuleAction.text+" Module"
@@ -670,25 +671,10 @@ ApplicationWindow {
                 anchors.margins: 0
                 ColumnLayout {
                     spacing: 0
-                        Button {
-                            id: bodysectionButton
-                            action: bodysectionModuleAction
-                            width: parent.width*0.5
-                            text: ""
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
                     Button {
                         id: infoButton
                         action: checkAction
                         activeFocusOnPress: true
-                        Layout.alignment: Qt.AlignHCenter
                         style: moduleButtonStyle
                     }
                     Button {
@@ -746,6 +732,12 @@ ApplicationWindow {
                     Button {
                         id: meshoptimizingButton
                         action: meshoptimizingAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: bodysectionButton
+                        action: bodysectionModuleAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }

@@ -279,7 +279,7 @@ Item {
                                         Connections {
                                             target: myBodySectionPersonalizing
                                             onSkinRegionChanged: {
-                                                console.log("skin region updated changed")
+//                                                console.log("skin region updated changed")
                                                 //                                                if (skinregionCombo.currentIndex !== skinregionCombo.find(myBodySectionPersonalizing.skinRegion))
                                                 skinregionCombo.currentIndex = skinregionCombo.find(myBodySectionPersonalizing.skinRegion)
                                             }
@@ -848,10 +848,7 @@ Item {
     Action {
         id: loadtargetAction
         text: qsTr("Load Anthropometric Dimension Target")
-        onTriggered: {
-            console.log("click!!")
-            myBodySectionPersonalizing.loadTargets()
-        }
+        onTriggered: myBodySectionPersonalizing.loadTargets()
     }
     FileDialog {
         id: openBodySectionDialog
