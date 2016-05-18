@@ -242,10 +242,9 @@ namespace piper {
 	void vtkMousePickStylePIPER::PickElement()
 	{
 		// Get the location of the click (in window coordinates)
-        int* clickPos = this->GetInteractor()->GetEventPosition();
 
-        this->parent->SelectCell(clickPos);
-        return;
+        this->parent->SelectCell(this->GetInteractor()->GetEventPosition(), this->GetInteractor()->GetShiftKey());
+        /* OLD CODE using vtkCellPicker instead of vtkHardwareSelector + highlighting of primitives by drawing additional polygons instead of using scalar arrays
 		vtkSmartPointer<vtkCellPicker> picker = vtkSmartPointer<vtkCellPicker>::New();
 		// Pick from this location.
 		picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer());
@@ -302,7 +301,7 @@ namespace piper {
 				}
 				this->GetDefaultRenderer()->GetRenderWindow()->Render();
 			}
-		}
+		}*/
 	}
 
     void vtkMousePickStylePIPER::SetParentDisplay(VtkDisplay *parent)

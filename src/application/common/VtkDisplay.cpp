@@ -361,16 +361,16 @@ namespace piper {
         rw->Render();
     }
 
-    void VtkDisplay::SelectCell(int pickPosition[2])
+
+    void VtkDisplay::SelectCell(int pickPosition[2], bool append)
     {
         vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
-        std::cout << "picked ID" << pickedCellID << std::endl;
         if (pickedCellID != -1) // is -1 in case of nothing being picked
         {
             // find the actor to which the cell belongs and turn on coloring by selection for it
             vtkSmartPointer<vtkActor> pickedActor = vtkActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
             vtkPointSet *data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput());
-            auto sel_primitives = st->ObtainSelectionArrayCells(data, false);
+            auto sel_primitives = st->ObtainSelectionArrayCells(data, !append);
             for (auto it = actors.begin(); it != actors.end(); it++)
             {
                 if (it->second == pickedActor)
@@ -379,9 +379,11 @@ namespace piper {
                     break;
                 }
             }
-            sel_primitives->SetValue(pickedCellID, IS_PRIMITIVE_SELECTED); // do not reset the selection, just mark that one cell
+            sel_primitives->SetValue(pickedCellID, sel_primitives->GetValue(pickedCellID) == IS_PRIMITIVE_SELECTED ?
+                IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED); // if the cell is selected, deselect it, if it isn't, select it
+
+            rw->Render();
         }
-        rw->Render();
     }
 
 	/// <summary>

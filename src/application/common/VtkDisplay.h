@@ -165,7 +165,9 @@ namespace piper {
         /// Selects the cell that has been rendered on a given screen space coordinates.
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of the cell.</param>
-        void SelectCell(int pickPosition[2]);
+        /// <param name="append">If set to <c>true</c>, previously selected cells will be kept as selected. If set to <c>false</c> (default), 
+        /// selection will be reset - only the single cell will be selected in the end.</param>
+        void SelectCell(int pickPosition[2], bool append = false);
 	
 		/// <summary>
 		/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
