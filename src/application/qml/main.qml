@@ -671,12 +671,12 @@ ApplicationWindow {
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
-                    Button {
-                        id: vtkDisplayButton
-                        action: vtkDisplayAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
+//                    Button {
+//                        id: vtkDisplayButton
+//                        action: vtkDisplayAction
+//                        activeFocusOnPress: true
+//                        style: moduleButtonStyle
+//                    }
                     Button {
                         id: metaEditorButton
                         action: metaEditorAction
