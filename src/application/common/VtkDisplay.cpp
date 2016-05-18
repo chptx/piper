@@ -347,8 +347,11 @@ namespace piper {
             vtkMapper *actorsMapper = actorsIterator->second->GetMapper(); // list->second == current actor
 			if (lut == NULL) // if lut has not been specified...
 			{
-              //  if (actorsMapper->GetLookupTable() == NULL) // ...and the model does not have any assigned
-                    actorsMapper->SetLookupTable(highlights.CreateBinaryColorLUT(0.9, 0.9, 0.9, 1, _p_colorOfSelection)); //create a new default one
+                    actorsMapper->SetLookupTable(highlights.CreateBinaryColorLUT( // ...set a lut with not-selected (0) color as the original color of the object and selected (1) as the color of selection
+                        actorsIterator->second->GetProperty()->GetDiffuseColor()[0],
+                        actorsIterator->second->GetProperty()->GetDiffuseColor()[1],
+                        actorsIterator->second->GetProperty()->GetDiffuseColor()[2],
+                        1, _p_colorOfSelection)); //create a new default one
 			}
             else actorsMapper->SetLookupTable(lut); // use the specified one
 

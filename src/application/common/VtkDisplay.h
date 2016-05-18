@@ -174,7 +174,8 @@ namespace piper {
 		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.
         /// If no name is specified, coloring will be turned on for every model.</param>
 		/// <param name="lut">A binary LUT with the color mapping you want to use.
-		/// If the model does not have any LUT assigned and you do not provide one, a default one will be created, using the colorOfSelection.
+		/// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
+        /// render the rest.
 		/// </param>
 		void ColorElementsBySelection(std::string name = "", vtkSmartPointer<vtkLookupTable> lut = 0);
         
