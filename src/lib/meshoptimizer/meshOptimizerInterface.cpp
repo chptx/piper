@@ -227,8 +227,8 @@ namespace piper {
                 for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
                     sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
-                st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
-
+                st->UseSelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
+                st->Update();
                 // copy the selection to control nodes, then remove all non-skin nodes from it
                 control_nodes->DeepCopy(sel_nodes);
 

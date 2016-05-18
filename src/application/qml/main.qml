@@ -423,6 +423,19 @@ ApplicationWindow {
             }
         }
         Action {
+            id: metaEditorAction
+            checkable: true
+            text: qsTr("MetaEditor")
+            tooltip: qsTr("MetaEditor")
+            iconSource : "qrc:///icon/module_metadata_editor.png"
+            onToggled: {
+                if (checked){
+                    moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml")
+					applicationWindow.title= "Piper "+Qt.application.version+" | "+metaEditorAction.text+" Module"
+                }
+            }
+        }
+        Action {
             id: physPositioningInteractiveAction
             checkable: true
             text: qsTr("Positioning")
@@ -487,6 +500,18 @@ ApplicationWindow {
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml")
                 applicationWindow.title= "Piper "+Qt.application.version+" | "+bodysectionModuleAction.text+" Module"
+            }
+        }
+        
+        Action {
+            id: contourDeformationAction
+            checkable: true
+            text: qsTr("Contour")
+            tooltip: qsTr("Contour")
+            iconSource: "qrc:///icon/module_contour_deformation.png"
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/contourDeformation/contourDeformation.qml")
+				applicationWindow.title= "Piper "+Qt.application.version+" | "+contourDeformationAction.text+" Module"
             }
         }
     }
@@ -679,6 +704,12 @@ ApplicationWindow {
                         style: moduleButtonStyle
                     }
                     Button {
+                        id: metaEditorButton
+                        action: metaEditorAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
                         id: krigingButton
                         action: krigingAction
                         activeFocusOnPress: true
@@ -703,6 +734,12 @@ ApplicationWindow {
                     Button {
                         id: iitModuleButton
                         action: iitModuleAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: contourDeformationButton
+                        action: contourDeformationAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }

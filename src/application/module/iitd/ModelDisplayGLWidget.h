@@ -17,9 +17,9 @@
 #include "common/message.h"
 #include "hbm/HumanBodyModel.h"
 #include "contours/main_repositioning.h"
-
-
-
+#include "contours/ContoursHbmInterface.h"
+#include "contours/ParserContourFile.h"
+#include "contours/ContoursDeformation.h"
 
 #define FEATURE_COORD_FRAMES
 //#define FEATURE_MOUSE_PICKING
@@ -121,7 +121,10 @@ public:
 	piper::hbm::Metadata* m_meta;
 	piper::hbm::Plane* m_plane;
 	piper::contours::MainRepositioning main_repo;
+	piper::contours::ContoursHbmInterface c_interface;
 //	piper::hbm::BackupCoord backup;
+	piper::contours::ParserContourFile parser;
+	piper::contours::ContoursDeformation contdeform;
 
 
 	void displayPoints();

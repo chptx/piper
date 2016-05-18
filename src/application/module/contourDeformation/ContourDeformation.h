@@ -1,0 +1,132 @@
+#ifndef PIPER_CONTOURDEFORMATION_H
+#define PIPER_CONTOURDEFORMATION_H
+
+
+#include "common/VtkDisplay.h"
+#include "common/Context.h"
+#include "common/message.h"
+
+#include "hbm/HumanBodyModel.h"
+#include "contours/main_repositioning.h"
+#include "contours/ContoursHbmInterface.h"
+#include "contours/ParserContourFile.h"
+#include <vtkRenderWindow.h>
+#include <vtkRenderer.h>
+#include <vtkRendererCollection.h>
+#include "VtkSkeleton.h"
+
+#include "module/metaEditor/MetaDisplay.h"
+
+namespace piper {
+	namespace contourdeformation {
+
+		class ContourDeformation : public QObject
+		{
+			Q_OBJECT
+				Q_PROPERTY(VtkDisplay *display READ getDisplay NOTIFY displayChanged)
+
+			public:
+				ContourDeformation();
+				~ContourDeformation();
+				Q_INVOKABLE void displayModel();
+				Q_INVOKABLE VtkDisplay *getDisplay();
+
+                void DisplaySkeleton();
+                void HideSkeleton();
+                vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
+                vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
+
+
+			public slots:
+				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
+				void ui_SaveContour(const QUrl& modelFile) { saveContour(modelFile.toLocalFile().toStdString()); }
+
+				void ui_deformContours();
+				void ui_perfomDelaunnay();
+				void ui_applyState();
+				void ui_setModifiedState(int n);
+				void ui_setReposFunc(int n);
+				void ui_setReposType(int n);
+				void ui_setReposSide(int n);
+				void ui_setReposAngle(double n);
+
+				void ui_setReposMap(bool mapping);
+				void ui_setPersMap(bool mapping);
+
+				void ui_personalize(double a1, double a2, double a3, double a4, double a5, double a6, double
+					a7, double a8, double a9, double a10, double a11, double a12, double
+					a13, double a14, double a15, double a16, double a17, double a18, double
+
+					b1, double b2, double b3, double b4, double b5, double b6, double
+					b7, double b8, double b9, double b10, double b11, double b12, double
+					b13, double b14, double b15, double b16, double b17);
+
+				void ui_skeletonDisplay(int visible);
+
+				void displayModel(int value);
+				void setOpacity(float value);
+
+				void modelDisplay(int type);
+
+			signals:
+				void displayChanged();
+
+			private:
+                VtkDisplay display;
+                VtkSkeleton* pskeleton = NULL;
+			protected:
+				MetaDisplay metaDisplay;
+				void openContour(std::string const& modelFile);
+				void saveContour(std::string const& modelFile);
+
+				void readContourFile(std::string const& contourFile);
+
+				void refreshDisplay();
+				void deformContours();
+				void performDelaunnay();
+				void personalize(std::vector<double> vals);
+				void applyState();
+
+				bool MODIFIED_STATE = false;
+
+				std::vector<piper::hbm::Node*> vec_node;
+				std::vector<piper::hbm::Node*> vec_node_new;
+				std::vector<piper::hbm::Node*> vec_spline_new;
+				std::map<int, piper::hbm::Plane*> contour_plane;
+				std::map<int, piper::hbm::Plane*> contour_plane_new;
+				std::map<int, piper::hbm::Contour*> contour_map;
+				std::vector<piper::hbm::Contour*> vec_circle_cont;
+				std::vector<piper::hbm::Contour*> vec_spline_cont;
+				std::vector<piper::hbm::Contour*> vec_poly_cont;
+				std::vector<unsigned int> frames;
+
+				std::vector<piper::hbm::Contour*> contour_poly;
+				std::set<piper::hbm::Id> sidnode;
+
+				int reposFunc = 1, reposType = 0, reposSide = 0;
+				bool MAPPING_REPOSITIONING = false, MAPPING_PERSONALIZATION = false;
+				double reposAngle = 30.00;	
+
+				piper::contours::ProcessingFunc repo;
+				piper::hbm::HBM_contours m_hbm_contours;
+				piper::hbm::contour_detail cont_det;
+				piper::hbm::Plane* m_plane;
+				piper::contours::MainRepositioning main_repo;
+				piper::contours::ContoursHbmInterface c_interface;
+				piper::contours::ParserContourFile parser;
+
+				FEModel const& fem = Context::instance().project().model().fem();
+				FEModel& fem1 = Context::instance().project().model().fem();
+				Metadata& m_meta = Context::instance().project().model().metadata();
+				std::vector<piper::hbm::Contour*> getBodyRegion(piper::hbm::Metadata& m_meta, int body_region);
+
+                VtkDisplayHighlighters draw;
+
+				int maxBodyRegions = 34;
+
+				boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;
+		};
+
+	}
+}
+#endif
