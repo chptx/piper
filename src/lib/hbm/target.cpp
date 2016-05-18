@@ -340,15 +340,15 @@ void AnthropometricBodySectiontarget::serializeXml(tinyxml2::XMLElement* element
     TargetUnit::serializeXml(element);
 
     tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
-    std::stringstream ss;
-    ss << value();
-    xmlValue->SetText(ss.str().c_str());
+    xmlValue->SetText(value());
     element->InsertEndChild(xmlValue);
 
-    tinyxml2::XMLElement* xmlPosture = element->GetDocument()->NewElement("landmarkSource");
-    xmlPosture->SetText(m_posture.c_str());
-    element->InsertEndChild(xmlPosture);
-
+    if (m_posture.size() > 0) {
+        tinyxml2::XMLElement* xmlPosture = element->GetDocument()->NewElement("posture");
+        xmlPosture->SetAttribute("type", m_posture.c_str());
+        //xmlPosture->SetText(m_posture.c_str());
+        element->InsertEndChild(xmlPosture);
+    }
 }
 
 void AnthropometricBodySectiontarget::doConvertToUnit(units::Length targetLengthUnit)

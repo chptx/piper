@@ -175,7 +175,7 @@ TEST_F(target_test, write) {
     checkJointTarget();
     checkFrameToFrameTarget();
 	checkScalingParameterTarget();
-    AnthropometricBodySectiontarget();
+    checkAnthropometricBodySectiontarget();
 }
 
 TEST_F(target_test, convertToUnit) {
