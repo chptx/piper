@@ -160,6 +160,12 @@ namespace piper {
         /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.
         /// If no actor is specified, deselects all actors.</param>
         void DeselectActor(vtkSmartPointer<vtkActor> actor = 0) { SelectActor(actor, false); }
+        
+        /// <summary>
+        /// Selects the cell that has been rendered on a given screen space coordinates.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the cell.</param>
+        void SelectCell(int pickPosition[2]);
 	
 		/// <summary>
 		/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.

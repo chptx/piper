@@ -24,6 +24,8 @@
 #include <vtkSmartPointer.h>
 #include <vtkGenericOpenGLRenderWindow.h>
 
+#include <vtkHardwareSelector.h>
+
 class vtkGenericOpenGLRenderWindow;
 class QVTKFramebufferObjectRenderer;
 class QVTKInteractorAdapter;
@@ -110,6 +112,9 @@ public:
     // Do the actual OpenGL rendering
     void InternalRender();
 
+    // calls the parent AddRendere (vtkOpenGLRenderWindow), then also registers the renderer to the scenePicker
+    virtual void AddRenderer(vtkRenderer *renderer);
+
     // Provides a convenient way to set the protected FBO ivars from an existing
     // FBO that was created and owned by Qt's FBO abstraction class
     // QOpenGLFramebufferObject
@@ -118,14 +123,18 @@ public:
     QVTKFramebufferObjectRenderer *QtParentRenderer;
 
     bool hasTransparentObjects = false;
+    vtkSmartPointer<vtkHardwareSelector> scenePicker;
+    bool scenePickerUpToDate = false;
 
 protected:
 
     vtkSmartPointer<vtkOpenGLExtensionManager> extensionsManager;
+    bool pickerRenderPass = false;
 
     vtkInternalOpenGLRenderWindow() :
         QtParentRenderer(0)
     {
+        scenePicker = vtkSmartPointer<vtkHardwareSelector>::New();
     }
 
     ~vtkInternalOpenGLRenderWindow()

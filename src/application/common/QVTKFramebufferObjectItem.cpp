@@ -19,6 +19,9 @@
 #include "common/logging.h"
 #include "common/message.h"
 
+#include <vtkDataObject.h>
+#include <vtkSelection.h>
+
 
 class QVTKFramebufferObjectRenderer;
 
@@ -70,7 +73,25 @@ void vtkInternalOpenGLRenderWindow::OpenGLInitState()
 
 void vtkInternalOpenGLRenderWindow::InternalRender()
 {
+    if (!scenePickerUpToDate)
+    {
+        pickerRenderPass = true;
+        scenePicker->SetRenderer(this->GetRenderers()->GetFirstRenderer());
+        std::cout << "number of actors in first renderer: " << this->GetRenderers()->GetFirstRenderer()->GetActors()->GetNumberOfItems() << std::endl;
+        scenePicker->SetArea(0, 0, this->GetSize()[0], this->GetSize()[1]);
+        std::cout << scenePicker->Select()->GetNumberOfElements(vtkDataObject::CELL) << std::endl;
+        scenePicker->CaptureBuffers();
+        scenePickerUpToDate = true;
+        pickerRenderPass = false;
+    }
     vtkOpenGLRenderWindow::Render();
+}
+
+void vtkInternalOpenGLRenderWindow::AddRenderer(vtkRenderer *renderer)
+{
+    vtkOpenGLRenderWindow::AddRenderer(renderer);
+    scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
+    scenePicker->SetRenderer(renderer);
 }
 
 
@@ -139,7 +160,9 @@ public:
 
 void vtkInternalOpenGLRenderWindow::Render()
 {
-   if (this->QtParentRenderer)
+    if (pickerRenderPass)
+        vtkOpenGLRenderWindow::Render();
+   else if (this->QtParentRenderer)
    {
       this->QtParentRenderer->update();
    }
@@ -175,6 +198,7 @@ void vtkInternalOpenGLRenderWindow::SetFramebufferObject(QOpenGLFramebufferObjec
 
 void QVTKFrameBufferObjectItem::Start()
 {
+    std::cout << "calling Start()" << std::endl;
     this->window()->openglContext()->makeCurrent(this->window());
     m_win->PushState();
     m_win->OpenGLInitState();
@@ -182,6 +206,7 @@ void QVTKFrameBufferObjectItem::Start()
 
 void QVTKFrameBufferObjectItem::End()
 {
+    std::cout << "calling End()" << std::endl;
     m_win->PopState();
 }
 
@@ -226,6 +251,10 @@ QVTKFrameBufferObjectItem::QVTKFrameBufferObjectItem(QQuickItem *parent) : QQuic
     mConnect->Connect(m_win, vtkCommand::EndEvent, this, SLOT(End()));
     mConnect->Connect(m_win, vtkCommand::WindowIsDirectEvent, this, SLOT(IsDirect(vtkObject*, unsigned long, void*, void*)));
     mConnect->Connect(m_win, vtkCommand::WindowSupportsOpenGLEvent, this, SLOT(SupportsOpenGL(vtkObject*, unsigned long, void*, void*)));
+
+
+    mConnect->Connect(m_win->scenePicker, vtkCommand::StartEvent, this, SLOT(Start()));
+    mConnect->Connect(m_win->scenePicker, vtkCommand::EndEvent, this, SLOT(End()));
 }
 
 QVTKFrameBufferObjectItem::~QVTKFrameBufferObjectItem()
@@ -269,6 +298,7 @@ void QVTKFrameBufferObjectItem::mouseMoveEvent(QMouseEvent * event)
 
 void QVTKFrameBufferObjectItem::mousePressEvent(QMouseEvent * event)
 {
+    m_win->scenePickerUpToDate = true; // disable update of scene picker during camera motion
     m_win->GetInteractor()->SetSize(this->width(), this->height());
     QMouseEvent nativeEvent = openGLToNative(*event);
     m_irenAdapter->ProcessEvent(&nativeEvent, this->m_win->GetInteractor());
@@ -279,6 +309,7 @@ void QVTKFrameBufferObjectItem::mouseReleaseEvent(QMouseEvent * event)
     m_win->GetInteractor()->SetSize(this->width(), this->height());
     QMouseEvent nativeEvent = openGLToNative(*event);
     m_irenAdapter->ProcessEvent(&nativeEvent, this->m_win->GetInteractor());
+    m_win->scenePickerUpToDate = false; // enable update of scene picker after camera motion
 }
 
 void QVTKFrameBufferObjectItem::wheelEvent(QWheelEvent *event)

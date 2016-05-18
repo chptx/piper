@@ -231,6 +231,8 @@ namespace piper {
 		actorModes[name] = activeIn;
         selectedActors[actor] = false; // set it as not selected
         actor->GetProperty()->GetDiffuseColor(originalActorColor[actor].GetData()); // store the original color
+        actor->SetPickable(true);
+        
 	}
 
 	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn)
@@ -300,6 +302,29 @@ namespace piper {
         rw->Render();
     }
 
+    void VtkDisplay::SelectCell(int pickPosition[2])
+    {
+        vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
+        std::cout << "picked ID" << pickedCellID << std::endl;
+        if (pickedCellID != -1) // is -1 in case of nothing being picked
+        {
+            // find the actor to which the cell belongs and turn on coloring by selection for it
+            vtkSmartPointer<vtkActor> pickedActor = vtkActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
+            for (auto it = actors.begin(); it != actors.end(); it++)
+            {
+                if (it->second == pickedActor)
+                {
+                    ColorElementsBySelection(it->first);
+                    break;
+                }
+            }
+
+            vtkPointSet *data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput());
+            st->ObtainSelectionArrayCells(data, false)->SetValue(pickedCellID, IS_PRIMITIVE_SELECTED); // do not reset the selection, just mark that one cell
+        }
+        rw->Render();
+    }
+
 	/// <summary>
 	/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
 	/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
@@ -322,7 +347,7 @@ namespace piper {
             vtkMapper *actorsMapper = actorsIterator->second->GetMapper(); // list->second == current actor
 			if (lut == NULL) // if lut has not been specified...
 			{
-                if (actorsMapper->GetLookupTable() == NULL) // ...and the model does not have any assigned
+              //  if (actorsMapper->GetLookupTable() == NULL) // ...and the model does not have any assigned
                     actorsMapper->SetLookupTable(highlights.CreateBinaryColorLUT(0.9, 0.9, 0.9, 1, _p_colorOfSelection)); //create a new default one
 			}
             else actorsMapper->SetLookupTable(lut); // use the specified one
@@ -455,7 +480,7 @@ namespace piper {
 		for (auto it = map->begin(); it != map->end(); it++)
 		{
 			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES);
-			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
+			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 1);
 		}
 
 #ifdef AREA_PICKING
