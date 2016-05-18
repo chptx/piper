@@ -23,8 +23,68 @@
 #include <vtkSelection.h>
 
 
-class QVTKFramebufferObjectRenderer;
 
+
+class QVTKFramebufferObjectRenderer : public QQuickFramebufferObject::Renderer
+{
+    friend class vtkInternalOpenGLRenderWindow;
+
+public:
+    QVTKFramebufferObjectRenderer(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw) :
+        m_framebufferObject(0)
+    {
+        m_vtkRenderWindow = rw;
+
+        m_vtkRenderWindow->QtParentRenderer = this;
+    }
+
+    ~QVTKFramebufferObjectRenderer()
+    {
+        m_vtkRenderWindow->QtParentRenderer = 0;
+    }
+
+    virtual void synchronize(QQuickFramebufferObject * item)
+    {
+        // the first synchronize call - right before the the framebufferObject
+        // is created for the first time
+        if (!m_framebufferObject)
+        {
+            QVTKFrameBufferObjectItem *vtkItem = static_cast<QVTKFrameBufferObjectItem*>(item);
+            vtkItem->init();
+        }
+    }
+
+    // Called from the render thread when the GUI thread is NOT blocked
+    virtual void render()
+    {
+
+        //m_vtkRenderWindow->PushState();
+
+        // The initialization and storing/restoring gl state is now being done using the start/end slots
+        // m_vtkRenderWindow->OpenGLInitState();
+
+        m_vtkRenderWindow->InternalRender(); // vtkXOpenGLRenderWindow renders the scene to the FBO
+
+        //  m_vtkRenderWindow->PopState();
+    }
+
+    QOpenGLFramebufferObject *createFramebufferObject(const QSize &size)
+    {
+        qDebug("QVTKFramebufferObjectRenderer::createFramebufferObject");
+        QOpenGLFramebufferObjectFormat format;
+        format.setAttachment(QOpenGLFramebufferObject::Depth);
+        m_framebufferObject = new QOpenGLFramebufferObject(size, format);
+
+        m_vtkRenderWindow->SetFramebufferObject(m_framebufferObject);
+
+        return m_framebufferObject;
+    }
+
+    vtkSmartPointer<vtkInternalOpenGLRenderWindow> m_vtkRenderWindow;
+    QOpenGLFramebufferObject *m_framebufferObject;
+};
+
+#pragma region vtkInternalOpenGLRenderWindow
 vtkStandardNewMacro(vtkInternalOpenGLRenderWindow);
 
 void vtkInternalOpenGLRenderWindow::OpenGLInitState()
@@ -61,10 +121,12 @@ void vtkInternalOpenGLRenderWindow::OpenGLInitState()
                 "OpenGL 2.0-compatible hardware is required to correctly render transluscent objects, but was not detected. Transluscent objects might incorrectly appear to be \"behind\" or \"in front\" of other objects.";
         }
     }
-
-    // flip y-axis, its the other way in Qt and openGL
-    glScalef(1.0, -1.0, 1.0);
-    glFrontFace(GL_CW); // due to the mirroring, CCW faces are now CW and vice versa - change it
+    // flip y-axis, its the other way in Qt and openGL - but scenePicker needs a render in the native coordinate system
+    if (!pickerRenderPass)
+    {
+        glScalef(1.0, -1.0, 1.0); 
+        glFrontFace(GL_CW); // due to the mirroring, CCW faces are now CW and vice versa - change it
+    }
 
     glUseProgram(0); // Shouldn't Superclass::OpenGLInitState() handle this?
     //     glDisable(GL_DEPTH_TEST); // depth buffer fighting between the cone and the backround without this
@@ -75,13 +137,12 @@ void vtkInternalOpenGLRenderWindow::InternalRender()
 {
     if (!scenePickerUpToDate)
     {
+        std::cout << "render pass begin" << std::endl;
         pickerRenderPass = true;
-        scenePicker->SetRenderer(this->GetRenderers()->GetFirstRenderer());
-        std::cout << "number of actors in first renderer: " << this->GetRenderers()->GetFirstRenderer()->GetActors()->GetNumberOfItems() << std::endl;
         scenePicker->SetArea(0, 0, this->GetSize()[0], this->GetSize()[1]);
-        std::cout << scenePicker->Select()->GetNumberOfElements(vtkDataObject::CELL) << std::endl;
         scenePicker->CaptureBuffers();
         scenePickerUpToDate = true;
+        std::cout << "render pass end" << std::endl;
         pickerRenderPass = false;
     }
     vtkOpenGLRenderWindow::Render();
@@ -94,111 +155,51 @@ void vtkInternalOpenGLRenderWindow::AddRenderer(vtkRenderer *renderer)
     scenePicker->SetRenderer(renderer);
 }
 
-
-class QVTKFramebufferObjectRenderer : public QQuickFramebufferObject::Renderer
-{
-   friend class vtkInternalOpenGLRenderWindow;
-
-public:
-    QVTKFramebufferObjectRenderer(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw) :
-      m_framebufferObject(0)
-   {
-        m_vtkRenderWindow = rw;
-
-        m_vtkRenderWindow->QtParentRenderer = this;
-   }
-
-   ~QVTKFramebufferObjectRenderer()
-   {
-      m_vtkRenderWindow->QtParentRenderer = 0;
-   }
-
-   virtual void synchronize(QQuickFramebufferObject * item)
-   {
-      // the first synchronize call - right before the the framebufferObject
-      // is created for the first time
-      if (!m_framebufferObject)
-      {
-         QVTKFrameBufferObjectItem *vtkItem = static_cast<QVTKFrameBufferObjectItem*>(item);
-         vtkItem->init();
-      }
-   }
-
-   // Called from the render thread when the GUI thread is NOT blocked
-   virtual void render()
-   {
-
-      //m_vtkRenderWindow->PushState();
-     
-      // The initialization and storing/restoring gl state is now being done using the start/end slots
-      // m_vtkRenderWindow->OpenGLInitState();
-
-        m_vtkRenderWindow->InternalRender(); // vtkXOpenGLRenderWindow renders the scene to the FBO
-
-     //  m_vtkRenderWindow->PopState();
-   }
-
-   QOpenGLFramebufferObject *createFramebufferObject(const QSize &size)
-   {
-      qDebug("QVTKFramebufferObjectRenderer::createFramebufferObject");
-      QOpenGLFramebufferObjectFormat format;
-      format.setAttachment(QOpenGLFramebufferObject::Depth);
-      m_framebufferObject = new QOpenGLFramebufferObject(size, format);
-
-      m_vtkRenderWindow->SetFramebufferObject(m_framebufferObject);
-
-      return m_framebufferObject;
-   }
-
-   vtkSmartPointer<vtkInternalOpenGLRenderWindow> m_vtkRenderWindow;
-   QOpenGLFramebufferObject *m_framebufferObject;
-};
-
 //
 // vtkInternalOpenGLRenderWindow Definitions
 //
 
 void vtkInternalOpenGLRenderWindow::Render()
 {
-    if (pickerRenderPass)
+    // if render was called during scenePicker render pass, we are already in the middle of updating the Qt parent renderer
+    // -> we want to just directly call the vtkRenderWindow Render function
+    if (pickerRenderPass) 
         vtkOpenGLRenderWindow::Render();
-   else if (this->QtParentRenderer)
-   {
-      this->QtParentRenderer->update();
-   }
+    else if (this->QtParentRenderer)
+    {
+        this->QtParentRenderer->update();
+    }
 }
 
 void vtkInternalOpenGLRenderWindow::SetFramebufferObject(QOpenGLFramebufferObject *fbo)
 {
-   // QOpenGLFramebufferObject documentation states that "The color render
-   // buffer or texture will have the specified internal format, and will
-   // be bound to the GL_COLOR_ATTACHMENT0 attachment in the framebuffer
-   // object"
-   this->BackLeftBuffer = this->FrontLeftBuffer = this->BackBuffer = this->FrontBuffer =
-         static_cast<unsigned int>(GL_COLOR_ATTACHMENT0);
+    // QOpenGLFramebufferObject documentation states that "The color render
+    // buffer or texture will have the specified internal format, and will
+    // be bound to the GL_COLOR_ATTACHMENT0 attachment in the framebuffer
+    // object"
+    this->BackLeftBuffer = this->FrontLeftBuffer = this->BackBuffer = this->FrontBuffer =
+        static_cast<unsigned int>(GL_COLOR_ATTACHMENT0);
 
-   // Save GL objects by static casting to standard C types. GL* types
-   // are not allowed in VTK header files.
-   QSize fboSize = fbo->size();
-   this->Size[0] = fboSize.width();
-   this->Size[1] = fboSize.height();
-   this->NumberOfFrameBuffers = 1;
-   this->FrameBufferObject       = static_cast<unsigned int>(fbo->handle());
-   this->DepthRenderBufferObject = 0; // static_cast<unsigned int>(depthRenderBufferObject);
-   this->TextureObjects[0]       = static_cast<unsigned int>(fbo->texture());
-   this->OffScreenRendering = 1;
-   this->OffScreenUseFrameBuffer = 1;
-   this->Modified();
+    // Save GL objects by static casting to standard C types. GL* types
+    // are not allowed in VTK header files.
+    QSize fboSize = fbo->size();
+    this->Size[0] = fboSize.width();
+    this->Size[1] = fboSize.height();
+    this->NumberOfFrameBuffers = 1;
+    this->FrameBufferObject = static_cast<unsigned int>(fbo->handle());
+    this->DepthRenderBufferObject = 0; // static_cast<unsigned int>(depthRenderBufferObject);
+    this->TextureObjects[0] = static_cast<unsigned int>(fbo->texture());
+    this->OffScreenRendering = 1;
+    this->OffScreenUseFrameBuffer = 1;
+    this->Modified();
 }
 
-//
-// QVTKFrameBufferObjectItem Definitions
-//
+#pragma endregion // render window
 
+#pragma region QVTKFrameBufferObjectItem
 
 void QVTKFrameBufferObjectItem::Start()
 {
-    std::cout << "calling Start()" << std::endl;
     this->window()->openglContext()->makeCurrent(this->window());
     m_win->PushState();
     m_win->OpenGLInitState();
@@ -206,7 +207,6 @@ void QVTKFrameBufferObjectItem::Start()
 
 void QVTKFrameBufferObjectItem::End()
 {
-    std::cout << "calling End()" << std::endl;
     m_win->PopState();
 }
 
@@ -306,10 +306,10 @@ void QVTKFrameBufferObjectItem::mousePressEvent(QMouseEvent * event)
 
 void QVTKFrameBufferObjectItem::mouseReleaseEvent(QMouseEvent * event)
 {
+    m_win->scenePickerUpToDate = false; // enable update of scene picker after camera motion finished
     m_win->GetInteractor()->SetSize(this->width(), this->height());
     QMouseEvent nativeEvent = openGLToNative(*event);
     m_irenAdapter->ProcessEvent(&nativeEvent, this->m_win->GetInteractor());
-    m_win->scenePickerUpToDate = false; // enable update of scene picker after camera motion
 }
 
 void QVTKFrameBufferObjectItem::wheelEvent(QWheelEvent *event)
@@ -336,3 +336,5 @@ void QVTKFrameBufferObjectItem::focusOutEvent(QFocusEvent * event)
 {
     m_irenAdapter->ProcessEvent(event, this->m_win->GetInteractor());
 }
+
+#pragma endregion //QVTKFrameBufferObjectItem
