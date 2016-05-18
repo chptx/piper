@@ -19,7 +19,7 @@ protected:
 
     void checkSize()
     {
-        EXPECT_EQ(6,targetList.size());
+        EXPECT_EQ(8,targetList.size());
     }
 
     void checkAnthropometricLengthTarget()

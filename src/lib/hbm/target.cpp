@@ -367,12 +367,14 @@ bool TargetList::empty() const
             && landmark.empty()
             && joint.empty()
             && frameToFrame.empty()
-            && scalingparameter.empty();
+            && scalingparameter.empty()
+            && anthropometricBodySection.empty();
 }
 
 void TargetList::clear()
 {
     anthropometricLength.clear();
+    anthropometricBodySection.clear();
     fixedBone.clear();
     landmark.clear();
     joint.clear();
@@ -387,7 +389,9 @@ size_t TargetList::size() const
             landmark.size() +
             joint.size() +
             frameToFrame.size() +
-            scalingparameter.size();
+            scalingparameter.size() +
+            anthropometricBodySection.size();
+
 }
 
 AbstractTarget& TargetList::addTarget(std::string type)
