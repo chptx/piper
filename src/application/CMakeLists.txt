@@ -97,10 +97,10 @@ set(QML_FILES
 	module/iitd/ReposTab.qml
 	module/iitd/PersonalizeTab.qml
 	module/iitd/LandmarksTab.qml
-        module/iitd/LandmarksTab.qml
-        qml/ModelHistoryNameDialog.qml
-        module/BodySectionPersonalizing/BodySectionPersonalizing.qml
-	module/contourDeformation/contourDeformat
+    module/iitd/LandmarksTab.qml
+    qml/ModelHistoryNameDialog.qml
+    module/BodySectionPersonalizing/BodySectionPersonalizing.qml
+	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizeTab.qml
 	module/contourDeformation/ReposTab.qml
 	module/metaEditor/metaEditor.qml
