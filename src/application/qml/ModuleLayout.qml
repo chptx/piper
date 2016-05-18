@@ -13,6 +13,7 @@ RowLayout {
     }
 
     Loader {
+        Layout.rightMargin: 5
         Layout.minimumWidth: 100
         anchors.top: parent.top
         sourceComponent: controlItem

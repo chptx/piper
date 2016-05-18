@@ -83,7 +83,6 @@ ModuleLayout {
                 ColumnLayout {
                     id: columnLayout1
                     anchors.top: parent.top
-                    spacing: 0
 
                     ExclusiveGroup { id: displayModeGroup }
                     Button {
