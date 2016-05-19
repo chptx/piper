@@ -314,6 +314,10 @@ void Context::renameCurrentModel(QString const& proposal) {
 
     void Context::saveTarget(const QUrl& targetFile)
     {
+        QString _targetFile = targetFile.toLocalFile();
+        if (QFileInfo(_targetFile).suffix() != "ptt")
+            _targetFile += ".ptt";
+
         setOperationSignals(false, false, false);
         void(*saveWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&) const, std::string const&)
             = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
