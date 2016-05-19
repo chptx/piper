@@ -1,5 +1,7 @@
 #include "BodySectionDimension.h"
 
+#include "hbm/xmlTools.h"
+
 #define _USE_MATH_DEFINES
 #include <math.h>
 
@@ -72,6 +74,19 @@ namespace piper {
 		m_sections.erase(std::remove(m_sections.begin(), m_sections.end(), nameBodysection), m_sections.end());
 	}
 
+    void BodySectionDimension::serialize(tinyxml2::XMLElement* parentElement) const {
+        tinyxml2::XMLElement* xmlDimension = parentElement->GetDocument()->NewElement("dimension");
+        xmlDimension->SetAttribute("name", m_name.c_str());
+        std::string lowertype(BodyDimensionType_str[(unsigned int)m_type]);
+        std::transform(lowertype.begin(), lowertype.end(), lowertype.begin(), ::tolower);
+        xmlDimension->SetAttribute("type", lowertype.c_str());
+        tinyxml2::XMLElement* xmlsection = parentElement->GetDocument()->NewElement("sectionname");
+        hbm::serializeValueCont(xmlsection, m_sections);
+        xmlDimension->InsertEndChild(xmlsection);
+        parentElement->InsertEndChild(xmlDimension);
+    }
+
+
 	BodySection::BodySection()
         : m_minmaxWidth(false)
         , m_minmaxDepth(false)
@@ -130,6 +145,48 @@ namespace piper {
 		return m_controlpoints;
 	}
 
+    void BodySection::serialize(tinyxml2::XMLElement* parentElement) const {
+        tinyxml2::XMLElement* xmlSection = parentElement->GetDocument()->NewElement("section");
+        xmlSection->SetAttribute("name", m_name.c_str());
+        parentElement->InsertEndChild(xmlSection);
+        //segment
+        if (!m_prox_axis.empty() || !m_dist_axis.empty()){
+            tinyxml2::XMLElement* xmlseg = parentElement->GetDocument()->NewElement("segment");
+            tinyxml2::XMLElement* xmlsegprox = parentElement->GetDocument()->NewElement("proximalLandmark");
+            hbm::serializeValueCont(xmlsegprox, m_prox_axis);
+            xmlseg->InsertEndChild(xmlsegprox);
+            tinyxml2::XMLElement* xmlsegdixt = parentElement->GetDocument()->NewElement("distalLandmark");
+            hbm::serializeValueCont(xmlsegdixt, m_dist_axis);
+            xmlseg->InsertEndChild(xmlsegdixt);
+            tinyxml2::XMLElement* xmlsegpos = parentElement->GetDocument()->NewElement("position");
+            xmlsegpos->SetText(m_position);
+            xmlseg->InsertEndChild(xmlsegpos);
+            xmlSection->InsertEndChild(xmlseg);
+        }
+        //frame
+        tinyxml2::XMLElement* xmlFrame = parentElement->GetDocument()->NewElement("frame");
+        xmlFrame->SetAttribute("name", m_nameframe.c_str());
+        xmlSection->InsertEndChild(xmlFrame);
+        // skinregion
+        tinyxml2::XMLElement* xmlSkin = parentElement->GetDocument()->NewElement("skinRegion");
+        hbm::serializeValueCont(xmlSkin, m_skinregion);
+        xmlSection->InsertEndChild(xmlSkin);
+        // control points
+        tinyxml2::XMLElement* xmlCp = parentElement->GetDocument()->NewElement("controlPoint");
+        xmlCp->SetAttribute("center", m_center);
+        xmlCp->SetAttribute("minmaxWidth", m_minmaxWidth);
+        xmlCp->SetAttribute("minmaxDepth", m_minmaxDepth);
+        hbm::serializeValueCont(xmlCp, m_pos_controlpoints);
+        xmlSection->InsertEndChild(xmlCp);
+        //oreint
+        tinyxml2::XMLElement* xmlroty = parentElement->GetDocument()->NewElement("orient");
+        xmlroty->SetText(m_rotY);
+        xmlSection->InsertEndChild(xmlroty);
+        tinyxml2::XMLElement* xmlrotaxis = parentElement->GetDocument()->NewElement("rotaxis");
+        xmlrotaxis->SetText(m_rotaxis);
+        xmlSection->InsertEndChild(xmlrotaxis);
+    }
+
 	void BodySection::parseXml(tinyxml2::XMLElement* element)
 	{
 		m_name = element->Attribute("name");
@@ -155,8 +212,8 @@ namespace piper {
             std::stringstream elemValue(element->FirstChildElement("orient")->GetText());
             elemValue >>m_rotY;
         }
-        if (element->FirstChildElement("rotAxis") != nullptr) {
-            std::stringstream elemValue(element->FirstChildElement("rotAxis")->GetText());
+        if (element->FirstChildElement("rotaxis") != nullptr) {
+            std::stringstream elemValue(element->FirstChildElement("rotaxis")->GetText());
             elemValue >> m_rotaxis ;
         }
         //
@@ -173,7 +230,7 @@ namespace piper {
 
 
 	
-	void BodySection::defineControlPoints(piper::hbm::HumanBodyModel& model) {
+	void BodySection::defineControlPoints(piper::hbm::HumanBodyModel* model) {
 		// add center of section
 		m_controlpoints.clear();
 		if (m_center) {
@@ -236,18 +293,18 @@ namespace piper {
 		}
 	}
 
-	void BodySection::ComputeFrameSection(piper::hbm::HumanBodyModel& model) {
+	void BodySection::ComputeFrameSection(piper::hbm::HumanBodyModel* model) {
 		hbm::Coord sectioncenter;
 		if (m_prox_axis.size() > 0 && m_dist_axis.size() > 0) {
 			// define segment axis from landmarks
 			prox.resize(3, m_prox_axis.size());
 			for (size_t n = 0; n < m_prox_axis.size(); ++n)
-				prox.col(n) = model.metadata().landmark(m_prox_axis[n]).position(model.fem());
+				prox.col(n) = model->metadata().landmark(m_prox_axis[n]).position(model->fem());
 			proxcenter = prox.rowwise().sum().array() / m_prox_axis.size();
 			//
 			dist.resize(3, m_dist_axis.size());
 			for (size_t n = 0; n < m_dist_axis.size(); ++n)
-				dist.col(n) = model.metadata().landmark(m_dist_axis[n]).position(model.fem());
+				dist.col(n) = model->metadata().landmark(m_dist_axis[n]).position(model->fem());
 			distcenter = dist.rowwise().sum().array() / m_dist_axis.size();
 			//
 			hbm::Coord normalsection = distcenter - proxcenter;
@@ -275,7 +332,7 @@ namespace piper {
 			//
 			dist.resize(3, m_dist_axis.size());
 			for (size_t n = 0; n < m_dist_axis.size(); ++n)
-				dist.col(n) = model.metadata().landmark(m_dist_axis[n]).position(model.fem());
+				dist.col(n) = model->metadata().landmark(m_dist_axis[n]).position(model->fem());
             distcenter = dist.rowwise().sum().array() / m_dist_axis.size();
             m_sectionentity.translation() = distcenter;
 		} 
@@ -283,7 +340,7 @@ namespace piper {
 			//
 			prox.resize(3, m_prox_axis.size());
 			for (size_t n = 0; n < m_prox_axis.size(); ++n)
-				prox.col(n) = model.metadata().landmark(m_prox_axis[n]).position(model.fem());
+				prox.col(n) = model->metadata().landmark(m_prox_axis[n]).position(model->fem());
             proxcenter = prox.rowwise().sum().array() / m_prox_axis.size();
             m_sectionentity.translation() = proxcenter;
 
@@ -291,7 +348,7 @@ namespace piper {
 	}
 
 
-	void BodySection::checkmetadata(piper::hbm::HumanBodyModel& model) const {
+	void BodySection::checkmetadata(piper::hbm::HumanBodyModel* model) const {
 		// landmarks
 		std::vector<std::string> listlandmarks;
 		listlandmarks.insert(listlandmarks.end(), m_dist_axis.begin(), m_dist_axis.end());
@@ -303,7 +360,7 @@ namespace piper {
 			else
 				syn.push_back(landmark);
 			for (auto const& cur : syn) {
-				if (model.metadata().hasLandmark(cur)) {
+				if (model->metadata().hasLandmark(cur)) {
 					break;
 				}
 				std::stringstream str;
@@ -316,7 +373,7 @@ namespace piper {
 		std::vector<std::string> listgenericmetadata;
 		listgenericmetadata.insert(listgenericmetadata.end(), m_skinregion.begin(), m_skinregion.end());
 		for (auto const& cur : m_skinregion) {
-			if (!model.metadata().hasEntity(cur)) {
+			if (!model->metadata().hasEntity(cur)) {
 				std::stringstream str;
 				str << "[FAILED] Definition of Body section section: " << endl;
 				str << "For Body section " << m_name << ": Entity " << cur << " is not defined." << endl;
@@ -380,19 +437,19 @@ namespace piper {
 		return m_cutter;
 	}
 
-	void BodySection::defineCutter(piper::hbm::HumanBodyModel& model) {
+	void BodySection::defineCutter(piper::hbm::HumanBodyModel* model) {
 		for (auto & cur : m_cutter) {
 			// define cutter
 			vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
 			plane->SetOrigin(&m_sectionentity.translation()[0]);
 			plane->SetNormal(&m_sectionentity.linear().col(2)[0]);
 			cur.second->SetCutFunction(plane);
-			cur.second->SetInputData(model.fem().getFEModelVTK()->getVTKEntityMesh()->at(cur.first));
+			cur.second->SetInputData(model->fem().getFEModelVTK()->getVTKEntityMesh()->at(cur.first));
 			cur.second->Update();
 		}
 	}
 
-	void BodySection::defineBodySection(piper::hbm::HumanBodyModel& model) {
+	void BodySection::defineBodySection(piper::hbm::HumanBodyModel* model) {
 		//anatomydb::Frame sectionFrame;
 		m_sectionentity.setIdentity();
 		if (m_nameframe != "global") {
@@ -446,7 +503,7 @@ namespace piper {
 		return &(m_sectionentity.matrix()(0));
 	}
 
-	void BodySection::defineContour(piper::hbm::HumanBodyModel& model) {
+	void BodySection::defineContour(piper::hbm::HumanBodyModel* model) {
 		Eigen::Isometry3d sectionentityInv = m_sectionentity.inverse();
 		m_contour.resize(3, 0);
 		int nbcols = 0;

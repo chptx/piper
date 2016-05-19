@@ -32,4 +32,4 @@ else()
 endif()
 install(FILES ${HEADER_FILES} DESTINATION include/piper/BodySectionPersonalizer)
 
-# add_subdirectory(test)
+add_subdirectory(test)

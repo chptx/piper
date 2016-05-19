@@ -7,24 +7,67 @@
 
 
 
-BodySectionPersonalizer::BodySectionPersonalizer(hbm::HumanBodyModel& hbmref)
+BodySectionPersonalizer::BodySectionPersonalizer(hbm::HumanBodyModel* hbmref)
 	: m_hbm(hbmref)
 {
 	// get instance of frame factory & fill landmark for frame factory
 	anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
-	hbm::Metadata::LandmarkCont ldk = m_hbm.metadata().landmarks();
+	hbm::Metadata::LandmarkCont ldk = m_hbm->metadata().landmarks();
 	for (auto const& cur : ldk) {
 		std::string refname = cur.first;
 		if (anatomydb::exists(cur.first))
 			refname = anatomydb::getReferenceName(cur.first);
 
 		if (ff.landmark().find(refname) == ff.landmark().end())
-			ff.landmark().add(cur.first, m_hbm.metadata().landmark(cur.first).position(m_hbm.fem()));
+			ff.landmark().add(cur.first, m_hbm->metadata().landmark(cur.first).position(m_hbm->fem()));
 	}
 }
 
-void BodySectionPersonalizer::readBodySection(std::string file) {
-	m_bodysection.clear();
+void BodySectionPersonalizer::serialize(tinyxml2::XMLElement* parentElement) const {
+    tinyxml2::XMLElement* xmlBodySection = parentElement->GetDocument()->NewElement("BodySectionDimension");
+    parentElement->InsertEndChild(xmlBodySection);
+    if (m_bodydimension.size() > 0) {
+        for (auto const& cur : m_bodydimension)
+            cur.second.serialize(xmlBodySection);
+    }
+    if (m_bodysection.size() > 0) {
+        for (auto const& cur : m_bodysection)
+            cur.second.serialize(xmlBodySection);
+    }
+}
+
+void BodySectionPersonalizer::parseXml(tinyxml2::XMLElement* parentElement) {
+    if (parentElement->FirstChildElement("BodySectionDimension") == nullptr)
+        return;
+
+    m_bodysection.clear();
+    m_bodydimension.clear();
+    m_bodysectiontarget.clear();
+
+    tinyxml2::XMLElement* element;
+    // section definition
+    element = parentElement->FirstChildElement("BodySectionDimension")->FirstChildElement("section");
+    while (element != nullptr) {
+        BodySection dim(element);
+        std::pair<BodySectionCont::iterator, bool> ret = m_bodysection.insert(std::make_pair(dim.name(), dim));
+        if (!ret.second)
+            std::cerr << "[WARNING] Duplicated Body section ignored: " << dim.name() << std::endl;
+        element = element->NextSiblingElement("section");
+    }
+    // dimensions
+    element = parentElement->FirstChildElement("BodySectionDimension")->FirstChildElement("dimension");
+    while (element != nullptr) {
+        BodySectionDimension dim(element);
+        std::pair<BodySectionDimensionCont::iterator, bool> ret = m_bodydimension.insert(std::make_pair(dim.name(), dim));
+        if (!ret.second)
+            std::cerr << "[WARNING] Duplicated Body section dimension ignored: " << dim.name() << std::endl;
+        element = element->NextSiblingElement("dimension");
+    }
+}
+
+
+void BodySectionPersonalizer::importBodySection(std::string file) {
+
 
 	tinyxml2::XMLDocument model;
 	model.LoadFile(file.c_str());
@@ -36,27 +79,9 @@ void BodySectionPersonalizer::readBodySection(std::string file) {
 		if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
 		throw std::runtime_error(str.str().c_str());
 	}
+    parseXml(model.RootElement());
 
-	tinyxml2::XMLElement* element;
-	// section definition
-	m_bodysection.clear();
-	element = model.FirstChildElement("BodySectionDimension")->FirstChildElement("section");
-	while (element != nullptr) {
-		BodySection dim(element);
-		std::pair<BodySectionCont::iterator, bool> ret = m_bodysection.insert(std::make_pair(dim.name(), dim));
-		if (!ret.second)
-			std::cerr << "[WARNING] Duplicated Body section ignored: " << dim.name() << std::endl;
-		element = element->NextSiblingElement("section");
-	}
-	// dimensions
-	element = model.FirstChildElement("BodySectionDimension")->FirstChildElement("dimension");
-	while (element != nullptr) {
-		BodySectionDimension dim(element);
-		std::pair<BodySectionDimensionCont::iterator, bool> ret = m_bodydimension.insert(std::make_pair(dim.name(), dim));
-		if (!ret.second)
-			std::cerr << "[WARNING] Duplicated Body section dimension ignored: " << dim.name() << std::endl;
-		element = element->NextSiblingElement("dimension");
-	}
+
 }
 
 void BodySectionPersonalizer::check() {
@@ -169,7 +194,7 @@ void BodySectionPersonalizer::clear() {
 	m_bodydimension.clear();
 }
 
-void BodySectionPersonalizer::setModel(hbm::HumanBodyModel& hbmref) {
+void BodySectionPersonalizer::setModel(hbm::HumanBodyModel* hbmref) {
 	m_hbm = hbmref;
 }
 

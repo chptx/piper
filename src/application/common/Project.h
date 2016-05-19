@@ -17,6 +17,7 @@
 #include <hbm/EnvironmentModels.h>
 #include "hbm/target.h"
 #include "ModuleParameter.h"
+#include "BodySectionPersonalizer/BodySectionPersonalizer.h"
 
 namespace piper {
 
@@ -24,6 +25,7 @@ namespace piper {
  *  - hbm::HumanBodyModel
  *  - hbm::TargetList
  *  - hbm::EnvironmentModels
+ *  - BodySectionPersonalizer
  *
  * @todo manage several target lists
  * @author Thomas Lemaire @date 2016
@@ -41,6 +43,7 @@ public:
     /// @return the current TargetList
     hbm::TargetList& target() { return m_target; }
     ModuleParameter& moduleParameter() { return m_moduleParameter; }
+    BodySectionPersonalizer& bodysectionpersonalizer() { return m_bodysectionpersonalizer; }
 
     void clear();
 
@@ -76,6 +79,9 @@ private:
     hbm::TargetList m_target;
     std::string m_bodyDimDBFileName;
     ModuleParameter m_moduleParameter;
+
+    BodySectionPersonalizer m_bodysectionpersonalizer;
+
 
     /** xml validation of \a file against \a dtd
      * \throw std::runtime_error on failure

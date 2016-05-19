@@ -1,0 +1,6 @@
+<!ENTITY % bodysection SYSTEM "./bodysection.ent">
+
+<!ELEMENT piper-bodysection (bodysection)>
+<!ATTLIST piper-bodysection version CDATA #REQUIRED>
+
+%bodysection;

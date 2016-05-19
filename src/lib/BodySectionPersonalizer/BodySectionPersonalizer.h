@@ -22,9 +22,14 @@ using namespace piper;
 
 class BODYSECTIONPERSONALIZER_EXPORT BodySectionPersonalizer {
 public:
-	BodySectionPersonalizer(hbm::HumanBodyModel& hbmref);
-	void setModel(hbm::HumanBodyModel& hbmref);
-	void readBodySection(std::string file);
+    BodySectionPersonalizer() : m_hbm(nullptr) {};
+    BodySectionPersonalizer(hbm::HumanBodyModel* hbmref);
+	void setModel(hbm::HumanBodyModel* hbmref);
+
+	void importBodySection(std::string file);
+    void serialize(tinyxml2::XMLElement* parentElement) const;
+    void parseXml(tinyxml2::XMLElement* parentElement);
+
 	std::vector<std::string const> getListBodySection() const;
 
 	void computeControlPoints();
@@ -60,7 +65,7 @@ public:
 
 private:
 
-	hbm::HumanBodyModel& m_hbm;
+	hbm::HumanBodyModel* m_hbm;
 
 
 

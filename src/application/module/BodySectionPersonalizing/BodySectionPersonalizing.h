@@ -334,7 +334,7 @@ namespace piper {
 
 		private:
 
-			BodySectionPersonalizer myBodySectionpersonalizer;
+			BodySectionPersonalizer& myBodySectionpersonalizer;
 			moduleDisplay display; // a display for visualizing
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT

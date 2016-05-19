@@ -326,7 +326,7 @@ namespace piper {
 
 		BodySectionPersonalizing::BodySectionPersonalizing()
 			: display("myDisplayWindow")
-			, myBodySectionpersonalizer(Context::instance().project().model())
+            , myBodySectionpersonalizer(Context::instance().project().bodysectionpersonalizer())
 			, m_hbmlandmarks(new ListModel())
 			, m_hbmskinentities(new ListModel())
 			, m_hbmframeentities(new ListModel())
@@ -420,7 +420,8 @@ namespace piper {
 
 
         void BodySectionPersonalizing::init() {
-			// init list hbm landmarks
+            myBodySectionpersonalizer.setModel(&Context::instance().project().model());
+            // init list hbm landmarks
 			hbm::Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
 			std::vector<std::string> listlandmarks;
 			listlandmarks.push_back("Add");
@@ -630,21 +631,21 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::importBodySection(QUrl filename){
-			Context::instance().setBusy();
-			importBodySectionfile(filename.toLocalFile().toStdString());
-			Context::instance().setNotBusy();
+			//Context::instance().setBusy();
+			//importBodySectionfile(filename.toLocalFile().toStdString());
+			//Context::instance().setNotBusy();
 
             //shortcut
-			//Context::instance().setOperationSignals(false, false, false);
-			//setOperationSignals(false, true);
-			//Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &BodySectionPersonalizing::importBodySectionfile, filename.toLocalFile().toStdString()));
+			Context::instance().setOperationSignals(false, false, false);
+			setOperationSignals(false, true);
+			Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &BodySectionPersonalizing::importBodySectionfile, filename.toLocalFile().toStdString()));
         }
 
 		void BodySectionPersonalizing::importBodySectionfile(std::string const& filename) {
-			//init();
+            init();
             pInfo() << START << "Read Body Section file";
 			try {
-				myBodySectionpersonalizer.readBodySection(filename);
+				myBodySectionpersonalizer.importBodySection(filename);
 				std::vector<std::string const> listing = myBodySectionpersonalizer.getListBodySection();
 
 				std::string msg;

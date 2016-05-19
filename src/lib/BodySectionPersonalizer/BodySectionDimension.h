@@ -59,6 +59,8 @@ namespace piper {
 		BodySectionDimension(tinyxml2::XMLElement* element);
 		~BodySectionDimension();
 
+        void serialize(tinyxml2::XMLElement* parentElement) const;
+
 		std::string const& name() const;
 		double getValue(BodySection const& section) const;
 		std::vector<std::string const> const& getSectionNames() const { return m_sections; }
@@ -91,6 +93,7 @@ namespace piper {
 		BodySection(tinyxml2::XMLElement* element);
 		~BodySection();
 
+        void serialize(tinyxml2::XMLElement* parentElement) const;
 
 
 		std::string const& name() const;
@@ -135,9 +138,9 @@ namespace piper {
 
 		void setSkinRegion(std::vector<std::string> const& regionnames);
 
-		void defineBodySection(piper::hbm::HumanBodyModel& model);
+		void defineBodySection(piper::hbm::HumanBodyModel* model);
 
-		void defineControlPoints(piper::hbm::HumanBodyModel& model);
+		void defineControlPoints(piper::hbm::HumanBodyModel* model);
 
 		hbm::Coord const getCenterSection() const;
 
@@ -146,9 +149,9 @@ namespace piper {
 
 
 
-		//void getFrameSection(piper::hbm::HumanBodyModel& model, anatomydb::Frame& sectionframe);
+		//void getFrameSection(piper::hbm::HumanBodyModel* model, anatomydb::Frame& sectionframe);
 
-		void checkmetadata(piper::hbm::HumanBodyModel& model) const;
+		void checkmetadata(piper::hbm::HumanBodyModel* model) const;
 
 		double getValue(BodyDimensionType const& type) const;
 
@@ -183,14 +186,14 @@ namespace piper {
 
 
 		void parseXml(tinyxml2::XMLElement* element);
-		void defineCutter(piper::hbm::HumanBodyModel& model);
-		void defineContour(piper::hbm::HumanBodyModel& model);
+		void defineCutter(piper::hbm::HumanBodyModel* model);
+		void defineContour(piper::hbm::HumanBodyModel* model);
 
 
 
 		static AxisName getAxisName(const std::string& dir);
 		static size_t getAxisIndex(AxisName& axisname);
-		void ComputeFrameSection(piper::hbm::HumanBodyModel& model);
+		void ComputeFrameSection(piper::hbm::HumanBodyModel* model);
 		void orientFrameSection();
 
 
