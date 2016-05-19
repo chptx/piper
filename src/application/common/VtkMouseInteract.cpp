@@ -115,10 +115,10 @@ namespace piper {
         if (this->GetInteractor()->GetShiftKey())
             return PICK_APPENDING_STYLE::APPEND_ALL;
         else if (this->GetInteractor()->GetControlKey())
-            return PICK_APPENDING_STYLE::DESELECT_ALL;
+            return PICK_APPENDING_STYLE::DESELECT_ACTOR;
         else if (this->GetInteractor()->GetAltKey())
-            return PICK_APPENDING_STYLE::APPEND_ACTOR;
-        return PICK_APPENDING_STYLE::DESELECT_ACTOR;
+            return PICK_APPENDING_STYLE::DESELECT_ALL;
+        return PICK_APPENDING_STYLE::APPEND_ACTOR;
     }
 
 	/// <summary>
@@ -204,14 +204,80 @@ namespace piper {
 
         if (1 == picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer()))
         {
-            if (!GetInteractor()->GetShiftKey()) // if the user is not holding shift, deselect everything before marking the selection
-                parent->DeselectActor();
-            parent->SelectActor(picker->GetActor());
+            parent->SelectActor(picker->GetActor(), getPickAppendingStyle());
         }
         else // deselect all on clicking outside
             parent->DeselectActor();
 
-	}
+    }
+
+    void vtkMousePickStylePIPER::PickElement()
+    {
+        this->parent->SelectCell(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
+        /* OLD CODE using vtkCellPicker instead of vtkHardwareSelector + highlighting of primitives by drawing additional polygons instead of using scalar arrays
+        vtkSmartPointer<vtkCellPicker> picker = vtkSmartPointer<vtkCellPicker>::New();
+        // Pick from this location.
+        picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer());
+        //std::cout << "Cell ID: " << picker->GetCellId() << " | Point ID:" << picker->GetPointId() << " | Cell Type: " << picker->GetDataSet()->GetCell(picker->GetCellId())->GetCellType() << "\n";
+
+        if (picker->GetCellId() != -1){
+
+        //Clear selections if Shift key is not held down
+        if (!this->Interactor->GetShiftKey())
+        {
+        if (selectedActors->GetNumberOfItems() >= 1){
+        // Clear selections
+        for (vtkIdType i = selectedActors->GetNumberOfItems() - 1; i >= 0; i--)
+        {
+        vtkSmartPointer<vtkActor> actor = selectedActors->GetLastActor();
+        this->GetDefaultRenderer()->RemoveActor(actor);
+        selectedActors->RemoveItem(i);
+        }
+        selectedElements.clear();
+        }
+        vtkSmartPointer<vtkPoints> pts = picker->GetDataSet()->GetCell(picker->GetCellId())->GetPoints();
+        draw.polygon(this->GetDefaultRenderer()->GetRenderWindow(), pts);
+        }
+        else{
+        vtkSmartPointer<vtkPoints> pts = picker->GetDataSet()->GetCell(picker->GetCellId())->GetPoints();
+        selectedElements.push_back(picker);
+        vtkSmartPointer<vtkActor> actor;
+        actor = draw.polygon(this->GetDefaultRenderer()->GetRenderWindow(), pts);
+        selectedActors->AddItem(actor);
+        element ele;
+        for (int i = 0; i < pts->GetNumberOfPoints(); i++){
+        double x[3];
+        pts->GetPoint(i, x);
+        point pt;
+        pt.cords[0] = x[0];
+        pt.cords[1] = x[1];
+        pt.cords[2] = x[2];
+        ele.Points.push_back(pt);
+        }
+        activeElements.push_back(ele);
+
+        int i = 0;
+        for (auto it = activeElements.begin(); it != activeElements.end(); ++it){
+        std::vector <point> Points = activeElements.at(i).Points;
+        int j = 0;
+        vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();;
+        for (auto itt = Points.begin(); itt != Points.end(); ++itt){
+        pts->InsertNextPoint(Points.at(j).cords);
+        j++;
+        }
+        vtkSmartPointer<vtkActor> actor;
+        actor = draw.polygon(this->GetDefaultRenderer()->GetRenderWindow(), pts);
+        i++;
+        }
+        this->GetDefaultRenderer()->GetRenderWindow()->Render();
+        }
+        }*/
+    }
+
+    void vtkMousePickStylePIPER::PickPoint()
+    {
+
+    }
 
 
 	void vtkMousePickStylePIPER::CreatePointWC()
@@ -252,69 +318,6 @@ namespace piper {
 		selectedPoints.push_back(actor);
 	}
 
-	void vtkMousePickStylePIPER::PickElement()
-	{
-        this->parent->SelectCell(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
-        /* OLD CODE using vtkCellPicker instead of vtkHardwareSelector + highlighting of primitives by drawing additional polygons instead of using scalar arrays
-		vtkSmartPointer<vtkCellPicker> picker = vtkSmartPointer<vtkCellPicker>::New();
-		// Pick from this location.
-		picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer());
-		//std::cout << "Cell ID: " << picker->GetCellId() << " | Point ID:" << picker->GetPointId() << " | Cell Type: " << picker->GetDataSet()->GetCell(picker->GetCellId())->GetCellType() << "\n";
-
-		if (picker->GetCellId() != -1){
-
-			//Clear selections if Shift key is not held down
-			if (!this->Interactor->GetShiftKey())
-			{
-				if (selectedActors->GetNumberOfItems() >= 1){
-					// Clear selections			
-					for (vtkIdType i = selectedActors->GetNumberOfItems() - 1; i >= 0; i--)
-					{
-						vtkSmartPointer<vtkActor> actor = selectedActors->GetLastActor();
-						this->GetDefaultRenderer()->RemoveActor(actor);
-						selectedActors->RemoveItem(i);
-					}
-					selectedElements.clear();
-				}
-				vtkSmartPointer<vtkPoints> pts = picker->GetDataSet()->GetCell(picker->GetCellId())->GetPoints();
-				draw.polygon(this->GetDefaultRenderer()->GetRenderWindow(), pts);
-			}
-			else{
-				vtkSmartPointer<vtkPoints> pts = picker->GetDataSet()->GetCell(picker->GetCellId())->GetPoints();
-				selectedElements.push_back(picker);
-				vtkSmartPointer<vtkActor> actor;
-				actor = draw.polygon(this->GetDefaultRenderer()->GetRenderWindow(), pts);
-				selectedActors->AddItem(actor);
-				element ele;
-				for (int i = 0; i < pts->GetNumberOfPoints(); i++){
-					double x[3];
-					pts->GetPoint(i, x);
-					point pt;
-					pt.cords[0] = x[0];
-					pt.cords[1] = x[1];
-					pt.cords[2] = x[2];
-					ele.Points.push_back(pt);
-				}
-				activeElements.push_back(ele);
-
-				int i = 0;
-				for (auto it = activeElements.begin(); it != activeElements.end(); ++it){
-					std::vector <point> Points = activeElements.at(i).Points;
-					int j = 0;
-					vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();;
-					for (auto itt = Points.begin(); itt != Points.end(); ++itt){
-						pts->InsertNextPoint(Points.at(j).cords);
-						j++;
-					}
-					vtkSmartPointer<vtkActor> actor;
-					actor = draw.polygon(this->GetDefaultRenderer()->GetRenderWindow(), pts);
-					i++;				
-				}
-				this->GetDefaultRenderer()->GetRenderWindow()->Render();
-			}
-		}*/
-	}
-
     void vtkMousePickStylePIPER::SetParentDisplay(VtkDisplay *parent)
     {
         this->parent = parent;
@@ -324,6 +327,8 @@ namespace piper {
 	void vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target)
 	{
 		targetType = target;
+        if (this->parent)
+            this->parent->SelectionTargetChanged(target);
 	}
 
 

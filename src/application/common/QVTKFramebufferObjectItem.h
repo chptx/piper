@@ -126,6 +126,7 @@ public:
     bool hasTransparentObjects = false;
     vtkSmartPointer<vtkHardwareSelector> scenePicker;
     bool scenePickerUpToDate = false;
+    bool blockScenePicker = true;
 
 protected:
 

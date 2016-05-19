@@ -152,15 +152,20 @@ namespace piper {
         /// </summary>
         /// <param name="actor">The actor to be selected. In case this actor is not in the scene or is already selected, nothing happens. 
         /// If no actor is specified, selects all actors.</param>
-        /// <param name="select">If set to <c>true</c> (default), selects the actor. If false, it deselects it.</param>
-        void SelectActor(vtkSmartPointer<vtkActor> actor = 0, bool select = true);
+        /// <param name="append">Defines how are the other selected actors treated when adding this actor.
+        /// If set to APPEND_ACTOR (default), only this actor will be selected, all previously selected actors will be deselected.
+        /// If set to APPEND_ALL, all previously selected actors will remain selected.
+        /// If set to DESELECT_ACTOR, only this actor will be deselected.
+        /// If set to DESELECT_ALL, all actors will be deselected. Note that this will have the same result as if no actor is selected.
+        /// </param>
+        void SelectActor(vtkSmartPointer<vtkActor> actor = 0, PICK_APPENDING_STYLE append = PICK_APPENDING_STYLE::APPEND_ACTOR);
         
         /// <summary>
         /// Marks the specified actor as not selected. Then refreshes the display so that the actor is properly highlighted.
         /// </summary>
         /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.
         /// If no actor is specified, deselects all actors.</param>
-        void DeselectActor(vtkSmartPointer<vtkActor> actor = 0) { SelectActor(actor, false); }
+        void DeselectActor(vtkSmartPointer<vtkActor> actor = 0) { SelectActor(actor, PICK_APPENDING_STYLE::DESELECT_ACTOR); }
         
         /// <summary>
         /// Selects the cell that has been rendered on a given screen space coordinates.
@@ -214,6 +219,13 @@ namespace piper {
 		/// </summary>
 		/// <param name="type">The type. You can use bitwise operations to set more modes at once.</param>
 		void SetDisplayMode(DISPLAY_MODE type);
+        
+        /// <summary>
+        /// Tells the VtkDisplay that selection target of the interactor has changed. VtkDisplay then calls necessarry routines to set up the selection tools.
+        /// MUST be called whenever the target changes
+        /// </summary>
+        /// <param name="currentSelectionTarget">The current selection target.</param>
+        void SelectionTargetChanged(piper::hbm::SELECTION_TARGET currentSelectionTarget);
 	
 		/// <summary>
 		/// Registers this vtk display as a context property of the current qml context (pointed to by VtkDisplay::qmlEngine)
@@ -300,6 +312,14 @@ namespace piper {
         /// </summary>
         /// <param name="actor">The actor that represents the dataset.</param>
         void deselectCells(vtkActor *actor);
+        
+        /// <summary>
+        /// Toggles off or on highlighting of a specified actor.
+        /// </summary>
+        /// <param name="on">If set to <c>true</c>, all selected actor will be highlighted. By setting it to <c>false</c>, highlighting will be turned off.
+        /// Note that this has no effect on whether the actor is actually selected or not - that is handled by the selectedActors map.</param>
+        /// <param name="actor">The actor to highlight. If it is null (the default), the highlighting for all selected actors will be turned on/off.</param>
+        void selectedActorHighlighting(bool on, vtkSmartPointer<vtkActor> actor = 0);
 
 
 

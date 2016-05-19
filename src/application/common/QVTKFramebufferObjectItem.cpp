@@ -136,7 +136,7 @@ void vtkInternalOpenGLRenderWindow::OpenGLInitState()
 
 void vtkInternalOpenGLRenderWindow::InternalRender()
 {
-    if (!scenePickerUpToDate)
+    if (!blockScenePicker && !scenePickerUpToDate) // if we want scene picking and the picker is not up to date, do a scenePicker render pass
     {
         pickerRenderPass = true;
         scenePicker->SetArea(0, 0, this->GetSize()[0], this->GetSize()[1]);

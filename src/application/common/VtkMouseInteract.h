@@ -111,6 +111,7 @@ namespace piper {
 		void PickEntity();
         void CreatePointWC();
 		void PickElement();
+        void PickPoint();
 		void setStyleData(vtkPolyData* pStyleData);
 
 		// actions that can be bound to buttons        

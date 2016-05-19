@@ -138,7 +138,7 @@ namespace piper {
 
     void VtkDisplay::SetIsCameraInMotion(bool isInMotion)
     {
-        rw->scenePickerUpToDate = isInMotion;// fake-mark the scene picker as up to date in order to block updating it
+        rw->scenePickerUpToDate = isInMotion; // fake-mark the scene picker as up to date in order to block updating it
     }
 
 	/// <summary>
@@ -149,6 +149,36 @@ namespace piper {
 	{
 		currentDisplayMode = (unsigned int)type;
 	}
+
+    void VtkDisplay::SelectionTargetChanged(SELECTION_TARGET currentSelectionTarget)
+    {
+        switch (currentSelectionTarget)
+        {
+        case SELECTION_TARGET::ELEMENTS:
+        case SELECTION_TARGET::FACES:
+            rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
+            rw->scenePickerUpToDate = false;
+            rw->blockScenePicker = false;
+            // turn on coloring by cell data for each active actor and off coloring by entity selection
+            selectedActorHighlighting(false);
+            ColorElementsBySelection();
+            break;
+        case SELECTION_TARGET::NODES:
+            rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_POINTS);
+            rw->scenePickerUpToDate = false;
+            rw->blockScenePicker = false;
+            selectedActorHighlighting(false);
+            break;
+        case SELECTION_TARGET::ENTITIES:
+        case SELECTION_TARGET::NONE:
+        default:
+            rw->blockScenePicker = true; // to save resource, do not do the scenePicker rendering pass if there is no need for it
+            selectedActorHighlighting(true);
+            ColorElementsByScalarsOff();
+            break;
+        }
+        rw->Render(); // make sure the scene picker is refreshed
+    }
 
 	void VtkDisplay::RegisterToQmlContextAs(std::string name)
 	{
@@ -291,8 +321,10 @@ namespace piper {
 		}
 	}
 
-    void VtkDisplay::SelectActor(vtkSmartPointer<vtkActor> actor, bool select)
+    void VtkDisplay::SelectActor(vtkSmartPointer<vtkActor> actor, PICK_APPENDING_STYLE append)
     {
+        if (append == DESELECT_ALL) // if deselect all was selected, turn on the "process all" mode - actor == NULL
+            actor = 0;
         auto actorsIterator = selectedActors.begin();
         bool singleActor = false;
         if (actor != 0)
@@ -303,19 +335,17 @@ namespace piper {
         for (; actorsIterator != selectedActors.end(); actorsIterator++) // for each actor...if one was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
         {
             // if we are selecting and the actor is not selected - if it is, it will be deselected
-            if (select && !actorsIterator->second)
+            if ((append == APPEND_ACTOR || append == APPEND_ALL) && !actorsIterator->second)
             {
+                if (append == APPEND_ACTOR) // if we want to append only this one actor, first deselect all other
+                    DeselectActor();
                 actorsIterator->second = true; // mark the selection
-                // change the color. in case we want something more sophisticated, we will need a copy of the whole property and store it
-                actorsIterator->first->GetProperty()->GetDiffuseColor(originalActorColor[actorsIterator->first].GetData()); // store the current color
-                float a, r, g, b;
-                colorFormatTransferUINTtoFLOAT(_p_colorOfSelection, &a, &r, &g, &b);
-                actorsIterator->first->GetProperty()->SetDiffuseColor(r, g, b); // write the selection color
+                selectedActorHighlighting(true, actorsIterator->first);
             }
             else // deselecting - restore the original color
             {
                 actorsIterator->second = false; // mark the deselection
-                actorsIterator->first->GetProperty()->SetDiffuseColor(originalActorColor[actorsIterator->first].GetData());
+                selectedActorHighlighting(false, actorsIterator->first);
             }
 
             if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
@@ -324,7 +354,6 @@ namespace piper {
 
         rw->Render();
     }
-
 
     void VtkDisplay::SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append)
     {
@@ -420,14 +449,36 @@ namespace piper {
             data->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
     }
 
-	/// <summary>
-	/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
-	/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
-	/// </summary>
-	/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
-	/// <param name="lut">A binary LUT with the color mapping you want to use.
-	/// If the model does not have any LUT assigned and you do not provide one, a default one will be created, using the colorOfSelection.
-	/// </param>
+    void VtkDisplay::selectedActorHighlighting(bool on, vtkSmartPointer<vtkActor> actor)
+    {
+        auto actorsIterator = selectedActors.begin();
+        bool singleActor = false;
+        if (actor != 0)
+        {
+            actorsIterator = selectedActors.find(actor); // if the name is specified, start from it
+            singleActor = true; // mark that the user wants to apply the changes to only one actor
+        }
+        float a, r, g, b; // prepare the selection color
+        colorFormatTransferUINTtoFLOAT(_p_colorOfSelection, &a, &r, &g, &b);
+        for (; actorsIterator != selectedActors.end(); actorsIterator++) // for each actor...if one was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
+        {
+            actor = actorsIterator->first;
+            if (on && actorsIterator->second)
+            {
+                actor->GetMapper()->SetScalarVisibility(0); // turn of scalar visualization
+                // change the color. in case we want something more sophisticated, we will need a copy of the whole property and store it
+                actor->GetProperty()->GetDiffuseColor(originalActorColor[actor].GetData()); // store the current color
+                actor->GetProperty()->SetDiffuseColor(r, g, b); // write the selection color
+            }
+            else
+            {
+                actor->GetProperty()->SetDiffuseColor(originalActorColor[actor].GetData());
+            }
+            if (singleActor)
+                break;
+        }
+    }
+
 	void VtkDisplay::ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut)
 	{
         auto actorsIterator = actors.begin();
