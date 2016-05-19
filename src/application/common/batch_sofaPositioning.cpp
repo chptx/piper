@@ -14,6 +14,7 @@ namespace piper {
 
 // TODO error management
 // TODO log management
+// TODO frameToFrame targets
 void physPosiDeform(Project & project, hbm::TargetList const& target)
 {
     sofaPiper::setProject(project);
@@ -58,6 +59,22 @@ void physPosiDeform(Project & project, hbm::TargetList const& target)
         }
         ++nbTargets;
     }
+
+//    for (hbm::FrameToFrameTarget const frameToFrame : target.frameToFrame) {
+//        pDebug() << "Add target - FrameToFrame: "<< frameToFrame.name();
+//        sofa::helper::PythonScriptController_call(&success, "frameControllerInteractor", "addController", frameToFrame.name(), frameToFrame.frameSource, frameToFrame.frameTarget, frameToFrame.mask());
+//        if (!success) {
+//            pWarning() << "Target ignored: " << frameToFrame.name();
+//            continue;
+//        }
+//        for (auto const& index_value : frameToFrame.value()) {
+//            sofa::helper::PythonScriptController_call(&success, "frameControllerInteractor", "setTarget", frameToFrame.name(), index_value.first, index_value.second);
+//            if (!success)
+//                pWarning() << "Target value ignored: " << frameToFrame.name() << " - " << index_value.first << ":" << index_value.second;
+//        }
+//        ++nbTargets;
+//    }
+
     pInfo() << INFO << "Number of targets: " << nbTargets << "/" << target.size();
 
     pInfo() << START << "Deformation...";
