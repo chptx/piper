@@ -247,8 +247,8 @@ public:
 class AbstractTarget {
 public:
 
-    void setName(std::string const& name) {m_name=name;}
-    std::string const& name() const {return m_name;}
+    void setName(std::string const& name);
+    std::string const& name() const;
 
 };
 
