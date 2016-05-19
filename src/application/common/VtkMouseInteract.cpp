@@ -131,7 +131,7 @@ namespace piper {
             switch (targetType)
             {
             case SELECTION_TARGET::NODES:
-                CreatePointWC();
+                PickPoint();
                 break;
 
             case SELECTION_TARGET::FACES:
@@ -276,7 +276,7 @@ namespace piper {
 
     void vtkMousePickStylePIPER::PickPoint()
     {
-
+        this->parent->SelectPoint(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
     }
 
 

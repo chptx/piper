@@ -224,6 +224,17 @@ namespace piper {
 			/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
 			/// <returns>Vector of cell IDs that are NOT culled.</returns>
 			vtkSmartPointer<vtkIntArray> CullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkSmartPointer<vtkIntArray> clipMask = 0);
+            
+            /// <summary>
+            /// Projects a specified screen-space point into the scene based on the current renderer and computes the endpoints of the resulting ray.
+            /// Copy-pasted from vtkPicker.
+            /// </summary>
+            /// <param name="selectionX">The X-coordinate of the selected point on the screen.</param>
+            /// <param name="selectionY">The Y-coordinate of the selected point on the screen.</param>
+            /// <param name="renderer">The renderer.</param>
+            /// <param name="ray1World">After the computation is done this will contain the world coordinates of the ray endpoint that is on the near clipping plane.</param>
+            /// <param name="ray2World">After the computation is done this will contain the world coordinates of the ray endpoint that is on the far clipping plane.</param>
+            void ComputePointInScreenRay(double selectionX, double selectionY, vtkRenderer *renderer, double ray1World[4], double ray2World[4]);
 
 		protected:
 			

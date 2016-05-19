@@ -171,9 +171,15 @@ namespace piper {
         /// Selects the cell that has been rendered on a given screen space coordinates.
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of the cell.</param>
-        /// <param name="append">Controls the way previously selected cells are handled - see documentation for PICK_APPENDING_STYLE for details.
-        /// By default, all previously selected cells will be left as selected.</param>
-        void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append = PICK_APPENDING_STYLE::APPEND_ALL);
+        /// <param name="append">Controls the way previously selected cells are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append);
+
+        /// <summary>
+        /// Selects the point that has been rendered on a given screen space coordinates.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the point.</param>
+        /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        void SelectPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
 	
 		/// <summary>
 		/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
@@ -312,6 +318,14 @@ namespace piper {
         /// </summary>
         /// <param name="actor">The actor that represents the dataset.</param>
         void deselectCells(vtkActor *actor);
+
+        /// <summary>
+        /// Clears the selection array for the mesh represented by the specified actor.
+        /// In case the mesh is mapped using vtkDataSurfaceFilter, which is done if the original input mesh is vtkUnstructuredGrid, it resets the selection for both
+        /// the original unstructured grid and for the rendered surface mesh.
+        /// </summary>
+        /// <param name="actor">The actor that represents the dataset.</param>
+        void deselectPoints(vtkActor *actor);
         
         /// <summary>
         /// Toggles off or on highlighting of a specified actor.
