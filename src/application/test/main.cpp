@@ -39,6 +39,7 @@ TEST(selfTest, selfTest_01) {
         runBatchTest(std::string(#NAME)+".py"); \
     }
 
+PIPER_INTEGRATION_TEST(target)
 PIPER_INTEGRATION_TEST(child_import_save_export)
 PIPER_INTEGRATION_TEST(child_positioning_hip)
 
