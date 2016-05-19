@@ -40,6 +40,7 @@ TEST(selfTest, selfTest_01) {
     }
 
 PIPER_INTEGRATION_TEST(child_import_save_export)
+PIPER_INTEGRATION_TEST(child_positioning_hip)
 
 int main(int argc, char *argv[])
 {
