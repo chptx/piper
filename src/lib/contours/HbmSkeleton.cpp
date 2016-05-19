@@ -170,7 +170,7 @@ namespace piper {
 					std::ofstream piku("piku.txt");
 					// for circumcoordiinates
 					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->circum);
-					cout << endl << "sizeee" << gnode.size() << endl;
+					piku << endl << "sizeee" << gnode.size() << endl;
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;

@@ -403,7 +403,7 @@ namespace piper {
 				if (element2 != NULL){
 					temp->entityjointname = element2->GetText();
 				}
-				element2 = element1->FirstChildElement("circumfrence");
+				element2 = element1->FirstChildElement("circumference");
 				if (element2 != NULL){
 					temp->circum = element2->GetText();
 				}
