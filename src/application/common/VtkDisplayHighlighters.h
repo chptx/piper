@@ -43,9 +43,9 @@ namespace piper {
     /// <param name="b">The b channel of color as float.</param>
     PIPERCOMMON_EXPORT inline void colorFormatTransferUINTtoFLOAT(unsigned int color, float *a, float *r, float *g, float *b)
     {
-        *a = (color & 0xFF000000) / 255.0;
-        *r = (color & 0x00FF0000) / 255.0;
-        *g = (color & 0x0000FF00) / 255.0;
+        *a = ((color & 0xFF000000) >> 24) / 255.0;
+        *r = ((color & 0x00FF0000) >> 16) / 255.0;
+        *g = ((color & 0x0000FF00) >> 8) / 255.0;
         *b = (color & 0x000000FF) / 255.0;
     }
 

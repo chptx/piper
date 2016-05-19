@@ -31,6 +31,7 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     include(${SWIG_USE_FILE})
     set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
     swig_add_module(test python ${SWIG_FILE})
+    # TODO add dependency on ${SWIG_MODULE_test_REAL_NAME} to ${PYTHON_FILES}
     swig_link_libraries(test ${PYTHON_LIBRARIES} gtest)
     set_target_properties(${SWIG_MODULE_test_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
     install(TARGETS ${SWIG_MODULE_test_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)

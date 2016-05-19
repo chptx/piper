@@ -234,6 +234,13 @@ public:
     /// @return the numbe of targets in this target list
     size_t size() const;
 
+    void add(AnthropometricLengthTarget const& t) {anthropometricLength.push_back(t);}
+    void add(FixedBoneTarget const& t) {fixedBone.push_back(t);}
+    void add(LandmarkTarget const& t) {landmark.push_back(t);}
+    void add(JointTarget const& t) {joint.push_back(t);}
+    void add(FrameToFrameTarget const& t) {frameToFrame.push_back(t);}
+    void add(ScalingParameterTarget const& t) {scalingparameter.push_back(t);}
+
     /// the list of anthropometric length targets
     std::list<AnthropometricLengthTarget> anthropometricLength;
     /// the list of fixed bones
