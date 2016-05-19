@@ -12,6 +12,12 @@ The integration tests are started with the \c test_piper executable which is bui
 PIPER_MODEL_PATH=/local/piper/model ./bin/test_piper
 \endcode
 
+When debugging an integration test it is faster to start only that one :
+
+\code{.sh}
+PIPER_MODEL_PATH=/local/piper/model ./bin/test_piper --gtest_filter=integrationTest.my_test
+\endcode
+
 When using the \c ctest command, all the tests (unitary and integration) are run, it can be desirable to skip the time consuming integration tests with :
 
 \code{.sh}
