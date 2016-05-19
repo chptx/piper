@@ -1,5 +1,7 @@
 /*! \page pageTest Piper integration tests
 
+\todo report log warning as test errors ?
+
 \brief A dedicated \e piper_test executable based on the \ref pageBatchMode is compiled to run integration tests.
 
 The goal of the integration test is to automatically run the Piper application on simple or complexe scenarii using real models.
@@ -16,6 +18,10 @@ When debugging an integration test it is faster to start only that one :
 
 \code{.sh}
 PIPER_MODEL_PATH=/local/piper/model ./bin/test_piper --gtest_filter=integrationTest.my_test
+\endcode
+or to run all test using the child model :
+\code{.sh}
+PIPER_MODEL_PATH=/local/piper/model ./bin/test_piper --gtest_filter=integrationTest.*child*
 \endcode
 
 When using the \c ctest command, all the tests (unitary and integration) are run, it can be desirable to skip the time consuming integration tests with :
