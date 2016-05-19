@@ -43,6 +43,8 @@ PIPER_INTEGRATION_TEST(target)
 PIPER_INTEGRATION_TEST(child_import_save_export)
 PIPER_INTEGRATION_TEST(child_positioning_hip)
 
+PIPER_INTEGRATION_TEST(ghbm_import_save_export)
+
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
