@@ -28,6 +28,10 @@
 #include <vtkProperty.h>
 #include <vtkSphereSource.h>
 
+#include <vtkPlane.h>
+#include <vtkCutter.h>
+#include <vtkMath.h>
+
 #include "hbm/HumanBodyModel.h"
 #include "hbm/Metadata.h"
 #include "hbm/EntityJoint.h"
@@ -39,6 +43,8 @@
 #include "contours/Joint.h"
 #include "contours/ContoursHbmInterface.h"
 
+
+
 using namespace piper::hbm;
 using namespace piper::contours;
 using Eigen::MatrixXd;
@@ -49,10 +55,11 @@ namespace piper {
 class VtkSkeleton {
     public:
         VtkSkeleton();
-        VtkSkeleton( vtkSmartPointer<vtkRenderer> renderer);
+        VtkSkeleton( vtkSmartPointer<vtkRenderer> renderer,boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors);
         ~VtkSkeleton();
 	    void ComputeSkeleton();
         void RemoveSkeletonActors();
+        void SetActors(boost::container::map<std::string, vtkSmartPointer<vtkActor>>& actors);
         private:
             VtkDisplayHighlighters draw;
 	       // MatrixXd spline_matrix(4,3);
@@ -67,7 +74,9 @@ class VtkSkeleton {
             void AddLinearSkeletonElement(double* p0,double* p1);
             void AddEndPointSphere(double* p);
             void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
+            void GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
             contours::ParserContourFile parser;
+            boost::container::map<std::string, vtkSmartPointer<vtkActor>> m_actors;
     };
 }
  

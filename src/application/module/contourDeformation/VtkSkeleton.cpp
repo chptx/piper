@@ -4,11 +4,12 @@ using namespace std;
 namespace piper {
     namespace contourdeformation {
 
-    VtkSkeleton::VtkSkeleton( vtkSmartPointer<vtkRenderer> renderer)
+    VtkSkeleton::VtkSkeleton( vtkSmartPointer<vtkRenderer> renderer, boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors)
     {
  // skeleton_renderer = vtkSmartPointer<vtkRenderer>::New();
 
         skeleton_renderer = renderer; 
+        m_actors = actors;
 
     }
 
@@ -34,7 +35,7 @@ namespace piper {
         curve_point = ComputePointsFromBezier(bezier_ctrl_pts,0.0);
 		double p0[3] = { curve_point[0],curve_point[1],curve_point[2]};
 
-        curve_point = ComputePointsFromBezier(bezier_ctrl_pts,0.35);
+         curve_point = ComputePointsFromBezier(bezier_ctrl_pts,0.35);
 		double p1[3] = { curve_point[0],curve_point[1],curve_point[2]};
 
         curve_point = ComputePointsFromBezier(bezier_ctrl_pts,0.65);
@@ -92,17 +93,16 @@ namespace piper {
 
 
 
+	void VtkSkeleton::SetActors(boost::container::map<std::string, vtkSmartPointer<vtkActor>>& actors)
+	{
+		//m_actors = actors;
+	}
+
+
 ///Compute bezier control points from hermite curve
 	void VtkSkeleton::ComputeBezierCurve(MatrixXd spline_matrix)
 	{
-
-    	std::cout << "spline_matrix" << std::endl;
-    	std::cout << spline_matrix << std::endl;
-
 		bezier_ctrl_pts = transformObj.convertSplineToBezier(spline_matrix);
-
-		std::cout << "bezier_ctrl_pts" << std::endl;
-		std::cout << bezier_ctrl_pts << std::endl;
 	}
 
 
@@ -113,7 +113,6 @@ namespace piper {
         VectorXd temp_vector(3);
         vector<double> p,p1,p2,p3,p4;
 
-        std::cout << bezier_ctrl_pts.row(0) << std::endl;
         temp_vector =  bezier_ctrl_pts.row(0);
         p1.resize(temp_vector.size());
         VectorXd::Map(&p1[0], temp_vector.size()) = temp_vector;
@@ -138,9 +137,6 @@ namespace piper {
         p[0] = mum13*p1[0] + 3*u*mum1*mum1*p2[0] + 3*u*u*mum1*p3[0] + mu3*p4[0];
         p[1] = mum13*p1[1] + 3*u*mum1*mum1*p2[1] + 3*u*u*mum1*p3[1] + mu3*p4[1];
         p[2] = mum13*p1[2] + 3*u*mum1*mum1*p2[2] + 3*u*u*mum1*p3[2] + mu3*p4[2];
-
-        std::cout << "Coords on curve " << std::endl;
-        std::cout << p[0] <<" " << p[1] <<" " << p[2] << std::endl;
 
         return(p);
 
@@ -214,7 +210,6 @@ namespace piper {
 
 		//Get Second Extrimity
 		gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->joint_spline.point1);
-		cout << endl << "sizeee" << gnode.size() << endl;
 		for (it = gnode.begin(); it != gnode.end(); ++it)
 		{
 			int x = *it;
@@ -264,35 +259,137 @@ namespace piper {
             tant1(0,0),tant1(1,0),tant1(2,0),
             tant2(0,0),tant2(1,0),tant2(2,0);
 
-        std::cout <<"AT "  << __LINE__<< std::endl;
-        std::cout << spline_matrix << std::endl;
 
         return(spline_matrix);
     }
 
+    void VtkSkeleton::GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
+    {
+        std::cout << "Inside " << __FUNCTION__ << std::endl;
+        double Origin[3], Normal[3];
+
+        hbm::SId gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->circum);
+        std::set<Id>::iterator it;
+        cout << std::endl << "size " << gnode.size() << std::endl;
+        if(gnode.size() > 0)
+        {
+            for (it = gnode.begin(); it != gnode.end(); ++it)
+            {
+                int x = *it;
+                Node* iter = m_fem.get<Node>(*it);
+                cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+                Origin[0] = iter->getCoordX();
+                Origin[1] = iter->getCoordY();
+                Origin[2] = iter->getCoordZ();
+            }
+
+            //Get Proximal Landmark
+            hbm::SId newnode = parser.skele.conthbm.getLandmarkNodeids(m_fem,m_meta, temp1->proximal_landmark);
+            std::set<Id>::iterator it;
+            for (it = newnode.begin(); it != newnode.end(); ++it)
+            {
+                int x = *it;
+                Node* iter = m_fem.get<Node>(*it);
+                Normal[0] = iter->getCoordX();
+                Normal[1] = iter->getCoordY();
+                Normal[2] = iter->getCoordZ();
+			}
+
+            //Get Distal Landmark
+            std::set<Id>::iterator it2;
+            newnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->distal_landmark);
+            for (it = newnode.begin(); it != newnode.end(); ++it)
+            {
+                int x = *it;
+                Node* iter = m_fem.get<Node>(*it);
+
+                Normal[0] = Normal[0] - iter->getCoordX();
+                Normal[1] = Normal[1] - iter->getCoordY();
+                Normal[2] = Normal[2] - iter->getCoordZ();
+			}
+
+            //Get the Model Actor
+            vtkPolyData *inputPolyData = (vtkPolyData*)(m_actors["full_model"]->GetMapper()->GetInput());
+            // Create a plane to cut
+            vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
+            plane->SetOrigin(Origin);
+            plane->SetNormal(Normal);
+
+            //Get Data Bounds Here
+            double minBound[3];
+            minBound[0] = inputPolyData->GetBounds()[0];
+            minBound[1] = inputPolyData->GetBounds()[2];
+            minBound[2] = inputPolyData->GetBounds()[4];
+
+            double maxBound[3];
+            maxBound[0] = inputPolyData->GetBounds()[1];
+            maxBound[1] = inputPolyData->GetBounds()[3];
+            maxBound[2] = inputPolyData->GetBounds()[5];
+
+            double center[3];
+            center[0] = inputPolyData->GetCenter()[0];
+            center[1] = inputPolyData->GetCenter()[1];
+            center[2] = inputPolyData->GetCenter()[2];
+
+            double distanceMin = sqrt(vtkMath::Distance2BetweenPoints(minBound, center));
+            double distanceMax = sqrt(vtkMath::Distance2BetweenPoints(maxBound, center));
+
+            // Create cutter
+            vtkSmartPointer<vtkCutter> cutter = vtkSmartPointer<vtkCutter>::New();
+
+            //Set cutting function- Here a plane
+            cutter->SetCutFunction(plane);
+
+            //Set Cutter Input data
+            cutter->SetInputData(inputPolyData);
+
+            //Set Cutter bounds
+
+            cutter->SetNumberOfContours(1);
+            cutter->GenerateValues(1, -distanceMin/100, distanceMax/100);
+
+            //Set cutter mapper
+            vtkSmartPointer<vtkPolyDataMapper> cutterMapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+            //Get the data from cutter into the mapper
+            cutterMapper->SetInputConnection( cutter->GetOutputPort());
+            cutterMapper->ScalarVisibilityOff();
+
+            // Create plane actor
+            vtkSmartPointer<vtkActor> planeActor = vtkSmartPointer<vtkActor>::New();
+            planeActor->GetProperty()->SetColor(1.0,1,0);
+            planeActor->GetProperty()->SetLineWidth(4);
+            planeActor->SetMapper(cutterMapper);
+
+            // Add the actor to the renderer
+            skeleton_renderer->AddActor(planeActor);
+        }
+    }
+
+
     void VtkSkeleton::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
     {
             Joint* temp = parser.skele.head; //Not an elegatn way, skele was already made a global variable.
-			cout << "list is " << endl;
+			cout << "list is " << std::endl;
 			std::queue<Joint*> local;
 			local.push(parser.skele.head);
 			while (local.size() != 0){
 				Joint* temp1 = local.front();
 				hbm::SId newnode;
-				cout << temp1->j_name << endl;
-				cout << temp1->brname << endl;
+				cout << temp1->j_name << std::endl;
+				cout << temp1->brname << std::endl;
 				if (temp1->sp){
 
                     
                     MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, temp1);
-                    
-                    std::cout << spline_matrix << std::endl;
 
                     //Init the Bezier Curve
                     ComputeBezierCurve(spline_matrix);
                     
                     //Get the spline type joint skeleton
                     ComputeJointSkeleton();
+
+                    //Get and Display the Gebod Circumelements
+                    GebodCircumElements(m_fem, m_meta, temp1);
 
 //Joint Frame info is coming wrong
 #if 0
