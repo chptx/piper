@@ -46,7 +46,7 @@
 
 #include <vtkCell.h>
 
-#include <vtkOpenGLPolyDataMapper.h>
+#include <vtkDataSetSurfaceFilter.h>
 
 /*
 VtkDisplay requires calling an initialization method. They create a vtkRenderWindow if the rw variable is null, create a default renderer and interactor 
@@ -62,57 +62,6 @@ using namespace piper::hbm;
 
 namespace piper {
 
-    /// <summary>
-    /// Extension for the poly data mapper to return true on the GetSupportsSelection querry to allow selection by vtkHardwareSelector.
-    /// For some reason, this is not in the VTK 6.3 even though it seems to work with no problems. Should this be fixed in future version of VTK
-    /// and if PIPER is compiled against that future version, this class won't be needed and can be replaced directly by vtkPolyDataMapper
-    /// </summary>
-    /// <seealso cref="vtkOpenGLPolyDataMapper" />
-    class vtkSelectablePolyDataMapper : public vtkOpenGLPolyDataMapper
-    {
-    public:
-        static vtkSelectablePolyDataMapper *New();
-        vtkTypeMacro(vtkSelectablePolyDataMapper, vtkOpenGLPolyDataMapper);
-
-        virtual bool GetSupportsSelection()
-        {
-            return true;
-        }
-
-    protected:
-        vtkSelectablePolyDataMapper(){}
-        ~vtkSelectablePolyDataMapper(){}
-    };
-
-
-    vtkStandardNewMacro(vtkSelectablePolyDataMapper);
-
-    /// <summary>
-    /// Extension for the data set mapper to return true on the GetSupportsSelection querry to allow selection by vtkHardwareSelector.
-    /// For some reason, this is not in the VTK 6.3 even though it seems to work with no problems. Should this be fixed in future version of VTK
-    /// and if PIPER is compiled against that future version, this class won't be needed and can be replaced directly by vtkDataSetMapper
-    /// </summary>
-    /// <seealso cref="vtkDataSetMapper" />
-    class vtkSelectableDataSetMapper : public vtkDataSetMapper
-    {
-    public:
-        static vtkSelectableDataSetMapper *New();
-        vtkTypeMacro(vtkSelectableDataSetMapper, vtkDataSetMapper);
-
-        virtual bool GetSupportsSelection()
-        {
-            return true;
-        }
-
-
-    protected:
-        vtkSelectableDataSetMapper(){}
-        ~vtkSelectableDataSetMapper(){}
-    };
-
-
-    vtkStandardNewMacro(vtkSelectableDataSetMapper);
-    
 
     QQmlApplicationEngine* VtkDisplay::qmlEngine = nullptr;
 
@@ -273,13 +222,18 @@ namespace piper {
 		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
 		if (model->GetDataObjectType() == VTK_UNSTRUCTURED_GRID)
 		{		
-            vtkSmartPointer<vtkSelectableDataSetMapper>mapper = vtkSmartPointer<vtkSelectableDataSetMapper>::New();
-			mapper->SetInputData(model);
+            vtkSmartPointer<vtkDataSetSurfaceFilter> extractor = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
+            extractor->SetPassThroughCellIds(true);
+            extractor->SetPassThroughPointIds(true);
+            extractor->UseStripsOff();
+            extractor->SetInputData(model);
+            vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+            mapper->SetInputConnection(extractor->GetOutputPort());
             actor->SetMapper(mapper);
 		}
 		else if (model->GetDataObjectType() == VTK_POLY_DATA)
 		{
-            vtkSmartPointer<vtkSelectablePolyDataMapper>mapper = vtkSmartPointer<vtkSelectablePolyDataMapper>::New();
+            vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
 			mapper->SetInputData((vtkPolyData *)model);
 			actor->SetMapper(mapper);
 		}
