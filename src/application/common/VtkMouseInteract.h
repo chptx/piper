@@ -53,6 +53,17 @@ namespace piper {
 
     class VtkDisplay;
 
+
+    /// <summary>
+    /// Serves the screen interactors to tell the VtkDisplay in what way to append or not append selected primitives (cells, points) to what is currently already selected.
+    /// </summary>
+    enum PICK_APPENDING_STYLE {
+        APPEND_ALL, // nothing that was previously selected will be erased, the newly picked primitive will only be marked for selection
+        APPEND_ACTOR, // selected primitives in the actor to which the newly picked one belongs will be preserved as selected, but primitives in all other actors will be reset
+        DESELECT_ACTOR, // all primitives in the actor to which the newly picked one belongs will be deselected (except the new one of course), but primitives belonging to other actors will be left intact
+        DESELECT_ALL // all primitives in all actors will be deselected, the newly picked primitive will be the only one marked as selected in the end
+    };
+
     /// <summary>
     /// Interactor style for basic mouse picking of elements, points and whole meshes.
     /// </summary>
@@ -128,6 +139,15 @@ namespace piper {
         /// <param name="ctrlKey">Indicate if control was held while pressing the button that initiated the action.</param>
         /// <param name="doubleClick">Indicate whether the input was single or double click.</param>
         void performBoundAction(std::string buttonName, bool buttonDown);
+        
+        /// <summary>
+        /// Gets the pick appending style based on what keys are held.
+        /// TODO - make it possible to change the mappings of the keys. Currently the hard-coded mappings are:
+        /// APPEND_ALL if shift is held, APPEND_ACTOR if alt is held, DESELECT_ALL if ctrl is held and DESELECT_ACTOR as default (nothing held).
+        /// </summary>
+        /// <returns>The pick appending style - it controls what to do with primitives that were selected previously.</returns>
+        /// <seealso cref="PICK_APPENDING_STYLE" />
+        PICK_APPENDING_STYLE getPickAppendingStyle();
 
 
 		vtkActor    *LastPickedActor;

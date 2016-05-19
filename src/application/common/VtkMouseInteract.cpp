@@ -109,6 +109,18 @@ namespace piper {
         doubleClick = false;
 	}
 
+    PICK_APPENDING_STYLE vtkMousePickStylePIPER::getPickAppendingStyle()
+    {
+        // choose the appropriate appending style based on what keys are held
+        if (this->GetInteractor()->GetShiftKey())
+            return PICK_APPENDING_STYLE::APPEND_ALL;
+        else if (this->GetInteractor()->GetControlKey())
+            return PICK_APPENDING_STYLE::DESELECT_ALL;
+        else if (this->GetInteractor()->GetAltKey())
+            return PICK_APPENDING_STYLE::APPEND_ACTOR;
+        return PICK_APPENDING_STYLE::DESELECT_ACTOR;
+    }
+
 	/// <summary>
 	/// Starts the picking routine.
 	/// </summary>
@@ -241,9 +253,7 @@ namespace piper {
 
 	void vtkMousePickStylePIPER::PickElement()
 	{
-		// Get the location of the click (in window coordinates)
-
-        this->parent->SelectCell(this->GetInteractor()->GetEventPosition(), this->GetInteractor()->GetShiftKey());
+        this->parent->SelectCell(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
         /* OLD CODE using vtkCellPicker instead of vtkHardwareSelector + highlighting of primitives by drawing additional polygons instead of using scalar arrays
 		vtkSmartPointer<vtkCellPicker> picker = vtkSmartPointer<vtkCellPicker>::New();
 		// Pick from this location.

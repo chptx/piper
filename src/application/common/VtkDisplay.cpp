@@ -4,7 +4,6 @@
 #include "message.h"
 #include "logging.h"
 #include "Context.h"
-#include "VtkMouseInteract.h"
 
 #include <QObject>
 #include <QQmlContext>
@@ -327,13 +326,28 @@ namespace piper {
     }
 
 
-    void VtkDisplay::SelectCell(int pickPosition[2], bool append)
+    void VtkDisplay::SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append)
     {
         vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
         if (pickedCellID != -1) // is -1 in case of nothing being picked
         {
             // find the actor to which the cell belongs and turn on coloring by selection for it
             vtkSmartPointer<vtkActor> pickedActor = vtkActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
+
+            // if we need to reset all other actors, do it first
+            if (append == PICK_APPENDING_STYLE::APPEND_ACTOR || append == PICK_APPENDING_STYLE::DESELECT_ALL)
+            {
+                auto activeActors = rw->GetRenderers()->GetFirstRenderer()->GetActors();
+                activeActors->InitTraversal();
+                vtkActor *currActor = activeActors->GetNextActor();
+                while (currActor)
+                {
+                    if (append == PICK_APPENDING_STYLE::DESELECT_ALL || currActor != pickedActor) // if we want to append to the picked actor, do not deselect its cells
+                        deselectCells(currActor);
+                    currActor = activeActors->GetNextActor();
+                }
+            }
+
             vtkPointSet *data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
             // if the dataset has "originalCellIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
             // in order to map 3D elements to 2D surfaces) and that means the IDs of the rendered mesh are not the same as the IDs in the orignial mesh -> need to be mapped
@@ -345,25 +359,27 @@ namespace piper {
                 data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInputAlgorithm()->GetInputDataObject(0, 0));
             }
             vtkSmartPointer<vtkSignedCharArray> sel_primitives;
-            // if it does not have the selection array yet, we need to make sure we update the mapper after creating it
-            if (!data->GetCellData()->HasArray(SELECTED_PRIMITIVES))
+            if (!data->GetCellData()->HasArray(SELECTED_PRIMITIVES))  // if it does not have the selection array yet, we need to make sure we update the mapper after creating it
             {
-                sel_primitives = st->ObtainSelectionArrayCells(data, !append);
+                // reset the array only if deselect actor is selected. if deselect all is selected, it has already been reset above
+                sel_primitives = st->ObtainSelectionArrayCells(data, append == PICK_APPENDING_STYLE::DESELECT_ACTOR);
                 // update the mapper - without the update, it somehow happens that the first select does not get registered in the SELECTED_PRIM array of the rendered mesh
                 // not sure why and how, it should not be happening...but this fixes it until I figure out what to do
                 data->Modified();
                 pickedActor->GetMapper()->Update();
             }
             else // no update needed
-                sel_primitives = st->ObtainSelectionArrayCells(data, !append); // the selection array of the original data set
+                sel_primitives = st->ObtainSelectionArrayCells(data, append == PICK_APPENDING_STYLE::DESELECT_ACTOR); // the selection array of the original data set
+
             // if the cell is selected, deselect it, if it isn't, select it
             signed char value = sel_primitives->GetValue(pickedCellID) == IS_PRIMITIVE_SELECTED ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED;
             sel_primitives->SetValue(pickedCellID, value);
-            // if the rendered dataset is mapped from some other orignial data, mark the selected cells also in the rendered dataset
-            if (originalCellsMap != NULL)
+
+
+            if (originalCellsMap != NULL) // if the rendered dataset is mapped from some other orignial data, mark the selected cells also in the rendered dataset
             {
                 data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the rendered dataset again
-                auto sel_primitivesRendered = st->ObtainSelectionArrayCells(data, !append);
+                auto sel_primitivesRendered = st->ObtainSelectionArrayCells(data, append == PICK_APPENDING_STYLE::DESELECT_ACTOR);
                 // each cell in the original dataset might have broken into several cells in the rendered one (e.g. tetrahedra -> 4 triangles)
                 // we need to go through the entire map array and find each such cell
                 for (int i = 0; i < originalCellsMap->GetNumberOfTuples(); i++)
@@ -371,6 +387,7 @@ namespace piper {
                     if (originalCellsMap->GetValue(i) == pickedCellID) // pickedCellID here already contains the ID of the original parent cell
                         sel_primitivesRendered->SetValue(i, value);
                 }
+                sel_primitivesRendered->Modified();
             }
             for (auto it = actors.begin(); it != actors.end(); it++)
             {
@@ -383,6 +400,24 @@ namespace piper {
 
             rw->Render();
         }
+    }
+
+    void VtkDisplay::deselectCells(vtkActor *actor)
+    {
+        vtkPointSet *data = vtkPointSet::SafeDownCast(actor->GetMapper()->GetInput());
+        auto activeScalars = data->GetCellData()->GetScalars();
+
+        vtkIdTypeArray *originalCellsMap = vtkIdTypeArray::SafeDownCast(data->GetCellData()->GetArray(OriginalCellIdsArrayName.data()));
+        if (originalCellsMap != NULL) // if it is a mapped dataset, reset the original mesh as well
+        {
+            st->ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(actor->GetMapper()->GetInputAlgorithm()->GetInputDataObject(0, 0)), true);
+        }
+        st->ObtainSelectionArrayCells(data, true)->Modified(); // call modified so that mapper knows he has to re-read the scalars during rendering
+        // if visualization of selection was turned on before, turning back on again (it is turned off by using the other celldata array - originalCellIds).
+        // TODO/NOTE - can we skip reseting of the selection arrays at all if SELECTED_PRIMITIVES is not an active scalar array? the logic being that
+        // if it is not an active array, there is probably nothing selected in it...
+        if (activeScalars && activeScalars->GetName() == SELECTED_PRIMITIVES)
+            data->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
     }
 
 	/// <summary>

@@ -20,15 +20,16 @@
 #include <vtkActor.h>
 #include <string>
 #include <boost/container/map.hpp>
+#include <vtkColor.h>
+
 #include "lib/hbm/vtkSelectionTools.h"
 #include "QVTKFramebufferObjectItem.h"
 #include "VtkDisplayHighlighters.h"
-#include "vtkColor.h"
+#include "VtkMouseInteract.h"
 
 namespace piper {
 
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
-
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
 	enum class DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, ALL = 0x7FFFFFFF };
@@ -165,9 +166,9 @@ namespace piper {
         /// Selects the cell that has been rendered on a given screen space coordinates.
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of the cell.</param>
-        /// <param name="append">If set to <c>true</c>, previously selected cells will be kept as selected. If set to <c>false</c> (default), 
-        /// selection will be reset - only the single cell will be selected in the end.</param>
-        void SelectCell(int pickPosition[2], bool append = false);
+        /// <param name="append">Controls the way previously selected cells are handled - see documentation for PICK_APPENDING_STYLE for details.
+        /// By default, all previously selected cells will be left as selected.</param>
+        void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append = PICK_APPENDING_STYLE::APPEND_ALL);
 	
 		/// <summary>
 		/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
@@ -291,6 +292,14 @@ namespace piper {
 		/// <param name="actor">The actor to be added.</param>
 		/// <param name="name">The name of the actor as you want it to appear in the GUI. Should be unique, otherwise it will rewrite other actor.</param>
 		void addActorToScene(vtkActor *actor, std::string name);
+        
+        /// <summary>
+        /// Clears the selection array for the mesh represented by the specified actor.
+        /// In case the mesh is mapped using vtkDataSurfaceFilter, which is done if the original input mesh is vtkUnstructuredGrid, it resets the selection for both
+        /// the original unstructured grid and for the rendered surface mesh.
+        /// </summary>
+        /// <param name="actor">The actor that represents the dataset.</param>
+        void deselectCells(vtkActor *actor);
 
 
 
