@@ -24,15 +24,8 @@ ColumnLayout {
         id: myTitle
         Layout.fillWidth : true
         Layout.fillHeight : true
-
-        Layout.minimumHeight: 12
-        Layout.preferredHeight: 17
-        Layout.maximumHeight: 25
         text: title
         horizontalAlignment: TextInput.AlignHCenter
-        fontSizeMode: Text.Fit
-        minimumPixelSize: 5
-        font.pixelSize: 13
     }
     RowLayout {
         id: myRow
@@ -43,10 +36,6 @@ ColumnLayout {
             Layout.minimumWidth: mySpinSlider.widt/4
             Layout.preferredWidth: mySpinSlider.widt/4
             Layout.maximumWidth: mySpinSlider.widt/4
-            Layout.minimumHeight: 12
-            Layout.preferredHeight: 17
-            Layout.maximumHeight: 25
-
             stepSize: mySpinSlider.incValue
             maximumValue: mySpinSlider.maxValue
             minimumValue: mySpinSlider.minValue
@@ -61,10 +50,6 @@ ColumnLayout {
             Layout.minimumWidth: mySpinSlider.widt*3/4
             Layout.preferredWidth: mySpinSlider.widt*3/4
             Layout.maximumWidth: mySpinSlider.widt*3/4
-            Layout.minimumHeight: 12
-            Layout.preferredHeight: 17
-            Layout.maximumHeight: 25
-
             stepSize: mySpinSlider.incValue
             maximumValue: mySpinSlider.maxValue
             minimumValue: mySpinSlider.minValue

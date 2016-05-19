@@ -12,7 +12,6 @@ ColumnLayout {
     property variant internalComboList
     property variant internalTableModel
     property int implicitTableHeight
-    property string title
 
     signal addInTable(string  comboItem)
     signal setCurrentItem(string tableItem)
@@ -31,11 +30,6 @@ ColumnLayout {
         property int occupation:1
         Layout.fillWidth : true
         Layout.fillHeight : true
-//        Layout.minimumWidth: 100
-//        Layout.preferredWidth: 150
-        Layout.minimumHeight: 15/*((bodySectionGroup.Layout.minimumHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
-        Layout.preferredHeight: 17/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
-        Layout.maximumHeight: 25/*((bodySectionGroup.Layout.preferredHeight-(parent.nbobjet+1)*myRect.margin)/parent.nbsize*occupation)*/
         model: parent.internalComboList
         onCurrentIndexChanged: {
             if (currentIndex >0) {
@@ -51,9 +45,7 @@ ColumnLayout {
         Layout.fillWidth : true
         Layout.fillHeight : true
 
-        Layout.minimumHeight: 30
-        Layout.preferredHeight: 60
-        Layout.maximumHeight: 90
+        Layout.preferredHeight: implicitTableHeight
         model: parent.internalTableModel
         headerVisible: false
         selectionMode: SelectionMode.SingleSelection
