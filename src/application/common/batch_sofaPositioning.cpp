@@ -75,7 +75,7 @@ void physPosiDeform(Project & project, hbm::TargetList const& target)
 //        ++nbTargets;
 //    }
 
-    pInfo() << INFO << "Number of targets: " << nbTargets << "/" << target.size();
+    pInfo() << INFO << "Added targets: " << nbTargets << "/" << target.size();
 
     pInfo() << START << "Deformation...";
     sofa::helper::PythonScriptController_call(nullptr, "simulationControlInteractor", "setAllNodesActivated", false);
