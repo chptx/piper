@@ -50,6 +50,7 @@ int main(int argc, char *argv[])
     Py_SetProgramName(argv[0]);
     piper::init();
     std::atexit(piper::cleanup);
+    piper::sofaInit();
 
     QDir piperTestQDir(QString::fromStdString(piperTestDir));
     pDebug() << "Test script directory: " << piperTestQDir.canonicalPath();
