@@ -290,6 +290,9 @@ public:
     TargetList();
     void clear();
     size_t size();
+    void add(FixedBoneTarget const& t);
+    void add(JointTarget const& t);
+    void add(FrameToFrameTarget const& t);
 
     void read(std::string const& filename);
     void write(std::string const& filename) const;
