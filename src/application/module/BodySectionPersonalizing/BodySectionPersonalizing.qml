@@ -22,6 +22,10 @@ Item {
         tablemodel: myBodySectionPersonalizing.persoSourceTarget
     }
 
+    Listmodeldimensiontype {
+        id: mylistetype
+    }
+
     function updateStepButton( curstepvalue) {
         var minstep=0;
         var maxstep=root.maxStep;
@@ -71,7 +75,6 @@ Item {
     }
 
 
-    property int margin: 2
     SplitView {
         anchors.fill: parent
         orientation: Qt.Horizontal
@@ -87,13 +90,9 @@ Item {
             VtkRenderWindow{
                 id: myRenderWindow
                 objectName : "myRenderWindow"
-
+                anchors.fill : parent
                 Component.onCompleted : {
                     myDisplayWindow.frameBuffer = Qt.binding(function(){ return myRenderWindow })
-                    myDisplayWindow.initialize()
-                    myDisplayWindow.loadContextData()
-                    myDisplayWindow.refresh()
-                    myBodySectionPersonalizing.init()
                 }
             }
 
@@ -103,7 +102,7 @@ Item {
 
         Item {
             id: itemcolumn
-            Layout.minimumWidth : 250
+            Layout.minimumWidth : 320
             Layout.fillHeight : true
             Layout.fillWidth : true
             anchors.top: root.top
@@ -167,8 +166,16 @@ Item {
                                             resizable: false
                                         }
                                         onCurrentRowChanged: {
-                                            if (currentRow > -1)
+                                            if (currentRow > -1) {
                                                 myBodySectionPersonalizing.setCurrentBodysection(model.get(currentRow))
+                                                currentSectionGroup.enabled=true
+                                                controlPointGroup.enabled=true
+                                            }
+                                            else {
+                                                myBodySectionPersonalizing.setCurrentBodysection("")
+                                                currentSectionGroup.enabled=false
+                                                controlPointGroup.false=true
+                                            }
                                         }
                                         Menu { id: contextMenuBodySection
                                             MenuItem {
@@ -208,6 +215,7 @@ Item {
                             }
                             GroupBox {
                                 id: currentSectionGroup
+                                enabled: false
                                 property double value_axialrot: 0;
                                 property double value_tilt: 0;
                                 property double value_position: 0;
@@ -293,13 +301,22 @@ Item {
                                         Layout.fillHeight : true
                                         Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
                                         Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
-                                        implicitTableHeight: 90
+                                        implicitTableHeight: 60
 
                                         internalComboList: myBodySectionPersonalizing.hbmlandmarks
                                         internalTableModel: myBodySectionPersonalizing.lislandmarkprox
-                                        onAddInTable: myBodySectionPersonalizing.addProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
-                                        onSetCurrentItem: myBodySectionPersonalizing.updateProxLandmarks( tableItem)
-                                        onRemoveCurrentItem: myBodySectionPersonalizing.removeProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
+                                        onAddInTable: {
+                                            if (bodysectionTableView.currentRow > -1)
+                                                myBodySectionPersonalizing.addProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                                        }
+                                        onSetCurrentItem: {
+                                            if (bodysectionTableView.currentRow > -1)
+                                                myBodySectionPersonalizing.updateProxLandmarks( tableItem)
+                                        }
+                                        onRemoveCurrentItem: {
+                                            if (bodysectionTableView.currentRow > -1)
+                                                myBodySectionPersonalizing.removeProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
+                                        }
                                     }
                                     ComboTableComponent {
                                         id: bodysegment2
@@ -307,13 +324,22 @@ Item {
                                         Layout.fillHeight : true
                                         Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
                                         Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
-                                        implicitTableHeight: 90
+                                        implicitTableHeight: 60
 
                                         internalComboList: myBodySectionPersonalizing.hbmlandmarks
                                         internalTableModel: myBodySectionPersonalizing.lislandmarkdist
-                                        onAddInTable: myBodySectionPersonalizing.addDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
-                                        onSetCurrentItem: myBodySectionPersonalizing.updateDistLandmarks( tableItem)
-                                        onRemoveCurrentItem: myBodySectionPersonalizing.removeDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
+                                        onAddInTable: {
+                                            if (bodysectionTableView.currentRow > -1)
+                                                myBodySectionPersonalizing.addDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                                        }
+                                        onSetCurrentItem: {
+                                            if (bodysectionTableView.currentRow > -1)
+                                                myBodySectionPersonalizing.updateDistLandmarks( tableItem)
+                                        }
+                                        onRemoveCurrentItem: {
+                                            if (bodysectionTableView.currentRow > -1)
+                                                myBodySectionPersonalizing.removeDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
+                                        }
                                     }
                                     SpinSliderComponent {
                                         id: positionComp
@@ -382,6 +408,7 @@ Item {
                             }
                             GroupBox {
                                 id: controlPointGroup
+                                enabled: false
                                 title: "Control Points"
                                 Layout.fillWidth : true
                                 Layout.fillHeight : true
@@ -469,7 +496,6 @@ Item {
                         }
                     }
 
-
                     //===== STEP 1 ======
                     ColumnLayout {
                         id: step1Rect
@@ -521,58 +547,78 @@ Item {
                                         delegate: Item {
                                             ComboBox {
                                                 id: typeCombo
-                                                //                                                anchors.verticalCenter: parent.verticalCenter
+                                                enabled: true
                                                 anchors.fill:parent
-                                                model: ListModel {
-                                                    ListElement {  text: "CIRC" }
-                                                    ListElement {  text: "WIDTH" }
-                                                    ListElement {  text: "BREADTH"  }
-                                                }
+                                                model: mylistetype
                                                 onCurrentIndexChanged: {
+                                                    console.log("index changed: ")
                                                     if (bodydimTableView.currentRow > -1) {
-                                                        myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.get(bodydimTableView.currentRow),  typeCombo.textAt(typeCombo.currentIndex))
+                                                        myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(typeCombo.currentIndex))
                                                     }
                                                 }
+                                                Connections {
+                                                    target: bodydimTableView
+                                                    onModelChanged: {
+                                                        console.log("modelchanged: " + typeCombo.find(styleData.value))
+                                                        typeCombo.currentIndex = typeCombo.find(styleData.value)
+                                                    }
+                                                }
+//                                                Connections {
+//                                                    target: bodydimTableView
+//                                                    onCurrentRowChanged: {
+////                                                        console.log(bodydimTableView.currentRow + " - " + styleData.row)
+//                                                        if (bodydimTableView.currentRow === styleData.row)
+//                                                            typeCombo.enabled=true
+//                                                        else
+//                                                            typeCombo.enabled=false
+//                                                    }
+//                                                }
                                             }
                                         }
                                     }
 
-                                    //                                    Menu { id: contextMenuBodyDim
-                                    //                                        MenuItem {
-                                    //                                            action: renameBodysdimAction
-                                    //                                        }
-                                    //                                        MenuItem {
-                                    //                                            action: deleteBodydimAction
-                                    //                                        }
-                                    //                                    }
-                                    //                                    rowDelegate: Item {
-                                    //                                        Rectangle {
-                                    //                                            anchors {
-                                    //                                                left: parent.left
-                                    //                                                right: parent.right
-                                    //                                                verticalCenter: parent.verticalCenter
-                                    //                                            }//anchors
-                                    //                                            height: parent.height
-                                    //                                            color: styleData.selected ? 'lightblue' : 'white'
-                                    //                                            MouseArea {
-                                    //                                                anchors.fill: parent
-                                    //                                                acceptedButtons: Qt.RightButton
-                                    //                                                propagateComposedEvents: true
-                                    //                                                onReleased: {
-                                    //                                                    if (typeof styleData.row === 'number') {
-                                    //                                                        bodydimTableView.currentRow = styleData.row
-                                    //                                                        if (mouse.button === Qt.RightButton) {
-                                    //                                                            contextMenuBodyDim.popup()
-                                    //                                                        }//if
-                                    //                                                    }//if
-                                    //                                                    mouse.accepted = false
-                                    //                                                }//onReleased
-                                    //                                            }//MouseArea
-                                    //                                        }//Rectangle
-                                    //                                    }//rowDelegate
+                                    Menu { id: contextMenuBodyDim
+                                        MenuItem {
+                                            action: renameBodydimAction
+                                        }
+                                        MenuItem {
+                                            action: deleteBodydimAction
+                                        }
+                                    }
+                                    rowDelegate: Item {
+                                        Rectangle {
+                                            anchors {
+                                                left: parent.left
+                                                right: parent.right
+                                                verticalCenter: parent.verticalCenter
+                                            }//anchors
+                                            height: parent.height
+                                            color: styleData.selected ? 'lightblue' : 'white'
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                acceptedButtons: Qt.RightButton
+                                                propagateComposedEvents: true
+                                                onReleased: {
+                                                    if (typeof styleData.row === 'number') {
+                                                        bodydimTableView.currentRow = styleData.row
+                                                        if (mouse.button === Qt.RightButton) {
+                                                            contextMenuBodyDim.popup()
+                                                        }//if
+                                                    }//if
+                                                    mouse.accepted = false
+                                                }//onReleased
+                                            }//MouseArea
+                                        }//Rectangle
+                                    }//rowDelegate
                                     onCurrentRowChanged: {
-                                        if (currentRow > -1)
-                                            myBodySectionPersonalizing.setCurrentBodydim(model.get(currentRow))
+                                        if (currentRow > -1) {
+                                            myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(currentRow))
+                                            bodydimsectionass.enabled=true
+                                        }
+                                        else {
+                                            myBodySectionPersonalizing.setCurrentBodydim("")
+                                            bodydimsectionass.enabled=false
+                                        }
                                     }
                                 }
                             }
@@ -580,6 +626,7 @@ Item {
 
                         GroupBox {
                             id:bodydimsectionass
+                            enabled: false
                             Layout.fillWidth : true
                             Layout.fillHeight : true
                             Layout.minimumWidth: step1Rect.Layout.minimumWidth
@@ -596,9 +643,6 @@ Item {
                                     Layout.minimumWidth: bodydimsectionass.Layout.minimumWidth
                                     Layout.preferredWidth: bodydimsectionass.Layout.preferredWidth
                                     width: 17
-                                    //                                    Layout.minimumHeight: 15
-                                    //                                    Layout.preferredHeight: 20
-                                    //                                    Layout.maximumHeight: 25
                                     text: "Associated Body Sections:"
                                     horizontalAlignment: TextInput.AlignHCenter
                                 }
@@ -608,12 +652,21 @@ Item {
                                     Layout.fillHeight : true
                                     Layout.minimumWidth: bodydimsectionass.Layout.minimumWidth
                                     Layout.preferredWidth: bodydimsectionass.Layout.preferredWidth
-
+                                    implicitTableHeight: 90
                                     internalComboList: myBodySectionPersonalizing.listBodysection
                                     internalTableModel: myBodySectionPersonalizing.modelBodysectiondim
-                                    onAddInTable: myBodySectionPersonalizing.addBodySectiondim(bodydimTableView.model.get(bodydimTableView.currentRow), comboItem)
-                                    onSetCurrentItem: myBodySectionPersonalizing.setCurrentBodysectiondim( tableItem)
-                                    onRemoveCurrentItem: myBodySectionPersonalizing.removeBodySectiondim(bodydimTableView.model.get(bodydimTableView.currentRow), tableItem)
+                                    onAddInTable: {
+                                        if (bodydimTableView.currentRow > -1)
+                                            myBodySectionPersonalizing.addBodySectiondim(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
+                                    }
+                                    onSetCurrentItem: {
+                                        if (bodydimTableView.currentRow > -1)
+                                            myBodySectionPersonalizing.setCurrentBodysectiondim( tableItem)
+                                    }
+                                    onRemoveCurrentItem: {
+                                        if (bodydimTableView.currentRow > -1)
+                                            myBodySectionPersonalizing.removeBodySectiondim(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
+                                    }
                                 }
                             }
                         }
@@ -624,9 +677,14 @@ Item {
                             Layout.minimumWidth: step1Rect.Layout.minimumWidth
                             action: showtablesourcetargetDim
                         }
-
+                        Button {
+                            id: exportButton
+                            Layout.fillWidth : true
+                            Layout.fillHeight : true
+                            Layout.minimumWidth: step1Rect.Layout.minimumWidth
+                            action: exportAction
+                        }
                     }
-
 
                     //===== STEP 2 ======
                     ColumnLayout {
@@ -654,8 +712,6 @@ Item {
                             }
                         }
                     }
-
-
 
                     // STEP
                     GroupBox {
@@ -699,8 +755,6 @@ Item {
     }
 
 
-
-
     Action {
         id: importBodySectionAction
         text: qsTr("Load Body Sections")
@@ -712,28 +766,43 @@ Item {
         id: newSection
         text: qsTr("Add New Body Section")
         onTriggered:
-            nameDialog.open()
+            nameBodySectionDialog.open()
     }
     Action {
         id: deleteBodysectionAction
         text: qsTr("Delete")
         onTriggered: {
             myBodySectionPersonalizing.deleteBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow))
+            bodysectionTableView.currentRow=-1
         }
     }
     Action {
         id: renameBodysectionAction
         text: qsTr("Rename")
         onTriggered: {
-            myRest.enabled = true
             renameDialog.open()
         }
     }
     Action {
         id: newDim
         text: qsTr("Add New Dimension")
-        //        onTriggered:
-        //            openBodysectionDialog.open()
+        onTriggered:
+            nameDimensionDialog.open()
+    }
+    Action {
+        id: deleteBodydimAction
+        text: qsTr("Delete")
+        onTriggered: {
+            myBodySectionPersonalizing.deleteBodydim(myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow))
+            bodydimTableView.currentRow=-1
+        }
+    }
+    Action {
+        id: renameBodydimAction
+        text: qsTr("Rename")
+        onTriggered: {
+            renameBodyDimDialog.open()
+        }
     }
     Action {
         id: showtablesourcetargetDim
@@ -748,13 +817,26 @@ Item {
         text: qsTr("Load Anthropometric Dimension Target")
         onTriggered: myBodySectionPersonalizing.loadTargets()
     }
+    Action {
+        id: exportAction
+        text: qsTr("Export")
+        onTriggered: exportBodySectionDialog.open()
+    }
     FileDialog {
         id: openBodySectionDialog
         title: qsTr("open Body Section file")
+        nameFilters: [ "xml files (*.xml)" ]
         onAccepted: myBodySectionPersonalizing.importBodySection(openBodySectionDialog.fileUrl)
     }
+    FileDialog {
+        id: exportBodySectionDialog
+        title: qsTr("export Body Section file")
+        selectExisting: false
+        nameFilters: [ "xml files (*.xml)" ]
+        onAccepted: myBodySectionPersonalizing.exportBodySection(exportBodySectionDialog.fileUrl)
+    }
     Dialog {
-        id: nameDialog
+        id: nameBodySectionDialog
         title: qsTr("Name of the new Body Section")
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         property bool spy
@@ -778,12 +860,50 @@ Item {
         }
     }
     Dialog {
+        id: nameDimensionDialog
+        title: qsTr("Name of the new Dimensin")
+        standardButtons: StandardButton.Ok | StandardButton.Cancel
+        property bool spy
+        onAccepted: {
+            spy = myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
+            bodydimTableView.currentRow=-1
+            newname.text=""
+            newtypeCombo.currentIndex=0
+            if (!(spy))
+                warningDialog.open()
+        }
+        RowLayout {
+            width: parent.width
+            TextField {
+                id: newname
+                width: parent.width / 2
+                Layout.fillWidth: true
+                anchors.left: parent.left
+                anchors.right: parent.right
+                focus: true
+                text: ""
+            }
+            ComboBox {
+                id: newtypeCombo
+                width: parent.width / 2
+                model: mylistetype
+            }
+
+        }
+        Component.onCompleted: {
+            width=500;
+            newname.test=""
+            newtypeCombo.currentIndex=0
+        }
+    }
+    Dialog {
         id: renameDialog
         title: qsTr("New name of the Body Section")
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         property bool spy
         onAccepted: {
             spy = myBodySectionPersonalizing.renameBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
+            bodysectionTableView.currentRow=-1
             modelrename.text=""
             if (!(spy))
                 warningDialog.open()
@@ -799,6 +919,34 @@ Item {
         Component.onCompleted: {
             width=500;
             modelrename.test=""
+        }
+    }
+    Dialog {
+        id: renameBodyDimDialog
+        title: qsTr("New name of the Body Dimension")
+        standardButtons: StandardButton.Ok | StandardButton.Cancel
+        property bool spy
+        onAccepted: {
+//            console.log("rename dim")
+//            console.log(myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow))
+//            console.log(modelrenamedim.text)
+            spy = myBodySectionPersonalizing.renameBodydim(myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow), modelrenamedim.text)
+//            console.log(spy)
+            modelrenamedim.text=""
+            if (!(spy))
+                warningDialog.open()
+        }
+        TextField {
+            id: modelrenamedim
+            Layout.fillWidth: true
+            anchors.left: parent.left
+            anchors.right: parent.right
+            focus: true
+            text: ""
+        }
+        Component.onCompleted: {
+            width=500;
+            modelrenamedim.test=""
         }
     }
     MessageDialog {

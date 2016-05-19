@@ -100,7 +100,8 @@ namespace piper {
             //ModelTableCombo(std::vector<std::string>& listnames, QObject *parent = 0);
             //implement abstract method of QAbstractTableModel
             QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
-            Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
+            Q_INVOKABLE QString const getName(int index) const { return items.at(index)->m_name; }
+            Q_INVOKABLE QString const getType(int index) const { return items.at(index)->m_type; }
             int rowCount(const QModelIndex &parent) const;
             int columnCount(const QModelIndex &parent) const;
             QHash<int, QByteArray> roleNames() const;
@@ -238,7 +239,8 @@ namespace piper {
 			Q_INVOKABLE ModelTable* modelBodysection() const;
 			Q_INVOKABLE QStringList listBodysection() const;
 
-			Q_INVOKABLE void importBodySection(QUrl filename);
+            Q_INVOKABLE void importBodySection(QUrl filename);
+            Q_INVOKABLE void exportBodySection(QUrl filename);
 			Q_INVOKABLE void setCurrentBodysection(QString const& sectionname);
 			Q_INVOKABLE bool renameBodysection(QString const& oldname, QString const& newname);
 			Q_INVOKABLE void deleteBodysection(QString const& sectionname);
@@ -263,7 +265,10 @@ namespace piper {
 			Q_INVOKABLE ModelTable* modelBodysectiondim() const;
 			Q_INVOKABLE void setCurrentBodydim(QString const& dimname);
             Q_INVOKABLE void setBodydimType(QString const& dimname, QString const& dimtype);
-
+            Q_INVOKABLE bool renameBodydim(QString const& oldname, QString const& newname);
+            Q_INVOKABLE void deleteBodydim(QString const& sectionname);
+            Q_INVOKABLE bool newBodydim(QString const& sectionname, QString const& type);
+            
 
 			Q_INVOKABLE void setCurrentBodysectiondim(QString const& dimname);
 			Q_INVOKABLE void addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
@@ -359,7 +364,7 @@ namespace piper {
             // current body dim
             std::string m_currentBodydim;
 
-
+            void initDisplay();
 			void initpersonalizer();
 			void updateModelBodysection();
 			void updateListBodysection();
@@ -367,6 +372,7 @@ namespace piper {
 
 
 			void importBodySectionfile(std::string const& filename);
+            void exportBodySection(std::string const& filename);
 
             static QString angularPositiontoQstring(std::vector<double> const& values);
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);

@@ -13,12 +13,18 @@ namespace piper {
 	BodySectionDimension::~BodySectionDimension() {}
 
 
-	BodySectionDimension::BodySectionDimension(std::string const& name, BodyDimensionType type)
+	BodySectionDimension::BodySectionDimension(std::string const& name, BodyDimensionType const& type)
 		: m_name(name)
 		, m_type(type)
 	{}
 
-	BodySectionDimension::BodySectionDimension(tinyxml2::XMLElement* element)
+    BodySectionDimension::BodySectionDimension(std::string const& name, std::string const& type)
+        : m_name(name)
+    {
+        setType(type.c_str());
+    }
+    
+    BodySectionDimension::BodySectionDimension(tinyxml2::XMLElement* element)
 	{
 		parseXml(element);
 	}
@@ -48,7 +54,7 @@ namespace piper {
 			return;
 		}
 		else if (!typeStr.compare("breadth")){
-			m_type = BodyDimensionType::WIDTH;
+			m_type = BodyDimensionType::BREADTH;
 			return;
 		}
 		throw std::runtime_error("Unknown dimensions type");
@@ -234,7 +240,6 @@ namespace piper {
 		// add center of section
 		m_controlpoints.clear();
 		if (m_center) {
-            //std::cout << "adding center" << std::endl;
 			hbm::Coord center = hbm::Coord(0.0, 0.0, 0.0);
 			m_controlpoints.push_back(m_sectionentity * center);
 		}
@@ -542,11 +547,9 @@ namespace piper {
     }
 
     bool BodySection::hasControlPointatCenter() const {
-        //std::cout << "i am returning hasControlPointatCenter : " << m_name << "with m_center = " << m_center << std::endl;
         return m_center;
     }
     void BodySection::setControlPointatCenter(bool const& value) {
-        //std::cout << "i am set ControlPointatCenter value : " << m_name << "with m_center = " << value << std::endl;
         m_center = value;
     }
 

@@ -55,13 +55,15 @@ namespace piper {
 	public:
 
 		BodySectionDimension();
-		BodySectionDimension(std::string const& name, BodyDimensionType type);
+        BodySectionDimension(std::string const& name, BodyDimensionType const& type);
+        BodySectionDimension(std::string const& name, std::string const& type);
 		BodySectionDimension(tinyxml2::XMLElement* element);
 		~BodySectionDimension();
 
         void serialize(tinyxml2::XMLElement* parentElement) const;
 
 		std::string const& name() const;
+        void setName(std::string const& name) { m_name = name; }
 		double getValue(BodySection const& section) const;
 		std::vector<std::string const> const& getSectionNames() const { return m_sections; }
 		std::vector<std::string const>& getSectionNames() { return m_sections; }
@@ -102,6 +104,7 @@ namespace piper {
 		std::vector<hbm::Coord> const& getControlPoints() const;
         Eigen::Matrix3Xd getContourCoord() const;
 
+        void defineControlPoints(piper::hbm::HumanBodyModel* model);
         bool hasControlPointatCenter() const;
         void setControlPointatCenter(bool const& value);
         bool hasControlPointatMinMaxWidth() const;
@@ -110,6 +113,7 @@ namespace piper {
         void setControlPointatMinMaxDepth(bool const& value);
         std::vector<double> const& getcontrolPointsPosition() const;
         void setcontrolPointsPosition(std::vector<double> const& values);
+
         std::string getSkinRegion() const;
         void setSkinRegion(std::string const& reg);
         double getRotationAngleAxial() const;
@@ -140,7 +144,6 @@ namespace piper {
 
 		void defineBodySection(piper::hbm::HumanBodyModel* model);
 
-		void defineControlPoints(piper::hbm::HumanBodyModel* model);
 
 		hbm::Coord const getCenterSection() const;
 

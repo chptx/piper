@@ -26,7 +26,8 @@ public:
     BodySectionPersonalizer(hbm::HumanBodyModel* hbmref);
 	void setModel(hbm::HumanBodyModel* hbmref);
 
-	void importBodySection(std::string file);
+    void importBodySection(std::string file);
+    void exportBodySection(std::string file);
     void serialize(tinyxml2::XMLElement* parentElement) const;
     void parseXml(tinyxml2::XMLElement* parentElement);
 
@@ -51,6 +52,10 @@ public:
 	BodySectionDimension const& getBodyDimension(std::string const& dimname) const;
 	std::vector<std::pair<std::string, BodyDimensionType>> getListBodySectionDimension() const;
 	std::vector<std::string const> const& getAssociatedBodySection(std::string const& bodydim) const;
+    void deleteBodyDimension(std::string const& name);
+    bool renameBodyDimension(std::string const& oldname, std::string const& newname);
+    bool addNewBodyDimension(std::string const& name, std::string const& type);
+
 
 	//std::vector<hbm::Coord> const& getANSURDimensionValue(std::string const& namedimension) const;
 

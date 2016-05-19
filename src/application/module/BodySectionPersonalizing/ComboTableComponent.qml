@@ -90,7 +90,7 @@ ColumnLayout {
         id: removeAction
         text: qsTr("Remove")
         onTriggered: {
-            myComboTable.removeCurrentItem(myTable.model.get(myTable.model.currentRow))
+            myComboTable.removeCurrentItem(myTable.model.get(myTable.currentRow))
         }
     }
 }

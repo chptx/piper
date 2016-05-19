@@ -3,6 +3,7 @@
 #include "anatomyDB/query.h"
 #include "anatomyDB/FrameFactory.h"
 
+#include "version.h"
 
 
 
@@ -65,6 +66,32 @@ void BodySectionPersonalizer::parseXml(tinyxml2::XMLElement* parentElement) {
     }
 }
 
+void BodySectionPersonalizer::exportBodySection(std::string file) {
+    // build tinyxml document
+    tinyxml2::XMLDocument xmlDocument;
+
+    xmlDocument.InsertEndChild(xmlDocument.NewDeclaration());
+    //    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"target.dtd\""));
+
+    tinyxml2::XMLElement* xmlTarget = xmlDocument.NewElement("piper-bodysection");
+    std::ostringstream version;
+    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
+    xmlTarget->SetAttribute("version", version.str().c_str());
+    xmlDocument.InsertEndChild(xmlTarget);
+
+    serialize(xmlDocument.RootElement());
+
+    // write tinyxml document
+    xmlDocument.SaveFile(file.c_str());
+    if (xmlDocument.Error()) {
+        std::stringstream ss;
+        ss << "Error while saving target file: " << file << std::endl;
+        if (xmlDocument.ErrorName())    ss << xmlDocument.ErrorName() << std::endl;
+        if (xmlDocument.GetErrorStr1()) ss << xmlDocument.GetErrorStr1() << std::endl;
+        if (xmlDocument.GetErrorStr2()) ss << xmlDocument.GetErrorStr2() << std::endl;
+        throw std::runtime_error(ss.str());
+    }
+}
 
 void BodySectionPersonalizer::importBodySection(std::string file) {
 
@@ -140,7 +167,6 @@ void BodySectionPersonalizer::computeDimensions() {
 		for (auto const& section : list) {
 			if (m_bodysection.find(section) != m_bodysection.end()) {
 				double value = cur.second.getValue(m_bodysection[section]);
-				std::cout << cur.first << " - " << section << " : " << value << std::endl;
 			}
 			else {
 				std::stringstream str;
@@ -246,6 +272,35 @@ std::vector<std::string const> const& BodySectionPersonalizer::getAssociatedBody
 		return empty;
 	}
 }
+
+bool BodySectionPersonalizer::addNewBodyDimension(std::string const& name, std::string const& type) {
+    if (m_bodydimension.find(name) == m_bodydimension.end()) {
+        m_bodydimension[name] = BodySectionDimension(name, type);
+        return true;
+    }
+    else return false;
+}
+
+void BodySectionPersonalizer::deleteBodyDimension(std::string const& name) {
+    if (m_bodydimension.find(name) != m_bodydimension.end()) {
+        m_bodydimension.erase(name);
+    }
+}
+
+bool BodySectionPersonalizer::renameBodyDimension(std::string const& oldname, std::string const& newname) {
+    if (m_bodydimension.find(newname) != m_bodydimension.end())
+        return false;
+    if (m_bodydimension.find(oldname) == m_bodydimension.end())
+        return false;
+    else {
+        addNewBodyDimension(newname, BodyDimensionType_str[(unsigned int)m_bodydimension[oldname].getType()]);
+        m_bodydimension[newname] = m_bodydimension[oldname];
+        m_bodydimension[newname].setName(newname);
+        m_bodydimension.erase(oldname);
+    }
+    return true;
+}
+
 
 double BodySectionPersonalizer::getBodySectionValue(std::string const& sectionname, BodyDimensionType type) const {
 	if (m_bodysection.find(sectionname) != m_bodysection.end())
