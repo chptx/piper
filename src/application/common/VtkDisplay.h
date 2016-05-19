@@ -266,6 +266,10 @@ namespace piper {
         boost::container::map<vtkSmartPointer<vtkActor>, bool> selectedActors; // for each actor, holds a value indicating whether it is selected or not
         // for each actor, holds its original color - used with selection to roll back from the "selection highlight color" to the original color after the actor is de-selected
         boost::container::map<vtkSmartPointer<vtkActor>, vtkColor3d> originalActorColor;
+        // name of the scalar arrays that vtkDataSetSurfaceFilter creates to map the original input mesh (which has 3D elements) to the output surface mesh
+        // that is used for rendering and contains only 2D elements. these arrays contain for each output cell an ID of the original cell that created it (and the same for points)
+        std::string OriginalCellIdsArrayName = "vtkOriginalCellIds";
+        std::string OriginalPointIdsArrayName = "vtkOriginalPointIds";
 
 		// visualization parameters
 		double _p_LandmarkPointSize = 10; // the point size of landmarks to be used during rendering

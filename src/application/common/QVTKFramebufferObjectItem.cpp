@@ -138,13 +138,10 @@ void vtkInternalOpenGLRenderWindow::InternalRender()
 {
     if (!scenePickerUpToDate)
     {
-        std::cout << "render pass begin" << std::endl;
-        scenePicker->ClearBuffers();
         pickerRenderPass = true;
         scenePicker->SetArea(0, 0, this->GetSize()[0], this->GetSize()[1]);
         scenePicker->CaptureBuffers();
         scenePickerUpToDate = true;
-        std::cout << "render pass end" << std::endl;
         pickerRenderPass = false;
     }
     vtkOpenGLRenderWindow::Render();

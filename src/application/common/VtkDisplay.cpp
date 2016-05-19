@@ -69,6 +69,10 @@ namespace piper {
 	{
 		st = vtkSmartPointer<vtkSelectionTools>::New();
 		SetDisplayMode(DISPLAY_MODE::ENTITIES);
+        // read the array names directly from the vtkDataSetSurfaceClass in case somebody for some reason decides to change it in future releases
+        vtkSmartPointer<vtkDataSetSurfaceFilter> temp = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
+        this->OriginalCellIdsArrayName = temp->GetOriginalCellIdsName();
+        this->OriginalPointIdsArrayName = temp->GetOriginalPointIdsName();
 	}
 
 	VtkDisplay::VtkDisplay(std::string displayNameInQML) : frameBuffer(nullptr)
@@ -76,6 +80,10 @@ namespace piper {
 		st = vtkSmartPointer<vtkSelectionTools>::New();
 		SetDisplayMode(DISPLAY_MODE::ENTITIES);
 		this->RegisterToQmlContextAs(displayNameInQML);
+        // read the array names directly from the vtkDataSetSurfaceClass in case somebody for some reason decides to change it in future releases
+        vtkSmartPointer<vtkDataSetSurfaceFilter> temp = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
+        this->OriginalCellIdsArrayName = temp->GetOriginalCellIdsName();
+        this->OriginalPointIdsArrayName = temp->GetOriginalPointIdsName();
 	}
 
 	VtkDisplay::~VtkDisplay()
@@ -118,6 +126,7 @@ namespace piper {
 	void VtkDisplay::Refresh()
 	{
         setupScene(); // make sure that the correct actors are loaded
+        rw->scenePickerUpToDate = false; // invalidate scene picker to force rendering of new picking data
 		rw->Render();
 	}
 
@@ -222,6 +231,8 @@ namespace piper {
 		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
 		if (model->GetDataObjectType() == VTK_UNSTRUCTURED_GRID)
 		{		
+            // extract surface from the unstr grid - this is exactly the same that a vtkDataSetMapper would do anyway
+            // except for the setPassThroughCell and PointIds, which we need for picking and there is no public API in vtkDataSetMapper to turn that on
             vtkSmartPointer<vtkDataSetSurfaceFilter> extractor = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
             extractor->SetPassThroughCellIds(true);
             extractor->SetPassThroughPointIds(true);
@@ -323,8 +334,44 @@ namespace piper {
         {
             // find the actor to which the cell belongs and turn on coloring by selection for it
             vtkSmartPointer<vtkActor> pickedActor = vtkActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
-            vtkPointSet *data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput());
-            auto sel_primitives = st->ObtainSelectionArrayCells(data, !append);
+            vtkPointSet *data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+            // if the dataset has "originalCellIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
+            // in order to map 3D elements to 2D surfaces) and that means the IDs of the rendered mesh are not the same as the IDs in the orignial mesh -> need to be mapped
+            vtkIdTypeArray *originalCellsMap = vtkIdTypeArray::SafeDownCast(data->GetCellData()->GetArray(OriginalCellIdsArrayName.data()));
+            if (originalCellsMap != NULL)
+            {
+                pickedCellID = originalCellsMap->GetValue(pickedCellID);
+                // take the input of the input algorithm (the vtkDataSetSurfaceFilter) - that is the actual original mesh
+                data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInputAlgorithm()->GetInputDataObject(0, 0));
+            }
+            vtkSmartPointer<vtkSignedCharArray> sel_primitives;
+            // if it does not have the selection array yet, we need to make sure we update the mapper after creating it
+            if (!data->GetCellData()->HasArray(SELECTED_PRIMITIVES))
+            {
+                sel_primitives = st->ObtainSelectionArrayCells(data, !append);
+                // update the mapper - without the update, it somehow happens that the first select does not get registered in the SELECTED_PRIM array of the rendered mesh
+                // not sure why and how, it should not be happening...but this fixes it until I figure out what to do
+                data->Modified();
+                pickedActor->GetMapper()->Update();
+            }
+            else // no update needed
+                sel_primitives = st->ObtainSelectionArrayCells(data, !append); // the selection array of the original data set
+            // if the cell is selected, deselect it, if it isn't, select it
+            signed char value = sel_primitives->GetValue(pickedCellID) == IS_PRIMITIVE_SELECTED ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED;
+            sel_primitives->SetValue(pickedCellID, value);
+            // if the rendered dataset is mapped from some other orignial data, mark the selected cells also in the rendered dataset
+            if (originalCellsMap != NULL)
+            {
+                data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the rendered dataset again
+                auto sel_primitivesRendered = st->ObtainSelectionArrayCells(data, !append);
+                // each cell in the original dataset might have broken into several cells in the rendered one (e.g. tetrahedra -> 4 triangles)
+                // we need to go through the entire map array and find each such cell
+                for (int i = 0; i < originalCellsMap->GetNumberOfTuples(); i++)
+                {
+                    if (originalCellsMap->GetValue(i) == pickedCellID) // pickedCellID here already contains the ID of the original parent cell
+                        sel_primitivesRendered->SetValue(i, value);
+                }
+            }
             for (auto it = actors.begin(); it != actors.end(); it++)
             {
                 if (it->second == pickedActor)
@@ -333,8 +380,6 @@ namespace piper {
                     break;
                 }
             }
-            sel_primitives->SetValue(pickedCellID, sel_primitives->GetValue(pickedCellID) == IS_PRIMITIVE_SELECTED ?
-                IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED); // if the cell is selected, deselect it, if it isn't, select it
 
             rw->Render();
         }
