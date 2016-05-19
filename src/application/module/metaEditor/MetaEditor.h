@@ -1,5 +1,6 @@
-#include "module/vtkDisplay/VtkDisplay.h"
-#include "interactors.h"
+#include "common/VtkDisplay.h"
+#include "common/VtkDisplayHighlighters.h"
+#include "common/VtkMouseInteract.h"
 #include <boost/container/map.hpp>
 #include "MetaDisplay.h"
 
@@ -20,7 +21,7 @@ namespace piper {
 		public slots:
 			void displayModel();		
 
-			void setPickingType(int = 0);
+			void SetPickingType(int = 0);
 
 			//DISPLAY --
 			void modelDisplay(int type);
@@ -62,7 +63,9 @@ namespace piper {
 
 			std::vector<elementSet> activeElementSets;
 
-			Draw draw;
+            VtkDisplayHighlighters draw;
+
+            vtkSmartPointer<vtkMousePickStylePIPER> style;
 
 			vtkSmartPointer<vtkBoxWidget2> boxWidget;
 			boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;

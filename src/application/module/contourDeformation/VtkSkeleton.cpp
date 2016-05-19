@@ -1,4 +1,5 @@
 #include "VtkSkeleton.h"
+using namespace std;
 
 namespace piper {
     namespace contourdeformation {

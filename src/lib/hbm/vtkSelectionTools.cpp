@@ -368,61 +368,6 @@ namespace piper {
 			return ret;
 		}
 
-
-		/// <summary>
-		/// Creates a color look-up table for only two colors - useful for color-coding boolean scalar data.
-		/// Colors are floats in the 0 (dark) - 1 (light) range.
-		/// </summary>
-		/// <param name="r1">Red channel for the first value.</param>
-		/// <param name="g1">Green channel for the first value.</param>
-		/// <param name="b1">Blue channel for the first value.</param>
-		/// <param name="a1">Alpha channel for the first value (1=opaque, 0=transparent).</param>
-		/// <param name="r2">Red channel for the second value.</param>
-		/// <param name="g2">Green channel for the second value.</param>
-		/// <param name="b2">Blue channel for the second value.</param>
-		/// <param name="a2">Alpha channel for the second value (1=opaque, 0=transparent).</param>
-		/// <param name="value1">The "key" value associated with the first color. Default 0 ("false").</param>
-		/// <param name="value1">The "key" value associated with the second color. Default 1 ("true").</param>
-		/// <returns>The created look-up table.</returns>
-		vtkSmartPointer<vtkLookupTable> vtkSelectionTools::CreateBinaryColorLUT(float r1, float g1, float b1, float a1, 
-			float r2, float g2, float b2, float a2, int value1, int value2)
-		{
-			vtkSmartPointer<vtkLookupTable> lut = vtkLookupTable::New();
-			lut->SetNumberOfTableValues(2);
-			lut->Build();
-
-			lut->SetTableValue(value1, r1, g1, b1, a1);
-			lut->SetTableValue(value2, r2, g2, b2, a2);
-			return lut;
-		}
-
-		/// <summary>
-		/// Creates a color look-up table for color coding scalar data.
-		/// Colors are floats in the 0 (dark) - 1 (light) range.
-		/// </summary>
-		/// <param name="colors">The colors, each item must be a quadruple of r,g,b,a for the particular color
-		/// (use setNumberOfComponents(4) and then fill the array with 4-tuples.).</param>
-		/// <param name="values">The "key" values to map the colors. It is assumed that its size is equal to colors->GetNumberOfTuples().</param>
-		/// <returns>The created look-up table.</returns>
-		vtkSmartPointer<vtkLookupTable> vtkSelectionTools::CreateColorLUT(vtkFloatArray *colors, vtkIntArray *values)
-		{
-			vtkSmartPointer<vtkLookupTable> lut = vtkSmartPointer<vtkLookupTable>::New();
-			if (!colors || !values || colors->GetNumberOfComponents() != 4)
-			{
-				// wrong parameters
-				std::cerr << "Wrong parameters in CreateColorLUT, returning empty LUT!" << std::endl;
-				return lut;
-			}
-			int size = colors->GetNumberOfTuples();
-			lut->SetNumberOfTableValues(size);
-			lut->Build();
-
-			for (int i = 0; i < size; i++)
-				lut->SetTableValue(i, colors->GetTuple4(i));
-
-			return lut;
-		}
-
 		vtkSmartPointer<vtkSignedCharArray> vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet *data, bool reset)
 		{
 			if (!data) return NULL;

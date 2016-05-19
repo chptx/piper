@@ -1,5 +1,4 @@
 #include "MetaEditor.h"
-#include "module/vtkDisplay/VtkDisplay.h"
 #include "lib/hbm/vtkSelectionTools.h"
 
 #include <vtkPlane.h>
@@ -16,12 +15,13 @@ using namespace piper::metaeditor;
 namespace piper {
 	namespace metaeditor {
 		MetaEditor::MetaEditor() : display("metaEditor"), metaDisplay("metaDisplay")
-		{
+        {
+            style = vtkSmartPointer<vtkMousePickStylePIPER>::New();
+            style->SetPickingType(SELECTION_TARGET::NONE);
+            style->SetParentDisplay(&display);
 		}
 
 		MetaEditor::~MetaEditor() { }
-
-		vtkSmartPointer<MousePicking> style;
 
 		void MetaEditor::displayModel(){
 			display.loadContextData();
@@ -33,8 +33,6 @@ namespace piper {
 			actors = display.GetSceneActors();
 			actors["full_model"]->GetProperty()->SetOpacity(0.0);
 
-			style = vtkSmartPointer<MousePicking>::New();
-			style->setPickingType(SELECTION_TARGET::ENTITIES);
 			style->SetDefaultRenderer(renderer);
 
 			rw->GetInteractor()->SetInteractorStyle(style);
@@ -43,24 +41,26 @@ namespace piper {
 			metaDisplay.SetSceneActors(actors);
 		}
 
-		void MetaEditor::setPickingType(int type){
-			style = vtkSmartPointer<MousePicking>::New();
+		void MetaEditor::SetPickingType(int type){
 
-			switch (type){
+            switch (type){
+            case -1:
+                style->SetPickingType(SELECTION_TARGET::NONE);
+                break;
 			case 0:
-				style->setPickingType(SELECTION_TARGET::NODES);
+				style->SetPickingType(SELECTION_TARGET::NODES);
 				break;
 			case 1:
-				style->setPickingType(SELECTION_TARGET::FACES);
+				style->SetPickingType(SELECTION_TARGET::FACES);
 				break;
 			case 2:
-				style->setPickingType(SELECTION_TARGET::ELEMENTS);
+				style->SetPickingType(SELECTION_TARGET::ELEMENTS);
 				break;
 			case 3:
-				style->setPickingType(SELECTION_TARGET::ENTITIES);
+				style->SetPickingType(SELECTION_TARGET::ENTITIES);
 				break;
 			default:
-				style->setPickingType(SELECTION_TARGET::ENTITIES);
+				style->SetPickingType(SELECTION_TARGET::NONE);
 				break;
 			}
 

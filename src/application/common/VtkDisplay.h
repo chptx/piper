@@ -1,6 +1,16 @@
 #ifndef VTKDISPLAY_PIPER_H
 #define VTKDISPLAY_PIPER_H
 
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
 #include <QObject>
 #include <QString>
 #include <QQmlApplicationEngine>
@@ -12,6 +22,8 @@
 #include <boost/container/map.hpp>
 #include "lib/hbm/vtkSelectionTools.h"
 #include "QVTKFramebufferObjectItem.h"
+#include "VtkDisplayHighlighters.h"
+#include "vtkColor.h"
 
 namespace piper {
 
@@ -21,17 +33,17 @@ namespace piper {
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
 	enum class DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, ALL = 0x7FFFFFFF };
 
-	inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
+    PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
 		return static_cast<DISPLAY_MODE>(static_cast<int>(a) | static_cast<int>(b));
 	}
 
-	inline DISPLAY_MODE operator&(DISPLAY_MODE a, DISPLAY_MODE b)
+    PIPERCOMMON_EXPORT inline DISPLAY_MODE operator&(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
 		return static_cast<DISPLAY_MODE>(static_cast<int>(a)& static_cast<int>(b));
 	}
 
-	inline bool operator==(unsigned int a, DISPLAY_MODE b)
+    PIPERCOMMON_EXPORT inline bool operator==(unsigned int a, DISPLAY_MODE b)
 	{
 		return static_cast<int>(a) == static_cast<int>(b);
 	}
@@ -54,7 +66,7 @@ namespace piper {
 	*
 	* @author Thomas Lemaire @date 2014, Tomas Janak @date 2016, Sukhraj Singh @date 2016
 	*/
-	class VtkDisplay : public QObject
+    class PIPERCOMMON_EXPORT VtkDisplay : public QObject
 	{
 		Q_OBJECT
 		Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY onFrameBufferChanged)
@@ -128,11 +140,26 @@ namespace piper {
 		void SetObjectColor(std::string name, unsigned int color)
 		{
 			float r, g, b, a;
-			piper::hbm::colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
+			colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
 			SetObjectColor(name, r, g, b, a);
 		}
 
         void SetObjectWidth(std::string name, float width);
+        
+        /// <summary>
+        /// Marks the specified actor as selected. Then refreshes the display so that the actor is properly highlighted.
+        /// </summary>
+        /// <param name="actor">The actor to be selected. In case this actor is not in the scene or is already selected, nothing happens. 
+        /// If no actor is specified, selects all actors.</param>
+        /// <param name="select">If set to <c>true</c> (default), selects the actor. If false, it deselects it.</param>
+        void SelectActor(vtkSmartPointer<vtkActor> actor = 0, bool select = true);
+        
+        /// <summary>
+        /// Marks the specified actor as not selected. Then refreshes the display so that the actor is properly highlighted.
+        /// </summary>
+        /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.
+        /// If no actor is specified, deselects all actors.</param>
+        void DeselectActor(vtkSmartPointer<vtkActor> actor = 0) { SelectActor(actor, false); }
 	
 		/// <summary>
 		/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
@@ -184,6 +211,9 @@ namespace piper {
 		/// </summary>
 		boost::container::map<std::string, vtkSmartPointer<vtkActor>> GetSceneActors();
 
+        // a generator of highlighting primitives for this display
+        VtkDisplayHighlighters highlights;
+
 
 	public slots:
 
@@ -213,6 +243,10 @@ namespace piper {
 		bool isInitialized = false; // tracks whether the render and interactors were initialized
 		boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors; // map of all actors involved in the current scene, mapped by name specified during insertion
 		boost::container::map<std::string, unsigned int> actorModes; // maps the names of actors based on in which rendering mode they should be active
+
+        boost::container::map<vtkSmartPointer<vtkActor>, bool> selectedActors; // for each actor, holds a value indicating whether it is selected or not
+        // for each actor, holds its original color - used with selection to roll back from the "selection highlight color" to the original color after the actor is de-selected
+        boost::container::map<vtkSmartPointer<vtkActor>, vtkColor3d> originalActorColor;
 
 		// visualization parameters
 		double _p_LandmarkPointSize = 10; // the point size of landmarks to be used during rendering

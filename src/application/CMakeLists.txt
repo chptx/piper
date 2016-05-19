@@ -21,8 +21,6 @@ add_subdirectory(test)
 set(HEADER_FILES
     module/check/Check.h
     module/sofaDisplay/SofaDisplay.h
-    module/vtkDisplay/QVTKFramebufferObjectItem.h
-    module/vtkDisplay/VtkDisplay.h
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
@@ -39,8 +37,6 @@ set(HEADER_FILES
     module/contourDeformation/VtkSkeleton.h
 	module/metaEditor/MetaDisplay.h
 	module/metaEditor/MetaEditor.h
-	module/metaEditor/interactors.h
-	module/metaEditor/draw.h
 )
 
 set(SOURCE_FILES
@@ -48,8 +44,6 @@ set(SOURCE_FILES
     module/check/Check.cpp
     module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
-    module/vtkDisplay/QVTKFramebufferObjectItem.cpp
-    module/vtkDisplay/VtkDisplay.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
 	module/iitd/iitd.cpp
@@ -65,8 +59,6 @@ set(SOURCE_FILES
     module/contourDeformation/VtkSkeleton.cpp
 	module/metaEditor/MetaDisplay.cpp
 	module/metaEditor/MetaEditor.cpp
-	module/metaEditor/interactors.cpp
-	module/metaEditor/draw.cpp
 )
 
 set(QML_FILES

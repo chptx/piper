@@ -5,8 +5,10 @@
 #include <QString>
 #include <QQmlApplicationEngine>
 
-#include "module/vtkDisplay/VtkDisplay.h"
-#include "interactors.h"
+#include "common/VtkDisplay.h"
+#include "common/VtkDisplayHighlighters.h"
+#include "contours/main_repositioning.h"
+
 #include <boost/container/map.hpp>
 
 namespace piper {
@@ -34,7 +36,7 @@ namespace piper {
 			QList<QString> getEntityList();
 			QList<QString> getLandmarkList();
 			QList<int> getFrameList();
-			QList<int> getContourList(int bodyRegionNo = NULL, int contourNo = NULL);
+            QList<int> getContourList(int bodyRegionNo = 0, int contourNo = 0);
 
 			//DISPLAY ---
 			void entityDisplay(int visible, QString name);
@@ -55,7 +57,7 @@ namespace piper {
 			vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
 			vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
-			Draw draw;
+            VtkDisplayHighlighters draw;
 
 			std::map<int, vtkSmartPointer<vtkAxesActor>> drawnFrames;
 

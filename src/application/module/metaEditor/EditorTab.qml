@@ -903,7 +903,7 @@ SplitView {
                     checkable: true
                     exclusiveGroup: group
                     onClicked:{
-                        myMetaEditor.setPickingType(2);
+                        myMetaEditor.SetPickingType(2);
                     }
                 }
             }
@@ -991,7 +991,7 @@ SplitView {
                     checkable: true
                     exclusiveGroup: group
                     onClicked:{
-                        myMetaEditor.setPickingType(0);
+                        myMetaEditor.SetPickingType(0);
                     }
                 }
             }
@@ -1086,7 +1086,7 @@ SplitView {
                                 checkable: true
                                 exclusiveGroup: group
                                 onClicked:{
-                                    myMetaEditor.setPickingType(0);
+                                    myMetaEditor.SetPickingType(0);
                                     framesMake.enabled = true
                                 }
                             }

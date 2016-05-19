@@ -17,7 +17,6 @@
 #include "Node.h"
 #include "FEModelVTK.h"
 #include "vtkRenderer.h"
-#include <vtkLookupTable.h>
 #include <vtkIntArray.h>
 #include <vtkSignedCharArray.h>
 #include <vtkFloatArray.h>
@@ -47,6 +46,7 @@ namespace piper {
 		/// E.g. (SELECTION_TARGET::NODES | SELECTION_TARGET::FACES) will activate selection of both faces and vertices.
 		enum class SELECTION_TARGET 
 		{
+            NONE=0, // turn off selection
 			NODES=1, // nodes will be marked as selected
 			FACES=2, // faces will be marked as selected - for 2D elements is equal to selecting ELEMENTS, for 3D elements, this can select only a part of the element
 			ELEMENTS=4, // whole elements will be marked - for 2D this is equal to selecting FACES
@@ -68,35 +68,6 @@ namespace piper {
 			return static_cast<int>(a) == static_cast<int>(b);
 		}
 		
-		/// <summary>
-		/// Transforms a color in the 4x8-bit format AARRGGBB to four float values in the range 0 (= 0) - 1 (=255).
-		/// </summary>
-		/// <param name="color">The color in UINT format.</param>
-		/// <param name="a">The alpha channel of color as float.</param>
-		/// <param name="r">The r channel of color as float.</param>
-		/// <param name="g">The g channel of color as float.</param>
-		/// <param name="b">The b channel of color as float.</param>
-		inline void colorFormatTransferUINTtoFLOAT(unsigned int color, float *a, float *r, float *g, float *b)
-		{
-			*a = (color & 0xFF000000) / 255.0;
-			*r = (color & 0x00FF0000) / 255.0;
-			*g = (color & 0x0000FF00) / 255.0;
-			*b = (color & 0x000000FF) / 255.0;
-		}
-
-		/// <summary>
-		/// Transforms a color from four float values in the range 0 (= 0) - 1 (=255) to the 4x8-bit format AARRGGBB.
-		/// </summary>
-		/// <param name="color">The resulting color in UINT format.</param>
-		/// <param name="a">The alpha channel of color as float.</param>
-		/// <param name="r">The r channel of color as float.</param>
-		/// <param name="g">The g channel of color as float.</param>
-		/// <param name="b">The b channel of color as float.</param>
-		inline void colorFormatTransferFLOATtoUINT(unsigned int *color, float a, float r, float g, float b)
-		{
-			*color = ((unsigned int)(a * 255) << 24) | ((unsigned int)(r * 255) << 16) | ((unsigned int)(g * 255) << 8) | (unsigned int)(b * 255);
-		}
-
 		/*
 		* A compilation of tools for selecting a subset of primitives from a FE mesh.
 		* A primitive in this context can be a node, element, landmark, frame etc. etc. - any part of the mesh that can be visualized.
@@ -203,56 +174,7 @@ namespace piper {
 			boost::container::vector<std::pair<vtkOBBNode *, boost::container::vector<vtkSmartPointer<vtkIntArray>>>> SplitOBBRecursivelyByPoints
 				(vtkOBBNode *OBB, vtkSmartPointer<vtkPoints> data, boost::container::vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> pointIndicesAndLimits, double overlap = 0);
 
-
-			/// <summary>
-			/// Creates a color look-up table for only two colors - useful for color-coding boolean scalar data.
-			/// Colors are floats in the 0 (dark) - 1 (light) range.
-			/// </summary>
-			/// <param name="r1">Red channel for the first value.</param>
-			/// <param name="g1">Green channel for the first value.</param>
-			/// <param name="b1">Blue channel for the first value.</param>
-			/// <param name="a1">Alpha channel for the first value (1=opaque, 0=transparent).</param>
-			/// <param name="r2">Red channel for the second value.</param>
-			/// <param name="g2">Green channel for the second value.</param>
-			/// <param name="b2">Blue channel for the second value.</param>
-			/// <param name="a2">Alpha channel for the second value (1=opaque, 0=transparent).</param>
-			/// <param name="value1">The "key" value associated with the first color. Default 0 ("false").</param>
-			/// <param name="value1">The "key" value associated with the second color. Default 1 ("true").</param>
-			/// <returns>The created look-up table.</returns>
-			vtkSmartPointer<vtkLookupTable> CreateBinaryColorLUT(float r1, float g1, float b1, float a1,
-				float r2, float g2, float b2, float a2, int value1 = 0, int value2 = 1);
-
-			/// <summary>
-			/// Creates a color look-up table for only two colors - useful for color-coding boolean scalar data.
-			/// Colors are floats in the 0 (dark) - 1 (light) range.
-			/// </summary>
-			/// <param name="r1">Red channel for the first value.</param>
-			/// <param name="g1">Green channel for the first value.</param>
-			/// <param name="b1">Blue channel for the first value.</param>
-			/// <param name="a1">Alpha channel for the first value (1=opaque, 0=transparent).</param>
-			/// <param name="color2">Color in the unsigned 4x8-bit format - AARRGGBB.</param>
-			/// <param name="value1">The "key" value associated with the first color. Default 0 ("false").</param>
-			/// <param name="value1">The "key" value associated with the second color. Default 1 ("true").</param>
-			/// <returns>The created look-up table.</returns>
-			vtkSmartPointer<vtkLookupTable> CreateBinaryColorLUT(float r1, float g1, float b1, float a1,
-				unsigned int color2, int value1 = 0, int value2 = 1)
-			{
-				float r2, g2, b2, a2;
-				colorFormatTransferUINTtoFLOAT(color2, &a2, &r2, &g2, &b2);
-				return CreateBinaryColorLUT(r1, g1, b1, a1, r2, g2, b2, a2, value1, value2);
-			}
-
-			/// <summary>
-			/// Creates a color look-up table for color coding scalar data.
-			/// Colors are floats in the 0 (dark) - 1 (light) range.
-			/// The size of the lut is deduced from the size of the color parameter (colors->GetNumberOfTuples()).
-			/// </summary>
-			/// <param name="colors">The colors, each item must be a quadruple of r,g,b,a for the particular color
-			/// (use setNumberOfComponents(4) and then fill the array with 4-tuples.).</param>
-			/// <param name="values">The "key" values to map the colors.</param>
-			/// <returns>The created look-up table.</returns>
-			vtkSmartPointer<vtkLookupTable> CreateColorLUT(vtkFloatArray *colors, vtkIntArray *values);
-			
+            			
 			/// <summary>
 			/// For a specified dataset, obtains the selection array (SELECTED_PRIMITIVES) of cells.
 			/// If the dataset does not have such array, it will be created, initialized (all cells not selected),
