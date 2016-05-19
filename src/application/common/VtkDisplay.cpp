@@ -334,20 +334,6 @@ namespace piper {
             // find the actor to which the cell belongs and turn on coloring by selection for it
             vtkSmartPointer<vtkActor> pickedActor = vtkActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
 
-            // if we need to reset all other actors, do it first
-            if (append == PICK_APPENDING_STYLE::APPEND_ACTOR || append == PICK_APPENDING_STYLE::DESELECT_ALL)
-            {
-                auto activeActors = rw->GetRenderers()->GetFirstRenderer()->GetActors();
-                activeActors->InitTraversal();
-                vtkActor *currActor = activeActors->GetNextActor();
-                while (currActor)
-                {
-                    if (append == PICK_APPENDING_STYLE::DESELECT_ALL || currActor != pickedActor) // if we want to append to the picked actor, do not deselect its cells
-                        deselectCells(currActor);
-                    currActor = activeActors->GetNextActor();
-                }
-            }
-
             vtkPointSet *data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
             // if the dataset has "originalCellIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
             // in order to map 3D elements to 2D surfaces) and that means the IDs of the rendered mesh are not the same as the IDs in the orignial mesh -> need to be mapped
@@ -362,24 +348,38 @@ namespace piper {
             if (!data->GetCellData()->HasArray(SELECTED_PRIMITIVES))  // if it does not have the selection array yet, we need to make sure we update the mapper after creating it
             {
                 // reset the array only if deselect actor is selected. if deselect all is selected, it has already been reset above
-                sel_primitives = st->ObtainSelectionArrayCells(data, append == PICK_APPENDING_STYLE::DESELECT_ACTOR);
+                sel_primitives = st->ObtainSelectionArrayCells(data, false);
                 // update the mapper - without the update, it somehow happens that the first select does not get registered in the SELECTED_PRIM array of the rendered mesh
                 // not sure why and how, it should not be happening...but this fixes it until I figure out what to do
                 data->Modified();
                 pickedActor->GetMapper()->Update();
             }
             else // no update needed
-                sel_primitives = st->ObtainSelectionArrayCells(data, append == PICK_APPENDING_STYLE::DESELECT_ACTOR); // the selection array of the original data set
+                sel_primitives = st->ObtainSelectionArrayCells(data, false); // the selection array of the original data set
 
             // if the cell is selected, deselect it, if it isn't, select it
             signed char value = sel_primitives->GetValue(pickedCellID) == IS_PRIMITIVE_SELECTED ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED;
+            st->ObtainSelectionArrayCells(data, append == DESELECT_ACTOR || append == DESELECT_ALL);// reset the array if needed
             sel_primitives->SetValue(pickedCellID, value);
 
+            // if we need to reset all other actors, do it
+            if (append == APPEND_ACTOR || append == DESELECT_ALL)
+            {
+                auto activeActors = rw->GetRenderers()->GetFirstRenderer()->GetActors();
+                activeActors->InitTraversal();
+                vtkActor *currActor = activeActors->GetNextActor();
+                while (currActor)
+                {
+                    if (currActor != pickedActor)
+                        deselectCells(currActor);
+                    currActor = activeActors->GetNextActor();
+                }
+            }
 
             if (originalCellsMap != NULL) // if the rendered dataset is mapped from some other orignial data, mark the selected cells also in the rendered dataset
             {
                 data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the rendered dataset again
-                auto sel_primitivesRendered = st->ObtainSelectionArrayCells(data, append == PICK_APPENDING_STYLE::DESELECT_ACTOR);
+                auto sel_primitivesRendered = st->ObtainSelectionArrayCells(data, append == DESELECT_ACTOR || append == DESELECT_ALL);
                 // each cell in the original dataset might have broken into several cells in the rendered one (e.g. tetrahedra -> 4 triangles)
                 // we need to go through the entire map array and find each such cell
                 for (int i = 0; i < originalCellsMap->GetNumberOfTuples(); i++)

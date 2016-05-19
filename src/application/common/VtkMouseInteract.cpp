@@ -135,6 +135,7 @@ namespace piper {
                 break;
 
             case SELECTION_TARGET::FACES:
+                pInfo() << WARNING << "Selection of individual faces not implemented yet. Selecting whole elements.";
                 PickElement();
                 break;
 
