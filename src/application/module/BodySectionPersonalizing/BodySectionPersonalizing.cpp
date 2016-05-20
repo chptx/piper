@@ -687,29 +687,28 @@ namespace piper {
         void BodySectionPersonalizing::doImportBodySectionfile(std::string const& filename) {
             //init();
             pInfo() << START << "Read Body Section file";
-			try {
-				myBodySectionpersonalizer.importBodySection(filename);
-				std::vector<std::string const> listing = myBodySectionpersonalizer.getListBodySection();
 
-				std::string msg;
-				msg = listing[0];
-				for (size_t n = 1; n < listing.size(); ++n)
-				    msg = msg + " - " + listing[n];
-				pInfo() << INFO << "Body Sections : " << msg;
+            validateXml(filename);
 
-				//determine value of ANSUR dim
-                std::vector<std::pair<std::string, BodyDimensionType>> listingdim = myBodySectionpersonalizer.getListBodySectionDimension();
-				std::string msgdim;
-				msgdim = listingdim[0].first;
-				for (size_t n = 1; n < listingdim.size(); ++n)
-                    msgdim = msgdim + " - " + listingdim[n].first;
-				pInfo() << INFO << "Body Dimensions : " << msgdim;
-				pInfo() << DONE;
-			}
-			catch (std::exception const& e) {
-				pCritical() << e.what();
-			}
-		}
+            myBodySectionpersonalizer.importBodySection(filename);
+            std::vector<std::string const> listing = myBodySectionpersonalizer.getListBodySection();
+
+            std::string msg;
+            msg = listing[0];
+            for (size_t n = 1; n < listing.size(); ++n)
+                msg = msg + " - " + listing[n];
+            pInfo() << INFO << "Body Sections : " << msg;
+
+            //determine value of ANSUR dim
+            std::vector<std::pair<std::string, BodyDimensionType>> listingdim = myBodySectionpersonalizer.getListBodySectionDimension();
+            std::string msgdim;
+            msgdim = listingdim[0].first;
+            for (size_t n = 1; n < listingdim.size(); ++n)
+                msgdim = msgdim + " - " + listingdim[n].first;
+            pInfo() << INFO << "Body Dimensions : " << msgdim;
+            pInfo() << DONE;
+        }
+
 
 
 		ModelTable* BodySectionPersonalizing::modelBodysection() const {
@@ -1089,6 +1088,16 @@ namespace piper {
             myBodySectionpersonalizer.updateTargets();
             updateBodysectionDisplay();
 		}
+
+        void BodySectionPersonalizing::validateXml(std::string const& file) {
+            static XMLValidationProcess xmllint;
+            xmllint.setInput(QString::fromStdString(file), QString::fromStdString("bodysection.dtd"));
+            if (!xmllint.canBeStarted())
+                throw std::runtime_error("File validity check cannot be started");
+            else if (!xmllint.isValid())
+                throw std::runtime_error(file + " is not valid\n"
+                + xmllint.readAllStandardOutput().constData());
+        }
 
     }
 
