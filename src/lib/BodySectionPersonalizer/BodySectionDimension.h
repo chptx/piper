@@ -24,22 +24,65 @@
 
 namespace piper {
 
-	enum class BodyDimensionType {
+    /*!
+    *  \brief Defined type of body section dimension
+    *
+    */
+    enum class BodyDimensionType {
         CIRC = 0,     ///< defined a skin circumference
         WIDTH,     ///< defined a skin width
         BREADTH,     ///< defined a skin breadth
     };
 
 	static const std::array<std::string, 4> AxisName_str = { { "X", "Y", "Z" } };
+    /*!
+    *  \brief Defined string equivalent to BodyDimensionType
+    *
+    */
     static const std::array<std::string, 4> BodyDimensionType_str = { { "CIRC", "WIDTH", "BREADTH" } };
 
     class BodySection;
+
+    /**
+    * @brief A target body section.
+    *
+    * Defined a target body section, from a source body section defined on current hbm and a AnthropometricBodySectiontarget
+    *
+    * @author Erwan Jolivet @date 2016
+    */
     class BODYSECTIONPERSONALIZER_EXPORT BodySectionTarget {
     public:
+
+        /*!
+        *  \brief Constructor of BodySectionTarget
+        *
+        */
         BodySectionTarget() {};
+        /*!
+        *  \brief Constructor of BodySectionTarget
+        *  
+        * \param name: The string that identifies the name of the BodySectionTarget
+        */
         BodySectionTarget(std::string const& name);
+        /*!
+        *  \brief set target value of the body section
+        *
+        * \param value: target value of the body section
+        */
         void setTargetValue(double const& value);
+        /*!
+        *  \brief update target description: recompute the target contour, target control points from a source body section on HBM and a body section type
+        *
+        * \param bodysection: a BodySection defined on HBM
+        * \param type: the BodyDimensionType of the BodySectionDimension 
+        */
         void updateTargetBodySection(BodySection const& bodysection, BodyDimensionType const& type);
+
+        /*!
+        *  \brief get the target contour
+        *
+        * \return the contour as a eigen matrix
+        */
         Eigen::Matrix3Xd const getContour() const;
 
     private:
@@ -51,14 +94,46 @@ namespace piper {
     };
 
 	
-	class BODYSECTIONPERSONALIZER_EXPORT BodySectionDimension {
+    /**
+    * @brief A body section dimension.
+    *
+    * A body section dimension is defined by a name, a type and a list of associated body sections 
+    *
+    * @author Erwan Jolivet @date 2016
+    */
+    class BODYSECTIONPERSONALIZER_EXPORT BodySectionDimension {
 	public:
 
-		BodySectionDimension();
+        /*!
+        *  \brief Constructor of BodySectionDimension
+        *
+        */
+        BodySectionDimension();
+        /*!
+        *  \brief Constructor of BodySectionDimension
+        *
+        * \param name: The string that identifies the name of the BodySectionDimension
+        * \param type: The BodyDimensionType that identifies the type of the BodySectionDimension
+        */
         BodySectionDimension(std::string const& name, BodyDimensionType const& type);
+        /*!
+        *  \brief Constructor of BodySectionDimension
+        *
+        * \param name: The string that identifies the name of the BodySectionDimension
+        * \param type: The string BodyDimensionType_str that identifies the type of the BodySectionDimension
+        */
         BodySectionDimension(std::string const& name, std::string const& type);
-		BodySectionDimension(tinyxml2::XMLElement* element);
-		~BodySectionDimension();
+        /*!
+        *  \brief Constructor of BodySectionDimension
+        *
+        * \param element: The XMLElement to parse to contruct the BodySectionDimension
+        */
+        BodySectionDimension(tinyxml2::XMLElement* element);
+        /*!
+        *  \brief Destructor of BodySectionDimension
+        *
+        */
+        ~BodySectionDimension();
 
         void serialize(tinyxml2::XMLElement* parentElement) const;
 
