@@ -364,9 +364,11 @@ namespace piper {
             // current body dim
             std::string m_currentBodydim;
 
+            void doInit();
             void initDisplay();
 			void initpersonalizer();
-			void updateModelBodysection();
+            void doInitpersonalizer();
+            void updateModelBodysection();
 			void updateListBodysection();
 			void updateModelBodydim();
 

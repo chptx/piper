@@ -415,9 +415,17 @@ namespace piper {
 		}
 
 
-
-
         void BodySectionPersonalizing::init() {
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(false, false);
+            void(*initWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
+                = &Context::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)()>;
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(initWrapper, this, &BodySectionPersonalizing::doInit));
+        }
+
+
+        void BodySectionPersonalizing::doInit() {
+            pInfo() << INFO <<  "Initialisation of body section module.";
             //myBodySectionpersonalizer.clear();
             //myBodySectionpersonalizer = Context::instance().project().bodysectionpersonalizer();
             // init list hbm landmarks
@@ -449,7 +457,7 @@ namespace piper {
 			//
             initDisplay();
             //
-            initpersonalizer();
+            doInitpersonalizer();
         }
 
         void BodySectionPersonalizing::initDisplay() {
@@ -459,9 +467,21 @@ namespace piper {
         }
         
         void BodySectionPersonalizing::initpersonalizer() {
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(false, false);
+            void(*initpersonalizerWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
+                = &Context::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)()>;
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(initpersonalizerWrapper, this, &BodySectionPersonalizing::doInitpersonalizer));
+
+        }
+        void BodySectionPersonalizing::doInitpersonalizer() {
+            pInfo() << INFO << "Initialisation of body section personalizer.";
             myBodySectionpersonalizer.setModel(&Context::instance().project().model());
-            //myBodySectionpersonalizer.check();
+            std::cout << "start check" << std::endl;
+            myBodySectionpersonalizer.check();
+            std::cout << "end check" << std::endl;
             std::vector<std::string const> listing = myBodySectionpersonalizer.getListBodySection();
+            std::cout << "after thrown" << std::endl;
             m_modelBodysection->construct(listing);
             myBodySectionpersonalizer.computeBodySection();
             myBodySectionpersonalizer.computeControlPoints();
@@ -635,6 +655,7 @@ namespace piper {
                 Draw_point(display.getRender(), pos[0], pos[1], pos[2], 5, 0.0, 1.0, 0.0);
             }
         }
+
 
         void BodySectionPersonalizing::importBodySection(QUrl filename){
 			//Context::instance().setBusy();

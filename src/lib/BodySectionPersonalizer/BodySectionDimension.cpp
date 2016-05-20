@@ -358,6 +358,7 @@ namespace piper {
 		std::vector<std::string> listlandmarks;
 		listlandmarks.insert(listlandmarks.end(), m_dist_axis.begin(), m_dist_axis.end());
 		listlandmarks.insert(listlandmarks.end(), m_prox_axis.begin(), m_prox_axis.end());
+        // for each landmarks check if it is defined (or a as a synonym) in current model
 		for (auto const& landmark : listlandmarks) {
 			std::vector<std::string> syn;
 			if (anatomydb::isLandmark(landmark))
@@ -368,10 +369,11 @@ namespace piper {
 				if (model->metadata().hasLandmark(cur)) {
 					break;
 				}
-				std::stringstream str;
-				str << "[FAILED] Definition of Body section: " << endl;
-				str << "For Body section " << m_name << ": Landmark " << landmark << " or synonym is not defined." << endl;
-				throw std::runtime_error(str.str().c_str());
+                std::stringstream str;
+				str << "[FAILED] Definition of Body section: " << std::endl;
+                str << "For Body section " << m_name << ": Landmark " << cur << " or synonym is not defined." << endl;
+                throw std::runtime_error(str.str().c_str());
+                return;
 			}
 		}
 		// skin entity
@@ -380,9 +382,10 @@ namespace piper {
 		for (auto const& cur : m_skinregion) {
 			if (!model->metadata().hasEntity(cur)) {
 				std::stringstream str;
-				str << "[FAILED] Definition of Body section section: " << endl;
+                str << "[FAILED] Definition of Body section section: " << std::endl;
 				str << "For Body section " << m_name << ": Entity " << cur << " is not defined." << endl;
 				throw std::runtime_error(str.str().c_str());
+                return;
 			}
 		}
 		// frame entity
@@ -393,9 +396,10 @@ namespace piper {
 			if (cur != "global") {
 				if (!ff.isFrameRegistered(cur)) {
 					std::stringstream str;
-					str << "[FAILED] Definition of Body section: " << endl;
+                    str << "[FAILED] Definition of Body section: " << std::endl;
 					str << "For Body section " << m_name << ": Entity frame " << cur << " is not defined." << endl;
 					throw std::runtime_error(str.str().c_str());
+                    return;
 				}
 			}
 		}

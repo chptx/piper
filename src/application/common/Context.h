@@ -109,6 +109,7 @@ public:
             (instance->*method)(args...);
         }
         catch (std::exception const& e) {
+            std::cout << "catching except in wrap" << std::endl;
             pCritical() << e.what();
         }
     }
