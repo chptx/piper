@@ -371,7 +371,7 @@ namespace piper {
 			void updateModelBodydim();
 
 
-			void importBodySectionfile(std::string const& filename);
+			void doImportBodySectionfile(std::string const& filename);
             void doExportBodySection(std::string const& filename);
 
             static QString angularPositiontoQstring(std::vector<double> const& values);

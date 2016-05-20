@@ -74,6 +74,8 @@ Item {
         id: myBodySectionPersonalizing
     }
 
+//    Component.onCompleted: myBodySectionPersonalizing.init()
+
 
     SplitView {
         anchors.fill: parent
@@ -93,6 +95,10 @@ Item {
                 anchors.fill : parent
                 Component.onCompleted : {
                     myDisplayWindow.frameBuffer = Qt.binding(function(){ return myRenderWindow })
+                    myBodySectionPersonalizing.init()
+//                    myDisplayWindow.initialize();
+//                    myDisplayWindow.loadContextData();
+//                    myDisplayWindow.refresh();
                 }
             }
 
