@@ -235,45 +235,51 @@ namespace piper {
 	}
 
 
-	
-	void BodySection::defineControlPoints(piper::hbm::HumanBodyModel* model) {
-		// add center of section
-		m_controlpoints.clear();
-		if (m_center) {
-			hbm::Coord center = hbm::Coord(0.0, 0.0, 0.0);
-			m_controlpoints.push_back(m_sectionentity * center);
-		}
+    std::vector<hbm::Coord> BodySection::defineControlPoints(Eigen::Matrix3Xd & contour) const {
+        std::vector<hbm::Coord> control_points;
+        // add center of section
+        control_points.clear();
+        if (m_center) {
+            hbm::Coord center = hbm::Coord(0.0, 0.0, 0.0);
+            control_points.push_back(m_sectionentity * center);
+        }
 
-		size_t indaxeWidth = getAxisIndex(m_axeWidth);
-		size_t indaxeDepth = getAxisIndex(m_axeDepth);
+        size_t indaxeWidth = getAxisIndex(m_axeWidth);
+        size_t indaxeDepth = getAxisIndex(m_axeDepth);
 
-		if (m_minmaxWidth) {
-			int index;
-			m_contour.row(indaxeWidth).maxCoeff(&index); // max 
-			m_controlpoints.push_back(m_sectionentity*m_contour.col(index));
-			m_contour.row(indaxeWidth).minCoeff(&index); // min 
-			m_controlpoints.push_back(m_sectionentity*m_contour.col(index));
-		}
+        if (m_minmaxWidth) {
+            int index;
+            contour.row(indaxeWidth).maxCoeff(&index); // max 
+            control_points.push_back(m_sectionentity*contour.col(index));
+            contour.row(indaxeWidth).minCoeff(&index); // min 
+            control_points.push_back(m_sectionentity*contour.col(index));
+        }
 
-		if (m_minmaxDepth) {
-			int index;
-			m_contour.row(indaxeDepth).maxCoeff(&index); // max X
-			m_controlpoints.push_back(m_sectionentity*m_contour.col(index));
-			m_contour.row(indaxeDepth).minCoeff(&index); // min X
-			m_controlpoints.push_back(m_sectionentity*m_contour.col(index));
-		}
+        if (m_minmaxDepth) {
+            int index;
+            contour.row(indaxeDepth).maxCoeff(&index); // max X
+            control_points.push_back(m_sectionentity*contour.col(index));
+            contour.row(indaxeDepth).minCoeff(&index); // min X
+            control_points.push_back(m_sectionentity*contour.col(index));
+        }
 
-		if (m_pos_controlpoints.size() > 0) {
-			Eigen::VectorXd angle;
-			angle.resize(m_contour.cols());
-			for (int n = 0; n < m_contour.cols(); ++n)
-				angle(n) = std::atan2(m_contour.col(n)(indaxeWidth), m_contour.col(n)(indaxeDepth)) * 180 / M_PI;
-			for (auto const& cur : m_pos_controlpoints) {
-				int index;
-				(angle.array() - cur).abs().matrix().minCoeff(&index);
-				m_controlpoints.push_back(m_sectionentity*m_contour.col(index));
-			}
-		}
+        if (m_pos_controlpoints.size() > 0) {
+            Eigen::VectorXd angle;
+            angle.resize(contour.cols());
+            for (int n = 0; n < contour.cols(); ++n)
+                angle(n) = std::atan2(contour.col(n)(indaxeWidth), contour.col(n)(indaxeDepth)) * 180 / M_PI;
+            for (auto const& cur : m_pos_controlpoints) {
+                int index;
+                (angle.array() - cur).abs().matrix().minCoeff(&index);
+                control_points.push_back(m_sectionentity*contour.col(index));
+            }
+        }
+        return control_points;
+    }
+
+	void BodySection::defineControlPoints() {
+        m_controlpoints = defineControlPoints(m_contour);
+
 	}
 
 	BodySection::AxisName BodySection::getAxisName(const std::string& dir) {
@@ -290,7 +296,7 @@ namespace piper {
 		return axis;
 	}
 
-	size_t BodySection::getAxisIndex(AxisName& axisname) {
+	size_t BodySection::getAxisIndex(AxisName const& axisname) {
 		switch (axisname) {
 		case AxisName::X: return 0;
 		case AxisName::Y: return 1;
@@ -700,14 +706,24 @@ namespace piper {
             }
             // define contour in global frame
             m_contourtarget = bodysection.m_sectionentity*m_contourtarget;
-
         } 
         
         //define target control points
+        m_controlpointstarget = bodysection.defineControlPoints(m_contourtarget);
+
     }
 
     Eigen::Matrix3Xd const BodySectionTarget::getContour() const {
         return m_contourtarget;
     }
+
+    std::vector<hbm::Coord> const& BodySectionTarget::getControlPoints() const {
+        return m_controlpointstarget;
+    }
+    
+    double const& BodySectionTarget::getValue() const {
+        return m_targetvalue;
+    }
+
 
 }

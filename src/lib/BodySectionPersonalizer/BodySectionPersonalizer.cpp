@@ -131,11 +131,11 @@ void BodySectionPersonalizer::computeBodySection() {
 void BodySectionPersonalizer::computeControlPoints() {
 	// determine points to support dimensions
 	for (auto & curdim : m_bodysection)
-		curdim.second.defineControlPoints(m_hbm);
+		curdim.second.defineControlPoints();
 }
 
 void BodySectionPersonalizer::computeControlPoints(std::string const& sectionname) {
-	m_bodysection[sectionname].defineControlPoints(m_hbm);
+	m_bodysection[sectionname].defineControlPoints();
 }
 
 std::vector<std::string const> BodySectionPersonalizer::getListBodySection() const {

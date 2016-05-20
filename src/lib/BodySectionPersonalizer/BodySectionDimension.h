@@ -84,6 +84,19 @@ namespace piper {
         * \return the contour as a eigen matrix
         */
         Eigen::Matrix3Xd const getContour() const;
+        /*!
+        *  \brief get the target control points
+        *
+        * \return the vector of control points
+        */
+        std::vector<hbm::Coord> const& getControlPoints() const;
+        /*!
+        *  \brief get value of the target contour
+        *
+        * \param type: the BodyDimensionType of the dimension to compute the value
+        * \return the value
+        */
+        double const& getValue() const;
 
     private:
         std::string m_nametarget;
@@ -97,7 +110,7 @@ namespace piper {
     /**
     * @brief A body section dimension.
     *
-    * A body section dimension is defined by a name, a type and a list of associated body sections 
+    * A body section dimension is defined by a name, a type and a list of associated BodySection name
     *
     * @author Erwan Jolivet @date 2016
     */
@@ -179,7 +192,7 @@ namespace piper {
 		std::vector<hbm::Coord> const& getControlPoints() const;
         Eigen::Matrix3Xd getContourCoord() const;
 
-        void defineControlPoints(piper::hbm::HumanBodyModel* model);
+        void defineControlPoints();
         bool hasControlPointatCenter() const;
         void setControlPointatCenter(bool const& value);
         bool hasControlPointatMinMaxWidth() const;
@@ -266,11 +279,12 @@ namespace piper {
 		void parseXml(tinyxml2::XMLElement* element);
 		void defineCutter(piper::hbm::HumanBodyModel* model);
 		void defineContour(piper::hbm::HumanBodyModel* model);
+        std::vector<hbm::Coord> defineControlPoints(Eigen::Matrix3Xd & contour) const;
 
 
 
 		static AxisName getAxisName(const std::string& dir);
-		static size_t getAxisIndex(AxisName& axisname);
+		static size_t getAxisIndex(AxisName const& axisname);
 		void ComputeFrameSection(piper::hbm::HumanBodyModel* model);
 		void orientFrameSection();
 
