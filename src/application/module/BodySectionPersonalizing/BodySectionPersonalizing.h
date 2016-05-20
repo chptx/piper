@@ -372,7 +372,7 @@ namespace piper {
 
 
 			void doImportBodySectionfile(std::string const& filename);
-            void doExportBodySection(std::string const& filename);
+            void doExportBodySection(std::string const& filename) const;
             void validateXml(std::string const& file);
 
             static QString angularPositiontoQstring(std::vector<double> const& values);

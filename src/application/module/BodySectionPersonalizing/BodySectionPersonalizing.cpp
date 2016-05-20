@@ -678,7 +678,7 @@ namespace piper {
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(exportBodySectionWrapper, this, &BodySectionPersonalizing::doExportBodySection, filename.toLocalFile().toStdString()));
         }
 
-        void BodySectionPersonalizing::doExportBodySection(std::string const& filename) {
+        void BodySectionPersonalizing::doExportBodySection(std::string const& filename) const {
             pInfo() << START << "export Body Section file";
             myBodySectionpersonalizer.exportBodySection(filename);
             pInfo() << DONE;
