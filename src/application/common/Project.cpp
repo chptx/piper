@@ -97,6 +97,7 @@ void Project::read(std::string const& projectFile)
     m_target.convertToUnit(model().metadata().lengthUnit());
 
     // BodySectionDimension
+    m_bodysectionpersonalizer.clear();
     m_bodysectionpersonalizer.parseXml(project.RootElement());
 
     // modules parameters
