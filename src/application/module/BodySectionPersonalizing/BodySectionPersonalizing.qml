@@ -555,7 +555,7 @@ Item {
                                                 model: mylistetype
                                                 onCurrentIndexChanged: {
 //                                                    console.log("index changed: ")
-                                                    if (bodydimTableView.currentRow > -1) {
+                                                    if (bodydimTableView.currentIndex > -1) {
                                                         myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(typeCombo.currentIndex))
                                                     }
                                                 }
