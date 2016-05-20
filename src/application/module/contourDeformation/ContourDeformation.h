@@ -15,12 +15,7 @@
 #include <vtkRendererCollection.h>
 #include "VtkSkeleton.h"
 
-#include <vtkPolyDataMapper.h>
-#include <vtkPlane.h>
-#include <vtkCutter.h>
-#include <vtkProperty.h>
-#include <vtkActor.h>
-#include <vtkMath.h>
+
 
 
 
@@ -45,6 +40,7 @@ namespace piper {
                 void HideSkeleton();
                 vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
+                boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;
 
 
 			public slots:
@@ -136,7 +132,6 @@ namespace piper {
 
 				int maxBodyRegions = 34;
 
-				boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;
 		};
 
 	}
