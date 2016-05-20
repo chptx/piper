@@ -312,8 +312,6 @@ namespace piper {
 			void hbmframeentitiesChanged();
 			//
 			void modelChanged();
-			void personalizerChanged();
-			//void bodysectionChanged();
 			void listBodysectionChanged();
 			void modelBodysectionChanged();
 			void currentBodysectionChanged();

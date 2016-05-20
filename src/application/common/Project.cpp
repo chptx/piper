@@ -31,6 +31,7 @@ void Project::clear()
     m_model.clear();
     m_env.clear();
     m_target.clear();
+    m_bodysectionpersonalizer.clear();
 }
 
 void Project::read(std::string const& projectFile)

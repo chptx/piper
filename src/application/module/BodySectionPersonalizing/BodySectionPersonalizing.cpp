@@ -342,12 +342,12 @@ namespace piper {
 
 			//signals related to hbm/model status
 			connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::init);
-            connect(this, &BodySectionPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
+            //connect(this, &BodySectionPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
 			connect(this->m_hbmskinentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmskinentitiesChanged);
 			connect(this->m_hbmframeentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmframeentitiesChanged);
 			// connect initialiazers
-			connect(this, &BodySectionPersonalizing::personalizerChanged, this, &BodySectionPersonalizing::initpersonalizer);
+			//connect(this, &BodySectionPersonalizing::personalizerInitRequired, this, &BodySectionPersonalizing::doInitpersonalizer);
 			
 			//coonect to display
 			connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
@@ -477,11 +477,8 @@ namespace piper {
         void BodySectionPersonalizing::doInitpersonalizer() {
             pInfo() << INFO << "Initialisation of body section personalizer.";
             myBodySectionpersonalizer.setModel(&Context::instance().project().model());
-            std::cout << "start check" << std::endl;
             myBodySectionpersonalizer.check();
-            std::cout << "end check" << std::endl;
             std::vector<std::string const> listing = myBodySectionpersonalizer.getListBodySection();
-            std::cout << "after thrown" << std::endl;
             m_modelBodysection->construct(listing);
             myBodySectionpersonalizer.computeBodySection();
             myBodySectionpersonalizer.computeControlPoints();
@@ -841,9 +838,11 @@ namespace piper {
 
 		void BodySectionPersonalizing::setOperationSignals(bool model, bool personalizer) {
 			if (model)
-				connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::modelChanged);
+                // need to emit modelChanged
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::modelChanged);
             if (personalizer)
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::personalizerChanged);
+                // need to re init the personalizer
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::doInitpersonalizer);
 
 		}
 
