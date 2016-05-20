@@ -550,11 +550,11 @@ Item {
                                         delegate: Item {
                                             ComboBox {
                                                 id: typeCombo
-                                                enabled: true
+                                                enabled: false
                                                 anchors.fill:parent
                                                 model: mylistetype
                                                 onCurrentIndexChanged: {
-                                                    console.log("index changed: ")
+//                                                    console.log("index changed: ")
                                                     if (bodydimTableView.currentRow > -1) {
                                                         myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(typeCombo.currentIndex))
                                                     }
@@ -562,20 +562,20 @@ Item {
                                                 Connections {
                                                     target: bodydimTableView
                                                     onModelChanged: {
-                                                        console.log("modelchanged: " + typeCombo.find(styleData.value))
+//                                                        console.log("modelchanged: " + typeCombo.find(styleData.value))
                                                         typeCombo.currentIndex = typeCombo.find(styleData.value)
                                                     }
                                                 }
-//                                                Connections {
-//                                                    target: bodydimTableView
-//                                                    onCurrentRowChanged: {
-////                                                        console.log(bodydimTableView.currentRow + " - " + styleData.row)
-//                                                        if (bodydimTableView.currentRow === styleData.row)
-//                                                            typeCombo.enabled=true
-//                                                        else
-//                                                            typeCombo.enabled=false
-//                                                    }
-//                                                }
+                                                Connections {
+                                                    target: bodydimTableView
+                                                    onCurrentRowChanged: {
+//                                                        console.log(bodydimTableView.currentRow + " - " + styleData.row)
+                                                        if (bodydimTableView.currentRow === styleData.row)
+                                                            typeCombo.enabled=true
+                                                        else
+                                                            typeCombo.enabled=false
+                                                    }
+                                                }
                                             }
                                         }
                                     }
