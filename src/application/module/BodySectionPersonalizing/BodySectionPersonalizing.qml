@@ -450,14 +450,13 @@ Item {
                                         }
                                     }
                                     RowLayout {
-                                        //anchors.fill: parent
+                                        width: parent.width
                                         CheckBox {
                                             id: optionCenterCheck
 
                                             Layout.fillWidth : true
                                             Layout.fillHeight : true
-                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth/3
-                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth/3
+                                            width: parent.width/5
                                             text: qsTr("at Center")
                                             onClicked: myBodySectionPersonalizing.optionCenter=checked
                                             Component.onCompleted: checked = myBodySectionPersonalizing.optionCenter
@@ -471,8 +470,7 @@ Item {
 
                                             Layout.fillWidth : true
                                             Layout.fillHeight : true
-                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth/3
-                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth/3
+                                            width: parent.width*2/5
                                             text: qsTr("Min. Max Width")
                                             onClicked: myBodySectionPersonalizing.optionMinMaxWidth=checked
                                             Component.onCompleted: checked = myBodySectionPersonalizing.optionMinMaxWidth
@@ -486,8 +484,7 @@ Item {
 
                                             Layout.fillWidth : true
                                             Layout.fillHeight : true
-                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth/3
-                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth/3
+                                            width: parent.width*2/5
                                             text: qsTr("Min. Max Depth")
                                             onClicked: myBodySectionPersonalizing.optionMinMaxDepth=checked
                                             Component.onCompleted: checked = myBodySectionPersonalizing.optionMinMaxDepth
