@@ -213,12 +213,8 @@ namespace piper {
         void ModelTableCombo::construct(const std::vector<std::pair<std::string, BodyDimensionType>>& listnames) {
             items.clear();
             this->beginResetModel();
-            std::cout << "generate model for : " << listnames.size() << std::endl;
-            for (auto it = listnames.begin(); it != listnames.end(); ++it) {
-                std::cout << it->first << " -" << BodyDimensionType_str[(unsigned int)it->second] << std::endl;
+            for (auto it = listnames.begin(); it != listnames.end(); ++it)
                 items.append(new ModelcomboItem(QString::fromStdString(it->first), it->second));
-                std::cout << "aappend ok" << std::endl;
-            }
             this->endResetModel();
         }
 
@@ -654,12 +650,18 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::exportBodySection(QUrl filename) {
-            Context::instance().setBusy();
-            importBodySectionfile(filename.toLocalFile().toStdString());
-            Context::instance().setNotBusy();
+            //Context::instance().setBusy();
+            //exportBodySection(filename.toLocalFile().toStdString());
+            //Context::instance().setNotBusy();
+
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(false, true);
+            void(*exportBodySectionWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
+                = &Context::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(exportBodySectionWrapper, this, &BodySectionPersonalizing::doExportBodySection, filename.toLocalFile().toStdString()));
         }
 
-        void BodySectionPersonalizing::exportBodySection(std::string const& filename) {
+        void BodySectionPersonalizing::doExportBodySection(std::string const& filename) {
             pInfo() << START << "export Body Section file";
             myBodySectionpersonalizer.exportBodySection(filename);
             pInfo() << DONE;
@@ -821,11 +823,11 @@ namespace piper {
             }
 		}
 
-		void BodySectionPersonalizing::setOperationSignals(bool model, bool bodysection) {
-			//if (model)
-			//	connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::modelChanged);
-			//if (bodysection)
-			//	connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::BodysectionChanged);
+		void BodySectionPersonalizing::setOperationSignals(bool model, bool personalizer) {
+			if (model)
+				connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::modelChanged);
+            if (personalizer)
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::personalizerChanged);
 
 		}
 

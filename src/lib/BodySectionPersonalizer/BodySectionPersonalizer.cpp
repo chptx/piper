@@ -85,7 +85,7 @@ void BodySectionPersonalizer::exportBodySection(std::string file) {
     xmlDocument.SaveFile(file.c_str());
     if (xmlDocument.Error()) {
         std::stringstream ss;
-        ss << "Error while saving target file: " << file << std::endl;
+        ss << "Error while saving body sections file: " << file << std::endl;
         if (xmlDocument.ErrorName())    ss << xmlDocument.ErrorName() << std::endl;
         if (xmlDocument.GetErrorStr1()) ss << xmlDocument.GetErrorStr1() << std::endl;
         if (xmlDocument.GetErrorStr2()) ss << xmlDocument.GetErrorStr2() << std::endl;

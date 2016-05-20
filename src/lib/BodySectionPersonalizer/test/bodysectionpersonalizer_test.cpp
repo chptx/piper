@@ -34,19 +34,19 @@ protected:
 TEST_F(BodySectionPersonalizer_test, read) {
     checkBodysection();
 }
-//
-//TEST_F(Project_test, write) {
-//    // write current model to tmp
-//    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
-//    tmp /= "piper_common_test_project.ppj";
-//    project.write(tmp.string());
-//
-//    // read it
-//    project.clear();
-//    project.read(tmp.string());
-//    checkProject();
-//}
-//
+
+TEST_F(BodySectionPersonalizer_test, write) {
+    // write current model to tmp
+    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+    tmp /= "piper_body_section_export.xml";
+    mypersonalizer.exportBodySection(tmp.string());
+
+    // read it
+    mypersonalizer.clear();
+    mypersonalizer.importBodySection(tmp.string());
+    checkBodysection();
+}
+
 //int main(int argc, char **argv) {
 //    QCoreApplication app(argc, argv);
 //    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);

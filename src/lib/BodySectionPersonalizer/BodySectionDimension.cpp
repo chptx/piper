@@ -697,7 +697,9 @@ namespace piper {
             // define contour in global frame
             m_contourtarget = bodysection.m_sectionentity*m_contourtarget;
 
-        }    //define target control points
+        } 
+        
+        //define target control points
     }
 
     Eigen::Matrix3Xd const BodySectionTarget::getContour() const {
