@@ -93,7 +93,6 @@ namespace piper {
 	{
 		this->createActorFromContextHBM();
 		this->createActorsEntitybasedContextHBM();
-		//this->createActorsLandmarksContextHBM();
 	}
 
     void VtkDisplay::setupScene()
@@ -113,6 +112,8 @@ namespace piper {
                 ((actorModes[(*it).first] & 2) == DISPLAY_MODE::ENTITIES && (currentDisplayMode & 2) == DISPLAY_MODE::ENTITIES)
                 ||
                 ((actorModes[(*it).first] & 4) == DISPLAY_MODE::LANDMARKS && (currentDisplayMode & 4) == DISPLAY_MODE::LANDMARKS)
+                ||
+                ((actorModes[(*it).first] & 256) == DISPLAY_MODE::HIGHLIGHTERS && (currentDisplayMode & 256) == DISPLAY_MODE::HIGHLIGHTERS)
                 )
             {
                     addActorToScene((*it).second, (*it).first);
@@ -137,7 +138,7 @@ namespace piper {
 
     void VtkDisplay::RemoveActor(std::string name)
     {
-        if (actors[name])
+        if (actors.find(name) != actors.end()) // if there is such object
         {
             auto it = selectedActors.find(actors[name]);
             if (it != selectedActors.end())
@@ -180,6 +181,7 @@ namespace piper {
         {
         case SELECTION_TARGET::ELEMENTS:
         case SELECTION_TARGET::FACES:
+            this->currentDisplayMode = this->currentDisplayMode & (0xFFFFFFFF ^ DISPLAY_MODE::HIGHLIGHTERS); // turn of highlights - mask current mode by inverse of highlighters
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
             rw->scenePickerUpToDate = false;
             rw->blockScenePicker = false;
@@ -188,6 +190,7 @@ namespace piper {
             ColorElementsBySelection();
             break;
         case SELECTION_TARGET::NODES:
+            this->currentDisplayMode = this->currentDisplayMode | DISPLAY_MODE::HIGHLIGHTERS;
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS); // point picking is based on cell picking as well
             rw->scenePickerUpToDate = false;
             rw->blockScenePicker = false;
@@ -197,12 +200,13 @@ namespace piper {
         case SELECTION_TARGET::ENTITIES:
         case SELECTION_TARGET::NONE:
         default:
+            this->currentDisplayMode = this->currentDisplayMode & (0xFFFFFFFF ^ DISPLAY_MODE::HIGHLIGHTERS); // turn of highlights - mask current mode by inverse of highlighters
             rw->blockScenePicker = true; // to save resource, do not do the scenePicker rendering pass if there is no need for it
             selectedActorHighlighting(true);
             ColorElementsByScalarsOff();
             break;
         }
-        rw->Render(); // make sure the scene picker is refreshed
+        Refresh();
     }
 
 	void VtkDisplay::RegisterToQmlContextAs(std::string name)
@@ -268,7 +272,7 @@ namespace piper {
     
     void VtkDisplay::addActorToScene(vtkActor *actor, std::string name)
 	{
-		if (actors[name])
+        if (actors.find(name) != actors.end()) // if there is such object
 			rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
 		rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
 	}
@@ -308,7 +312,6 @@ namespace piper {
 		actorModes[name] = activeIn;
         selectedActors[actor] = false; // set it as not selected
         actor->GetProperty()->GetDiffuseColor(originalActorColor[actor].GetData()); // store the original color
-        actor->SetPickable(true);
         this->resetCamera = resetCamera;
 	}
 
@@ -386,8 +389,20 @@ namespace piper {
         {
             // find the actor to which the cell belongs and turn on coloring by selection for it
             vtkSmartPointer<vtkActor> pickedActor = vtkActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
-
             vtkPointSet *data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+
+            std::string pickedActorName = "";
+            for (auto it = actors.begin(); it != actors.end(); it++)
+            {
+                if (it->second == pickedActor)
+                {
+                    pickedActorName = it->first;
+                    break;
+                }
+            }
+            if (actorModes[pickedActorName] == DISPLAY_MODE::HIGHLIGHTERS) // do not pick on highlighters
+                return;
+
             // if the dataset has "originalCellIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
             // in order to map 3D elements to 2D surfaces) and that means the IDs of the rendered mesh are not the same as the IDs in the orignial mesh -> need to be mapped
             vtkIdTypeArray *originalCellsMap = vtkIdTypeArray::SafeDownCast(data->GetCellData()->GetArray(OriginalCellIdsArrayName.data()));
@@ -441,15 +456,8 @@ namespace piper {
                 }
                 sel_primitivesRendered->Modified();
             }
-            for (auto it = actors.begin(); it != actors.end(); it++)
-            {
-                if (it->second == pickedActor)
-                {
-                    ColorElementsBySelection(it->first);
-                    break;
-                }
-            }
-
+            
+            ColorElementsBySelection(pickedActorName);
             rw->Render();
         }
     }
@@ -462,6 +470,18 @@ namespace piper {
             // find the actor to which the cell belongs and turn on coloring by selection for it
             vtkSmartPointer<vtkActor> pickedActor = vtkActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
             vtkPointSet *data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+            std::string pickedActorName = "";
+            for (auto it = actors.begin(); it != actors.end(); it++)
+            {
+                if (it->second == pickedActor)
+                {
+                    pickedActorName = it->first;
+                    break;
+                }
+            }
+
+            if (actorModes[pickedActorName] == DISPLAY_MODE::HIGHLIGHTERS) // do not pick on highlighters
+                return;
 
             // find the ray intersection with the cell that was hit, then find which of those cells points is closest
             double ray1World[3];
@@ -522,14 +542,8 @@ namespace piper {
                 }
                 sel_primitivesRendered->Modified();
             }
-            for (auto it = actors.begin(); it != actors.end(); it++)
-            {
-                if (it->second == pickedActor)
-                {
-                    HighlightSelectedPoints(it->first);
-                    break;
-                }
-            }
+
+            HighlightSelectedPoints(pickedActorName);
 
             rw->Render();
         }
@@ -694,7 +708,7 @@ namespace piper {
 				appender->Update();
 				std::stringstream nameOfSpheres;
 				nameOfSpheres << name << "_pointHighlights";
-				AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str(), actorModes[name]);
+				AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str(), DISPLAY_MODE::HIGHLIGHTERS, false);
 				SetObjectColor(nameOfSpheres.str(), _p_colorOfSelection);
 
                 resetCamera = false; // we don't want to reset the camera after adding the highlighters

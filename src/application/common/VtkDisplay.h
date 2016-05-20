@@ -32,12 +32,23 @@ namespace piper {
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
-	enum class DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, ALL = 0x7FFFFFFF };
+	enum class DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, HIGHLIGHTERS = 256, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
 		return static_cast<DISPLAY_MODE>(static_cast<int>(a) | static_cast<int>(b));
 	}
+
+    PIPERCOMMON_EXPORT inline unsigned int operator|(unsigned int a, DISPLAY_MODE b)
+    {
+        return static_cast<unsigned int>(static_cast<int>(a) | static_cast<int>(b));
+    }
+
+    PIPERCOMMON_EXPORT inline unsigned int operator^(unsigned int a, DISPLAY_MODE b)
+    {
+        return static_cast<unsigned int>(static_cast<int>(a) ^ static_cast<int>(b));
+    }
+
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator&(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
