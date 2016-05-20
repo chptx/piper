@@ -419,8 +419,8 @@ namespace piper {
 
 
         void BodySectionPersonalizing::init() {
-            myBodySectionpersonalizer.clear();
-
+            //myBodySectionpersonalizer.clear();
+            //myBodySectionpersonalizer = Context::instance().project().bodysectionpersonalizer();
             // init list hbm landmarks
 			hbm::Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
 			std::vector<std::string> listlandmarks;
@@ -461,7 +461,7 @@ namespace piper {
         
         void BodySectionPersonalizing::initpersonalizer() {
             myBodySectionpersonalizer.setModel(&Context::instance().project().model());
-
+            //myBodySectionpersonalizer.check();
             std::vector<std::string const> listing = myBodySectionpersonalizer.getListBodySection();
             m_modelBodysection->construct(listing);
             myBodySectionpersonalizer.computeBodySection();
@@ -501,8 +501,6 @@ namespace piper {
             display.refresh();
             // display of VTK to generate contour of intersections for source contour
             std::vector<std::string const> listBodysections = myBodySectionpersonalizer.getListBodySection();
-            std::cout << "listBodysections size " << listBodysections.size() <<  std::endl;
-
             if (listBodysections.size() > 0) {
                 for (auto const& cur : listBodysections) {
                     std::map<std::string, vtkSmartPointer<vtkCutter>>& cutters = myBodySectionpersonalizer.getBodySection(cur).getBodySectionCutters();
@@ -689,7 +687,6 @@ namespace piper {
 				for (size_t n = 1; n < listingdim.size(); ++n)
                     msgdim = msgdim + " - " + listingdim[n].first;
 				pInfo() << INFO << "Body Dimensions : " << msgdim;
-				//emit this->personalizerChanged();
 				pInfo() << DONE;
 			}
 			catch (std::exception const& e) {
