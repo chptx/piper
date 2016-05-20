@@ -35,7 +35,6 @@
 #include <vtkProperty.h>
 #include <vtkSphereSource.h>
 
-using namespace hbm;
 
 
 namespace piper {

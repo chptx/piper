@@ -15,72 +15,71 @@
 #include "hbm/target.h"
 #include "BodySectionDimension.h"
 
-using namespace piper;
+
+namespace piper {
+
+
+    class BODYSECTIONPERSONALIZER_EXPORT BodySectionPersonalizer {
+    public:
+        BodySectionPersonalizer() : m_hbm(nullptr) {};
+        BodySectionPersonalizer(hbm::HumanBodyModel* hbmref);
+        void setModel(hbm::HumanBodyModel* hbmref);
+
+        void importBodySection(std::string file);
+        void exportBodySection(std::string file);
+        void serialize(tinyxml2::XMLElement* parentElement) const;
+        void parseXml(tinyxml2::XMLElement* parentElement);
+
+        std::vector<std::string const> getListBodySection() const;
+
+        void computeControlPoints();
+        void computeControlPoints(std::string const& sectionname);
+        std::vector<hbm::Coord> const& getBodySectioncontrolpoints(std::string const& namedimension) const;
+
+
+        void computeBodySection();
+        void computeBodySection(std::string const& sectionname);
+        double getBodySectionValue(std::string const& sectionname, BodyDimensionType) const;
+        BodySection& getBodySection(std::string const& sectionname);
+        BodySection const& getBodySection(std::string const& sectionname) const;
+        void deleteBodysection(std::string const& name);
+        bool renameBodysection(std::string const& oldname, std::string const& newname);
+        bool addNewBodySection(std::string const& name);
+
+        void computeDimensions();
+        BodySectionDimension& getBodyDimension(std::string const& dimname);
+        BodySectionDimension const& getBodyDimension(std::string const& dimname) const;
+        std::vector<std::pair<std::string, BodyDimensionType>> getListBodySectionDimension() const;
+        std::vector<std::string const> const& getAssociatedBodySection(std::string const& bodydim) const;
+        void deleteBodyDimension(std::string const& name);
+        bool renameBodyDimension(std::string const& oldname, std::string const& newname);
+        bool addNewBodyDimension(std::string const& name, std::string const& type);
+
+
+        //std::vector<hbm::Coord> const& getANSURDimensionValue(std::string const& namedimension) const;
+
+        void check();
+        void clear();
+
+        //void loadTargets(piper::hbm::TargetList& target);
+        std::vector<std::string> getListTargets() const;
+        void addTarget(std::string const& name, hbm::AnthropometricBodySectiontarget const& target);
+        void updateTargets();
+        BodySectionTarget const& getBodySectionTarget(std::string const& targetname) const;
+
+    private:
+
+        hbm::HumanBodyModel* m_hbm;
 
 
 
+        BodySectionCont m_bodysection;
+        BodySectionDimensionCont m_bodydimension;
+        BodySectionTargetCont m_bodysectiontarget;
 
-class BODYSECTIONPERSONALIZER_EXPORT BodySectionPersonalizer {
-public:
-    BodySectionPersonalizer() : m_hbm(nullptr) {};
-    BodySectionPersonalizer(hbm::HumanBodyModel* hbmref);
-	void setModel(hbm::HumanBodyModel* hbmref);
+    };
 
-    void importBodySection(std::string file);
-    void exportBodySection(std::string file);
-    void serialize(tinyxml2::XMLElement* parentElement) const;
-    void parseXml(tinyxml2::XMLElement* parentElement);
-
-	std::vector<std::string const> getListBodySection() const;
-
-	void computeControlPoints();
-	void computeControlPoints(std::string const& sectionname);
-	std::vector<hbm::Coord> const& getBodySectioncontrolpoints(std::string const& namedimension) const;
-
-
-	void computeBodySection();
-	void computeBodySection(std::string const& sectionname);
-	double getBodySectionValue(std::string const& sectionname, BodyDimensionType) const;
-	BodySection& getBodySection(std::string const& sectionname);
-	BodySection const& getBodySection(std::string const& sectionname) const;
-	void deleteBodysection(std::string const& name);
-	bool renameBodysection(std::string const& oldname, std::string const& newname);
-	bool addNewBodySection(std::string const& name);
-
-    void computeDimensions();
-    BodySectionDimension& getBodyDimension(std::string const& dimname);
-	BodySectionDimension const& getBodyDimension(std::string const& dimname) const;
-	std::vector<std::pair<std::string, BodyDimensionType>> getListBodySectionDimension() const;
-	std::vector<std::string const> const& getAssociatedBodySection(std::string const& bodydim) const;
-    void deleteBodyDimension(std::string const& name);
-    bool renameBodyDimension(std::string const& oldname, std::string const& newname);
-    bool addNewBodyDimension(std::string const& name, std::string const& type);
-
-
-	//std::vector<hbm::Coord> const& getANSURDimensionValue(std::string const& namedimension) const;
-
-	void check();
-	void clear();
-
-	//void loadTargets(piper::hbm::TargetList& target);
-	std::vector<std::string> getListTargets() const;
-    void addTarget(std::string const& name, hbm::AnthropometricBodySectiontarget const& target);
-    void updateTargets();
-    BodySectionTarget const& getBodySectionTarget(std::string const& targetname) const;
-
-private:
-
-	hbm::HumanBodyModel* m_hbm;
-
-
-
-	BodySectionCont m_bodysection;
-	BodySectionDimensionCont m_bodydimension;
-	BodySectionTargetCont m_bodysectiontarget;
-
-};
-
-
+}
 
 
 #endif

@@ -7,6 +7,7 @@
 
 
 
+using namespace piper;
 
 BodySectionPersonalizer::BodySectionPersonalizer(hbm::HumanBodyModel* hbmref)
 	: m_hbm(hbmref)
