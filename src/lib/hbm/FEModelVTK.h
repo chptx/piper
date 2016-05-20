@@ -34,12 +34,13 @@ namespace piper {
 		* \ingroup libhbm
 		* \ref piper::hbm::FEModel
 		*/
-		class HBM_EXPORT FEModelVTK   {
-			
+		class HBM_EXPORT FEModelVTK {
+
         public:	
             FEModelVTK();
 			FEModelVTK(FEModel& femodel);
 			~FEModelVTK();
+            void computeMeshQuality();
 
             vtkUnstructuredGrid* getVTKMesh() {
                 return m_mesh;
@@ -202,6 +203,7 @@ namespace piper {
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
 			void addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
+
         };
 
     }

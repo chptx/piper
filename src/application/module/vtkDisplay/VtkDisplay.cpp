@@ -7,6 +7,7 @@
 
 #include <QObject>
 #include <QQmlContext>
+#include <QtConcurrent/QtConcurrent>
 
 #include <vtkObjectFactory.h>
 #include <vtkRenderer.h>
@@ -456,13 +457,13 @@ namespace piper {
 	VtkDisplay::VtkDisplay() : frameBuffer(nullptr)
 	{
 		st = vtkSmartPointer<vtkSelectionTools>::New();
-		SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::LANDMARKS);
+		SetDisplayMode(DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::LANDMARKS);
 	}
 
 	VtkDisplay::VtkDisplay(std::string displayNameInQML) : frameBuffer(nullptr)
 	{
 		st = vtkSmartPointer<vtkSelectionTools>::New();
-		SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::LANDMARKS);
+        SetDisplayMode(DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::LANDMARKS);
 		this->RegisterToQmlContextAs(displayNameInQML);
 	}
 
@@ -720,6 +721,34 @@ namespace piper {
 		}
 	}
 
+    /// <summary>
+    /// This function is used to illustrate the quality cell's of a mesh
+    /// </summary>
+    /// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+    /// <param name="lut">The name of the look up table. Determines the color value for the quality range. If null a bicolor look up table will be created</param>
+    void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkLookupTable> lut){
+        if (actors.find(name) != actors.end()) // if there is such object
+        {
+            if (lut == NULL) // if lut has not been specified...
+            {
+                if (actors[name]->GetMapper()->GetLookupTable() == NULL) // ...and the model does not have any assigned
+                    actors[name]->GetMapper()->SetLookupTable(st->CreateBinaryColorLUT(1.0, 0.0, 0.0, 1, _p_colorOfSelection)); //create a new default one
+            }
+            else actors[name]->GetMapper()->SetLookupTable(lut); // use the specified one
+
+            actors[name]->GetMapper()->SetScalarModeToUseCellData();
+            actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars("Quality");
+            vtkSmartPointer<vtkSelectionTools> manenn = vtkSmartPointer<vtkSelectionTools>::New();
+            
+            //Context::instance().operationWatcher().setFuture(QtConcurrent::run(&manenn, vtkSelectionTools::ObtainSelectionArrayCells, vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false));
+
+
+            vtkSmartPointer<vtkSignedCharArray> qual = vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false);
+            pInfo() << START << QStringLiteral("VTK mesh quality coloration done");
+        }
+    }
+
+
 	/// <summary>
 	/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and et it for rendering.
 	/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
@@ -764,18 +793,130 @@ namespace piper {
 		}
 	}
 
-
 	void VtkDisplay::createActorFromContextHBM()
 	{
         pInfo() << START << QStringLiteral("VTK display...");
 		// Get the fem model and intilize the VTK Unstructured grid
-		FEModel& fem = Context::instance().project().model().fem();
-		FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
-
+        FEModel& fem = Context::instance().project().model().fem();
+        FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
 		//Create a mapper and actor
-		AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), Context::instance().objectName().toStdString(), DISPLAY_MODE::FULL_MESH);
+        AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), Context::instance().objectName().toStdString(), DISPLAY_MODE::FULL_MESH);
+        //actors[Context::instance().objectName().toStdString()]->SetMapper(mapper);
+
 	}
 
+    void VtkDisplay::printf(){
+        pInfo() << START << QStringLiteral("////////////////////   I AM HERE   \\\\\\\\\\\\\\\\\\\\"); //std::cout << << std::endl;
+    }
+
+    void VtkDisplay::QualityComputeAndVisualisation(QVariantList  tab)
+    {
+        
+                                                                                                    /*&Context::instance().project().model() ////  (QVariantList)Context::instance().project().model().fem().getFEModelVTK() */
+        //// VERSION 2 ////
+       
+        
+        //Check if a model has been loaded in the application
+        if (Context::instance().project().model().empty() == false)
+        {
+            //Get an instance of mesh
+            FEModelVTK* vtkUnstructuredMesh = Context::instance().project().model().fem().getFEModelVTK();
+            //Compute the mesh quality
+            vtkUnstructuredMesh->computeMeshQuality();
+
+           if (tab.size())
+           {
+
+                pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
+
+                int nbRange = tab.size();
+                
+                //Creation of the lookup table
+                //set Colors array
+                vtkSmartPointer<vtkFloatArray> colors = vtkSmartPointer<vtkFloatArray>::New();
+                colors->SetName("colors");
+                colors->SetNumberOfComponents(4);
+                colors->SetNumberOfValues(nbRange);
+                colors->SetNumberOfTuples(4);
+
+                //set Quality value array
+                vtkSmartPointer<vtkIntArray> values = vtkSmartPointer<vtkIntArray>::New();
+                values->SetName("values");
+                values->SetNumberOfComponents(1);
+                values->SetNumberOfValues(nbRange);
+
+                for (int i = 0; i < nbRange; i++)
+                {
+                    //Get the input tab line by line
+                    QList <QVariant> currentLine = tab[i].toList();
+
+                    //Set the color array for this line
+                    colors->SetTuple4(i, currentLine[1].toDouble(), currentLine[2].toDouble(), currentLine[3].toDouble(), currentLine[4].toDouble());
+                    //Set the value array for this line
+                    values->SetValue(i, currentLine[5].toDouble());
+                }
+
+               
+                vtkSmartPointer<vtkLookupTable> qualityLUT = st->CreateColorLUT(colors, values);
+
+                Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::ColorElementsByQuality, Context::instance().objectName().toStdString(), qualityLUT));
+                //Coloring the mesh regarding his quality
+               // ColorElementsByQuality(Context::instance().objectName().toStdString(), qualityLUT);
+                //AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), Context::instance().objectName().toStdString(), DISPLAY_MODE::FULL_MESH);
+           }
+        }
+        else{
+            pInfo() << START << QStringLiteral("No mesh loaded yet");
+        }
+
+        /*
+        //// VERSION 1 ////
+        //Check if a model has been loaded in the application
+        if (Context::instance().project().model().empty() == false) 
+        {
+            //Get an instance of mesh
+            FEModelVTK* vtkUnstructuredMesh = Context::instance().project().model().fem().getFEModelVTK();
+            //Compute the mesh quality
+            vtkUnstructuredMesh->computeMeshQuality();
+
+            pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
+
+            //Creation of the lookup table
+            //set Colors array
+            vtkSmartPointer<vtkFloatArray> colors = vtkSmartPointer<vtkFloatArray>::New();
+            colors->SetName("colors");
+            colors->SetNumberOfComponents(4);
+            colors->SetNumberOfValues(3);
+
+            colors->SetNumberOfTuples(4);
+            colors->SetTuple4(0, 1.0, 0.0, 0.0, 1.0); //red
+            colors->SetTuple4(1, 0.0, 1.0, 0.0, 1.0); //Orange
+            colors->SetTuple4(2, 1.0, 1.0, 0.0, 1.0); //Yellow
+            //colors->SetTuple4(3, 1.0, 1.0, 0.0, 1.0); //Green   
+
+            //set Quality value array
+            vtkSmartPointer<vtkIntArray> values = vtkSmartPointer<vtkIntArray>::New();
+            values->SetName("values");
+            values->SetNumberOfComponents(1);
+            values->SetNumberOfValues(3);
+
+            values->SetValue(0, -0.25);
+            values->SetValue(1, 0.5);
+            values->SetValue(2, 1.0);
+           // values->SetValue(3, 0.5);
+
+            vtkSmartPointer<vtkLookupTable> qualityLUT = st->CreateColorLUT(colors, values);
+            qualityLUT->SetTableRange(-1.0, 1.0);
+            //Coloring the mesh regarding his quality
+            ColorElementsByQuality(Context::instance().objectName().toStdString(), qualityLUT);
+            
+        }
+        else{
+            pInfo() << START << QStringLiteral("No mesh loaded yet");
+        }
+        */
+        
+    }
 
 	void VtkDisplay::displayEntity()
 	{
@@ -795,7 +936,6 @@ namespace piper {
 			else
 				continue;
 		}
-	
 		initialize();
 
 		//Create a mapper and actor
@@ -877,4 +1017,3 @@ namespace piper {
 #pragma endregion
 
 }
-

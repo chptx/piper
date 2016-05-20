@@ -69,8 +69,6 @@ namespace piper {
 		/// <param name="displayNameInQML">The display name to be used in qml files.</param>
 		VtkDisplay(std::string displayNameInQML);
 		~VtkDisplay();
-
-
 		static QQmlApplicationEngine* qmlEngine;
 
 		/// <summary>
@@ -129,6 +127,9 @@ namespace piper {
 		/// </param>
 		void ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut = 0);
 
+
+        void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkLookupTable> lut = 0);
+
 		/// <summary>
 		/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and set it for rendering.
 		/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
@@ -184,6 +185,11 @@ namespace piper {
 
 		void setFrameBuffer(QVTKFrameBufferObjectItem *fb) { frameBuffer = fb; }
 
+        // compute mesh quality and displays it whith the color code choosed by the user
+        void QualityComputeAndVisualisation(QVariantList tab);
+
+        void printf();
+
 	signals:
 		void onFrameBufferChanged();
 	
@@ -230,6 +236,8 @@ namespace piper {
 		void createActorsEntitybasedContextHBM();
 		// converts the landmarks of the hbm in the context of the app into a set of meshes, displays each in a different color
 		void createActorsLandmarksContextHBM();
+        
+
 
 	};
 

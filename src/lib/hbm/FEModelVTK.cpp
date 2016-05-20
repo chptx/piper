@@ -18,6 +18,8 @@
 #include "vtkDoubleArray.h"
 
 #include <vector>
+#include <vtkMeshQuality.h>
+
 
 namespace piper {
     namespace hbm {
@@ -502,61 +504,95 @@ namespace piper {
 		}
 
 
+        #define MAX_LANDMARK_SIZE 1000
+        void FEModelVTK::addLandmarkMesh(Landmark landmark, FEModel& m_fem, bool resetNodes)
+        {
+	        //Get the elements for an Entity
+	        VId const& LandmarkgroupNodes = landmark.get_groupNode();
+	        VId const& LandmarkNodes = landmark.node;
 
 
-#define MAX_LANDMARK_SIZE 1000
-void FEModelVTK::addLandmarkMesh(Landmark landmark, FEModel& m_fem, bool resetNodes)
-{
-	//Get the elements for an Entity
-	VId const& LandmarkgroupNodes = landmark.get_groupNode();
-	VId const& LandmarkNodes = landmark.node;
+	        std::cout <<" LandmarkgroupNodes.size  "<<  LandmarkgroupNodes.size() << std::endl;
 
 
-	std::cout <<" LandmarkgroupNodes.size  "<<  LandmarkgroupNodes.size() << std::endl;
+	        vtkSmartPointer<vtkUnstructuredGrid> landmarkMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+	        landmarkMesh->Allocate();
 
 
-	vtkSmartPointer<vtkUnstructuredGrid> landmarkMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
-	landmarkMesh->Allocate();
+	        vtkIdType list[MAX_LANDMARK_SIZE];
+
+	        for (auto n = 0; n < LandmarkgroupNodes.size(); ++n)
+	        {
+		        list[n] = LandmarkgroupNodes[n];
+	        }
+
+	        landmarkMesh->InsertNextCell(VTK_POLY_VERTEX, LandmarkgroupNodes.size(), list);
+
+	        // extracts the nodes if needed
+	        if (resetNodes)
+		        setPoints(m_fem);
+
+	        // set the nodes
+	        landmarkMesh->SetPoints(m_mesh->GetPoints());
+				        // adds the entity to the list based on its name
+	        m_landmarks[landmark.name()] = landmarkMesh;
+
+        }
 
 
-	vtkIdType list[MAX_LANDMARK_SIZE];
+        void FEModelVTK::setMeshAsLandmarks(Metadata::LandmarkCont const& landmarks, FEModel& fem, bool resetNodes)
+        {
+	        // if we want to reset the nodes, do it first
+	        if (resetNodes)
+		        setPoints(fem);
 
-	for (auto n = 0; n < LandmarkgroupNodes.size(); ++n)
-	{
-		list[n] = LandmarkgroupNodes[n];
-	}
+	        bool spy = fem.setMeshDef_INDEX();
+	        unsigned int i = 0;
+	        for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
+		        std::cout << "Landmark: " << it->first << std::endl;
+		        addLandmarkMesh(it->second, fem, false);
+	        }
 
-	landmarkMesh->InsertNextCell(VTK_POLY_VERTEX, LandmarkgroupNodes.size(), list);
-
-	// extracts the nodes if needed
-	if (resetNodes)
-		setPoints(m_fem);
-
-	// set the nodes
-	landmarkMesh->SetPoints(m_mesh->GetPoints());
-				// adds the entity to the list based on its name
-	m_landmarks[landmark.name()] = landmarkMesh;
-
-}
+	        if (spy)
+		        fem.setMeshDef_NID();
+        }
 
 
-void FEModelVTK::setMeshAsLandmarks(Metadata::LandmarkCont const& landmarks, FEModel& fem, bool resetNodes)
-{
-	// if we want to reset the nodes, do it first
-	if (resetNodes)
-		setPoints(fem);
+        /// <summary>
+        /// Compute and save in the mesh, the cells quality of a VTK finite element model
+        /// </summary>
+        void FEModelVTK::computeMeshQuality(){
+            //New instance of mesh quality object
+            vtkSmartPointer<vtkMeshQuality> meshQuality = vtkSmartPointer<vtkMeshQuality>::New();
+            meshQuality->SetTriangleQualityMeasureToScaledJacobian();
+                //Set input parameters
+            #if VTK_MAJOR_VERSION <= 5
+                meshQuality->SetInputConnection(mesh->GetProducerPort());
+            #else
+                meshQuality->SetInputData(m_mesh);
+            #endif
+                //compute the mesh quality
+                meshQuality->Update();
+    
+            //Get result in an array
+            vtkSmartPointer<vtkDoubleArray> qualityArray =
+                    vtkDoubleArray::SafeDownCast(meshQuality->GetOutput()->GetCellData()->GetArray("Quality"));
 
-	bool spy = fem.setMeshDef_INDEX();
-	unsigned int i = 0;
-	for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
-		std::cout << "Landmark: " << it->first << std::endl;
-		addLandmarkMesh(it->second, fem, false);
-	}
 
-	if (spy)
-		fem.setMeshDef_NID();
-}
+            /*
+            std::cout << "There are " << qualityArray->GetNumberOfTuples() << " values." << std::endl;
 
+            for (vtkIdType i = 0; i < 1000; i++)
+            {
+                double val = qualityArray->GetValue(i);
+                std::cout << "value " << i << " : " << val << std::endl;
+            }
+
+*/
+            //Save the quality array in the mesh
+            m_mesh->GetCellData()->AddArray(qualityArray);
+            
+        }
 
     } //hbm
 } //piper
