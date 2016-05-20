@@ -95,7 +95,9 @@ namespace piper {
 		/// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
 		/// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
 		/// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
-		void AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL);
+        /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
+        /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
+        void AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL, bool resetCamera = true);
 	
 		/// <summary>
 		/// Creates an actor for the model and add it to the current render window.
@@ -108,7 +110,9 @@ namespace piper {
 		/// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
 		/// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
 		/// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
-		void AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL);
+        /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
+        /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
+        void AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL, bool resetCamera = true);
         
         /// <summary>
         /// Creates an actor for the model and add it to the current render window.
@@ -121,7 +125,9 @@ namespace piper {
         /// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
         /// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
         /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
-        void AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn);
+        /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
+        /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
+        void AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn, bool resetCamera = true);
 	
 		/// <summary>
 		/// Sets the diffuse color of the object and opacity.
@@ -281,6 +287,7 @@ namespace piper {
 		bool isInitialized = false; // tracks whether the render and interactors were initialized
 		boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors; // map of all actors involved in the current scene, mapped by name specified during insertion
 		boost::container::map<std::string, unsigned int> actorModes; // maps the names of actors based on in which rendering mode they should be active
+        bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
 
         boost::container::map<vtkSmartPointer<vtkActor>, bool> selectedActors; // for each actor, holds a value indicating whether it is selected or not
         // for each actor, holds its original color - used with selection to roll back from the "selection highlight color" to the original color after the actor is de-selected
@@ -304,12 +311,12 @@ namespace piper {
         /// </summary>
         void setupScene();
 	
-		/// <summary>
-		/// Adds the actor to the scene - stores it in the actors map and interconnects it with the rendering pipeline (adds it to the default renderer).
-		/// </summary>
-		/// <param name="actor">The actor to be added.</param>
-		/// <param name="name">The name of the actor as you want it to appear in the GUI. Should be unique, otherwise it will rewrite other actor.</param>
-		void addActorToScene(vtkActor *actor, std::string name);
+        /// <summary>
+        /// Adds the actor to the scene - stores it in the actors map and interconnects it with the rendering pipeline (adds it to the default renderer).
+        /// </summary>
+        /// <param name="actor">The actor to be added.</param>
+        /// <param name="name">The name of the actor as you want it to appear in the GUI. Should be unique, otherwise it will rewrite other actor.</param>
+        void addActorToScene(vtkActor *actor, std::string name);
         
         /// <summary>
         /// Clears the selection array for the mesh represented by the specified actor.

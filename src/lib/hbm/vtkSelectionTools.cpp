@@ -16,6 +16,7 @@
 #include "vtkInformation.h"
 #include "vtkInformationVector.h"
 #include <vtkCamera.h>
+#include <vtkPlane.h>
 
 using namespace boost::container;
 
@@ -628,29 +629,17 @@ namespace piper {
 			return selected;
 		}
 
-        void vtkSelectionTools::ComputePointInScreenRay(double selectionX, double selectionY, vtkRenderer *renderer, double ray1World[4], double ray2World[4])
+        void vtkSelectionTools::ComputePointInScreenRay(double selectionX, double selectionY, vtkRenderer *renderer, double ray1World[3], double ray2World[3])
         {
             int i;
-            vtkProp *prop;
             vtkCamera *camera;
-            double p1Mapper[4], p2Mapper[4];
-            int winSize[2] = { 1, 1 };
-            double x, y, t;
-            double *viewport;
             double cameraPos[4], cameraFP[4];
-            double *displayCoords, *worldCoords;
+            double *worldCoords;
             double *clipRange;
             double ray[3], rayLength;
-            int pickable;
-            int LODId;
-            double windowLowerLeft[4], windowUpperRight[4];
-            double bounds[6], tol;
             double tF, tB;
-            double hitPosition[3];
             double cameraDOP[3];
             double PickPosition[3];
-
-            bounds[0] = bounds[1] = bounds[2] = bounds[3] = bounds[4] = bounds[5] = 0;
 
             if (renderer == NULL)
             {
@@ -668,8 +657,7 @@ namespace piper {
 
             renderer->SetWorldPoint(cameraFP[0], cameraFP[1], cameraFP[2], cameraFP[3]);
             renderer->WorldToDisplay();
-            displayCoords = renderer->GetDisplayPoint();
-            double selectionZ = displayCoords[2];
+            double selectionZ = renderer->GetDisplayPoint()[2];
 
 
             // Convert the selection point into world coordinates.
@@ -730,7 +718,43 @@ namespace piper {
                     ray2World[i] = cameraPos[i] + tB*ray[i];
                 }
             }
-            ray1World[3] = ray2World[3] = 1.0;
+        }
+
+
+        vtkIdType vtkSelectionTools::FindClosestCellPointToRay(vtkPointSet *data, vtkIdType cellID, double ray1World[3], double ray2World[3])
+        {
+            vtkCell *cell = data->GetCell(cellID);
+            // process the cell only if it is planar...this condition in its current form might not be exhaustive...
+            if (cell->GetNumberOfPoints() < 3 || (cell->GetCellType() != VTKCellType::VTK_TRIANGLE
+                && cell->GetCellType() != VTKCellType::VTK_QUAD && cell->GetCellType() != VTKCellType::VTK_POLYGON))
+                return -1;
+            //compute intersection of the ray and the plane in which the cell lies
+            double pointInPlane[3];
+            double normal[3];
+            double cellEdge1[3];
+            double cellEdge2[3];
+            data->GetPoint(cell->GetPointId(0), pointInPlane); // choose an arbitrary point of the cell as the point in plane
+            vtkMath::Subtract(pointInPlane, data->GetPoint(cell->GetPointId(1)), cellEdge1);
+            vtkMath::Subtract(pointInPlane, data->GetPoint(cell->GetPointId(2)), cellEdge2);
+            vtkMath::Cross(cellEdge1, cellEdge2, normal);
+            // compute the intersection
+            double intersection[3];
+            double t = 0; // we don't care about it, just to shut up compiler warnings about uninitialized variable
+            vtkPlane::IntersectWithLine(ray1World, ray2World, normal, pointInPlane, t, intersection);
+
+            // finally, find the closest point of the cell to the intersection
+            double minDistance = VTK_DOUBLE_MAX;
+            vtkIdType closestPointID = 0;
+            for (vtkIdType i = 0; i < cell->GetNumberOfPoints(); i++)
+            {
+                double distance = vtkMath::Distance2BetweenPoints(intersection, data->GetPoint(cell->GetPointId(i)));
+                if (distance < minDistance)
+                {
+                    minDistance = distance;
+                    closestPointID = cell->GetPointId(i);
+                }
+            }
+            return closestPointID;
         }
 
 		/// <summary>

@@ -29,6 +29,18 @@
 
 class vtkOBBNode;
 
+inline void normalize3DVectorInPlace(double vector[3])
+{
+    double invLength = 1.0 / sqrt(vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2]);
+    vector[0] = vector[0] * invLength; vector[1] = vector[1] * invLength; vector[2] = vector[2] * invLength;
+}
+
+inline double dotProduct(double v1[3], double v2[3])
+{
+    return v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2];
+}
+
+
 namespace piper {
 	namespace hbm {
         
@@ -234,7 +246,17 @@ namespace piper {
             /// <param name="renderer">The renderer.</param>
             /// <param name="ray1World">After the computation is done this will contain the world coordinates of the ray endpoint that is on the near clipping plane.</param>
             /// <param name="ray2World">After the computation is done this will contain the world coordinates of the ray endpoint that is on the far clipping plane.</param>
-            void ComputePointInScreenRay(double selectionX, double selectionY, vtkRenderer *renderer, double ray1World[4], double ray2World[4]);
+            void ComputePointInScreenRay(double selectionX, double selectionY, vtkRenderer *renderer, double ray1World[3], double ray2World[3]);
+            
+            /// <summary>
+            /// For a given cell in a specified dataset, finds the closest of its points to a given ray.
+            /// </summary>
+            /// <param name="data">The dataset containing the cell in questino.</param>
+            /// <param name="cellID">The cell identifier.</param>
+            /// <param name="ray1World">Coordinates of one endpoint of the ray.</param>
+            /// <param name="ray2World">Coordinates of the second endpoint.</param>
+            /// <returns>Index of the dataset point that is closest to the ray. Returns -1 for cells that cannot be processed (are not planar).</returns>
+            vtkIdType FindClosestCellPointToRay(vtkPointSet *data, vtkIdType cellID, double ray1World[3], double ray2World[3]);
 
 		protected:
 			
