@@ -212,7 +212,16 @@ namespace piper {
 		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
 		/// <param name="radius">The size of the sphere for each point.</param>
 		void HighlightSelectedPoints(std::string name, double radius = 0.5);
-	
+	        
+        /// <summary>
+        /// Removes an actor from the VtkDisplay completely - this does not just hide it, it removes it!.
+        /// </summary>
+        /// <param name="name">The name of the actor. If actor with the name is non-existent, nothing will happen.</param>
+        void RemoveActor(std::string name);
+        
+        /// <summary>
+        /// Removes all actors from the display - not just hide, it removes!.
+        /// </summary>
         void RemoveAllActors();
         
         /// <summary>

@@ -135,10 +135,28 @@ namespace piper {
 		rw->Render();
 	}
 
+    void VtkDisplay::RemoveActor(std::string name)
+    {
+        if (actors[name])
+        {
+            auto it = selectedActors.find(actors[name]);
+            if (it != selectedActors.end())
+                selectedActors.erase(it);
+            auto iter = originalActorColor.find(actors[name]);
+            if (iter != originalActorColor.end())
+                originalActorColor.erase(iter);
+            rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
+            actors.erase(actors.find(name));
+            actorModes.erase(actorModes.find(name));
+        }
+    }
+
     void VtkDisplay::RemoveAllActors()
     {
         actors.clear();
         actorModes.clear();
+        selectedActors.clear();
+        originalActorColor.clear();
         rw->GetRenderers()->GetFirstRenderer()->RemoveAllViewProps();
     }
 
@@ -546,11 +564,18 @@ namespace piper {
             st->ObtainSelectionArrayPoints(vtkPointSet::SafeDownCast(actor->GetMapper()->GetInputAlgorithm()->GetInputDataObject(0, 0)), true);
         }
         st->ObtainSelectionArrayPoints(data, true)->Modified(); // call modified so that mapper knows he has to re-read the scalars during rendering
-        // if visualization of selection was turned on before, turning back on again (it is turned off by using the other celldata array - originalCellIds).
-        // TODO/NOTE - can we skip reseting of the selection arrays at all if SELECTED_PRIMITIVES is not an active scalar array? the logic being that
-        // if it is not an active array, there is probably nothing selected in it...
-        if (activeScalars && activeScalars->GetName() == SELECTED_PRIMITIVES)
-            data->GetPointData()->SetActiveScalars(SELECTED_PRIMITIVES);
+        
+        // remove the actor containing the point highlighters for this actor
+        for (auto it = actors.begin(); it != actors.end(); it++)
+        {
+            if (it->second == actor)
+            {
+                std::stringstream nameOfSpheres;
+                nameOfSpheres << it->first << "_pointHighlights";
+                RemoveActor(nameOfSpheres.str());
+                break;
+            }
+        }
     }
 
     void VtkDisplay::selectedActorHighlighting(bool on, vtkSmartPointer<vtkActor> actor)
@@ -668,7 +693,7 @@ namespace piper {
 				}
 				appender->Update();
 				std::stringstream nameOfSpheres;
-				nameOfSpheres << name << "_elementHighlights";
+				nameOfSpheres << name << "_pointHighlights";
 				AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str(), actorModes[name]);
 				SetObjectColor(nameOfSpheres.str(), _p_colorOfSelection);
 
