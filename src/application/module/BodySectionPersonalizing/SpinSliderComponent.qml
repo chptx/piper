@@ -54,12 +54,27 @@ ColumnLayout {
             maximumValue: mySpinSlider.maxValue
             minimumValue: mySpinSlider.minValue
             updateValueWhileDragging: false
+
             value: mySpinSlider.internal_value
             Binding {
                 target: mySpin
                 property: "value"
                 value: mySlider.value
                 when: mySlider.pressed
+            }
+            MouseArea {
+                anchors.fill: parent
+                onWheel: {
+                    // do nothing
+                }
+                onPressed: {
+                    // propogate to slider
+                    mouse.accepted = false;
+                }
+                onReleased: {
+                    // propogate to slider
+                    mouse.accepted = false;
+                }
             }
         }
     }
