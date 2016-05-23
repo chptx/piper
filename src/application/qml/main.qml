@@ -14,7 +14,6 @@ import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
     id: applicationWindow
-    title: "Piper "+Qt.application.version
     visible: true
     x:settingsWindow.x
     y:settingsWindow.y
@@ -22,7 +21,12 @@ ApplicationWindow {
     height: settingsWindow.height
 
     property int itemMargin: 10
-    property string moduleName: ""
+    property string currentModuleName: ""
+    onCurrentModuleNameChanged: updateApplicationWindowTitle()
+
+    function updateApplicationWindowTitle() {
+        applicationWindow.title = "Piper "+Qt.application.version+" | "+currentModuleName+" Module";
+    }
 
     property var sofaScene: SofaScene { }
     Connections {
@@ -363,6 +367,15 @@ ApplicationWindow {
         }
     }
 
+    Action {
+        id: bodyDimTargetGenAction
+        //checkable: true
+        text: qsTr("BodyDimTargetGen")
+        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
+        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
+        onTriggered: myBodyDimTargetGenDialog.open()
+    }
+
     ExclusiveGroup {
         id: moduleGroup
         Action {
@@ -372,8 +385,8 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_check.png"
             tooltip: qsTr("Check the current model")
             onTriggered: {
-                moduleLoader.setSource("qrc:///module/check/Check.qml")
-                applicationWindow.title= "Piper "+Qt.application.version+" | "+checkAction.text+" Module"
+                moduleLoader.setSource("qrc:///module/check/Check.qml");
+                applicationWindow.currentModuleName= text;
             }
         }
          Action {
@@ -383,17 +396,9 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_personalizing_kriging.png"
             tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
-                moduleLoader.setSource("qrc:///module/kriging/Kriging.qml")
-                applicationWindow.title= "Piper "+Qt.application.version+" | "+krigingAction.text+" Module"
+                moduleLoader.setSource("qrc:///module/kriging/Kriging.qml");
+                applicationWindow.currentModuleName= text;
             }
-        }
-        Action {
-            id: bodyDimTargetGenAction
-            //checkable: true
-            text: qsTr("BodyDimTargetGen")
-            //iconSource: "qrc:///icon/module_personalizing_kriging.png"
-            tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-            onTriggered: myBodyDimTargetGenDialog.open()
         }
         Action {
             id: sofaDisplayAction
@@ -403,8 +408,8 @@ ApplicationWindow {
             tooltip: qsTr("3D Display")
             onToggled: {
                 if (checked){
-                    moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml")
-                    applicationWindow.title= "Piper "+Qt.application.version+" | "+sofaDisplayAction.text+" Module"
+                    moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml");
+                    applicationWindow.currentModuleName= text;
                 }
             }
         }
@@ -416,8 +421,21 @@ ApplicationWindow {
             tooltip : qsTr("Vtk 3D Display")
             onToggled: {
                 if (checked){
-                    moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml")
-                    applicationWindow.title= "Piper "+Qt.application.version+" | "+vtkDisplayAction.text+" Module"
+                    moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml");
+                    applicationWindow.currentModuleName= text;
+                }
+            }
+        }
+        Action {
+            id: metaEditorAction
+            checkable: true
+            text: qsTr("MetaEditor")
+            tooltip: qsTr("MetaEditor")
+            iconSource : "qrc:///icon/module_metadata_editor.png"
+            onToggled: {
+                if (checked){
+                    moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml");
+                    applicationWindow.currentModuleName= text;
                 }
             }
         }
@@ -429,8 +447,8 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             onToggled: {
                 if (checked)
-                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
-                    applicationWindow.title= "Piper "+Qt.application.version+" | "+physPositioningInteractiveAction.text+" Module"
+                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml");
+                    applicationWindow.currentModuleName= text;
             }
         }
         Action {
@@ -441,8 +459,8 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
             onToggled: {
                 if (checked)
-                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml")
-                    applicationWindow.title= "Piper "+Qt.application.version+" | "+physPositioningDeformationAction.text+" Module"
+                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml");
+                    applicationWindow.currentModuleName= text;
             }
         }
          Action {
@@ -452,8 +470,8 @@ ApplicationWindow {
             tooltip: qsTr("Scaling Parameter")
             iconSource: "qrc:///icon/module_parameter.png"
             onTriggered: {
-                moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
-                applicationWindow.title= "Piper "+Qt.application.version+" | "+scalingParameterAction.text+" Module"
+                moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml");
+                applicationWindow.currentModuleName= text;
             }
         }
          Action {
@@ -463,8 +481,8 @@ ApplicationWindow {
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
             onTriggered: {
-                moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml")
-                applicationWindow.title= "Piper "+Qt.application.version+" | "+meshoptimizingAction.text+" Module"
+                moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml");
+                applicationWindow.currentModuleName= text;
             }
         }
          Action {
@@ -474,8 +492,19 @@ ApplicationWindow {
             tooltip: qsTr("IITD Module")
             iconSource: "qrc:///icon/module_iitd.png"
             onTriggered: {
-                moduleLoader.setSource("qrc:///module/iitd/iitd.qml")
-                applicationWindow.title= "Piper "+Qt.application.version+" | "+iitModuleAction.text+" Module"
+                moduleLoader.setSource("qrc:///module/iitd/iitd.qml");
+                applicationWindow.currentModuleName= text;
+            }
+        }
+         Action {
+            id: contourDeformationAction
+            checkable: true
+            text: qsTr("Contour")
+            tooltip: qsTr("Contour")
+            iconSource: "qrc:///icon/module_contour_deformation.png"
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/contourDeformation/contourDeformation.qml");
+                applicationWindow.currentModuleName= text;
             }
         }
     }
@@ -585,19 +614,21 @@ ApplicationWindow {
     Component {
         id: moduleButtonStyle
         ButtonStyle {
-            padding {
-                left: 5
-                right: 5
-                top: 5
-                bottom: 5
+            background : Rectangle {
+                implicitWidth: 100
+                border.width: 0
+                color: control.checked ? "dimgray" : "transparent"
             }
             label: ColumnLayout {
                 Image {
+                    Layout.alignment: Qt.AlignHCenter
                     source: control.iconSource
                 }
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     text: control.text
+                    font.bold: true
+                    color: "black"
                 }
             }
         }
@@ -607,6 +638,7 @@ ApplicationWindow {
         anchors.fill: parent
         ColumnLayout {
             id: leftPanel
+            width: 115
             Layout.fillHeight: true
             anchors.top: parent.top 
             anchors.bottom: parent.bottom
@@ -628,24 +660,30 @@ ApplicationWindow {
                 implicitWidth: parent.width
                 anchors.top: iconGrid.bottom
                 anchors.bottom: logPanelButton.top
-                anchors.margins: 5
-
+                anchors.margins: 0
                 ColumnLayout {
+                    spacing: 0
                     Button {
                         id: infoButton
                         action: checkAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
+//                    Button {
+//                        id: sofaDisplayButton
+//                        action: sofaDisplayAction
+//                        activeFocusOnPress: true
+//                        style: moduleButtonStyle
+//                    }
+//                    Button {
+//                        id: vtkDisplayButton
+//                        action: vtkDisplayAction
+//                        activeFocusOnPress: true
+//                        style: moduleButtonStyle
+//                    }
                     Button {
-                        id: sofaDisplayButton
-                        action: sofaDisplayAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        id: vtkDisplayButton
-                        action: vtkDisplayAction
+                        id: metaEditorButton
+                        action: metaEditorAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
@@ -678,6 +716,12 @@ ApplicationWindow {
                         style: moduleButtonStyle
                     }
                     Button {
+                        id: contourDeformationButton
+                        action: contourDeformationAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
                         id: meshoptimizingButton
                         action: meshoptimizingAction
                         activeFocusOnPress: true
@@ -696,19 +740,23 @@ ApplicationWindow {
         }
 
         SplitView {
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
             Layout.fillHeight: true
             Layout.fillWidth: true
             orientation: Qt.Vertical
             Loader {
                 id: moduleLoader
-                Layout.fillHeight: true
                 Layout.fillWidth: true
-                Layout.minimumHeight: 100
+                Layout.fillHeight: true
+                Layout.minimumHeight: 400
                 enabled: !context.isBusy
             }
 
             TextArea {
                 id: logMessage
+                anchors.left: parent.left
+                anchors.right: parent.right
                 Layout.fillWidth: true
                 Layout.minimumHeight: 100
                 enabled: true

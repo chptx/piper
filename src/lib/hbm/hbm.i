@@ -34,16 +34,25 @@
 #include <Eigen/Geometry>
 %}
 
-namespace std {
+namespace piper {
+namespace hbm {
+
+typedef unsigned int Id;
+typedef std::set<Id> SId;
+typedef std::vector<Id> VId;
+typedef Eigen::Vector3d Coord;
+
+}
+}
+
 %template(EntityCont) std::map<std::string, piper::hbm::Entity>;
 %template(JointCont)  std::map<std::string, piper::hbm::EntityJoint>;
 %template(ContactCont) std::map<std::string, piper::hbm::EntityContact>;
-%template(SId) std::set<unsigned int>;
-%template(VId) std::vector<unsigned int>;
+%template(SId) std::set<piper::hbm::Id>;
+%template(VId) std::vector<piper::hbm::Id>;
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
 %template(Vecstr) std::vector<std::string>;
-%template(InteractionControlPointCont) std::map<unsigned int, piper::hbm::InteractionControlPoint>;
 %template(InteractionControlPointCont) std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint>;
 %template(LandmarkCont) std::map<std::string,  piper::hbm::Landmark>;
 
@@ -53,8 +62,6 @@ namespace std {
 %template(JointTargetCont) std::list<piper::hbm::JointTarget>;
 %template(FrameToFrameTargetCont) std::list<piper::hbm::FrameToFrameTarget>;
 
-}
-
 namespace piper {
 
 namespace units {
@@ -63,10 +70,6 @@ enum class Length {m, dm, cm, mm};
 
 namespace hbm {
 
-typedef unsigned int Id;
-typedef std::set<Id> SId;
-typedef std::vector<Id> VId;
-typedef Eigen::Vector3d Coord;
 %eigen_typemaps(piper::hbm::Coord)
 
 const piper::hbm::Id ID_UNDEFINED;
@@ -252,8 +255,8 @@ public:
 class AbstractTarget {
 public:
 
-    void setName(std::string const& name) {m_name=name;}
-    std::string const& name() const {return m_name;}
+    void setName(std::string const& name);
+    std::string const& name() const;
 
 };
 
@@ -295,6 +298,9 @@ public:
     TargetList();
     void clear();
     size_t size();
+    void add(FixedBoneTarget const& t);
+    void add(JointTarget const& t);
+    void add(FrameToFrameTarget const& t);
 
     void read(std::string const& filename);
     void write(std::string const& filename) const;

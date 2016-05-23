@@ -16,12 +16,11 @@ include(${VTK_USE_FILE})
 include_directories(.)
 
 add_subdirectory(common)
+add_subdirectory(test)
 
 set(HEADER_FILES
     module/check/Check.h
     module/sofaDisplay/SofaDisplay.h
-    module/vtkDisplay/QVTKFramebufferObjectItem.h
-    module/vtkDisplay/VtkDisplay.h
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
@@ -33,7 +32,11 @@ set(HEADER_FILES
 	module/iitd/FrameDisplay.h
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
-module/iitd/LandmarksTable.h
+	module/iitd/LandmarksTable.h
+	module/contourDeformation/ContourDeformation.h
+    module/contourDeformation/VtkSkeleton.h
+	module/metaEditor/MetaDisplay.h
+	module/metaEditor/MetaEditor.h
 )
 
 set(SOURCE_FILES
@@ -41,8 +44,6 @@ set(SOURCE_FILES
     module/check/Check.cpp
     module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
-    module/vtkDisplay/QVTKFramebufferObjectItem.cpp
-    module/vtkDisplay/VtkDisplay.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
 	module/iitd/iitd.cpp
@@ -53,7 +54,11 @@ set(SOURCE_FILES
 	module/iitd/FrameDisplay.cpp
 	module/iitd/EntityDisplay.cpp
 	module/iitd/ContourDisplay.cpp
-module/iitd/LandmarksTable.cpp
+	module/iitd/LandmarksTable.cpp
+	module/contourDeformation/ContourDeformation.cpp
+    module/contourDeformation/VtkSkeleton.cpp
+	module/metaEditor/MetaDisplay.cpp
+	module/metaEditor/MetaEditor.cpp
 )
 
 set(QML_FILES
@@ -62,7 +67,12 @@ set(QML_FILES
     qml/FormatRulesChooser.qml
     qml/LengthUnitChooser.qml
     qml/ModelPropertiesDialog.qml
+    qml/Piper/ModuleLayout.qml
+    qml/Piper/ModuleToolWindow.qml
+    qml/Piper/ModuleToolWindowButton.qml
+    qml/Piper/qmldir
     module/check/Check.qml
+    module/check/DisplayToolWindow.qml
     module/sofaDisplay/sofaDisplay.qml
     module/sofaDisplay/DisplayOptionsTab.qml
     module/sofaDisplay/DisplayToolsTab.qml
@@ -90,8 +100,13 @@ set(QML_FILES
 	module/iitd/ContoursTab.qml
 	module/iitd/ReposTab.qml
 	module/iitd/PersonalizeTab.qml
-    module/iitd/LandmarksTab.qml
-    qml/ModelHistoryNameDialog.qml
+	module/iitd/LandmarksTab.qml
+	module/contourDeformation/contourDeformation.qml
+	module/contourDeformation/PersonalizeTab.qml
+	module/contourDeformation/ReposTab.qml
+	module/metaEditor/metaEditor.qml
+	module/metaEditor/DisplayTab.qml
+	module/metaEditor/EditorTab.qml
 )
 
 set(SOFA_SCENES

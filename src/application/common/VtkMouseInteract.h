@@ -1,0 +1,215 @@
+#ifndef PIPER_INTERACTORS_H_
+#define PIPER_INTERACTORS_H_
+
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
+
+#include "message.h"
+#include "Context.h"
+#include "VtkDisplayHighlighters.h"
+#include <vtkObjectFactory.h>
+#include <vtkRenderer.h>
+#include <vtkGenericOpenGLRenderWindow.h>
+#include <vtkDataSetMapper.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkPropPicker.h>
+#include <vtkCellPicker.h>
+
+#include <vtkSphereSource.h>
+
+#include <vtkMath.h>
+#include <vtkActor.h>
+#include <vtkProperty.h>
+
+#include <vtkCellArray.h>
+#include <vtkPoints.h>
+#include <vtkPolyLine.h>
+#include <vtkPolyData.h>
+#include <vtkMultiBlockDataSet.h>
+//Area picking
+#include <vtkInteractorStyleRubberBandPick.h>
+#include <vtkAreaPicker.h>
+#include <vtkExtractGeometry.h>
+#include <vtkVertexGlyphFilter.h>
+#include <vtkPlanes.h>
+
+#include <QVTKInteractor.h>
+
+// For vtkBoxWidget2:
+#include <vtkBoxWidget2.h>
+#include <vtkBoxRepresentation.h>
+#include <vtkCommand.h>
+#include <vtkTransform.h>
+
+namespace piper {
+
+    class VtkDisplay;
+
+    /// <summary>
+    /// Interactor style for basic mouse picking of elements, points and whole meshes.
+    /// </summary>
+    /// <seealso cref="vtkInteractorStyleTrackballCamera" />
+    class PIPERCOMMON_EXPORT vtkMousePickStylePIPER : public vtkInteractorStyleTrackballCamera
+	{
+	public:
+        
+        /// <summary>
+        /// Create a new instance of this picker. Be sure to set the parent display using SetParentDisplay()
+        /// </summary>
+        /// <returns>New instance of vtkMousePickStylePIPER</returns>
+        static vtkMousePickStylePIPER* New();
+        vtkTypeMacro(vtkMousePickStylePIPER, vtkInteractorStyleTrackballCamera)
+
+        vtkMousePickStylePIPER();
+        ~vtkMousePickStylePIPER();
+
+		virtual void OnLeftButtonDown();
+		virtual void OnLeftButtonUp();
+		virtual void OnRightButtonDown();
+		virtual void OnRightButtonUp();
+		virtual void OnMiddleButtonDown();
+		virtual void OnMiddleButtonUp();
+        
+        /// <summary>
+        /// Sets the parent VtkDisplay.
+        /// </summary>
+        /// <param name="parent">The parent VtkDisplay that uses this interactor. Selection results are passed to it when the interactor evaluates them.</param>
+        void SetParentDisplay(VtkDisplay *parent);
+
+
+		//Functions for Picking
+		void SetPickingType(hbm::SELECTION_TARGET target);
+		void PickEntity();
+        void CreatePointWC();
+		void PickElement();
+		void setStyleData(vtkPolyData* pStyleData);
+
+		// actions that can be bound to buttons        
+		void Picking();
+		void InitPanning();
+		void EndPanning();
+		void InitRotation();
+		void EndRotation();
+
+		//metaEditor
+		std::vector<vtkSmartPointer<vtkCellPicker>> getSelectedElements();
+		std::vector<vtkSmartPointer<vtkActor>> getSelectedActors();
+		vtkSmartPointer<vtkActor> selectedActor;
+
+	private:
+        
+        /// <summary>
+        /// Updates the NumberOfClicks variable based on whether user clicked once or twice and updates the previousPosititon (of mouse click during previous event).
+        /// Should be called before handling any mouse events.
+        /// </summary>
+        void preprocessMouseClick();
+        
+        /// <summary>
+        /// Performs the action bound to the button with the specified name.
+        /// </summary>
+        /// <param name="buttonName">Name of the button - "LMB" for left mouse button, "RMB" for right, "MMB" for middle.</param>
+        /// <param name="buttonDown">If set to <c>true</c>, it will call the action bound for pressing down the button. If set to <c>false</c>,
+        /// the action for button up (release) will be called.</param>
+        /// <param name="shiftKey">Indicate if shift was held while pressing the button that initiated the action.</param>
+        /// <param name="ctrlKey">Indicate if control was held while pressing the button that initiated the action.</param>
+        /// <param name="doubleClick">Indicate whether the input was single or double click.</param>
+        void performBoundAction(std::string buttonName, bool buttonDown);
+
+
+		vtkActor    *LastPickedActor;
+		vtkProperty *LastPickedProperty;
+		hbm::SELECTION_TARGET targetType;
+
+        VtkDisplay *parent; // the parent display which to notify about changes in selection results
+
+
+		vtkSmartPointer<vtkPolyData> Data;
+		vtkSmartPointer<vtkDataSetMapper> selectedMapper;
+
+		std::map<std::string, std::string> actionBinding; // a map that binds mouse/keyboard buttons to actions
+
+		unsigned int NumberOfClicks = 0;
+		int PreviousPosition[2];
+		int ResetPixelDistance = 0;
+
+		std::vector<vtkSmartPointer<vtkCellPicker>> selectedElements;
+		std::vector<vtkSmartPointer<vtkActor>> selectedPoints;
+		vtkSmartPointer<vtkActorCollection> selectedActors = vtkSmartPointer<vtkActorCollection>::New();
+		vtkSmartPointer<vtkPolyData> Points;
+		vtkSmartPointer<vtkDataSetMapper> SelectedMapper;
+
+        VtkDisplayHighlighters draw;
+
+		struct point{
+			double cords[3];
+		};
+
+		struct element {
+			int Type;
+			std::vector <point> Points;
+		};
+
+		std::vector<element> activeElements;
+	};
+
+	class vtkBoxCallback : public vtkCommand
+	{
+	public:
+		static vtkBoxCallback *New()
+		{
+			return new vtkBoxCallback;
+		}
+
+		vtkSmartPointer<vtkActor> m_actor;
+
+		void SetActor(vtkSmartPointer<vtkActor> actor)
+		{
+			m_actor = actor;
+		}
+
+		virtual void Execute(vtkObject *caller, unsigned long, void*)
+		{
+			vtkSmartPointer<vtkBoxWidget2> boxWidget =
+				vtkBoxWidget2::SafeDownCast(caller);
+
+			vtkSmartPointer<vtkTransform> t =
+				vtkSmartPointer<vtkTransform>::New();
+
+			vtkBoxRepresentation::SafeDownCast(boxWidget->GetRepresentation())->GetTransform(t);
+			this->m_actor->SetUserTransform(t);
+		}
+
+		vtkBoxCallback(){}
+	};
+	
+    /// <summary>
+    /// Interactor style for rectangle (rubber band) picking.
+    /// </summary>
+    /// <seealso cref="vtkInteractorStyleRubberBandPick" />
+    class vtkRubberBandPickStylePIPER : public vtkInteractorStyleRubberBandPick
+	{
+	public:
+        static vtkRubberBandPickStylePIPER* New();
+        vtkTypeMacro(vtkRubberBandPickStylePIPER, vtkInteractorStyleRubberBandPick);
+        vtkRubberBandPickStylePIPER();
+		virtual void OnLeftButtonUp();
+		void SetPoints(vtkSmartPointer<vtkPolyData> points);
+
+	private:
+		vtkSmartPointer<vtkPolyData> Points;
+		vtkSmartPointer<vtkActor> SelectedActor;
+		vtkSmartPointer<vtkDataSetMapper> SelectedMapper;
+
+	};
+
+}
+
+#endif //PIPER_INTERACTORS_H_

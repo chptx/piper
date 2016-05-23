@@ -22,6 +22,7 @@
 #include "hbm/Metadata.h"
 #include "delaunnay_data_struct.h"
 #include "vector_func.h"
+#include "poly34.h"
 #define PI 3.1415926535897932384626433832795
 
 namespace piper {
@@ -85,7 +86,6 @@ namespace piper {
 			* @return void
 			*/
 			void write_delaunay_input_file_2(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
-
 			void write_delaunay_input_file_1(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node*> all_bones);
 
 			void delaunayTetGen(std::string fileName);
@@ -103,9 +103,41 @@ namespace piper {
 			*/
 			hbm::SId getLandmarks(hbm::FEModel& fem, hbm::Metadata& m_meta, std::string lname);
 
+			hbm::SId getGenericMetadata(hbm::FEModel& fem, hbm::Metadata& m_meta, std::string lgmname);
+
 			std::vector<hbm::Node> convexHull(std::vector<hbm::Node>);
 
 			int orientation(hbm::Node p, hbm::Node q, hbm::Node r);
+
+			std::vector<double> generate_abcd(hbm::Node* p1, hbm::Node* p2, hbm::Node* p3);
+
+			Eigen::MatrixXd Control_pts_bezier(std::vector<hbm::Node*> bezier_vector_pts);
+
+			Eigen::MatrixXd Control_pts_bezier1(std::vector<hbm::Node*> bezier_vector_pts);
+
+			std::vector<double> getAbcdOfContourPlane(hbm::Contour);
+
+			double tparam_forrepos(Eigen::MatrixXd bezier_points, std::vector<double> abcd);
+
+			double tvalforflexaxis(hbm::Metadata& mmeta);
+
+			double shortest_distance(double u, Eigen::MatrixXd P , std::vector<double> p0);
+
+
+			/**
+			* Convert Spline Matrix to Bezier Matrix
+			* @param splineMat a spline matrix with 2 points and two corresponding tangents
+			* @return bezierMat bezier matrix with four control points
+			*/
+			Eigen::MatrixXd bezierMat(Eigen::MatrixXd splineMat);
+
+			/**
+			* determine the u value of a plane if it lies between the first and last control points of bezier curve
+			* @param abcd is a vector of double containing the A,B,C and D of plane
+			* @param bezier_points a matrix of bezier control points
+			* @return u value of the plane having A,B,C,D as given in the parameter 
+			*/
+			double uOfContour(Eigen::MatrixXd bezier_points, std::vector<double> abcd);
 
 		};
 	}

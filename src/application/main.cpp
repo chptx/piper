@@ -19,35 +19,25 @@
 #include <QQmlContext>
 
 #include <sofa/helper/Utils.h>
-#include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/PluginManager.h>
 #include <sofa/helper/logging/MessageDispatcher.h>
-#include <sofa/simulation/graph/init.h>
-#include <sofa/simulation/graph/DAGSimulation.h>
-#include <SofaComponentCommon/initComponentCommon.h>
-#include <SofaComponentBase/initComponentBase.h>
-#include <SofaComponentGeneral/initComponentGeneral.h>
-#include <SofaComponentAdvanced/initComponentAdvanced.h>
-#include <SofaComponentMisc/initComponentMisc.h>
-#include <SofaPython/PythonEnvironment.h>
 #include <SofaPiper/tools.h>
 #include <sofa/gui/BaseGUI.h>
 
-
 #include "version.h"
 
+#include <common/init.h>
+#include <common/batch.h>
 #include <common/logging.h>
 #include <common/Context.h>
 #include <common/helper.h>
-
-#include <anatomyDB/query.h>
+#include <common/QVTKFramebufferObjectItem.h>
+#include <common/VtkDisplay.h>
 
 #include <module/check/Check.h>
 #include <module/kriging/Kriging.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
-#include <module/vtkDisplay/QVTKFramebufferObjectItem.h>
-#include <module/vtkDisplay/VtkDisplay.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/iitd/iitd.h>
 #include <module/iitd/FrameDisplay.h>
@@ -55,21 +45,13 @@
 #include <module/iitd/LandmarksTable.h>
 #include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include <module/iitd/ContourDisplay.h>
+#include <module/contourDeformation/ContourDeformation.h>
+#include <module/metaEditor/MetaEditor.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
 #include "pathHelper.h"
 
 using namespace piper;
-
-void applicationCleanUp()
-{
-    // Sofa cleanup
-    sofa::simulation::setSimulation(nullptr);
-    sofa::simulation::graph::cleanup();
-
-    // remove tmp directory
-    QDir(QString::fromStdString(piper::tempDirectoryPath())).removeRecursively();
-}
 
 int main(int argc, char *argv[])
 {
@@ -83,10 +65,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationVersion(QString("%1.%2").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR));
 
     QApplication app(argc, argv);
-    QObject::connect(&app, &QCoreApplication::aboutToQuit, applicationCleanUp);
-
-    // log initialization, until the gui is initialized, messages go to the console
-    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, piper::cleanup);
 
     // command line arguments
     QCommandLineParser argumentParser;
@@ -123,32 +102,8 @@ int main(int argc, char *argv[])
         LoggingParameter::instance().addMessageHandler(piper::logFileMessageHandler);
     }
 
-    // anatomyDB initialization
-    anatomydb::init();
-
-    // python initialization
     Py_SetProgramName(argv[0]);
-    Py_Initialize();
-    // add piper package path
-    QString pythonInit =
-            "import sys\n"
-            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python2.7/site-packages')\n"
-            "import locale\n"
-            "locale.setlocale(locale.LC_ALL, 'C')\n";
-    PyRun_SimpleString(pythonInit.toUtf8());
-    pDebug() << "Python initialised";
-
-    // Sofa ressources configuration
-    pDebug() << "Sofa prefix: " << sofa::helper::Utils::getSofaPathPrefix();
-#ifdef WIN32
-        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin"); // plugins distributed with sofa
-        sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()); // SofaPiper plugin compiled with piper
-#else
-    sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib"); // plugins distributed with sofa
-    sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()+"/../lib"); // SofaPiper plugin compiled with piper
-#endif
-    sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
-    sofa::helper::system::DataRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/share/sofa");
+    piper::init();
 
     if (argumentParser.isSet(batchOption)) {
         /*
@@ -159,17 +114,7 @@ int main(int argc, char *argv[])
         }
 
         // Sofa initialization
-        sofa::simulation::graph::init();
-        sofa::component::initComponentBase();
-        sofa::component::initComponentCommon();
-        sofa::component::initComponentGeneral();
-        sofa::component::initComponentAdvanced();
-        sofa::component::initComponentMisc();
-
-        sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
-
-        sofa::helper::system::PluginManager::getInstance().loadPlugin("SofaPython");
-        sofa::helper::system::PluginManager::getInstance().init();
+        piper::sofaInit();
 
         pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
 
@@ -180,9 +125,7 @@ int main(int argc, char *argv[])
         FILE *fp = fopen(scriptFile.toUtf8(), "r");
         int errorCode = PyRun_SimpleFileExFlags(fp, scriptFile.toUtf8(), true, nullptr);
 
-        // Sofa cleanup
-        sofa::simulation::setSimulation(nullptr);
-        sofa::simulation::graph::cleanup();
+        piper::cleanup();
 
         std::exit(errorCode);
     }
@@ -212,6 +155,7 @@ int main(int argc, char *argv[])
 
         QQmlApplicationEngine engine;
 	    engine.addImportPath("qrc:/");
+        engine.addImportPath("qrc:/qml");
 
         // register modules
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
@@ -223,9 +167,12 @@ int main(int argc, char *argv[])
 
         qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
         qmlRegisterType<piper::VtkDisplay>("piper.VtkDisplay",1,0,"VtkDisplay");
+		qmlRegisterType<piper::MetaDisplay>("piper.MetaDisplay", 1, 0, "MetaDisplay");
 
         qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
 		qmlRegisterType<piper::iit::iitd>("piper.iitd",1,0,"Iitd");
+		qmlRegisterType<piper::contourdeformation::ContourDeformation>("piper.ContourDeformation", 1, 0, "ContourDeformation");
+		qmlRegisterType<piper::metaeditor::MetaEditor>("piper.MetaEditor", 1, 0, "MetaEditor");
 		qmlRegisterType<piper::Webbed::FrameDisplay>("piper.Webbed",1,0,"Webbed");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
 		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
@@ -235,6 +182,7 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::meshoptimizing::TableQualityModelMES*>("TableQualityModelMES*");
 		qRegisterMetaType<piper::meshoptimizing::TableQualityModelSurfSmooth*>("TableQualityModelSurfSmooth*");
 		qRegisterMetaType<piper::VtkDisplay*>("VtkDisplay*");
+		qRegisterMetaType<piper::MetaDisplay*>("MetaDisplay*");
 
 		qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
 		qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
@@ -257,9 +205,8 @@ int main(int argc, char *argv[])
         pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
         if (argumentParser.isSet(logToFileOption))
             pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
-
-
         VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
+		MetaDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
 
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));

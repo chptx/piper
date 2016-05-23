@@ -11,11 +11,12 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
-#include <Project.h>
+#include "common/Project.h"
 
 namespace piper {
 
 /// \addtogroup batch Batch Mode API
+/// \todo integrate also documentation for piper.hbm and other piper.app functionnalities, same for anatomDB
 /// \{
 
 /**
