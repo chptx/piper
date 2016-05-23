@@ -1,15 +1,27 @@
 /*! \page pageTest Piper integration tests
 
+\todo report log warning as test errors ?
+
 \brief A dedicated \e piper_test executable based on the \ref pageBatchMode is compiled to run integration tests.
 
 The goal of the integration test is to automatically run the Piper application on simple or complexe scenarii using real models.
 
 \section secTestRunning Running the test
 
-The integration tests are started with the \c test_piper executable which is built using the googletest library. The integration tests load models from the Piper  models and thus the location of the models must be given as an environment variable. \c test_piper can be started with :
+The integration tests are started with the \c test_piper executable which is built using the googletest library. The integration tests load models from the Piper models and thus the location of the models must be given as an environment variable. Usually the test are started in the build directory so the path to the Sofa libraries must be given (\c SOFA_ROOT). \c test_piper can be started with :
 
 \code{.sh}
-PIPER_MODEL_PATH=/local/piper/model ./bin/test_piper
+SOFA_ROOT=/path/to/sofa PIPER_MODEL_PATH=/path/to/piper/model ./bin/test_piper
+\endcode
+
+When debugging an integration test it is faster to start only that one :
+
+\code{.sh}
+SOFA_ROOT=/path/to/sofa PIPER_MODEL_PATH=/path/to/piper/model ./bin/test_piper --gtest_filter=integrationTest.my_test
+\endcode
+or to run all test using the child model :
+\code{.sh}
+SOFA_ROOT=/path/to/sofa PIPER_MODEL_PATH=/path/to/piper/model ./bin/test_piper --gtest_filter=integrationTest.*child*
 \endcode
 
 When using the \c ctest command, all the tests (unitary and integration) are run, it can be desirable to skip the time consuming integration tests with :

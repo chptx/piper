@@ -251,7 +251,7 @@ void Project::loadTarget(std::string const& targetFile)
     pInfo() << DONE;
 }
 
-void Project::saveTarget(std::string const& targetFile)
+void Project::saveTarget(std::string const& targetFile) const
 {
     pInfo() << START << "Save target: " << targetFile;
     m_target.write(targetFile);

@@ -1,9 +1,14 @@
 import QtQuick 2.3
-import QtQuick.Controls 1.2
-import QtQuick.Layouts 1.0
-import piper.Check 1.0
+import QtQuick.Controls 1.4
+import QtQuick.Layouts 1.2
 
-Item {
+import Piper 1.0
+import piper.Check 1.0
+import VtkQuick 1.0
+import piper.VtkDisplay 1.0
+
+ModuleLayout {
+    id: root
 
     Check {
         id: myCheck
@@ -14,18 +19,53 @@ Item {
     }
 
     anchors.fill: parent
-    TextArea {
-        id: display
-        anchors.fill: parent
-        textFormat: TextEdit.RichText
-        readOnly: true
-        text:myCheck.info
+
+    Component {
+        id: diagnosticContent
+        TextArea {
+            id: display
+            anchors.fill: parent
+            textFormat: TextEdit.RichText
+            readOnly: true
+            text:myCheck.info
+        }
+    }
+
+    Component {
+        id: viewerContent
+
+        Rectangle {
+            anchors.fill: parent
+            color : "dimgrey"
+            VtkDisplay {
+                id: vtkDisplay
+            }
+            VtkRenderWindow {
+                id: vtkRenderWindow
+                objectName: "CheckRenderWindow"
+                anchors.fill: parent
+                Component.onCompleted : {
+                    vtkDisplay.frameBuffer= vtkRenderWindow
+                    vtkDisplay.initialize();
+                    vtkDisplay.loadContextData();
+                    vtkDisplay.Refresh();
+                }
+            }
+        }
+    }
+
+    Component {
+        id: diagnosticToolbox
         Button {
-            anchors.top: parent.top
-            anchors.topMargin: itemMargin
-            anchors.right: parent.right
-            anchors.rightMargin: itemMargin
             action: refreshAction
+        }
+    }
+
+    Component {
+        id: viewerToolbox
+        ModuleToolWindowButton {
+            text: "Display"
+            toolWindow: displayToolWindow
         }
     }
 
@@ -39,4 +79,65 @@ Item {
         }
     }
 
+    content: diagnosticContent
+
+    toolbar:
+        ColumnLayout {
+            anchors.right: parent.right
+            anchors.left: parent.left
+
+            GroupBox {
+                id: groupBox1
+                anchors.top: parent.top
+                Layout.fillWidth: true
+                title: qsTr("Mode")
+
+                ColumnLayout {
+                    id: columnLayout1
+                    anchors.top: parent.top
+
+                    ExclusiveGroup { id: displayModeGroup }
+                    Button {
+                        id: buttonDiagnostic
+                        anchors.right: parent.right
+                        anchors.left: parent.left
+                        text: qsTr("Diagnostic")
+                        checkable: true
+                        checked: true
+                        exclusiveGroup: displayModeGroup
+                        onCheckedChanged: {
+                            if (checked) {
+                                root.content = diagnosticContent
+                                subModuleControl.sourceComponent = diagnosticToolbox
+                            }
+                        }
+                    }
+
+                    Button {
+                        id: button3dView
+                        anchors.right: parent.right
+                        anchors.left: parent.left
+                        text: qsTr("3D view")
+                        checkable: true
+                        exclusiveGroup: displayModeGroup
+                        onCheckedChanged: {
+                            if (checked) {
+                                root.content = viewerContent
+                                subModuleControl.sourceComponent = viewerToolbox
+                            }
+                        }
+                    }
+                }
+            }
+
+            Loader {
+                id: subModuleControl
+                Layout.fillWidth: true
+                sourceComponent: diagnosticToolbox
+            }
+        }
+
+    DisplayToolWindow {
+        id: displayToolWindow
+    }
 }

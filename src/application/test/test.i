@@ -20,4 +20,3 @@ void _add_failure_at(std::string const& file_path, unsigned int line_number, std
 %}
 
 %pythoncode "test.py"
-

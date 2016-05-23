@@ -52,7 +52,7 @@ public:
 
     /// Replace the current target list with the one stored in \a targetFile
     void loadTarget(std::string const& targetFile);
-    void saveTarget(std::string const& targetFile);
+    void saveTarget(std::string const& targetFile) const;
 
     /// load the FE model from \a modelFile (piper model in .pmd), the current FE model is replaced
     void loadModel(std::string const& modelFile);

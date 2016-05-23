@@ -36,7 +36,7 @@ namespace piper {
 			QList<QString> getEntityList();
 			QList<QString> getLandmarkList();
 			QList<int> getFrameList();
-			QList<int> getContourList(int bodyRegionNo = NULL, int contourNo = NULL);
+            QList<int> getContourList(int bodyRegionNo = 0, int contourNo = 0);
 
 			//DISPLAY ---
 			void entityDisplay(int visible, QString name);
