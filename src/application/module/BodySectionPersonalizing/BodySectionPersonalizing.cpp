@@ -707,17 +707,23 @@ namespace piper {
             std::vector<std::string const> listing = myBodySectionpersonalizer.getListBodySection();
 
             std::string msg;
-            msg = listing[0];
-            for (size_t n = 1; n < listing.size(); ++n)
-                msg = msg + " - " + listing[n];
+            if (listing.size() > 0) {
+                msg = listing[0];
+                for (size_t n = 1; n < listing.size(); ++n)
+                    msg = msg + " - " + listing[n];
+            }
+            else msg = " No body section defined.";
             pInfo() << INFO << "Body Sections : " << msg;
 
             //determine value of ANSUR dim
             std::vector<std::pair<std::string, BodyDimensionType>> listingdim = myBodySectionpersonalizer.getListBodySectionDimension();
             std::string msgdim;
-            msgdim = listingdim[0].first;
-            for (size_t n = 1; n < listingdim.size(); ++n)
-                msgdim = msgdim + " - " + listingdim[n].first;
+            if (listingdim.size() > 0) {
+                msgdim = listingdim[0].first;
+                for (size_t n = 1; n < listingdim.size(); ++n)
+                    msgdim = msgdim + " - " + listingdim[n].first;
+            }
+            else msgdim = " No body Dimension defined.";
             pInfo() << INFO << "Body Dimensions : " << msgdim;
             pInfo() << DONE;
         }
