@@ -62,7 +62,6 @@
         <file>module/vtkDisplay/vtkDisplay.qml</file>
         <file>icon/module_VTKdisplay.png</file>
         <file>module/sofaPositioning/FixedBoneController.qml</file>
-        <file>qml/ModelHistoryNameDialog.qml</file>
         <file>icon/module_contour_deformation.png</file>
         <file>module/contourDeformation/contourDeformation.qml</file>
         <file>module/contourDeformation/PersonalizeTab.qml</file>
@@ -76,5 +75,6 @@
         <file>qml/Piper/ModuleToolWindow.qml</file>
         <file>qml/Piper/qmldir</file>
         <file>qml/Piper/ModuleToolWindowButton.qml</file>
+        <file>qml/Piper/ModelHistoryNameDialog.qml</file>
     </qresource>
 </RCC>

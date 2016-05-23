@@ -67,6 +67,7 @@ set(QML_FILES
     qml/FormatRulesChooser.qml
     qml/LengthUnitChooser.qml
     qml/ModelPropertiesDialog.qml
+    qml/Piper/ModelHistoryNameDialog.qml
     qml/Piper/ModuleLayout.qml
     qml/Piper/ModuleToolWindow.qml
     qml/Piper/ModuleToolWindowButton.qml

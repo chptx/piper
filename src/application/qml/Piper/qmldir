@@ -1,4 +1,5 @@
 module Piper
+ModelHistoryNameDialog  1.0 ModelHistoryNameDialog.qml
 ModuleLayout            1.0 ModuleLayout.qml
 ModuleToolWindow        1.0 ModuleToolWindow.qml
 ModuleToolWindowButton  1.0 ModuleToolWindowButton.qml
