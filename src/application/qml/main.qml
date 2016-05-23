@@ -5,8 +5,11 @@ import QtQuick.Controls.Styles 1.3
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
+
+import Piper 1.0
 import piper.Kriging 1.0
 import piper.BodyDimTargetGen 1.0
+
 import SofaBasics 1.0
 import SofaApplication 1.0
 
