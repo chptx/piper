@@ -65,6 +65,32 @@ void BodySectionPersonalizer::parseXml(tinyxml2::XMLElement* parentElement) {
             std::cerr << "[WARNING] Duplicated Body section dimension ignored: " << dim.name() << std::endl;
         element = element->NextSiblingElement("dimension");
     }
+
+    // check if body dimensions refer to existing body sections
+    if (m_bodydimension.size() > 0) {
+        std::map<std::string, std::vector<std::string>> errorsection;
+        for (auto const& cur : m_bodydimension) {
+            std::vector<std::string const> const& sections = cur.second.getSectionNames();
+            if (sections.size() > 0) {
+                for (auto const& cursection : sections) {
+                    if (m_bodysection.find(cursection) == m_bodysection.end())
+                        errorsection[cur.first].push_back(cursection);
+                }
+            }
+        }
+        if (errorsection.size() > 0) {
+            m_bodydimension.clear();
+            m_bodysection.clear();
+            m_bodysectiontarget.clear();
+            std::stringstream ss;
+            ss << "Error while importing body sections file: " << std::endl;
+            for (auto const& cur : errorsection) {
+                for (auto const& cursection : cur.second)
+                    ss << "Body Section " << cursection << "in Body Dimension " << cur.first << " is not defined; " << std::endl;
+            }
+            throw std::runtime_error(ss.str());
+        }
+    }
 }
 
 void BodySectionPersonalizer::exportBodySection(std::string file) {
