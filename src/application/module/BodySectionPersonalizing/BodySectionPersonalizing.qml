@@ -956,7 +956,7 @@ Item {
         id: warningDialog
         title: "WARNING:"
         icon: StandardIcon.Warning
-        text: "This Body section name already exist."
+        text: "This name already exist."
         standardButtons: StandardButton.Ok
     }
 
