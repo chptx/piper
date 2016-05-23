@@ -489,6 +489,10 @@ namespace piper {
                 myBodySectionpersonalizer.computeBodySection();
                 myBodySectionpersonalizer.computeControlPoints();
             }
+            m_currentBodysection = "";
+            //emit currentBodysectionChanged();
+            m_currentBodysection = "";
+            //emit currentBodydimChanged();
 		}
 
 		void BodySectionPersonalizing::updateModelBodysection() {
