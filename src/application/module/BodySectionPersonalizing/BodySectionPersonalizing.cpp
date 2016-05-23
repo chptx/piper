@@ -373,7 +373,7 @@ namespace piper {
 
 			connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::updateCurrentBodydimDisplay);
 			connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::modelBodysectiondimChanged);
-            //connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::updateListBodysection);
+            connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::listBodysectionChanged);
 
 
 
@@ -1062,11 +1062,13 @@ namespace piper {
 
         void BodySectionPersonalizing::addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
             myBodySectionpersonalizer.getBodyDimension(nameBodydim.toStdString()).setBodysection(nameBodysection.toStdString());
+            m_listBodysection->remove(nameBodysection);
 			emit currentBodydimChanged();
 		}
 
 		void BodySectionPersonalizing::removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
 			myBodySectionpersonalizer.getBodyDimension(nameBodydim.toStdString()).removeBodysection(nameBodysection.toStdString());
+            m_listBodysection->append(nameBodysection);
 			emit currentBodydimChanged();
 		}
 

@@ -658,20 +658,16 @@ Item {
                                     internalComboList: myBodySectionPersonalizing.listBodysection
                                     internalTableModel: myBodySectionPersonalizing.modelBodysectiondim
                                     onAddInTable: {
-                                        if (bodydimTableView.currentRow > -1) {
+                                        if (bodydimTableView.currentRow > -1)
                                             myBodySectionPersonalizing.addBodySectiondim(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
-                                            myBodySectionPersonalizing.listBodysection.remove(comboItem)
-                                        }
                                     }
                                     onSetCurrentItem: {
                                         if (bodydimTableView.currentRow > -1)
                                             myBodySectionPersonalizing.setCurrentBodysectiondim( tableItem)
                                     }
                                     onRemoveCurrentItem: {
-                                        if (bodydimTableView.currentRow > -1) {
+                                        if (bodydimTableView.currentRow > -1)
                                             myBodySectionPersonalizing.removeBodySectiondim(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
-                                            myBodySectionPersonalizing.listBodysection.append(tableItem)
-                                        }
                                     }
                                 }
                             }

@@ -177,7 +177,7 @@ namespace piper {
 			Q_INVOKABLE void init(const std::vector<std::string>& values);
 			Q_INVOKABLE int getindex(QString const& value);
 			QStringList data() const { return m_data; }
-			void append(QString const& value) { m_data.append(value); }
+            void append(QString const& value) { m_data.append(value); }
             void remove(QString const& value) { m_data.removeAll(value); }
 			void clear() { m_data.clear(); }
 		signals:
