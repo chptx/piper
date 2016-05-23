@@ -1,4 +1,4 @@
-/*! \page pagePiperModule Piper module organization
+/*! \page pagePiperModule Piper module coding rules
 
 \section secPiperModuleCode Code organization
 
@@ -12,6 +12,19 @@ In order to have a consistent GUI across different piper modules, the following 
     - \e toolbar to set the minimal controls of the module and the set of buttons to access the different functionalities of the module
   - \e ModuleToolWindow is used to display a functionality in its dedicated window
   - \e ModuleToolWindowButton is a specific button to be used in the \e toolbar to show and hide a \e ModuleToolWindow
+
+\section secPiperModuleModelUpdate Update the Context model
+
+When a module needs to update the current piper::Context model...
+TODO
+
+\section secPiperModuleModelBatch Module batch mode
+
+In order to add \ref pageBatchMode support for a module, a dedicated C++ function needs to be added:
+  - add its declaration in the \c application/common/batch.h file
+  - implement the function in a \c application/common/batch_moduleName.cpp file
+
+TODO
 
 \section secPiperModuleExample Example
 
