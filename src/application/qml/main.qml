@@ -665,12 +665,12 @@ ApplicationWindow {
                         Layout.alignment: Qt.AlignHCenter
                         style: moduleButtonStyle
                     }
-                    Button {
-                        id: sofaDisplayButton
-                        action: sofaDisplayAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
+//                    Button {
+//                        id: sofaDisplayButton
+//                        action: sofaDisplayAction
+//                        activeFocusOnPress: true
+//                        style: moduleButtonStyle
+//                    }
 //                    Button {
 //                        id: vtkDisplayButton
 //                        action: vtkDisplayAction
