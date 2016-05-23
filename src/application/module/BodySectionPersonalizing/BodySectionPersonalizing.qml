@@ -356,7 +356,7 @@ Item {
                                         incValue: 0.1
                                         maxValue: 1
                                         minValue: 0
-                                        decimals: 1
+                                        decimals: 2
                                         valueComponent: currentSectionGroup.value_position
                                         onValueComponentChanged: {
                                             currentSectionGroup.value_position = positionComp.valueComponent
