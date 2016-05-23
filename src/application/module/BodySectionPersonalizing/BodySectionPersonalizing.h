@@ -178,6 +178,7 @@ namespace piper {
 			Q_INVOKABLE int getindex(QString const& value);
 			QStringList data() const { return m_data; }
 			void append(QString const& value) { m_data.append(value); }
+            void remove(QString const& value) { m_data.removeAll(value); }
 			void clear() { m_data.clear(); }
 		signals:
 			void dataChanged();

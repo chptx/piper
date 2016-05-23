@@ -353,6 +353,7 @@ namespace piper {
 			connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
 			//connect(this, &BodySectionPersonalizing::bodysectionChanged, this, &BodySectionPersonalizing::modelBodysectionChanged);
 			connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::updateListBodysection);
+            connect(this, &BodySectionPersonalizing::modelBodydimChanged, this, &BodySectionPersonalizing::updateListBodysection);
 
 
 
@@ -372,6 +373,9 @@ namespace piper {
 
 			connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::updateCurrentBodydimDisplay);
 			connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::modelBodysectiondimChanged);
+            //connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::updateListBodysection);
+
+
 
 			// launch init
 			//init();
@@ -515,6 +519,17 @@ namespace piper {
 			std::vector<std::string const> vbodysection = myBodySectionpersonalizer.getListBodySection();
 			vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
 			m_listBodysection->init(vlist);
+            std::vector<std::pair<std::string, BodyDimensionType>>& list = myBodySectionpersonalizer.getListBodySectionDimension();
+            if (list.size() > 0) {
+                for (auto const& cur : list) {
+                    std::vector<std::string const> const& listsection = myBodySectionpersonalizer.getBodyDimension(cur.first).getSectionNames();
+                    if (listsection.size() > 0) {
+                        for (auto const& cursection : listsection) {
+                            m_listBodysection->remove(QString::fromStdString(cursection));
+                        }
+                    }
+                }                    
+            }
 			emit this->listBodysectionChanged();
 		}
 
