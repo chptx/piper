@@ -308,8 +308,19 @@ bool BodySectionPersonalizer::addNewBodyDimension(std::string const& name, std::
     else return false;
 }
 
+void BodySectionPersonalizer::deleteTarget(std::string const& name) {
+    if (m_bodysectiontarget.find(name) != m_bodysectiontarget.end())
+        m_bodysectiontarget.erase(name);
+}
+
 void BodySectionPersonalizer::deleteBodyDimension(std::string const& name) {
+
     if (m_bodydimension.find(name) != m_bodydimension.end()) {
+        std::vector<std::string const> const& list = m_bodydimension[name].getSectionNames();
+        if (list.size() > 0) {
+            for (auto const cur : list)
+                deleteTarget(cur);
+        }
         m_bodydimension.erase(name);
     }
 }

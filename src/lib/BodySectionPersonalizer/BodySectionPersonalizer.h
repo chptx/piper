@@ -66,7 +66,7 @@ namespace piper {
         void addTarget(std::string const& name, hbm::AnthropometricBodySectiontarget const& target);
         void updateTargets();
         BodySectionTarget const& getBodySectionTarget(std::string const& targetname) const;
-
+        void deleteTarget(std::string const& name);
     private:
 
         hbm::HumanBodyModel* m_hbm;
