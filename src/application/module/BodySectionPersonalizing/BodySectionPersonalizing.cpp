@@ -341,7 +341,7 @@ namespace piper {
         {
 
 			//signals related to hbm/model status
-			connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::init);
+			connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::doInit);
             //connect(this, &BodySectionPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
 			connect(this->m_hbmskinentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmskinentitiesChanged);
@@ -493,6 +493,7 @@ namespace piper {
             //emit currentBodysectionChanged();
             m_currentBodysection = "";
             //emit currentBodydimChanged();
+
 		}
 
 		void BodySectionPersonalizing::updateModelBodysection() {
