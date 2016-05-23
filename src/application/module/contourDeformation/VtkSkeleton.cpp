@@ -93,12 +93,6 @@ namespace piper {
 
 
 
-	void VtkSkeleton::SetActors(boost::container::map<std::string, vtkSmartPointer<vtkActor>>& actors)
-	{
-		//m_actors = actors;
-	}
-
-
 ///Compute bezier control points from hermite curve
 	void VtkSkeleton::ComputeBezierCurve(MatrixXd spline_matrix)
 	{

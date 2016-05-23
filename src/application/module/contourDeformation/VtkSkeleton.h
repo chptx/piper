@@ -64,7 +64,6 @@ class VtkSkeleton {
         ~VtkSkeleton();
 	    void ComputeSkeleton();
         void RemoveSkeletonActors();
-        void SetActors(boost::container::map<std::string, vtkSmartPointer<vtkActor>>& actors);
         private:
             VtkDisplayHighlighters draw;
 	       // MatrixXd spline_matrix(4,3);
