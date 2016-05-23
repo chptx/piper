@@ -172,7 +172,7 @@ namespace piper {
         xmlSection->InsertEndChild(xmlFrame);
         // skinregion
         tinyxml2::XMLElement* xmlSkin = parentElement->GetDocument()->NewElement("skinRegion");
-        hbm::serializeValueCont(xmlSkin, m_skinregion);
+        xmlSkin->SetText(m_skinregion.c_str());
         xmlSection->InsertEndChild(xmlSkin);
         // control points
         tinyxml2::XMLElement* xmlCp = parentElement->GetDocument()->NewElement("controlPoint");
