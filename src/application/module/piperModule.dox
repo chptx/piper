@@ -1,0 +1,20 @@
+/*! \page pagePiperModule Piper module organization
+
+\section secPiperModuleCode Code organization
+
+The code of the module should be in the \c src/application/module/MyModule folder. It contains the GUI code and the implementation. In the case of large functionalities it is advisable to group them in an independent library. This library should be put in the \c src/lib/myLib folder, including its unit tests in the \c src/lib/myLib/test folder.
+
+\section secPiperModuleGui GUI
+
+In order to have a consistent GUI across different piper modules, the following QML component should be used:
+  - \e ModuleLayout as the main graphical component of a module using its two properties :
+    - \e content to set the main view of the module (VtkViewer, SofaViewer, table of values,...)
+    - \e toolbar to set the minimal controls of the module and the set of buttons to access the different functionalities of the module
+  - \e ModuleToolWindow is used to display a functionality in its dedicated window
+  - \e ModuleToolWindowButton is a specific button to be used in the \e toolbar to show and hide a \e ModuleToolWindow
+
+\section secPiperModuleExample Example
+
+The \e Check module is a good (not so) simple example.
+  
+*/
