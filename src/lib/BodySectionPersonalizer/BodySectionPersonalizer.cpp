@@ -135,7 +135,7 @@ void BodySectionPersonalizer::computeControlPoints() {
 }
 
 void BodySectionPersonalizer::computeControlPoints(std::string const& sectionname) {
-	m_bodysection[sectionname].defineControlPoints();
+	m_bodysection.at(sectionname).defineControlPoints();
 }
 
 std::vector<std::string const> BodySectionPersonalizer::getListBodySection() const {
@@ -167,7 +167,7 @@ void BodySectionPersonalizer::computeDimensions() {
 		// check if sections are defined
 		for (auto const& section : list) {
 			if (m_bodysection.find(section) != m_bodysection.end()) {
-				double value = cur.second.getValue(m_bodysection[section]);
+				double value = cur.second.getValue(m_bodysection.at(section));
 			}
 			else {
 				std::stringstream str;
@@ -184,7 +184,7 @@ void BodySectionPersonalizer::computeDimensions() {
 }
 
 BodySection& BodySectionPersonalizer::getBodySection(std::string const& sectionname) {
-	return m_bodysection[sectionname];
+	return m_bodysection.at(sectionname);
 }
 
 BodySection const& BodySectionPersonalizer::getBodySection(std::string const& sectionname) const {
@@ -207,10 +207,10 @@ BodySectionDimension const& BodySectionPersonalizer::getBodyDimension(std::strin
 
 
 void BodySectionPersonalizer::computeBodySection(std::string const& sectionname) {
-	m_bodysection[sectionname].defineBodySection(m_hbm);
+	m_bodysection.at(sectionname).defineBodySection(m_hbm);
     for (auto const& cur : m_bodydimension) {
         if (std::find(cur.second.getSectionNames().begin(), cur.second.getSectionNames().end(), sectionname) != cur.second.getSectionNames().end()) {
-            m_bodysectiontarget[sectionname].updateTargetBodySection(m_bodysection[sectionname], cur.second.getType());
+            m_bodysectiontarget[sectionname].updateTargetBodySection(m_bodysection.at(sectionname), cur.second.getType());
         }
     }
     
@@ -241,8 +241,8 @@ bool BodySectionPersonalizer::renameBodysection(std::string const& oldname, std:
 		return false;
 	else {
 		addNewBodySection(newname);
-		m_bodysection[newname] = m_bodysection[oldname];
-		m_bodysection[newname].setName(newname);
+		m_bodysection.at(newname) = m_bodysection.at(oldname);
+		m_bodysection.at(newname).setName(newname);
 		m_bodysection.erase(oldname);
 		for (auto & cur : m_bodydimension) {
 			std::vector<std::string const>& cursections = cur.second.getSectionNames();
@@ -259,7 +259,7 @@ bool BodySectionPersonalizer::renameBodysection(std::string const& oldname, std:
 
 bool BodySectionPersonalizer::addNewBodySection(std::string const& name) {
 	if (m_bodysection.find(name) == m_bodysection.end()) {
-		m_bodysection[name] = BodySection(name);
+        m_bodysection.insert(std::pair<std::string, BodySection>(name, BodySection(name)));
 		return true;
 	}
 	else return false;
@@ -345,7 +345,7 @@ void BodySectionPersonalizer::updateTargets() {
         std::vector<std::string const> const& listsection = cur.second.getSectionNames();
         for (auto const& cursection : listsection) {
             if (m_bodysectiontarget.find(cursection) != m_bodysectiontarget.end())
-                m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection[cursection], cur.second.getType());
+                m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection.at(cursection), cur.second.getType());
         }
     }
 }

@@ -47,6 +47,28 @@ TEST_F(BodySectionPersonalizer_test, write) {
     checkBodysection();
 }
 
+TEST(BodySection_test, initBodySection) {
+    BodySection bodysection("test");
+    EXPECT_TRUE("test", bodysection.name());
+    EXPECT_TRUE(0==bodysection.getControlPoints().size());
+    EXPECT_TRUE(0==bodysection.getContourCoord().cols());
+    EXPECT_FALSE(bodysection.hasControlPointatCenter());
+    EXPECT_FALSE(bodysection.hasControlPointatMinMaxDepth());
+    EXPECT_FALSE(bodysection.hasControlPointatMinMaxWidth());
+    EXPECT_TRUE(0==bodysection.getcontrolPointsPosition().size());
+    EXPECT_TRUE(0==bodysection.getSkinRegion().size());
+    EXPECT_TRUE(0==bodysection.getRotationAngleAxial());
+    EXPECT_TRUE(0==bodysection.getTiltangle());
+    EXPECT_TRUE(0.0==bodysection.getPosition());
+    EXPECT_TRUE(0==bodysection.getRefFrameName().size());
+    EXPECT_TRUE(0==bodysection.getProxLandmarks().size());
+    EXPECT_TRUE(0==bodysection.getDistLandmarks().size());
+    EXPECT_TRUE(hbm::Coord(0, 0, 0)==bodysection.getProxCenterCoord());
+    EXPECT_TRUE(hbm::Coord(0, 0, 0)==bodysection.getDistCenterCoord());
+
+}
+
+
 //int main(int argc, char **argv) {
 //    QCoreApplication app(argc, argv);
 //    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);

@@ -439,6 +439,7 @@ namespace piper {
 			m_hbmlandmarks->init(listlandmarks);
 			// init skin entities from hbm
 			std::vector<std::string> listskins;
+            //listskins.push_back("");
 			hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 			if (entities.size() > 0) {
 				for (auto const& cur : entities) {
@@ -480,12 +481,14 @@ namespace piper {
             myBodySectionpersonalizer.check();
             std::vector<std::string const> listing = myBodySectionpersonalizer.getListBodySection();
             m_modelBodysection->construct(listing);
-            myBodySectionpersonalizer.computeBodySection();
-            myBodySectionpersonalizer.computeControlPoints();
             emit this->modelBodysectionChanged();
             m_modelBodydim->clear();
             m_modelBodydim->construct(myBodySectionpersonalizer.getListBodySectionDimension());
             emit this->modelBodydimChanged();
+            if (listing.size() > 0) {
+                myBodySectionpersonalizer.computeBodySection();
+                myBodySectionpersonalizer.computeControlPoints();
+            }
 		}
 
 		void BodySectionPersonalizing::updateModelBodysection() {
@@ -519,11 +522,9 @@ namespace piper {
             std::vector<std::string const> listBodysections = myBodySectionpersonalizer.getListBodySection();
             if (listBodysections.size() > 0) {
                 for (auto const& cur : listBodysections) {
-                    std::map<std::string, vtkSmartPointer<vtkCutter>>& cutters = myBodySectionpersonalizer.getBodySection(cur).getBodySectionCutters();
-                    for (auto const& cutter : cutters) {
-                        display.AddVtkPointSet(cutter.second->GetOutput(), cur + cutter.first);
-                        moduleActors[cur].push_back(cutter.first);
-                    }
+                    vtkSmartPointer<vtkCutter>& cutter = myBodySectionpersonalizer.getBodySection(cur).getBodySectionCutters();
+                    display.AddVtkPointSet(cutter->GetOutput(), "cutter_" + cur);
+                    moduleActors[cur].push_back("cutter_" + cur);
                 }
             }
             // display of targets
@@ -531,26 +532,28 @@ namespace piper {
             if (listtarget.size() > 0) {
                 for (auto const& cur : listtarget) {
                     Eigen::Matrix3Xd const& curcontour = myBodySectionpersonalizer.getBodySectionTarget(cur).getContour();
-                    vtkSmartPointer<vtkPolyData> vtkcontour = vtkSmartPointer<vtkPolyData>::New();
-                    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-                    vtkcontour->Allocate();
-                    vtkcontour->SetPoints(points);
-                    vtkcontour->GetPoints()->SetNumberOfPoints(curcontour.cols());
-                    vtkIdType list[2];
-                    for (size_t n = 0; n < curcontour.cols(); ++n) {
-                        vtkcontour->GetPoints()->SetPoint(n, curcontour.col(n)[0], curcontour.col(n)[1], curcontour.col(n)[2]);
-                    }
-                    // insert elements 1D
-                    for (auto n = 0; n < curcontour.cols()-1; ++n) {
-                        list[0] = n; list[1] = n + 1;
+                    if (curcontour.cols() > 0) {
+                        vtkSmartPointer<vtkPolyData> vtkcontour = vtkSmartPointer<vtkPolyData>::New();
+                        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+                        vtkcontour->Allocate();
+                        vtkcontour->SetPoints(points);
+                        vtkcontour->GetPoints()->SetNumberOfPoints(curcontour.cols());
+                        vtkIdType list[2];
+                        for (size_t n = 0; n < curcontour.cols(); ++n) {
+                            vtkcontour->GetPoints()->SetPoint(n, curcontour.col(n)[0], curcontour.col(n)[1], curcontour.col(n)[2]);
+                        }
+                        // insert elements 1D
+                        for (auto n = 0; n < curcontour.cols() - 1; ++n) {
+                            list[0] = n; list[1] = n + 1;
+                            vtkcontour->InsertNextCell(VTK_LINE, 2, list);
+                        }
+                        list[0] = curcontour.cols() - 1; list[1] = 0;
                         vtkcontour->InsertNextCell(VTK_LINE, 2, list);
-                    }
-                    list[0] = curcontour.cols() - 1; list[1] = 0;
-                    vtkcontour->InsertNextCell(VTK_LINE, 2, list);
 
-                    display.AddVtkPointSet(vtkcontour, "target_" + cur);
-                    moduleActors["target_" + cur].push_back("target_" + cur);
-                    display.SetObjectColor("target_" + cur, 0, 0, 1);
+                        display.AddVtkPointSet(vtkcontour, "target_" + cur);
+                        moduleActors[cur].push_back("target_" + cur);
+                        display.SetObjectColor("target_" + cur, 0, 0, 1);
+                    }
                 }
             }
 
@@ -572,8 +575,13 @@ namespace piper {
 			//display.refresh();
 			// display section frame
 			if (m_currentBodysection.size() > 0) {
-				for (auto const& cur : moduleActors[m_currentBodysection])
-					display.SetObjectColor(m_currentBodysection + cur, 1, 0, 0);
+                if (moduleActors.find(m_currentBodysection) != moduleActors.end()) {
+                    if (moduleActors[m_currentBodysection].size() > 0) {
+                        for (auto const& cur : moduleActors[m_currentBodysection]) {
+                            display.SetObjectColor(cur, 1, 0, 0);
+                        }
+                    }
+                }
 				// display section frame
 				BodySection& current = myBodySectionpersonalizer.getBodySection(m_currentBodysection);
 				vtkSmartPointer<vtkTransform> transformSection = vtkSmartPointer<vtkTransform>::New();
@@ -588,10 +596,12 @@ namespace piper {
                 transformSection->SetMatrix(tmp_transpose);
                 display.sectionframe->SetUserTransform(transformSection);
                 display.addActorToScene(display.sectionframe, "bodysectionframe");
-				// display control points
+                // display control points
 				std::vector<hbm::Coord> const& points = current.getControlPoints();
-                for (auto const& cur : points)
-					Draw_point(display.getRender(), cur[0], cur[1], cur[2], 5);
+                if (points.size() > 0) {
+                    for (auto const& cur : points)
+                        Draw_point(display.getRender(), cur[0], cur[1], cur[2], 5);
+                }
 				// display prox/Dist landmarks
                 std::vector<std::string const> proxL, distL;
 				proxL = current.getProxLandmarks();
@@ -606,7 +616,6 @@ namespace piper {
 					for (int n = 0; n < distcoord.cols(); ++n)
 						Draw_point(display.getRender(), distcoord.col(n)[0], distcoord.col(n)[1], distcoord.col(n)[2], 5);
 				}
-
 			}
 		}
 
@@ -617,7 +626,7 @@ namespace piper {
 				std::vector<std::string const> const& listbodysections = myBodySectionpersonalizer.getBodyDimension(m_currentBodydim).getSectionNames();
 				for (auto const& cur : listbodysections) {
 					for (auto const& cursection : moduleActors[cur])
-						display.SetObjectColor(cur + cursection, 1, 0, 0);
+						display.SetObjectColor(cursection, 1, 0, 0);
 				}
 			}
 		}
@@ -626,11 +635,11 @@ namespace piper {
 		void BodySectionPersonalizing::updateCurrentBodysection() {
 			if (!m_setcurrent) {
                 // update source contour and target contour if defined
-				myBodySectionpersonalizer.computeBodySection(m_currentBodysection);
+                myBodySectionpersonalizer.computeBodySection(m_currentBodysection);
                 // update source control points and target control poinits if defined
-				myBodySectionpersonalizer.computeControlPoints(m_currentBodysection);
+                myBodySectionpersonalizer.computeControlPoints(m_currentBodysection);
 			}
-			updateBodysectionDisplay();
+            updateBodysectionDisplay();
 		}
 
         void BodySectionPersonalizing::updateProxLandmarks(QString const& name) {
@@ -748,8 +757,10 @@ namespace piper {
 
 		void BodySectionPersonalizing::setCurrentBodysection(QString const& sectionname) {
 			m_setcurrent = true;
-			for (auto const& cur : moduleActors[m_currentBodysection])
-				display.SetObjectColor(m_currentBodysection + cur, 1, 1, 1);
+            if (moduleActors[m_currentBodysection].size() > 0) {
+                for (auto const& cur : moduleActors[m_currentBodysection])
+                    display.SetObjectColor(cur, 1, 1, 1);
+            }
 			m_currentBodysection = sectionname.toStdString();
             emit currentBodysectionChanged();
             m_setcurrent = false;
@@ -796,9 +807,11 @@ namespace piper {
 
 		bool BodySectionPersonalizing::newBodysection(QString const& sectionname) {
 			bool spy = false;
-			spy =  myBodySectionpersonalizer.addNewBodySection(sectionname.toStdString());
+            spy = myBodySectionpersonalizer.addNewBodySection(sectionname.toStdString());
+            if (spy)
+                moduleActors[sectionname.toStdString()].clear();
 			updateModelBodysection();
-			return spy;
+            return spy;
 		}
 
         bool BodySectionPersonalizing::newBodydim(QString const& dimname, QString const& type) {
@@ -829,9 +842,9 @@ namespace piper {
 
 		void BodySectionPersonalizing::setCurrentBodysectiondim(QString const& dimname) {
 			updateCurrentBodydimDisplay();
-            if (dimname.size() > 0) {
+            if (dimname.size() > 0 && moduleActors.at(dimname.toStdString()).size() > 0) {
                 for (auto const& cur : moduleActors[dimname.toStdString()])
-                    display.SetObjectColor(dimname.toStdString() + cur, 0, 1, 0);
+                    display.SetObjectColor(cur, 0, 1, 0);
             }
 		}
 
@@ -898,7 +911,7 @@ namespace piper {
 				QString strvalues = angularPositiontoQstring(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getcontrolPointsPosition());
                 return strvalues;
             }
-            else return false;
+            else return "";
         }
 
 
@@ -937,7 +950,7 @@ namespace piper {
         }
 
 		void BodySectionPersonalizing::setSkinRegion(const QString &value) {
-			if (value == skinRegion())
+            if (value == skinRegion())
 				return;
 			if (m_currentBodysection.size() > 0) {
 				myBodySectionpersonalizer.getBodySection(m_currentBodysection).setSkinRegion(value.toStdString());
@@ -949,7 +962,7 @@ namespace piper {
 			if (m_currentBodysection.size() > 0) {
 				return QString::fromStdString(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getRefFrameName());
 			}
-			else return "";
+            else return "";
 		}
 
 		void BodySectionPersonalizing::setRefFrame(const QString &value) {

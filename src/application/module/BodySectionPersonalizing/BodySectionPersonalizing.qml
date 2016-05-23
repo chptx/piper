@@ -254,13 +254,12 @@ Item {
                                             model: myBodySectionPersonalizing.hbmskinentities
                                             Connections {
                                                 target: myBodySectionPersonalizing
-                                                onSkinRegionChanged: {
-                                                    //                                                console.log("skin region updated changed")
-                                                    //                                                if (skinregionCombo.currentIndex !== skinregionCombo.find(myBodySectionPersonalizing.skinRegion))
-                                                    skinregionCombo.currentIndex = skinregionCombo.find(myBodySectionPersonalizing.skinRegion)
-                                                }
+                                                onSkinRegionChanged:  skinregionCombo.currentIndex = skinregionCombo.find(myBodySectionPersonalizing.skinRegion)
                                             }
-                                            onCurrentIndexChanged: myBodySectionPersonalizing.setSkinRegion( skinregionCombo.textAt(skinregionCombo.currentIndex))
+                                            onCurrentIndexChanged: {
+                                                if (skinregionCombo.currentIndex>-1)
+                                                    myBodySectionPersonalizing.setSkinRegion( skinregionCombo.textAt(skinregionCombo.currentIndex))
+                                            }
                                         }
                                     }
                                     RowLayout {
@@ -284,12 +283,12 @@ Item {
                                             model: myBodySectionPersonalizing.hbmframeentities
                                             Connections {
                                                 target: myBodySectionPersonalizing
-                                                onRefFrameChanged: {
-                                                    //                                                if (refframeCombo.currentIndex !== refframeCombo.find(myBodySectionPersonalizing.refFrame))
-                                                    refframeCombo.currentIndex = refframeCombo.find(myBodySectionPersonalizing.refFrame)
-                                                }
+                                                onRefFrameChanged: refframeCombo.currentIndex = refframeCombo.find(myBodySectionPersonalizing.refFrame)
                                             }
-                                            onCurrentIndexChanged: myBodySectionPersonalizing.setRefFrame( refframeCombo.textAt(refframeCombo.currentIndex))
+                                            onCurrentIndexChanged: {
+                                                if (skinregionCombo.currentIndex>-1)
+                                                    myBodySectionPersonalizing.setRefFrame( refframeCombo.textAt(refframeCombo.currentIndex))
+                                            }
                                         }
                                     }
                                     Label {
@@ -756,6 +755,7 @@ Item {
             }
         }
     }
+
 
 
     Action {

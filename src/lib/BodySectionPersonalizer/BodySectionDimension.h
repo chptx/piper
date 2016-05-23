@@ -178,83 +178,160 @@ namespace piper {
 	public:
 		enum class AxisName { X = 0, Y, Z, SIZE }; // SIZE must be the last element
 
-		BodySection();
 		BodySection(std::string const& name);
 		BodySection(tinyxml2::XMLElement* element);
 		~BodySection();
 
         void serialize(tinyxml2::XMLElement* parentElement) const;
 
-
+        /*!
+        *  \brief get name of the body section
+        *
+        * \return: The string that identifies the name of the BodySection
+        */
 		std::string const& name() const;
-		void setName(std::string const& newname);
 
-		std::vector<hbm::Coord> const& getControlPoints() const;
+
+        void setName(std::string const& newname);
+
+        /*!
+        *  \brief get control points defined on the body section
+        *
+        * \return: vector of Coord
+        */
+        std::vector<hbm::Coord> const& getControlPoints() const;
+        /*!
+        *  \brief get contout that defines the body section
+        *
+        * \return: return the contour as a Eigen Matrix3Xd
+        */
         Eigen::Matrix3Xd getContourCoord() const;
 
         void defineControlPoints();
+
+        /*!
+        *  \brief check if a control point is defined at origin of frame associated with the body section
+        *
+        * \return: return true if a control point is defined at origin of frame associated with the body section
+        */
         bool hasControlPointatCenter() const;
         void setControlPointatCenter(bool const& value);
+        /*!
+        *  \brief check if control points are defined on min/max width of the body section contour
+        *
+        * \return: return true if control points are defined on min/max width of the body section contour
+        */
         bool hasControlPointatMinMaxWidth() const;
         void setControlPointatMinMaxWidth(bool const& value);
+        /*!
+        *  \brief check if control points are defined on min/max depth of the body section contour
+        *
+        * \return: return true if control points are defined on min/max depth of the body section contour
+        */
         bool hasControlPointatMinMaxDepth() const;
         void setControlPointatMinMaxDepth(bool const& value);
+        /*!
+        *  \brief get angular position of control points defined on the body section contour
+        *
+        * \return: return vector of angles in degre that define control points on the body section contour
+        */
         std::vector<double> const& getcontrolPointsPosition() const;
         void setcontrolPointsPosition(std::vector<double> const& values);
 
-        std::string getSkinRegion() const;
+        /*!
+        *  \brief get name  of the sin region used to define the skin region
+        *
+        * \return: the name of the skin region
+        */
+        std::string const& getSkinRegion() const;
         void setSkinRegion(std::string const& reg);
+        /*!
+        *  \brief get angle that defines axial rotation of the reference frame
+        *
+        * \return: the angle value in degre
+        */
         double getRotationAngleAxial() const;
         void setRotationAngleAxial(double const& value);
+        /*!
+        *  \brief get angle that defines the tilt of the reference frame
+        *
+        * \return: the angle value in degre
+        */
         double getTiltangle() const;
         void setTiltangle(double const& value);
-		double getPosition() const;
+        /*!
+        *  \brief get the normalized position of the origin of the reference frame
+        *
+        * \return: the normalized position 
+        */
+        double getPosition() const;
 		void setPosition(double const& value);
-		std::string getRefFrameName() const;
+        /*!
+        *  \brief get the name of the reference frame
+        *
+        * \return: the string that identifies the reference frame
+        */
+        std::string getRefFrameName() const;
 		void setRefFrameName(std::string const& value);
 
+        /*!
+        *  \brief get names used to defines the proximal extremity of the body section segment
+        *
+        * \return: vector fo landmarks names
+        */
         std::vector<std::string const> const& getProxLandmarks() const;
         Eigen::Matrix3Xd getProxLandmarksCoord() const;
 		void addProxLandmarks(std::string const& name);
 		void removeProxLandmarks(std::string const& name);
 
+        /*!
+        *  \brief get coordinates of the proximal points computed from proximal landmarks
+        *
+        * \return: Coord of proximal extremitiy of the segment
+        */
         hbm::Coord getProxCenterCoord() const;
-		hbm::Coord getDistCenterCoord() const;
+        /*!
+        *  \brief get coordinates of the distal points computed from proximal landmarks
+        *
+        * \return: Coord of distal extremitiy of the segment
+        */
+        hbm::Coord getDistCenterCoord() const;
 
+        /*!
+        *  \brief get names used to defines the distal extremity of the body section segment
+        *
+        * \return: vector fo landmarks names
+        */
         std::vector<std::string const> const& getDistLandmarks() const;
         Eigen::Matrix3Xd getDistLandmarksCoord() const;
 		void addDistLandmarks(std::string const& name);
 		void removeDistLandmarks(std::string const& name);
 
-        std::map<std::string, vtkSmartPointer<vtkCutter>>& getBodySectionCutters();
-
-		void setSkinRegion(std::vector<std::string> const& regionnames);
+        vtkSmartPointer<vtkCutter>& getBodySectionCutters();
 
 		void defineBodySection(piper::hbm::HumanBodyModel* model);
 
-
-		hbm::Coord const getCenterSection() const;
-
-
 		double const* getMatrix() const;
-
-
-
-		//void getFrameSection(piper::hbm::HumanBodyModel* model, anatomydb::Frame& sectionframe);
 
 		void checkmetadata(piper::hbm::HumanBodyModel* model) const;
 
-		double getValue(BodyDimensionType const& type) const;
+        /*!
+        *  \brief compute value of dimension related to the body section considering a BodyDimensionType
+        *
+        % \param type: the BodyDimensionType used to compute the value
+        * \return: Coord of proximal extremitiy of the segment
+        */
+        double getValue(BodyDimensionType const& type) const;
 
 	private:
 		// body section description
 		std::string m_name;
 		std::vector<hbm::Coord> m_controlpoints;
-		std::map<std::string, vtkSmartPointer<vtkCutter>> m_cutter;
+		vtkSmartPointer<vtkCutter> m_cutter;
 		anatomydb::Frame m_sectionentity;
 
 		// skin region
-		std::vector<std::string> m_skinregion;
+		std::string m_skinregion;
 		//section center and normale
         double m_rotY, m_rotaxis;
 		//section contour
