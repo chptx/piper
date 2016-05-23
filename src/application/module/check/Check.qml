@@ -63,20 +63,9 @@ ModuleLayout {
 
     Component {
         id: viewerToolbox
-        Button {
+        ModuleToolWindowButton {
             text: "Display"
-            checkable: true
-            checked: false
-            onClicked: {
-                if (checked)
-                    displayToolWindow.show()
-                else
-                    displayToolWindow.hide()
-            }
-            Connections {
-                target: displayToolWindow
-                onVisibleChanged: {checked = displayToolWindow.visible;}
-            }
+            toolWindow: displayToolWindow
         }
     }
 
@@ -91,7 +80,6 @@ ModuleLayout {
     }
 
     content: diagnosticContent
-
 
     toolbar:
         ColumnLayout {
