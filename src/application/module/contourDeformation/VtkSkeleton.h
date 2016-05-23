@@ -28,9 +28,14 @@
 #include <vtkProperty.h>
 #include <vtkSphereSource.h>
 
+//For Gebod Circums
 #include <vtkPlane.h>
 #include <vtkCutter.h>
 #include <vtkMath.h>
+#include <vtkStripper.h>
+#include <vtkSplineFilter.h>
+#include <vtkSpline.h>
+#include <vtkKochanekSpline.h>
 
 #include "hbm/HumanBodyModel.h"
 #include "hbm/Metadata.h"

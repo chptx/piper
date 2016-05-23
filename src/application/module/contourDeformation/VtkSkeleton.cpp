@@ -344,14 +344,38 @@ namespace piper {
             cutter->SetInputData(inputPolyData);
 
             //Set Cutter bounds
-
             cutter->SetNumberOfContours(1);
             cutter->GenerateValues(1, -distanceMin/100, distanceMax/100);
 
+
+            //Convert the cutter output to Spline representation
+            vtkSmartPointer<vtkStripper> stripper = vtkSmartPointer<vtkStripper>::New();
+            stripper->SetInputConnection(cutter->GetOutputPort());
+
+            vtkSmartPointer<vtkKochanekSpline> spline = vtkSmartPointer<vtkKochanekSpline>::New();
+            spline->SetDefaultTension(0.5);
+
+
+            vtkSmartPointer<vtkSplineFilter> sf = vtkSmartPointer<vtkSplineFilter>::New();
+            sf->SetInputConnection(stripper->GetOutputPort());
+            sf->SetSubdivideToSpecified();
+            sf->SetNumberOfSubdivisions(50);
+            sf->SetSpline(spline);
+            sf->GetSpline()->ClosedOn();
+
+
+
+
+#if 0 // If want to show these as tubes.
+            vtkSmartPointer<vtkTubeFilter> tubes = vtkSmartPointer<vtkTubeFilter>::New();
+            tubes->SetInputConnection( sf->GetOutputPort());
+            tubes->SetNumberOfSides(8);
+            tubes->SetRadius(.02);
+#endif
             //Set cutter mapper
             vtkSmartPointer<vtkPolyDataMapper> cutterMapper = vtkSmartPointer<vtkPolyDataMapper>::New();
             //Get the data from cutter into the mapper
-            cutterMapper->SetInputConnection( cutter->GetOutputPort());
+            cutterMapper->SetInputConnection( sf->GetOutputPort());
             cutterMapper->ScalarVisibilityOff();
 
             // Create plane actor
