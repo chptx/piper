@@ -363,6 +363,15 @@ ApplicationWindow {
         }
     }
 
+    Action {
+        id: bodyDimTargetGenAction
+        //checkable: true
+        text: qsTr("BodyDimTargetGen")
+        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
+        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
+        onTriggered: myBodyDimTargetGenDialog.open()
+    }
+
     ExclusiveGroup {
         id: moduleGroup
         Action {
@@ -386,14 +395,6 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml")
                 applicationWindow.title= "Piper "+Qt.application.version+" | "+krigingAction.text+" Module"
             }
-        }
-        Action {
-            id: bodyDimTargetGenAction
-            //checkable: true
-            text: qsTr("BodyDimTargetGen")
-            //iconSource: "qrc:///icon/module_personalizing_kriging.png"
-            tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-            onTriggered: myBodyDimTargetGenDialog.open()
         }
         Action {
             id: sofaDisplayAction
