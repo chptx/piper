@@ -570,7 +570,7 @@ namespace piper {
         void BodySectionPersonalizing::deleteModuleActors() {
             for (auto & cur : moduleActors) {
                 for (auto it = cur.second.begin(); it != cur.second.end(); ++it)
-					display.deleteActor(cur.first + *it);
+					display.deleteActor( *it);
 			}	
 			moduleActors.clear();
 		}
