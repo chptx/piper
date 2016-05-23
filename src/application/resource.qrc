@@ -72,5 +72,7 @@
         <file>module/metaEditor/DisplayTab.qml</file>
         <file>module/metaEditor/EditorTab.qml</file>
         <file>qml/ModuleLayout.qml</file>
+        <file>qml/ModuleToolWindow.qml</file>
+        <file>module/check/DisplayToolWindow.qml</file>
     </qresource>
 </RCC>

@@ -7,8 +7,6 @@ import piper.VtkDisplay 1.0
 
 import "qrc:/qml"
 
-
-
 ModuleLayout {
     id: root
 
@@ -56,6 +54,32 @@ ModuleLayout {
         }
     }
 
+    Component {
+        id: diagnosticToolbox
+        Button {
+            action: refreshAction
+        }
+    }
+
+    Component {
+        id: viewerToolbox
+        Button {
+            text: "Display"
+            checkable: true
+            checked: false
+            onClicked: {
+                if (checked)
+                    displayToolWindow.show()
+                else
+                    displayToolWindow.hide()
+            }
+            Connections {
+                target: displayToolWindow
+                onVisibleChanged: {checked = displayToolWindow.visible;}
+            }
+        }
+    }
+
     Action {
         id: refreshAction
         text: qsTr("Refresh")
@@ -66,10 +90,10 @@ ModuleLayout {
         }
     }
 
-    contentItem: diagnosticContent
+    content: diagnosticContent
 
 
-    controlItem:
+    toolbar:
         ColumnLayout {
             anchors.right: parent.right
             anchors.left: parent.left
@@ -94,7 +118,10 @@ ModuleLayout {
                         checked: true
                         exclusiveGroup: displayModeGroup
                         onCheckedChanged: {
-                            if (checked) root.contentItem = diagnosticContent
+                            if (checked) {
+                                root.content = diagnosticContent
+                                subModuleControl.sourceComponent = diagnosticToolbox
+                            }
                         }
                     }
 
@@ -106,16 +133,23 @@ ModuleLayout {
                         checkable: true
                         exclusiveGroup: displayModeGroup
                         onCheckedChanged: {
-                            if (checked) root.contentItem = viewerContent
+                            if (checked) {
+                                root.content = viewerContent
+                                subModuleControl.sourceComponent = viewerToolbox
+                            }
                         }
                     }
                 }
             }
 
-            Button {
-                anchors.right: parent.right
-                anchors.left: parent.left
-                action: refreshAction
+            Loader {
+                id: subModuleControl
+                Layout.fillWidth: true
+                sourceComponent: diagnosticToolbox
             }
         }
+
+    DisplayToolWindow {
+        id: displayToolWindow
+    }
 }

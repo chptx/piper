@@ -3,20 +3,20 @@ import QtQuick.Controls 1.3
 import QtQuick.Layouts 1.2
 
 RowLayout {
-    property Component contentItem : Label {text:"No content"}
-    property Component controlItem : Label {text:"No control"}
+    property Component content : Label {text:"No content"}
+    property Component toolbar : Label {text:"No toolbar"}
 
     Loader {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        sourceComponent: contentItem
+        sourceComponent: content
     }
 
     Loader {
         Layout.rightMargin: 5
         Layout.minimumWidth: 100
         anchors.top: parent.top
-        sourceComponent: controlItem
+        sourceComponent: toolbar
     }
 }
 

@@ -68,7 +68,9 @@ set(QML_FILES
     qml/LengthUnitChooser.qml
     qml/ModelPropertiesDialog.qml
     qml/ModuleLayout.qml
+    qml/ModuleToolWindow.qml
     module/check/Check.qml
+    module/check/DisplayToolWindow.qml
     module/sofaDisplay/sofaDisplay.qml
     module/sofaDisplay/DisplayOptionsTab.qml
     module/sofaDisplay/DisplayToolsTab.qml
