@@ -67,8 +67,9 @@ set(QML_FILES
     qml/FormatRulesChooser.qml
     qml/LengthUnitChooser.qml
     qml/ModelPropertiesDialog.qml
-    qml/ModuleLayout.qml
-    qml/ModuleToolWindow.qml
+    qml/Piper/ModuleLayout.qml
+    qml/Piper/ModuleToolWindow.qml
+    qml/Piper/qmldir
     module/check/Check.qml
     module/check/DisplayToolWindow.qml
     module/sofaDisplay/sofaDisplay.qml

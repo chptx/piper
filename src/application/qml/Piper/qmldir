@@ -1,0 +1,3 @@
+module Piper
+ModuleLayout     1.0 ModuleLayout.qml
+ModuleToolWindow 1.0 ModuleToolWindow.qml

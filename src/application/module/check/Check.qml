@@ -1,11 +1,11 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
+
+import Piper 1.0
 import piper.Check 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
-
-import "qrc:/qml"
 
 ModuleLayout {
     id: root
