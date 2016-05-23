@@ -105,7 +105,6 @@ set(QML_FILES
 	module/iitd/PersonalizeTab.qml
 	module/iitd/LandmarksTab.qml
     module/iitd/LandmarksTab.qml
-    qml/ModelHistoryNameDialog.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
 	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizeTab.qml
