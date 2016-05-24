@@ -91,6 +91,7 @@ set(QML_FILES
     module/sofaPositioning/FrameToolWindow.qml
     module/sofaPositioning/ControlToolWindow.qml
     module/sofaPositioning/VisualizationToolWindow.qml
+    module/sofaPositioning/TargetToolWindow.qml
     module/sofaPositioning/TargetLoad.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml

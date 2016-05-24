@@ -76,5 +76,6 @@
         <file>module/sofaPositioning/FrameToolWindow.qml</file>
         <file>module/sofaPositioning/JointToolWindow.qml</file>
         <file>module/sofaPositioning/VisualizationToolWindow.qml</file>
+        <file>module/sofaPositioning/TargetToolWindow.qml</file>
     </qresource>
 </RCC>

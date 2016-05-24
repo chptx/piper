@@ -8,8 +8,6 @@ import SofaWidgets 1.0
 import SofaScene 1.0
 import SofaApplication 1.0
 
-import piper.QTargetLoader 1.0
-
 import Piper 1.0
 
 ModuleLayout {
@@ -96,6 +94,11 @@ ModuleLayout {
             sequence: "Ctrl+F"
             toolWindow: frameToolWindow
         }
+        ModuleToolWindowButton {
+            text: "\&Target"
+            sequence: "Ctrl+T"
+            toolWindow: targetToolWindow
+        }
     }
 
     ControlToolWindow {
@@ -113,84 +116,9 @@ ModuleLayout {
     FrameToolWindow {
         id: frameToolWindow
     }
-
-
-
-//            CollapsibleGroupBox {
-//                id: targetLoadSave
-//                implicitWidth: 0
-//                Layout.fillWidth: true
-//                title: "Target"
-
-//                QTargetLoader {
-//                    id: targetLoader
-//                    property int nbTarget
-//                    onStarted: { nbTarget=0; }
-//                    onFixedBone: {
-//                        var success = fixedBoneController.setBoneFixed(boneName);
-//                        if (success) {
-//                            context.logDebug("Fixed bone target added: "+boneName)
-//                            ++nbTarget;
-//                        }
-//                        else
-//                            context.logWarning("Fixed bone target failed: "+boneName);
-//                    }
-//                    onNewJointTarget : {
-//                        var success = jointController.addController(jointName, value);
-//                        if (success) {
-//                            context.logDebug("Joint target added: "+targetName)
-//                            ++nbTarget;
-//                        }
-//                        else
-//                            context.logWarning("Joint target failed: "+targetName);
-//                    }
-//                    onNewFrameToFrameTarget: {
-//                        var success = frameController.addController(frameSource, frameTarget, mask, value);
-//                        if (success) {
-//                            context.logDebug("Frame target added: "+targetName)
-//                            ++nbTarget;
-//                        }
-//                        else
-//                            context.logWarning("Frame target failed: "+targetName);
-//                    }
-//                    onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
-
-//                }
-
-//                ColumnLayout {
-//                    width: parent.width
-//                    GroupBox {
-//                        Layout.fillWidth: true
-//                        title: "Save"
-//                        GridLayout {
-//                            width: parent.width
-//                            columns: 2
-//                            CheckBox {
-//                                id: targetUserDefined
-//                                text: "User defined targets"
-//                                checked: true
-//                            }
-////                                CheckBox {
-////                                    id: targetJointsAll
-////                                    text: "All joints"
-////                                    checked: false
-////                                }
-//                            Button {
-//                                text: "Save"
-//                                tooltip: "Save target list"
-//                                onClicked: sofaScene.sofaPythonInteractor.call("targetInteractor", "save", false, targetUserDefined.checked)
-//                            }
-//                        }
-
-//                    }
-//                    TargetLoad {
-//                        Layout.fillWidth: true
-//                        targetLoader: targetLoader
-//                    }
-//                }
-//            }
-//        }
-//    }
+    TargetToolWindow {
+        id: targetToolWindow
+    }
 
     ModelHistoryNameDialog {
         id: myModelValidator

@@ -1,0 +1,80 @@
+import QtQuick 2.0
+import QtQuick.Controls 1.2
+import QtQuick.Layouts 1.0
+
+import piper.QTargetLoader 1.0
+import Piper 1.0
+
+ModuleToolWindow {
+    id: root
+    title: "Target"
+
+    QTargetLoader {
+        id: targetLoader
+        property int nbTarget
+        onStarted: { nbTarget=0; }
+        onFixedBone: {
+            var success = fixedBoneController.setBoneFixed(boneName);
+            if (success) {
+                context.logDebug("Fixed bone target added: "+boneName)
+                ++nbTarget;
+            }
+            else
+                context.logWarning("Fixed bone target failed: "+boneName);
+        }
+        onNewJointTarget : {
+            var success = jointController.addController(jointName, value);
+            if (success) {
+                context.logDebug("Joint target added: "+targetName)
+                ++nbTarget;
+            }
+            else
+                context.logWarning("Joint target failed: "+targetName);
+        }
+        onNewFrameToFrameTarget: {
+            var success = frameController.addController(frameSource, frameTarget, mask, value);
+            if (success) {
+                context.logDebug("Frame target added: "+targetName)
+                ++nbTarget;
+            }
+            else
+                context.logWarning("Frame target failed: "+targetName);
+        }
+        onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
+
+    }
+
+    Component.onCompleted: setCurrentWindowSizeFixed()
+
+    ColumnLayout {
+        GroupBox {
+            Layout.fillWidth: true
+            title: "Save"
+            GridLayout {
+                width: parent.width
+                columns: 2
+                CheckBox {
+                    id: targetUserDefined
+                    text: "User defined targets"
+                    checked: true
+                }
+                //                                CheckBox {
+                //                                    id: targetJointsAll
+                //                                    text: "All joints"
+                //                                    checked: false
+                //                                }
+                Button {
+                    text: "Save"
+                    tooltip: "Save target list"
+                    onClicked: sofaScene.sofaPythonInteractor.call("targetInteractor", "save", false, targetUserDefined.checked)
+                }
+            }
+
+        }
+        TargetLoad {
+            Layout.fillWidth: true
+            targetLoader: targetLoader
+        }
+    }
+}
+
