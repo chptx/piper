@@ -4,7 +4,7 @@ import QtQuick.Layouts 1.0
 import QtQuick.Dialogs 1.2
 
 import piper.Kriging 1.0
-import "qrc:///qml"
+import Piper 1.0
 
 Item {
 

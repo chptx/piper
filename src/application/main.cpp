@@ -155,6 +155,7 @@ int main(int argc, char *argv[])
 
         QQmlApplicationEngine engine;
 	    engine.addImportPath("qrc:/");
+        engine.addImportPath("qrc:/qml");
 
         // register modules
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
