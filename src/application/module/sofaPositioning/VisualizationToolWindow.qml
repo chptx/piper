@@ -10,7 +10,7 @@ import Piper 1.0
 
 ModuleToolWindow {
     id: root
-    title: "Visualization"
+    title: "Display"
 
     Component.onCompleted: setCurrentWindowSizeFixed()
 

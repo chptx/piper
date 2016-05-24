@@ -72,23 +72,28 @@ ModuleLayout {
         anchors.right: parent.right
         anchors.left: parent.left
         ModuleToolWindowButton {
-            text: "Control"
+            text: "\&Control"
+            sequence: "Ctrl+C"
             toolWindow: controlToolWindow
         }
         ModuleToolWindowButton {
-            text: "Visualization"
+            text: "\&Display"
+            sequence: "Ctrl+D"
             toolWindow: visualizationToolWindow
         }
         ModuleToolWindowButton {
-            text: "Fixed bones"
+            text: "Fixed \&bones"
+            sequence: "Ctrl+B"
             toolWindow: fixedBoneToolWindow
         }
         ModuleToolWindowButton {
-            text: "Joint"
+            text: "\&Joint"
+            sequence: "Ctrl+J"
             toolWindow: jointToolWindow
         }
         ModuleToolWindowButton {
-            text: "Frame"
+            text: "\&Frame"
+            sequence: "Ctrl+F"
             toolWindow: frameToolWindow
         }
     }
