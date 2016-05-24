@@ -28,9 +28,14 @@
 #include <vtkProperty.h>
 #include <vtkSphereSource.h>
 
+//For Gebod Circums
 #include <vtkPlane.h>
 #include <vtkCutter.h>
 #include <vtkMath.h>
+#include <vtkStripper.h>
+#include <vtkSplineFilter.h>
+#include <vtkSpline.h>
+#include <vtkKochanekSpline.h>
 
 #include "hbm/HumanBodyModel.h"
 #include "hbm/Metadata.h"
@@ -59,7 +64,6 @@ class VtkSkeleton {
         ~VtkSkeleton();
 	    void ComputeSkeleton();
         void RemoveSkeletonActors();
-        void SetActors(boost::container::map<std::string, vtkSmartPointer<vtkActor>>& actors);
         private:
             VtkDisplayHighlighters draw;
 	       // MatrixXd spline_matrix(4,3);

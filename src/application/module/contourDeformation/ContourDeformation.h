@@ -126,7 +126,6 @@ namespace piper {
 				Metadata& m_meta = Context::instance().project().model().metadata();
 				std::vector<piper::hbm::Contour*> getBodyRegion(piper::hbm::Metadata& m_meta, int body_region);
                 
-                void GebodVtkContourVisualization();
 
                 VtkDisplayHighlighters draw;
 
