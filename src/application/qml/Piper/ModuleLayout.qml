@@ -14,7 +14,7 @@ RowLayout {
 
     Loader {
         Layout.rightMargin: 5
-        Layout.minimumWidth: 100
+        Layout.minimumWidth: 80
         anchors.top: parent.top
         sourceComponent: toolbar
     }
