@@ -6,10 +6,11 @@ import QtQuick.Layouts 1.2
 import Piper 1.0
 
 ModuleToolWindow {
-    title: "Display Control"
+    title: "Display"
+
+    Component.onCompleted: setCurrentWindowSizeFixed()
 
     GridLayout {
-        id: gridLayout1
         columns: 1
 
         CheckBox {

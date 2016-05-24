@@ -1,13 +1,15 @@
-import QtQml 2.2
 import QtQuick 2.0
+import QtQml 2.2
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
+
 import SofaBasics 1.0
 import SofaScene 1.0
 
-CollapsibleGroupBox {
+import Piper 1.0
+
+ModuleToolWindow {
     id: root
-    Layout.fillWidth: true
     title: "Fixed bones"
 
     function init() {
@@ -29,9 +31,13 @@ CollapsibleGroupBox {
         return true;
     }
 
+    Component.onCompleted: setCurrentWindowSizeMinimum()
+
     ColumnLayout {
         width: parent.width
+        height: parent.height
         RowLayout {
+            Layout.fillWidth: true
             Button {
                 text: "All"
                 tooltip: "Select all bones"
@@ -50,7 +56,8 @@ CollapsibleGroupBox {
         TableView {
             id: fixedBonesTableView
             Layout.fillWidth: true
-            Layout.minimumHeight: 150
+            Layout.fillHeight: true
+            Layout.minimumHeight: 200
             selectionMode: SelectionMode.MultiSelection
             headerVisible: false
             model: ListModel {

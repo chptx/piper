@@ -79,15 +79,18 @@ set(QML_FILES
     module/sofaDisplay/DisplayToolsTab.qml
     module/sofaDisplay/QualityOptionsTab.qml
     module/vtkDisplay/vtkDisplay.qml
+#
+# physics positioning
+#
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
-    module/sofaPositioning/FixedBoneController.qml
+    module/sofaPositioning/FixedBoneToolWindow.qml
     module/sofaPositioning/DofController.qml
-    module/sofaPositioning/JointController.qml
-    module/sofaPositioning/FrameController.qml
-    module/sofaPositioning/SimuController.qml
-    module/sofaPositioning/Visualization.qml
+    module/sofaPositioning/JointToolWindow.qml
+    module/sofaPositioning/FrameToolWindow.qml
+    module/sofaPositioning/ControlToolWindow.qml
+    module/sofaPositioning/VisualizationToolWindow.qml
     module/sofaPositioning/TargetLoad.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml

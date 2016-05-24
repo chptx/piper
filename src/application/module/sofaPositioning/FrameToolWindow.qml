@@ -2,13 +2,14 @@ import QtQuick 2.0
 import QtQuick.Controls 1.2
 import QtQuick.Controls.Styles 1.3
 import QtQuick.Layouts 1.0
-import SofaBasics 1.0
-import SofaScene 1.0
 
-CollapsibleGroupBox {
+import SofaBasics 1.0
+//import SofaScene 1.0
+
+import Piper 1.0
+
+ModuleToolWindow {
     id: root
-    implicitWidth: 0
-    Layout.fillWidth: true
 
     title: "Frame controller"
 
@@ -100,13 +101,22 @@ CollapsibleGroupBox {
         return true;
     }
 
+    Component.onCompleted: setCurrentWindowSizeMinimum()
+
     ColumnLayout {
         width: parent.width
-        ColumnLayout {
-            id: frameControllerParent
+        height: parent.height
+        ScrollView {
+            Layout.minimumHeight: 100
+            Layout.minimumWidth: 300
+            Layout.fillHeight: true
             Layout.fillWidth: true
+            ColumnLayout {
+                id: frameControllerParent
+            }
         }
         GroupBox {
+            anchors.bottom: parent.bottom
             Layout.fillWidth: true
             title: "Add frame to frame controller"
             ColumnLayout {

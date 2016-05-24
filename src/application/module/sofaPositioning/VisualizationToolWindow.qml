@@ -1,17 +1,20 @@
-import QtQml 2.2
 import QtQuick 2.0
+import QtQml 2.2
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
+
 import SofaBasics 1.0
 import SofaScene 1.0
 
-CollapsibleGroupBox {
+import Piper 1.0
+
+ModuleToolWindow {
     id: root
-    implicitWidth: 0
-    Layout.fillWidth: true
     title: "Visualization"
+
+    Component.onCompleted: setCurrentWindowSizeFixed()
+
     ColumnLayout {
-        width: parent.width
         GroupBox {
             Layout.fillWidth: true
             title: "Entity"

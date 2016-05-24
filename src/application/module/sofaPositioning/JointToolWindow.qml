@@ -2,13 +2,14 @@ import QtQml 2.2
 import QtQuick 2.0
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
+
 import SofaBasics 1.0
 import SofaScene 1.0
 
-CollapsibleGroupBox {
+import Piper 1.0
+
+ModuleToolWindow {
     id: root
-    implicitWidth: 0
-    Layout.fillWidth: true
     
     title: "Joint controller"
 
@@ -55,11 +56,20 @@ CollapsibleGroupBox {
         addControllerButton.updateEnabled();
     }
 
+    Component.onCompleted: setCurrentWindowSizeMinimum()
+
     ColumnLayout {
         width: parent.width
-        ColumnLayout {
-            id: jointsControllerParent
+        height: parent.height
+        ScrollView {
+            Layout.minimumHeight: 100
+            Layout.minimumWidth: 300
+            Layout.fillHeight: true
             Layout.fillWidth: true
+            ColumnLayout {
+                id: jointsControllerParent
+                Layout.fillWidth: true
+            }
         }
         GroupBox {
             Layout.fillWidth: true
@@ -68,6 +78,7 @@ CollapsibleGroupBox {
                 width: parent.width
                 ComboBox {
                     id: jointsCombo
+                    Layout.minimumWidth: 200
                     Layout.fillWidth: true
                     model: ListModel {
                         id: jointsListModel
