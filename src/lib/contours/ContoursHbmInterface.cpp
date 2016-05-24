@@ -188,7 +188,15 @@ namespace piper {
 			return coordvec;
 		}
 
-
+		hbm::Id ContoursHbmInterface::register_new_frame(std::vector<hbm::Id> rfid, hbm::FEModel& c_femodel){
+			hbm::Frame* xyz;
+			hbm::Id piku = xyz->getId();
+			std::cout << "id: " << piku << std::endl;
+			xyz->register_frameinfo(rfid);
+			std::cout << "firstdirid" << xyz->getFirstDirectionId() << std::endl;
+			c_femodel.set(xyz);
+			return piku;
+		}
 
 
 	}

@@ -84,7 +84,7 @@ namespace piper {
 			/// <returns>An Eigen Vector3d of corresponding node coordinates.</returns>
 			Eigen::Vector3d NodeCoordEigenVector(hbm::Node coordinate);
 
-
+			hbm::Id register_new_frame(std::vector<hbm::Id>, hbm::FEModel& c_femodel);
 
 
 

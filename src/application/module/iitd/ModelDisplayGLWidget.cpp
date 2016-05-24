@@ -3301,8 +3301,25 @@ void ModelDisplayGLWidget::repositioning(){
 //		parser.ReadHbmSkeletonHierarchy();
 //		std::cout << std::endl << "hey" << std::endl;
 
+		std::vector<hbm::Id> abc;
+		abc.push_back(m_meta.m_hbm_contours.Left_Thigh.at(2)->contour_points.at(1)->getId());
+		abc.push_back(m_meta.m_hbm_contours.Left_Thigh.at(3)->contour_points.at(12)->getId());
+		abc.push_back(m_meta.m_hbm_contours.Left_Thigh.at(4)->contour_points.at(20)->getId());
+
+		hbm::Id tu = c_interface.register_new_frame(abc, fem1);
+		
+		std::cout << "Id22:  " << tu << std::endl;
 
 
+
+		hbm::Frame* as = fem1.get<Frame>(tu);
+		std::cout << "1:  " <<  as->getFirstDirectionId();
+		std::cout << "2:  " << as->getPlaneId();
+		std::cout << "3:  " << as->getOriginId();
+		
+
+
+		/*
 
 		Entity const& entity2 = Context::instance().project().model().metadata().entity("Right_tibia");
 
@@ -3316,7 +3333,7 @@ void ModelDisplayGLWidget::repositioning(){
 		std::cout << a.size() << std::endl;
 		std::cout << b.size() << std::endl;
 		std::cout << c.size() << std::endl;
-
+		*/
 
 
 		/*
