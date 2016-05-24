@@ -64,8 +64,9 @@ ModuleLayout {
     Component {
         id: viewerToolbox
         ModuleToolWindowButton {
-            text: "Display"
+            text:"\&Display"
             toolWindow: displayToolWindow
+            sequence: "Ctrl+D"
         }
     }
 
