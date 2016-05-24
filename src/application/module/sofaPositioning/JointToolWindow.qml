@@ -1,9 +1,8 @@
-import QtQml 2.2
 import QtQuick 2.0
+import QtQml 2.2
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 
-import SofaBasics 1.0
 import SofaScene 1.0
 
 import Piper 1.0
@@ -11,7 +10,7 @@ import Piper 1.0
 ModuleToolWindow {
     id: root
     
-    title: "Joint controller"
+    title: "Joint Controller"
 
     property var controlledJointList:[]
 

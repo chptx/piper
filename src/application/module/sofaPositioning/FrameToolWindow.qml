@@ -3,15 +3,14 @@ import QtQuick.Controls 1.2
 import QtQuick.Controls.Styles 1.3
 import QtQuick.Layouts 1.0
 
-import SofaBasics 1.0
-//import SofaScene 1.0
+import SofaScene 1.0
 
 import Piper 1.0
 
 ModuleToolWindow {
     id: root
 
-    title: "Frame controller"
+    title: "Frame Controller"
 
     property var dofLabel: ["x","y","z","rx","ry","rz"];
     property var dofLabelColor: ["red","green","blue","red","green","blue"];
