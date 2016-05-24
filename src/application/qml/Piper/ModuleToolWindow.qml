@@ -1,13 +1,38 @@
-import QtQuick 2.3
+import QtQuick 2.5
 import QtQuick.Window 2.2
 
 Window {
+    id: root
     visible: false
     color: "lightgray"
-    // bind the window position to the application window position
-    // so as to initialize the tool window in the top-left corner of the application  window
+    /** bind the window position to the moduleLoader position
+     * so as to initialize the tool window in the top-left corner of the moduleLoader
+     * \todo find a smarter way to position tool window ?
+     * \todo save tool window position using QSettings to have it persistent
+     */
+
     x:applicationWindow.x
     y:applicationWindow.y
+
+    /// set the window size to the implicit size of its content
+    function adjustWindowSizeToContent() {
+        width=contentItem.children[0].implicitWidth;
+        height=contentItem.children[0].implicitHeight;
+    }
+
+    /// fix the window size to its current size
+    function setCurrentWindowSizeFixed() {
+        minimumWidth=width;minimumHeight=height;
+        maximumWidth=width;maximumHeight=height;
+    }
+
+    /// set the minimum window size to its current size
+    function setCurrentWindowSizeMinimum() {
+        minimumWidth=width;minimumHeight=height;
+    }
+
+    // default behavior to adjust the tool window size to its content
+    Component.onCompleted: adjustWindowSizeToContent()
 
     onVisibleChanged: {
         // break the above binding to remember window user position when it is shown/hidden again
