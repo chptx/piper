@@ -425,7 +425,7 @@ namespace piper {
 		rw->Render();
 	}
 
-	void MetaDisplay::SetSceneActors(boost::container::map<std::string, vtkSmartPointer<vtkActor>> sceneActors){
+	void MetaDisplay::SetSceneActors(boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> sceneActors){
 		actors = sceneActors;
 	}
 }

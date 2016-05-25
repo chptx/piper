@@ -204,7 +204,7 @@ namespace piper {
 
         if (1 == picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer()))
         {
-            parent->SelectActor(picker->GetActor(), getPickAppendingStyle());
+            parent->SelectActor(VtkDisplayActor::SafeDownCast(picker->GetActor()), getPickAppendingStyle());
         }
         else // deselect all on clicking outside
             parent->DeselectActor();

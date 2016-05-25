@@ -124,7 +124,7 @@ namespace piper {
 
 				int maxBodyRegions = 34;
 
-				boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;
+                boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> actors;
 		};
 
 	}

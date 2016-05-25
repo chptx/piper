@@ -19,9 +19,10 @@
 #include <vtkPointSet.h>
 #include <vtkSmartPointer.h>
 #include <vtkRenderWindow.h>
-#include <vtkActor.h>
+#include <vtkOpenGLActor.h>
 #include <string>
 #include <boost/container/map.hpp>
+#include <boost/container/list.hpp>
 #include "lib/hbm/vtkSelectionTools.h"
 
 #include <vtkSmartPointer.h>
@@ -30,6 +31,7 @@
 #include <vtkAxesActor.h>
 #include <vtkLookupTable.h>
 #include <vtkPolyDataMapper.h>
+#include <vtkColor.h>
 
 namespace piper {
 
@@ -66,6 +68,92 @@ namespace piper {
     }
 
     /// <summary>
+    /// A wrapper for vtkActor with several additional information about the object it represents.
+    /// This structure is used by VtkDisplay to describe any object within it.
+    /// </summary>
+    class PIPERCOMMON_EXPORT VtkDisplayActor : public vtkOpenGLActor
+    {
+    public:
+        static VtkDisplayActor *New();
+        vtkTypeMacro(VtkDisplayActor, vtkOpenGLActor);
+
+        void SetName(std::string name) { this->Name = name; }
+        std::string GetName() { return this->Name; }
+
+        void SetIsSelected(bool isSelected) { this->IsSelected = isSelected; }
+        bool GetIsSelected() { return this->IsSelected; }
+
+        void CellsSelected(int noOfCells) { this->noOfSelectedCells += noOfCells; }
+        void CellsDeselected(int noOfCells) { this->noOfSelectedCells -= noOfCells; }
+        bool HasSelectedCells() { return this->noOfSelectedCells > 0; }
+        void AllCellsDeselected() { this->noOfSelectedCells = 0; }
+        void AllCellsSelected() { this->noOfSelectedCells = this->GetMapper()->GetInput()->GetNumberOfCells(); }
+
+        void PointsSelected(int noOfPoints) { this->noOfSelectedPoints += noOfPoints; }
+        void PointsDeselected(int noOfPoints) { this->noOfSelectedPoints -= noOfPoints; }
+        bool HasSelectedPoints() { return this->noOfSelectedPoints > 0; }
+        void AllPointsDeselected() { this->noOfSelectedPoints = 0; }
+        void AllPointsSelected() { this->noOfSelectedPoints = this->GetMapper()->GetInput()->GetNumberOfPoints(); }
+
+        void SetDisplayMode(unsigned int displayMode) { this->DisplayMode = displayMode; }
+        unsigned int GetDisplayMode() { return this->DisplayMode; }
+
+        void SetBaseColor(vtkColor3d baseColor) { this->BaseColor = baseColor; }
+        vtkColor3d *GetBaseColor() { return &this->BaseColor; }
+        
+        /// <summary>
+        /// Sets the original data set, which is not necessarily the input of this actor - it is what the input to this actor is based on.
+        /// Most commonly, this will be a vtkUnstructuredGrid containing a FE model BEFORE it was processed by vtkDataSetSurfaceFilter and used for this actor
+        /// </summary>
+        /// <param name="originalDataSet">The original data set.</param>
+        void SetOriginalDataSet(vtkSmartPointer<vtkPointSet> originalDataSet) { this->originalDataSet = originalDataSet; }        
+        /// <summary>
+        /// Gets the original data set, which is not necessarily the input of this actor - it is what the input to this actor is based on.
+        /// Most commonly, this will be a vtkUnstructuredGrid containing a FE model BEFORE it was processed by vtkDataSetSurfaceFilter and used for this actor
+        /// </summary>
+        /// <returns>The original dataset.</returns>
+        vtkSmartPointer<vtkPointSet> GetOriginalDataSet() { return this->originalDataSet; }
+
+        /// <summary>
+        /// Adds a given actor to the list of children of this actor.
+        /// </summary>
+        /// <param name="child">The child to add.</param>
+        void AddChildren(vtkSmartPointer<VtkDisplayActor> child) { Children.push_back(child); }
+
+        /// <summary>
+        /// Removes all children from the children list, but otherwise does not do anything with them - e.g. does not remove them from the renderer's list etc.
+        /// </summary>
+        void RemoveAllChildren(){ Children.clear(); }
+
+        /// <summary>
+        /// Gets the list of all children of this actor.
+        /// </summary>
+        /// <returns>A pointer to the list of children.</returns>
+        boost::container::list<vtkSmartPointer<VtkDisplayActor>> *GetAllChildren(){ return &Children; }
+
+    protected:
+
+        VtkDisplayActor() {}
+        ~VtkDisplayActor(){}
+
+        std::string Name;
+        bool IsSelected;
+        unsigned int noOfSelectedCells = 0;
+        unsigned int noOfSelectedPoints = 0;
+        unsigned int DisplayMode;
+        // holds its original color - used with selection to roll back from the "selection highlight color" to the original color after the actor is de-selected
+        vtkColor3d BaseColor;
+        // a list of all actors that were created based on this model - e.g. spheres representing points of a mesh
+        // This list can be used to quickly find all actors dependent on this actor so that they can e.g. be removed when the parent (this) actor is removed
+        // - but note that it is not done automatically!!
+        boost::container::list<vtkSmartPointer<VtkDisplayActor>> Children;
+
+        // this is a link to the very original data set before any vtk processing is done to it. 
+        // most commonly, this will be a vtkUnstructuredGrid containing a FE model BEFORE it was processed by vtkDataSetSurfaceFilter and used for this actor
+        vtkSmartPointer<vtkPointSet> originalDataSet;
+    };
+
+    /// <summary>
     /// A class providing supporting graphic primitives for the VtkDisplay to highlight selection results and render miscellaneous objects (frames, planes etc.).
     /// </summary>
     class PIPERCOMMON_EXPORT VtkDisplayHighlighters
@@ -91,7 +179,7 @@ namespace piper {
             /// <param name="y">The y coordinate of the point.</param>
             /// <param name="z">The z coordinate of the point.</param>
             /// <returns>A new actor positioned at the coordinates x,y,z.</returns>
-            vtkSmartPointer<vtkActor> point(double x, double y, double z);
+            vtkSmartPointer<VtkDisplayActor> point(double x, double y, double z);
 
 			vtkSmartPointer<vtkActor> polyLine(vtkSmartPointer<vtkRenderWindow> rw, vtkSmartPointer<vtkPoints> points);
 			vtkSmartPointer<vtkActor> polygon(vtkSmartPointer<vtkRenderWindow> rw, vtkSmartPointer<vtkPoints> picker);

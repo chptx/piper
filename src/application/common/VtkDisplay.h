@@ -20,7 +20,7 @@
 #include <vtkActor.h>
 #include <string>
 #include <boost/container/map.hpp>
-#include <vtkColor.h>
+#include <boost/container/list.hpp>
 
 #include "lib/hbm/vtkSelectionTools.h"
 #include "QVTKFramebufferObjectItem.h"
@@ -64,7 +64,8 @@ namespace piper {
     {
         return static_cast<int>(a) != static_cast<int>(b);
     }
-
+    
+  
 	/**
 	!!! READ HOW TO INCORPORATE VTKDISPLAY IN YOUR MODULE !!!
 	A component of type 'VtkRenderWindow' has to be defined in a qml file in order for VtkDisplay to work under the QT context.
@@ -149,9 +150,9 @@ namespace piper {
         /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
         /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
         /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
-        void AddActor(vtkActor *actor, std::string name, unsigned int activeIn, bool resetCamera = false);
+        void AddActor(vtkSmartPointer<VtkDisplayActor> actor, std::string name, unsigned int activeIn, bool resetCamera = false);
 
-        void AddActor(vtkActor *actor, std::string name, DISPLAY_MODE activeIn, bool resetCamera = false)
+        void AddActor(vtkSmartPointer<VtkDisplayActor> actor, std::string name, DISPLAY_MODE activeIn, bool resetCamera = false)
         {
             AddActor(actor, name, (unsigned int)activeIn, resetCamera);
         }
@@ -191,14 +192,14 @@ namespace piper {
         /// If set to DESELECT_ACTOR, only this actor will be deselected.
         /// If set to DESELECT_ALL, all actors will be deselected. Note that this will have the same result as if no actor is selected.
         /// </param>
-        void SelectActor(vtkSmartPointer<vtkActor> actor = 0, PICK_APPENDING_STYLE append = PICK_APPENDING_STYLE::APPEND_ACTOR);
+        void SelectActor(vtkSmartPointer<VtkDisplayActor> actor = 0, PICK_APPENDING_STYLE append = PICK_APPENDING_STYLE::APPEND_ACTOR);
         
         /// <summary>
         /// Marks the specified actor as not selected. Then refreshes the display so that the actor is properly highlighted.
         /// </summary>
         /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.
         /// If no actor is specified, deselects all actors.</param>
-        void DeselectActor(vtkSmartPointer<vtkActor> actor = 0) { SelectActor(actor, PICK_APPENDING_STYLE::DESELECT_ACTOR); }
+        void DeselectActor(vtkSmartPointer<VtkDisplayActor> actor = 0) { SelectActor(actor, PICK_APPENDING_STYLE::DESELECT_ACTOR); }
         
         /// <summary>
         /// Selects the cell that has been rendered on a given screen space coordinates.
@@ -225,7 +226,7 @@ namespace piper {
         /// render the rest.
 		/// </param>
         void HighlightElementsBySelection(std::string name = "", vtkSmartPointer<vtkLookupTable> lut = 0);
-        
+       
         /// <summary>
         /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
         /// </summary>
@@ -308,7 +309,7 @@ namespace piper {
 		/// <summary>
 		/// Returns an actor involved in the current scene
 		/// </summary>
-		boost::container::map<std::string, vtkSmartPointer<vtkActor>> GetSceneActors();
+        boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> GetSceneActors();
 
         // a generator of highlighting primitives for this display
         VtkDisplayHighlighters highlights;
@@ -340,13 +341,9 @@ namespace piper {
 		QVTKFrameBufferObjectItem *frameBuffer;
 		unsigned int currentDisplayMode; // a visualization mode - see DISPLAY_MODE for details
 		bool isInitialized = false; // tracks whether the render and interactors were initialized
-		boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors; // map of all actors involved in the current scene, mapped by name specified during insertion
-		boost::container::map<std::string, unsigned int> actorModes; // maps the names of actors based on in which rendering mode they should be active
+		boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> actors; // map of all actors registered in the display, mapped by name specified during insertion
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
 
-        boost::container::map<vtkSmartPointer<vtkActor>, bool> selectedActors; // for each actor, holds a value indicating whether it is selected or not
-        // for each actor, holds its original color - used with selection to roll back from the "selection highlight color" to the original color after the actor is de-selected
-        boost::container::map<vtkSmartPointer<vtkActor>, vtkColor3d> originalActorColor;
         // name of the scalar arrays that vtkDataSetSurfaceFilter creates to map the original input mesh (which has 3D elements) to the output surface mesh
         // that is used for rendering and contains only 2D elements. these arrays contain for each output cell an ID of the original cell that created it (and the same for points)
         std::string OriginalCellIdsArrayName = "vtkOriginalCellIds";
@@ -373,7 +370,7 @@ namespace piper {
         /// </summary>
         /// <param name="actor">The actor to be added.</param>
         /// <param name="name">The name of the actor as you want it to appear in the GUI. Should be unique, otherwise it will rewrite other actor.</param>
-        void addActorToScene(vtkActor *actor, std::string name);
+        void addActorToScene(vtkSmartPointer<VtkDisplayActor> actor, std::string name);
         
         /// <summary>
         /// Clears the selection array for the mesh represented by the specified actor.
@@ -381,7 +378,7 @@ namespace piper {
         /// the original unstructured grid and for the rendered surface mesh.
         /// </summary>
         /// <param name="actor">The actor that represents the dataset.</param>
-        void deselectCells(vtkActor *actor);
+        void deselectCells(vtkSmartPointer<VtkDisplayActor> actor);
 
         /// <summary>
         /// Clears the selection array for the mesh represented by the specified actor.
@@ -389,7 +386,7 @@ namespace piper {
         /// the original unstructured grid and for the rendered surface mesh.
         /// </summary>
         /// <param name="actor">The actor that represents the dataset.</param>
-        void deselectPoints(vtkActor *actor);
+        void deselectPoints(vtkSmartPointer<VtkDisplayActor> actor);
         
         /// <summary>
         /// Toggles off or on highlighting of a specified actor.
@@ -397,7 +394,18 @@ namespace piper {
         /// <param name="on">If set to <c>true</c>, all selected actor will be highlighted. By setting it to <c>false</c>, highlighting will be turned off.
         /// Note that this has no effect on whether the actor is actually selected or not - that is handled by the selectedActors map.</param>
         /// <param name="actor">The actor to highlight. If it is null (the default), the highlighting for all selected actors will be turned on/off.</param>
-        void selectedActorHighlighting(bool on, vtkSmartPointer<vtkActor> actor = 0);
+        void selectedActorHighlighting(bool on, vtkSmartPointer<VtkDisplayActor> actor = 0);
+        
+        /// <summary>
+        /// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
+        /// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
+        /// Use HighlightElementsBySelection("", lut) to highlight all models.
+        /// </summary>
+        /// <param name="name">The actor of the model. If the model is NULL, nothing will happen.</param>
+        /// <param name="lut">A binary LUT with the color mapping you want to use.
+        /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
+        /// render the rest.</param>
+        void highlightElementsBySelection(vtkSmartPointer<VtkDisplayActor> actor, vtkSmartPointer<vtkLookupTable> lut = 0);
 
 
 

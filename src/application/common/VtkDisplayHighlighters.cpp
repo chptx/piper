@@ -46,6 +46,8 @@
 
 namespace piper {
 
+    vtkStandardNewMacro(VtkDisplayActor)
+
     VtkDisplayHighlighters::VtkDisplayHighlighters()
     {
         // initialize mapper for point highlighting
@@ -177,9 +179,9 @@ namespace piper {
         sourceHigh->Update();
     }
 
-    vtkSmartPointer<vtkActor> VtkDisplayHighlighters::point(double x, double y, double z)
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::point(double x, double y, double z)
     {
-		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
 		actor->SetMapper(pointHighlight);
         actor->SetPosition(x, y, z);
         
