@@ -85,10 +85,19 @@ DROP TABLE entity_mycf;
 -- populate database - entity.csv
 .import entity_user.csv entity_user
 INSERT INTO entity(name,description) SELECT name,description FROM entity_user;
-INSERT INTO synonym(entity,synonym) SELECT name,synonym FROM entity_user WHERE NOT synonym="";
-INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf_01 FROM entity_user  WHERE NOT subClassOf_01="";
-INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf_02 FROM entity_user  WHERE NOT subClassOf_02="";
-INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM entity_user WHERE NOT partOf="";
+INSERT INTO synonym(entity,synonym) SELECT id,synonym
+    FROM entity_user, entity WHERE NOT synonym="" AND entity_user.name=entity.name;
+INSERT INTO subClassOf(entity,subClassOf)
+    SELECT entity.id,subClassOf.id FROM entity_user, entity, entity AS subClassOf
+    WHERE NOT entity_user.subClassOf_01=""
+        AND entity_user.name=entity.name AND entity_user.subClassOf_01=subClassOf.name;
+INSERT INTO subClassOf(entity,subClassOf)
+    SELECT entity.id,subClassOf.id FROM entity_user, entity, entity AS subClassOf
+    WHERE NOT entity_user.subClassOf_02=""
+        AND entity_user.name=entity.name AND entity_user.subClassOf_02=subClassOf.name;
+INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM entity_user, entity, entity AS partOf
+    WHERE NOT partOf=""
+        AND entity_user.name=entity.name AND entity_user.partOf=partOf.name;
 DROP TABLE entity_user;
 
 -- populate database - synonym.csv
