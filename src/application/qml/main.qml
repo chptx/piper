@@ -327,7 +327,7 @@ ApplicationWindow {
 
     Action {
         id: showLogPanelAction
-        shortcut: "F3"
+        shortcut: "F3" // TODO make it context: Qt.ApplicationShortcut
         text: "Log Panel"
         tooltip: "show/hide log panel (F3)"
         checkable: true
