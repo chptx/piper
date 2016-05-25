@@ -40,27 +40,7 @@ ModuleToolWindow {
         else
             addControllerButton.enabled=false;
 
-        // translation and rotation cannot be controlled by the same controler
-        if (dofXCheckBox.checked || dofYCheckBox.checked || dofZCheckBox.checked) {
-            dofRxCheckBox.enabled = false;
-            dofRyCheckBox.enabled = false;
-            dofRzCheckBox.enabled = false;
-        }
-        else {
-            dofRxCheckBox.enabled = true;
-            dofRyCheckBox.enabled = true;
-            dofRzCheckBox.enabled = true;
-        }
-        if (dofRxCheckBox.checked || dofRyCheckBox.checked || dofRzCheckBox.checked) {
-            dofXCheckBox.enabled = false;
-            dofYCheckBox.enabled = false;
-            dofZCheckBox.enabled = false;
-        }
-        else {
-            dofXCheckBox.enabled = true;
-            dofYCheckBox.enabled = true;
-            dofZCheckBox.enabled = true;
-        }
+        //TODO disable if a dof is already controlled
     }
 
     ListModel {
@@ -149,13 +129,6 @@ ModuleToolWindow {
                             mask = mask.concat([dofRxCheckBox.checked?1:0]);
                             mask = mask.concat([dofRyCheckBox.checked?1:0]);
                             mask = mask.concat([dofRzCheckBox.checked?1:0]);
-
-//                            mask = mask.concat([Boolean(dofXCheckBox.checked)]);
-//                            mask = mask.concat([Boolean(dofYCheckBox.checked)]);
-//                            mask = mask.concat([Boolean(dofZCheckBox.checked)]);
-//                            mask = mask.concat([Boolean(dofRxCheckBox.checked)]);
-//                            mask = mask.concat([Boolean(dofRyCheckBox.checked)]);
-//                            mask = mask.concat([Boolean(dofRzCheckBox.checked)]);
 
                             addController(frame1Combo.currentText, frame2Combo.currentText, mask);
                         }
