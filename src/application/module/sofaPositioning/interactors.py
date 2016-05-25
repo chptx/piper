@@ -148,5 +148,4 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
     def setTarget(self, name, dofIndex, value):
         target=list(sceneCommon.frameControllers[name].getTarget())
         target[sceneCommon.dofToTargetIndex(int(dofIndex), sceneCommon.frameControllers[name].mask)]=value # int(dofIndex) workaround for dof beeing a float
-        piper.app.logDebug("setTarget: {0}".format(target))
         sceneCommon.frameControllers[name].setTarget(target)
