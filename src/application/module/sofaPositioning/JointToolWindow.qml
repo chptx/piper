@@ -38,11 +38,16 @@ ModuleToolWindow {
         if (!controllerCreated)
             return false;
         var mask = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getMask", jointName);
+
+        var _initialValue = initialValue;
+        if (typeof _initialValue === 'undefined')
+            _initialValue = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getCurrentPosition", jointName);
+
         var controller = dofControllerComponent.createObject(jointsControllerParent, {
                                                                  "controllerName": jointName,
                                                                  "sofaPythonInteractorName": "jointControllerInteractor",
                                                                  "mask": mask,
-                                                                 "initialValue": initialValue
+                                                                 "initialValue": _initialValue
                                                              } );
         controller.removed.connect(onControllerRemoved);
         controlledJointList.push(jointName);
@@ -91,9 +96,7 @@ ModuleToolWindow {
                     enabled: false
                     onClicked: {
                         var jointName = jointsCombo.currentText;
-                        // get the current joint position, even if the controller is not yet created
-                        var currentPosition = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getCurrentPosition", jointName);
-                        addController(jointName, currentPosition);
+                        addController(jointName);
                     }
 
                     function updateEnabled() {
