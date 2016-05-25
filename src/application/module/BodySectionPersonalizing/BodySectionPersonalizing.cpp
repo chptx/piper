@@ -356,6 +356,7 @@ namespace piper {
             , m_setcurrent(false)
 			, m_currentBodysection("")
 			, m_currentBodydim("")
+            , m_showtarget(false)
         {
 
 			//signals related to hbm/model status
@@ -508,8 +509,7 @@ namespace piper {
             m_modelBodydim->construct(myBodySectionpersonalizer.getListBodySectionDimension());
             emit this->modelBodydimChanged();
             if (listing.size() > 0) {
-                myBodySectionpersonalizer.computeBodySection();
-                myBodySectionpersonalizer.computeControlPoints();
+                myBodySectionpersonalizer.initTargets();
             }
             m_currentBodysection = "";
             //emit currentBodysectionChanged();
@@ -566,31 +566,35 @@ namespace piper {
                 }
             }
             // display of targets
-            std::vector<std::string> listtarget = myBodySectionpersonalizer.getListTargets();
-            if (listtarget.size() > 0) {
-                for (auto const& cur : listtarget) {
-                    Eigen::Matrix3Xd const& curcontour = myBodySectionpersonalizer.getBodySectionTarget(cur).getContour();
-                    if (curcontour.cols() > 0) {
-                        vtkSmartPointer<vtkPolyData> vtkcontour = vtkSmartPointer<vtkPolyData>::New();
-                        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-                        vtkcontour->Allocate();
-                        vtkcontour->SetPoints(points);
-                        vtkcontour->GetPoints()->SetNumberOfPoints(curcontour.cols());
-                        vtkIdType list[2];
-                        for (size_t n = 0; n < curcontour.cols(); ++n) {
-                            vtkcontour->GetPoints()->SetPoint(n, curcontour.col(n)[0], curcontour.col(n)[1], curcontour.col(n)[2]);
-                        }
-                        // insert elements 1D
-                        for (auto n = 0; n < curcontour.cols() - 1; ++n) {
-                            list[0] = n; list[1] = n + 1;
-                            vtkcontour->InsertNextCell(VTK_LINE, 2, list);
-                        }
-                        list[0] = curcontour.cols() - 1; list[1] = 0;
-                        vtkcontour->InsertNextCell(VTK_LINE, 2, list);
+            if (m_showtarget) {
+                std::vector<std::string> listtarget = myBodySectionpersonalizer.getListTargets();
+                if (listtarget.size() > 0) {
+                    for (auto const& cur : listtarget) {
+                        if (myBodySectionpersonalizer.getBodySectionTarget(cur).getValue() != -1) {
+                            Eigen::Matrix3Xd const& curcontour = myBodySectionpersonalizer.getBodySectionTarget(cur).getContour();
+                            if (curcontour.cols() > 0) {
+                                vtkSmartPointer<vtkPolyData> vtkcontour = vtkSmartPointer<vtkPolyData>::New();
+                                vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+                                vtkcontour->Allocate();
+                                vtkcontour->SetPoints(points);
+                                vtkcontour->GetPoints()->SetNumberOfPoints(curcontour.cols());
+                                vtkIdType list[2];
+                                for (size_t n = 0; n < curcontour.cols(); ++n) {
+                                    vtkcontour->GetPoints()->SetPoint(n, curcontour.col(n)[0], curcontour.col(n)[1], curcontour.col(n)[2]);
+                                }
+                                // insert elements 1D
+                                for (auto n = 0; n < curcontour.cols() - 1; ++n) {
+                                    list[0] = n; list[1] = n + 1;
+                                    vtkcontour->InsertNextCell(VTK_LINE, 2, list);
+                                }
+                                list[0] = curcontour.cols() - 1; list[1] = 0;
+                                vtkcontour->InsertNextCell(VTK_LINE, 2, list);
 
-                        display.AddVtkPointSet(vtkcontour, "target_" + cur);
-                        moduleActors[cur].push_back("target_" + cur);
-                        display.SetObjectColor("target_" + cur, 0, 0, 1);
+                                display.AddVtkPointSet(vtkcontour, "target_" + cur);
+                                moduleActors[cur].push_back("target_" + cur);
+                                display.SetObjectColor("target_" + cur, 0, 0, 1);
+                            }
+                        }
                     }
                 }
             }
@@ -1079,13 +1083,13 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
-            myBodySectionpersonalizer.getBodyDimension(nameBodydim.toStdString()).setBodysection(nameBodysection.toStdString());
+            myBodySectionpersonalizer.addBodySectiondim(nameBodydim.toStdString(), nameBodysection.toStdString());
             m_listBodysection->remove(nameBodysection);
 			emit currentBodydimChanged();
 		}
 
 		void BodySectionPersonalizing::removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
-			myBodySectionpersonalizer.getBodyDimension(nameBodydim.toStdString()).removeBodysection(nameBodysection.toStdString());
+            myBodySectionpersonalizer.removeBodySectiondim(nameBodydim.toStdString(), nameBodysection.toStdString());
             m_listBodysection->append(nameBodysection);
 			emit currentBodydimChanged();
 		}
@@ -1147,6 +1151,14 @@ namespace piper {
             myBodySectionpersonalizer.updateTargets();
             updateBodysectionDisplay();
 		}
+
+        void BodySectionPersonalizing::setOptionShowTarget(const QVariant &value) {
+            if (m_showtarget == value.toBool())
+                return;
+            m_showtarget = value.toBool();
+            updateBodysectionDisplay();
+        }
+
 
         void BodySectionPersonalizing::validateXml(std::string const& file) {
             static XMLValidationProcess xmllint;

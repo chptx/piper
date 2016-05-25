@@ -53,7 +53,8 @@ namespace piper {
         void deleteBodyDimension(std::string const& name);
         bool renameBodyDimension(std::string const& oldname, std::string const& newname);
         bool addNewBodyDimension(std::string const& name, std::string const& type);
-
+        void addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection);
+        void removeBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection);
 
         //std::vector<hbm::Coord> const& getANSURDimensionValue(std::string const& namedimension) const;
 
@@ -62,9 +63,11 @@ namespace piper {
 
         //void loadTargets(piper::hbm::TargetList& target);
         std::vector<std::string> getListTargets() const;
+        void initTargets();
         void addTarget(std::string const& name, hbm::AnthropometricBodySectiontarget const& target);
         void updateTargets();
         BodySectionTarget const& getBodySectionTarget(std::string const& targetname) const;
+        BodySectionTarget& getBodySectionTarget(std::string const& targetname);
         void deleteTarget(std::string const& name);
     private:
 

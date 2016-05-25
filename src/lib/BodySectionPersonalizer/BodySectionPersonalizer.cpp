@@ -56,10 +56,7 @@ void BodySectionPersonalizer::parseXml(tinyxml2::XMLElement* parentElement) {
             std::cerr << "[WARNING] Duplicated Body section ignored: " << dim.name() << std::endl;
         element = element->NextSiblingElement("section");
     }
-    // define a body section target for each body section
-    for (auto const& cur : m_bodysection) {
-        m_bodysectiontarget[cur.first] = BodySectionTarget(cur.first);
-    }
+
     // dimensions
     element = parentElement->FirstChildElement("BodySectionDimension")->FirstChildElement("dimension");
     while (element != nullptr) {
@@ -378,9 +375,7 @@ std::vector<std::string> BodySectionPersonalizer::getListTargets() const {
 }
 
 void BodySectionPersonalizer::addTarget(std::string const& name, hbm::AnthropometricBodySectiontarget const& target) {
-    BodySectionTarget newtarget(name);
-	newtarget.setTargetValue(target.value());
-    m_bodysectiontarget[name] = newtarget;
+    m_bodysectiontarget[name].setTargetValue(target.value());
 }
 
 void BodySectionPersonalizer::updateTargets() {
@@ -398,4 +393,40 @@ BodySectionTarget const& BodySectionPersonalizer::getBodySectionTarget(std::stri
         return m_bodysectiontarget.at(targetname);
 }
 
+BodySectionTarget& BodySectionPersonalizer::getBodySectionTarget(std::string const& targetname) {
+    if (m_bodysectiontarget.find(targetname) != m_bodysectiontarget.end())
+        return m_bodysectiontarget.at(targetname);
+}
+
+void BodySectionPersonalizer::initTargets() {
+    // define a body section target for each body section
+    for (auto const& cur : m_bodysection) {
+        m_bodysectiontarget[cur.first] = BodySectionTarget(cur.first);
+    }
+    computeBodySection();
+    computeControlPoints();
+    //init target value
+    for (auto const& cur : m_bodydimension) {
+        std::vector<std::string const> const& list = cur.second.getSectionNames();
+        for (auto const& cursection : list) {
+            double value = m_bodysection.at(cursection).getValue(cur.second.getType());
+            m_bodysectiontarget.at(cursection).setTargetValue(value);
+            m_bodysectiontarget.at(cursection).updateTargetBodySection(m_bodysection.at(cursection), cur.second.getType());
+        }
+    }
+}
+
+void BodySectionPersonalizer::addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection) {
+    getBodyDimension(nameBodydim).setBodysection(nameBodysection);
+    double value = getBodySection(nameBodysection).getValue(getBodyDimension(nameBodydim).getType());
+    getBodySectionTarget(nameBodysection).setTargetValue(value);
+    getBodySectionTarget(nameBodysection).updateTargetBodySection(
+        getBodySection(nameBodysection),
+        getBodyDimension(nameBodydim).getType());
+}
+
+void BodySectionPersonalizer::removeBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection) {
+    getBodyDimension(nameBodydim ).removeBodysection(nameBodysection );
+    getBodySectionTarget(nameBodysection ).setTargetValue(-1);
+}
 

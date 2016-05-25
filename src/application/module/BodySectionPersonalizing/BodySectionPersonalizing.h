@@ -226,7 +226,7 @@ namespace piper {
 
 				//source target
 				Q_PROPERTY(PersoSourceTargetTable* persoSourceTarget READ persoSourceTarget NOTIFY persoSourceTargetChanged)
-
+                Q_PROPERTY(bool optionShowTarget WRITE setOptionShowTarget)
 
         public:
             BodySectionPersonalizing();
@@ -284,6 +284,7 @@ namespace piper {
 
 			Q_INVOKABLE void initPersoSourceTarget();
 			Q_INVOKABLE PersoSourceTargetTable* persoSourceTarget();
+            Q_INVOKABLE void setOptionShowTarget(const QVariant &value);
 
 			Q_INVOKABLE void loadTargets();
 
@@ -361,7 +362,7 @@ namespace piper {
 			ModelTable* m_modelBodysectiondim;
 
 			PersoSourceTargetTable* m_sourcetarget;
-
+            bool m_showtarget;
 
             // current body dim
             std::string m_currentBodydim;
