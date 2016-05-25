@@ -22,8 +22,6 @@ void QTargetLoader::process(hbm::TargetList const& targetList)
             auto const& dof_val = target.value().find(i);
             if (dof_val != target.value().end())
                 value.append(dof_val->second);
-            else
-                value.append((double)0.); // value not used
         }
         newJointTarget(QString::fromStdString(target.name()), QString::fromStdString(target.joint), value);
     }
@@ -36,8 +34,6 @@ void QTargetLoader::process(hbm::TargetList const& targetList)
             auto const& dof_val = target.value().find(i);
             if (dof_val != target.value().end())
                 value.append(dof_val->second);
-            else
-                value.append((double)0.); // value not used
         }
         newFrameToFrameTarget(
                     QString::fromStdString(target.name()),
