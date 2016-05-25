@@ -130,17 +130,7 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def addController(self, name, frame1, frame2, mask):
         # TODO check if the requested controller already exists !
-        if 1 in mask[0:3] and not 1 in mask[3:6]: # translation
-            sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-9, isCompliance=False, progressive=True)
-            sceneCommon.frameControllers[name].progressiveTarget.step = SofaPython.units.length_from_SI(0.01)
-            sceneCommon.frameControllers[name].progressiveTarget.tolerance = SofaPython.units.length_from_SI(0.001)
-        elif 1 in mask[3:6] and not 1 in mask[0:3]: # rotation
-            sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidRigidRelativeRotation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-9, isCompliance=False, progressive=True)
-            sceneCommon.frameControllers[name].progressiveTarget.step = math.radians(1)
-            sceneCommon.frameControllers[name].progressiveTarget.tolerance = math.radians(5)
-        else:
-            piper.app.logWarning("controller: {0} - trying to control both translation and rotation, mask: {1} - ignored".format(name, mask))
-            return False
+        sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidRigidTransformation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-9, isCompliance=False)
         sceneCommon.frameControllers[name].frame1Name = frame1
         sceneCommon.frameControllers[name].frame2Name = frame2
         return True
@@ -149,16 +139,14 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         if not name in sceneCommon.frameControllers:
             piper.app.logWarning("Frame {0} not controlled - not removed".format(name))
             return False
-        sceneCommon.frameControllers[name].detachFromGraph() # TODO should be doable in the __del__ of Constraint.RigidTransformation
+        sceneCommon.frameControllers[name].detachFromGraph() # TODO should be doable in the __del__ of Constraint.RigidRigidTransformation
         del sceneCommon.frameControllers[name]
 
     def getCurrentPosition(self, name):
-        return sceneCommon.frameControllers[name].dofs.position[0]
+        return sceneCommon.frameControllers[name].getTarget()
 
     def setTarget(self, name, dofIndex, value):
-        targetOrig=sceneCommon.frameControllers[name].progressiveTarget.target
-        target=list()
-        for t in targetOrig:
-            target+=t
-        target[sceneCommon.dofToTargetIndex(int(dofIndex), sceneCommon.frameControllers[name].mask)]=value # int(dofIndex) workaround for dofIndew beeing a float
+        target=list(sceneCommon.frameControllers[name].getTarget())
+        target[sceneCommon.dofToTargetIndex(int(dofIndex), sceneCommon.frameControllers[name].mask)]=value # int(dofIndex) workaround for dof beeing a float
+        piper.app.logDebug("setTarget: {0}".format(target))
         sceneCommon.frameControllers[name].setTarget(target)

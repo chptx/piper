@@ -67,9 +67,12 @@ GroupBox {
     }
 
     Component.onCompleted: {
+        var it=0;
         for (var i=0 ; i < mask.length ; i++) {
-            if (mask[i]===1)
-                dofComponent.createObject(dofComponentContainer, { "index": i, "value": initialValue[i] } );
+            if (mask[i]===1) {
+                dofComponent.createObject(dofComponentContainer, { "index": i, "value": initialValue[it] } );
+                it+=1;
+            }
         }
     }
 }
