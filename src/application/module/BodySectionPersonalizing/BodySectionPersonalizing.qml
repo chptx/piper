@@ -677,7 +677,7 @@ Item {
                             Layout.fillWidth : true
                             Layout.fillHeight : true
                             Layout.minimumWidth: step1Rect.Layout.minimumWidth
-                            action: showtablesourcetargetDim
+                            action: showtablesourceDim
                         }
                         Button {
                             id: exportButton
@@ -710,6 +710,13 @@ Item {
                                     anchors.right: parent.right
                                     action: loadtargetAction
 
+                                }
+                                Button {
+                                    id: targetbodydimButton
+                                    Layout.fillWidth : true
+                                    Layout.fillHeight : true
+                                    Layout.minimumWidth: step2Rect.Layout.minimumWidth
+                                    action: showtablesourcetargetDim
                                 }
                             }
                         }
@@ -808,10 +815,19 @@ Item {
         }
     }
     Action {
-        id: showtablesourcetargetDim
+        id: showtablesourceDim
         text: qsTr("Dimension value on current HBM")
         onTriggered: {
             myBodySectionPersonalizing.initPersoSourceTarget()
+            persoSourceTargetDialog.open()
+        }
+    }
+    Action {
+        id: showtablesourcetargetDim
+        text: qsTr("Target Dimension value")
+        onTriggered: {
+            myBodySectionPersonalizing.initPersoSourceTarget()
+            persoSourceTargetDialog.showtarget=false
             persoSourceTargetDialog.open()
         }
     }

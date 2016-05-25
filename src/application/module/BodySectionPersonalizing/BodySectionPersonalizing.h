@@ -128,18 +128,20 @@ namespace piper {
 
 
 		struct ModelPersoSourceTargetItem {
-			ModelPersoSourceTargetItem(std::string const& dimName, BodyDimensionType const& dimType, std::string const& sectionName, double value);
+            ModelPersoSourceTargetItem(std::string const& dimName, BodyDimensionType const& dimType, std::string const& sectionName, double value);
+            ModelPersoSourceTargetItem(std::string const& dimName, BodyDimensionType const& dimType, std::string const& sectionName, double value, double valuetarget);
 			QString m_nameDimension;
 			QString m_typeDimension;
 			QString m_nameSection;
 			double m_valueSource;
+            double m_valueTarget;
 		};
 
 		class PersoSourceTargetTable : public QAbstractListModel
 		{
 			Q_OBJECT
 		public:
-			PersoSourceTargetTable(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(4){}
+			PersoSourceTargetTable(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(5){}
 			//implement abstract method of QAbstractTableModel
 			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
 			int rowCount(const QModelIndex &parent) const;
@@ -149,7 +151,8 @@ namespace piper {
 				NameDimRole = Qt::UserRole + 1,
 				TypeDimRole,
 				NameSectionRole,
-				ValueRole,
+				ValueSourceRole,
+                ValueTargetRole,
 
 			};
 			bool setData(const QModelIndex &index, const QVariant &value, int role);

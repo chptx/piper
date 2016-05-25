@@ -250,9 +250,18 @@ namespace piper {
 			, m_typeDimension(QString::fromStdString(BodyDimensionType_str[(unsigned int)dimType]))
 			, m_nameSection(QString::fromStdString(sectionName))
 			, m_valueSource(value)
+            , m_valueTarget(value)
 		{}
 
-		int PersoSourceTargetTable::columnCount(const QModelIndex &parent) const {
+        ModelPersoSourceTargetItem::ModelPersoSourceTargetItem(std::string const& dimName, BodyDimensionType const& dimType, std::string const& sectionName, double value, double valuetarget)
+            : m_nameDimension(QString::fromStdString(dimName))
+            , m_typeDimension(QString::fromStdString(BodyDimensionType_str[(unsigned int)dimType]))
+            , m_nameSection(QString::fromStdString(sectionName))
+            , m_valueSource(value)
+            , m_valueTarget(valuetarget)
+        {}
+        
+        int PersoSourceTargetTable::columnCount(const QModelIndex &parent) const {
 			Q_UNUSED(parent);
 			return noOfColumns;
 		}
@@ -267,7 +276,8 @@ namespace piper {
 			case NameDimRole: return items[index.row()]->m_nameDimension;
 			case TypeDimRole: return items[index.row()]->m_typeDimension;
 			case NameSectionRole: return items[index.row()]->m_nameSection;
-			case ValueRole: return items[index.row()]->m_valueSource;
+            case ValueSourceRole: return items[index.row()]->m_valueSource;
+            case ValueTargetRole: return items[index.row()]->m_valueTarget;
 			}
 		}
 
@@ -276,7 +286,8 @@ namespace piper {
 			roles[NameDimRole] = "NameDimRole";
 			roles[TypeDimRole] = "TypeDimRole";
 			roles[NameSectionRole] = "NameSectionRole";
-			roles[ValueRole] = "ValueRole";
+            roles[ValueSourceRole] = "ValueSourceRole";
+            roles[ValueTargetRole] = "ValueTargetRole";
 			return roles;
 		}
 
@@ -285,7 +296,8 @@ namespace piper {
 			case NameDimRole: items[index.row()]->m_nameDimension = value.toString(); break;
 			case TypeDimRole: items[index.row()]->m_typeDimension = value.toString(); break;
 			case NameSectionRole: items[index.row()]->m_nameSection = value.toString(); break;
-			case ValueRole: items[index.row()]->m_valueSource = value.toDouble(); break;
+            case ValueSourceRole: items[index.row()]->m_valueSource = value.toDouble(); break;
+            case ValueTargetRole: items[index.row()]->m_valueTarget = value.toDouble(); break;
 			}
 			emit dataChanged(index, index);
 			return true;

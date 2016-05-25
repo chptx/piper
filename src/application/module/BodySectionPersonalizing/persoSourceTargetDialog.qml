@@ -10,6 +10,7 @@ Dialog {
     standardButtons: StandardButton.Close
 
     property variant tablemodel
+    property bool showtarget
 
     Component.onCompleted: {width=500;}
 
@@ -41,9 +42,15 @@ Dialog {
             resizable: true
         }
         TableViewColumn {
-            role: "ValueRole"
+            role: "ValueSourceRole"
             title: "Value"
             resizable: true
+        }
+        TableViewColumn {
+            role: "ValueTargetRole"
+            title: "Value"
+            resizable: true
+            visible: root.showtarget
         }
     }
 
