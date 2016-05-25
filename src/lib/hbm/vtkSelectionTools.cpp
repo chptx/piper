@@ -106,8 +106,6 @@ namespace piper {
 
 		void vtkSelectionTools::UseSelectByOrientedBox(double origin[3], double axes[3][3])
 		{
-
-            std::cout << "in USE select by ori box" << std::endl;
             // copy input values
             for (int i = 0; i < 3; i++) // for each axis
             {
@@ -424,7 +422,6 @@ namespace piper {
 
         void vtkSelectionTools::selectByOrientedBox()
         {
-            std::cout << "in select by ori box" << std::endl;
             // create a representation of the box as six planes for convenience
             double planePoints[6][3];
             double planeNormals[6][3];

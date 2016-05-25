@@ -134,7 +134,6 @@ namespace piper {
 	void VtkDisplay::Refresh()
 	{
         setupScene(); // make sure that the correct actors are loaded
-        rw->scenePickerUpToDate = false; // invalidate scene picker to force rendering of new picking data
 		rw->Render();
 	}
 
@@ -185,7 +184,6 @@ namespace piper {
         case SELECTION_TARGET::FACES:
             this->currentDisplayMode = this->currentDisplayMode & (0xFFFFFFFF ^ DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights - mask current mode by inverse of highlighters
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
-            rw->scenePickerUpToDate = false;
             rw->blockScenePicker = false;
             // turn on coloring by cell data for each active actor and off coloring by entity selection
             selectedActorHighlighting(false);
@@ -194,7 +192,6 @@ namespace piper {
         case SELECTION_TARGET::NODES:
             this->currentDisplayMode = this->currentDisplayMode | DISPLAY_MODE::SELECTION_HIGHLIGHTERS;
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS); // point picking is based on cell picking as well
-            rw->scenePickerUpToDate = false;
             rw->blockScenePicker = false;
             selectedActorHighlighting(false);
             HighlightElementsByScalarsOff(); // but we dont want to color the elements
@@ -320,6 +317,8 @@ namespace piper {
         selectedActors[actor] = false; // set it as not selected
         actor->GetProperty()->GetDiffuseColor(originalActorColor[actor].GetData()); // store the original color
         this->resetCamera = resetCamera;
+        if ((activeIn & 512) != DISPLAY_MODE::SELECTION_HIGHLIGHTERS) // new item in the scene, re-render scene-picker, but only if it is not a non-pickable item
+            rw->scenePickerUpToDate = false;
     }
 
 	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn, bool resetCamera)
@@ -732,7 +731,8 @@ namespace piper {
 	}
 
 
-    void VtkDisplay::HighlightPoint(std::string name, int pointID, double radius)
+
+    void VtkDisplay::HighlightPoint(std::string name, unsigned int baseColor, int pointID, double radius)
     {
         if (actors.find(name) != actors.end()) // if there is such object
         {
@@ -743,24 +743,21 @@ namespace piper {
                 endCycle = data->GetNumberOfPoints();
                 pointID = 0;
             }
+            float r, g, b, a;
+            colorFormatTransferUINTtoFLOAT(baseColor, &a, &r, &g, &b);
             for (int i = pointID; i < endCycle; i++)
             {
                 std::stringstream nameOfSpheres;
                 nameOfSpheres << name << "_point_" << i;
-                if (actors.find(nameOfSpheres.str()) == actors.end()) // only create it if it does not exist yet
-                {
-                    double currPoint[3];
-                    data->GetPoint(i, currPoint);
-                    vtkSmartPointer<vtkActor> actor = highlights.point(currPoint[0], currPoint[1], currPoint[2]);
-                    float r, g, b, a;
-                    colorFormatTransferUINTtoFLOAT(_p_defaultHighlighterColor, &a, &r, &g, &b);
-                    actor->GetProperty()->SetDiffuseColor(r, g, b); // set the default color
-                    AddActor(actor, nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false);
-
-                    resetCamera = false; // we don't want to reset the camera after adding the highlighters
-                    Refresh(); // we have added a new actor - need to re-setup the scene and re-render
-                }
+                double currPoint[3];
+                data->GetPoint(i, currPoint);
+                vtkSmartPointer<vtkActor> actor = highlights.point(currPoint[0], currPoint[1], currPoint[2]);
+                actor->GetProperty()->SetDiffuseColor(r, g, b); // set the default color
+                AddActor(actor, nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false);
             }
+
+            resetCamera = false; // we don't want to reset the camera after adding the highlighters
+            Refresh(); // we have added a new actor - need to re-setup the scene and re-render
         }
     }
 

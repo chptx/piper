@@ -60,6 +60,11 @@ namespace piper {
 		return static_cast<int>(a) == static_cast<int>(b);
 	}
 
+    PIPERCOMMON_EXPORT inline bool operator!=(unsigned int a, DISPLAY_MODE b)
+    {
+        return static_cast<int>(a) != static_cast<int>(b);
+    }
+
 	/**
 	!!! READ HOW TO INCORPORATE VTKDISPLAY IN YOUR MODULE !!!
 	A component of type 'VtkRenderWindow' has to be defined in a qml file in order for VtkDisplay to work under the QT context.
@@ -240,10 +245,11 @@ namespace piper {
         /// Creates a small sphere around a given point and set it for rendering.
         /// </summary>
         /// <param name="name">The name of the parent model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+        /// <param name="baseColor">Color that should be considered as the default one for the new actor.</param>
         /// <param name="pointID">The ID of the point in the parent model that should be highlighted. If -1 (the default) is specified, all points of the named actor will be highlighted.</param>
         /// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
         /// (i.e. all point highlighters must have the same size).</param>
-        void HighlightPoint(std::string name, int pointID = -1, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+        void HighlightPoint(std::string name, unsigned int baseColor, int pointID = -1, double radius = POINTHIGHLIGHT_DEF_RADIUS);
         
         /// <summary>
         /// Removes the highlighter of a given point.

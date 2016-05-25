@@ -629,17 +629,22 @@ namespace piper {
                     }
                     if (visualizeBoxSelection)
                     {
+                        contextModel->Modified(); // to signal the rendering mapper that it needs to be updated - to propagate the changes to point selection array
                         // deselect bone nodes
                         hbm::VId vid_ignoreNodes = hbm->findBoneNodes();
                         for (auto it = vid_ignoreNodes.begin(); it != vid_ignoreNodes.end(); it++)
                             sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // remove bones from selection
+                        display.SetDisplayMode(DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                         display.HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
                     }
+                    else
+                        display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 				}
 					break;
 				case METRIC_TYPE::MESQUITE:
 				case METRIC_TYPE::VTK: // the same visualization can be used for both
 				{
+                    display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 					// color each element that is below the threshold with one color, rest with other - low quality
 					// TODO - non-binary coloring
 					vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
