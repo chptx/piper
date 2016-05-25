@@ -57,13 +57,20 @@ namespace piper {
         *  \brief Constructor of BodySectionTarget
         *
         */
-        BodySectionTarget() {};
+        BodySectionTarget();
         /*!
         *  \brief Constructor of BodySectionTarget
         *  
         * \param name: The string that identifies the name of the BodySectionTarget
         */
         BodySectionTarget(std::string const& name);
+        /*!
+        *  \brief set name of BodySectionTarget
+        *
+        * \param name: The string that identifies the name of the BodySectionTarget
+        */
+        void setName(std::string const& name) { m_nametarget = name; }
+
         /*!
         *  \brief set target value of the body section
         *

@@ -34,7 +34,6 @@ namespace piper {
 
         void computeControlPoints();
         void computeControlPoints(std::string const& sectionname);
-        std::vector<hbm::Coord> const& getBodySectioncontrolpoints(std::string const& namedimension) const;
 
 
         void computeBodySection();
@@ -46,7 +45,7 @@ namespace piper {
         bool renameBodysection(std::string const& oldname, std::string const& newname);
         bool addNewBodySection(std::string const& name);
 
-        void computeDimensions();
+        //void computeDimensions();
         BodySectionDimension& getBodyDimension(std::string const& dimname);
         BodySectionDimension const& getBodyDimension(std::string const& dimname) const;
         std::vector<std::pair<std::string, BodyDimensionType>> getListBodySectionDimension() const;

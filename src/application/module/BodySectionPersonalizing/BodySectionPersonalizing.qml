@@ -819,6 +819,7 @@ Item {
         text: qsTr("Dimension value on current HBM")
         onTriggered: {
             myBodySectionPersonalizing.initPersoSourceTarget()
+            persoSourceTargetDialog.showtarget=false
             persoSourceTargetDialog.open()
         }
     }
@@ -827,7 +828,7 @@ Item {
         text: qsTr("Target Dimension value")
         onTriggered: {
             myBodySectionPersonalizing.initPersoSourceTarget()
-            persoSourceTargetDialog.showtarget=false
+            persoSourceTargetDialog.showtarget=true
             persoSourceTargetDialog.open()
         }
     }

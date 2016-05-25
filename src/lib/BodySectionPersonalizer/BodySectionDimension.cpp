@@ -654,8 +654,14 @@ namespace piper {
 	}
 
 
+    BodySectionTarget::BodySectionTarget()
+        : m_nametarget("undefined")
+        , m_targetvalue(-1)
+    {}
+
     BodySectionTarget::BodySectionTarget(std::string const& name)
         : m_nametarget(name)
+        , m_targetvalue(-1)
     {}
 
     void BodySectionTarget::setTargetValue(double const& value) {

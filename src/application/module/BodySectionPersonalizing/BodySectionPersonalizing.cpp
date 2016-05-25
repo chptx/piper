@@ -311,9 +311,15 @@ namespace piper {
 				std::vector<std::string const> const& listbodysection = personalizer.getAssociatedBodySection(dim.first);
 				for (auto const& section : listbodysection) {
 					double value = personalizer.getBodySectionValue(section, dim.second);
-					value = round(value * 100) / 100;
-					ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, section, value);
-					items.append(tmp);
+                    value = round(value * 100) / 100;
+                    if (personalizer.getBodySectionTarget(section).getValue() != -1) {
+                        ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, section, value, personalizer.getBodySectionTarget(section).getValue());
+                        items.append(tmp);
+                    }
+                    else {
+                        ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, section, value, value);
+                        items.append(tmp);
+                    }					
 				}
 			}
 			this->endResetModel();

@@ -56,6 +56,10 @@ void BodySectionPersonalizer::parseXml(tinyxml2::XMLElement* parentElement) {
             std::cerr << "[WARNING] Duplicated Body section ignored: " << dim.name() << std::endl;
         element = element->NextSiblingElement("section");
     }
+    // define a body section target for each body section
+    for (auto const& cur : m_bodysection) {
+        m_bodysectiontarget[cur.first] = BodySectionTarget(cur.first);
+    }
     // dimensions
     element = parentElement->FirstChildElement("BodySectionDimension")->FirstChildElement("dimension");
     while (element != nullptr) {
@@ -180,34 +184,28 @@ std::vector<std::pair<std::string, BodyDimensionType>> BodySectionPersonalizer::
 	return listbodydimensions;
 }
 
-std::vector<hbm::Coord> const& BodySectionPersonalizer::getBodySectioncontrolpoints(std::string const& namedimension) const {
-	BodySectionCont::const_iterator it = m_bodysection.find(namedimension);
-	if (it != m_bodysection.end())
-		return it->second.getControlPoints();
-}
-
-void BodySectionPersonalizer::computeDimensions() {
-
-	for (auto const& cur : m_bodydimension) {
-		std::vector<std::string const>const & list = cur.second.getSectionNames();
-		// check if sections are defined
-		for (auto const& section : list) {
-			if (m_bodysection.find(section) != m_bodysection.end()) {
-				double value = cur.second.getValue(m_bodysection.at(section));
-			}
-			else {
-				std::stringstream str;
-				str << "Definition of body section dimension: " << endl;
-				str << "For dimension " << cur.first << ": the section " << section << " is not defined." << endl;
-				throw std::runtime_error(str.str().c_str());
-			}
-		}
-	}
-
-
-
-
-}
+//void BodySectionPersonalizer::computeDimensions() {
+//
+//	for (auto const& cur : m_bodydimension) {
+//		std::vector<std::string const>const & list = cur.second.getSectionNames();
+//		// check if sections are defined
+//		for (auto const& section : list) {
+//			if (m_bodysection.find(section) != m_bodysection.end()) {
+//				double value = cur.second.getValue(m_bodysection.at(section));
+//			}
+//			else {
+//				std::stringstream str;
+//				str << "Definition of body section dimension: " << endl;
+//				str << "For dimension " << cur.first << ": the section " << section << " is not defined." << endl;
+//				throw std::runtime_error(str.str().c_str());
+//			}
+//		}
+//	}
+//
+//
+//
+//
+//}
 
 BodySection& BodySectionPersonalizer::getBodySection(std::string const& sectionname) {
 	return m_bodysection.at(sectionname);
@@ -255,6 +253,7 @@ void BodySectionPersonalizer::setModel(hbm::HumanBodyModel* hbmref) {
 void BodySectionPersonalizer::deleteBodysection(std::string const& name) {
 	if (m_bodysection.find(name) != m_bodysection.end()) {
 		m_bodysection.erase(name);
+        m_bodysectiontarget.erase(name);
 	}
 	for (auto & cur : m_bodydimension)
 		cur.second.removeBodysection(name);
@@ -266,10 +265,16 @@ bool BodySectionPersonalizer::renameBodysection(std::string const& oldname, std:
 	if (m_bodysection.find(oldname) == m_bodysection.end())
 		return false;
 	else {
+        // rename body section
 		addNewBodySection(newname);
 		m_bodysection.at(newname) = m_bodysection.at(oldname);
 		m_bodysection.at(newname).setName(newname);
 		m_bodysection.erase(oldname);
+        // rename body section target
+        m_bodysectiontarget.at(newname) = m_bodysectiontarget.at(oldname);
+        m_bodysectiontarget.at(newname).setName(newname);
+        m_bodysectiontarget.erase(oldname);
+        // update body section dim
 		for (auto & cur : m_bodydimension) {
 			std::vector<std::string const>& cursections = cur.second.getSectionNames();
 			std::vector<std::string>::iterator it;
@@ -286,6 +291,7 @@ bool BodySectionPersonalizer::renameBodysection(std::string const& oldname, std:
 bool BodySectionPersonalizer::addNewBodySection(std::string const& name) {
 	if (m_bodysection.find(name) == m_bodysection.end()) {
         m_bodysection.insert(std::pair<std::string, BodySection>(name, BodySection(name)));
+        m_bodysectiontarget.insert(std::pair<std::string, BodySectionTarget>(name, BodySectionTarget(name)));
 		return true;
 	}
 	else return false;
