@@ -309,9 +309,9 @@ namespace piper {
 
 		//Create a sphere
 		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
-		actor = draw.point(this->GetDefaultRenderer()->GetRenderWindow(), worldPosition[0], worldPosition[1], worldPosition[2]);
+		actor = draw.point(worldPosition[0], worldPosition[1], worldPosition[2]);
 		actor->GetProperty()->SetColor(0, 1.0, 1.0);
-
+        this->GetDefaultRenderer()->AddActor(actor);
 		//Add to selected Actors
 		selectedElements.push_back(picker);
 		selectedActors->AddItem(actor);	

@@ -29,8 +29,11 @@
 #include <vtkPropAssembly.h>
 #include <vtkAxesActor.h>
 #include <vtkLookupTable.h>
+#include <vtkPolyDataMapper.h>
 
 namespace piper {
+
+#define POINTHIGHLIGHT_DEF_RADIUS 0.5
     
 
     /// <summary>
@@ -68,10 +71,28 @@ namespace piper {
     class PIPERCOMMON_EXPORT VtkDisplayHighlighters
 	{
 		public:
+
+            VtkDisplayHighlighters();
+
 			void plane(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
 			vtkSmartPointer<vtkAxesActor> frame(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
 			void cube(vtkSmartPointer<vtkRenderWindow> rw, double center[3]);
-			vtkSmartPointer<vtkActor> point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z, double radius = 1.0);
+            
+            /// <summary>
+            /// Sets the raidus of the sphere that is used for hightlighting points.
+            /// </summary>
+            /// <param name="radius">The radius.</param>
+            void SetPointHightlightRadius(double radius);
+            
+            /// <summary>
+            /// Creates and returns a new actor for the sphere for highlighting points.
+            /// </summary>
+            /// <param name="x">The x coordinate of the point.</param>
+            /// <param name="y">The y coordinate of the point.</param>
+            /// <param name="z">The z coordinate of the point.</param>
+            /// <returns>A new actor positioned at the coordinates x,y,z.</returns>
+            vtkSmartPointer<vtkActor> point(double x, double y, double z);
+
 			vtkSmartPointer<vtkActor> polyLine(vtkSmartPointer<vtkRenderWindow> rw, vtkSmartPointer<vtkPoints> points);
 			vtkSmartPointer<vtkActor> polygon(vtkSmartPointer<vtkRenderWindow> rw, vtkSmartPointer<vtkPoints> picker);
 
@@ -124,6 +145,11 @@ namespace piper {
             /// <param name="values">The "key" values to map the colors.</param>
             /// <returns>The created look-up table.</returns>
             vtkSmartPointer<vtkLookupTable> CreateColorLUT(vtkFloatArray *colors, vtkIntArray *values);
+
+    protected:
+
+        // a mapper for mapping the geometry of a sphere for highlighting points. this mapper can be used by multiple actors, only changing the position each time (actor->setPoisition)
+        vtkSmartPointer<vtkPolyDataMapper> pointHighlight;
 	};
 }
 

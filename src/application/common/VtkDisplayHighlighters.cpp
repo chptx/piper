@@ -6,7 +6,6 @@
 #include <vtkObjectFactory.h>
 #include <vtkRenderer.h>
 #include <vtkDataSetMapper.h>
-#include <vtkPolyDataMapper.h>
 #include <vtkInteractorStyleTrackballCamera.h>
 #include <vtkIdTypeArray.h>
 #include <vtkFloatArray.h>
@@ -46,6 +45,17 @@
 #include <vtkPolygon.h>
 
 namespace piper {
+
+    VtkDisplayHighlighters::VtkDisplayHighlighters()
+    {
+        // initialize mapper for point highlighting
+        vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+        sphereSource->SetCenter(0, 0, 0);
+        sphereSource->SetRadius(POINTHIGHLIGHT_DEF_RADIUS);        
+        pointHighlight = vtkSmartPointer<vtkPolyDataMapper>::New();
+        pointHighlight->SetInputConnection(sphereSource->GetOutputPort());
+    }
+
     void VtkDisplayHighlighters::plane(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
 
 		// Create a plane
@@ -160,23 +170,19 @@ namespace piper {
 		rw->Render();
 	}
 
-    vtkSmartPointer<vtkActor> VtkDisplayHighlighters::point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z, double radius){
-		// Create a sphere
-		vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
-		sphereSource->SetCenter(x, y, z);
-		sphereSource->SetRadius(radius);
+    void VtkDisplayHighlighters::SetPointHightlightRadius(double radius)
+    {
+        vtkSphereSource *sourceHigh = vtkSphereSource::SafeDownCast(pointHighlight->GetInputAlgorithm());
+        sourceHigh->SetRadius(radius);
+        sourceHigh->Update();
+    }
 
-		vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-		mapper->SetInputConnection(sphereSource->GetOutputPort());
-
+    vtkSmartPointer<vtkActor> VtkDisplayHighlighters::point(double x, double y, double z)
+    {
 		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
-		actor->SetMapper(mapper);
-
-		// Setup render window, renderer, and interactor
-		rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
-
-		rw->Render();
-
+		actor->SetMapper(pointHighlight);
+        actor->SetPosition(x, y, z);
+        
 		return actor;
 	}
 

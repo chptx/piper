@@ -180,12 +180,13 @@ namespace piper {
 						nid_content.insert(m_fem.get<GroupNode>(*it)->get().begin(), m_fem.get<GroupNode>(*it)->get().end());
 						for (auto itt = nid_content.begin(); itt != nid_content.end(); ++itt){
 							Node* x = m_fem.get<Node>(*itt);
-							draw.point(rw, x->getCoordX(), x->getCoordY(), x->getCoordZ());
+							rw->GetRenderers()->GetFirstRenderer()->AddActor(draw.point(x->getCoordX(), x->getCoordY(), x->getCoordZ()));
 						}
 					}
 				}
 				cout << it->second.name() << " :: " << nid_content.size() << "\n";
 			}
+            rw->Render();
 		}
 	}
 
@@ -304,8 +305,9 @@ namespace piper {
 			std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
 			vtkSmartPointer<vtkActor> actor;
 			cout << bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX();
-			actor = draw.point(rw, bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
+			actor = draw.point(bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
 			actor->GetProperty()->SetColor(1.0, 0.0, 0.0);
+            rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
 		}
 		rw->Render();
 	}

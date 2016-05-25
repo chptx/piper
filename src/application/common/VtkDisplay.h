@@ -32,7 +32,7 @@ namespace piper {
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
-	enum class DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, HIGHLIGHTERS = 256, ALL = 0x7FFFFFFF };
+	enum class DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
@@ -99,7 +99,6 @@ namespace piper {
 
 		/// <summary>
 		/// Creates an actor for the model and add it to the current render window.
-		/// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
 		/// </summary>
 		/// <param name="model">The model.
 		/// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
@@ -112,7 +111,6 @@ namespace piper {
 	
 		/// <summary>
 		/// Creates an actor for the model and add it to the current render window.
-		/// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
 		/// </summary>
 		/// <param name="model">The model.
 		/// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
@@ -126,19 +124,32 @@ namespace piper {
         void AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL, bool resetCamera = true);
         
         /// <summary>
-        /// Creates an actor for the model and add it to the current render window.
-        /// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
+        /// Creates an actor for the model and add it to the current display.
         /// </summary>
         /// <param name="model">The model.
         /// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
-        /// <param name="lut">The look up table for colors. The colors must be already set as a scalar array named "elemColorIndex" (ELEM_COLOR_INDEX_ARRAY)
-        /// in the mesh. The values of the scalar array are indices into the lut, which contains different colors to use for coloring the elements.</param>
         /// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
         /// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
         /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
         /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
         /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
         void AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn, bool resetCamera = true);
+
+        /// <summary>
+        /// Adds the specified actor to the current display.
+        /// </summary>
+        /// <param name="actor">The actor to add.</param>
+        /// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
+        /// <param name="activeIn">Sets in which display mode should this actor be rendered. You can use bitwise operations to select more modes.
+        /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
+        /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
+        /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
+        void AddActor(vtkActor *actor, std::string name, unsigned int activeIn, bool resetCamera = false);
+
+        void AddActor(vtkActor *actor, std::string name, DISPLAY_MODE activeIn, bool resetCamera = false)
+        {
+            AddActor(actor, name, (unsigned int)activeIn, resetCamera);
+        }
 	
 		/// <summary>
 		/// Sets the diffuse color of the object and opacity.
@@ -208,21 +219,39 @@ namespace piper {
 		/// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
         /// render the rest.
 		/// </param>
-		void ColorElementsBySelection(std::string name = "", vtkSmartPointer<vtkLookupTable> lut = 0);
+        void HighlightElementsBySelection(std::string name = "", vtkSmartPointer<vtkLookupTable> lut = 0);
         
         /// <summary>
         /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
         /// </summary>
         /// <param name="name">The name of the model. If the name is not specified, coloring will be turned off for every model.</param>
-        void ColorElementsByScalarsOff(std::string name = "");
+        void HighlightElementsByScalarsOff(std::string name = "");
 
 		/// <summary>
 		/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and set it for rendering.
 		/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
 		/// </summary>
 		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
-		/// <param name="radius">The size of the sphere for each point.</param>
-		void HighlightSelectedPoints(std::string name, double radius = 0.5);
+		/// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
+        /// (i.e. all point highlighters must have the same size).</param>
+		void HighlightSelectedPoints(std::string name, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+
+        /// <summary>
+        /// Creates a small sphere around a given point and set it for rendering.
+        /// </summary>
+        /// <param name="name">The name of the parent model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+        /// <param name="pointID">The ID of the point in the parent model that should be highlighted. If -1 (the default) is specified, all points of the named actor will be highlighted.</param>
+        /// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
+        /// (i.e. all point highlighters must have the same size).</param>
+        void HighlightPoint(std::string name, int pointID = -1, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+        
+        /// <summary>
+        /// Removes the highlighter of a given point.
+        /// </summary>
+        /// <param name="name">The name of the parent model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+        /// <param name="pointID">The ID of the point in the parent model that should be not highlighted. 
+        /// If -1 (the default) is specified, highlighting of all points of the named actor will be turned off.</param>
+        void HighlightPointOff(std::string name, int pointID = -1);
 	        
         /// <summary>
         /// Removes an actor from the VtkDisplay completely - this does not just hide it, it removes it!.
@@ -320,6 +349,8 @@ namespace piper {
 		// visualization parameters
 		double _p_LandmarkPointSize = 10; // the point size of landmarks to be used during rendering
 		unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
+        // color by which to color highlighters (non-selected), e.g. spheres highlighting mesh points etc. in the ARGB 32-bit format
+        unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
 	
 
         vtkSmartPointer<hbm::vtkSelectionTools> st;
