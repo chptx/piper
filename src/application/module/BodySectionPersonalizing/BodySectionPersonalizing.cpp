@@ -608,7 +608,6 @@ namespace piper {
                     if (myBodySectionpersonalizer.getBodySectionTarget(cur).getValue() != -1) {
                         // display control points
                         std::vector<hbm::Coord> const& points = myBodySectionpersonalizer.getBodySectionTarget(cur).getControlPoints();
-                        std::cout << "draw target control points : " << points.size() << std::endl;
                         if (points.size() > 0) {
                             for (auto const& cur : points)
                                 Draw_point(display.getRender(), cur[0], cur[1], cur[2], 5);
@@ -1178,7 +1177,6 @@ namespace piper {
         void BodySectionPersonalizing::setOptionShowTargetControlPoint(const QVariant &value) {
             if (m_showtargetcontrolpoint == value.toBool())
                 return;
-            std::cout << "setOptionShowTargetControlPoint : " << value.toBool() << std::endl;
             m_showtargetcontrolpoint = value.toBool();
             updateBodysectionDisplay();
         }
