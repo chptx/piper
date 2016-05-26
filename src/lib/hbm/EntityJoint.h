@@ -19,7 +19,43 @@
 #include "BaseMetadata.h"
 
 namespace piper {
-	namespace hbm {
+namespace hbm {
+
+/**
+ * @brief base class for joint metadata
+ *
+ * @author Thomas Lemaire @date 2016
+ */
+class HBM_EXPORT BaseJointMetadata: public BaseMetadata {
+public:
+    enum class ConstrainedDofType {HARD, ///< The constrained dof cannot move appart
+                                   SOFT  ///< The constrained dof are authorized to move appart to meet other more important constraints
+                                  };
+    /// string representation to ConstrainedDofType map
+    static std::map<std::string, ConstrainedDofType> strToConstrainedDofType;
+    /// ConstrainedDofType to string representation map
+    static std::map<ConstrainedDofType, std::string> constrainedDofTypeToStr;
+
+    BaseJointMetadata();
+    BaseJointMetadata(std::string const& name);
+
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+    void setDof( const std::array<bool,6> dof) {m_dof=dof;}
+    void setConstrainedDofType(ConstrainedDofType type) {m_constrainedDofType=type;}
+
+    /** (TX, TY, TZ, RX, RY RZ)
+    * O: blocked; 1: free
+    **/
+    const std::array<bool,6>& getDof() const {return m_dof;}
+    ConstrainedDofType getConstrainedDofType() const {return m_constrainedDofType;}
+
+protected:
+    std::array<bool,6> m_dof;
+    ConstrainedDofType m_constrainedDofType;
+
+    virtual void parseXml(tinyxml2::XMLElement* element);
+};
 
 
 		/**
@@ -27,35 +63,20 @@ namespace piper {
 		*
 		* @author Thomas Lemaire @date 2015
 		*/
-		class HBM_EXPORT EntityJoint: public BaseMetadata {
+        class HBM_EXPORT EntityJoint: public BaseJointMetadata {
 		public:
 
-            enum class ConstrainedDofType {HARD, ///< The constrained dof cannot move appart
-                                           SOFT  ///< The constrained dof are authorized to move appart to meet other more important constraints
-                                          };
-            /// string representation to ConstrainedDofType map
-            static std::map<std::string, ConstrainedDofType> strToConstrainedDofType;
-            /// ConstrainedDofType to string representation map
-            static std::map<ConstrainedDofType, std::string> constrainedDofTypeToStr;
-
 			EntityJoint();
-			EntityJoint(std::string const& name);
+            EntityJoint(std::string const& name);
 			EntityJoint(tinyxml2::XMLElement* element);
 
             void serializeXml(tinyxml2::XMLElement* element) const;
 
-			void setDof( const std::array<bool,6> dof);
-            void setConstrainedDofType(ConstrainedDofType type);
  			void setEntity1( const std::string& name);
 			void setEntity2( const std::string& name);
 			void setEntity1FrameId(Id const& id) {m_entity1FrameId = id;}
             void setEntity2FrameId(Id const& id) {m_entity2FrameId = id;}
 
-			/** (TX, TY, TZ, RX, RY RZ)
-			* O: blocked; 1: free
-			**/
-			const std::array<bool,6>& getDof() const;
-            ConstrainedDofType getConstrainedDofType() const {return m_constrainedDofType;}
             const std::string& getEntity1() const {return m_entity1Name;}
             const std::string& getEntity2() const {return m_entity2Name;}
             Id const& getEntity1FrameId() const {return m_entity1FrameId;}
@@ -65,8 +86,6 @@ namespace piper {
 
             std::string m_entity1Name, m_entity2Name;
             Id m_entity1FrameId, m_entity2FrameId;
-			std::array<bool,6> m_dof;
-            ConstrainedDofType m_constrainedDofType;
 
             /// @todo error checking
 			void parseXml(tinyxml2::XMLElement* element);
