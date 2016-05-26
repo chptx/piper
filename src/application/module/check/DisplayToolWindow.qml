@@ -8,6 +8,8 @@ import Piper 1.0
 ModuleToolWindow {
     title: "Display Control"
 
+    Component.onCompleted: setCurrentWindowSizeFixed()
+
     GridLayout {
         id: gridLayout1
         columns: 1

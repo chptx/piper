@@ -103,6 +103,12 @@ protected:
         EXPECT_EQ(EntityJoint::ConstrainedDofType::SOFT, metadata.joint("Joint_3_generalized_spring").getConstrainedDofType());
 	}
 
+    void checkAnatomicalJoint() {
+        EXPECT_EQ(1, metadata.anatomicalJoints().size());
+        EXPECT_NE(metadata.anatomicalJoints().end(), metadata.anatomicalJoints().find("Left_hip_joint"));
+//        EXPECT_EQ((std::array<bool,6>){false,false,false,true,true,true}, metadata.anatomicalJoint("Left_hip_joint").getDof())
+    }
+
 	void checkContacts() {
 		EXPECT_EQ(2, metadata.contacts().size());
 		EXPECT_TRUE( metadata.hasContact( "contact_1"));
@@ -240,6 +246,10 @@ TEST_F(Metadata_test, joints) {
 	checkJoint();
 }
 
+TEST_F(Metadata_test, anatomicalJoints) {
+    checkAnatomicalJoint();
+}
+
 TEST_F(Metadata_test, contacts) {
 	checkContacts();
 }
@@ -262,6 +272,7 @@ TEST_F(Metadata_test, write) {
     checkEntity();
 	checkLandmark();
 	checkJoint();
+    checkAnatomicalJoint();
 	checkContacts();
     checkGenmetadata();
 }

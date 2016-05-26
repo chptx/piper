@@ -11,13 +11,9 @@
 
 #include "common/message.h"
 #include "common/logging.h"
-//#include "common/Context.h"
 #include "common/Project.h"
 #include "common/XMLValidationProcess.h"
 #include "hbm/Contour.h"
-
-
-//#include "hbm/Joint.h"
 
 #include "anatomyDB/query.h"
 
@@ -134,6 +130,25 @@ void Check::check()
         else
             out << INFO << "No joint";
 		out << endl;
+
+        // anatomical joints
+        if (model.metadata().anatomicalJoints().size() >0 ) {
+            out << INFO << "Anatomical Joints (" << model.metadata().anatomicalJoints().size() << "): ";
+            bool warningOccured = false; // flag to add endl char when necessary
+            for (auto const& id_joint: model.metadata().anatomicalJoints()) {
+                if (warningOccured)
+                    out << endl;
+                warningOccured = false;
+                out << QString::fromStdString( id_joint.second.name()) << ", ";
+                if (!anatomydb::exists(id_joint.second.name()) || anatomydb::isEntitySubClassOf(id_joint.second.name(),"Joint")) {
+                    out << endl << WARNING << "Unknown anatomical joint " << QString::fromStdString(id_joint.second.name()) << " ";
+                    warningOccured=true;
+                }
+            }
+        }
+        else
+            out << INFO << "No anatomical joint";
+        out << endl;
 
 		// contacts
         if (model.metadata().contacts().size() > 0) {
