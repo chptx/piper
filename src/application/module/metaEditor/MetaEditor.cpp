@@ -110,6 +110,9 @@ namespace piper {
 			case 3:
 				display.SetDisplayMode(DISPLAY_MODE::ALL);
 				break;
+			case 4:
+				display.SetDisplayMode(DISPLAY_MODE::GENERICMETADATA);
+				break;
 			default:
 				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 				break;

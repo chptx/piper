@@ -134,6 +134,23 @@ namespace piper {
 		return dataList;
 	}
 
+	/// <summary>
+	/// Fill GenericMetadata QML List
+	/// </summary>
+	/// <returns>QList of QStings containing GenericMetadatas Names</returns>
+	QList<QString> MetaDisplay::getGenericMetadataList(){
+		QList<QString> dataList;
+		if (!Context::instance().project().model().empty()) {
+			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
+			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+			Metadata::GenericMetadataCont const& genericMetadatas = Context::instance().project().model().metadata().genericmetadatas();
+			for (Metadata::GenericMetadataCont::const_iterator it = genericMetadatas.begin(); it != genericMetadatas.end(); ++it) {
+				dataList.append(QString::fromStdString(it->second.name()));
+			}
+		}
+		return dataList;
+	}
+
 #pragma endregion
 
 #pragma region DisplayUICalls
@@ -187,6 +204,27 @@ namespace piper {
 				cout << it->second.name() << " :: " << nid_content.size() << "\n";
 			}
 		}
+	}
+
+	/// <summary>
+	/// Show/hide Specific GenericMetadata
+	/// </summary>
+	/// <param name="visible">Integer value indicating the visibility of GenericMetadata, 0: Hide, 1: Show</param>
+	/// <param name="name">QSting value indicating the name of GenericMetadata</param>
+	void MetaDisplay::genericMetadataDisplay(int visible, QString name){
+		if (visible == 0){
+			if (actors.find(name.toStdString()) != actors.end()) // if there is such object
+			{
+				actors[name.toStdString()]->GetProperty()->SetOpacity(0);
+			}
+		}
+		else{
+			if (actors.find(name.toStdString()) != actors.end()) // if there is such object
+			{
+				actors[name.toStdString()]->GetProperty()->SetOpacity(1);
+			}
+		}
+		rw->Render();
 	}
 
 	/// <summary>

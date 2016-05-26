@@ -501,86 +501,192 @@ namespace piper {
 		}
 
 
-#define MAX_LANDMARK_SIZE 1000000
-void FEModelVTK::addLandmarkMesh(Landmark landmark, FEModel& m_fem, bool resetNodes)
-{
-
-	VId const& LandmarkgroupNodes = landmark.get_groupNode();
-	VId const& LandmarkNodes = landmark.node;
-	Landmark::Type type = landmark.type();
-	std::string LandmarkType;
-
-	switch (type)
-	{
-		case Landmark::Type::POINT:
+		#define MAX_LANDMARK_SIZE 1000000
+		void FEModelVTK::addLandmarkMesh(Landmark landmark, FEModel& m_fem, bool resetNodes)
 		{
-			LandmarkType = "POINT";
-			break;
+
+			VId const& LandmarkgroupNodes = landmark.get_groupNode();
+			VId const& LandmarkNodes = landmark.node;
+			Landmark::Type type = landmark.type();
+			std::string LandmarkType;
+
+			switch (type)
+			{
+				case Landmark::Type::POINT:
+				{
+					LandmarkType = "POINT";
+					break;
+				}
+				case Landmark::Type::BARYCENTER:
+				{
+					LandmarkType = "BARYCENTER";
+					break;
+				}
+				case Landmark::Type::SPHERE:
+				{
+					LandmarkType = "SPHERE";
+					break;
+				}
+				case Landmark::Type::IITD_WORKAROUND_GOUPNODE:
+				{
+					LandmarkType = "IITD_WORKAROUND_GOUPNODE";
+					break;
+				}
+
+			}
+
+
+			std::cout <<" LandmarkgroupNodes.size  "<<  LandmarkgroupNodes.size() << " Type::  " << LandmarkType  << std::endl;
+
+			vtkSmartPointer<vtkUnstructuredGrid> landmarkMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+			landmarkMesh->Allocate();
+
+			vtkIdType list[MAX_LANDMARK_SIZE];
+			unsigned int n = 0;
+			for (auto it1 = LandmarkgroupNodes.begin(); it1 != LandmarkgroupNodes.end(); ++it1) {
+				VId currentGroupNode = m_fem.getGroupNode(*it1).get();
+				for (VId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2){
+					list[n] = *it2;
+					n++;
+				}
+			}
+
+
+			landmarkMesh->InsertNextCell(VTK_POLY_VERTEX, n-1, list);
+			// extracts the nodes if needed
+			if (resetNodes)
+				setPoints(m_fem);
+			// set the nodes
+			landmarkMesh->SetPoints(m_mesh->GetPoints());
+
+			// adds the entity to the list based on its name
+			m_landmarks[landmark.name()] = landmarkMesh;
+
 		}
-		case Landmark::Type::BARYCENTER:
+
+
+		void FEModelVTK::setMeshAsLandmarks(Metadata::LandmarkCont const& landmarks, FEModel& fem, bool resetNodes)
 		{
-			LandmarkType = "BARYCENTER";
-			break;
+			// if we want to reset the nodes, do it first
+			if (resetNodes)
+				setPoints(fem);
+
+			bool spy = fem.setMeshDef_INDEX();
+			unsigned int i = 0;
+			for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
+				std::cout << "Landmark: " << it->first << std::endl;
+				addLandmarkMesh(it->second, fem, false);
+			}
+
+			if (spy)
+				fem.setMeshDef_NID();
 		}
-		case Landmark::Type::SPHERE:
+
+		void FEModelVTK::setMeshAsGenericMetadatas(Metadata::GenericMetadataCont const& genericMetadatas, FEModel& fem, bool resetNodes) {
+			// if we want to reset the nodes, do it first
+			if (resetNodes)
+				setPoints(fem);
+
+			bool spy = fem.setMeshDef_INDEX();
+
+			m_genericmetadatamesh.clear(); // remove references to all possible previous genericMetadatas
+			for (Metadata::GenericMetadataCont::const_iterator it = genericMetadatas.begin(); it != genericMetadatas.end(); ++it) {
+				std::cout << "GenericMetadata: " << it->first << std::endl;
+
+
+				addGenericMetadataMeshInternal(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
+
+			}
+			if (spy)
+				fem.setMeshDef_NID();
+		}
+
+		void FEModelVTK::addGenericMetadataMeshInternal(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes)
 		{
-			LandmarkType = "SPHERE";
-			break;
+			//Get the elements for an Entity
+			VId const& groupElement1D = genericMetadata.get_groupElement1D();
+			VId const& groupElement2D = genericMetadata.get_groupElement2D();
+			VId const& groupElement3D = genericMetadata.get_groupElement3D();
+
+			unsigned int nb1Delementnodes = 0;
+			unsigned int nb2Delementnodes = 0;
+			unsigned int nb3Delementnodes = 0;
+
+			vtkSmartPointer<vtkUnstructuredGrid> genericMetadataMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+			genericMetadataMesh->Allocate();
+
+			vtkIdType list[8];
+			//Push 1D elements for a particular entity
+
+			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
+				VId sid = m_fem.getGroupElements1D(*it).get();
+				for (auto it = sid.begin(); it != sid.end(); ++it) {
+					Element1D const& elem = m_fem.getElement1D(*it);
+					ElemDef const& elemDef = elem.get();
+					for (auto n = 0; n < elemDef.size(); ++n)
+					{
+						list[n] = elemDef[n];
+						nb1Delementnodes++;
+					}
+
+					genericMetadataMesh->InsertNextCell(VTK_LINE, 2, list);
+				}
+			}
+
+
+			//Push 2D elements for a particular entity
+
+			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
+				VId sid = m_fem.getGroupElements2D(*it).get();
+				for (auto it = sid.begin(); it != sid.end(); ++it) {
+
+					Element2D const& elem = m_fem.getElement2D(*it);
+					ElemDef const& elemDef = elem.get();
+					for (auto n = 0; n < elemDef.size(); ++n)
+					{
+						list[n] = elemDef[n];
+						nb2Delementnodes++;
+					}
+
+					if ((elem.getType() == ELT_TRI) || (elem.getType() == ELT_TRI_THICK))
+						genericMetadataMesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
+					else
+						genericMetadataMesh->InsertNextCell(VTK_QUAD, elemDef.size(), list);
+				}
+			}
+
+			//Push 3D elements for a particular entity
+			for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
+				VId sid = m_fem.getGroupElements3D(*it).get();
+				for (auto it = sid.begin(); it != sid.end(); ++it) {
+					Element3D const& elem = *(m_fem.get<Element3D>(*it));
+					ElemDef const& elemDef = elem.get();
+					for (auto n = 0; n < elemDef.size(); ++n)
+					{
+						list[n] = elemDef[n];
+						nb3Delementnodes++;
+					}
+					if (elem.getType() == ELT_HEXA)
+						genericMetadataMesh->InsertNextCell(VTK_HEXAHEDRON, elemDef.size(), list);
+					else if (elem.getType() == ELT_PENTA)
+						genericMetadataMesh->InsertNextCell(VTK_WEDGE, elemDef.size(), list);
+					else if (elem.getType() == ELT_TETRA)
+						genericMetadataMesh->InsertNextCell(VTK_TETRA, elemDef.size(), list);
+					else if (elem.getType() == ELT_PYRA)
+						genericMetadataMesh->InsertNextCell(VTK_PYRAMID, elemDef.size(), list);
+				}
+			}
+
+
+			// extracts the nodes if needed
+			if (resetNodes)
+				setPoints(m_fem);
+			// set the nodes
+			genericMetadataMesh->SetPoints(m_mesh->GetPoints());
+			// adds the entity to the list based on its name
+			m_genericmetadatamesh[genericMetadata.name()] = genericMetadataMesh;
 		}
-		case Landmark::Type::IITD_WORKAROUND_GOUPNODE:
-		{
-			LandmarkType = "IITD_WORKAROUND_GOUPNODE";
-			break;
-		}
 
-	}
-
-
-	std::cout <<" LandmarkgroupNodes.size  "<<  LandmarkgroupNodes.size() << " Type::  " << LandmarkType  << std::endl;
-
-	vtkSmartPointer<vtkUnstructuredGrid> landmarkMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
-	landmarkMesh->Allocate();
-
-	vtkIdType list[MAX_LANDMARK_SIZE];
-	unsigned int n = 0;
-	for (auto it1 = LandmarkgroupNodes.begin(); it1 != LandmarkgroupNodes.end(); ++it1) {
-		VId currentGroupNode = m_fem.getGroupNode(*it1).get();
-		for (VId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2){
-			list[n] = *it2;
-			n++;
-		}
-	}
-
-
-	landmarkMesh->InsertNextCell(VTK_POLY_VERTEX, n-1, list);
-	// extracts the nodes if needed
-	if (resetNodes)
-		setPoints(m_fem);
-	// set the nodes
-	landmarkMesh->SetPoints(m_mesh->GetPoints());
-
-	// adds the entity to the list based on its name
-	m_landmarks[landmark.name()] = landmarkMesh;
-
-}
-
-
-void FEModelVTK::setMeshAsLandmarks(Metadata::LandmarkCont const& landmarks, FEModel& fem, bool resetNodes)
-{
-	// if we want to reset the nodes, do it first
-	if (resetNodes)
-		setPoints(fem);
-
-	bool spy = fem.setMeshDef_INDEX();
-	unsigned int i = 0;
-	for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
-		std::cout << "Landmark: " << it->first << std::endl;
-		addLandmarkMesh(it->second, fem, false);
-	}
-
-	if (spy)
-		fem.setMeshDef_NID();
-}
 
 
     } //hbm

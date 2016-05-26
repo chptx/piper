@@ -84,6 +84,7 @@ namespace piper {
 		this->createActorFromContextHBM();
 		this->createActorsEntitybasedContextHBM();
 		//this->createActorsLandmarksContextHBM();
+		this->createActorsGenericMetadatabasedContextHBM();
 	}
 
     void VtkDisplay::setupScene()
@@ -103,6 +104,8 @@ namespace piper {
                 ((actorModes[(*it).first] & 2) == DISPLAY_MODE::ENTITIES && (currentDisplayMode & 2) == DISPLAY_MODE::ENTITIES)
                 ||
                 ((actorModes[(*it).first] & 4) == DISPLAY_MODE::LANDMARKS && (currentDisplayMode & 4) == DISPLAY_MODE::LANDMARKS)
+				||
+				((actorModes[(*it).first] & 5) == DISPLAY_MODE::GENERICMETADATA && (currentDisplayMode & 5) == DISPLAY_MODE::GENERICMETADATA)
                 )
             {
                     addActorToScene((*it).second, (*it).first);
@@ -495,6 +498,26 @@ namespace piper {
 			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::LANDMARKS);
 			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
 			actors[it->first]->GetProperty()->SetPointSize(_p_LandmarkPointSize);
+		}
+	}
+
+	void VtkDisplay::createActorsGenericMetadatabasedContextHBM()
+	{
+		pInfo() << START << QStringLiteral("VTK Generic Metadata based HBM display...");
+
+		// Get the fem model and intilize the VTK Unstructured grid
+		HumanBodyModel* m_hbm = &Context::instance().project().model();
+
+		FEModel& fem = m_hbm->fem();
+		fem.updateVTKRepresentation();
+		FEModelVTK* vtkUnstructuredGenericMetadataMesh = fem.getFEModelVTK();
+		vtkUnstructuredGenericMetadataMesh->setMeshAsGenericMetadatas(m_hbm->metadata().genericmetadatas(), fem, true);
+		auto map = vtkUnstructuredGenericMetadataMesh->getVTKGenericMetadataMesh();
+		// for each genericMetadata, create its actor
+		for (auto it = map->begin(); it != map->end(); it++)
+		{
+			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::GENERICMETADATA);
+			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
 		}
 	}
 

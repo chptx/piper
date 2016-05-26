@@ -12,6 +12,7 @@ SplitView {
     property int nb_entities: 0;
     property int nb_landmarks: 0;
     property int nb_frames: 0;
+    property int nb_genericMetadatas: 0;
 
     Rectangle {
         Layout.fillWidth: true
@@ -70,6 +71,16 @@ SplitView {
                                      contourBox.visible = true
                                  }else{
                                      contourBox.visible = false
+                                 }
+                             }
+                          }
+                        CheckBox {
+                             text: qsTr("GenericMetadata")
+                             onClicked: {
+                                 if(checked == true){
+                                     genericMetadataBox.visible = true
+                                 }else{
+                                     genericMetadataBox.visible = false
                                  }
                              }
                           }
@@ -381,6 +392,94 @@ SplitView {
 
                             Component.onCompleted: {
                                 getList();
+                            }
+                        }
+                    }
+                }
+
+                GroupBox{
+                    id: genericMetadataBox
+                    title: "GenericMetadata"
+                    visible: false
+                    RowLayout {
+                        Layout.alignment: Qt.AlignTop
+                        ColumnLayout {
+                            id: genericMetadatabuttonsColumn
+                            width:childrenRect.width
+                            ColumnLayout {
+                                id: genericMetadatasButtonsColumn
+                                width:childrenRect.width
+
+                                Button {
+                                    id: genericMetadataclearSelectionBtn
+                                    text: "None"
+                                    tooltip: "Clear Selection"
+
+                                    onClicked: noneEntitiesSelection();
+                                }
+
+                                Button {
+                                    id: genericMetadataselectAllBtn
+                                    text: "All"
+                                    tooltip: "select all"
+
+                                    onClicked: allGenericMetadatasSelection();
+                                }
+
+                                Button {
+                                    id: genericMetadatainvertSelectionBtn
+                                    text: "Invert"
+                                    tooltip: "Invert Selection"
+
+                                    onClicked: invertGenericMetadatasSelection();
+                                }
+                            }
+                        }
+
+                        ListModel{
+                            id:genericMetadatasList
+                        }
+
+                        TableView {
+                            id: genericMetadatasTableView
+                            Layout.minimumHeight: 100
+                            Layout.fillHeight: true
+                            Layout.fillWidth: true
+                            clip: true
+                            focus: false
+                            headerVisible:true
+                            selectionMode:SelectionMode.MultiSelection
+                            model: genericMetadatasList
+                            property variant vals;
+
+                            function getList() {
+                                vals = metaDisplay.getGenericMetadataList();
+                                for(var i =0; i<vals.length; i++){
+                                    genericMetadatasList.append({genericMetadata: vals[i]});
+                                    nb_genericMetadatas++;
+                                }
+                                genericMetadatasTableView.selection.selectAll();
+                            }
+
+                            function toggleGenericMetadataDisplay(index) {
+                                if(genericMetadatasTableView.selection.contains(index)){
+                                   metaDisplay.genericMetadataDisplay(1, genericMetadatasList.get(index).genericMetadata);
+                                }
+                                else {
+                                   metaDisplay.genericMetadataDisplay(0, genericMetadatasList.get(index).genericMetadata);
+                                }
+                            }
+
+                            TableViewColumn {
+                                role: "genericMetadata"
+                                title: "GenericMetadata"
+                            }
+
+                            onClicked:toggleGenericMetadataDisplay(row);
+
+                            Component.onCompleted: {
+                                getList();
+                                genericMetadatasTableView.selection.selectAll();
                             }
                         }
                     }
@@ -875,6 +974,33 @@ SplitView {
     function allFramesSelection(){
         for(var i=0;i<nb_frames;i++){
             metaDisplay.frameDisplay(1, framesList.get(i).frame);
+        }
+    }
+
+    function invertGenericMetadatasSelection(){
+        for(var i=0;i<nb_genericMetadatas;i++){
+            if(genericMetadatasTableView.selection.contains(i)){
+                genericMetadatasTableView.selection.deselect(i)
+               metaDisplay.genericMetadataDisplay(0, genericMetadatasList.get(i).genericMetadata);
+                }
+            else{
+                genericMetadatasTableView.selection.select(i)
+                metaDisplay.genericMetadataDisplay(1, genericMetadatasList.get(i).genericMetadata);
+            }
+        }
+    }
+
+    function noneGenericMetadatasSelection(){
+        genericMetadatasTableView.selection.clear();
+        for(var i=0;i<nb_genericMetadatas;i++){
+            metaDisplay.genericMetadataDisplay(0, genericMetadatasList.get(i).genericMetadata);
+        }
+    }
+
+    function allGenericMetadatasSelection(){
+        genericMetadatasTableView.selection.selectAll();
+        for(var i=0;i<nb_genericMetadatas;i++){
+            metaDisplay.genericMetadataDisplay(1, genericMetadatasList.get(i).genericMetadata);
         }
     }
 }
