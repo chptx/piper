@@ -58,9 +58,9 @@ project.exportModel(chilpExportDir)
 piper.test.expect_true(os.path.exists(chilpExportDir+"/LBMC.dyn"), "Child model was not exported in {0}".format(chilpExportDir))
 \endcode
 
-The test need to be added to a list which contains the list of scripts to be run. In \c test/main.cpp :
+The test need to be declared using a gtest derived macro in order to be run. For a test defined in \c child_positioning_hip.py you need to add in \c test/main.cpp :
 \code{.cpp}
-static std::list<std::string> integrationTestFileList = {"child_import_save_export.py"};
+PIPER_INTEGRATION_TEST(child_positioning_hip)
 \endcode
 
 The tests are run in sequence, which means the result of a first script (a project file saved for instance) can be reused in a following script. This helps to save running time.
