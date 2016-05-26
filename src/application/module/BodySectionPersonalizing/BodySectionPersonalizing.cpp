@@ -1124,11 +1124,8 @@ namespace piper {
 		}
 
 		void BodySectionPersonalizing::initPersoSourceTarget() {
-            std::cout << "here 0 " << std::endl;
             m_sourcetarget->clear();
-            std::cout << "here 1 " << std::endl;
 			m_sourcetarget->construct(myBodySectionpersonalizer);
-            std::cout << "here 2 " << std::endl;
 			emit this->persoSourceTargetChanged();
 		}
 
@@ -1173,8 +1170,8 @@ namespace piper {
                 + xmllint.readAllStandardOutput().constData());
         }
 
-        void BodySectionPersonalizing::setNewTargetValue(QString const& nameBodysection, const QVariant &value) {
-            myBodySectionpersonalizer.getBodySectionTarget(nameBodysection.toStdString()).setTargetValue( value.toDouble());
+        void BodySectionPersonalizing::setNewTargetValue(QString const& nameBodydim, const QVariant &value) {
+            myBodySectionpersonalizer.setBodyDimensionTargetValue(nameBodydim.toStdString(), value.toDouble());
             myBodySectionpersonalizer.updateTargets();
             updateBodysectionDisplay();
         }

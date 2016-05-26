@@ -145,6 +145,7 @@ namespace piper {
 			//implement abstract method of QAbstractTableModel
 			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
             Q_INVOKABLE QString getSectionName(const int &index) const { return items[index]->m_nameSection; }
+            Q_INVOKABLE QString getDimName(const int &index) const { return items[index]->m_nameDimension; }
 			int rowCount(const QModelIndex &parent) const;
 			int columnCount(const QModelIndex &parent) const;
 			QHash<int, QByteArray> roleNames() const;

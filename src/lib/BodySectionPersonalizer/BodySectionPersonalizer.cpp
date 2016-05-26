@@ -430,3 +430,8 @@ void BodySectionPersonalizer::removeBodySectiondim(std::string const& nameBodydi
     getBodySectionTarget(nameBodysection ).setTargetValue(-1);
 }
 
+void BodySectionPersonalizer::setBodyDimensionTargetValue(std::string const& nameBodydim, double const& value) {
+    std::vector<std::string const> const& listsection=m_bodydimension.at(nameBodydim).getSectionNames();
+    for (auto const& cur : listsection)
+        m_bodysectiontarget.at(cur).setTargetValue(value);
+}

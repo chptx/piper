@@ -10,6 +10,8 @@ Dialog {
     property variant tablemodel
     property bool showtarget
     signal targetValueChanged(int section, double newvalue)
+    signal setCurrentItem(int row)
+
 
     Component {
         id: editableDelegate
@@ -99,6 +101,9 @@ Dialog {
             visible: root.showtarget
             delegate: editableDelegate
         }
+        onCurrentRowChanged: root.setCurrentItem( currentRow)
+
     }
+
 }
 

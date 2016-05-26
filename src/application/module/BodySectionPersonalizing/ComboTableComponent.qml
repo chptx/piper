@@ -20,7 +20,11 @@ ColumnLayout {
     property int nbobjet: 2
     property int nbsize: 3
 
-
+    function clear() {
+        myTable.selection.clear()
+        myTable.currentRow=-1
+        //setCurrentItem("")
+    }
 
 
     height: parent.height
@@ -54,7 +58,10 @@ ColumnLayout {
             title: "Name"
             resizable: false
         }
-        onCurrentRowChanged: myComboTable.setCurrentItem(model.get(currentRow))
+        onCurrentRowChanged:  {
+            if (currentRow > -1)
+                myComboTable.setCurrentItem(model.get(currentRow))
+        }
         Menu { id: contextMenu
             MenuItem {
                 action: removeAction

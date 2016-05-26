@@ -21,7 +21,14 @@ Item {
         id: persoSourceTargetDialog
         tablemodel: myBodySectionPersonalizing.persoSourceTarget
         showtarget: false
-        onTargetValueChanged: myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getSectionName(section), newvalue)
+        onTargetValueChanged: myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getDimName(section), newvalue)
+        onSetCurrentItem: myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
+        onRejected: myBodySectionPersonalizing.setCurrentBodysection("")
+        onVisibleChanged: {
+            myBodySectionPersonalizing.initPersoSourceTarget()
+            myBodySectionPersonalizing.setCurrentBodydim("")
+            myBodySectionPersonalizing.setCurrentBodysectiondim("")
+        }
     }
 
     Listmodeldimensiontype {
@@ -176,6 +183,8 @@ Item {
                                         onCurrentRowChanged: {
                                             if (currentRow > -1) {
                                                 myBodySectionPersonalizing.setCurrentBodysection(model.get(currentRow))
+                                                bodysegment1.clear()
+                                                bodysegment2.clear()
                                                 currentSectionGroup.enabled=true
                                                 controlPointGroup.enabled=true
                                             }
@@ -617,6 +626,7 @@ Item {
                                     onCurrentRowChanged: {
                                         if (currentRow > -1) {
                                             myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(currentRow))
+                                            bodydimsection.clear()
                                             bodydimsectionass.enabled=true
                                         }
                                         else {
@@ -840,7 +850,10 @@ Item {
         id: showtablesourceDim
         text: qsTr("Dimension value on current HBM")
         onTriggered: {
-            myBodySectionPersonalizing.initPersoSourceTarget()
+//            myBodySectionPersonalizing.initPersoSourceTarget()
+//            myBodySectionPersonalizing.setCurrentBodyDim("")
+//            myBodySectionPersonalizing.setCurrentBodysection("")
+            bodydimTableView.selection.clear()
             persoSourceTargetDialog.showtarget=false
             persoSourceTargetDialog.open()
         }
@@ -849,7 +862,9 @@ Item {
         id: showtablesourcetargetDim
         text: qsTr("Target Dimension value")
         onTriggered: {
-            myBodySectionPersonalizing.initPersoSourceTarget()
+//            myBodySectionPersonalizing.initPersoSourceTarget()
+//            myBodySectionPersonalizing.setCurrentBodyDim("")
+//            myBodySectionPersonalizing.setCurrentBodysection("")
             persoSourceTargetDialog.showtarget=true
             persoSourceTargetDialog.open()
         }
