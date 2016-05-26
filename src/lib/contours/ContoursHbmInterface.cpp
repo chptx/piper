@@ -189,10 +189,13 @@ namespace piper {
 		}
 
 		hbm::Id ContoursHbmInterface::register_new_frame(std::vector<hbm::Id> rfid, hbm::FEModel& c_femodel){
-			hbm::Frame* xyz;
+			hbm::Frame* xyz = new hbm::Frame();
+//			xyz->register_frameinfo(rfid);
+			xyz->setOrigin(rfid.at(0));
+			xyz->setFirstDirection(rfid.at(1));
+			xyz->setSecondDirection(rfid.at(2));
 			hbm::Id piku = xyz->getId();
 			std::cout << "id: " << piku << std::endl;
-			xyz->register_frameinfo(rfid);
 			std::cout << "firstdirid" << xyz->getFirstDirectionId() << std::endl;
 			c_femodel.set(xyz);
 			return piku;

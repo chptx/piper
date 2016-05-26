@@ -3306,14 +3306,19 @@ void ModelDisplayGLWidget::repositioning(){
 		abc.push_back(m_meta.m_hbm_contours.Left_Thigh.at(3)->contour_points.at(12)->getId());
 		abc.push_back(m_meta.m_hbm_contours.Left_Thigh.at(4)->contour_points.at(20)->getId());
 
+
+
+
 		hbm::Id tu = c_interface.register_new_frame(abc, fem1);
 		
 		std::cout << "Id22:  " << tu << std::endl;
 
 
 
-		hbm::Frame* as = fem1.get<Frame>(tu);
-		std::cout << "1:  " <<  as->getFirstDirectionId();
+		hbm::Frame* as = new Frame();
+		as = fem1.get<Frame>(tu);
+		std::cout << "getId : " << as->getId();
+//		std::cout << "1:  " <<  as->getFirstDirectionId();
 		std::cout << "2:  " << as->getPlaneId();
 		std::cout << "3:  " << as->getOriginId();
 		
