@@ -397,6 +397,19 @@ void Metadata::read(std::string file)
 
 }
 
+template <typename MetadataType>
+void serializeCont(std::map<std::string, MetadataType> const& cont, std::string const& tagName,
+                   tinyxml2::XMLElement* xmlPiper)
+{
+    tinyxml2::XMLElement* element;
+    typedef std::map<std::string, MetadataType> MetadataContType;
+    for (typename MetadataContType::const_iterator it = cont.begin(); it!=cont.end(); ++it) {
+        element = xmlPiper->GetDocument()->NewElement(tagName.c_str());
+        it->second.serializeXml(element);
+        xmlPiper->InsertEndChild(element);
+    }
+}
+
 void Metadata::write(const std::string &file)
 {
    // compute new source and mesh, update modelPath
@@ -452,60 +465,25 @@ void Metadata::write(const std::string &file)
     xmlPiper->InsertEndChild(element);
 
     // entities
-    for (EntityCont::const_iterator it = m_entities.begin(); it!=m_entities.end(); ++it) {
-        element = model.NewElement("entity");
-        it->second.serializeXml(element);
-        xmlPiper->InsertEndChild(element);
-    }
-
+    serializeCont(m_entities, "entity", xmlPiper);
 	//joints
-    for (JointCont::const_iterator it = m_joints.begin(); it!=m_joints.end(); ++it) {
-        element = model.NewElement("joint");
-        it->second.serializeXml(element);
-        xmlPiper->InsertEndChild(element);
-    }
-
+    serializeCont(m_joints, "joint", xmlPiper);
     // anatomical joints
-    for (AnatomicalJointCont::const_iterator it = m_anatomicalJoints.begin(); it!=m_anatomicalJoints.end(); ++it) {
-        element = model.NewElement("anatomicalJoint");
-        it->second.serializeXml(element);
-        xmlPiper->InsertEndChild(element);
-    }
-
+    serializeCont(m_anatomicalJoints, "anatomicalJoint", xmlPiper);
 	//contacts
-	for (ContactCont::const_iterator it = m_contacts.begin(); it!=m_contacts.end(); ++it) {
-        element = model.NewElement("contact");
-        it->second.serializeXml(element);
-        xmlPiper->InsertEndChild(element);
-    }
-	
+    serializeCont(m_contacts, "contact", xmlPiper);
 	// landmarks
-    for (LandmarkCont::const_iterator it = m_landmarks.begin(); it!=m_landmarks.end(); ++it) {
-        element = model.NewElement("landmark");
-        it->second.serializeXml(element);
-        xmlPiper->InsertEndChild(element);
-    }
-
+    serializeCont(m_landmarks, "landmark", xmlPiper);
     // controlpoints
     for (InteractionControlPointCont::const_iterator it = m_controlPoints.begin(); it!=m_controlPoints.end(); ++it) {
         element = model.NewElement("controlPoint");
         it->second.serializeXml(element);
         xmlPiper->InsertEndChild(element);
     }
-
 	// hbmparameter
-	for (HbmParameterCont::const_iterator it = m_hbmparameters.begin(); it != m_hbmparameters.end(); ++it) {
-		element = model.NewElement("hbmParameter");
-		it->second.serializeXml(element);
-		xmlPiper->InsertEndChild(element);
-	}
-	
+    serializeCont(m_hbmparameters, "hbmParameter", xmlPiper);
     // generic metadata
-    for (GenericMetadataCont::const_iterator it = m_genmetadatas.begin(); it != m_genmetadatas.end(); ++it) {
-        element = model.NewElement("genericmetadata");
-        it->second.serializeXml(element);
-        xmlPiper->InsertEndChild(element);
-    }
+    serializeCont(m_genmetadatas, "genericmetadata", xmlPiper);
 
 	// write tinyxml document
     model.SaveFile(file.c_str());
