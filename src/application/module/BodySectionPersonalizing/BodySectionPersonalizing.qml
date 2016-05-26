@@ -20,6 +20,8 @@ Item {
     PersoSourceTargetDialog {
         id: persoSourceTargetDialog
         tablemodel: myBodySectionPersonalizing.persoSourceTarget
+        showtarget: false
+        onTargetValueChanged: myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getSectionName(section), newvalue)
     }
 
     Listmodeldimensiontype {

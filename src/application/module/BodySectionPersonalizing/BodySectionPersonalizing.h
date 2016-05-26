@@ -144,6 +144,7 @@ namespace piper {
 			PersoSourceTargetTable(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(5){}
 			//implement abstract method of QAbstractTableModel
 			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+            Q_INVOKABLE QString getSectionName(const int &index) const { return items[index]->m_nameSection; }
 			int rowCount(const QModelIndex &parent) const;
 			int columnCount(const QModelIndex &parent) const;
 			QHash<int, QByteArray> roleNames() const;
@@ -227,6 +228,7 @@ namespace piper {
 				//source target
 				Q_PROPERTY(PersoSourceTargetTable* persoSourceTarget READ persoSourceTarget NOTIFY persoSourceTargetChanged)
                 Q_PROPERTY(bool optionShowTarget WRITE setOptionShowTarget)
+                
 
         public:
             BodySectionPersonalizing();
@@ -287,6 +289,7 @@ namespace piper {
             Q_INVOKABLE void setOptionShowTarget(const QVariant &value);
 
 			Q_INVOKABLE void loadTargets();
+            Q_INVOKABLE void setNewTargetValue(QString const& nameBodysection, const QVariant &value);
 
 
             void setOperationSignals(bool model, bool bodysection);

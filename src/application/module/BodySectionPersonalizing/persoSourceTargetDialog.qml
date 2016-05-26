@@ -6,11 +6,57 @@ import QtQuick.Dialogs 1.2
 
 Dialog {
     id: root
-    title: "Personalization Target"
-    standardButtons: StandardButton.Close
 
     property variant tablemodel
     property bool showtarget
+    signal targetValueChanged(int section, double newvalue)
+
+    Component {
+        id: editableDelegate
+        Item {
+            Text {
+                width: parent.width
+                anchors.margins: 4
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                elide: styleData.elideMode
+                text: styleData.value !== undefined ? styleData.value : ""
+                color: styleData.textColor
+                visible: !styleData.selected
+            }
+            Loader {
+                id: loaderEditor
+                anchors.fill: parent
+                anchors.margins: 4
+                Connections {
+                    target: loaderEditor.item
+                    onEditingFinished: {
+                        if (styleData.role === "ValueTargetRole") {
+                            root.targetValueChanged(styleData.row, loaderEditor.item.text)
+                        }
+                    }
+                }
+                sourceComponent: styleData.selected ? editor : null
+                Component {
+                    id: editor
+                    TextInput {
+                        id: textinput
+                        color: styleData.textColor
+                        text: styleData.value
+                        MouseArea {
+                            id: mouseArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: textinput.forceActiveFocus()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    title: "Personalization Target"
+    standardButtons: StandardButton.Close
 
     Component.onCompleted: {width=500;}
 
@@ -51,7 +97,8 @@ Dialog {
             title: "Value"
             resizable: true
             visible: root.showtarget
+            delegate: editableDelegate
         }
     }
-
 }
+

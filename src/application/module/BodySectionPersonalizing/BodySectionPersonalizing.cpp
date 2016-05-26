@@ -275,7 +275,7 @@ namespace piper {
 			switch (role) {
 			case NameDimRole: return items[index.row()]->m_nameDimension;
 			case TypeDimRole: return items[index.row()]->m_typeDimension;
-			case NameSectionRole: return items[index.row()]->m_nameSection;
+            case NameSectionRole: return items[index.row()]->m_nameSection;
             case ValueSourceRole: return items[index.row()]->m_valueSource;
             case ValueTargetRole: return items[index.row()]->m_valueTarget;
 			}
@@ -1124,8 +1124,11 @@ namespace piper {
 		}
 
 		void BodySectionPersonalizing::initPersoSourceTarget() {
-			m_sourcetarget->clear();
+            std::cout << "here 0 " << std::endl;
+            m_sourcetarget->clear();
+            std::cout << "here 1 " << std::endl;
 			m_sourcetarget->construct(myBodySectionpersonalizer);
+            std::cout << "here 2 " << std::endl;
 			emit this->persoSourceTargetChanged();
 		}
 
@@ -1169,6 +1172,13 @@ namespace piper {
                 throw std::runtime_error(file + " is not valid\n"
                 + xmllint.readAllStandardOutput().constData());
         }
+
+        void BodySectionPersonalizing::setNewTargetValue(QString const& nameBodysection, const QVariant &value) {
+            myBodySectionpersonalizer.getBodySectionTarget(nameBodysection.toStdString()).setTargetValue( value.toDouble());
+            myBodySectionpersonalizer.updateTargets();
+            updateBodysectionDisplay();
+        }
+
 
     }
 
