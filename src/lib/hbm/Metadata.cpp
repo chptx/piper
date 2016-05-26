@@ -247,6 +247,23 @@ std::string Metadata::getNameFormat() const {
 	return m_nameFormat;
 }
 
+template <typename MetadataType>
+void parseCont(std::map<std::string, MetadataType> & cont, std::string const& tagName,
+               tinyxml2::XMLElement* xmlPiper)
+{
+    typedef std::map<std::string, MetadataType> MetadataContType;
+    tinyxml2::XMLElement* element;
+    cont.clear();
+    element = xmlPiper->FirstChildElement(tagName.c_str());
+    while (element != nullptr) {
+        MetadataType md(element);
+        std::pair<typename MetadataContType::iterator, bool> ret = cont.insert(std::make_pair(md.name(), md));
+        if (!ret.second)
+            std::cerr << "[WARNING] Duplicated " << tagName << " ignored: " << md.name() << std::endl;
+        element = element->NextSiblingElement(tagName.c_str());
+    }
+}
+
 void Metadata::read(std::string file)
 {
     clear();
@@ -263,9 +280,10 @@ void Metadata::read(std::string file)
 	}
 
     tinyxml2::XMLElement* element;
+    tinyxml2::XMLElement* xmlPiper = model.FirstChildElement("piper");
 
     // piper app version  which was used to write this file
-    std::string version = model.FirstChildElement("piper")->Attribute("version");
+    std::string version = xmlPiper->Attribute("version");
     std::vector<std::string> tokens;
     boost::split(tokens, version, boost::is_any_of("."));
 
@@ -277,22 +295,22 @@ void Metadata::read(std::string file)
     updateModelPath(file);
 
     // source
-    element = model.FirstChildElement("piper")->FirstChildElement("source");
+    element = xmlPiper->FirstChildElement("source");
     if (element != nullptr && element->GetText()!=NULL)
         m_source = element->GetText();
 
     // mesh
-    element = model.FirstChildElement("piper")->FirstChildElement("mesh");
+    element = xmlPiper->FirstChildElement("mesh");
     if (element != nullptr && element->GetText() != NULL)
         m_mesh = element->GetText();
 
 	//model rules
-    element = model.FirstChildElement("piper")->FirstChildElement("model_rules");
+    element = xmlPiper->FirstChildElement("model_rules");
     if (element != nullptr && element->GetText() != NULL)
         m_rules = element->GetText();
 
 	//format rules
-    element = model.FirstChildElement("piper")->FirstChildElement("format_rules");
+    element = xmlPiper->FirstChildElement("format_rules");
     if (element != nullptr){
         m_nameFormat = element->Attribute("format");
         if (element != nullptr && element->GetText() != NULL)
@@ -301,30 +319,13 @@ void Metadata::read(std::string file)
 
 
 	// units
-    element = model.FirstChildElement("piper")->FirstChildElement("units");
+    element = xmlPiper->FirstChildElement("units");
     setLengthUnit(element->Attribute("length"));
 
     // GenericMetadata
-    m_genmetadatas.clear();
-    element = model.FirstChildElement("piper")->FirstChildElement("genericmetadata");
-    while (element != nullptr) {
-        GenericMetadata g(element);
-        std::pair<GenericMetadataCont::iterator, bool> ret = m_genmetadatas.insert(std::make_pair(g.name(), g));
-        if (!ret.second)
-            std::cerr << "[WARNING] Duplicated genericmetadata ignored: " << g.name() << std::endl;
-        element = element->NextSiblingElement("genericmetadata");
-    }
-    
+    parseCont(m_genmetadatas, "genericmetadata", xmlPiper);
     // Landmarks
-    m_landmarks.clear();
-    element = model.FirstChildElement("piper")->FirstChildElement("landmark");
-    while(element!=nullptr) {
-        Landmark l(element);
-        std::pair<LandmarkCont::iterator,bool> ret = m_landmarks.insert(std::make_pair(l.name(),l));
-        if (!ret.second)
-            std::cerr << "[WARNING] Duplicated landmark ignored: " << l.name() << std::endl;
-        element = element->NextSiblingElement("landmark");
-    }
+    parseCont(m_landmarks, "landmark", xmlPiper);
 
     // ControlPoints
     m_controlPoints.clear();
@@ -346,63 +347,23 @@ void Metadata::read(std::string file)
     }
 
     // Entities
-    m_entities.clear();
-    element = model.FirstChildElement("piper")->FirstChildElement("entity");
-    while(element!=nullptr) {
-        Entity e(element);
-        if (!addEntity(e))
-            std::cerr << "[WARNING] Duplicated entity ignored: " << e.name() << std::endl;
-        element = element->NextSiblingElement("entity");
-    }
-
+    parseCont(m_entities, "entity", xmlPiper);
     // joints
-    m_joints.clear();
-    element = model.FirstChildElement("piper")->FirstChildElement("joint");
-    while(element!=nullptr) {
-        EntityJoint jt(element);
-        if (!addJoint(jt))
-            std::cerr << "[WARNING] Duplicated joint ignored: " << jt.name() << std::endl;
-        element = element->NextSiblingElement("joint");
-    }
-
+    parseCont(m_joints, "joint", xmlPiper);
     // anatomical joints
-    m_anatomicalJoints.clear();
-    element = model.FirstChildElement("piper")->FirstChildElement("anatomicalJoint");
-    while(element!=nullptr) {
-        AnatomicalJoint jt(element);
-        if (!addAnatomicalJoint(jt))
-            std::cerr << "[WARNING] Duplicated anatomical joint ignored: " << jt.name() << std::endl;
-        element = element->NextSiblingElement("anatomicalJoint");
-    }
-
+    parseCont(m_anatomicalJoints, "anatomicalJoint", xmlPiper);
 	// contacts
-    m_contacts.clear();
-    element = model.FirstChildElement("piper")->FirstChildElement("contact");
-    while(element!=nullptr) {
-        EntityContact ct(element);
-        if (!addContact(ct))
-            std::cerr << "[WARNING] Duplicated contact ignored: " << ct.name() << std::endl;
-        element = element->NextSiblingElement("contact");
-    }
-
+    parseCont(m_contacts, "contact", xmlPiper);
     // hbmparameters
-	m_hbmparameters.clear();
-	element = model.FirstChildElement("piper")->FirstChildElement("hbmParameter");
-	while (element != nullptr) {
-		HbmParameter param(element);
-		if (!addHbmparameter(param))
-			std::cerr << "[WARNING] Duplicated parameter ignored: " << param.name() << std::endl;
-		element = element->NextSiblingElement("hbmParameter");
-	}
-
+    parseCont(m_hbmparameters, "hbmParameter", xmlPiper);
 }
 
 template <typename MetadataType>
 void serializeCont(std::map<std::string, MetadataType> const& cont, std::string const& tagName,
                    tinyxml2::XMLElement* xmlPiper)
 {
-    tinyxml2::XMLElement* element;
     typedef std::map<std::string, MetadataType> MetadataContType;
+    tinyxml2::XMLElement* element;
     for (typename MetadataContType::const_iterator it = cont.begin(); it!=cont.end(); ++it) {
         element = xmlPiper->GetDocument()->NewElement(tagName.c_str());
         it->second.serializeXml(element);
