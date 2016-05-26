@@ -56,6 +56,10 @@ namespace piper {
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *getVTKLandmarkMesh() {
 				return &m_landmarks;
 			};
+
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *getVTKGenericMetadataMesh() {
+				return &m_genericmetadatamesh;
+			};
             
             /// <summary>
             /// Returns the mesh of a single entity of the current FEModel.
@@ -95,6 +99,8 @@ namespace piper {
 			void setMeshAsEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes);
 
 			void setMeshAsLandmarks(Metadata::LandmarkCont const& landmarks, FEModel& fem, bool resetNodes);
+
+			void setMeshAsGenericMetadatas(Metadata::GenericMetadataCont const& genericMetadatas, FEModel& fem, bool resetNodes);
 
 
 			/// <summary>
@@ -189,6 +195,7 @@ namespace piper {
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_entitymesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_landmarks;
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_genericmetadatamesh;
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh; // only 2D elements of the mesh
 			vtkSmartPointer<vtkPolyData> m_mesh2Drep; // all elements converted to 2D elements
 
@@ -202,6 +209,8 @@ namespace piper {
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
 			void addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
+
+			void addGenericMetadataMeshInternal(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes);
         };
 
     }

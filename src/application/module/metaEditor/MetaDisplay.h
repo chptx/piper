@@ -37,10 +37,12 @@ namespace piper {
 			QList<QString> getLandmarkList();
 			QList<int> getFrameList();
             QList<int> getContourList(int bodyRegionNo = 0, int contourNo = 0);
+			QList<QString> getGenericMetadataList();
 
 			//DISPLAY ---
 			void entityDisplay(int visible, QString name);
 			void landmarkDisplay(int visible, QString name);
+			void genericMetadataDisplay(int visible, QString name);
 			void frameDisplay(int visible, int frameNo);
 			void contourBodyRegionDisplay(int visible, int bodyRegion);
 			void contourDisplay(int visible, int bodyRegion, int contourNo);
