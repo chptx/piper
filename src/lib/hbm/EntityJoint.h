@@ -92,6 +92,19 @@ private:
 
 };
 
+/**
+ * @brief metadata for anatomical joint.
+ *
+ * @author Thomas Lemaire @date 2016
+ */
+class HBM_EXPORT AnatomicalJoint : public BaseJointMetadata {
+public:
+    AnatomicalJoint();
+    AnatomicalJoint(std::string const& name);
+    AnatomicalJoint(tinyxml2::XMLElement* element);
+
+};
+
 }
 }
 #endif

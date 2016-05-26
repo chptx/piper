@@ -121,6 +121,20 @@ void EntityJoint::serializeXml(tinyxml2::XMLElement* element) const
 
 }
 
+AnatomicalJoint::AnatomicalJoint()
+    : BaseJointMetadata()
+{ }
+
+AnatomicalJoint::AnatomicalJoint(std::string const& name)
+    : BaseJointMetadata(name)
+{ }
+
+AnatomicalJoint::AnatomicalJoint(tinyxml2::XMLElement* element)
+    : BaseJointMetadata()
+{
+    parseXml(element);
+}
+
 
 }
 }

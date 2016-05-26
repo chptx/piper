@@ -132,6 +132,19 @@ bool Metadata::addJoint(EntityJoint const& joint) {
 	return ret.second;
 }
 
+AnatomicalJoint const& Metadata::anatomicalJoint( const std::string& jointname) const {
+    return m_anatomicalJoints.at(jointname);
+}
+
+bool Metadata::hasAnatomicalJoint( const std::string& jointname) const {
+    return (m_anatomicalJoints.find( jointname) != m_anatomicalJoints.end());
+}
+
+bool Metadata::addAnatomicalJoint(AnatomicalJoint const& joint) {
+    std::pair<AnatomicalJointCont::iterator,bool> ret = m_anatomicalJoints.insert(std::make_pair(joint.name(), joint));
+    return ret.second;
+}
+
 Metadata::GenericMetadataCont const& Metadata::genericmetadatas() const
 {
     return m_genmetadatas;
@@ -352,6 +365,16 @@ void Metadata::read(std::string file)
         element = element->NextSiblingElement("joint");
     }
 
+    // anatomical joints
+    m_anatomicalJoints.clear();
+    element = model.FirstChildElement("piper")->FirstChildElement("anatomicalJoint");
+    while(element!=nullptr) {
+        AnatomicalJoint jt(element);
+        if (!addAnatomicalJoint(jt))
+            std::cerr << "[WARNING] Duplicated anatomical joint ignored: " << jt.name() << std::endl;
+        element = element->NextSiblingElement("anatomicalJoint");
+    }
+
 	// contacts
     m_contacts.clear();
     element = model.FirstChildElement("piper")->FirstChildElement("contact");
@@ -362,7 +385,7 @@ void Metadata::read(std::string file)
         element = element->NextSiblingElement("contact");
     }
 
-	// contacts
+    // hbmparameters
 	m_hbmparameters.clear();
 	element = model.FirstChildElement("piper")->FirstChildElement("hbmParameter");
 	while (element != nullptr) {
@@ -438,6 +461,13 @@ void Metadata::write(const std::string &file)
 	//joints
     for (JointCont::const_iterator it = m_joints.begin(); it!=m_joints.end(); ++it) {
         element = model.NewElement("joint");
+        it->second.serializeXml(element);
+        xmlPiper->InsertEndChild(element);
+    }
+
+    // anatomical joints
+    for (AnatomicalJointCont::const_iterator it = m_anatomicalJoints.begin(); it!=m_anatomicalJoints.end(); ++it) {
+        element = model.NewElement("anatomicalJoint");
         it->second.serializeXml(element);
         xmlPiper->InsertEndChild(element);
     }
