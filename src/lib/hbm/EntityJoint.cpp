@@ -59,72 +59,67 @@ EntityJoint::EntityJoint()
     : BaseJointMetadata()
 { }
 
-        EntityJoint::EntityJoint(std::string const& name)
-            : BaseJointMetadata(name)
-        {}
+EntityJoint::EntityJoint(std::string const& name)
+    : BaseJointMetadata(name)
+{}
 
-        EntityJoint::EntityJoint(tinyxml2::XMLElement* element)
-		{
-			parseXml(element);
-		}
+EntityJoint::EntityJoint(tinyxml2::XMLElement* element)
+{
+    parseXml(element);
+}
 
-		void EntityJoint::setEntity1( const std::string& name) {
-			m_entity1Name=name;
-		}
+void EntityJoint::setEntity1( const std::string& name) {
+    m_entity1Name=name;
+}
 
-		void EntityJoint::setEntity2( const std::string& name) {
-			m_entity2Name=name;
-		}
+void EntityJoint::setEntity2( const std::string& name) {
+    m_entity2Name=name;
+}
 
-		//const Id& EntityJoint::getFEJointId() const {
+void EntityJoint::parseXml(tinyxml2::XMLElement* element)
+{
+    BaseJointMetadata::parseXml(element);
 
-		//	return m_idjoint;
-		//}
-			
-        void EntityJoint::parseXml(tinyxml2::XMLElement* element)
-		{
-            BaseJointMetadata::parseXml(element);
+    tinyxml2::XMLElement* jointEntity = element->FirstChildElement("jointEntity");
+    m_entity1Name = jointEntity->FirstChildElement("name")->GetText();
+    jointEntity->FirstChildElement("FrameId")->QueryUnsignedText(&m_entity1FrameId);
 
-            tinyxml2::XMLElement* jointEntity = element->FirstChildElement("jointEntity");
-            m_entity1Name = jointEntity->FirstChildElement("name")->GetText();
-            jointEntity->FirstChildElement("FrameId")->QueryUnsignedText(&m_entity1FrameId);
+    jointEntity = jointEntity->NextSiblingElement("jointEntity");
+    m_entity2Name = jointEntity->FirstChildElement("name")->GetText();
+    jointEntity->FirstChildElement("FrameId")->QueryUnsignedText(&m_entity2FrameId);
 
-            jointEntity = jointEntity->NextSiblingElement("jointEntity");
-            m_entity2Name = jointEntity->FirstChildElement("name")->GetText();
-            jointEntity->FirstChildElement("FrameId")->QueryUnsignedText(&m_entity2FrameId);
+}
 
-		}
+void EntityJoint::serializeXml(tinyxml2::XMLElement* element) const
+{
+    // name
+    BaseJointMetadata::serializeXml(element);
 
-		void EntityJoint::serializeXml(tinyxml2::XMLElement* element) const
-		{
-            // name
-            BaseJointMetadata::serializeXml(element);
+    {
+        // jointEntity 1
+        tinyxml2::XMLElement* xmlJointEntity = element->GetDocument()->NewElement("jointEntity");
+        tinyxml2::XMLElement* xmlJointEntityName = element->GetDocument()->NewElement("name");
+        xmlJointEntityName->SetText(m_entity1Name.c_str());
+        xmlJointEntity->InsertEndChild(xmlJointEntityName);
+        tinyxml2::XMLElement* xmlJointEntityFrameId = element->GetDocument()->NewElement("FrameId");
+        xmlJointEntityFrameId->SetText(m_entity1FrameId);
+        xmlJointEntity->InsertEndChild(xmlJointEntityFrameId);
+        element->InsertEndChild(xmlJointEntity);
+    }
 
-            {
-                // jointEntity 1
-                tinyxml2::XMLElement* xmlJointEntity = element->GetDocument()->NewElement("jointEntity");
-                tinyxml2::XMLElement* xmlJointEntityName = element->GetDocument()->NewElement("name");
-                xmlJointEntityName->SetText(m_entity1Name.c_str());
-                xmlJointEntity->InsertEndChild(xmlJointEntityName);
-                tinyxml2::XMLElement* xmlJointEntityFrameId = element->GetDocument()->NewElement("FrameId");
-                xmlJointEntityFrameId->SetText(m_entity1FrameId);
-                xmlJointEntity->InsertEndChild(xmlJointEntityFrameId);
-                element->InsertEndChild(xmlJointEntity);
-            }
+    {
+        // jointEntity 2
+        tinyxml2::XMLElement* xmlJointEntity = element->GetDocument()->NewElement("jointEntity");
+        tinyxml2::XMLElement* xmlJointEntityName = element->GetDocument()->NewElement("name");
+        xmlJointEntityName->SetText(m_entity2Name.c_str());
+        xmlJointEntity->InsertEndChild(xmlJointEntityName);
+        tinyxml2::XMLElement* xmlJointEntityFrameId = element->GetDocument()->NewElement("FrameId");
+        xmlJointEntityFrameId->SetText(m_entity2FrameId);
+        xmlJointEntity->InsertEndChild(xmlJointEntityFrameId);
+        element->InsertEndChild(xmlJointEntity);
+    }
 
-            {
-                // jointEntity 2
-                tinyxml2::XMLElement* xmlJointEntity = element->GetDocument()->NewElement("jointEntity");
-                tinyxml2::XMLElement* xmlJointEntityName = element->GetDocument()->NewElement("name");
-                xmlJointEntityName->SetText(m_entity2Name.c_str());
-                xmlJointEntity->InsertEndChild(xmlJointEntityName);
-                tinyxml2::XMLElement* xmlJointEntityFrameId = element->GetDocument()->NewElement("FrameId");
-                xmlJointEntityFrameId->SetText(m_entity2FrameId);
-                xmlJointEntity->InsertEndChild(xmlJointEntityFrameId);
-                element->InsertEndChild(xmlJointEntity);
-            }
-
-		}
+}
 
 
 }

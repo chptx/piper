@@ -58,39 +58,40 @@ protected:
 };
 
 
-		/**
-		* @brief metadata for joint.
-		*
-		* @author Thomas Lemaire @date 2015
-		*/
-        class HBM_EXPORT EntityJoint: public BaseJointMetadata {
-		public:
+/**
+ * @brief metadata for joint.
+ *
+ * @author Thomas Lemaire @date 2015
+ */
+class HBM_EXPORT EntityJoint: public BaseJointMetadata {
+public:
 
-			EntityJoint();
-            EntityJoint(std::string const& name);
-			EntityJoint(tinyxml2::XMLElement* element);
+    EntityJoint();
+    EntityJoint(std::string const& name);
+    EntityJoint(tinyxml2::XMLElement* element);
 
-            void serializeXml(tinyxml2::XMLElement* element) const;
+    void serializeXml(tinyxml2::XMLElement* element) const;
 
- 			void setEntity1( const std::string& name);
-			void setEntity2( const std::string& name);
-			void setEntity1FrameId(Id const& id) {m_entity1FrameId = id;}
-            void setEntity2FrameId(Id const& id) {m_entity2FrameId = id;}
+    void setEntity1( const std::string& name);
+    void setEntity2( const std::string& name);
+    void setEntity1FrameId(Id const& id) {m_entity1FrameId = id;}
+    void setEntity2FrameId(Id const& id) {m_entity2FrameId = id;}
 
-            const std::string& getEntity1() const {return m_entity1Name;}
-            const std::string& getEntity2() const {return m_entity2Name;}
-            Id const& getEntity1FrameId() const {return m_entity1FrameId;}
-            Id const& getEntity2FrameId() const {return m_entity2FrameId;}
+    const std::string& getEntity1() const {return m_entity1Name;}
+    const std::string& getEntity2() const {return m_entity2Name;}
+    Id const& getEntity1FrameId() const {return m_entity1FrameId;}
+    Id const& getEntity2FrameId() const {return m_entity2FrameId;}
 
-		private:
+private:
 
-            std::string m_entity1Name, m_entity2Name;
-            Id m_entity1FrameId, m_entity2FrameId;
+    std::string m_entity1Name, m_entity2Name;
+    Id m_entity1FrameId, m_entity2FrameId;
 
-            /// @todo error checking
-			void parseXml(tinyxml2::XMLElement* element);
+    /// @todo error checking
+    void parseXml(tinyxml2::XMLElement* element);
 
-		};
-		}
-	}
+};
+
+}
+}
 #endif
