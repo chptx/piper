@@ -174,13 +174,13 @@ namespace piper {
             
             
             /// <summary>
-            /// Creates a new mapper for sphere glyphs to represent points of the parent data set (stored in parentActor).
+            /// Creates a new mapper for sphere glyphs to represent all points of the parent data set (stored in parentActor).
             /// The new mapper is stored in the pointHighlightsMapper property of the parent actor.
             /// </summary>
             /// <param name="parentActor">The parent actor to which to associate the new points mapper. No scalars are assigned to the mapper,
-            /// so ALL points of the dataset will be highlighted by default.</param>
+            /// so ALL points of the dataset will be highlighted by default. Use the Mask array to get only a subset of points (by default, masking is off).</param>
             /// <param name="radius">The radius of the sphere representing a point.</param>
-            void point(vtkSmartPointer<VtkDisplayActor> parentActor, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+            void AllPoints(vtkSmartPointer<VtkDisplayActor> parentActor, double radius = POINTHIGHLIGHT_DEF_RADIUS);
 
             vtkSmartPointer<VtkDisplayActor> point(double x, double y, double z);
 

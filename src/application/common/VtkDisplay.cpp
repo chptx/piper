@@ -662,29 +662,68 @@ namespace piper {
         if (actors.find(name) != actors.end()) // if there is such object
         {
             vtkSmartPointer<VtkDisplayActor> actor = actors[name];
-
-            if (actor->GetPointHighlightsMapper() == NULL) // if it does not have a mapper for point highlights yet, create it
+            if (rw->GetContextSupportsOpenGL32())
             {
+                if (actor->GetPointHighlightsMapper() == NULL) // if it does not have a mapper for point highlights yet, create it
+                {
+                    std::stringstream nameOfSpheres;
+                    nameOfSpheres << name << "_pointHighlights";
+                    highlights.AllPoints(actor, radius);
+                    vtkSmartPointer<VtkDisplayActor> highlightActor = vtkSmartPointer<VtkDisplayActor>::New();
+                    highlightActor->SetMapper(actor->GetPointHighlightsMapper());
+                    AddActor(highlightActor, nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+                    SetObjectColor(nameOfSpheres.str(), _p_colorOfSelection);
+                    actor->GetPointHighlightsMapper()->MaskingOn();
+                    actor->GetPointHighlightsMapper()->SetMaskArray(SELECTED_PRIMITIVES);
+
+                    resetCamera = false; // we don't want to reset the camera after adding the highlighters
+                    Refresh(); // we have added a new actor - need to re-setup the scene and re-render
+                }
+
+                actor->GetPointHighlightsMapper()->Modified();
+                actor->GetPointHighlightsMapper()->Update();
+            }
+            // if opengl 3.2 is not supported, use the old, slow code
+            else // might be nice to print out a warning, but printing it in every pick querry would probably become annoying
+            {
+                actors[name]->GetMapper()->Update();
+                vtkSmartPointer<vtkBitArray> sel_primitives = st->ObtainSelectionArrayPoints(vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false);
+                double currPoint[3];
+                vtkSmartPointer<vtkPolyData> spheres = vtkSmartPointer<vtkPolyData>::New();
+                spheres->Allocate();
+                vtkSmartPointer<vtkSphereSource> sphere = vtkSmartPointer<vtkSphereSource>::New();
+                sphere->SetRadius(radius);
+                sphere->SetPhiResolution(6);
+                sphere->SetThetaResolution(6);
+                vtkSmartPointer<vtkAppendPolyData> appender = vtkSmartPointer<vtkAppendPolyData>::New();
+                appender->AddInputData(spheres);
+                for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                {
+                    if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                    {
+                        actors[name]->GetMapper()->GetInput()->GetPoint(i, currPoint);
+                        sphere->SetCenter(currPoint);
+                        sphere->Update();
+                        vtkSmartPointer<vtkPolyData> temp = vtkSmartPointer<vtkPolyData>::New();
+                        temp->DeepCopy(sphere->GetOutput());
+                        appender->AddInputData(temp);
+                    }
+                }
+                appender->Update();
                 std::stringstream nameOfSpheres;
                 nameOfSpheres << name << "_pointHighlights";
-                highlights.point(actor, radius);
-                vtkSmartPointer<VtkDisplayActor> highlightActor = vtkSmartPointer<VtkDisplayActor>::New();
-                highlightActor->SetMapper(actor->GetPointHighlightsMapper());
-                AddActor(highlightActor, nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+                AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false);
                 SetObjectColor(nameOfSpheres.str(), _p_colorOfSelection);
-                actor->GetPointHighlightsMapper()->MaskingOn();
-                actor->GetPointHighlightsMapper()->SetMaskArray(SELECTED_PRIMITIVES);
+                actors[name]->AddChildren(actors[nameOfSpheres.str()]);
 
                 resetCamera = false; // we don't want to reset the camera after adding the highlighters
                 Refresh(); // we have added a new actor - need to re-setup the scene and re-render
             }
-            actor->GetPointHighlightsMapper()->Modified();
-            actor->GetPointHighlightsMapper()->Update();
 		}
 	}
 
 
-    void VtkDisplay::HighlightPoint(std::string name, unsigned int baseColor, int pointID, double radius)
+    void VtkDisplay::HighlightSinglePoint(std::string name, unsigned int baseColor, int pointID)
     {
         if (actors.find(name) != actors.end()) // if there is such object
         {
@@ -738,7 +777,6 @@ namespace piper {
             }
         }
     }
-
 
 	void VtkDisplay::createActorFromContextHBM()
 	{

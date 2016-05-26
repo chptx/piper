@@ -166,7 +166,7 @@ namespace piper {
 	}
 
 
-    void VtkDisplayHighlighters::point(vtkSmartPointer<VtkDisplayActor> parentActor, double radius)
+    void VtkDisplayHighlighters::AllPoints(vtkSmartPointer<VtkDisplayActor> parentActor, double radius)
     {
 
         // initialize mapper for point highlighting

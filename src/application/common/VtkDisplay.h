@@ -244,14 +244,13 @@ namespace piper {
 
         /// <summary>
         /// Creates a small sphere around a given point and set it for rendering.
+        /// Creates a unique actor for the point - not recommended if you want to highlight a large number of points. In such cases, consider using HighlighSelectedPoints.
         /// </summary>
         /// <param name="name">The name of the parent model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
         /// <param name="baseColor">Color that should be considered as the default one for the new actor.</param>
-        /// <param name="pointID">The ID of the point in the parent model that should be highlighted. If -1 (the default) is specified, all points of the named actor will be highlighted.</param>
-        /// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
-        /// (i.e. all point highlighters must have the same size).</param>
-        void HighlightPoint(std::string name, unsigned int baseColor, int pointID = -1, double radius = POINTHIGHLIGHT_DEF_RADIUS);
-        
+        /// <param name="pointID">The ID of the point in the parent model that should be highlighted.</param>
+        void HighlightSinglePoint(std::string name, unsigned int baseColor, int pointID);
+
         /// <summary>
         /// Removes the highlighter of a given point.
         /// </summary>
@@ -259,7 +258,7 @@ namespace piper {
         /// <param name="pointID">The ID of the point in the parent model that should be not highlighted. 
         /// If -1 (the default) is specified, highlighting of all points of the named actor will be turned off.</param>
         void HighlightPointOff(std::string name, int pointID = -1);
-	        
+        
         /// <summary>
         /// Removes an actor from the VtkDisplay completely - this does not just hide it, it removes it!.
         /// </summary>
