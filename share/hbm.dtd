@@ -38,7 +38,7 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 
 
 
-<!ELEMENT joint (name,jointEntity,jointEntity,Dof)>
+<!ELEMENT joint (name,Dof,jointEntity,jointEntity)>
 <!ELEMENT jointEntity (name, FrameId)>
 
 <!ELEMENT Dof (#PCDATA)>

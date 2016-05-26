@@ -27,6 +27,7 @@
     </entity>
     <joint>
         <name>Joint_1</name>
+        <Dof constrainedDofType="hard">0 0 0 1 1 1 </Dof>
         <jointEntity>
             <name>Entity_1</name>
             <FrameId>2</FrameId>
@@ -35,10 +36,10 @@
             <name>Entity_2</name>
             <FrameId>2</FrameId>
         </jointEntity>
-        <Dof constrainedDofType="hard">0 0 0 1 1 1 </Dof>
     </joint>
     <joint>
         <name>Joint_2</name>
+        <Dof constrainedDofType="hard">0 0 0 0 1 0 </Dof>
         <jointEntity>
             <name>Entity_1</name>
             <FrameId>1</FrameId>
@@ -47,10 +48,10 @@
             <name>Entity_5_Auto</name>
             <FrameId>1</FrameId>
         </jointEntity>
-        <Dof constrainedDofType="hard">0 0 0 0 1 0 </Dof>
     </joint>
     <joint>
         <name>Joint_3_generalized_spring</name>
+        <Dof constrainedDofType="soft">0 0 0 1 0 1 </Dof>
         <jointEntity>
             <name>Entity_1</name>
             <FrameId>3</FrameId>
@@ -59,7 +60,6 @@
             <name>Entity_5_Auto</name>
             <FrameId>3</FrameId>
         </jointEntity>
-        <Dof constrainedDofType="soft">0 0 0 1 0 1 </Dof>
     </joint>
     <contact>
         <name>contact_1</name>
