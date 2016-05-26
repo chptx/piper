@@ -44,7 +44,7 @@ namespace piper {
 			VtkDisplay display;
 			MetaDisplay metaDisplay;
 
-			vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
+            vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
 			vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
 			struct point{

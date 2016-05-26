@@ -24,6 +24,7 @@
 #include <boost/container/map.hpp>
 #include <boost/container/list.hpp>
 #include "lib/hbm/vtkSelectionTools.h"
+#include "QVTKFramebufferObjectItem.h"
 
 #include <vtkSmartPointer.h>
 #include <vtkAssembly.h>
@@ -168,9 +169,9 @@ namespace piper {
 
             VtkDisplayHighlighters();
 
-			void plane(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
-			vtkSmartPointer<vtkAxesActor> frame(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
-			void cube(vtkSmartPointer<vtkRenderWindow> rw, double center[3]);
+            void plane(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
+			vtkSmartPointer<vtkAxesActor> frame(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
+            void cube(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double center[3]);
             
             
             /// <summary>
@@ -184,8 +185,8 @@ namespace piper {
 
             vtkSmartPointer<VtkDisplayActor> point(double x, double y, double z);
 
-			vtkSmartPointer<vtkActor> polyLine(vtkSmartPointer<vtkRenderWindow> rw, vtkSmartPointer<vtkPoints> points);
-			vtkSmartPointer<vtkActor> polygon(vtkSmartPointer<vtkRenderWindow> rw, vtkSmartPointer<vtkPoints> picker);
+            vtkSmartPointer<vtkActor> polyLine(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, vtkSmartPointer<vtkPoints> points);
+            vtkSmartPointer<vtkActor> polygon(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, vtkSmartPointer<vtkPoints> picker);
 
 
             /// <summary>

@@ -33,7 +33,7 @@ namespace piper {
 
                 void DisplaySkeleton();
                 void HideSkeleton();
-                vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
+                vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
 

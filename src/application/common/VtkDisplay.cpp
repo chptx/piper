@@ -97,10 +97,10 @@ namespace piper {
     void VtkDisplay::setupScene()
 	{
 		initialize(); // just in case someone forgets to call initialize themselves
-		rw->GetRenderers()->GetFirstRenderer()->RemoveAllViewProps(); // remove all actors
+		rw->GetDefaultRenderer()->RemoveAllViewProps(); // remove all actors
+        rw->GetNonPickablesRenderer()->RemoveAllViewProps(); // remove all actors
 
         rw->hasTransparentObjects = false;
-
 		// activate actors based on current display mode
 		for (auto it = actors.begin(); it != actors.end(); it++)
 		{
@@ -113,11 +113,17 @@ namespace piper {
                 ((it->second->GetDisplayMode() & 4) == DISPLAY_MODE::LANDMARKS && (currentDisplayMode & 4) == DISPLAY_MODE::LANDMARKS)
                 ||
                 ((it->second->GetDisplayMode() & 8) == DISPLAY_MODE::POINTS && (currentDisplayMode & 8) == DISPLAY_MODE::POINTS)
-                ||
-                ((it->second->GetDisplayMode() & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS && (currentDisplayMode & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS)
                 )
             {
                 addActorToScene(it->second, it->first);
+                if (it->second->GetProperty()->GetOpacity() < 1)
+                    rw->hasTransparentObjects = true;
+            }
+            // add actors that should not be available for picking
+            else if (
+                ((it->second->GetDisplayMode() & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS && (currentDisplayMode & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS))
+            {
+                addNonPickableActorScene(it->second, it->first);
                 if (it->second->GetProperty()->GetOpacity() < 1)
                     rw->hasTransparentObjects = true;
             }
@@ -125,7 +131,7 @@ namespace piper {
         
         if (resetCamera)
         {
-            rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
+            rw->GetDefaultRenderer()->ResetCamera();
             resetCamera = false;
         }
 	}
@@ -140,7 +146,8 @@ namespace piper {
     {
         if (actors.find(name) != actors.end()) // if there is such object
         {
-            rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
+            rw->GetDefaultRenderer()->RemoveActor(actors[name]);
+            rw->GetNonPickablesRenderer()->RemoveActor(actors[name]);
             actors.erase(actors.find(name));
         }
     }
@@ -148,7 +155,8 @@ namespace piper {
     void VtkDisplay::RemoveAllActors()
     {
         actors.clear();
-        rw->GetRenderers()->GetFirstRenderer()->RemoveAllViewProps();
+        rw->GetDefaultRenderer()->RemoveAllViewProps();
+        rw->GetNonPickablesRenderer()->RemoveAllViewProps();
     }
 
     void VtkDisplay::SetIsCameraInMotion(bool isInMotion)
@@ -230,7 +238,10 @@ namespace piper {
 		if (!isInitialized)
 		{
 			vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
-			rw->AddRenderer(renderer);
+            vtkSmartPointer<vtkRenderer> nonPickablesRenderer = vtkSmartPointer<vtkRenderer>::New();
+
+            rw->SetDefaultRenderer(renderer);
+            rw->SetNonPickablesRenderer(nonPickablesRenderer);
 
 #ifdef AREA_PICKING
 			style = vtkSmartPointer<InteractorStyle>::New();
@@ -261,9 +272,16 @@ namespace piper {
     void VtkDisplay::addActorToScene(vtkSmartPointer<VtkDisplayActor> actor, std::string name)
 	{
         if (actors.find(name) != actors.end()) // if there is such object, remove it first so that it is not duplicated
-			rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
-		rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
+			rw->GetDefaultRenderer()->RemoveActor(actors[name]);
+		rw->GetDefaultRenderer()->AddActor(actor);
 	}
+
+    void VtkDisplay::addNonPickableActorScene(vtkSmartPointer<VtkDisplayActor> actor, std::string name)
+    {
+        if (actors.find(name) != actors.end()) // if there is such object, remove it first so that it is not duplicated
+            rw->GetNonPickablesRenderer()->RemoveActor(actors[name]);
+        rw->GetNonPickablesRenderer()->AddActor(actor);
+    }
 
     void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn, bool resetCamera)
     {
@@ -488,12 +506,15 @@ namespace piper {
             vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
 
             if (pickedActor->GetDisplayMode() == DISPLAY_MODE::SELECTION_HIGHLIGHTERS) // do not pick on highlighters
+            {
+                std::cout << "highlighet" << std::endl;
                 return;
+            }
 
             // find the ray intersection with the cell that was hit, then find which of those cells points is closest
             double ray1World[3];
             double ray2World[3];
-            st->ComputePointInScreenRay(pickPosition[0], pickPosition[1], rw->GetRenderers()->GetFirstRenderer(), ray1World, ray2World);
+            st->ComputePointInScreenRay(pickPosition[0], pickPosition[1], rw->GetDefaultRenderer(), ray1World, ray2World);
             vtkIdType pickedPointID = st->FindClosestCellPointToRay(renderedData, pickedCellID, ray1World, ray2World);
             if (pickedPointID == -1) return; // in case of some float precision error causes no hit, should not happen often
 
@@ -877,7 +898,7 @@ namespace piper {
 		}
 	}
 
-	vtkSmartPointer<vtkRenderWindow> VtkDisplay::GetRenderWindow(){
+    vtkSmartPointer<vtkInternalOpenGLRenderWindow> VtkDisplay::GetRenderWindow(){
 		return rw;
 	}
 

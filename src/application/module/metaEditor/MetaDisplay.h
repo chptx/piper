@@ -25,7 +25,7 @@ namespace piper {
 			static QQmlApplicationEngine* qmlEngine;
 			void RegisterToQmlContextAs(std::string name = "myMetaDisplay");
 
-			void initialize(vtkSmartPointer<vtkRenderWindow> renderWindow);
+            void initialize(vtkSmartPointer<vtkInternalOpenGLRenderWindow> renderWindow);
 
             void SetSceneActors(boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> sceneActors);
 
@@ -54,7 +54,7 @@ namespace piper {
 			void openContour(std::string const& modelFile);
 			int maxBodyRegions = 34;
 
-			vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
+            vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
 			vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
             VtkDisplayHighlighters draw;

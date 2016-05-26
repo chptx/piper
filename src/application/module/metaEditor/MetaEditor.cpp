@@ -28,7 +28,7 @@ namespace piper {
 			modelDisplay(3);		
 
 			rw = display.GetRenderWindow();
-			renderer = rw->GetRenderers()->GetFirstRenderer();
+			renderer = rw->GetDefaultRenderer();
 
 			actors = display.GetSceneActors();
 			actors["full_model"]->GetProperty()->SetOpacity(0.0);
@@ -513,7 +513,7 @@ namespace piper {
 			double v[3] = { 200.0, 200.0, 200.0 };
 			axes->SetTotalLength(v);
 
-			rw->GetRenderers()->GetFirstRenderer()->AddActor(axes);
+			rw->GetDefaultRenderer()->AddActor(axes);
 			rw->Render();
 		}
 

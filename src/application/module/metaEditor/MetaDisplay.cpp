@@ -41,9 +41,9 @@ namespace piper {
 		std::cout << "Meta Display Test Funtion \n";
 	}
 
-	void MetaDisplay::initialize(vtkSmartPointer<vtkRenderWindow> renderWindow){
+	void MetaDisplay::initialize(vtkSmartPointer<vtkInternalOpenGLRenderWindow> renderWindow){
 		rw = renderWindow;
-		renderer = rw->GetRenderers()->GetFirstRenderer();
+		renderer = rw->GetDefaultRenderer();
 	}
 
 #pragma region Tables
@@ -180,7 +180,7 @@ namespace piper {
 						nid_content.insert(m_fem.get<GroupNode>(*it)->get().begin(), m_fem.get<GroupNode>(*it)->get().end());
 						for (auto itt = nid_content.begin(); itt != nid_content.end(); ++itt){
 							Node* x = m_fem.get<Node>(*itt);
-							rw->GetRenderers()->GetFirstRenderer()->AddActor(draw.point(x->getCoordX(), x->getCoordY(), x->getCoordZ()));
+							rw->GetDefaultRenderer()->AddActor(draw.point(x->getCoordX(), x->getCoordY(), x->getCoordZ()));
 						}
 					}
 				}
@@ -307,7 +307,7 @@ namespace piper {
 			cout << bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX();
 			actor = draw.point(bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
 			actor->GetProperty()->SetColor(1.0, 0.0, 0.0);
-            rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
+            rw->GetDefaultRenderer()->AddActor(actor);
 		}
 		rw->Render();
 	}

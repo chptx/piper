@@ -23,7 +23,7 @@ namespace piper {
 			modelDisplay(3);
 
 			rw = display.GetRenderWindow();
-			renderer = rw->GetRenderers()->GetFirstRenderer();
+			renderer = rw->GetDefaultRenderer();
 
 			actors = display.GetSceneActors();
 			actors["full_model"]->GetProperty()->SetOpacity(0.0);

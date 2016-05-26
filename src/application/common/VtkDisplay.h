@@ -303,7 +303,7 @@ namespace piper {
 		/// <summary>
 		/// Returns vtkRenderWindow
 		/// </summary>
-		vtkSmartPointer<vtkRenderWindow> GetRenderWindow();
+        vtkSmartPointer<vtkInternalOpenGLRenderWindow> GetRenderWindow();
 
 		/// <summary>
 		/// Returns an actor involved in the current scene
@@ -365,11 +365,20 @@ namespace piper {
         void setupScene();
 	
         /// <summary>
-        /// Adds the actor to the scene - stores it in the actors map and interconnects it with the rendering pipeline (adds it to the default renderer).
+        /// Adds the actor to the scene - interconnects it with the rendering pipeline (adds it to the default renderer).
         /// </summary>
         /// <param name="actor">The actor to be added.</param>
         /// <param name="name">The name of the actor as you want it to appear in the GUI. Should be unique, otherwise it will rewrite other actor.</param>
         void addActorToScene(vtkSmartPointer<VtkDisplayActor> actor, std::string name);
+        
+        /// <summary>
+        /// Adds the actor to the a special renderer that is turned off for picking. This means that this actor will be visible after rendering,
+        /// but for picking purposes it will act as if it was invisible (the object beneath it will be picked instead).
+        /// Use addActorToScene to have the actor actually be also available for picking.
+        /// </summary>
+        /// <param name="actor">The actor to be added.</param>
+        /// <param name="name">The name of the actor as you want it to appear in the GUI. Should be unique, otherwise it will rewrite other actor.</param>
+        void addNonPickableActorScene(vtkSmartPointer<VtkDisplayActor> actor, std::string name);
         
         /// <summary>
         /// Clears the selection array for the mesh represented by the specified actor.
