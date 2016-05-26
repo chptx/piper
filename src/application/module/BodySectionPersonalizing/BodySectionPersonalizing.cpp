@@ -357,6 +357,7 @@ namespace piper {
 			, m_currentBodysection("")
 			, m_currentBodydim("")
             , m_showtarget(false)
+            , m_showtargetcontrolpoint(false)
         {
 
 			//signals related to hbm/model status
@@ -598,9 +599,24 @@ namespace piper {
                     }
                 }
             }
-
-
             display.refresh();
+
+
+            if (m_showtargetcontrolpoint) {
+                std::vector<std::string> listtarget = myBodySectionpersonalizer.getListTargets();
+                for (auto const& cur : listtarget) {
+                    if (myBodySectionpersonalizer.getBodySectionTarget(cur).getValue() != -1) {
+                        // display control points
+                        std::vector<hbm::Coord> const& points = myBodySectionpersonalizer.getBodySectionTarget(cur).getControlPoints();
+                        std::cout << "draw target control points : " << points.size() << std::endl;
+                        if (points.size() > 0) {
+                            for (auto const& cur : points)
+                                Draw_point(display.getRender(), cur[0], cur[1], cur[2], 5);
+                        }
+                    }
+                }
+            }
+
             // update current bodysection display
             updateCurrentBodysectionDisplay();
         }
@@ -1156,6 +1172,14 @@ namespace piper {
             if (m_showtarget == value.toBool())
                 return;
             m_showtarget = value.toBool();
+            updateBodysectionDisplay();
+        }
+
+        void BodySectionPersonalizing::setOptionShowTargetControlPoint(const QVariant &value) {
+            if (m_showtargetcontrolpoint == value.toBool())
+                return;
+            std::cout << "setOptionShowTargetControlPoint : " << value.toBool() << std::endl;
+            m_showtargetcontrolpoint = value.toBool();
             updateBodysectionDisplay();
         }
 

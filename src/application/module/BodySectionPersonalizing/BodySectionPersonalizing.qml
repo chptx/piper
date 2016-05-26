@@ -732,6 +732,8 @@ Item {
                                 }
                             }
                         }
+
+
                         CheckBox {
                             id: optionShowTargetCheck
 
@@ -739,19 +741,23 @@ Item {
                             Layout.fillHeight : true
                             width: parent.width
                             text: qsTr("Show target contour")
-                            onClicked: myBodySectionPersonalizing.optionShowTarget=checked
+                            onClicked: {
+                                myBodySectionPersonalizing.optionShowTarget=checked
+                                optionShowTargetControlPointCheck.enabled=checked
+                            }
                             Component.onCompleted: checked = false
                         }
-//                        CheckBox {
-//                            id: optionShowTargetControlPointCheck
+                        CheckBox {
+                            id: optionShowTargetControlPointCheck
 
-//                            Layout.fillWidth : true
-//                            Layout.fillHeight : true
-//                            width: parent.width
-//                            text: qsTr("Show target control points")
-//                            onClicked: myBodySectionPersonalizing.optionShowTargetControlPoint=checked
-//                            Component.onCompleted: checked = false
-//                        }
+                            Layout.fillWidth : true
+                            Layout.fillHeight : true
+                            enabled: false
+                            width: parent.width
+                            text: qsTr("Show target control points")
+                            onClicked: myBodySectionPersonalizing.optionShowTargetControlPoint=checked
+                            Component.onCompleted: checked = false
+                        }
                     }
 
                     // STEP

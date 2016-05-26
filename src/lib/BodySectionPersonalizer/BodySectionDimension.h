@@ -85,6 +85,8 @@ namespace piper {
         */
         void updateTargetBodySection(BodySection const& bodysection, BodyDimensionType const& type);
 
+        void updateTargetControlPoints(BodySection const& bodysection, BodyDimensionType const& type);
+
         /*!
         *  \brief get the target contour
         *

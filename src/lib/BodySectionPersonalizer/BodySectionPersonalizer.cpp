@@ -163,6 +163,13 @@ void BodySectionPersonalizer::computeControlPoints() {
 
 void BodySectionPersonalizer::computeControlPoints(std::string const& sectionname) {
 	m_bodysection.at(sectionname).defineControlPoints();
+    for (auto const& cur : m_bodydimension) {
+        std::vector<std::string const> const& list = cur.second.getSectionNames();
+        if (std::find(list.begin(), list.end(), sectionname) != list.end()) {
+            m_bodysectiontarget.at(sectionname).updateTargetControlPoints(m_bodysection.at(sectionname), cur.second.getType());
+            return;
+        }
+    }
 }
 
 std::vector<std::string const> BodySectionPersonalizer::getListBodySection() const {

@@ -695,9 +695,38 @@ namespace piper {
             m_contourtarget = bodysection.m_sectionentity*m_contourtarget;
         } 
         
-        //define target control points
-        m_controlpointstarget = bodysection.defineControlPoints(m_contourtarget);
+        updateTargetControlPoints(bodysection, type);
+    }
 
+    void BodySectionTarget::updateTargetControlPoints(BodySection const& bodysection, BodyDimensionType const& type) {
+        //define scaling value
+        double sourvevalue = bodysection.getValue(type);
+        double scale = m_targetvalue / sourvevalue;
+        //define target control points
+        Eigen::Isometry3d sectionentityInv = bodysection.m_sectionentity.inverse();
+        m_controlpointstarget = bodysection.m_controlpoints;
+        for (auto & cur : m_controlpointstarget) {
+            hbm::Coord curcoord(cur[0], cur[1], cur[2]);
+            curcoord = sectionentityInv * curcoord;
+            switch (type) {
+            case BodyDimensionType::CIRC: {
+                curcoord = curcoord * scale;
+                break;
+            }
+            case BodyDimensionType::WIDTH: {
+                curcoord[0] = curcoord[0] * scale;
+                break;
+            }
+            case BodyDimensionType::BREADTH: {
+                curcoord[1] = curcoord[1] * scale;
+                break;
+            }
+            }
+            curcoord = bodysection.m_sectionentity * curcoord;
+            cur[0] = curcoord[0];
+            cur[1] = curcoord[1];
+            cur[2] = curcoord[2];
+        }
     }
 
     Eigen::Matrix3Xd const BodySectionTarget::getContour() const {

@@ -229,6 +229,7 @@ namespace piper {
 				//source target
 				Q_PROPERTY(PersoSourceTargetTable* persoSourceTarget READ persoSourceTarget NOTIFY persoSourceTargetChanged)
                 Q_PROPERTY(bool optionShowTarget WRITE setOptionShowTarget)
+                Q_PROPERTY(bool optionShowTargetControlPoint WRITE setOptionShowTargetControlPoint)
                 
 
         public:
@@ -288,6 +289,7 @@ namespace piper {
 			Q_INVOKABLE void initPersoSourceTarget();
 			Q_INVOKABLE PersoSourceTargetTable* persoSourceTarget();
             Q_INVOKABLE void setOptionShowTarget(const QVariant &value);
+            Q_INVOKABLE void setOptionShowTargetControlPoint(const QVariant &value);
 
 			Q_INVOKABLE void loadTargets();
             Q_INVOKABLE void setNewTargetValue(QString const& nameBodysection, const QVariant &value);
@@ -367,6 +369,7 @@ namespace piper {
 
 			PersoSourceTargetTable* m_sourcetarget;
             bool m_showtarget;
+            bool m_showtargetcontrolpoint;
 
             // current body dim
             std::string m_currentBodydim;
