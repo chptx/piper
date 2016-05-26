@@ -11,13 +11,9 @@
 
 #include "common/message.h"
 #include "common/logging.h"
-//#include "common/Context.h"
 #include "common/Project.h"
 #include "common/XMLValidationProcess.h"
 #include "hbm/Contour.h"
-
-
-//#include "hbm/Joint.h"
 
 #include "anatomyDB/query.h"
 
