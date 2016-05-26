@@ -7,7 +7,6 @@
 #include "vtkPointData.h"
 #include "vtkCellData.h"
 #include "vtkCellArray.h"
-#include "vtkSignedCharArray.h"
 #include "vtkMath.h"
 #include "vtkPolygon.h"
 #include "vtkOBBTree.h"
@@ -53,13 +52,13 @@ namespace piper {
 						vtkPointSet *data = vtkPointSet::SafeDownCast(input);
 						if (data)
 						{
-							vtkSmartPointer<vtkSignedCharArray> scalarArray = vtkSignedCharArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+							vtkSmartPointer<vtkBitArray> scalarArray = vtkBitArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
 							if (scalarArray)
 							{
 								for (int i = 0; i < scalarArray->GetNumberOfTuples(); i++)
 									scalarArray->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 							}
-							scalarArray = vtkSignedCharArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
+							scalarArray = vtkBitArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
 							if (scalarArray)
 							{
 								for (int i = 0; i < scalarArray->GetNumberOfTuples(); i++)
@@ -368,13 +367,13 @@ namespace piper {
 			return ret;
 		}
 
-		vtkSmartPointer<vtkSignedCharArray> vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet *data, bool reset)
+		vtkSmartPointer<vtkBitArray> vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet *data, bool reset)
 		{
 			if (!data) return NULL;
-			vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSignedCharArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
+			vtkSmartPointer<vtkBitArray> sel_prim = vtkBitArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
 			if (!sel_prim || sel_prim->GetNumberOfTuples() != data->GetNumberOfCells()) // if it does not have anything selected, initialize the selection array
 			{
-				sel_prim = vtkSmartPointer<vtkSignedCharArray>::New();
+				sel_prim = vtkSmartPointer<vtkBitArray>::New();
 				sel_prim->SetNumberOfValues(data->GetNumberOfCells());
 				sel_prim->SetName(SELECTED_PRIMITIVES);
 				for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
@@ -399,13 +398,13 @@ namespace piper {
 		/// Note that if the array does not exist, it will always be reset on initialization to not-selected for all primitives.</param>
 		/// <returns>A pointer to the array. Unless the data is NULL, this array will always be
 		/// initialized and have the proper size and name and will be linked to the dataset.</returns>
-		vtkSmartPointer<vtkSignedCharArray> vtkSelectionTools::ObtainSelectionArrayPoints(vtkPointSet *data, bool reset)
+		vtkSmartPointer<vtkBitArray> vtkSelectionTools::ObtainSelectionArrayPoints(vtkPointSet *data, bool reset)
 		{
 			if (!data) return NULL;
-			vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSignedCharArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+			vtkSmartPointer<vtkBitArray> sel_prim = vtkBitArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
 			if (!sel_prim || sel_prim->GetNumberOfTuples() != data->GetNumberOfPoints()) // if it does not have anything selected, or is wrong size initialize the selection array
 			{
-				sel_prim = vtkSmartPointer<vtkSignedCharArray>::New();
+				sel_prim = vtkSmartPointer<vtkBitArray>::New();
 				sel_prim->SetNumberOfValues(data->GetNumberOfPoints());
 				sel_prim->SetName(SELECTED_PRIMITIVES);
 				for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
@@ -763,7 +762,7 @@ namespace piper {
 		/// <param name="indices">The indices of the selected points that should be marked.</param>
 		void vtkSelectionTools::markPointsAsSelected(vtkPointSet *data, vtkIntArray *indices)
 		{
-			vtkSmartPointer<vtkSignedCharArray> selected_primitives = ObtainSelectionArrayPoints(data, false);
+			vtkSmartPointer<vtkBitArray> selected_primitives = ObtainSelectionArrayPoints(data, false);
 			for (int i = 0; i < indices->GetNumberOfTuples(); i++)
 			{
 				int index = indices->GetValue(i);
@@ -781,7 +780,7 @@ namespace piper {
 		/// <param name="indices">The indices of the selected cells that should be marked.</param>
 		void vtkSelectionTools::markCellsAsSelected(vtkPointSet *data, vtkIntArray *indices)
 		{
-			vtkSmartPointer<vtkSignedCharArray> selected_primitives = ObtainSelectionArrayCells(data, false);
+			vtkSmartPointer<vtkBitArray> selected_primitives = ObtainSelectionArrayCells(data, false);
 			for (int i = 0; i < indices->GetNumberOfTuples(); i++)
 			{
 				int index = indices->GetValue(i);

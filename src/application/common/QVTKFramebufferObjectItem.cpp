@@ -1,6 +1,5 @@
 #include "QVTKFramebufferObjectItem.h"
 
-
 #include <QQuickFramebufferObject>
 #include <QQuickWindow>
 #include <QOpenGLFramebufferObject>
@@ -12,7 +11,6 @@
 #include <vtkSmartPointer.h>
 #include <vtkRendererCollection.h>
 #include <vtkCamera.h>
-#include <vtkOpenGLExtensionManager.h>
 
 #include <qglfunctions.h>
 
@@ -22,8 +20,6 @@
 
 #include <vtkDataObject.h>
 #include <vtkSelection.h>
-
-
 
 
 class QVTKFramebufferObjectRenderer : public QQuickFramebufferObject::Renderer
@@ -91,24 +87,18 @@ vtkStandardNewMacro(vtkInternalOpenGLRenderWindow);
 void vtkInternalOpenGLRenderWindow::OpenGLInitState()
 {
     vtkOpenGLRenderWindow::OpenGLInitState();
-
     // Before any of the gl* functions in QOpenGLFunctions are called for a
     // given OpenGL context, an initialization must be run within that context
     this->MakeCurrent();
     initializeOpenGLFunctions();
-    
     // use depth peeling for rendering transluscent objects
     if (hasTransparentObjects)
     {
-        if (!extensionsManager) // if extensions manager wasnt created yet, create it
-        {
-            extensionsManager = vtkOpenGLExtensionManager::New();
-            extensionsManager->SetRenderWindow(this);
-            extensionsManager->Update();
-        }
+    //    std::cout << this->vtkOpenGLRenderWindow::ReportCapabilities() << std::endl;
         // if the necessary prerequisities are available, enable depth-peeling
-        if (extensionsManager->ExtensionSupported("GL_VERSION_2_0") && 
-            extensionsManager->ExtensionSupported("GL_ARB_texture_rectangle")) // http://www.vtk.org/Wiki/VTK/Depth_Peeling#Required_OpenGL_extensions
+        // http://www.vtk.org/Wiki/VTK/Depth_Peeling#Required_OpenGL_extensions
+        // vtk 7.0.0 does not seem to have simple way to ask directly for the needed extensions. less then 3.2 would be sufficient
+        if (this->GetContextSupportsOpenGL32())
         {
             this->SetAlphaBitPlanes(1);
             this->SetMultiSamples(0);
@@ -119,17 +109,11 @@ void vtkInternalOpenGLRenderWindow::OpenGLInitState()
         else
         {
             pInfo() << piper::WARNING <<
-                "OpenGL 2.0-compatible hardware is required to correctly render transluscent objects, but was not detected. Transluscent objects might incorrectly appear to be \"behind\" or \"in front\" of other objects.";
+                "OpenGL 3.2-compatible hardware is required to correctly render transluscent objects, but was not detected. Transluscent objects might incorrectly appear to be \"behind\" or \"in front\" of other objects.";
         }
     }
-    // flip y-axis, its the other way in Qt and openGL - but scenePicker needs a render in the native coordinate system
-    if (!pickerRenderPass)
-    {
-        glScalef(1.0, -1.0, 1.0); 
-        glFrontFace(GL_CW); // due to the mirroring, CCW faces are now CW and vice versa - change it
-    }
 
-    glUseProgram(0); // Shouldn't Superclass::OpenGLInitState() handle this?
+    //glUseProgram(0); // Shouldn't Superclass::OpenGLInitState() handle this?
     //     glDisable(GL_DEPTH_TEST); // depth buffer fighting between the cone and the backround without this
     //     glDisable(GL_BLEND);      // doesn't seem crucial (?) but it is one of the differnces that showed up in apitrace analysis
 }
@@ -283,7 +267,7 @@ QMouseEvent QVTKFrameBufferObjectItem::openGLToNative(QMouseEvent const& event)
 {
     QPointF localPos(event.localPos());
     localPos.setX(localPos.x() * window()->devicePixelRatio());
-	localPos.setY(localPos.y() * window()->devicePixelRatio());  // OpenGL has its Y coordinate inverted compared to Qt - but it is already being flipped in the render method using openGL states
+	localPos.setY((this->height() - localPos.y()) * window()->devicePixelRatio());  // OpenGL has its Y coordinate inverted compared to Qt 
     QMouseEvent nativeEvent(event.type(), localPos, event.button(), event.buttons(), event.modifiers());
     return nativeEvent;
 }

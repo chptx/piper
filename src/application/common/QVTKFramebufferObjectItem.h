@@ -130,12 +130,12 @@ public:
 
 protected:
 
-    vtkSmartPointer<vtkOpenGLExtensionManager> extensionsManager;
     bool pickerRenderPass = false;
 
     vtkInternalOpenGLRenderWindow() :
         QtParentRenderer(0)
     {
+        vtkOpenGLRenderWindow::OpenGLInitContext();
         scenePicker = vtkSmartPointer<vtkHardwareSelector>::New();
     }
 

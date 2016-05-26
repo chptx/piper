@@ -24,7 +24,6 @@
 #include <vtkLookupTable.h>
 #include <vtkCellData.h>
 #include <vtkPointData.h>
-#include <vtkSignedCharArray.h>
 
 #include <vtkCellArray.h>
 #include <vtkPoints.h>
@@ -50,12 +49,6 @@ namespace piper {
 
     VtkDisplayHighlighters::VtkDisplayHighlighters()
     {
-        // initialize mapper for point highlighting
-        vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
-        sphereSource->SetCenter(0, 0, 0);
-        sphereSource->SetRadius(POINTHIGHLIGHT_DEF_RADIUS);        
-        pointHighlight = vtkSmartPointer<vtkPolyDataMapper>::New();
-        pointHighlight->SetInputConnection(sphereSource->GetOutputPort());
     }
 
     void VtkDisplayHighlighters::plane(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
@@ -172,21 +165,35 @@ namespace piper {
 		rw->Render();
 	}
 
-    void VtkDisplayHighlighters::SetPointHightlightRadius(double radius)
+
+    void VtkDisplayHighlighters::point(vtkSmartPointer<VtkDisplayActor> parentActor, double radius)
     {
-        vtkSphereSource *sourceHigh = vtkSphereSource::SafeDownCast(pointHighlight->GetInputAlgorithm());
-        sourceHigh->SetRadius(radius);
-        sourceHigh->Update();
-    }
+
+        // initialize mapper for point highlighting
+        vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+        sphereSource->SetCenter(0, 0, 0);
+        sphereSource->SetRadius(POINTHIGHLIGHT_DEF_RADIUS);
+        vtkSmartPointer<vtkGlyph3DMapper> pointHighlight = vtkSmartPointer<vtkGlyph3DMapper>::New();
+        pointHighlight->OrientOff();
+
+        pointHighlight->SetSourceConnection(sphereSource->GetOutputPort());
+        pointHighlight->SetInputData(parentActor->GetMapper()->GetInput());
+
+        parentActor->SetPointHighlightsMapper(pointHighlight);
+	}
 
     vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::point(double x, double y, double z)
     {
-        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
-		actor->SetMapper(pointHighlight);
-        actor->SetPosition(x, y, z);
-        
-		return actor;
-	}
+            vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
+            vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+            sphereSource->SetCenter(0, 0, 0);
+            sphereSource->SetRadius(POINTHIGHLIGHT_DEF_RADIUS);
+            vtkSmartPointer<vtkPolyDataMapper> pointHighlight = vtkSmartPointer<vtkPolyDataMapper>::New();
+            actor->SetMapper(pointHighlight);
+            actor->SetPosition(x, y, z);
+
+            return actor;
+        }
 
     vtkSmartPointer<vtkActor> VtkDisplayHighlighters::polyLine(vtkSmartPointer<vtkRenderWindow> rw, vtkSmartPointer<vtkPoints> points){
 

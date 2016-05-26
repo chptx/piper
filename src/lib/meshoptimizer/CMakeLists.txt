@@ -26,7 +26,7 @@ SET(SOURCE_FILES meshOptimizerInterface.cpp
 	meshQualityMesquite.cpp
 	meshDamageDetector.cpp)
 
-find_package(VTK 6.2 REQUIRED)
+find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})
 
 

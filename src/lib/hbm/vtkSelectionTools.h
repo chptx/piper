@@ -18,14 +18,14 @@
 #include "FEModelVTK.h"
 #include "vtkRenderer.h"
 #include <vtkIntArray.h>
-#include <vtkSignedCharArray.h>
+#include <vtkBitArray.h>
 #include <vtkFloatArray.h>
 
-// macro for naming the scalar array (vtkSignedCharArray) with boolean flags denoting which nodes/elements are selected (1)
-// and which are not (-1). The name is the same as the vtk selection filters use
-#define SELECTED_PRIMITIVES "vtkInsidedness" 
+// macro for naming the scalar array (vtkBitArray) with boolean flags denoting which nodes/elements are selected (1)
+// and which are not (0).
+#define SELECTED_PRIMITIVES "selected_primitives" 
 #define IS_PRIMITIVE_SELECTED 1
-#define IS_NOT_PRIMITIVE_SELECTED -1
+#define IS_NOT_PRIMITIVE_SELECTED 0
 
 class vtkOBBNode;
 
@@ -197,7 +197,7 @@ namespace piper {
 			/// Note that if the array does not exist, it will always be reset on initialization to not-selected for all primitives.</param>
 			/// <returns>A pointer to the array. Unless the data is NULL, this array will always be
 			/// initialized and have the proper size and name and will be linked to the dataset.</returns>
-			static vtkSmartPointer<vtkSignedCharArray> ObtainSelectionArrayCells(vtkPointSet *data, bool reset);
+			static vtkSmartPointer<vtkBitArray> ObtainSelectionArrayCells(vtkPointSet *data, bool reset);
 
 			/// <summary>
 			/// For a specified dataset, obtains the selection array (SELECTED_PRIMITIVES) of points.
@@ -209,7 +209,7 @@ namespace piper {
 			/// Note that if the array does not exist, it will always be reset on initialization to not-selected for all primitives.</param>
 			/// <returns>A pointer to the array. Unless the data is NULL, this array will always be
 			/// initialized and have the proper size and name and will be linked to the dataset.</returns>
-			static vtkSmartPointer<vtkSignedCharArray> ObtainSelectionArrayPoints(vtkPointSet *data, bool reset);
+			static vtkSmartPointer<vtkBitArray> ObtainSelectionArrayPoints(vtkPointSet *data, bool reset);
 
 
 			/// <summary>

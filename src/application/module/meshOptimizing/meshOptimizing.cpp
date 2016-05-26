@@ -28,7 +28,6 @@
 #include "lib/hbm/vtkSelectionTools.h"
 #include "vtkFloatArray.h"
 #include "vtkOBBTree.h"
-#include "vtkSignedCharArray.h"
 #include "vtkCellArray.h"
 
 using namespace piper::hbm;
@@ -541,7 +540,7 @@ namespace piper {
 
 					// Create a lookup table to map cell data to colors
 					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();                    
-					vtkSmartPointer<vtkSignedCharArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, true);
+					vtkSmartPointer<vtkBitArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, true);
 
 					vtkSmartPointer<vtkLookupTable> lut;
                     lut = display.highlights.CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
@@ -629,7 +628,6 @@ namespace piper {
                     }
                     if (visualizeBoxSelection)
                     {
-                        contextModel->Modified(); // to signal the rendering mapper that it needs to be updated - to propagate the changes to point selection array
                         // deselect bone nodes
                         hbm::VId vid_ignoreNodes = hbm->findBoneNodes();
                         for (auto it = vid_ignoreNodes.begin(); it != vid_ignoreNodes.end(); it++)
@@ -648,7 +646,7 @@ namespace piper {
 					// color each element that is below the threshold with one color, rest with other - low quality
 					// TODO - non-binary coloring
 					vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
-					vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
+					vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
 					// reset selection
 					for (int i = 0; i < contextModel->GetNumberOfCells(); i++)
 						sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
