@@ -84,17 +84,7 @@ ModuleToolWindow {
     ColumnLayout {
         width: parent.width
         height: parent.height
-        ScrollView {
-            Layout.minimumHeight: 100
-            Layout.minimumWidth: 300
-            Layout.fillHeight: true
-            Layout.fillWidth: true
-            ColumnLayout {
-                id: frameControllerParent
-            }
-        }
         GroupBox {
-            anchors.bottom: parent.bottom
             Layout.fillWidth: true
             title: "Add frame to frame controller"
             ColumnLayout {
@@ -195,6 +185,16 @@ ModuleToolWindow {
                         }
                     }
                 }
+            }
+        }
+        ScrollView {
+            Layout.minimumHeight: 100
+            Layout.minimumWidth: 300
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            ColumnLayout {
+                id: frameControllerParent
+                width: parent.width
             }
         }
     }

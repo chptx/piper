@@ -65,16 +65,6 @@ ModuleToolWindow {
     ColumnLayout {
         width: parent.width
         height: parent.height
-        ScrollView {
-            Layout.minimumHeight: 100
-            Layout.minimumWidth: 300
-            Layout.fillHeight: true
-            Layout.fillWidth: true
-            ColumnLayout {
-                id: jointsControllerParent
-                Layout.fillWidth: true
-            }
-        }
         GroupBox {
             Layout.fillWidth: true
             title: "Add joint controller"
@@ -107,6 +97,16 @@ ModuleToolWindow {
                     target: jointsCombo
                     onCurrentIndexChanged : addControllerButton.updateEnabled()
                 }
+            }
+        }
+        ScrollView {
+            Layout.minimumHeight: 100
+            Layout.minimumWidth: 300
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            ColumnLayout {
+                id: jointsControllerParent
+                Layout.fillWidth: true
             }
         }
     }
