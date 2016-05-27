@@ -751,7 +751,7 @@ Item {
                                     text: qsTr("Show target contour")
                                     onClicked: {
                                         myBodySectionPersonalizing.optionShowTarget=checked
-                                        optionShowTargetControlPointCheck.enabled=checked
+//                                        optionShowTargetControlPointCheck.enabled=checked
                                     }
                                     Component.onCompleted: checked = false
                                 }
@@ -760,7 +760,7 @@ Item {
 
                                     Layout.fillWidth : true
                                     Layout.fillHeight : true
-                                    enabled: false
+//                                    enabled: false
                                     width: parent.width
                                     text: qsTr("Show target control points")
                                     onClicked: myBodySectionPersonalizing.optionShowTargetControlPoint=checked
