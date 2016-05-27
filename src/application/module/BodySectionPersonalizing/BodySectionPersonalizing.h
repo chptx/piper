@@ -294,6 +294,8 @@ namespace piper {
 			Q_INVOKABLE void loadTargets();
             Q_INVOKABLE void setNewTargetValue(QString const& nameBodysection, const QVariant &value);
 
+            Q_INVOKABLE void kriging();
+            Q_INVOKABLE void setResultinHistory(QString const& historyName);
 
             void setOperationSignals(bool model, bool bodysection);
 
@@ -374,6 +376,8 @@ namespace piper {
             // current body dim
             std::string m_currentBodydim;
 
+            piper::hbm::Nodes hbm_nodes;
+
             void doInit();
             void initDisplay();
 			void initpersonalizer();
@@ -386,6 +390,8 @@ namespace piper {
 			void doImportBodySectionfile(std::string const& filename);
             void doExportBodySection(std::string const& filename) const;
             void validateXml(std::string const& file);
+            void doKriging();
+            
 
             static QString angularPositiontoQstring(std::vector<double> const& values);
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);

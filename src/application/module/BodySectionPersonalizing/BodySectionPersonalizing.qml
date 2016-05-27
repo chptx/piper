@@ -11,6 +11,7 @@ import VtkQuick 1.0
 import piper.VtkDisplay 1.0
 
 import piper.BodySectionPersonalizing 1.0
+import Piper 1.0
 
 
 import "qrc:///qml"
@@ -712,7 +713,7 @@ Item {
                             Layout.fillHeight : true
                             Layout.minimumWidth: step2Rect.Layout.minimumWidth
                             Layout.preferredWidth: step2Rect.Layout.preferredWidth
-                            title: "Body Dimenions"
+                            title: "Target Body Dimenions"
                             ColumnLayout {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
@@ -733,30 +734,59 @@ Item {
                             }
                         }
 
-
-                        CheckBox {
-                            id: optionShowTargetCheck
-
+                        GroupBox {
+                            id: targetvisuGroup
                             Layout.fillWidth : true
                             Layout.fillHeight : true
-                            width: parent.width
-                            text: qsTr("Show target contour")
-                            onClicked: {
-                                myBodySectionPersonalizing.optionShowTarget=checked
-                                optionShowTargetControlPointCheck.enabled=checked
+                            Layout.minimumWidth: step2Rect.Layout.minimumWidth
+                            Layout.preferredWidth: step2Rect.Layout.preferredWidth
+                            title: "Target visualization"
+                            ColumnLayout {
+                                CheckBox {
+                                    id: optionShowTargetCheck
+
+                                    Layout.fillWidth : true
+                                    Layout.fillHeight : true
+                                    width: parent.width
+                                    text: qsTr("Show target contour")
+                                    onClicked: {
+                                        myBodySectionPersonalizing.optionShowTarget=checked
+                                        optionShowTargetControlPointCheck.enabled=checked
+                                    }
+                                    Component.onCompleted: checked = false
+                                }
+                                CheckBox {
+                                    id: optionShowTargetControlPointCheck
+
+                                    Layout.fillWidth : true
+                                    Layout.fillHeight : true
+                                    enabled: false
+                                    width: parent.width
+                                    text: qsTr("Show target control points")
+                                    onClicked: myBodySectionPersonalizing.optionShowTargetControlPoint=checked
+                                    Component.onCompleted: checked = false
+                                }
                             }
-                            Component.onCompleted: checked = false
                         }
-                        CheckBox {
-                            id: optionShowTargetControlPointCheck
 
+                        GroupBox {
+                            id: deformationGroup
                             Layout.fillWidth : true
                             Layout.fillHeight : true
-                            enabled: false
-                            width: parent.width
-                            text: qsTr("Show target control points")
-                            onClicked: myBodySectionPersonalizing.optionShowTargetControlPoint=checked
-                            Component.onCompleted: checked = false
+                            Layout.minimumWidth: step2Rect.Layout.minimumWidth
+                            Layout.preferredWidth: step2Rect.Layout.preferredWidth
+                            title: "Deformation"
+                            ColumnLayout {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                Button {
+                                    id: applydeformationButton
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    action: krigingAction
+
+                                }
+                            }
                         }
                     }
 
@@ -885,6 +915,16 @@ Item {
         text: qsTr("Export")
         onTriggered: exportBodySectionDialog.open()
     }
+    Action {
+        id: krigingAction
+        text: qsTr("Apply Kriging")
+        onTriggered: {
+            myBodySectionPersonalizing.kriging()
+            myModelValidator.open()
+        }
+    }
+
+
     FileDialog {
         id: openBodySectionDialog
         title: qsTr("open Body Section file")
@@ -1018,6 +1058,15 @@ Item {
         icon: StandardIcon.Warning
         text: "This name already exist."
         standardButtons: StandardButton.Ok
+    }
+
+    ModelHistoryNameDialog {
+        id: myModelValidator
+        text: context.getValidHistoryName("Model Body Section Personalizer")
+        onAccepted: {
+            myBodySectionPersonalizing.setResultinHistory(myModelValidator.text);
+//            context.modelChanged();
+        }
     }
 
     // Style

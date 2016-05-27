@@ -362,7 +362,7 @@ namespace piper {
 
 			//signals related to hbm/model status
 			connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::doInit);
-            //connect(this, &BodySectionPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
+            connect(this, &BodySectionPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
 			connect(this->m_hbmskinentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmskinentitiesChanged);
 			connect(this->m_hbmframeentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmframeentitiesChanged);
@@ -516,7 +516,7 @@ namespace piper {
             //emit currentBodysectionChanged();
             m_currentBodysection = "";
             //emit currentBodydimChanged();
-
+            updateBodysectionDisplay();
 		}
 
 		void BodySectionPersonalizing::updateModelBodysection() {
@@ -1146,6 +1146,7 @@ namespace piper {
 
 		
         void BodySectionPersonalizing::loadTargets() {
+            pInfo() << START << "Load anthropometricBodySection targets";
 			std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
 			std::set<std::string> listbodydim, listtarget;
 			for (auto const& cur : listdim)
@@ -1164,6 +1165,7 @@ namespace piper {
 				}
 			}
             myBodySectionpersonalizer.updateTargets();
+            pInfo() << DONE;
             updateBodysectionDisplay();
 		}
 
@@ -1196,6 +1198,40 @@ namespace piper {
             myBodySectionpersonalizer.setBodyDimensionTargetValue(nameBodydim.toStdString(), value.toDouble());
             myBodySectionpersonalizer.updateTargets();
             updateBodysectionDisplay();
+        }
+
+        void BodySectionPersonalizing::kriging() {
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(true, false);
+            void(*krigingWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
+                = &Context::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)()>;
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(krigingWrapper, this, &BodySectionPersonalizing::doKriging));
+
+        }
+
+        void BodySectionPersonalizing::doKriging() {
+            pInfo() << START << "applying kriging deformation";
+            // copy fem nodes
+            hbm_nodes = piper::hbm::Nodes(Context::instance().project().model().fem().getNodes());
+            // apply kriging
+            myBodySectionpersonalizer.applyKriging( hbm_nodes);
+            pInfo() << DONE;
+
+
+        }
+
+        void BodySectionPersonalizing::setResultinHistory(QString const& historyName) {
+            FEModel& femodel = Context::instance().project().model().fem(); //shortcut
+            // to date, kriging breaks history as it add odes as metadata inside kriging module instead inside the upcoming metadata module
+            Context::instance().addNewHistory(historyName);
+            std::cout << "add in history : " << historyName.toStdString() << std::endl;
+            // copy new nodes coordinates in the current model in history
+            for (auto it = hbm_nodes.begin(); it != hbm_nodes.end(); ++it) {
+                femodel.getNode((*it)->getId()).set((*it)->get());
+            }
+            std::string curmodel = Context::instance().project().model().fem().getcurrentModelId();
+            pInfo() << DONE << "Model after Kriging deformation is saved in histoy as " << curmodel;
+            emit this->modelChanged();
         }
 
 

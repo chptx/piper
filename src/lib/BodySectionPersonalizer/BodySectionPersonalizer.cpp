@@ -3,6 +3,8 @@
 #include "anatomyDB/query.h"
 #include "anatomyDB/FrameFactory.h"
 
+#include "KrigingPiperInterface.h"
+
 #include "version.h"
 
 
@@ -247,6 +249,7 @@ void BodySectionPersonalizer::computeBodySection(std::string const& sectionname)
 void BodySectionPersonalizer::clear() {
 	m_bodysection.clear();
 	m_bodydimension.clear();
+    m_bodysectiontarget.clear();
 }
 
 void BodySectionPersonalizer::setModel(hbm::HumanBodyModel* hbmref) {
@@ -441,4 +444,17 @@ void BodySectionPersonalizer::setBodyDimensionTargetValue(std::string const& nam
     std::vector<std::string const> const& listsection=m_bodydimension.at(nameBodydim).getSectionNames();
     for (auto const& cur : listsection)
         m_bodysectiontarget.at(cur).setTargetValue(value);
+}
+
+
+void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes) {
+    KrigingPiperInterface kriging;
+    std::vector<Coord> controlPointsSource, controlPointsTarget;
+    for (auto const& cur : m_bodysection) {
+        controlPointsSource.insert(controlPointsSource.end(), cur.second.getControlPoints().begin(), cur.second.getControlPoints().end());
+        controlPointsTarget.insert(controlPointsTarget.end(), m_bodysectiontarget.at(cur.first).getControlPoints().begin(), m_bodysectiontarget.at(cur.first).getControlPoints().end());
+    }
+    kriging.setControlPoints(controlPointsSource, controlPointsTarget);
+    kriging.compute(true, 0.001);
+    kriging.applyDeformation(m_hbm->fem().getNodes(), &outputnodes);
 }

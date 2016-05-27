@@ -69,6 +69,8 @@ namespace piper {
         BodySectionTarget const& getBodySectionTarget(std::string const& targetname) const;
         BodySectionTarget& getBodySectionTarget(std::string const& targetname);
         void deleteTarget(std::string const& name);
+
+        void applyKriging(hbm::Nodes& outputnodes);
     private:
 
         hbm::HumanBodyModel* m_hbm;
