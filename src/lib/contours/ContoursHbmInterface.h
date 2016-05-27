@@ -71,6 +71,16 @@ namespace piper {
 
 
 			/// <summary>
+			/// Get the set of 3Delementids from the corresponding GenericMetadata.
+			/// </summary>
+			/// <param name="c_femodel">The femodel - an object of current FEModel instance</param>
+			/// <param name="c_meta">an object of Metadata. To use the metadata of the current context instance.</param>
+			/// <param name="c_name">Name of the corresponding landmark</param>
+			/// <returns>A set of 3Delement ids from corresponding GenericMetadata.</returns>
+			hbm::SId getGenericMetadataElementids3D(hbm::FEModel& c_femodel, hbm::Metadata& c_meta, std::string c_name);
+
+			
+			/// <summary>
 			/// Get the set of nodeids from the corresponding Entity.
 			/// </summary>
 			/// <param name="c_femodel">The femodel - an object of current FEModel instance</param>
@@ -108,7 +118,6 @@ namespace piper {
 
 
 
-			hbm::SId getGenericMetadataelement3d(hbm::FEModel& c_femodel, hbm::Metadata& c_meta, std::string c_name);
 
 		};
 	}
