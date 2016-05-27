@@ -255,33 +255,39 @@ namespace piper {
 		/// <summary>
 		/// Add newly created Element Set to local vectors
 		/// </summary>
-		void MetaEditor::addElementSet(QString name){
-			int j = 0;
-			std::vector<vtkSmartPointer<vtkCellPicker>> selectedElements = style->getSelectedElements();
+		void MetaEditor::addElementSet(QString name){            
 			elementSet eleSet;
 			eleSet.Name = name.toStdString();
-			for (auto it = selectedElements.begin(); it != selectedElements.end(); ++it){
-				vtkSmartPointer<vtkPoints> pts = selectedElements.at(j)->GetDataSet()->GetCell(selectedElements.at(j)->GetCellId())->GetPoints();
-				int nbPoints = pts->GetNumberOfPoints();
+            vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
 
-				element Element;
-				Element.Type = selectedElements.at(j)->GetDataSet()->GetCell(selectedElements.at(j)->GetCellId())->GetCellType();
+            auto actors = display.GetSceneActors();
+            for (auto it = actors.begin(); it != actors.end(); ++it)// for each actor
+            {
+                if (it->second->HasSelectedCells())
+                {
+                    auto sel_primitives = st->ObtainSelectionArrayCells(it->second->GetOriginalDataSet(), false); // get the selection array for cells of the original dataset of the actor
+                    for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++) // for each cell
+                    {
+                        if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED) // if that cell is selected, add it to the element
+                        {
+                            vtkCell *cell = it->second->GetOriginalDataSet()->GetCell(i); // the element to be added
+                            vtkSmartPointer<vtkPoints> pts = cell->GetPoints();
+                            int nbPoints = pts->GetNumberOfPoints();
 
-				for (int i = 0; i < nbPoints; i++){
-					point Pt;
+                            element Element;
+                            Element.Type = cell->GetCellType();
 
-					double p[3];
-					pts->GetPoint(i, p);
-					Pt.cords[0] = p[0];
-					Pt.cords[1] = p[1];
-					Pt.cords[2] = p[2];
-
-					Element.Points.push_back(Pt);
-				}
-				eleSet.Elements.push_back(Element);
-
-				j++;
+                            for (int i = 0; i < nbPoints; i++){
+                                point Pt;
+                                pts->GetPoint(i, Pt.cords);
+                                Element.Points.push_back(Pt);
+                            }
+                            eleSet.Elements.push_back(Element);
+                        }
+                    }
+                }
 			}
+            std::cout << eleSet.Elements.size() << std::endl;
 			activeElementSets.push_back(eleSet);
 
 		}		

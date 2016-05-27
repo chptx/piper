@@ -903,7 +903,9 @@ SplitView {
                     checkable: true
                     exclusiveGroup: group
                     onClicked:{
-                        myMetaEditor.SetPickingType(2);
+                        if (checked)
+                            myMetaEditor.SetPickingType(2);
+                        else myMetaEditor.SetPickingType(-1); // turn off when we turn it off
                     }
                 }
             }
