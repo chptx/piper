@@ -232,10 +232,21 @@ namespace piper {
         /// </summary>
         /// <param name="name">The name of the model. If the name is not specified, coloring will be turned off for every model.</param>
         void HighlightElementsByScalarsOff(std::string name = "");
+        
+        /// <summary>
+        /// Creates a small sphere around each point of the actor's mapper's input data and set it for rendering.
+        /// </summary>
+        /// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+        /// <param name="refreshScreen">If set to <c>true</c>, the display will be refreshed after adding the actor.</param>
+        /// <param name="maskArrayName">The name of the scalar pointdata array to use as a mask. It must be a vtkBitArray with a value for each point,
+        /// all points with value 0 will not be highlighted. Default empty - all points are highlighted. The name of the mask array, if present,
+        /// will be used to name the actor with the highlighters to differentiate between differently masked point sets.</param>
+        /// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
+        /// (i.e. all point highlighters must have the same size).</param>
+        void HighlightPoints(std::string name, bool refreshScreen = true, std::string maskArrayName = "", double radius = POINTHIGHLIGHT_DEF_RADIUS);
 
 		/// <summary>
-		/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and set it for rendering.
-		/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
+		/// Creates a small sphere around each selected point of the actor's mapper's input data, according to the SELECTED_PRIMITIVES array, and set it for rendering.
 		/// </summary>
 		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
 		/// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points

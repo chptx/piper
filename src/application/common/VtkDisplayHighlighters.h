@@ -133,12 +133,15 @@ namespace piper {
         /// <returns>A pointer to the list of children.</returns>
         boost::container::list<vtkSmartPointer<VtkDisplayActor>> *GetAllChildren(){ return &Children; }
 
-        vtkSmartPointer<vtkGlyph3DMapper> GetPointHighlightsMapper() { return this->pointHighlightsMapper; }
-        void SetPointHighlightsMapper(vtkSmartPointer<vtkGlyph3DMapper> mapper) { this->pointHighlightsMapper = mapper; }
+        vtkSmartPointer<VtkDisplayActor> GetPointHighlights() { return this->pointHighlights; }
+        void SetPointHighlights(vtkSmartPointer<VtkDisplayActor> actor) { this->pointHighlights = actor; }
+
+        vtkSmartPointer<VtkDisplayActor> GetSelectedPointHighlights() { return this->selectedPointHighlights; }
+        void SetSelectedPointHighlights(vtkSmartPointer<VtkDisplayActor> actor) { this->selectedPointHighlights = actor; }
 
     protected:
 
-        VtkDisplayActor() { pointHighlightsMapper = NULL; }
+        VtkDisplayActor() { pointHighlights = NULL; selectedPointHighlights = NULL; }
         ~VtkDisplayActor(){}
 
         std::string Name;
@@ -157,7 +160,8 @@ namespace piper {
         // most commonly, this will be a vtkUnstructuredGrid containing a FE model BEFORE it was processed by vtkDataSetSurfaceFilter and used for this actor
         vtkSmartPointer<vtkPointSet> originalDataSet;
 
-        vtkSmartPointer<vtkGlyph3DMapper> pointHighlightsMapper;
+        vtkSmartPointer<VtkDisplayActor> pointHighlights;
+        vtkSmartPointer<VtkDisplayActor> selectedPointHighlights;
     };
 
     /// <summary>
@@ -175,13 +179,13 @@ namespace piper {
             
             
             /// <summary>
-            /// Creates a new mapper for sphere glyphs to represent all points of the parent data set (stored in parentActor).
-            /// The new mapper is stored in the pointHighlightsMapper property of the parent actor.
+            /// Creates a new mapper for sphere glyphs to represent all points of the parent data set.
             /// </summary>
             /// <param name="parentActor">The parent actor to which to associate the new points mapper. No scalars are assigned to the mapper,
             /// so ALL points of the dataset will be highlighted by default. Use the Mask array to get only a subset of points (by default, masking is off).</param>
             /// <param name="radius">The radius of the sphere representing a point.</param>
-            void AllPoints(vtkSmartPointer<VtkDisplayActor> parentActor, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+            /// <returns>The mapper that represents all points of the parent dataset.</returns>
+            vtkSmartPointer<vtkGlyph3DMapper> AllPoints(vtkSmartPointer<VtkDisplayActor> parentActor, double radius = POINTHIGHLIGHT_DEF_RADIUS);
 
             vtkSmartPointer<VtkDisplayActor> point(double x, double y, double z);
 
