@@ -114,7 +114,7 @@ namespace piper {
 			}
 		}
 
-		ModelTable::ModelTable(std::vector<std::string const>& listnames, QObject *parent) : QAbstractListModel(parent) {
+		ModelTable::ModelTable(std::vector<std::string>& listnames, QObject *parent) : QAbstractListModel(parent) {
 			construct(listnames);
 		}
 
@@ -149,7 +149,7 @@ namespace piper {
 			return true;
 		}
 
-		void ModelTable::construct(const std::vector<std::string const>& listnames) {
+		void ModelTable::construct(const std::vector<std::string>& listnames) {
 			items.clear();
 			this->beginResetModel();
 			for (auto it = listnames.begin(); it != listnames.end(); ++it)
@@ -308,7 +308,7 @@ namespace piper {
 			this->beginResetModel();
 			std::vector<std::pair<std::string, BodyDimensionType>> vbodydim = personalizer.getListBodySectionDimension();
 			for (auto const& dim : vbodydim) {
-				std::vector<std::string const> const& listbodysection = personalizer.getAssociatedBodySection(dim.first);
+				std::vector<std::string> const& listbodysection = personalizer.getAssociatedBodySection(dim.first);
 				for (auto const& section : listbodysection) {
 					double value = personalizer.getBodySectionValue(section, dim.second);
                     value = round(value * 100) / 100;
@@ -503,7 +503,7 @@ namespace piper {
             pInfo() << INFO << "Initialisation of body section personalizer.";
             myBodySectionpersonalizer.setModel(&Context::instance().project().model());
             myBodySectionpersonalizer.check();
-            std::vector<std::string const> listing = myBodySectionpersonalizer.getListBodySection();
+            std::vector<std::string> listing = myBodySectionpersonalizer.getListBodySection();
             m_modelBodysection->construct(listing);
             emit this->modelBodysectionChanged();
             m_modelBodydim->clear();
@@ -535,13 +535,13 @@ namespace piper {
 			m_listBodysection->clear();
 			std::vector<std::string> vlist;
 			vlist.push_back("Add");
-			std::vector<std::string const> vbodysection = myBodySectionpersonalizer.getListBodySection();
+			std::vector<std::string> vbodysection = myBodySectionpersonalizer.getListBodySection();
 			vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
 			m_listBodysection->init(vlist);
             std::vector<std::pair<std::string, BodyDimensionType>>& list = myBodySectionpersonalizer.getListBodySectionDimension();
             if (list.size() > 0) {
                 for (auto const& cur : list) {
-                    std::vector<std::string const> const& listsection = myBodySectionpersonalizer.getBodyDimension(cur.first).getSectionNames();
+                    std::vector<std::string> const& listsection = myBodySectionpersonalizer.getBodyDimension(cur.first).getSectionNames();
                     if (listsection.size() > 0) {
                         for (auto const& cursection : listsection) {
                             m_listBodysection->remove(QString::fromStdString(cursection));
@@ -558,7 +558,7 @@ namespace piper {
             deleteModuleActors();
             display.refresh();
             // display of VTK to generate contour of intersections for source contour
-            std::vector<std::string const> listBodysections = myBodySectionpersonalizer.getListBodySection();
+            std::vector<std::string> listBodysections = myBodySectionpersonalizer.getListBodySection();
             if (listBodysections.size() > 0) {
                 for (auto const& cur : listBodysections) {
                     vtkSmartPointer<vtkCutter>& cutter = myBodySectionpersonalizer.getBodySection(cur).getBodySectionCutters();
@@ -660,7 +660,7 @@ namespace piper {
                         Draw_point(display.getRender(), cur[0], cur[1], cur[2], 5);
                 }
 				// display prox/Dist landmarks
-                std::vector<std::string const> proxL, distL;
+                std::vector<std::string> proxL, distL;
 				proxL = current.getProxLandmarks();
 				distL = current.getDistLandmarks();
 				if (proxL.size() > 0) {
@@ -680,7 +680,7 @@ namespace piper {
 			updateBodysectionDisplay();
 			// get list of associated bodysections
 			if (m_currentBodydim.size()>0) {
-				std::vector<std::string const> const& listbodysections = myBodySectionpersonalizer.getBodyDimension(m_currentBodydim).getSectionNames();
+				std::vector<std::string> const& listbodysections = myBodySectionpersonalizer.getBodyDimension(m_currentBodydim).getSectionNames();
 				for (auto const& cur : listbodysections) {
 					for (auto const& cursection : moduleActors[cur])
 						display.SetObjectColor(cursection, 1, 0, 0);
@@ -700,7 +700,7 @@ namespace piper {
 		}
 
         void BodySectionPersonalizing::updateProxLandmarks(QString const& name) {
-            std::vector<std::string const> land = myBodySectionpersonalizer.getBodySection(m_currentBodysection).getProxLandmarks();
+            std::vector<std::string> land = myBodySectionpersonalizer.getBodySection(m_currentBodysection).getProxLandmarks();
             std::vector<std::string>::const_iterator it = land.begin();
             it = find(land.begin(), land.end(), name.toStdString());
             if (it != land.end()) {
@@ -710,7 +710,7 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::updateDistLandmarks(QString const& name) {
-            std::vector<std::string const> land = myBodySectionpersonalizer.getBodySection(m_currentBodysection).getDistLandmarks();
+            std::vector<std::string> land = myBodySectionpersonalizer.getBodySection(m_currentBodysection).getDistLandmarks();
             std::vector<std::string>::const_iterator it = land.begin();
             it = find(land.begin(), land.end(), name.toStdString());
             if (it != land.end()) {
@@ -757,7 +757,7 @@ namespace piper {
             validateXml(filename);
 
             myBodySectionpersonalizer.importBodySection(filename);
-            std::vector<std::string const> listing = myBodySectionpersonalizer.getListBodySection();
+            std::vector<std::string> listing = myBodySectionpersonalizer.getListBodySection();
 
             std::string msg;
             if (listing.size() > 0) {
@@ -892,7 +892,7 @@ namespace piper {
         void BodySectionPersonalizing::setBodydimType(QString const& dimname, QString const& dimtype) {
             myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).setType(dimtype.toStdString().c_str());
             // recompute contour (imapct the target mainly)
-            std::vector<std::string const> const& listsection = myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).getSectionNames();
+            std::vector<std::string> const& listsection = myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).getSectionNames();
             for (auto const& cur : listsection) {
                 // update source contour and target contour if defined
                 myBodySectionpersonalizer.computeBodySection(cur);
@@ -1155,7 +1155,7 @@ namespace piper {
 				if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
 					pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
 				else {
-					std::vector<std::string const> const& listsection = myBodySectionpersonalizer.getAssociatedBodySection(bodysectiondimtarget.name());
+					std::vector<std::string> const& listsection = myBodySectionpersonalizer.getAssociatedBodySection(bodysectiondimtarget.name());
 					for (auto const& cur : listsection) {
 						if (listtarget.find(cur) != listtarget.end())
                             pInfo() << WARNING << "Body section  " << cur << " : overlaod already defined target (" << bodysectiondimtarget.name() << ") for body section " << cur << ".";

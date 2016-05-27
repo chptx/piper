@@ -586,7 +586,7 @@ namespace piper {
         m_rotY = value;
     }
 
-    std::vector<std::string const> const& BodySection::getProxLandmarks() const {
+    std::vector<std::string> const& BodySection::getProxLandmarks() const {
         return m_prox_axis;
     }
 
@@ -601,7 +601,7 @@ namespace piper {
     }
 
 
-    std::vector<std::string const> const& BodySection::getDistLandmarks() const {
+    std::vector<std::string> const& BodySection::getDistLandmarks() const {
         return m_dist_axis;
     }
 

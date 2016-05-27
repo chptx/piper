@@ -73,7 +73,7 @@ void BodySectionPersonalizer::parseXml(tinyxml2::XMLElement* parentElement) {
     if (m_bodydimension.size() > 0) {
         std::map<std::string, std::vector<std::string>> errorsection;
         for (auto const& cur : m_bodydimension) {
-            std::vector<std::string const> const& sections = cur.second.getSectionNames();
+            std::vector<std::string> const& sections = cur.second.getSectionNames();
             if (sections.size() > 0) {
                 for (auto const& cursection : sections) {
                     if (m_bodysection.find(cursection) == m_bodysection.end())
@@ -166,7 +166,7 @@ void BodySectionPersonalizer::computeControlPoints() {
 void BodySectionPersonalizer::computeControlPoints(std::string const& sectionname) {
 	m_bodysection.at(sectionname).defineControlPoints();
     for (auto const& cur : m_bodydimension) {
-        std::vector<std::string const> const& list = cur.second.getSectionNames();
+        std::vector<std::string> const& list = cur.second.getSectionNames();
         if (std::find(list.begin(), list.end(), sectionname) != list.end()) {
             m_bodysectiontarget.at(sectionname).updateTargetControlPoints(m_bodysection.at(sectionname), cur.second.getType());
             return;
@@ -174,8 +174,8 @@ void BodySectionPersonalizer::computeControlPoints(std::string const& sectionnam
     }
 }
 
-std::vector<std::string const> BodySectionPersonalizer::getListBodySection() const {
-    std::vector<std::string const> listbodysections;
+std::vector<std::string> BodySectionPersonalizer::getListBodySection() const {
+    std::vector<std::string> listbodysections;
     for (auto const& cur : m_bodysection)
 		listbodysections.push_back(cur.first);
 	return listbodysections;
@@ -283,7 +283,7 @@ bool BodySectionPersonalizer::renameBodysection(std::string const& oldname, std:
         m_bodysectiontarget.erase(oldname);
         // update body section dim
 		for (auto & cur : m_bodydimension) {
-			std::vector<std::string const>& cursections = cur.second.getSectionNames();
+			std::vector<std::string>& cursections = cur.second.getSectionNames();
 			std::vector<std::string>::iterator it;
 			it = std::find(cursections.begin(), cursections.end(), oldname);
 			if (it != cursections.end()) {
@@ -304,11 +304,11 @@ bool BodySectionPersonalizer::addNewBodySection(std::string const& name) {
 	else return false;
 }
 
-std::vector<std::string const> const& BodySectionPersonalizer::getAssociatedBodySection(std::string const& bodydim) const {
+std::vector<std::string> const& BodySectionPersonalizer::getAssociatedBodySection(std::string const& bodydim) const {
 	if (m_bodydimension.find(bodydim) != m_bodydimension.end())
 		return m_bodydimension.at(bodydim).getSectionNames();
 	else {
-		std::vector<std::string const> empty;
+		std::vector<std::string> empty;
 		return empty;
 	}
 }
@@ -329,7 +329,7 @@ void BodySectionPersonalizer::deleteTarget(std::string const& name) {
 void BodySectionPersonalizer::deleteBodyDimension(std::string const& name) {
 
     if (m_bodydimension.find(name) != m_bodydimension.end()) {
-        std::vector<std::string const> const& list = m_bodydimension[name].getSectionNames();
+        std::vector<std::string> const& list = m_bodydimension[name].getSectionNames();
         if (list.size() > 0) {
             for (auto const cur : list)
                 deleteTarget(cur);
@@ -390,7 +390,7 @@ void BodySectionPersonalizer::addTarget(std::string const& name, hbm::Anthropome
 
 void BodySectionPersonalizer::updateTargets() {
     for (auto & cur : m_bodydimension) {
-        std::vector<std::string const> const& listsection = cur.second.getSectionNames();
+        std::vector<std::string> const& listsection = cur.second.getSectionNames();
         for (auto const& cursection : listsection) {
             if (m_bodysectiontarget.find(cursection) != m_bodysectiontarget.end())
                 m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection.at(cursection), cur.second.getType());
@@ -417,7 +417,7 @@ void BodySectionPersonalizer::initTargets() {
     computeControlPoints();
     //init target value
     for (auto const& cur : m_bodydimension) {
-        std::vector<std::string const> const& list = cur.second.getSectionNames();
+        std::vector<std::string> const& list = cur.second.getSectionNames();
         for (auto const& cursection : list) {
             double value = m_bodysection.at(cursection).getValue(cur.second.getType());
             m_bodysectiontarget.at(cursection).setTargetValue(value);
@@ -441,7 +441,7 @@ void BodySectionPersonalizer::removeBodySectiondim(std::string const& nameBodydi
 }
 
 void BodySectionPersonalizer::setBodyDimensionTargetValue(std::string const& nameBodydim, double const& value) {
-    std::vector<std::string const> const& listsection=m_bodydimension.at(nameBodydim).getSectionNames();
+    std::vector<std::string> const& listsection=m_bodydimension.at(nameBodydim).getSectionNames();
     for (auto const& cur : listsection)
         m_bodysectiontarget.at(cur).setTargetValue(value);
 }

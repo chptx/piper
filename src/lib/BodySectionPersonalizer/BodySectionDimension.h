@@ -162,8 +162,8 @@ namespace piper {
 		std::string const& name() const;
         void setName(std::string const& name) { m_name = name; }
 		double getValue(BodySection const& section) const;
-		std::vector<std::string const> const& getSectionNames() const { return m_sections; }
-		std::vector<std::string const>& getSectionNames() { return m_sections; }
+		std::vector<std::string> const& getSectionNames() const { return m_sections; }
+		std::vector<std::string>& getSectionNames() { return m_sections; }
 
 
         void setType( std::string const& type);
@@ -175,7 +175,7 @@ namespace piper {
 	private:
 		std::string m_name;
 		BodyDimensionType m_type;
-		std::vector<std::string const> m_sections;
+		std::vector<std::string> m_sections;
 
 
 		void parseXml(tinyxml2::XMLElement* element);
@@ -288,7 +288,7 @@ namespace piper {
         *
         * \return: vector fo landmarks names
         */
-        std::vector<std::string const> const& getProxLandmarks() const;
+        std::vector<std::string> const& getProxLandmarks() const;
         Eigen::Matrix3Xd getProxLandmarksCoord() const;
 		void addProxLandmarks(std::string const& name);
 		void removeProxLandmarks(std::string const& name);
@@ -311,7 +311,7 @@ namespace piper {
         *
         * \return: vector fo landmarks names
         */
-        std::vector<std::string const> const& getDistLandmarks() const;
+        std::vector<std::string> const& getDistLandmarks() const;
         Eigen::Matrix3Xd getDistLandmarksCoord() const;
 		void addDistLandmarks(std::string const& name);
 		void removeDistLandmarks(std::string const& name);
@@ -350,8 +350,8 @@ namespace piper {
 		bool m_minmaxWidth, m_minmaxDepth, m_center;
 		std::vector<double> m_pos_controlpoints;
 		//
-		std::vector<std::string const> m_prox_axis;
-		std::vector<std::string const> m_dist_axis;
+		std::vector<std::string> m_prox_axis;
+		std::vector<std::string> m_dist_axis;
         Eigen::Matrix3Xd prox, dist;
         hbm::Coord proxcenter, distcenter;
 		double m_position;
