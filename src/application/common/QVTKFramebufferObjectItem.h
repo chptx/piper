@@ -163,12 +163,7 @@ protected:
     vtkSmartPointer<vtkRenderer> defaultRenderer = NULL;
     vtkSmartPointer<vtkRenderer> nonPickablesRenderer = NULL;
 
-    vtkInternalOpenGLRenderWindow() :
-        QtParentRenderer(0)
-    {
-        vtkOpenGLRenderWindow::OpenGLInitContext();
-        scenePicker = vtkSmartPointer<vtkHardwareSelector>::New();
-    }
+    vtkInternalOpenGLRenderWindow(); 
 
     ~vtkInternalOpenGLRenderWindow()
     {

@@ -84,6 +84,20 @@ public:
 #pragma region vtkInternalOpenGLRenderWindow
 vtkStandardNewMacro(vtkInternalOpenGLRenderWindow);
 
+vtkInternalOpenGLRenderWindow::vtkInternalOpenGLRenderWindow() :
+QtParentRenderer(0)
+{
+    vtkOpenGLRenderWindow::OpenGLInitContext();
+    scenePicker = vtkSmartPointer<vtkHardwareSelector>::New();
+    if (!this->GetContextSupportsOpenGL32())
+    {
+        pInfo() << piper::WARNING <<
+            "OpenGL 3.2-compatible hardware not detected, using \"legacy\" visualization code. Rendering and interaction with the models might feel slow, especially during selection operations.";
+        pInfo() << piper::WARNING <<
+            "OpenGL 3.2-compatible hardware is required to correctly render transluscent objects. Transluscent objects might incorrectly appear to be \"behind\" or \"in front\" of other objects.";
+    }
+}
+
 void vtkInternalOpenGLRenderWindow::OpenGLInitState()
 {
     vtkOpenGLRenderWindow::OpenGLInitState();
@@ -92,27 +106,19 @@ void vtkInternalOpenGLRenderWindow::OpenGLInitState()
     this->MakeCurrent();
     initializeOpenGLFunctions();
     // use depth peeling for rendering transluscent objects
-    if (hasTransparentObjects)
+    if (hasTransparentObjects && this->GetContextSupportsOpenGL32())
     {
         // if the necessary prerequisities are available, enable depth-peeling
         // http://www.vtk.org/Wiki/VTK/Depth_Peeling#Required_OpenGL_extensions
         // vtk 7.0.0 does not seem to have simple way to ask directly for the needed extensions. less then 3.2 would be sufficient
-        if (this->GetContextSupportsOpenGL32())
-        {
-            this->SetAlphaBitPlanes(1);
-            this->SetMultiSamples(0);
-            this->defaultRenderer->SetUseDepthPeeling(1);
-            this->defaultRenderer->SetMaximumNumberOfPeels(10);
-            this->defaultRenderer->SetOcclusionRatio(0.01);
-            this->nonPickablesRenderer->SetUseDepthPeeling(1);
-            this->nonPickablesRenderer->SetMaximumNumberOfPeels(10);
-            this->nonPickablesRenderer->SetOcclusionRatio(0.01);
-        }
-        else
-        {
-            pInfo() << piper::WARNING <<
-                "OpenGL 3.2-compatible hardware is required to correctly render transluscent objects, but was not detected. Transluscent objects might incorrectly appear to be \"behind\" or \"in front\" of other objects.";
-        }
+        this->SetAlphaBitPlanes(1);
+        this->SetMultiSamples(0);
+        this->defaultRenderer->SetUseDepthPeeling(1);
+        this->defaultRenderer->SetMaximumNumberOfPeels(10);
+        this->defaultRenderer->SetOcclusionRatio(0.01);
+        this->nonPickablesRenderer->SetUseDepthPeeling(1);
+        this->nonPickablesRenderer->SetMaximumNumberOfPeels(10);
+        this->nonPickablesRenderer->SetOcclusionRatio(0.01);
     }
 
     //glUseProgram(0); // Shouldn't Superclass::OpenGLInitState() handle this?
