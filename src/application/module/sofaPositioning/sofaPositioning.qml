@@ -43,6 +43,7 @@ ModuleLayout {
                 }
                 else {
                     fixedBoneToolWindow.init();
+                    landmarkToolWindow.init()
                     jointToolWindow.init();
                     frameToolWindow.init();
                     // back to the default value
@@ -90,6 +91,11 @@ ModuleLayout {
             toolWindow: jointToolWindow
         }
         ModuleToolWindowButton {
+            text: "\&Landmark"
+            sequence: "Ctrl+L"
+            toolWindow: landmarkToolWindow
+        }
+        ModuleToolWindowButton {
             text: "\&Frame"
             sequence: "Ctrl+F"
             toolWindow: frameToolWindow
@@ -109,6 +115,9 @@ ModuleLayout {
     }
     FixedBoneToolWindow {
         id: fixedBoneToolWindow
+    }
+    LandmarkToolWindow {
+        id: landmarkToolWindow
     }
     JointToolWindow {
         id: jointToolWindow

@@ -70,6 +70,7 @@ def createSceneAndController(rootNode):
     rootNode.createObject('PythonScriptController', name="simulationControlInteractor", filename="interactors.py",classname="SimulationControlInteractor")
     rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename="interactors.py", classname="FixedBonesQmlInteractor")
     rootNode.createObject('PythonScriptController', name="jointControllerInteractor", filename="interactors.py", classname="JointControllersQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="landmarkControllerInteractor", filename="interactors.py", classname="LandmarkControllersQmlInteractor")
     rootNode.createObject('PythonScriptController', name="frameControllerInteractor", filename="interactors.py", classname="FrameControllersQmlInteractor")
 
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename=__file__, classname="DisplayQmlInteractor")

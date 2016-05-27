@@ -22,6 +22,7 @@ Compliant.StructuralAPI.GenericRigidJoint.PositionController = Anatomy.Constrain
 model=None
 scene=None
 jointControllers = dict()
+landmarkControllers = dict()
 frameControllers = dict()
 controllableFrames = dict() # frameName -> Compliant.Frame.Frame or Compliant.StructuralAPI.RigidBody
 controllableLandmarks = dict() # landmarkName -> Compliant.StructuralAPI.RigidBody.MappedPoint or Compliant.StructuralAPI.RigidBody

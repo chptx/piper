@@ -78,5 +78,6 @@
         <file>module/sofaPositioning/VisualizationToolWindow.qml</file>
         <file>module/sofaPositioning/TargetToolWindow.qml</file>
         <file>module/sofaPositioning/dof.js</file>
+        <file>module/sofaPositioning/LandmarkToolWindow.qml</file>
     </qresource>
 </RCC>

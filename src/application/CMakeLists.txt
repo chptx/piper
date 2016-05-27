@@ -89,6 +89,7 @@ set(QML_FILES
     module/sofaPositioning/dof.js
     module/sofaPositioning/DofController.qml
     module/sofaPositioning/JointToolWindow.qml
+    module/sofaPositioning/LandmarkToolWindow.qml
     module/sofaPositioning/FrameToolWindow.qml
     module/sofaPositioning/ControlToolWindow.qml
     module/sofaPositioning/VisualizationToolWindow.qml

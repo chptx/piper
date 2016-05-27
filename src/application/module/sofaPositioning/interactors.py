@@ -123,6 +123,34 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         sceneCommon.jointControllers[jointName].setTarget(target)
         return True
 
+class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
+
+    def getLandmarkNames(self):
+        return sorted(sceneCommon.controllableLandmarks.keys())
+
+    def getFrameNames(self):
+        return sorted(sceneCommon.controllableFrames.keys())
+
+    def addController(self, name, landmarkName, mask):
+        # TODO check if the requested controller already exists !
+        sceneCommon.landmarkControllers[name] = Anatomy.Constraint.PointTranslation(name, sceneCommon.controllableLandmarks[landmarkName], mask, compliance=1e-9, isCompliance=False)
+        return True
+
+    def removeController(self, landmarkName):
+        if not landmarkName in sceneCommon.landmarkControllers:
+            piper.app.logWarning("Landmark {0} not controlled - not removed".format(landmarkControllers))
+            return False
+        sceneCommon.landmarkControllers[name].detachFromGraph()
+        del sceneCommon.landmarkControllers[name]
+
+    def getCurrentPosition(self, landmarkName):
+        return sceneCommon.landmarkControllers[landmarkName].getTarget()
+
+    def setTarget(self, landmarkName, dofIndex, value):
+        target=list(sceneCommon.landmarkControllers[landmarkName].getTarget())
+        target[sceneCommon.dofToTargetIndex(int(dofIndex), sceneCommon.landmarkControllers[landmarkName].mask)]=value # int(dofIndex) workaround for dof beeing a float
+        sceneCommon.landmarkControllers[landmarkName].setTarget(target)
+
 class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def getFrameNames(self):
