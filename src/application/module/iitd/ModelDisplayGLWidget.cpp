@@ -3321,7 +3321,55 @@ void ModelDisplayGLWidget::repositioning(){
 //		std::cout << "1:  " <<  as->getFirstDirectionId();
 		std::cout << "2:  " << as->getPlaneId();
 		std::cout << "3:  " << as->getOriginId();
-		
+		std::ofstream generic("generic_metadata.txt");
+
+		Metadata::GenericMetadataCont const& genericmetadatas = Context::instance().project().model().metadata().genericmetadatas();
+		for (Metadata::GenericMetadataCont::const_iterator it = genericmetadatas.begin(); it != genericmetadatas.end(); ++it) {
+			SId nid_contentnode;
+			SId nid_contentele2d;
+			SId nid_contentele1d;
+			SId nid_contentele3d; 
+			if (m_meta.hasGenericmetadata(it->first))
+			{
+
+				VId idgroupe3d = m_meta.genericmetadata(it->first).get_groupElement3D();
+				VId idgroupenod = m_meta.genericmetadata(it->first).get_groupNode();
+				generic << std::endl << "name: ";
+				generic << it->first << std::endl;
+
+				VId idgroupe = m_meta.genericmetadata(it->first).get_groupElement2D();
+				generic << "idgroupe2d size: " << idgroupe.size() << std::endl;
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_contentele2d.insert(fem1.getGroupElements2D(*it).get().begin(), fem1.getGroupElements2D(*it).get().end());
+				generic << "size nidcontent2d: " << nid_contentele2d.size() << std::endl;
+				
+
+				VId idgroupe1d = m_meta.genericmetadata(it->first).get_groupElement1D();
+				generic << "idgroupe2d size: " << idgroupe1d.size() << std::endl;
+				for (auto it = idgroupe1d.begin(); it != idgroupe1d.end(); ++it)
+					nid_contentele1d.insert(fem1.getGroupElements1D(*it).get().begin(), fem1.getGroupElements1D(*it).get().end());
+				generic << "size nidcontent1d " << nid_contentele1d.size() << std::endl;
+				
+
+
+				generic << "sizeee 3d is: " << idgroupe3d.size() << std::endl;
+				for (auto it = idgroupe3d.begin(); it != idgroupe3d.end(); ++it)
+					nid_contentele3d.insert(fem1.getGroupElements3D(*it).get().begin(), fem1.getGroupElements3D(*it).get().end());
+				generic << "size nidcontent3d " << nid_contentele3d.size() << std::endl;
+				
+
+				generic << "sizeee nodes is: " << idgroupenod.size() << std::endl;
+				for (auto it = idgroupenod.begin(); it != idgroupenod.end(); ++it)
+					nid_contentnode.insert(fem1.getGroupNode(*it).get().begin(), fem1.getGroupNode(*it).get().end());
+				generic << "size nidcontentnode " << nid_contentnode.size() << std::endl;
+			    
+
+				generic << std::endl << std::endl;
+				
+
+			}
+		}
+
 
 
 		/*

@@ -35,6 +35,39 @@ namespace piper {
 			return nid_content;
 		}
 
+		SId ContoursHbmInterface::getGenericMetadataElementids1d(FEModel& c_femodel, Metadata& c_meta, string c_name){
+			SId nid_content;
+			if (c_meta.hasGenericmetadata(c_name))
+			{
+				VId idgroupe = c_meta.genericmetadata(c_name).get_groupElement1D();
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content.insert(c_femodel.getGroupElements1D(*it).get().begin(), c_femodel.getGroupElements1D(*it).get().end());
+			}
+			return nid_content;
+		}
+
+
+		SId ContoursHbmInterface::getGenericMetadataelement2d(FEModel& c_femodel, Metadata& c_meta, string c_name){
+			SId nid_content;
+			if (c_meta.hasGenericmetadata(c_name))
+			{
+				VId idgroupe = c_meta.genericmetadata(c_name).get_groupElement2D();
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content.insert(c_femodel.getGroupNode(*it).get().begin(), c_femodel.getGroupNode(*it).get().end());
+			}
+			return nid_content;
+		}
+
+		SId ContoursHbmInterface::getGenericMetadataelement3d(FEModel& c_femodel, Metadata& c_meta, string c_name){
+			SId nid_content;
+			if (c_meta.hasGenericmetadata(c_name))
+			{
+				VId idgroupe = c_meta.genericmetadata(c_name).get_groupElement3D();
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content.insert(c_femodel.getGroupNode(*it).get().begin(), c_femodel.getGroupNode(*it).get().end());
+			}
+			return nid_content;
+		}
 		SId ContoursHbmInterface::getEntityNodeids(FEModel& c_femodel, Metadata& c_meta, string c_name) {
 
 			SId sidnodes;

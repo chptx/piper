@@ -51,6 +51,15 @@ namespace piper {
 
 
 			/// <summary>
+			/// Get the set of elementids from the corresponding GenericMetadata.
+			/// </summary>
+			/// <param name="c_femodel">The femodel - an object of current FEModel instance</param>
+			/// <param name="c_meta">an object of Metadata. To use the metadata of the current context instance.</param>
+			/// <param name="c_name">Name of the corresponding landmark</param>
+			/// <returns>A set of 1Delement ids from corresponding GenericMetadata.</returns>
+			hbm::SId getGenericMetadataElementids1d(hbm::FEModel& c_femodel, hbm::Metadata& c_meta, std::string c_name);
+
+			/// <summary>
 			/// Get the set of nodeids from the corresponding Entity.
 			/// </summary>
 			/// <param name="c_femodel">The femodel - an object of current FEModel instance</param>
@@ -87,6 +96,9 @@ namespace piper {
 			hbm::Id register_new_frame(std::vector<hbm::Id>, hbm::FEModel& c_femodel);
 
 
+			hbm::SId getGenericMetadataelement2d(hbm::FEModel& c_femodel, hbm::Metadata& c_meta, std::string c_name);
+
+			hbm::SId getGenericMetadataelement3d(hbm::FEModel& c_femodel, hbm::Metadata& c_meta, std::string c_name);
 
 		};
 	}
