@@ -257,9 +257,52 @@ namespace piper {
         return(spline_matrix);
     }
 
+
+
+
+
+    vtkSmartPointer<vtkPoints> VtkSkeleton::ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
+                                                               double scaling_factor,double Origin[3])
+    {
+
+        vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
+
+        int NumPts = cutter_points->GetNumberOfPoints();
+
+        double p[3];
+        double translate_p[3],scale_p[3],scaled_p[3];
+        for(int i = 0 ; i < NumPts; i++)
+        {
+            cutter_points->GetPoint(i,p);
+
+            //Translate to the local coordinate space
+            translate_p[0] = p[0] - Origin[0];
+            translate_p[1] = p[1] - Origin[1];
+            translate_p[2] = p[2] - Origin[2];
+
+            //Scale the coords now
+            scale_p[0] = translate_p[0]*scaling_factor;
+            scale_p[1] = translate_p[1]*scaling_factor;
+            scale_p[2] = translate_p[2]*scaling_factor;
+
+
+            //Translate to WC
+            scaled_p[0] = scale_p[0] + Origin[0];
+            scaled_p[1] = scale_p[1] + Origin[1];
+            scaled_p[2] = scale_p[2] + Origin[2];
+
+            //Push to updated set of points
+            scaled_cutter_points->InsertNextPoint(scaled_p);
+
+        }
+
+        return scaled_cutter_points;
+    }
+
+
+
     void VtkSkeleton::GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
     {
-        std::cout << "Inside " << __FUNCTION__ << std::endl;
         double Origin[3], Normal[3];
 
         hbm::SId gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->circum);
@@ -303,7 +346,20 @@ namespace piper {
 			}
 
             //Get the Model Actor
-            vtkPolyData *inputPolyData = (vtkPolyData*)(m_actors["full_model"]->GetMapper()->GetInput());
+            std::string BodyRegion;
+            if(temp1->brname == "thighl")
+                BodyRegion = "Skin_left_leg";
+            else if(temp1->brname == "thighr")
+                BodyRegion = "Skin_right_leg";
+            else if(temp1->brname == "forearml")
+                BodyRegion = "Skin_right_arm";
+            else if(temp1->brname == "forearmr")
+                BodyRegion = "Skin_right_arm";
+            else if(temp1->brname == "neck")
+                BodyRegion = "Skin_neck";
+
+
+            vtkPolyData *inputPolyData = (vtkPolyData*)(m_actors[BodyRegion]->GetMapper()->GetInput());
             // Create a plane to cut
             vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
             plane->SetOrigin(Origin);
@@ -339,44 +395,38 @@ namespace piper {
 
             //Set Cutter bounds
             cutter->SetNumberOfContours(1);
-            cutter->GenerateValues(1, -distanceMin/100, distanceMax/100);
+            cutter->GenerateValues(1, -distanceMin, distanceMax);
+            cutter->Update();
 
 
-            //Convert the cutter output to Spline representation
-            vtkSmartPointer<vtkStripper> stripper = vtkSmartPointer<vtkStripper>::New();
-            stripper->SetInputConnection(cutter->GetOutputPort());
-
-            vtkSmartPointer<vtkKochanekSpline> spline = vtkSmartPointer<vtkKochanekSpline>::New();
-            spline->SetDefaultTension(0.5);
+            // Lets get the cutter points
+            vtkSmartPointer<vtkPoints> cutter_points =
+                    vtkSmartPointer<vtkPoints>::New();
+            cutter_points = cutter->GetOutput()->GetPoints();
 
 
-            vtkSmartPointer<vtkSplineFilter> sf = vtkSmartPointer<vtkSplineFilter>::New();
-            sf->SetInputConnection(stripper->GetOutputPort());
-            sf->SetSubdivideToSpecified();
-            sf->SetNumberOfSubdivisions(50);
-            sf->SetSpline(spline);
-            sf->GetSpline()->ClosedOn();
+            //Scale circumference elements
+            double scaling_factor = 1.0;
+            vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
+               scaled_cutter_points = ScaleCircumference(cutter_points,scaling_factor,Origin);
+
+             //Update the cutter points
+             cutter->GetOutput()->SetPoints(scaled_cutter_points);
 
 
-
-
-#if 0 // If want to show these as tubes.
-            vtkSmartPointer<vtkTubeFilter> tubes = vtkSmartPointer<vtkTubeFilter>::New();
-            tubes->SetInputConnection( sf->GetOutputPort());
-            tubes->SetNumberOfSides(8);
-            tubes->SetRadius(.02);
-#endif
             //Set cutter mapper
             vtkSmartPointer<vtkPolyDataMapper> cutterMapper = vtkSmartPointer<vtkPolyDataMapper>::New();
             //Get the data from cutter into the mapper
-            cutterMapper->SetInputConnection( sf->GetOutputPort());
+            cutterMapper->SetInputConnection( cutter->GetOutputPort());
             cutterMapper->ScalarVisibilityOff();
+
 
             // Create plane actor
             vtkSmartPointer<vtkActor> planeActor = vtkSmartPointer<vtkActor>::New();
             planeActor->GetProperty()->SetColor(1.0,1,0);
             planeActor->GetProperty()->SetLineWidth(4);
             planeActor->SetMapper(cutterMapper);
+
 
             // Add the actor to the renderer
             skeleton_renderer->AddActor(planeActor);

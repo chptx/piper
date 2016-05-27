@@ -36,6 +36,13 @@
 #include <vtkSplineFilter.h>
 #include <vtkSpline.h>
 #include <vtkKochanekSpline.h>
+#include <vtkPolyLine.h>
+#include <vtkCellArray.h>
+#include <vtkCellData.h>
+#include <vtkTransform.h>
+#include <vtkTransformPolyDataFilter.h>
+#include <vtkVertexGlyphFilter.h>
+#include <vtkTubeFilter.h>
 
 #include "hbm/HumanBodyModel.h"
 #include "hbm/Metadata.h"
@@ -79,6 +86,8 @@ class VtkSkeleton {
             void AddEndPointSphere(double* p);
             void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
             void GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
+            vtkSmartPointer<vtkPoints> ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
+                                                          double scaling_factor,double Origin[3]);
             contours::ParserContourFile parser;
             boost::container::map<std::string, vtkSmartPointer<vtkActor>> m_actors;
     };
