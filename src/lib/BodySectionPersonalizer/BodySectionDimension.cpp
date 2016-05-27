@@ -39,7 +39,7 @@ namespace piper {
 		return section.getValue(m_type);
 	}
 
-	void BodySectionDimension::setType(const char* type){
+    void BodySectionDimension::setType(char* const type){
 		if (!type)
 			throw std::runtime_error("Unknown dimensions type");
 

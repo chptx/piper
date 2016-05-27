@@ -166,7 +166,7 @@ namespace piper {
 		std::vector<std::string const>& getSectionNames() { return m_sections; }
 
 
-        void setType(const char* type);
+        void setType(char* const type);
         BodyDimensionType const& getType() const { return m_type; }
 
 		void setBodysection(std::string const& nameBodysection);
