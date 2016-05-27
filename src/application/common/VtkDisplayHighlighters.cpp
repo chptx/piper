@@ -187,11 +187,11 @@ namespace piper {
     {
             vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
             vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
-            sphereSource->SetCenter(0, 0, 0);
+            sphereSource->SetCenter(x, y, z);
             sphereSource->SetRadius(POINTHIGHLIGHT_DEF_RADIUS);
             vtkSmartPointer<vtkPolyDataMapper> pointHighlight = vtkSmartPointer<vtkPolyDataMapper>::New();
+            pointHighlight->SetInputConnection(sphereSource->GetOutputPort());
             actor->SetMapper(pointHighlight);
-            actor->SetPosition(x, y, z);
 
             return actor;
         }

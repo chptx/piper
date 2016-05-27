@@ -115,7 +115,7 @@ namespace piper {
                 ((it->second->GetDisplayMode() & 8) == DISPLAY_MODE::POINTS && (currentDisplayMode & 8) == DISPLAY_MODE::POINTS)
                 )
             {
-                addActorToScene(it->second, it->first);
+                rw->GetDefaultRenderer()->AddActor(it->second);
                 if (it->second->GetProperty()->GetOpacity() < 1)
                     rw->hasTransparentObjects = true;
             }
@@ -123,7 +123,7 @@ namespace piper {
             else if (
                 ((it->second->GetDisplayMode() & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS && (currentDisplayMode & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS))
             {
-                addNonPickableActorScene(it->second, it->first);
+                rw->GetNonPickablesRenderer()->AddActor(it->second);
                 if (it->second->GetProperty()->GetOpacity() < 1)
                     rw->hasTransparentObjects = true;
             }
@@ -274,20 +274,6 @@ namespace piper {
 		}
 	}
     
-    void VtkDisplay::addActorToScene(vtkSmartPointer<VtkDisplayActor> actor, std::string name)
-	{
-        if (actors.find(name) != actors.end()) // if there is such object, remove it first so that it is not duplicated
-			rw->GetDefaultRenderer()->RemoveActor(actors[name]);
-		rw->GetDefaultRenderer()->AddActor(actor);
-	}
-
-    void VtkDisplay::addNonPickableActorScene(vtkSmartPointer<VtkDisplayActor> actor, std::string name)
-    {
-        if (actors.find(name) != actors.end()) // if there is such object, remove it first so that it is not duplicated
-            rw->GetNonPickablesRenderer()->RemoveActor(actors[name]);
-        rw->GetNonPickablesRenderer()->AddActor(actor);
-    }
-
     void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn, bool resetCamera)
     {
         AddVtkPointSet(model, name, (unsigned int)activeIn, resetCamera);
