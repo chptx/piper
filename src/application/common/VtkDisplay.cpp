@@ -413,9 +413,6 @@ namespace piper {
             vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
             vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
 
-            if (pickedActor->GetDisplayMode() == DISPLAY_MODE::SELECTION_HIGHLIGHTERS) // do not pick on highlighters
-                return;
-
             // if the dataset has "originalCellIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
             // in order to map 3D elements to 2D surfaces) and that means the IDs of the rendered mesh are not the same as the IDs in the orignial mesh -> need to be mapped
             vtkIdTypeArray *originalCellsMap = vtkIdTypeArray::SafeDownCast(renderedData->GetCellData()->GetArray(OriginalCellIdsArrayName.data()));
@@ -504,12 +501,6 @@ namespace piper {
             vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
             vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
 
-            if (pickedActor->GetDisplayMode() == DISPLAY_MODE::SELECTION_HIGHLIGHTERS) // do not pick on highlighters
-            {
-                std::cout << "highlighet" << std::endl;
-                return;
-            }
-
             // find the ray intersection with the cell that was hit, then find which of those cells points is closest
             double ray1World[3];
             double ray2World[3];
@@ -519,7 +510,7 @@ namespace piper {
 
             // if the dataset has "originalPointsIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
             // in order to map 3D elements to 2D surfaces) and that means the IDs of the rendered mesh are not the same as the IDs in the orignial mesh -> need to be mapped
-            vtkIdTypeArray *originalPointsMap = vtkIdTypeArray::SafeDownCast(renderedData->GetCellData()->GetArray(OriginalPointIdsArrayName.data()));
+            vtkIdTypeArray *originalPointsMap = vtkIdTypeArray::SafeDownCast(renderedData->GetPointData()->GetArray(OriginalPointIdsArrayName.data()));
             vtkIdType origPointID = pickedPointID;
             if (originalPointsMap != NULL)
                 origPointID = originalPointsMap->GetValue(pickedPointID);
@@ -533,7 +524,7 @@ namespace piper {
                 // not sure why and how, it should not be happening...but this fixes it until I figure out what to do
                 pickedActor->GetOriginalDataSet()->Modified();
                 pickedActor->GetMapper()->Update();
-                originalPointsMap = vtkIdTypeArray::SafeDownCast(renderedData->GetCellData()->GetArray(OriginalCellIdsArrayName.data())); // re-read the originalCellsMap
+                originalPointsMap = vtkIdTypeArray::SafeDownCast(renderedData->GetPointData()->GetArray(OriginalPointIdsArrayName.data())); // re-read the originalCellsMap
             }
             else // no update needed
                 sel_primitives = st->ObtainSelectionArrayPoints(pickedActor->GetOriginalDataSet(), false);  // do the reset later if needed so that we have the original value
