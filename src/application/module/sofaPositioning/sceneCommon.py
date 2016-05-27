@@ -22,7 +22,6 @@ model=None
 scene=None
 jointControllers = dict()
 frameControllers = dict()
-landmarks = dict() # landmarkName -> position as a numpy vector (1D array)
 controllableFrames = dict() # frameName -> Compliant.Frame.Frame or Compliant.StructuralAPI.RigidBody
 
 allNodes = None # sofa node which contains all nodes from model
@@ -44,7 +43,6 @@ def dofToTargetIndex(dofIndex, mask):
 def init() :
     jointControllers.clear()
     frameControllers.clear()
-    landmarks.clear()
     controllableFrames.clear()
     SofaPython.units.setLocalUnits(length=piper.sofa.project().model().metadata().lengthUnitStr())
     global model
@@ -69,8 +67,8 @@ def addControllableFrameWorld():
 
 def addAnatomicalFrames():
     """add anatomical frames to the scene"""
-    landmarks = dict()
     # get landmarks
+    landmarks=dict() # landmarkName -> position as a numpy vector (1D array)
     for landmark in piper.sofa.project().model().metadata().landmarks().values():
         landmarks[landmark.name()] = np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3)
 
