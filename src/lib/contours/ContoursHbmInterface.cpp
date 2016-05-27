@@ -47,7 +47,7 @@ namespace piper {
 		}
 
 
-		SId ContoursHbmInterface::getGenericMetadataelement2d(FEModel& c_femodel, Metadata& c_meta, string c_name){
+		SId ContoursHbmInterface::getGenericMetadataElementids2d(FEModel& c_femodel, Metadata& c_meta, string c_name){
 			SId nid_content;
 			if (c_meta.hasGenericmetadata(c_name))
 			{
