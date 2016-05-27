@@ -64,6 +64,12 @@ ModuleToolWindow {
                     checked: false
                     onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
                 }
+                CheckBox {
+                    text: "Landmarks"
+                    checked: false
+                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowLandmarks", checked)
+                }
+
             }
         }
         GroupBox {

@@ -2,6 +2,7 @@ import numpy as np
 
 import Sofa
 import SofaPython.units
+import SofaPython.Tools
 import Compliant.StructuralAPI
 import Anatomy.Tools
 import Anatomy.Constraint
@@ -23,6 +24,7 @@ scene=None
 jointControllers = dict()
 frameControllers = dict()
 controllableFrames = dict() # frameName -> Compliant.Frame.Frame or Compliant.StructuralAPI.RigidBody
+controllableLandmarks = dict() # landmarkName -> Compliant.StructuralAPI.RigidBody.MappedPoint or Compliant.StructuralAPI.RigidBody
 
 allNodes = None # sofa node which contains all nodes from model
 
@@ -62,6 +64,22 @@ def findLandmarkRigid(landmark):
             rigid = scene.rigids[dbEntity]
             break
     return rigid
+
+def addLandmarks():
+    for (name,landmark) in piper.sofa.project().model().metadata().landmarks().iteritems():
+        if not piper.anatomyDB.exists(name) or not piper.anatomyDB.isLandmark(name):
+            piper.app.logWarning("Unknown landmark: {0} - ignored".format(name))
+            continue
+        rigid = findLandmarkRigid(name)
+        if rigid is None:
+            piper.app.logWarning("No anatomical entity found to attach landmark {0} - ignored".format(name))
+        mappedPoint = rigid.addAbsoluteMappedPoint(name, np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3))
+        mappedPoint.dofs.drawMode = 1 # to draw a sphere
+        mappedPoint.dofs.showColor = SofaPython.Tools.listToStr(scene.param.showLandmarkColor)
+        mappedPoint.dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showLandmarkScale)
+
+        controllableLandmarks[name] = mappedPoint
+
 def addControllableFrameBones():
     """ add bones inertia frame as controllableFrames """
     for name,rigid in scene.rigids.items():

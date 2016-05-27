@@ -55,6 +55,9 @@ def createSceneAndController(rootNode):
     param.showAffineScale=0.02
     param.showGP=False
     param.showGPScale=0.005
+    param.showLandmarkColor = [0.7,0.7,0.,1.]
+    param.showLandmarkScale = 0.005
+
     param.color["skin"]=[1.,0.75,0.75,0.7]
 
     param.GPType = "332"
@@ -124,6 +127,7 @@ def createSceneAndController(rootNode):
             boneNode.createObject("PiperExporter", template="Vec3", name="exporter_"+solid.id, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
     sceneCommon.addAnatomicalFrames()
+    sceneCommon.addLandmarks()
     sceneCommon.addControllableFrameBones()
     sceneCommon.addControllableFrameWorld()
 
@@ -154,6 +158,10 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     def setShowSofTissueAffines(self, show):
         if "dofAffine" in sceneCommon.scene.nodes and not sceneCommon.scene.nodes["dofAffine"] is None:
             sceneCommon.scene.nodes["dofAffine"].getObject("dofs").showObject = show
+
+    def setShowLandmarks(self, show):
+        for name,landmark in sceneCommon.controllableLandmarks.items():
+            landmark.dofs.showObject = show
 
     def setShowAnatomicalFrames(self, show):
         for name,frame in sceneCommon.controllableFrames.items():
