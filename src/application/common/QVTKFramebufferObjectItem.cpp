@@ -152,11 +152,8 @@ void vtkInternalOpenGLRenderWindow::SetNonPickablesRenderer(vtkSmartPointer<vtkR
         nonPickablesRenderer->SetActiveCamera(defaultRenderer->GetActiveCamera());
 
     // turn erasing off for all but the first renderer so that the next renderer never overwrites what the previous one rendered
-    vtkCollectionSimpleIterator rsit;
-    vtkRenderer *ren = GetRenderers()->GetFirstRenderer();
-    GetRenderers()->InitTraversal(rsit);
-    for ((ren = GetRenderers()->GetNextRenderer(rsit)); (ren = GetRenderers()->GetNextRenderer(rsit));)
-        ren->EraseOff();
+    if (GetRenderers()->GetFirstRenderer() != nonPickablesRenderer)
+        nonPickablesRenderer->EraseOff();
 }
 
 void vtkInternalOpenGLRenderWindow::SetDefaultRenderer(vtkSmartPointer<vtkRenderer> renderer)
@@ -170,24 +167,13 @@ void vtkInternalOpenGLRenderWindow::SetDefaultRenderer(vtkSmartPointer<vtkRender
         nonPickablesRenderer->SetActiveCamera(defaultRenderer->GetActiveCamera());
     
     // turn erasing off for all but the first renderer so that the next renderer never overwrites what the previous one rendered
-    vtkCollectionSimpleIterator rsit;
-    vtkRenderer *ren = GetRenderers()->GetFirstRenderer();
-    GetRenderers()->InitTraversal(rsit);
-    for ((ren = GetRenderers()->GetNextRenderer(rsit)); (ren = GetRenderers()->GetNextRenderer(rsit));)
-        ren->EraseOff();
+    if (GetRenderers()->GetFirstRenderer() != defaultRenderer)
+        defaultRenderer->EraseOff();
 }
 
 void vtkInternalOpenGLRenderWindow::AddRenderer(vtkRenderer *renderer)
 {
-    SetNonPickablesRenderer(renderer);
     SetDefaultRenderer(renderer);
-
-    // turn erasing off for all but the first renderer so that the next renderer never overwrites what the previous one rendered
-    vtkCollectionSimpleIterator rsit;
-    vtkRenderer *ren = GetRenderers()->GetFirstRenderer();
-    GetRenderers()->InitTraversal(rsit);
-    for ((ren = GetRenderers()->GetNextRenderer(rsit)); (ren = GetRenderers()->GetNextRenderer(rsit));)
-        ren->EraseOff();
 }
 
 //

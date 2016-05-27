@@ -139,7 +139,7 @@ public:
     vtkSmartPointer<vtkRenderer> GetDefaultRenderer() { return this->defaultRenderer; }
     
     /// <summary>
-    /// Adds the render to the window and sets it as both "default" and "nonpickables" renderer.
+    /// Adds the render to the window and sets it as "default".
     /// Consider using SetDefaultRenderer and SetNonPickablesRenderer instead.
     /// </summary>
     /// <param name="renderer">The renderer.</param>
