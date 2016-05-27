@@ -146,6 +146,10 @@ namespace piper {
             case SELECTION_TARGET::ENTITIES:
                 PickEntity();
                 break;
+
+            case SELECTION_TARGET::FREE_POINTS:
+                CreatePointWC();
+                break;
             case SELECTION_TARGET::NONE:
             default:
                 break;
@@ -300,18 +304,20 @@ namespace piper {
 
 		int* clickPos = this->GetInteractor()->GetEventPosition();
 
-		vtkSmartPointer<vtkCellPicker> picker =
-			vtkSmartPointer<vtkCellPicker>::New();
+		vtkSmartPointer<vtkCellPicker> picker = vtkSmartPointer<vtkCellPicker>::New();
 
 		// Pick from this location.
 		picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer());
 		double* worldPosition = picker->GetPickPosition();
 
 		//Create a sphere
-		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
 		actor = draw.point(worldPosition[0], worldPosition[1], worldPosition[2]);
 		actor->GetProperty()->SetColor(0, 1.0, 1.0);
-        this->GetDefaultRenderer()->AddActor(actor);
+        std::stringstream pointname;
+        pointname << "point_" << worldPosition[0] << "_" << worldPosition[1] << "_" << worldPosition[2]; // if that is not a unique name, I dont know what is...
+        this->parent->AddActor(actor, pointname.str(), DISPLAY_MODE::POINTS, false); // add the point actor properly to the display
+        this->parent->Refresh();
 		//Add to selected Actors
 		selectedElements.push_back(picker);
 		selectedActors->AddItem(actor);	

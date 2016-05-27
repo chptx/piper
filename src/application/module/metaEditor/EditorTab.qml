@@ -210,6 +210,9 @@ SplitView {
                                     contourEditSection.visible = false
                                     entityEditSection.visible = true
                                 }
+                                if (checked == false) {
+                                    myMetaEditor.SetPickingType(-1) // turn off picking in case user does not turn it off himself before closeing the "Edit entites" panel.
+                                }
                             }
                         }
                     }
@@ -322,6 +325,8 @@ SplitView {
                                     contourEditSection.visible = false
                                     landmarkEditSection.visible = true
                                 }
+                                if (checked == false)
+                                    myMetaEditor.SetPickingType(-1); // in case user does not turn it on himself before exiting the landmark editor
                             }
                         }
 
@@ -993,7 +998,9 @@ SplitView {
                     checkable: true
                     exclusiveGroup: group
                     onClicked:{
-                        myMetaEditor.SetPickingType(0);
+                        if (checked)
+                            myMetaEditor.SetPickingType(4); // 4 == free points
+                        else myMetaEditor.SetPickingType(-1);
                     }
                 }
             }
@@ -1002,15 +1009,15 @@ SplitView {
                     text: "Name"
                 }
                 TextField {
-                    id:addPiontSetName;
+                    id:addPointSetName;
                     placeholderText: qsTr("Name")
                 }
                 Button {
-                    id: addPiontSet
+                    id: addPointSet
                     text: "Add"
                     tooltip: "Add"
                     onClicked: {
-                        myMetaEditor.addElementSet(addPiontSetName.text);
+                        myMetaEditor.addElementSet_LegacyForLandmarkEditor(addPointSetName.text);
                         pointSetView.getList();
                     }
                 }

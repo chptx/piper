@@ -59,6 +59,9 @@ namespace piper {
 			case 3:
 				style->SetPickingType(SELECTION_TARGET::ENTITIES);
 				break;
+            case 4:
+                style->SetPickingType(SELECTION_TARGET::FREE_POINTS);
+                break;
 			default:
 				style->SetPickingType(SELECTION_TARGET::NONE);
 				break;
@@ -289,8 +292,38 @@ namespace piper {
 			}
             std::cout << eleSet.Elements.size() << std::endl;
 			activeElementSets.push_back(eleSet);
-
 		}		
+
+        void MetaEditor::addElementSet_LegacyForLandmarkEditor(QString name){
+            int j = 0;
+            std::vector<vtkSmartPointer<vtkCellPicker>> selectedElements = style->getSelectedElements();
+            elementSet eleSet;
+            eleSet.Name = name.toStdString();
+            for (auto it = selectedElements.begin(); it != selectedElements.end(); ++it){
+                vtkSmartPointer<vtkPoints> pts = selectedElements.at(j)->GetDataSet()->GetCell(selectedElements.at(j)->GetCellId())->GetPoints();
+                int nbPoints = pts->GetNumberOfPoints();
+
+                element Element;
+                Element.Type = selectedElements.at(j)->GetDataSet()->GetCell(selectedElements.at(j)->GetCellId())->GetCellType();
+
+                for (int i = 0; i < nbPoints; i++){
+                    point Pt;
+
+                    double p[3];
+                    pts->GetPoint(i, p);
+                    Pt.cords[0] = p[0];
+                    Pt.cords[1] = p[1];
+                    Pt.cords[2] = p[2];
+
+                    Element.Points.push_back(Pt);
+                }
+                eleSet.Elements.push_back(Element);
+
+                j++;
+            }
+            activeElementSets.push_back(eleSet);
+        }
+
 
 		void MetaEditor::clip(){
 			// Get the fem model and intilize the VTK Unstructured grid

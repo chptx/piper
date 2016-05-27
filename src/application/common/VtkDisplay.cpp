@@ -199,6 +199,8 @@ namespace piper {
             rw->blockScenePicker = true; // to save resource, do not do the scenePicker rendering pass if there is no need for it
             HighlightElementsByScalarsOff();
             break;
+        case SELECTION_TARGET::FREE_POINTS:
+            this->currentDisplayMode = this->currentDisplayMode | DISPLAY_MODE::POINTS;
         case SELECTION_TARGET::NONE:
         default:
             selectedActorHighlighting(false);

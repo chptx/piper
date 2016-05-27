@@ -30,6 +30,16 @@ namespace piper {
 			void testr();
 
 			void addElementSet(QString name);
+            
+            /// <summary>
+            /// I am not sure how is this supposed to work...currently used by the landmark editor, 
+            /// but it does not work with points but instead with cells and their points while the user interface does work with points...
+            /// it is quite confusing and probably does not do what its supposed to do, I am guessing it is a work in progress.
+            /// This was originally the addElementSet method, which is succesfully used for entity editor, but I have changed it,
+            /// so I kept the original version in this method, it is still called by the Landmark editor. Do whatever you want with it.
+            /// </summary>
+            /// <param name="name">The name.</param>
+            void addElementSet_LegacyForLandmarkEditor(QString name);
 
 			void clip();
 			void makeContour();
