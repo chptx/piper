@@ -86,6 +86,7 @@ set(QML_FILES
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
     module/sofaPositioning/FixedBoneToolWindow.qml
+    module/sofaPositioning/dof.js
     module/sofaPositioning/DofController.qml
     module/sofaPositioning/JointToolWindow.qml
     module/sofaPositioning/FrameToolWindow.qml

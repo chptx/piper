@@ -7,13 +7,12 @@ import SofaScene 1.0
 
 import Piper 1.0
 
+import "dof.js" as DofConstants
+
 ModuleToolWindow {
     id: root
 
     title: "Frame Controller"
-
-    property var dofLabel: ["x","y","z","rx","ry","rz"];
-    property var dofLabelColor: ["red","green","blue","red","green","blue"];
 
     property var dofControllerComponent: Qt.createComponent("qrc:///module/sofaPositioning/DofController.qml");
 
@@ -60,7 +59,7 @@ ModuleToolWindow {
     function addController(frameReference, frame, mask, initialValue) {
         var controllerName = frameReference+"_to_"+frame;
         for (var k=0; k< mask.length; ++k) {
-            controllerName += mask[k]===1?"_"+dofLabel[k]:"";
+            controllerName += mask[k]===1?"_"+DofConstants.dofLabel[k]:"";
         }
 
         var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frameReference, frame, mask);
@@ -141,7 +140,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "x"
-                                color: dofLabelColor[0]
+                                color: DofConstants.dofLabelColor[0]
                             }
                         }
                     }
@@ -151,7 +150,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "y"
-                                color: dofLabelColor[1]
+                                color: DofConstants.dofLabelColor[1]
                             }
                         }
                     }
@@ -161,7 +160,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "z"
-                                color: dofLabelColor[2]
+                                color: DofConstants.dofLabelColor[2]
                             }
                         }
                     }
@@ -171,7 +170,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "rx"
-                                color: dofLabelColor[3]
+                                color: DofConstants.dofLabelColor[3]
                             }
                         }
                     }
@@ -181,7 +180,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "ry"
-                                color: dofLabelColor[4]
+                                color: DofConstants.dofLabelColor[4]
                             }
                         }
                     }
@@ -191,7 +190,7 @@ ModuleToolWindow {
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "rz"
-                                color: dofLabelColor[5]
+                                color: DofConstants.dofLabelColor[5]
                             }
                         }
                     }

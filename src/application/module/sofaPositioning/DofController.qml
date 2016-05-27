@@ -2,6 +2,8 @@ import QtQuick 2.0
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 
+import "dof.js" as DofConstants
+
 GroupBox {
     id : root
     title : controllerName
@@ -36,8 +38,6 @@ GroupBox {
     Component {
         id: dofComponent
         RowLayout {
-            property var dofLabel : ["x","y","z","rx","ry","rz"]; // TODO: declare these as "static constant" in qml
-            property var dofLabelColor : ["red","green","blue","red","green","blue"];
 
             property int index
             property var value
@@ -45,8 +45,8 @@ GroupBox {
             function isAngularDof() {return index>2;}
 
             Label {
-                color: dofLabelColor[parent.index]
-                text: dofLabel[parent.index]+":"
+                color: DofConstants.dofLabelColor[parent.index]
+                text: DofConstants.dofLabel[parent.index]+":"
             }
             SpinBox {
                 suffix: isAngularDof() ? "°" : "mm" // TODO: take care of units
