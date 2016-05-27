@@ -127,7 +127,6 @@ namespace piper {
 		/// </param>
 		void ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut = 0);
 
-
         void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkLookupTable> lut = 0);
 
 		/// <summary>

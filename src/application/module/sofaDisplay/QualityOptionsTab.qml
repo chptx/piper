@@ -93,7 +93,7 @@ ScrollView {
                             stepSize: 0.1
                             onValueChanged:
                             {
-                                updateRanges()
+                                //updateRanges()
                             }
                         }
                         SpinBox { id: range1Ubx; 
@@ -182,7 +182,7 @@ ScrollView {
                             id: range2color
                             width: 200
                             model: [ "Red","RedInv","Green","GreenInv","Blue","BlueInv","Red to Blue","Blue to Red","Yellow to Cyan","Cyan to Yellow","Red to Yellow","Yellow to Red","Yellow to Green","Green to Yellow","Green to Cyan","Cyan to Green","Cyan to Blue","Blue to Cyan","HSV"]
-                            currentIndex: 2
+                            currentIndex: 4
                             onActivated:{
                                 range2color.currentIndex=index
                                 updateColor()
@@ -255,7 +255,7 @@ ScrollView {
                         id: range3color
                         width: 200
                         model: [ "Red","RedInv","Green","GreenInv","Blue","BlueInv","Red to Blue","Blue to Red","Yellow to Cyan","Cyan to Yellow","Red to Yellow","Yellow to Red","Yellow to Green","Green to Yellow","Green to Cyan","Cyan to Green","Cyan to Blue","Blue to Cyan","HSV"]
-                        currentIndex: 5
+                        currentIndex: 2
                         onActivated:{
                             range3color.currentIndex=index
                             updateColor()
@@ -290,6 +290,7 @@ ScrollView {
                 onClicked: {
                     //updateSofa()
                     onClicked: getLUTParametersForQuality()
+                    //onClicked: myVtkDisplay.QualityComputeAndVisualisation([[0, 0.0, 0.0, 1.0, 1.0,-1.0],[1, 0.0, 1.0, 1.0, 1.0, -0.5],[2, 1.0, 1.0, 0.0, 1.0, 0.0],[3, 1.0, 1.0, 0.0, 0.5, 0.5]])
 		        }
 		    }
         }
@@ -467,11 +468,12 @@ ScrollView {
     property var range3Offset:0
     property variant lutParamsArray: [[]]
 
+
+    //Return an array with all the quality parameters seted in the GUI by the user
     function getLUTParametersForQuality()
     {
-
         var nbRanges = 0;
-         
+        //Count how many ranges determined by the user
         if(range1Chkbx.checked){
             nbRanges = nbRanges + 1;
         }
@@ -481,42 +483,22 @@ ScrollView {
         if(range3Chkbx.checked){
             nbRanges = nbRanges + 1;
         }
+
         for(var i=0; i<nbRanges; i++)
-        {
-                 
+        {   
+             //For each range, send to c++: index of range, color name, aplha, min and max value of the range
              if(i == 0){
-                var color1 = getRGBTripletFromColorName(range1color.currentText);
-                lutParamsArray[i] = [i, color1[0], color1[1], color1[2], alpha1bx.value, range1Lbx.value];
+                lutParamsArray[0] = [i, range1color.currentText, alpha1bx.value, range1Lbx.value, range1Ubx.value];
              }
              if(i == 1){
-                 var color2 = getRGBTripletFromColorName(range2color.currentText);
-                 lutParamsArray[i] = [i,  color2[0], color2[1], color2[2], alpha2bx.value, range2Lbx.value];
+                 lutParamsArray[1] = [i,  range2color.currentText, alpha2bx.value, range2Lbx.value, range2Ubx.value];
              }
              if(i == 2){
-                 var color3 = getRGBTripletFromColorName(range3color.currentText);
-                 lutParamsArray[i] = [i,  color3[0], color3[1], color3[2], alpha3bx.value, range3Lbx.value];
+                 lutParamsArray[2] = [i,  range3color.currentText, alpha3bx.value, range3Lbx.value, range3Ubx.value];
              }
-             if(i == 3){
-                    lutParamsArray[i] = [i, 0.0, 0.0, 1.0, 0.3, 0.5];
-             } 
         }
+       //lutParamsArray =  [[0, 0.0, 0.0, 1.0, 1.0,-1.0],[1, 0.0, 1.0, 1.0, 1.0, -0.5],[2, 1.0, 1.0, 0.0, 1.0, 0.0],[3, 1.0, 1.0, 0.0, 1.0, 0.5]]
        myVtkDisplay.QualityComputeAndVisualisation(lutParamsArray)
-    }
-  
-
-
-     function getRGBTripletFromColorName(colorName){          
-        if(colorName == "Red"){
-            return [1.0, 0.0, 0.0];
-        }
-        if(colorName == "Blue"){
-            return [0.0, 0.0, 1.0];
-        }
-        if(colorName == "Green"){
-            return [0.0, 1.0, 0.0];
-        }
-    }
-    
-    
+    }   
 
 }
