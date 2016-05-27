@@ -52,6 +52,16 @@ def init() :
     global allNodes
     allNodes = None
 
+def findLandmarkRigid(landmark):
+    """ @return the bone rigid to which the landmark belongs
+    """
+    rigid=None
+    dbEntityList = piper.anatomyDB.getLandmarkBoneList(landmark)
+    for dbEntity in dbEntityList:
+        if dbEntity in scene.rigids:
+            rigid = scene.rigids[dbEntity]
+            break
+    return rigid
 def addControllableFrameBones():
     """ add bones inertia frame as controllableFrames """
     for name,rigid in scene.rigids.items():
@@ -84,13 +94,8 @@ def addAnatomicalFrames():
             if not piper.anatomyDB.exists(Anatomy.boneFrameISB.frameLandmarks(frame)[0]) or not piper.anatomyDB.isLandmark(Anatomy.boneFrameISB.frameLandmarks(frame)[0]):
                 print "ERROR: unknown landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
                 continue
-            rigid = None
             # look for the correct bone to attach the anatomical frame to
-            dbEntityList = piper.anatomyDB.getLandmarkBoneList(Anatomy.boneFrameISB.frameLandmarks(frame)[0])
-            for dbEntity in dbEntityList:
-                if dbEntity in scene.rigids:
-                    rigid = scene.rigids[dbEntity]
-                    break
+            rigid = findLandmarkRigid(Anatomy.boneFrameISB.frameLandmarks(frame)[0])
             if rigid is None:
                 print "ERROR: no entity for landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
                 continue
