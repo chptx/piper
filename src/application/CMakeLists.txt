@@ -105,7 +105,7 @@ set(QML_FILES
 	module/iitd/PersonalizeTab.qml
 	module/iitd/LandmarksTab.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
-    module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
+    module/BodySectionPersonalizing/persoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml
     module/BodySectionPersonalizing/SpinSliderComponent.qml
     module/BodySectionPersonalizing/Listmodeldimensiontype.qml
