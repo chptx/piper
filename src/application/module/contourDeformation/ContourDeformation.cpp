@@ -487,99 +487,54 @@ namespace piper {
 //@				parser.parseHbmSkeleton(fem1, m_meta);
 
 
-
-				if (!m_meta.hasGenericmetadata("right_flesh_hand")){
-					pInfo() << ERRORMSG << "Missing metadata name right_flesh_hand" << endl;
-				}
-
-				if (!m_meta.hasGenericmetadata("right_hand_skeleton")){
-					pInfo() << ERRORMSG << "Missing metadata name right_hand_skeleton" << endl;
-				}
-
-				if (!m_meta.hasGenericmetadata("radius_right")){
-					pInfo() << ERRORMSG << "Missing metadata name radius_right" << endl;
-				}
-
-				if (!m_meta.hasGenericmetadata("humerus_right")){
-					pInfo() << ERRORMSG << "Missing metadata name humerus_right" << endl;
-				}
-
-				if (!m_meta.hasGenericmetadata("ulna_right")){
-					pInfo() << ERRORMSG << "Missing metadata name ulna_right" << endl;
-				}
-
-				if (!m_meta.hasLandmark("ulna_axis_a_left")){
-					pInfo() << ERRORMSG << "Missing metadata name ulna_axis_a_left" << endl;
-				}
-
-				if (!m_meta.hasLandmark("ulna_axis_b_left")){
-					pInfo() << ERRORMSG << "Missing metadata name ulna_axis_b_left" << endl;
-				}
-
-				if (!m_meta.hasLandmark("radius_axis_a_left")){
-					pInfo() << ERRORMSG << "Missing metadata name radius_axis_a_left" << endl;
-				}
-				if (!m_meta.hasLandmark("radius_axis_b_left")){
-					pInfo() << ERRORMSG << "Missing metadata name radius_axis_b_left" << endl;
-				}
-
-			
-
-
-
-
-
-				//Elbow
-				/*------------------------------------------Twisting ------------------------------------*/
-				if (m_meta.hasGenericmetadata("right_flesh_hand") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a_left") && m_meta.hasLandmark("ulna_axis_b_left") && m_meta.hasLandmark("radius_axis_a_left") && m_meta.hasLandmark("radius_axis_b_left")){
-
 				std::ofstream logger("twist_elbow.txt");
 				double angle = flexion_angle;
 
-				std::set<hbm::Id> radius;
-				radius = c_interface.getGenericMetadataNodeids(fem1, m_meta, "radius_right");
-				logger << "radius " << radius.size() << std::endl;
-
-				std::set<hbm::Id> ulna;
-				ulna = c_interface.getGenericMetadataNodeids(fem1, m_meta, "ulna_right");
-				logger << "ulna " << ulna.size() << std::endl;
-
-				std::set<hbm::Id> hand;
-				hand = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_hand_skeleton");
-				logger << "hand " << hand.size() << std::endl;
-
 				std::set<hbm::Id> skin;
-				skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_flesh_hand");
-				logger << "skin " << skin.size() << std::endl;
-
-
-
-				std::set<hbm::Id> flesh;
-
-				std::set<hbm::Id> humerus;
-				humerus = c_interface.getGenericMetadataNodeids(fem1, m_meta, "humerus_right");
-				logger << "humerus " << humerus.size() << std::endl;
-
-				std::set<hbm::Id> tempselector;
-
-				std::string radius_axis_a = "radius_axis_a_left";
-				std::string radius_axis_b = "radius_axis_b_left";
-				std::string ulna_axis_a = "ulna_axis_a_left";
-				std::string ulna_axis_b = "ulna_axis_b_left";
-
-				main_repo.Right_arm_twist( radius_axis_a,  radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
-
-
-
-				}
-				else{
-				pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
-				}
-
+				skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "skin_neck_2d");
+				logger << "radius " << skin.size() << std::endl;
 				
+				std::set<hbm::Id> oct;
+				oct = c_interface.getGenericMetadataNodeids(fem1, m_meta, "oct_3d");
+				logger << "radius " << oct.size() << std::endl;
 
+				std::set<hbm::Id> c1;
+				c1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c1_3d");
+				logger << "radius " << c1.size() << std::endl;
 
+				std::set<hbm::Id> c2;
+				c2 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c2_3d");
+				logger << "radius " << c2.size() << std::endl;
 
+				std::set<hbm::Id> c3;
+				c3 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c3_3d");
+				logger << "radius " << c3.size() << std::endl;
+
+				std::set<hbm::Id> c4;
+				c4 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c4_3d");
+				logger << "radius " << c4.size() << std::endl;
+
+				std::set<hbm::Id> c5;
+				c5 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c5_3d");
+				logger << "radius " << c5.size() << std::endl;
+
+				std::set<hbm::Id> c6;
+				c6 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c6_3d");
+				logger << "radius " << c6.size() << std::endl;
+
+				std::set<hbm::Id> c7;
+				c7 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c7_3d");
+				logger << "radius " << c7.size() << std::endl;
+
+				std::set<hbm::Id> t1;
+				t1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "t1_3d");
+				logger << "radius " << t1.size() << std::endl;
+
+				std::set<hbm::Id> head;
+				head = c_interface.getGenericMetadataNodeids(fem1, m_meta, "full_head_3d_2d");
+				logger << "head " << head.size() << std::endl;
+
+				main_repo.neck_lateral(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, fem, fem1, m_meta);
 
 
 

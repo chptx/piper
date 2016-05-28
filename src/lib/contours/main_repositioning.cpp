@@ -9546,7 +9546,7 @@ namespace piper {
 			fracAngle.push_back(1 / 2.9);
 			fracAngle.push_back(1 / 3.1);
 			fracAngle.push_back(1 / 3);
-
+			std::cout << "all read \n";
 			for (int i = 0; i < cstore.size(); i++)
 			{
 				double x = 0;
@@ -9574,12 +9574,13 @@ namespace piper {
 					}
 				}
 			}
-
+			std::cout << "spine done \n";
 
 			for (int k = 0; k<head.size(); k++)
 			{
 				head[k] = repo.perform_rotation(head[k], angle, cstore[cstore.size() - 1], cstore[0]);
 			}
+			std::cout << "head done \n";
 			double low_dis = 0;
 			for (auto it = skin.begin(); it != skin.end(); it++)
 			{
@@ -9617,6 +9618,7 @@ namespace piper {
 				if (dis - 0.7*low_dis<1e-6)
 					tin = repo.perform_rotation(tin, (1 - pow(dis / (0.7*low_dis), 2))*angle, cstore[cstore.size() - 1], cstore[0]);
 			}
+			std::cout << "skin done \n";
 
 		}
 
