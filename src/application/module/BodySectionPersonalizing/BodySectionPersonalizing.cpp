@@ -538,7 +538,7 @@ namespace piper {
 			std::vector<std::string> vbodysection = myBodySectionpersonalizer.getListBodySection();
 			vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
 			m_listBodysection->init(vlist);
-            std::vector<std::pair<std::string, BodyDimensionType>>& list = myBodySectionpersonalizer.getListBodySectionDimension();
+            std::vector<std::pair<std::string, BodyDimensionType>> list = myBodySectionpersonalizer.getListBodySectionDimension();
             if (list.size() > 0) {
                 for (auto const& cur : list) {
                     std::vector<std::string> const& listsection = myBodySectionpersonalizer.getBodyDimension(cur.first).getSectionNames();
