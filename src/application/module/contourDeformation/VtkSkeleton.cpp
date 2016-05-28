@@ -305,6 +305,7 @@ namespace piper {
     {
         double Origin[3], Normal[3];
 
+
         hbm::SId gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->circum);
         std::set<Id>::iterator it;
         cout << std::endl << "size " << gnode.size() << std::endl;
@@ -314,7 +315,6 @@ namespace piper {
             {
                 int x = *it;
                 Node* iter = m_fem.get<Node>(*it);
-                cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
                 Origin[0] = iter->getCoordX();
                 Origin[1] = iter->getCoordY();
                 Origin[2] = iter->getCoordZ();
@@ -347,17 +347,26 @@ namespace piper {
 
             //Get the Model Actor
             std::string BodyRegion;
-            if(temp1->brname == "thighl")
+            if(temp1->brname == "thighl" || temp1->brname =="ankletocalfl" || temp1->brname =="footl")
                 BodyRegion = "Skin_left_leg";
-            else if(temp1->brname == "thighr")
+            else if(temp1->brname == "thighr" || temp1->brname == "ankletocalfr" || temp1->brname == "footr")
                 BodyRegion = "Skin_right_leg";
-            else if(temp1->brname == "forearml")
-                BodyRegion = "Skin_right_arm";
-            else if(temp1->brname == "forearmr")
+            else if(temp1->brname == "forearml" || temp1->brname == "handl" || temp1->brname == "upperarml")
+                BodyRegion = "Skin_left_arm";
+            else if(temp1->brname == "forearmr" || temp1->brname == "handr" || temp1->brname == "upperarmr")
                 BodyRegion = "Skin_right_arm";
             else if(temp1->brname == "neck")
                 BodyRegion = "Skin_neck";
+            else if(temp1->brname == "pelvis")
+                BodyRegion = "Skin_pelvis";
+            else if(temp1->brname == "upperarml" || temp1->brname == "upperarmr") //Does upperarm corresponds to shoulder ?
+                BodyRegion = "Skin_shoulder";
+            else if(temp1->brname == "torso")
+                BodyRegion = "Skin_thorax";
+            else //Not found, intersect with full model
+                BodyRegion = "Skin";
 
+            std::cout << BodyRegion << std::endl;
 
             vtkPolyData *inputPolyData = (vtkPolyData*)(m_actors[BodyRegion]->GetMapper()->GetInput());
             // Create a plane to cut
@@ -437,7 +446,6 @@ namespace piper {
     void VtkSkeleton::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
     {
             Joint* temp = parser.skele.head; //Not an elegatn way, skele was already made a global variable.
-			cout << "list is " << std::endl;
 			std::queue<Joint*> local;
 			local.push(parser.skele.head);
 			while (local.size() != 0){
