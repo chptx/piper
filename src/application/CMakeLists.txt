@@ -104,8 +104,11 @@ set(QML_FILES
 	module/iitd/ReposTab.qml
 	module/iitd/PersonalizeTab.qml
 	module/iitd/LandmarksTab.qml
-    module/iitd/LandmarksTab.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
+    module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
+    module/BodySectionPersonalizing/ComboTableComponent.qml
+    module/BodySectionPersonalizing/SpinSliderComponent.qml
+    module/BodySectionPersonalizing/Listmodeldimensiontype.qml
 	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizeTab.qml
 	module/contourDeformation/ReposTab.qml
