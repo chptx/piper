@@ -327,9 +327,70 @@ namespace piper {
     }
 
 
-    void VtkSkeleton::SetScalingValue(double scale_value, char* circum_element)
+    void VtkSkeleton::SetScalingValue(double scale_value, std::string circum_element)
     {
         ScalingValue = scale_value;
+        scalingregion = circum_element;
+        vtkPolyData *inputPolyData = NULL;
+
+        std::string name;
+        std::cout << ScalingValue << "   " << scalingregion <<std::endl;
+
+
+
+        if(circum_element == "THIGH_CIRCUMFERENCE" )
+            name = "thighl_circumelem";
+        else if(circum_element == "CALF_CIRCUMFERENCE" )
+            name = "ankletocalfl_circumelem";
+        else if(circum_element == "FOREARM_CIRCUMFERENCE" )
+            name = "forearml_circumelem";
+
+
+        std::cout << name  <<std::endl;
+        m_actors = gebod_display->GetSceneActors();
+        gebod_display->SelectActor(m_actors[name],true);
+
+
+         inputPolyData = (vtkPolyData*)(m_actors[name]->GetMapper()->GetInput());
+
+         if(inputPolyData != NULL)
+         {
+
+
+            //inputPolyData->DebugOn();
+
+         //Compute the center of mass
+           vtkSmartPointer<vtkCenterOfMass> centerOfMassFilter =
+             vtkSmartPointer<vtkCenterOfMass>::New();
+
+           centerOfMassFilter->SetInputData(inputPolyData);
+           centerOfMassFilter->SetUseScalarsAsWeights(false);
+           centerOfMassFilter->Update();
+std::cout << __LINE__  <<std::endl;
+           double center[3];
+           centerOfMassFilter->GetCenter(center);
+
+           std::cout << center <<std::endl;
+           std::cout << __LINE__  <<std::endl;
+
+
+         vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
+            scaled_cutter_points = ScaleCircumference(inputPolyData->GetPoints(),ScalingValue,center);
+std::cout << __LINE__  <<std::endl;
+           inputPolyData->SetPoints(scaled_cutter_points);
+
+
+
+           PlaceBoxWidgetAroundActor(name);
+
+         }
+         else
+             std::cout << "Element not present" << std::endl;
+
+
+
+            //gebod_display->SelectActor(m_actors[name],false);
+
     }
 
     void VtkSkeleton::GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
@@ -598,6 +659,59 @@ namespace piper {
         }
 
     }
+
+
+
+
+    class vtkBoxCallback : public vtkCommand
+ {
+ public:
+     static vtkBoxCallback *New()
+     {
+         return new vtkBoxCallback;
+     }
+
+     vtkSmartPointer<vtkActor> m_actor;
+
+     void SetActor(vtkSmartPointer<vtkActor> actor)
+     {
+         m_actor = actor;
+     }
+
+     virtual void Execute(vtkObject *caller, unsigned long, void*)
+     {
+         vtkSmartPointer<vtkBoxWidget2> boxWidget =
+             vtkBoxWidget2::SafeDownCast(caller);
+
+         vtkSmartPointer<vtkTransform> t =
+             vtkSmartPointer<vtkTransform>::New();
+
+         vtkBoxRepresentation::SafeDownCast(boxWidget->GetRepresentation())->GetTransform(t);
+         this->m_actor->SetUserTransform(t);
+     }
+
+     vtkBoxCallback(){}
+ };
+
+
+ void VtkSkeleton::PlaceBoxWidgetAroundActor(std::string name)
+ {
+     vtkSmartPointer<vtkBoxWidget2> boxWidget = vtkSmartPointer<vtkBoxWidget2>::New();
+     //std::string name("thighr_circumelem");
+         boxWidget->GetRepresentation()->SetPlaceFactor(1); // Default is 0.5
+         boxWidget->GetRepresentation()->PlaceWidget(m_actors[name]->GetBounds());
+         boxWidget->SetInteractor(skeleton_renderer->GetRenderWindow()->GetInteractor());
+         // Set up a callback for the interactor to call so we can manipulate the actor
+         vtkSmartPointer<vtkBoxCallback> boxCallback =
+             vtkSmartPointer<vtkBoxCallback>::New();
+         boxCallback->SetActor(m_actors[name]);
+         boxWidget->AddObserver(vtkCommand::InteractionEvent, boxCallback);
+         boxWidget->On();
+ }
+
+
+
+
 
 
 }
