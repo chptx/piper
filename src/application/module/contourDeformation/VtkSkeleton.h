@@ -43,6 +43,17 @@
 #include <vtkTransformPolyDataFilter.h>
 #include <vtkVertexGlyphFilter.h>
 #include <vtkTubeFilter.h>
+#include <vtkCenterOfMass.h>
+
+
+
+// For vtkBoxWidget2:
+#include <vtkBoxWidget2.h>
+#include <vtkBoxRepresentation.h>
+#include <vtkCommand.h>
+#include <vtkTransform.h>
+
+
 
 #include "hbm/HumanBodyModel.h"
 #include "hbm/Metadata.h"
@@ -72,7 +83,7 @@ class VtkSkeleton {
         ~VtkSkeleton();
 	    void ComputeSkeleton();
         void RemoveSkeletonActors();
-        void SetScalingValue(double scale_value,char* circum_element);
+        void SetScalingValue(double scale_value, std::string circum_element);
         private:
             VtkDisplayHighlighters draw;
 	       // MatrixXd spline_matrix(4,3);
@@ -91,9 +102,12 @@ class VtkSkeleton {
             void GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
             vtkSmartPointer<vtkPoints> ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                           double scaling_factor,double Origin[3]);
+            void PlaceBoxWidgetAroundActor(std::string name);
+
             contours::ParserContourFile parser;
             boost::container::map<std::string, vtkSmartPointer<vtkActor>> m_actors;
             double ScalingValue = 1.0;
+            std::string scalingregion;
     };
 }
  
