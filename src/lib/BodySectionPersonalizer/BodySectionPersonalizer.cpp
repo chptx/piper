@@ -14,17 +14,7 @@ using namespace piper;
 BodySectionPersonalizer::BodySectionPersonalizer(hbm::HumanBodyModel* hbmref)
 	: m_hbm(hbmref)
 {
-	// get instance of frame factory & fill landmark for frame factory
-	anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
-	hbm::Metadata::LandmarkCont ldk = m_hbm->metadata().landmarks();
-	for (auto const& cur : ldk) {
-		std::string refname = cur.first;
-		if (anatomydb::exists(cur.first))
-			refname = anatomydb::getReferenceName(cur.first);
-
-		if (ff.landmark().find(refname) == ff.landmark().end())
-			ff.landmark().add(cur.first, m_hbm->metadata().landmark(cur.first).position(m_hbm->fem()));
-	}
+    init();
 }
 
 void BodySectionPersonalizer::serialize(tinyxml2::XMLElement* parentElement) const {
@@ -254,6 +244,7 @@ void BodySectionPersonalizer::clear() {
 
 void BodySectionPersonalizer::setModel(hbm::HumanBodyModel* hbmref) {
 	m_hbm = hbmref;
+    init();
 }
 
 
@@ -457,4 +448,18 @@ void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes) {
     kriging.setControlPoints(controlPointsSource, controlPointsTarget);
     kriging.compute(true, 0.001);
     kriging.applyDeformation(m_hbm->fem().getNodes(), &outputnodes);
+}
+
+void BodySectionPersonalizer::init() {
+    // get instance of frame factory & fill landmark for frame factory
+    anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
+    hbm::Metadata::LandmarkCont ldk = m_hbm->metadata().landmarks();
+    for (auto const& cur : ldk) {
+        std::string refname = cur.first;
+        if (anatomydb::exists(cur.first))
+            refname = anatomydb::getReferenceName(cur.first);
+
+        if (ff.landmark().find(refname) == ff.landmark().end())
+            ff.landmark().add(cur.first, m_hbm->metadata().landmark(cur.first).position(m_hbm->fem()));
+    }
 }

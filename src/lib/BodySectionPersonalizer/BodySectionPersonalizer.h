@@ -81,6 +81,9 @@ namespace piper {
         BodySectionDimensionCont m_bodydimension;
         BodySectionTargetCont m_bodysectiontarget;
 
+        void init();
+
+
     };
 
 }
