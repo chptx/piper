@@ -105,7 +105,9 @@ namespace piper {
                 ||
                 ((actorModes[(*it).first] & 4) == DISPLAY_MODE::LANDMARKS && (currentDisplayMode & 4) == DISPLAY_MODE::LANDMARKS)
 				||
-				((actorModes[(*it).first] & 5) == DISPLAY_MODE::GENERICMETADATA && (currentDisplayMode & 5) == DISPLAY_MODE::GENERICMETADATA)
+                ((actorModes[(*it).first] & 5) == DISPLAY_MODE::GENERICMETADATA && (currentDisplayMode & 5) == DISPLAY_MODE::GENERICMETADATA)
+                ||
+                ((actorModes[(*it).first] & 6) == DISPLAY_MODE::GEBOD && (currentDisplayMode & 6) == DISPLAY_MODE::GEBOD)
                 )
             {
                     addActorToScene((*it).second, (*it).first);

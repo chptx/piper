@@ -4,12 +4,14 @@ using namespace std;
 namespace piper {
     namespace contourdeformation {
 
-    VtkSkeleton::VtkSkeleton( vtkSmartPointer<vtkRenderer> renderer, boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors)
+    VtkSkeleton::VtkSkeleton( VtkDisplay* display, vtkSmartPointer<vtkRenderer> renderer, boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors)
     {
  // skeleton_renderer = vtkSmartPointer<vtkRenderer>::New();
 
         skeleton_renderer = renderer; 
         m_actors = actors;
+        gebod_display = display;
+        gebod_display->SetDisplayMode(DISPLAY_MODE::ENTITIES & DISPLAY_MODE::GEBOD);
 
     }
 
@@ -27,7 +29,7 @@ namespace piper {
 
 
 ///Compute the joint skeleton, which is a spline
-	void VtkSkeleton::ComputeJointSkeleton()
+    void VtkSkeleton::ComputeJointSkeleton(std::string name)
     {
 
         vector<double> curve_point;
@@ -62,6 +64,16 @@ namespace piper {
         functionSource->SetParametricFunction(spline);
         functionSource->Update();
 
+        //concatenate _splineelem to the bodyregion
+        std::stringstream jname;
+        jname << name << "_splineelem";
+        gebod_display->AddVtkPointSet( functionSource->GetOutput(),jname.str(),DISPLAY_MODE::GEBOD);
+        gebod_display->SetObjectColor(jname.str(), 1.0 , 1.0 ,0 ,0.8);
+        gebod_display->SetObjectWidth(jname.str(),5);
+        jname.clear();
+
+
+ #if 0
         // Setup actor and mapper
         vtkSmartPointer<vtkPolyDataMapper> mapper =
             vtkSmartPointer<vtkPolyDataMapper>::New();
@@ -73,6 +85,8 @@ namespace piper {
         skeleton_renderer->AddActor(actor);
         actor->GetProperty()->SetLineWidth(5);
         actor->GetProperty()->SetColor(1,1,0);
+
+#endif
     }
 
  
@@ -156,7 +170,7 @@ namespace piper {
         skeleton_renderer->AddActor(actor);
     }
 
-    void VtkSkeleton::AddLinearSkeletonElement(double* p0,double* p1)
+    void VtkSkeleton::AddLinearSkeletonElement(double* p0,double* p1, std::string name)
     {
         vtkSmartPointer<vtkLineSource> lineSource = 
             vtkSmartPointer<vtkLineSource>::New();
@@ -164,6 +178,16 @@ namespace piper {
         lineSource->SetPoint1(p0);
         lineSource->SetPoint2(p1);
         lineSource->Update();
+
+        std::stringstream liname;
+        //concatenate _linelem to the bodyregion
+        liname << name << "_linelem";
+        gebod_display->AddVtkPointSet(lineSource->GetOutput(),liname.str(),DISPLAY_MODE::GEBOD);
+        gebod_display->SetObjectColor(liname.str(), 1.0 , 1.0 ,0 ,0.8);
+        gebod_display->SetObjectWidth(liname.str(),5);
+        liname.clear();
+
+ #if 0
 
         vtkSmartPointer<vtkPolyDataMapper> mapper = 
             vtkSmartPointer<vtkPolyDataMapper>::New();
@@ -176,6 +200,9 @@ namespace piper {
         actor->GetProperty()->SetColor(1,1,0);
 
         skeleton_renderer->AddActor(actor);
+
+#endif
+
 
     }
 
@@ -300,6 +327,10 @@ namespace piper {
     }
 
 
+    void VtkSkeleton::SetScalingValue(double scale_value, char* circum_element)
+    {
+        ScalingValue = scale_value;
+    }
 
     void VtkSkeleton::GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
     {
@@ -415,7 +446,7 @@ namespace piper {
 
 
             //Scale circumference elements
-            double scaling_factor = 1.0;
+            double scaling_factor = ScalingValue;
             vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
                scaled_cutter_points = ScaleCircumference(cutter_points,scaling_factor,Origin);
 
@@ -423,6 +454,15 @@ namespace piper {
              cutter->GetOutput()->SetPoints(scaled_cutter_points);
 
 
+             //concatenate _circumelem to the bodyregion
+             std::stringstream name;
+             name << temp1->brname << "_circumelem";
+             gebod_display->AddVtkPointSet(cutter->GetOutput(),name.str(),DISPLAY_MODE::GEBOD);
+             gebod_display->SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
+             gebod_display->SetObjectWidth(name.str(),4);
+             name.clear();
+
+#if 0
             //Set cutter mapper
             vtkSmartPointer<vtkPolyDataMapper> cutterMapper = vtkSmartPointer<vtkPolyDataMapper>::New();
             //Get the data from cutter into the mapper
@@ -439,6 +479,9 @@ namespace piper {
 
             // Add the actor to the renderer
             skeleton_renderer->AddActor(planeActor);
+#endif
+
+
         }
     }
 
@@ -462,7 +505,8 @@ namespace piper {
                     ComputeBezierCurve(spline_matrix);
                     
                     //Get the spline type joint skeleton
-                    ComputeJointSkeleton();
+                    std::string name(temp1->j_name);
+                    ComputeJointSkeleton(name);
 
                     //Get and Display the Gebod Circumelements
                     GebodCircumElements(m_fem, m_meta, temp1);
@@ -521,7 +565,7 @@ namespace piper {
 				}
                 AddEndPointSphere(proximal);
                 AddEndPointSphere(distal);
-                AddLinearSkeletonElement(proximal,distal);
+                AddLinearSkeletonElement(proximal,distal,temp1->brname);
 
 				local.pop();
 				if (temp1->left != NULL)

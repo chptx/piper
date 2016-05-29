@@ -54,6 +54,7 @@
 #include "contours/ParserContourFile.h"
 #include "contours/Joint.h"
 #include "contours/ContoursHbmInterface.h"
+#include "common/VtkDisplay.h"
 
 
 
@@ -67,22 +68,24 @@ namespace piper {
 class VtkSkeleton {
     public:
         VtkSkeleton();
-        VtkSkeleton( vtkSmartPointer<vtkRenderer> renderer,boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors);
+        VtkSkeleton( VtkDisplay* display,vtkSmartPointer<vtkRenderer> renderer,boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors);
         ~VtkSkeleton();
 	    void ComputeSkeleton();
         void RemoveSkeletonActors();
+        void SetScalingValue(double scale_value,char* circum_element);
         private:
             VtkDisplayHighlighters draw;
 	       // MatrixXd spline_matrix(4,3);
 	        MatrixXd bezier_ctrl_pts;
 	        SpaceTransform transformObj;
 
-	        void ComputeJointSkeleton();
+            void ComputeJointSkeleton(std::string name);
 	        void ComputeBezierCurve(MatrixXd spline_matrix);
             std::vector<double> ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u);
             MatrixXd GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
 			vtkSmartPointer<vtkRenderer> skeleton_renderer;
-            void AddLinearSkeletonElement(double* p0,double* p1);
+            VtkDisplay* gebod_display;
+            void AddLinearSkeletonElement(double* p0,double* p1, std::string name);
             void AddEndPointSphere(double* p);
             void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
             void GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
@@ -90,6 +93,7 @@ class VtkSkeleton {
                                                           double scaling_factor,double Origin[3]);
             contours::ParserContourFile parser;
             boost::container::map<std::string, vtkSmartPointer<vtkActor>> m_actors;
+            double ScalingValue = 1.0;
     };
 }
  

@@ -65,7 +65,7 @@ namespace piper {
 				display.SetDisplayMode(DISPLAY_MODE::ALL);
 			}
 			else{
-				display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
+                display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
 			}
 			display.Refresh();
 		}
@@ -962,7 +962,7 @@ namespace piper {
 ///Parse and Display vtk based skeleton
         void ContourDeformation::DisplaySkeleton()
         {
-            pskeleton = new VtkSkeleton(renderer,actors);
+            pskeleton = new VtkSkeleton(&display,renderer,actors);
             pskeleton->ComputeSkeleton();
         }
 
