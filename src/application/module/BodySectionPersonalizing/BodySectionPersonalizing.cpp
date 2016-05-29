@@ -361,7 +361,7 @@ namespace piper {
         {
 
 			//signals related to hbm/model status
-			connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::doInit);
+			connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::init);
             connect(this, &BodySectionPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
 			connect(this->m_hbmskinentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmskinentitiesChanged);
@@ -917,7 +917,7 @@ namespace piper {
                 connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::modelChanged);
             if (personalizer)
                 // need to re init the personalizer
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::doInitpersonalizer);
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::initpersonalizer);
 
 		}
 
