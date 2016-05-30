@@ -350,7 +350,7 @@ Item {
                                                 onRefFrameChanged: refframeCombo.currentIndex = refframeCombo.find(myBodySectionPersonalizing.refFrame)
                                             }
                                             onCurrentIndexChanged: {
-                                                if (skinregionCombo.currentIndex>-1)
+                                                if (refframeCombo.currentIndex>-1)
                                                     myBodySectionPersonalizing.setRefFrame( refframeCombo.textAt(refframeCombo.currentIndex))
                                             }
                                         }
