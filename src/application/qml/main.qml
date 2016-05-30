@@ -409,7 +409,7 @@ ApplicationWindow {
             text: qsTr("3D Display")
             iconSource: "qrc:///icon/module_display.png"
             tooltip: qsTr("3D Display")
-            onToggled: {
+            onTriggered: {
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml");
             }
@@ -420,7 +420,7 @@ ApplicationWindow {
             text: qsTr("3D Display")
             iconSource : "qrc:///icon/module_VTKdisplay.png"
             tooltip : qsTr("Vtk 3D Display")
-            onToggled: {
+            onTriggered: {
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml");
             }
@@ -431,7 +431,7 @@ ApplicationWindow {
             text: qsTr("MetaEditor")
             tooltip: qsTr("MetaEditor")
             iconSource : "qrc:///icon/module_metadata_editor.png"
-            onToggled: {
+            onTriggered: {
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml");
             }
@@ -442,7 +442,7 @@ ApplicationWindow {
             text: qsTr("Positioning")
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
-            onToggled: {
+            onTriggered: {
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml");
             }
@@ -453,7 +453,7 @@ ApplicationWindow {
             text: qsTr("Deformation")
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
-            onToggled: {
+            onTriggered: {
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml");
             }

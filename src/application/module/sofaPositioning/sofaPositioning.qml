@@ -30,26 +30,34 @@ ModuleLayout {
         sofaScene.source = "file:empty.scn";
     }
 
+//    Connections {
+//        target: sofaScene
+//        onStatusMessageChanged : context.logDebug(sofaScene.statusMessage)
+//    }
+
     Connections {
         target: sofaScene
         onStatusChanged: {
+            console.log("onStatusChanged",sofaScene.source,sofaScene.ready);
+            if (!sofaScene.ready)
+                return;
             if (!context.hasModel)
                 return;
-//            return;
-            if (sofaScene.ready) {
-                if (sofaPositioning.scenePreparation) {
-                    sofaPositioning.scenePreparation = false;
-                    sofaScene.source = "file:scenePositioning.py";
-                }
-                else {
-                    fixedBoneToolWindow.init();
-                    landmarkToolWindow.init()
-                    jointToolWindow.init();
-                    frameToolWindow.init();
-                    // back to the default value
-                    sofaPositioning.scenePreparation = true;
-                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false)
-                }
+            if (Qt.resolvedUrl(sofaScene.source) !== "file:scenePreparePositioning.py"
+                    && Qt.resolvedUrl(sofaScene.source) !== "file:scenePositioning.py")
+                return;
+            if (sofaPositioning.scenePreparation) {
+                sofaPositioning.scenePreparation = false;
+                sofaScene.source = "file:scenePositioning.py";
+            }
+            else {
+                fixedBoneToolWindow.init();
+                landmarkToolWindow.init()
+                jointToolWindow.init();
+                frameToolWindow.init();
+                // back to the default value
+                sofaPositioning.scenePreparation = true;
+                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false)
             }
         }
     }
