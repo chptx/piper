@@ -211,7 +211,7 @@ Item {
                                             else {
                                                 myBodySectionPersonalizing.setCurrentBodysection("")
                                                 currentSectionGroup.enabled=false
-                                                controlPointGroup.false=true
+                                                controlPointGroup.false=false
                                             }
                                         }
                                         Menu { id: contextMenuBodySection
