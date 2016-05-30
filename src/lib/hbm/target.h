@@ -146,7 +146,7 @@ public:
 
     /** the key of the map is the coordinate index, it must be in [0,5]
      * {0:"x"},{1:"y"},{2:"z"},{3:"rx"},{4:"ry"},{5:"rz"}
-     * the value is the target value, angles in radian
+     * the value is the target value, [rx, ry,rz] is a rotation vector (direction is the rotation axis, the norm is the angle in radian)
      * \todo: translation should be in m (SI unit)
      */
     typedef std::map<unsigned int, double> ValueType;
