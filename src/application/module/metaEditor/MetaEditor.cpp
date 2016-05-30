@@ -71,6 +71,14 @@ namespace piper {
 			rw->GetInteractor()->SetInteractorStyle(style);
 		}
 
+        void MetaEditor::FramesActive(bool activateFrames)
+        {
+            if (activateFrames)
+                display.ActivateDisplayMode(DISPLAY_MODE::AXES);
+            else display.DeactivateDisplayMode(DISPLAY_MODE::AXES);
+            display.Refresh();
+        }
+
 #pragma region Tables
 
 		/// <summary>
@@ -488,72 +496,100 @@ namespace piper {
 		}
 
 		void MetaEditor::makeFrame(){
-			std::vector<vtkSmartPointer<vtkActor>> selectedPoints = style->getSelectedActors();
+            auto actors = display.GetSceneActors();
+            vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
+            for (auto it = actors->begin(); it != actors->end(); it++)
+            {
+                vtkSmartPointer<VtkDisplayActor> actor = it->second;
+                if (actor->GetNoSelectedPoints() > 2) // we need three selected points
+                {
+                    auto sel_primitives = st->ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);
 
-			double origin[3] = { selectedPoints.at(0)->GetCenter()[0], selectedPoints.at(0)->GetCenter()[1], selectedPoints.at(0)->GetCenter()[2] };
-			double d1[3] = { selectedPoints.at(1)->GetCenter()[0], selectedPoints.at(1)->GetCenter()[1], selectedPoints.at(1)->GetCenter()[2] };
-			double d2[3] = { selectedPoints.at(2)->GetCenter()[0], selectedPoints.at(2)->GetCenter()[1], selectedPoints.at(2)->GetCenter()[2] };
+                    // get the first three selected points
+                    // this is a bit ineffective, but I don't think it will be a bottle neck. in case it feels like it is, we can add a special list to the VtkDisplayActor
+                    // that contains the IDs of the picked points
+                    vtkIdType indx[3];
+                    for (vtkIdType i = 0, count = 0; count < 3; i++) // we need the actor has at least three selected points, so the count < 3 should stop the loop always...assumes that nothing messes up the selected points count
+                    {
+                        if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                            indx[count++] = i;
+                    }
 
-			double v1[3] = { (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]) };
-			double v2[3] = { 1, 0, 0 };
-			double dot = vtkMath::Dot(v1, v2);
-			if (dot > 1.0)
-			{
-				dot = 1.0;
-			}
-			else if (dot < -1.0)
-			{
-				dot = -1.0;
-			}
-			double angleX = vtkMath::DegreesFromRadians(acos(dot));
+                    // the three selected points - origin, d1 and d2
+                    double origin[3];// = { selectedPoints.at(0)->GetCenter()[0], selectedPoints.at(0)->GetCenter()[1], selectedPoints.at(0)->GetCenter()[2] };
+                    double d1[3];// = { selectedPoints.at(1)->GetCenter()[0], selectedPoints.at(1)->GetCenter()[1], selectedPoints.at(1)->GetCenter()[2] };
+                    double d2[3];//= { selectedPoints.at(2)->GetCenter()[0], selectedPoints.at(2)->GetCenter()[1], selectedPoints.at(2)->GetCenter()[2] };
+                    actor->GetOriginalDataSet()->GetPoint(indx[0], origin);
+                    actor->GetOriginalDataSet()->GetPoint(indx[1], d1);
+                    actor->GetOriginalDataSet()->GetPoint(indx[2], d2);
 
-			double vy1[3] = { (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]) };
-			double vy2[3] = { 0, 1, 0 };
-			double doty = vtkMath::Dot(vy1, vy2);
-			if (doty > 1.0)
-			{
-				doty = 1.0;
-			}
-			else if (doty < -1.0)
-			{
-				doty = -1.0;
-			}
-			double angleY = vtkMath::DegreesFromRadians(acos(doty));
+                    // dont understand this part - v2 is 1,0,0, so result of v1 dot v2 will always be v1[0]...so I skipped all the computations since v1 and v2 is not used elsewhere
+              //      double v1[3] = { (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]) };
+                //    double v2[3] = { 1, 0, 0 };
+                    double dot = d1[0] - origin[0]; // vtkMath::Dot(v1, v2);
+                    if (dot > 1.0)
+                    {
+                        dot = 1.0;
+                    }
+                    else if (dot < -1.0)
+                    {
+                        dot = -1.0;
+                    }
+                    double angleX = vtkMath::DegreesFromRadians(acos(dot));
 
-			double thirddir[3];
-			vtkMath::Cross(vy1, vy2, thirddir);
+                    // is it supposed to be the same three terms in each axis?
+                    double vy1[3] = { d2[0] - origin[0], d2[0] - origin[0], d2[0] - origin[0] }; //{ (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]) };
+                    double vy2[3] = { 0, 1, 0 };
+                    double doty = vtkMath::Dot(vy1, vy2);
+                    if (doty > 1.0)
+                    {
+                        doty = 1.0;
+                    }
+                    else if (doty < -1.0)
+                    {
+                        doty = -1.0;
+                    }
+                    double angleY = vtkMath::DegreesFromRadians(acos(doty));
 
-			double vz1[3] = { (thirddir[0] - 0), (thirddir[1] - 0), (thirddir[2] - 0) };
-			double vz2[3] = { 0, 0, 1 };
-			double dotz = vtkMath::Dot(vz1, vz2);
-			if (dotz > 1.0)
-			{
-				dotz = 1.0;
-			}
-			else if (dotz < -1.0)
-			{
-				dotz = -1.0;
-			}
-			double angleZ = vtkMath::DegreesFromRadians(acos(dotz));
+                    double thirddir[3];
+                    vtkMath::Cross(vy1, vy2, thirddir);
 
-			vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
-			transform->Translate(selectedPoints.at(0)->GetCenter()[0], selectedPoints.at(0)->GetCenter()[1], selectedPoints.at(0)->GetCenter()[2]);
+                    double vz1[3] = { (thirddir[0] - 0), (thirddir[1] - 0), (thirddir[2] - 0) };
+                    double vz2[3] = { 0, 0, 1 };
+                    double dotz = vtkMath::Dot(vz1, vz2);
+                    if (dotz > 1.0)
+                    {
+                        dotz = 1.0;
+                    }
+                    else if (dotz < -1.0)
+                    {
+                        dotz = -1.0;
+                    }
+                    double angleZ = vtkMath::DegreesFromRadians(acos(dotz));
 
-			vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
+                    vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+                    transform->Translate(origin[0], origin[1], origin[2]);
 
-			// The axes are positioned with a user transform
-			axes->SetUserTransform(transform);
+                    vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
 
-			// axis label		
-			axes->SetXAxisLabelText("");
-			axes->SetYAxisLabelText("");
-			axes->SetZAxisLabelText("");
+                    // The axes are positioned with a user transform
+                    axes->SetUserTransform(transform);
 
-			double v[3] = { 200.0, 200.0, 200.0 };
-			axes->SetTotalLength(v);
+                    // axis label		
+                    axes->SetXAxisLabelText("");
+                    axes->SetYAxisLabelText("");
+                    axes->SetZAxisLabelText("");
 
-			rw->GetDefaultRenderer()->AddActor(axes);
-			rw->Render();
+                    double v[3] = { 100.0, 100.0, 100.0 };
+                    axes->SetTotalLength(v);
+                    std::stringstream name;
+                    name << "axes_at_" << origin[0] << "_" << origin[1] << "_" << origin[2];
+                    display.AddAxesActor(axes, name.str());
+                    display.ActivateDisplayMode(DISPLAY_MODE::AXES);
+                }
+            }
+
+            display.Refresh();
 		}
 
 		void MetaEditor::selectBoxWidget(QString state){

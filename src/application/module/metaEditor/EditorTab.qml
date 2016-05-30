@@ -436,6 +436,13 @@ SplitView {
                                     contourEditSection.visible = false
                                     frameEditSection.visible = true
                                 }
+                                if (checked == false) {
+                                    myMetaEditor.SetPickingType(-1); // in case user does not turn it on himself before exiting the frame editor
+                                    myMetaEditor.FramesActive(true);
+                                }
+                                else { 
+                                    myMetaEditor.FramesActive(false);
+                                }
                             }
                         }
 
@@ -1095,8 +1102,12 @@ SplitView {
                                 checkable: true
                                 exclusiveGroup: group
                                 onClicked:{
-                                    myMetaEditor.SetPickingType(0);
-                                    framesMake.enabled = true
+                                    if (checked) {
+                                        myMetaEditor.SetPickingType(0);
+                                        framesMake.enabled = true
+                                    }
+                                    else
+                                        myMetaEditor.SetPickingType(-1);
                                 }
                             }
                         }

@@ -22,6 +22,12 @@ namespace piper {
 			void displayModel();		
 
 			void SetPickingType(int = 0);
+            
+            /// <summary>
+            /// Turns on or off rendering of frames.
+            /// </summary>
+            /// <param name="activateFrames">If set to <c>true</c>, all frames will be rendered in the display.</param>
+            void FramesActive(bool activateFrames);
 
 			//DISPLAY --
 			void modelDisplay(int type);
@@ -42,8 +48,11 @@ namespace piper {
             void addElementSet_LegacyForLandmarkEditor(QString name);
 
 			void clip();
-			void makeContour();
-			void makeFrame();
+			void makeContour();            
+            /// <summary>
+            /// For each actor, if it has at least three selected points, it takes the first three selected points and creates a frame from them.
+            /// </summary>
+            void makeFrame();
 			void selectBoxWidget(QString state);
 			void boundSelector();
 
