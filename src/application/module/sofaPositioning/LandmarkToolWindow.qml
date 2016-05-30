@@ -83,15 +83,6 @@ ModuleToolWindow {
     ColumnLayout {
         width: parent.width
         height: parent.height
-        ScrollView {
-            Layout.minimumHeight: 100
-            Layout.minimumWidth: 300
-            Layout.fillHeight: true
-            Layout.fillWidth: true
-            ColumnLayout {
-                id: frameControllerParent
-            }
-        }
         GroupBox {
             Layout.fillWidth: true
             title: "Add landmark controller"
@@ -160,6 +151,16 @@ ModuleToolWindow {
                         }
                     }
                 }
+            }
+        }
+        ScrollView {
+            Layout.minimumHeight: 100
+            Layout.minimumWidth: 300
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            ColumnLayout {
+                id: frameControllerParent
+                width: root.width
             }
         }
     }

@@ -23,6 +23,9 @@ GroupBox {
             id: dofComponentContainer
             spacing: 10
         }
+        Item {
+            Layout.fillWidth: true
+        }
         Button {
             iconSource: "qrc:///icon/list-remove.png"
             tooltip: "Remove this controller"

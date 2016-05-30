@@ -194,7 +194,7 @@ ModuleToolWindow {
             Layout.fillWidth: true
             ColumnLayout {
                 id: frameControllerParent
-                width: parent.width
+                width: root.width
             }
         }
     }

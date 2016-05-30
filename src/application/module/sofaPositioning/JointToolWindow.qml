@@ -106,7 +106,7 @@ ModuleToolWindow {
             Layout.fillWidth: true
             ColumnLayout {
                 id: jointsControllerParent
-                Layout.fillWidth: true
+                width: root.width
             }
         }
     }
