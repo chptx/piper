@@ -303,6 +303,23 @@ namespace piper {
 			return true;
 		}
 
+        bool PersoSourceTargetTable::setData(int row, int column, const QVariant value)
+        {
+            bool spy = false;
+            int role = Qt::UserRole + 1 + column;
+            if (setData(index(row, 0), value, role)) {
+                spy = true;
+                QString curDimension = items.at(row)->m_nameDimension;
+                for (int n = 0; n < items.size(); n++) {
+                    if (items.at(n)->m_nameDimension == curDimension && n != row)
+                        spy = setData(index(n, 0), value, role);
+                    if (!spy) return spy;
+                }
+            }
+            return spy;
+        }
+
+
 		void PersoSourceTargetTable::construct(BodySectionPersonalizer const& personalizer) {
 			items.clear();
 			this->beginResetModel();
@@ -1198,6 +1215,7 @@ namespace piper {
             myBodySectionpersonalizer.setBodyDimensionTargetValue(nameBodydim.toStdString(), value.toDouble());
             myBodySectionpersonalizer.updateTargets();
             updateBodysectionDisplay();
+            emit this->persoSourceTargetChanged();
         }
 
         void BodySectionPersonalizing::kriging() {

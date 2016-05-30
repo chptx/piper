@@ -158,11 +158,7 @@ namespace piper {
 
 			};
 			bool setData(const QModelIndex &index, const QVariant &value, int role);
-			Q_INVOKABLE bool setData(int row, int column, const QVariant value)
-			{
-				int role = Qt::UserRole + 1 + column;
-				return setData(index(row, 0), value, role);
-			}
+            Q_INVOKABLE bool setData(int row, int column, const QVariant value);
 			Qt::ItemFlags flags(const QModelIndex &index) const;
 
 

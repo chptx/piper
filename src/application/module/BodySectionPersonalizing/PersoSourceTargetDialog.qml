@@ -12,6 +12,15 @@ Dialog {
     signal targetValueChanged(int section, double newvalue)
     signal setCurrentItem(int row)
 
+    onRejected: {
+//        console.log("onRejected")
+        editableDelegate.loaderEditor.editingFinished()
+    }
+
+    onTablemodelChanged: {
+//        console.log("onTablemodelChanged")
+        sourcetargetTable.selection.clear()
+    }
 
     Component {
         id: editableDelegate
@@ -34,7 +43,10 @@ Dialog {
                     target: loaderEditor.item
                     onEditingFinished: {
                         if (styleData.role === "ValueTargetRole") {
+//                            console.log("onEditingFinished")
+                            tablemodel.setData(styleData.row, styleData.column, loaderEditor.item.text)
                             root.targetValueChanged(styleData.row, loaderEditor.item.text)
+                            sourcetargetTable.selection.clear()
                         }
                     }
                 }
@@ -78,28 +90,33 @@ Dialog {
             role: "NameDimRole"
             title: "Body Dimension"
             resizable: true
+            movable: false
         }
         TableViewColumn {
             role: "TypeDimRole"
             title: "Type"
             resizable: true
+            movable: false
         }
         TableViewColumn {
             role: "NameSectionRole"
             title: "Body Section"
             resizable: true
+            movable: false
         }
         TableViewColumn {
             role: "ValueSourceRole"
             title: "Value"
             resizable: true
+            movable: false
         }
         TableViewColumn {
             role: "ValueTargetRole"
-            title: "Value"
+            title: "Target Value"
             resizable: true
             visible: root.showtarget
             delegate: editableDelegate
+            movable: false
         }
         onCurrentRowChanged: root.setCurrentItem( currentRow)
 

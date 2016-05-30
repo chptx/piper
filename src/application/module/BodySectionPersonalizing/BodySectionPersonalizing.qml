@@ -22,14 +22,33 @@ Item {
         id: persoSourceTargetDialog
         tablemodel: myBodySectionPersonalizing.persoSourceTarget
         showtarget: false
-        onTargetValueChanged: myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getDimName(section), newvalue)
-        onSetCurrentItem: myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
-        onRejected: myBodySectionPersonalizing.setCurrentBodysection("")
+        onTargetValueChanged: {
+//            console.log("onTargetValueChanged")
+            myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getDimName(section), newvalue)
+//            myBodySectionPersonalizing.initPersoSourceTarget()
+        }
+        onSetCurrentItem: {
+            if (row > -1)
+                myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
+            else
+                myBodySectionPersonalizing.setCurrentBodydim("")
+        }
+        onRejected: myBodySectionPersonalizing.setCurrentBodydim("")
         onVisibleChanged: {
-            myBodySectionPersonalizing.initPersoSourceTarget()
+            if (visible) {
+//                console.log("onVisibleChanged")
+                myBodySectionPersonalizing.initPersoSourceTarget()
+            }
             myBodySectionPersonalizing.setCurrentBodydim("")
             myBodySectionPersonalizing.setCurrentBodysectiondim("")
         }
+//        Connections {
+//            target: myBodySectionPersonalizing
+//            onPersoSourceTargetChanged: {
+//                console.log("onPersoSourceTargetChanged")
+//                persoSourceTargetDialog.tablemodel = myBodySectionPersonalizing.persoSourceTarget
+//            }
+//        }
     }
 
     Listmodeldimensiontype {
