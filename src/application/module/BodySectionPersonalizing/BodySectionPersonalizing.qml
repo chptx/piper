@@ -268,28 +268,17 @@ Item {
                                     RowLayout {
                                         id: rowSkin
                                         Layout.fillWidth : true
-                                        Layout.minimumWidth: parent.Layout.minimumWidth
-                                        Layout.preferredWidth: parent.Layout.preferredWidth
-                                        Layout.maximumWidth: parent.Layout.maximumWidth
                                         Label {
                                             id: skinregionText
-//                                            Layout.fillWidth : true
+                                            Layout.fillWidth : true
                                             Layout.fillHeight : true
-//                                            width: parent.width*0.4
-                                            Layout.minimumWidth: parent.Layout.minimumWidth*0.5
-                                            Layout.preferredWidth: parent.Layout.preferredWidth*0.5
-                                            Layout.maximumWidth: parent.Layout.maximumWidth*0.5
                                             text: "Skin region"
                                             horizontalAlignment: TextInput.AlignHCenter
                                         }
                                         ComboTableComponent {
                                             id: skinregionComboTable
-//                                            Layout.fillWidth : true
+                                            Layout.fillWidth : true
                                             Layout.fillHeight : true
-//                                            width: parent.width*0.6
-                                            Layout.minimumWidth: parent.Layout.minimumWidth*0.5
-                                            Layout.preferredWidth: parent.Layout.preferredWidth*0.5
-                                            Layout.maximumWidth: parent.Layout.maximumWidth*0.5
                                             implicitTableHeight: 60
 
                                             internalComboList: myBodySectionPersonalizing.hbmskinentities
@@ -997,6 +986,7 @@ Item {
         property bool spy
         onAccepted: {
             spy = myBodySectionPersonalizing.newBodysection(modelname.text)
+            bodysectionTableView.currentRow=-1
             modelname.text=""
             if (!(spy))
                 warningDialog.open()

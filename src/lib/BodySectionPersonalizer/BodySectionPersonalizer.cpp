@@ -227,13 +227,12 @@ BodySectionDimension const& BodySectionPersonalizer::getBodyDimension(std::strin
 
 
 void BodySectionPersonalizer::computeBodySection(std::string const& sectionname) {
-	m_bodysection.at(sectionname).defineBodySection(m_hbm);
+    m_bodysection.at(sectionname).defineBodySection(m_hbm);
     for (auto const& cur : m_bodydimension) {
         if (std::find(cur.second.getSectionNames().begin(), cur.second.getSectionNames().end(), sectionname) != cur.second.getSectionNames().end()) {
             m_bodysectiontarget[sectionname].updateTargetBodySection(m_bodysection.at(sectionname), cur.second.getType());
         }
     }
-    
 }
 
 void BodySectionPersonalizer::clear() {

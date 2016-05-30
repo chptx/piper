@@ -34,6 +34,7 @@
 #include <vtkRendererCollection.h>
 #include <vtkProperty.h>
 #include <vtkSphereSource.h>
+#include <vtkPointData.h>
 
 
 
@@ -580,8 +581,10 @@ namespace piper {
             if (listBodysections.size() > 0) {
                 for (auto const& cur : listBodysections) {
                     vtkSmartPointer<vtkCutter>& cutter = myBodySectionpersonalizer.getBodySection(cur).getBodySectionCutters();
-                    display.AddVtkPointSet(cutter->GetOutput(), "cutter_" + cur);
-                    moduleActors[cur].push_back("cutter_" + cur);
+                    if (myBodySectionpersonalizer.getBodySection(cur).getContourCoord().cols() > 0) {
+                        display.AddVtkPointSet(cutter->GetOutput(), "cutter_" + cur);
+                        moduleActors[cur].push_back("cutter_" + cur);
+                    }
                 }
             }
             // display of targets
@@ -709,6 +712,7 @@ namespace piper {
 
 		void BodySectionPersonalizing::updateCurrentBodysection() {
 			if (!m_setcurrent) {
+                std::cout << "updateCurrentBodysection" << std::endl;
                 // update source contour and target contour if defined
                 myBodySectionpersonalizer.computeBodySection(m_currentBodysection);
                 // update source control points and target control poinits if defined
@@ -1065,7 +1069,9 @@ namespace piper {
 		void BodySectionPersonalizing::setRefFrame(const QString &value) {
 			if (value == refFrame())
 				return;
-			if (m_currentBodysection.size() > 0) {
+            std::cout << "setRefFrame for : " << m_currentBodysection << std::endl;
+            if (m_currentBodysection.size() > 0) {
+                std::cout << "setRefFrame" << std::endl;
 				myBodySectionpersonalizer.getBodySection(m_currentBodysection).setRefFrameName(value.toStdString());
 				updateCurrentBodysection();
 			}
