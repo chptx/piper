@@ -31,7 +31,7 @@ namespace piper {
 			renderer = rw->GetDefaultRenderer();
 
 			actors = display.GetSceneActors();
-			actors["full_model"]->GetProperty()->SetOpacity(0.0);
+			(*actors)["full_model"]->GetProperty()->SetOpacity(0.0);
 
 			style->SetDefaultRenderer(renderer);
 
@@ -264,7 +264,7 @@ namespace piper {
             vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
 
             auto actors = display.GetSceneActors();
-            for (auto it = actors.begin(); it != actors.end(); ++it)// for each actor
+            for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
             {
                 if (it->second->HasSelectedCells())
                 {

@@ -84,7 +84,7 @@ namespace piper {
 		rw->Render();
 	}
 
-    vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
+    vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
 		
 		double v1[3] = { (nodefirstdir.getCoordX() - nodeorigin.getCoordX()), (nodefirstdir.getCoordY() - nodeorigin.getCoordY()), (nodefirstdir.getCoordZ() - nodeorigin.getCoordZ()) };
 		double v2[3] = { 1,0,0 };
@@ -126,11 +126,8 @@ namespace piper {
 		axes->SetYAxisLabelText("");
 		axes->SetZAxisLabelText("");
 
-		double v[3] = { 200.0, 200.0, 200.0 };
+		double v[3] = { 100.0, 100.0, 100.0 };
 		axes->SetTotalLength(v);
-
-		rw->GetDefaultRenderer()->AddActor(axes);
-		rw->Render();
 
 		return axes;
 	}

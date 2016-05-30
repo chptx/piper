@@ -994,8 +994,8 @@ namespace piper {
 		return rw;
 	}
 
-	boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> VtkDisplay::GetSceneActors(){
-		return actors;
+	boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *VtkDisplay::GetSceneActors(){
+		return &actors;
 	}
 
 

@@ -27,7 +27,7 @@ namespace piper {
 
             void initialize(vtkSmartPointer<vtkInternalOpenGLRenderWindow> renderWindow);
 
-            void SetSceneActors(boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> sceneActors);
+            void SetSceneActors(boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *sceneActors);
 
 		public slots:
 			void openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
@@ -61,7 +61,7 @@ namespace piper {
 
 			std::map<int, vtkSmartPointer<vtkAxesActor>> drawnFrames;
 
-            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> actors;
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
 
 			//CONTOURS ---
 			std::vector<std::vector<vtkSmartPointer<vtkActor>>> contourBRSet;

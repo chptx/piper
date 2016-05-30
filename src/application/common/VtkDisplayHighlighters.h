@@ -176,7 +176,7 @@ namespace piper {
             VtkDisplayHighlighters();
 
             void plane(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
-			vtkSmartPointer<vtkAxesActor> frame(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
+			vtkSmartPointer<vtkAxesActor> frame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
             void cube(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double center[3]);
             
             

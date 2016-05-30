@@ -78,7 +78,7 @@ namespace piper {
             vtkSmartPointer<vtkMousePickStylePIPER> style;
 
 			vtkSmartPointer<vtkBoxWidget2> boxWidget;
-			boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> actors;
+			boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
 
 
 		};

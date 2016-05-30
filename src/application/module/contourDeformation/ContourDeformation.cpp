@@ -26,7 +26,7 @@ namespace piper {
 			renderer = rw->GetDefaultRenderer();
 
 			actors = display.GetSceneActors();
-			actors["full_model"]->GetProperty()->SetOpacity(0.0);
+			(*actors)["full_model"]->GetProperty()->SetOpacity(0.0);
 
 			metaDisplay.initialize(rw);
 			metaDisplay.SetSceneActors(actors);
@@ -71,7 +71,7 @@ namespace piper {
 		}
 
 		void ContourDeformation::setOpacity(float value){
-			for (auto it = actors.begin(); it != actors.end(); ++it)
+			for (auto it = actors->begin(); it != actors->end(); ++it)
 				it->second->GetProperty()->SetOpacity(value);
 			rw->Render();
 		}

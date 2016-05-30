@@ -144,16 +144,17 @@ namespace piper {
 	/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
 	/// <param name="name">QSting value indicating the name of Entity</param>
 	void MetaDisplay::entityDisplay(int visible, QString name){
+        
 		if (visible == 0){
-			if (actors.find(name.toStdString()) != actors.end()) // if there is such object
+			if ((*actors).find(name.toStdString()) != (*actors).end()) // if there is such object
 			{
-				actors[name.toStdString()]->GetProperty()->SetOpacity(0);
+                (*actors)[name.toStdString()]->VisibilityOff();
 			}
 		}
 		else{
-			if (actors.find(name.toStdString()) != actors.end()) // if there is such object
+			if ((*actors).find(name.toStdString()) != (*actors).end()) // if there is such object
 			{
-				actors[name.toStdString()]->GetProperty()->SetOpacity(1);
+                (*actors)[name.toStdString()]->VisibilityOn();
 			}
 		}
 		rw->Render();
@@ -209,14 +210,7 @@ namespace piper {
 					{
 						// Show Frame if already drawn
 						if (drawnFrames.find(frameNo) != drawnFrames.end()){
-							drawnFrames[frameNo]->GetXAxisTipProperty()->SetOpacity(1);
-							drawnFrames[frameNo]->GetYAxisTipProperty()->SetOpacity(1);
-							drawnFrames[frameNo]->GetZAxisTipProperty()->SetOpacity(1);
-
-							drawnFrames[frameNo]->GetXAxisShaftProperty()->SetOpacity(1);
-							drawnFrames[frameNo]->GetYAxisShaftProperty()->SetOpacity(1);
-							drawnFrames[frameNo]->GetZAxisShaftProperty()->SetOpacity(1);
-
+                            drawnFrames[frameNo]->VisibilityOn();
 							rw->Render();
 						}
 						else{
@@ -236,18 +230,12 @@ namespace piper {
 							const Id& seconddirid = pFrame->getPlaneId();
 							Node const& nodeseconddir = m_fem.getNode(seconddirid);
 
-							drawnFrames[frameNo] = draw.frame(rw, nodeorigin, nodefirstdir, nodeseconddir);
+							drawnFrames[frameNo] = draw.frame(nodeorigin, nodefirstdir, nodeseconddir);
+                            rw->GetDefaultRenderer()->AddActor(drawnFrames[frameNo]);
 						}
 					}
 					else if (visible == 0){
-						drawnFrames[frameNo]->GetXAxisTipProperty()->SetOpacity(0);
-						drawnFrames[frameNo]->GetYAxisTipProperty()->SetOpacity(0);
-						drawnFrames[frameNo]->GetZAxisTipProperty()->SetOpacity(0);
-
-						drawnFrames[frameNo]->GetXAxisShaftProperty()->SetOpacity(0);
-						drawnFrames[frameNo]->GetYAxisShaftProperty()->SetOpacity(0);
-						drawnFrames[frameNo]->GetZAxisShaftProperty()->SetOpacity(0);
-
+                        drawnFrames[frameNo]->VisibilityOff();
 						rw->Render();
 					}
 				}
@@ -421,11 +409,11 @@ namespace piper {
 
 	void MetaDisplay::setOpacity(float value){
 		// Get the fem model and intilize the VTK Unstructured grid
-		actors["full_model"]->GetProperty()->SetOpacity(value);
+		(*actors)["full_model"]->GetProperty()->SetOpacity(value);
 		rw->Render();
 	}
 
-	void MetaDisplay::SetSceneActors(boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> sceneActors){
+	void MetaDisplay::SetSceneActors(boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *sceneActors){
 		actors = sceneActors;
 	}
 }

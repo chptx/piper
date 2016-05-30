@@ -341,7 +341,7 @@ namespace piper {
 		/// <summary>
 		/// Returns an actor involved in the current scene
 		/// </summary>
-        boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> GetSceneActors();
+        boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *GetSceneActors();
 
         // a generator of highlighting primitives for this display
         VtkDisplayHighlighters highlights;
