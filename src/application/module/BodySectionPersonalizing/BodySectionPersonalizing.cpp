@@ -1171,13 +1171,13 @@ namespace piper {
         void BodySectionPersonalizing::addSkinregion(QString const& nameBodysection, QString const& nameskinregion) {
             myBodySectionpersonalizer.getBodySection(nameBodysection.toStdString()).addSkinRegion(nameskinregion.toStdString());
             updateCurrentBodysection();
-            emit lislandmarkdistChanged();
+            emit skinRegionChanged();
         }
 
         void BodySectionPersonalizing::removeskinregion(QString const& nameBodysection, QString const& nameskinregion) {
             myBodySectionpersonalizer.getBodySection(nameBodysection.toStdString()).removeSkinRegion(nameskinregion.toStdString());
             updateCurrentBodysection();
-            emit lislandmarkdistChanged();
+            emit skinRegionChanged();
         }
 
 		PersoSourceTargetTable* BodySectionPersonalizing::persoSourceTarget() {
