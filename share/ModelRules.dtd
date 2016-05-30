@@ -1,3 +1,19 @@
+<!-- ************************************* -->
+<!-- ANTHROPO METADATA-->
+<!-- ************************************* -->
+<!ELEMENT anthropometry		(units?,value)>
+<!ATTLIST anthropometry
+		  type					(gender|age|height|weight)			#REQUIRED
+>
+<!ELEMENT units EMPTY>
+<!ATTLIST units length  (m|dm|cm|mm)    #IMPLIED>
+<!ATTLIST units weigth  (kg|dg|cg|mg)   #IMPLIED>
+<!ATTLIST units age     (year|month)    #IMPLIED>
+<!ELEMENT value                          (#PCDATA)>
+
+
+
+
 <!ELEMENT keyword				(id|name)?>
 <!ATTLIST keyword
 		  kw					CDATA			#REQUIRED
