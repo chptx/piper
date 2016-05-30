@@ -53,12 +53,22 @@ ModuleToolWindow {
             GridLayout {
                 width: parent.width
                 columns: 2
-                CheckBox {
+                ExclusiveGroup {
+                    id: targetTypeSelection
+                }
+                RadioButton {
                     id: targetUserDefined
                     text: "User defined targets"
                     checked: true
+                    exclusiveGroup: targetTypeSelection
                 }
-                //                                CheckBox {
+                RadioButton {
+                    id: targetAllBones
+                    text: "All bones position"
+                    checked: false
+                    exclusiveGroup: targetTypeSelection
+                }
+                //                                RadioButton {
                 //                                    id: targetJointsAll
                 //                                    text: "All joints"
                 //                                    checked: false
@@ -66,7 +76,12 @@ ModuleToolWindow {
                 Button {
                     text: "Save"
                     tooltip: "Save target list"
-                    onClicked: sofaScene.sofaPythonInteractor.call("targetInteractor", "save", false, targetUserDefined.checked)
+                    onClicked: {
+                        if (targetUserDefined.checked)
+                            sofaScene.sofaPythonInteractor.call("targetInteractor", "saveUserTargets")
+                        else if (targetAllBones.checked)
+                            sofaScene.sofaPythonInteractor.call("targetInteractor", "saveAllBones")
+                    }
                 }
             }
 
