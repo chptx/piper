@@ -150,7 +150,7 @@ namespace piper {
 
     }
 
-    void VtkSkeleton::AddEndPointSphere(double* p)
+    void VtkSkeleton::AddEndPointSphere(double* p,std::string lin_endname )
     {
         vtkSmartPointer<vtkSphereSource> sphereSource =
             vtkSmartPointer<vtkSphereSource>::New();
@@ -158,6 +158,10 @@ namespace piper {
         sphereSource->SetCenter(p);
         sphereSource->SetRadius(3.0);
 
+        gebod_display->AddVtkPointSet(sphereSource->GetOutput(),lin_endname,DISPLAY_MODE::GEBOD);
+        gebod_display->SetObjectColor(lin_endname, 1.0 ,0.5,0 ,0.8);
+
+ #if 0
         //Create a mapper and actor
         vtkSmartPointer<vtkPolyDataMapper> mapper =
             vtkSmartPointer<vtkPolyDataMapper>::New();
@@ -168,6 +172,7 @@ namespace piper {
         mapper->SetInputConnection(sphereSource->GetOutputPort());
         actor->SetMapper(mapper);
         skeleton_renderer->AddActor(actor);
+#endif
     }
 
     void VtkSkeleton::AddLinearSkeletonElement(double* p0,double* p1, std::string name)
@@ -286,7 +291,12 @@ namespace piper {
 
 
 
+    vtkSmartPointer<vtkPoints> VtkSkeleton::ScaleLinearElement(vtkSmartPointer<vtkPoints> points)
+    {
 
+
+
+    }
 
     vtkSmartPointer<vtkPoints> VtkSkeleton::ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                                double scaling_factor,double Origin[3])
@@ -624,8 +634,15 @@ std::cout << __LINE__  <<std::endl;
                     distal[2] = iter->getCoordZ();
 
 				}
-                AddEndPointSphere(proximal);
-                AddEndPointSphere(distal);
+
+                std::stringstream endname;
+                endname << temp1->brname << "_proximal";
+                AddEndPointSphere(proximal,endname.str());
+                endname.clear();
+                endname << temp1->brname << "_distal";
+                AddEndPointSphere(distal,endname.str());
+
+
                 AddLinearSkeletonElement(proximal,distal,temp1->brname);
 
 				local.pop();

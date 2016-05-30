@@ -97,11 +97,12 @@ class VtkSkeleton {
 			vtkSmartPointer<vtkRenderer> skeleton_renderer;
             VtkDisplay* gebod_display;
             void AddLinearSkeletonElement(double* p0,double* p1, std::string name);
-            void AddEndPointSphere(double* p);
+            void AddEndPointSphere(double* p,std::string lin_endname );
             void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
             void GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
             vtkSmartPointer<vtkPoints> ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                           double scaling_factor,double Origin[3]);
+            vtkSmartPointer<vtkPoints> ScaleLinearElement(vtkSmartPointer<vtkPoints> points);
             void PlaceBoxWidgetAroundActor(std::string name);
 
             contours::ParserContourFile parser;
