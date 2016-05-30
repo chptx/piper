@@ -6,7 +6,7 @@
 #include <math.h>
 
 #include <vtkPlane.h>
-
+#include <vtkAppendFilter.h>
  
 namespace piper {
 	BodySectionDimension::BodySectionDimension() {}
@@ -109,7 +109,7 @@ namespace piper {
 		, m_axeWidth(getAxisName("Y"))
 		, m_axeDepth(getAxisName("X"))
 		, m_axisNormal(getAxisName("Z"))
-        , m_skinregion("")
+        , m_skinregion(std::vector<std::string>())
         , m_nameframe("")
         , m_cutter(vtkSmartPointer<vtkCutter>::New())
 
@@ -126,9 +126,10 @@ namespace piper {
 		, m_axeWidth(getAxisName("Y"))
         , m_axeDepth(getAxisName("X"))
         , m_axisNormal(getAxisName("Z"))
-        , m_skinregion("")
+        , m_skinregion(std::vector<std::string>())
         , m_nameframe("")
         , m_cutter(vtkSmartPointer<vtkCutter>::New())
+        , m_skinregionVTK(vtkSmartPointer<vtkUnstructuredGrid>::New())
     {
         parseXml(element);
 	}
@@ -172,7 +173,8 @@ namespace piper {
         xmlSection->InsertEndChild(xmlFrame);
         // skinregion
         tinyxml2::XMLElement* xmlSkin = parentElement->GetDocument()->NewElement("skinRegion");
-        xmlSkin->SetText(m_skinregion.c_str());
+        hbm::serializeValueCont(xmlSkin, m_skinregion);
+        //xmlSkin->SetText(m_skinregion.c_str());
         xmlSection->InsertEndChild(xmlSkin);
         // control points
         tinyxml2::XMLElement* xmlCp = parentElement->GetDocument()->NewElement("controlPoint");
@@ -207,9 +209,7 @@ namespace piper {
 			std::stringstream elemValue(element->FirstChildElement("segment")->FirstChildElement("position")->GetText());
 			elemValue >> m_position;
 		}
-		std::vector<std::string> listregions;
-		hbm::parseValueCont(listregions, element->FirstChildElement("skinRegion"));
-		setSkinRegion(listregions[0]);
+		hbm::parseValueCont(m_skinregion, element->FirstChildElement("skinRegion"));
         //
         if (element->FirstChildElement("orient") != nullptr) {
             std::stringstream elemValue(element->FirstChildElement("orient")->GetText());
@@ -234,41 +234,43 @@ namespace piper {
 
     std::vector<hbm::Coord> BodySection::defineControlPoints(Eigen::Matrix3Xd & contour) const {
         std::vector<hbm::Coord> control_points;
-        // add center of section
-        control_points.clear();
-        if (m_center) {
-            hbm::Coord center = hbm::Coord(0.0, 0.0, 0.0);
-            control_points.push_back(m_sectionentity * center);
-        }
+        if (m_contour.cols() > 0) {
+            // add center of section
+            control_points.clear();
+            if (m_center) {
+                hbm::Coord center = hbm::Coord(0.0, 0.0, 0.0);
+                control_points.push_back(m_sectionentity * center);
+            }
 
-        size_t indaxeWidth = getAxisIndex(m_axeWidth);
-        size_t indaxeDepth = getAxisIndex(m_axeDepth);
+            size_t indaxeWidth = getAxisIndex(m_axeWidth);
+            size_t indaxeDepth = getAxisIndex(m_axeDepth);
 
-        if (m_minmaxWidth) {
-            int index;
-            contour.row(indaxeWidth).maxCoeff(&index); // max 
-            control_points.push_back(m_sectionentity*contour.col(index));
-            contour.row(indaxeWidth).minCoeff(&index); // min 
-            control_points.push_back(m_sectionentity*contour.col(index));
-        }
-
-        if (m_minmaxDepth) {
-            int index;
-            contour.row(indaxeDepth).maxCoeff(&index); // max X
-            control_points.push_back(m_sectionentity*contour.col(index));
-            contour.row(indaxeDepth).minCoeff(&index); // min X
-            control_points.push_back(m_sectionentity*contour.col(index));
-        }
-
-        if (m_pos_controlpoints.size() > 0) {
-            Eigen::VectorXd angle;
-            angle.resize(contour.cols());
-            for (int n = 0; n < contour.cols(); ++n)
-                angle(n) = std::atan2(contour.col(n)(indaxeWidth), contour.col(n)(indaxeDepth)) * 180 / M_PI;
-            for (auto const& cur : m_pos_controlpoints) {
+            if (m_minmaxWidth) {
                 int index;
-                (angle.array() - cur).abs().matrix().minCoeff(&index);
+                contour.row(indaxeWidth).maxCoeff(&index); // max 
                 control_points.push_back(m_sectionentity*contour.col(index));
+                contour.row(indaxeWidth).minCoeff(&index); // min 
+                control_points.push_back(m_sectionentity*contour.col(index));
+            }
+
+            if (m_minmaxDepth) {
+                int index;
+                contour.row(indaxeDepth).maxCoeff(&index); // max X
+                control_points.push_back(m_sectionentity*contour.col(index));
+                contour.row(indaxeDepth).minCoeff(&index); // min X
+                control_points.push_back(m_sectionentity*contour.col(index));
+            }
+
+            if (m_pos_controlpoints.size() > 0) {
+                Eigen::VectorXd angle;
+                angle.resize(contour.cols());
+                for (int n = 0; n < contour.cols(); ++n)
+                    angle(n) = std::atan2(contour.col(n)(indaxeWidth), contour.col(n)(indaxeDepth)) * 180 / M_PI;
+                for (auto const& cur : m_pos_controlpoints) {
+                    int index;
+                    (angle.array() - cur).abs().matrix().minCoeff(&index);
+                    control_points.push_back(m_sectionentity*contour.col(index));
+                }
             }
         }
         return control_points;
@@ -356,39 +358,43 @@ namespace piper {
 	}
 
 
-	void BodySection::checkmetadata(piper::hbm::HumanBodyModel* model) const {
-		// landmarks
-		std::vector<std::string> listlandmarks;
-		listlandmarks.insert(listlandmarks.end(), m_dist_axis.begin(), m_dist_axis.end());
-		listlandmarks.insert(listlandmarks.end(), m_prox_axis.begin(), m_prox_axis.end());
+    void BodySection::checkmetadata(piper::hbm::HumanBodyModel* model) const {
+        // landmarks
+        std::vector<std::string> listlandmarks;
+        listlandmarks.insert(listlandmarks.end(), m_dist_axis.begin(), m_dist_axis.end());
+        listlandmarks.insert(listlandmarks.end(), m_prox_axis.begin(), m_prox_axis.end());
         // for each landmarks check if it is defined (or a as a synonym) in current model
-		for (auto const& landmark : listlandmarks) {
-			std::vector<std::string> syn;
-			if (anatomydb::isLandmark(landmark))
-				syn = anatomydb::getSynonymList(landmark);
-			else
-				syn.push_back(landmark);
-			for (auto const& cur : syn) {
-				if (model->metadata().hasLandmark(cur)) {
-					break;
-				}
+        for (auto const& landmark : listlandmarks) {
+            std::vector<std::string> syn;
+            if (anatomydb::isLandmark(landmark))
+                syn = anatomydb::getSynonymList(landmark);
+            else
+                syn.push_back(landmark);
+            for (auto const& cur : syn) {
+                if (model->metadata().hasLandmark(cur)) {
+                    break;
+                }
                 std::stringstream str;
-				str << "[FAILED] Definition of Body section: " << std::endl;
+                str << "[FAILED] Definition of Body section: " << std::endl;
                 str << "For Body section " << m_name << ": Landmark " << cur << " or synonym is not defined." << endl;
                 throw std::runtime_error(str.str().c_str());
                 return;
-			}
-		}
-        // skin entity
-        if (!model->metadata().hasEntity(m_skinregion)) {
-            std::stringstream str;
-            str << "[FAILED] Definition of Body section section: " << std::endl;
-            str << "For Body section " << m_name << ": Entity " << m_skinregion << " is not defined." << endl;
-            throw std::runtime_error(str.str().c_str());
-            return;
+            }
         }
-		// frame entity
-		anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
+        // skin entity
+        if (m_skinregion.size() > 0) {
+            for (auto const& cur : m_skinregion) {
+                if (!model->metadata().hasEntity(cur)) {
+                    std::stringstream str;
+                    str << "[FAILED] Definition of Body section section: " << std::endl;
+                    str << "For Body section " << m_name << ": Entity " << cur << " is not defined." << endl;
+                    throw std::runtime_error(str.str().c_str());
+                    return;
+                }
+            }
+        }
+        // frame entity
+        anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
 		std::vector<std::string> listframeentity;
 		listframeentity.push_back(m_nameframe);
 		for (auto const& cur : listframeentity) {
@@ -429,17 +435,34 @@ namespace piper {
 	}
 
 	vtkSmartPointer<vtkCutter>& BodySection::getBodySectionCutters() {
-		return m_cutter;
-	}
+        return m_cutter;
+    }
 
-	void BodySection::defineCutter(piper::hbm::HumanBodyModel* model) {
+    void BodySection::defineSkinRegion(piper::hbm::HumanBodyModel* model) {
+        if (m_skinregion.size() > 0) {
+            // combine skin regions entioty meshes
+            vtkSmartPointer<vtkAppendFilter> appendFilter = vtkSmartPointer<vtkAppendFilter>::New();
+            for (auto const& cur : m_skinregion)
+                appendFilter->AddInputData(model->fem().getFEModelVTK()->getVTKEntityMesh()->at(cur));
+            appendFilter->Update();
+            m_skinregionVTK->ShallowCopy(appendFilter->GetOutput());
+        }
+        else
+            m_skinregionVTK = vtkSmartPointer<vtkUnstructuredGrid>::New();
+
+    }
+    
+    void BodySection::defineCutter(piper::hbm::HumanBodyModel* model) {
+        defineSkinRegion(model);
         // define cutter
         vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
         plane->SetOrigin(&m_sectionentity.translation()[0]);
         plane->SetNormal(&m_sectionentity.linear().col(2)[0]);
         m_cutter->SetCutFunction(plane);
-        m_cutter->SetInputData(model->fem().getFEModelVTK()->getVTKEntityMesh()->at(m_skinregion));
+        m_cutter->SetInputData(m_skinregionVTK);
+        //m_cutter->SetInputData(model->fem().getFEModelVTK()->getVTKEntityMesh()->at(m_skinregion));
         m_cutter->Update();
+
     }
 
 	void BodySection::defineBodySection(piper::hbm::HumanBodyModel* model) {
@@ -561,13 +584,24 @@ namespace piper {
         m_pos_controlpoints = values;
     }
 
-    std::string const& BodySection::getSkinRegion() const {
+    std::vector<std::string> const& BodySection::getSkinRegion() const {
         return m_skinregion;
     }
 
-    void BodySection::setSkinRegion(std::string const& reg) {
+    void BodySection::setSkinRegion(std::vector<std::string> const& reg) {
         if (reg.size() > 0)
             m_skinregion = reg;
+    }
+
+    void BodySection::addSkinRegion(std::string const& reg) {
+        m_skinregion.push_back(reg);
+        std::sort(m_skinregion.begin(), m_skinregion.end());
+        auto it = std::unique(m_skinregion.begin(), m_skinregion.end());
+        m_skinregion.erase(it, m_skinregion.end());
+    }
+
+    void BodySection::removeSkinRegion(std::string const& reg) {
+        m_skinregion.erase(std::remove(m_skinregion.begin(), m_skinregion.end(), reg), m_skinregion.end());
     }
 
     double BodySection::getRotationAngleAxial() const {

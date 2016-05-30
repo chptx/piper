@@ -252,8 +252,10 @@ namespace piper {
         *
         * \return: the name of the skin region
         */
-        std::string const& getSkinRegion() const;
-        void setSkinRegion(std::string const& reg);
+        std::vector<std::string> const& getSkinRegion() const;
+        void setSkinRegion(std::vector<std::string> const& reg);
+        void addSkinRegion(std::string const& reg);
+        void removeSkinRegion(std::string const& reg);
         /*!
         *  \brief get angle that defines axial rotation of the reference frame
         *
@@ -337,10 +339,12 @@ namespace piper {
 		std::string m_name;
 		std::vector<hbm::Coord> m_controlpoints;
 		vtkSmartPointer<vtkCutter> m_cutter;
+        vtkSmartPointer<vtkUnstructuredGrid> m_skinregionVTK;
+
 		anatomydb::Frame m_sectionentity;
 
 		// skin region
-		std::string m_skinregion;
+        std::vector<std::string> m_skinregion;
 		//section center and normale
         double m_rotY, m_rotaxis;
 		//section contour
@@ -363,7 +367,8 @@ namespace piper {
 
 
 		void parseXml(tinyxml2::XMLElement* element);
-		void defineCutter(piper::hbm::HumanBodyModel* model);
+        void defineSkinRegion(piper::hbm::HumanBodyModel* model);
+        void defineCutter(piper::hbm::HumanBodyModel* model);
 		void defineContour(piper::hbm::HumanBodyModel* model);
         std::vector<hbm::Coord> defineControlPoints(Eigen::Matrix3Xd & contour) const;
 

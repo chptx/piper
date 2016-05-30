@@ -367,6 +367,7 @@ namespace piper {
 			, m_listBodysection(new ListModel())
 			, m_lislandmarkprox(new ModelTable())
             , m_lislandmarkdist(new ModelTable())
+            , m_skinregion(new ModelTable())
 			, m_modelBodydim(new ModelTableCombo())
 			, m_modelBodysectiondim(new ModelTable())
 			, m_sourcetarget(new PersoSourceTargetTable())
@@ -480,8 +481,8 @@ namespace piper {
 			m_hbmlandmarks->init(listlandmarks);
 			// init skin entities from hbm
 			std::vector<std::string> listskins;
-            //listskins.push_back("");
-			hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
+            listskins.push_back("Add");
+            hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 			if (entities.size() > 0) {
 				for (auto const& cur : entities) {
 					if (cur.first.substr(0, 4) == "Skin")
@@ -736,6 +737,15 @@ namespace piper {
             }
         }
 
+        //void BodySectionPersonalizing::updateSkinregion(QString const& name) {
+        //    std::vector<std::string> skins = myBodySectionpersonalizer.getBodySection(m_currentBodysection).getSkinRegion();
+        //    std::vector<std::string>::const_iterator it = skins.begin();
+        //    it = find(skins.begin(), skins.end(), name.toStdString());
+        //    if (it != skins.end()) {
+        //        hbm::Coord pos = Context::instance().project().model().metadata().landmark(name.toStdString()).position(Context::instance().project().model().fem());
+        //        Draw_point(display.getRender(), pos[0], pos[1], pos[2], 5, 0.0, 1.0, 0.0);
+        //    }
+        //}
 
         void BodySectionPersonalizing::importBodySection(QUrl filename){
 			//Context::instance().setBusy();
@@ -816,6 +826,13 @@ namespace piper {
 			if (m_currentBodysection.size() > 0)
 				m_lislandmarkdist->construct(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getDistLandmarks());
             return m_lislandmarkdist;
+        }
+
+        ModelTable* BodySectionPersonalizing::skinRegion() const {
+            m_skinregion->clear();
+            if (m_currentBodysection.size() > 0)
+                m_skinregion->construct(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getSkinRegion());
+            return m_skinregion;
         }
 
 		ModelTableCombo* BodySectionPersonalizing::modelBodydim() const {
@@ -1023,20 +1040,20 @@ namespace piper {
 
 		}
 
-        QString BodySectionPersonalizing::skinRegion() const  {
-            if (m_currentBodysection.size() > 0)
-                return QString::fromStdString(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getSkinRegion());
-            else return "";
-        }
+        //QString BodySectionPersonalizing::skinRegion() const  {
+        //    if (m_currentBodysection.size() > 0)
+        //        return QString::fromStdString(myBodySectionpersonalizer.getBodySection(m_currentBodysection).getSkinRegion());
+        //    else return "";
+        //}
 
-		void BodySectionPersonalizing::setSkinRegion(const QString &value) {
-            if (value == skinRegion())
-				return;
-			if (m_currentBodysection.size() > 0) {
-				myBodySectionpersonalizer.getBodySection(m_currentBodysection).setSkinRegion(value.toStdString());
-				updateCurrentBodysection();
-            }
-        }
+		//void BodySectionPersonalizing::setSkinRegion(const QString &value) {
+  //          if (value == skinRegion())
+		//		return;
+		//	if (m_currentBodysection.size() > 0) {
+		//		myBodySectionpersonalizer.getBodySection(m_currentBodysection).setSkinRegion(value.toStdString());
+		//		updateCurrentBodysection();
+  //          }
+  //      }
 
 		QString BodySectionPersonalizing::refFrame() const  {
 			if (m_currentBodysection.size() > 0) {
@@ -1150,6 +1167,18 @@ namespace piper {
 			emit lislandmarkdistChanged();
 		}
 
+
+        void BodySectionPersonalizing::addSkinregion(QString const& nameBodysection, QString const& nameskinregion) {
+            myBodySectionpersonalizer.getBodySection(nameBodysection.toStdString()).addSkinRegion(nameskinregion.toStdString());
+            updateCurrentBodysection();
+            emit lislandmarkdistChanged();
+        }
+
+        void BodySectionPersonalizing::removeskinregion(QString const& nameBodysection, QString const& nameskinregion) {
+            myBodySectionpersonalizer.getBodySection(nameBodysection.toStdString()).removeSkinRegion(nameskinregion.toStdString());
+            updateCurrentBodysection();
+            emit lislandmarkdistChanged();
+        }
 
 		PersoSourceTargetTable* BodySectionPersonalizing::persoSourceTarget() {
 			return m_sourcetarget;

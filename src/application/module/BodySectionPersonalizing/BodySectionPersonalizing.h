@@ -207,7 +207,7 @@ namespace piper {
 				
 				Q_PROPERTY(ModelTable* lislandmarkprox READ lislandmarkprox NOTIFY lislandmarkproxChanged)
                 Q_PROPERTY(ModelTable* lislandmarkdist READ lislandmarkdist NOTIFY lislandmarkdistChanged)
-				Q_PROPERTY(QString skinRegion READ skinRegion WRITE setSkinRegion NOTIFY skinRegionChanged)
+                Q_PROPERTY(ModelTable* skinRegion READ skinRegion NOTIFY skinRegionChanged)
 				Q_PROPERTY(QString refFrame READ refFrame WRITE setRefFrame NOTIFY refFrameChanged)
                 Q_PROPERTY(double anglerotationaxe READ anglerotationaxe WRITE setAnglerotationaxe NOTIFY anglerotationaxeChanged)
                 Q_PROPERTY(double angletilt READ angletilt WRITE setAngletilt NOTIFY angletiltChanged)
@@ -253,7 +253,7 @@ namespace piper {
 			Q_INVOKABLE void setOptionCenter(const QVariant &value);
 			Q_INVOKABLE void setOptionMinMaxWidth(const QVariant &value);
 			Q_INVOKABLE void setOptionMinMaxDepth(const QVariant &value);
-			Q_INVOKABLE void setSkinRegion(const QString &value);
+			//Q_INVOKABLE void setSkinRegion(const QString &value);
 			Q_INVOKABLE void setRefFrame(const QString &value);
 			Q_INVOKABLE void setAnglerotationaxe(const double &value);
 			Q_INVOKABLE void setAngletilt(const double &value);
@@ -261,9 +261,11 @@ namespace piper {
 			Q_INVOKABLE void setOptionAngularPosition(const QString &value);
 			Q_INVOKABLE ModelTable* lislandmarkprox() const;
             Q_INVOKABLE ModelTable* lislandmarkdist() const;
+            Q_INVOKABLE ModelTable* skinRegion() const;
 
 			Q_INVOKABLE void updateProxLandmarks(QString const& name);
 			Q_INVOKABLE void updateDistLandmarks(QString const& name);
+            //Q_INVOKABLE void updateSkinregion(QString const& name);
 
             Q_INVOKABLE ModelTableCombo* modelBodydim() const;
 			Q_INVOKABLE ModelTable* modelBodysectiondim() const;
@@ -281,6 +283,8 @@ namespace piper {
 			Q_INVOKABLE void removeProxLandBodySection(QString const& nameBodysection, QString const& nameLand);
 			Q_INVOKABLE void addDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
 			Q_INVOKABLE void removeDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
+            Q_INVOKABLE void addSkinregion(QString const& nameBodysection, QString const& nameLand);
+            Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
 
 			Q_INVOKABLE void initPersoSourceTarget();
 			Q_INVOKABLE PersoSourceTargetTable* persoSourceTarget();
@@ -309,7 +313,6 @@ namespace piper {
             bool optionMinMaxDepth() const;
             QString optionAngularPosition() const;
 			double position() const;
-			QString skinRegion() const;
 			QString refFrame() const;
             double anglerotationaxe() const;
             double angletilt() const;
@@ -358,6 +361,7 @@ namespace piper {
 			ListModel* m_listBodysection;			
 			ModelTable* m_lislandmarkprox;
             ModelTable* m_lislandmarkdist;
+            ModelTable* m_skinregion;
             // current body sections
 			std::string m_currentBodysection;
 			bool m_setcurrent;

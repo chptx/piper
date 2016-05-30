@@ -267,41 +267,70 @@ Item {
                                     spacing: 0
                                     RowLayout {
                                         id: rowSkin
+                                        Layout.fillWidth : true
                                         Label {
                                             id: skinregionText
-                                            Layout.fillWidth : true
+//                                            Layout.fillWidth : true
                                             Layout.fillHeight : true
-                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth/3
-                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth/3
+//                                            width: parent.width*0.4
+                                            Layout.minimumWidth: parent.Layout.minimumWidth*0.3
+                                            Layout.preferredWidth: parent.Layout.preferredWidth*0.3
+                                            Layout.maximumWidth: parent.Layout.preferredWidth*0.3
                                             text: "Skin region"
                                             horizontalAlignment: TextInput.AlignHCenter
                                         }
-                                        ComboBox {
-                                            id: skinregionCombo
-                                            Layout.fillWidth : true
+                                        ComboTableComponent {
+                                            id: skinregionComboTable
+//                                            Layout.fillWidth : true
                                             Layout.fillHeight : true
-                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth*2/3
-                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth*2/3
-                                            model: myBodySectionPersonalizing.hbmskinentities
-                                            Connections {
-                                                target: myBodySectionPersonalizing
-                                                onSkinRegionChanged:  skinregionCombo.currentIndex = skinregionCombo.find(myBodySectionPersonalizing.skinRegion)
+//                                            width: parent.width*0.6
+                                            Layout.minimumWidth: parent.Layout.minimumWidth*0.7
+                                            Layout.preferredWidth: parent.Layout.preferredWidth*0.7
+                                            Layout.maximumWidth: parent.Layout.preferredWidth*0.7
+                                            implicitTableHeight: 60
+
+                                            internalComboList: myBodySectionPersonalizing.hbmskinentities
+                                            internalTableModel: myBodySectionPersonalizing.skinRegion
+                                            onAddInTable: {
+                                                if (bodysectionTableView.currentRow > -1)
+                                                    myBodySectionPersonalizing.addSkinregion(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                             }
-                                            onCurrentIndexChanged: {
-                                                if (skinregionCombo.currentIndex>-1)
-                                                    myBodySectionPersonalizing.setSkinRegion( skinregionCombo.textAt(skinregionCombo.currentIndex))
+                                            onSetCurrentItem: {
+//                                                if (bodysectionTableView.currentRow > -1)
+//                                                    myBodySectionPersonalizing.updateSkinregion( tableItem)
+                                            }
+                                            onRemoveCurrentItem: {
+                                                if (bodysectionTableView.currentRow > -1)
+                                                    myBodySectionPersonalizing.removeskinregion(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
                                             }
                                         }
+//                                        ComboBox {
+//                                            id: skinregionCombo
+//                                            Layout.fillWidth : true
+//                                            Layout.fillHeight : true
+//                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth*2/3
+//                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth*2/3
+//                                            model: myBodySectionPersonalizing.hbmskinentities
+//                                            Connections {
+//                                                target: myBodySectionPersonalizing
+//                                                onSkinRegionChanged:  skinregionCombo.currentIndex = skinregionCombo.find(myBodySectionPersonalizing.skinRegion)
+//                                            }
+//                                            onCurrentIndexChanged: {
+//                                                if (skinregionCombo.currentIndex>-1)
+//                                                    myBodySectionPersonalizing.setSkinRegion( skinregionCombo.textAt(skinregionCombo.currentIndex))
+//                                            }
+//                                        }
                                     }
                                     RowLayout {
                                         id: rowFrame
                                         Label {
                                             id: reframeText
                                             property int occupation: 5
-                                            Layout.fillWidth : true
+//                                            Layout.fillWidth : true
                                             Layout.fillHeight : true
-                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth/3
-                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth/3
+                                            width: parent.width*0.4
+//                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth/3
+//                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth/3
                                             text: "Reference Frame"
                                             horizontalAlignment: TextInput.AlignHCenter
                                         }
@@ -309,8 +338,9 @@ Item {
                                             id: refframeCombo
                                             Layout.fillWidth : true
                                             Layout.fillHeight : true
-                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth*2/3
-                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth*2/3
+                                            width: parent.width*0.6
+//                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth*2/3
+//                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth*2/3
                                             model: myBodySectionPersonalizing.hbmframeentities
                                             Connections {
                                                 target: myBodySectionPersonalizing
