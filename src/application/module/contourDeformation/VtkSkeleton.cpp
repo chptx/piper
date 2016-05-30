@@ -653,6 +653,9 @@ std::cout << __LINE__  <<std::endl;
 				if (temp1->right != NULL)
 					local.push(temp1->right);
 			}
+
+            //Refresh the display
+            gebod_display->Refresh();
     }
 
     void VtkSkeleton::RemoveSkeletonActors()
