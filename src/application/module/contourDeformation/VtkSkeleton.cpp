@@ -296,9 +296,6 @@ namespace piper {
 
     }
 
-
-    }
-
     vtkSmartPointer<vtkPoints> VtkSkeleton::ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                                double scaling_factor,double Origin[3])
     {
