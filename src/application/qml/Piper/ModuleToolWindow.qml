@@ -17,8 +17,8 @@ Window {
 
     Settings {
         id: settings
-        property int x: applicationWindow.x
-        property int y: applicationWindow.y
+        property int x: applicationWindow.x+0.5*applicationWindow.width-root.width
+        property int y: applicationWindow.y+0.5*applicationWindow.height-root.height
         Component.onCompleted: {
             category = applicationWindow.currentModuleName + "_" + root.title.replace(" ","_");
         }
