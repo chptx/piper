@@ -128,6 +128,11 @@ namespace piper {
                     rw->hasTransparentObjects = true;
             }
 		}
+        if ((currentDisplayMode & 16) == DISPLAY_MODE::AXES) // add axes actors if they are active
+        {
+            for (auto it = axesActors.begin(); it != axesActors.end(); it++)
+                rw->GetDefaultRenderer()->AddActor(it->second);
+        }
         
         if (resetCamera)
         {
@@ -173,13 +178,28 @@ namespace piper {
 		currentDisplayMode = (unsigned int)type;
 	}
 
+    void VtkDisplay::ActivateDisplayMode(DISPLAY_MODE mode)
+    {
+        currentDisplayMode = currentDisplayMode | mode;
+    }
+
+    /// <summary>
+    /// Deactivates the specified display mode. If it is not active, nothing will change.
+    /// </summary>
+    /// <param name="mode">The mode to deactivate.</param>
+    void VtkDisplay::DeactivateDisplayMode(DISPLAY_MODE mode)
+    {
+        currentDisplayMode = currentDisplayMode & (0xFFFFFFFF ^ mode); // mask current mode by inverse of the mode that is supposed to be deactivated 
+    }
+
     void VtkDisplay::SelectionTargetChanged(SELECTION_TARGET currentSelectionTarget)
     {
         switch (currentSelectionTarget)
         {
         case SELECTION_TARGET::ELEMENTS:
         case SELECTION_TARGET::FACES:
-            this->currentDisplayMode = this->currentDisplayMode & (0xFFFFFFFF ^ DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights - mask current mode by inverse of highlighters
+            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights
+            DeactivateDisplayMode(DISPLAY_MODE::POINTS);
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
             rw->blockScenePicker = false;
             // turn on coloring by cell data for each active actor and off coloring by entity selection
@@ -187,7 +207,8 @@ namespace piper {
             HighlightElementsBySelection();
             break;
         case SELECTION_TARGET::NODES:
-            this->currentDisplayMode = this->currentDisplayMode | DISPLAY_MODE::SELECTION_HIGHLIGHTERS;
+            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+            DeactivateDisplayMode(DISPLAY_MODE::POINTS);
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS); // point picking is based on cell picking as well
             rw->blockScenePicker = false;
             selectedActorHighlighting(false);
@@ -195,16 +216,18 @@ namespace piper {
             break;
         case SELECTION_TARGET::ENTITIES:
             selectedActorHighlighting(true);
-            this->currentDisplayMode = this->currentDisplayMode & (0xFFFFFFFF ^ DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights - mask current mode by inverse of highlighters
+            DeactivateDisplayMode(DISPLAY_MODE::POINTS);
+            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights
             rw->blockScenePicker = true; // to save resource, do not do the scenePicker rendering pass if there is no need for it
             HighlightElementsByScalarsOff();
             break;
         case SELECTION_TARGET::FREE_POINTS:
-            this->currentDisplayMode = this->currentDisplayMode | DISPLAY_MODE::POINTS;
+            ActivateDisplayMode(DISPLAY_MODE::POINTS);
         case SELECTION_TARGET::NONE:
         default:
             selectedActorHighlighting(false);
-            this->currentDisplayMode = this->currentDisplayMode & (0xFFFFFFFF ^ DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights - mask current mode by inverse of highlighters
+            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights
+            DeactivateDisplayMode(DISPLAY_MODE::POINTS);
             rw->blockScenePicker = true; // to save resource, do not do the scenePicker rendering pass if there is no need for it
             HighlightElementsByScalarsOff();
             break;
@@ -317,12 +340,22 @@ namespace piper {
         actor->SetDisplayMode(activeIn);
         actor->SetIsSelected(false); // set it as not selected
         actor->GetProperty()->GetDiffuseColor(actor->GetBaseColor()->GetData()); // store the original color
+        if (actor->GetOriginalDataSet() == NULL)
+            actor->SetOriginalDataSet(vtkPointSet::SafeDownCast(actor->GetMapper()->GetInput()));
         // register the actor
         actors[name] = actor;
 
         this->resetCamera = resetCamera;
         if ((activeIn & 512) != DISPLAY_MODE::SELECTION_HIGHLIGHTERS) // new item in the scene, re-render scene-picker, but only if it is not a non-pickable item
             rw->scenePickerUpToDate = false;
+    }
+
+    void VtkDisplay::AddAxesActor(vtkSmartPointer<vtkAxesActor> actor, std::string name, bool resetCamera)
+    {
+        // register the actor
+        axesActors[name] = actor;
+
+        this->resetCamera = resetCamera;
     }
 
 	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn, bool resetCamera)

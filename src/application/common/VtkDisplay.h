@@ -32,7 +32,7 @@ namespace piper {
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
-	enum class DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
+	enum class DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
@@ -156,6 +156,16 @@ namespace piper {
         {
             AddActor(actor, name, (unsigned int)activeIn, resetCamera);
         }
+        
+        /// <summary>
+        /// Adds an axes actor to the display. This actor is held in a data structure separate from the other regular axes. 
+        /// It cannot be be picked or otherwise selected and majority of VtkDisplay's methods that do not have "Axes" in it's name will not affect it.
+        /// The DISPLAY_MODE::AXES must be active to render the axes actors.
+        /// </summary>
+        /// <param name="actor">The axes actor.</param>
+        /// <param name="name">The name of the actor.</param>
+        /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor.</param>
+        void AddAxesActor(vtkSmartPointer<vtkAxesActor> actor, std::string name, bool resetCamera = false);
 	
 		/// <summary>
 		/// Sets the diffuse color of the object and opacity.
@@ -295,8 +305,20 @@ namespace piper {
 		/// <summary>
 		/// Sets what type of data should be visualized.
 		/// </summary>
-		/// <param name="type">The type. You can use bitwise operations to set more modes at once.</param>
-		void SetDisplayMode(DISPLAY_MODE type);
+		/// <param name="mode">The type. You can use bitwise operations to set more modes at once.</param>
+		void SetDisplayMode(DISPLAY_MODE mode);
+        
+        /// <summary>
+        /// Activates the specified display mode - adds it to the already activated modes. If it is already activated, nothing changes.
+        /// </summary>
+        /// <param name="mode">The mode to activate.</param>
+        void ActivateDisplayMode(DISPLAY_MODE mode);
+
+        /// <summary>
+        /// Deactivates the specified display mode. If it is not active, nothing will change.
+        /// </summary>
+        /// <param name="mode">The mode to deactivate.</param>
+        void DeactivateDisplayMode(DISPLAY_MODE mode);
         
         /// <summary>
         /// Tells the VtkDisplay that selection target of the interactor has changed. VtkDisplay then calls necessarry routines to set up the selection tools.
@@ -352,6 +374,7 @@ namespace piper {
 		unsigned int currentDisplayMode; // a visualization mode - see DISPLAY_MODE for details
 		bool isInitialized = false; // tracks whether the render and interactors were initialized
 		boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> actors; // map of all actors registered in the display, mapped by name specified during insertion
+        boost::container::map<std::string, vtkSmartPointer<vtkAxesActor>> axesActors; // map of all axes actors registered in the display, mapped by name specified during insertion
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
 
         // name of the scalar arrays that vtkDataSetSurfaceFilter creates to map the original input mesh (which has 3D elements) to the output surface mesh

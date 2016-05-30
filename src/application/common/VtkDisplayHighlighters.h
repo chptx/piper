@@ -85,12 +85,14 @@ namespace piper {
         void SetIsSelected(bool isSelected) { this->IsSelected = isSelected; }
         bool GetIsSelected() { return this->IsSelected; }
 
+        int GetNoSelectedCells() { return noOfSelectedCells; }
         void CellsSelected(int noOfCells) { this->noOfSelectedCells += noOfCells; }
         void CellsDeselected(int noOfCells) { this->noOfSelectedCells -= noOfCells; }
         bool HasSelectedCells() { return this->noOfSelectedCells > 0; }
         void AllCellsDeselected() { this->noOfSelectedCells = 0; }
         void AllCellsSelected() { this->noOfSelectedCells = this->GetMapper()->GetInput()->GetNumberOfCells(); }
 
+        int GetNoSelectedPoints() { return noOfSelectedPoints; }
         void PointsSelected(int noOfPoints) { this->noOfSelectedPoints += noOfPoints; }
         void PointsDeselected(int noOfPoints) { this->noOfSelectedPoints -= noOfPoints; }
         bool HasSelectedPoints() { return this->noOfSelectedPoints > 0; }
@@ -141,7 +143,7 @@ namespace piper {
 
     protected:
 
-        VtkDisplayActor() { pointHighlights = NULL; selectedPointHighlights = NULL; }
+        VtkDisplayActor() { pointHighlights = NULL; selectedPointHighlights = NULL; originalDataSet == NULL; }
         ~VtkDisplayActor(){}
 
         std::string Name;
