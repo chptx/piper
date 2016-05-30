@@ -34,14 +34,11 @@ namespace piper {
 				ContourDeformation();
 				~ContourDeformation();
 				Q_INVOKABLE void displayModel();
-				Q_INVOKABLE VtkDisplay *getDisplay();
-
-                void DisplaySkeleton();
-                void HideSkeleton();
+                Q_INVOKABLE VtkDisplay *getDisplay();
+                VtkDisplay display;
                 vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
                 boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;
-
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
@@ -71,15 +68,17 @@ namespace piper {
 
 				void displayModel(int value);
 				void setOpacity(float value);
+                void setScale(float value,QString CircumElement);
 
 				void modelDisplay(int type);
 
-			signals:
+            signals:
 				void displayChanged();
 
-			private:
-                VtkDisplay display;
+            private:
                 VtkSkeleton* pskeleton = NULL;
+                void DisplaySkeleton();
+                void HideSkeleton();
 			protected:
 				MetaDisplay metaDisplay;
 				void openContour(std::string const& modelFile);

@@ -4,12 +4,14 @@ using namespace std;
 namespace piper {
     namespace contourdeformation {
 
-    VtkSkeleton::VtkSkeleton( vtkSmartPointer<vtkRenderer> renderer, boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors)
+    VtkSkeleton::VtkSkeleton( VtkDisplay* display, vtkSmartPointer<vtkRenderer> renderer, boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors)
     {
  // skeleton_renderer = vtkSmartPointer<vtkRenderer>::New();
 
         skeleton_renderer = renderer; 
         m_actors = actors;
+        gebod_display = display;
+        gebod_display->SetDisplayMode(DISPLAY_MODE::ENTITIES & DISPLAY_MODE::GEBOD);
 
     }
 
@@ -27,7 +29,7 @@ namespace piper {
 
 
 ///Compute the joint skeleton, which is a spline
-	void VtkSkeleton::ComputeJointSkeleton()
+    void VtkSkeleton::ComputeJointSkeleton(std::string name)
     {
 
         vector<double> curve_point;
@@ -62,6 +64,16 @@ namespace piper {
         functionSource->SetParametricFunction(spline);
         functionSource->Update();
 
+        //concatenate _splineelem to the bodyregion
+        std::stringstream jname;
+        jname << name << "_splineelem";
+        gebod_display->AddVtkPointSet( functionSource->GetOutput(),jname.str(),DISPLAY_MODE::GEBOD);
+        gebod_display->SetObjectColor(jname.str(), 1.0 , 1.0 ,0 ,0.8);
+        gebod_display->SetObjectWidth(jname.str(),5);
+        jname.clear();
+
+
+ #if 0
         // Setup actor and mapper
         vtkSmartPointer<vtkPolyDataMapper> mapper =
             vtkSmartPointer<vtkPolyDataMapper>::New();
@@ -73,6 +85,8 @@ namespace piper {
         skeleton_renderer->AddActor(actor);
         actor->GetProperty()->SetLineWidth(5);
         actor->GetProperty()->SetColor(1,1,0);
+
+#endif
     }
 
  
@@ -136,7 +150,7 @@ namespace piper {
 
     }
 
-    void VtkSkeleton::AddEndPointSphere(double* p)
+    void VtkSkeleton::AddEndPointSphere(double* p,std::string lin_endname )
     {
         vtkSmartPointer<vtkSphereSource> sphereSource =
             vtkSmartPointer<vtkSphereSource>::New();
@@ -144,6 +158,10 @@ namespace piper {
         sphereSource->SetCenter(p);
         sphereSource->SetRadius(3.0);
 
+        gebod_display->AddVtkPointSet(sphereSource->GetOutput(),lin_endname,DISPLAY_MODE::GEBOD);
+        gebod_display->SetObjectColor(lin_endname, 1.0 ,0.0,0.0,0.8);
+
+ #if 0
         //Create a mapper and actor
         vtkSmartPointer<vtkPolyDataMapper> mapper =
             vtkSmartPointer<vtkPolyDataMapper>::New();
@@ -154,9 +172,10 @@ namespace piper {
         mapper->SetInputConnection(sphereSource->GetOutputPort());
         actor->SetMapper(mapper);
         skeleton_renderer->AddActor(actor);
+#endif
     }
 
-    void VtkSkeleton::AddLinearSkeletonElement(double* p0,double* p1)
+    void VtkSkeleton::AddLinearSkeletonElement(double* p0,double* p1, std::string name)
     {
         vtkSmartPointer<vtkLineSource> lineSource = 
             vtkSmartPointer<vtkLineSource>::New();
@@ -164,6 +183,16 @@ namespace piper {
         lineSource->SetPoint1(p0);
         lineSource->SetPoint2(p1);
         lineSource->Update();
+
+        std::stringstream liname;
+        //concatenate _linelem to the bodyregion
+        liname << name << "_linelem";
+        gebod_display->AddVtkPointSet(lineSource->GetOutput(),liname.str(),DISPLAY_MODE::GEBOD);
+        gebod_display->SetObjectColor(liname.str(), 1.0 , 1.0 ,0 ,0.8);
+        gebod_display->SetObjectWidth(liname.str(),5);
+        liname.clear();
+
+ #if 0
 
         vtkSmartPointer<vtkPolyDataMapper> mapper = 
             vtkSmartPointer<vtkPolyDataMapper>::New();
@@ -176,6 +205,9 @@ namespace piper {
         actor->GetProperty()->SetColor(1,1,0);
 
         skeleton_renderer->AddActor(actor);
+
+#endif
+
 
     }
 
@@ -259,7 +291,10 @@ namespace piper {
 
 
 
+    vtkSmartPointer<vtkPoints> VtkSkeleton::ScaleLinearElement(vtkSmartPointer<vtkPoints> points)
+    {
 
+    }
 
     vtkSmartPointer<vtkPoints> VtkSkeleton::ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                                double scaling_factor,double Origin[3])
@@ -300,6 +335,56 @@ namespace piper {
     }
 
 
+    void VtkSkeleton::SetScalingValue(double scale_value, std::string circum_element)
+    {
+        ScalingValue = scale_value;
+        scalingregion = circum_element;
+        vtkPolyData *inputPolyData = NULL;
+
+        std::string name;
+        std::cout << ScalingValue << "   " << scalingregion <<std::endl;
+
+
+
+        if(circum_element == "THIGH_CIRCUMFERENCE" )
+            name = "thighr_circumelem";
+        else if(circum_element == "CALF_CIRCUMFERENCE" )
+            name = "ankletocalfr_circumelem";
+        else if(circum_element == "FOREARM_CIRCUMFERENCE" )
+            name = "forearmr_circumelem";
+
+        std::cout << name  <<std::endl;
+        m_actors = gebod_display->GetSceneActors();
+
+         inputPolyData = (vtkPolyData*)(m_actors[name]->GetMapper()->GetInput());
+
+         if(inputPolyData != NULL)
+         {
+
+            gebod_display->SelectActor(m_actors[name],true);
+            //inputPolyData->DebugOn();
+
+         //Compute the center of mass
+           vtkSmartPointer<vtkCenterOfMass> centerOfMassFilter =
+             vtkSmartPointer<vtkCenterOfMass>::New();
+
+           centerOfMassFilter->SetInputData(inputPolyData);
+           centerOfMassFilter->SetUseScalarsAsWeights(false);
+           centerOfMassFilter->Update();
+           double center[3];
+           centerOfMassFilter->GetCenter(center);
+
+
+         vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
+            scaled_cutter_points = ScaleCircumference(inputPolyData->GetPoints(),ScalingValue,center);
+           inputPolyData->SetPoints(scaled_cutter_points);
+
+           PlaceBoxWidgetAroundActor(name);
+
+         }
+         else
+             std::cout << "Element not present" << std::endl;
+    }
 
     void VtkSkeleton::GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
     {
@@ -415,7 +500,7 @@ namespace piper {
 
 
             //Scale circumference elements
-            double scaling_factor = 1.0;
+            double scaling_factor = ScalingValue;
             vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
                scaled_cutter_points = ScaleCircumference(cutter_points,scaling_factor,Origin);
 
@@ -423,6 +508,15 @@ namespace piper {
              cutter->GetOutput()->SetPoints(scaled_cutter_points);
 
 
+             //concatenate _circumelem to the bodyregion
+             std::stringstream name;
+             name << temp1->brname << "_circumelem";
+             gebod_display->AddVtkPointSet(cutter->GetOutput(),name.str(),DISPLAY_MODE::GEBOD);
+             gebod_display->SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
+             gebod_display->SetObjectWidth(name.str(),4);
+             name.clear();
+
+#if 0
             //Set cutter mapper
             vtkSmartPointer<vtkPolyDataMapper> cutterMapper = vtkSmartPointer<vtkPolyDataMapper>::New();
             //Get the data from cutter into the mapper
@@ -439,6 +533,9 @@ namespace piper {
 
             // Add the actor to the renderer
             skeleton_renderer->AddActor(planeActor);
+#endif
+
+
         }
     }
 
@@ -462,7 +559,8 @@ namespace piper {
                     ComputeBezierCurve(spline_matrix);
                     
                     //Get the spline type joint skeleton
-                    ComputeJointSkeleton();
+                    std::string name(temp1->j_name);
+                    ComputeJointSkeleton(name);
 
                     //Get and Display the Gebod Circumelements
                     GebodCircumElements(m_fem, m_meta, temp1);
@@ -519,9 +617,16 @@ namespace piper {
                     distal[2] = iter->getCoordZ();
 
 				}
-                AddEndPointSphere(proximal);
-                AddEndPointSphere(distal);
-                AddLinearSkeletonElement(proximal,distal);
+
+                std::stringstream endname;
+                endname << temp1->brname << "_proximal";
+                AddEndPointSphere(proximal,endname.str());
+                endname.clear();
+                endname << temp1->brname << "_distal";
+                AddEndPointSphere(distal,endname.str());
+
+
+                AddLinearSkeletonElement(proximal,distal,temp1->brname);
 
 				local.pop();
 				if (temp1->left != NULL)
@@ -531,6 +636,9 @@ namespace piper {
 				if (temp1->right != NULL)
 					local.push(temp1->right);
 			}
+
+            //Refresh the display
+            gebod_display->Refresh();
     }
 
     void VtkSkeleton::RemoveSkeletonActors()
@@ -554,6 +662,58 @@ namespace piper {
         }
 
     }
+
+
+
+
+    class vtkBoxCallback : public vtkCommand
+ {
+ public:
+     static vtkBoxCallback *New()
+     {
+         return new vtkBoxCallback;
+     }
+
+     vtkSmartPointer<vtkActor> m_actor;
+
+     void SetActor(vtkSmartPointer<vtkActor> actor)
+     {
+         m_actor = actor;
+     }
+
+     virtual void Execute(vtkObject *caller, unsigned long, void*)
+     {
+         vtkSmartPointer<vtkBoxWidget2> boxWidget =
+             vtkBoxWidget2::SafeDownCast(caller);
+
+         vtkSmartPointer<vtkTransform> t =
+             vtkSmartPointer<vtkTransform>::New();
+
+         vtkBoxRepresentation::SafeDownCast(boxWidget->GetRepresentation())->GetTransform(t);
+         this->m_actor->SetUserTransform(t);
+     }
+
+     vtkBoxCallback(){}
+ };
+
+
+ void VtkSkeleton::PlaceBoxWidgetAroundActor(std::string name)
+ {
+     vtkSmartPointer<vtkBoxWidget2> boxWidget = vtkSmartPointer<vtkBoxWidget2>::New();
+         boxWidget->GetRepresentation()->SetPlaceFactor(1.25); // Default is 0.5
+         boxWidget->GetRepresentation()->PlaceWidget(m_actors[name]->GetBounds());
+         boxWidget->SetInteractor(skeleton_renderer->GetRenderWindow()->GetInteractor());
+         // Set up a callback for the interactor to call so we can manipulate the actor
+         vtkSmartPointer<vtkBoxCallback> boxCallback =
+             vtkSmartPointer<vtkBoxCallback>::New();
+         boxCallback->SetActor(m_actors[name]);
+         boxWidget->AddObserver(vtkCommand::InteractionEvent, boxCallback);
+         boxWidget->On();
+ }
+
+
+
+
 
 
 }
