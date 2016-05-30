@@ -138,10 +138,10 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def removeController(self, landmarkName):
         if not landmarkName in sceneCommon.landmarkControllers:
-            piper.app.logWarning("Landmark {0} not controlled - not removed".format(landmarkControllers))
+            piper.app.logWarning("Landmark {0} not controlled - not removed".format(landmarkName))
             return False
-        sceneCommon.landmarkControllers[name].detachFromGraph()
-        del sceneCommon.landmarkControllers[name]
+        sceneCommon.landmarkControllers[landmarkName].detachFromGraph()
+        del sceneCommon.landmarkControllers[landmarkName]
 
     def getCurrentPosition(self, landmarkName):
         return sceneCommon.landmarkControllers[landmarkName].getTarget()
