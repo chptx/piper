@@ -419,6 +419,27 @@ namespace piper {
 			return sel_prim;
 		}
 
+        vtkSmartPointer<vtkIntArray> vtkSelectionTools::ObtainCellPixelHitArray(vtkPointSet *data, bool reset)
+        {
+            if (!data) return NULL;
+            vtkSmartPointer<vtkIntArray> sel_prim = vtkIntArray::SafeDownCast(data->GetCellData()->GetArray(HIT_PIXEL_COUNT));
+            if (!sel_prim || sel_prim->GetNumberOfTuples() != data->GetNumberOfCells()) // if it does not have anything selected, initialize the selection array
+            {
+                sel_prim = vtkSmartPointer<vtkIntArray>::New();
+                sel_prim->SetNumberOfValues(data->GetNumberOfCells());
+                sel_prim->SetName(HIT_PIXEL_COUNT);
+                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                    sel_prim->SetValue(i, 0);
+                data->GetCellData()->AddArray(sel_prim);
+            }
+            else if (reset)
+            {
+                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                    sel_prim->SetValue(i, 0);
+            }
+            return sel_prim;
+        }
+
         void vtkSelectionTools::selectByOrientedBox()
         {
             // create a representation of the box as six planes for convenience

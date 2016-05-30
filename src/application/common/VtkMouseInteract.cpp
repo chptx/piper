@@ -1,5 +1,8 @@
 #include "VtkMouseInteract.h"
 #include "VtkDisplay.h"
+#include <boost/container/list.hpp>
+#include <vtkPolyDataMapper2D.h>
+#include <vtkProperty2D.h>
 
 using namespace piper::hbm;
 
@@ -68,6 +71,15 @@ namespace piper {
     }
 
 
+    void vtkMousePickStylePIPER::OnMouseMove()
+    {
+        Superclass::OnMouseMove();
+        // if the rubberbandpickign is active, update the picks
+        if (RBP_active)
+            updateRubberBandPick(GetInteractor()->GetEventPosition());
+    }
+
+
     void vtkMousePickStylePIPER::SetIsDoubleClick()
     {
         doubleClick = true;
@@ -96,8 +108,13 @@ namespace piper {
 		}
 		else if (actionBinding[buttonName] == "pick")
 		{
-            if (buttonDown) Picking();
-			// else for button up will be useful for picking by rectangle (mouse dragging)
+            if (buttonDown)
+            {
+                if (useRBP) InitRubberBandPicking(GetInteractor()->GetEventPosition());
+                else Picking();
+            }
+            else if (useRBP) // on mouse button up and when using RBP, end RBP
+                EndRubberBandPicking();
 		}
         else if (actionBinding[buttonName] == "zoom")
         {
@@ -199,6 +216,168 @@ namespace piper {
         vtkInteractorStyleTrackballCamera::OnMouseWheelBackward();
     }
 
+    void vtkMousePickStylePIPER::InitRubberBandPicking(int startPosition[2])
+    {
+        RBP_startPosition[0] = startPosition[0];
+        RBP_startPosition[1] = startPosition[1];
+        RBP_currPosition[0] = RBP_startPosition[0];
+        RBP_currPosition[1] = RBP_startPosition[1];
+        if (!GetInteractor()->GetShiftKey()) // if shift is not held, deselect everything
+            parent->DeselectAllCells();
+        RBP_active = true;
+    }
+
+    void vtkMousePickStylePIPER::updateRubberBandPick(int pickPos[2])
+    {
+        boost::container::list<std::tuple<int, int>> newlySelectedPixels;
+        boost::container::list<std::tuple<int, int>> newlyDeselectedPixels;
+
+        bool directionXPositive = RBP_currPosition[0] - RBP_startPosition[0] > 0; // if the rectangle spans in the positive direction of the X-axis
+        // if the new direction is different from the current one, all that is currently selected will surely get deselected, so reset the selection and start anew
+        if (
+            RBP_currPosition[0] != RBP_startPosition[0] &&
+            (((pickPos[0] - RBP_startPosition[0] < 0) && directionXPositive) || ((pickPos[0] - RBP_startPosition[0] > 0) && !directionXPositive)))
+        {
+            parent->RemoveCellPixelHitArrays();
+            InitRubberBandPicking(RBP_startPosition);
+            updateRubberBandPick(pickPos);
+            return;
+        }
+
+        bool directionYPositive = RBP_currPosition[1] - RBP_startPosition[1] > 0; // if the rectangle spans in the positive direction of the Y-axis
+        // if the new direction is different from the current one, all that is currently selected will surely get deselected, so reset the selection and start anew
+        if (
+            RBP_currPosition[1] != RBP_startPosition[1] &&
+            (((pickPos[1] - RBP_startPosition[1] < 0) && directionYPositive) || ((pickPos[1] - RBP_startPosition[1] > 0) && !directionYPositive)))
+        {
+            parent->RemoveCellPixelHitArrays();
+            InitRubberBandPicking(RBP_startPosition);
+            updateRubberBandPick(pickPos);
+            return;
+        }
+
+        // check which columns were added
+        int columnChange = pickPos[0] - RBP_currPosition[0];
+        if (columnChange != 0) // if there is some change
+        {
+            int currYMax = RBP_currPosition[1] > RBP_startPosition[1] ? RBP_currPosition[1] : RBP_startPosition[1];
+            int currYMin = RBP_currPosition[1] < RBP_startPosition[1] ? RBP_currPosition[1] : RBP_startPosition[1];
+            if (columnChange > 0) // if the change is positive, it means additional columns are added in the positive direction
+            {
+                // if we are adding to selection, we can ignore the current border and just add what is behind it
+                // but if we are deselecting, we have to also de-select the pixel line on the current border
+                int offset = directionXPositive ? 1 : 0;
+                for (int i = RBP_currPosition[0] + offset; i < pickPos[0] + offset; i++) // for each added column
+                {
+                    for (int j = currYMin; j <= currYMax; j++) // for each row
+                    {
+                        if (directionXPositive) // direction of the rectangle is positive, change is also positive -> we are adding
+                            newlySelectedPixels.push_back(std::tuple<int, int>(i, j));
+                        else // if the direction is negative, we are actually deselecting by appending columns in the positive direction
+                            newlyDeselectedPixels.push_back(std::tuple<int, int>(i, j));
+                    }
+                }
+            }
+            else if (columnChange < 0) // if it is negative, it means columns are added in the negative direction
+            {
+                // if we are adding to selection, we can ignore the current border and just add what is behind it
+                // but if we are deselecting, we have to also de-select the pixel line on the current border
+                int offset = directionXPositive ? 0 : 1;
+                for (int i = RBP_currPosition[0] - offset; i > pickPos[0] - offset; i--) // for each added column
+                {
+                    for (int j = currYMin; j <= currYMax; j++) // for each row
+                    {
+                        if (directionXPositive) // direction of the rectangle is positive, change is negative -> we are removing
+                            newlyDeselectedPixels.push_back(std::tuple<int, int>(i, j));
+                        else
+                            newlySelectedPixels.push_back(std::tuple<int, int>(i, j));
+                    }
+                }
+            }
+        }
+
+        RBP_currPosition[0] = pickPos[0]; // update the current X position
+        // now run SelectCells for each selected pixels, then for all deselected
+        int pixel[2];
+        for (auto it = newlySelectedPixels.begin(); it != newlySelectedPixels.end(); it++)
+        {
+            pixel[0] = std::get<0>(*it);
+            pixel[1] = std::get<1>(*it);
+            parent->SelectCellPixel(pixel, true);
+        }
+
+        for (auto it = newlyDeselectedPixels.begin(); it != newlyDeselectedPixels.end(); it++)
+        {
+            pixel[0] = std::get<0>(*it);
+            pixel[1] = std::get<1>(*it);
+            parent->SelectCellPixel(pixel, false);
+        }
+
+        // check which rows are added
+        newlySelectedPixels.clear();
+        newlyDeselectedPixels.clear();
+        int rowChange = pickPos[1] - RBP_currPosition[1];
+        if (rowChange != 0) // if there is some change
+        {
+            int currXMax = RBP_currPosition[0] > RBP_startPosition[0] ? RBP_currPosition[0] : RBP_startPosition[0];
+            int currXMin = RBP_currPosition[0] < RBP_startPosition[0] ? RBP_currPosition[0] : RBP_startPosition[0];
+            if (rowChange > 0) // if the change is positive, it means additional row are added in the positive direction
+            {
+                // if we are adding to selection, we can ignore the current border and just add what is behind it
+                // but if we are deselecting, we have to also de-select the pixel line on the current border
+                int offset = directionYPositive ? 1 : 0;
+                for (int i = RBP_currPosition[1] + offset; i < pickPos[1] + offset; i++) // for each added row
+                {
+                    for (int j = currXMin; j <= currXMax; j++) // for each column
+                    {
+                        if (directionYPositive) // direction of the rectangle is positive, change is also positive -> we are adding
+                            newlySelectedPixels.push_back(std::tuple<int, int>(j, i));
+                        else // if the direction is negative, we are actually deselecting by appending columns in the positive direction
+                            newlyDeselectedPixels.push_back(std::tuple<int, int>(j, i));
+                    }
+                }
+            }
+            else if (rowChange < 0) // if it is negative, it means columns are added in the negative direction
+            {
+                // if we are adding to selection, we can ignore the current border and just add what is behind it
+                // but if we are deselecting, we have to also de-select the pixel line on the current border
+                int offset = directionYPositive ? 0 : 1;
+                for (int i = RBP_currPosition[1] - offset; i > pickPos[1] - offset; i--) // for each added column
+                {
+                    for (int j = currXMin; j <= currXMax; j++) // for each row
+                    {
+                        if (directionYPositive) // direction of the rectangle is positive, change is negative -> we are removing
+                            newlyDeselectedPixels.push_back(std::tuple<int, int>(j, i));
+                        else
+                            newlySelectedPixels.push_back(std::tuple<int, int>(j, i));
+                    }
+                }
+            }
+        }
+        RBP_currPosition[1] = pickPos[1]; // update the current Y position
+        // run the selection with the stuff updated by Y axis
+        for (auto it = newlySelectedPixels.begin(); it != newlySelectedPixels.end(); it++)
+        {
+            pixel[0] = std::get<0>(*it);
+            pixel[1] = std::get<1>(*it);
+            parent->SelectCellPixel(pixel, true);
+        }
+
+        for (auto it = newlyDeselectedPixels.begin(); it != newlyDeselectedPixels.end(); it++)
+        {
+            pixel[0] = std::get<0>(*it);
+            pixel[1] = std::get<1>(*it);
+            parent->SelectCellPixel(pixel, false);
+        }
+
+    }
+
+    void vtkMousePickStylePIPER::EndRubberBandPicking()
+    {
+        RBP_active = false;
+        parent->RemoveCellPixelHitArrays();
+    }
+
 	void vtkMousePickStylePIPER::PickEntity()
 	{
 		int* clickPos = this->GetInteractor()->GetEventPosition();
@@ -217,7 +396,7 @@ namespace piper {
 
     void vtkMousePickStylePIPER::PickElement()
     {
-        this->parent->SelectCell(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
+            this->parent->SelectCell(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
         /* OLD CODE using vtkCellPicker instead of vtkHardwareSelector + highlighting of primitives by drawing additional polygons instead of using scalar arrays
         vtkSmartPointer<vtkCellPicker> picker = vtkSmartPointer<vtkCellPicker>::New();
         // Pick from this location.
@@ -330,9 +509,10 @@ namespace piper {
     }
 
 
-	void vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target)
+	void vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target, bool activateRubberBand)
 	{
 		targetType = target;
+        this->useRBP = activateRubberBand;
         if (this->parent)
             this->parent->SelectionTargetChanged(target);
 	}

@@ -221,9 +221,27 @@ namespace piper {
         /// <summary>
         /// Selects the cell that has been rendered on a given screen space coordinates.
         /// </summary>
-        /// <param name="pickPosition">The screen space coordinates of the cell.</param>
+        /// <param name="pickPosition">The screen space coordinates of a point on the cell.</param>
         /// <param name="append">Controls the way previously selected cells are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
         void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append);
+        
+        /// <summary>
+        /// Deselects all cells in all actors.
+        /// </summary>
+        void DeselectAllCells();
+        
+        /// <summary>
+        /// Increases or decreases the "hit pixel count" for a cell to which the picked pixel belongs.
+        /// The counter is stored in the dataset's celldata array HIT_PIXEL_COUNT. If the pixel count changes to/from 0, the cell is deselected / selected.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of a point on the cell.</param>
+        /// <param name="select">True if the counter should be increased (pixel was selected), false if decreased (pixel was deselected).</param>
+        void SelectCellPixel(int pickPosition[2], bool select);
+        
+        /// <summary>
+        /// Removes the cell pixel hit arrays for each actor (see SelectCellPixel).
+        /// </summary>
+        void RemoveCellPixelHitArrays();
 
         /// <summary>
         /// Selects the point that has been rendered on a given screen space coordinates.

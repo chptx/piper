@@ -299,7 +299,7 @@ namespace piper {
 			// now set the default style
 #else
             style = vtkSmartPointer<vtkMousePickStylePIPER>::New(); // picking demo
-			style->SetPickingType(SELECTION_TARGET::NONE); // turn off selection by default
+			style->SetPickingType(SELECTION_TARGET::NONE, false); // turn off selection by default
             style->SetParentDisplay(this);
 #endif
 			style->SetDefaultRenderer(renderer);
@@ -456,6 +456,40 @@ namespace piper {
         rw->Render();
     }
 
+    void VtkDisplay::SelectCellPixel(int pickPosition[2], bool select)
+    {
+        vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
+        if (pickedCellID != -1) // is -1 in case of nothing being picked
+        {
+            // find the actor to which the cell belongs and turn on coloring by selection for it
+            vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
+            vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+            
+            auto cellPixelHits = st->ObtainCellPixelHitArray(renderedData, false);
+            int value = cellPixelHits->GetValue(pickedCellID);
+            if (select)
+            {
+                cellPixelHits->SetValue(pickedCellID, value + 1);
+                if (value == 0) // if the original value is zero, the cell is now selected - select it
+                    SelectCell(pickPosition, APPEND_ALL); // with area picking, only append all kind of makes sense
+            }
+            else
+            {
+                cellPixelHits->SetValue(pickedCellID, value - 1);
+                if (value == 1) // if it is one, now it will be zero - need to de-select
+                    SelectCell(pickPosition, APPEND_ALL); //it must have been selected, calling SelectCell will deselect it
+            }
+        }
+    }
+
+    void VtkDisplay::RemoveCellPixelHitArrays()
+    {
+        auto activeActors = rw->GetDefaultRenderer()->GetActors();
+        activeActors->InitTraversal();
+        for (int i = 0; i < activeActors->GetNumberOfItems(); i++)
+            activeActors->GetNextActor()->GetMapper()->GetInput()->GetCellData()->RemoveArray(HIT_PIXEL_COUNT);
+    }
+
     void VtkDisplay::SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append)
     {
         vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
@@ -528,6 +562,12 @@ namespace piper {
             highlightElementsBySelection(pickedActor);
             rw->Render();
         }
+    }
+
+    void VtkDisplay::DeselectAllCells()
+    {
+        for (auto it = actors.begin(); it != actors.end(); it++)
+            deselectCells(it->second);
     }
 
 

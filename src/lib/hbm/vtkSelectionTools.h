@@ -24,6 +24,7 @@
 // macro for naming the scalar array (vtkBitArray) with boolean flags denoting which nodes/elements are selected (1)
 // and which are not (0).
 #define SELECTED_PRIMITIVES "selected_primitives" 
+#define HIT_PIXEL_COUNT "hit_pixel_count" // macro for vtkIntArray cellData that counts how many pixels of the given cells are currently selected - used for area picking
 #define IS_PRIMITIVE_SELECTED 1
 #define IS_NOT_PRIMITIVE_SELECTED 0
 
@@ -211,6 +212,16 @@ namespace piper {
 			/// <returns>A pointer to the array. Unless the data is NULL, this array will always be
 			/// initialized and have the proper size and name and will be linked to the dataset.</returns>
 			static vtkSmartPointer<vtkBitArray> ObtainSelectionArrayPoints(vtkPointSet *data, bool reset);
+            
+            /// <summary>
+            /// Obtains the array counting how many pixels on a given cells are currently selected - useful for area picking.
+            /// </summary>
+            /// <param name="data">The dataset for which to get the array.</param>
+            /// <param name="reset">If true, the array will be reset for all primitives to be not selected.</param>
+            /// Note that if the array does not exist, it will always be reset on initialization to not-selected for all primitives.</param>
+            /// <returns>A pointer to the array. Unless the data is NULL, this array will always be
+            /// initialized and have the proper size and name and will be linked to the dataset.</returns>
+            static vtkSmartPointer<vtkIntArray> ObtainCellPixelHitArray(vtkPointSet *data, bool reset);
 
 
 			/// <summary>

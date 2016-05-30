@@ -48,6 +48,7 @@
 #include <vtkBoxRepresentation.h>
 #include <vtkCommand.h>
 #include <vtkTransform.h>
+#include <vtkActor2D.h>
 
 namespace piper {
 
@@ -90,6 +91,7 @@ namespace piper {
 		virtual void OnMiddleButtonUp();
         virtual void OnMouseWheelForward();
         virtual void OnMouseWheelBackward();
+        virtual void OnMouseMove();
 
         /// <summary>
         /// Notifies the interactor that the next event shall be processed as a double click. Needs to be called before invoking the actual event
@@ -106,8 +108,13 @@ namespace piper {
         void SetParentDisplay(VtkDisplay *parent);
 
 
-		//Functions for Picking
-		void SetPickingType(hbm::SELECTION_TARGET target);
+		//Functions for Picking        
+        /// <summary>
+        /// Sets the type of the picking.
+        /// </summary>
+        /// <param name="target">The target to pick (points, elements etc.).</param>
+        /// <param name="activateRubberBand">If set to <c>true</c>, picking will be done using the rubberband, otherwise a simple one-click picking will be used.</param>
+        void SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand);
 		void PickEntity();
         void CreatePointWC();
 		void PickElement();
@@ -122,6 +129,8 @@ namespace piper {
 		void EndRotation();
         void ZoomIn();
         void ZoomOut();
+        void InitRubberBandPicking(int startPosition[2]);
+        void EndRubberBandPicking();
 
 		//metaEditor
 		std::vector<vtkSmartPointer<vtkCellPicker>> getSelectedElements();
@@ -150,6 +159,9 @@ namespace piper {
         /// <seealso cref="PICK_APPENDING_STYLE" />
         PICK_APPENDING_STYLE getPickAppendingStyle();
 
+        // called during mouse move when rubberband picking is going on
+        void updateRubberBandPick(int pickPos[2]);
+
 
 		vtkActor    *LastPickedActor;
 		vtkProperty *LastPickedProperty;
@@ -172,6 +184,12 @@ namespace piper {
 		vtkSmartPointer<vtkDataSetMapper> SelectedMapper;
 
         VtkDisplayHighlighters draw;
+
+        // for rubberbandpicking
+        int RBP_startPosition[2];
+        int RBP_currPosition[2];
+        bool RBP_active = false; // is true only when the mouse is down and the rubberband picking is being done
+        bool useRBP = false; // set to true to activate RBP
 
 		struct point{
 			double cords[3];

@@ -17,7 +17,7 @@ namespace piper {
 		MetaEditor::MetaEditor() : display("metaEditor"), metaDisplay("metaDisplay")
         {
             style = vtkSmartPointer<vtkMousePickStylePIPER>::New();
-            style->SetPickingType(SELECTION_TARGET::NONE);
+            style->SetPickingType(SELECTION_TARGET::NONE, false);
             style->SetParentDisplay(&display);
 		}
 
@@ -44,25 +44,28 @@ namespace piper {
 
             switch (type){
             case -1:
-                style->SetPickingType(SELECTION_TARGET::NONE);
+                style->SetPickingType(SELECTION_TARGET::NONE, false);
                 break;
 			case 0:
-				style->SetPickingType(SELECTION_TARGET::NODES);
+                style->SetPickingType(SELECTION_TARGET::NODES, false);
 				break;
 			case 1:
-				style->SetPickingType(SELECTION_TARGET::FACES);
+                style->SetPickingType(SELECTION_TARGET::FACES, false);
 				break;
 			case 2:
-				style->SetPickingType(SELECTION_TARGET::ELEMENTS);
+                style->SetPickingType(SELECTION_TARGET::ELEMENTS, false);
 				break;
 			case 3:
-				style->SetPickingType(SELECTION_TARGET::ENTITIES);
+                style->SetPickingType(SELECTION_TARGET::ENTITIES, false);
 				break;
             case 4:
-                style->SetPickingType(SELECTION_TARGET::FREE_POINTS);
+                style->SetPickingType(SELECTION_TARGET::FREE_POINTS, false);
+                break;
+            case 5:
+                style->SetPickingType(SELECTION_TARGET::ELEMENTS, true); // RUBBERBAND PICKING OF ELEMENTS
                 break;
 			default:
-				style->SetPickingType(SELECTION_TARGET::NONE);
+                style->SetPickingType(SELECTION_TARGET::NONE, false);
 				break;
 			}
 
