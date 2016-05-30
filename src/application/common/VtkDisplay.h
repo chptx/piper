@@ -188,6 +188,13 @@ namespace piper {
 			colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
 			SetObjectColor(name, r, g, b, a);
 		}
+        
+        /// <summary>
+        /// Sets the opacity of the specified object, keeping the current color.
+        /// </summary>
+        /// <param name="name">The name of the object.</param>
+        /// <param name="value">The value of the opacity - 1 totally opaque, 0 transparent.</param>
+        void SetObjectOpacity(std::string name, float value);
 
         void SetObjectWidth(std::string name, float width);
         
@@ -312,13 +319,41 @@ namespace piper {
         /// Activates the specified display mode - adds it to the already activated modes. If it is already activated, nothing changes.
         /// </summary>
         /// <param name="mode">The mode to activate.</param>
-        void ActivateDisplayMode(DISPLAY_MODE mode);
+        void ActivateDisplayMode(DISPLAY_MODE mode) { ActivateDisplayMode((unsigned int)mode); }
+
+        /// <summary>
+        /// Activates the specified display mode - adds it to the already activated modes. If it is already activated, nothing changes.
+        /// </summary>
+        /// <param name="mode">The mode to activate.</param>
+        void ActivateDisplayMode(unsigned int mode);
 
         /// <summary>
         /// Deactivates the specified display mode. If it is not active, nothing will change.
         /// </summary>
         /// <param name="mode">The mode to deactivate.</param>
-        void DeactivateDisplayMode(DISPLAY_MODE mode);
+        void DeactivateDisplayMode(DISPLAY_MODE mode) { DeactivateDisplayMode((unsigned int)mode); }
+
+        /// <summary>
+        /// Deactivates the specified display mode. If it is not active, nothing will change.
+        /// </summary>
+        /// <param name="mode">The mode to deactivate.</param>
+        void DeactivateDisplayMode(unsigned int mode);
+        
+        /// <summary>
+        /// Sets the specified actor visible or invisible. If it does not exist, nothing will happen. Does not refresh the display - do it yourself.
+        /// Note - to change visibility of axes actors, use SetAxesVisible.
+        /// </summary>
+        /// <param name="name">The name of the actor.</param>
+        /// <param name="visible">If set to <c>true</c>, the actor will be visible.
+        /// If set to <c>false</c>, the actor will be invisible even if it is in an active DISPLAY_MODE.</param>
+        void SetActorVisible(std::string name, bool visible = true);
+                
+        /// <summary>
+        /// Sets the specified axes visible or invisible. Does not refresh the display - do it yourself.
+        /// </summary>
+        /// <param name="name">The name of the axes.</param>
+        /// <param name="visible">Toggles visibility of the axes.</param>
+        void SetAxesVisible(std::string name, bool visible = true);
         
         /// <summary>
         /// Tells the VtkDisplay that selection target of the interactor has changed. VtkDisplay then calls necessarry routines to set up the selection tools.

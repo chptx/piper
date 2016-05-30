@@ -37,8 +37,7 @@ namespace piper {
 
 			rw->GetInteractor()->SetInteractorStyle(style);
 			
-			metaDisplay.initialize(rw);
-			metaDisplay.SetSceneActors(actors);
+			metaDisplay.initialize(&display);
 		}
 
 		void MetaEditor::SetPickingType(int type){
@@ -139,14 +138,17 @@ namespace piper {
 			for (auto it = Elements.begin(); it != Elements.end(); ++it){
 				std::vector <point> Points = Elements.at(i).Points;
 				int j = 0;
-				vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();;
+				vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
 				for (auto itt = Points.begin(); itt != Points.end(); ++itt){
 					pts->InsertNextPoint(Points.at(j).cords);
 					j++;
 				}
-				vtkSmartPointer<vtkActor> actor;
-				actor = draw.polygon(rw, pts);
+                // create a new polygon for each and add it to the display - this is pretty bad, it should just be one new vtkUnstructuredGrid containing all the elements
+				auto actor = draw.polygon(pts);
 				actor->GetProperty()->SetColor(0.0, 0.0, 1.0);
+                std::stringstream name;
+                name << "element_set_" << index << "_element_" << i;
+                display.AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); 
 				i++;
 			}
 			rw->Render();

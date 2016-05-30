@@ -178,7 +178,7 @@ namespace piper {
 		currentDisplayMode = (unsigned int)type;
 	}
 
-    void VtkDisplay::ActivateDisplayMode(DISPLAY_MODE mode)
+    void VtkDisplay::ActivateDisplayMode(unsigned int mode)
     {
         currentDisplayMode = currentDisplayMode | mode;
     }
@@ -187,9 +187,30 @@ namespace piper {
     /// Deactivates the specified display mode. If it is not active, nothing will change.
     /// </summary>
     /// <param name="mode">The mode to deactivate.</param>
-    void VtkDisplay::DeactivateDisplayMode(DISPLAY_MODE mode)
+    void VtkDisplay::DeactivateDisplayMode(unsigned int mode)
     {
         currentDisplayMode = currentDisplayMode & (0xFFFFFFFF ^ mode); // mask current mode by inverse of the mode that is supposed to be deactivated 
+    }
+
+    void VtkDisplay::SetActorVisible(std::string name, bool visible)
+    {
+        auto actorIt = actors.find(name);
+        if (actorIt != actors.end())
+        {
+            actorIt->second->SetVisibility(visible);
+            // change the visibility also for the highlighters
+            if (actorIt->second->GetPointHighlights())
+                actorIt->second->GetPointHighlights()->SetVisibility(visible);
+            if (actorIt->second->GetSelectedPointHighlights())
+                actorIt->second->GetSelectedPointHighlights()->SetVisibility(visible);
+        }
+    }
+
+    void VtkDisplay::SetAxesVisible(std::string name, bool visible)
+    {
+        auto actorIt = axesActors.find(name);
+        if (actorIt != axesActors.end())
+            actorIt->second->SetVisibility(visible);
     }
 
     void VtkDisplay::SelectionTargetChanged(SELECTION_TARGET currentSelectionTarget)
@@ -375,6 +396,16 @@ namespace piper {
 			actors[name]->GetProperty()->SetOpacity(alpha);
 		}
 	}
+
+    void VtkDisplay::SetObjectOpacity(std::string name, float value)
+    {
+        if (actors.find(name) != actors.end()) // if there is such object
+        {
+            double r, g, b;
+            actors[name]->GetProperty()->GetDiffuseColor(r, g, b);
+            SetObjectColor(name, r, g, b, value); // this way the new opacity will be registered as the base color
+        }
+    }
 
 	/// <summary>
 	/// Set the width of a line,contour,frames 

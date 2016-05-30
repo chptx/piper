@@ -189,10 +189,10 @@ namespace piper {
             /// <returns>The mapper that represents all points of the parent dataset.</returns>
             vtkSmartPointer<vtkGlyph3DMapper> AllPoints(vtkSmartPointer<VtkDisplayActor> parentActor, double radius = POINTHIGHLIGHT_DEF_RADIUS);
 
-            vtkSmartPointer<VtkDisplayActor> point(double x, double y, double z);
+            vtkSmartPointer<VtkDisplayActor> point(double x, double y, double z, double radius = POINTHIGHLIGHT_DEF_RADIUS);
 
-            vtkSmartPointer<vtkActor> polyLine(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, vtkSmartPointer<vtkPoints> points);
-            vtkSmartPointer<vtkActor> polygon(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, vtkSmartPointer<vtkPoints> picker);
+            vtkSmartPointer<VtkDisplayActor> polyLine(vtkSmartPointer<vtkPoints> points);
+            vtkSmartPointer<VtkDisplayActor> polygon(vtkSmartPointer<vtkPoints> picker);
 
 
             /// <summary>
