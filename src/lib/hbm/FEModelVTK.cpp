@@ -374,31 +374,7 @@ namespace piper {
 				fem.setMeshDef_NID();
 		}
 
-		void FEModelVTK::setMeshAsEnvEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes) {
-			// if we want to reset the nodes, do it first
-			if (resetNodes)
-				setPoints(fem);
-
-			bool spy = fem.setMeshDef_INDEX();
-
-			m_entitymesh.clear(); // remove references to all possible previous entites
-
-			for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-				std::cout << "Envelop Entity: " << it->first << std::endl;
-
-				//if (it->first == "Skin")
-				//{
-				//	std::cout << "Skipping skin (to see inside)" << std::endl;
-				//	continue; // skip skin so we can see inside
-				//}
-
-				addEntityEnvMeshInternal(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
-
-			}
-			if (spy)
-				fem.setMeshDef_NID();
-		}
-		
+	
 		vtkSmartPointer<vtkUnstructuredGrid> FEModelVTK::getEntity(std::string name)
         {
             auto it = m_entitymesh.find(name);
@@ -525,41 +501,6 @@ namespace piper {
 			m_entitymesh[entity.name()] = entityMesh;
 		}
 
-		void FEModelVTK::addEntityEnvMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes) {
-			bool spy = m_fem.setMeshDef_INDEX();
-
-			std::vector<ElemDef> envdef = entity.getEnvelopElements(m_fem);
-
-			unsigned int nb2Delementnodes = 0;
-
-			vtkSmartPointer<vtkUnstructuredGrid> enventityMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
-			enventityMesh->Allocate();
-
-			vtkIdType list[8];
-
-			for (auto const& cur : envdef) {
-				for (auto n = 0; n < cur.size(); ++n) {
-						list[n] = cur[n];
-						nb2Delementnodes++;
-					}
-				if (cur.size() == 3)
-					enventityMesh->InsertNextCell(VTK_TRIANGLE, cur.size(), list);
-				else
-					enventityMesh->InsertNextCell(VTK_QUAD, cur.size(), list);
-			}
-
-			// extracts the nodes if needed
-			if (resetNodes)
-				setPoints(m_fem);
-			// set the nodes
-			enventityMesh->SetPoints(m_mesh->GetPoints());
-			// adds the entity to the list based on its name
-			m_enventitymesh[entity.name()] = enventityMesh;
-
-
-			if (spy)
-				m_fem.setMeshDef_NID();
-		}
 
 #define MAX_LANDMARK_SIZE 1000000
 void FEModelVTK::addLandmarkMesh(Landmark landmark, FEModel& m_fem, bool resetNodes)
