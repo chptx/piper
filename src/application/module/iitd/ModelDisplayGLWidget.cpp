@@ -3309,6 +3309,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 
+
 		hbm::Id tu = c_interface.register_new_frame(abc, fem1);
 		
 		std::cout << "Id22:  " << tu << std::endl;

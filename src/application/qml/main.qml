@@ -23,8 +23,8 @@ ApplicationWindow {
     width: settingsWindow.width
     height: settingsWindow.height
 
-    property int itemMargin: 10
-    property string currentModuleName: ""
+    property int itemTopMargin: 10
+    property string currentModuleName
     onCurrentModuleNameChanged: updateApplicationWindowTitle()
 
     function updateApplicationWindowTitle() {
@@ -388,8 +388,8 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_check.png"
             tooltip: qsTr("Check the current model")
             onTriggered: {
+                applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/check/Check.qml");
-                applicationWindow.currentModuleName= text;
             }
         }
          Action {
@@ -399,8 +399,8 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_personalizing_kriging.png"
             tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
+                applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml");
-                applicationWindow.currentModuleName= text;
             }
         }
         Action {
@@ -410,10 +410,8 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_display.png"
             tooltip: qsTr("3D Display")
             onToggled: {
-                if (checked){
-                    moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml");
-                    applicationWindow.currentModuleName= text;
-                }
+                applicationWindow.currentModuleName=text;
+                moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml");
             }
         }
         Action {
@@ -423,10 +421,8 @@ ApplicationWindow {
             iconSource : "qrc:///icon/module_VTKdisplay.png"
             tooltip : qsTr("Vtk 3D Display")
             onToggled: {
-                if (checked){
-                    moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml");
-                    applicationWindow.currentModuleName= text;
-                }
+                applicationWindow.currentModuleName=text;
+                moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml");
             }
         }
         Action {
@@ -436,10 +432,8 @@ ApplicationWindow {
             tooltip: qsTr("MetaEditor")
             iconSource : "qrc:///icon/module_metadata_editor.png"
             onToggled: {
-                if (checked){
-                    moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml");
-                    applicationWindow.currentModuleName= text;
-                }
+                applicationWindow.currentModuleName=text;
+                moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml");
             }
         }
         Action {
@@ -449,9 +443,8 @@ ApplicationWindow {
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             onToggled: {
-                if (checked)
-                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml");
-                    applicationWindow.currentModuleName= text;
+                applicationWindow.currentModuleName=text;
+                moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml");
             }
         }
         Action {
@@ -461,9 +454,8 @@ ApplicationWindow {
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
             onToggled: {
-                if (checked)
-                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml");
-                    applicationWindow.currentModuleName= text;
+                applicationWindow.currentModuleName=text;
+                moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml");
             }
         }
          Action {
@@ -473,8 +465,8 @@ ApplicationWindow {
             tooltip: qsTr("Scaling Parameter")
             iconSource: "qrc:///icon/module_parameter.png"
             onTriggered: {
+                applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml");
-                applicationWindow.currentModuleName= text;
             }
         }
          Action {
@@ -484,8 +476,8 @@ ApplicationWindow {
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
             onTriggered: {
+                applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml");
-                applicationWindow.currentModuleName= text;
             }
         }
          Action {
@@ -495,19 +487,31 @@ ApplicationWindow {
             tooltip: qsTr("IITD Module")
             iconSource: "qrc:///icon/module_iitd.png"
             onTriggered: {
+                applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/iitd/iitd.qml");
-                applicationWindow.currentModuleName= text;
             }
         }
          Action {
+            id: bodysectionModuleAction
+            checkable: true
+            text: qsTr("Body Section")
+            tooltip: qsTr("Body Section")
+            iconSource: "qrc:///icon/module_bodysection.png"
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml")
+                applicationWindow.title= "Piper "+Qt.application.version+" | "+bodysectionModuleAction.text+" Module"
+            }
+        }
+        
+        Action {
             id: contourDeformationAction
             checkable: true
             text: qsTr("Contour")
             tooltip: qsTr("Contour")
             iconSource: "qrc:///icon/module_contour_deformation.png"
             onTriggered: {
+                applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/contourDeformation/contourDeformation.qml");
-                applicationWindow.currentModuleName= text;
             }
         }
     }
@@ -670,7 +674,6 @@ ApplicationWindow {
                         id: infoButton
                         action: checkAction
                         activeFocusOnPress: true
-                        Layout.alignment: Qt.AlignHCenter
                         style: moduleButtonStyle
                     }
 //                    Button {
@@ -728,6 +731,12 @@ ApplicationWindow {
                     Button {
                         id: meshoptimizingButton
                         action: meshoptimizingAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: bodysectionButton
+                        action: bodysectionModuleAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }

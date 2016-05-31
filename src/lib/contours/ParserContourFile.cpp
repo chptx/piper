@@ -408,6 +408,16 @@ namespace piper {
 					temp->circum = element2->GetText();
 				}
 
+				element2 = element1->FirstChildElement("special_landmark1");
+				if (element2 != NULL){
+					temp->special_landmark1 = element2->GetText();
+				}
+
+				element2 = element1->FirstChildElement("special_landmark2");
+				if (element2 != NULL){
+					temp->special_landmark2 = element2->GetText();
+				}
+
 			}
 
 			temp->j_name = jname;

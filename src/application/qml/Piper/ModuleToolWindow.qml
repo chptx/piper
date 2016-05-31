@@ -1,5 +1,6 @@
 import QtQuick 2.5
 import QtQuick.Window 2.2
+import Qt.labs.settings 1.0
 
 Window {
     id: root
@@ -11,8 +12,22 @@ Window {
      * \todo save tool window position using QSettings to have it persistent
      */
 
-    x:applicationWindow.x
-    y:applicationWindow.y
+    x: settings.x
+    y: settings.y
+
+    Settings {
+        id: settings
+        property int x: applicationWindow.x+0.5*applicationWindow.width-root.width
+        property int y: applicationWindow.y+0.5*applicationWindow.height-root.height
+        Component.onCompleted: {
+            category = applicationWindow.currentModuleName + "_" + root.title.replace(" ","_");
+        }
+    }
+
+    Component.onDestruction: {
+        settings.x = root.x;
+        settings.y = root.y;
+    }
 
     /// set the window size to the implicit size of its content
     function adjustWindowSizeToContent() {
@@ -32,12 +47,12 @@ Window {
     }
 
     // default behavior to adjust the tool window size to its content
-    Component.onCompleted: adjustWindowSizeToContent()
+    Component.onCompleted: { adjustWindowSizeToContent(); }
 
     onVisibleChanged: {
         // break the above binding to remember window user position when it is shown/hidden again
-        x=x;
-        y=y;
+        settings.x=settings.x;
+        settings.y=settings.y;
     }
 
     onActiveFocusItemChanged: {

@@ -48,6 +48,10 @@ namespace piper {
 
 			std::string brname;
 			std::string circum;
+			std::string special_landmark1;
+			std::string special_landmark2;
+
+			hbm::Frame fm;
 
 			Eigen::MatrixXd proximalbr;
 			Eigen::MatrixXd distalbr;

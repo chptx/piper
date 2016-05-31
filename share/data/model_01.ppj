@@ -17,6 +17,35 @@
         </target>
     </targetList>
 	<BodyDimDB></BodyDimDB>
+    <BodySectionDimension>
+        <dimension name="CALF_CIRC" type="circ">
+            <sectionname>CALF_CIRC_L1 CALF_CIRC_L2 </sectionname>
+        </dimension>
+        <section name="CALF_CIRC_L1">
+            <segment>
+                <proximalLandmark>landmark1 </proximalLandmark>
+                <distalLandmark>landmark2 </distalLandmark>
+                <position>0.47999999999999998</position>
+            </segment>
+            <frame name="global"/>
+            <skinRegion>Skin_left_arm </skinRegion>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 45 135 180 -135 -45 </controlPoint>
+            <orient>20</orient>
+            <rotaxis>90</rotaxis>
+        </section>
+        <section name="CALF_CIRC_L2">
+            <segment>
+                <proximalLandmark>landmark1 </proximalLandmark>
+                <distalLandmark>landmark2 </distalLandmark>
+                <position>0.52000000000000002</position>
+            </segment>
+            <frame name="global"/>
+            <skinRegion>Skin_left_arm </skinRegion>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 45 135 180 -135 -45 </controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </section>
+    </BodySectionDimension>
 	<moduleParameter>
 		<parameterValue module="PhysPosi" parameter="boneCollision">true</parameterValue>
 		<parameterValue module="PhysPosi" parameter="autoStopNbIterationMax">50</parameterValue>

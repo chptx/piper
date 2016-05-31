@@ -31,6 +31,7 @@ void Project::clear()
     m_model.clear();
     m_env.clear();
     m_target.clear();
+    m_bodysectionpersonalizer.clear();
 }
 
 void Project::read(std::string const& projectFile)
@@ -96,6 +97,10 @@ void Project::read(std::string const& projectFile)
     m_target.parseXml(project.RootElement());
     m_target.convertToUnit(model().metadata().lengthUnit());
 
+    // BodySectionDimension
+    m_bodysectionpersonalizer.clear();
+    m_bodysectionpersonalizer.parseXml(project.RootElement());
+
     // modules parameters
     m_moduleParameter.parseXml(project.RootElement());
     pInfo() << DONE;
@@ -137,6 +142,9 @@ void Project::write(std::string const& projectFile)
     element = project.NewElement("BodyDimDB");
     element->SetText( piper::hbm::relativePath(m_bodyDimDBFileName, projectFileDirectory).generic_string().c_str());
     xmlPiper->InsertEndChild(element);
+
+    // BodySectionDimension
+    m_bodysectionpersonalizer.serialize(project.RootElement());
 
     // modules parameters
     m_moduleParameter.serializeXml(project.RootElement());

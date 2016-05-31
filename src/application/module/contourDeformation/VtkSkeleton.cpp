@@ -291,10 +291,7 @@ namespace piper {
 
 
 
-    vtkSmartPointer<vtkPoints> VtkSkeleton::ScaleLinearElement(vtkSmartPointer<vtkPoints> points)
-    {
 
-    }
 
     vtkSmartPointer<vtkPoints> VtkSkeleton::ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                                double scaling_factor,double Origin[3])

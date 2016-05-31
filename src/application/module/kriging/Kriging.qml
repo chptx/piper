@@ -26,6 +26,7 @@ Item {
         readOnly: true
         text:myKriging.info
         Button {
+            id: buttonapply
             anchors.top: parent.top
             anchors.topMargin: margin
             anchors.right: parent.right

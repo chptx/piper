@@ -109,6 +109,8 @@ namespace piper {
 					Eigen::MatrixXd cir1(3, 1);
 
 
+			
+
 					//ContoursHbmInterface conthbm;
 					hbm::SId gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->joint_spline.point0);
 					piku << endl << "sizeee" << gnode.size() << endl;
@@ -124,6 +126,85 @@ namespace piper {
 					}
 
 					piku << "point 1 spline" << endl;
+
+					/********************** special landmark *****************************/
+
+					Node* newnode1 = new Node();
+					Node* newnode2 = new Node();
+					Node* newnode3 = new Node();
+
+					//ContoursHbmInterface conthbm;
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->special_landmark1);
+					piku << endl << "special landmark1  " << temp1->special_landmark1 << "  "  << "size " << gnode.size() << endl;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						double ax, ay, az;
+						ax = iter->getCoordX();
+						ay = iter->getCoordY();
+						az = iter->getCoordZ();
+						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						newnode1->setCoord(ax, ay, az);
+
+					}
+
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->special_landmark2);
+					piku << endl << "special landmark2  " << temp1->special_landmark2 << "  " << "size " << gnode.size() << endl;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						double ax, ay, az;
+						ax = iter->getCoordX();
+						ay = iter->getCoordY();
+						az = iter->getCoordZ();
+						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						newnode2->setCoord(ax, ay, az);
+
+					}
+
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->distal_landmark);
+					piku << endl << "distal landmark  " << temp1->distal_landmark << "  " << "size " << gnode.size() << endl;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						double ax, ay, az;
+						ax = iter->getCoordX();
+						ay = iter->getCoordY();
+						az = iter->getCoordZ();
+						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						newnode3->setCoord(ax, ay, az);
+
+					}
+
+
+					std::vector<hbm::Id> abc;
+					abc.push_back(newnode1->getId());
+					abc.push_back(newnode2->getId());
+					abc.push_back(newnode3->getId());
+					
+					hbm::Id tu = conthbm.register_new_frame(abc, c_fem);
+
+					piku << "/*************************************************/" << std::endl;
+					hbm::Frame* as = new Frame();
+					as = c_fem.get<Frame>(tu);
+					temp1->fm = *c_fem.get<Frame>(tu);
+/*					piku << "getId : " << as->getId();
+					piku << "1:  " <<  as->getFirstDirectionId();
+					piku << "2:  " << as->getPlaneId();
+					piku << "3:  " << as->getOriginId();
+					*/
+					piku << "getId : " << temp1->fm.getId();
+					piku << "1:  " << temp1->fm.getFirstDirectionId();
+					piku << "2:  " << temp1->fm.getPlaneId();
+					piku << "3:  " << temp1->fm.getOriginId();
+
+
+					piku << "/*************************************************/" << std::endl;
+
+					/********************** special landmark *****************************/
 
 					//ContoursHbmInterface conthbm;
 					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->joint_spline.point1);
@@ -204,14 +285,14 @@ namespace piper {
 					piku << "/****************************************************************" << endl;
 
 
-					EntityJoint as(temp1->entityjointname);
-					std::array<bool, 6> mdof = as.getDof();
+					EntityJoint as1(temp1->entityjointname);
+					std::array<bool, 6> mdof = as1.getDof();
 //					cout << mdof[0,0] << endl;
 //					cout << mdof[1] << endl;
 //					cout << mdof[2] << endl;
 //					cout << mdof[3] << endl;
-					piku << "piperid" << as.getEntity1FrameId() << endl;  
-					piku << "piperid" << as.getEntity2FrameId() << endl; //0
+					piku << "piperid" << as1.getEntity1FrameId() << endl;  
+					piku << "piperid" << as1.getEntity2FrameId() << endl; //0
 				}
 
 				piku << temp1->proximal_landmark;
