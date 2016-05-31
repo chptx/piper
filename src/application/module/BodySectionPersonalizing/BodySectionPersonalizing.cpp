@@ -1296,7 +1296,7 @@ namespace piper {
             }
             std::string curmodel = Context::instance().project().model().fem().getcurrentModelId();
             pInfo() << DONE << "Model after Kriging deformation is saved in histoy as " << curmodel;
-            emit this->modelChanged();
+            emit Context::instance().modelChanged();
         }
 
 

@@ -18,6 +18,14 @@ import "qrc:///qml"
 
 Item {
 
+    Connections {
+        target: myBodySectionPersonalizing
+        onModelChanged: {
+            console.log("myBodySectionPersonalizing onModelChanged signal")
+            myModelValidator.open()
+        }
+    }
+
     function deselectAllBodydim() {
         myBodySectionPersonalizing.setCurrentBodydim("")
         bodydimTableView.currentRow=-1
@@ -941,7 +949,7 @@ Item {
         text: qsTr("Apply Kriging")
         onTriggered: {
             myBodySectionPersonalizing.kriging()
-            myModelValidator.open()
+//            myModelValidator.open()
         }
     }
 
