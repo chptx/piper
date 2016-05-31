@@ -51,6 +51,7 @@ public:
     typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for control points
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
     typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for joints
+    typedef std::map<std::string, AnatomicalJoint> AnatomicalJointCont; ///< Container type for anatomical joints
     typedef std::map<std::string, EntityContact> ContactCont; ///< Container type for contacts
 	typedef std::map<std::string, HbmParameter> HbmParameterCont; ///< Container type for HbmParameter
 
@@ -132,6 +133,11 @@ public:
 	bool hasJoint( const std::string& jointname) const;
     bool addJoint(EntityJoint const& joint);
 
+    AnatomicalJointCont const& anatomicalJoints() const {return m_anatomicalJoints;}
+    AnatomicalJoint const& anatomicalJoint( const std::string& jointname) const;
+    bool hasAnatomicalJoint( const std::string& jointname) const;
+    bool addAnatomicalJoint(AnatomicalJoint const& joint);
+
 	
 	Frames m_frames;
 	HBM_contours m_hbm_contours;
@@ -173,6 +179,7 @@ private:
     InteractionControlPointCont m_controlPoints;
     EntityCont m_entities;
 	JointCont m_joints;
+    AnatomicalJointCont m_anatomicalJoints;
 	ContactCont m_contacts;
 	HbmParameterCont m_hbmparameters;
     GenericMetadataCont m_genmetadatas;

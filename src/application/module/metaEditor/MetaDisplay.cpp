@@ -117,7 +117,7 @@ namespace piper {
 		Metadata& m_meta = Context::instance().project().model().metadata();
 		std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, bodyRegionNo);
 		int i = 0;
-		if (contourNo == NULL){
+        if (contourNo == 0){
 			for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); it++){
 				dataList.append(bodyRegion.at(i)->contid);
 				i++;

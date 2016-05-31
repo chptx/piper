@@ -75,6 +75,7 @@ namespace piper {
 			}
 
             void ParserModelDescription::initFactory() {
+                Factory<TermDescription>::Register("anthropometry", new AssociationAnthropometry);
                 Factory<TermDescription>::Register("genericmetadata", new AssociationGenericMetadata);
                 Factory<TermDescription>::Register("entity", new AssociationEntity);
                 Factory<TermDescription>::Register("landmarks", new AssociationLandmarks);

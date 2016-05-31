@@ -20,27 +20,30 @@ using namespace piper;
 
 static std::string piperTestDir = std::string(PIPER_SHARE_DIR)+"/test";
 
-static std::list<std::string> selfTestFileList = {"selfTest_01.py"};
-static std::list<std::string> integrationTestFileList = {"child_import_save_export.py"};
-
-class BatchTest : public ::testing::TestWithParam<std::string> {
-};
-
-TEST_P(BatchTest, run) {
-    pInfo() << piper::INFO << "Start batch test: " << GetParam();
-    QString scriptFile = QString::fromStdString(piperTestDir+"/"+GetParam());
+// a function to run a batch script and report any run time error
+void runBatchTest(std::string const& batchFile) {
+    pInfo() << piper::INFO << "Start batch test: " << batchFile;
+    QString scriptFile = QString::fromStdString(piperTestDir+"/"+batchFile);
     ASSERT_TRUE(QFileInfo::exists(scriptFile)) << "scriptFile: " << scriptFile.toStdString();
     FILE *fp = fopen(scriptFile.toUtf8(), "r");
     EXPECT_EQ(0, PyRun_SimpleFileExFlags(fp, scriptFile.toUtf8(), true, nullptr));
 }
 
-INSTANTIATE_TEST_CASE_P( SelfTest,
-                         BatchTest,
-                         ::testing::ValuesIn(selfTestFileList) );
+TEST(selfTest, selfTest_01) {
+    runBatchTest("selfTest_01.py");
+}
 
-INSTANTIATE_TEST_CASE_P( IntegrationTest,
-                         BatchTest,
-                         ::testing::ValuesIn(integrationTestFileList) );
+// macro to add an integration test
+#define PIPER_INTEGRATION_TEST(NAME) \
+    TEST(integrationTest, NAME) { \
+        runBatchTest(std::string(#NAME)+".py"); \
+    }
+
+PIPER_INTEGRATION_TEST(target)
+PIPER_INTEGRATION_TEST(child_import_save_export)
+PIPER_INTEGRATION_TEST(child_positioning_hip)
+
+PIPER_INTEGRATION_TEST(ghbm_import_save_export)
 
 int main(int argc, char *argv[])
 {
@@ -50,6 +53,7 @@ int main(int argc, char *argv[])
     Py_SetProgramName(argv[0]);
     piper::init();
     std::atexit(piper::cleanup);
+    piper::sofaInit();
 
     QDir piperTestQDir(QString::fromStdString(piperTestDir));
     pDebug() << "Test script directory: " << piperTestQDir.canonicalPath();

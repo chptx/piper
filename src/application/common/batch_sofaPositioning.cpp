@@ -14,6 +14,7 @@ namespace piper {
 
 // TODO error management
 // TODO log management
+// TODO frameToFrame targets
 void physPosiDeform(Project & project, hbm::TargetList const& target)
 {
     sofaPiper::setProject(project);
@@ -36,7 +37,7 @@ void physPosiDeform(Project & project, hbm::TargetList const& target)
     unsigned int nbTargets=0;
     // TODO if target cannot be added, ignore it and print a warning instead of a FATAL error
     for (hbm::FixedBoneTarget const& fixedBone : target.fixedBone) {
-        qDebug() << "FixedBone: " << fixedBone.name();
+        pDebug() << "Add target - FixedBone: " << fixedBone.name();
         sofa::helper::PythonScriptController_call(&success, "fixedBonesInteractor", "setBoneFixed", fixedBone.bone, true);
         if (!success)
             pWarning() << "Target ignored: " << fixedBone.name();
@@ -45,7 +46,7 @@ void physPosiDeform(Project & project, hbm::TargetList const& target)
     }
 
     for (hbm::JointTarget const& joint : target.joint) {
-        std::cerr << "Joint: "<< joint.name();
+        pDebug() << "Add target - Joint: "<< joint.name();
         sofa::helper::PythonScriptController_call(&success, "jointControllerInteractor", "addJointController", joint.joint);
         if (!success) {
             pWarning() << "Target ignored: " << joint.name();
@@ -54,11 +55,27 @@ void physPosiDeform(Project & project, hbm::TargetList const& target)
         for (auto const& index_value : joint.value()) {
             sofa::helper::PythonScriptController_call(&success, "jointControllerInteractor", "setTarget", joint.joint, index_value.first, index_value.second);
             if (!success)
-                pWarning() << "target ignored:" << index_value.first << index_value.second;
+                pWarning() << "Target value ignored: " << joint.name() << " - " << index_value.first << ":" << index_value.second;
         }
         ++nbTargets;
     }
-    pInfo() << INFO << "Number of targets: " << nbTargets << "/" << target.size();
+
+//    for (hbm::FrameToFrameTarget const frameToFrame : target.frameToFrame) {
+//        pDebug() << "Add target - FrameToFrame: "<< frameToFrame.name();
+//        sofa::helper::PythonScriptController_call(&success, "frameControllerInteractor", "addController", frameToFrame.name(), frameToFrame.frameSource, frameToFrame.frameTarget, frameToFrame.mask());
+//        if (!success) {
+//            pWarning() << "Target ignored: " << frameToFrame.name();
+//            continue;
+//        }
+//        for (auto const& index_value : frameToFrame.value()) {
+//            sofa::helper::PythonScriptController_call(&success, "frameControllerInteractor", "setTarget", frameToFrame.name(), index_value.first, index_value.second);
+//            if (!success)
+//                pWarning() << "Target value ignored: " << frameToFrame.name() << " - " << index_value.first << ":" << index_value.second;
+//        }
+//        ++nbTargets;
+//    }
+
+    pInfo() << INFO << "Added targets: " << nbTargets << "/" << target.size();
 
     pInfo() << START << "Deformation...";
     sofa::helper::PythonScriptController_call(nullptr, "simulationControlInteractor", "setAllNodesActivated", false);

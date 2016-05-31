@@ -314,11 +314,15 @@ void Context::renameCurrentModel(QString const& proposal) {
 
     void Context::saveTarget(const QUrl& targetFile)
     {
+        QString _targetFile = targetFile.toLocalFile();
+        if (QFileInfo(_targetFile).suffix() != "ptt")
+            _targetFile += ".ptt";
+
         setOperationSignals(false, false, false);
-        void(*saveWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&) const, std::string const&)
-            = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
+        void(*saveTargetWrapper)(Project*, void (Project::*)(std::string const&) const, std::string const&)
+            = &wrapClassMethodCall<Project, void (Project::*)(std::string const&) const, std::string const&>;
         m_operationWatcher.setFuture(
-                    QtConcurrent::run(saveWrapperPtr, &m_project.target(), &TargetList::write, targetFile.toLocalFile().toStdString()));
+                    QtConcurrent::run(saveTargetWrapper, &m_project, &Project::saveTarget, _targetFile.toStdString()));
     }
 
     void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit)

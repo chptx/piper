@@ -57,7 +57,8 @@ namespace piper {
 				return &m_landmarks;
 			};
             
-            /// <summary>
+		
+			/// <summary>
             /// Returns the mesh of a single entity of the current FEModel.
             /// </summary>
             /// <param name="name">The name of the entity.</param>
@@ -188,6 +189,7 @@ namespace piper {
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_entitymesh;
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_enventitymesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_landmarks;
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh; // only 2D elements of the mesh
 			vtkSmartPointer<vtkPolyData> m_mesh2Drep; // all elements converted to 2D elements
@@ -202,6 +204,7 @@ namespace piper {
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
 			void addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
+
         };
 
     }

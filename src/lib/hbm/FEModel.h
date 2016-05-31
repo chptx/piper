@@ -107,7 +107,7 @@ namespace piper {
             *
             */
             template< typename T>
-            void set(T* component) { assert(sizeof(T) == 0); };
+            void set(T* component) { assert(sizeof(T) == 0); }
             /** @brief set a model component of type T with registration using a key
             *
             */

@@ -304,6 +304,59 @@ void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
 
 
 /*
+* AnthropometricBodySectiontarget
+*/
+
+void AnthropometricBodySectiontarget::setValue(double value)
+{
+    if (value < 0)
+        throw std::runtime_error("AnthropometricLengthTarget::setValue: negative value");
+    m_value = value;
+}
+
+void AnthropometricBodySectiontarget::setPosture(std::string const& posture) {
+    m_posture = posture;
+}
+
+
+void AnthropometricBodySectiontarget::parseXml(const tinyxml2::XMLElement* element)
+{
+    AbstractTarget::parseXml(element);
+    TargetUnit::parseXml(element);
+
+    double value;
+    if (element->FirstChildElement("value") != nullptr && element->FirstChildElement("value")->GetText() != nullptr){
+        std::stringstream ss(element->FirstChildElement("value")->GetText());
+        ss >> value;
+        setValue(value);
+    }
+    if (element->FirstChildElement("posture") != nullptr && element->FirstChildElement("posture")->Attribute("type") != nullptr)
+        m_posture = element->FirstChildElement("posture")->Attribute("type");
+}
+
+void AnthropometricBodySectiontarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractTarget::serializeXml(element);
+    TargetUnit::serializeXml(element);
+
+    tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+    xmlValue->SetText(value());
+    element->InsertEndChild(xmlValue);
+
+    if (m_posture.size() > 0) {
+        tinyxml2::XMLElement* xmlPosture = element->GetDocument()->NewElement("posture");
+        xmlPosture->SetAttribute("type", m_posture.c_str());
+        //xmlPosture->SetText(m_posture.c_str());
+        element->InsertEndChild(xmlPosture);
+    }
+}
+
+void AnthropometricBodySectiontarget::doConvertToUnit(units::Length targetLengthUnit)
+{
+    units::convert(lengthUnit, targetLengthUnit, m_value);
+}
+
+/*
  * TargetList
  */
 
@@ -314,12 +367,14 @@ bool TargetList::empty() const
             && landmark.empty()
             && joint.empty()
             && frameToFrame.empty()
-            && scalingparameter.empty();
+            && scalingparameter.empty()
+            && anthropometricBodySection.empty();
 }
 
 void TargetList::clear()
 {
     anthropometricLength.clear();
+    anthropometricBodySection.clear();
     fixedBone.clear();
     landmark.clear();
     joint.clear();
@@ -334,7 +389,9 @@ size_t TargetList::size() const
             landmark.size() +
             joint.size() +
             frameToFrame.size() +
-            scalingparameter.size();
+            scalingparameter.size() +
+            anthropometricBodySection.size();
+
 }
 
 AbstractTarget& TargetList::addTarget(std::string type)
@@ -363,7 +420,11 @@ AbstractTarget& TargetList::addTarget(std::string type)
 		scalingparameter.push_back(ScalingParameterTarget());
 		return scalingparameter.back();
 	}
-	else
+    else if (0 == type.compare(AnthropometricBodySectiontarget::type())) {
+        anthropometricBodySection.push_back(AnthropometricBodySectiontarget());
+        return anthropometricBodySection.back();
+    }
+    else
         throw std::runtime_error("TargetList::addTarget: unknown target type: "+type);
 }
 
@@ -420,6 +481,9 @@ void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const
     // scalingParameter
     for (ScalingParameterTarget const& target : scalingparameter)
         targetSerializeXml(target, xmlTargetList);
+    // AnthropometricBodySection
+    for (AnthropometricBodySectiontarget const& target : anthropometricBodySection)
+        targetSerializeXml(target, xmlTargetList);
 }
 
 void TargetList::write(std::string const& filename) const
@@ -462,6 +526,12 @@ void TargetList::convertToUnit(units::Length targetLengthUnit)
         target.convertToUnit(targetLengthUnit);
     // frameToFrame
     for (FrameToFrameTarget & target : frameToFrame)
+        target.convertToUnit(targetLengthUnit);
+    // frameToFrame
+    for (FrameToFrameTarget & target : frameToFrame)
+        target.convertToUnit(targetLengthUnit);
+    // AnthropometricBodySection
+    for (AnthropometricBodySectiontarget & target : anthropometricBodySection)
         target.convertToUnit(targetLengthUnit);
 }
 

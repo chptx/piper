@@ -51,6 +51,10 @@ public:
 	/// gather nodes ids that composed the entity in \a vecId
     /// ids are sorted by increasing value and appear only once.
     ///
+	/** gather element definition that composed the entity in \a vecElemDef
+	*/
+	void getEntityElemDef(const FEModel& femodel, std::vector<ElemDef> & vecElemDef) const;
+
 	/// <param name="femodel">The femodel.</param>
 	/// <param name="skip1D">If true, nodes belonging to 1D elements will not be added to the output list.</param>
 	/// <param name="skip2D">If true, nodes belonging to 2D elements will not be added to the output list.</param>
