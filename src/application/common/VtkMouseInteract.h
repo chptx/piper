@@ -188,6 +188,7 @@ namespace piper {
         // for rubberbandpicking
         int RBP_startPosition[2];
         int RBP_currPosition[2];
+        vtkSmartPointer<vtkActor2D> RBP_Actor;
         bool RBP_active = false; // is true only when the mouse is down and the rubberband picking is being done
         bool useRBP = false; // set to true to activate RBP
 

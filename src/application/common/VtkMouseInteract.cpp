@@ -223,9 +223,43 @@ namespace piper {
         RBP_currPosition[0] = RBP_startPosition[0];
         RBP_currPosition[1] = RBP_startPosition[1];
         if (!GetInteractor()->GetShiftKey()) // if shift is not held, deselect everything
+        {
             parent->DeselectAllCells();
+            parent->GetRenderWindow()->Render();
+        }
         RBP_active = true;
-        parent->GetRenderWindow()->Render();
+        vtkSmartPointer<vtkPolyDataMapper2D> mapper = vtkSmartPointer<vtkPolyDataMapper2D>::New();
+        vtkSmartPointer<vtkPolyData> data = vtkSmartPointer<vtkPolyData>::New();
+        data->Allocate(4);
+        // init the points to be the same point - the clicked one
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+        points->SetNumberOfPoints(4);
+        points->SetPoint(0, RBP_startPosition[0], RBP_startPosition[1], 0);
+        points->SetPoint(1, RBP_startPosition[0], RBP_startPosition[1], 0);
+        points->SetPoint(2, RBP_startPosition[0], RBP_startPosition[1], 0);
+        points->SetPoint(3, RBP_startPosition[0], RBP_startPosition[1], 0);
+        data->SetPoints(points);
+        // setup the lines of the rectangle
+        vtkIdType lineIds[2];
+        lineIds[0] = 0;
+        lineIds[1] = 1;
+        data->InsertNextCell(VTK_LINE, 2, lineIds);
+        lineIds[0] = 1;
+        lineIds[1] = 2;
+        data->InsertNextCell(VTK_LINE, 2, lineIds);
+        lineIds[0] = 2;
+        lineIds[1] = 3;
+        data->InsertNextCell(VTK_LINE, 2, lineIds);
+        lineIds[0] = 3;
+        lineIds[1] = 0;
+        data->InsertNextCell(VTK_LINE, 2, lineIds);
+        mapper->SetInputDataObject(0, data);
+        RBP_Actor = vtkSmartPointer<vtkActor2D>::New();
+        RBP_Actor->SetMapper(mapper);
+        RBP_Actor->GetProperty()->SetLineWidth(3);
+        RBP_Actor->GetProperty()->SetColor(1, 1, 0);
+        // we will add it directly - not through VtkDisplay API, because it only lasts for the selection anyway and we would neet to enhance the API for 2D actors
+        parent->GetRenderWindow()->GetDefaultRenderer()->AddActor(RBP_Actor);
     }
 
     void vtkMousePickStylePIPER::updateRubberBandPick(int pickPos[2])
@@ -238,7 +272,7 @@ namespace piper {
             // if the new direction is different from the current one, all that is currently selected will surely get deselected, so reset the selection and start anew
             if ((((pickPos[axis] - RBP_startPosition[axis] < 0) && direction > 0) || ((pickPos[axis] - RBP_startPosition[axis] > 0) && direction < 0)))
             {
-                parent->RemoveCellPixelHitArrays();
+                EndRubberBandPicking();
                 InitRubberBandPicking(RBP_startPosition);
                 updateRubberBandPick(pickPos);
                 return;
@@ -311,12 +345,27 @@ namespace piper {
             newlyDeselectedPixels.clear();
             newlySelectedPixels.clear();
         }
+     
+        // update and re-draw the picking rectangle
+              vtkSmartPointer<vtkPolyData> rectangle = vtkPolyData::SafeDownCast(RBP_Actor->GetMapper()->GetInputDataObject(0, 0));
+        rectangle->GetPoints()->SetPoint(0, RBP_startPosition[0], RBP_startPosition[1], 0);
+        rectangle->GetPoints()->SetPoint(1, RBP_startPosition[0], RBP_currPosition[1], 0);
+        rectangle->GetPoints()->SetPoint(2, RBP_currPosition[0], RBP_currPosition[1], 0);
+        rectangle->GetPoints()->SetPoint(3, RBP_currPosition[0], RBP_startPosition[1], 0);
+        rectangle->Modified();
+        // right now this is pointles, but for point picking, new actors might be added during picking and the display will be refreshed
+        // which will make the RBP_actor be removed from the renderer because it is not registered in the VtkDisplay - this makes sure it is in
+        if (!parent->GetRenderWindow()->GetDefaultRenderer()->HasViewProp(RBP_Actor))
+            parent->GetRenderWindow()->GetDefaultRenderer()->AddActor(RBP_Actor);
+        parent->GetRenderWindow()->Render();
     }
 
     void vtkMousePickStylePIPER::EndRubberBandPicking()
     {
+        parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor(RBP_Actor);
         RBP_active = false;
         parent->RemoveCellPixelHitArrays();
+        parent->GetRenderWindow()->Render();
     }
 
 	void vtkMousePickStylePIPER::PickEntity()
