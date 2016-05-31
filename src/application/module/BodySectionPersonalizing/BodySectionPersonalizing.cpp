@@ -712,7 +712,6 @@ namespace piper {
 
 		void BodySectionPersonalizing::updateCurrentBodysection() {
 			if (!m_setcurrent) {
-                std::cout << "updateCurrentBodysection" << std::endl;
                 // update source contour and target contour if defined
                 myBodySectionpersonalizer.computeBodySection(m_currentBodysection);
                 // update source control points and target control poinits if defined
