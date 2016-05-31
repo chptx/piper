@@ -936,6 +936,19 @@ namespace piper {
                 // update source control points and target control poinits if defined
                 myBodySectionpersonalizer.computeControlPoints(cur);
             }
+
+            // reinit targets
+            for (auto const& cur : listsection) {
+                myBodySectionpersonalizer.getBodySectionTarget(cur).setTargetValue(
+                    myBodySectionpersonalizer.getBodySection(cur).getValue(
+                    myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).getType()
+                    )
+                    );
+                myBodySectionpersonalizer.getBodySectionTarget(cur).updateTargetBodySection(
+                    myBodySectionpersonalizer.getBodySection(cur),
+                    myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).getType()
+                    );
+            }
             updateBodysectionDisplay();
         }
 
