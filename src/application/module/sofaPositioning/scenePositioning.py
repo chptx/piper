@@ -241,10 +241,11 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target.frameSource = controller.frame1Name
             target.frameTarget = controller.frame2Name
             dofValue = dict()
+            targetValue = controller.getTarget()
             targetIndex=0
             for dofIndex,dof in enumerate(controller.mask):
                 if dof:
-                    dofValue[dofIndex]=controller.progressiveTarget.target[targetIndex][0]
+                    dofValue[dofIndex]=targetValue[targetIndex]
                     targetIndex+=1
             target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
             piper.sofa.project().target().frameToFrame.append(target)
