@@ -383,6 +383,77 @@ namespace piper {
              std::cout << "Element not present" << std::endl;
     }
 
+
+
+    void VtkSkeleton::GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
+    {
+
+        Node* newnode1 = new Node();
+        Node* newnode2 = new Node();
+        Node* newnode3 = new Node();
+
+        std::ofstream piku("piku2.txt");
+        //ContoursHbmInterface conthbm;
+        hbm::SId gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->special_landmark1);
+        piku << std::endl << "special landmark1  " << temp1->special_landmark1 << "  "  << "size " << gnode.size() << std::endl;
+
+ if(gnode.size() != 0)
+ {
+        std::set<Id>::iterator it;
+        for (it = gnode.begin(); it != gnode.end(); ++it)
+        {
+            int x = *it;
+            Node* iter = m_fem.get<Node>(*it);
+            double ax, ay, az;
+            ax = iter->getCoordX();
+            ay = iter->getCoordY();
+            az = iter->getCoordZ();
+            piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
+            newnode1->setCoord(ax, ay, az);
+
+        }
+
+        gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->special_landmark2);
+        piku << std::endl << "special landmark2  " << temp1->special_landmark2 << "  " << "size " << gnode.size() << std::endl;
+        for (it = gnode.begin(); it != gnode.end(); ++it)
+        {
+            int x = *it;
+            Node* iter = m_fem.get<Node>(*it);
+            double ax, ay, az;
+            ax = iter->getCoordX();
+            ay = iter->getCoordY();
+            az = iter->getCoordZ();
+            piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
+            newnode2->setCoord(ax, ay, az);
+
+        }
+
+        gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->distal_landmark);
+        piku << std::endl << "distal landmark  " << temp1->distal_landmark << "  " << "size " << gnode.size() << std::endl;
+        for (it = gnode.begin(); it != gnode.end(); ++it)
+        {
+            int x = *it;
+            Node* iter = m_fem.get<Node>(*it);
+            double ax, ay, az;
+            ax = iter->getCoordX();
+            ay = iter->getCoordY();
+            az = iter->getCoordZ();
+            piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
+            newnode3->setCoord(ax, ay, az);
+
+        }
+
+
+        draw.frame(skeleton_renderer->GetRenderWindow(), *newnode1, *newnode2, *newnode3);
+        //draw.plane(skeleton_renderer->GetRenderWindow(), nodeorigin, nodefirstdir, nodeseconddir);
+ }
+
+    }
+
+
+
+
+
     void VtkSkeleton::GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
     {
         double Origin[3], Normal[3];
@@ -561,6 +632,10 @@ namespace piper {
 
                     //Get and Display the Gebod Circumelements
                     GebodCircumElements(m_fem, m_meta, temp1);
+
+                    //Get and Display the Gebod Frames
+                    GebodFrames(m_fem, m_meta, temp1);
+
 
 //Joint Frame info is coming wrong
 #if 0

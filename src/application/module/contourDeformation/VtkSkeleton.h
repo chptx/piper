@@ -100,6 +100,7 @@ class VtkSkeleton {
             void AddEndPointSphere(double* p,std::string lin_endname );
             void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
             void GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
+            void GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
             vtkSmartPointer<vtkPoints> ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                           double scaling_factor,double Origin[3]);
             vtkSmartPointer<vtkPoints> ScaleLinearElement(vtkSmartPointer<vtkPoints> points);
