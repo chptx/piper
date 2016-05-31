@@ -20,6 +20,7 @@ ModuleLayout {
         if (!context.hasModel)
             return;
         var sceneFile = "file:scenePreparePositioning.py"
+        scenePreparation=true;
         if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
             sofaScene.reload()
         else
@@ -29,11 +30,6 @@ ModuleLayout {
     Component.onDestruction: {
         sofaScene.source = "file:empty.scn";
     }
-
-//    Connections {
-//        target: sofaScene
-//        onStatusMessageChanged : context.logDebug(sofaScene.statusMessage)
-//    }
 
     Connections {
         target: sofaScene
@@ -45,8 +41,8 @@ ModuleLayout {
             if (Qt.resolvedUrl(sofaScene.source) !== "file:scenePreparePositioning.py"
                     && Qt.resolvedUrl(sofaScene.source) !== "file:scenePositioning.py")
                 return;
-            if (sofaPositioning.scenePreparation) {
-                sofaPositioning.scenePreparation = false;
+            if (scenePreparation) {
+                scenePreparation = false;
                 sofaScene.source = "file:scenePositioning.py";
             }
             else {
@@ -55,8 +51,8 @@ ModuleLayout {
                 jointToolWindow.init();
                 frameToolWindow.init();
                 // back to the default value
-                sofaPositioning.scenePreparation = true;
-                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false)
+                scenePreparation = true;
+                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
             }
         }
     }
