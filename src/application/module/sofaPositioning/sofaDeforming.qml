@@ -8,9 +8,10 @@ import SofaWidgets 1.0
 import SofaScene 1.0
 import SofaApplication 1.0
 
+import Piper 1.0
 import piper.QTargetLoader 1.0
 
-Item {
+ModuleLayout {
 
     id: root
 
@@ -20,6 +21,7 @@ Item {
         if (!context.hasModel)
             return;
         var sceneFile = "file:scenePrepareDeforming.py"
+        scenePreparation=true;
         if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
             sofaScene.reload()
         else
@@ -33,34 +35,31 @@ Item {
     Connections {
         target: sofaScene
         onStatusChanged: {
+            if (!sofaScene.ready)
+                return;
             if (!context.hasModel)
                 return;
-//            return;
-            if (sofaScene.ready) {
-                if (root.scenePreparation) {
-                    root.scenePreparation = false;
-                    sofaScene.source = "file:scenePositioning.py";
-                }
-                else {
-                    // back to the default value
-                    root.scenePreparation = true;
-                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false)
-                    updateModelButton.enabled = false;
-                    if (physPosiDeformAutoLoadTarget) {
-                        targetLoader.process("Default")
-                        physPosiDeformAutoLoadTarget=false;
-                    }
+            if (Qt.resolvedUrl(sofaScene.source) !== "file:scenePrepareDeforming.py"
+                    && Qt.resolvedUrl(sofaScene.source) !== "file:scenePositioning.py")
+                return;
+            if (scenePreparation) {
+                scenePreparation = false;
+                sofaScene.source = "file:scenePositioning.py";
+            }
+            else {
+                // back to the default value
+                scenePreparation = true;
+                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
+                if (physPosiDeformAutoLoadTarget) {
+                    targetLoader.process("Default")
+                    physPosiDeformAutoLoadTarget=false;
                 }
             }
         }
     }
 
-    SplitView {
-        anchors.fill: parent
-        orientation: Qt.Horizontal
-
-        DynamicSplitView {
-            id: dynamicSplitView
+    content: DynamicSplitView {
+        id: dynamicSplitView
             Layout.minimumWidth: 400
             Layout.fillWidth: true
             uiId: 2000
@@ -72,94 +71,82 @@ Item {
                 }
             }
         }
-//        ScrollView {
-//            Layout.minimumWidth: 300
-            ColumnLayout {
-                Layout.minimumWidth: 350
-//                width: parent.width
-                CollapsibleGroupBox {
-//                    width: parent.width
-                    Layout.fillWidth: true
-                    title: "Control"
-                    ColumnLayout {
-                        SimuController {
-                            width: parent.width
-                        }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            CheckBox {
-                                text: "Compute all nodes"
-                                checked: false
-                                onClicked: {
-                                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", checked)
-                                    if (!sofaScene.playing)
-                                        sofaScene.step(); // needed to update nodes positions
-                                    updateModelButton.enabled = checked;
-                                }
-                            }
-                            Button {
-                                id: updateModelButton
-                                text: "Update Model"
-                                enabled: true
-                                onClicked: {
-                                    sofaScene.sendGUIEvent("","exportFullModel","");
-                                    sofaScene.sendGUIEvent("","exportEntities","");
-                                    context.logInfo("Model updated");
-                                }
-                            }
-                        }
-                    }
-                }
-                Visualization {
-                    width: parent.width
-                }
-                CollapsibleGroupBox {
-                    id: targetLoadSave
-                    implicitWidth: 0
-                    Layout.fillWidth: true
 
-                    title: "Target"
+    toolbar: ColumnLayout {
+        anchors.right: parent.right
+        anchors.left: parent.left
+        ModuleToolWindowButton {
+            text: "\&Control"
+            sequence: "Ctrl+C"
+            toolWindow: controlToolWindow
+        }
+        ModuleToolWindowButton {
+            text: "\&Display"
+            sequence: "Ctrl+D"
+            toolWindow: visualizationToolWindow
+        }
+        TargetLoad {
+            Layout.fillWidth: true
+            targetLoader: sofaDeformationTargetLoader
+            //TODO: remove all current targets
+        }
+    }
+    ControlToolWindow {
+        id: controlToolWindow
+    }
+    VisualizationToolWindow {
+        id: visualizationToolWindow
+    }
 
-                    QTargetLoader {
-                        id: targetLoader
-                        property int nbTargets
-                        onStarted: { nbTargets=0; }
-                        onFixedBone: {
-                            sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
-                            ++nbTargets;
-                        }
-                        onNewJointTarget : {
-                            var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
-                            if (controllerCreated) {
-                                var mask = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getMask", jointName);
-                                for (var i=0; i< mask.length; ++i)
-                                    if (mask[i]===1)
-                                        sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[i]);
-                                ++nbTargets;
-                            }
-                        }
-                        onNewFrameToFrameTarget : {
-                            var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
-                            if (controllerCreated) {
-                                for (var i=0; i< mask.length; ++i)
-                                    if (mask[i]===1)
-                                        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, i, value[i]);
-                                ++nbTargets;
-                            }
-                        }
-                        onFinished : {
-                            context.logInfo("Loaded "+nbTargets+" targets");
-                        }
-                    }
-                    RowLayout {
-                        width: parent.width
-                        TargetLoad {
-                            Layout.fillWidth: true
-                            targetLoader: targetLoader
-                        }
-                    }
-                }
+    ModelHistoryNameDialog {
+        id: myModelValidator
+        text: "Physics deformation"
+        onAccepted: {
+            context.addNewHistory(myModelValidator.text);
+            sofaScene.sendGUIEvent("","exportFullModel","");
+            sofaScene.sendGUIEvent("","exportEntities","");
+            context.modelChanged();
+            context.logInfo("Model "+context.currentModel+" updated");
+        }
+    }
+
+    QTargetLoader {
+        id: sofaDeformationTargetLoader
+        property int nbTargets
+        onStarted: { nbTargets=0; }
+        onFixedBone:
+        {
+            sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
+            ++nbTargets;
+        }
+        onNewJointTarget :
+        {
+            var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
+            if (controllerCreated) {
+                var mask = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getMask", jointName);
+                for (var i=0; i< mask.length; ++i)
+                    if (mask[i]===1)
+                        sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[i]);
+                ++nbTargets;
             }
-//        }
+        }
+        onNewFrameToFrameTarget :
+        {
+            var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
+            if (controllerCreated) {
+                for (var i=0; i< mask.length; ++i)
+                    if (mask[i]===1)
+                        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, i, value[i]);
+                ++nbTargets;
+            }
+        }
+        onFinished :
+        {
+            context.logInfo("Loaded "+nbTargets+" targets");
+        }
     }
 }
+
+
+
+
