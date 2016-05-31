@@ -14,7 +14,7 @@ ModuleToolWindow {
         property int nbTarget
         onStarted: { nbTarget=0; }
         onFixedBone: {
-            var success = fixedBoneController.setBoneFixed(boneName);
+            var success = fixedBoneToolWindow.setBoneFixed(boneName);
             if (success) {
                 context.logDebug("Fixed bone target added: "+boneName)
                 ++nbTarget;
@@ -23,7 +23,7 @@ ModuleToolWindow {
                 context.logWarning("Fixed bone target failed: "+boneName);
         }
         onNewJointTarget : {
-            var success = jointController.addController(jointName, value);
+            var success = jointToolWindow.addController(jointName, value);
             if (success) {
                 context.logDebug("Joint target added: "+targetName)
                 ++nbTarget;
@@ -32,7 +32,7 @@ ModuleToolWindow {
                 context.logWarning("Joint target failed: "+targetName);
         }
         onNewFrameToFrameTarget: {
-            var success = frameController.addController(frameSource, frameTarget, mask, value);
+            var success = frameToolWindow.addController(frameSource, frameTarget, mask, value);
             if (success) {
                 context.logDebug("Frame target added: "+targetName)
                 ++nbTarget;
