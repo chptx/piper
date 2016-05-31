@@ -180,18 +180,21 @@ namespace piper {
         return pointHighlight;
 	}
 
-    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::point(double x, double y, double z, double radius)
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::point(double x, double y, double z, double radius, float r, float g, float b)
     {
-            vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
-            vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
-            sphereSource->SetCenter(x, y, z);
-            sphereSource->SetRadius(radius);
-            vtkSmartPointer<vtkPolyDataMapper> pointHighlight = vtkSmartPointer<vtkPolyDataMapper>::New();
-            pointHighlight->SetInputConnection(sphereSource->GetOutputPort());
-            actor->SetMapper(pointHighlight);
-
-            return actor;
-        }
+        std::stringstream name;
+        name << "point_" << x << "_" << y << "_" << z;
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
+        vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+        sphereSource->SetCenter(x, y, z);
+        sphereSource->SetRadius(radius);
+        vtkSmartPointer<vtkPolyDataMapper> pointHighlight = vtkSmartPointer<vtkPolyDataMapper>::New();
+        pointHighlight->SetInputConnection(sphereSource->GetOutputPort());
+        actor->SetMapper(pointHighlight);
+        actor->GetProperty()->SetDiffuseColor(r, g, b);
+        actor->SetName(name.str());
+        return actor;
+    }
 
     vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::polyLine(vtkSmartPointer<vtkPoints> points){
 

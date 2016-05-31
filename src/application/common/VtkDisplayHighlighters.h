@@ -182,14 +182,30 @@ namespace piper {
             
             /// <summary>
             /// Creates a new mapper for sphere glyphs to represent all points of the parent data set.
+            /// Note - you can use this to visualize only a set of points not tied to any other dataset - simply create a "dummy" vtkPolyData with
+            /// no cells, only points, give it the set of points you want to visualize, create a VtkDisplayActor for this dummy set and then call AllPoints on it!
             /// </summary>
             /// <param name="parentActor">The parent actor to which to associate the new points mapper. No scalars are assigned to the mapper,
             /// so ALL points of the dataset will be highlighted by default. Use the Mask array to get only a subset of points (by default, masking is off).</param>
             /// <param name="radius">The radius of the sphere representing a point.</param>
             /// <returns>The mapper that represents all points of the parent dataset.</returns>
             vtkSmartPointer<vtkGlyph3DMapper> AllPoints(vtkSmartPointer<VtkDisplayActor> parentActor, double radius = POINTHIGHLIGHT_DEF_RADIUS);
-
-            vtkSmartPointer<VtkDisplayActor> point(double x, double y, double z, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+            
+            /// <summary>
+            /// Creates a sphere at a specified location as a highlighter for a point. A unique name in the form of "point_x_y_z" is generated
+            /// and stored in the returned actor (accesible by GetName()), where x,y,z are the provided coordinates.
+            /// WARNING - adding a large number of actors to a vtk scene causes SIGNIFICANT slowdown. If you need to visualize a large number of points,
+            /// consider using the AllPoints highlighter, which creates only one actor for a whole set of points.
+            /// </summary>
+            /// <param name="x">The x coordinate of the center of the sphere.</param>
+            /// <param name="y">The y coordinate of the center of the sphere.</param>
+            /// <param name="z">The z coordinate of the center of the sphere.</param>
+            /// <param name="radius">The radius of the sphere.</param>
+            /// <param name="r">The red component of color.</param>
+            /// <param name="g">The green component of color.</param>
+            /// <param name="b">The blue component of color.</param>
+            /// <returns>A VtkDisplay actor of the sphere with the selected color, radius and named based on the coordinates.</returns>
+            vtkSmartPointer<VtkDisplayActor> point(double x, double y, double z, double radius = POINTHIGHLIGHT_DEF_RADIUS, float r = 1, float g = 1, float b = 1);
 
             vtkSmartPointer<VtkDisplayActor> polyLine(vtkSmartPointer<vtkPoints> points);
             vtkSmartPointer<VtkDisplayActor> polygon(vtkSmartPointer<vtkPoints> picker);

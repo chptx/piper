@@ -43,29 +43,6 @@ namespace piper {
 
     namespace BodySectionPersonalizing {
 
-        vtkSmartPointer<vtkActor> Draw_point(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double x, double y, double z, double radius, float r, float g, float b) {
-			// Create a sphere
-			vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
-			sphereSource->SetCenter(x, y, z);
-			sphereSource->SetRadius(radius);
-
-			vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-			mapper->SetInputConnection(sphereSource->GetOutputPort());
-
-			vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
-			actor->SetMapper(mapper);
-
-            actor->GetProperty()->SetDiffuseColor(r, g, b);
-
-			// Setup render window, renderer, and interactor
-			rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
-
-			rw->Render();
-
-			return actor;
-		}
-
-        
 		ModelTable::ModelTable(std::vector<std::string>& listnames, QObject *parent) : QAbstractListModel(parent) {
 			construct(listnames);
 		}
@@ -458,6 +435,9 @@ namespace piper {
         void BodySectionPersonalizing::initDisplay() {
             display.initialize();
             display.loadContextData();
+            // if there isn't anything we DON'T want to see, we can also just set DISPLAY_MODE::ALL...
+            display.SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
+            display.Refresh();
             sectionframe = vtkSmartPointer<vtkAxesActor>::New();
             vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
             transform->Translate(1.0, 0.0, 0.0);
@@ -473,7 +453,6 @@ namespace piper {
 
             double v[3] = { 50, 50, 50 };
             sectionframe->SetTotalLength(v);
-            display.Refresh();
         }
         
         void BodySectionPersonalizing::initpersonalizer() {
@@ -596,8 +575,10 @@ namespace piper {
                         // display control points
                         std::vector<hbm::Coord> const& points = myBodySectionpersonalizer.getBodySectionTarget(cur).getControlPoints();
                         if (points.size() > 0) {
-                            for (auto const& cur : points)
-                                Draw_point(display.GetRenderWindow(), cur[0], cur[1], cur[2], 5);
+                            for (auto const& cur : points){
+                                auto pointActor = display.highlights.point(cur[0], cur[1], cur[2], 5);
+                                display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS);
+                            }
                         }
                     }
                 }
@@ -643,8 +624,10 @@ namespace piper {
                 // display control points
 				std::vector<hbm::Coord> const& points = current.getControlPoints();
                 if (points.size() > 0) {
-                    for (auto const& cur : points)
-                        Draw_point(display.GetRenderWindow(), cur[0], cur[1], cur[2], 5);
+                    for (auto const& cur : points){
+                        auto pointActor = display.highlights.point(cur[0], cur[1], cur[2], 5);
+                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS);
+                    }
                 }
 				// display prox/Dist landmarks
                 std::vector<std::string> proxL, distL;
@@ -652,13 +635,17 @@ namespace piper {
 				distL = current.getDistLandmarks();
 				if (proxL.size() > 0) {
 					Eigen::Matrix3Xd proxcoord = current.getProxLandmarksCoord();
-					for (int n = 0; n < proxcoord.cols(); ++n)
-						Draw_point(display.GetRenderWindow(), proxcoord.col(n)[0], proxcoord.col(n)[1], proxcoord.col(n)[2], 5);
+                    for (int n = 0; n < proxcoord.cols(); ++n){
+                        auto pointActor = display.highlights.point(proxcoord.col(n)[0], proxcoord.col(n)[1], proxcoord.col(n)[2], 5);
+                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS);
+                    }
 				}
 				if (distL.size() > 0) {
 					Eigen::Matrix3Xd distcoord = current.getDistLandmarksCoord();
-					for (int n = 0; n < distcoord.cols(); ++n)
-						Draw_point(display.GetRenderWindow(), distcoord.col(n)[0], distcoord.col(n)[1], distcoord.col(n)[2], 5);
+                    for (int n = 0; n < distcoord.cols(); ++n) {
+                        auto pointActor = display.highlights.point(distcoord.col(n)[0], distcoord.col(n)[1], distcoord.col(n)[2], 5);
+                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS);
+                    }
 				}
 			}
 		}
@@ -693,7 +680,8 @@ namespace piper {
             it = find(land.begin(), land.end(), name.toStdString());
             if (it != land.end()) {
                 hbm::Coord pos = Context::instance().project().model().metadata().landmark(name.toStdString()).position(Context::instance().project().model().fem());
-                Draw_point(display.GetRenderWindow(), pos[0], pos[1], pos[2], 5, 0.0, 1.0, 0.0);
+                auto pointActor = display.highlights.point(pos[0], pos[1], pos[2], 5, 0.0, 1.0, 0.0);
+                display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS);
             }
         }
 
@@ -703,7 +691,8 @@ namespace piper {
             it = find(land.begin(), land.end(), name.toStdString());
             if (it != land.end()) {
                 hbm::Coord pos = Context::instance().project().model().metadata().landmark(name.toStdString()).position(Context::instance().project().model().fem());
-                Draw_point(display.GetRenderWindow(), pos[0], pos[1], pos[2], 5, 0.0, 1.0, 0.0);
+                auto pointActor = display.highlights.point(pos[0], pos[1], pos[2], 5, 0.0, 1.0, 0.0);
+                display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS);
             }
         }
 

@@ -12,8 +12,7 @@
 namespace piper {
 
     namespace BodySectionPersonalizing {
-        vtkSmartPointer<vtkActor> Draw_point(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double x, double y, double z, double radius, float r = 1.0, float g = 1.0, float b = 1.0);
-        
+       
 		struct ModeItem {
 			ModeItem(QString name) : m_name(name) {}
 			QString m_name;
