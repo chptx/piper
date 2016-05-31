@@ -38,7 +38,6 @@ ModuleLayout {
     Connections {
         target: sofaScene
         onStatusChanged: {
-            console.log("onStatusChanged",sofaScene.source,sofaScene.ready);
             if (!sofaScene.ready)
                 return;
             if (!context.hasModel)
