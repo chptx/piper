@@ -473,7 +473,7 @@ namespace piper {
                 if (value == 0) // if the original value is zero, the cell is now selected - select it
                     SelectCell(pickPosition, APPEND_ALL); // with area picking, only append all kind of makes sense
             }
-            else
+            else if (value > 0) // if it is zero, do not decrease it
             {
                 cellPixelHits->SetValue(pickedCellID, value - 1);
                 if (value == 1) // if it is one, now it will be zero - need to de-select
