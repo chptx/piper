@@ -113,7 +113,7 @@ ModuleToolWindow {
             Button {
                 id: updateModelButton
                 text: "Update Model"
-                enabled: true
+                enabled: false
                 onClicked: {
                     sofaScene.animate = false;
                     myModelValidator.open();
