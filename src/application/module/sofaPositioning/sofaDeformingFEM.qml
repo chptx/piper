@@ -75,6 +75,14 @@ ModuleLayout {
     toolbar: ColumnLayout {
         anchors.right: parent.right
         anchors.left: parent.left
+
+        Button {
+            Layout.fillWidth: true
+            action: controlToolWindow.sofaSceneAnimateAction
+        }
+
+        UpdateModel { }
+
         ModuleToolWindowButton {
             text: "\&Control"
             sequence: "Ctrl+C"
