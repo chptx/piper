@@ -473,7 +473,7 @@ namespace piper {
         if (m_nameframe != "global") {
             //compute section frame
             anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
-            ff.computeFrame(m_nameframe, m_sectionentity);
+            ff.computeFrameNoThrow(m_nameframe, m_sectionentity);
         }
         //
         ComputeFrameSection(model);
