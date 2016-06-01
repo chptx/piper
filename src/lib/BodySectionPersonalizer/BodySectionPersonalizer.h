@@ -32,12 +32,27 @@ namespace piper {
 
         std::vector<std::string> getListBodySection() const;
 
-        void computeControlPoints();
-        void computeControlPoints(std::string const& sectionname);
 
 
         void computeBodySection();
         void computeBodySection(std::string const& sectionname);
+        void computeControlPoints();
+        void computeControlPoints(std::string const& sectionname);
+        void BodySection_setAnglerotationaxe(std::string const& sectionname, const double &value);
+        void BodySection_setAngletilt(std::string const& sectionname, const double &value);
+        void BodySection_setOptionAngularPosition(std::string const& sectionname, std::vector<double> const& values);
+        void BodySection_setOptionCenter(std::string const& sectionname, bool truefalse);
+        void BodySection_setOptionMinMaxDepth(std::string const& sectionname, bool truefalse);
+        void BodySection_setOptionMinMaxWidth(std::string const& sectionname, bool truefalse);
+        void BodySection_setPosition(std::string const& sectionname, const double &value);
+        void BodySection_setRefFrame(std::string const& sectionname, std::string const& framename);
+        void BodySection_setSkinRegion(std::string const& sectionname, std::string const& regionname);
+        void BodySection_setProxLandmark(std::string const& sectionname, std::string const& landname);
+        void BodySection_setDistLandmark(std::string const& sectionname, std::string const& landname);
+        void BodySection_removeSkinRegion(std::string const& sectionname, std::string const& regionname);
+        void BodySection_removeProxLandmark(std::string const& sectionname, std::string const& landname);
+        void BodySection_removeDistLandmark(std::string const& sectionname, std::string const& landname);
+
         double getBodySectionValue(std::string const& sectionname, BodyDimensionType) const;
         BodySection& getBodySection(std::string const& sectionname);
         BodySection const& getBodySection(std::string const& sectionname) const;

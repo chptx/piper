@@ -243,11 +243,11 @@ namespace piper {
 			Q_INVOKABLE void setCurrentBodysectiondim(QString const& dimname);
 			Q_INVOKABLE void addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
 			Q_INVOKABLE void removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
-			Q_INVOKABLE void addProxLandBodySection(QString const& nameBodysection, QString const& nameLand);
+			Q_INVOKABLE void setProxLandmark(QString const& nameBodysection, QString const& nameLand);
 			Q_INVOKABLE void removeProxLandBodySection(QString const& nameBodysection, QString const& nameLand);
-			Q_INVOKABLE void addDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
+			Q_INVOKABLE void setDistLandmark(QString const& nameBodysection, QString const& nameLand);
 			Q_INVOKABLE void removeDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
-            Q_INVOKABLE void addSkinregion(QString const& nameBodysection, QString const& nameLand);
+            Q_INVOKABLE void setSkinRegion(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
 
 			Q_INVOKABLE void initPersoSourceTarget();
@@ -267,7 +267,6 @@ namespace piper {
         public slots:
 			void updateBodysectionDisplay();
 			void updateBodysectioncontrolPoints();
-			void updateCurrentBodysection(); //update the display for the current body section
 			void updateCurrentBodysectionDisplay();
 			void updateCurrentBodydimDisplay();
 
@@ -328,7 +327,6 @@ namespace piper {
             ModelTable* m_skinregion;
             // current body sections
 			std::string m_currentBodysection;
-			bool m_setcurrent;
 
             ModelTableCombo* m_modelBodydim;
 			ModelTable* m_modelBodysectiondim;

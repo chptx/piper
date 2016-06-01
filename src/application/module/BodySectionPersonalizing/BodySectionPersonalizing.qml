@@ -17,6 +17,14 @@ import Piper 1.0
 import "qrc:///qml"
 
 Item {
+    property int curStep: 0
+    property int maxStep: 2
+
+    id: root
+
+    BodySectionPersonalizing {
+        id: myBodySectionPersonalizing
+    }
 
     Connections {
         target: myBodySectionPersonalizing
@@ -26,6 +34,11 @@ Item {
         }
     }
 
+
+//    Component.onCompleted : {
+//        myBodySectionPersonalizing.init()
+
+//    }
 
 
 
@@ -95,14 +108,7 @@ Item {
     }
 
 
-    property int curStep: 0
-    property int maxStep: 2
 
-    id: root
-
-    BodySectionPersonalizing {
-        id: myBodySectionPersonalizing
-    }
 
 //    Component.onCompleted: myBodySectionPersonalizing.init()
 
@@ -128,7 +134,7 @@ Item {
                     myDisplayWindow.initialize();
                     myBodySectionPersonalizing.init()
 //                    myDisplayWindow.loadContextData();
-//                    myDisplayWindow.refresh();
+//                    myDisplayWindow.Refresh();
                 }
             }
 
@@ -294,7 +300,7 @@ Item {
                                             internalTableModel: myBodySectionPersonalizing.skinRegion
                                             onAddInTable: {
                                                 if (bodysectionTableView.currentRow > -1)
-                                                    myBodySectionPersonalizing.addSkinregion(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                                                    myBodySectionPersonalizing.setSkinRegion(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                             }
                                             onSetCurrentItem: {
 //                                                if (bodysectionTableView.currentRow > -1)
@@ -358,7 +364,7 @@ Item {
                                         internalTableModel: myBodySectionPersonalizing.lislandmarkprox
                                         onAddInTable: {
                                             if (bodysectionTableView.currentRow > -1)
-                                                myBodySectionPersonalizing.addProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                                                myBodySectionPersonalizing.setProxLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                         }
                                         onSetCurrentItem: {
                                             if (bodysectionTableView.currentRow > -1)
@@ -381,7 +387,7 @@ Item {
                                         internalTableModel: myBodySectionPersonalizing.lislandmarkdist
                                         onAddInTable: {
                                             if (bodysectionTableView.currentRow > -1)
-                                                myBodySectionPersonalizing.addDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                                                myBodySectionPersonalizing.setDistLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                         }
                                         onSetCurrentItem: {
                                             if (bodysectionTableView.currentRow > -1)
