@@ -99,7 +99,7 @@ def createSceneAndController(rootNode):
                 assemble=True, mapForces=False, mapConstraints=False, mapMasses=False)
             boneNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
         else :
-            piper.app.logWarning("Unsupported entity {0} - ignored",format(solid.name))
+            piper.app.logWarning("Unsupported entity {0} - ignored".format(solid.name))
             continue
 
     sceneCommon.addAnatomicalFrames()
