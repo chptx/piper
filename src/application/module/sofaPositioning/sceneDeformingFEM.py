@@ -97,10 +97,9 @@ def createSceneAndController(rootNode):
                 input="@"+sceneCommon.scene.rigids[solid.id].node.getPathName(),
                 output="@.",
                 assemble=True, mapForces=False, mapConstraints=False, mapMasses=False)
-#            Flexible.API.insertLinearMapping(boneNode,
-#                dofRigidNode=, cell="@cell.cell" ) # position=allNodesMO,
             boneNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
         else :
+            piper.app.logWarning("Unsupported entity {0} - ignored",format(solid.name))
             continue
 
     sceneCommon.addAnatomicalFrames()
