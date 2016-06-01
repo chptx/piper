@@ -38,9 +38,9 @@ def createSceneAndController(rootNode):
     param.loadShapeFunction = True
 
     # display
-    param.showRigid=True
+    param.showRigid=False
     param.showRigidScale=0.05
-    param.showOffset=True
+    param.showOffset=False
     param.showOffsetScale=0.04
     param.showHexa=True
     param.showGPScale=0
