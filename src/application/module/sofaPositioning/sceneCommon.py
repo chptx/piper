@@ -74,6 +74,7 @@ def addLandmarks():
         rigid = findLandmarkRigid(name)
         if rigid is None:
             piper.app.logWarning("No anatomical entity found to attach landmark {0} - ignored".format(name))
+            continue
         mappedPoint = rigid.addAbsoluteMappedPoint(name, np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3))
         mappedPoint.dofs.drawMode = 1 # to draw a sphere
         mappedPoint.dofs.showColor = SofaPython.Tools.listToStr(scene.param.showLandmarkColor)
