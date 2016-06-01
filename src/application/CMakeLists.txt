@@ -96,6 +96,8 @@ set(QML_FILES
     module/sofaPositioning/VisualizationToolWindow.qml
     module/sofaPositioning/TargetToolWindow.qml
     module/sofaPositioning/TargetLoad.qml
+    module/sofaPositioning/UpdateModel.qml
+
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
 	module/meshOptimizing/meshOptimizing.qml
