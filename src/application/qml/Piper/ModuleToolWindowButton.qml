@@ -1,8 +1,10 @@
 import QtQuick 2.5
 import QtQuick.Controls 1.4
+import QtQuick.Layouts 1.0
 
 Button {
     id: root
+    Layout.fillWidth: true
     checkable: true
     checked: false
     property ModuleToolWindow toolWindow
