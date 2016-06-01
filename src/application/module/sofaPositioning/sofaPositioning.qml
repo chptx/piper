@@ -71,8 +71,17 @@ ModuleLayout {
     }
 
     toolbar: ColumnLayout {
+
         anchors.right: parent.right
         anchors.left: parent.left
+
+        Button {
+            Layout.fillWidth: true
+            action: controlToolWindow.sofaSceneAnimateAction
+        }
+
+        UpdateModel { }
+
         ModuleToolWindowButton {
             text: "\&Control"
             sequence: "Ctrl+C"
@@ -130,18 +139,6 @@ ModuleLayout {
     }
     TargetToolWindow {
         id: targetToolWindow
-    }
-
-    ModelHistoryNameDialog {
-        id: myModelValidator
-        text: "Physics positioning"
-        onAccepted: {
-            context.addNewHistory(myModelValidator.text);
-            sofaScene.sendGUIEvent("","exportFullModel","");
-            sofaScene.sendGUIEvent("","exportEntities","");
-            context.modelChanged();
-            context.logInfo("Model "+context.currentModel+" updated");
-        }
     }
 
 }

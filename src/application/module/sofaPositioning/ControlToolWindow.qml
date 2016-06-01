@@ -10,29 +10,33 @@ import Piper 1.0
 ModuleToolWindow {
     title: "Control"
 
+    property Action sofaSceneAnimateAction : Action {
+        text: "Positioning"
+        tooltip: "Start/Stop the positioning process"
+        checkable: true
+        onToggled: {
+            if(sofaScene) {
+                sofaScene.animate = checked;
+                fpsDisplay.enabled = checked;
+            }
+        }
+    }
+
+    Connections {
+        target: sofaScene
+        onAnimateChanged: {
+            sofaSceneAnimateAction.checked = sofaScene.animate;
+        }
+    }
+
+
     Component.onCompleted: setCurrentWindowSizeFixed()
 
     ColumnLayout {
         RowLayout {
             width: parent.width
             Button {
-                id: positioningButton
-                text: "Positioning"
-                tooltip: "Start/Stop the positioning process"
-                checkable: true
-                onCheckedChanged: {
-                    if(sofaScene) {
-                        sofaScene.animate = positioningButton.checked;
-                        fpsDisplay.enabled = positioningButton.checked;
-                    }
-                }
-
-                Connections {
-                    target: sofaScene
-                    onAnimateChanged: {
-                        positioningButton.checked = sofaScene.animate;
-                    }
-                }
+                action: sofaSceneAnimateAction
             }
             CheckBox {
                 id: positioningAutoStop
@@ -96,28 +100,6 @@ ModuleToolWindow {
             }
             Label {
                 text: "Bone collision"
-            }
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            CheckBox {
-                text: "Compute all nodes"
-                checked: false
-                onClicked: {
-                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", checked)
-                    if (!sofaScene.playing)
-                        sofaScene.step(); // needed to update nodes positions
-                    updateModelButton.enabled = checked;
-                }
-            }
-            Button {
-                id: updateModelButton
-                text: "Update Model"
-                enabled: false
-                onClicked: {
-                    sofaScene.animate = false;
-                    myModelValidator.open();
-                }
             }
         }
     }
