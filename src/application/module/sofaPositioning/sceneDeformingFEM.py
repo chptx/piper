@@ -96,7 +96,7 @@ def createSceneAndController(rootNode):
             boneNode.createObject("RigidMapping", name="mapping",
                 input="@"+sceneCommon.scene.rigids[solid.id].node.getPathName(),
                 output="@.",
-                assemble=True, mapForces=False, mapConstraints=False, mapMasses=False)
+                assemble=True, mapForces=False, mapConstraints=False, mapMasses=False, globalToLocalCoords=True)
             boneNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
         else :
             piper.app.logWarning("Unsupported entity {0} - ignored".format(solid.name))
