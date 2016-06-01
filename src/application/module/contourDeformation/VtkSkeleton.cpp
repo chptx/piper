@@ -193,6 +193,10 @@ namespace piper {
 		}
 
 
+        //Get and Display the Gebod Frames - Had to call between two spline points, this is not good !!
+        GebodFrames(m_fem, m_meta, temp1);
+
+
 		//Get Second Extrimity
 		gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->joint_spline.point1);
 		for (it = gnode.begin(); it != gnode.end(); ++it)
@@ -354,7 +358,7 @@ namespace piper {
         std::ofstream piku("piku2.txt");
         //ContoursHbmInterface conthbm;
         hbm::SId gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->special_landmark1);
-        piku << std::endl << "special landmark1  " << temp1->special_landmark1 << "  "  << "size " << gnode.size() << std::endl;
+        std::cout << "special landmark1  " << temp1->special_landmark1 << "  "  << "size " << gnode.size() << std::endl;
 
         if(gnode.size() > 0)
         {
@@ -367,7 +371,7 @@ namespace piper {
                 ax = iter->getCoordX();
                 ay = iter->getCoordY();
                 az = iter->getCoordZ();
-                piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
+                std::cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
                 newnode1->setCoord(ax, ay, az);
 
             }
@@ -382,7 +386,7 @@ namespace piper {
                 ax = iter->getCoordX();
                 ay = iter->getCoordY();
                 az = iter->getCoordZ();
-                piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
+                std::cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
                 newnode2->setCoord(ax, ay, az);
 
             }
@@ -397,13 +401,17 @@ namespace piper {
                 ax = iter->getCoordX();
                 ay = iter->getCoordY();
                 az = iter->getCoordZ();
-                piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
+                std::cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
                 newnode3->setCoord(ax, ay, az);
 
             }
 
-            draw.frame(gebod_display->GetRenderWindow(), *newnode1, *newnode2, *newnode3);
+
         }
+
+
+        //TODO: Call VTK Axes Actors from here.
+
 
  //Joint Frame info is coming wrong
  #if 0
@@ -424,8 +432,7 @@ namespace piper {
                      //Get Second point in plane
                      const Id& seconddirid = m_fem.getFrame(ent_joint.getEntity1FrameId()).getPlaneId();
                      Node const& nodeseconddir = m_fem.getNode(seconddirid);
-                     draw.frame(skeleton_renderer->GetRenderWindow(), nodeorigin, nodefirstdir, nodeseconddir);
-                     draw.plane(skeleton_renderer->GetRenderWindow(), nodeorigin, nodefirstdir, nodeseconddir);
+
  #endif
 
 
@@ -580,7 +587,7 @@ namespace piper {
 				cout << temp1->brname << std::endl;
 				if (temp1->sp){
 
-                    
+
                     MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, temp1);
 
                     //Init the Bezier Curve
@@ -590,9 +597,6 @@ namespace piper {
                     std::string name(temp1->j_name);
                     ComputeJointSkeleton(name);
 
-                    //Get and Display the Gebod Frames
-                    GebodFrames(m_fem, m_meta, temp1);
-
                     //Get and Display the Gebod Circumelements
                     GebodCircumElements(m_fem, m_meta, temp1);
 
@@ -600,6 +604,7 @@ namespace piper {
 
 
                 double proximal[3],distal[3];
+
                 
                 //Get Proximal Landmark
 				newnode = parser.skele.conthbm.getLandmarkNodeids(m_fem,m_meta, temp1->proximal_landmark);
