@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file>qml/AnatomyDB/qmldir</file>
+        <file>qml/AnatomyDB/SearchComponent.qml</file>
+    </qresource>
+</RCC>
