@@ -84,6 +84,7 @@ set(QML_FILES
 #
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
+    module/sofaPositioning/sofaDeformingFEM.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
     module/sofaPositioning/FixedBoneToolWindow.qml
     module/sofaPositioning/dof.js
@@ -119,9 +120,10 @@ set(QML_FILES
 set(SOFA_SCENES
     module/sofaDisplay/sceneDisplay.py
     module/sofaPositioning/scenePreparePositioning.py
-    module/sofaPositioning/scenePositioning.py
     module/sofaPositioning/scenePrepareDeforming.py
-#    module/sofaPositioning/scenePositioningFEM.py
+    module/sofaPositioning/scenePositioning.py
+    module/sofaPositioning/scenePrepareDeformingFEM.py
+    module/sofaPositioning/sceneDeformingFEM.py
     module/sofaPositioning/interactors.py
     module/sofaPositioning/sceneCommon.py
     module/sofaDisplay/DisplayTools.py

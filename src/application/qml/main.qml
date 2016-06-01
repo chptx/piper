@@ -458,6 +458,17 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml");
             }
         }
+        Action {
+            id: physPositioningDeformationFEMAction
+            checkable: true
+            text: qsTr("Deformation FEM")
+            tooltip: qsTr("Physics based Positioning Deformation")
+            iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
+            onTriggered: {
+                applicationWindow.currentModuleName=text;
+                moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeformingFEM.qml");
+            }
+        }
          Action {
             id: scalingParameterAction
             checkable: true
@@ -695,6 +706,11 @@ ApplicationWindow {
                     }
                     Button {
                         action: physPositioningDeformationAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        action: physPositioningDeformationFEMAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
