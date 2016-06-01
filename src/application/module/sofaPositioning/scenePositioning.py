@@ -21,6 +21,7 @@ import sceneCommon
 Compliant.StructuralAPI.geometric_stiffness = 2
 
 def createSceneAndController(rootNode):
+    piper.app.logDebug("Loading simulation...")
 
     tmpDir = piper.app.tempDirectoryPath(sceneCommon.currentModule)
     if not os.path.exists(tmpDir):
