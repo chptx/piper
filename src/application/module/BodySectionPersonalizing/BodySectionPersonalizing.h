@@ -6,49 +6,13 @@
 #include "hbm/HumanBodyModel.h"
 #include "BodySectionPersonalizer/BodySectionPersonalizer.h"
 #include "common/VtkDisplay.h"
+#include "common/VtkDisplayHighlighters.h"
 
 #include <vtkAxesActor.h>
 
 namespace piper {
 
     namespace BodySectionPersonalizing {
-        vtkSmartPointer<vtkActor> Draw_point(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double x, double y, double z, double radius, float r = 1.0, float g = 1.0, float b = 1.0);
-
-
-		class moduleDisplay : public VtkDisplay {
-			Q_OBJECT
-			//Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY onFrameBufferChanged)
-
-		public:
-			moduleDisplay() : VtkDisplay() {}
-			/// <summary>
-			/// Initializes a new instance of the <see cref="VtkDisplay"/> class.
-			/// Use this constructor if you are initializing the display from within c++ and your qml file does not have a VtkDisplay explicitly created in it -
-			/// this display will be added as a context property to the root Qt context so that you can access it in your qml file using this name.
-			/// </summary>
-			/// <param name="displayNameInQML">The display name to be used in qml files.</param>
-			moduleDisplay(std::string displayNameInQML);
-			~moduleDisplay();
-
-
-			void refresh() { VtkDisplay::Refresh(); }
-			void AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL) { VtkDisplay::AddVtkPointSet(model, name, activeIn); }
-			void addActorToScene(vtkAxesActor *actor, std::string name);
-			void deleteActor(std::string name);
-
-			vtkSmartPointer<vtkAxesActor> sectionframe;
-			vtkSmartPointer<vtkInternalOpenGLRenderWindow>& getRender() { return rw; };
-
-			public slots:
-			// loads data from the current context hbm and prepares them for rendering
-			void loadContextData();
-		protected:
-			// converts the hbm in the context of the app into a set of envelop of entities, displays each in a different color
-			//void createActorsEnvEntitybasedContextHBM(); 
-
-
-		};
-
 
 		struct ModeItem {
 			ModeItem(QString name) : m_name(name) {}
@@ -350,7 +314,7 @@ namespace piper {
 		private:
 
 			BodySectionPersonalizer& myBodySectionpersonalizer;
-			moduleDisplay display; // a display for visualizing
+            VtkDisplay display; // a display for visualizing
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT
 			ListModel* m_hbmlandmarks;
@@ -398,6 +362,18 @@ namespace piper {
 
 			void deleteModuleActors();
 			std::map<std::string, std::vector<std::string>> moduleActors;
+
+            //display managment
+            VtkDisplayHighlighters drawer;
+            vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
+            VtkDisplayHighlighters draw;
+            vtkSmartPointer<vtkAxesActor> drawnFrames;
+            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnContour;
+            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnContourTarget;
+            std::vector<vtkSmartPointer<vtkActor>> drawnControlPoints;
+            boost::container::map<std::string, std::vector<vtkSmartPointer<vtkActor>>> drawnControlPointsTarget;
+            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnProxLand;
+            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnDistLand;
 
         };
 

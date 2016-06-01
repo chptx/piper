@@ -26,18 +26,8 @@ Item {
         }
     }
 
-    function deselectAllBodydim() {
-        myBodySectionPersonalizing.setCurrentBodydim("")
-        bodydimTableView.currentRow=-1
-        bodydimTableView.selection.clear()
-    }
-    function deselectAllBodysection() {
-        myBodySectionPersonalizing.setCurrentBodysection("")
-        bodysectionTableView.currentRow=-1
-        bodysectionTableView.selection.clear()
-        currentSectionGroup.enabled=false
-        controlPointGroup.false=false
-    }
+
+
 
     PersoSourceTargetDialog {
         id: persoSourceTargetDialog
@@ -96,10 +86,10 @@ Item {
             step1Rect.visible=false
             step2Rect.visible=true
         }
-        //reset step0
-        deselectAllBodysection()
         // reset step1
-       deselectAllBodydim()
+        bodydimTableView.deselectAllBodydim()
+        //reset step0
+        bodysectionTableView.deselectAllBodysection()
         //reset display
         myBodySectionPersonalizing.updateBodysectionDisplay()
     }
@@ -135,8 +125,8 @@ Item {
                 anchors.fill : parent
                 Component.onCompleted : {
                     myDisplayWindow.frameBuffer = Qt.binding(function(){ return myRenderWindow })
+                    myDisplayWindow.initialize();
                     myBodySectionPersonalizing.init()
-//                    myDisplayWindow.initialize();
 //                    myDisplayWindow.loadContextData();
 //                    myDisplayWindow.refresh();
                 }
@@ -206,6 +196,16 @@ Item {
                                         model: myBodySectionPersonalizing.modelBodysection
                                         headerVisible: false
                                         selectionMode: SelectionMode.SingleSelection
+
+                                        function deselectAllBodysection() {
+                                            console.log("deselectAllBodysection")
+                                            myBodySectionPersonalizing.setCurrentBodysection("")
+                                            bodysectionTableView.currentRow=-1
+                                            bodysectionTableView.selection.clear()
+                                            currentSectionGroup.enabled=false
+                                            controlPointGroup.false=false
+                                        }
+
                                         TableViewColumn {
                                             role: "NameRole"
                                             title: "Name"
@@ -220,7 +220,7 @@ Item {
                                                 controlPointGroup.enabled=true
                                             }
                                             else {
-                                                deselectAllBodysection()
+                                                bodysectionTableView.deselectAllBodysection()
                                             }
                                         }
                                         Menu { id: contextMenuBodySection
@@ -581,6 +581,16 @@ Item {
                                     model: myBodySectionPersonalizing.modelBodydim
                                     headerVisible: true
                                     selectionMode: SelectionMode.SingleSelection
+
+                                    function deselectAllBodydim() {
+                                        console.log("deselectAllBodydim")
+                                        myBodySectionPersonalizing.setCurrentBodydim("")
+                                        bodydimTableView.currentRow=-1
+                                        bodydimTableView.selection.clear()
+                                        bodydimsectionass.enabled=false
+                                        bodydimsection.clear()
+                                    }
+
                                     TableViewColumn {
                                         role: "NameRole"
                                         title: "Name"
@@ -665,10 +675,7 @@ Item {
                                             bodydimsection.clear()
                                             bodydimsectionass.enabled=true
                                         }
-                                        else {
-                                            myBodySectionPersonalizing.setCurrentBodydim("")
-                                            bodydimsectionass.enabled=false
-                                        }
+                                        else bodydimTableView.deselectAllBodydim()
                                     }
                                 }
                             }
@@ -886,7 +893,7 @@ Item {
         text: qsTr("Delete")
         onTriggered: {
             myBodySectionPersonalizing.deleteBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow))
-            deselectAllBodysection()
+            bodysectionTableView.deselectAllBodysection()
         }
     }
     Action {
@@ -974,10 +981,10 @@ Item {
         property bool spy
         onAccepted: {
             spy = myBodySectionPersonalizing.newBodysection(modelname.text)
-            deselectAllBodysection()
             modelname.text=""
             if (!(spy))
                 warningDialog.open()
+            bodysectionTableView.deselectAllBodysection()
         }
         TextField {
             id: modelname
@@ -991,6 +998,7 @@ Item {
             width=500;
             modelname.test=""
         }
+
     }
     Dialog {
         id: nameDimensionDialog
@@ -1035,11 +1043,11 @@ Item {
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         property bool spy
         onAccepted: {
-            spy = myBodySectionPersonalizing.renameBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
-            deselectAllBodysection()
+            renameDialog.spy = myBodySectionPersonalizing.renameBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
             modelrename.text=""
-            if (!(spy))
+            if (!(renameDialog.spy))
                 warningDialog.open()
+            bodysectionTableView.deselectAllBodysection()
         }
         TextField {
             id: modelrename

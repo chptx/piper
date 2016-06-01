@@ -69,7 +69,8 @@ namespace piper {
 	{
 		public:
 			void plane(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
-			vtkSmartPointer<vtkAxesActor> frame(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
+            vtkSmartPointer<vtkAxesActor> frame(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
+            vtkSmartPointer<vtkAxesActor> frame(vtkSmartPointer<vtkRenderWindow> rw, double const* tmp, double const& size=50);
 			void cube(vtkSmartPointer<vtkRenderWindow> rw, double center[3]);
 			vtkSmartPointer<vtkActor> point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z, double radius = 1.0);
 			vtkSmartPointer<vtkActor> polyLine(vtkSmartPointer<vtkRenderWindow> rw, vtkSmartPointer<vtkPoints> points);
