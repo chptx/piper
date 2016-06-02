@@ -32,6 +32,8 @@ void Metadata::clear()
     m_mesh.clear();
     m_rules.clear();
     m_lengthUnit = units::Length::m;
+    m_weightUnit = units::Weight::kg;
+    m_ageUnit = units::Age::year;
     m_sourceFormat.clear();
     m_nameFormat.clear();
     m_landmarks.clear();
@@ -89,6 +91,30 @@ void Metadata::setLengthUnit(std::string const& unit) {
 std::string Metadata::lengthUnitStr() const
 {
     return units::lengthToStr.at(m_lengthUnit);
+}
+
+void Metadata::setWeightUnit(std::string const& unit) {
+    auto str_weight = units::strToWeight.find(unit);
+    if (str_weight == units::strToWeight.end())
+        throw std::runtime_error("Invalid unit");
+    m_weightUnit = str_weight->second;
+}
+
+std::string Metadata::weightUnitStr() const
+{
+    return units::weightToStr.at(m_weightUnit);
+}
+
+void Metadata::setAgeUnit(std::string const& unit) {
+    auto str_age = units::strToAge.find(unit);
+    if (str_age == units::strToAge.end())
+        throw std::runtime_error("Invalid unit");
+    m_ageUnit = str_age->second;
+}
+
+std::string Metadata::ageUnitStr() const
+{
+    return units::ageToStr.at(m_ageUnit);
 }
 
 bool Metadata::addEntity(Entity const& entity)
@@ -320,7 +346,12 @@ void Metadata::read(std::string file)
 
 	// units
     element = xmlPiper->FirstChildElement("units");
-    setLengthUnit(element->Attribute("length"));
+    if (element->Attribute("length"))
+        setLengthUnit(element->Attribute("length"));
+    if (element->Attribute("weight"))
+        setWeightUnit(element->Attribute("weight"));
+    if (element->Attribute("age"))
+        setAgeUnit(element->Attribute("age"));
 
     // GenericMetadata
     parseCont(m_genmetadatas, "genericmetadata", xmlPiper);
@@ -423,6 +454,8 @@ void Metadata::write(const std::string &file)
     // units
     element = model.NewElement("units");
     element->SetAttribute("length", units::lengthToStr.at(m_lengthUnit).c_str());
+    element->SetAttribute("weight", units::weightToStr.at(m_weightUnit).c_str());
+    element->SetAttribute("age", units::ageToStr.at(m_ageUnit).c_str());
     xmlPiper->InsertEndChild(element);
 
     // entities
