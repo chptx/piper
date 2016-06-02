@@ -30,7 +30,7 @@ def createSceneAndController(rootNode):
     param.sampleSkinSurfaceRatherThanVolume = False
 
     # fem
-    param.femCoarseningFactor=6
+    param.femCoarseningFactor=4
     param.mapBoundaryFEM=True
     param.gridType = 'branching'
 
