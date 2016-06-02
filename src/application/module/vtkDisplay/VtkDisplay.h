@@ -127,7 +127,7 @@ namespace piper {
 		/// </param>
 		void ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut = 0);
 
-        void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkLookupTable> lut = 0);
+        void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkScalarsToColors> lut = 0);
 
 		/// <summary>
 		/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and set it for rendering.
@@ -184,10 +184,11 @@ namespace piper {
 
 		void setFrameBuffer(QVTKFrameBufferObjectItem *fb) { frameBuffer = fb; }
 
-        // compute mesh quality and displays it whith the color code choosed by the user
-        void QualityComputeAndVisualisation(QVariantList tab);
+        //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+        void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed);
 
-        void printf();
+        // compute mesh quality and displays it whith the color code choosed by the user
+        void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed);
 
 	signals:
 		void onFrameBufferChanged();

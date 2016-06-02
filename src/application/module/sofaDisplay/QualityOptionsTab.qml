@@ -10,8 +10,8 @@ ScrollView {
     Layout.fillWidth: true
 
     Component.onCompleted: {
-        sofaScene.statusChanged.connect(resetQualityMenus)
-        sofaScene.statusChanged.connect(updateSofa)
+        //sofaScene.statusChanged.connect(resetQualityMenus)
+        //sofaScene.statusChanged.connect(updateSofa)
 	}
 
     Rectangle {
@@ -52,17 +52,6 @@ ScrollView {
                         saveQualityDialog.open()
 		            }
 		        }
-             /*   
-                Button {
-		            id: computeQuality
-                    anchors.right: saveQualityToFile.right
-                    anchors.left: saveQualityToFile.left
-		            text: "Compute Quality"
-                    //onClicked: myVtkDisplay.QualityComputeAndVisualisation([[0.0, 1.0, 0.0, 0.0, 1.0, -1.0], [1.0,  1.0, 1.0, 0.0, 1.0, -0.5], [2.0,  0.0, 1.0, 0.0, 1.0, 0.0], [3.0, 0.0, 0.0, 1.0, 0.3, 0.5]])//, [4.0, 1.0, 1.0, 1.0, 1.0, 1.1]])
-                    //property variant qualityArray: 
-                    //onClicked: myVtkDisplay.QualityComputeAndVisualisation();
-                    //onClicked: getLUTParametersForQuality()
-                }*/
             }
         }
         RowLayout {
@@ -72,9 +61,24 @@ ScrollView {
                 title: " "
                 Layout.fillWidth: true
                 // anchors.fill: parent
-                RowLayout {
-                ColumnLayout {
-                     RowLayout {
+                RowLayout 
+                {
+                    ColumnLayout 
+                    {
+                        RowLayout 
+                        {
+                            Label{ text:"Choose metric function to use :"}
+                            ComboBox {
+                                id: chooseMetricFunction
+                                width: 300
+                                model:  ["Aspect Frobenius","Min Angle","Max Angle","Condition","ScaledJacobian","Relative Size Squared","Shape","Shape and Size","Distortion"]
+                                currentIndex: 4
+                                onActivated:{
+                                    chooseMetricFunction.currentIndex=index
+                                }
+                            }
+                        }
+                        RowLayout {
                         CheckBox {id: range1Chkbx; text: "range1"; checked: true; 
                             onClicked:
                             {
@@ -84,7 +88,8 @@ ScrollView {
                             } 
                         }
                         Label{ text:" ["}
-                        SpinBox { 
+                        SpinBox 
+                        { 
                             id: range1Lbx; 
                             value: -1
                             decimals: 2
@@ -96,7 +101,9 @@ ScrollView {
                                 //updateRanges()
                             }
                         }
-                        SpinBox { id: range1Ubx; 
+                        SpinBox 
+                        { 
+                            id: range1Ubx; 
                             decimals: 2
                             minimumValue: range1Lbx.value+0.01
                             maximumValue:range3Lbx.value
@@ -112,17 +119,24 @@ ScrollView {
                         }
                         Label{ text:"[ "}
                         ComboBox {
-                            id: range1color
-                            width: 200
-                            model: [ "Red","RedInv","Green","GreenInv","Blue","BlueInv","Red to Blue","Blue to Red","Yellow to Cyan","Cyan to Yellow","Red to Yellow","Yellow to Red","Yellow to Green","Green to Yellow","Green to Cyan","Cyan to Green","Cyan to Blue","Blue to Cyan","HSV"]
+                            id: range1colorA
+                            width: 100
+                            model:  [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
                             currentIndex: 0
                             onActivated:{
-                                range1color.currentIndex=index
-                                updateColor()
-                                updateRanges()
+                                range1colorA.currentIndex=index
                             }
-
                         }
+                        ComboBox {
+                            id: range1colorB
+                            width: 100
+                            model:  [" ","Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
+                            currentIndex: 0
+                            onActivated:{
+                                range1colorB.currentIndex=index
+                            }
+                        }
+                         
                         Label{ text:"Alpha:"}
                         SpinBox { id: alpha1bx; 
                             decimals: 2
@@ -134,7 +148,11 @@ ScrollView {
                                 updateAlpha()
                             }
                         }
-                        CheckBox {id: range1LegendChkbx; text: "Show Legend"; checked: false; 
+                        CheckBox 
+                        {
+                            id: range1LegendChkbx; 
+                            text: "Show Legend"; 
+                            checked: false; 
                             onClicked:
                             {
                                 mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap1","showLegend",checked)
@@ -152,8 +170,13 @@ ScrollView {
                             }
                         }
                     }
-                    RowLayout {
-                        CheckBox {id: range2Chkbx; text: "range2"; checked: true; 
+                    RowLayout 
+                    {
+                        CheckBox 
+                        {
+                            id: range2Chkbx;
+                            text: "range2"; 
+                            checked: true; 
                             onClicked:
                             {
                                 mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","displayRange2",checked)
@@ -161,15 +184,22 @@ ScrollView {
                                 mySofaDisplay.setStepNeeded(sofaScene);
                             } 
                         }
-                        Label{ text:" ["}
-                        SpinBox { id: range2Lbx; 
+                        Label
+                        { 
+                            text:" ["
+                        }
+                        SpinBox 
+                        { 
+                            id: range2Lbx; 
                             decimals: 2
                             minimumValue: -99
                             stepSize: 0.1
                             value: 0.2
                             enabled: false
                         }
-                        SpinBox { id: range2Ubx; 
+                        SpinBox 
+                        { 
+                            id: range2Ubx; 
                             decimals: 2
                             minimumValue: -99
                             stepSize: 0.1
@@ -177,20 +207,39 @@ ScrollView {
                             enabled: false
 
                         }
-                        Label{ text:"] "}
-                        ComboBox {
-                            id: range2color
-                            width: 200
-                            model: [ "Red","RedInv","Green","GreenInv","Blue","BlueInv","Red to Blue","Blue to Red","Yellow to Cyan","Cyan to Yellow","Red to Yellow","Yellow to Red","Yellow to Green","Green to Yellow","Green to Cyan","Cyan to Green","Cyan to Blue","Blue to Cyan","HSV"]
-                            currentIndex: 4
-                            onActivated:{
-                                range2color.currentIndex=index
-                                updateColor()
-                                updateRanges()
+                        Label
+                        { 
+                            text:"] "
+                        }
+                        ComboBox 
+                        {
+                            id: range2colorA
+                            width: 100
+                            model: [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
+                            currentIndex: 1
+                            onActivated:
+                            {
+                                range2colorA.currentIndex=index
                             }
                         }
-                        Label{ text:"Alpha:"}
-                        SpinBox { id: alpha2bx; 
+                        ComboBox 
+                        {
+                            id: range2colorB
+                            width: 100
+                            model: [ " " ,"Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
+                            currentIndex: 0
+                            onActivated:
+                            {
+                                range2colorB.currentIndex=index
+                            }
+                        }
+                        Label
+                        { 
+                            text:"Alpha:"
+                        }
+                        SpinBox 
+                        { 
+                            id: alpha2bx; 
                             decimals: 2
                             minimumValue: 0
                             maximumValue: 1
@@ -201,7 +250,11 @@ ScrollView {
                                 updateAlpha()
                             }
                         }
-                        CheckBox {id: range2LegendChkbx; text: "Show Legend"; checked: false; 
+                        CheckBox 
+                        {
+                            id: range2LegendChkbx; 
+                            text: "Show Legend"; 
+                            checked: false; 
                             onClicked:
                             {
                                 mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap2","showLegend",checked)
@@ -214,67 +267,106 @@ ScrollView {
                             }
                         }
                     }
-                    RowLayout {
-                        CheckBox {id: range3Chkbx; text: "range3"; checked: true; 
-                        onClicked:
+                    RowLayout 
+                    {
+                        CheckBox 
                         {
-                            mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","displayRange3",checked)
-                            sofaScene.step()
-                            mySofaDisplay.setStepNeeded(sofaScene);
-                        } 
+                            id: range3Chkbx; 
+                            text: "range3"; 
+                            checked: true; 
+                            onClicked:
+                            {
+                                mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","displayRange3",checked)
+                                sofaScene.step()
+                                mySofaDisplay.setStepNeeded(sofaScene);
+                            } 
                     }
-                    Label{ text:" ]"}
-                    SpinBox { 
+                    Label
+                    { 
+                        text:" ]"
+                    }
+                    SpinBox 
+                    { 
                         id: range3Lbx; 
                         decimals: 2
                         minimumValue: range1Ubx.value
                         maximumValue: range3Ubx.value-0.01
                         stepSize: 0.1
                         value: 0.5
-                        onEditingFinished:{
+                        onEditingFinished:
+                        {
                             range2Ubx.value = value;
                         }
-                        onValueChanged : {
+                        onValueChanged : 
+                        {
                             range2Ubx.value = value;
                             updateRanges()
                         }
                     }
-                    SpinBox { id: range3Ubx; 
+                    SpinBox 
+                    { 
+                        id: range3Ubx; 
                         decimals: 2
                         minimumValue: range3Lbx.value+0.01
                         stepSize: 0.1
                         value: 1
-                        onEditingFinished:{
+                        onEditingFinished:
+                        {
                         }
-                        onValueChanged : {     
+                        onValueChanged : 
+                        {     
                             updateRanges()
                         }
                     }
-                    Label{ text:"] "}
-                    ComboBox {
-                        id: range3color
-                        width: 200
-                        model: [ "Red","RedInv","Green","GreenInv","Blue","BlueInv","Red to Blue","Blue to Red","Yellow to Cyan","Cyan to Yellow","Red to Yellow","Yellow to Red","Yellow to Green","Green to Yellow","Green to Cyan","Cyan to Green","Cyan to Blue","Blue to Cyan","HSV"]
+                    Label
+                    { 
+                        text:"] "
+                    }
+                    ComboBox 
+                    {
+                        id: range3colorA
+                        width: 100
+                        model: [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
                         currentIndex: 2
-                        onActivated:{
-                            range3color.currentIndex=index
-                            updateColor()
-                            updateRanges()
+                        onActivated:
+                        {
+                            range3colorA.currentIndex=index
                         }
                     }
-                    Label{ text:"Alpha:"}
-                    SpinBox { 
+                    ComboBox 
+                    {
+                        id: range3colorB
+                        width: 100
+                        model: [" " ,"Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
+                        currentIndex: 0
+                        activeFocusOnPress : true
+                        onActivated:
+                        {
+                            range3colorB.currentIndex=index
+                        }
+                    }
+                    Label
+                    { 
+                        text:"Alpha:"
+                    }
+                    SpinBox 
+                    { 
                         id: alpha3bx; 
                         decimals: 2
                         minimumValue: 0
                         maximumValue: 1
                         stepSize: 0.1
                         value: 1
-                        onValueChanged : {
+                        onValueChanged : 
+                        {
                             updateAlpha()
                         }
                     }
-                    CheckBox {id: range3LegendChkbx; text: "Show Legend"; checked: false; 
+                    CheckBox 
+                    {
+                        id: range3LegendChkbx;
+                        text: "Show Legend";
+                        checked: false; 
                         onClicked:
                         {
                             mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap3","showLegend",checked)
@@ -283,125 +375,134 @@ ScrollView {
                     }
                 }
             }
-            Button {
+            Button 
+            {
 		        text: "ok"
 		        tooltip: "update range values"
-	  
-                onClicked: {
+                onClicked: 
+                {
                     //updateSofa()
                     onClicked: getLUTParametersForQuality()
-                    //onClicked: myVtkDisplay.QualityComputeAndVisualisation([[0, 0.0, 0.0, 1.0, 1.0,-1.0],[1, 0.0, 1.0, 1.0, 1.0, -0.5],[2, 1.0, 1.0, 0.0, 1.0, 0.0],[3, 1.0, 1.0, 0.0, 0.5, 0.5]])
 		        }
 		    }
         }
    }
-    GroupBox {
+   GroupBox 
+   {
         Layout.fillWidth: true
         title: "Quality Metric"
-        ColumnLayout {
-            RowLayout {
-                TextField{
+        ColumnLayout 
+        {
+            RowLayout 
+            {
+                TextField
+                {
                     text: "1d Bars"
                     enabled: false
                 }
-                ComboBox {
+                ComboBox
+                {
                     id: barQualityMetric
                     width: 200
                     enabled: false
                     model: ["-"]
                     currentIndex: 0
-                    onActivated:{
-                    }
                 }
             }
-            RowLayout {
-                TextField{
+            RowLayout 
+            {
+                TextField
+                {
                     text: "2d Triangles"
                     enabled: false
                 }
-                ComboBox {
+                ComboBox 
+                {
                     id: trianglesQualityMetric
                     width: 200
                     enabled: false
                     model: ["ScaledJacobian","ShapeNSize","Warpage","Aspect ratio","Skew","Shape Factor","Jacobian","min angle","max angle", "side length"]
                     currentIndex: 0
-                    onActivated:{
-                    }
                 }
             }
-            RowLayout {
-                TextField{
+            RowLayout 
+            {
+                TextField
+                {
                     text: "2d Quads"
                     enabled: false
                 }
-                ComboBox {
+                ComboBox
+                {
                     id: quadsQualityMetric
                     width: 200
                     enabled: false
                     model: ["ScaledJacobian","ShapeNSize","Warpage","Aspect ratio","Skew","Jacobian","min angle","max angle", "side length"]
                     currentIndex: 0
-                    onActivated:{
-                    }
                 }
             }
-            RowLayout {
-                TextField{
+            RowLayout 
+            {
+                TextField
+                {
                     text: "3d Tetrahedra"
                     enabled: false
                 }
-                ComboBox {
+                ComboBox 
+                {
                     id: tetrasQualityMetric
                     width: 200
                     enabled: false
                     model: ["ScaledJacobian","ShapeNSize","Warpage","Aspect ratio","Skew","Tet collapse","Vol skew","Vol aspect ratio","Tri faces min angle", "Tri faces max angle", "side length"]
                     currentIndex: 0
-                    onActivated:{
-                    }
                 }
             }
-            RowLayout {
-                TextField{
+            RowLayout 
+            {
+                TextField
+                {
                     text: "3d Pentahedra"
                     enabled: false
                 }
-                ComboBox {
+                ComboBox
+                {
                     id: pentasQualityMetric
                     width: 200
                     enabled: false
                     model: ["-"]
                     currentIndex: 0
-                    onActivated:{
-                    }
                 }
             }
-            RowLayout {
-                TextField{
+            RowLayout 
+            {
+                TextField
+                {
                     text: "3d Hexahedra"
                     enabled: false
                 }
-                ComboBox {
+                ComboBox 
+                {
                     id: hexasQualityMetric
                     width: 200
                     enabled: false
                     model: ["ScaledJacobian","ShapeNSize","Warpage","Aspect ratio","Skew","Quad faces min angle", "Quad faces max angle", "Jacobian","Tri faces min angle", "Tri faces max angle", "side length"]
                     currentIndex: 0
-                    onActivated:{
-                    }
                 }
             }
-            RowLayout {
-                TextField{
+            RowLayout
+            {
+                TextField
+                {
                     text: "3d Pyramids"
                     enabled: false
                 }
-                ComboBox {
+                ComboBox 
+                {
                     id: pyramidsQualityMetric
                     width: 200
                     enabled: false
                     model: ["-"]
                     currentIndex: 0
-                    onActivated:{
-                    }
                 }
             }
         }
@@ -418,87 +519,30 @@ ScrollView {
        range1LegendChkbx.checked = false
        range2LegendChkbx.checked = false
        range3LegendChkbx.checked = false
-
     }
 
-    function updateSofa(){
-        range2Lbx.value = range1Ubx.value;
-        range2Ubx.value = range3Lbx.value;
-        updateRanges()
-        updateColor()
-        updateAlpha()
-        mySofaDisplay.setStepNeeded(sofaScene);
-        sofaScene.step()
-    }
-
-    function updateRanges(){
-        mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","userRange",[[[range1Lbx.value,range1Ubx.value,range3Lbx.value,range3Ubx.value]]])
-        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap1","min",range1Lbx.value)
-        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap1","max",range1Ubx.value)
-        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap2","min",range2Lbx.value)
-        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap2","max",range2Ubx.value)
-        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap3","min",range3Lbx.value)
-        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap3","max",range3Ubx.value)
-        mySofaDisplay.reinitItem(sofaScene,"legend/ColorMap1")
-        mySofaDisplay.reinitItem(sofaScene,"legend/ColorMap2")
-        mySofaDisplay.reinitItem(sofaScene,"legend/ColorMap3")
-    }
-
-    function updateAlpha(){
-        mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","userAlpha",[[[alpha1bx.value,alpha2bx.value,alpha3bx.value]]])
-    }
-
-    function updateColor(){
-        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap1","colorScheme",range1color.currentText)
-        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap2","colorScheme",range2color.currentText)
-        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap3","colorScheme",range3color.currentText)
-        mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/ColorMap2","colorScheme",range1color.currentText)
-        mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/ColorMap1","colorScheme",range2color.currentText)
-        mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/ColorMap3","colorScheme",range3color.currentText)
-        mySofaDisplay.reinitModelAndEntityItem(sofaScene,"displayQuality/ColorMap1")
-        mySofaDisplay.reinitModelAndEntityItem(sofaScene,"displayQuality/ColorMap2")
-        mySofaDisplay.reinitModelAndEntityItem(sofaScene,"displayQuality/ColorMap3")
-        mySofaDisplay.reinitItem(sofaScene,"legend/ColorMap1")
-        mySofaDisplay.reinitItem(sofaScene,"legend/ColorMap2")
-        mySofaDisplay.reinitItem(sofaScene,"legend/ColorMap3")
-
-    }
-
-    property var range2Offset:0
-    property var range3Offset:0
     property variant lutParamsArray: [[]]
+    
 
-
-    //Return an array with all the quality parameters seted in the GUI by the user
+    //Return an array to c++ with all the quality parameters setled in the GUI by the user
     function getLUTParametersForQuality()
     {
         var nbRanges = 0;
-        //Count how many ranges determined by the user
+
+        //Count how many ranges determined by the user and send the data to c++
         if(range1Chkbx.checked){
+            lutParamsArray[nbRanges] = [nbRanges, range1colorA.currentText, range1colorB.currentText, alpha1bx.value, range1Lbx.value, range1Ubx.value];
             nbRanges = nbRanges + 1;
         }
         if(range2Chkbx.checked){
+            lutParamsArray[nbRanges] = [nbRanges,  range2colorA.currentText, range2colorB.currentText, alpha2bx.value, range2Lbx.value, range2Ubx.value];
             nbRanges = nbRanges + 1;
         }
         if(range3Chkbx.checked){
+            lutParamsArray[nbRanges] = [nbRanges,  range3colorA.currentText, range3colorB.currentText, alpha3bx.value, range3Lbx.value, range3Ubx.value];
             nbRanges = nbRanges + 1;
         }
-
-        for(var i=0; i<nbRanges; i++)
-        {   
-             //For each range, send to c++: index of range, color name, aplha, min and max value of the range
-             if(i == 0){
-                lutParamsArray[0] = [i, range1color.currentText, alpha1bx.value, range1Lbx.value, range1Ubx.value];
-             }
-             if(i == 1){
-                 lutParamsArray[1] = [i,  range2color.currentText, alpha2bx.value, range2Lbx.value, range2Ubx.value];
-             }
-             if(i == 2){
-                 lutParamsArray[2] = [i,  range3color.currentText, alpha3bx.value, range3Lbx.value, range3Ubx.value];
-             }
-        }
-       //lutParamsArray =  [[0, 0.0, 0.0, 1.0, 1.0,-1.0],[1, 0.0, 1.0, 1.0, 1.0, -0.5],[2, 1.0, 1.0, 0.0, 1.0, 0.0],[3, 1.0, 1.0, 0.0, 1.0, 0.5]]
-       myVtkDisplay.QualityComputeAndVisualisation(lutParamsArray)
+        myVtkDisplay.QualityComputeAndVisualisation(lutParamsArray, chooseMetricFunction.currentIndex)
     }   
 
 }

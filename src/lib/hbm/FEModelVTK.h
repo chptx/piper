@@ -19,9 +19,18 @@
 #include "vtkPolyData.h"
 #include "vtkPoints.h"
 
-namespace piper {
-    namespace hbm {
+namespace piper 
+{
+    // an enum for the differents metric function a user can chose for quality coloration
+    enum class METRIC_FUNCTION { ASPECT_FROBENIUS = 0, MIN_ANGLE = 1, MAX_ANGLE = 2, CONDITION = 3, SCALED_JACOBIAN = 4, RELATIVE_SIZE_SQUARED = 5, SHAPE = 6, SHAPE_AND_SIZE = 7, DISTORTION = 8 };
 
+    inline bool operator==(unsigned int a, METRIC_FUNCTION b)
+    {
+        return static_cast<int>(a) == static_cast<int>(b);
+    }
+
+    namespace hbm 
+    {
 		class HBM_EXPORT FEModel;
 
 		/**
@@ -40,7 +49,7 @@ namespace piper {
             FEModelVTK();
 			FEModelVTK(FEModel& femodel);
 			~FEModelVTK();
-            void computeMeshQuality();
+            void computeMeshQuality(int indexMetricFunctionUsed);
 
             vtkUnstructuredGrid* getVTKMesh() {
                 return m_mesh;

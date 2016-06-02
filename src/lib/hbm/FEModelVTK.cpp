@@ -561,10 +561,48 @@ namespace piper {
         /// <summary>
         /// Compute and save in the mesh, the cells quality of a VTK finite element model
         /// </summary>
-        void FEModelVTK::computeMeshQuality(){
+        void FEModelVTK::computeMeshQuality(int indexMetricFunctionUsed){
+            
             //New instance of mesh quality object
             vtkSmartPointer<vtkMeshQuality> meshQuality = vtkSmartPointer<vtkMeshQuality>::New();
-            meshQuality->SetTriangleQualityMeasureToScaledJacobian();
+            //Read the input value and cast it as a piper::METRIC_FUNCTION
+            piper::METRIC_FUNCTION index = static_cast<piper::METRIC_FUNCTION>(indexMetricFunctionUsed);
+
+            //Check wich metric function was selected and apply the corresponding metric functionj
+            switch (index)
+            {
+                case METRIC_FUNCTION::ASPECT_FROBENIUS:
+                     meshQuality->SetTriangleQualityMeasureToAspectFrobenius();
+                     break;
+                case METRIC_FUNCTION::MIN_ANGLE:
+                     meshQuality->SetTriangleQualityMeasureToMinAngle();
+                     break;
+                case METRIC_FUNCTION::MAX_ANGLE:
+                     meshQuality->SetTriangleQualityMeasureToMaxAngle();
+                     break;
+                case METRIC_FUNCTION::CONDITION:
+                     meshQuality->SetTriangleQualityMeasureToCondition();
+                     break;
+                case METRIC_FUNCTION::SCALED_JACOBIAN:
+                     meshQuality->SetTriangleQualityMeasureToScaledJacobian();
+                     break;
+                case METRIC_FUNCTION::RELATIVE_SIZE_SQUARED:
+                     meshQuality->SetTriangleQualityMeasureToRelativeSizeSquared();
+                     break;
+                case METRIC_FUNCTION::SHAPE:
+                     meshQuality->SetTriangleQualityMeasureToShape();
+                     break;
+                case METRIC_FUNCTION::SHAPE_AND_SIZE:
+                     meshQuality->SetTriangleQualityMeasureToShapeAndSize();
+                     break;
+                case METRIC_FUNCTION::DISTORTION:
+                     meshQuality->SetTriangleQualityMeasureToDistortion();
+                     break;
+                default:
+                     meshQuality->SetTriangleQualityMeasureToScaledJacobian();
+                     break;
+            }
+            
             //Set input parameters
         #if VTK_MAJOR_VERSION <= 5
             meshQuality->SetInputConnection(mesh->GetProducerPort());
@@ -580,6 +618,7 @@ namespace piper {
 
             //Save the quality array in the mesh
             m_mesh->GetCellData()->AddArray(qualityArray);
+            
         }
     } //hbm
 } //piper

@@ -730,7 +730,7 @@ namespace piper {
     /// </summary>
     /// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
     /// <param name="lut">The name of the look up table. Determines the color value for the quality range. If null a bicolor look up table will be created</param>
-    void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkLookupTable> lut){
+    void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkScalarsToColors> lut){
         if (actors.find(name) != actors.end()) // if there is such object
         {
             if (lut == NULL) // if lut has not been specified...
@@ -742,10 +742,6 @@ namespace piper {
 
             actors[name]->GetMapper()->SetScalarModeToUseCellData();
             actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars("Quality");
-            vtkSmartPointer<vtkSelectionTools> manenn = vtkSmartPointer<vtkSelectionTools>::New();
-
-            //Context::instance().operationWatcher().setFuture(QtConcurrent::run(&manenn, vtkSelectionTools::ObtainSelectionArrayCells, vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false));
-
 
             vtkSmartPointer<vtkSignedCharArray> qual = vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false);
             pInfo() << START << QStringLiteral("VTK mesh quality coloration done");
@@ -809,301 +805,100 @@ namespace piper {
 
     }
 
-    //Function that print something in console to be called from qml for debugging purposes
-    void VtkDisplay::printf(){
-        pInfo() << START << QStringLiteral("////////////////////   I AM HERE   \\\\\\\\\\\\\\\\\\\\"); //std::cout << << std::endl;
+    //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+    void VtkDisplay::QualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed)
+    {
+        //Compute the mesh quality
+        Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed));
     }
 
-    void VtkDisplay::QualityComputeAndVisualisation(QVariantList  tab)
+    // compute mesh quality and displays it whith the color code choosed by the user
+    void VtkDisplay::doQualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed)
     {
-
-        /*
-        //// VERSION 2 ////
         //Check if a model has been loaded in the application
         if (Context::instance().project().model().empty() == false)
         {
-            pInfo() << START << QStringLiteral("BANG BANG3");
-            //Get an instance of mesh
-            FEModelVTK* vtkUnstructuredMesh = Context::instance().project().model().fem().getFEModelVTK();
-            //Compute the mesh quality
-            vtkUnstructuredMesh->computeMeshQuality();
-
-            if (tab.size())
-            {
-                int nbRange = tab.size();
-
-                //Creation of the lookup table
-                //set Colors array
-                vtkSmartPointer<vtkFloatArray> colors = vtkSmartPointer<vtkFloatArray>::New();
-                colors->SetName("colors");
-                colors->SetNumberOfComponents(4);
-                colors->SetNumberOfValues(nbRange);
-                colors->SetNumberOfTuples(4);
-
-
-                //set Quality value array
-                vtkSmartPointer<vtkIntArray> values = vtkSmartPointer<vtkIntArray>::New();
-                values->SetName("values");
-                values->SetNumberOfComponents(1);
-                values->SetNumberOfValues(nbRange);
-                vtkStdString name;
-
-                for (int i = 0; i < nbRange; i++)
-                {
-                      
-                    //Get the input tab line by line
-                    QList <QVariant> currentLine = tab[i].toList();
-                    //name = currentLine[1].toString().toStdString();
-                    double currentColor[4];
-                    nc->GetColor(name, currentColor);
-                     
-
-                    if (name == "Red")
-                    {
-                        currentColor[0] = 1.0; currentColor[1] = 0.0; currentColor[2] = 0.0;
-                    }
-                    if (name == "Green")
-                    {
-                        currentColor[0] = 0.0; currentColor[1] = 1.0; currentColor[2] = 0.0;
-                    }                        
-                    if (name == "Blue")
-                    {
-                        currentColor[0] = 0.0; currentColor[1] = 0.0; currentColor[2] = 1.0;
-                    }
-                    //currentColor[3] = currentLine[4].toDouble();
-                    
-                    std::cout << "Color : " << currentLine[1].toString().toStdString() << std::endl;
-                    std::cout << "Color.r : " << currentColor[0] << std::endl;
-                    std::cout << "Color.g : " << currentColor[1] << std::endl;
-                    std::cout << "Color.b : " << currentColor[2] << std::endl;
-
-                   
-
-                    
-                    colors->SetTuple4(i, currentColor[0], currentColor[1], currentColor[2], 1.0);
-               
-                    //Set the value array for this line
-                    values->SetValue(i, currentLine[3].toDouble());
-                }
-              
-               
-            vtkSmartPointer<vtkLookupTable> qualityLUT = st->CreateColorLUT(colors, values);
-
-       // Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::ColorElementsByQuality, Context::instance().objectName().toStdString(), qualityLUT));
-            std::cout << "TUPLE4: " << std::endl;
-                //Coloring the mesh regarding his quality
-                ColorElementsByQuality(Context::instance().objectName().toStdString(), qualityLUT);
-                //AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), Context::instance().objectName().toStdString(), DISPLAY_MODE::FULL_MESH);
-                std::cout << "TUPLE5: " << std::endl;
-            }
-            //std::cout << "TUPLE6: " << std::endl;
-
-        }
-        else{
-            pInfo() << START << QStringLiteral("No mesh loaded yet");
-        }
-
-        */
-        //// VERSION 1 ////
-        //Check if a model has been loaded in the application
-        if (Context::instance().project().model().empty() == false)
-        {
-            double colorInterpolationStep = 0.05;
             double rangeMin, rangeMax;
 
             //Get an instance of mesh
             FEModelVTK* vtkUnstructuredMesh = Context::instance().project().model().fem().getFEModelVTK();
-            //Compute the mesh quality
-            vtkUnstructuredMesh->computeMeshQuality();
+
+            vtkUnstructuredMesh->computeMeshQuality(indexMetricFunctionUsed);
+
             //Define some colors
-            QColor currentColor, firstColorInterpol, lastColorInterpol;
+            QColor firstColorInterpol, lastColorInterpol;
+
+            //This object will compute colors between the two given by the user
+            vtkSmartPointer<vtkColorTransferFunction> ctf =
+                vtkSmartPointer<vtkColorTransferFunction>::New();
+
+            //set default color for every polygons not in the ranges of the ctf
+            double *defaultColor = actors[Context::instance().objectName().toStdString()]->GetProperty()->GetDiffuseColor();
+
+            ctf->SetAboveRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
+            ctf->SetBelowRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
+            ctf->UseAboveRangeColorOn();
+            ctf->UseBelowRangeColorOn();
 
             pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
 
-            //Creation of the lookup table
-            //set Colors array
-            vtkSmartPointer<vtkFloatArray> colors = vtkSmartPointer<vtkFloatArray>::New();
-            colors->SetName("colors");
-
-            //set Quality value array
-            vtkSmartPointer<vtkIntArray> values = vtkSmartPointer<vtkIntArray>::New();
-            values->SetName("values");
-
             //If the parameters array is not empty
-            if (tab.size())
+            if (userInputArray.size())
             {
                 //Get the number of ranges seted in GUI by the user
-                int nbRanges = tab.size();
-                std::cout << "nbRanges : " << nbRanges << std::endl;
+                int nbRanges = userInputArray.size();
+                double rangesBias = 0.00000001;
 
+                //Go trough the user input array given by QML
                 for (int y = 0; y < nbRanges; y++)
                 {
-                    //Get the current line of parameters array
-                    QList <QVariant> currentLine = tab[y].toList();
-                    //get Color from name 
-                    QString colorName = currentLine[1].toString();
-                   
-                    //Get the min and max quality value for the current range
-                    rangeMin = currentLine[3].toDouble();
-                    rangeMax = currentLine[4].toDouble();
+                    //Read the user input array line by line
+                    QList <QVariant> currentLine = userInputArray[y].toList();
 
-                    std::cout << "rMin : " << rangeMin << " rMax : " << rangeMax  << ::endl;
+                    //Get the min and max of this range
+                    rangeMin = currentLine[4].toDouble();
+                    rangeMax = currentLine[5].toDouble();
 
-                    //If only one color required
-                    if (colorName.toStdString() == "Red" || colorName.toStdString() == "Blue" || colorName.toStdString() == "Green")
+                    //If just the first color of the line is defined
+                    if (currentLine[1].toString() != " " && currentLine[2].toString() == " ")
                     {
-                        //Create QColor with the colorname in parameter
-                        currentColor = QColor(colorName);
-                       
-                        //Save this color in color array and set up the range in the value array
-                        colors->SetTuple4(currentLine[0].toInt(), (double)currentColor.redF(), (double)currentColor.greenF(), (double)currentColor.blueF(), currentLine[2].toDouble());
-                        values->SetValue(currentLine[0].toInt(), currentLine[3].toDouble());
+                        //We only need one color, so set the same color as first and last interpollation color
+                        firstColorInterpol = QColor(currentLine[1].toString());
+                        lastColorInterpol = QColor(currentLine[1].toString());
                     }
-                    //If a color interpollation needed
-                    else
+                    //If color A and B are defined, then proceed to interpolation
+                    else if (currentLine[1].toString() != " " && currentLine[2].toString() != " ")
                     {
-                      
-                        //Compute the nb of colors that will  be created for color interpollation
-                        double tableSize = std::abs(std::abs(rangeMin) + std::abs(rangeMax)) / colorInterpolationStep;
-
-                       
-                        
-                        if (colorName.toStdString() == "Red to Blue")
-                        {
-                            firstColorInterpol = QColor("Red");
-                            lastColorInterpol = QColor("Blue");
-                        }
-                        else if (colorName.toStdString() == "Blue to Red")
-                        {
-                            firstColorInterpol = QColor("Blue");
-                            lastColorInterpol = QColor("Red");
-                        }
-                        else if (colorName.toStdString() == "Yellow to Cyan")
-                        {
-                            firstColorInterpol = QColor("Yellow");
-                            lastColorInterpol = QColor("Cyan");
-                        }
-                        else if (colorName.toStdString() == "Cyan to Yellow")
-                        {
-                            firstColorInterpol = QColor("Cyan");
-                            lastColorInterpol = QColor("Yellow");
-                        }
-                        else if (colorName.toStdString() == "Red to Yellow")
-                        {
-                            firstColorInterpol = QColor("Red");
-                            lastColorInterpol = QColor("Yellow");
-                        }
-                        else if (colorName.toStdString() == "Yellow to Red")
-                        {
-                            firstColorInterpol = QColor("Yellow");
-                            lastColorInterpol = QColor("Red");
-                        }
-                        else if (colorName.toStdString() == "Yellow to Green")
-                        {
-                            firstColorInterpol = QColor("Yellow");
-                            lastColorInterpol = QColor("Green");
-                        }
-                        else if (colorName.toStdString() == "Green to Yellow")
-                        {
-                            firstColorInterpol = QColor("Green");
-                            lastColorInterpol = QColor("Yellow");
-                        }
-                        else if (colorName.toStdString() == "Green to Cyan")
-                        {
-                            firstColorInterpol = QColor("Green");
-                            lastColorInterpol = QColor("Cyan");
-                        }
-                        else if (colorName.toStdString() == "Cyan to Green")
-                        {
-                            firstColorInterpol = QColor("Cyan");
-                            lastColorInterpol = QColor("Green");
-                        }
-                        else if (colorName.toStdString() == "Cyan to Blue")
-                        {
-                            firstColorInterpol = QColor("Cyan");
-                            lastColorInterpol = QColor("Blue");
-                        }
-                        else if (colorName.toStdString() == "Blue to Cyan")
-                        {
-                            firstColorInterpol = QColor("Blue");
-                            lastColorInterpol = QColor("Cyan");
-                        }
-                        /*
-                        std::cout << "couleur first : " << (double)firstColorInterpol.redF() << " v : " << (double)firstColorInterpol.greenF() << " b : " << (double)firstColorInterpol.blueF() << std::endl;
-                        std::cout << "couleur last : " << (double)lastColorInterpol.redF() << " v : " << (double)lastColorInterpol.greenF() << " b : " << (double)lastColorInterpol.blueF() << std::endl;
-                        */
-
-                        //Set the parameters for the color array regarding of color interpolation
-                        colors->SetNumberOfComponents(4);
-                        colors->SetNumberOfValues(tableSize);
-                        colors->SetNumberOfTuples(tableSize);
-
-                        //Set the parameters for the value array regarding of color interpolation
-                        values->SetNumberOfComponents(1);
-                        values->SetNumberOfValues(tableSize);
-
-                        //This object will compute colors between the two give by the user
-                        vtkSmartPointer<vtkColorTransferFunction> ctf =
-                            vtkSmartPointer<vtkColorTransferFunction>::New();
-
-                        //ctf->SetColorSpaceToDiverging();
-                        ctf->AddRGBPoint(0.0, (double)firstColorInterpol.redF(), (double)firstColorInterpol.greenF(), (double)firstColorInterpol.blueF());
-                        ctf->AddRGBPoint(1.0, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
-                     
-                        //std::cout << "couleur courante r : " << (double)firstColorInterpol.redF() << " v : " << (double)firstColorInterpol.greenF() << " b : " << (double)firstColorInterpol.blueF() << std::endl;
-
-                        int index = 0;
-                        //std::cout << "rangeMax : " << rangeMax << std::endl;
-                        std::cout << "TableSize : " << tableSize << std::endl;
-                        for (double x = rangeMin; x < rangeMax ; x = x + colorInterpolationStep)
-                        {
-                            
-                            std::cout<< "index : " << index<< "x : " << x << std::endl;
-                            if (index == tableSize-1)
-                            {
-                                //Force last color to be lastColorInterpol
-                                colors->SetTuple4(index, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF(), currentLine[2].toDouble());
-                            }
-                            //Else use generated color by ctf
-                            else
-                            {
-                                colors->SetTuple4(index, ctf->GetRedValue(static_cast<double>(index) / tableSize),
-                                                         ctf->GetGreenValue(static_cast<double>(index) / tableSize), 
-                                                         ctf->GetBlueValue(static_cast<double>(index) / tableSize), currentLine[2].toDouble());
-                            }
-                            //Set value
-                            values->SetValue(index, x);       
-                            index++;
-                        }
-                    } 
+                        //Get the two defined colors
+                        firstColorInterpol = QColor(currentLine[1].toString());
+                        lastColorInterpol = QColor(currentLine[2].toString());
+                    }
+                    //Set the first and last colors for color transfert function
+                    //We use a Bias to respect the includes or excludes some values on the edge of the interval (as displayed in GUI)
+                    //[[  range 1
+                    if (y == 0)
+                    {
+                        ctf->AddRGBPoint(rangeMin, (double)firstColorInterpol.redF(), (double)firstColorInterpol.greenF(), (double)firstColorInterpol.blueF());
+                        ctf->AddRGBPoint(rangeMax - rangesBias, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
+                    }
+                    //[]  range 2
+                    else if (y == 1)
+                    {
+                        ctf->AddRGBPoint(rangeMin, (double)firstColorInterpol.redF(), (double)firstColorInterpol.greenF(), (double)firstColorInterpol.blueF());
+                        ctf->AddRGBPoint(rangeMax, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
+                    }
+                    //]]  range 3
+                    else if (y == 2)
+                    {
+                        ctf->AddRGBPoint(rangeMin + rangesBias, (double)firstColorInterpol.redF(), (double)firstColorInterpol.greenF(), (double)firstColorInterpol.blueF());
+                        ctf->AddRGBPoint(rangeMax, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
+                    }
                 }
-
-                //Create lookup table
-                vtkSmartPointer<vtkLookupTable> qualityLUT = st->CreateColorLUT(colors, values);
-
-                //Default color for every polygons not in the ranges
-                QColor gray = QColor("Gray");
-                
-                //qualityLUT->SetTableRange(-1.0, 1.0);
-                /*
-                qualityLUT->SetAboveRangeColor(gray.redF(), gray.greenF(), gray.blueF(), 0.9);
-                qualityLUT->UseAboveRangeColorOn();
-                qualityLUT->SetBelowRangeColor(gray.redF(), gray.greenF(), gray.blueF(), 0.9);
-                qualityLUT->UseBelowRangeColorOn();
-                */
-
-                //qualityLUT->Build();
-                
-                //Launch mesh quality coloration (with spinner)
-                //Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::ColorElementsByQuality, Context::instance().objectName().toStdString(), qualityLUT));
-                //ColorElementsByQuality(Context::instance().objectName().toStdString(), qualityLUT);
+                Context::instance().setOperationSignals(true, true, true);
                 //Launch mesh quality coloration
-                ColorElementsByQuality(Context::instance().objectName().toStdString(), qualityLUT);
-                rw-> Render();
-                 // render();
-                
+                ColorElementsByQuality(Context::instance().objectName().toStdString(), ctf);
+                rw->Render();
             }
-        
         }
         else
         {
