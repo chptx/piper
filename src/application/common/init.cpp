@@ -8,7 +8,7 @@
 
 #include <sofa/helper/Utils.h>
 #include <sofa/helper/system/FileRepository.h>
-#include <sofa/simulation/graph/init.h>
+//#include <sofa/simulation/graph/init.h>
 #include <sofa/simulation/graph/DAGSimulation.h>
 #include <SofaComponentCommon/initComponentCommon.h>
 #include <SofaComponentBase/initComponentBase.h>

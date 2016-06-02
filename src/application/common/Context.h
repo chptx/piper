@@ -21,7 +21,7 @@
 
 #include <QFutureWatcher>
 
-#include <sofa/simulation/common/Simulation.h>
+#include <sofa/simulation/Simulation.h>
 
 #include "message.h"
 #include "logging.h"

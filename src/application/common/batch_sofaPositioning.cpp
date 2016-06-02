@@ -1,8 +1,8 @@
 #include "batch.h"
 
 #include <sofa/helper/system/FileRepository.h>
-#include <sofa/simulation/common/Simulation.h>
-#include <sofa/simulation/common/Node.h>
+#include <sofa/simulation/Simulation.h>
+#include <sofa/simulation/Node.h>
 #include <sofa/core/objectmodel/GUIEvent.h>
 
 #include <SofaPython/PythonScriptControllerHelper.h>
