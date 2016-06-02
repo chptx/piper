@@ -102,10 +102,10 @@ public:
     units::Length lengthUnit() const {return m_lengthUnit;}
     units::Length & lengthUnit() {return m_lengthUnit;}
 
-    void setWeightUnit(std::string const& unit);
-    std::string weightUnitStr() const;
-    units::Weight weightUnit() const { return m_weightUnit; }
-    units::Weight & weightUnit() { return m_weightUnit; }
+    void setMassUnit(std::string const& unit);
+    std::string massUnitStr() const;
+    units::Mass massUnit() const { return m_massUnit; }
+    units::Mass & massUnit() { return m_massUnit; }
 
     void setAgeUnit(std::string const& unit);
     std::string ageUnitStr() const;
@@ -182,7 +182,7 @@ private:
     std::string m_source;
     std::string m_mesh;
     units::Length m_lengthUnit;
-    units::Weight m_weightUnit;
+    units::Mass m_massUnit;
     units::Age m_ageUnit;
 	std::string m_rules;
     std::string m_sourceFormat;

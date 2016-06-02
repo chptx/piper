@@ -5,7 +5,7 @@
     <mesh>model_01.vtu</mesh>
     <model_rules>model_01_description_LSDyna.pmr</model_rules>
     <format_rules format="LSDyna">../formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
-    <units length="cm" weight="kg" age="year" />
+    <units length="cm" mass="kg" age="year" />
 	<model_name>import model</model_name>
     <entity>
         <name>Entity_1</name>

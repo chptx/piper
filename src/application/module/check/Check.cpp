@@ -53,7 +53,7 @@ void Check::check()
 
         // units
         out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
-        out << INFO << "Units: weight: " << QString::fromStdString(model.metadata().weightUnitStr()) << endl;
+        out << INFO << "Units: weight: " << QString::fromStdString(model.metadata().massUnitStr()) << endl;
         out << INFO << "Units: age: " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
 
         // entities

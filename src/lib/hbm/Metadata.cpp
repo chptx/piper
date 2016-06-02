@@ -32,7 +32,7 @@ void Metadata::clear()
     m_mesh.clear();
     m_rules.clear();
     m_lengthUnit = units::Length::m;
-    m_weightUnit = units::Weight::kg;
+    m_massUnit = units::Mass::kg;
     m_ageUnit = units::Age::year;
     m_sourceFormat.clear();
     m_nameFormat.clear();
@@ -93,16 +93,16 @@ std::string Metadata::lengthUnitStr() const
     return units::lengthToStr.at(m_lengthUnit);
 }
 
-void Metadata::setWeightUnit(std::string const& unit) {
-    auto str_weight = units::strToWeight.find(unit);
-    if (str_weight == units::strToWeight.end())
+void Metadata::setMassUnit(std::string const& unit) {
+    auto str_weight = units::strToMass.find(unit);
+    if (str_weight == units::strToMass.end())
         throw std::runtime_error("Invalid unit");
-    m_weightUnit = str_weight->second;
+    m_massUnit = str_weight->second;
 }
 
-std::string Metadata::weightUnitStr() const
+std::string Metadata::massUnitStr() const
 {
-    return units::weightToStr.at(m_weightUnit);
+    return units::massToStr.at(m_massUnit);
 }
 
 void Metadata::setAgeUnit(std::string const& unit) {
@@ -348,8 +348,8 @@ void Metadata::read(std::string file)
     element = xmlPiper->FirstChildElement("units");
     if (element->Attribute("length"))
         setLengthUnit(element->Attribute("length"));
-    if (element->Attribute("weight"))
-        setWeightUnit(element->Attribute("weight"));
+    if (element->Attribute("masss"))
+        setMassUnit(element->Attribute("weight"));
     if (element->Attribute("age"))
         setAgeUnit(element->Attribute("age"));
 
@@ -454,7 +454,7 @@ void Metadata::write(const std::string &file)
     // units
     element = model.NewElement("units");
     element->SetAttribute("length", units::lengthToStr.at(m_lengthUnit).c_str());
-    element->SetAttribute("weight", units::weightToStr.at(m_weightUnit).c_str());
+    element->SetAttribute("mass", units::massToStr.at(m_massUnit).c_str());
     element->SetAttribute("age", units::ageToStr.at(m_ageUnit).c_str());
     xmlPiper->InsertEndChild(element);
 
