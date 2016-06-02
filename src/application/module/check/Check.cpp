@@ -281,6 +281,8 @@ void Check::check()
         out << INFO << "Targets : (" << targetList.size() << ")" << endl;
         for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
             out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+        for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
+            out << QString::fromStdString(target.name()) << "(" << target.value() << " - " << QString::fromStdString(target.posture()) << "), ";
         for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
             out << QString::fromStdString(target.name()) << "(" << QString::fromStdString(target.bone) << "), ";
         for (hbm::LandmarkTarget const& target : targetList.landmark)

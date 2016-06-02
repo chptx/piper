@@ -219,6 +219,28 @@ protected:
 	double m_value;
 };
 
+/** A class to represent an anthropometric body section dimensions target.
+*/
+class HBM_EXPORT AnthropometricBodySectiontarget : public AbstractTarget, public TargetUnit {
+public:
+    /// @return a string representation of the target type
+    static std::string type() { return "AnthropometricBodySection"; }
+
+    double value() const { return m_value; }
+    void setValue(double value);
+
+    std::string const& posture() const { return m_posture; }
+    void setPosture(std::string const& posture);
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+    double m_value;
+    std::string m_posture;
+    virtual void doConvertToUnit(units::Length targetLengthUnit);
+};
+
 /** A list of targets.
  */
 class HBM_EXPORT TargetList {
@@ -243,6 +265,8 @@ public:
 
     /// the list of anthropometric length targets
     std::list<AnthropometricLengthTarget> anthropometricLength;
+    /// the list of anthropometric length targets
+    std::list<AnthropometricBodySectiontarget> anthropometricBodySection;
     /// the list of fixed bones
     std::list<FixedBoneTarget> fixedBone;
     /// the list of landmark targets

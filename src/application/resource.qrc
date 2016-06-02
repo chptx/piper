@@ -57,6 +57,12 @@
         <file>module/sofaPositioning/TargetLoad.qml</file>
         <file>module/vtkDisplay/vtkDisplay.qml</file>
         <file>icon/module_VTKdisplay.png</file>
+        <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
+        <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
+        <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>
+        <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
+        <file>module/BodySectionPersonalizing/Listmodeldimensiontype.qml</file>
+        <file>icon/module_bodysection.png</file>
         <file>icon/module_contour_deformation.png</file>
         <file>module/contourDeformation/contourDeformation.qml</file>
         <file>module/contourDeformation/PersonalizeTab.qml</file>

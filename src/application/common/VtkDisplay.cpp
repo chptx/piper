@@ -125,6 +125,16 @@ namespace piper {
         rw->GetRenderers()->GetFirstRenderer()->RemoveAllViewProps();
     }
 
+    void VtkDisplay::RemoveActor(std::string const& name) {
+        if (actors[name]) {
+            rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
+            actors.erase(name);
+            actorModes.erase(name);
+        }
+    }
+
+
+
 	/// <summary>
 	/// Sets what type of data should be visualized.
 	/// </summary>

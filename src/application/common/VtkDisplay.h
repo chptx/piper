@@ -187,7 +187,7 @@ namespace piper {
 		void HighlightSelectedPoints(std::string name, double radius = 0.5);
 	
         void RemoveAllActors();
-
+        void RemoveActor(std::string const& name);
 
 		/// <summary>
 		/// Sets what type of data should be visualized.

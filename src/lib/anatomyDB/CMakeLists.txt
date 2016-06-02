@@ -11,7 +11,7 @@ if (NOT PIPER_SOURCE_DIR)
     enable_testing()
 endif()
 
-find_package(Qt5 COMPONENTS Core Sql)
+find_package(Qt5 COMPONENTS Core Qml Sql)
 
 set(HEADER_FILES
     types.h
@@ -25,6 +25,11 @@ set(SOURCE_FILES
     check.cpp
     FrameFactory.cpp
     computeFrameISB.cpp
+)
+
+set(QML_FILES
+    qml/AnatomyDB/SearchComponent.qml
+    qml/AnatomyDB/qmldir
 )
 
 set(SWIG_FILE
@@ -41,10 +46,16 @@ set(DATA_CSV_FILES
     data/joint_extra_info.csv
 )
 
+set(QRC_FILES
+    resource.qrc
+)
+
+qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
+
 set(ANATOMYDB_FILE "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/anatomyDB.sqlite")
 
-add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE} ${ANATOMYDB_FILE} data/create.sql)
-target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Sql)
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES} ${SWIG_FILE} ${ANATOMYDB_FILE} data/create.sql)
+target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Qml Qt5::Sql)
 
 ## generate the database sqlite file at compile time
 if(WIN32)
