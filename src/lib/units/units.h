@@ -9,6 +9,21 @@ namespace units {
 
 /// length units
 enum class Length {m, dm, cm, mm};
+/// weight units
+enum class Weight { kg };
+/// age units
+enum class Age { year };
+
+/// string representation to Weight unit map
+static std::map<std::string, Weight> strToWeight = { { "kg", Weight::kg }};
+/// Weight unit to string representation map
+static std::map<Weight, std::string> weightToStr = { { Weight::kg, "kg" } };
+
+/// string representation to Weight unit map
+static std::map<std::string, Age> strToAge = { { "year", Age::year } };
+/// Weight unit to string representation map
+static std::map<Age, std::string> ageToStr = { { Age::year, "year" } };
+
 
 /// string representation to length unit map
 static std::map<std::string, Length> strToLength = { { "m", Length::m }, { "dm", Length::dm }, { "cm", Length::cm }, { "mm", Length::mm } };
