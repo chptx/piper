@@ -84,7 +84,7 @@ namespace piper {
 		rw->Render();
 	}
 
-    vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(vtkSmartPointer<vtkRenderWindow> rw, double const* tmp, double const& size) {
+    vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(double const* tmp, double const& size) {
         vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
         transform->SetMatrix(tmp);
         vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
@@ -99,15 +99,11 @@ namespace piper {
 
         double v[3] = { size, size, size };
         axes->SetTotalLength(v);
-
-        rw->GetRenderers()->GetFirstRenderer()->AddActor(axes);
-        rw->Render();
-
+        
         return axes;
-
     }
 
-		
+    vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
 		double v1[3] = { (nodefirstdir.getCoordX() - nodeorigin.getCoordX()), (nodefirstdir.getCoordY() - nodeorigin.getCoordY()), (nodefirstdir.getCoordZ() - nodeorigin.getCoordZ()) };
 		double v2[3] = { 1,0,0 };
 		double dot = vtkMath::Dot(v1, v2);

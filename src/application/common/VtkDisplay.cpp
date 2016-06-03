@@ -166,16 +166,6 @@ namespace piper {
         rw->scenePickerUpToDate = isInMotion; // fake-mark the scene picker as up to date in order to block updating it
     }
 
-    void VtkDisplay::RemoveActor(std::string const& name) {
-        if (actors[name]) {
-            rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
-            actors.erase(name);
-            actorModes.erase(name);
-        }
-    }
-
-
-
 	/// <summary>
 	/// Sets what type of data should be visualized.
 	/// </summary>
