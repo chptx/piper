@@ -38,9 +38,9 @@ ApplicationWindow {
     property string currentModuleName
     onCurrentModuleNameChanged: updateApplicationWindowTitle()
 
-    function updateApplicationWindowTitle() {
+    /*function updateApplicationWindowTitle() {
         applicationWindow.title = "Piper "+Qt.application.version+" | "+currentModuleName+" Module";
-    }
+    }*/
 
     property var sofaScene: SofaScene { }
     Connections {

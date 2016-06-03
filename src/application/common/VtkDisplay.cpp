@@ -8,6 +8,7 @@
 
 #include <QObject>
 #include <QQmlContext>
+#include <QtConcurrent>
 
 #include <vtkObjectFactory.h>
 #include <vtkRenderer.h>
@@ -23,6 +24,10 @@
 #include <vtkSelection.h>
 #include <vtkExtractSelection.h>
 #include <vtkDataSet.h>
+#include <vtkColorTransferFunction.h>
+
+
+
 
 #include <vtkSphereSource.h>
 
@@ -517,5 +522,145 @@ namespace piper {
 	}
 
 
+    //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+    void VtkDisplay::QualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed)
+    {
+        //Print in the log panel that mesh quality computation have started
+        pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
+        //Compute the mesh quality
+        Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed));
+    }
+
+    // compute mesh quality and displays it whith the color code choosed by the user
+    void VtkDisplay::doQualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed)
+    {
+        //Check if a model has been loaded in the application
+        if (Context::instance().project().model().empty() == false)
+        {
+            double rangeMin, rangeMax;
+
+            //Get an instance of mesh
+            FEModelVTK* vtkUnstructuredMesh = Context::instance().project().model().fem().getFEModelVTK();
+
+            vtkUnstructuredMesh->computeMeshQuality(indexMetricFunctionUsed);
+
+            //Define some colors
+            QColor firstColorInterpol, lastColorInterpol;
+
+            //This object will compute colors between the two given by the user
+            vtkSmartPointer<vtkColorTransferFunction> ctf =
+                vtkSmartPointer<vtkColorTransferFunction>::New();
+
+            //set default color for every polygons not in the ranges of the ctf
+            double *defaultColor = actors[Context::instance().objectName().toStdString()]->GetProperty()->GetDiffuseColor();
+
+            ctf->SetAboveRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
+            ctf->SetBelowRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
+            ctf->UseAboveRangeColorOn();
+            ctf->UseBelowRangeColorOn();
+
+            //If the parameters array is not empty
+            if (userInputArray.size())
+            {
+                //Get the number of ranges seted in GUI by the user
+                int nbRanges = userInputArray.size();
+                double rangesBias = 0.00000001;
+
+                //Go trough the user input array given by QML
+                for (int y = 0; y < nbRanges; y++)
+                {
+                    //Read the user input array line by line
+                    QList <QVariant> currentLine = userInputArray[y].toList();
+
+                    //Get the min and max of this range
+                    rangeMin = currentLine[4].toDouble();
+                    rangeMax = currentLine[5].toDouble();
+
+                    //If just the first color of the line is defined
+                    if (currentLine[1].toString() != " " && currentLine[2].toString() == " ")
+                    {
+                        //We only need one color, so set the same color as first and last interpollation color
+                        firstColorInterpol = QColor(currentLine[1].toString());
+                        lastColorInterpol = QColor(currentLine[1].toString());
+                    }
+                    //If color A and B are defined, then proceed to interpolation
+                    else if (currentLine[1].toString() != " " && currentLine[2].toString() != " ")
+                    {
+                        //Get the two defined colors
+                        firstColorInterpol = QColor(currentLine[1].toString());
+                        lastColorInterpol = QColor(currentLine[2].toString());
+                    }
+                    //Set the first and last colors for color transfert function
+                    //We use a Bias to respect the includes or excludes some values on the edge of the interval (as displayed in GUI)
+                    //[[  range 1
+                    if (y == 0)
+                    {
+                        ctf->AddRGBPoint(rangeMin, (double)firstColorInterpol.redF(), (double)firstColorInterpol.greenF(), (double)firstColorInterpol.blueF());
+                        ctf->AddRGBPoint(rangeMax - rangesBias, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
+                    }
+                    //[]  range 2
+                    else if (y == 1)
+                    {
+                        ctf->AddRGBPoint(rangeMin, (double)firstColorInterpol.redF(), (double)firstColorInterpol.greenF(), (double)firstColorInterpol.blueF());
+                        ctf->AddRGBPoint(rangeMax, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
+                    }
+                    //]]  range 3
+                    else if (y == 2)
+                    {
+                        ctf->AddRGBPoint(rangeMin + rangesBias, (double)firstColorInterpol.redF(), (double)firstColorInterpol.greenF(), (double)firstColorInterpol.blueF());
+                        ctf->AddRGBPoint(rangeMax, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
+                    }
+                }
+                //Launch mesh quality coloration
+                ColorElementsByQuality(Context::instance().objectName().toStdString(), ctf);
+                rw->Render();
+            }
+        }
+        else
+        {
+            pInfo() << START << QStringLiteral("No mesh loaded yet");
+        }
+    }
+    /*
+    void VtkDisplay::fullscreen(){
+    rw->FullScreenOn();
+    }
+    */
+    /// <summary>
+    /// This function is used to illustrate the quality cells of a mesh
+    /// </summary>
+    /// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+    /// <param name="lut">The name of the look up table. Determines the color value for the quality range. If null a bicolor look up table will be created</param>
+    void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkScalarsToColors> ctf)
+    {
+
+        auto actorsIterator = actors.begin();
+        bool singleActor = false;
+        if (name != "")
+        {
+            actorsIterator = actors.find(name); // if the name is specified, start from it
+            singleActor = true; // mark that the user wants to apply the changes to only one actor
+        }
+        for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if name was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
+        {
+            vtkMapper *actorsMapper = actorsIterator->second->GetMapper(); // list->second == current actor
+            if (ctf == NULL) // if lut has not been specified...
+            {
+                if (actorsMapper->GetLookupTable() == NULL) // ...and the model does not have any assigned
+                    actorsMapper->SetLookupTable(highlights.CreateBinaryColorLUT(0.9, 0.9, 0.9, 1, _p_colorOfSelection)); //create a new default one
+            }
+            else actorsMapper->SetLookupTable(ctf); // use the specified one
+
+            actorsMapper->SetScalarVisibility(1);
+            actorsMapper->SetScalarModeToUseCellData();
+            actorsMapper->GetInput()->GetCellData()->SetActiveScalars("Quality");
+
+            vtkSmartPointer<vtkSignedCharArray> qual = vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false);
+            pInfo() << START << QStringLiteral("VTK mesh quality coloration done");
+
+            if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
+                return;
+        }
+    }
 }
 
