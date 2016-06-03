@@ -42,6 +42,14 @@ namespace piper {
             anthropounit const& unit() const { return m_unit; }
             anthropounit& unit() { return m_unit; }
 
+            /// convert the metadata value
+            template <typename targetunittype>
+            void convertToUnit(targetunittype targetUnit) {
+                if (m_unit.getUnit() == targetUnit)
+                    return;
+                doConvertToUnit(targetUnit, m_value);
+                m_unit.setUnit(targetUnit);
+            }
 
         protected:
             /// do the actual conversion job
@@ -93,14 +101,7 @@ namespace piper {
             //    return unit;
             //}
 
-            /// convert the metadata value
-            template <typename targetunittype>
-            void convertToUnit(targetunittype targetUnit) {
-                if (m_unit.getUnit() == targetUnit)
-                    return;
-                doConvertToUnit(targetUnit, m_value);
-                m_unit.setUnit(targetUnit);
-            }
+
         protected:
             double m_value;
             void parseXml(tinyxml2::XMLElement* element) {
