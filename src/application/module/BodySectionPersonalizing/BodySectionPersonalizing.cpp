@@ -534,7 +534,7 @@ namespace piper {
                     vtkSmartPointer<vtkCutter>& cutter = myBodySectionpersonalizer.getBodySection(cur).getBodySectionCutters();
                     if (myBodySectionpersonalizer.getBodySection(cur).getContourCoord().cols() > 0) {
                         display.AddVtkPointSet(cutter->GetOutput(), "contour" + cur);
-                        drawnContour["contour" + cur] = (*(display.GetSceneActors()))["contour" + cur];
+                        drawnContour["contour" + cur] = (*(display.GetDisplayActors()))["contour" + cur];
                     }
                 }
             }

@@ -167,7 +167,7 @@ namespace piper {
                 if (m_meta.hasLandmark(it->second.name()) && (name == "all" || it->second.name() == name.toStdString())) // only do it for the specified name, or if all are specified
                 {
                     // if the landmark exists, turn it on or off
-                    if (display->GetSceneActors()->find(it->second.name()) != display->GetSceneActors()->end())
+                    if (display->GetDisplayActors()->find(it->second.name()) != display->GetDisplayActors()->end())
                     {
                         display->SetActorVisible(it->second.name(), visible);
                         if (name != "all")
@@ -195,7 +195,7 @@ namespace piper {
                         std::stringstream nameOfhighlighters;
                         nameOfhighlighters << it->second.name() << "_pointHighlights_";
                         // change the display mode of the highlighters to landmark - by default it is SELECTION_HIGHLIGHTERS in current implementation
-                        (*(display->GetSceneActors()))[nameOfhighlighters.str()]->SetDisplayMode((unsigned int)(DISPLAY_MODE::LANDMARKS));
+                        (*(display->GetDisplayActors()))[nameOfhighlighters.str()]->SetDisplayMode((unsigned int)(DISPLAY_MODE::LANDMARKS));
 
                         if (name != "all")
                             break;
@@ -226,7 +226,7 @@ namespace piper {
 					if (visible == 1)
 					{
 						// Show Frame if already created
-						if (display->GetSceneActors()->find(name.str()) != display->GetSceneActors()->end()){
+                        if (display->GetDisplayActors()->find(name.str()) != display->GetDisplayActors()->end()){
                             display->SetAxesVisible(name.str(), true);
                             display->GetRenderWindow()->Render();
 						}

@@ -30,7 +30,7 @@ namespace piper {
 			rw = display.GetRenderWindow();
 			renderer = rw->GetDefaultRenderer();
 
-			actors = display.GetSceneActors();
+			actors = display.GetDisplayActors();
 			(*actors)["full_model"]->GetProperty()->SetOpacity(0.0);
 
 			style->SetDefaultRenderer(renderer);
@@ -276,7 +276,7 @@ namespace piper {
 			eleSet.Name = name.toStdString();
             vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
 
-            auto actors = display.GetSceneActors();
+            auto actors = display.GetDisplayActors();
             for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
             {
                 if (it->second->HasSelectedCells())
@@ -501,7 +501,7 @@ namespace piper {
 		}
 
 		void MetaEditor::makeFrame(){
-            auto actors = display.GetSceneActors();
+            auto actors = display.GetDisplayActors();
             vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
             for (auto it = actors->begin(); it != actors->end(); it++)
             {

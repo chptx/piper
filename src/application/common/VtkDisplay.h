@@ -427,12 +427,16 @@ namespace piper {
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> GetRenderWindow();
 
 		/// <summary>
-		/// Returns an actor involved in the current scene
+		/// Returns all actors registered in the display.
 		/// </summary>
-        boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *GetSceneActors();
+        boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *GetDisplayActors();
 
         // a generator of highlighting primitives for this display
         VtkDisplayHighlighters highlights;
+        // name of the scalar arrays that vtkDataSetSurfaceFilter creates to map the original input mesh (which has 3D elements) to the output surface mesh
+        // that is used for rendering and contains only 2D elements. these arrays contain for each output cell an ID of the original cell that created it (and the same for points)
+        std::string OriginalCellIdsArrayName = "vtkOriginalCellIds";
+        std::string OriginalPointIdsArrayName = "vtkOriginalPointIds";
 
 
 	public slots:
@@ -466,10 +470,6 @@ namespace piper {
         boost::container::map<std::string, vtkSmartPointer<vtkAxesActor>> axesActors; // map of all axes actors registered in the display, mapped by name specified during insertion
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
 
-        // name of the scalar arrays that vtkDataSetSurfaceFilter creates to map the original input mesh (which has 3D elements) to the output surface mesh
-        // that is used for rendering and contains only 2D elements. these arrays contain for each output cell an ID of the original cell that created it (and the same for points)
-        std::string OriginalCellIdsArrayName = "vtkOriginalCellIds";
-        std::string OriginalPointIdsArrayName = "vtkOriginalPointIds";
 
 		// visualization parameters
 		double _p_LandmarkPointSize = 10; // the point size of landmarks to be used during rendering

@@ -25,7 +25,7 @@ namespace piper {
 			rw = display.GetRenderWindow();
 			renderer = rw->GetDefaultRenderer();
 
-			actors = display.GetSceneActors();
+            actors = display.GetDisplayActors();
 			(*actors)["full_model"]->GetProperty()->SetOpacity(0.0);
 
 			metaDisplay.initialize(&display);

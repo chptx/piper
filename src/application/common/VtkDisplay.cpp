@@ -357,16 +357,15 @@ namespace piper {
             vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
             mapper->SetInputConnection(extractor->GetOutputPort());
             actor->SetMapper(mapper);
-            actor->SetOriginalDataSet(model);
 		}
 		else if (model->GetDataObjectType() == VTK_POLY_DATA)
 		{
             vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
 			mapper->SetInputData((vtkPolyData *)model);
 			actor->SetMapper(mapper);
-            actor->SetOriginalDataSet(model);
 		}
 
+        actor->SetOriginalDataSet(model);
         AddActor(actor, name, activeIn, resetCamera, isPickable);
 	}
 
@@ -1084,7 +1083,7 @@ namespace piper {
 		return rw;
 	}
 
-	boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *VtkDisplay::GetSceneActors(){
+	boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *VtkDisplay::GetDisplayActors(){
 		return &actors;
 	}
 
