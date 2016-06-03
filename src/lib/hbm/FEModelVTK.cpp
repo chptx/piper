@@ -572,35 +572,47 @@ namespace piper {
             switch (index)
             {
                 case METRIC_FUNCTION::ASPECT_FROBENIUS:
-                     meshQuality->SetTriangleQualityMeasureToAspectFrobenius();
-                     break;
+                    meshQuality->SetTriangleQualityMeasureToAspectFrobenius();
+                    break;
                 case METRIC_FUNCTION::MIN_ANGLE:
-                     meshQuality->SetTriangleQualityMeasureToMinAngle();
-                     break;
+                    meshQuality->SetTriangleQualityMeasureToMinAngle();
+                    break;
                 case METRIC_FUNCTION::MAX_ANGLE:
-                     meshQuality->SetTriangleQualityMeasureToMaxAngle();
-                     break;
+                    meshQuality->SetTriangleQualityMeasureToMaxAngle();
+                    break;
                 case METRIC_FUNCTION::CONDITION:
-                     meshQuality->SetTriangleQualityMeasureToCondition();
-                     break;
+                    meshQuality->SetTriangleQualityMeasureToCondition();
+                    break;
                 case METRIC_FUNCTION::SCALED_JACOBIAN:
-                     meshQuality->SetTriangleQualityMeasureToScaledJacobian();
-                     break;
+                    meshQuality->SetTriangleQualityMeasureToScaledJacobian();
+                    break;
                 case METRIC_FUNCTION::RELATIVE_SIZE_SQUARED:
-                     meshQuality->SetTriangleQualityMeasureToRelativeSizeSquared();
-                     break;
+                    meshQuality->SetTriangleQualityMeasureToRelativeSizeSquared();
+                    break;
                 case METRIC_FUNCTION::SHAPE:
-                     meshQuality->SetTriangleQualityMeasureToShape();
-                     break;
+                    meshQuality->SetTriangleQualityMeasureToShape();
+                    break;
                 case METRIC_FUNCTION::SHAPE_AND_SIZE:
-                     meshQuality->SetTriangleQualityMeasureToShapeAndSize();
-                     break;
+                    meshQuality->SetTriangleQualityMeasureToShapeAndSize();
+                    break;
                 case METRIC_FUNCTION::DISTORTION:
-                     meshQuality->SetTriangleQualityMeasureToDistortion();
-                     break;
+                    meshQuality->SetTriangleQualityMeasureToDistortion();
+                    break;
+                case METRIC_FUNCTION::AREA:
+                    meshQuality->SetTriangleQualityMeasureToArea();
+                    break;
+                case METRIC_FUNCTION::EDGE_RATIO:
+                    meshQuality->SetTriangleQualityMeasureToEdgeRatio();
+                    break;
+                case METRIC_FUNCTION::ASPECT_RATIO: 
+                    meshQuality->SetTriangleQualityMeasureToAspectRatio();
+                    break;
+                case METRIC_FUNCTION::RADIUS_RATIO:
+                    meshQuality->SetTriangleQualityMeasureToRadiusRatio();
+                    break;
                 default:
-                     meshQuality->SetTriangleQualityMeasureToScaledJacobian();
-                     break;
+                    meshQuality->SetTriangleQualityMeasureToScaledJacobian();
+                    break;
             }
             
             //Set input parameters
@@ -618,7 +630,6 @@ namespace piper {
 
             //Save the quality array in the mesh
             m_mesh->GetCellData()->AddArray(qualityArray);
-            
         }
     } //hbm
 } //piper

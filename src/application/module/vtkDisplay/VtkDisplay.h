@@ -127,7 +127,7 @@ namespace piper {
 		/// </param>
 		void ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut = 0);
 
-        void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkScalarsToColors> lut = 0);
+
 
 		/// <summary>
 		/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and set it for rendering.
@@ -190,8 +190,12 @@ namespace piper {
         // compute mesh quality and displays it whith the color code choosed by the user
         void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed);
 
+        //Re draw the mesh to visualize the quality per cell, according to the colors seted by the user
+        void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkScalarsToColors> ctf = 0);
+
 	signals:
 		void onFrameBufferChanged();
+       // void fullscreen();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;

@@ -379,7 +379,7 @@ ApplicationWindow {
             id: checkAction
             checkable: true
             text: qsTr("Check")
-            iconSource: checkAction.checked? "qrc:///icon/module_check.png" :  "qrc:///icon/module_check_clicked.png"
+            iconSource: "qrc:///icon/module_check.png"
             tooltip: qsTr("Check the current model")
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/check/Check.qml")

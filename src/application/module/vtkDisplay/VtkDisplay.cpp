@@ -725,28 +725,6 @@ namespace piper {
         }
     }
 
-    /// <summary>
-    /// This function is used to illustrate the quality cell's of a mesh
-    /// </summary>
-    /// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
-    /// <param name="lut">The name of the look up table. Determines the color value for the quality range. If null a bicolor look up table will be created</param>
-    void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkScalarsToColors> lut){
-        if (actors.find(name) != actors.end()) // if there is such object
-        {
-            if (lut == NULL) // if lut has not been specified...
-            {
-                if (actors[name]->GetMapper()->GetLookupTable() == NULL) // ...and the model does not have any assigned
-                    actors[name]->GetMapper()->SetLookupTable(st->CreateBinaryColorLUT(1.0, 0.0, 0.0, 1, _p_colorOfSelection)); //create a new default one
-            }
-            else actors[name]->GetMapper()->SetLookupTable(lut); // use the specified one
-
-            actors[name]->GetMapper()->SetScalarModeToUseCellData();
-            actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars("Quality");
-
-            vtkSmartPointer<vtkSignedCharArray> qual = vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false);
-            pInfo() << START << QStringLiteral("VTK mesh quality coloration done");
-        }
-    }
 
 
     /// <summary>
@@ -808,6 +786,8 @@ namespace piper {
     //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
     void VtkDisplay::QualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed)
     {
+        //Print in the log panel that mesh quality computation have started
+        pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
         //Compute the mesh quality
         Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed));
     }
@@ -839,8 +819,6 @@ namespace piper {
             ctf->SetBelowRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
             ctf->UseAboveRangeColorOn();
             ctf->UseBelowRangeColorOn();
-
-            pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
 
             //If the parameters array is not empty
             if (userInputArray.size())
@@ -894,7 +872,6 @@ namespace piper {
                         ctf->AddRGBPoint(rangeMax, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
                     }
                 }
-                Context::instance().setOperationSignals(true, true, true);
                 //Launch mesh quality coloration
                 ColorElementsByQuality(Context::instance().objectName().toStdString(), ctf);
                 rw->Render();
@@ -905,6 +882,34 @@ namespace piper {
             pInfo() << START << QStringLiteral("No mesh loaded yet");
         }
     }
+    /*
+    void VtkDisplay::fullscreen(){
+        rw->FullScreenOn();
+    }
+    */
+    /// <summary>
+    /// This function is used to illustrate the quality cell's of a mesh
+    /// </summary>
+    /// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+    /// <param name="lut">The name of the look up table. Determines the color value for the quality range. If null a bicolor look up table will be created</param>
+    void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkScalarsToColors> ctf){
+        if (actors.find(name) != actors.end()) // if there is such object
+        {
+            if (ctf == NULL) // if lut has not been specified...
+            {
+                if (actors[name]->GetMapper()->GetLookupTable() == NULL) // ...and the model does not have any assigned
+                    actors[name]->GetMapper()->SetLookupTable(st->CreateBinaryColorLUT(1.0, 0.0, 0.0, 1, _p_colorOfSelection)); //create a new default one
+            }
+            else actors[name]->GetMapper()->SetLookupTable(ctf); // use the specified one
+
+            actors[name]->GetMapper()->SetScalarModeToUseCellData();
+            actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars("Quality");
+
+            vtkSmartPointer<vtkSignedCharArray> qual = vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false);
+            pInfo() << START << QStringLiteral("VTK mesh quality coloration done");
+        }
+    }
+
 
     void VtkDisplay::displayEntity()
     {

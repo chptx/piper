@@ -71,7 +71,7 @@ ScrollView {
                             ComboBox {
                                 id: chooseMetricFunction
                                 width: 300
-                                model:  ["Aspect Frobenius","Min Angle","Max Angle","Condition","ScaledJacobian","Relative Size Squared","Shape","Shape and Size","Distortion"]
+                                model:  ["Aspect Frobenius","Min Angle","Max Angle","Condition","ScaledJacobian","Relative Size Squared","Shape","Shape and Size","Distortion", "Area", "Edge Ratio", "Aspect Ratio", "Radius Ratio"]
                                 currentIndex: 4
                                 onActivated:{
                                     chooseMetricFunction.currentIndex=index
