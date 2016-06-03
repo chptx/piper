@@ -35,7 +35,9 @@ int TableContourDisplayModel::rowCount(const QModelIndex &parent) const {
 QVariant TableContourDisplayModel::data(const QModelIndex &index, int role) const {
     switch (role) {
         case NameRole: return items[index.row()]->m_contourID;
-        case ValueRole: return items[index.row()]->m_contourOriginID;
+        case ValueRole: 
+        default:
+            return items[index.row()]->m_contourOriginID;
     }
 }
 
@@ -197,7 +199,9 @@ int TableContourPointsDisplayModel::rowCount(const QModelIndex &parent) const {
 QVariant TableContourPointsDisplayModel::data(const QModelIndex &index, int role) const {
 	switch (role) {
 	case NameRole: return items[index.row()]->m_contourID;
-	case ValueRole: return items[index.row()]->m_contourOriginID;
+	case ValueRole: 
+    default:
+        return items[index.row()]->m_contourOriginID;
 	}
 }
 

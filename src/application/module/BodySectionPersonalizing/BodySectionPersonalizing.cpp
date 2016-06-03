@@ -60,7 +60,9 @@ namespace piper {
 
 		QVariant ModelTable::data(const QModelIndex &index, int role) const {
 			switch (role) {
-			case NameRole: return items[index.row()]->m_name;
+			case NameRole: 
+            default:
+                return items[index.row()]->m_name;
 			}
 		}
 
@@ -119,7 +121,9 @@ namespace piper {
         QVariant ModelTableCombo::data(const QModelIndex &index, int role) const {
             switch (role) {
             case NameRole: return items[index.row()]->m_name;
-            case TypeRole: return items[index.row()]->m_type;
+            case TypeRole: 
+            default:
+                return items[index.row()]->m_type;
             }
         }
 
@@ -207,7 +211,9 @@ namespace piper {
 			case TypeDimRole: return items[index.row()]->m_typeDimension;
             case NameSectionRole: return items[index.row()]->m_nameSection;
             case ValueSourceRole: return items[index.row()]->m_valueSource;
-            case ValueTargetRole: return items[index.row()]->m_valueTarget;
+            case ValueTargetRole: 
+            default:
+                return items[index.row()]->m_valueTarget;
 			}
 		}
 

@@ -30,7 +30,9 @@ int TableEntityDisplayModel::rowCount(const QModelIndex &parent) const {
 QVariant TableEntityDisplayModel::data(const QModelIndex &index, int role) const {
     switch (role) {
         case NameRole: return items[index.row()]->m_frameID;
-        case ValueRole: return items[index.row()]->m_frameOriginID;
+        case ValueRole: 
+        default:
+            return items[index.row()]->m_frameOriginID;
     }
 }
 
