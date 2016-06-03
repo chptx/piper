@@ -331,7 +331,8 @@ namespace piper {
 
 
 		/// <summary>
-		/// Sets what type of data should be visualized.
+		/// Sets what type of data that should be visualized. Only the specified mode will be active.
+        /// If you want to only add this mode to the already active ones, use ActivateDisplayMode instead.
 		/// </summary>
 		/// <param name="mode">The type. You can use bitwise operations to set more modes at once.</param>
 		void SetDisplayMode(DISPLAY_MODE mode);
@@ -344,6 +345,7 @@ namespace piper {
 
         /// <summary>
         /// Activates the specified display mode - adds it to the already activated modes. If it is already activated, nothing changes.
+        /// If you want only this mode to be active, you SetDisplayMode instead.
         /// </summary>
         /// <param name="mode">The mode to activate.</param>
         void ActivateDisplayMode(unsigned int mode);
@@ -359,6 +361,38 @@ namespace piper {
         /// </summary>
         /// <param name="mode">The mode to deactivate.</param>
         void DeactivateDisplayMode(unsigned int mode);
+
+        /// <summary>
+        /// Sets what type of data that should be pickable/selectable. Only the specified mode will be active.
+        /// If this mode is not active for visualization (see SetDisplayMode), the specified actors will obviously not be pickable.
+        /// If you want to only add this mode to the already active ones, use ActivatePickableDisplayMode instead.
+        /// </summary>
+        /// <param name="mode">The type. You can use bitwise operations to set more modes at once.</param>
+        void SetPickableDisplayMode(DISPLAY_MODE mode);
+
+        /// <summary>
+        /// Allow actors of the specified display mode to be pickable - adds it to the already activated pickable modes. If it is already activated, nothing changes.
+        /// </summary>
+        /// <param name="mode">The mode to activate.</param>
+        void ActivatePickableDisplayMode(DISPLAY_MODE mode) { ActivatePickableDisplayMode((unsigned int)mode); }
+
+        /// <summary>
+        /// Allow actors of the specified display mode to be pickable - adds it to the already activated pickable modes. If it is already activated, nothing changes.
+        /// </summary>
+        /// <param name="mode">The mode to activate.</param>
+        void ActivatePickableDisplayMode(unsigned int mode);
+
+        /// <summary>
+        /// Disables actors of the specified display mode to be pickable. If it is already disabled, nothing changes.
+        /// </summary>
+        /// <param name="mode">The mode to deactivate.</param>
+        void DeactivatePickableDisplayMode(DISPLAY_MODE mode) { DeactivatePickableDisplayMode((unsigned int)mode); }
+
+        /// <summary>
+        /// Disables actors of the specified display mode to be pickable. If it is already disabled, nothing changes.
+        /// </summary>
+        /// <param name="mode">The mode to deactivate.</param>
+        void DeactivatePickableDisplayMode(unsigned int mode);
         
         /// <summary>
         /// Sets the specified actor visible or invisible. If it does not exist, nothing will happen. Does not refresh the display - do it yourself.
@@ -428,6 +462,7 @@ namespace piper {
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;
 		unsigned int currentDisplayMode; // a visualization mode - see DISPLAY_MODE for details
+        unsigned int pickableMode; // only actors of these modes will be pickable - see DISPLAY_MODE for details
 		bool isInitialized = false; // tracks whether the render and interactors were initialized
 		boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> actors; // map of all actors registered in the display, mapped by name specified during insertion
         boost::container::map<std::string, vtkSmartPointer<vtkAxesActor>> axesActors; // map of all axes actors registered in the display, mapped by name specified during insertion

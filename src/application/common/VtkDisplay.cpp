@@ -67,6 +67,7 @@ namespace piper {
 	{
 		st = vtkSmartPointer<vtkSelectionTools>::New();
 		SetDisplayMode(DISPLAY_MODE::ENTITIES);
+        SetPickableDisplayMode(DISPLAY_MODE::ALL);
         // read the array names directly from the vtkDataSetSurfaceClass in case somebody for some reason decides to change it in future releases
         vtkSmartPointer<vtkDataSetSurfaceFilter> temp = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
         this->OriginalCellIdsArrayName = temp->GetOriginalCellIdsName();
@@ -77,6 +78,7 @@ namespace piper {
 	{
 		st = vtkSmartPointer<vtkSelectionTools>::New();
 		SetDisplayMode(DISPLAY_MODE::ENTITIES);
+        SetPickableDisplayMode(DISPLAY_MODE::ALL);
 		this->RegisterToQmlContextAs(displayNameInQML);
         // read the array names directly from the vtkDataSetSurfaceClass in case somebody for some reason decides to change it in future releases
         vtkSmartPointer<vtkDataSetSurfaceFilter> temp = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
@@ -117,7 +119,7 @@ namespace piper {
                 ((it->second->GetDisplayMode() & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS && (currentDisplayMode & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS)
                 )
             {
-                if (it->second->GetPickable())
+                if (it->second->GetPickable() && (it->second->GetDisplayMode() & pickableMode) != 0) // if it is pickable and at least one of it's modes is set as a pickable mode
                     rw->GetDefaultRenderer()->AddActor(it->second);
                 else
                     rw->GetNonPickablesRenderer()->AddActor(it->second);
@@ -144,7 +146,7 @@ namespace piper {
 		rw->Render();
 	}
 
-    void VtkDisplay::RemoveActor(std::string name)
+    void VtkDisplay::RemoveActor(std::string const& name)
     {
         if (actors.find(name) != actors.end()) // if there is such object
         {
@@ -179,7 +181,6 @@ namespace piper {
     {
         currentDisplayMode = currentDisplayMode | mode;
     }
-
     /// <summary>
     /// Deactivates the specified display mode. If it is not active, nothing will change.
     /// </summary>
@@ -187,6 +188,22 @@ namespace piper {
     void VtkDisplay::DeactivateDisplayMode(unsigned int mode)
     {
         currentDisplayMode = currentDisplayMode & (0xFFFFFFFF ^ mode); // mask current mode by inverse of the mode that is supposed to be deactivated 
+    }
+
+
+    void VtkDisplay::SetPickableDisplayMode(DISPLAY_MODE type)
+    {
+        pickableMode = (unsigned int)type;
+    }
+
+    void VtkDisplay::ActivatePickableDisplayMode(unsigned int mode)
+    {
+        pickableMode = pickableMode | mode;
+    }
+
+    void VtkDisplay::DeactivatePickableDisplayMode(unsigned int mode)
+    {
+        pickableMode = pickableMode & (0xFFFFFFFF ^ mode); // mask current mode by inverse of the mode that is supposed to be deactivated 
     }
 
     void VtkDisplay::SetActorVisible(std::string name, bool visible)
