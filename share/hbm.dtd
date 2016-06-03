@@ -24,6 +24,7 @@
 <!ELEMENT model_name (#PCDATA)>
 
 <!ELEMENT anthropometry (name,value)>
+<!ELEMENT value (#PCDATA)>
 
 <!ELEMENT genericmetadata (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
 
