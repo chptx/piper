@@ -610,7 +610,7 @@ namespace piper {
                                 OBB->SetPoints(pts);
                                 vtkSelectionTools::GeneratePolygonOBBRepresentation((*it)->Corner, (*it)->Axes, OBB);
                                 name << "bounding box" << k++;
-                                display.AddVtkPointSet(OBB, name.str());
+                                display.AddVtkPointSet(OBB, name.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
                                 display.SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5); // green, half transparent
                                 name.clear();
                             }

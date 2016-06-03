@@ -113,17 +113,14 @@ namespace piper {
                 ((it->second->GetDisplayMode() & 4) == DISPLAY_MODE::LANDMARKS && (currentDisplayMode & 4) == DISPLAY_MODE::LANDMARKS)
                 ||
                 ((it->second->GetDisplayMode() & 8) == DISPLAY_MODE::POINTS && (currentDisplayMode & 8) == DISPLAY_MODE::POINTS)
+                ||
+                ((it->second->GetDisplayMode() & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS && (currentDisplayMode & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS)
                 )
             {
-                rw->GetDefaultRenderer()->AddActor(it->second);
-                if (it->second->GetProperty()->GetOpacity() < 1)
-                    rw->hasTransparentObjects = true;
-            }
-            // add actors that should not be available for picking
-            else if (
-                ((it->second->GetDisplayMode() & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS && (currentDisplayMode & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS))
-            {
-                rw->GetNonPickablesRenderer()->AddActor(it->second);
+                if (it->second->GetPickable())
+                    rw->GetDefaultRenderer()->AddActor(it->second);
+                else
+                    rw->GetNonPickablesRenderer()->AddActor(it->second);
                 if (it->second->GetProperty()->GetOpacity() < 1)
                     rw->hasTransparentObjects = true;
             }
@@ -320,12 +317,14 @@ namespace piper {
 		}
 	}
     
-    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn, bool resetCamera)
+
+    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn, bool isPickable, bool resetCamera)
     {
-        AddVtkPointSet(model, name, (unsigned int)activeIn, resetCamera);
+        AddVtkPointSet(model, name, (unsigned int)activeIn, resetCamera, isPickable);
     }
 
-    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn, bool resetCamera)
+
+    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn, bool isPickable, bool resetCamera)
 	{
 		//Create a mapper and actor
         vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
@@ -351,10 +350,11 @@ namespace piper {
             actor->SetOriginalDataSet(model);
 		}
 
-        AddActor(actor, name, activeIn, resetCamera);
+        AddActor(actor, name, activeIn, resetCamera, isPickable);
 	}
 
-    void VtkDisplay::AddActor(vtkSmartPointer<VtkDisplayActor> actor, std::string name, unsigned int activeIn, bool resetCamera)
+
+    void VtkDisplay::AddActor(vtkSmartPointer<VtkDisplayActor> actor, std::string name, unsigned int activeIn, bool isPickable, bool resetCamera)
     {
         actor->SetName(name);
         // register the mode in which the actor is active
@@ -363,11 +363,12 @@ namespace piper {
         actor->GetProperty()->GetDiffuseColor(actor->GetBaseColor()->GetData()); // store the original color
         if (actor->GetOriginalDataSet() == NULL)
             actor->SetOriginalDataSet(vtkPointSet::SafeDownCast(actor->GetMapper()->GetInput()));
+        actor->SetPickable(isPickable);
         // register the actor
         actors[name] = actor;
 
         this->resetCamera = resetCamera;
-        if ((activeIn & 512) != DISPLAY_MODE::SELECTION_HIGHLIGHTERS) // new item in the scene, re-render scene-picker, but only if it is not a non-pickable item
+        if (isPickable) // new item in the scene, re-render scene-picker, but only if it is not a non-pickable item
             rw->scenePickerUpToDate = false;
     }
 
@@ -379,9 +380,10 @@ namespace piper {
         this->resetCamera = resetCamera;
     }
 
-	void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn, bool resetCamera)
+
+    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn, bool isPickable, bool resetCamera)
 	{
-		AddVtkPointSet(model, name, (unsigned int)activeIn, resetCamera);
+		AddVtkPointSet(model, name, (unsigned int)activeIn, isPickable, resetCamera);
 		actors[name]->GetMapper()->SetScalarRange(0, lut->GetNumberOfTableValues() - 1);
 		actors[name]->GetMapper()->SetLookupTable(lut);
 		actors[name]->GetMapper()->SetScalarModeToUseCellData();
@@ -813,7 +815,7 @@ namespace piper {
                     }
                 }
                 appender->Update();
-                AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false);
+                AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false); // add as non-pickable
                 SetObjectColor(nameOfSpheres.str(), _p_defaultHighlighterColor);
                 actor->SetPointHighlights(actors[nameOfSpheres.str()]);
             }

@@ -189,7 +189,8 @@ namespace piper {
                             }
                         }
                         LMpolydata->SetPoints(points);
-                        display->AddVtkPointSet(LMpolydata, it->second.name(), DISPLAY_MODE::LANDMARKS, false); // add the landmark to the display, an actor will be created for it
+                        // add the landmark to the display, an actor will be created for it
+                        display->AddVtkPointSet(LMpolydata, it->second.name(), DISPLAY_MODE::LANDMARKS, false, false); // non-pickable - the dummy set with no faces cant be picked on anyway
                         display->HighlightPoints(it->second.name(), false); // turn on points highlighting - will create a glyph (a sphere, using draw.point) for each point of the landmark
                         std::stringstream nameOfhighlighters;
                         nameOfhighlighters << it->second.name() << "_pointHighlights_";
