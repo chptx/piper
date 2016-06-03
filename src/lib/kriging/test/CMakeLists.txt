@@ -24,7 +24,7 @@ else()
     add_test(NAME test_kriging WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND test_kriging --gtest_output=${GTEST_OUTPUT})
 endif()
 
-find_package(VTK 6.2 REQUIRED)
+find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)

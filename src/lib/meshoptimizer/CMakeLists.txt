@@ -26,7 +26,7 @@ SET(SOURCE_FILES meshOptimizerInterface.cpp
 	meshQualityMesquite.cpp
 	meshDamageDetector.cpp)
 
-find_package(VTK 6.2 REQUIRED)
+find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})
 
 
@@ -35,7 +35,7 @@ include_directories(${Mesquite_INCLUDE_DIRS})
 link_directories(${Mesquite_LIBRARY_DIRS})
 
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(${PROJECT_NAME}  hbm ${Mesquite_LIBRARIES} ${VTK_LIBRARIES} anatomyDB KrigingDeformation)
+target_link_libraries(${PROJECT_NAME}  hbm ${Mesquite_LIBRARIES} ${VTK_LIBRARIES} anatomyDB KrigingDeformation pipercommon)
 if(WIN32)
 	install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
 else()
