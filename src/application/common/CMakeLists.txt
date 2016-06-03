@@ -1,4 +1,6 @@
 project(pipercommon)
+
+find_package(Qt5 COMPONENTS Core Widgets Qml Quick Concurrent REQUIRED)
 IF(NOT PYTHONLIBS_FOUND)
     find_package(PythonLibs REQUIRED)
 endif()
@@ -7,6 +9,7 @@ link_directories(${SOFA_LIBRARY_DIRS})
 include_directories(${SOFA_INCLUDE_DIRS})
 
 set(HEADER_FILES
+    init.h
     message.h
     logging.h
     helper.h
@@ -16,9 +19,14 @@ set(HEADER_FILES
     ModuleParameter.h
     batch.h
     UpdateMemoryUsageThread.h
+	VtkMouseInteract.h
+	VtkDisplayHighlighters.h
+    QVTKFramebufferObjectItem.h
+    VtkDisplay.h
 )
 
 set(SOURCE_FILES
+    init.cpp
     message.cpp
     logging.cpp
     helper.cpp
@@ -28,7 +36,11 @@ set(SOURCE_FILES
     ModuleParameter.cpp
     batch_sofaPositioning.cpp
     batch_scalingParameter.cpp
+    QVTKFramebufferObjectItem.cpp
     UpdateMemoryUsageThread.cpp
+    VtkDisplay.cpp
+	VtkMouseInteract.cpp
+	VtkDisplayHighlighters.cpp
 )
 
 set(SWIG_FILE app.i)
@@ -38,7 +50,7 @@ find_package(SofaPython REQUIRED)
 
 
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE})
-target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent Qt5::Gui Qt5::Qml SofaSimulationCommon SofaSimulationGraph tinyxml2 hbm SofaPiper SofaPython HbmScalingParameter)
+target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::OpenGL Qt5::Concurrent Qt5::Gui Qt5::Qml Qt5::Quick SofaSimulationCommon SofaSimulationGraph tinyxml2 hbm SofaPiper SofaPython HbmScalingParameter BodySectionPersonalizer)
 
 if(WIN32)
     install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)

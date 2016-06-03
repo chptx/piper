@@ -2,10 +2,13 @@
 #include <QString>
 #include <QUrl>
 
-#include "hbm/FEModel.h"
+#include "hbm/HumanBodyModel.h"
 
 namespace piper {
 namespace kriging {
+
+
+
 /** @brief Kriging module.
  *
  * @author Thomas Dupeux @date 2015
@@ -28,6 +31,8 @@ public:
     Q_INVOKABLE void setResultinHistory(QString const& historyName);
 
 
+
+
 public slots:
     void kriging();
 
@@ -40,7 +45,12 @@ private:
     QString m_info;
     piper::hbm::Nodes m_nodes;
 
+
+
+
+
 };
+
 
 }
 } // namespace piper

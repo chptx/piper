@@ -1,0 +1,68 @@
+/*! \page pageTest Piper integration tests
+
+\todo report log warning as test errors ?
+
+\brief A dedicated \e piper_test executable based on the \ref pageBatchMode is compiled to run integration tests.
+
+The goal of the integration test is to automatically run the Piper application on simple or complexe scenarii using real models.
+
+\section secTestRunning Running the test
+
+The integration tests are started with the \c test_piper executable which is built using the googletest library. The integration tests load models from the Piper models and thus the location of the models must be given as an environment variable. Usually the test are started in the build directory so the path to the Sofa libraries must be given (\c SOFA_ROOT). \c test_piper can be started with :
+
+\code{.sh}
+SOFA_ROOT=/path/to/sofa PIPER_MODEL_PATH=/path/to/piper/model ./bin/test_piper
+\endcode
+
+When debugging an integration test it is faster to start only that one :
+
+\code{.sh}
+SOFA_ROOT=/path/to/sofa PIPER_MODEL_PATH=/path/to/piper/model ./bin/test_piper --gtest_filter=integrationTest.my_test
+\endcode
+or to run all test using the child model :
+\code{.sh}
+SOFA_ROOT=/path/to/sofa PIPER_MODEL_PATH=/path/to/piper/model ./bin/test_piper --gtest_filter=integrationTest.*child*
+\endcode
+
+When using the \c ctest command, all the tests (unitary and integration) are run, it can be desirable to skip the time consuming integration tests with :
+
+\code{.sh}
+ctest -V -E test_piper
+\endcode
+
+\section secTestDefine Defining a new test
+
+Each test is defined in a separate python file, which is a normal \ref pageBatchMode file and is placed in the \c share/test/ folder. Errors which could occur during the processing are already reported, additional testing commands described in \ref groupTestAPI are available to report even more errors.
+
+Here is a simple example which import, save and export the \e Child model :
+\code{.py}
+import os.path
+
+import piper.test
+import piper.app
+import piper.hbm
+
+project = piper.app.Project()
+
+# import Child
+project.importModel("Formatrules_LSDyna_Fixed.pfr", "LBMC_6YO_Ref_Model_v1.1/LBMC6YO_description_LSDyna.pmr", "LBMC_6YO_Ref_Model_v1.1/LBMC.dyn", piper.hbm.Length_mm);
+
+# save Child
+chilpProjectFile = os.path.join(piper.app.tempDirectoryPath(), "child.ppj")
+project.write(chilpProjectFile)
+piper.test.expect_true(os.path.exists(chilpProjectFile), "Child project was not saved in {0}".format(chilpProjectFile))
+
+# export Child
+chilpExportDir = os.path.join(piper.app.tempDirectoryPath(), "childExport")
+project.exportModel(chilpExportDir)
+piper.test.expect_true(os.path.exists(chilpExportDir+"/LBMC.dyn"), "Child model was not exported in {0}".format(chilpExportDir))
+\endcode
+
+The test need to be declared using a gtest derived macro in order to be run. For a test defined in \c child_positioning_hip.py you need to add in \c test/main.cpp :
+\code{.cpp}
+PIPER_INTEGRATION_TEST(child_positioning_hip)
+\endcode
+
+The tests are run in sequence, which means the result of a first script (a project file saved for instance) can be reused in a following script. This helps to save running time.
+
+*/

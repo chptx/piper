@@ -70,6 +70,25 @@
         <file>icon/module_VTKdisplay.png</file>
         <file>icon/module_VTKdisplay_clicked.png</file>
         <file>module/sofaPositioning/FixedBoneController.qml</file>
-        <file>qml/ModelHistoryNameDialog.qml</file>
+        <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
+        <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
+        <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>
+        <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
+        <file>module/BodySectionPersonalizing/Listmodeldimensiontype.qml</file>
+        <file>icon/module_bodysection.png</file>
+        <file>icon/module_contour_deformation.png</file>
+        <file>module/contourDeformation/contourDeformation.qml</file>
+        <file>module/contourDeformation/PersonalizeTab.qml</file>
+        <file>module/contourDeformation/ReposTab.qml</file>
+        <file>icon/module_metadata_editor.png</file>
+        <file>module/metaEditor/metaEditor.qml</file>
+        <file>module/metaEditor/DisplayTab.qml</file>
+        <file>module/metaEditor/EditorTab.qml</file>
+        <file>module/check/DisplayToolWindow.qml</file>
+        <file>qml/Piper/ModuleLayout.qml</file>
+        <file>qml/Piper/ModuleToolWindow.qml</file>
+        <file>qml/Piper/qmldir</file>
+        <file>qml/Piper/ModuleToolWindowButton.qml</file>
+        <file>qml/Piper/ModelHistoryNameDialog.qml</file>
     </qresource>
 </RCC>

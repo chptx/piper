@@ -1,0 +1,386 @@
+#include <QObject>
+#include <QString>
+#include <QUrl>
+#include <QtCore>
+
+#include "hbm/HumanBodyModel.h"
+#include "BodySectionPersonalizer/BodySectionPersonalizer.h"
+#include "common/VtkDisplay.h"
+#include "common/VtkDisplayHighlighters.h"
+
+#include <vtkAxesActor.h>
+
+namespace piper {
+
+    namespace BodySectionPersonalizing {
+
+		struct ModeItem {
+			ModeItem(QString name) : m_name(name) {}
+			QString m_name;
+		};
+
+		class ModelTable : public QAbstractListModel
+		{
+			Q_OBJECT
+		public:
+			ModelTable(QObject *parent = 0) : QAbstractListModel(parent) {}
+			ModelTable(std::vector<std::string>& listnames, QObject *parent = 0);
+			//implement abstract method of QAbstractTableModel
+			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+			Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
+			int rowCount(const QModelIndex &parent) const;
+			int columnCount(const QModelIndex &parent) const;
+			QHash<int, QByteArray> roleNames() const;
+			enum Roles {
+				NameRole = Qt::UserRole + 1,
+			};
+			bool setData(const QModelIndex &index, const QVariant &value, int role);
+			Q_INVOKABLE bool setData(int row, int column, const QVariant value)
+			{
+				int role = Qt::UserRole + 1 + column;
+				return setData(index(row, 0), value, role);
+			}
+			Qt::ItemFlags flags(const QModelIndex &index) const;
+
+
+			void construct(const std::vector<std::string>& listnames);
+			void clear();
+			//private:
+			QList<ModeItem*> items;
+		};
+
+        struct ModelcomboItem {
+            ModelcomboItem(QString name, BodyDimensionType type);
+            QString m_name;
+            QString m_type;
+        };
+
+
+        class ModelTableCombo : public QAbstractListModel
+        {
+            Q_OBJECT
+        public:
+            ModelTableCombo(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(2){}
+            //ModelTableCombo(std::vector<std::string>& listnames, QObject *parent = 0);
+            //implement abstract method of QAbstractTableModel
+            QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+            Q_INVOKABLE QString const getName(int index) const { return items.at(index)->m_name; }
+            Q_INVOKABLE QString const getType(int index) const { return items.at(index)->m_type; }
+            int rowCount(const QModelIndex &parent) const;
+            int columnCount(const QModelIndex &parent) const;
+            QHash<int, QByteArray> roleNames() const;
+            enum Roles {
+                NameRole = Qt::UserRole + 1,
+                TypeRole,
+            };
+            bool setData(const QModelIndex &index, const QVariant &value, int role);
+            Q_INVOKABLE bool setData(int row, int column, const QVariant value)
+            {
+                int role = Qt::UserRole + 1 + column;
+                return setData(index(row, 0), value, role);
+            }
+            Qt::ItemFlags flags(const QModelIndex &index) const;
+
+
+            void construct(const std::vector<std::pair<std::string, BodyDimensionType>>& listnames);
+            void clear();
+            //private:
+            QList<ModelcomboItem*> items;
+        protected:
+            int noOfColumns; // the number of columns in the table
+        };
+
+
+		struct ModelPersoSourceTargetItem {
+            ModelPersoSourceTargetItem(std::string const& dimName, BodyDimensionType const& dimType, std::string const& sectionName, double value);
+            ModelPersoSourceTargetItem(std::string const& dimName, BodyDimensionType const& dimType, std::string const& sectionName, double value, double valuetarget);
+			QString m_nameDimension;
+			QString m_typeDimension;
+			QString m_nameSection;
+			double m_valueSource;
+            double m_valueTarget;
+		};
+
+		class PersoSourceTargetTable : public QAbstractListModel
+		{
+			Q_OBJECT
+		public:
+			PersoSourceTargetTable(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(5){}
+			//implement abstract method of QAbstractTableModel
+			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+            Q_INVOKABLE QString getSectionName(const int &index) const { return items[index]->m_nameSection; }
+            Q_INVOKABLE QString getDimName(const int &index) const { return items[index]->m_nameDimension; }
+			int rowCount(const QModelIndex &parent) const;
+			int columnCount(const QModelIndex &parent) const;
+			QHash<int, QByteArray> roleNames() const;
+			enum Roles {
+				NameDimRole = Qt::UserRole + 1,
+				TypeDimRole,
+				NameSectionRole,
+				ValueSourceRole,
+                ValueTargetRole,
+
+			};
+			bool setData(const QModelIndex &index, const QVariant &value, int role);
+            Q_INVOKABLE bool setData(int row, int column, const QVariant value);
+			Qt::ItemFlags flags(const QModelIndex &index) const;
+
+
+			void construct(BodySectionPersonalizer const& personalizer);
+			void clear();
+			//private:
+			QList<ModelPersoSourceTargetItem*> items;
+		protected:
+			int noOfColumns; // the number of columns in the table
+		};
+
+		class ListModel : public QObject {
+			Q_OBJECT
+				Q_PROPERTY(QStringList data  READ data NOTIFY dataChanged)
+		public:
+			//ListModel();
+			Q_INVOKABLE void init(const std::vector<std::string>& values);
+			Q_INVOKABLE int getindex(QString const& value);
+			QStringList data() const { return m_data; }
+            void append(QString const& value) { m_data.append(value); }
+            void remove(QString const& value) { m_data.removeAll(value); }
+			void clear() { m_data.clear(); }
+		signals:
+			void dataChanged();
+		private:
+			QStringList m_data;
+		};
+        
+        /** @brief BodySectionPersonalizing module.
+		 *
+		 * @author Erwan Jolivet @date 2016
+         */
+        class BodySectionPersonalizing : public QObject
+        {
+            Q_OBJECT
+				//PROPERTY RELATED TO HBM in CONTEXT
+				Q_PROPERTY(QStringList hbmlandmarks READ hbmlandmarks NOTIFY hbmlandmarksChanged)
+				Q_PROPERTY(QStringList hbmskinentities READ hbmskinentities NOTIFY hbmskinentitiesChanged)
+				Q_PROPERTY(QStringList hbmframeentities READ hbmframeentities NOTIFY hbmframeentitiesChanged)
+
+
+                // BODY SECTION
+				Q_PROPERTY(ModelTable* modelBodysection READ modelBodysection NOTIFY modelBodysectionChanged)
+				Q_PROPERTY(QStringList listBodysection READ listBodysection NOTIFY listBodysectionChanged)
+				
+				
+				Q_PROPERTY(ModelTable* lislandmarkprox READ lislandmarkprox NOTIFY lislandmarkproxChanged)
+                Q_PROPERTY(ModelTable* lislandmarkdist READ lislandmarkdist NOTIFY lislandmarkdistChanged)
+                Q_PROPERTY(ModelTable* skinRegion READ skinRegion NOTIFY skinRegionChanged)
+				Q_PROPERTY(QString refFrame READ refFrame WRITE setRefFrame NOTIFY refFrameChanged)
+                Q_PROPERTY(double anglerotationaxe READ anglerotationaxe WRITE setAnglerotationaxe NOTIFY anglerotationaxeChanged)
+                Q_PROPERTY(double angletilt READ angletilt WRITE setAngletilt NOTIFY angletiltChanged)
+
+				Q_PROPERTY(bool optionCenter READ optionCenter WRITE setOptionCenter NOTIFY optionCenterChanged)
+                Q_PROPERTY(bool optionMinMaxWidth READ optionMinMaxWidth WRITE setOptionMinMaxWidth NOTIFY optionMinMaxWidthChanged)
+                Q_PROPERTY(bool optionMinMaxDepth READ optionMinMaxDepth WRITE setOptionMinMaxDepth NOTIFY optionMinMaxDepthChanged)
+				Q_PROPERTY(QString optionAngularPosition READ optionAngularPosition WRITE setOptionAngularPosition NOTIFY optionAngularPositionChanged)
+				Q_PROPERTY(double position READ position WRITE setPosition NOTIFY positionChanged)
+
+                // BODY DIMENSION
+				Q_PROPERTY(ModelTableCombo* modelBodydim READ modelBodydim NOTIFY modelBodydimChanged)
+				Q_PROPERTY(ModelTable* modelBodysectiondim READ modelBodysectiondim NOTIFY modelBodysectiondimChanged)
+
+				//source target
+				Q_PROPERTY(PersoSourceTargetTable* persoSourceTarget READ persoSourceTarget NOTIFY persoSourceTargetChanged)
+                Q_PROPERTY(bool optionShowTarget WRITE setOptionShowTarget)
+                Q_PROPERTY(bool optionShowTargetControlPoint WRITE setOptionShowTargetControlPoint)
+                
+
+        public:
+            BodySectionPersonalizing();
+            ~BodySectionPersonalizing();
+
+            Q_INVOKABLE void init();
+
+
+			// get PROPERTY RELATED TO HBM in CONTEXT
+			Q_INVOKABLE QStringList hbmlandmarks() const;
+			Q_INVOKABLE QStringList hbmskinentities() const;
+			Q_INVOKABLE QStringList hbmframeentities() const;
+
+			Q_INVOKABLE ModelTable* modelBodysection() const;
+			Q_INVOKABLE QStringList listBodysection() const;
+
+            Q_INVOKABLE void importBodySection(QUrl filename);
+            Q_INVOKABLE void exportBodySection(QUrl filename);
+			Q_INVOKABLE void setCurrentBodysection(QString const& sectionname);
+			Q_INVOKABLE bool renameBodysection(QString const& oldname, QString const& newname);
+			Q_INVOKABLE void deleteBodysection(QString const& sectionname);
+			Q_INVOKABLE bool newBodysection(QString const& sectionname);
+
+			Q_INVOKABLE void setOptionCenter(const QVariant &value);
+			Q_INVOKABLE void setOptionMinMaxWidth(const QVariant &value);
+			Q_INVOKABLE void setOptionMinMaxDepth(const QVariant &value);
+			//Q_INVOKABLE void setSkinRegion(const QString &value);
+			Q_INVOKABLE void setRefFrame(const QString &value);
+			Q_INVOKABLE void setAnglerotationaxe(const double &value);
+			Q_INVOKABLE void setAngletilt(const double &value);
+			Q_INVOKABLE void setPosition(const double &value);
+			Q_INVOKABLE void setOptionAngularPosition(const QString &value);
+			Q_INVOKABLE ModelTable* lislandmarkprox() const;
+            Q_INVOKABLE ModelTable* lislandmarkdist() const;
+            Q_INVOKABLE ModelTable* skinRegion() const;
+
+			Q_INVOKABLE void updateProxLandmarks(QString const& name);
+			Q_INVOKABLE void updateDistLandmarks(QString const& name);
+            //Q_INVOKABLE void updateSkinregion(QString const& name);
+
+            Q_INVOKABLE ModelTableCombo* modelBodydim() const;
+			Q_INVOKABLE ModelTable* modelBodysectiondim() const;
+			Q_INVOKABLE void setCurrentBodydim(QString const& dimname);
+            Q_INVOKABLE void setBodydimType(QString const& dimname, QString const& dimtype);
+            Q_INVOKABLE bool renameBodydim(QString const& oldname, QString const& newname);
+            Q_INVOKABLE void deleteBodydim(QString const& sectionname);
+            Q_INVOKABLE bool newBodydim(QString const& sectionname, QString const& type);
+            
+
+			Q_INVOKABLE void setCurrentBodysectiondim(QString const& dimname);
+			Q_INVOKABLE void addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
+			Q_INVOKABLE void removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
+			Q_INVOKABLE void setProxLandmark(QString const& nameBodysection, QString const& nameLand);
+			Q_INVOKABLE void removeProxLandBodySection(QString const& nameBodysection, QString const& nameLand);
+			Q_INVOKABLE void setDistLandmark(QString const& nameBodysection, QString const& nameLand);
+			Q_INVOKABLE void removeDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
+            Q_INVOKABLE void setSkinRegion(QString const& nameBodysection, QString const& nameLand);
+            Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
+
+			Q_INVOKABLE void initPersoSourceTarget();
+			Q_INVOKABLE PersoSourceTargetTable* persoSourceTarget();
+            Q_INVOKABLE void setOptionShowTarget(const QVariant &value);
+            Q_INVOKABLE void setOptionShowTargetControlPoint(const QVariant &value);
+
+			Q_INVOKABLE void loadTargets();
+            Q_INVOKABLE void setNewTargetValue(QString const& nameBodysection, const QVariant &value);
+
+            Q_INVOKABLE void kriging();
+            Q_INVOKABLE void setResultinHistory(QString const& historyName);
+
+            void setOperationSignals(bool model, bool bodysection);
+
+
+        public slots:
+			void updateBodysectionDisplay();
+			void updateBodysectioncontrolPoints();
+			void updateCurrentBodysectionDisplay();
+			void updateCurrentBodydimDisplay();
+
+
+			bool optionCenter() const;
+            bool optionMinMaxWidth() const;
+            bool optionMinMaxDepth() const;
+            QString optionAngularPosition() const;
+			double position() const;
+			QString refFrame() const;
+            double anglerotationaxe() const;
+            double angletilt() const;
+
+		signals:
+			// signal PROPERTY RELATED TO HBM in CONTEXT
+			void hbmlandmarksChanged();
+			void hbmskinentitiesChanged();
+			void hbmframeentitiesChanged();
+			//
+			void modelChanged();
+			void listBodysectionChanged();
+			void modelBodysectionChanged();
+			void currentBodysectionChanged();
+
+
+			void modelBodydimChanged();
+			void currentBodydimChanged();
+			void modelBodysectiondimChanged();
+
+			void optionCenterChanged();
+            void optionMinMaxWidthChanged();
+            void optionMinMaxDepthChanged();
+            void positionChanged();
+			void skinRegionChanged();
+			void refFrameChanged();
+            void anglerotationaxeChanged();
+            void angletiltChanged();
+            void lislandmarkproxChanged();
+            void lislandmarkdistChanged();
+			void optionAngularPositionChanged();
+
+			void persoSourceTargetChanged();
+
+		private:
+
+			BodySectionPersonalizer& myBodySectionpersonalizer;
+            VtkDisplay display; // a display for visualizing
+
+			//member model PROPERTY RELATED TO HBM in CONTEXT
+			ListModel* m_hbmlandmarks;
+			ListModel* m_hbmskinentities;
+			ListModel* m_hbmframeentities;
+
+			ModelTable* m_modelBodysection;
+			ListModel* m_listBodysection;			
+			ModelTable* m_lislandmarkprox;
+            ModelTable* m_lislandmarkdist;
+            ModelTable* m_skinregion;
+            // current body sections
+			std::string m_currentBodysection;
+
+            ModelTableCombo* m_modelBodydim;
+			ModelTable* m_modelBodysectiondim;
+
+			PersoSourceTargetTable* m_sourcetarget;
+            bool m_showtarget;
+            bool m_showtargetcontrolpoint;
+
+            // current body dim
+            std::string m_currentBodydim;
+
+            piper::hbm::Nodes hbm_nodes;
+
+            void doInit();
+            void initDisplay();
+			void initpersonalizer();
+            void doInitpersonalizer();
+            void updateModelBodysection();
+			void updateListBodysection();
+			void updateModelBodydim();
+
+
+			void doImportBodySectionfile(std::string const& filename);
+            void doExportBodySection(std::string const& filename) const;
+            void validateXml(std::string const& file);
+            void doKriging();
+            
+
+            static QString angularPositiontoQstring(std::vector<double> const& values);
+            static std::vector<double> angularPositiontoQstring(QString const& valuestr);
+
+			void deleteModuleActors();
+			std::map<std::string, std::vector<std::string>> moduleActors;
+
+            //display managment
+            VtkDisplayHighlighters drawer;
+            vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
+            VtkDisplayHighlighters draw;
+            vtkSmartPointer<vtkAxesActor> drawnFrames;
+            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnContour;
+            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnContourTarget;
+            std::vector<vtkSmartPointer<vtkActor>> drawnControlPoints;
+            boost::container::map<std::string, std::vector<vtkSmartPointer<vtkActor>>> drawnControlPointsTarget;
+            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnProxLand;
+            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnDistLand;
+
+        };
+
+
+
+    }
+
+} // namespace piper
+
+Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::ModelTable*)
+Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::ModelTableCombo*)
+Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::PersoSourceTargetTable*)

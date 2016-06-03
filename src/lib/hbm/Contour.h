@@ -184,6 +184,7 @@ namespace piper {
 				std::vector<Contour*> right_hand_arm, right_elbow_front, right_hand_forearm, right_thorax_lower, right_hand_arm_upper, right_thorax_upper;
 				std::vector<Contour*> left_hand_arm, left_elbow_front, left_hand_forearm, left_thorax_lower, left_hand_arm_upper, left_thorax_upper;
 				std::vector<Contour*> left_leg_femur, left_leg_knee, left_leg_tibia, right_leg_femur, right_leg_knee, right_leg_tibia;
+				std::vector<Contour*> joint_contours, joint_contours_a, joint_contours_b, joint_contours_j1, joint_contours_j2;
 
 
 				std::vector<Contour*>	Right_Foot;                   /// body_region = 1

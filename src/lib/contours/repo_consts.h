@@ -39,8 +39,34 @@ static vectors patella_inward_movement_axis_b=patella_twist_axis_b;
 static vectors femur_anatomical_axis_a=vectors(-128.488,-127.918,33.927);//changed
 static vectors femur_anatomical_axis_b=vectors(-289.937,-128.271,68.875);//changed
 
+
+
 static vectors tibia_anatomical_axis_a=vectors(-692.669,-111.343,-228.595);//changed
 static vectors tibia_anatomical_axis_b=vectors(-423.08,-138.72,51.689);//changed
+
+@ Aditya 
+static vectors femur_anatomical_axis_a=vectors(128.488,-127.918, -33.927);//changed (id : 7041232) near hip 
+static vectors femur_anatomical_axis_b=vectors(289.937,-128.271, -68.875);//changed (id : 7036085) near knee
+
+static vectors tibia_anatomical_axis_a=vectors(692.669,-111.343,228.595);//changed (id : 7069439) near foot
+static vectors tibia_anatomical_axis_b=vectors(423.08,-138.72,-51.689);//changed (id : 7063804) near knee
+
+static vectors femur_twist_axis_a = vectors(434.65955, -109.00997, -57.960609);//changed   (node number: 7917721)  //knee
+static vectors femur_twist_axis_b = vectors(-22.387600, -78.236198, -1.277960);//changed  (node number: 7020724)  // hip
+
+
+static vectors calf_contours_twist_axis_a=vectors(658.25879,	-120.98758,	212.78880);//changed  // foot
+static vectors calf_contours_twist_axis_b=vectors(451.62830,	-136.33018,	-22.662910);//changed  // knee
+
+static vectors foot_flexion_axis_a = vectors(708.2521,117.01614,256.70694) // lateral
+static vectors foot_flexion_axis_b = vectors(708.2521,137.01614,256.70694) // medial
+
+static vectors foot_abduction_axis_a = vectors(708.2521,117.01614,256.70694) // lateral
+static vectors foot_abduction_axis_b = vectors(708.2521,117.01614,276.70694) // medial
+
+
+static vectors femur_flexion_axis_a = vectors(-409.63199, -166.80400, 58.527199);//changed   (node number: 7029659, lateral side) by Aditya
+static vectors femur_flexion_axis_b = vectors(-420.93900, -86.770103, 67.374702);//changed   (node number: 7031488, medial side)
 
 
 		/*
@@ -63,8 +89,8 @@ static vectors femur_flexion_axis_b = vectors(420.93900, -86.770103, -67.374702)
 
 
 		/*
-static vectors femur_twist_axis_a = vectors(434.65955, -109.00997, -57.960609);//changed   (node number: 7917721)
-static vectors femur_twist_axis_b = vectors(-22.387600, -78.236198, -1.277960);//changed  (node number: 7020724)
+static vectors femur_twist_axis_a = vectors(434.65955, -109.00997, -57.960609);//changed   (node number: 7917721)  //knee
+static vectors femur_twist_axis_b = vectors(-22.387600, -78.236198, -1.277960);//changed  (node number: 7020724)  // hip
 */
 
 
@@ -100,8 +126,8 @@ static vectors femur_anatomical_axis_b=vectors(289.937,-128.271,-68.875);//chang
 static vectors tibia_anatomical_axis_a=vectors(692.66888,	-111.34312,	228.59520);//changed
 static vectors tibia_anatomical_axis_b=vectors(423.07999,	-138.72031,	-51.689079);//changed
 
-static vectors calf_contours_twist_axis_a=vectors(658.25879,	-120.98758,	212.78880);//changed
-static vectors calf_contours_twist_axis_b=vectors(451.62830,	-136.33018,	-22.662910);//changed
+static vectors calf_contours_twist_axis_a=vectors(658.25879,	-120.98758,	212.78880);//changed  // hip
+static vectors calf_contours_twist_axis_b=vectors(451.62830,	-136.33018,	-22.662910);//changed  // knee
 
 */
 /**************Not Used*************/

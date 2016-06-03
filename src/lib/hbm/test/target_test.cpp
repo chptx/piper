@@ -19,7 +19,7 @@ protected:
 
     void checkSize()
     {
-        EXPECT_EQ(6,targetList.size());
+        EXPECT_EQ(8,targetList.size());
     }
 
     void checkAnthropometricLengthTarget()
@@ -105,6 +105,17 @@ protected:
 		double checkvalue = 0.52;
 		EXPECT_EQ(checkvalue, target.value());
 	}
+
+    void checkAnthropometricBodySectiontarget()
+    {
+        EXPECT_EQ(2, targetList.anthropometricBodySection.size());
+        AnthropometricBodySectiontarget const& target = targetList.anthropometricBodySection.front();
+        EXPECT_EQ("CHEST_DEPTH", target.name());
+        double checkvalue = 276.2486;
+        EXPECT_NEAR(checkvalue, target.value(), 1e-4);
+        std::string checkposture = "standingANSUR88";
+        EXPECT_EQ(checkposture, target.posture());
+    }
 	
 	TargetList targetList;
 };
@@ -144,6 +155,10 @@ TEST_F(target_test, FrameToFrameTarget) {
     checkFrameToFrameTarget();
 }
 
+TEST_F(target_test, AnthropometricBodySectiontarget) {
+    checkAnthropometricBodySectiontarget();
+}
+
 TEST_F(target_test, write) {
     // write current target to tmp
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
@@ -160,6 +175,7 @@ TEST_F(target_test, write) {
     checkJointTarget();
     checkFrameToFrameTarget();
 	checkScalingParameterTarget();
+    checkAnthropometricBodySectiontarget();
 }
 
 TEST_F(target_test, convertToUnit) {
@@ -199,6 +215,11 @@ TEST_F(target_test, convertToUnit) {
         EXPECT_DOUBLE_EQ(0.2, target.value().at(3));
         EXPECT_TRUE(target.value().find(4)==target.value().end());
         EXPECT_TRUE(target.value().find(5)==target.value().end());
+    }
+    {
+        AnthropometricBodySectiontarget const& target = targetList.anthropometricBodySection.front();
+        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        EXPECT_NEAR(276248.6, target.value(), 1e-4);
     }
 
 }

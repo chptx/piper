@@ -6,7 +6,7 @@
 
 #include "common/Context.h"
 #include "meshoptimizer/meshOptimizerInterface.h"
-#include "module/vtkDisplay/VtkDisplay.h"
+#include "common/VtkDisplay.h"
 
 
 namespace piper {

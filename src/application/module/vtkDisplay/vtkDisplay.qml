@@ -70,7 +70,7 @@ SplitView {
 		    Component.onCompleted : {
 			    myVtkDisplay.initialize()
 			    myVtkDisplay.loadContextData()
-			    myVtkDisplay.display()
+			myVtkDisplay.Refresh()
 		    }
 	    }
      }//vtkRenderer

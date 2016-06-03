@@ -32,7 +32,6 @@ class HBM_EXPORT BaseMetadata {
 public:
     BaseMetadata();
     BaseMetadata(std::string const& name);
-    BaseMetadata(tinyxml2::XMLElement* element);
 
     void setName(const std::string& name);
     std::string const& name() const;
@@ -55,7 +54,6 @@ protected:
  public:
     BaseMetadataGroup();
     BaseMetadataGroup(std::string const& name);
-    BaseMetadataGroup(tinyxml2::XMLElement* element);
 
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 

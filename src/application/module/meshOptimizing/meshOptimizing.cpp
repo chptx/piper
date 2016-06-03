@@ -21,7 +21,6 @@
 #include <fstream>
 
 // for visualization
-#include "module/vtkDisplay/VtkDisplay.h"
 #include "vtkLookupTable.h"
 #include "vtkCellData.h"
 #include "vtkPointData.h"
@@ -541,11 +540,11 @@ namespace piper {
 					vtkSmartPointer<vtkPolyData> polyModel = mdd->GetDeformedModelPolys();
 
 					// Create a lookup table to map cell data to colors
-					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
-					vtkSmartPointer<vtkSignedCharArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, false);
+					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();                    
+					vtkSmartPointer<vtkSignedCharArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, true);
 
 					vtkSmartPointer<vtkLookupTable> lut;
-					lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
+                    lut = display.highlights.CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
 
 					// debug visualization - visualize each cluster with different color instead of damaged elements
 #if 0
@@ -599,15 +598,8 @@ namespace piper {
                             if (visualizeBoxSelection)
                             {
                                 // select all vertices inside the bounding boxes
-                                boost::container::vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> limits;
-                                st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
-                                vtkSmartPointer<vtkIntArray> nodeIndices = vtkSmartPointer<vtkIntArray>::New();
-                                nodeIndices->SetNumberOfComponents(1);
-                                for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
-                                {
-                                    if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED)
-                                        nodeIndices->InsertNextValue(i);
-                                }
+                                st->UseSelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
+                                st->Update();
                             }
 
                             if (visualizeBoxes)
@@ -659,7 +651,7 @@ namespace piper {
 					// Create a lookup table to map cell data to colors
 					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
 					vtkSmartPointer<vtkLookupTable> lut;
-					lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color low quality elements
+                    lut = display.highlights.CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color low quality elements
 
 					vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
 

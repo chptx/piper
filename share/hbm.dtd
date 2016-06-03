@@ -1,7 +1,10 @@
-<!ELEMENT piper (source,mesh,model_rules,format_rules,units,model_name,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,hbmParameter*,genericmetadata*,GroupNode*,GroupElements3D*,GroupElements2D*,
-GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,
-conversionIdGroupNode*,conversionIdGroupE1D*,conversionIdGroupE2D*,conversionIdGroupE3D*,conversionIdGroupGroup*,
-conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
+<!ELEMENT piper (
+    source,mesh,model_rules,format_rules,units,model_name,
+    entity*,joint*, anatomicalJoint*,contact*,landmark*,controlPoint*,hbmParameter*,genericmetadata*,
+    GroupNode*,GroupElements3D*,GroupElements2D*,
+    GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,
+    conversionIdGroupNode*,conversionIdGroupE1D*,conversionIdGroupE2D*,conversionIdGroupE3D*,conversionIdGroupGroup*,
+    conversionIdParameters*,conversionIdFrames*,conversionIdJoints* )>
 <!ATTLIST piper version CDATA #REQUIRED>
 
 <!ELEMENT source (#PCDATA)>
@@ -36,10 +39,10 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ATTLIST controlPoint id CDATA #REQUIRED>
 <!ELEMENT weight (#PCDATA)>
 
-
-
-<!ELEMENT joint (name,jointEntity,jointEntity,Dof)>
+<!ELEMENT joint (name,Dof,jointEntity,jointEntity)>
 <!ELEMENT jointEntity (name, FrameId)>
+
+<!ELEMENT anatomicalJoint (name,Dof)>
 
 <!ELEMENT Dof (#PCDATA)>
 <!ATTLIST Dof constrainedDofType (hard|soft) #IMPLIED>

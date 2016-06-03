@@ -12,6 +12,7 @@ find_package(SWIG 3 REQUIRED)
 find_package(PythonLibs REQUIRED)
 
 set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR})
+set(PIPER_SHARE_DIR "${CMAKE_SOURCE_DIR}/../share")
 include(${PIPER_SOURCE_DIR}/cmake/common.cmake)
 
 # versioning
@@ -110,6 +111,7 @@ add_subdirectory(lib/contours)
 include_directories(lib/kriging)
 add_subdirectory(lib/hbmscalingparameter)
 include_directories(lib/hbmscalingparameter)
+add_subdirectory(lib/BodySectionPersonalizer)
 add_subdirectory(application)
 
 find_package(Doxygen)
@@ -123,7 +125,7 @@ if(DOXYGEN_FOUND)
 
 # full documentation, user manual and API
     set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
-    set(DOXYGEN_FILE_PATTERNS "*.h *.dox *.md")
+    set(DOXYGEN_FILE_PATTERNS "*.h test.py *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "doc/")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
     add_custom_target(doc
