@@ -56,7 +56,7 @@ set(HEADER_FILES
     GenericMetadata.h
     History.h
     History.inl
-
+    AnthropoMetadata.h
 )
 
 set(SOURCE_FILES
@@ -93,6 +93,7 @@ set(SOURCE_FILES
     BaseMetadata.cpp
     GenericMetadata.cpp
     IdGenerator.cpp
+    AnthropoMetadata.cpp
 )
 
 set(SWIG_FILES

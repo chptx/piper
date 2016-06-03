@@ -353,6 +353,8 @@ void Metadata::read(std::string file)
     if (element->Attribute("age"))
         setAgeUnit(element->Attribute("age"));
 
+
+
     // GenericMetadata
     parseCont(m_genmetadatas, "genericmetadata", xmlPiper);
     // Landmarks
@@ -387,6 +389,18 @@ void Metadata::read(std::string file)
     parseCont(m_contacts, "contact", xmlPiper);
     // hbmparameters
     parseCont(m_hbmparameters, "hbmParameter", xmlPiper);
+
+    // Anthropometry
+    element = xmlPiper->FirstChildElement("anthropometry");
+    // set unit before get value
+    m_anthropometry.age.unit().setUnit(m_ageUnit);
+    m_anthropometry.height.unit().setUnit(m_lengthUnit);
+    m_anthropometry.weight.unit().setUnit(m_massUnit);
+    while (element != nullptr) {
+        m_anthropometry.setAnthropometry(element);
+        element = element->NextSiblingElement("anthropometry");
+    }
+    //m_anthropometry.convertToUnit(m_lengthUnit, m_massUnit, m_ageUnit);
 }
 
 template <typename MetadataType>
@@ -457,6 +471,9 @@ void Metadata::write(const std::string &file)
     element->SetAttribute("mass", units::massToStr.at(m_massUnit).c_str());
     element->SetAttribute("age", units::ageToStr.at(m_ageUnit).c_str());
     xmlPiper->InsertEndChild(element);
+
+    //Anthropometry
+    m_anthropometry.serializeXml(xmlPiper);
 
     // entities
     serializeCont(m_entities, "entity", xmlPiper);

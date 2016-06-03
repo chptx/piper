@@ -27,6 +27,7 @@
 #include "HbmParameter.h"
 #include "Plane.h"
 #include "Contour.h"
+#include "AnthropoMetadata.h"
 
 namespace piper {
 namespace hbm {
@@ -167,6 +168,10 @@ public:
 	bool hasHbmParameter(const std::string& parametername) const;
 	bool addHbmparameter(HbmParameter const& parameter);
 
+    Anthropometry const& anthropometry() const { return m_anthropometry; }
+    Anthropometry& anthropometry() { return m_anthropometry; }
+
+
 
 	/**
      * @return @param path if @param path is absolute, or compose modelPath() with @param path if it is relative
@@ -195,6 +200,7 @@ private:
 	ContactCont m_contacts;
 	HbmParameterCont m_hbmparameters;
     GenericMetadataCont m_genmetadatas;
+    Anthropometry m_anthropometry;
 };
 
 }

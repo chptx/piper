@@ -10,6 +10,7 @@
 #include <boost/units/systems/si/time.hpp>
 #include <boost/units/systems/si/prefixes.hpp>
 
+
 namespace piper {
 namespace units {
 
@@ -82,6 +83,73 @@ void convert(Age sourceUnit, Age targetUnit, DataType& value)
     { Age::month, 365.25 * 24.0 * 3600.0 / 12.0 * si::second } };
     value *= ageUnitValue.at(sourceUnit) / ageUnitValue.at(targetUnit);
 }
+
+template <typename UnitType>
+class AbstractUnit {
+public:
+    AbstractUnit(UnitType unit) : m_unit(unit) {}
+    template <typename DataType>
+    void convert(DataType& value, UnitType targetUnit)
+    {
+        units::convert(m_unit, targetUnit, value);
+        m_unit = targetUnit;
+    }
+    std::string getUnitSymbol() const {};
+    void setUnit(UnitType unit) { m_unit = unit; };
+    void setUnit(std::string const& unit) {};
+
+    UnitType const& getUnit() const { return m_unit; }
+protected:
+    UnitType m_unit;
+};
+
+class UnitLength : public AbstractUnit<Length> {
+public:
+    UnitLength() : AbstractUnit(Length::m) {}
+    void setUnit(Length unit) { m_unit = unit; };
+
+    virtual std::string getUnitSymbol() const {
+        return units::lengthToStr.at(m_unit);
+    }
+    virtual void setUnit(std::string const& unit) {
+        auto str = units::strToLength.find(unit);
+        if (str == units::strToLength.end())
+            throw std::runtime_error("Invalid unit");
+        m_unit = str->second;
+    }
+};
+
+class UnitMass : public AbstractUnit<Mass> {
+public:
+    UnitMass() : AbstractUnit(Mass::kg) {}
+    void setUnit(Mass unit) { m_unit = unit; };
+
+    virtual std::string getUnitSymbol() const {
+        return units::massToStr.at(m_unit);
+    }
+    virtual void setUnit(std::string const& unit) {
+        auto str = units::strToMass.find(unit);
+        if (str == units::strToMass.end())
+            throw std::runtime_error("Invalid unit");
+        m_unit = str->second;
+    }
+};
+
+class UnitAge : public AbstractUnit<Age> {
+public:
+    UnitAge() : AbstractUnit(Age::year) {}
+    void setUnit(Age unit) { m_unit = unit; };
+
+    virtual std::string getUnitSymbol() const {
+        return units::ageToStr.at(m_unit);
+    }
+    virtual void setUnit(std::string const& unit) {
+        auto str = units::strToAge.find(unit);
+        if (str == units::strToAge.end())
+            throw std::runtime_error("Invalid unit");
+        m_unit = str->second;
+    }
+};
 
 //template <typename DataType>
 //DataType convert(DataType const& value, std::string const& sourceUnit, std::string const& targetUnit)
