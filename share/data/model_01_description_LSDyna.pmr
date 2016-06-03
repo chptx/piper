@@ -2,7 +2,18 @@
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
 
-	
+    <anthropometry type="age">
+        <units age="year"/>
+        <value>28</value>
+    </anthropometry>
+    <anthropometry type="height">
+        <units length="mm"/>
+        <value>1749</value>
+    </anthropometry>
+    <anthropometry type="weight">
+        <units weight="kg"/>
+        <value>77</value>
+    </anthropometry>	
 
 	<!-- GENERICMETADATA -->
 	<genericmetadata name="Gen_1">
