@@ -17,6 +17,30 @@ import Piper 1.0
 import "qrc:///qml"
 
 Item {
+    property int curStep: 0
+    property int maxStep: 2
+
+    id: root
+
+    BodySectionPersonalizing {
+        id: myBodySectionPersonalizing
+    }
+
+    Connections {
+        target: myBodySectionPersonalizing
+        onModelChanged: {
+            console.log("myBodySectionPersonalizing onModelChanged signal")
+            myModelValidator.open()
+        }
+    }
+
+
+//    Component.onCompleted : {
+//        myBodySectionPersonalizing.init()
+
+//    }
+
+
 
     PersoSourceTargetDialog {
         id: persoSourceTargetDialog
@@ -30,25 +54,19 @@ Item {
         onSetCurrentItem: {
             if (row > -1)
                 myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
-            else
-                myBodySectionPersonalizing.setCurrentBodydim("")
+            else deselectAllBodydim()
         }
-        onRejected: myBodySectionPersonalizing.setCurrentBodydim("")
+        onRejected: {
+//            console.log("onRejected")
+            deselectAllBodydim()
+        }
         onVisibleChanged: {
             if (visible) {
-//                console.log("onVisibleChanged")
+                //                console.log("onVisibleChanged")
                 myBodySectionPersonalizing.initPersoSourceTarget()
             }
-            myBodySectionPersonalizing.setCurrentBodydim("")
-            myBodySectionPersonalizing.setCurrentBodysectiondim("")
+            deselectAllBodydim()
         }
-//        Connections {
-//            target: myBodySectionPersonalizing
-//            onPersoSourceTargetChanged: {
-//                console.log("onPersoSourceTargetChanged")
-//                persoSourceTargetDialog.tablemodel = myBodySectionPersonalizing.persoSourceTarget
-//            }
-//        }
     }
 
     Listmodeldimensiontype {
@@ -81,27 +99,16 @@ Item {
             step1Rect.visible=false
             step2Rect.visible=true
         }
-        //reset step0
-        myBodySectionPersonalizing.setCurrentBodysection("")
-        bodysectionTableView.selection.clear()
-        bodysectionTableView.currentRow = -1
         // reset step1
-        myBodySectionPersonalizing.setCurrentBodydim("")
-        bodydimTableView.selection.clear()
-        bodydimTableView.currentRow = -1
+        bodydimTableView.deselectAllBodydim()
+        //reset step0
+        bodysectionTableView.deselectAllBodysection()
         //reset display
         myBodySectionPersonalizing.updateBodysectionDisplay()
     }
 
 
-    property int curStep: 0
-    property int maxStep: 2
 
-    id: root
-
-    BodySectionPersonalizing {
-        id: myBodySectionPersonalizing
-    }
 
 //    Component.onCompleted: myBodySectionPersonalizing.init()
 
@@ -124,10 +131,10 @@ Item {
                 anchors.fill : parent
                 Component.onCompleted : {
                     myDisplayWindow.frameBuffer = Qt.binding(function(){ return myRenderWindow })
+                    myDisplayWindow.initialize();
                     myBodySectionPersonalizing.init()
-//                    myDisplayWindow.initialize();
 //                    myDisplayWindow.loadContextData();
-//                    myDisplayWindow.refresh();
+//                    myDisplayWindow.Refresh();
                 }
             }
 
@@ -195,6 +202,16 @@ Item {
                                         model: myBodySectionPersonalizing.modelBodysection
                                         headerVisible: false
                                         selectionMode: SelectionMode.SingleSelection
+
+                                        function deselectAllBodysection() {
+                                            console.log("deselectAllBodysection")
+                                            myBodySectionPersonalizing.setCurrentBodysection("")
+                                            bodysectionTableView.currentRow=-1
+                                            bodysectionTableView.selection.clear()
+                                            currentSectionGroup.enabled=false
+                                            controlPointGroup.false=false
+                                        }
+
                                         TableViewColumn {
                                             role: "NameRole"
                                             title: "Name"
@@ -209,9 +226,7 @@ Item {
                                                 controlPointGroup.enabled=true
                                             }
                                             else {
-                                                myBodySectionPersonalizing.setCurrentBodysection("")
-                                                currentSectionGroup.enabled=false
-                                                controlPointGroup.false=false
+                                                bodysectionTableView.deselectAllBodysection()
                                             }
                                         }
                                         Menu { id: contextMenuBodySection
@@ -285,7 +300,7 @@ Item {
                                             internalTableModel: myBodySectionPersonalizing.skinRegion
                                             onAddInTable: {
                                                 if (bodysectionTableView.currentRow > -1)
-                                                    myBodySectionPersonalizing.addSkinregion(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                                                    myBodySectionPersonalizing.setSkinRegion(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                             }
                                             onSetCurrentItem: {
 //                                                if (bodysectionTableView.currentRow > -1)
@@ -296,22 +311,6 @@ Item {
                                                     myBodySectionPersonalizing.removeskinregion(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
                                             }
                                         }
-//                                        ComboBox {
-//                                            id: skinregionCombo
-//                                            Layout.fillWidth : true
-//                                            Layout.fillHeight : true
-//                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth*2/3
-//                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth*2/3
-//                                            model: myBodySectionPersonalizing.hbmskinentities
-//                                            Connections {
-//                                                target: myBodySectionPersonalizing
-//                                                onSkinRegionChanged:  skinregionCombo.currentIndex = skinregionCombo.find(myBodySectionPersonalizing.skinRegion)
-//                                            }
-//                                            onCurrentIndexChanged: {
-//                                                if (skinregionCombo.currentIndex>-1)
-//                                                    myBodySectionPersonalizing.setSkinRegion( skinregionCombo.textAt(skinregionCombo.currentIndex))
-//                                            }
-//                                        }
                                     }
                                     RowLayout {
                                         id: rowFrame
@@ -365,7 +364,7 @@ Item {
                                         internalTableModel: myBodySectionPersonalizing.lislandmarkprox
                                         onAddInTable: {
                                             if (bodysectionTableView.currentRow > -1)
-                                                myBodySectionPersonalizing.addProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                                                myBodySectionPersonalizing.setProxLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                         }
                                         onSetCurrentItem: {
                                             if (bodysectionTableView.currentRow > -1)
@@ -388,7 +387,7 @@ Item {
                                         internalTableModel: myBodySectionPersonalizing.lislandmarkdist
                                         onAddInTable: {
                                             if (bodysectionTableView.currentRow > -1)
-                                                myBodySectionPersonalizing.addDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                                                myBodySectionPersonalizing.setDistLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                         }
                                         onSetCurrentItem: {
                                             if (bodysectionTableView.currentRow > -1)
@@ -588,6 +587,16 @@ Item {
                                     model: myBodySectionPersonalizing.modelBodydim
                                     headerVisible: true
                                     selectionMode: SelectionMode.SingleSelection
+
+                                    function deselectAllBodydim() {
+                                        console.log("deselectAllBodydim")
+                                        myBodySectionPersonalizing.setCurrentBodydim("")
+                                        bodydimTableView.currentRow=-1
+                                        bodydimTableView.selection.clear()
+                                        bodydimsectionass.enabled=false
+                                        bodydimsection.clear()
+                                    }
+
                                     TableViewColumn {
                                         role: "NameRole"
                                         title: "Name"
@@ -606,8 +615,9 @@ Item {
                                                 anchors.fill:parent
                                                 model: mylistetype
                                                 onCurrentIndexChanged: {
-//                                                    console.log("index changed: ")
-                                                    if (bodydimTableView.currentIndex > -1) {
+//                                                    console.log("bodydimTableView.currentIndex : " + bodydimTableView.currentRow)
+                                                    if (bodydimTableView.currentRow > -1) {
+                                                        console.log("index changed: " + bodydimTableView.model.getName(bodydimTableView.currentRow) + " - " + typeCombo.textAt(typeCombo.currentIndex))
                                                         myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(typeCombo.currentIndex))
                                                     }
                                                 }
@@ -622,7 +632,7 @@ Item {
                                                     target: bodydimTableView
                                                     onCurrentRowChanged: {
 //                                                        console.log(bodydimTableView.currentRow + " - " + styleData.row)
-                                                        if (bodydimTableView.currentRow === styleData.row)
+                                                        if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
                                                             typeCombo.enabled=true
                                                         else
                                                             typeCombo.enabled=false
@@ -671,10 +681,7 @@ Item {
                                             bodydimsection.clear()
                                             bodydimsectionass.enabled=true
                                         }
-                                        else {
-                                            myBodySectionPersonalizing.setCurrentBodydim("")
-                                            bodydimsectionass.enabled=false
-                                        }
+                                        else bodydimTableView.deselectAllBodydim()
                                     }
                                 }
                             }
@@ -892,7 +899,7 @@ Item {
         text: qsTr("Delete")
         onTriggered: {
             myBodySectionPersonalizing.deleteBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow))
-            bodysectionTableView.currentRow=-1
+            bodysectionTableView.deselectAllBodysection()
         }
     }
     Action {
@@ -927,9 +934,6 @@ Item {
         id: showtablesourceDim
         text: qsTr("Dimension value on current HBM")
         onTriggered: {
-//            myBodySectionPersonalizing.initPersoSourceTarget()
-//            myBodySectionPersonalizing.setCurrentBodyDim("")
-//            myBodySectionPersonalizing.setCurrentBodysection("")
             bodydimTableView.selection.clear()
             persoSourceTargetDialog.showtarget=false
             persoSourceTargetDialog.open()
@@ -939,9 +943,6 @@ Item {
         id: showtablesourcetargetDim
         text: qsTr("Target Dimension value")
         onTriggered: {
-//            myBodySectionPersonalizing.initPersoSourceTarget()
-//            myBodySectionPersonalizing.setCurrentBodyDim("")
-//            myBodySectionPersonalizing.setCurrentBodysection("")
             persoSourceTargetDialog.showtarget=true
             persoSourceTargetDialog.open()
         }
@@ -961,7 +962,7 @@ Item {
         text: qsTr("Apply Kriging")
         onTriggered: {
             myBodySectionPersonalizing.kriging()
-            myModelValidator.open()
+//            myModelValidator.open()
         }
     }
 
@@ -986,10 +987,10 @@ Item {
         property bool spy
         onAccepted: {
             spy = myBodySectionPersonalizing.newBodysection(modelname.text)
-            bodysectionTableView.currentRow=-1
             modelname.text=""
             if (!(spy))
                 warningDialog.open()
+            bodysectionTableView.deselectAllBodysection()
         }
         TextField {
             id: modelname
@@ -1003,6 +1004,7 @@ Item {
             width=500;
             modelname.test=""
         }
+
     }
     Dialog {
         id: nameDimensionDialog
@@ -1047,11 +1049,11 @@ Item {
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         property bool spy
         onAccepted: {
-            spy = myBodySectionPersonalizing.renameBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
-            bodysectionTableView.currentRow=-1
+            renameDialog.spy = myBodySectionPersonalizing.renameBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
             modelrename.text=""
-            if (!(spy))
+            if (!(renameDialog.spy))
                 warningDialog.open()
+            bodysectionTableView.deselectAllBodysection()
         }
         TextField {
             id: modelrename

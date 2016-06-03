@@ -313,13 +313,12 @@ namespace piper {
         /// Removes an actor from the VtkDisplay completely - this does not just hide it, it removes it!.
         /// </summary>
         /// <param name="name">The name of the actor. If actor with the name is non-existent, nothing will happen.</param>
-        void RemoveActor(std::string name);
+        void RemoveActor(std::string const& name);
         
         /// <summary>
         /// Removes all actors from the display - not just hide, it removes!.
         /// </summary>
         void RemoveAllActors();
-        
         /// <summary>
         /// Sets a flag
         /// </summary>

@@ -6,6 +6,7 @@
 #include "hbm/HumanBodyModel.h"
 #include "BodySectionPersonalizer/BodySectionPersonalizer.h"
 #include "common/VtkDisplay.h"
+#include "common/VtkDisplayHighlighters.h"
 
 #include <vtkAxesActor.h>
 
@@ -242,11 +243,11 @@ namespace piper {
 			Q_INVOKABLE void setCurrentBodysectiondim(QString const& dimname);
 			Q_INVOKABLE void addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
 			Q_INVOKABLE void removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
-			Q_INVOKABLE void addProxLandBodySection(QString const& nameBodysection, QString const& nameLand);
+			Q_INVOKABLE void setProxLandmark(QString const& nameBodysection, QString const& nameLand);
 			Q_INVOKABLE void removeProxLandBodySection(QString const& nameBodysection, QString const& nameLand);
-			Q_INVOKABLE void addDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
+			Q_INVOKABLE void setDistLandmark(QString const& nameBodysection, QString const& nameLand);
 			Q_INVOKABLE void removeDistLandBodySection(QString const& nameBodysection, QString const& nameLand);
-            Q_INVOKABLE void addSkinregion(QString const& nameBodysection, QString const& nameLand);
+            Q_INVOKABLE void setSkinRegion(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
 
 			Q_INVOKABLE void initPersoSourceTarget();
@@ -266,7 +267,6 @@ namespace piper {
         public slots:
 			void updateBodysectionDisplay();
 			void updateBodysectioncontrolPoints();
-			void updateCurrentBodysection(); //update the display for the current body section
 			void updateCurrentBodysectionDisplay();
 			void updateCurrentBodydimDisplay();
 
@@ -313,7 +313,7 @@ namespace piper {
 		private:
 
 			BodySectionPersonalizer& myBodySectionpersonalizer;
-			VtkDisplay display; // a display for visualizing
+            VtkDisplay display; // a display for visualizing
             vtkSmartPointer<vtkAxesActor> sectionframe;
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT
@@ -328,7 +328,6 @@ namespace piper {
             ModelTable* m_skinregion;
             // current body sections
 			std::string m_currentBodysection;
-			bool m_setcurrent;
 
             ModelTableCombo* m_modelBodydim;
 			ModelTable* m_modelBodysectiondim;
@@ -362,6 +361,18 @@ namespace piper {
 
 			void deleteModuleActors();
 			std::map<std::string, std::vector<std::string>> moduleActors;
+
+            //display managment
+            VtkDisplayHighlighters drawer;
+            vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
+            VtkDisplayHighlighters draw;
+            vtkSmartPointer<vtkAxesActor> drawnFrames;
+            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnContour;
+            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnContourTarget;
+            std::vector<vtkSmartPointer<vtkActor>> drawnControlPoints;
+            boost::container::map<std::string, std::vector<vtkSmartPointer<vtkActor>>> drawnControlPointsTarget;
+            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnProxLand;
+            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnDistLand;
 
         };
 

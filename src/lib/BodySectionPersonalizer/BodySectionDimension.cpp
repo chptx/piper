@@ -473,7 +473,7 @@ namespace piper {
         if (m_nameframe != "global") {
             //compute section frame
             anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
-            ff.computeFrame(m_nameframe, m_sectionentity);
+            ff.computeFrameNoThrow(m_nameframe, m_sectionentity);
         }
         //
         ComputeFrameSection(model);
@@ -593,7 +593,7 @@ namespace piper {
             m_skinregion = reg;
     }
 
-    void BodySection::addSkinRegion(std::string const& reg) {
+    void BodySection::setSkinRegion(std::string const& reg) {
         m_skinregion.push_back(reg);
         std::sort(m_skinregion.begin(), m_skinregion.end());
         auto it = std::unique(m_skinregion.begin(), m_skinregion.end());
