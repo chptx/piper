@@ -25,7 +25,7 @@
 #include "vtkCellData.h"
 #include "vtkPointData.h"
 #include "vtkPolyData.h"
-#include "lib/hbm/vtkSelectionTools.h"
+#include "application/common/vtkSelectionTools.h"
 #include "vtkFloatArray.h"
 #include "vtkOBBTree.h"
 #include "vtkCellArray.h"
@@ -539,7 +539,7 @@ namespace piper {
 					vtkSmartPointer<vtkPolyData> polyModel = mdd->GetDeformedModelPolys();
 
 					// Create a lookup table to map cell data to colors
-					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();                    
+					vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();                    
 					vtkSmartPointer<vtkBitArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, true);
 
 					vtkSmartPointer<vtkLookupTable> lut;
@@ -652,7 +652,7 @@ namespace piper {
 						sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
 					// Create a lookup table to map cell data to colors
-					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
+					vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
 					vtkSmartPointer<vtkLookupTable> lut;
                     lut = display.highlights.CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color low quality elements
 

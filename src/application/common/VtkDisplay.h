@@ -21,8 +21,6 @@
 #include <string>
 #include <boost/container/map.hpp>
 #include <boost/container/list.hpp>
-
-#include "lib/hbm/vtkSelectionTools.h"
 #include "QVTKFramebufferObjectItem.h"
 #include "VtkDisplayHighlighters.h"
 #include "VtkMouseInteract.h"
@@ -32,7 +30,7 @@ namespace piper {
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
-	enum class DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
+    enum class PIPERCOMMON_EXPORT DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
@@ -415,7 +413,7 @@ namespace piper {
         /// MUST be called whenever the target changes
         /// </summary>
         /// <param name="currentSelectionTarget">The current selection target.</param>
-        void SelectionTargetChanged(piper::hbm::SELECTION_TARGET currentSelectionTarget);
+        void SelectionTargetChanged(piper::SELECTION_TARGET currentSelectionTarget);
 	
 		/// <summary>
 		/// Registers this vtk display as a context property of the current qml context (pointed to by VtkDisplay::qmlEngine)
@@ -480,7 +478,7 @@ namespace piper {
         unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
 	
 
-        vtkSmartPointer<hbm::vtkSelectionTools> st;
+        vtkSmartPointer<vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
 
 

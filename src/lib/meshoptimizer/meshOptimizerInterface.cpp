@@ -3,7 +3,7 @@
 #include "meshQualityMesquite.h"
 #include "meshQualityVTK.h"
 #include "meshDamageDetector.h"
-#include "hbm/vtkSelectionTools.h"
+#include "application/common/vtkSelectionTools.h"
 #include "vtkPolyData.h"
 #include "vtkUnstructuredGrid.h"
 #include "vtkCellData.h"

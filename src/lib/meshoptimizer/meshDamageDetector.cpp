@@ -19,7 +19,7 @@
 #include "vtkTriangle.h"
 #include "vtkTriangleFilter.h"
 
-#include "lib/hbm/vtkSelectionTools.h"
+#include "application/common/vtkSelectionTools.h"
 #include "vtkExtractSelectedIds.h"
 #include "vtkSelection.h"
 #include "vtkSelectionNode.h"
@@ -319,7 +319,7 @@ namespace piper {
 			damagedClusters.clear();
 
 			// initialize array for marking damaged vertices and cells
-			vtkSmartPointer<vtkBitArray> selectedPoints = piper::hbm::vtkSelectionTools::ObtainSelectionArrayPoints(deformed, true);
+			vtkSmartPointer<vtkBitArray> selectedPoints = vtkSelectionTools::ObtainSelectionArrayPoints(deformed, true);
 
 			vtkSmartPointer<vtkIntArray> cellClusterAssociation = vtkSmartPointer<vtkIntArray>::New();
 			cellClusterAssociation->SetNumberOfValues(deformed->GetNumberOfCells());
@@ -405,7 +405,7 @@ namespace piper {
 				}
 			}
 
-			vtkSmartPointer<vtkBitArray> selectedCells = piper::hbm::vtkSelectionTools::ObtainSelectionArrayCells(deformed, false);
+			vtkSmartPointer<vtkBitArray> selectedCells = vtkSelectionTools::ObtainSelectionArrayCells(deformed, false);
 
 			std::cout << "no Of clusters: " << clusters.size() << ", damaged clusters: "
 				<< damagedClusters.size() << ", noOfCells: " << deformed->GetNumberOfCells() << std::endl;
