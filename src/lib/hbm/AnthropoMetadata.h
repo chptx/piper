@@ -99,7 +99,7 @@ namespace piper {
                 if (m_unit.getUnit() == targetUnit)
                     return;
                 doConvertToUnit(targetUnit, m_value);
-                m_unit.setUnit(targetUnit);
+                unit().setUnit(targetUnit);
             }
         protected:
             double m_value;
