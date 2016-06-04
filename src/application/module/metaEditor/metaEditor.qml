@@ -157,7 +157,7 @@ Item {
                                       }
                                   }
                                   Button{
-                                      tooltip: "Face Picker"
+                                      tooltip: "Rubberband Element Picker"
                                       checkable: true
                                       iconSource: "qrc:///module/iitd/icon/cursor.png"
                                       onClicked:{
@@ -165,7 +165,7 @@ Item {
                                         {
                                           uncheckPickerButtons();
                                           checked = true;
-                                          myMetaEditor.SetPickingType(1);
+                                          myMetaEditor.SetPickingType(5);
                                         }
                                         else myMetaEditor.SetPickingType(-1);
                                       }

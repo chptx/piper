@@ -14,8 +14,9 @@
 #include "vtkCell.h"
 #include "FEModel.h"
 
-#include "vtkSignedCharArray.h"
-#include "vtkDoubleArray.h"
+#include <vtkSignedCharArray.h>
+#include <vtkDoubleArray.h>
+#include <vtkBitArray.h>
 
 #include <vector>
 
@@ -156,6 +157,8 @@ namespace piper {
 						targetData = vtkSmartPointer<vtkIntArray>::New();
 					else if (curArray->GetClassName() == "vtkFloatArray")
 						targetData = vtkSmartPointer<vtkFloatArray>::New();
+                    else if (curArray->GetClassName() == "vtkBitArray")
+                        targetData = vtkSmartPointer<vtkBitArray>::New();
 					else
 						targetData = vtkSmartPointer<vtkDoubleArray>::New(); // most general, should always work
 					targetData->SetNumberOfComponents(1);

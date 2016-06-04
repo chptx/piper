@@ -49,6 +49,7 @@ bool KrigingDeformation::FillSystemMatrixDense(bool autoRemoveCtrlPtDuplicates, 
         return false;
     if(!FillSystemWithCtrlPt())
         return false;
+    return true;
 }
 
 bool KrigingDeformation::InitSystem()
@@ -346,6 +347,7 @@ bool KrigingDeformation::SolveSystemMatrixDense(){
         }
         _solverState = SolverSystemState::systemSolved;
     }
+    return true;
 }
 
 bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMesh, std::shared_ptr< MatrixXd > destMesh){
