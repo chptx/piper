@@ -122,6 +122,10 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_EQ(0, hbm.metadata().genericmetadata("LandMark_2_barycenter").get_groupElement1D().size());
     EXPECT_EQ(0, hbm.metadata().genericmetadata("LandMark_2_barycenter").get_groupElement2D().size());
     EXPECT_EQ(0, hbm.metadata().genericmetadata("LandMark_2_barycenter").get_groupElement3D().size());
+    // anthropometry
+    EXPECT_EQ(28, hbm.metadata().anthropometry().age.value());
+    EXPECT_EQ(77, hbm.metadata().anthropometry().weight.value());
+    EXPECT_EQ(1.749, hbm.metadata().anthropometry().height.value());
 
 }
 
