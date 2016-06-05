@@ -60,7 +60,7 @@ namespace piper {
         template <typename anthropounit>
         class HBM_EXPORT AnthropoMetadata : public BaseMetadata, public AnthropoMetadataUnit<anthropounit> {
         public:
-            AnthropoMetadata() : m_value(0) {}
+            AnthropoMetadata() : BaseMetadata("undefined"), m_value(0) {}
             AnthropoMetadata(std::string const& name) : BaseMetadata(name){}
             AnthropoMetadata(tinyxml2::XMLElement* element) {
                 parseXml(element);
@@ -86,12 +86,6 @@ namespace piper {
                 m_value = value;
             }
             double const& value() const { return m_value; }
-
-
-            //static auto getUnit(const AnthropoMetadata const * anthorpo) -> decltype(anthorpo->getUnit()) {
-            //    auto unit = anthorpo.getUnit();
-            //    return unit;
-            //}
 
             /// convert the metadata value
             template <typename targetunittype>
