@@ -369,7 +369,7 @@ std::vector<std::string> const& BodySectionPersonalizer::getAssociatedBodySectio
 	if (m_bodydimension.find(bodydim) != m_bodydimension.end())
 		return m_bodydimension.at(bodydim).getSectionNames();
 	else {
-		std::vector<std::string> empty;
+        static std::vector<std::string> empty;
 		return empty;
 	}
 }

@@ -3,7 +3,7 @@
 #include <QQmlContext>
 #include <iostream>
 
-#include "lib/hbm/vtkSelectionTools.h"
+#include "application/common/VtkSelectionTools.h"
 
 #include <vtkPlane.h>
 #include <vtkCutter.h>
@@ -41,9 +41,8 @@ namespace piper {
 		std::cout << "Meta Display Test Funtion \n";
 	}
 
-	void MetaDisplay::initialize(vtkSmartPointer<vtkRenderWindow> renderWindow){
-		rw = renderWindow;
-		renderer = rw->GetRenderers()->GetFirstRenderer();
+	void MetaDisplay::initialize(VtkDisplay *display){
+        this->display = display;
 	}
 
 #pragma region Tables
@@ -144,19 +143,8 @@ namespace piper {
 	/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
 	/// <param name="name">QSting value indicating the name of Entity</param>
 	void MetaDisplay::entityDisplay(int visible, QString name){
-		if (visible == 0){
-			if (actors.find(name.toStdString()) != actors.end()) // if there is such object
-			{
-				actors[name.toStdString()]->GetProperty()->SetOpacity(0);
-			}
-		}
-		else{
-			if (actors.find(name.toStdString()) != actors.end()) // if there is such object
-			{
-				actors[name.toStdString()]->GetProperty()->SetOpacity(1);
-			}
-		}
-		rw->Render();
+        display->SetActorVisible(name.toStdString(), visible);
+        display->GetRenderWindow()->Render();
 	}
 
 	// TODO Calculate centroid and plot landmarks
@@ -166,27 +154,56 @@ namespace piper {
 	/// <param name="visible">Integer value indicating the visibility of Landmark, 0: Hide, 1: Show</param>
 	/// <param name="name">QSting value indicating the name of Landmark</param>
 	void MetaDisplay::landmarkDisplay(int visible, QString name){
-		if (!Context::instance().project().model().empty()) {
-			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
-			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
-			piper::hbm::Metadata& m_meta = m_humanBodyModel.metadata();
-			SId nid_content;
-			Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
-			for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
-				if (m_meta.hasLandmark(it->second.name()))
-				{
-					VId idgroupe = m_meta.landmark(it->second.name()).get_groupNode();
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it){
-						nid_content.insert(m_fem.get<GroupNode>(*it)->get().begin(), m_fem.get<GroupNode>(*it)->get().end());
-						for (auto itt = nid_content.begin(); itt != nid_content.end(); ++itt){
-							Node* x = m_fem.get<Node>(*itt);
-							draw.point(rw, x->getCoordX(), x->getCoordY(), x->getCoordZ());
-						}
-					}
-				}
-				cout << it->second.name() << " :: " << nid_content.size() << "\n";
-			}
-		}
+
+        // TODO - split the code to separate functions - one for creating landmark actors, one for toggling visibility
+
+        if (!Context::instance().project().model().empty()) {
+            hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
+            piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+            piper::hbm::Metadata& m_meta = m_humanBodyModel.metadata();
+            Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+            for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) 
+            {
+                if (m_meta.hasLandmark(it->second.name()) && (name == "all" || it->second.name() == name.toStdString())) // only do it for the specified name, or if all are specified
+                {
+                    // if the landmark exists, turn it on or off
+                    if (display->GetDisplayActors()->find(it->second.name()) != display->GetDisplayActors()->end())
+                    {
+                        display->SetActorVisible(it->second.name(), visible);
+                        if (name != "all")
+                        {
+                            display->GetRenderWindow()->Render();
+                            return; // return so that we do not do an uneccessary refresh
+                        }
+                    }
+                    else // if it does not exist, create it
+                    {
+                        vtkSmartPointer<vtkPolyData> LMpolydata = vtkSmartPointer<vtkPolyData>::New(); // polydata to represent the landmark
+                        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New(); // all points the landmark is made of
+                        points->Initialize();
+                        VId idgroupe = m_meta.landmark(it->second.name()).get_groupNode();
+                        for (auto iter = idgroupe.begin(); iter != idgroupe.end(); ++iter){
+                            for (auto itt = m_fem.get<GroupNode>(*iter)->get().begin(); itt != m_fem.get<GroupNode>(*iter)->get().end(); ++itt){
+                                Node* x = m_fem.get<Node>(*itt);
+                                points->InsertNextPoint(x->getCoordX(), x->getCoordY(), x->getCoordZ());
+                            }
+                        }
+                        LMpolydata->SetPoints(points);
+                        // add the landmark to the display, an actor will be created for it
+                        display->AddVtkPointSet(LMpolydata, it->second.name(), DISPLAY_MODE::LANDMARKS, false, false); // non-pickable - the dummy set with no faces cant be picked on anyway
+                        display->HighlightPoints(it->second.name(), false); // turn on points highlighting - will create a glyph (a sphere, using draw.point) for each point of the landmark
+                        std::stringstream nameOfhighlighters;
+                        nameOfhighlighters << it->second.name() << "_pointHighlights_";
+                        // change the display mode of the highlighters to landmark - by default it is SELECTION_HIGHLIGHTERS in current implementation
+                        (*(display->GetDisplayActors()))[nameOfhighlighters.str()]->SetDisplayMode((unsigned int)(DISPLAY_MODE::LANDMARKS));
+
+                        if (name != "all")
+                            break;
+                    }
+                }
+            }
+            display->Refresh();
+        }
 	}
 
 	/// <summary>
@@ -195,6 +212,8 @@ namespace piper {
 	/// <param name="visible">Integer value indicating the visibility of Frame, 0: Hide, 1: Show</param>
 	/// <param name="name">QSting value indicating the name of Frame</param>
 	void MetaDisplay::frameDisplay(int visible, int frameNo){
+        std::stringstream name;
+        name << "frame_" << frameNo;
 		hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
 		piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
 		if (m_fem.getNbFrames() > 0) {
@@ -206,21 +225,13 @@ namespace piper {
 				{
 					if (visible == 1)
 					{
-						// Show Frame if already drawn
-						if (drawnFrames.find(frameNo) != drawnFrames.end()){
-							drawnFrames[frameNo]->GetXAxisTipProperty()->SetOpacity(1);
-							drawnFrames[frameNo]->GetYAxisTipProperty()->SetOpacity(1);
-							drawnFrames[frameNo]->GetZAxisTipProperty()->SetOpacity(1);
-
-							drawnFrames[frameNo]->GetXAxisShaftProperty()->SetOpacity(1);
-							drawnFrames[frameNo]->GetYAxisShaftProperty()->SetOpacity(1);
-							drawnFrames[frameNo]->GetZAxisShaftProperty()->SetOpacity(1);
-
-							rw->Render();
+						// Show Frame if already created
+                        if (display->GetDisplayActors()->find(name.str()) != display->GetDisplayActors()->end()){
+                            display->SetAxesVisible(name.str(), true);
+                            display->GetRenderWindow()->Render();
 						}
 						else{
-							cout << frameNo << "\n";
-							// Draw Frame if not drawn
+							// Create Frame if it does not exist
 							const Frame* pFrame = coordframes.curDef(it);
 
 							//Get Origin
@@ -235,19 +246,13 @@ namespace piper {
 							const Id& seconddirid = pFrame->getPlaneId();
 							Node const& nodeseconddir = m_fem.getNode(seconddirid);
 
-							drawnFrames[frameNo] = draw.frame(rw, nodeorigin, nodefirstdir, nodeseconddir);
+                            display->AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str());
+                            display->Refresh();
 						}
 					}
-					else if (visible == 0){
-						drawnFrames[frameNo]->GetXAxisTipProperty()->SetOpacity(0);
-						drawnFrames[frameNo]->GetYAxisTipProperty()->SetOpacity(0);
-						drawnFrames[frameNo]->GetZAxisTipProperty()->SetOpacity(0);
-
-						drawnFrames[frameNo]->GetXAxisShaftProperty()->SetOpacity(0);
-						drawnFrames[frameNo]->GetYAxisShaftProperty()->SetOpacity(0);
-						drawnFrames[frameNo]->GetZAxisShaftProperty()->SetOpacity(0);
-
-						rw->Render();
+					else if (visible == 0){ // no need to check if it exists or not - if it doesnt, nothing will happen
+                        display->SetAxesVisible(name.str(), false);
+                        display->GetRenderWindow()->Render();
 					}
 				}
 			}
@@ -262,14 +267,14 @@ namespace piper {
 		for (auto itt = contourBRSet.at(body_region).begin(); itt != contourBRSet.at(body_region).end(); ++itt)
 		{
 			if (visible == 1){
-				vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->GetProperty()->SetOpacity(1);
+				vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->VisibilityOn();
 			}
 			else{
-				vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->GetProperty()->SetOpacity(0);
+				vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->VisibilityOff();
 			}
 			i++;
 		}
-		rw->Render();
+		display->GetRenderWindow()->Render();
 	}
 
 	/// <summary>
@@ -281,33 +286,42 @@ namespace piper {
 		{
 			if (i == contour_no){
 				if (visible == 1){
-					vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->GetProperty()->SetOpacity(1);
+					vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->VisibilityOn();
 				}
 				else{
-					vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->GetProperty()->SetOpacity(0);
+					vtkActor::SafeDownCast(contourBRSet.at(body_region).at(i))->VisibilityOff();
 				}
 			}
 			i++;
 		}
-		rw->Render();
+        display->GetRenderWindow()->Render();
 	}
 
 	/// <summary>
 	/// Show/hide a specific Contour Point 
 	/// </summary>
 	void MetaDisplay::contourPointDisplay(int visible, int body_region, int contour_no, int point_no){
+        Metadata& m_meta = Context::instance().project().model().metadata();
+        std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
+        // create a unique name of the contour point
+        std::stringstream name;
+        name << "contour_point_" << bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX() << "_" <<
+            bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY() << "_" <<
+            bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ();
+
 		if (visible == 0){
-			renderer->RemoveActor(renderer->GetActors()->GetLastActor());
+			display->RemoveActor(name.str()); // remove it from the display if visibility == 0 - don't we want to just set it invisible using SetActorVisible(false)?
 		}
 		else{
-			Metadata& m_meta = Context::instance().project().model().metadata();
-			std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
-			vtkSmartPointer<vtkActor> actor;
+            // create a point actor for it
 			cout << bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX();
-			actor = draw.point(rw, bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(), bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
+			auto actor = draw.point(bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX(),
+                bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(),
+                bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
 			actor->GetProperty()->SetColor(1.0, 0.0, 0.0);
+            display->AddActor(actor, name.str(), DISPLAY_MODE::POINTS);
 		}
-		rw->Render();
+        display->Refresh();
 	}
 
 #pragma endregion
@@ -355,8 +369,10 @@ namespace piper {
 						//Join Last Point to First to close the Contour
 						double pt[3] = { bodyRegion.at(i)->contour_points.at(0)->getCoordX(), bodyRegion.at(i)->contour_points.at(0)->getCoordY(), bodyRegion.at(i)->contour_points.at(0)->getCoordZ() };
 						points->InsertNextPoint(pt);
-
-						vtkSmartPointer<vtkActor> actor = draw.polyLine(rw, points);
+                        std::stringstream name;
+                        name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
+						auto actor = draw.polyLine(points);
+                        display->AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 						contourSet.push_back(actor);
 					}
 					else{
@@ -365,8 +381,8 @@ namespace piper {
 					i++;
 				}
 				contourBRSet.push_back(contourSet);
-				rw->Render();
 			}
+            display->Refresh();
 		}
 	}
 
@@ -418,13 +434,15 @@ namespace piper {
 	}
 
 	void MetaDisplay::setOpacity(float value){
-		// Get the fem model and intilize the VTK Unstructured grid
-		actors["full_model"]->GetProperty()->SetOpacity(value);
-		rw->Render();
+        display->SetObjectOpacity("full_model", value);
 	}
 
-	void MetaDisplay::SetSceneActors(boost::container::map<std::string, vtkSmartPointer<vtkActor>> sceneActors){
-		actors = sceneActors;
-	}
+    void MetaDisplay::setDisplayModeActive(unsigned int displayMode, bool active)
+    {
+        if (active)
+            display->ActivateDisplayMode(displayMode);
+        else display->DeactivateDisplayMode(displayMode);
+        display->Refresh();
+    }
 }
 
