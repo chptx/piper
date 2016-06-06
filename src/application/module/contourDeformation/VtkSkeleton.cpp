@@ -5,26 +5,18 @@ namespace piper {
     namespace contourdeformation {
 
     VtkSkeleton::VtkSkeleton( VtkDisplay* display, vtkSmartPointer<vtkRenderer> renderer, boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors)
-    {
- // skeleton_renderer = vtkSmartPointer<vtkRenderer>::New();
-
+    { 
         skeleton_renderer = renderer; 
         m_actors = actors;
         gebod_display = display;
         gebod_display->SetDisplayMode(DISPLAY_MODE::ENTITIES & DISPLAY_MODE::GEBOD);
-
     }
 
-    VtkSkeleton::VtkSkeleton()
-    {
-
-    }
 
     VtkSkeleton::~VtkSkeleton()
     {
 
     }
-
 
 
 
@@ -71,22 +63,6 @@ namespace piper {
         gebod_display->SetObjectColor(jname.str(), 1.0 , 1.0 ,0 ,0.8);
         gebod_display->SetObjectWidth(jname.str(),5);
         jname.clear();
-
-
- #if 0
-        // Setup actor and mapper
-        vtkSmartPointer<vtkPolyDataMapper> mapper =
-            vtkSmartPointer<vtkPolyDataMapper>::New();
-        mapper->SetInputConnection(functionSource->GetOutputPort());
-
-        vtkSmartPointer<vtkActor> actor = 
-            vtkSmartPointer<vtkActor>::New();
-        actor->SetMapper(mapper);
-        skeleton_renderer->AddActor(actor);
-        actor->GetProperty()->SetLineWidth(5);
-        actor->GetProperty()->SetColor(1,1,0);
-
-#endif
     }
 
  
@@ -101,8 +77,8 @@ namespace piper {
         //Populate the VTK DS from the intitalized hierarchy
         PopulateVTKConstructs(m_fem,m_meta);
         
-        //Render the skeleton
-        skeleton_renderer->GetRenderWindow()->Render();
+        //Refresh the display
+        gebod_display->Refresh();
 	}
 
 
@@ -192,23 +168,6 @@ namespace piper {
         gebod_display->SetObjectWidth(liname.str(),5);
         liname.clear();
 
- #if 0
-
-        vtkSmartPointer<vtkPolyDataMapper> mapper = 
-            vtkSmartPointer<vtkPolyDataMapper>::New();
-        mapper->SetInputConnection(lineSource->GetOutputPort());
-
-        vtkSmartPointer<vtkActor> actor = 
-            vtkSmartPointer<vtkActor>::New();
-        actor->SetMapper(mapper);
-        actor->GetProperty()->SetLineWidth(5);
-        actor->GetProperty()->SetColor(1,1,0);
-
-        skeleton_renderer->AddActor(actor);
-
-#endif
-
-
     }
 
 
@@ -232,6 +191,10 @@ namespace piper {
 				, iter->getCoordY()
 				, iter->getCoordZ();
 		}
+
+
+        //Get and Display the Gebod Frames - Had to call between two spline points, this is not good !!
+        GebodFrames(m_fem, m_meta, temp1);
 
 
 		//Get Second Extrimity
@@ -331,7 +294,7 @@ namespace piper {
         return scaled_cutter_points;
     }
 
-
+    //Set the scaling value for the circumelements.
     void VtkSkeleton::SetScalingValue(double scale_value, std::string circum_element)
     {
         ScalingValue = scale_value;
@@ -384,7 +347,7 @@ namespace piper {
     }
 
 
-
+    //Computes the Gebod Frames and Displays them.
     void VtkSkeleton::GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
     {
 
@@ -395,58 +358,83 @@ namespace piper {
         std::ofstream piku("piku2.txt");
         //ContoursHbmInterface conthbm;
         hbm::SId gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->special_landmark1);
-        piku << std::endl << "special landmark1  " << temp1->special_landmark1 << "  "  << "size " << gnode.size() << std::endl;
+        std::cout << "special landmark1  " << temp1->special_landmark1 << "  "  << "size " << gnode.size() << std::endl;
 
- if(gnode.size() != 0)
- {
-        std::set<Id>::iterator it;
-        for (it = gnode.begin(); it != gnode.end(); ++it)
+        if(gnode.size() > 0)
         {
-            int x = *it;
-            Node* iter = m_fem.get<Node>(*it);
-            double ax, ay, az;
-            ax = iter->getCoordX();
-            ay = iter->getCoordY();
-            az = iter->getCoordZ();
-            piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
-            newnode1->setCoord(ax, ay, az);
+            std::set<Id>::iterator it;
+            for (it = gnode.begin(); it != gnode.end(); ++it)
+            {
+                int x = *it;
+                Node* iter = m_fem.get<Node>(*it);
+                double ax, ay, az;
+                ax = iter->getCoordX();
+                ay = iter->getCoordY();
+                az = iter->getCoordZ();
+                std::cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
+                newnode1->setCoord(ax, ay, az);
+
+            }
+
+            gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->special_landmark2);
+            piku << std::endl << "special landmark2  " << temp1->special_landmark2 << "  " << "size " << gnode.size() << std::endl;
+            for (it = gnode.begin(); it != gnode.end(); ++it)
+            {
+                int x = *it;
+                Node* iter = m_fem.get<Node>(*it);
+                double ax, ay, az;
+                ax = iter->getCoordX();
+                ay = iter->getCoordY();
+                az = iter->getCoordZ();
+                std::cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
+                newnode2->setCoord(ax, ay, az);
+
+            }
+
+            gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->distal_landmark);
+            piku << std::endl << "distal landmark  " << temp1->distal_landmark << "  " << "size " << gnode.size() << std::endl;
+            for (it = gnode.begin(); it != gnode.end(); ++it)
+            {
+                int x = *it;
+                Node* iter = m_fem.get<Node>(*it);
+                double ax, ay, az;
+                ax = iter->getCoordX();
+                ay = iter->getCoordY();
+                az = iter->getCoordZ();
+                std::cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
+                newnode3->setCoord(ax, ay, az);
+
+            }
+
 
         }
 
-        gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->special_landmark2);
-        piku << std::endl << "special landmark2  " << temp1->special_landmark2 << "  " << "size " << gnode.size() << std::endl;
-        for (it = gnode.begin(); it != gnode.end(); ++it)
-        {
-            int x = *it;
-            Node* iter = m_fem.get<Node>(*it);
-            double ax, ay, az;
-            ax = iter->getCoordX();
-            ay = iter->getCoordY();
-            az = iter->getCoordZ();
-            piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
-            newnode2->setCoord(ax, ay, az);
 
-        }
-
-        gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->distal_landmark);
-        piku << std::endl << "distal landmark  " << temp1->distal_landmark << "  " << "size " << gnode.size() << std::endl;
-        for (it = gnode.begin(); it != gnode.end(); ++it)
-        {
-            int x = *it;
-            Node* iter = m_fem.get<Node>(*it);
-            double ax, ay, az;
-            ax = iter->getCoordX();
-            ay = iter->getCoordY();
-            az = iter->getCoordZ();
-            piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
-            newnode3->setCoord(ax, ay, az);
-
-        }
+        //TODO: Call VTK Axes Actors from here.
 
 
-        draw.frame(skeleton_renderer->GetRenderWindow(), *newnode1, *newnode2, *newnode3);
-        //draw.plane(skeleton_renderer->GetRenderWindow(), nodeorigin, nodefirstdir, nodeseconddir);
- }
+ //Joint Frame info is coming wrong
+ #if 0
+                     //Get the joint info
+                     EntityJoint ent_joint(temp1->entityjointname);
+                     cout << "piperid 1" << ent_joint.getEntity1FrameId() << std::endl;
+                     cout << "piperid 2" << ent_joint.getEntity2FrameId() << std::endl; //0
+
+
+                     //Get Origin for the frame
+                     const Id& originId = m_fem.getFrame(ent_joint.getEntity1FrameId()).getOriginId();
+                     Node const& nodeorigin = m_fem.getNode(originId);
+
+                     //Get First dir for the frame
+                     const Id& firstdirid = m_fem.getFrame(ent_joint.getEntity1FrameId()).getFirstDirectionId();
+                     Node const& nodefirstdir = m_fem.getNode(firstdirid);
+
+                     //Get Second point in plane
+                     const Id& seconddirid = m_fem.getFrame(ent_joint.getEntity1FrameId()).getPlaneId();
+                     Node const& nodeseconddir = m_fem.getNode(seconddirid);
+
+ #endif
+
 
     }
 
@@ -583,27 +571,6 @@ namespace piper {
              gebod_display->SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
              gebod_display->SetObjectWidth(name.str(),4);
              name.clear();
-
-#if 0
-            //Set cutter mapper
-            vtkSmartPointer<vtkPolyDataMapper> cutterMapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-            //Get the data from cutter into the mapper
-            cutterMapper->SetInputConnection( cutter->GetOutputPort());
-            cutterMapper->ScalarVisibilityOff();
-
-
-            // Create plane actor
-            vtkSmartPointer<vtkActor> planeActor = vtkSmartPointer<vtkActor>::New();
-            planeActor->GetProperty()->SetColor(1.0,1,0);
-            planeActor->GetProperty()->SetLineWidth(4);
-            planeActor->SetMapper(cutterMapper);
-
-
-            // Add the actor to the renderer
-            skeleton_renderer->AddActor(planeActor);
-#endif
-
-
         }
     }
 
@@ -620,7 +587,7 @@ namespace piper {
 				cout << temp1->brname << std::endl;
 				if (temp1->sp){
 
-                    
+
                     MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, temp1);
 
                     //Init the Bezier Curve
@@ -633,36 +600,11 @@ namespace piper {
                     //Get and Display the Gebod Circumelements
                     GebodCircumElements(m_fem, m_meta, temp1);
 
-                    //Get and Display the Gebod Frames
-                    GebodFrames(m_fem, m_meta, temp1);
-
-
-//Joint Frame info is coming wrong
-#if 0
-                    //Get the joint info
-                    EntityJoint ent_joint(temp1->entityjointname);
-                    cout << "piperid 1" << ent_joint.getEntity1FrameId() << std::endl;
-                    cout << "piperid 2" << ent_joint.getEntity2FrameId() << std::endl; //0
-
-
-                    //Get Origin for the frame
-                    const Id& originId = m_fem.getFrame(ent_joint.getEntity1FrameId()).getOriginId();
-                    Node const& nodeorigin = m_fem.getNode(originId);
-
-                    //Get First dir for the frame
-                    const Id& firstdirid = m_fem.getFrame(ent_joint.getEntity1FrameId()).getFirstDirectionId();
-                    Node const& nodefirstdir = m_fem.getNode(firstdirid);
-
-                    //Get Second point in plane
-                    const Id& seconddirid = m_fem.getFrame(ent_joint.getEntity1FrameId()).getPlaneId();
-                    Node const& nodeseconddir = m_fem.getNode(seconddirid);
-                    draw.frame(skeleton_renderer->GetRenderWindow(), nodeorigin, nodefirstdir, nodeseconddir);
-                    draw.plane(skeleton_renderer->GetRenderWindow(), nodeorigin, nodefirstdir, nodeseconddir);
-#endif
 				}
 
 
                 double proximal[3],distal[3];
+
                 
                 //Get Proximal Landmark
 				newnode = parser.skele.conthbm.getLandmarkNodeids(m_fem,m_meta, temp1->proximal_landmark);
@@ -709,10 +651,10 @@ namespace piper {
 					local.push(temp1->right);
 			}
 
-            //Refresh the display
-            gebod_display->Refresh();
     }
 
+
+    //TODO:
     void VtkSkeleton::RemoveSkeletonActors()
     {
         std::cout << "Remove Actors:" << std::endl;
@@ -736,52 +678,52 @@ namespace piper {
     }
 
 
+    //Not working
 
-
-    class vtkBoxCallback : public vtkCommand
- {
- public:
-     static vtkBoxCallback *New()
+        class vtkBoxCallback : public vtkCommand
      {
-         return new vtkBoxCallback;
-     }
+     public:
+         static vtkBoxCallback *New()
+         {
+             return new vtkBoxCallback;
+         }
 
-     vtkSmartPointer<vtkActor> m_actor;
+         vtkSmartPointer<vtkActor> m_actor;
 
-     void SetActor(vtkSmartPointer<vtkActor> actor)
+         void SetActor(vtkSmartPointer<vtkActor> actor)
+         {
+             m_actor = actor;
+         }
+
+         virtual void Execute(vtkObject *caller, unsigned long, void*)
+         {
+             vtkSmartPointer<vtkBoxWidget2> boxWidget =
+                 vtkBoxWidget2::SafeDownCast(caller);
+
+             vtkSmartPointer<vtkTransform> t =
+                 vtkSmartPointer<vtkTransform>::New();
+
+             vtkBoxRepresentation::SafeDownCast(boxWidget->GetRepresentation())->GetTransform(t);
+             this->m_actor->SetUserTransform(t);
+         }
+
+         vtkBoxCallback(){}
+     };
+
+
+     void VtkSkeleton::PlaceBoxWidgetAroundActor(std::string name)
      {
-         m_actor = actor;
+         vtkSmartPointer<vtkBoxWidget2> boxWidget = vtkSmartPointer<vtkBoxWidget2>::New();
+             boxWidget->GetRepresentation()->SetPlaceFactor(1.25); // Default is 0.5
+             boxWidget->GetRepresentation()->PlaceWidget(m_actors[name]->GetBounds());
+             boxWidget->SetInteractor(skeleton_renderer->GetRenderWindow()->GetInteractor());
+             // Set up a callback for the interactor to call so we can manipulate the actor
+             vtkSmartPointer<vtkBoxCallback> boxCallback =
+                 vtkSmartPointer<vtkBoxCallback>::New();
+             boxCallback->SetActor(m_actors[name]);
+             boxWidget->AddObserver(vtkCommand::InteractionEvent, boxCallback);
+             boxWidget->On();
      }
-
-     virtual void Execute(vtkObject *caller, unsigned long, void*)
-     {
-         vtkSmartPointer<vtkBoxWidget2> boxWidget =
-             vtkBoxWidget2::SafeDownCast(caller);
-
-         vtkSmartPointer<vtkTransform> t =
-             vtkSmartPointer<vtkTransform>::New();
-
-         vtkBoxRepresentation::SafeDownCast(boxWidget->GetRepresentation())->GetTransform(t);
-         this->m_actor->SetUserTransform(t);
-     }
-
-     vtkBoxCallback(){}
- };
-
-
- void VtkSkeleton::PlaceBoxWidgetAroundActor(std::string name)
- {
-     vtkSmartPointer<vtkBoxWidget2> boxWidget = vtkSmartPointer<vtkBoxWidget2>::New();
-         boxWidget->GetRepresentation()->SetPlaceFactor(1.25); // Default is 0.5
-         boxWidget->GetRepresentation()->PlaceWidget(m_actors[name]->GetBounds());
-         boxWidget->SetInteractor(skeleton_renderer->GetRenderWindow()->GetInteractor());
-         // Set up a callback for the interactor to call so we can manipulate the actor
-         vtkSmartPointer<vtkBoxCallback> boxCallback =
-             vtkSmartPointer<vtkBoxCallback>::New();
-         boxCallback->SetActor(m_actors[name]);
-         boxWidget->AddObserver(vtkCommand::InteractionEvent, boxCallback);
-         boxWidget->On();
- }
 
 
 
