@@ -19,7 +19,7 @@
 #include "vtkTriangle.h"
 #include "vtkTriangleFilter.h"
 
-#include "application/common/vtkSelectionTools.h"
+#include "application/common/VtkSelectionTools.h"
 #include "vtkExtractSelectedIds.h"
 #include "vtkSelection.h"
 #include "vtkSelectionNode.h"

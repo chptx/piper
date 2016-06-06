@@ -1,5 +1,5 @@
 #include "ContourDeformation.h"
-#include "application/common/vtkSelectionTools.h"
+#include "application/common/VtkSelectionTools.h"
 
 using namespace std;
 using namespace piper::contourdeformation;

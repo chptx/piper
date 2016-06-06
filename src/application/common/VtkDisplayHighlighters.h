@@ -23,7 +23,7 @@
 #include <string>
 #include <boost/container/map.hpp>
 #include <boost/container/list.hpp>
-#include "application/common/vtkSelectionTools.h"
+#include "application/common/VtkSelectionTools.h"
 #include "QVTKFramebufferObjectItem.h"
 #include <vtkSmartPointer.h>
 #include <vtkAssembly.h>

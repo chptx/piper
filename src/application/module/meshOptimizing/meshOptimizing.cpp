@@ -25,7 +25,7 @@
 #include "vtkCellData.h"
 #include "vtkPointData.h"
 #include "vtkPolyData.h"
-#include "application/common/vtkSelectionTools.h"
+#include "application/common/VtkSelectionTools.h"
 #include "vtkFloatArray.h"
 #include "vtkOBBTree.h"
 #include "vtkCellArray.h"
