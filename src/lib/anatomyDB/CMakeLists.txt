@@ -46,7 +46,7 @@ set(DATA_CSV_FILES
 )
 
 set(QRC_FILES
-    resource.qrc
+    resource_anatomyDB.qrc
 )
 
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
