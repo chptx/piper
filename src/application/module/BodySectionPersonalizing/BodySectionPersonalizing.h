@@ -314,7 +314,6 @@ namespace piper {
 
 			BodySectionPersonalizer& myBodySectionpersonalizer;
             VtkDisplay display; // a display for visualizing
-            vtkSmartPointer<vtkAxesActor> sectionframe;
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT
 			ListModel* m_hbmlandmarks;
