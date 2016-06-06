@@ -914,7 +914,7 @@ namespace piper {
                 connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::modelChanged);
             if (personalizer)
                 // need to re init the personalizer
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::initpersonalizer);
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::doInitpersonalizer);
 
 		}
 
