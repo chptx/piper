@@ -621,11 +621,8 @@ namespace piper {
             pInfo() << START << QStringLiteral("No mesh loaded yet");
         }
     }
-    /*
-    void VtkDisplay::fullscreen(){
-    rw->FullScreenOn();
-    }
-    */
+
+
     /// <summary>
     /// This function is used to illustrate the quality cells of a mesh
     /// </summary>

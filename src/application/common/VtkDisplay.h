@@ -245,7 +245,6 @@ namespace piper {
 
 	signals:
 		void onFrameBufferChanged();
-       // void fullscreen();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;

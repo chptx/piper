@@ -27,7 +27,7 @@ ApplicationWindow {
     }
 
     id: applicationWindow
-    title: "Piper "+Qt.application.version+" "+context.projectFile.toString()
+    //title: "Piper "+Qt.application.version+" "+context.projectFile.toString()
     visible: true
     x:settingsWindow.x
     y:settingsWindow.y
@@ -38,9 +38,9 @@ ApplicationWindow {
     property string currentModuleName
     onCurrentModuleNameChanged: updateApplicationWindowTitle()
 
-    /*function updateApplicationWindowTitle() {
+    function updateApplicationWindowTitle() {
         applicationWindow.title = "Piper "+Qt.application.version+" | "+currentModuleName+" Module";
-    }*/
+    }
 
     property var sofaScene: SofaScene { }
     Connections {
@@ -873,12 +873,12 @@ ApplicationWindow {
                     id: moduleName
                     font.bold: true
                 }
-                Label {
+                /*Label {
                     text: "Module" 
                     font.bold: true 
-                }
+                }*/
             }
-            /*RowLayout {
+            RowLayout {
                 spacing: 5
                 Label { text: "Project:" }
                 Label {
@@ -889,7 +889,7 @@ ApplicationWindow {
                         else
                             {font.italic=false; context.projectFile;}}
                 }
-            }*/
+            }
             RowLayout {
                 spacing: 5
                 Label { text: "Current Model:" }

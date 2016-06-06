@@ -6,6 +6,7 @@ import Piper 1.0
 import piper.Check 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
+//import "../sofaDisplay"
 
 ModuleLayout {
     id: root
@@ -66,7 +67,7 @@ ModuleLayout {
         ModuleToolWindowButton {
             text:"\&Display"
             toolWindow: displayToolWindow
-            sequence: "Ctrl+D"
+            sequence: "Ctrl+Q"
         }
     }
 
@@ -141,4 +142,6 @@ ModuleLayout {
     DisplayToolWindow {
         id: displayToolWindow
     }
+
 }
+
