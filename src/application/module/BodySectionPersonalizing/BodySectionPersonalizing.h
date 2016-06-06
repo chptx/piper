@@ -363,7 +363,6 @@ namespace piper {
 
             //display managment
             VtkDisplayHighlighters drawer;
-            vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
             vtkSmartPointer<vtkAxesActor> drawnFrames;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnContour;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnContourTarget;
