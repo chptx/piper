@@ -536,6 +536,14 @@ namespace piper {
 		void DelaunnayFunc::mappingNodesToTet4(std::vector<Node*>& nodes_for_mapping)
 		{
 
+			std::ofstream nodes_for_map("nodes_for_mapping.txt");
+
+			for (int i = 0; i < nodes_for_mapping.size(); i++){
+				nodes_for_map << nodes_for_mapping.at(i)->getId() << "     " << nodes_for_mapping.at(i)->getCoordX() << "     " << nodes_for_mapping.at(i)->getCoordY() << "     " << nodes_for_mapping.at(i)->getCoordZ() << std::endl;
+			}
+
+			nodes_for_map.close();
+
 			std::ofstream node_list_initial("node_list_initial.k");
 			std::ofstream sorted_node_list_file("sorted_node_list.k");
 

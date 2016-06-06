@@ -144,8 +144,24 @@ namespace piper {
 						ax = iter->getCoordX();
 						ay = iter->getCoordY();
 						az = iter->getCoordZ();
-						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						piku << "  " << x << "     " << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						newnode1->setCoord(ax, ay, az);
+
+					}
+
+
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->distal_landmark);
+					piku << endl << "distal landmark  " << temp1->distal_landmark << "  " << "size " << gnode.size() << endl;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						double ax, ay, az;
+						ax = iter->getCoordX();
+						ay = iter->getCoordY();
+						az = iter->getCoordZ();
+						piku << "  " << x << "     " << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						newnode3->setCoord(ax, ay, az);
 
 					}
 
@@ -159,51 +175,43 @@ namespace piper {
 						ax = iter->getCoordX();
 						ay = iter->getCoordY();
 						az = iter->getCoordZ();
-						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						piku << "  " << x <<  "     " << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						newnode2->setCoord(ax, ay, az);
 
 					}
 
-					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->distal_landmark);
-					piku << endl << "distal landmark  " << temp1->distal_landmark << "  " << "size " << gnode.size() << endl;
-					for (it = gnode.begin(); it != gnode.end(); ++it)
-					{
-						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
-						double ax, ay, az;
-						ax = iter->getCoordX();
-						ay = iter->getCoordY();
-						az = iter->getCoordZ();
-						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
-						newnode3->setCoord(ax, ay, az);
+					
+
+					if (gnode.size() != 0){
+						std::vector<hbm::Id> abc;
+						abc.push_back(newnode1->getId());
+						abc.push_back(newnode2->getId());
+						abc.push_back(newnode3->getId());
+
+						hbm::Id tu = conthbm.register_new_frame(abc, c_fem);
+
+						piku << "/*************************************************/" << std::endl;
+						hbm::Frame* as = new Frame();
+						as = c_fem.get<Frame>(tu);
+						temp1->fm = *c_fem.get<Frame>(tu);
+
+						piku << "    getId : " << as->getId();
+						piku << " 1:  " << as->getFirstDirectionId();
+						piku << " 2:  " << as->getPlaneId();
+						piku << " 3:  " << as->getOriginId();
+
+
+						/*					piku << "getId : " << temp1->fm.getId();
+											gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->special_landmark1);
+											if (gnode.size() != 0){
+											piku << "1:  " << temp1->fm.getFirstDirectionId() << "  cordfirst  " << c_fem.getNode(temp1->fm.getFirstDirectionId()).getCoordX();
+											piku << "2:  " << temp1->fm.getPlaneId() << "  cordplane  " << c_fem.getNode(temp1->fm.getPlaneId()).getCoordX();
+											piku << "3:  " << temp1->fm.getOriginId() << " cordorigin " << c_fem.getNode(temp1->fm.getOriginId()).getCoordX();
+											}
+											*/
+						piku << "/*************************************************/" << std::endl;
 
 					}
-
-
-					std::vector<hbm::Id> abc;
-					abc.push_back(newnode1->getId());
-					abc.push_back(newnode2->getId());
-					abc.push_back(newnode3->getId());
-					
-					hbm::Id tu = conthbm.register_new_frame(abc, c_fem);
-
-					piku << "/*************************************************/" << std::endl;
-					hbm::Frame* as = new Frame();
-					as = c_fem.get<Frame>(tu);
-					temp1->fm = *c_fem.get<Frame>(tu);
-/*					piku << "getId : " << as->getId();
-					piku << "1:  " <<  as->getFirstDirectionId();
-					piku << "2:  " << as->getPlaneId();
-					piku << "3:  " << as->getOriginId();
-					*/
-					piku << "getId : " << temp1->fm.getId();
-					piku << "1:  " << temp1->fm.getFirstDirectionId();
-					piku << "2:  " << temp1->fm.getPlaneId();
-					piku << "3:  " << temp1->fm.getOriginId();
-
-
-					piku << "/*************************************************/" << std::endl;
-
 					/********************** special landmark *****************************/
 
 					//ContoursHbmInterface conthbm;

@@ -3264,6 +3264,9 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 			//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			std::ofstream size("size.txt");
+
+			size << vec_spline_new.size();
 
 			main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
@@ -4492,7 +4495,7 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 
 //	m_meta.read_contour(contourFile, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont, &frames);
 	
-	m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map);
+	m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map, &vec_spline_new);
 	std::cout << "mapsize" << m_meta.cont_det.contour_map.size() << std::endl;
 	/*
 	if (fileType == ".xml"){

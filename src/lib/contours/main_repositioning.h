@@ -94,7 +94,7 @@ namespace piper {
 
 			void tetgenerationop();
 
-			hbm::HBM_contours readContour(std::string filename, std::map<int, piper::hbm::Contour*>* cmap);
+			hbm::HBM_contours readContour(std::string filename, std::map<int, piper::hbm::Contour*>* cmap, std::vector<Node*>* vec_spline);
 
 			void CubicBezier(hbm::FEModel& fem, hbm::Metadata& meta_ent);
 

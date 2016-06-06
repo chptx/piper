@@ -221,7 +221,6 @@ namespace piper {
 				std::vector<Contour*>	Left_Abdomen;   			  /// body_region = 32
 				std::vector<Contour*>	Right_Thorax;   			  /// body_region = 33
 				std::vector<Contour*>	Left_Thorax;   				  /// body_region = 34
-
 				std::vector<std::vector<Contour*>> full_body;         /*!< Vector of all contour points in the Full Body */  
 
 				// For doing the sequencing of the contours in a body region

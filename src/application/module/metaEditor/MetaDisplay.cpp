@@ -361,7 +361,7 @@ namespace piper {
 		m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
 		Metadata& m_meta = Context::instance().project().model().metadata();
 
-		m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map);
+		m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map, &vec_spline_new);
 
 		//Context::log() << QStringLiteral("Checking contour...read from contours lib") << endl;
 		if (!Context::instance().project().model().empty()) {

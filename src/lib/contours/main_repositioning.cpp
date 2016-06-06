@@ -5768,7 +5768,6 @@ namespace piper {
 			// calculate the max_y
 			typedef std::set<Id>::iterator it;
 			it iter;
-			hip_result << "1";
 			// calculte max_y
 			/**
 			* Calculate max y for hip contours nodes
@@ -6229,7 +6228,6 @@ namespace piper {
 			std::cout << "hipnsize" << hipn.size() << std::endl;
 			for (int i = 0; i < hipn.size(); i++){
 
-
 				//		ratio=0.000625;
 				/////////////// Adding more ///////////////
 				theta = 500;
@@ -6247,7 +6245,7 @@ namespace piper {
 					ratio = ratio + 0.000625;
 				}
 
-
+				std::cout << "kl";
 
 				/////// Done ///////////////
 
@@ -6839,7 +6837,7 @@ namespace piper {
 			dmp.tetgentesting("kuldeep.node");
 		}
 
-		HBM_contours MainRepositioning::readContour(std::string filename, std::map<int, piper::hbm::Contour*>* cmap)
+		HBM_contours MainRepositioning::readContour(std::string filename, std::map<int, piper::hbm::Contour*>* cmap, std::vector<Node*>* vec_spline)
 		{
 			const int MAXLEN = 512;
 			char line[MAXLEN];
@@ -7237,6 +7235,7 @@ namespace piper {
 
 
 			*cmap = poly_cont;
+			*vec_spline = spline_vec;
 
 			int u234 = 0;
 			//	std::ofstream centroid("contour_centroid.k");
