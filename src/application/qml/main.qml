@@ -23,7 +23,7 @@ ApplicationWindow {
     width: settingsWindow.width
     height: settingsWindow.height
 
-    property int itemTopMargin: 10
+    property int itemMargin: 10
     property string currentModuleName
     onCurrentModuleNameChanged: updateApplicationWindowTitle()
 

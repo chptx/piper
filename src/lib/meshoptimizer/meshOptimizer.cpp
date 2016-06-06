@@ -461,8 +461,8 @@ namespace piper {
 		/// Weights relevant only for the subset that is selected will be extracted inside this method, so provide the full weight array.</param>
 		/// <returns>True if kriging was performed, false if it was not (due to low amount of nodes / control points).</returns>
 		bool meshOptimizer::optimizeMesh_KrigingSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,
-			vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkPoints> resultCummulative, vtkSmartPointer<vtkSignedCharArray> selectedIDs,
-			vtkSmartPointer<vtkSignedCharArray> controlIDs, boost::container::vector<double> ctrlPtWeight)
+			vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkPoints> resultCummulative, vtkSmartPointer<vtkBitArray> selectedIDs,
+			vtkSmartPointer<vtkBitArray> controlIDs, boost::container::vector<double> ctrlPtWeight)
 		{
 			std::vector<Coord> srcControlPoints;
 			std::vector<Coord> targetControlPoints;

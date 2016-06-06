@@ -300,7 +300,9 @@ namespace piper {
         switch (axisname) {
         case AxisName::X: return 0;
         case AxisName::Y: return 1;
-        case AxisName::Z: return 2;
+        case AxisName::Z: 
+        default:
+            return 2;
         }
     }
 
@@ -431,8 +433,8 @@ namespace piper {
                 break;
             }
             }
-            return value;
         }
+        return value;
     }
 
     vtkSmartPointer<vtkCutter>& BodySection::getBodySectionCutters() {

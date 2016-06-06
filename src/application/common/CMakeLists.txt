@@ -18,8 +18,9 @@ set(HEADER_FILES
     XMLValidationProcess.h
     ModuleParameter.h
     batch.h
-	VtkMouseInteract.h
-	VtkDisplayHighlighters.h
+    VtkMouseInteract.h
+    VtkDisplayHighlighters.h
+    VtkSelectionTools.h
     QVTKFramebufferObjectItem.h
     VtkDisplay.h
 )
@@ -37,8 +38,9 @@ set(SOURCE_FILES
     batch_scalingParameter.cpp
     QVTKFramebufferObjectItem.cpp
     VtkDisplay.cpp
-	VtkMouseInteract.cpp
-	VtkDisplayHighlighters.cpp
+    VtkMouseInteract.cpp
+    VtkDisplayHighlighters.cpp
+    VtkSelectionTools.cpp
 )
 
 set(SWIG_FILE app.i)

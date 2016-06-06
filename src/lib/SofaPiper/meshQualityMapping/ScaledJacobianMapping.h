@@ -92,10 +92,10 @@ public:
 
     void init(); 
 
-	virtual void apply(const core::MechanicalParams */*mparams*/, Data<OutVecCoord>& dOut, const Data<InVecCoord>& dIn);
-	virtual void applyJ(const core::MechanicalParams */*mparams*/, Data<OutVecDeriv>& dOut, const Data<InVecDeriv>& dIn); //{    }
-    virtual void applyJT(const core::MechanicalParams */*mparams*/, Data<InVecDeriv>& dIn, const Data<OutVecDeriv>& dOut);// {     }
-	virtual void applyJT(const core::ConstraintParams */*mparams*/,Data<InMatrixDeriv>& /*dIn*/, const Data<OutMatrixDeriv>& /*dOut*/) {}
+	virtual void apply(const core::MechanicalParams* /*mparams*/, Data<OutVecCoord>& dOut, const Data<InVecCoord>& dIn);
+	virtual void applyJ(const core::MechanicalParams* /*mparams*/, Data<OutVecDeriv>& dOut, const Data<InVecDeriv>& dIn); //{    }
+    virtual void applyJT(const core::MechanicalParams* /*mparams*/, Data<InVecDeriv>& dIn, const Data<OutVecDeriv>& dOut);// {     }
+	virtual void applyJT(const core::ConstraintParams* /*mparams*/,Data<InMatrixDeriv>& /*dIn*/, const Data<OutMatrixDeriv>& /*dOut*/) {}
 
 	virtual const sofa::defaulttype::BaseMatrix* getJ();
     virtual const sofa::helper::vector<sofa::defaulttype::BaseMatrix*>* getJs();
