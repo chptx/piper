@@ -155,6 +155,12 @@ namespace piper {
             rw->GetNonPickablesRenderer()->RemoveActor(actors[name]);
             actors.erase(actors.find(name));
         }
+        else if (axesActors.find(name) != axesActors.end()) // if there is such object
+        {
+            rw->GetDefaultRenderer()->RemoveActor(axesActors[name]);
+            rw->GetNonPickablesRenderer()->RemoveActor(axesActors[name]);
+            axesActors.erase(axesActors.find(name));
+        }
     }
 
     void VtkDisplay::RemoveAllActors()
