@@ -528,8 +528,9 @@ namespace piper {
         //Print in the log panel that mesh quality computation have started
         pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
         //Compute the mesh quality
-        Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed));
+        //Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed));
     }
+
 
     // compute mesh quality and displays it whith the color code choosed by the user
     void VtkDisplay::doQualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed)

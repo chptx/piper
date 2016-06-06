@@ -245,6 +245,7 @@ namespace piper {
 
 	signals:
 		void onFrameBufferChanged();
+
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;

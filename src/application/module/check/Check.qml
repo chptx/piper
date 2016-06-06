@@ -6,7 +6,7 @@ import Piper 1.0
 import piper.Check 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
-//import "../sofaDisplay"
+import "../sofaDisplay"
 
 ModuleLayout {
     id: root
@@ -64,10 +64,20 @@ ModuleLayout {
 
     Component {
         id: viewerToolbox
-        ModuleToolWindowButton {
-            text:"\&Display"
-            toolWindow: displayToolWindow
-            sequence: "Ctrl+Q"
+        ColumnLayout {
+
+            ModuleToolWindowButton 
+            {
+                text:"\&Display"
+                toolWindow: displayToolWindow
+                sequence: "Ctrl+D"
+            }
+            ModuleToolWindowButton 
+            {
+                text:"\&Quality"
+                toolWindow: qualityOptionsTab
+                sequence: "Ctrl+Q"
+            }
         }
     }
 
@@ -141,6 +151,9 @@ ModuleLayout {
 
     DisplayToolWindow {
         id: displayToolWindow
+    }
+    QualityOptionsTab {
+        id: qualityOptionsTab
     }
 
 }

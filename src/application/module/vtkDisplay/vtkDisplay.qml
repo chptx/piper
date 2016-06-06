@@ -5,7 +5,7 @@ import piper.VtkDisplay 1.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
 
-import "../sofaDisplay"
+//import "../sofaDisplay"
 
 import piper.VtkDisplay 1.0
 
@@ -48,7 +48,6 @@ SplitView {
                 id: myQualityOptionsTab
             }
        }
-
     }
 }
             
