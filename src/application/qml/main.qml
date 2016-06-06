@@ -23,7 +23,7 @@ ApplicationWindow {
     width: settingsWindow.width
     height: settingsWindow.height
 
-    property int itemMargin: 10
+    property int itemTopMargin: 10
     property string currentModuleName
     onCurrentModuleNameChanged: updateApplicationWindowTitle()
 
@@ -503,6 +503,18 @@ ApplicationWindow {
             }
         }
          Action {
+            id: bodysectionModuleAction
+            checkable: true
+            text: qsTr("Body Section")
+            tooltip: qsTr("Body Section")
+            iconSource: "qrc:///icon/module_bodysection.png"
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml")
+                applicationWindow.title= "Piper "+Qt.application.version+" | "+bodysectionModuleAction.text+" Module"
+            }
+        }
+        
+        Action {
             id: contourDeformationAction
             checkable: true
             text: qsTr("Contour")
@@ -735,6 +747,12 @@ ApplicationWindow {
                     Button {
                         id: meshoptimizingButton
                         action: meshoptimizingAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: bodysectionButton
+                        action: bodysectionModuleAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }

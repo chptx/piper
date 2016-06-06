@@ -1,0 +1,107 @@
+#ifndef BODYSECTIONPERSONALIZER
+#define BODYSECTIONPERSONALIZER
+
+#ifdef WIN32
+#	ifdef BodySectionPersonalizer_EXPORTS
+#		define BODYSECTIONPERSONALIZER_EXPORT __declspec( dllexport )
+#	else
+#		define BODYSECTIONPERSONALIZER_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define BODYSECTIONPERSONALIZER_EXPORT
+#endif
+
+#include "hbm/HumanBodyModel.h"
+#include "hbm/target.h"
+#include "BodySectionDimension.h"
+
+
+namespace piper {
+
+
+    class BODYSECTIONPERSONALIZER_EXPORT BodySectionPersonalizer {
+    public:
+        BodySectionPersonalizer() : m_hbm(nullptr) {};
+        BodySectionPersonalizer(hbm::HumanBodyModel* hbmref);
+        void setModel(hbm::HumanBodyModel* hbmref);
+
+        void importBodySection(std::string file);
+        void exportBodySection(std::string file);
+        void serialize(tinyxml2::XMLElement* parentElement) const;
+        void parseXml(tinyxml2::XMLElement* parentElement);
+
+        std::vector<std::string> getListBodySection() const;
+
+
+
+        void computeBodySection();
+        void computeBodySection(std::string const& sectionname);
+        void computeControlPoints();
+        void computeControlPoints(std::string const& sectionname);
+        void BodySection_setAnglerotationaxe(std::string const& sectionname, const double &value);
+        void BodySection_setAngletilt(std::string const& sectionname, const double &value);
+        void BodySection_setOptionAngularPosition(std::string const& sectionname, std::vector<double> const& values);
+        void BodySection_setOptionCenter(std::string const& sectionname, bool truefalse);
+        void BodySection_setOptionMinMaxDepth(std::string const& sectionname, bool truefalse);
+        void BodySection_setOptionMinMaxWidth(std::string const& sectionname, bool truefalse);
+        void BodySection_setPosition(std::string const& sectionname, const double &value);
+        void BodySection_setRefFrame(std::string const& sectionname, std::string const& framename);
+        void BodySection_setSkinRegion(std::string const& sectionname, std::string const& regionname);
+        void BodySection_setProxLandmark(std::string const& sectionname, std::string const& landname);
+        void BodySection_setDistLandmark(std::string const& sectionname, std::string const& landname);
+        void BodySection_removeSkinRegion(std::string const& sectionname, std::string const& regionname);
+        void BodySection_removeProxLandmark(std::string const& sectionname, std::string const& landname);
+        void BodySection_removeDistLandmark(std::string const& sectionname, std::string const& landname);
+
+        double getBodySectionValue(std::string const& sectionname, BodyDimensionType) const;
+        BodySection& getBodySection(std::string const& sectionname);
+        BodySection const& getBodySection(std::string const& sectionname) const;
+        void deleteBodysection(std::string const& name);
+        bool renameBodysection(std::string const& oldname, std::string const& newname);
+        bool addNewBodySection(std::string const& name);
+
+        //void computeDimensions();
+        BodySectionDimension& getBodyDimension(std::string const& dimname);
+        BodySectionDimension const& getBodyDimension(std::string const& dimname) const;
+        std::vector<std::pair<std::string, BodyDimensionType>> getListBodySectionDimension() const;
+        std::vector<std::string> const& getAssociatedBodySection(std::string const& bodydim) const;
+        void deleteBodyDimension(std::string const& name);
+        bool renameBodyDimension(std::string const& oldname, std::string const& newname);
+        bool addNewBodyDimension(std::string const& name, std::string const& type);
+        void addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection);
+        void removeBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection);
+        void setBodyDimensionTargetValue(std::string const& nameBodydim, double const& value);
+        //std::vector<hbm::Coord> const& getANSURDimensionValue(std::string const& namedimension) const;
+
+        void check();
+        void clear();
+
+        //void loadTargets(piper::hbm::TargetList& target);
+        std::vector<std::string> getListTargets() const;
+        void initTargets();
+        void addTarget(std::string const& name, hbm::AnthropometricBodySectiontarget const& target);
+        void updateTargets();
+        BodySectionTarget const& getBodySectionTarget(std::string const& targetname) const;
+        BodySectionTarget& getBodySectionTarget(std::string const& targetname);
+        void deleteTarget(std::string const& name);
+
+        void applyKriging(hbm::Nodes& outputnodes);
+    private:
+
+        hbm::HumanBodyModel* m_hbm;
+
+
+
+        BodySectionCont m_bodysection;
+        BodySectionDimensionCont m_bodydimension;
+        BodySectionTargetCont m_bodysectiontarget;
+
+        void init();
+
+
+    };
+
+}
+
+
+#endif

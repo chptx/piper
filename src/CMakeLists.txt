@@ -117,6 +117,7 @@ add_subdirectory(lib/contours)
 include_directories(lib/kriging)
 add_subdirectory(lib/hbmscalingparameter)
 include_directories(lib/hbmscalingparameter)
+add_subdirectory(lib/BodySectionPersonalizer)
 add_subdirectory(application)
 
 find_package(Doxygen)

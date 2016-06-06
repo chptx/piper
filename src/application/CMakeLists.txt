@@ -33,6 +33,7 @@ set(HEADER_FILES
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
 	module/iitd/LandmarksTable.h
+    module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/VtkSkeleton.h
 	module/metaEditor/MetaDisplay.h
@@ -55,7 +56,8 @@ set(SOURCE_FILES
 	module/iitd/EntityDisplay.cpp
 	module/iitd/ContourDisplay.cpp
 	module/iitd/LandmarksTable.cpp
-	module/contourDeformation/ContourDeformation.cpp
+    module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
+    module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/VtkSkeleton.cpp
 	module/metaEditor/MetaDisplay.cpp
 	module/metaEditor/MetaEditor.cpp
@@ -111,6 +113,11 @@ set(QML_FILES
 	module/iitd/ReposTab.qml
 	module/iitd/PersonalizeTab.qml
 	module/iitd/LandmarksTab.qml
+    module/BodySectionPersonalizing/BodySectionPersonalizing.qml
+    module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
+    module/BodySectionPersonalizing/ComboTableComponent.qml
+    module/BodySectionPersonalizing/SpinSliderComponent.qml
+    module/BodySectionPersonalizing/Listmodeldimensiontype.qml
 	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizeTab.qml
 	module/contourDeformation/ReposTab.qml
@@ -145,7 +152,7 @@ message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours BodySectionPersonalizer)
 
 install(TARGETS piper
     RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle

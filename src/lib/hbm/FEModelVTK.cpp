@@ -374,7 +374,8 @@ namespace piper {
 				fem.setMeshDef_NID();
 		}
 
-        vtkSmartPointer<vtkUnstructuredGrid> FEModelVTK::getEntity(std::string name)
+	
+		vtkSmartPointer<vtkUnstructuredGrid> FEModelVTK::getEntity(std::string name)
         {
             auto it = m_entitymesh.find(name);
             if (it == m_entitymesh.end()) return NULL; // if there is no such entity, return NULL

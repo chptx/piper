@@ -38,5 +38,16 @@
         <name>YoungModulusMaterialtarget</name>
         <value>0.52</value>
     </target>
+    <target type="AnthropometricBodySection" activated="true">
+        <name>CHEST_DEPTH</name>
+        <units length="m" />
+        <value>276.2486</value>
+        <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricBodySection" activated="true">
+        <name>WAIST_BRTH_OMPHALION</name>
+        <units length="mm" />
+        <value>331.49</value>
+    </target>
 </targetList>
 </piper-target>

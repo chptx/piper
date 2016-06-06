@@ -85,7 +85,7 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
                 v2d.push_back( femodel.getElement2D(*it2).get());
             }
         }
-		spy = Element2D::checkFreeEdge(v2d);
+		//spy = Element2D::checkFreeEdge(v2d);
     }
 
     //std::cout << "v2d.size() : " << v2d.size() << std::endl;
@@ -165,6 +165,25 @@ void Entity::getEntityNodesIds(const FEModel& femodel, VId & vecNodeId, bool ski
     vecNodeId.resize(std::distance(vecNodeId.begin(), it));
 }
 
+void Entity::getEntityElemDef(const FEModel& femodel, std::vector<ElemDef> & vecElemDef) const {
+	vecElemDef.clear();
+	for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
+		const VId& sid = femodel.getGroupElements3D(*it).get();
+		for (auto it = sid.begin(); it != sid.end(); ++it)
+			vecElemDef.push_back(femodel.getElement3D(*it).get());
+	}
+	for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
+		const VId& sid = femodel.getGroupElements2D(*it).get();
+		for (auto it = sid.begin(); it != sid.end(); ++it)
+			vecElemDef.push_back(femodel.getElement2D(*it).get());
+
+	}
+	for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
+		const VId& sid = femodel.getGroupElements1D(*it).get();
+		for (auto it = sid.begin(); it != sid.end(); ++it)
+			vecElemDef.push_back(femodel.getElement1D(*it).get());
+	}
+}
 
 }
 }
