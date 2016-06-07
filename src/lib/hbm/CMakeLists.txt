@@ -55,7 +55,7 @@ set(HEADER_FILES
     GenericMetadata.h
     History.h
     History.inl
-
+    VtkSelectionTools.h
 )
 
 set(SOURCE_FILES
@@ -91,6 +91,7 @@ set(SOURCE_FILES
     BaseMetadata.cpp
     GenericMetadata.cpp
     IdGenerator.cpp
+    VtkSelectionTools.cpp
 )
 
 set(SWIG_FILES

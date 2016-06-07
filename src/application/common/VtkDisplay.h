@@ -423,7 +423,7 @@ namespace piper {
         /// MUST be called whenever the target changes
         /// </summary>
         /// <param name="currentSelectionTarget">The current selection target.</param>
-        void SelectionTargetChanged(piper::SELECTION_TARGET currentSelectionTarget);
+        void SelectionTargetChanged(piper::hbm::SELECTION_TARGET currentSelectionTarget);
 	
 		/// <summary>
 		/// Registers this vtk display as a context property of the current qml context (pointed to by VtkDisplay::qmlEngine)
@@ -488,7 +488,7 @@ namespace piper {
         unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
 	
 
-        vtkSmartPointer<vtkSelectionTools> st;
+        vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
 
 

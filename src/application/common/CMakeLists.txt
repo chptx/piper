@@ -20,7 +20,6 @@ set(HEADER_FILES
     batch.h
     VtkMouseInteract.h
     VtkDisplayHighlighters.h
-    VtkSelectionTools.h
     QVTKFramebufferObjectItem.h
     VtkDisplay.h
 )
@@ -40,7 +39,6 @@ set(SOURCE_FILES
     VtkDisplay.cpp
     VtkMouseInteract.cpp
     VtkDisplayHighlighters.cpp
-    VtkSelectionTools.cpp
 )
 
 set(SWIG_FILE app.i)

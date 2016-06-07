@@ -1,5 +1,5 @@
 #include "MetaEditor.h"
-#include "application/common/VtkSelectionTools.h"
+#include "lib/hbm/VtkSelectionTools.h"
 
 #include <vtkPlane.h>
 #include <vtkCutter.h>
