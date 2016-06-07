@@ -23,7 +23,7 @@
 #include <string>
 #include <boost/container/map.hpp>
 #include <boost/container/list.hpp>
-#include "application/common/vtkSelectionTools.h"
+#include "application/common/VtkSelectionTools.h"
 #include "QVTKFramebufferObjectItem.h"
 #include <vtkSmartPointer.h>
 #include <vtkAssembly.h>
@@ -177,7 +177,7 @@ namespace piper {
 
             void plane(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
 			vtkSmartPointer<vtkAxesActor> frame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
-            vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(double const* tmp, double const& size);
+            vtkSmartPointer<vtkAxesActor> frame(double const* tmp, double const& size);
             void cube(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double center[3]);
             
             

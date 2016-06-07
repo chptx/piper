@@ -440,28 +440,28 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::initDisplay() {
+            display.RemoveAllActors();
             display.initialize();
             display.loadContextData();
             // if there isn't anything we DON'T want to see, we can also just set DISPLAY_MODE::ALL...
             display.SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
             display.Refresh();
-            rw = display.GetRenderWindow();
-            display.Refresh();
-            sectionframe = vtkSmartPointer<vtkAxesActor>::New();
-            vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
-            transform->Translate(1.0, 0.0, 0.0);
-            sectionframe->SetUserTransform(transform);
-            // axis label		
-            sectionframe->SetXAxisLabelText("");
-            sectionframe->SetYAxisLabelText("");
-            sectionframe->SetZAxisLabelText("");
+            //display.Refresh();
+            //sectionframe = vtkSmartPointer<vtkAxesActor>::New();
+            //vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+            //transform->Translate(1.0, 0.0, 0.0);
+            //sectionframe->SetUserTransform(transform);
+            //// axis label		
+            //sectionframe->SetXAxisLabelText("");
+            //sectionframe->SetYAxisLabelText("");
+            //sectionframe->SetZAxisLabelText("");
 
-            sectionframe->GetXAxisTipProperty()->SetOpacity(1);
-            sectionframe->GetYAxisTipProperty()->SetOpacity(1);
-            sectionframe->GetZAxisTipProperty()->SetOpacity(1);
+            //sectionframe->GetXAxisTipProperty()->SetOpacity(1);
+            //sectionframe->GetYAxisTipProperty()->SetOpacity(1);
+            //sectionframe->GetZAxisTipProperty()->SetOpacity(1);
 
-            double v[3] = { 50, 50, 50 };
-            sectionframe->SetTotalLength(v);
+            //double v[3] = { 50, 50, 50 };
+            //sectionframe->SetTotalLength(v);
         }
         
         void BodySectionPersonalizing::initpersonalizer() {
@@ -595,26 +595,25 @@ namespace piper {
         void BodySectionPersonalizing::deleteModuleActors() {
             for (auto const& cur : drawnContour)
                 display.RemoveActor(cur.first);
-
             drawnContour.clear();
             for (auto const& cur : drawnContourTarget)
-                rw->GetRenderers()->GetFirstRenderer()->RemoveActor(cur.second);
+                display.RemoveActor(cur.second->GetName());
             drawnContourTarget.clear();
             for (auto const& cur : drawnControlPoints)
-                rw->GetRenderers()->GetFirstRenderer()->RemoveActor(cur);
+                display.RemoveActor(cur->GetName());
             drawnControlPoints.clear();
             for (auto const& cur : drawnControlPointsTarget) {
                 for (auto const& curpoint : cur.second)
-                    rw->GetRenderers()->GetFirstRenderer()->RemoveActor(curpoint);
+                    display.RemoveActor(curpoint->GetName());
             }
             drawnControlPointsTarget.clear();
             for (auto const& cur : drawnProxLand)
-                rw->GetRenderers()->GetFirstRenderer()->RemoveActor(cur.second);
+                display.RemoveActor(cur.second->GetName());
             drawnProxLand.clear();
             for (auto const& cur : drawnDistLand)
-                rw->GetRenderers()->GetFirstRenderer()->RemoveActor(cur.second);
+                display.RemoveActor(cur.second->GetName());
             drawnDistLand.clear();
-            rw->GetRenderers()->GetFirstRenderer()->RemoveActor(drawnFrames);
+            display.RemoveActor("bodysectionframe");
         }
 
 		void BodySectionPersonalizing::updateCurrentBodysectionDisplay() {			
@@ -627,7 +626,6 @@ namespace piper {
             if (m_currentBodysection.size()) {
                 // display section frame
                 BodySection& current = myBodySectionpersonalizer.getBodySection(m_currentBodysection);
-                vtkSmartPointer<vtkTransform> transformSection = vtkSmartPointer<vtkTransform>::New();
                 double const* tmp = current.getMatrix();
                 double tmp_transpose[16];
                 for (int i = 0; i < 4; ++i) {
@@ -637,8 +635,7 @@ namespace piper {
                     }
                 }
                 drawnFrames = drawer.frame(tmp_transpose, 50.0);
-                sectionframe->SetUserTransform(transformSection);
-                display.AddAxesActor(sectionframe, "bodysectionframe");
+                display.AddAxesActor(drawnFrames, "bodysectionframe");
                 // display control points
                 std::vector<hbm::Coord> const& points = current.getControlPoints();
                 if (points.size() > 0) {
@@ -655,7 +652,7 @@ namespace piper {
                 if (proxL.size() > 0) {
                     for (auto const& cur : proxL) {
                         Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
-                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(cur[0], cur[1], cur[2], 5);
+                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], 5);
                         drawnProxLand[cur] = pointActor;
                         display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
                     }
@@ -663,7 +660,7 @@ namespace piper {
                 if (distL.size() > 0) {
                     for (auto const& cur : distL) {
                         Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
-                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(cur[0], cur[1], cur[2], 5);
+                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], 5);
                         drawnDistLand[cur] = pointActor;
                         display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
                     }
@@ -918,7 +915,7 @@ namespace piper {
                 connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::modelChanged);
             if (personalizer)
                 // need to re init the personalizer
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::initpersonalizer);
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::doInitpersonalizer);
 
 		}
 

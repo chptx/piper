@@ -1,4 +1,4 @@
-#include "vtkSelectionTools.h"
+#include "VtkSelectionTools.h"
 #include "vtkObjectFactory.h"
 #include "vtkSelectionNode.h"
 #include "vtkCompositeDataSet.h"

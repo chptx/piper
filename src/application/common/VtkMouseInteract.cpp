@@ -370,9 +370,10 @@ namespace piper {
 
 	void vtkMousePickStylePIPER::PickEntity()
 	{
-		int* clickPos = this->GetInteractor()->GetEventPosition();
-
-		// Pick from this location.
+        this->parent->SelectActor(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
+        /*
+        OLD CODE without color picking - might be useful if we want to include "legacy code"
+        // Pick from this location.
 		vtkSmartPointer<vtkCellPicker>  picker = vtkSmartPointer<vtkCellPicker>::New();
 
         if (1 == picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer()))
@@ -381,13 +382,14 @@ namespace piper {
         }
         else // deselect all on clicking outside
             parent->DeselectActor();
-
+        */
     }
 
     void vtkMousePickStylePIPER::PickElement()
     {
             this->parent->SelectCell(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
         /* OLD CODE using vtkCellPicker instead of vtkHardwareSelector + highlighting of primitives by drawing additional polygons instead of using scalar arrays
+        - might be useful if we want to include "legacy code"
         vtkSmartPointer<vtkCellPicker> picker = vtkSmartPointer<vtkCellPicker>::New();
         // Pick from this location.
         picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer());

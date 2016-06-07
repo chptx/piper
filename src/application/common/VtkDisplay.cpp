@@ -143,6 +143,7 @@ namespace piper {
 	void VtkDisplay::Refresh()
 	{
         setupScene(); // make sure that the correct actors are loaded
+        rw->scenePickerUpToDate = false;
 		rw->Render();
 	}
 
@@ -153,6 +154,12 @@ namespace piper {
             rw->GetDefaultRenderer()->RemoveActor(actors[name]);
             rw->GetNonPickablesRenderer()->RemoveActor(actors[name]);
             actors.erase(actors.find(name));
+        }
+        else if (axesActors.find(name) != axesActors.end()) // if there is such object
+        {
+            rw->GetDefaultRenderer()->RemoveActor(axesActors[name]);
+            rw->GetNonPickablesRenderer()->RemoveActor(axesActors[name]);
+            axesActors.erase(axesActors.find(name));
         }
     }
 
@@ -253,7 +260,7 @@ namespace piper {
             selectedActorHighlighting(true);
             DeactivateDisplayMode(DISPLAY_MODE::POINTS);
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights
-            rw->blockScenePicker = true; // to save resource, do not do the scenePicker rendering pass if there is no need for it
+            rw->blockScenePicker = false;
             HighlightElementsByScalarsOff();
             break;
         case SELECTION_TARGET::FREE_POINTS:
@@ -451,6 +458,7 @@ namespace piper {
             actorsIterator = actors.find(actor->GetName()); // if the name is specified, start from it
             singleActor = true; // mark that the user wants to apply the changes to only one actor
         }
+        else if (append == APPEND_ALL) return; // if actor is null, but append_all is on, do not deselect - do nothing
         for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if one was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
         {
             // if we are selecting and the actor is not selected - if it is, it will be deselected
@@ -472,6 +480,12 @@ namespace piper {
         }
 
         rw->Render();
+    }
+
+    void VtkDisplay::SelectActor(int pickPosition[2], PICK_APPENDING_STYLE append)
+    {
+        vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop);
+        SelectActor(pickedActor, append);
     }
 
     void VtkDisplay::SelectCellPixel(int pickPosition[2], bool select)
