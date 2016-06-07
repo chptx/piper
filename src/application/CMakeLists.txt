@@ -20,7 +20,6 @@ add_subdirectory(test)
 
 set(HEADER_FILES
     module/check/Check.h
-    module/sofaDisplay/SofaDisplay.h
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
@@ -43,7 +42,6 @@ set(HEADER_FILES
 set(SOURCE_FILES
     main.cpp
     module/check/Check.cpp
-    module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
@@ -76,10 +74,6 @@ set(QML_FILES
     qml/Piper/qmldir
     module/check/Check.qml
     module/check/DisplayToolWindow.qml
-    module/sofaDisplay/sofaDisplay.qml
-    module/sofaDisplay/DisplayOptionsTab.qml
-    module/sofaDisplay/DisplayToolsTab.qml
-    module/sofaDisplay/QualityOptionsTab.qml
     module/vtkDisplay/vtkDisplay.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
@@ -118,7 +112,6 @@ set(QML_FILES
 )
 
 set(SOFA_SCENES
-    module/sofaDisplay/sceneDisplay.py
     module/sofaPositioning/scenePreparePositioning.py
     module/sofaPositioning/scenePositioning.py
     module/sofaPositioning/scenePrepareDeforming.py
