@@ -100,18 +100,18 @@ public:
 
     void setLengthUnit(std::string const& unit);
     std::string lengthUnitStr() const;
-    units::Length lengthUnit() const {return m_lengthUnit;}
-    units::Length & lengthUnit() {return m_lengthUnit;}
+    //units::Length lengthUnit() const {return m_lengthUnit;}
+    units::Length const& lengthUnit() const { return m_lengthUnit; }
 
     void setMassUnit(std::string const& unit);
     std::string massUnitStr() const;
-    units::Mass massUnit() const { return m_massUnit; }
-    units::Mass & massUnit() { return m_massUnit; }
+    //units::Mass massUnit() const { return m_massUnit; }
+    units::Mass const& massUnit() const { return m_massUnit; }
 
     void setAgeUnit(std::string const& unit);
     std::string ageUnitStr() const;
-    units::Age ageUnit() const { return m_ageUnit; }
-    units::Age & ageUnit() { return m_ageUnit; }
+    //units::Age ageUnit() const { return m_ageUnit; }
+    units::Age const& ageUnit() const { return m_ageUnit; }
 
     GenericMetadataCont const& genericmetadatas() const;
     GenericMetadata& genericmetadata(std::string const& name);

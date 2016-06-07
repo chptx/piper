@@ -125,7 +125,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
     // anthropometry
     EXPECT_EQ(28, hbm.metadata().anthropometry().age.value());
     EXPECT_EQ(77, hbm.metadata().anthropometry().weight.value());
-    EXPECT_EQ(1.749, hbm.metadata().anthropometry().height.value());
+    EXPECT_EQ(1749, hbm.metadata().anthropometry().height.value());
 
 }
 

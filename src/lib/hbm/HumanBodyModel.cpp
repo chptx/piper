@@ -29,7 +29,7 @@ void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string c
     clear();
     m_metadata.setSource(formatrulesFile, modelrulesFile, sourceModelFile);
     m_fem.parseMesh(m_metadata);
-    m_metadata.lengthUnit() = lengthUnit;
+    m_metadata.setLengthUnit(units::lengthToStr[lengthUnit]);
     m_fem.normalizedFrame(lengthUnit);
 }
 
