@@ -39,8 +39,8 @@ ModuleLayout {
                 return;
             if (!context.hasModel)
                 return;
-            if (Qt.resolvedUrl(sofaScene.source) !== "file:scenePrepareDeformingFEM.py"
-                    && Qt.resolvedUrl(sofaScene.source) !== "file:sceneDeformingFEM.py")
+            if (Qt.resolvedUrl(sofaScene.source) !== Qt.resolvedUrl("file:scenePrepareDeformingFEM.py")
+                    && Qt.resolvedUrl(sofaScene.source) !== Qt.resolvedUrl("file:sceneDeformingFEM.py"))
                 return;
             if (scenePreparation) {
                 scenePreparation = false;
