@@ -411,6 +411,7 @@ namespace piper {
 			}
 
 			case 2:{
+
 				//Hip
 				if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("flexion_axis_hip_a") && m_meta.hasLandmark("flexion_axis_hip_b")){
 
