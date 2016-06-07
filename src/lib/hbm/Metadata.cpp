@@ -84,7 +84,7 @@ std::string Metadata::meshPath() const
 void Metadata::setLengthUnit(std::string const& unit) {
     auto str_len = units::strToLength.find(unit);
     if (str_len == units::strToLength.end())
-        throw std::runtime_error("Invalid unit");
+        throw std::runtime_error("Invalid length unit: " + unit);
     m_lengthUnit = str_len->second;
 }
 
@@ -96,7 +96,7 @@ std::string Metadata::lengthUnitStr() const
 void Metadata::setMassUnit(std::string const& unit) {
     auto str_weight = units::strToMass.find(unit);
     if (str_weight == units::strToMass.end())
-        throw std::runtime_error("Invalid unit");
+        throw std::runtime_error("Invalid mass unit: " + unit);
     m_massUnit = str_weight->second;
 }
 
@@ -108,7 +108,7 @@ std::string Metadata::massUnitStr() const
 void Metadata::setAgeUnit(std::string const& unit) {
     auto str_age = units::strToAge.find(unit);
     if (str_age == units::strToAge.end())
-        throw std::runtime_error("Invalid unit");
+        throw std::runtime_error("Invalid age unit: " + unit);
     m_ageUnit = str_age->second;
 }
 
