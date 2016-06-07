@@ -36,6 +36,14 @@ namespace piper {
 			std::string entity_name;
 			Joint* child;
 
+		private:
+			//new
+			std::string name;
+			std::vector<std::string> cplandmarks;
+			std::vector<Eigen::Vector3d> ctrlpts;
+		public:
+			void setName(std::string name);
+			void setBodyRegionLandmarks(std::vector<std::string>);
 
 		};
 
