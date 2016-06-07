@@ -357,25 +357,33 @@ namespace piper {
 
 			switch (reposFunc){
 			case 1:{
-				switch (reposSide){
-				case 0:{
-					cout << "Starting Left Knee Repositioning\n";
-					//Knee Left
+
+				switch (reposSide){   // Repos side Left or Right
+				case 0:{  //Left
+
+					// Left Knee (Normal)					
+					m_meta.setids.clear();
+
 					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
-						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
+						pInfo() << "Left Knee Contour Deformation starts for angle " << flexion_angle;
 						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
 					}
 					else{
-						pCritical() << "Missing metadata name for Left Knee Repositioning";
+						pCritical() << "Missing metadata name for Left Knee Contour Deformation";
 					}
 					break;
+
+
 				}
-				case 1:{
-					cout << "Starting Right Knee Repositioning\n";
+
+				case 1:{  // Right
+
 					//Knee Right
+
 					m_meta.setids.clear();
+
+					// For Three Year Old Model
 					if (m_meta.hasLandmark("three_yo_knee")){
-					
 						if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasLandmark("three_yo_knee") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
 							pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle;
 							main_repo.Right_Leg_Repositioning_child(flexion_angle, fem, m_meta, &m_meta.m_hbm_contours);
@@ -395,10 +403,13 @@ namespace piper {
 						}
 					}
 					break;
+
+
 				}
-				}
+			  }// Repos side Left or Right
 				break;
 			}
+
 			case 2:{
 				//Hip
 				if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("flexion_axis_hip_a") && m_meta.hasLandmark("flexion_axis_hip_b")){
