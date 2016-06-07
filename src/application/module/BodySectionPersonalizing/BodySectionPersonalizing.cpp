@@ -440,7 +440,11 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::initDisplay() {
+            setCurrentBodysection("");
+            setCurrentBodydim("");
+            setCurrentBodysectiondim("");
             display.RemoveAllActors();
+            deleteModuleActors();
             display.initialize();
             display.loadContextData();
             // if there isn't anything we DON'T want to see, we can also just set DISPLAY_MODE::ALL...
@@ -486,7 +490,7 @@ namespace piper {
                 myBodySectionpersonalizer.initTargets();
             }
             m_currentBodysection = "";
-            m_currentBodysection = "";
+            m_currentBodydim = "";
             emit this->currentBodysectionChanged();
 		}
 
