@@ -18,6 +18,8 @@
 
 <!ELEMENT units EMPTY>
 <!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
+<!ATTLIST units mass   (kg|dg|cg|mg)   #IMPLIED>
+<!ATTLIST units age    (year|month)    #IMPLIED>
 
 <!ELEMENT model_name (#PCDATA)>
 
