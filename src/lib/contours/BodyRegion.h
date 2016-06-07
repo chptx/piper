@@ -41,10 +41,11 @@ namespace piper {
 			std::string name;
 			std::vector<std::string> cplandmarks;
 			std::vector<Eigen::Vector3d> ctrlpts;
+			std::vector<Joint*> childrenjts;
 		public:
 			void setName(std::string name);
 			void setBodyRegionLandmarks(std::vector<std::string>);
-
+			void addChildJoint(Joint*);
 		};
 
 		class CONTOURS_EXPORT Bone {

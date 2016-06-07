@@ -76,6 +76,13 @@ namespace piper {
 			std::vector<Bone*> associated_parent_bone;
 			std::vector<Bone*> associated_child_bone;
 			std::vector<Bone*> associated_bone;
+
+		private:
+			std::string name;
+		public:
+			void setName(std::string jtname);
+
+
 		};
 
 

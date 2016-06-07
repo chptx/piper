@@ -13,7 +13,9 @@ namespace piper {
 		{
 		}
 
-
+		void Joint::setName(string jtname){
+			name = jtname;
+		}
 
 
 

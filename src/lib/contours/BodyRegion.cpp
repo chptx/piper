@@ -22,6 +22,10 @@ namespace piper {
 			}
 		}
 
+		void BodyRegion::addChildJoint(Joint* tempj){
+			childrenjts.push_back(tempj);
+		}
+
 
 
 

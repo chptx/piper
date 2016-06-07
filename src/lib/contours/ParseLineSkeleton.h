@@ -37,6 +37,8 @@ namespace piper {
 
 						LineSkeleton skele;
 
+						BodyRegion* parseSkeleInfo(tinyxml2::XMLElement*);
+
 		};
 
 
