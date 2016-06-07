@@ -478,7 +478,7 @@ namespace piper {
     {
         double Origin[3], Normal[3];
         double Proximal[3], Distal[3];
-        int number_of_contours = 1;
+        double number_of_contours = 1;
 
 
         hbm::SId gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->circum);
@@ -551,14 +551,7 @@ namespace piper {
 
 #ifdef DUMP_GRID
             if(temp1->brname == "thighr"){
-
-                //vtkSmartPointer<vtkXMLPolyDataWriter> writer =
-                //vtkSmartPointer<vtkXMLPolyDataWriter>::New();
-                //writer->SetFileName("thighr.vtp");
-                //writer->SetInputData(inputPolyData);
-                //writer->Write();
-                // Write file
-                  vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
+                vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
                     vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
                   writer->SetFileName("temp1->brname.vtu");
                   writer->SetInputData(inputPolyData);
@@ -571,30 +564,23 @@ namespace piper {
                 double distance = sqrt(vtkMath::Distance2BetweenPoints(Proximal, Distal));
 
 
-                std::cout << distance << std::endl;
-
-
                 double range[2];
                 range[0] = - distance/2 ;
                 range[1] = distance/2 ;
 
                 double Location[3];
-                Location[0] = Distal[0];
-                Location[1] = Distal[1];
-                Location[2] = Distal[2];
 
                 std::cout << Proximal[0] << " " << Proximal[1] << " " << Proximal[2] << std::endl;
                 std::cout << Distal[0] << " " << Distal[1] << " " << Distal[2] << std::endl;
                 std::cout << Origin[0] << " " << Origin[1] << " " << Origin[2] << std::endl;
 
-
-                double stepsize =  distance/number_of_contours;
-
-                for(int contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
+                for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
                 {
-                    Location[0] = Location[0]*((stepsize)*(contour_no + 1));
-                    Location[1] = Location[1]*((stepsize)*(contour_no + 1));
-                    Location[2] = Location[2]*((stepsize)*(contour_no + 1));
+
+                    Location[0] = Proximal[0]*(contour_no / number_of_contours ) + Distal[0]*((number_of_contours - contour_no) / number_of_contours);
+                    Location[1] = Proximal[1]*(contour_no / number_of_contours ) + Distal[1]*((number_of_contours - contour_no) / number_of_contours);
+                    Location[2] = Proximal[2]*(contour_no / number_of_contours ) + Distal[2]*((number_of_contours - contour_no) / number_of_contours);
+
 
                      std::cout << Location[0] << " " << Location[1] << " " << Location[2] << std::endl;
                     vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData,Location,Normal,1 ,range);
@@ -606,7 +592,8 @@ namespace piper {
 
 
                     //Scale circumference elements
-                    double scaling_factor = ScalingValue;
+                    //double scaling_factor = ScalingValue;
+                    double scaling_factor = 1.10;
                     vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
                        scaled_cutter_points = ScaleCircumference(cutter_points,scaling_factor,Origin);
 
@@ -705,13 +692,7 @@ namespace piper {
 #ifdef DUMP_GRID
             if(temp1->brname == "thighr"){
 
-                //vtkSmartPointer<vtkXMLPolyDataWriter> writer =
-                //vtkSmartPointer<vtkXMLPolyDataWriter>::New();
-                //writer->SetFileName("thighr.vtp");
-                //writer->SetInputData(inputPolyData);
-                //writer->Write();
-                // Write file
-                  vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
+                vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
                     vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
                   writer->SetFileName("temp1->brname.vtu");
                   writer->SetInputData(inputPolyData);
