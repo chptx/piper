@@ -114,7 +114,7 @@ public:
     virtual void setUnit(std::string const& unit) {
         auto str = units::strToLength.find(unit);
         if (str == units::strToLength.end())
-            throw std::runtime_error("Invalid unit");
+            throw std::runtime_error("Invalid length unit: " + unit);
         m_unit = str->second;
     }
 };
@@ -130,7 +130,7 @@ public:
     virtual void setUnit(std::string const& unit) {
         auto str = units::strToMass.find(unit);
         if (str == units::strToMass.end())
-            throw std::runtime_error("Invalid unit");
+            throw std::runtime_error("Invalid mass unit: " + unit);
         m_unit = str->second;
     }
 };
@@ -146,7 +146,7 @@ public:
     virtual void setUnit(std::string const& unit) {
         auto str = units::strToAge.find(unit);
         if (str == units::strToAge.end())
-            throw std::runtime_error("Invalid unit");
+            throw std::runtime_error("Invalid age unit: " + unit);
         m_unit = str->second;
     }
 };
