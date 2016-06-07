@@ -49,6 +49,17 @@ namespace piper {
                 void initFactory();              
 			};
 
+            class AssociationAnthropometry : public TermDescription {
+            public:
+                AssociationAnthropometry() {}
+                bool parseXml(tinyxml2::XMLElement* element);
+                void fillmetadata(FEModel* femodel, Metadata& metadata) const;
+                TermDescription* Clone() const { return new AssociationAnthropometry(*this); }
+            private:
+                double m_value;
+                std::string m_unit_type, m_unit;
+            };
+
 
             class AssociationGenericMetadata : public TermDescription {
             public:

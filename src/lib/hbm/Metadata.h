@@ -27,6 +27,7 @@
 #include "HbmParameter.h"
 #include "Plane.h"
 #include "Contour.h"
+#include "AnthropoMetadata.h"
 
 namespace piper {
 namespace hbm {
@@ -102,6 +103,16 @@ public:
     units::Length lengthUnit() const {return m_lengthUnit;}
     units::Length & lengthUnit() {return m_lengthUnit;}
 
+    void setMassUnit(std::string const& unit);
+    std::string massUnitStr() const;
+    units::Mass massUnit() const { return m_massUnit; }
+    units::Mass & massUnit() { return m_massUnit; }
+
+    void setAgeUnit(std::string const& unit);
+    std::string ageUnitStr() const;
+    units::Age ageUnit() const { return m_ageUnit; }
+    units::Age & ageUnit() { return m_ageUnit; }
+
     GenericMetadataCont const& genericmetadatas() const;
     GenericMetadata& genericmetadata(std::string const& name);
     bool hasGenericmetadata(const std::string& name) const;
@@ -157,6 +168,10 @@ public:
 	bool hasHbmParameter(const std::string& parametername) const;
 	bool addHbmparameter(HbmParameter const& parameter);
 
+    Anthropometry const& anthropometry() const { return m_anthropometry; }
+    Anthropometry& anthropometry() { return m_anthropometry; }
+
+
 
 	/**
      * @return @param path if @param path is absolute, or compose modelPath() with @param path if it is relative
@@ -172,6 +187,8 @@ private:
     std::string m_source;
     std::string m_mesh;
     units::Length m_lengthUnit;
+    units::Mass m_massUnit;
+    units::Age m_ageUnit;
 	std::string m_rules;
     std::string m_sourceFormat;
 	std::string m_nameFormat;
@@ -183,6 +200,7 @@ private:
 	ContactCont m_contacts;
 	HbmParameterCont m_hbmparameters;
     GenericMetadataCont m_genmetadatas;
+    Anthropometry m_anthropometry;
 };
 
 }

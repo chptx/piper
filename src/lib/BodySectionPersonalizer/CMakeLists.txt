@@ -17,7 +17,7 @@ SET(HEADER_FILES BodySectionPersonalizer.h
 SET(SOURCE_FILES BodySectionPersonalizer.cpp 
 	BodySectionDimension.cpp)
 
-find_package(VTK 6.2 REQUIRED)
+find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})
 
 

@@ -2,7 +2,18 @@
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
 
-	
+    <anthropometry name="age">
+        <units age="year"/>
+        <value>28</value>
+    </anthropometry>
+    <anthropometry name="height">
+        <units length="mm"/>
+        <value>1749</value>
+    </anthropometry>
+    <anthropometry name="weight">
+        <units mass="kg"/>
+        <value>77</value>
+    </anthropometry>	
 
 
 	<entity name="Auto">

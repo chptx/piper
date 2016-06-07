@@ -32,6 +32,8 @@ void Metadata::clear()
     m_mesh.clear();
     m_rules.clear();
     m_lengthUnit = units::Length::m;
+    m_massUnit = units::Mass::kg;
+    m_ageUnit = units::Age::year;
     m_sourceFormat.clear();
     m_nameFormat.clear();
     m_landmarks.clear();
@@ -89,6 +91,30 @@ void Metadata::setLengthUnit(std::string const& unit) {
 std::string Metadata::lengthUnitStr() const
 {
     return units::lengthToStr.at(m_lengthUnit);
+}
+
+void Metadata::setMassUnit(std::string const& unit) {
+    auto str_weight = units::strToMass.find(unit);
+    if (str_weight == units::strToMass.end())
+        throw std::runtime_error("Invalid unit");
+    m_massUnit = str_weight->second;
+}
+
+std::string Metadata::massUnitStr() const
+{
+    return units::massToStr.at(m_massUnit);
+}
+
+void Metadata::setAgeUnit(std::string const& unit) {
+    auto str_age = units::strToAge.find(unit);
+    if (str_age == units::strToAge.end())
+        throw std::runtime_error("Invalid unit");
+    m_ageUnit = str_age->second;
+}
+
+std::string Metadata::ageUnitStr() const
+{
+    return units::ageToStr.at(m_ageUnit);
 }
 
 bool Metadata::addEntity(Entity const& entity)
@@ -320,7 +346,14 @@ void Metadata::read(std::string file)
 
 	// units
     element = xmlPiper->FirstChildElement("units");
-    setLengthUnit(element->Attribute("length"));
+    if (element->Attribute("length"))
+        setLengthUnit(element->Attribute("length"));
+    if (element->Attribute("masss"))
+        setMassUnit(element->Attribute("weight"));
+    if (element->Attribute("age"))
+        setAgeUnit(element->Attribute("age"));
+
+
 
     // GenericMetadata
     parseCont(m_genmetadatas, "genericmetadata", xmlPiper);
@@ -356,6 +389,18 @@ void Metadata::read(std::string file)
     parseCont(m_contacts, "contact", xmlPiper);
     // hbmparameters
     parseCont(m_hbmparameters, "hbmParameter", xmlPiper);
+
+    // Anthropometry
+    element = xmlPiper->FirstChildElement("anthropometry");
+    // set unit before get value
+    m_anthropometry.age.unit().setUnit(m_ageUnit);
+    m_anthropometry.height.unit().setUnit(m_lengthUnit);
+    m_anthropometry.weight.unit().setUnit(m_massUnit);
+    while (element != nullptr) {
+        m_anthropometry.setAnthropometry(element);
+        element = element->NextSiblingElement("anthropometry");
+    }
+    //m_anthropometry.convertToUnit(m_lengthUnit, m_massUnit, m_ageUnit);
 }
 
 template <typename MetadataType>
@@ -423,7 +468,12 @@ void Metadata::write(const std::string &file)
     // units
     element = model.NewElement("units");
     element->SetAttribute("length", units::lengthToStr.at(m_lengthUnit).c_str());
+    element->SetAttribute("mass", units::massToStr.at(m_massUnit).c_str());
+    element->SetAttribute("age", units::ageToStr.at(m_ageUnit).c_str());
     xmlPiper->InsertEndChild(element);
+
+    //Anthropometry
+    m_anthropometry.serializeXml(xmlPiper);
 
     // entities
     serializeCont(m_entities, "entity", xmlPiper);
