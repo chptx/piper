@@ -31,6 +31,7 @@ set(HEADER_FILES
     BodyRegion.h
     VtkDelaunay.h
     LineSkeleton.h
+    ParseLineSkeleton.h
 )
 
 SET(SOURCE_FILES
@@ -51,6 +52,7 @@ SET(SOURCE_FILES
     BodyRegion.cpp
     VtkDelaunay.cpp
     LineSkeleton.cpp
+    ParseLineSkeleton.cpp
 )
 
 
