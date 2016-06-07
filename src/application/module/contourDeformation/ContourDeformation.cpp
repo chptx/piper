@@ -778,6 +778,92 @@ namespace piper {
 				}
 				break;
 			}
+
+			case 7:{
+				//Right_Foot
+				//right_flesh_leg
+				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
+					pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
+					main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
+				}
+				else{
+					pInfo() << ERRORMSG << "missing metadata name" << endl;
+				}
+				break;
+			}
+
+			case 8:{
+				//Right_Foot
+				//right_flesh_leg
+				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
+					pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
+					main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
+				}
+				else{
+					pInfo() << ERRORMSG << "missing metadata name" << endl;
+				}
+				break;
+			}
+
+
+			case 9:{
+				//Right_Foot
+				//right_flesh_leg
+				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
+					pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
+					main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
+				}
+				else{
+					pInfo() << ERRORMSG << "missing metadata name" << endl;
+				}
+				break;
+			}
+
+
+			case 10:{
+				//Right_Foot
+				//right_flesh_leg
+				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
+					pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
+					main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
+				}
+				else{
+					pInfo() << ERRORMSG << "missing metadata name" << endl;
+				}
+				break;
+			}
+
+
+
+			case 11:{
+				//Right_Foot
+				//right_flesh_leg
+				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
+					pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
+					main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
+				}
+				else{
+					pInfo() << ERRORMSG << "missing metadata name" << endl;
+				}
+				break;
+			}
+
+
+			case 12:{
+				//Right_Foot
+				//right_flesh_leg
+				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
+					pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
+					main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
+				}
+				else{
+					pInfo() << ERRORMSG << "missing metadata name" << endl;
+				}
+				break;
+			}
+
+
+
 			}
 			MODIFIED_STATE = true;
 		}

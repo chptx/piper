@@ -85,7 +85,19 @@ ScrollView {
                             contour: "Knee"
                         }
                         ListElement {
-                            contour: "Foot"
+                            contour: "Neck Lateral"
+                        }
+                        ListElement {
+                            contour: "Neck"
+                        }
+                        ListElement {
+                            contour: "Spine"
+                        }
+                        ListElement {
+                            contour: "Spine Lateral"
+                        }
+                        ListElement {
+                            contour: "Try"
                         }
                     }
                     TableView  {
@@ -321,11 +333,28 @@ ScrollView {
                                            }
                                        }
                                    }
-                               }
+                    }
                 }
 
+            }
         }
     }
+
+  TextField {
+      id: textField1
+      x: -814
+      y: -237
+      placeholderText: qsTr("Text Field")
+  }
+
+  TextField {
+      id: textField2
+      x: 514
+      y: 8
+      text: "Circumference"
+      font.family: "Courier"
+      readOnly: true
+      placeholderText: qsTr("Circumference")
   }
 	
 }
