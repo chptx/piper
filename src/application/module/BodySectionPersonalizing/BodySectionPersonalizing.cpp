@@ -440,12 +440,13 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::initDisplay() {
+            display.RemoveAllActors();
             display.initialize();
             display.loadContextData();
             // if there isn't anything we DON'T want to see, we can also just set DISPLAY_MODE::ALL...
             display.SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
             display.Refresh();
-            display.Refresh();
+            //display.Refresh();
             //sectionframe = vtkSmartPointer<vtkAxesActor>::New();
             //vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
             //transform->Translate(1.0, 0.0, 0.0);
