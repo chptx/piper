@@ -30,7 +30,7 @@ namespace piper {
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
-    enum class PIPERCOMMON_EXPORT DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
+    enum class PIPERCOMMON_EXPORT DISPLAY_MODE {NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
@@ -225,7 +225,7 @@ namespace piper {
         void SelectActor(int pickPosition[2], PICK_APPENDING_STYLE append);
         
         /// <summary>
-        /// Selects all registered actors.
+        /// Selects all active actors, i.e. only those that are being rendered.
         /// </summary>
         void SelectAllActors();
         
@@ -236,7 +236,7 @@ namespace piper {
         void DeselectActor(vtkSmartPointer<VtkDisplayActor> actor) { SelectActor(actor, PICK_APPENDING_STYLE::DESELECT_ACTOR); }
                 
         /// <summary>
-        /// Deselects all registered actors.
+        /// Deselects all active actors, i.e. only those that are being rendered.
         /// </summary>
         void DeselectAllActors();
 
@@ -277,7 +277,7 @@ namespace piper {
 		/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
 		/// </summary>
 		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.
-        /// If no name is specified, coloring will be turned on for every model.</param>
+        /// If no name is specified, coloring will be turned on for every model in the scene - i.e. only for active actors, not all registered actors.</param>
 		/// <param name="lut">A binary LUT with the color mapping you want to use.
 		/// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
         /// render the rest.
@@ -287,7 +287,8 @@ namespace piper {
         /// <summary>
         /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
         /// </summary>
-        /// <param name="name">The name of the model. If the name is not specified, coloring will be turned off for every model.</param>
+        /// <param name="name">The name of the model. If the name is not specified, 
+        /// coloring will be turned off for every model in the scene - i.e. only for active actors, not all registered actors.</param>
         void HighlightElementsByScalarsOff(std::string name = "");
         
         /// <summary>
@@ -528,7 +529,7 @@ namespace piper {
         /// </summary>
         /// <param name="on">If set to <c>true</c>, all selected actor will be highlighted. By setting it to <c>false</c>, highlighting will be turned off.
         /// Note that this has no effect on whether the actor is actually selected or not - that is handled by the selectedActors map.</param>
-        /// <param name="actor">The actor to highlight. If it is null (the default), the highlighting for all selected actors will be turned on/off.</param>
+        /// <param name="actor">The actor to highlight. If it is null (the default), the highlighting for all actors in the scene (active actors) will be turned on/off.</param>
         void selectedActorHighlighting(bool on, vtkSmartPointer<VtkDisplayActor> actor = 0);
         
         /// <summary>
