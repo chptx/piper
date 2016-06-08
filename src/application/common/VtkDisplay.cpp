@@ -240,38 +240,38 @@ namespace piper {
         {
         case SELECTION_TARGET::ELEMENTS:
         case SELECTION_TARGET::FACES:
+            selectedActorHighlighting(false);// turn off coloring by entity selection
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights
             DeactivateDisplayMode(DISPLAY_MODE::POINTS);
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
             rw->blockScenePicker = false;
-            // turn on coloring by cell data for each active actor and off coloring by entity selection
-            selectedActorHighlighting(false);
+            // turn on coloring by cell data for each active actor
             HighlightElementsBySelection();
             break;
         case SELECTION_TARGET::NODES:
+            HighlightElementsByScalarsOff(); // we dont want to color the elements
+            selectedActorHighlighting(false);
             ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
             DeactivateDisplayMode(DISPLAY_MODE::POINTS);
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS); // point picking is based on cell picking as well
             rw->blockScenePicker = false;
-            selectedActorHighlighting(false);
-            HighlightElementsByScalarsOff(); // but we dont want to color the elements
             break;
         case SELECTION_TARGET::ENTITIES:
-            selectedActorHighlighting(true);
+            HighlightElementsByScalarsOff();
             DeactivateDisplayMode(DISPLAY_MODE::POINTS);
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights
             rw->blockScenePicker = false;
-            HighlightElementsByScalarsOff();
+            selectedActorHighlighting(true);
             break;
         case SELECTION_TARGET::FREE_POINTS:
             ActivateDisplayMode(DISPLAY_MODE::POINTS);
         case SELECTION_TARGET::NONE:
         default:
             selectedActorHighlighting(false);
+            HighlightElementsByScalarsOff();
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights
             DeactivateDisplayMode(DISPLAY_MODE::POINTS);
             rw->blockScenePicker = true; // to save resource, do not do the scenePicker rendering pass if there is no need for it
-            HighlightElementsByScalarsOff();
             break;
         }
         Refresh();
@@ -417,18 +417,18 @@ namespace piper {
 		if (actors.find(name) != actors.end()) // if there is such object
 		{
 			actors[name]->GetProperty()->SetDiffuseColor(r, g, b);
-            actors[name]->GetProperty()->GetDiffuseColor(actors[name]->GetBaseColor()->GetData()); // store the original color - for selection purposes
-			actors[name]->GetProperty()->SetOpacity(alpha);
+            actors[name]->GetBaseColor()->Set(r, g, b, alpha); // store the original color - for selection purposes
+            actors[name]->GetProperty()->SetOpacity(alpha);
+            actors[name]->GetBaseColor()->SetAlpha(alpha); // store the opacity
 		}
 	}
 
-    void VtkDisplay::SetObjectOpacity(std::string name, float value)
+    void VtkDisplay::SetObjectOpacity(std::string name, float alpha)
     {
         if (actors.find(name) != actors.end()) // if there is such object
         {
-            double r, g, b;
-            actors[name]->GetProperty()->GetDiffuseColor(r, g, b);
-            SetObjectColor(name, r, g, b, value); // this way the new opacity will be registered as the base color
+            actors[name]->GetProperty()->SetOpacity(alpha);
+            actors[name]->GetBaseColor()->SetAlpha(alpha); // store the opacity
         }
     }
 
@@ -447,45 +447,58 @@ namespace piper {
 		}
 	}
 
-    void VtkDisplay::SelectActor(vtkSmartPointer<VtkDisplayActor> actor, PICK_APPENDING_STYLE append)
+    void VtkDisplay::SelectActor(vtkSmartPointer<VtkDisplayActor> actor, PICK_APPENDING_STYLE append, bool forceSelect)
     {
-        if (append == DESELECT_ALL) // if deselect all was selected, turn on the "process all" mode - actor == NULL
-            actor = 0;
-        auto actorsIterator = actors.begin();
-        bool singleActor = false;
+        if (append == DESELECT_ALL)
+        {
+            DeselectAllActors();
+            return;
+        }
         if (actor != 0)
         {
-            actorsIterator = actors.find(actor->GetName()); // if the name is specified, start from it
-            singleActor = true; // mark that the user wants to apply the changes to only one actor
-        }
-        else if (append == APPEND_ALL) return; // if actor is null, but append_all is on, do not deselect - do nothing
-        for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if one was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
-        {
+            if (append == APPEND_ACTOR) // if we want to append only one actor, first deselect all other
+                DeselectAllActors();
             // if we are selecting and the actor is not selected - if it is, it will be deselected
-            if ((append == APPEND_ACTOR || append == APPEND_ALL) && !actorsIterator->second->GetIsSelected())
+            if (forceSelect || ((append == APPEND_ACTOR || append == APPEND_ALL) && !actor->GetIsSelected()))
             {
-                if (append == APPEND_ACTOR) // if we want to append only this one actor, first deselect all other
-                    DeselectActor();
-                actorsIterator->second->SetIsSelected(true); // mark the selection
-                selectedActorHighlighting(true, actorsIterator->second);
+                actor->SetIsSelected(true); // mark the selection
+                selectedActorHighlighting(true, actor);
             }
             else // deselecting - restore the original color
             {
-                actorsIterator->second->SetIsSelected(false); // mark the deselection
-                selectedActorHighlighting(false, actorsIterator->second);
+                actor->SetIsSelected(false); // mark the deselection
+                selectedActorHighlighting(false, actor);
             }
-
-            if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
-                break;
+            rw->Render();
         }
 
-        rw->Render();
     }
 
     void VtkDisplay::SelectActor(int pickPosition[2], PICK_APPENDING_STYLE append)
     {
         vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop);
-        SelectActor(pickedActor, append);
+        if (pickedActor)
+            SelectActor(pickedActor, append);
+        else if (append != APPEND_ALL)
+            DeselectAllActors(); // if the user clicked outside and the mode is not append_all, deselect all actors
+    }
+
+    void VtkDisplay::SelectAllActors()
+    {
+        for (auto it = actors.begin(); it != actors.end(); it++)
+        {
+            if ((it->second->GetDisplayMode() & currentDisplayMode) != 0)// only process active actors
+                SelectActor(it->second, APPEND_ALL, true);
+        }
+    }
+
+    void VtkDisplay::DeselectAllActors()
+    {
+        for (auto it = actors.begin(); it != actors.end(); it++)
+        {
+            if ((it->second->GetDisplayMode() & currentDisplayMode) != 0) // only process active actors
+                SelectActor(it->second, DESELECT_ACTOR);
+        }
     }
 
     void VtkDisplay::SelectCellPixel(int pickPosition[2], bool select)
@@ -495,9 +508,21 @@ namespace piper {
         {
             // find the actor to which the cell belongs and turn on coloring by selection for it
             vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
-            vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+            vtkPointSet *data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+
+            // if the dataset has "originalCellIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
+            // in order to map 3D elements to 2D surfaces) and that means the IDs of the rendered mesh are not the same as the IDs in the orignial mesh -> need to be mapped
+            vtkIdTypeArray *originalCellsMap = vtkIdTypeArray::SafeDownCast(data->GetCellData()->GetArray(OriginalCellIdsArrayName.data()));
+
+            if (originalCellsMap != NULL)
+            {
+                pickedCellID = originalCellsMap->GetValue(pickedCellID);
+                // if it is a mapped one, use the original dataset to track the number of selected pixels - this way it will work for selecting multiple cells that have
+                // the same parent cell, whereas if it was tracked on the rendered cells, selecting a new cell would deselect other cells that have the same parent...
+                data = pickedActor->GetOriginalDataSet();
+            }
             
-            auto cellPixelHits = st->ObtainCellPixelHitArray(renderedData, false);
+            auto cellPixelHits = st->ObtainCellPixelHitArray(data, false);
             int value = cellPixelHits->GetValue(pickedCellID);
             if (select)
             {
@@ -519,7 +544,13 @@ namespace piper {
         auto activeActors = rw->GetDefaultRenderer()->GetActors();
         activeActors->InitTraversal();
         for (int i = 0; i < activeActors->GetNumberOfItems(); i++)
-            activeActors->GetNextActor()->GetMapper()->GetInput()->GetCellData()->RemoveArray(HIT_PIXEL_COUNT);
+        {
+            vtkActor *actor = activeActors->GetNextActor();
+            VtkDisplayActor *dispActor = VtkDisplayActor::SafeDownCast(actor);
+            if (dispActor)
+                dispActor->GetOriginalDataSet()->GetCellData()->RemoveArray(HIT_PIXEL_COUNT); // if it is a "mapped" dataset, the pick array will be here instead of on the mappers input
+            actor->GetMapper()->GetInput()->GetCellData()->RemoveArray(HIT_PIXEL_COUNT);
+        }
     }
 
     void VtkDisplay::SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append)
@@ -711,17 +742,21 @@ namespace piper {
         colorFormatTransferUINTtoFLOAT(_p_colorOfSelection, &a, &r, &g, &b);
         for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if one was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
         {
-            actor = actorsIterator->second;
-            if (on && actor->GetIsSelected())
+            if ((actorsIterator->second->GetDisplayMode() & currentDisplayMode) != 0) // if the actor is active
             {
-                actor->GetMapper()->SetScalarVisibility(0); // turn of scalar visualization
-                // change the color. in case we want something more sophisticated, we will need a copy of the whole property and store it
-                actor->GetProperty()->GetDiffuseColor(actor->GetBaseColor()->GetData()); // store the current color
-                actor->GetProperty()->SetDiffuseColor(r, g, b); // write the selection color
-            }
-            else
-            {
-                actor->GetProperty()->SetDiffuseColor(actor->GetBaseColor()->GetData());
+                actor = actorsIterator->second;
+                if (on && actor->GetIsSelected())
+                {
+                    actor->GetMapper()->SetScalarVisibility(0); // turn of scalar visualization
+                    // change the color. in case we want something more sophisticated, we will need a copy of the whole property and store it
+                    actor->GetProperty()->GetDiffuseColor(actor->GetBaseColor()->GetData()); // store the current color
+                    actor->GetProperty()->SetDiffuseColor(r, g, b); // write the selection color
+                }
+                else
+                {
+                    actor->GetProperty()->SetDiffuseColor(actor->GetBaseColor()->GetData());
+                    actor->GetProperty()->SetOpacity(actor->GetBaseColor()->GetAlpha());
+                }
             }
             if (singleActor)
                 break;
@@ -739,7 +774,8 @@ namespace piper {
         }
         for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if name was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
 		{
-            highlightElementsBySelection(actorsIterator->second);
+            if ((actorsIterator->second->GetDisplayMode() & currentDisplayMode) != 0) // if the actor is active
+                highlightElementsBySelection(actorsIterator->second);
             
             if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
                 return;
@@ -751,17 +787,18 @@ namespace piper {
         if (actor != NULL)
         {
             vtkMapper *actorsMapper = actor->GetMapper(); // list->second == current actor
-            if (lut == NULL) // if lut has not been specified...
+            if (lut == NULL) // if lut has not been specified create a new default one
             {
                 // ...set a lut with not-selected (0) color as the current color of the object and selected (1) as the color of selection
-                actorsMapper->SetLookupTable(highlights.CreateBinaryColorLUT(
+                lut = highlights.CreateBinaryColorLUT(
                     actor->GetProperty()->GetDiffuseColor()[0],
                     actor->GetProperty()->GetDiffuseColor()[1],
                     actor->GetProperty()->GetDiffuseColor()[2],
-                    1, _p_colorOfSelection)); //create a new default one
+                    1, _p_colorOfSelection); // set alpha of the colors as one and use the current alpha as the opacity of the whole model
+                lut->SetAlpha(actor->GetProperty()->GetOpacity());
             }
-            else actorsMapper->SetLookupTable(lut); // use the specified one
-
+            actor->GetProperty()->SetOpacity(lut->GetAlpha());
+            actorsMapper->SetLookupTable(lut); // use the specified one
             actorsMapper->SetScalarVisibility(1);
             actorsMapper->SetScalarModeToUseCellData();
             actorsMapper->GetInput()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
@@ -779,8 +816,12 @@ namespace piper {
         }
         for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if name was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
         {
-            actorsIterator->second->GetMapper()->SetScalarVisibility(0);
-            actorsIterator->second->GetMapper()->SetScalarModeToDefault();
+            if ((actorsIterator->second->GetDisplayMode() & currentDisplayMode) != 0) // if the actor is active
+            {
+                actorsIterator->second->GetMapper()->SetScalarVisibility(0);
+                actorsIterator->second->GetMapper()->SetScalarModeToDefault();
+                actorsIterator->second->GetProperty()->SetOpacity(actorsIterator->second->GetBaseColor()->GetAlpha()); // restore opacity
+            }
 
             if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
                 return;
@@ -874,68 +915,6 @@ namespace piper {
 
         resetCamera = false; // we don't want to reset the camera after adding the highlighters
         Refresh(); // we have added a new actor - need to re-setup the scene and re-render
-
-       /* if (actors.find(name) != actors.end()) // if there is such object
-        {
-            vtkSmartPointer<VtkDisplayActor> actor = actors[name];
-            if (rw->GetContextSupportsOpenGL32())
-            {
-                if (actor->GetPointHighlightsMapper() == NULL) // if it does not have a mapper for point highlights yet, create it
-                {
-                    std::stringstream nameOfSpheres;
-                    nameOfSpheres << name << "_pointHighlights";
-                    actor->SetPointHighlightsMapper(highlights.AllPoints(actor, radius));
-                    vtkSmartPointer<VtkDisplayActor> highlightActor = vtkSmartPointer<VtkDisplayActor>::New();
-                    highlightActor->SetMapper(actor->GetPointHighlightsMapper());
-                    AddActor(highlightActor, nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
-                    SetObjectColor(nameOfSpheres.str(), _p_colorOfSelection);
-                    actor->GetPointHighlightsMapper()->MaskingOn();
-                    actor->GetPointHighlightsMapper()->SetMaskArray(SELECTED_PRIMITIVES);
-
-                    resetCamera = false; // we don't want to reset the camera after adding the highlighters
-                    Refresh(); // we have added a new actor - need to re-setup the scene and re-render
-                }
-
-                actor->GetPointHighlightsMapper()->Modified();
-                actor->GetPointHighlightsMapper()->Update();
-            }
-            // if opengl 3.2 is not supported, use the old, slow code
-            else // might be nice to print out a warning, but printing it in every pick querry would probably become annoying
-            {
-                actors[name]->GetMapper()->Update();
-                vtkSmartPointer<vtkBitArray> sel_primitives = st->ObtainSelectionArrayPoints(vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false);
-                double currPoint[3];
-                vtkSmartPointer<vtkPolyData> spheres = vtkSmartPointer<vtkPolyData>::New();
-                spheres->Allocate();
-                vtkSmartPointer<vtkSphereSource> sphere = vtkSmartPointer<vtkSphereSource>::New();
-                sphere->SetRadius(radius);
-                sphere->SetPhiResolution(6);
-                sphere->SetThetaResolution(6);
-                vtkSmartPointer<vtkAppendPolyData> appender = vtkSmartPointer<vtkAppendPolyData>::New();
-                appender->AddInputData(spheres);
-                for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
-                {
-                    if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
-                    {
-                        actors[name]->GetMapper()->GetInput()->GetPoint(i, currPoint);
-                        sphere->SetCenter(currPoint);
-                        sphere->Update();
-                        vtkSmartPointer<vtkPolyData> temp = vtkSmartPointer<vtkPolyData>::New();
-                        temp->DeepCopy(sphere->GetOutput());
-                        appender->AddInputData(temp);
-                    }
-                }
-                appender->Update();
-                std::stringstream nameOfSpheres;
-                nameOfSpheres << name << "_pointHighlights";
-                AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false);
-                SetObjectColor(nameOfSpheres.str(), _p_colorOfSelection);
-                actors[name]->AddChildren(actors[nameOfSpheres.str()]);
-
-                resetCamera = false; // we don't want to reset the camera after adding the highlighters
-                Refresh(); // we have added a new actor - need to re-setup the scene and re-render
-            }
-		}*/
 	}
 
 

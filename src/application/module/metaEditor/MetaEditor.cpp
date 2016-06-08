@@ -25,7 +25,7 @@ namespace piper {
 
 		void MetaEditor::displayModel(){
 			display.loadContextData();
-			modelDisplay(3);		
+			modelDisplay(1); // show entities by default
 
 			rw = display.GetRenderWindow();
 			renderer = rw->GetDefaultRenderer();
@@ -124,7 +124,7 @@ namespace piper {
 				display.SetDisplayMode(DISPLAY_MODE::ALL);
 				break;
 			default:
-				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+				display.SetDisplayMode(DISPLAY_MODE::NONE);
 				break;
 			}
 			display.Refresh();

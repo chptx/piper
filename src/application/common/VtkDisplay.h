@@ -30,7 +30,7 @@ namespace piper {
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
-    enum class PIPERCOMMON_EXPORT DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
+    enum class PIPERCOMMON_EXPORT DISPLAY_MODE {NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
@@ -156,7 +156,7 @@ namespace piper {
 
         void AddActor(vtkSmartPointer<VtkDisplayActor> actor, std::string name, DISPLAY_MODE activeIn, bool isPickable = true, bool resetCamera = false)
         {
-            AddActor(actor, name, (unsigned int)activeIn, resetCamera);
+            AddActor(actor, name, (unsigned int)activeIn, isPickable, resetCamera);
         }
         
         /// <summary>
@@ -204,23 +204,17 @@ namespace piper {
         /// Marks the specified actor as selected. Then re-renders the display so that the actor is properly highlighted.
         /// </summary>
         /// <param name="actor">The actor to be selected. In case this actor is not in the scene or is already selected, nothing happens. 
-        /// If no actor is specified / is NULL, selects all actors, unless the mode is APPEND_ALL - in that case, the function does nothing 
-        /// (this is to prevent missclicks ruining the whole selection when the user is selecting multiple actors using the APPEND_ALL ("holding shift") mode).</param>
+        /// If the actor is NULL, nothing happens.</param>
         /// <param name="append">Defines how are the other selected actors treated when adding this actor.
         /// If set to APPEND_ACTOR (default), only this actor will be selected, all previously selected actors will be deselected.
         /// If set to APPEND_ALL, all previously selected actors will remain selected.
         /// If set to DESELECT_ACTOR, only this actor will be deselected.
-        /// If set to DESELECT_ALL, all actors will be deselected. Note that this will have the same result as if no actor is selected.
+        /// If set to DESELECT_ALL, all actors will be deselected.</param>
+        /// <param name="forceSelect">If set to true, the actor will always end up selected, regardless of whether it currently is selected or not. 
+        /// If set to false, it will be selected only if it is not selected and deselected if it is currently selected (the selection will toggle).</param>
         /// </param>
-        void SelectActor(vtkSmartPointer<VtkDisplayActor> actor = 0, PICK_APPENDING_STYLE append = PICK_APPENDING_STYLE::APPEND_ACTOR);
-        
-        /// <summary>
-        /// Marks the specified actor as not selected. Then re-renders the display so that the actor is properly highlighted.
-        /// </summary>
-        /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.
-        /// If no actor is specified, deselects all actors.</param>
-        void DeselectActor(vtkSmartPointer<VtkDisplayActor> actor = 0) { SelectActor(actor, PICK_APPENDING_STYLE::DESELECT_ACTOR); }
-        
+        void SelectActor(vtkSmartPointer<VtkDisplayActor> actor, PICK_APPENDING_STYLE append = PICK_APPENDING_STYLE::APPEND_ACTOR, bool forceSelect = false);
+
         /// <summary>
         /// Selects the actor that is beneath the specified pixel. Then re-renders the display so that the actor is properly highlighted.
         /// If there is none under the specified pixel and append style is not APPEND_ALL, all actors will be deselected.
@@ -230,6 +224,22 @@ namespace piper {
         /// If no actor is specified, deselects all actors.</param>
         void SelectActor(int pickPosition[2], PICK_APPENDING_STYLE append);
         
+        /// <summary>
+        /// Selects all active actors, i.e. only those that are being rendered.
+        /// </summary>
+        void SelectAllActors();
+        
+        /// <summary>
+        /// Marks the specified actor as not selected. Then re-renders the display so that the actor is properly highlighted.
+        /// </summary>
+        /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.</param>
+        void DeselectActor(vtkSmartPointer<VtkDisplayActor> actor) { SelectActor(actor, PICK_APPENDING_STYLE::DESELECT_ACTOR); }
+                
+        /// <summary>
+        /// Deselects all active actors, i.e. only those that are being rendered.
+        /// </summary>
+        void DeselectAllActors();
+
         /// <summary>
         /// Selects the cell that has been rendered on a given screen space coordinates.
         /// </summary>
@@ -267,7 +277,7 @@ namespace piper {
 		/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
 		/// </summary>
 		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.
-        /// If no name is specified, coloring will be turned on for every model.</param>
+        /// If no name is specified, coloring will be turned on for every model in the scene - i.e. only for active actors, not all registered actors.</param>
 		/// <param name="lut">A binary LUT with the color mapping you want to use.
 		/// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
         /// render the rest.
@@ -277,7 +287,8 @@ namespace piper {
         /// <summary>
         /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
         /// </summary>
-        /// <param name="name">The name of the model. If the name is not specified, coloring will be turned off for every model.</param>
+        /// <param name="name">The name of the model. If the name is not specified, 
+        /// coloring will be turned off for every model in the scene - i.e. only for active actors, not all registered actors.</param>
         void HighlightElementsByScalarsOff(std::string name = "");
         
         /// <summary>
@@ -518,7 +529,7 @@ namespace piper {
         /// </summary>
         /// <param name="on">If set to <c>true</c>, all selected actor will be highlighted. By setting it to <c>false</c>, highlighting will be turned off.
         /// Note that this has no effect on whether the actor is actually selected or not - that is handled by the selectedActors map.</param>
-        /// <param name="actor">The actor to highlight. If it is null (the default), the highlighting for all selected actors will be turned on/off.</param>
+        /// <param name="actor">The actor to highlight. If it is null (the default), the highlighting for all actors in the scene (active actors) will be turned on/off.</param>
         void selectedActorHighlighting(bool on, vtkSmartPointer<VtkDisplayActor> actor = 0);
         
         /// <summary>
