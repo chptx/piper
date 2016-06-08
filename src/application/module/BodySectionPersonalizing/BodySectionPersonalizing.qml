@@ -871,10 +871,7 @@ Item {
                                     horizontalAlignment: TextInput.AlignHCenter
                                     Connections {
                                         target: context
-                                        onModelChanged: {
-                                            console.log("here 0")
-                                            titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
-                                        }
+                                        onModelChanged: titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
                                     }
                                     Component.onCompleted: titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
                                 }
@@ -1136,7 +1133,7 @@ Item {
         }
         Component.onCompleted: {
             width=500;
-            newname.test=""
+            newname.text=""
             newtypeCombo.currentIndex=0
         }
     }
@@ -1162,7 +1159,7 @@ Item {
         }
         Component.onCompleted: {
             width=500;
-            modelrename.test=""
+            modelrename.text=""
         }
     }
     Dialog {
@@ -1190,7 +1187,7 @@ Item {
         }
         Component.onCompleted: {
             width=500;
-            modelrenamedim.test=""
+            modelrenamedim.text=""
         }
     }
     MessageDialog {
