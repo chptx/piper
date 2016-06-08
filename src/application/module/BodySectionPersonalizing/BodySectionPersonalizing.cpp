@@ -298,7 +298,8 @@ namespace piper {
             , myBodySectionpersonalizer(Context::instance().project().bodysectionpersonalizer())
 			, m_hbmlandmarks(new ListModel())
 			, m_hbmskinentities(new ListModel())
-			, m_hbmframeentities(new ListModel())
+            , m_hbmframeentities(new ListModel())
+            , m_hbmcontrolpoints(new ListModel())
 			, m_modelBodysection(new ModelTable())
 			, m_listBodysection(new ListModel())
 			, m_lislandmarkprox(new ModelTable())
@@ -320,7 +321,8 @@ namespace piper {
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
 			connect(this->m_hbmskinentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmskinentitiesChanged);
 			connect(this->m_hbmframeentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmframeentitiesChanged);
-			// connect initialiazers
+            connect(this->m_hbmcontrolpoints, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmcontrolpointsChanged);
+            // connect initialiazers
 			//connect(this, &BodySectionPersonalizing::personalizerInitRequired, this, &BodySectionPersonalizing::doInitpersonalizer);
 			
 			//coonect to display
@@ -368,7 +370,11 @@ namespace piper {
 				m_hbmframeentities->clear();
 				delete m_hbmframeentities;
 			}
-			if (m_listBodysection != nullptr) {
+            if (m_hbmcontrolpoints != nullptr) {
+                m_hbmcontrolpoints->clear();
+                delete m_hbmcontrolpoints;
+            }
+            if (m_listBodysection != nullptr) {
 				m_listBodysection->clear();
 				delete m_listBodysection;
 			}
@@ -392,6 +398,9 @@ namespace piper {
 			return m_hbmframeentities->data();
 		}
 
+        QStringList BodySectionPersonalizing::hbmcontrolpoints() const {
+            return m_hbmcontrolpoints->data();
+        }
 
         void BodySectionPersonalizing::init() {
             Context::instance().setOperationSignals(false, false, false);
@@ -433,7 +442,18 @@ namespace piper {
 			std::list<std::string> list = ff.registeredFrameList();
 			listbones.insert(listbones.end(), list.begin(), list.end());
 			m_hbmframeentities->init(listbones);
-			//
+            // init list of set of control ponts from hbm metadata
+            hbm::Metadata::InteractionControlPointCont const& controlpoints = Context::instance().project().model().metadata().interactionControlPoints();
+            std::vector<std::string> listcontrolpoints;
+            listcontrolpoints.push_back(" ");
+            if (controlpoints.size() > 0) {
+                for (auto const& cur : controlpoints) {
+                    for (auto const& curgn : cur.second.getGroupNodeId())
+                        listcontrolpoints.push_back(Context::instance().project().model().fem().getGroupNode(curgn).getName());
+                }
+            }
+            m_hbmcontrolpoints->init(listcontrolpoints);
+            //
             initDisplay();
             //
             doInitpersonalizer();
@@ -449,23 +469,16 @@ namespace piper {
             display.loadContextData();
             // if there isn't anything we DON'T want to see, we can also just set DISPLAY_MODE::ALL...
             display.SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
+            // change opacity of skin entities
+            hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
+            if (entities.size() > 0) {
+                for (auto const& cur : entities) {
+                    if (cur.first.substr(0, 4) == "Skin")
+                        display.SetObjectOpacity(cur.first, 0.2);
+                }
+            }
+            //
             display.Refresh();
-            //display.Refresh();
-            //sectionframe = vtkSmartPointer<vtkAxesActor>::New();
-            //vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
-            //transform->Translate(1.0, 0.0, 0.0);
-            //sectionframe->SetUserTransform(transform);
-            //// axis label		
-            //sectionframe->SetXAxisLabelText("");
-            //sectionframe->SetYAxisLabelText("");
-            //sectionframe->SetZAxisLabelText("");
-
-            //sectionframe->GetXAxisTipProperty()->SetOpacity(1);
-            //sectionframe->GetYAxisTipProperty()->SetOpacity(1);
-            //sectionframe->GetZAxisTipProperty()->SetOpacity(1);
-
-            //double v[3] = { 50, 50, 50 };
-            //sectionframe->SetTotalLength(v);
         }
         
         void BodySectionPersonalizing::initpersonalizer() {
@@ -585,11 +598,37 @@ namespace piper {
                             for (auto const& curpoint : points) {
                                 vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], 5);
                                 drawnControlPointsTarget[cur].push_back(pointActor);
-                                display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
+                                display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, true);
                             }
                         }
                     }
                 }
+            }
+            // display of control points source & target for height scaling
+            if (myBodySectionpersonalizer.optionScaleSkeleton()) {
+                std::vector<hbm::Coord> const& points_source = myBodySectionpersonalizer.controlpointsHeight_source();
+                std::vector<hbm::Coord> const& points_target = myBodySectionpersonalizer.controlpointsHeight_target();
+                if (points_source.size() > 0) {
+                    unsigned int count = 0;
+                    for (auto const& curpoint : points_source) {
+                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], 5);
+                        pointActor->SetName("ControlPointsHeightSource_" + std::to_string(count));
+                        drawnControlPointsHeightSource[pointActor->GetName()] = pointActor;
+                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, true);
+                        count++;
+                    }
+                }
+                if (points_target.size() > 0) {
+                    unsigned int count = 0;
+                    for (auto const& curpoint : points_target) {
+                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], 5);
+                        pointActor->SetName("ControlPointsHeightTarget_ " + std::to_string(count));
+                        drawnControlPointsHeightTarget[pointActor->GetName()] = pointActor;
+                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, true);
+                        count++;
+                    }
+                }
+
             }
             // display.Refresh() will be done in the end of updateCurrentBodysectionDisplay, no need to call it yet
             // update current bodysection display
@@ -618,6 +657,11 @@ namespace piper {
                 display.RemoveActor(cur.second->GetName());
             drawnDistLand.clear();
             display.RemoveActor("bodysectionframe");
+
+            for (auto const& cur : drawnControlPointsHeightSource)
+                display.RemoveActor(cur.second->GetName());
+            for (auto const& cur : drawnControlPointsHeightTarget)
+                display.RemoveActor(cur.second->GetName());
         }
 
 		void BodySectionPersonalizing::updateCurrentBodysectionDisplay() {			
@@ -646,7 +690,7 @@ namespace piper {
                     for (auto const& cur : points){
                         vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(cur[0], cur[1], cur[2], 5);
                         drawnControlPoints.push_back(pointActor);
-                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
+                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, true);
                     }
                 }
                 // display prox/Dist landmarks
@@ -658,7 +702,7 @@ namespace piper {
                         Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
                         vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], 5);
                         drawnProxLand[cur] = pointActor;
-                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
+                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, true);
                     }
                 }
                 if (distL.size() > 0) {
@@ -666,7 +710,7 @@ namespace piper {
                         Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
                         vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], 5);
                         drawnDistLand[cur] = pointActor;
-                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
+                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, true);
                     }
                 }
             }
@@ -991,6 +1035,22 @@ namespace piper {
             }
         }
 
+        bool BodySectionPersonalizing::optionScaleSkeleton() {
+            return myBodySectionpersonalizer.optionScaleSkeleton();
+        }
+
+        void BodySectionPersonalizing::setOptionScaleSkeleton(const QVariant &value) {
+            if (myBodySectionpersonalizer.optionScaleSkeleton() == value.toBool())
+                return;
+            myBodySectionpersonalizer.setOptionScaleSkeleton(value.toBool());
+            // option can not be set to true because of missing metdata, msg to the log
+            if (value.toBool() && !myBodySectionpersonalizer.optionScaleSkeleton()) {
+                pCritical() << "Can not scale the skeleton because anthropometry metadata height is not defined in the model";
+                emit this->optionScaleSkeletonChanged();
+            }
+            emit this->currentBodysectionChanged();
+        }
+
 		double BodySectionPersonalizing::position() const  {
 			if (m_currentBodysection.size() > 0) {
 				return myBodySectionpersonalizer.getBodySection(m_currentBodysection).getPosition();
@@ -1181,7 +1241,6 @@ namespace piper {
             emit this->currentBodysectionChanged();
         }
 
-
         void BodySectionPersonalizing::validateXml(std::string const& file) {
             static XMLValidationProcess xmllint;
             xmllint.setInput(QString::fromStdString(file), QString::fromStdString("bodysection.dtd"));
@@ -1231,6 +1290,22 @@ namespace piper {
             pInfo() << DONE << "Model after Kriging deformation is saved in histoy as " << curmodel;
             emit Context::instance().modelChanged();
         }
+
+        void BodySectionPersonalizing::setHeightcontrolPoints(const QString &value) {
+            if (value.toStdString() == myBodySectionpersonalizer.heightcontrolPoints())
+                return;
+            myBodySectionpersonalizer.setHeightcontrolPoints(value.toStdString());
+            emit this->currentBodysectionChanged();
+
+        }
+
+        QString BodySectionPersonalizing::heightcontrolPoints() const {
+            if (myBodySectionpersonalizer.heightcontrolPointsDefined())
+                return QString::fromStdString(myBodySectionpersonalizer.heightcontrolPoints());
+            else
+                QString("");
+        }
+
 
 
     }

@@ -12,7 +12,10 @@
 using namespace piper;
 
 BodySectionPersonalizer::BodySectionPersonalizer(hbm::HumanBodyModel* hbmref)
-	: m_hbm(hbmref)
+    : m_hbm(hbmref),
+    m_optionScaleSkeleton(false),
+    hascontrolpointsid(false)
+
 {
     init();
 }
@@ -131,14 +134,19 @@ void BodySectionPersonalizer::importBodySection(std::string file) {
 
 }
 
-void BodySectionPersonalizer::check() {
-
-    
+void BodySectionPersonalizer::check() {    
     // for each section, check metadata
     for (auto const& curdim : m_bodysection)
 		curdim.second.checkmetadata(m_hbm);
 }
 
+bool BodySectionPersonalizer::checkHeightMetadata() {
+    if (m_hbm != nullptr) {
+        if (m_hbm->metadata().anthropometry().height.value() != 0.0)
+            return true;
+    }
+    return false;
+}
 
 
 void BodySectionPersonalizer::computeBodySection() {
@@ -531,5 +539,62 @@ void BodySectionPersonalizer::init() {
 
         if (ff.landmark().find(refname) == ff.landmark().end())
             ff.landmark().add(cur.first, m_hbm->metadata().landmark(cur.first).position(m_hbm->fem()));
+    }
+}
+
+bool BodySectionPersonalizer::setOptionScaleSkeleton(bool const& truefalse) {
+    m_optionScaleSkeleton = truefalse;
+    //check again to see if height metadata is defined
+    if (m_optionScaleSkeleton)
+        if (!checkHeightMetadata())
+            m_optionScaleSkeleton = false;
+        else {
+            m_targetHeight = m_hbm->metadata().anthropometry().height.value();
+            return true;
+        }
+    else
+        return true;
+}
+
+bool const& BodySectionPersonalizer::optionScaleSkeleton() const {
+    return m_optionScaleSkeleton;
+}
+
+bool BodySectionPersonalizer::setHeightcontrolPoints(std::string const& name) {
+    hascontrolpointsid = false;
+    defineHeightcontrolPoints();
+    hbm::ContGroupNodes groupNodes = m_hbm->fem().getGroupNodes();
+    if (groupNodes.size() > 0) {
+        for (auto const& curgpe : groupNodes) {
+            if (curgpe->getName() == name) {
+                m_controlpointsid = curgpe->getId();
+                hascontrolpointsid = true;
+                defineHeightcontrolPoints();
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+std::string const& BodySectionPersonalizer::heightcontrolPoints() const {
+    if (hascontrolpointsid)
+        return m_hbm->fem().getGroupNode(m_controlpointsid).getName();
+    else
+        return "";
+}
+
+void BodySectionPersonalizer::defineHeightcontrolPoints() {
+    if (hascontrolpointsid) {
+        m_controlpointsHeight_source.clear();
+        hbm::VId nodesid = m_hbm->fem().getGroupNode(m_controlpointsid).get();
+        for (auto const& curid : nodesid) {
+            m_controlpointsHeight_source.push_back(m_hbm->fem().getNode(curid).get());
+        }
+        m_controlpointsHeight_target = m_controlpointsHeight_source;
+    }
+    else {
+        m_controlpointsHeight_target.clear();
+        m_controlpointsHeight_source.clear();
     }
 }

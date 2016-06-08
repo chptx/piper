@@ -316,7 +316,6 @@ Item {
                                         id: rowFrame
                                         Label {
                                             id: reframeText
-                                            property int occupation: 5
 //                                            Layout.fillWidth : true
                                             Layout.fillHeight : true
                                             width: parent.width*0.4
@@ -805,7 +804,6 @@ Item {
                                 }
                                 CheckBox {
                                     id: optionShowTargetControlPointCheck
-
                                     Layout.fillWidth : true
                                     Layout.fillHeight : true
 //                                    enabled: false
@@ -824,9 +822,65 @@ Item {
                             Layout.minimumWidth: step2Rect.Layout.minimumWidth
                             Layout.preferredWidth: step2Rect.Layout.preferredWidth
                             title: "Deformation"
+
+
                             ColumnLayout {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
+                                CheckBox {
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    id: heightscalingCheckBox
+                                    text: qsTr("Scale skeleton to the target height")
+                                    onClicked: myBodySectionPersonalizing.optionScaleSkeleton=checked
+                                    Component.onCompleted: checked = myBodySectionPersonalizing.optionScaleSkeleton
+                                    Connections {
+                                        target: myBodySectionPersonalizing
+                                        onOptionScaleSkeletonChanged: heightscalingCheckBox.checked = myBodySectionPersonalizing.optionScaleSkeleton
+                                    }
+                                }
+                                RowLayout {
+                                    id: rowheightControlPoint
+                                    Label {
+                                        id: heightControlPointText
+                                        enabled: heightscalingCheckBox.checked
+                                        Layout.fillHeight : true
+                                        width: parent.width*0.4
+                                        text: "Set of control points"
+                                        horizontalAlignment: TextInput.AlignHCenter
+                                    }
+                                    ComboBox {
+                                        id: heightControlPointCombo
+                                        enabled: heightscalingCheckBox.checked
+                                        Layout.fillWidth : true
+                                        Layout.fillHeight : true
+                                        width: parent.width*0.6
+                                        model: myBodySectionPersonalizing.hbmcontrolpoints
+                                        Connections {
+                                            target: myBodySectionPersonalizing
+                                            onHeightcontrolPointsChanged: heightControlPointCombo.currentIndex = heightControlPointCombo.find(myBodySectionPersonalizing.heightControlPoints)
+                                        }
+                                        onCurrentIndexChanged: {
+                                            if (heightControlPointCombo.currentIndex>0)
+                                                myBodySectionPersonalizing.setHeightcontrolPoints( heightControlPointCombo.textAt(heightControlPointCombo.currentIndex))
+                                        }
+                                    }
+                                }
+                                Label {
+                                    id: titleHeight
+                                    enabled: heightscalingCheckBox.checked
+                                    horizontalAlignment: TextInput.AlignHCenter
+                                    Connections {
+                                        target: Context
+                                        onModelChanged: titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
+                                    }
+                                    Component.onCompleted: titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
+                                }
+
+//                                RowLayout {
+
+//                                }
+
                                 Button {
                                     id: applydeformationButton
                                     anchors.left: parent.left

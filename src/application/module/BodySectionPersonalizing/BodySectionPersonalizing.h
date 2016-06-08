@@ -161,8 +161,8 @@ namespace piper {
 				//PROPERTY RELATED TO HBM in CONTEXT
 				Q_PROPERTY(QStringList hbmlandmarks READ hbmlandmarks NOTIFY hbmlandmarksChanged)
 				Q_PROPERTY(QStringList hbmskinentities READ hbmskinentities NOTIFY hbmskinentitiesChanged)
-				Q_PROPERTY(QStringList hbmframeentities READ hbmframeentities NOTIFY hbmframeentitiesChanged)
-
+                Q_PROPERTY(QStringList hbmframeentities READ hbmframeentities NOTIFY hbmframeentitiesChanged)
+                Q_PROPERTY(QStringList hbmcontrolpoints READ hbmcontrolpoints NOTIFY hbmcontrolpointsChanged)
 
                 // BODY SECTION
 				Q_PROPERTY(ModelTable* modelBodysection READ modelBodysection NOTIFY modelBodysectionChanged)
@@ -191,6 +191,17 @@ namespace piper {
                 Q_PROPERTY(bool optionShowTarget WRITE setOptionShowTarget)
                 Q_PROPERTY(bool optionShowTargetControlPoint WRITE setOptionShowTargetControlPoint)
                 
+                /*!
+                *  \brief boolean to indicate if a global scaling of the skeleton is required to reach the target height
+                *
+                */
+                Q_PROPERTY(bool optionScaleSkeleton READ optionScaleSkeleton WRITE setOptionScaleSkeleton NOTIFY optionScaleSkeletonChanged)
+                /*!
+                *  \brief string to identify the set of control points to drive the skeleton height
+                *
+                */
+                Q_PROPERTY(QString heightcontrolPoints READ heightcontrolPoints WRITE setHeightcontrolPoints NOTIFY heightcontrolPointsChanged)
+
 
         public:
             BodySectionPersonalizing();
@@ -203,6 +214,7 @@ namespace piper {
 			Q_INVOKABLE QStringList hbmlandmarks() const;
 			Q_INVOKABLE QStringList hbmskinentities() const;
 			Q_INVOKABLE QStringList hbmframeentities() const;
+            Q_INVOKABLE QStringList hbmcontrolpoints() const;
 
 			Q_INVOKABLE ModelTable* modelBodysection() const;
 			Q_INVOKABLE QStringList listBodysection() const;
@@ -254,12 +266,15 @@ namespace piper {
 			Q_INVOKABLE PersoSourceTargetTable* persoSourceTarget();
             Q_INVOKABLE void setOptionShowTarget(const QVariant &value);
             Q_INVOKABLE void setOptionShowTargetControlPoint(const QVariant &value);
+            Q_INVOKABLE void setOptionScaleSkeleton(const QVariant &value);
 
 			Q_INVOKABLE void loadTargets();
             Q_INVOKABLE void setNewTargetValue(QString const& nameBodysection, const QVariant &value);
 
             Q_INVOKABLE void kriging();
             Q_INVOKABLE void setResultinHistory(QString const& historyName);
+            Q_INVOKABLE void setHeightcontrolPoints(const QString &value);
+
 
             void setOperationSignals(bool model, bool bodysection);
 
@@ -276,15 +291,18 @@ namespace piper {
             bool optionMinMaxDepth() const;
             QString optionAngularPosition() const;
 			double position() const;
-			QString refFrame() const;
+            QString refFrame() const;
             double anglerotationaxe() const;
             double angletilt() const;
+            bool optionScaleSkeleton();
+            QString heightcontrolPoints() const;
 
 		signals:
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
 			void hbmskinentitiesChanged();
 			void hbmframeentitiesChanged();
+            void hbmcontrolpointsChanged();
 			//
 			void modelChanged();
 			void listBodysectionChanged();
@@ -309,6 +327,8 @@ namespace piper {
 			void optionAngularPositionChanged();
 
 			void persoSourceTargetChanged();
+            void optionScaleSkeletonChanged();
+            void heightcontrolPointsChanged();
 
 		private:
 
@@ -319,6 +339,7 @@ namespace piper {
 			ListModel* m_hbmlandmarks;
 			ListModel* m_hbmskinentities;
 			ListModel* m_hbmframeentities;
+            ListModel* m_hbmcontrolpoints;
 
 			ModelTable* m_modelBodysection;
 			ListModel* m_listBodysection;			
@@ -334,6 +355,7 @@ namespace piper {
 			PersoSourceTargetTable* m_sourcetarget;
             bool m_showtarget;
             bool m_showtargetcontrolpoint;
+
 
             // current body dim
             std::string m_currentBodydim;
@@ -370,6 +392,8 @@ namespace piper {
             boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnControlPointsTarget;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnProxLand;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnDistLand;
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnControlPointsHeightSource;
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnControlPointsHeightTarget;
 
         };
 

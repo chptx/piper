@@ -85,19 +85,68 @@ namespace piper {
         BodySectionTarget& getBodySectionTarget(std::string const& targetname);
         void deleteTarget(std::string const& name);
 
+
+        //transformation & option
         void applyKriging(hbm::Nodes& outputnodes);
+        /*!
+        *  \brief set option to scale to height of the hbm during transformation
+        *
+        * \return if this option is set to true, it return true if height of the hbm is defined in metadata otherwise it return false and option is set to false. If set to false, it return alsways true.
+        */
+        bool setOptionScaleSkeleton(bool const& truefalse);
+        /*!
+        *  \brief get option to scale to height of the hbm during transformation
+        *
+        * \return if this option is set to true otherwise it return false.
+        */
+        bool const& optionScaleSkeleton() const;
+        /*!
+        *  \brief set the name of the control point in metadata used to drive the skeleton scaling
+        *
+        * \return if this option is set to true, it return true if control points metadata of the hbm is defined in metadata otherwise it return false and option is set to false. If set to false, it returns alsways true.
+        */
+        bool setHeightcontrolPoints(std::string const& name);
+        /*!
+        *  \brief get the name of the control point in metadata used to drive the skeleton scaling
+        *
+        */
+        std::string const& heightcontrolPoints() const;
+        /*!
+        *  \brief check if a HeightcontrolPoints is defined to drive the skeleton scaling
+        *
+        * \return true if it is defined
+        */
+        bool const& heightcontrolPointsDefined() const { return hascontrolpointsid; }
+        /*!
+        *  \brief get source control points for height skeleton scaling
+        *
+        * \return return vector of Coord
+        */
+        std::vector<hbm::Coord> const& controlpointsHeight_source() const { return m_controlpointsHeight_source; }
+        /*!
+        *  \brief get target control points for height skeleton scaling
+        *
+        * \return return vector of Coord
+        */
+        std::vector<hbm::Coord> const& controlpointsHeight_target() const { return m_controlpointsHeight_target; }
+
     private:
 
         hbm::HumanBodyModel* m_hbm;
 
-
+        bool m_optionScaleSkeleton;
+        bool hascontrolpointsid;
+        hbm::Id m_controlpointsid;
+        std::vector<hbm::Coord> m_controlpointsHeight_source, m_controlpointsHeight_target;
+        double m_targetHeight;
 
         BodySectionCont m_bodysection;
         BodySectionDimensionCont m_bodydimension;
         BodySectionTargetCont m_bodysectiontarget;
 
         void init();
-
+        bool checkHeightMetadata();
+        void defineHeightcontrolPoints();
 
     };
 
