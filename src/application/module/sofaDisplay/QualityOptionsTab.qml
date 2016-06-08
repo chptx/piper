@@ -14,16 +14,20 @@ ModuleToolWindow
     title: "Quality Control"
     Layout.fillWidth: true
 
+    Component.onCompleted: setCurrentWindowSizeFixed()
+
     ScrollView 
     {
         //horizontalScrollBarPolicy: Qt.ScrollBarAlwaysOff
         Layout.fillWidth: true
-        anchors.fill: parent
+        implicitWidth:555
+        implicitHeight:200
 
         Rectangle 
         {
             Layout.fillWidth: true
             height:childrenRect.height
+            anchors.fill: parent
             ColumnLayout 
             {
                 Layout.fillWidth: true
@@ -32,7 +36,6 @@ ModuleToolWindow
                 {
                     title: " "
                     Layout.fillWidth: true
-                    //anchors.fill: parent
                     ColumnLayout
                     {
                         RowLayout 
@@ -524,7 +527,7 @@ ModuleToolWindow
         }
     }
 
-    property variant lutParamsArray: [[]]
+    property variant ctfParamsArray: [[]]
 
     //Return an array to c++ with all the quality parameters setled in the GUI by the user
     function getLUTParametersForQuality()
@@ -534,20 +537,20 @@ ModuleToolWindow
         //Count how many ranges determined by the user and send the data to c++
         if(range1Chkbx.checked)
         {
-            lutParamsArray[nbRanges] = [nbRanges, range1colorA.currentText, range1colorB.currentText, range1Lbx.value, range1Ubx.value];
+            ctfParamsArray[nbRanges] = [nbRanges, range1colorA.currentText, range1colorB.currentText, range1Lbx.value, range1Ubx.value];
             nbRanges = nbRanges + 1;
         }
         if(range2Chkbx.checked)
         {
-            lutParamsArray[nbRanges] = [nbRanges, range2colorA.currentText, range2colorB.currentText, range2Lbx.value, range2Ubx.value];
+            ctfParamsArray[nbRanges] = [nbRanges, range2colorA.currentText, range2colorB.currentText, range2Lbx.value, range2Ubx.value];
             nbRanges = nbRanges + 1;
         }
         if(range3Chkbx.checked)
         {
-            lutParamsArray[nbRanges] = [nbRanges, range3colorA.currentText, range3colorB.currentText, range3Lbx.value, range3Ubx.value];
+            ctfParamsArray[nbRanges] = [nbRanges, range3colorA.currentText, range3colorB.currentText, range3Lbx.value, range3Ubx.value];
             nbRanges = nbRanges + 1;
         }
-        vtkDisplay.QualityComputeAndVisualisation(lutParamsArray, chooseMetricFunction.currentIndex, alphaValue.value)
+        vtkDisplay.QualityComputeAndVisualisation(ctfParamsArray, chooseMetricFunction.currentIndex, alphaValue.value)
     }   
 }
 
