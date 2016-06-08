@@ -19,6 +19,9 @@
 #include "vtkPolyData.h"
 #include "vtkPoints.h"
 
+// the name of the scalar array that contains the computed element quality
+#define QUALITY_SCALAR_ARRAY "Quality"
+
 namespace piper 
 {
     // an enum for the differents metric function a user can chose for quality coloration

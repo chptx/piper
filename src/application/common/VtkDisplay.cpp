@@ -251,7 +251,7 @@ namespace piper {
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
             rw->blockScenePicker = false;
             // turn on coloring by cell data for each active actor
-            HighlightElementsBySelection();
+            HighlightElementsByScalars(); // no parameters == all objects, color by selection, default lookuptable
             break;
         case SELECTION_TARGET::NODES:
             HighlightElementsByScalarsOff(); // we dont want to color the elements
@@ -627,7 +627,7 @@ namespace piper {
                 sel_primitivesRendered->Modified();
             }
             
-            highlightElementsBySelection(pickedActor);
+            highlightElementsByScalars(pickedActor, SELECTED_PRIMITIVES);
             rw->Render();
         }
     }
@@ -768,7 +768,7 @@ namespace piper {
         }
     }
 
-	void VtkDisplay::HighlightElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut)
+    void VtkDisplay::HighlightElementsByScalars(std::string name, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut)
 	{
         auto actorsIterator = actors.begin();
         bool singleActor = false;
@@ -780,14 +780,15 @@ namespace piper {
         for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if name was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
 		{
             if ((actorsIterator->second->GetDisplayMode() & currentDisplayMode) != 0) // if the actor is active
-                highlightElementsBySelection(actorsIterator->second);
+                highlightElementsByScalars(actorsIterator->second, scalarArrayName);
             
             if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
                 return;
 		}
 	}
 
-    void VtkDisplay::highlightElementsBySelection(vtkSmartPointer<VtkDisplayActor> actor, vtkSmartPointer<vtkLookupTable> lut)
+
+    void VtkDisplay::highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut)
     {
         if (actor != NULL)
         {
@@ -806,7 +807,7 @@ namespace piper {
             actorsMapper->SetLookupTable(lut); // use the specified one
             actorsMapper->SetScalarVisibility(1);
             actorsMapper->SetScalarModeToUseCellData();
-            actorsMapper->GetInput()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
+            actorsMapper->GetInput()->GetCellData()->SetActiveScalars(scalarArrayName.data());
         }
     }
 
@@ -1187,7 +1188,7 @@ namespace piper {
                     //Compute quality for current mesh
                     fem.getFEModelVTK()->computeMeshQuality(indexMetricFunctionUsed, it->first);
                     //Color the mesh according to quality values
-                    ColorElementsByQuality(it->first, ctf);
+                    HighlightElementsByScalars(it->first, QUALITY_SCALAR_ARRAY, ctf);
                 }
                 //Update the scene
                 rw->Render();
@@ -1197,42 +1198,6 @@ namespace piper {
         else
         {
             pInfo() << START << QStringLiteral("No mesh loaded yet");
-        }
-    }
-
-
-    /// <summary>
-    /// This function is used to illustrate the quality cells of a mesh
-    /// </summary>
-    /// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
-    /// <param name="lut">The name of the look up table. Determines the color value for the quality range. If null a bicolor look up table will be created</param>
-    void VtkDisplay::ColorElementsByQuality(std::string name,  vtkSmartPointer<vtkScalarsToColors> ctf)
-    {
-        auto actorsIterator = actors.begin();
-        bool singleActor = false;
-        if (name != "")
-        {
-            actorsIterator = actors.find(name); // if the name is specified, start from it
-            singleActor = true; // mark that the user wants to apply the changes to only one actor
-        }
-        for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if name was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
-        {
-            vtkMapper *actorsMapper = actorsIterator->second->GetMapper(); // list->second == current actor
-            if (ctf == NULL) // if lut has not been specified...
-            {
-                if (actorsMapper->GetLookupTable() == NULL) // ...and the model does not have any assigned
-                    actorsMapper->SetLookupTable(highlights.CreateBinaryColorLUT(0.9, 0.9, 0.9, 1, _p_colorOfSelection)); //create a new default one
-            }
-            else actorsMapper->SetLookupTable(ctf); // use the specified one
-            
-            actorsMapper->SetScalarVisibility(1);
-            actorsMapper->SetScalarModeToUseCellData();
-            actorsMapper->GetInput()->GetCellData()->SetActiveScalars("Quality");
-
-            vtkSmartPointer<vtkSignedCharArray> qual = vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false);
-
-            if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
-                return;
         }
     }
 }

@@ -271,16 +271,17 @@ namespace piper {
         void SelectPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
 	
 		/// <summary>
-		/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
-		/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
+        /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
 		/// </summary>
 		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.
         /// If no name is specified, coloring will be turned on for every model in the scene - i.e. only for active actors, not all registered actors.</param>
+        /// <param name="scalarArrayName">Name of the scalar array to use for coloring the . 
+        /// If the actor's mapper's input does not have "scalarArrayName" array for cells, nothing will happen.</param>
 		/// <param name="lut">A binary LUT with the color mapping you want to use.
 		/// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
         /// render the rest.
 		/// </param>
-        void HighlightElementsBySelection(std::string name = "", vtkSmartPointer<vtkLookupTable> lut = 0);
+        void HighlightElementsByScalars(std::string name = "", std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0);
        
         /// <summary>
         /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
@@ -485,8 +486,6 @@ namespace piper {
         // compute mesh quality and displays it whith the color code choosed by the user
         void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
-        //Re draw the mesh to visualize the quality per cell, according to the colors seted by the user
-        void VtkDisplay::ColorElementsByQuality(std::string name,  vtkSmartPointer<vtkScalarsToColors> ctf = 0);
 
 	signals:
 		void onFrameBufferChanged();
@@ -543,15 +542,15 @@ namespace piper {
         void selectedActorHighlighting(bool on, vtkSmartPointer<VtkDisplayActor> actor = 0);
         
         /// <summary>
-        /// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
-        /// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
-        /// Use HighlightElementsBySelection("", lut) to highlight all models.
+        /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
         /// </summary>
-        /// <param name="name">The actor of the model. If the model is NULL, nothing will happen.</param>
+        /// <param name="actor">The actor.</param>
+        /// <param name="scalarArrayName">Name of the scalar array to use for coloring the . 
+        /// If the actor's mapper's input does not have "scalarArrayName" array for cells, nothing will happen.</param>
         /// <param name="lut">A binary LUT with the color mapping you want to use.
-        /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
+        /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to
         /// render the rest.</param>
-        void highlightElementsBySelection(vtkSmartPointer<VtkDisplayActor> actor, vtkSmartPointer<vtkLookupTable> lut = 0);
+        void highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut = 0);
 
 		// converts the whole context HBM into a single mesh
 		void createActorFromContextHBM();
