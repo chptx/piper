@@ -691,7 +691,7 @@ namespace piper {
 
             //Get result in an array
             vtkSmartPointer<vtkDoubleArray> qualityArray =
-                vtkDoubleArray::SafeDownCast(meshQuality->GetOutput()->GetCellData()->GetArray("Quality"));
+                vtkDoubleArray::SafeDownCast(meshQuality->GetOutput()->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
 
             //Save the quality array in the mesh
             //m_mesh->GetCellData()->AddArray(qualityArray);

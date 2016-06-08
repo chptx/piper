@@ -1182,13 +1182,14 @@ namespace piper {
                 FEModel& fem = m_hbm->fem();
 
                 auto map = fem.getFEModelVTK()->getVTKEntityMesh();
-
+                ctf->SetAlpha(alphaValue);
                 for (auto it = map->begin(); it != map->end(); it++)
                 {
                     //Compute quality for current mesh
                     fem.getFEModelVTK()->computeMeshQuality(indexMetricFunctionUsed, it->first);
+                    actors[it->first]->GetMapper()->Update();
                     //Color the mesh according to quality values
-                    HighlightElementsByScalars(it->first, QUALITY_SCALAR_ARRAY, ctf);
+                    highlightElementsByScalars(actors[it->first], QUALITY_SCALAR_ARRAY, ctf);
                 }
                 //Update the scene
                 rw->Render();
