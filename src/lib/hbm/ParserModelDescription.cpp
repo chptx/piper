@@ -458,8 +458,8 @@ namespace piper {
 					}
 					InteractionControlPoint ctrlPt(idgn);
 					ctrlPt.reSetControlPtId(_id);
-					ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
-					ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
+					//ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
+					//ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
 					metadata.addInteractionControlPoint( ctrlPt);
 				}
 			}
