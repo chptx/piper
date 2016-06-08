@@ -11,7 +11,6 @@ import Piper 1.0
 
 ModuleToolWindow 
 {
-    id: zdplkp
     title: "Quality Control"
     Layout.fillWidth: true
 
@@ -20,6 +19,7 @@ ModuleToolWindow
         //horizontalScrollBarPolicy: Qt.ScrollBarAlwaysOff
         Layout.fillWidth: true
         anchors.fill: parent
+
         Rectangle 
         {
             Layout.fillWidth: true
@@ -92,6 +92,20 @@ ModuleToolWindow
                                             chooseMetricFunction.currentIndex=index
                                         }
                                     }
+                                                                        Label
+                                    { 
+                                        text:" Alpha: "
+                                    }
+                                    SpinBox 
+                                    { 
+                                        id: alphaValue; 
+                                        decimals: 2
+                                        minimumValue: 0
+                                        maximumValue: 1
+                                        stepSize: 0.1
+                                        value: 1
+                                        enabled: true
+                                    }
                                 }
                                 RowLayout 
                                 {
@@ -159,23 +173,7 @@ ModuleToolWindow
                                         }
                                     }
                          
-                                    Label
-                                    { 
-                                        text:"Alpha:"
-                                    }
-                                    SpinBox 
-                                    { 
-                                        id: alpha1bx; 
-                                        decimals: 2
-                                        minimumValue: 0
-                                        maximumValue: 1
-                                        stepSize: 0.1
-                                        value: 1
-                                        onValueChanged:
-                                        {
-                                            updateAlpha()
-                                        }
-                                    }
+
                                   /*  CheckBox 
                                     {
                                         id: range1LegendChkbx; 
@@ -254,6 +252,7 @@ ModuleToolWindow
                                             range2colorB.currentIndex=index
                                         }
                                     }
+                                    /*
                                     Label
                                     { 
                                         text:"Alpha:"
@@ -266,12 +265,13 @@ ModuleToolWindow
                                         maximumValue: 1
                                         stepSize: 0.1
                                         value: 1
+                                        enabled: false
                                         onValueChanged : 
                                         {
                                             updateAlpha()
                                         }
                                     }
-                               /*     CheckBox 
+                                    CheckBox 
                                     {
                                         id: range2LegendChkbx; 
                                         text: "Show Legend"; 
@@ -358,7 +358,7 @@ ModuleToolWindow
                                         {
                                             range3colorB.currentIndex=index
                                         }
-                                    }
+                                    }/*
                                     Label
                                     { 
                                         text:"Alpha:"
@@ -371,12 +371,13 @@ ModuleToolWindow
                                         maximumValue: 1
                                         stepSize: 0.1
                                         value: 1
+                                        enabled: false
                                         onValueChanged : 
                                         {
                                             updateAlpha()
                                         }
                                     }
-                                   /* CheckBox 
+                                    CheckBox 
                                     {
                                         id: range3LegendChkbx;
                                         text: "Show Legend";
@@ -533,20 +534,20 @@ ModuleToolWindow
         //Count how many ranges determined by the user and send the data to c++
         if(range1Chkbx.checked)
         {
-            lutParamsArray[nbRanges] = [nbRanges, range1colorA.currentText, range1colorB.currentText, alpha1bx.value, range1Lbx.value, range1Ubx.value];
+            lutParamsArray[nbRanges] = [nbRanges, range1colorA.currentText, range1colorB.currentText, range1Lbx.value, range1Ubx.value];
             nbRanges = nbRanges + 1;
         }
         if(range2Chkbx.checked)
         {
-            lutParamsArray[nbRanges] = [nbRanges,  range2colorA.currentText, range2colorB.currentText, alpha2bx.value, range2Lbx.value, range2Ubx.value];
+            lutParamsArray[nbRanges] = [nbRanges, range2colorA.currentText, range2colorB.currentText, range2Lbx.value, range2Ubx.value];
             nbRanges = nbRanges + 1;
         }
         if(range3Chkbx.checked)
         {
-            lutParamsArray[nbRanges] = [nbRanges,  range3colorA.currentText, range3colorB.currentText, alpha3bx.value, range3Lbx.value, range3Ubx.value];
+            lutParamsArray[nbRanges] = [nbRanges, range3colorA.currentText, range3colorB.currentText, range3Lbx.value, range3Ubx.value];
             nbRanges = nbRanges + 1;
         }
-        vtkDisplay.QualityComputeAndVisualisation(lutParamsArray, chooseMetricFunction.currentIndex)
+        vtkDisplay.QualityComputeAndVisualisation(lutParamsArray, chooseMetricFunction.currentIndex, alphaValue.value)
     }   
 }
 

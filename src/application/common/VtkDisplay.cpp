@@ -523,17 +523,18 @@ namespace piper {
 
 
     //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
-    void VtkDisplay::QualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed)
+    void VtkDisplay::QualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
     {
         //Print in the log panel that mesh quality computation have started
         pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
         //Compute the mesh quality
-        Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed));
+        Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed, alphaValue));
+
     }
 
 
     // compute mesh quality and displays it whith the color code choosed by the user
-    void VtkDisplay::doQualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed)
+    void VtkDisplay::doQualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
     {
         //Check if a model has been loaded in the application
         if (Context::instance().project().model().empty() == false)
@@ -571,8 +572,8 @@ namespace piper {
                     QList <QVariant> currentLine = userInputArray[y].toList();
 
                     //Get the min and max of this range
-                    rangeMin = currentLine[4].toDouble();
-                    rangeMax = currentLine[5].toDouble();
+                    rangeMin = currentLine[3].toDouble();
+                    rangeMax = currentLine[4].toDouble();
 
                     //If just the first color of the line is defined
                     if (currentLine[1].toString() != " " && currentLine[2].toString() == " ")
@@ -626,6 +627,7 @@ namespace piper {
                 }
                 //Update the scene
                 rw->Render();
+                pInfo() << START << QStringLiteral("Mesh coloration completed");
             }
         }
         else

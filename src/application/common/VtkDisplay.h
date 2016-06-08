@@ -235,10 +235,10 @@ namespace piper {
 		void setFrameBuffer(QVTKFrameBufferObjectItem *fb) { frameBuffer = fb; }
 
         //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
-        void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed);
+        void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
         // compute mesh quality and displays it whith the color code choosed by the user
-        void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed);
+        void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
         //Re draw the mesh to visualize the quality per cell, according to the colors seted by the user
         void VtkDisplay::ColorElementsByQuality(std::string name,  vtkSmartPointer<vtkScalarsToColors> ctf = 0);
@@ -278,8 +278,6 @@ namespace piper {
 		/// <param name="actor">The actor to be added.</param>
 		/// <param name="name">The name of the actor as you want it to appear in the GUI. Should be unique, otherwise it will rewrite other actor.</param>
 		void addActorToScene(vtkActor *actor, std::string name);
-
-
 
 		// converts the whole context HBM into a single mesh
 		void createActorFromContextHBM();
