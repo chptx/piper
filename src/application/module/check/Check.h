@@ -21,6 +21,7 @@ public:
 
 public slots:
     void check();
+    void exportLandmarks(QUrl filename);
     void setDirty() {m_isDirty=true;}
 
 signals:

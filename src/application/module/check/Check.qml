@@ -1,6 +1,7 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
+import QtQuick.Dialogs 1.1
 
 import Piper 1.0
 import piper.Check 1.0
@@ -84,17 +85,14 @@ ModuleLayout {
 
     toolbar:
         ColumnLayout {
-            anchors.right: parent.right
-            anchors.left: parent.left
+            anchors.fill: parent
 
             GroupBox {
-                id: groupBox1
                 anchors.top: parent.top
                 Layout.fillWidth: true
                 title: qsTr("Mode")
 
                 ColumnLayout {
-                    id: columnLayout1
                     anchors.top: parent.top
 
                     ExclusiveGroup { id: displayModeGroup }
@@ -136,9 +134,37 @@ ModuleLayout {
                 Layout.fillWidth: true
                 sourceComponent: diagnosticToolbox
             }
+
+            Item {
+                Layout.fillHeight: true
+            }
+
+            GroupBox {
+                anchors.bottom: parent.bottom
+                anchors.margins: itemMargin
+                Layout.fillWidth: true
+                title: qsTr("Export")
+                ColumnLayout {
+                    Button {
+                        text: "Landmarks..."
+                        onClicked: exportLandmarks.open()
+                    }
+                }
+
+            }
         }
 
     DisplayToolWindow {
         id: displayToolWindow
+    }
+
+    FileDialog {
+        id: exportLandmarks
+        title: qsTr("Export Landmarks - Select output file")
+        selectExisting: false
+        nameFilters: ["Landmark files (*.txt)"]
+        onAccepted: {
+            myCheck.exportLandmarks(exportLandmarks.fileUrl);
+        }
     }
 }

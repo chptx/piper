@@ -296,4 +296,10 @@ void Check::check()
     emit infoChanged();
 }
 
+void Check::exportLandmarks(QUrl filename)
+{
+    std::size_t nb = Context::instance().project().model().exportLandmarks(filename.toLocalFile().toStdString());
+    pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
+}
+
 }
