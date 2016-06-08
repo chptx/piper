@@ -25,15 +25,16 @@ SplitView {
                     RowLayout {
                         CheckBox {
                              text: qsTr("Entities")
+                             checked: true
                              onClicked: {
                                 if (checked == true){
                                     entityBox.visible = true
-                                        allEntitiesSelection();
+                                    allEntitiesSelection();
                                     metaDisplay.setDisplayModeActive(2, true); // turn on entity display
                                 }
                                 else{
                                     entityBox.visible = false
-                                        noneEntitiesSelection();
+                                    noneEntitiesSelection();
                                     metaDisplay.setDisplayModeActive(2, false); // turn off entity display
                                 }
                              }
@@ -825,6 +826,10 @@ SplitView {
                     }
                 }*/
             }
+        }
+        Component.onCompleted : { // by default, turn on entities
+            entityBox.visible = true
+            allEntitiesSelection();
         }
     }
 
