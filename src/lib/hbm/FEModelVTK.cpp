@@ -601,45 +601,79 @@ namespace piper {
             {
                 case METRIC_FUNCTION::ASPECT_FROBENIUS:
                     meshQuality->SetTriangleQualityMeasureToAspectFrobenius();
+                    meshQuality->SetQuadQualityMeasureToMedAspectFrobenius();
+                    meshQuality->SetTetQualityMeasureToAspectFrobenius();
+                    meshQuality->SetHexQualityMeasureToMedAspectFrobenius();
                     break;
                 case METRIC_FUNCTION::MIN_ANGLE:
                     meshQuality->SetTriangleQualityMeasureToMinAngle();
+                    meshQuality->SetQuadQualityMeasureToMinAngle();
                     break;
                 case METRIC_FUNCTION::MAX_ANGLE:
                     meshQuality->SetTriangleQualityMeasureToMaxAngle();
+                    meshQuality->SetQuadQualityMeasureToMaxAngle();
                     break;
                 case METRIC_FUNCTION::CONDITION:
                     meshQuality->SetTriangleQualityMeasureToCondition();
+                    meshQuality->SetQuadQualityMeasureToCondition();
+                    meshQuality->SetTetQualityMeasureToCondition();
+                    meshQuality->SetHexQualityMeasureToCondition();
                     break;
                 case METRIC_FUNCTION::SCALED_JACOBIAN:
                     meshQuality->SetTriangleQualityMeasureToScaledJacobian();
+                    meshQuality->SetQuadQualityMeasureToScaledJacobian();
+                    meshQuality->SetTetQualityMeasureToScaledJacobian();
+                    meshQuality->SetHexQualityMeasureToScaledJacobian();
                     break;
                 case METRIC_FUNCTION::RELATIVE_SIZE_SQUARED:
                     meshQuality->SetTriangleQualityMeasureToRelativeSizeSquared();
+                    meshQuality->SetQuadQualityMeasureToRelativeSizeSquared();
+                    meshQuality->SetTetQualityMeasureToRelativeSizeSquared();
+                    meshQuality->SetHexQualityMeasureToRelativeSizeSquared();
                     break;
                 case METRIC_FUNCTION::SHAPE:
                     meshQuality->SetTriangleQualityMeasureToShape();
+                    meshQuality->SetQuadQualityMeasureToShape();
+                    meshQuality->SetTetQualityMeasureToShape();
+                    meshQuality->SetHexQualityMeasureToShape();
                     break;
                 case METRIC_FUNCTION::SHAPE_AND_SIZE:
                     meshQuality->SetTriangleQualityMeasureToShapeAndSize();
+                    meshQuality->SetQuadQualityMeasureToShapeAndSize();
+                    meshQuality->SetTetQualityMeasureToShapeAndSize();
+                    meshQuality->SetHexQualityMeasureToShapeAndSize();
                     break;
                 case METRIC_FUNCTION::DISTORTION:
                     meshQuality->SetTriangleQualityMeasureToDistortion();
+                    meshQuality->SetQuadQualityMeasureToDistortion();
+                    meshQuality->SetTetQualityMeasureToDistortion();
+                    meshQuality->SetHexQualityMeasureToDistortion();
                     break;
                 case METRIC_FUNCTION::AREA:
                     meshQuality->SetTriangleQualityMeasureToArea();
+                    meshQuality->SetQuadQualityMeasureToArea();
                     break;
                 case METRIC_FUNCTION::EDGE_RATIO:
                     meshQuality->SetTriangleQualityMeasureToEdgeRatio();
+                    meshQuality->SetQuadQualityMeasureToEdgeRatio();
+                    meshQuality->SetTetQualityMeasureToEdgeRatio();
+                    meshQuality->SetHexQualityMeasureToEdgeRatio();
                     break;
                 case METRIC_FUNCTION::ASPECT_RATIO: 
                     meshQuality->SetTriangleQualityMeasureToAspectRatio();
+                    meshQuality->SetQuadQualityMeasureToAspectRatio();
+                    meshQuality->SetTetQualityMeasureToAspectRatio();
                     break;
                 case METRIC_FUNCTION::RADIUS_RATIO:
                     meshQuality->SetTriangleQualityMeasureToRadiusRatio();
+                    meshQuality->SetQuadQualityMeasureToRadiusRatio();
+                    meshQuality->SetTetQualityMeasureToRadiusRatio();
                     break;
                 default:
                     meshQuality->SetTriangleQualityMeasureToScaledJacobian();
+                    meshQuality->SetQuadQualityMeasureToScaledJacobian();
+                    meshQuality->SetTetQualityMeasureToScaledJacobian();
+                    meshQuality->SetHexQualityMeasureToScaledJacobian();
                     break;
             }
             
