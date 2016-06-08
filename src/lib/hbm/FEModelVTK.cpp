@@ -589,8 +589,8 @@ namespace piper {
         /// <summary>
         /// Compute and save in the mesh, the cells quality of a VTK finite element model
         /// </summary>
-        void FEModelVTK::computeMeshQuality(int indexMetricFunctionUsed){
-            
+        void FEModelVTK::computeMeshQuality(int indexMetricFunctionUsed, std::string name)
+        {
             //New instance of mesh quality object
             vtkSmartPointer<vtkMeshQuality> meshQuality = vtkSmartPointer<vtkMeshQuality>::New();
             //Read the input value and cast it as a piper::METRIC_FUNCTION
@@ -647,7 +647,7 @@ namespace piper {
         #if VTK_MAJOR_VERSION <= 5
             meshQuality->SetInputConnection(mesh->GetProducerPort());
         #else
-            meshQuality->SetInputData(m_mesh);
+            meshQuality->SetInputData(m_entitymesh[name]);
         #endif
             //compute the mesh quality
             meshQuality->Update();
@@ -657,7 +657,8 @@ namespace piper {
                 vtkDoubleArray::SafeDownCast(meshQuality->GetOutput()->GetCellData()->GetArray("Quality"));
 
             //Save the quality array in the mesh
-            m_mesh->GetCellData()->AddArray(qualityArray);
+            //m_mesh->GetCellData()->AddArray(qualityArray);
+            m_entitymesh[name]->GetCellData()->AddArray(qualityArray);
         }
     } //hbm
 } //piper

@@ -50,7 +50,7 @@ namespace piper
             FEModelVTK();
 			FEModelVTK(FEModel& femodel);
 			~FEModelVTK();
-            void computeMeshQuality(int indexMetricFunctionUsed);
+            void computeMeshQuality(int indexMetricFunctionUsed, std::string name);
 
             vtkUnstructuredGrid* getVTKMesh() {
                 return m_mesh;

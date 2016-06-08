@@ -241,7 +241,7 @@ namespace piper {
         void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed);
 
         //Re draw the mesh to visualize the quality per cell, according to the colors seted by the user
-        void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkScalarsToColors> ctf = 0);
+        void VtkDisplay::ColorElementsByQuality(std::string name,  vtkSmartPointer<vtkScalarsToColors> ctf = 0);
 
 	signals:
 		void onFrameBufferChanged();
@@ -289,9 +289,6 @@ namespace piper {
 		void createActorsEntitybasedContextHBM();
 		// converts the landmarks of the hbm in the context of the app into a set of meshes, displays each in a different color
 		void createActorsLandmarksContextHBM();
-        
-
-
 	};
 
 

@@ -528,7 +528,7 @@ namespace piper {
         //Print in the log panel that mesh quality computation have started
         pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
         //Compute the mesh quality
-        //Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed));
+        Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed));
     }
 
 
@@ -538,12 +538,8 @@ namespace piper {
         //Check if a model has been loaded in the application
         if (Context::instance().project().model().empty() == false)
         {
+            //Define ranges
             double rangeMin, rangeMax;
-
-            //Get an instance of mesh
-            FEModelVTK* vtkUnstructuredMesh = Context::instance().project().model().fem().getFEModelVTK();
-
-            vtkUnstructuredMesh->computeMeshQuality(indexMetricFunctionUsed);
 
             //Define some colors
             QColor firstColorInterpol, lastColorInterpol;
@@ -551,14 +547,15 @@ namespace piper {
             //This object will compute colors between the two given by the user
             vtkSmartPointer<vtkColorTransferFunction> ctf =
                 vtkSmartPointer<vtkColorTransferFunction>::New();
-
+             
             //set default color for every polygons not in the ranges of the ctf
-            double *defaultColor = actors[Context::instance().objectName().toStdString()]->GetProperty()->GetDiffuseColor();
-
+            double *defaultColor = actors["full_model"]->GetProperty()->GetDiffuseColor();
             ctf->SetAboveRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
             ctf->SetBelowRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
             ctf->UseAboveRangeColorOn();
             ctf->UseBelowRangeColorOn();
+
+
 
             //If the parameters array is not empty
             if (userInputArray.size())
@@ -612,8 +609,22 @@ namespace piper {
                         ctf->AddRGBPoint(rangeMax, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
                     }
                 }
-                //Launch mesh quality coloration
-                ColorElementsByQuality(Context::instance().objectName().toStdString(), ctf);
+                
+
+                // Get the fem models in the scene and browse through them 
+                HumanBodyModel* m_hbm = &Context::instance().project().model();
+                FEModel& fem = m_hbm->fem();
+
+                auto map = fem.getFEModelVTK()->getVTKEntityMesh();
+
+                for (auto it = map->begin(); it != map->end(); it++)
+                {
+                    //Compute quality for current mesh
+                    fem.getFEModelVTK()->computeMeshQuality(indexMetricFunctionUsed, it->first);
+                    //Color the mesh according to quality values
+                    ColorElementsByQuality(it->first, ctf);
+                }
+                //Update the scene
                 rw->Render();
             }
         }
@@ -629,9 +640,8 @@ namespace piper {
     /// </summary>
     /// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
     /// <param name="lut">The name of the look up table. Determines the color value for the quality range. If null a bicolor look up table will be created</param>
-    void VtkDisplay::ColorElementsByQuality(std::string name, vtkSmartPointer<vtkScalarsToColors> ctf)
+    void VtkDisplay::ColorElementsByQuality(std::string name,  vtkSmartPointer<vtkScalarsToColors> ctf)
     {
-
         auto actorsIterator = actors.begin();
         bool singleActor = false;
         if (name != "")
@@ -648,13 +658,12 @@ namespace piper {
                     actorsMapper->SetLookupTable(highlights.CreateBinaryColorLUT(0.9, 0.9, 0.9, 1, _p_colorOfSelection)); //create a new default one
             }
             else actorsMapper->SetLookupTable(ctf); // use the specified one
-
+            
             actorsMapper->SetScalarVisibility(1);
             actorsMapper->SetScalarModeToUseCellData();
             actorsMapper->GetInput()->GetCellData()->SetActiveScalars("Quality");
 
             vtkSmartPointer<vtkSignedCharArray> qual = vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(actors[name]->GetMapper()->GetInput()), false);
-            pInfo() << START << QStringLiteral("VTK mesh quality coloration done");
 
             if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
                 return;
