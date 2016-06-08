@@ -201,7 +201,11 @@ namespace piper {
                 *
                 */
                 Q_PROPERTY(QString heightcontrolPoints READ heightcontrolPoints WRITE setHeightcontrolPoints NOTIFY heightcontrolPointsChanged)
-
+                /*!
+                *  \brief double property for target height
+                *
+                */
+                //Q_PROPERTY(QString targetHeight READ targetHeight WRITE settargetHeight NOTIFY targetHeightChanged)
 
         public:
             BodySectionPersonalizing();
@@ -274,7 +278,7 @@ namespace piper {
             Q_INVOKABLE void kriging();
             Q_INVOKABLE void setResultinHistory(QString const& historyName);
             Q_INVOKABLE void setHeightcontrolPoints(const QString &value);
-
+            Q_INVOKABLE QString getHbmHeight() const;
 
             void setOperationSignals(bool model, bool bodysection);
 

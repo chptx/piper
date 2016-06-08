@@ -484,7 +484,6 @@ Item {
                                     }
                                     TextField {
                                         id: angularpositionText
-                                        property int occupation: 1
                                         Layout.fillWidth : true
                                         Layout.fillHeight : true
                                         Layout.minimumWidth: controlPointGroup.Layout.minimumWidth
@@ -871,16 +870,60 @@ Item {
                                     enabled: heightscalingCheckBox.checked
                                     horizontalAlignment: TextInput.AlignHCenter
                                     Connections {
-                                        target: Context
-                                        onModelChanged: titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
+                                        target: context
+                                        onModelChanged: {
+                                            console.log("here 0")
+                                            titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
+                                        }
                                     }
                                     Component.onCompleted: titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
                                 }
 
-//                                RowLayout {
+                                RowLayout {
+                                    Label {
+                                        id: currentHeightLabel
+                                        enabled: heightscalingCheckBox.checked
+                                        Layout.fillHeight : true
+                                        width: parent.width*0.4
+                                        text: "Current"
+                                        horizontalAlignment: TextInput.AlignLeft
+                                    }
+                                    Text {
+                                        id: currentHeightText
+                                        enabled: heightscalingCheckBox.checked
+                                        Layout.fillHeight : true
+                                        width: parent.width*0.6
+                                        text: myBodySectionPersonalizing.getHbmHeight()
+                                        horizontalAlignment: TextInput.AlignLeft
+                                        Connections {
+                                            target: context
+                                            onModelChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
+                                        }
+                                    }
 
-//                                }
+                                }
+                                RowLayout {
+                                    Label {
+                                        id: targetHeightLabel
+                                        enabled: heightscalingCheckBox.checked
+                                        text: "Target"
+                                        horizontalAlignment: TextInput.AlignLeft
+                                    }
+                                    TextField {
+                                        id: targetHeightText
+                                        enabled: heightscalingCheckBox.checked
+                                        placeholderText:qsTr("Target height")
+                                        //                                        onEditingFinished: {
+                                        ////                                            myBodySectionPersonalizing.optionAngularPosition = text
+                                        //                                        }
+                                        //                                        Component.onCompleted: text = myBodySectionPersonalizing.optionAngularPosition
+                                        //                                        Connections {
+                                        //                                            target: myBodySectionPersonalizing
+                                        //                                            onOptionAngularPositionChanged: angularpositionText.text = myBodySectionPersonalizing.optionAngularPosition
+                                        //                                        }
 
+                                    }
+                                }
                                 Button {
                                     id: applydeformationButton
                                     anchors.left: parent.left
@@ -1056,7 +1099,7 @@ Item {
         }
         Component.onCompleted: {
             width=500;
-            modelname.test=""
+            modelname.text=""
         }
 
     }

@@ -1306,6 +1306,10 @@ namespace piper {
                 QString("");
         }
 
+        QString BodySectionPersonalizing::getHbmHeight() const {
+            std::string valuestr = std::to_string(Context::instance().project().model().metadata().anthropometry().height.value());
+            return QString::fromStdString(valuestr);
+        }
 
 
     }
