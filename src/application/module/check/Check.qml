@@ -57,8 +57,28 @@ ModuleLayout {
 
     Component {
         id: diagnosticToolbox
-        Button {
-            action: refreshAction
+        ColumnLayout {
+            Action {
+                id: refreshAction
+                text: qsTr("Refresh")
+                shortcut: StandardKey.Refresh
+                onTriggered: {
+                    myCheck.setDirty();
+                    myCheck.check();
+                    myCheck.highlight(highlightText.text)
+                }
+            }
+            TextField {
+                id: highlightText
+                Layout.fillWidth: true
+                placeholderText: "search"
+                onTextChanged: myCheck.highlight(text)
+            }
+
+            Button {
+                Layout.fillWidth: true
+                action: refreshAction
+            }
         }
     }
 
@@ -68,16 +88,6 @@ ModuleLayout {
             text:"\&Display"
             toolWindow: displayToolWindow
             sequence: "Ctrl+D"
-        }
-    }
-
-    Action {
-        id: refreshAction
-        text: qsTr("Refresh")
-        shortcut: StandardKey.Refresh
-        onTriggered: {
-            myCheck.setDirty();
-            myCheck.check();
         }
     }
 
