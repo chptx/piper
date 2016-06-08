@@ -48,10 +48,22 @@
 #include <vtkBoxRepresentation.h>
 #include <vtkCommand.h>
 #include <vtkTransform.h>
+#include <vtkActor2D.h>
 
 namespace piper {
 
     class VtkDisplay;
+
+
+    /// <summary>
+    /// Serves the screen interactors to tell the VtkDisplay in what way to append or not append selected primitives (cells, points) to what is currently already selected.
+    /// </summary>
+    enum PICK_APPENDING_STYLE {
+        APPEND_ALL, // nothing that was previously selected will be erased, the newly picked primitive will only be marked for selection
+        APPEND_ACTOR, // selected primitives in the actor to which the newly picked one belongs will be preserved as selected, but primitives in all other actors will be reset
+        DESELECT_ACTOR, // all primitives in the actor to which the newly picked one belongs will be deselected (except the new one of course), but primitives belonging to other actors will be left intact
+        DESELECT_ALL // all primitives in all actors will be deselected, the newly picked primitive will be the only one marked as selected in the end
+    };
 
     /// <summary>
     /// Interactor style for basic mouse picking of elements, points and whole meshes.
@@ -77,6 +89,17 @@ namespace piper {
 		virtual void OnRightButtonUp();
 		virtual void OnMiddleButtonDown();
 		virtual void OnMiddleButtonUp();
+        virtual void OnMouseWheelForward();
+        virtual void OnMouseWheelBackward();
+        virtual void OnMouseMove();
+
+        /// <summary>
+        /// Notifies the interactor that the next event shall be processed as a double click. Needs to be called before invoking the actual event
+        /// - a neccessary "hack" as the vtk apparently does not have a built in support for recognizing double clicks (and implementing it correctly,
+        /// i.e. with respecting operation system settings of what should be considered double click etc. is too complicated).
+        /// The double click flag will automatically be reset after processing the next event.
+        /// </summary>
+        void SetIsDoubleClick();
         
         /// <summary>
         /// Sets the parent VtkDisplay.
@@ -85,11 +108,17 @@ namespace piper {
         void SetParentDisplay(VtkDisplay *parent);
 
 
-		//Functions for Picking
-		void SetPickingType(hbm::SELECTION_TARGET target);
+		//Functions for Picking        
+        /// <summary>
+        /// Sets the type of the picking.
+        /// </summary>
+        /// <param name="target">The target to pick (points, elements etc.).</param>
+        /// <param name="activateRubberBand">If set to <c>true</c>, picking will be done using the rubberband, otherwise a simple one-click picking will be used.</param>
+        void SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand);
 		void PickEntity();
         void CreatePointWC();
 		void PickElement();
+        void PickPoint();
 		void setStyleData(vtkPolyData* pStyleData);
 
 		// actions that can be bound to buttons        
@@ -98,6 +127,10 @@ namespace piper {
 		void EndPanning();
 		void InitRotation();
 		void EndRotation();
+        void ZoomIn();
+        void ZoomOut();
+        void InitRubberBandPicking(int startPosition[2]);
+        void EndRubberBandPicking();
 
 		//metaEditor
 		std::vector<vtkSmartPointer<vtkCellPicker>> getSelectedElements();
@@ -105,12 +138,6 @@ namespace piper {
 		vtkSmartPointer<vtkActor> selectedActor;
 
 	private:
-        
-        /// <summary>
-        /// Updates the NumberOfClicks variable based on whether user clicked once or twice and updates the previousPosititon (of mouse click during previous event).
-        /// Should be called before handling any mouse events.
-        /// </summary>
-        void preprocessMouseClick();
         
         /// <summary>
         /// Performs the action bound to the button with the specified name.
@@ -122,6 +149,18 @@ namespace piper {
         /// <param name="ctrlKey">Indicate if control was held while pressing the button that initiated the action.</param>
         /// <param name="doubleClick">Indicate whether the input was single or double click.</param>
         void performBoundAction(std::string buttonName, bool buttonDown);
+        
+        /// <summary>
+        /// Gets the pick appending style based on what keys are held.
+        /// TODO - make it possible to change the mappings of the keys. Currently the hard-coded mappings are:
+        /// APPEND_ALL if shift is held, APPEND_ACTOR if alt is held, DESELECT_ALL if ctrl is held and DESELECT_ACTOR as default (nothing held).
+        /// </summary>
+        /// <returns>The pick appending style - it controls what to do with primitives that were selected previously.</returns>
+        /// <seealso cref="PICK_APPENDING_STYLE" />
+        PICK_APPENDING_STYLE getPickAppendingStyle();
+
+        // called during mouse move when rubberband picking is going on
+        void updateRubberBandPick(int pickPos[2]);
 
 
 		vtkActor    *LastPickedActor;
@@ -136,9 +175,7 @@ namespace piper {
 
 		std::map<std::string, std::string> actionBinding; // a map that binds mouse/keyboard buttons to actions
 
-		unsigned int NumberOfClicks = 0;
-		int PreviousPosition[2];
-		int ResetPixelDistance = 0;
+        bool doubleClick = false;
 
 		std::vector<vtkSmartPointer<vtkCellPicker>> selectedElements;
 		std::vector<vtkSmartPointer<vtkActor>> selectedPoints;
@@ -147,6 +184,13 @@ namespace piper {
 		vtkSmartPointer<vtkDataSetMapper> SelectedMapper;
 
         VtkDisplayHighlighters draw;
+
+        // for rubberbandpicking
+        int RBP_startPosition[2];
+        int RBP_currPosition[2];
+        vtkSmartPointer<vtkActor2D> RBP_Actor;
+        bool RBP_active = false; // is true only when the mouse is down and the rubberband picking is being done
+        bool useRBP = false; // set to true to activate RBP
 
 		struct point{
 			double cords[3];

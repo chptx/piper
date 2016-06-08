@@ -1,6 +1,7 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
+import QtQuick.Dialogs 1.1
 
 import Piper 1.0
 import piper.Check 1.0
@@ -63,9 +64,28 @@ ModuleLayout
     Component 
     {
         id: diagnosticToolbox
-        Button 
-        {
-            action: refreshAction
+        ColumnLayout {
+            Action {
+                id: refreshAction
+                text: qsTr("Refresh")
+                shortcut: StandardKey.Refresh
+                onTriggered: {
+                    myCheck.setDirty();
+                    myCheck.check();
+                    myCheck.highlight(highlightText.text)
+                }
+            }
+            TextField {
+                id: highlightText
+                Layout.fillWidth: true
+                placeholderText: "search"
+                onTextChanged: myCheck.highlight(text)
+            }
+
+            Button {
+                Layout.fillWidth: true
+                action: refreshAction
+            }
         }
     }
     Component 
@@ -87,23 +107,11 @@ ModuleLayout
             }
         }
     }
-    Action 
-    {
-        id: refreshAction
-        text: qsTr("Refresh")
-        shortcut: StandardKey.Refresh
-        onTriggered: 
-        {
-            myCheck.setDirty();
-            myCheck.check();
-        }
-    }
     content: diagnosticContent
     toolbar:
     ColumnLayout 
     {
-        anchors.right: parent.right
-        anchors.left: parent.left
+            anchors.fill: parent
 
         GroupBox 
         {
@@ -164,10 +172,38 @@ ModuleLayout
             Layout.fillWidth: true
             sourceComponent: diagnosticToolbox
         }
+
+            Item {
+                Layout.fillHeight: true
+            }
+
+            GroupBox {
+                anchors.bottom: parent.bottom
+                anchors.margins: itemMargin
+                Layout.fillWidth: true
+                title: qsTr("Export")
+                ColumnLayout {
+                    Button {
+                        text: "Landmarks..."
+                        onClicked: exportLandmarks.open()
+                    }
+                }
+
+            }
     }
     DisplayToolWindow 
     {
         id: displayToolWindow
+    }
+
+    FileDialog {
+        id: exportLandmarks
+        title: qsTr("Export Landmarks - Select output file")
+        selectExisting: false
+        nameFilters: ["Landmark files (*.txt)"]
+        onAccepted: {
+            myCheck.exportLandmarks(exportLandmarks.fileUrl);
+        }
     }
     QualityOptionsTab 
     {

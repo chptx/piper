@@ -34,7 +34,7 @@ ApplicationWindow {
     width: settingsWindow.width
     height: settingsWindow.height
 
-    property int itemTopMargin: 10
+    property int itemMargin: 10
     property string currentModuleName
     onCurrentModuleNameChanged: updateApplicationWindowTitle()
 
@@ -415,17 +415,6 @@ ApplicationWindow {
             }
         }
         Action {
-            id: sofaDisplayAction
-            checkable: true
-            text: qsTr("3D Display")
-            iconSource: "qrc:///icon/module_display.png"
-            tooltip: qsTr("3D Display")
-            onToggled: {
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml");
-            }
-        }
-        Action {
             id: vtkDisplayAction
             checkable: true
             text: qsTr("3D Display")
@@ -692,12 +681,6 @@ ApplicationWindow {
                         style: moduleButtonStyle
                     }
 //                    Button {
-//                        id: sofaDisplayButton
-//                        action: sofaDisplayAction
-//                        activeFocusOnPress: true
-//                        style: moduleButtonStyle
-//                    }
-//                    Button {
 //                        id: vtkDisplayButton
 //                        action: vtkDisplayAction
 //                        activeFocusOnPress: true
@@ -798,12 +781,12 @@ ApplicationWindow {
                 logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
                 return;
             }
-            function onMakeLogPanelVisible() {
+                function onimportantMessageReceived() {
                 visible=true;
             }
             Component.onCompleted: {
                 context.logMessageChanged.connect(logMessage.scroll_to_bottom);
-                context.makeLogPanelVisible.connect(logMessage.onMakeLogPanelVisible);
+                    context.importantMessageReceived.connect(logMessage.onimportantMessageReceived);
                 onHeightChanged.connect(logMessage.scroll_to_bottom);
             }
 
