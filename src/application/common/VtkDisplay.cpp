@@ -447,39 +447,31 @@ namespace piper {
 		}
 	}
 
-    void VtkDisplay::SelectActor(vtkSmartPointer<VtkDisplayActor> actor, PICK_APPENDING_STYLE append)
+    void VtkDisplay::SelectActor(vtkSmartPointer<VtkDisplayActor> actor, PICK_APPENDING_STYLE append, bool forceSelect)
     {
-        if (append == DESELECT_ALL) // if deselect all was selected, turn on the "process all" mode - actor == NULL
-            actor = 0;
-        auto actorsIterator = actors.begin();
-        bool singleActor = false;
+        if (append == DESELECT_ALL)
+        {
+            DeselectAllActors();
+            return;
+        }
         if (actor != 0)
         {
-            actorsIterator = actors.find(actor->GetName()); // if the name is specified, start from it
-            singleActor = true; // mark that the user wants to apply the changes to only one actor
-        }
-        else if (append == APPEND_ALL) return; // if actor is null, but append_all is on, do not deselect - do nothing
-        if (append == APPEND_ACTOR) // if we want to append only one actor, first deselect all other
-            DeselectActor();
-        for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if one was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
-        {
+            if (append == APPEND_ACTOR) // if we want to append only one actor, first deselect all other
+                DeselectAllActors();
             // if we are selecting and the actor is not selected - if it is, it will be deselected
-            if ((append == APPEND_ACTOR || append == APPEND_ALL) && !actorsIterator->second->GetIsSelected())
+            if (forceSelect || ((append == APPEND_ACTOR || append == APPEND_ALL) && !actor->GetIsSelected()))
             {
-                actorsIterator->second->SetIsSelected(true); // mark the selection
-                selectedActorHighlighting(true, actorsIterator->second);
+                actor->SetIsSelected(true); // mark the selection
+                selectedActorHighlighting(true, actor);
             }
             else // deselecting - restore the original color
             {
-                actorsIterator->second->SetIsSelected(false); // mark the deselection
-                selectedActorHighlighting(false, actorsIterator->second);
+                actor->SetIsSelected(false); // mark the deselection
+                selectedActorHighlighting(false, actor);
             }
-
-            if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
-                break;
+            rw->Render();
         }
 
-        rw->Render();
     }
 
     void VtkDisplay::SelectActor(int pickPosition[2], PICK_APPENDING_STYLE append)
@@ -488,7 +480,19 @@ namespace piper {
         if (pickedActor)
             SelectActor(pickedActor, append);
         else if (append != APPEND_ALL)
-            DeselectActor(); // if the user clicked outside and the mode is not append_all, deselect all actors
+            DeselectAllActors(); // if the user clicked outside and the mode is not append_all, deselect all actors
+    }
+
+    void VtkDisplay::SelectAllActors()
+    {
+        for (auto it = actors.begin(); it != actors.end(); it++)
+            SelectActor(it->second, APPEND_ALL, true);
+    }
+
+    void VtkDisplay::DeselectAllActors()
+    {
+        for (auto it = actors.begin(); it != actors.end(); it++)
+            SelectActor(it->second, DESELECT_ACTOR);
     }
 
     void VtkDisplay::SelectCellPixel(int pickPosition[2], bool select)

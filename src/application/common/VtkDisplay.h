@@ -204,23 +204,17 @@ namespace piper {
         /// Marks the specified actor as selected. Then re-renders the display so that the actor is properly highlighted.
         /// </summary>
         /// <param name="actor">The actor to be selected. In case this actor is not in the scene or is already selected, nothing happens. 
-        /// If no actor is specified / is NULL, selects all actors, unless the mode is APPEND_ALL - in that case, the function does nothing 
-        /// (this is to prevent missclicks ruining the whole selection when the user is selecting multiple actors using the APPEND_ALL ("holding shift") mode).</param>
+        /// If the actor is NULL, nothing happens.</param>
         /// <param name="append">Defines how are the other selected actors treated when adding this actor.
         /// If set to APPEND_ACTOR (default), only this actor will be selected, all previously selected actors will be deselected.
         /// If set to APPEND_ALL, all previously selected actors will remain selected.
         /// If set to DESELECT_ACTOR, only this actor will be deselected.
-        /// If set to DESELECT_ALL, all actors will be deselected. Note that this will have the same result as if no actor is selected.
+        /// If set to DESELECT_ALL, all actors will be deselected.</param>
+        /// <param name="forceSelect">If set to true, the actor will always end up selected, regardless of whether it currently is selected or not. 
+        /// If set to false, it will be selected only if it is not selected and deselected if it is currently selected (the selection will toggle).</param>
         /// </param>
-        void SelectActor(vtkSmartPointer<VtkDisplayActor> actor = 0, PICK_APPENDING_STYLE append = PICK_APPENDING_STYLE::APPEND_ACTOR);
-        
-        /// <summary>
-        /// Marks the specified actor as not selected. Then re-renders the display so that the actor is properly highlighted.
-        /// </summary>
-        /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.
-        /// If no actor is specified, deselects all actors.</param>
-        void DeselectActor(vtkSmartPointer<VtkDisplayActor> actor = 0) { SelectActor(actor, PICK_APPENDING_STYLE::DESELECT_ACTOR); }
-        
+        void SelectActor(vtkSmartPointer<VtkDisplayActor> actor, PICK_APPENDING_STYLE append = PICK_APPENDING_STYLE::APPEND_ACTOR, bool forceSelect = false);
+
         /// <summary>
         /// Selects the actor that is beneath the specified pixel. Then re-renders the display so that the actor is properly highlighted.
         /// If there is none under the specified pixel and append style is not APPEND_ALL, all actors will be deselected.
@@ -230,6 +224,22 @@ namespace piper {
         /// If no actor is specified, deselects all actors.</param>
         void SelectActor(int pickPosition[2], PICK_APPENDING_STYLE append);
         
+        /// <summary>
+        /// Selects all registered actors.
+        /// </summary>
+        void SelectAllActors();
+        
+        /// <summary>
+        /// Marks the specified actor as not selected. Then re-renders the display so that the actor is properly highlighted.
+        /// </summary>
+        /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.</param>
+        void DeselectActor(vtkSmartPointer<VtkDisplayActor> actor) { SelectActor(actor, PICK_APPENDING_STYLE::DESELECT_ACTOR); }
+                
+        /// <summary>
+        /// Deselects all registered actors.
+        /// </summary>
+        void DeselectAllActors();
+
         /// <summary>
         /// Selects the cell that has been rendered on a given screen space coordinates.
         /// </summary>
