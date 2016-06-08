@@ -508,9 +508,21 @@ namespace piper {
         {
             // find the actor to which the cell belongs and turn on coloring by selection for it
             vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
-            vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+            vtkPointSet *data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+
+            // if the dataset has "originalCellIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
+            // in order to map 3D elements to 2D surfaces) and that means the IDs of the rendered mesh are not the same as the IDs in the orignial mesh -> need to be mapped
+            vtkIdTypeArray *originalCellsMap = vtkIdTypeArray::SafeDownCast(data->GetCellData()->GetArray(OriginalCellIdsArrayName.data()));
+
+            if (originalCellsMap != NULL)
+            {
+                pickedCellID = originalCellsMap->GetValue(pickedCellID);
+                // if it is a mapped one, use the original dataset to track the number of selected pixels - this way it will work for selecting multiple cells that have
+                // the same parent cell, whereas if it was tracked on the rendered cells, selecting a new cell would deselect other cells that have the same parent...
+                data = pickedActor->GetOriginalDataSet();
+            }
             
-            auto cellPixelHits = st->ObtainCellPixelHitArray(renderedData, false);
+            auto cellPixelHits = st->ObtainCellPixelHitArray(data, false);
             int value = cellPixelHits->GetValue(pickedCellID);
             if (select)
             {
@@ -532,7 +544,13 @@ namespace piper {
         auto activeActors = rw->GetDefaultRenderer()->GetActors();
         activeActors->InitTraversal();
         for (int i = 0; i < activeActors->GetNumberOfItems(); i++)
-            activeActors->GetNextActor()->GetMapper()->GetInput()->GetCellData()->RemoveArray(HIT_PIXEL_COUNT);
+        {
+            vtkActor *actor = activeActors->GetNextActor();
+            VtkDisplayActor *dispActor = VtkDisplayActor::SafeDownCast(actor);
+            if (dispActor)
+                dispActor->GetOriginalDataSet()->GetCellData()->RemoveArray(HIT_PIXEL_COUNT); // if it is a "mapped" dataset, the pick array will be here instead of on the mappers input
+            actor->GetMapper()->GetInput()->GetCellData()->RemoveArray(HIT_PIXEL_COUNT);
+        }
     }
 
     void VtkDisplay::SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append)
