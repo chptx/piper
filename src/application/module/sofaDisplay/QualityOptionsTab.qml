@@ -11,11 +11,13 @@ import Piper 1.0
 
 ModuleToolWindow 
 {
+    id: zdplkp
     title: "Quality Control"
     Layout.fillWidth: true
+
     ScrollView 
     {
-        horizontalScrollBarPolicy: Qt.ScrollBarAlwaysOff
+        //horizontalScrollBarPolicy: Qt.ScrollBarAlwaysOff
         Layout.fillWidth: true
         anchors.fill: parent
         Rectangle 
@@ -174,7 +176,7 @@ ModuleToolWindow
                                             updateAlpha()
                                         }
                                     }
-                                    CheckBox 
+                                  /*  CheckBox 
                                     {
                                         id: range1LegendChkbx; 
                                         text: "Show Legend"; 
@@ -192,7 +194,7 @@ ModuleToolWindow
                                                 range3Offset = range3Offset - 30;
                                             }
                                         }
-                                    }
+                                    }*/
                                 }
                                 RowLayout 
                                 {
@@ -269,7 +271,7 @@ ModuleToolWindow
                                             updateAlpha()
                                         }
                                     }
-                                    CheckBox 
+                               /*     CheckBox 
                                     {
                                         id: range2LegendChkbx; 
                                         text: "Show Legend"; 
@@ -281,7 +283,7 @@ ModuleToolWindow
                                             else
                                                 range3Offset = range3Offset - 30;
                                         }
-                                    }
+                                    }*/
                                 }
                                 RowLayout 
                                 {
@@ -298,7 +300,9 @@ ModuleToolWindow
                                     SpinBox 
                                     { 
                                         id: range3Lbx; 
+                                        //width: 100
                                         value: 0.5
+                                        anchors.horizontalCenter: range2Lbx.center
                                         decimals: 2
                                         minimumValue: range1Ubx.value
                                         maximumValue: range3Ubx.value-0.01  
@@ -312,11 +316,17 @@ ModuleToolWindow
                                             range2Ubx.value = value;
                                         }
                                     }
+                                    Label
+                                    { 
+                                        text:" "
+                                    }
                                     SpinBox 
                                     { 
                                         id: range3Ubx; 
                                         value: 1.0
+                                        width: 500
                                         decimals: 2
+                                        anchors.centerIn: range3Ubx
                                         minimumValue: range3Lbx.value+0.01
                                         //maximumValue: range1Ubx.value-0.01
                                         stepSize: 0.1
@@ -325,6 +335,7 @@ ModuleToolWindow
                                     { 
                                         text:"] "
                                     }
+
                                     ComboBox 
                                     {
                                         id: range3colorA
@@ -365,12 +376,12 @@ ModuleToolWindow
                                             updateAlpha()
                                         }
                                     }
-                                    CheckBox 
+                                   /* CheckBox 
                                     {
                                         id: range3LegendChkbx;
                                         text: "Show Legend";
                                         checked: false; 
-                                    }
+                                    }*/
                                 }
                             }
                             Button 
@@ -384,6 +395,8 @@ ModuleToolWindow
 		                    }
                         }
                     }
+
+                    /*
                     GroupBox 
                     {
                         Layout.fillWidth: true
@@ -503,7 +516,8 @@ ModuleToolWindow
                                 }
                             }
                         }
-                    }
+                    }*/
+
                 }
             }
         }
