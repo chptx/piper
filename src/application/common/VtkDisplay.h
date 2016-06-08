@@ -156,7 +156,7 @@ namespace piper {
 
         void AddActor(vtkSmartPointer<VtkDisplayActor> actor, std::string name, DISPLAY_MODE activeIn, bool isPickable = true, bool resetCamera = false)
         {
-            AddActor(actor, name, (unsigned int)activeIn, resetCamera);
+            AddActor(actor, name, (unsigned int)activeIn, isPickable, resetCamera);
         }
         
         /// <summary>

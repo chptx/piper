@@ -459,13 +459,13 @@ namespace piper {
             singleActor = true; // mark that the user wants to apply the changes to only one actor
         }
         else if (append == APPEND_ALL) return; // if actor is null, but append_all is on, do not deselect - do nothing
+        if (append == APPEND_ACTOR) // if we want to append only one actor, first deselect all other
+            DeselectActor();
         for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if one was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
         {
             // if we are selecting and the actor is not selected - if it is, it will be deselected
             if ((append == APPEND_ACTOR || append == APPEND_ALL) && !actorsIterator->second->GetIsSelected())
             {
-                if (append == APPEND_ACTOR) // if we want to append only this one actor, first deselect all other
-                    DeselectActor();
                 actorsIterator->second->SetIsSelected(true); // mark the selection
                 selectedActorHighlighting(true, actorsIterator->second);
             }
@@ -485,7 +485,10 @@ namespace piper {
     void VtkDisplay::SelectActor(int pickPosition[2], PICK_APPENDING_STYLE append)
     {
         vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop);
-        SelectActor(pickedActor, append);
+        if (pickedActor)
+            SelectActor(pickedActor, append);
+        else if (append != APPEND_ALL)
+            DeselectActor(); // if the user clicked outside and the mode is not append_all, deselect all actors
     }
 
     void VtkDisplay::SelectCellPixel(int pickPosition[2], bool select)
@@ -754,14 +757,13 @@ namespace piper {
             if (lut == NULL) // if lut has not been specified...
             {
                 // ...set a lut with not-selected (0) color as the current color of the object and selected (1) as the color of selection
-                actorsMapper->SetLookupTable(highlights.CreateBinaryColorLUT(
+                lut = highlights.CreateBinaryColorLUT(
                     actor->GetProperty()->GetDiffuseColor()[0],
                     actor->GetProperty()->GetDiffuseColor()[1],
                     actor->GetProperty()->GetDiffuseColor()[2],
-                    1, _p_colorOfSelection)); //create a new default one
+                    1, _p_colorOfSelection); //create a new default one
             }
-            else actorsMapper->SetLookupTable(lut); // use the specified one
-
+            actorsMapper->SetLookupTable(lut); // use the specified one
             actorsMapper->SetScalarVisibility(1);
             actorsMapper->SetScalarModeToUseCellData();
             actorsMapper->GetInput()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
