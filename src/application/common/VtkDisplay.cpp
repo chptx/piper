@@ -417,18 +417,18 @@ namespace piper {
 		if (actors.find(name) != actors.end()) // if there is such object
 		{
 			actors[name]->GetProperty()->SetDiffuseColor(r, g, b);
-            actors[name]->GetProperty()->GetDiffuseColor(actors[name]->GetBaseColor()->GetData()); // store the original color - for selection purposes
-			actors[name]->GetProperty()->SetOpacity(alpha);
+            actors[name]->GetBaseColor()->Set(r, g, b, alpha); // store the original color - for selection purposes
+            actors[name]->GetProperty()->SetOpacity(alpha);
+            actors[name]->GetBaseColor()->SetAlpha(alpha); // store the opacity
 		}
 	}
 
-    void VtkDisplay::SetObjectOpacity(std::string name, float value)
+    void VtkDisplay::SetObjectOpacity(std::string name, float alpha)
     {
         if (actors.find(name) != actors.end()) // if there is such object
         {
-            double r, g, b;
-            actors[name]->GetProperty()->GetDiffuseColor(r, g, b);
-            SetObjectColor(name, r, g, b, value); // this way the new opacity will be registered as the base color
+            actors[name]->GetProperty()->SetOpacity(alpha);
+            actors[name]->GetBaseColor()->SetAlpha(alpha); // store the opacity
         }
     }
 
@@ -737,6 +737,7 @@ namespace piper {
                 else
                 {
                     actor->GetProperty()->SetDiffuseColor(actor->GetBaseColor()->GetData());
+                    actor->GetProperty()->SetOpacity(actor->GetBaseColor()->GetAlpha());
                 }
             }
             if (singleActor)
@@ -768,15 +769,17 @@ namespace piper {
         if (actor != NULL)
         {
             vtkMapper *actorsMapper = actor->GetMapper(); // list->second == current actor
-            if (lut == NULL) // if lut has not been specified...
+            if (lut == NULL) // if lut has not been specified create a new default one
             {
                 // ...set a lut with not-selected (0) color as the current color of the object and selected (1) as the color of selection
                 lut = highlights.CreateBinaryColorLUT(
                     actor->GetProperty()->GetDiffuseColor()[0],
                     actor->GetProperty()->GetDiffuseColor()[1],
                     actor->GetProperty()->GetDiffuseColor()[2],
-                    1, _p_colorOfSelection); //create a new default one
+                    1, _p_colorOfSelection); // set alpha of the colors as one and use the current alpha as the opacity of the whole model
+                lut->SetAlpha(actor->GetProperty()->GetOpacity());
             }
+            actor->GetProperty()->SetOpacity(lut->GetAlpha());
             actorsMapper->SetLookupTable(lut); // use the specified one
             actorsMapper->SetScalarVisibility(1);
             actorsMapper->SetScalarModeToUseCellData();
@@ -799,6 +802,7 @@ namespace piper {
             {
                 actorsIterator->second->GetMapper()->SetScalarVisibility(0);
                 actorsIterator->second->GetMapper()->SetScalarModeToDefault();
+                actorsIterator->second->GetProperty()->SetOpacity(actorsIterator->second->GetBaseColor()->GetAlpha()); // restore opacity
             }
 
             if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now

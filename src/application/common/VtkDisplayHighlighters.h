@@ -102,8 +102,8 @@ namespace piper {
         void SetDisplayMode(unsigned int displayMode) { this->DisplayMode = displayMode; }
         unsigned int GetDisplayMode() { return this->DisplayMode; }
 
-        void SetBaseColor(vtkColor3d baseColor) { this->BaseColor = baseColor; }
-        vtkColor3d *GetBaseColor() { return &this->BaseColor; }
+        void SetBaseColor(vtkColor4d baseColor) { this->BaseColor = baseColor; }
+        vtkColor4d *GetBaseColor() { return &this->BaseColor; }
         
         /// <summary>
         /// Sets the original data set, which is not necessarily the input of this actor - it is what the input to this actor is based on.
@@ -152,7 +152,7 @@ namespace piper {
         unsigned int noOfSelectedPoints = 0;
         unsigned int DisplayMode;
         // holds its original color - used with selection to roll back from the "selection highlight color" to the original color after the actor is de-selected
-        vtkColor3d BaseColor;
+        vtkColor4d BaseColor;
         // a list of all actors that were created based on this model - e.g. spheres representing points of a mesh
         // This list can be used to quickly find all actors dependent on this actor so that they can e.g. be removed when the parent (this) actor is removed
         // - but note that it is not done automatically!!
