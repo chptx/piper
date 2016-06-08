@@ -74,9 +74,18 @@ TEST(AnatomyDB_test, getParentClassList) {
 }
 
 TEST(AnatomyDB_test, getPartOfList) {
-    std::vector<std::string> partOfList = anatomydb::getPartOfList("Right_hip_bone", "Bone");
+    std::vector<std::string> partOfList;
+    // test with bone
+    partOfList = anatomydb::getPartOfList("Right_hip_bone", "Bone");
     EXPECT_EQ(1, partOfList.size());
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Pelvic_skeleton")!=partOfList.end() );
+    // test with joint
+    partOfList = anatomydb::getPartOfList("Left_femur_knee", "Bone");
+    EXPECT_EQ(1, partOfList.size());
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Left_femur")!=partOfList.end() );
+    partOfList = anatomydb::getPartOfList("Left_tibia_knee", "Bone");
+    EXPECT_EQ(1, partOfList.size());
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Left_tibia")!=partOfList.end() );
 }
 
 TEST(AnatomyDB_test, getSubPartOfList) {
