@@ -55,6 +55,14 @@
 
 
 
+
+//for dump
+#include <vtkXMLUnstructuredGridWriter.h>
+
+
+
+
+
 #include "hbm/HumanBodyModel.h"
 #include "hbm/Metadata.h"
 #include "hbm/EntityJoint.h"
@@ -101,9 +109,13 @@ class VtkSkeleton {
             void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
             void GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
             void GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
+            void CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
             vtkSmartPointer<vtkPoints> ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                           double scaling_factor,double Origin[3]);
             vtkSmartPointer<vtkPoints> ScaleLinearElement(vtkSmartPointer<vtkPoints> points);
+            vtkSmartPointer<vtkPolyData> CreateContourForBr(vtkPolyData* PolyDataBR,double Origin[],double Normal[],int ContourCount ,double range[]);
+
+
             void PlaceBoxWidgetAroundActor(std::string name);
 
             contours::ParserContourFile parser;
