@@ -4,6 +4,8 @@ import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.1
 import piper.meshOptimizing 1.0
 import VtkQuick 1.0
+import "../check"
+import Piper 1.0
 import piper.VtkDisplay 1.0
 
 
@@ -20,12 +22,12 @@ Item {
 
     property int margin: 10
 
-
     SplitView {
         anchors.fill: parent
 		orientation: Qt.Horizontal
 
-        Rectangle{
+        Rectangle
+        {
             id: parentRectangle
             Layout.minimumWidth: 400
             Layout.fillHeight: true
@@ -179,7 +181,8 @@ Item {
             }//Rectangle
         }//ParentRectangle
 
-		Rectangle {
+		Rectangle 
+        {
             id: optimGUI
             width: 300
             color: "#aaa2a2"
@@ -199,7 +202,8 @@ Item {
 				action : switchVisPanelAction
 			}
 
-            ComboBox {
+            ComboBox 
+            {
                 id: selectMetric
                 model: [ "VTK", "Mesquite", "Surface smoothing" ]
 				anchors.top : switchVisPanel.bottom
@@ -217,6 +221,8 @@ Item {
 					else if (myMeshoptimizing.metric==="Surface smoothing")
 						selectMetric.currentIndex=2
                 }
+
+               
                 Connections {
                     target: myMeshoptimizing
                     onMetricChanged: {
@@ -260,6 +266,21 @@ Item {
                 }
             } // Button
 
+            
+            ModuleToolWindowButton 
+            {
+                text:"\&Compute Quality"
+                toolWindow: qualityColorationWindow
+                sequence: "Ctrl+Q"
+                anchors.top: selectMetric.bottom
+                anchors.topMargin: 10
+                anchors.right: optimGUI.right
+                anchors.rightMargin: 10
+                anchors.left: optimGUI.left
+                anchors.leftMargin: 10
+            }
+
+            /*
             CheckBox {
                 id: optionbones
                 anchors.top: selectMetric.bottom
@@ -275,9 +296,10 @@ Item {
                     target: myMeshoptimizing
                     onOptionBoneChanged: optionbones.checked = myMeshoptimizing.optionBone
                 }
-            }
-
-
+            }*/
+            
+               /*
+         
             Button {
 			id: computeQuality
 				anchors.top : optionbones.bottom
@@ -297,6 +319,10 @@ Item {
 					}
 				}
             } // Button
+            */
+
+
+
 			Button{
 				id: loadOriginalMesh
 				anchors.top : computeQuality.bottom
@@ -819,6 +845,10 @@ Item {
 			}//rectMES
         } // Rectangle
     } // SplitViewVertical
+
+    QualityColorationWindow{
+        id: qualityColorationWindow
+    }
 
     Action {
         id: computeQualityAction
