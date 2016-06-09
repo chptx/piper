@@ -383,6 +383,51 @@ namespace piper {
         AddActor(actor, name, activeIn, resetCamera, isPickable);
 	}
 
+    void VtkDisplay::AddGroupOfPoints(vtkDataSet *model, std::string name, std::string maskArrayName, DISPLAY_MODE activeIn, double radius, bool isPickable, bool resetCamera)
+    {
+        if (rw->GetContextSupportsOpenGL32())
+        {
+            vtkSmartPointer<vtkGlyph3DMapper> mapper = highlights.AllPoints(model, radius);
+            mapper->ScalarVisibilityOff();
+            vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
+            actor->SetMapper(mapper);
+            if (maskArrayName != "")
+            {
+                mapper->MaskingOn();
+                mapper->SetMaskArray(maskArrayName.data());
+            }
+            AddActor(actor, name, activeIn);
+        }
+        else // legacy code - but picking on this will not work (user has been warned during the render window creation)!
+        {
+            vtkSmartPointer<vtkBitArray> mask = vtkBitArray::SafeDownCast(model->GetPointData()->GetArray(maskArrayName.data()));
+            double currPoint[3];
+            vtkSmartPointer<vtkPolyData> spheres = vtkSmartPointer<vtkPolyData>::New();
+            spheres->Allocate();
+            vtkSmartPointer<vtkSphereSource> sphere = vtkSmartPointer<vtkSphereSource>::New();
+            sphere->SetRadius(radius);
+            sphere->SetPhiResolution(6);
+            sphere->SetThetaResolution(6);
+            vtkSmartPointer<vtkAppendPolyData> appender = vtkSmartPointer<vtkAppendPolyData>::New();
+            appender->AddInputData(spheres);
+            for (int i = 0; i < model->GetNumberOfPoints(); i++)
+            {
+                if (!mask || mask->GetValue(i) == IS_PRIMITIVE_SELECTED) // if it does not have the mask, or does and the primitive is not masked, add it
+                {
+                    model->GetPoint(i, currPoint);
+                    sphere->SetCenter(currPoint);
+                    sphere->Update();
+                    vtkSmartPointer<vtkPolyData> temp = vtkSmartPointer<vtkPolyData>::New();
+                    temp->DeepCopy(sphere->GetOutput());
+                    appender->AddInputData(temp);
+                }
+            }
+            appender->Update();
+
+            AddVtkPointSet(appender->GetOutput(), name, activeIn, isPickable, resetCamera);
+        }
+    }
+
 
     void VtkDisplay::AddActor(vtkSmartPointer<VtkDisplayActor> actor, std::string name, unsigned int activeIn, bool isPickable, bool resetCamera)
     {
@@ -873,52 +918,21 @@ namespace piper {
             {
                 if (actor->GetPointHighlights() == NULL) // if it does not have an actor for point highlights yet, create it
                 {
-                    vtkSmartPointer<vtkGlyph3DMapper> highlightMapper = highlights.AllPoints(actor->GetMapper()->GetInput(), radius);
-                    vtkSmartPointer<VtkDisplayActor> highlightActor = vtkSmartPointer<VtkDisplayActor>::New();
-                    highlightActor->SetMapper(highlightMapper);
-                    AddActor(highlightActor, nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+                    AddGroupOfPoints(actor->GetMapper()->GetInput(), nameOfSpheres.str(), maskArrayName,
+                        DISPLAY_MODE::SELECTION_HIGHLIGHTERS, POINTHIGHLIGHT_DEF_RADIUS, true, false);
                     SetObjectColor(nameOfSpheres.str(), _p_defaultHighlighterColor);
-                    highlightMapper->ScalarVisibilityOff();
-                    if (maskArrayName != "")
-                    {
-                        highlightMapper->MaskingOn();
-                        highlightMapper->SetMaskArray(maskArrayName.data());
-                    }
-                    actor->SetPointHighlights(highlightActor);
+                    actor->SetPointHighlights(actors[nameOfSpheres.str()]);
                 }
 
                 actor->GetPointHighlights()->GetMapper()->Modified();
                 actor->GetPointHighlights()->GetMapper()->Update();
-            }
-            // if opengl 3.2 is not supported, use the old, slow code
-            else // might be nice to print out a warning, but printing it in every pick querry would probably become annoying
+            }            
+            else// if opengl 3.2 is not supported, use the old, slow code
             {
                 actor->GetMapper()->Update();
                 vtkDataSet * data = actor->GetMapper()->GetInput();
-                vtkSmartPointer<vtkBitArray> mask = vtkBitArray::SafeDownCast(data->GetPointData()->GetArray(maskArrayName.data()));
-                double currPoint[3];
-                vtkSmartPointer<vtkPolyData> spheres = vtkSmartPointer<vtkPolyData>::New();
-                spheres->Allocate();
-                vtkSmartPointer<vtkSphereSource> sphere = vtkSmartPointer<vtkSphereSource>::New();
-                sphere->SetRadius(radius);
-                sphere->SetPhiResolution(6);
-                sphere->SetThetaResolution(6);
-                vtkSmartPointer<vtkAppendPolyData> appender = vtkSmartPointer<vtkAppendPolyData>::New();
-                appender->AddInputData(spheres);
-                for (int i = 0; i < data->GetNumberOfPoints(); i++)
-                {
-                    if (!mask || mask->GetValue(i) == IS_PRIMITIVE_SELECTED) // if it does not have the mask, or does and the primitive is not masked, add it
-                    {
-                        data->GetPoint(i, currPoint);
-                        sphere->SetCenter(currPoint);
-                        sphere->Update();
-                        vtkSmartPointer<vtkPolyData> temp = vtkSmartPointer<vtkPolyData>::New();
-                        temp->DeepCopy(sphere->GetOutput());
-                        appender->AddInputData(temp);
-                    }
-                }
-                appender->Update();
-                AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false); // add as non-pickable
+
+                AddGroupOfPoints(data, nameOfSpheres.str(), maskArrayName, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, radius, true, false); // add as non-pickable
                 SetObjectColor(nameOfSpheres.str(), _p_defaultHighlighterColor);
                 actor->SetPointHighlights(actors[nameOfSpheres.str()]);
             }
