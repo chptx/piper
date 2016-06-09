@@ -57,12 +57,17 @@ set(SOURCE_FILES
     module/iitd/LandmarksTable.cpp
 	module/iitd/LandmarksTable.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
-    common/UpdateMemoryUsageThread.cpp
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/VtkSkeleton.cpp
 	module/metaEditor/MetaDisplay.cpp
 	module/metaEditor/MetaEditor.cpp
 )
+
+if(WIN32)
+    list(APPEND SOURCE_FILES common/UpdateMemoryUsageThread_win32.cpp)
+else()
+    list(APPEND SOURCE_FILES common/UpdateMemoryUsageThread_linux.cpp)
+endif()
 
 set(QML_FILES
     qml/main.qml
