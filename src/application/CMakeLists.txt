@@ -32,7 +32,7 @@ set(HEADER_FILES
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
     module/iitd/LandmarksTable.h
-    common/UpdateMemoryUsageThread.h
+    UpdateMemoryUsageThread.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/VtkSkeleton.h
@@ -64,9 +64,9 @@ set(SOURCE_FILES
 )
 
 if(WIN32)
-    list(APPEND SOURCE_FILES common/UpdateMemoryUsageThread_win32.cpp)
+    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_win32.cpp)
 else()
-    list(APPEND SOURCE_FILES common/UpdateMemoryUsageThread_linux.cpp)
+    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_linux.cpp)
 endif()
 
 set(QML_FILES

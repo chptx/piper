@@ -25,7 +25,7 @@
 #include <sofa/gui/BaseGUI.h>
 
 #include "version.h"
-#include "common/UpdateMemoryUsageThread.h"
+#include "UpdateMemoryUsageThread.h"
 
 #include <common/init.h>
 #include <common/batch.h>
