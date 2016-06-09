@@ -246,8 +246,6 @@ namespace piper {
         case SELECTION_TARGET::ELEMENTS:
         case SELECTION_TARGET::FACES:
             selectedActorHighlighting(false);// turn off coloring by entity selection
-            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights
-            DeactivateDisplayMode(DISPLAY_MODE::POINTS);
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
             rw->blockScenePicker = false;
             // turn on coloring by cell data for each active actor
@@ -256,26 +254,30 @@ namespace piper {
         case SELECTION_TARGET::NODES:
             HighlightElementsByScalarsOff(); // we dont want to color the elements
             selectedActorHighlighting(false);
-            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
-            DeactivateDisplayMode(DISPLAY_MODE::POINTS);
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS); // point picking is based on cell picking as well
             rw->blockScenePicker = false;
             break;
         case SELECTION_TARGET::ENTITIES:
             HighlightElementsByScalarsOff();
-            DeactivateDisplayMode(DISPLAY_MODE::POINTS);
-            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights
             rw->blockScenePicker = false;
+            rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
             selectedActorHighlighting(true);
             break;
         case SELECTION_TARGET::FREE_POINTS:
-            ActivateDisplayMode(DISPLAY_MODE::POINTS);
+            selectedActorHighlighting(false);
+            HighlightElementsByScalarsOff();
+            rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_POINTS); // assumes that all free_points are represented by vtkGlyph3DMapper!
+            rw->blockScenePicker = false;
+            break;
+        case SELECTION_TARGET::CREATE_POINTS:
+            selectedActorHighlighting(false);
+            HighlightElementsByScalarsOff();
+            rw->blockScenePicker = true;
+            break;
         case SELECTION_TARGET::NONE:
         default:
             selectedActorHighlighting(false);
             HighlightElementsByScalarsOff();
-            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn of highlights
-            DeactivateDisplayMode(DISPLAY_MODE::POINTS);
             rw->blockScenePicker = true; // to save resource, do not do the scenePicker rendering pass if there is no need for it
             break;
         }

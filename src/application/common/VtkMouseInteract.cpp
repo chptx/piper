@@ -165,6 +165,9 @@ namespace piper {
                 break;
 
             case SELECTION_TARGET::FREE_POINTS:
+                PickPoint();
+                break;
+            case SELECTION_TARGET::CREATE_POINTS:
                 CreatePointWC();
                 break;
             case SELECTION_TARGET::NONE:
