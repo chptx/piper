@@ -71,6 +71,10 @@ namespace piper {
                 display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                 style->SetPickingType(SELECTION_TARGET::CREATE_POINTS, false);
                 break;
+            case 7:
+                display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+                style->SetPickingType(SELECTION_TARGET::LANDMARKS, false);
+                break;
             case -1:
 			default:
                 display.DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights

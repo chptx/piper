@@ -543,6 +543,7 @@ namespace piper {
 		        VId currentGroupNode = m_fem.getGroupNode(*it1).get();
 		        for (VId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2){
 			        list.push_back(*it2);
+                    m_landmarksByPoints[*it2] = landmark.name();
 		        }
             }
 
@@ -558,9 +559,10 @@ namespace piper {
                 setPoints(fem);
 
             bool spy = fem.setMeshDef_INDEX();
-            unsigned int i = 0;
+            m_landmarksByPoints.resize(m_mesh->GetNumberOfPoints()); // store the inverse map - for each point, store what landmark it belongs to
+            for (int i = 0; i < m_mesh->GetNumberOfPoints(); i++)
+                m_landmarksByPoints[i] = ""; // initialize it to empty strings
             for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
-                std::cout << "Landmark: " << it->first << std::endl;
                 addLandmark(it->second, fem);
             }
 

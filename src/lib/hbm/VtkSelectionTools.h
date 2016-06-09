@@ -63,7 +63,8 @@ namespace piper {
             ELEMENTS = 4, // whole elements will be marked - for 2D this is equal to selecting FACES
             ENTITIES = 8, // processes an ELEMENTS selection and then marks each whole entity that includes at least one of the selected elements
             FREE_POINTS = 16, // points that are not tied to any other entity - they are an object on their own and can be anywhere. useful for landmarks
-            CREATE_POINTS = 32 // used to create points on the selected coordinates
+            LANDMARKS = 32, // landmark picking, almost the same as FREE_POINTS, except that one landmark can actually be made of several points
+            CREATE_POINTS = 64 // used to create points on the selected coordinates
         };
 
         HBM_EXPORT inline SELECTION_TARGET operator|(SELECTION_TARGET a, SELECTION_TARGET b)

@@ -265,6 +265,7 @@ namespace piper {
             selectedActorHighlighting(true);
             break;
         case SELECTION_TARGET::FREE_POINTS:
+        case SELECTION_TARGET::LANDMARKS:
             selectedActorHighlighting(false);
             HighlightElementsByScalarsOff();
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_POINTS); // assumes that all free_points are represented by vtkGlyph3DMapper!
@@ -755,7 +756,33 @@ namespace piper {
         }
     }
 
-    int VtkDisplay::selectPointEvaluate(vtkSmartPointer<VtkDisplayActor> actor, int pointID, PICK_APPENDING_STYLE append)
+    // TODO - make this use the SelectGlyphedPoint and have all the context-based stuff be done outside 
+    // VtkDisplay should not be in any way dependent on Context::instance().project().model() - that should be the job of the display's manager
+    void VtkDisplay::SelectLandmark(int pickPosition[2], PICK_APPENDING_STYLE append)
+    {
+        vtkIdType pickedPointID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
+        if (pickedPointID != -1) // is -1 in case of nothing being picked
+        {
+            vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
+            if (pickedActor->GetName() == "full_mesh_landmarks")
+            {
+                vtkSmartPointer<vtkGlyph3DMapper> mapper = vtkGlyph3DMapper::SafeDownCast(pickedActor->GetMapper());
+                // if this dataset is not glyphed, do not continue
+                vtkPointSet *renderedData = vtkPointSet::SafeDownCast(mapper->GetInput()); // get the dataset that was rendered
+                int value = selectPointEvaluate(pickedActor, pickedPointID, append);
+
+                FEModelVTK *fullMesh = Context::instance().project().model().fem().getFEModelVTK();
+                VId *landmark = fullMesh->getLandmark(fullMesh->getLandmarkAssociatedToPoint(pickedPointID));
+                for (int i = 0; i < landmark->size(); i++)
+                    selectPointEvaluate(pickedActor, landmark->at(i), APPEND_ALL, true, value); // force-select all the other points
+
+                HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_DEF_RADIUS + 0.1); // highlight the points by rendering slightly bigger spheres around them
+                rw->Render();
+            }
+        }
+    }
+
+    int VtkDisplay::selectPointEvaluate(vtkSmartPointer<VtkDisplayActor> actor, int pointID, PICK_APPENDING_STYLE append, bool forceValue, int value)
     {
         vtkSmartPointer<vtkBitArray> sel_primitives;
         // if it does not have the selection array yet, we need to make sure we update the mapper after creating it
@@ -770,17 +797,17 @@ namespace piper {
         else // no update needed
             sel_primitives = st->ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);  // do the reset later if needed so that we have the original value
 
-
-        // if the point is selected, deselect it, if it isn't, select it
-        int value = sel_primitives->GetValue(pointID) == IS_PRIMITIVE_SELECTED ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED;
+        int prevValue = sel_primitives->GetValue(pointID);
+        if (!forceValue) // if value is not forced, determine it by toggling the previous value
+            value = prevValue == IS_PRIMITIVE_SELECTED ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED;
 
         bool reset = actor->HasSelectedPoints() && (append == DESELECT_ACTOR || append == DESELECT_ALL);
         if (reset)
             deselectPoints(actor);
 
-        if (value)
+        if (prevValue == IS_NOT_PRIMITIVE_SELECTED && value == IS_PRIMITIVE_SELECTED)
             actor->PointsSelected(1);
-        else if (!reset) actor->PointsDeselected(1);
+        else if (!reset && (prevValue != value)) actor->PointsDeselected(1);
 
         // if we need to reset all other actors, do it
         if (append == APPEND_ACTOR || append == DESELECT_ALL)
@@ -791,7 +818,6 @@ namespace piper {
                     deselectPoints(it->second);
             }
         }
-
         sel_primitives->SetValue(pointID, value); // mark the selected point in the selection array
         return value;
     }

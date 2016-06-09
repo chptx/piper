@@ -297,6 +297,14 @@ namespace piper {
         /// <param name="pickPosition">The screen space coordinates of the point.</param>
         /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
         void SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
+
+        /// <summary>
+        /// Uses SelectGlyphedPoint to find and select the point the user clicked on and then also selects all other points of the landmark (if the user did
+        /// click on landmark) that belong to the picked landmark if it is made of more points.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the point.</param>
+        /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        void SelectLandmark(int pickPosition[2], PICK_APPENDING_STYLE append);
 	
 		/// <summary>
         /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
@@ -574,8 +582,12 @@ namespace piper {
         /// <param name="actor">The actor to which the point belongs - more precisely, the point has to belong to the OriginalData of that actor.</param>
         /// <param name="pointID">The ID of the point.</param>
         /// <param name="append">The append rule.</param>
+        /// <param name="forceValue">If set to true, the point will always end up having the value specified by the next parameter,
+        ///  if false, the selection value will be evaluate based on the current value -
+        /// it will be toggled - if it is selected, it will be deselected, if it is not selected, it will be selected.</param>
+        /// <param name="value">The value to assign to the point. Only used if forceValue is true.</param>
         /// <returns>IS_PRIMITIVE_SELECTED if the point is now selected, IS_NOT_PRIMITIVE_SELECTED otherwise.</returns>
-        int selectPointEvaluate(vtkSmartPointer<VtkDisplayActor> actor, int pointID, PICK_APPENDING_STYLE append);
+        int selectPointEvaluate(vtkSmartPointer<VtkDisplayActor> actor, int pointID, PICK_APPENDING_STYLE append, bool forceValue = false, int value = IS_PRIMITIVE_SELECTED);
 
         /// <summary>
         /// Clears the selection array for the mesh represented by the specified actor.

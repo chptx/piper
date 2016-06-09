@@ -126,6 +126,7 @@ namespace piper {
         /// For picking any free points / landmarks - assumes that points are represented by a vtkGlyph3DMapper.
         /// </summary>
         void PickPoint();
+        void PickLandmark();
 		void setStyleData(vtkPolyData* pStyleData);
 
 		// actions that can be bound to buttons        

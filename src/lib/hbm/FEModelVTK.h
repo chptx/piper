@@ -13,6 +13,7 @@
 
 
 #include <boost/container/map.hpp>
+#include <boost/container/vector.hpp>
 #include "Metadata.h"
 #include "vtkUnstructuredGrid.h"
 #include "vtkSmartPointer.h"
@@ -76,6 +77,15 @@ namespace piper
             boost::container::map<std::string, VId> *getAllLandmarks() {
 				return &m_landmarks;
 			};
+            
+            /// <summary>
+            /// For a given point of the mesh, returns what landmark this point belongs to.
+            /// </summary>
+            /// <param name="pointID">The point identifier.</param>
+            /// <returns>Name of the landmark this point belongs to or empty string if it is not associated with any landmark.</returns>
+            std::string getLandmarkAssociatedToPoint(int pointID) {
+                return m_landmarksByPoints[pointID];
+            }
             
             /// <summary>
             /// Returns the specified landmark if it exists in the model.
@@ -222,6 +232,7 @@ namespace piper
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_entitymesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_enventitymesh;
 			boost::container::map<std::string, VId> m_landmarks;
+            boost::container::vector<std::string> m_landmarksByPoints; // for a given point ID stores which landmark this point belongs to - "" if to none
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh; // only 2D elements of the mesh
 			vtkSmartPointer<vtkPolyData> m_mesh2Drep; // all elements converted to 2D elements
 

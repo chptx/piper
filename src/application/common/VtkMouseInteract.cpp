@@ -167,6 +167,9 @@ namespace piper {
             case SELECTION_TARGET::FREE_POINTS:
                 PickPoint();
                 break;
+            case SELECTION_TARGET::LANDMARKS:
+                PickLandmark();
+                break;
             case SELECTION_TARGET::CREATE_POINTS:
                 CreatePointWC();
                 break;
@@ -460,6 +463,11 @@ namespace piper {
     void vtkMousePickStylePIPER::PickPoint()
     {
         this->parent->SelectGlyphedPoint(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
+    }
+
+    void vtkMousePickStylePIPER::PickLandmark()
+    {
+        this->parent->SelectLandmark(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
     }
 
 	void vtkMousePickStylePIPER::CreatePointWC()

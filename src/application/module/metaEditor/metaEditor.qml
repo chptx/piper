@@ -186,14 +186,14 @@ Item {
                                   }
                                   Button{
                                   iconSource: "qrc:///module/iitd/icon/cursor.png"
-                                      tooltip : "Free points picker"
+                                      tooltip : "Landmark picker"
                                       checkable : true
                                       onClicked : {
                                           if (checked)
                                           {
                                               uncheckPickerButtons();
                                               checked = true;
-                                              myMetaEditor.SetPickingType(4)
+                                              myMetaEditor.SetPickingType(7)
                                           }
                                           else myMetaEditor.SetPickingType(-1)
                                       }
