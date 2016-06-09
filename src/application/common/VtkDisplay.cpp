@@ -1094,7 +1094,6 @@ namespace piper {
         pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
         //Compute the mesh quality
         Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed, alphaValue));
-
     }
 
 
@@ -1120,8 +1119,6 @@ namespace piper {
             ctf->SetBelowRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
             ctf->UseAboveRangeColorOn();
             ctf->UseBelowRangeColorOn();
-
-
 
             //If the parameters array is not empty
             if (userInputArray.size())
@@ -1176,7 +1173,6 @@ namespace piper {
                     }
                 }
                 
-
                 // Get the fem models in the scene and browse through them 
                 HumanBodyModel* m_hbm = &Context::instance().project().model();
                 FEModel& fem = m_hbm->fem();
