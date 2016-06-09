@@ -1,7 +1,7 @@
 #include "ParseLineSkeleton.h"
 
 #ifndef XMLCheckResult
-#define XMLCheckResult(a_eResult) if (a_eResult != XML_SUCCESS) { printf("Error: %i\n", a_eResult); }
+#define XMLCheckResult(a_eResult) if (a_eResult != XML_SUCCESS) { printf("Error: %i\n", a_eResult); return a_eResult; }
 #endif
 using namespace tinyxml2;
 #include "ParserContourFile.h"
@@ -76,41 +76,54 @@ namespace piper {
 			return tempbr;
 		}
 
-		void ParseLineSkeleton::readSkeletonXml(FEModel& c_fem, hbm::Metadata& c_meta){
-			cout << "yo";
+		bool ParseLineSkeleton::readSkeletonXml(FEModel& c_fem, hbm::Metadata& c_meta){
+
 			skele.root = NULL;
 
-			tinyxml2::XMLDocument model;
-			model.LoadFile("controlLine.xml");
-			if (model.Error()) {
-				cout << "error" << endl;
-				stringstream str;
-				str << "Failed to load model file: " << "controlLine.xml" << std::endl;
-				if (model.ErrorName())	    str << model.ErrorName() << std::endl;
-				if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
-				if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
-				throw runtime_error(str.str().c_str());
+			tinyxml2::XMLDocument xml_doc;
 
+			
+			tinyxml2::XMLError eResult = xml_doc.LoadFile("testxml.xml");
+			if (eResult != tinyxml2::XML_SUCCESS){
+
+				return false;
+			}
+			XMLNode * pRoot = xml_doc.FirstChild();
+			if (pRoot == nullptr){
+				
+
+				return XML_ERROR_FILE_READ_ERROR;
 			}
 
-			tinyxml2::XMLElement* element;
-			element = model.FirstChildElement("hbmSkeleton");
-			cout << "ohh";
-			std::string no = model.FirstChildElement("hbmSkeleton")->Attribute("name");
-			cout << no << endl;
-			tinyxml2::XMLElement* element1 = element->FirstChildElement("bodyregion");
-			cout << element1->Attribute("name") << endl;
-			
-			tinyxml2::XMLElement* element2 = element1->FirstChildElement("tiger");
-			cout << element2->Attribute("name");
 
+			XMLElement * pElement = pRoot->FirstChildElement("bodyregion");
+			if (pElement == nullptr){
+				
+				return XML_ERROR_PARSING_ELEMENT;
+			}
+
+			cout << pElement->Attribute("name");
 			
+			XMLElement * pElement1 = pElement->FirstChildElement("ctrlpoint");
+			if (pElement1 == nullptr){
+				
+				return XML_ERROR_PARSING_ELEMENT;
+			}
+			cout << pElement1->GetText() << endl;
+
+			pElement1 = pElement1->NextSiblingElement("ctrlpoint");
+			if (pElement1 == nullptr){
+				cout << "null aya" << endl;
+				return XML_ERROR_PARSING_ELEMENT;
+			}
+			cout << pElement1->GetText() << endl;
+
 
 
 //			BodyRegion* br = parseSkeleInfo(element);
 
 
-
+			return true;
 		}
 
 

@@ -35,7 +35,7 @@ namespace piper {
 			bool flexible;
 			std::string entity_name;
 			Joint* child;
-			std::vector<Contour*> brcontours;
+			std::vector<hbm::Contour*> brcontours;
 
 		private:
 			//new

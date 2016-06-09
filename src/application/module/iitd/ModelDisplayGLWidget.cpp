@@ -3763,8 +3763,9 @@ void ModelDisplayGLWidget::repositioning(){
 		//right_flesh_leg
 
 
-//		skeleparse.readSkeletonXml(fem1, m_meta);
-		parser.xmlparser();
+		bool z = skeleparse.readSkeletonXml(fem1, m_meta);
+		cout << z;
+//		parser.xmlparser();
 
 		break;
 	}

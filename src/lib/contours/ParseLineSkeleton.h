@@ -33,7 +33,7 @@ namespace piper {
                         ParseLineSkeleton();
                         ~ParseLineSkeleton();
 
-						void readSkeletonXml(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
+						bool readSkeletonXml(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
 
 						LineSkeleton skele;
 
