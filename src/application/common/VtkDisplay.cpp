@@ -1114,6 +1114,33 @@ namespace piper {
         SetObjectColor("full_mesh_landmarks", _p_defaultHighlighterColor);
 	}
 
+    void VtkDisplay::visualizeLandmark(std::string name, bool activate)
+    {
+        if (actors.find("full_mesh_landmarks") != actors.end()) // do nothing if it was not created
+        {
+            vtkSmartPointer<VtkDisplayActor> landmarkActor = actors["full_mesh_landmarks"];
+            // get the list of point indices the landmark is made of
+            FEModelVTK *fullMesh = Context::instance().project().model().fem().getFEModelVTK();
+            VId *landmark = fullMesh->getLandmark(name);
+            // use the list as a mask 
+            vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(fullMesh->getVTKMesh()->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
+            for (auto it = landmark->begin(); it != landmark->end(); it++)
+                activeLandmarks->SetValue(*it, activate);
+            landmarkActor->GetMapper()->Modified();
+            landmarkActor->GetMapper()->Update();
+        }
+    }
+
+    void VtkDisplay::showFullMeshLandmark(std::string name)
+    {
+        visualizeLandmark(name, true);
+    }
+
+    void VtkDisplay::hideFullMeshLandmark(std::string name)
+    {
+        visualizeLandmark(name, false);
+    }
+
     vtkSmartPointer<vtkInternalOpenGLRenderWindow> VtkDisplay::GetRenderWindow(){
 		return rw;
 	}

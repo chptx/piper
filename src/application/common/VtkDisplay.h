@@ -520,6 +520,14 @@ namespace piper {
         // compute mesh quality and displays it whith the color code choosed by the user
         void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
+        // turns on visualization of the specified landmark of the mesh. displa_mode::landmarks must be active though, this does not activate it
+        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
+        void showFullMeshLandmark(std::string name);
+
+        // turns off visualization of the specified landmark of the mesh. displa_mode::landmarks must be active though, this does not activate it
+        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
+        void hideFullMeshLandmark(std::string name);
+
 
 	signals:
 		void onFrameBufferChanged();
@@ -604,6 +612,9 @@ namespace piper {
 		void createActorsEntitybasedContextHBM();
 		// converts the landmarks of the hbm in the context of the app into a set of meshes, displays each in a different color
 		void createActorsLandmarksContextHBM();
+
+        // activates or deactivates a given named landmark of the full mesh
+        void visualizeLandmark(std::string name, bool activate);
 	};
 
 

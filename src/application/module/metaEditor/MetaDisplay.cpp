@@ -154,9 +154,6 @@ namespace piper {
 	/// <param name="visible">Integer value indicating the visibility of Landmark, 0: Hide, 1: Show</param>
 	/// <param name="name">QSting value indicating the name of Landmark</param>
 	void MetaDisplay::landmarkDisplay(int visible, QString name){
-
-        // TODO - split the code to separate functions - one for creating landmark actors, one for toggling visibility
-
         if (!Context::instance().project().model().empty()) {
             hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
             piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
@@ -166,8 +163,13 @@ namespace piper {
             {
                 if (m_meta.hasLandmark(it->second.name()) && (name == "all" || it->second.name() == name.toStdString())) // only do it for the specified name, or if all are specified
                 {
-                    // if the landmark exists, turn it on or off
-                    if (display->GetDisplayActors()->find(it->second.name()) != display->GetDisplayActors()->end())
+                    if (visible)
+                        display->showFullMeshLandmark(it->second.name());
+                    else display->hideFullMeshLandmark(it->second.name());
+                    display->GetRenderWindow()->Render();
+                    if (name != "all")
+                        return;
+                /*    if (display->GetDisplayActors()->find(it->second.name()) != display->GetDisplayActors()->end())
                     {
                         display->SetActorVisible(it->second.name(), visible);
                         if (name != "all")
@@ -199,10 +201,9 @@ namespace piper {
 
                         if (name != "all")
                             break;
-                    }
+                    }*/
                 }
             }
-            display->Refresh();
         }
 	}
 
