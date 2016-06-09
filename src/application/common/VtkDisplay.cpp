@@ -832,6 +832,8 @@ namespace piper {
             if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
                 return;
         }
+        //Update the scene
+        rw->Render();
     }
 
 

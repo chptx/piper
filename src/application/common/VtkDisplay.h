@@ -283,12 +283,7 @@ namespace piper {
 		/// </param>
         void HighlightElementsByScalars(std::string name = "", std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0);
        
-        /// <summary>
-        /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
-        /// </summary>
-        /// <param name="name">The name of the model. If the name is not specified, 
-        /// coloring will be turned off for every model in the scene - i.e. only for active actors, not all registered actors.</param>
-        void HighlightElementsByScalarsOff(std::string name = "");
+
         
         /// <summary>
         /// Creates a small sphere around each point of the actor's mapper's input data and set it for rendering.
@@ -486,7 +481,13 @@ namespace piper {
         // compute mesh quality and displays it whith the color code choosed by the user
         void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
-
+        /// <summary>
+        /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
+        /// </summary>
+        /// <param name="name">The name of the model. If the name is not specified, 
+        /// coloring will be turned off for every model in the scene - i.e. only for active actors, not all registered actors.</param>
+        void HighlightElementsByScalarsOff(std::string name = "");
+        
 	signals:
 		void onFrameBufferChanged();
 

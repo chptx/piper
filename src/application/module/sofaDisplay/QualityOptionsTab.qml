@@ -15,6 +15,7 @@ ModuleToolWindow
     Layout.fillWidth: true
 
     Component.onCompleted: setCurrentWindowSizeFixed()
+    onClosing: vtkDisplay.HighlightElementsByScalarsOff("Quality")
 
     ScrollView 
     {
@@ -73,7 +74,7 @@ ModuleToolWindow
                     {
                         title: " "
                         Layout.fillWidth: true
-                        // anchors.fill: parent
+                        //anchors.fill: parent
                         RowLayout 
                         {
                             ColumnLayout 
@@ -95,7 +96,7 @@ ModuleToolWindow
                                             chooseMetricFunction.currentIndex=index
                                         }
                                     }
-                                                                        Label
+                                    Label
                                     { 
                                         text:" Alpha: "
                                     }
