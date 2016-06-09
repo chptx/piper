@@ -34,6 +34,11 @@ def createSceneAndController(rootNode):
     param.mapBoundaryFEM=True
     param.gridType = 'branching'
 
+    # material
+    param.GPDensity = 1
+    param.GPType = "332"
+    param.GPMinNumber = 1
+
     param.exportShapeFunction=True
 
     # display
