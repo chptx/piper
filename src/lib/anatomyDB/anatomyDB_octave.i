@@ -18,6 +18,14 @@
 // #include "anatomyDB/FrameFactory.h"
 %}
 
+%exception {
+  try {
+    $action
+  } catch (const std::runtime_error& e) {
+    SWIG_exception(SWIG_RuntimeError,const_cast<char*>(e.what()));
+  }
+}
+
 namespace std {
 %template(ListStr) std::list<std::string>;
 %template(VecStr) std::vector<std::string>;
