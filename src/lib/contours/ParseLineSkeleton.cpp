@@ -19,6 +19,40 @@ namespace piper {
 		}
 
 
+		bool  ParseLineSkeleton::skeleParse(tinyxml2::XMLElement* element){
+			cout << "internal func starts" << endl;
+
+			tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpointlandmark");
+			if (element1 == nullptr){
+				return XML_ERROR_PARSING_ELEMENT;
+			}
+
+			while (element1 != nullptr){
+				cout << element1->GetText() << endl;
+				element1 = element1->NextSiblingElement("ctrlpointlandmark");
+			}
+
+			element1 = element->FirstChildElement("joint");
+			if (element1 == nullptr){
+				return XML_ERROR_PARSING_ELEMENT;
+			}
+			while (element1 != nullptr){
+				cout << element1->Attribute("name");
+				tinyxml2::XMLElement* element2 = element1->FirstChildElement("bodyregion");
+				if (element2 == nullptr){
+					return XML_ERROR_PARSING_ELEMENT;
+				}
+				bool k = skeleParse(element2);
+				if (k != true){
+					return false;
+				}
+				element1 = element1->NextSiblingElement("joint");
+			}
+
+
+			return true;
+		}
+
 		BodyRegion* ParseLineSkeleton::parseSkeleInfo(tinyxml2::XMLElement * element){
 			std::cout << "start " << std::endl;
 			BodyRegion* tempbr = new BodyRegion;
@@ -79,32 +113,25 @@ namespace piper {
 		bool ParseLineSkeleton::readSkeletonXml(FEModel& c_fem, hbm::Metadata& c_meta){
 
 			skele.root = NULL;
+			tinyxml2::XMLDocument xmldoc;
 
-			tinyxml2::XMLDocument xml_doc;
-
-			
-			tinyxml2::XMLError eResult = xml_doc.LoadFile("testxml.xml");
+			tinyxml2::XMLError eResult = xmldoc.LoadFile("testxml.xml");
 			if (eResult != tinyxml2::XML_SUCCESS){
-
 				return false;
 			}
-			XMLNode * pRoot = xml_doc.FirstChild();
-			if (pRoot == nullptr){
-				
 
+			XMLNode * pRoot = xmldoc.FirstChild();
+			if (pRoot == nullptr){
 				return XML_ERROR_FILE_READ_ERROR;
 			}
 
 
 			XMLElement * pElement = pRoot->FirstChildElement("bodyregion");
 			if (pElement == nullptr){
-				
 				return XML_ERROR_PARSING_ELEMENT;
 			}
-
-			cout << pElement->Attribute("name");
 			
-			XMLElement * pElement1 = pElement->FirstChildElement("ctrlpoint");
+/*			XMLElement * pElement1 = pElement->FirstChildElement("ctrlpoint");
 			if (pElement1 == nullptr){
 				
 				return XML_ERROR_PARSING_ELEMENT;
@@ -117,13 +144,15 @@ namespace piper {
 				return XML_ERROR_PARSING_ELEMENT;
 			}
 			cout << pElement1->GetText() << endl;
+			*/
 
 
+//			BodyRegion* br = parseSkeleInfo(pElement);
 
-//			BodyRegion* br = parseSkeleInfo(element);
+			bool k = skeleParse(pElement);
 
 
-			return true;
+			return k;
 		}
 
 
