@@ -581,5 +581,36 @@ namespace piper {
 		}
 
 
+
+		void ParserContourFile::xmlparser(){
+
+			XMLDocument xmlDoc;
+			XMLError eResult = xmlDoc.LoadFile("testxml.xml");
+			XMLCheckResult(eResult);
+
+			XMLNode * pRoot = xmlDoc.FirstChild();
+			if (pRoot == nullptr)
+				cout << "error no root element" << endl;
+
+			XMLElement * pElement = pRoot->FirstChildElement("IntValue");
+			if (pElement == nullptr)
+				cout << "no int value element" << endl;
+
+			int iOutInt;
+			eResult = pElement->QueryIntText(&iOutInt);
+			XMLCheckResult(eResult);
+			cout << iOutInt << endl;
+
+			pElement = pRoot->FirstChildElement("FloatValue");
+			if (pElement == nullptr)
+				cout << "error" << endl;
+
+			float fOutFloat;
+			eResult = pElement->QueryFloatText(&fOutFloat);
+			XMLCheckResult(eResult);
+			cout << fOutFloat;
+
+		}
+
 	}
 }

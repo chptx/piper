@@ -65,7 +65,7 @@ namespace piper {
 			int depth;
 			/// \todo Define a function to compute the initial Joint Angle 
 			double joint_angle;
-			std::vector<hbm::Contour*> contour;
+			std::vector<hbm::Contour*> jcontour;
 			std::string parent_entity_name, child_entity_name;
 			std::array<bool, 6> c_dof;
 			std::array<double, 3> c_max_angle;

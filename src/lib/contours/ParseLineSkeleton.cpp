@@ -1,5 +1,10 @@
 #include "ParseLineSkeleton.h"
 
+#ifndef XMLCheckResult
+#define XMLCheckResult(a_eResult) if (a_eResult != XML_SUCCESS) { printf("Error: %i\n", a_eResult); }
+#endif
+using namespace tinyxml2;
+#include "ParserContourFile.h"
 
 using namespace std;
 using namespace piper::hbm;
@@ -24,20 +29,32 @@ namespace piper {
 
 
 			while (element != NULL){
-				element = element->FirstChildElement("bodyregion");
+				element = element->FirstChildElement("tiger");
 				bname = element->Attribute("name");
 				cout << bname << endl;
 				tempbr->setName(bname);
-				int num = 1;
-				while (element != NULL){
-					element = element->FirstChildElement("ctrlpointlandmark");
-					string ctrlpointlandmark = element->GetText();
-					ostringstream oss;
-					oss << ctrlpointlandmark << num;
-					num++;
-					landmarknames.push_back(oss.str());
+				tinyxml2::XMLElement* element1 = element->FirstChildElement("tiger");
+				if (element1 == NULL){
+					cout << "fuckoff";
+				}
+				cout << "1uo" << endl;
+				cout << element1->GetText() << endl;
+/*				cout << "1";
+				tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpoint");
+				if (element1 == NULL){
+					cout << "fuckoff" << endl;
+				}
+				*/
+/*				tinyxml2::XMLElement* element2 = element1->FirstChildElement("ctrlpointlandmark");
+				if (element2 == NULL){
+					cout << "fuckoff" << endl;
+				}
+				cout << element2->GetText() << endl;
+				while (element2 != NULL){
+					string ctrlpointlandmark = element2->GetText();
+					landmarknames.push_back(ctrlpointlandmark);
 					cout << ctrlpointlandmark << endl;
- 					element = element->NextSiblingElement("ctrlpointlandmark");
+ 					element2 = element2->NextSiblingElement("ctrlpointlandmark");
 				}
 				tempbr->setBodyRegionLandmarks(landmarknames);
 				landmarknames.clear();
@@ -53,18 +70,20 @@ namespace piper {
 					
 					tempbr->addChildJoint(tempj);
 					element = element->NextSiblingElement("joint");
-				}
-			}
+				} */
+//				element = element->NextSiblingElement("joint");
+			} 
 			return tempbr;
 		}
 
 		void ParseLineSkeleton::readSkeletonXml(FEModel& c_fem, hbm::Metadata& c_meta){
-
+			cout << "yo";
 			skele.root = NULL;
 
 			tinyxml2::XMLDocument model;
 			model.LoadFile("controlLine.xml");
 			if (model.Error()) {
+				cout << "error" << endl;
 				stringstream str;
 				str << "Failed to load model file: " << "controlLine.xml" << std::endl;
 				if (model.ErrorName())	    str << model.ErrorName() << std::endl;
@@ -76,13 +95,19 @@ namespace piper {
 
 			tinyxml2::XMLElement* element;
 			element = model.FirstChildElement("hbmSkeleton");
-
-//			std::string no = model.FirstChildElement("hbmSkeleton")->Attribute("name");
+			cout << "ohh";
+			std::string no = model.FirstChildElement("hbmSkeleton")->Attribute("name");
+			cout << no << endl;
+			tinyxml2::XMLElement* element1 = element->FirstChildElement("bodyregion");
+			cout << element1->Attribute("name") << endl;
+			
+			tinyxml2::XMLElement* element2 = element1->FirstChildElement("tiger");
+			cout << element2->Attribute("name");
 
 			
 
 
-			BodyRegion* br = parseSkeleInfo(element);
+//			BodyRegion* br = parseSkeleInfo(element);
 
 
 
