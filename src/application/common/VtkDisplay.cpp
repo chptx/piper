@@ -873,7 +873,7 @@ namespace piper {
             {
                 if (actor->GetPointHighlights() == NULL) // if it does not have an actor for point highlights yet, create it
                 {
-                    vtkSmartPointer<vtkGlyph3DMapper> highlightMapper = highlights.AllPoints(actor, radius);
+                    vtkSmartPointer<vtkGlyph3DMapper> highlightMapper = highlights.AllPoints(actor->GetMapper()->GetInput(), radius);
                     vtkSmartPointer<VtkDisplayActor> highlightActor = vtkSmartPointer<VtkDisplayActor>::New();
                     highlightActor->SetMapper(highlightMapper);
                     AddActor(highlightActor, nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
