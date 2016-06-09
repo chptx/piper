@@ -37,7 +37,7 @@
 
 namespace piper {
 
-#define POINTHIGHLIGHT_DEF_RADIUS 0.5
+#define POINTHIGHLIGHT_DEF_RADIUS 1
     
 
     /// <summary>

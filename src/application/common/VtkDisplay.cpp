@@ -99,6 +99,7 @@ namespace piper {
 	{
 		this->createActorFromContextHBM();
 		this->createActorsEntitybasedContextHBM();
+        this->createActorsLandmarksContextHBM();
 	}
 
     void VtkDisplay::setupScene()
@@ -1107,16 +1108,10 @@ namespace piper {
 		HumanBodyModel* m_hbm = &Context::instance().project().model();
 		FEModel& fem = m_hbm->fem();
 		fem.updateVTKRepresentation();
-		FEModelVTK* vtkUnstructuredLandmarkMesh = fem.getFEModelVTK();
-		vtkUnstructuredLandmarkMesh->setMeshAsLandmarks(m_hbm->metadata().landmarks(), fem, true);
-		auto map = vtkUnstructuredLandmarkMesh->getVTKLandmarkMesh();
-		// for each entity, create its actor
-		for (auto it = map->begin(); it != map->end(); it++)
-		{
-			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::LANDMARKS);
-			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
-			actors[it->first]->GetProperty()->SetPointSize(_p_LandmarkPointSize);
-		}
+        fem.getFEModelVTK()->setModelLandmarks(m_hbm->metadata().landmarks(), fem, true);
+        // create an actor for the landmarks - all points of the full mesh
+        AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), "full_mesh_landmarks", ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
+        SetObjectColor("full_mesh_landmarks", _p_defaultHighlighterColor);
 	}
 
     vtkSmartPointer<vtkInternalOpenGLRenderWindow> VtkDisplay::GetRenderWindow(){
