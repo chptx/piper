@@ -264,11 +264,19 @@ namespace piper {
         void RemoveCellPixelHitArrays();
 
         /// <summary>
-        /// Selects the point that has been rendered on a given screen space coordinates.
+        /// Selects a node of some mesh that has been rendered near a given screen space coordinates.
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of the point.</param>
         /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
-        void SelectPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
+        void SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append);
+        
+        /// <summary>
+        /// Selects a point that is represented as a glyph (using vtkGlyph3DMapper) based on a dataset that is an input to this mapper. 
+        /// The results of the selectino are stored in the SELECTED_PRIMITIVES point array of the input dataset.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the point.</param>
+        /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        void SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
 	
 		/// <summary>
         /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
@@ -530,6 +538,16 @@ namespace piper {
         /// </summary>
         /// <param name="actor">The actor that represents the dataset.</param>
         void deselectCells(vtkSmartPointer<VtkDisplayActor> actor);
+        
+        /// <summary>
+        /// Selects or deselects specified point based on its current value and the pick appending append rule.
+        /// Result is written into the SELECTED_PRIMITIVES array.
+        /// </summary>
+        /// <param name="actor">The actor to which the point belongs - more precisely, the point has to belong to the OriginalData of that actor.</param>
+        /// <param name="pointID">The ID of the point.</param>
+        /// <param name="append">The append rule.</param>
+        /// <returns>IS_PRIMITIVE_SELECTED if the point is now selected, IS_NOT_PRIMITIVE_SELECTED otherwise.</returns>
+        int selectPointEvaluate(vtkSmartPointer<VtkDisplayActor> actor, int pointID, PICK_APPENDING_STYLE append);
 
         /// <summary>
         /// Clears the selection array for the mesh represented by the specified actor.

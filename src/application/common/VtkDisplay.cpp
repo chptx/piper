@@ -652,7 +652,7 @@ namespace piper {
         actor->AllCellsDeselected();
     }
 
-    void VtkDisplay::SelectPoint(int pickPosition[2], PICK_APPENDING_STYLE append)
+    void VtkDisplay::SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append)
     {
         vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
         if (pickedCellID != -1) // is -1 in case of nothing being picked
@@ -675,43 +675,7 @@ namespace piper {
             if (originalPointsMap != NULL)
                 origPointID = originalPointsMap->GetValue(pickedPointID);
             
-            vtkSmartPointer<vtkBitArray> sel_primitives;
-            // if it does not have the selection array yet, we need to make sure we update the mapper after creating it
-            if (!pickedActor->GetOriginalDataSet()->GetPointData()->HasArray(SELECTED_PRIMITIVES))
-            {
-                sel_primitives = st->ObtainSelectionArrayPoints(pickedActor->GetOriginalDataSet(), false); // do the reset later if needed so that we have the original value
-                // update the mapper - without the update, it somehow happens that the first select does not get registered in the SELECTED_PRIM array of the rendered mesh
-                // not sure why and how, it should not be happening...but this fixes it until I figure out what to do
-                pickedActor->GetOriginalDataSet()->Modified();
-                pickedActor->GetMapper()->Update();
-                originalPointsMap = vtkIdTypeArray::SafeDownCast(renderedData->GetPointData()->GetArray(OriginalPointIdsArrayName.data())); // re-read the originalCellsMap
-            }
-            else // no update needed
-                sel_primitives = st->ObtainSelectionArrayPoints(pickedActor->GetOriginalDataSet(), false);  // do the reset later if needed so that we have the original value
-            
-
-            // if the point is selected, deselect it, if it isn't, select it
-            int value = sel_primitives->GetValue(origPointID) == IS_PRIMITIVE_SELECTED ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED;
-
-            bool reset = pickedActor->HasSelectedPoints() && (append == DESELECT_ACTOR || append == DESELECT_ALL);
-            if (reset)
-                deselectPoints(pickedActor);
-
-            if (value)
-                pickedActor->PointsSelected(1);
-            else if (!reset) pickedActor->PointsDeselected(1);
-
-            // if we need to reset all other actors, do it
-            if (append == APPEND_ACTOR || append == DESELECT_ALL)
-            {
-                for (auto it = actors.begin(); it != actors.end(); it++)
-                {
-                    if (it->second != pickedActor && it->second->HasSelectedPoints())
-                        deselectPoints(it->second);
-                }
-            }
-
-            sel_primitives->SetValue(origPointID, value); // mark the selected point in the selection array
+            int value = selectPointEvaluate(pickedActor, origPointID, append);
             // if the rendered dataset is mapped from some other orignial data, mark the selected cells also in the rendered dataset
             // NOTE that we could simply mark the original data as modified and call update, but this SHOULD be faster, as only the scalar data is updated,
             // instead of re-creating the whole geometry and other things
@@ -722,6 +686,65 @@ namespace piper {
             HighlightSelectedPoints(pickedActor->GetName());
             rw->Render();
         }
+    }
+
+    void VtkDisplay::SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append)
+    {
+        vtkIdType pickedPointID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
+        if (pickedPointID != -1) // is -1 in case of nothing being picked
+        {
+            vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
+            vtkSmartPointer<vtkGlyph3DMapper> mapper = vtkGlyph3DMapper::SafeDownCast(pickedActor->GetMapper());
+            // if this dataset is not glyphed, do not continue
+            if (mapper)
+            {
+                vtkPointSet *renderedData = vtkPointSet::SafeDownCast(mapper->GetInput()); // get the dataset that was rendered
+                selectPointEvaluate(pickedActor, pickedPointID, append);
+                HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_DEF_RADIUS + 0.1); // highlight the points by rendering slightly bigger spheres around them
+                rw->Render();
+            }
+        }
+    }
+
+    int VtkDisplay::selectPointEvaluate(vtkSmartPointer<VtkDisplayActor> actor, int pointID, PICK_APPENDING_STYLE append)
+    {
+        vtkSmartPointer<vtkBitArray> sel_primitives;
+        // if it does not have the selection array yet, we need to make sure we update the mapper after creating it
+        if (!actor->GetOriginalDataSet()->GetPointData()->HasArray(SELECTED_PRIMITIVES))
+        {
+            sel_primitives = st->ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false); // do the reset later if needed so that we have the original value
+            // update the mapper - without the update, it somehow happens that the first select does not get registered in the SELECTED_PRIM array of the rendered mesh
+            // not sure why and how, it should not be happening...but this fixes it until I figure out what to do
+            actor->GetOriginalDataSet()->Modified();
+            actor->GetMapper()->Update();
+        }
+        else // no update needed
+            sel_primitives = st->ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);  // do the reset later if needed so that we have the original value
+
+
+        // if the point is selected, deselect it, if it isn't, select it
+        int value = sel_primitives->GetValue(pointID) == IS_PRIMITIVE_SELECTED ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED;
+
+        bool reset = actor->HasSelectedPoints() && (append == DESELECT_ACTOR || append == DESELECT_ALL);
+        if (reset)
+            deselectPoints(actor);
+
+        if (value)
+            actor->PointsSelected(1);
+        else if (!reset) actor->PointsDeselected(1);
+
+        // if we need to reset all other actors, do it
+        if (append == APPEND_ACTOR || append == DESELECT_ALL)
+        {
+            for (auto it = actors.begin(); it != actors.end(); it++)
+            {
+                if (it->second != actor && it->second->HasSelectedPoints())
+                    deselectPoints(it->second);
+            }
+        }
+
+        sel_primitives->SetValue(pointID, value); // mark the selected point in the selection array
+        return value;
     }
 
     void VtkDisplay::deselectPoints(vtkSmartPointer<VtkDisplayActor> actor)
@@ -917,6 +940,7 @@ namespace piper {
         HighlightPoints(name, false, SELECTED_PRIMITIVES, radius);
         SetObjectColor(actors[name]->GetPointHighlights()->GetName(), _p_colorOfSelection);
         actors[name]->SetSelectedPointHighlights(actors[name]->GetPointHighlights());
+        actors[name]->GetPointHighlights()->SetPickable(false);
         actors[name]->SetPointHighlights(backup);
 
         resetCamera = false; // we don't want to reset the camera after adding the highlighters
