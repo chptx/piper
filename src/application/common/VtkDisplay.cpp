@@ -398,7 +398,7 @@ namespace piper {
                 mapper->MaskingOn();
                 mapper->SetMaskArray(maskArrayName.data());
             }
-            AddActor(actor, name, activeIn);
+            AddActor(actor, name, activeIn, isPickable, resetCamera);
         }
         else // legacy code - but picking on this will not work (user has been warned during the render window creation)!
         {
