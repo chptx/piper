@@ -141,6 +141,26 @@ namespace piper {
         void AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn, bool isPickable = true, bool resetCamera = true);
 
         /// <summary>
+        /// Creates an actor for only the points of the specified dataset and add it to the current display. 
+        /// The points will be visualized using glyphs for each point - a sphere with a given radius.
+        /// </summary>
+        /// <param name="model">The model.
+        /// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
+        /// <param name="name">Name of the model that you want to be visible in the GUI. 
+        /// Uniqueness is not checked here, but the name has to be unique, otherwise it will overwrite other actors.</param>
+        /// <param name="maskArrayName">The name of the scalar pointdata array to use as a mask. It must be a vtkBitArray with a value for each point,
+        /// all points with value 0 will not be highlighted. Default empty - all points are highlighted.</param>
+        /// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
+        /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
+        /// <param name="radius">The radius of the sphere by which to represent the points.</param>
+        /// <param name="isPickable">If set to <c>true</c>, it will be possible to select this data, otherwise it won't be.
+        /// Note that glyphed points are only possible to pick using the FREE_POINTS picking style - it will not be possible to pick this actor using node picker or entity picker!</param>
+        /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
+        /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
+        void AddGroupOfPoints(vtkDataSet *model, std::string name, std::string maskArrayName = "", DISPLAY_MODE activeIn = DISPLAY_MODE::POINTS,
+            double radius = POINTHIGHLIGHT_DEF_RADIUS, bool isPickable = true, bool resetCamera = true);
+
+        /// <summary>
         /// Adds the specified actor to the current display.
         /// </summary>
         /// <param name="actor">The actor to add.</param>
@@ -264,11 +284,27 @@ namespace piper {
         void RemoveCellPixelHitArrays();
 
         /// <summary>
-        /// Selects the point that has been rendered on a given screen space coordinates.
+        /// Selects a node of some mesh that has been rendered near a given screen space coordinates.
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of the point.</param>
         /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
-        void SelectPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
+        void SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append);
+        
+        /// <summary>
+        /// Selects a point that is represented as a glyph (using vtkGlyph3DMapper) based on a dataset that is an input to this mapper. 
+        /// The results of the selectino are stored in the SELECTED_PRIMITIVES point array of the input dataset.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the point.</param>
+        /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        void SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
+
+        /// <summary>
+        /// Uses SelectGlyphedPoint to find and select the point the user clicked on and then also selects all other points of the landmark (if the user did
+        /// click on landmark) that belong to the picked landmark if it is made of more points.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the point.</param>
+        /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        void SelectLandmark(int pickPosition[2], PICK_APPENDING_STYLE append);
 	
 		/// <summary>
         /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
@@ -493,6 +529,14 @@ namespace piper {
         /// <param name="name">The name of the model. If the name is not specified, 
         /// coloring will be turned off for every model in the scene - i.e. only for active actors, not all registered actors.</param>
         void HighlightElementsByScalarsOff(std::string name = "");
+        // turns on visualization of the specified landmark of the mesh. displa_mode::landmarks must be active though, this does not activate it
+        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
+        void showFullMeshLandmark(std::string name);
+
+        // turns off visualization of the specified landmark of the mesh. displa_mode::landmarks must be active though, this does not activate it
+        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
+        void hideFullMeshLandmark(std::string name);
+
         
 	signals:
 		void onFrameBufferChanged();
@@ -531,6 +575,20 @@ namespace piper {
         /// </summary>
         /// <param name="actor">The actor that represents the dataset.</param>
         void deselectCells(vtkSmartPointer<VtkDisplayActor> actor);
+        
+        /// <summary>
+        /// Selects or deselects specified point based on its current value and the pick appending append rule.
+        /// Result is written into the SELECTED_PRIMITIVES array.
+        /// </summary>
+        /// <param name="actor">The actor to which the point belongs - more precisely, the point has to belong to the OriginalData of that actor.</param>
+        /// <param name="pointID">The ID of the point.</param>
+        /// <param name="append">The append rule.</param>
+        /// <param name="forceValue">If set to true, the point will always end up having the value specified by the next parameter,
+        ///  if false, the selection value will be evaluate based on the current value -
+        /// it will be toggled - if it is selected, it will be deselected, if it is not selected, it will be selected.</param>
+        /// <param name="value">The value to assign to the point. Only used if forceValue is true.</param>
+        /// <returns>IS_PRIMITIVE_SELECTED if the point is now selected, IS_NOT_PRIMITIVE_SELECTED otherwise.</returns>
+        int selectPointEvaluate(vtkSmartPointer<VtkDisplayActor> actor, int pointID, PICK_APPENDING_STYLE append, bool forceValue = false, int value = IS_PRIMITIVE_SELECTED);
 
         /// <summary>
         /// Clears the selection array for the mesh represented by the specified actor.
@@ -567,6 +625,9 @@ namespace piper {
 		void createActorsEntitybasedContextHBM();
 		// converts the landmarks of the hbm in the context of the app into a set of meshes, displays each in a different color
 		void createActorsLandmarksContextHBM();
+
+        // activates or deactivates a given named landmark of the full mesh
+        void visualizeLandmark(std::string name, bool activate);
 	};
 
 

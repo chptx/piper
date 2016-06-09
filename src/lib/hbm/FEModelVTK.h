@@ -13,6 +13,7 @@
 
 
 #include <boost/container/map.hpp>
+#include <boost/container/vector.hpp>
 #include "Metadata.h"
 #include "vtkUnstructuredGrid.h"
 #include "vtkSmartPointer.h"
@@ -21,6 +22,8 @@
 
 // the name of the scalar array that contains the computed element quality
 #define QUALITY_SCALAR_ARRAY "Quality"
+// the name of the scalar bit array that contains 1 for landmark points that should be visualized and 0 for the rest
+#define ACTIVE_LANDMARK_POINTS "ActiveLandmarks"
 
 namespace piper 
 {
@@ -66,10 +69,34 @@ namespace piper
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *getVTKEntityMesh() {
 				return &m_entitymesh;
 			};
-			
-			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *getVTKLandmarkMesh() {
+			            
+            /// <summary>
+            /// Gets all landmarks.
+            /// </summary>
+            /// <returns>A list of all landmark mapped by the landmark's name. Landmark is here represented as a list of node indices that the landmark is made of.</returns>
+            boost::container::map<std::string, VId> *getAllLandmarks() {
 				return &m_landmarks;
 			};
+            
+            /// <summary>
+            /// For a given point of the mesh, returns what landmark this point belongs to.
+            /// </summary>
+            /// <param name="pointID">The point identifier.</param>
+            /// <returns>Name of the landmark this point belongs to or empty string if it is not associated with any landmark.</returns>
+            std::string getLandmarkAssociatedToPoint(int pointID) {
+                return m_landmarksByPoints[pointID];
+            }
+            
+            /// <summary>
+            /// Returns the specified landmark if it exists in the model.
+            /// </summary>
+            /// <param name="landmarkName">Name of the landmark to retrieve.</param>
+            /// <returns>The landmark as a list of node indices that it is made of. NULL if there is no landmark with the specified name.</returns>
+            VId *getLandmark(std::string landmarkName) {
+                if (m_landmarks.find(landmarkName) != m_landmarks.end())
+                    return &(m_landmarks[landmarkName]);
+                return NULL;
+            }
             
 		
 			/// <summary>
@@ -109,7 +136,7 @@ namespace piper
 			/// If set to true, nodes will be extracted.</param>
 			void setMeshAsEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes);
 
-			void setMeshAsLandmarks(Metadata::LandmarkCont const& landmarks, FEModel& fem, bool resetNodes);
+			void setModelLandmarks(Metadata::LandmarkCont const& landmarks, FEModel& fem, bool resetNodes);
 
 
 			/// <summary>
@@ -122,7 +149,7 @@ namespace piper
 			/// If set to true, nodes will be extracted.</param>
 			void addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes);
 			
-			void addLandmarkMesh(Landmark landmark, FEModel& m_fem, bool resetNodes);
+			void addLandmark(Landmark landmark, FEModel& m_fem);
 
 			/// <summary>
 			/// Creates a vtk representation of all the nodes of the selected FE model and stores them in the m_points variable.
@@ -204,7 +231,8 @@ namespace piper
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_entitymesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_enventitymesh;
-			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_landmarks;
+			boost::container::map<std::string, VId> m_landmarks;
+            boost::container::vector<std::string> m_landmarksByPoints; // for a given point ID stores which landmark this point belongs to - "" if to none
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh; // only 2D elements of the mesh
 			vtkSmartPointer<vtkPolyData> m_mesh2Drep; // all elements converted to 2D elements
 

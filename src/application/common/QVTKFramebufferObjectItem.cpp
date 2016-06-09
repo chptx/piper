@@ -92,7 +92,7 @@ QtParentRenderer(0)
     if (!this->GetContextSupportsOpenGL32())
     {
         pInfo() << piper::WARNING <<
-            "OpenGL 3.2-compatible hardware not detected, using \"legacy\" visualization code. Rendering and interaction with the models might feel slow, especially during selection operations.";
+            "OpenGL 3.2-compatible hardware not detected, using \"legacy\" visualization code. Rendering and interaction with the models might feel slow, especially during selection operations. Landmark picking by mouse will not work.";
         pInfo() << piper::WARNING <<
             "OpenGL 3.2-compatible hardware is required to correctly render transluscent objects. Transluscent objects might incorrectly appear to be \"behind\" or \"in front\" of other objects.";
     }
