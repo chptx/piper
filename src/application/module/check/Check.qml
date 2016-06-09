@@ -7,7 +7,6 @@ import Piper 1.0
 import piper.Check 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
-import "../sofaDisplay"
 
 ModuleLayout 
 {
@@ -17,7 +16,6 @@ ModuleLayout
     {
         id: vtkDisplay
     }
-
     Check 
     {
         id: myCheck
@@ -51,6 +49,8 @@ ModuleLayout
                 id: vtkRenderWindow
                 objectName: "CheckRenderWindow"
                 anchors.fill: parent
+
+
                 Component.onCompleted : 
                 {
                     vtkDisplay.frameBuffer= vtkRenderWindow
@@ -102,7 +102,7 @@ ModuleLayout
             ModuleToolWindowButton 
             {
                 text:"\&Quality"
-                toolWindow: qualityOptionsTab
+                toolWindow: qualityColorationWindow
                 sequence: "Ctrl+Q"
             }
         }
@@ -205,9 +205,9 @@ ModuleLayout
             myCheck.exportLandmarks(exportLandmarks.fileUrl);
         }
     }
-    QualityOptionsTab 
+    QualityColorationWindow
     {
-        id: qualityOptionsTab
+        id: qualityColorationWindow
     }
 }
 

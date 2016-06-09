@@ -6,11 +6,11 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import Piper 1.0
 
+
 ModuleToolWindow 
 {
     title: "Quality coloration"
     Layout.fillWidth: true
-
     Component.onCompleted: setCurrentWindowSizeFixed()
     onClosing: vtkDisplay.HighlightElementsByScalarsOff("Quality")
 
@@ -18,7 +18,8 @@ ModuleToolWindow
     {
         Layout.fillWidth: true
         implicitWidth:555
-        implicitHeight:200
+        implicitHeight:120
+
         Rectangle 
         {
             Layout.fillWidth: true
@@ -28,9 +29,10 @@ ModuleToolWindow
             {
                 Layout.fillWidth: true
                 height:childrenRect.height
+                /*
                 GroupBox 
                 {
-                    title: " "
+                    title: ""
                     Layout.fillWidth: true
                     ColumnLayout
                     {
@@ -60,7 +62,7 @@ ModuleToolWindow
 		                    }
 		                }
                     }
-                }
+                }*/
                 RowLayout 
                 {
                     Layout.fillWidth: true
