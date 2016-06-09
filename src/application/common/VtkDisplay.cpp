@@ -463,10 +463,11 @@ namespace piper {
         }
         if (actor != 0)
         {
+            bool wasSelected = actor->GetIsSelected();
             if (append == APPEND_ACTOR) // if we want to append only one actor, first deselect all other
                 DeselectAllActors();
             // if we are selecting and the actor is not selected - if it is, it will be deselected
-            if (forceSelect || ((append == APPEND_ACTOR || append == APPEND_ALL) && !actor->GetIsSelected()))
+            if (forceSelect || ((append == APPEND_ACTOR || append == APPEND_ALL) && !wasSelected))
             {
                 actor->SetIsSelected(true); // mark the selection
                 selectedActorHighlighting(true, actor);

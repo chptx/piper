@@ -184,6 +184,20 @@ Item {
                                         else myMetaEditor.SetPickingType(-1);
                                       }
                                   }
+                                  Button{
+                                  iconSource: "qrc:///module/iitd/icon/cursor.png"
+                                      tooltip : "Free points picker"
+                                      checkable : true
+                                      onClicked : {
+                                          if (checked)
+                                          {
+                                              uncheckPickerButtons();
+                                              checked = true;
+                                              myMetaEditor.SetPickingType(4)
+                                          }
+                                          else myMetaEditor.SetPickingType(-1)
+                                      }
+                                  }
                               }
                             }
                         }
