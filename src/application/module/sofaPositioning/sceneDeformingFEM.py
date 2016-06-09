@@ -30,7 +30,7 @@ def createSceneAndController(rootNode):
 
     param.GPType = "332"
     param.behaviorLaw = 'hooke' # 'projective'
-    param.strainMeasure="Corotational" # 'Green'
+    param.strainMeasure= "Corotational" # 'Green'
     param.useStrainOffset = False
     param.behaviorLaw_FEM = 'hooke' # 'projective'
     param.strainMeasure_FEM="Corotational" # 'Green'
@@ -58,9 +58,9 @@ def createSceneAndController(rootNode):
     rootNode.findData('gravity').value='0 0 0'
 
 #    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1, neglecting_compliance_forces_in_geometric_stiffness=False)
-    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1)
-    rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
-    rootNode.createObject('LDLTResponse', name='response')
+#    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1)
+#    rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
+#    rootNode.createObject('LDLTResponse', name='response')
 
     rootNode.createObject('PythonScriptController', name="simulationControlInteractor", filename="interactors.py",classname="SimulationControlInteractor")
     rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename="interactors.py", classname="FixedBonesQmlInteractor")
