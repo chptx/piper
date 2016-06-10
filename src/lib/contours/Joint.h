@@ -79,9 +79,12 @@ namespace piper {
 
 		private:
 			std::string name;
+			BodyRegion* parentbodyregion;
+			BodyRegion* childbodyregion;
 		public:
 			void setName(std::string jtname);
-
+			void setChildBodyRegion(BodyRegion*);
+			void setParentBodyRegion(BodyRegion*);
 
 		};
 

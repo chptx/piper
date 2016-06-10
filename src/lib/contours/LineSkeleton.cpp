@@ -13,6 +13,10 @@ namespace piper {
 		}
 
 
+		void LineSkeleton::printSkele(){
+
+		}
+
 
 	}
 }

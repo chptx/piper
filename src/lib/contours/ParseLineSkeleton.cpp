@@ -19,8 +19,20 @@ namespace piper {
 		}
 
 
-		bool  ParseLineSkeleton::skeleParse(tinyxml2::XMLElement* element){
+		bool  ParseLineSkeleton::skeleParse(tinyxml2::XMLElement* element, Joint* temprj){
+			
 			cout << "internal func starts" << endl;
+
+			BodyRegion* tempbr = new BodyRegion;
+			
+			Joint* tempj = new  Joint;
+			string bname;
+			string jtname;
+			vector<string> landmarknames;
+			
+			bname = element->Attribute("name");
+			cout << endl << "bname  " << bname << endl;
+			tempbr->setName(bname);
 
 			tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpointlandmark");
 			if (element1 == nullptr){
@@ -29,20 +41,45 @@ namespace piper {
 
 			while (element1 != nullptr){
 				cout << element1->GetText() << endl;
+				string ctrlpointlandmark = element1->GetText();
+				landmarknames.push_back(ctrlpointlandmark);
+				cout << "ctrlpointlandmark:  " << ctrlpointlandmark << endl;
 				element1 = element1->NextSiblingElement("ctrlpointlandmark");
+			}
+			tempbr->setBodyRegionLandmarks(landmarknames);
+			landmarknames.clear();
+
+			if (skele.root != NULL){
+				temprj->setChildBodyRegion(tempbr);
 			}
 
 			element1 = element->FirstChildElement("joint");
 			if (element1 == nullptr){
 				return XML_ERROR_PARSING_ELEMENT;
 			}
+
+
+
+
+
 			while (element1 != nullptr){
 				cout << element1->Attribute("name");
+				jtname = element1->Attribute("name");
+				cout << "jtname:  " << jtname  << endl;
+				tempj->setName(jtname);
+
 				tinyxml2::XMLElement* element2 = element1->FirstChildElement("bodyregion");
 				if (element2 == nullptr){
 					return XML_ERROR_PARSING_ELEMENT;
 				}
-				bool k = skeleParse(element2);
+
+				if (skele.root == NULL){
+					skele.root = tempbr;
+				}
+
+				bool k = skeleParse(element2, tempj);
+				tempbr->addChildJoint(tempj);
+				tempj->setParentBodyRegion(tempbr);
 				if (k != true){
 					return false;
 				}
@@ -110,6 +147,9 @@ namespace piper {
 			return tempbr;
 		}
 
+
+		
+
 		bool ParseLineSkeleton::readSkeletonXml(FEModel& c_fem, hbm::Metadata& c_meta){
 
 			skele.root = NULL;
@@ -130,26 +170,9 @@ namespace piper {
 			if (pElement == nullptr){
 				return XML_ERROR_PARSING_ELEMENT;
 			}
-			
-/*			XMLElement * pElement1 = pElement->FirstChildElement("ctrlpoint");
-			if (pElement1 == nullptr){
-				
-				return XML_ERROR_PARSING_ELEMENT;
-			}
-			cout << pElement1->GetText() << endl;
 
-			pElement1 = pElement1->NextSiblingElement("ctrlpoint");
-			if (pElement1 == nullptr){
-				cout << "null aya" << endl;
-				return XML_ERROR_PARSING_ELEMENT;
-			}
-			cout << pElement1->GetText() << endl;
-			*/
-
-
-//			BodyRegion* br = parseSkeleInfo(pElement);
-
-			bool k = skeleParse(pElement);
+			Joint* temprj = new  Joint;
+			bool k = skeleParse(pElement, temprj);
 
 
 			return k;

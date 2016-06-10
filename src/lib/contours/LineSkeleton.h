@@ -59,6 +59,8 @@ namespace piper {
 
                         ContoursHbmInterface conthbm;
 
+						void printSkele();
+
 		};
 
 
