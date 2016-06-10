@@ -91,9 +91,8 @@ namespace piper {
         /*!
         *  \brief set option to scale to height of the hbm during transformation
         *
-        * \return if this option is set to true, it return true if height of the hbm is defined in metadata otherwise it return false and option is set to false. If set to false, it return alsways true.
         */
-        bool setOptionScaleSkeleton(bool const& truefalse);
+        void setOptionScaleSkeleton(bool const& truefalse);
         /*!
         *  \brief get option to scale to height of the hbm during transformation
         *

@@ -464,7 +464,6 @@ void BodySectionPersonalizer::updateTargets() {
         std::vector<std::string> const& listsection = cur.second.getSectionNames();
         for (auto const& cursection : listsection) {
             if (m_bodysectiontarget.find(cursection) != m_bodysectiontarget.end()) {
-                std::cout << m_optionScaleSkeleton << " - " << m_scalefactorHeight << std::endl;
                 if (m_optionScaleSkeleton)
                     m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection.at(cursection), cur.second.getType(), m_scalefactorHeight);
                 else
@@ -556,19 +555,13 @@ void BodySectionPersonalizer::init() {
     m_scalefactorHeight = 1.0;
 }
 
-bool BodySectionPersonalizer::setOptionScaleSkeleton(bool const& truefalse) {
+void BodySectionPersonalizer::setOptionScaleSkeleton(bool const& truefalse) {
     m_optionScaleSkeleton = truefalse;
     //check again to see if height metadata is defined
     if (m_optionScaleSkeleton)
         if (!checkHeightMetadata())
             m_optionScaleSkeleton = false;
-        else {
-            //m_targetHeight = m_hbm->metadata().anthropometry().height.value();
-            //m_scalefactorHeight = m_hbm->metadata().anthropometry().height.value() / m_targetHeight;
-            return true;
-        }
-    else
-        return true;
+    updateTargets();
 }
 
 bool const& BodySectionPersonalizer::optionScaleSkeleton() const {
@@ -623,7 +616,6 @@ void BodySectionPersonalizer::setTargetHeight(double const& value) {
     }
     m_targetHeight = value; 
     m_scalefactorHeight = m_targetHeight / m_hbm->metadata().anthropometry().height.value();
-    std::cout << "new m_scalefactorHeight : " << m_scalefactorHeight << std::endl;
     // update all targets
     updateTargets();
 }

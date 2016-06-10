@@ -729,7 +729,7 @@ namespace piper {
             // define contour in global frame
             m_contourtarget = bodysection.m_sectionentity*m_contourtarget;
             // global scaling
-            if (scalefactor > 1.0) {
+            if (scalefactor != 1.0) {
                 m_contourtarget.row(0) = m_contourtarget.row(0).array()  * scalefactor;
                 m_contourtarget.row(1) = m_contourtarget.row(1).array()  * scalefactor;
                 m_contourtarget.row(2) = m_contourtarget.row(2).array()  * scalefactor;
