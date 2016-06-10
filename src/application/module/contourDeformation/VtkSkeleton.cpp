@@ -577,6 +577,7 @@ namespace piper {
                 for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
                 {
 
+                    //Linear interpolation of contour location between proximal and distal landmark
                     Location[0] = Proximal[0]*(contour_no / number_of_contours ) + Distal[0]*((number_of_contours - contour_no) / number_of_contours);
                     Location[1] = Proximal[1]*(contour_no / number_of_contours ) + Distal[1]*((number_of_contours - contour_no) / number_of_contours);
                     Location[2] = Proximal[2]*(contour_no / number_of_contours ) + Distal[2]*((number_of_contours - contour_no) / number_of_contours);
@@ -600,10 +601,15 @@ namespace piper {
                      //Update the cutter points
                      cutteroutput->SetPoints(scaled_cutter_points);
 
-
                     //concatenate _circumelem to the bodyregion
                     std::stringstream name;
                     name << temp1->brname << "_contourelem" << contour_no ;
+
+
+                    //Push the contour to skeleton Data structure
+                    cutter_points = cutteroutput->GetPoints();
+                    PushGeneratedContours(cutter_points,temp1);
+
                     gebod_display->AddVtkPointSet(cutteroutput,name.str(),DISPLAY_MODE::GEBOD);
                     gebod_display->SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
                     gebod_display->SetObjectWidth(name.str(),4);
@@ -615,6 +621,27 @@ namespace piper {
             }
 
         }
+    }
+
+
+    /// Push the points got from thr VTK cutter to the contour data structures.
+    void VtkSkeleton::PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,Joint* temp1)
+    {
+        double p[3];
+        Contour* contour = new Contour();
+        Node* node = new Node;
+
+        int NumPts = cutter_points->GetNumberOfPoints();
+
+
+        for(int i = 0 ; i < NumPts; i++)
+        {
+            cutter_points->GetPoint(i,p);
+            node->setCoord(p[0],p[1],p[2]);
+            contour->contour_points.push_back(node);
+        }
+
+        temp1->jcontour.push_back(contour);
     }
 
 

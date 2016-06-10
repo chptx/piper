@@ -113,9 +113,12 @@ class VtkSkeleton {
             vtkSmartPointer<vtkPoints> ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                           double scaling_factor,double Origin[3]);
             vtkSmartPointer<vtkPoints> ScaleLinearElement(vtkSmartPointer<vtkPoints> points);
-            vtkSmartPointer<vtkPolyData> CreateContourForBr(vtkPolyData* PolyDataBR,double Origin[],double Normal[],int ContourCount ,double range[]);
+            vtkSmartPointer<vtkPolyData> CreateContourForBr(vtkPolyData* PolyDataBR,double Origin[],
+                                                            double Normal[],int ContourCount ,double range[]);
+            void PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,Joint* temp1);
 
 
+            //Not used as of now
             void PlaceBoxWidgetAroundActor(std::string name);
 
             contours::ParserContourFile parser;
