@@ -50,7 +50,7 @@ The tool window file, \c HelloWorldToolWindow.qml:
 import Piper 1.0
 
 ModuleToolWindow {
-    title: "Display Control"
+    title: "Hello World options"
 
     Component.onCompleted: setCurrentWindowSizeFixed() // to make the window size fixed, can be changed to setCurrentWindowSizeMinimum()
     
