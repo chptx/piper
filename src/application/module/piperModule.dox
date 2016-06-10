@@ -6,12 +6,63 @@ The code of the module should be in the \c src/application/module/MyModule folde
 
 \section secPiperModuleGui GUI
 
-In order to have a consistent GUI across different piper modules, the following QML component should be used:
+In order to have a consistent GUI across the different piper modules, the following QML component should be used:
   - \e ModuleLayout as the main graphical component of a module using its two properties :
     - \e content to set the main view of the module (VtkDisplay, SofaViewer, table of values,...)
     - \e toolbar to set the minimal controls of the module and the set of buttons to access the different functionalities of the module
   - \e ModuleToolWindow is used to display a functionality in its dedicated window
   - \e ModuleToolWindowButton is a specific button to be used in the \e toolbar to show and hide a \e ModuleToolWindow
+
+Here is a minimal example. The main module qml file, \c HelloWorld.qml :
+
+\code{.qml}
+import Piper 1.0
+
+ModuleLayout 
+{
+    id: root
+    anchors.fill: parent
+    content: {
+        Label { text: "Hello world" }
+    }
+    toolbar:
+    ColumnLayout {
+        anchors.fill: parent
+        Button {
+            text: "simple action"
+        }
+        ModuleToolWindowButton {
+            text:"\&Toolbox" // the \& to make the shortcut letter visible
+            toolWindow: myToolWindow
+            shortcutChar: "T"
+        }
+    }
+    HelloWorldToolWindow 
+    {
+        id: myToolWindow
+    }
+}
+\endcode
+
+The tool window file, \c HelloWorldToolWindow.qml:
+
+\code{.qml}
+import Piper 1.0
+
+ModuleToolWindow {
+    title: "Display Control"
+
+    Component.onCompleted: setCurrentWindowSizeFixed() // to make the window size fixed, can be changed to setCurrentWindowSizeMinimum()
+    
+    GridLayout {
+        columns: 1
+        CheckBox {
+            text: "An option"
+            // do something usefull when changed
+        }
+    }
+}
+\endcode
 
 \section secVtkDisplayAPI Visualization API
 The VtkDisplay class is a primary widget to be used when you need to visualize any model. It is based on the VTK OpengGL2 rendering pipeline, modified to be used within Qt Quick windows. The following text will guide you through all steps necessary to use this widget for your module.
