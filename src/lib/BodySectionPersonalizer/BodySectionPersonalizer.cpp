@@ -183,9 +183,11 @@ std::vector<std::string> BodySectionPersonalizer::getListBodySection() const {
 
 std::vector<std::pair<std::string, BodyDimensionType>> BodySectionPersonalizer::getListBodySectionDimension() const {
     std::vector<std::pair<std::string, BodyDimensionType>> listbodydimensions;
-    for (auto const& cur : m_bodydimension) {
-        std::pair<std::string, BodyDimensionType> curpair(cur.first, cur.second.getType());
-		listbodydimensions.push_back(curpair);
+    if (m_bodydimension.size() > 0) {
+        for (auto const& cur : m_bodydimension) {
+            std::pair<std::string, BodyDimensionType> curpair(cur.first, cur.second.getType());
+            listbodydimensions.push_back(curpair);
+        }
     }
 	return listbodydimensions;
 }

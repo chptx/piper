@@ -247,7 +247,7 @@ namespace piper {
 			Q_INVOKABLE void updateDistLandmarks(QString const& name);
             //Q_INVOKABLE void updateSkinregion(QString const& name);
 
-            Q_INVOKABLE ModelTableCombo* modelBodydim() const;
+            Q_INVOKABLE ModelTableCombo* modelBodydim();
 			Q_INVOKABLE ModelTable* modelBodysectiondim() const;
 			Q_INVOKABLE void setCurrentBodydim(QString const& dimname);
             Q_INVOKABLE void setBodydimType(QString const& dimname, QString const& dimtype);
@@ -338,7 +338,7 @@ namespace piper {
             void heightcontrolPointsChanged();
             void targetHeightChanged();
 
-		private:
+private:
 
 			BodySectionPersonalizer& myBodySectionpersonalizer;
             VtkDisplay display; // a display for visualizing
@@ -375,8 +375,11 @@ namespace piper {
 			void initpersonalizer();
             void doInitpersonalizer();
             void updateModelBodysection();
-			void updateListBodysection();
-			void updateModelBodydim();
+            void updateListBodysection();
+            void updateModelBodydim();
+
+
+
 
 
 			void doImportBodySectionfile(std::string const& filename);
