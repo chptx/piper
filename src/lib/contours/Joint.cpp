@@ -17,7 +17,13 @@ namespace piper {
 			name = jtname;
 		}
 
+		void Joint::setChildBodyRegion(BodyRegion* childbr){
+			childbodyregion = childbr;
+		}
 
+		void Joint::setParentBodyRegion(BodyRegion* parentbr){
+			parentbodyregion = parentbr;
+		}
 
 	}
 }

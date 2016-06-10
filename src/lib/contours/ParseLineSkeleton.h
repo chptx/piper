@@ -35,10 +35,12 @@ namespace piper {
 
 						bool readSkeletonXml(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
 
-						bool skeleParse(tinyxml2::XMLElement*);
+						bool skeleParse(tinyxml2::XMLElement*, Joint*);
 						LineSkeleton skele;
 
 						BodyRegion* parseSkeleInfo(tinyxml2::XMLElement*);
+
+						
 
 		};
 

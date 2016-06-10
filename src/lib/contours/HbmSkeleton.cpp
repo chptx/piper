@@ -324,7 +324,8 @@ namespace piper {
 				{
 					int x = *it;
 					Node* iter = c_fem.get<Node>(*it);
-					piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+					piku << "  " << x << iter->getCoordX()
+						<< "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 				}
 
 				local.pop();

@@ -13,7 +13,7 @@ namespace piper {
 		}
 
 		void BodyRegion::setName(string bname){
-			bname = name;
+			name = bname;
 		}
 
 		void BodyRegion::setBodyRegionLandmarks(vector<std::string> brlandmarks){

@@ -3765,6 +3765,27 @@ void ModelDisplayGLWidget::repositioning(){
 
 		bool z = skeleparse.readSkeletonXml(fem1, m_meta);
 		cout << z;
+
+		std::ofstream display_points("disp.k");
+		std::vector<Node> c_point;
+		for (int i = 0; i < vec_spline_new.size(); i++){
+			c_point.push_back(*vec_spline_new.at(i));
+		}
+		
+		for (int i = 0; i < m_meta.m_hbm_contours.full_body.size(); i++){
+			for (int j = 0; j < m_meta.m_hbm_contours.full_body.at(i).size(); j++){
+				for (int k = 0; k < m_meta.m_hbm_contours.full_body.at(i).at(j)->final_contour_points.size(); k++){
+					c_point.push_back(m_meta.m_hbm_contours.full_body.at(i).at(j)->final_contour_points.at(k));
+				}
+			}
+		}
+		
+		int knum = 0;
+		for (int j = 0; j<c_point.size(); j++)
+		{
+			display_points << endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
+		}
+
 //		parser.xmlparser();
 
 		break;
