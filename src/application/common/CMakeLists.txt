@@ -18,7 +18,6 @@ set(HEADER_FILES
     XMLValidationProcess.h
     ModuleParameter.h
     batch.h
-    UpdateMemoryUsageThread.h
     VtkMouseInteract.h
     VtkDisplayHighlighters.h
     QVTKFramebufferObjectItem.h
@@ -37,7 +36,6 @@ set(SOURCE_FILES
     batch_sofaPositioning.cpp
     batch_scalingParameter.cpp
     QVTKFramebufferObjectItem.cpp
-    UpdateMemoryUsageThread.cpp
     VtkDisplay.cpp
     VtkMouseInteract.cpp
     VtkDisplayHighlighters.cpp
