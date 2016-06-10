@@ -609,7 +609,7 @@ namespace piper {
                 fem.setMeshDef_NID();
         }
 
-        hbm::Landmark *FEModelVTK::getLandmarkByPosition(int pointID) {
+        hbm::Landmark *FEModelVTK::getLandmarkFromLandmarkMesh(int pointID) {
             if (pointID >= 0 && pointID < m_landmarkMap.size())
                 return m_landmarkMap[pointID];
             return NULL;

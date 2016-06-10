@@ -226,7 +226,7 @@ namespace piper
             /// </summary>
             /// <param name="pointID">The point identifier that points into the landmarkMesh.</param>
             /// <returns>The landmark belonging to the point. Null if there is no such landmark.</returns>
-            hbm::Landmark *getLandmarkByPosition(int pointID);
+            hbm::Landmark *getLandmarkFromLandmarkMesh(int pointID);
 
             /// <summary>
             /// Gets the index into the landmarkMesh of a landmark with the specified name.
