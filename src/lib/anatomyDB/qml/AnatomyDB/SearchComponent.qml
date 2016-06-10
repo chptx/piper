@@ -13,7 +13,7 @@ Rectangle{
     color: "lightgrey"
 
     //list model to refer to for the search
-    property ListModel refListModel     
+    property ListModel refListModel
     //role of the list model to match
     property string roleToTest
     //text to display at the beggining, default value "Search..."

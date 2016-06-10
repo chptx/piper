@@ -1,6 +1,7 @@
 name,description
 Bone,bony entities of the body
 Landmark,anatomical landmark
+Region,regional parts of the body
 Joint,
 Anatomical_entity,
 Frame,anatomical frame
