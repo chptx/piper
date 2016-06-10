@@ -56,6 +56,7 @@ set(HEADER_FILES
     History.h
     History.inl
     AnthropoMetadata.h
+    VtkSelectionTools.h
 )
 
 set(SOURCE_FILES
@@ -92,6 +93,7 @@ set(SOURCE_FILES
     GenericMetadata.cpp
     IdGenerator.cpp
     AnthropoMetadata.cpp
+    VtkSelectionTools.cpp
 )
 
 set(SWIG_FILES

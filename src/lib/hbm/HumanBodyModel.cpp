@@ -64,6 +64,20 @@ void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::
     m_fem.restoreFEModelParameters(m_metadata.hbmParameters());
 }
 
+std::size_t HumanBodyModel::exportLandmarks(std::string const& filename)
+{
+    std::ofstream data;
+    data.open(filename);
+    std::size_t nb=0;
+    hbm::Coord coord;
+    for (auto const& landmarkPair: metadata().landmarks()) {
+        coord = landmarkPair.second.position(fem());
+        data << landmarkPair.second.name() << " " << coord[0] << " " << coord[1] << " " << coord[2] << ::endl;
+        ++nb;
+    }
+    return nb;
+}
+
 VId HumanBodyModel::findBoneElements()
 {
 	hbm::VId ret;

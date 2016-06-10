@@ -22,6 +22,7 @@
         <file>icon/module_parameter.png</file>
         <file>icon/module_check.png</file>
         <file>icon/module_smoothing.png</file>
+        <file>icon/module_smoothing_clicked.png</file>
         <file>qml/ImportFEModelDialog.qml</file>
         <file>module/iitd/iitd.qml</file>
         <file>module/iitd/ToolsTab.qml</file>
@@ -38,6 +39,9 @@
         <file>module/iitd/PersonalizeTab.qml</file>
         <file>module/iitd/LandmarksTab.qml</file>
         <file>icon/module_iitd.png</file>
+        <file>icon/module_check_clicked.png</file>
+        <file>icon/module_display_clicked.png</file>
+        <file>icon/module_parameter_clicked.png</file>
         <file>module/iitd/icon/contour_make.png</file>
         <file>module/iitd/icon/contour_pt_add.png</file>
         <file>module/iitd/icon/contour_pt_delete.png</file>
@@ -51,16 +55,20 @@
         <file>module/iitd/icon/slice.png</file>
         <file>icon/configure.png</file>
         <file>module/sofaPositioning/sofaDeforming.qml</file>
+        <file>icon/module_personalizing_kriging_clicked.png</file>
         <file>icon/arrow-right.png</file>
         <file>icon/arrow-left.png</file>
         <file>icon/module_physics_positioning_deformation.png</file>
+        <file>icon/module_physics_positioning_deformation_clicked.png</file>
         <file>icon/module_physics_positioning_interactive.png</file>
+        <file>icon/module_physics_positioning_interactive_clicked.png</file>
         <file>module/sofaPositioning/SimuController.qml</file>
         <file>module/sofaPositioning/DofController.qml</file>
         <file>module/sofaPositioning/Visualization.qml</file>
         <file>module/sofaPositioning/TargetLoad.qml</file>
         <file>module/vtkDisplay/vtkDisplay.qml</file>
         <file>icon/module_VTKdisplay.png</file>
+        <file>icon/module_VTKdisplay_clicked.png</file>
         <file>module/sofaPositioning/FixedBoneController.qml</file>
         <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
@@ -77,6 +85,7 @@
         <file>module/metaEditor/DisplayTab.qml</file>
         <file>module/metaEditor/EditorTab.qml</file>
         <file>module/check/DisplayToolWindow.qml</file>
+        <file>module/check/QualityColorationWindow.qml</file>
         <file>qml/Piper/ModuleLayout.qml</file>
         <file>qml/Piper/ModuleToolWindow.qml</file>
         <file>qml/Piper/qmldir</file>

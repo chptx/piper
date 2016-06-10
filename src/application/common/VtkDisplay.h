@@ -30,7 +30,7 @@ namespace piper {
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
-    enum class PIPERCOMMON_EXPORT DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
+    enum class PIPERCOMMON_EXPORT DISPLAY_MODE {NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
@@ -97,8 +97,6 @@ namespace piper {
 		/// <param name="displayNameInQML">The display name to be used in qml files.</param>
 		VtkDisplay(std::string displayNameInQML);
 		~VtkDisplay();
-
-
 		static QQmlApplicationEngine* qmlEngine;
 
         /// <summary>
@@ -143,6 +141,26 @@ namespace piper {
         void AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn, bool isPickable = true, bool resetCamera = true);
 
         /// <summary>
+        /// Creates an actor for only the points of the specified dataset and add it to the current display. 
+        /// The points will be visualized using glyphs for each point - a sphere with a given radius.
+        /// </summary>
+        /// <param name="model">The model.
+        /// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
+        /// <param name="name">Name of the model that you want to be visible in the GUI. 
+        /// Uniqueness is not checked here, but the name has to be unique, otherwise it will overwrite other actors.</param>
+        /// <param name="maskArrayName">The name of the scalar pointdata array to use as a mask. It must be a vtkBitArray with a value for each point,
+        /// all points with value 0 will not be highlighted. Default empty - all points are highlighted.</param>
+        /// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
+        /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
+        /// <param name="radius">The radius of the sphere by which to represent the points.</param>
+        /// <param name="isPickable">If set to <c>true</c>, it will be possible to select this data, otherwise it won't be.
+        /// Note that glyphed points are only possible to pick using the FREE_POINTS picking style - it will not be possible to pick this actor using node picker or entity picker!</param>
+        /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
+        /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
+        void AddGroupOfPoints(vtkDataSet *model, std::string name, std::string maskArrayName = "", DISPLAY_MODE activeIn = DISPLAY_MODE::POINTS,
+            double radius = POINTHIGHLIGHT_DEF_RADIUS, bool isPickable = true, bool resetCamera = true);
+
+        /// <summary>
         /// Adds the specified actor to the current display.
         /// </summary>
         /// <param name="actor">The actor to add.</param>
@@ -156,7 +174,7 @@ namespace piper {
 
         void AddActor(vtkSmartPointer<VtkDisplayActor> actor, std::string name, DISPLAY_MODE activeIn, bool isPickable = true, bool resetCamera = false)
         {
-            AddActor(actor, name, (unsigned int)activeIn, resetCamera);
+            AddActor(actor, name, (unsigned int)activeIn, isPickable, resetCamera);
         }
         
         /// <summary>
@@ -204,23 +222,17 @@ namespace piper {
         /// Marks the specified actor as selected. Then re-renders the display so that the actor is properly highlighted.
         /// </summary>
         /// <param name="actor">The actor to be selected. In case this actor is not in the scene or is already selected, nothing happens. 
-        /// If no actor is specified / is NULL, selects all actors, unless the mode is APPEND_ALL - in that case, the function does nothing 
-        /// (this is to prevent missclicks ruining the whole selection when the user is selecting multiple actors using the APPEND_ALL ("holding shift") mode).</param>
+        /// If the actor is NULL, nothing happens.</param>
         /// <param name="append">Defines how are the other selected actors treated when adding this actor.
         /// If set to APPEND_ACTOR (default), only this actor will be selected, all previously selected actors will be deselected.
         /// If set to APPEND_ALL, all previously selected actors will remain selected.
         /// If set to DESELECT_ACTOR, only this actor will be deselected.
-        /// If set to DESELECT_ALL, all actors will be deselected. Note that this will have the same result as if no actor is selected.
+        /// If set to DESELECT_ALL, all actors will be deselected.</param>
+        /// <param name="forceSelect">If set to true, the actor will always end up selected, regardless of whether it currently is selected or not. 
+        /// If set to false, it will be selected only if it is not selected and deselected if it is currently selected (the selection will toggle).</param>
         /// </param>
-        void SelectActor(vtkSmartPointer<VtkDisplayActor> actor = 0, PICK_APPENDING_STYLE append = PICK_APPENDING_STYLE::APPEND_ACTOR);
-        
-        /// <summary>
-        /// Marks the specified actor as not selected. Then re-renders the display so that the actor is properly highlighted.
-        /// </summary>
-        /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.
-        /// If no actor is specified, deselects all actors.</param>
-        void DeselectActor(vtkSmartPointer<VtkDisplayActor> actor = 0) { SelectActor(actor, PICK_APPENDING_STYLE::DESELECT_ACTOR); }
-        
+        void SelectActor(vtkSmartPointer<VtkDisplayActor> actor, PICK_APPENDING_STYLE append = PICK_APPENDING_STYLE::APPEND_ACTOR, bool forceSelect = false);
+
         /// <summary>
         /// Selects the actor that is beneath the specified pixel. Then re-renders the display so that the actor is properly highlighted.
         /// If there is none under the specified pixel and append style is not APPEND_ALL, all actors will be deselected.
@@ -230,6 +242,22 @@ namespace piper {
         /// If no actor is specified, deselects all actors.</param>
         void SelectActor(int pickPosition[2], PICK_APPENDING_STYLE append);
         
+        /// <summary>
+        /// Selects all active actors, i.e. only those that are being rendered.
+        /// </summary>
+        void SelectAllActors();
+        
+        /// <summary>
+        /// Marks the specified actor as not selected. Then re-renders the display so that the actor is properly highlighted.
+        /// </summary>
+        /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.</param>
+        void DeselectActor(vtkSmartPointer<VtkDisplayActor> actor) { SelectActor(actor, PICK_APPENDING_STYLE::DESELECT_ACTOR); }
+                
+        /// <summary>
+        /// Deselects all active actors, i.e. only those that are being rendered.
+        /// </summary>
+        void DeselectAllActors();
+
         /// <summary>
         /// Selects the cell that has been rendered on a given screen space coordinates.
         /// </summary>
@@ -256,29 +284,42 @@ namespace piper {
         void RemoveCellPixelHitArrays();
 
         /// <summary>
-        /// Selects the point that has been rendered on a given screen space coordinates.
+        /// Selects a node of some mesh that has been rendered near a given screen space coordinates.
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of the point.</param>
         /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
-        void SelectPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
+        void SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append);
+        
+        /// <summary>
+        /// Selects a point that is represented as a glyph (using vtkGlyph3DMapper) based on a dataset that is an input to this mapper. 
+        /// The results of the selectino are stored in the SELECTED_PRIMITIVES point array of the input dataset.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the point.</param>
+        /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        void SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
+
+        /// <summary>
+        /// Uses SelectGlyphedPoint to find and select the point the user clicked on and then also selects all other points of the landmark (if the user did
+        /// click on landmark) that belong to the picked landmark if it is made of more points.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the point.</param>
+        /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        void SelectLandmark(int pickPosition[2], PICK_APPENDING_STYLE append);
 	
 		/// <summary>
-		/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
-		/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
+        /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
 		/// </summary>
 		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.
-        /// If no name is specified, coloring will be turned on for every model.</param>
+        /// If no name is specified, coloring will be turned on for every model in the scene - i.e. only for active actors, not all registered actors.</param>
+        /// <param name="scalarArrayName">Name of the scalar array to use for coloring the . 
+        /// If the actor's mapper's input does not have "scalarArrayName" array for cells, nothing will happen.</param>
 		/// <param name="lut">A binary LUT with the color mapping you want to use.
 		/// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
         /// render the rest.
 		/// </param>
-        void HighlightElementsBySelection(std::string name = "", vtkSmartPointer<vtkLookupTable> lut = 0);
+        void HighlightElementsByScalars(std::string name = "", std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0);
        
-        /// <summary>
-        /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
-        /// </summary>
-        /// <param name="name">The name of the model. If the name is not specified, coloring will be turned off for every model.</param>
-        void HighlightElementsByScalarsOff(std::string name = "");
+
         
         /// <summary>
         /// Creates a small sphere around each point of the actor's mapper's input data and set it for rendering.
@@ -291,6 +332,8 @@ namespace piper {
         /// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
         /// (i.e. all point highlighters must have the same size).</param>
         void HighlightPoints(std::string name, bool refreshScreen = true, std::string maskArrayName = "", double radius = POINTHIGHLIGHT_DEF_RADIUS);
+
+
 
 		/// <summary>
 		/// Creates a small sphere around each selected point of the actor's mapper's input data, according to the SELECTED_PRIMITIVES array, and set it for rendering.
@@ -423,7 +466,7 @@ namespace piper {
         /// MUST be called whenever the target changes
         /// </summary>
         /// <param name="currentSelectionTarget">The current selection target.</param>
-        void SelectionTargetChanged(piper::SELECTION_TARGET currentSelectionTarget);
+        void SelectionTargetChanged(piper::hbm::SELECTION_TARGET currentSelectionTarget);
 	
 		/// <summary>
 		/// Registers this vtk display as a context property of the current qml context (pointed to by VtkDisplay::qmlEngine)
@@ -466,10 +509,38 @@ namespace piper {
 
 		QVTKFrameBufferObjectItem *getFrameBuffer() { return frameBuffer; }
 
-		void setFrameBuffer(QVTKFrameBufferObjectItem *fb) { frameBuffer = fb; }
+		void setFrameBuffer(QVTKFrameBufferObjectItem *fb)
+        {
+            frameBuffer = fb;  
+            // invalidate initialization
+            rw = nullptr;
+            isInitialized = false;
+        }
 
+        //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+        void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
+
+        // compute mesh quality and displays it whith the color code choosed by the user
+        void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
+
+        /// <summary>
+        /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
+        /// </summary>
+        /// <param name="name">The name of the model. If the name is not specified, 
+        /// coloring will be turned off for every model in the scene - i.e. only for active actors, not all registered actors.</param>
+        void HighlightElementsByScalarsOff(std::string name = "");
+        // turns on visualization of the specified landmark of the mesh. displa_mode::landmarks must be active though, this does not activate it
+        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
+        void showFullMeshLandmark(std::string name);
+
+        // turns off visualization of the specified landmark of the mesh. displa_mode::landmarks must be active though, this does not activate it
+        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
+        void hideFullMeshLandmark(std::string name);
+
+        
 	signals:
 		void onFrameBufferChanged();
+
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;
@@ -488,7 +559,7 @@ namespace piper {
         unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
 	
 
-        vtkSmartPointer<vtkSelectionTools> st;
+        vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
 
 
@@ -504,6 +575,20 @@ namespace piper {
         /// </summary>
         /// <param name="actor">The actor that represents the dataset.</param>
         void deselectCells(vtkSmartPointer<VtkDisplayActor> actor);
+        
+        /// <summary>
+        /// Selects or deselects specified point based on its current value and the pick appending append rule.
+        /// Result is written into the SELECTED_PRIMITIVES array.
+        /// </summary>
+        /// <param name="actor">The actor to which the point belongs - more precisely, the point has to belong to the OriginalData of that actor.</param>
+        /// <param name="pointID">The ID of the point.</param>
+        /// <param name="append">The append rule.</param>
+        /// <param name="forceValue">If set to true, the point will always end up having the value specified by the next parameter,
+        ///  if false, the selection value will be evaluate based on the current value -
+        /// it will be toggled - if it is selected, it will be deselected, if it is not selected, it will be selected.</param>
+        /// <param name="value">The value to assign to the point. Only used if forceValue is true.</param>
+        /// <returns>IS_PRIMITIVE_SELECTED if the point is now selected, IS_NOT_PRIMITIVE_SELECTED otherwise.</returns>
+        int selectPointEvaluate(vtkSmartPointer<VtkDisplayActor> actor, int pointID, PICK_APPENDING_STYLE append, bool forceValue = false, int value = IS_PRIMITIVE_SELECTED);
 
         /// <summary>
         /// Clears the selection array for the mesh represented by the specified actor.
@@ -518,21 +603,19 @@ namespace piper {
         /// </summary>
         /// <param name="on">If set to <c>true</c>, all selected actor will be highlighted. By setting it to <c>false</c>, highlighting will be turned off.
         /// Note that this has no effect on whether the actor is actually selected or not - that is handled by the selectedActors map.</param>
-        /// <param name="actor">The actor to highlight. If it is null (the default), the highlighting for all selected actors will be turned on/off.</param>
+        /// <param name="actor">The actor to highlight. If it is null (the default), the highlighting for all actors in the scene (active actors) will be turned on/off.</param>
         void selectedActorHighlighting(bool on, vtkSmartPointer<VtkDisplayActor> actor = 0);
         
         /// <summary>
-        /// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
-        /// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
-        /// Use HighlightElementsBySelection("", lut) to highlight all models.
+        /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
         /// </summary>
-        /// <param name="name">The actor of the model. If the model is NULL, nothing will happen.</param>
+        /// <param name="actor">The actor.</param>
+        /// <param name="scalarArrayName">Name of the scalar array to use for coloring the . 
+        /// If the actor's mapper's input does not have "scalarArrayName" array for cells, nothing will happen.</param>
         /// <param name="lut">A binary LUT with the color mapping you want to use.
-        /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
+        /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to
         /// render the rest.</param>
-        void highlightElementsBySelection(vtkSmartPointer<VtkDisplayActor> actor, vtkSmartPointer<vtkLookupTable> lut = 0);
-
-
+        void highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut = 0);
 
 		// converts the whole context HBM into a single mesh
 		void createActorFromContextHBM();
@@ -543,6 +626,8 @@ namespace piper {
 		// converts the landmarks of the hbm in the context of the app into a set of meshes, displays each in a different color
 		void createActorsLandmarksContextHBM();
 
+        // activates or deactivates a given named landmark of the full mesh
+        void visualizeLandmark(std::string name, bool activate);
 	};
 
 

@@ -167,8 +167,12 @@ INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE
         AND framePartOfJoint_01=entity.name;
 INSERT INTO partOf(entity,partOf)  SELECT frame.id,joint.id
     FROM joint_extra_info_tmp, entity AS frame, entity AS joint
-    WHERE NOT framePartOfJoint_01="" AND NOT entityPartOfJoint_01=""
+    WHERE NOT framePartOfJoint_01=""
         AND frame.name=framePartOfJoint_01 AND joint.name=joint_extra_info_tmp.joint;
+INSERT INTO partOf(entity,partOf)  SELECT frame.id,bone.id
+    FROM joint_extra_info_tmp, entity AS frame, entity AS bone
+    WHERE NOT framePartOfJoint_01="" AND NOT entityPartOfJoint_01=""
+        AND frame.name=framePartOfJoint_01 AND bone.name=entityPartOfJoint_01;
 INSERT INTO fromBibliography(entity, fromBibliography) SELECT frame.id, bibliography.id
     FROM joint_extra_info_tmp, entity AS frame, entity AS bibliography
     WHERE NOT framePartOfJoint_01="" AND NOT bibliography_00=""
@@ -181,8 +185,12 @@ INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE
         AND framePartOfJoint_02=entity.name;
 INSERT INTO partOf(entity,partOf)  SELECT frame.id,joint.id
     FROM joint_extra_info_tmp, entity AS frame, entity AS joint
-    WHERE NOT framePartOfJoint_02="" AND NOT entityPartOfJoint_02=""
+    WHERE NOT framePartOfJoint_02=""
         AND frame.name=framePartOfJoint_02 AND joint.name=joint_extra_info_tmp.joint;
+INSERT INTO partOf(entity,partOf)  SELECT frame.id,bone.id
+    FROM joint_extra_info_tmp, entity AS frame, entity AS bone
+    WHERE NOT framePartOfJoint_02="" AND NOT entityPartOfJoint_02=""
+        AND frame.name=framePartOfJoint_02 AND bone.name=entityPartOfJoint_02;
 INSERT INTO fromBibliography(entity, fromBibliography) SELECT frame.id, bibliography.id
     FROM joint_extra_info_tmp, entity AS frame, entity AS bibliography
     WHERE NOT framePartOfJoint_02="" AND NOT bibliography_00=""

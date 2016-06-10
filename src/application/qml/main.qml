@@ -16,7 +16,18 @@ import SofaApplication 1.0
 import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
+
+    //Update the value of memory usage in the status bar
+    function onMemoryUsageUpdated( number ){
+        memValue.text = number;
+    }
+
+    function onModuleChanged( moduleNameUpdated ){
+        moduleName.text = moduleNameUpdated;
+    }
+
     id: applicationWindow
+    //title: "Piper "+Qt.application.version+" "+context.projectFile.toString()
     visible: true
     x:settingsWindow.x
     y:settingsWindow.y
@@ -404,17 +415,6 @@ ApplicationWindow {
             }
         }
         Action {
-            id: sofaDisplayAction
-            checkable: true
-            text: qsTr("3D Display")
-            iconSource: "qrc:///icon/module_display.png"
-            tooltip: qsTr("3D Display")
-            onToggled: {
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml");
-            }
-        }
-        Action {
             id: vtkDisplayAction
             checkable: true
             text: qsTr("3D Display")
@@ -443,8 +443,9 @@ ApplicationWindow {
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             onToggled: {
-                applicationWindow.currentModuleName=text;
+                
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml");
+                onModuleChanged(physPositioningInteractiveAction.text);
             }
         }
         Action {
@@ -635,7 +636,7 @@ ApplicationWindow {
                     Layout.alignment: Qt.AlignHCenter
                     text: control.text
                     font.bold: true
-                    color: "black"
+                    color: control.checked ? "white" : "black"
                 }
             }
         }
@@ -643,10 +644,12 @@ ApplicationWindow {
 
     RowLayout {
         anchors.fill: parent
+
         ColumnLayout {
             id: leftPanel
-            width: 115
+            width: 117
             Layout.fillHeight: true
+            Layout.fillWidth: true
             anchors.top: parent.top 
             anchors.bottom: parent.bottom
             anchors.left: parent.left
@@ -663,12 +666,13 @@ ApplicationWindow {
                 ToolButton { action: moduleParameterAction }
             }
 
-            ScrollView {
+           ScrollView {
                 implicitWidth: parent.width
                 anchors.top: iconGrid.bottom
                 anchors.bottom: logPanelButton.top
                 anchors.margins: 0
-                ColumnLayout {
+
+               ColumnLayout {
                     spacing: 0
                     Button {
                         id: infoButton
@@ -676,12 +680,6 @@ ApplicationWindow {
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
-//                    Button {
-//                        id: sofaDisplayButton
-//                        action: sofaDisplayAction
-//                        activeFocusOnPress: true
-//                        style: moduleButtonStyle
-//                    }
 //                    Button {
 //                        id: vtkDisplayButton
 //                        action: vtkDisplayAction
@@ -742,101 +740,103 @@ ApplicationWindow {
                     }
                 }
             }
+        //}
 
-            Button {
-                id: logPanelButton
-                anchors.bottom: leftPanel.bottom//applicationWindow.bottom
-                anchors.right: leftPanel.right
-                anchors.rightMargin: itemMargin
-                action: showLogPanelAction	
-            }
+        Button {
+            id: logPanelButton
+            anchors.bottom: leftPanel.bottom
+            anchors.right: leftPanel.right
+            anchors.left: leftPanel.left
+            //anchors.rightMargin: itemMargin
+            action: showLogPanelAction	
         }
+    }
 
-        SplitView {
+    SplitView {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            Layout.fillHeight: true
+        Layout.fillHeight: true
+        Layout.fillWidth: true
+        orientation: Qt.Vertical
+        Loader {
+            id: moduleLoader
             Layout.fillWidth: true
-            orientation: Qt.Vertical
-            Loader {
-                id: moduleLoader
-                Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumHeight: 400
-                enabled: !context.isBusy
-            }
+            enabled: !context.isBusy
+        }
 
-            TextArea {
-                id: logMessage
+        TextArea {
+            id: logMessage
                 anchors.left: parent.left
                 anchors.right: parent.right
-                Layout.fillWidth: true
-                Layout.minimumHeight: 100
-                enabled: true
-                textFormat: TextEdit.RichText
-                frameVisible: true
-                readOnly: true
-                text: context.logMessage
-                function scroll_to_bottom() {
-                    logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
-                    return;
+            Layout.fillWidth: true
+            Layout.minimumHeight: 100
+            enabled: true
+            textFormat: TextEdit.RichText
+            frameVisible: true
+            readOnly: true
+            text: context.logMessage
+            function scroll_to_bottom() {
+                logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
+                return;
+            }
+                function onimportantMessageReceived() {
+                visible=true;
+            }
+            Component.onCompleted: {
+                context.logMessageChanged.connect(logMessage.scroll_to_bottom);
+                    context.importantMessageReceived.connect(logMessage.onimportantMessageReceived);
+                onHeightChanged.connect(logMessage.scroll_to_bottom);
+            }
+
+            ColumnLayout {
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: itemMargin
+                width: 100
+                ComboBox {
+                    Layout.fillWidth: true
+                    model: ListModel {
+                        ListElement {text: "Default" }
+                        ListElement {text: "Verbose"}
+                        ListElement {text: "Very Verbose"}
+                    }
+                    currentIndex: context.verboseLevel()
+                    onCurrentIndexChanged : {context.setVerboseLevel(currentIndex);}
                 }
-                function onMakeLogPanelVisible() {
-                    visible=true;
-                }
-                Component.onCompleted: {
-                    context.logMessageChanged.connect(logMessage.scroll_to_bottom);
-                    context.makeLogPanelVisible.connect(logMessage.onMakeLogPanelVisible);
-                    onHeightChanged.connect(logMessage.scroll_to_bottom);
+                Button {
+                    Layout.fillWidth: true
+                    text: "clear"
+                    onClicked: {
+                        context.clearLog();
+                    }
                 }
 
-                ColumnLayout {
-                    anchors.top: parent.top
-                    anchors.right: parent.right
-                    anchors.margins: itemMargin
-                    width: 100
-                    ComboBox {
-                        Layout.fillWidth: true
-                        model: ListModel {
-                            ListElement {text: "Default" }
-                            ListElement {text: "Verbose"}
-                            ListElement {text: "Very Verbose"}
-                        }
-                        currentIndex: context.verboseLevel()
-                        onCurrentIndexChanged : {context.setVerboseLevel(currentIndex);}
+                states: State
+                {
+                    name: "closing"; 
+                    when: {
+                        logPanelButton.pressed == true;
                     }
-                    Button {
-                        Layout.fillWidth: true
-                        text: "clear"
-                        onClicked: {
-                            context.clearLog();
-                        }
-                    }
-
-                    states: State
+                    PropertyChanges
                     {
-                        name: "closing"; 
-                        when: {
-                            logPanelButton.pressed == true;
-                        }
-                        PropertyChanges
-                        {
-                            target: logMessage;
-                            height: 0;
-                        }
-                    }
-
-                    transitions: Transition
-                    {
-                        from: ""; to: "closing"; reversible: true
-                        ParallelAnimation
-                        {
-                            NumberAnimation{ properties: "height"; duration: 500; easing.type: Easing.InOutQuad; }
-                        }
+                        target: logMessage;
+                        height: 0;
                     }
                 }
-             }//TextArea
-        }//SplitView
+
+                transitions: Transition
+                {
+                    from: ""; to: "closing"; reversible: true
+                    ParallelAnimation
+                    {
+                        NumberAnimation{ properties: "height"; duration: 500; easing.type: Easing.InOutQuad; }
+                    }
+                }
+            }
+            }//TextArea
+    }//SplitView
     }
 
     BusyIndicator {
@@ -850,6 +850,17 @@ ApplicationWindow {
     statusBar: StatusBar {
         RowLayout {
             spacing: 20
+            RowLayout {
+                spacing: 5
+                Label { 
+                    id: moduleName
+                    font.bold: true
+                }
+                /*Label {
+                    text: "Module" 
+                    font.bold: true 
+                }*/
+            }
             RowLayout {
                 spacing: 5
                 Label { text: "Project:" }
@@ -869,6 +880,14 @@ ApplicationWindow {
                     id:modelStatus
                     text: context.currentModel
                 }
+            }
+            RowLayout {
+                spacing: 5
+                Label { text: "Current Memory Use: " }
+                Label { 
+                    id: memValue
+                }
+                Label { text: " Mb" }
             }
         }
     }

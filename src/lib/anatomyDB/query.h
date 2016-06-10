@@ -22,6 +22,7 @@ namespace anatomydb {
  * The queries look for entity name in synonyms, but the result contains only reference name(s).
  * This is the responsability of the user to get the synonyms of the result if needed using getSynonymList(std::string const& name).
  * \todo add an option to make the entity names in request case insensitive ?
+ * \todo make it possible to have several entities, of different class, have the same reference name (class needs to be added to some queries)
  * @{
  */
 

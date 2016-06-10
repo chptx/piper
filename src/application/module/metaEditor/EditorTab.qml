@@ -1015,9 +1015,14 @@ SplitView {
                     checkable: true
                     exclusiveGroup: group
                     onClicked:{
-                        if (checked)
-                            myMetaEditor.SetPickingType(4); // 4 == free points
-                        else myMetaEditor.SetPickingType(-1);
+                        if (checked) {
+                            myMetaEditor.SetPickingType(6); // 6 == create points
+                            metaDisplay.setDisplayModeActive(8, true); // turn on points display
+                        }
+                        else {
+                            myMetaEditor.SetPickingType(-1);
+                            metaDisplay.setDisplayModeActive(8, false); // turn off points display
+                        }
                     }
                 }
             }

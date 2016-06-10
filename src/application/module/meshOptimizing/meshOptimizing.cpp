@@ -25,7 +25,7 @@
 #include "vtkCellData.h"
 #include "vtkPointData.h"
 #include "vtkPolyData.h"
-#include "application/common/VtkSelectionTools.h"
+#include "lib/hbm/VtkSelectionTools.h"
 #include "vtkFloatArray.h"
 #include "vtkOBBTree.h"
 #include "vtkCellArray.h"
@@ -539,7 +539,7 @@ namespace piper {
 					vtkSmartPointer<vtkPolyData> polyModel = mdd->GetDeformedModelPolys();
 
 					// Create a lookup table to map cell data to colors
-					vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();                    
+					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();                    
 					vtkSmartPointer<vtkBitArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, true);
 
 					vtkSmartPointer<vtkLookupTable> lut;
@@ -608,7 +608,7 @@ namespace piper {
                                 vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
                                 pts->Initialize();
                                 OBB->SetPoints(pts);
-                                vtkSelectionTools::GeneratePolygonOBBRepresentation((*it)->Corner, (*it)->Axes, OBB);
+                                piper::hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation((*it)->Corner, (*it)->Axes, OBB);
                                 name << "bounding box" << k++;
                                 display.AddVtkPointSet(OBB, name.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
                                 display.SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5); // green, half transparent
@@ -620,7 +620,7 @@ namespace piper {
                     if (visualizeSkinOnly)
                     {
                         display.AddVtkPointSet(polyModel, lut, VIS_MESH_NAME);
-                        display.HighlightElementsBySelection(VIS_MESH_NAME);
+                        display.HighlightElementsByScalars(VIS_MESH_NAME);
                     }
                     else
                     {
@@ -646,13 +646,13 @@ namespace piper {
 					// color each element that is below the threshold with one color, rest with other - low quality
 					// TODO - non-binary coloring
 					vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
-					vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
+                    vtkSmartPointer<vtkBitArray> sel_prim = piper::hbm::vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
 					// reset selection
 					for (int i = 0; i < contextModel->GetNumberOfCells(); i++)
 						sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
 					// Create a lookup table to map cell data to colors
-					vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
+                    vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
 					vtkSmartPointer<vtkLookupTable> lut;
                     lut = display.highlights.CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color low quality elements
 
@@ -673,7 +673,7 @@ namespace piper {
 					}
 
 					display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME); // use the same name 
-					display.HighlightElementsBySelection(VIS_MESH_NAME);
+					display.HighlightElementsByScalars(VIS_MESH_NAME);
 				}
 				break;
 			}

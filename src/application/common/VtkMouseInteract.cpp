@@ -148,7 +148,7 @@ namespace piper {
             switch (targetType)
             {
             case SELECTION_TARGET::NODES:
-                PickPoint();
+                PickNode();
                 break;
 
             case SELECTION_TARGET::FACES:
@@ -165,6 +165,12 @@ namespace piper {
                 break;
 
             case SELECTION_TARGET::FREE_POINTS:
+                PickPoint();
+                break;
+            case SELECTION_TARGET::LANDMARKS:
+                PickLandmark();
+                break;
+            case SELECTION_TARGET::CREATE_POINTS:
                 CreatePointWC();
                 break;
             case SELECTION_TARGET::NONE:
@@ -449,11 +455,20 @@ namespace piper {
         }*/
     }
 
-    void vtkMousePickStylePIPER::PickPoint()
+    void vtkMousePickStylePIPER::PickNode()
     {
-        this->parent->SelectPoint(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
+        this->parent->SelectMeshNode(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
     }
 
+    void vtkMousePickStylePIPER::PickPoint()
+    {
+        this->parent->SelectGlyphedPoint(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
+    }
+
+    void vtkMousePickStylePIPER::PickLandmark()
+    {
+        this->parent->SelectLandmark(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
+    }
 
 	void vtkMousePickStylePIPER::CreatePointWC()
 	{

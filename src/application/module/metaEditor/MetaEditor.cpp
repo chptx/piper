@@ -1,5 +1,5 @@
 #include "MetaEditor.h"
-#include "application/common/VtkSelectionTools.h"
+#include "lib/hbm/VtkSelectionTools.h"
 
 #include <vtkPlane.h>
 #include <vtkCutter.h>
@@ -25,7 +25,7 @@ namespace piper {
 
 		void MetaEditor::displayModel(){
 			display.loadContextData();
-			modelDisplay(3);		
+			modelDisplay(1); // show entities by default
 
 			rw = display.GetRenderWindow();
 			renderer = rw->GetDefaultRenderer();
@@ -43,28 +43,41 @@ namespace piper {
 		void MetaEditor::SetPickingType(int type){
 
             switch (type){
-            case -1:
-                style->SetPickingType(SELECTION_TARGET::NONE, false);
-                break;
 			case 0:
+                display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                 style->SetPickingType(SELECTION_TARGET::NODES, false);
 				break;
 			case 1:
+                display.DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
                 style->SetPickingType(SELECTION_TARGET::FACES, false);
 				break;
 			case 2:
+                display.DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
                 style->SetPickingType(SELECTION_TARGET::ELEMENTS, false);
 				break;
 			case 3:
+                display.DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                 style->SetPickingType(SELECTION_TARGET::ENTITIES, false);
 				break;
             case 4:
+                display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                 style->SetPickingType(SELECTION_TARGET::FREE_POINTS, false);
                 break;
             case 5:
+                display.DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
                 style->SetPickingType(SELECTION_TARGET::ELEMENTS, true); // RUBBERBAND PICKING OF ELEMENTS
                 break;
+            case 6:
+                display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+                style->SetPickingType(SELECTION_TARGET::CREATE_POINTS, false);
+                break;
+            case 7:
+                display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+                style->SetPickingType(SELECTION_TARGET::LANDMARKS, false);
+                break;
+            case -1:
 			default:
+                display.DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
                 style->SetPickingType(SELECTION_TARGET::NONE, false);
 				break;
 			}
@@ -124,7 +137,7 @@ namespace piper {
 				display.SetDisplayMode(DISPLAY_MODE::ALL);
 				break;
 			default:
-				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+				display.SetDisplayMode(DISPLAY_MODE::NONE);
 				break;
 			}
 			display.Refresh();

@@ -20,7 +20,6 @@ add_subdirectory(test)
 
 set(HEADER_FILES
     module/check/Check.h
-    module/sofaDisplay/SofaDisplay.h
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
@@ -32,7 +31,8 @@ set(HEADER_FILES
 	module/iitd/FrameDisplay.h
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
-	module/iitd/LandmarksTable.h
+    module/iitd/LandmarksTable.h
+    UpdateMemoryUsageThread.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/VtkSkeleton.h
@@ -43,7 +43,6 @@ set(HEADER_FILES
 set(SOURCE_FILES
     main.cpp
     module/check/Check.cpp
-    module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
@@ -55,6 +54,7 @@ set(SOURCE_FILES
 	module/iitd/FrameDisplay.cpp
 	module/iitd/EntityDisplay.cpp
 	module/iitd/ContourDisplay.cpp
+    module/iitd/LandmarksTable.cpp
 	module/iitd/LandmarksTable.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
     module/contourDeformation/ContourDeformation.cpp
@@ -62,6 +62,12 @@ set(SOURCE_FILES
 	module/metaEditor/MetaDisplay.cpp
 	module/metaEditor/MetaEditor.cpp
 )
+
+if(WIN32)
+    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_win32.cpp)
+else()
+    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_linux.cpp)
+endif()
 
 set(QML_FILES
     qml/main.qml
@@ -76,10 +82,7 @@ set(QML_FILES
     qml/Piper/qmldir
     module/check/Check.qml
     module/check/DisplayToolWindow.qml
-    module/sofaDisplay/sofaDisplay.qml
-    module/sofaDisplay/DisplayOptionsTab.qml
-    module/sofaDisplay/DisplayToolsTab.qml
-    module/sofaDisplay/QualityOptionsTab.qml
+    module/check/QualityColorationWindow.qml
     module/vtkDisplay/vtkDisplay.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
@@ -118,7 +121,6 @@ set(QML_FILES
 )
 
 set(SOFA_SCENES
-    module/sofaDisplay/sceneDisplay.py
     module/sofaPositioning/scenePreparePositioning.py
     module/sofaPositioning/scenePositioning.py
     module/sofaPositioning/scenePrepareDeforming.py
