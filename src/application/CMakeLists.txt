@@ -31,7 +31,8 @@ set(HEADER_FILES
 	module/iitd/FrameDisplay.h
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
-	module/iitd/LandmarksTable.h
+    module/iitd/LandmarksTable.h
+    UpdateMemoryUsageThread.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/VtkSkeleton.h
@@ -53,6 +54,7 @@ set(SOURCE_FILES
 	module/iitd/FrameDisplay.cpp
 	module/iitd/EntityDisplay.cpp
 	module/iitd/ContourDisplay.cpp
+    module/iitd/LandmarksTable.cpp
 	module/iitd/LandmarksTable.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
     module/contourDeformation/ContourDeformation.cpp
@@ -60,6 +62,12 @@ set(SOURCE_FILES
 	module/metaEditor/MetaDisplay.cpp
 	module/metaEditor/MetaEditor.cpp
 )
+
+if(WIN32)
+    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_win32.cpp)
+else()
+    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_linux.cpp)
+endif()
 
 set(QML_FILES
     qml/main.qml
@@ -74,6 +82,7 @@ set(QML_FILES
     qml/Piper/qmldir
     module/check/Check.qml
     module/check/DisplayToolWindow.qml
+    module/check/QualityColorationWindow.qml
     module/vtkDisplay/vtkDisplay.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml

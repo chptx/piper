@@ -8,22 +8,27 @@ import piper.Check 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
 
-ModuleLayout {
+ModuleLayout 
+{
     id: root
-
-    Check {
+    anchors.fill: parent
+    VtkDisplay 
+    {
+        id: vtkDisplay
+    }
+    Check 
+    {
         id: myCheck
     }
-
-    Component.onCompleted: {
+    Component.onCompleted: 
+    {
         visible = true;
     }
-
-    anchors.fill: parent
-
-    Component {
+    Component 
+    {
         id: diagnosticContent
-        TextArea {
+        TextArea 
+        {
             id: display
             anchors.fill: parent
             textFormat: TextEdit.RichText
@@ -31,21 +36,23 @@ ModuleLayout {
             text:myCheck.info
         }
     }
-
-    Component {
+    Component 
+    {
         id: viewerContent
-
-        Rectangle {
+        Rectangle 
+        {
             anchors.fill: parent
             color : "dimgrey"
-            VtkDisplay {
-                id: vtkDisplay
-            }
-            VtkRenderWindow {
+
+            VtkRenderWindow 
+            {
                 id: vtkRenderWindow
                 objectName: "CheckRenderWindow"
                 anchors.fill: parent
-                Component.onCompleted : {
+
+
+                Component.onCompleted : 
+                {
                     vtkDisplay.frameBuffer= vtkRenderWindow
                     vtkDisplay.initialize();
                     vtkDisplay.loadContextData();
@@ -54,8 +61,8 @@ ModuleLayout {
             }
         }
     }
-
-    Component {
+    Component 
+    {
         id: diagnosticToolbox
         ColumnLayout {
             Action {
@@ -81,69 +88,90 @@ ModuleLayout {
             }
         }
     }
-
-    Component {
+    Component 
+    {
         id: viewerToolbox
-        ModuleToolWindowButton {
-            text:"\&Display"
-            toolWindow: displayToolWindow
-            sequence: "Ctrl+D"
+        ColumnLayout 
+        {
+            ModuleToolWindowButton 
+            {
+                text:"\&Display"
+                toolWindow: displayToolWindow
+                sequence: "Ctrl+D"
+            }
+            ModuleToolWindowButton 
+            {
+                text:"\&Quality"
+                toolWindow: qualityColorationWindow
+                sequence: "Ctrl+Q"
+            }
         }
     }
-
     content: diagnosticContent
-
     toolbar:
-        ColumnLayout {
+    ColumnLayout 
+    {
             anchors.fill: parent
 
-            GroupBox {
+        GroupBox 
+        {
+            id: groupBox1
+            anchors.top: parent.top
+            Layout.fillWidth: true
+            title: qsTr("Mode")
+
+            ColumnLayout 
+            {
+                id: columnLayout1
                 anchors.top: parent.top
-                Layout.fillWidth: true
-                title: qsTr("Mode")
 
-                ColumnLayout {
-                    anchors.top: parent.top
-
-                    ExclusiveGroup { id: displayModeGroup }
-                    Button {
-                        id: buttonDiagnostic
-                        anchors.right: parent.right
-                        anchors.left: parent.left
-                        text: qsTr("Diagnostic")
-                        checkable: true
-                        checked: true
-                        exclusiveGroup: displayModeGroup
-                        onCheckedChanged: {
-                            if (checked) {
-                                root.content = diagnosticContent
-                                subModuleControl.sourceComponent = diagnosticToolbox
-                            }
+                ExclusiveGroup 
+                { 
+                    id: displayModeGroup 
+                }
+                Button 
+                {
+                    id: buttonDiagnostic
+                    anchors.right: parent.right
+                    anchors.left: parent.left
+                    text: qsTr("Diagnostic")
+                    checkable: true
+                    checked: true
+                    exclusiveGroup: displayModeGroup
+                    onCheckedChanged: 
+                    {
+                        if (checked) 
+                        {
+                            root.content = diagnosticContent
+                            subModuleControl.sourceComponent = diagnosticToolbox
                         }
                     }
-
-                    Button {
-                        id: button3dView
-                        anchors.right: parent.right
-                        anchors.left: parent.left
-                        text: qsTr("3D view")
-                        checkable: true
-                        exclusiveGroup: displayModeGroup
-                        onCheckedChanged: {
-                            if (checked) {
-                                root.content = viewerContent
-                                subModuleControl.sourceComponent = viewerToolbox
-                            }
+                }
+                Button 
+                {
+                    id: button3dView
+                    anchors.right: parent.right
+                    anchors.left: parent.left
+                    text: qsTr("3D view")
+                    checkable: true
+                    exclusiveGroup: displayModeGroup
+                    onCheckedChanged: 
+                    {
+                        if (checked) 
+                        {
+                            root.content = viewerContent
+                            subModuleControl.sourceComponent = viewerToolbox
                         }
                     }
                 }
             }
-
-            Loader {
-                id: subModuleControl
-                Layout.fillWidth: true
-                sourceComponent: diagnosticToolbox
-            }
+        }
+        Loader 
+        {
+            id: subModuleControl
+            Layout.fillWidth: true
+            sourceComponent: diagnosticToolbox
+        }
 
             Item {
                 Layout.fillHeight: true
@@ -162,9 +190,9 @@ ModuleLayout {
                 }
 
             }
-        }
-
-    DisplayToolWindow {
+    }
+    DisplayToolWindow 
+    {
         id: displayToolWindow
     }
 
@@ -177,4 +205,9 @@ ModuleLayout {
             myCheck.exportLandmarks(exportLandmarks.fileUrl);
         }
     }
+    QualityColorationWindow
+    {
+        id: qualityColorationWindow
+    }
 }
+

@@ -620,7 +620,7 @@ namespace piper {
                     if (visualizeSkinOnly)
                     {
                         display.AddVtkPointSet(polyModel, lut, VIS_MESH_NAME);
-                        display.HighlightElementsBySelection(VIS_MESH_NAME);
+                        display.HighlightElementsByScalars(VIS_MESH_NAME);
                     }
                     else
                     {
@@ -673,7 +673,7 @@ namespace piper {
 					}
 
 					display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME); // use the same name 
-					display.HighlightElementsBySelection(VIS_MESH_NAME);
+					display.HighlightElementsByScalars(VIS_MESH_NAME);
 				}
 				break;
 			}

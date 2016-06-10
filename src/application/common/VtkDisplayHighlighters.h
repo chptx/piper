@@ -37,7 +37,7 @@
 
 namespace piper {
 
-#define POINTHIGHLIGHT_DEF_RADIUS 0.5
+#define POINTHIGHLIGHT_DEF_RADIUS 1
     
 
     /// <summary>
@@ -102,8 +102,8 @@ namespace piper {
         void SetDisplayMode(unsigned int displayMode) { this->DisplayMode = displayMode; }
         unsigned int GetDisplayMode() { return this->DisplayMode; }
 
-        void SetBaseColor(vtkColor3d baseColor) { this->BaseColor = baseColor; }
-        vtkColor3d *GetBaseColor() { return &this->BaseColor; }
+        void SetBaseColor(vtkColor4d baseColor) { this->BaseColor = baseColor; }
+        vtkColor4d *GetBaseColor() { return &this->BaseColor; }
         
         /// <summary>
         /// Sets the original data set, which is not necessarily the input of this actor - it is what the input to this actor is based on.
@@ -152,7 +152,7 @@ namespace piper {
         unsigned int noOfSelectedPoints = 0;
         unsigned int DisplayMode;
         // holds its original color - used with selection to roll back from the "selection highlight color" to the original color after the actor is de-selected
-        vtkColor3d BaseColor;
+        vtkColor4d BaseColor;
         // a list of all actors that were created based on this model - e.g. spheres representing points of a mesh
         // This list can be used to quickly find all actors dependent on this actor so that they can e.g. be removed when the parent (this) actor is removed
         // - but note that it is not done automatically!!
@@ -184,13 +184,12 @@ namespace piper {
             /// <summary>
             /// Creates a new mapper for sphere glyphs to represent all points of the parent data set.
             /// Note - you can use this to visualize only a set of points not tied to any other dataset - simply create a "dummy" vtkPolyData with
-            /// no cells, only points, give it the set of points you want to visualize, create a VtkDisplayActor for this dummy set and then call AllPoints on it!
+            /// no cells, only points, give it the set of points you want to visualize and then call AllPoints on it!
             /// </summary>
-            /// <param name="parentActor">The parent actor to which to associate the new points mapper. No scalars are assigned to the mapper,
-            /// so ALL points of the dataset will be highlighted by default. Use the Mask array to get only a subset of points (by default, masking is off).</param>
+            /// <param name="sourceData">The data containing the points on which to render the glyphs. Use the Mask array to get only a subset of points (by default, masking is off).</param>
             /// <param name="radius">The radius of the sphere representing a point.</param>
             /// <returns>The mapper that represents all points of the parent dataset.</returns>
-            vtkSmartPointer<vtkGlyph3DMapper> AllPoints(vtkSmartPointer<VtkDisplayActor> parentActor, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+            vtkSmartPointer<vtkGlyph3DMapper> AllPoints(vtkSmartPointer<vtkDataSet> sourceData, double radius = POINTHIGHLIGHT_DEF_RADIUS);
             
             /// <summary>
             /// Creates a sphere at a specified location as a highlighter for a point. A unique name in the form of "point_x_y_z" is generated
