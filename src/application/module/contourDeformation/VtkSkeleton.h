@@ -92,6 +92,7 @@ class VtkSkeleton {
 	    void ComputeSkeleton();
         void RemoveSkeletonActors();
         void SetScalingValue(double scale_value, std::string circum_element);
+        void ComputeContours();
         private:
             VtkDisplayHighlighters draw;
 	       // MatrixXd spline_matrix(4,3);
@@ -107,6 +108,7 @@ class VtkSkeleton {
             void AddLinearSkeletonElement(double* p0,double* p1, std::string name);
             void AddEndPointSphere(double* p,std::string lin_endname );
             void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
+            void CreateContoursFromSkeleton(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
             void GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
             void GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
             void CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);

@@ -8,7 +8,7 @@ namespace piper {
 
 #pragma region Display
 		ContourDeformation::ContourDeformation() : display("contourDeformationDisplay"), metaDisplay("metaDisplay"){
-
+            skeleton_created = false;
         }
 
 		ContourDeformation::~ContourDeformation() { }
@@ -235,6 +235,20 @@ namespace piper {
                 HideSkeleton();
 			}
 		}
+
+        void ContourDeformation::ui_contourDisplay(int visible){
+            if (visible == 1){
+                pInfo() << INFO << QStringLiteral("Show Contours") << endl;
+                if(skeleton_created)
+                pskeleton->ComputeContours();
+            }
+            else{
+
+                pInfo() << INFO << QStringLiteral("Hide Contours") << endl;
+            }
+        }
+
+
 
 #pragma endregion
 
@@ -1062,6 +1076,7 @@ namespace piper {
         {
             pskeleton = new VtkSkeleton(&display,renderer,actors);
             pskeleton->ComputeSkeleton();
+            skeleton_created = true;
         }
 
 ///Hide vtk based skeleton
@@ -1075,6 +1090,7 @@ namespace piper {
 
         void ContourDeformation::setScale(float value,QString CircumElement)
         {
+             if(skeleton_created)
              pskeleton->SetScalingValue(value,CircumElement.toStdString());
         }
 

@@ -262,6 +262,19 @@ ScrollView {
                         }
                         RowLayout{
                             CheckBox {
+                                id: showContours
+                                 text: qsTr("Generate Contours")
+                                 onClicked: {
+                                     if(checked == true){
+                                         myContourDeformation.ui_contourDisplay(1);
+                                     }else{
+                                         myContourDeformation.ui_contourDisplay(0);
+                                     }
+                                 }
+                              }
+                        }
+                        RowLayout{
+                            CheckBox {
                                  text: qsTr("Full Model")
                                  onClicked: {
                                      if(checked == true){
@@ -291,6 +304,7 @@ ScrollView {
                 GroupBox{
                     id: gebod
                     ColumnLayout{
+                        Layout.alignment: Qt.AlignTop
                         RowLayout{
                             Label{text:"Thigh Circumference"}
                             SpinBox {
@@ -339,22 +353,5 @@ ScrollView {
             }
         }
     }
-
-  TextField {
-      id: textField1
-      x: -814
-      y: -237
-      placeholderText: qsTr("Text Field")
-  }
-
-  TextField {
-      id: textField2
-      x: 514
-      y: 8
-      text: "Circumference"
-      font.family: "Courier"
-      readOnly: true
-      placeholderText: qsTr("Circumference")
-  }
 	
 }

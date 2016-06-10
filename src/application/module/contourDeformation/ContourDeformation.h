@@ -65,6 +65,7 @@ namespace piper {
 					b13, double b14, double b15, double b16, double b17);
 
 				void ui_skeletonDisplay(int visible);
+                void ui_contourDisplay(int visible);
 
 				void displayModel(int value);
 				void setOpacity(float value);
@@ -79,6 +80,7 @@ namespace piper {
                 VtkSkeleton* pskeleton = NULL;
                 void DisplaySkeleton();
                 void HideSkeleton();
+                bool skeleton_created;
 			protected:
 				MetaDisplay metaDisplay;
 				void openContour(std::string const& modelFile);

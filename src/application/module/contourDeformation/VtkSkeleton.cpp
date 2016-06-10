@@ -79,7 +79,23 @@ namespace piper {
         
         //Refresh the display
         gebod_display->Refresh();
+
 	}
+
+
+
+    void VtkSkeleton::ComputeContours()
+    {
+        //Init hierarchy
+        FEModel& m_fem = Context::instance().project().model().fem();
+        Metadata& m_meta = Context::instance().project().model().metadata();
+
+        //Populate the VTK DS from the intitalized hierarchy
+        CreateContoursFromSkeleton(m_fem,m_meta);
+
+        //Refresh the display
+        gebod_display->Refresh();
+    }
 
 
 
@@ -811,7 +827,7 @@ namespace piper {
                     GebodCircumElements(m_fem, m_meta, temp1);
 
                     //Get and Display get contour
-                    CreateContoursListForBR(m_fem, m_meta, temp1);
+                    //CreateContoursListForBR(m_fem, m_meta, temp1);
 
 				}
 
@@ -865,6 +881,30 @@ namespace piper {
 			}
 
     }
+
+    void VtkSkeleton::CreateContoursFromSkeleton(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
+    {
+           std::queue<Joint*> local;
+            local.push(parser.skele.head);
+            while (local.size() != 0){
+                Joint* temp1 = local.front();
+                cout << temp1->j_name << std::endl;
+                cout << temp1->brname << std::endl;
+                if (temp1->sp){
+                    //Get and Display get contour
+                    CreateContoursListForBR(m_fem, m_meta, temp1);
+                }
+                local.pop();
+                if (temp1->left != NULL)
+                    local.push(temp1->left);
+                if (temp1->middle != NULL)
+                    local.push(temp1->middle);
+                if (temp1->right != NULL)
+                    local.push(temp1->right);
+            }
+
+    }
+
 
 
     //TODO:
