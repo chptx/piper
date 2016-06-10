@@ -77,11 +77,11 @@ namespace piper {
 			std::vector<Bone*> associated_child_bone;
 			std::vector<Bone*> associated_bone;
 
-		private:
+//		private:
 			std::string name;
 			BodyRegion* parentbodyregion;
 			BodyRegion* childbodyregion;
-		public:
+//		public:
 			void setName(std::string jtname);
 			void setChildBodyRegion(BodyRegion*);
 			void setParentBodyRegion(BodyRegion*);

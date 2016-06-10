@@ -59,7 +59,7 @@ namespace piper {
 
                         ContoursHbmInterface conthbm;
 
-						void printSkele();
+						void printSkele(BodyRegion*);
 
 		};
 

@@ -33,6 +33,7 @@ namespace piper {
 			bname = element->Attribute("name");
 			cout << endl << "bname  " << bname << endl;
 			tempbr->setName(bname);
+			cout << "op:   " << tempbr->name << endl;
 
 			tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpointlandmark");
 			if (element1 == nullptr){
@@ -54,9 +55,6 @@ namespace piper {
 			}
 
 			element1 = element->FirstChildElement("joint");
-			if (element1 == nullptr){
-				return XML_ERROR_PARSING_ELEMENT;
-			}
 
 
 
@@ -174,7 +172,11 @@ namespace piper {
 			Joint* temprj = new  Joint;
 			bool k = skeleParse(pElement, temprj);
 
+			BodyRegion* breg = new BodyRegion;
+			breg = NULL;
+			skele.printSkele(breg);
 
+			cout << "fuck" << endl;
 			return k;
 		}
 
