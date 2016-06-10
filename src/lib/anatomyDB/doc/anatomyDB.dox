@@ -19,4 +19,30 @@ The core of the anatomyDB library is a set of functions which wrap SQL queries. 
 
 \image html anatomyDB/doc/usage.png "AnatomyDB usage"
 
+\subsection secAnatomyDBPython In Python
+
+\subsection secAnatomyDBOcatve In Octave
+
+Octave (http://www.octave.org) is an open source alternative to Matlab, and is compatible with it up to a certain level. AnatomyDB functions can be used in octave as shown below :
+
+\include octave_demo.m
+
+output :
+\verbatim
+C1 synonyms:
+ans = 
+{
+  [1,1] = Atlas
+  [2,1] = C1
+}
+Bony parts of pelvis:
+ans = 
+{
+  [1,1] = Coccyx
+  [2,1] = Left_hip_bone
+  [3,1] = Right_hip_bone
+  [4,1] = Sacrum
+}
+\endverbatim
+
 */
