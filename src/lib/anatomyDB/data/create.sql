@@ -230,5 +230,34 @@ INSERT INTO fromBibliography(entity, fromBibliography) SELECT frame.id, bibliogr
 
 DROP TABLE joint_extra_info_tmp;
 
+--Addition of the notion of anatomical region
+
+-- populate database - regions.csv
+.import regions.csv regions
+INSERT INTO entity(name,description) SELECT name,description FROM regions;
+INSERT INTO synonym(entity,synonym) SELECT id,synonym
+    FROM regions, entity WHERE NOT synonym="" AND regions.name=entity.name;
+INSERT INTO subClassOf(entity,subClassOf)
+    SELECT entity.id,subClassOf.id FROM regions, entity, entity AS subClassOf
+    WHERE NOT regions.subClassOf_01=""
+        AND regions.name=entity.name AND regions.subClassOf_01=subClassOf.name;
+INSERT INTO subClassOf(entity,subClassOf)
+    SELECT entity.id,subClassOf.id FROM regions, entity, entity AS subClassOf
+    WHERE NOT regions.subClassOf_02=""
+        AND regions.name=entity.name AND regions.subClassOf_02=subClassOf.name;
+INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM regions, entity, entity AS partOf
+    WHERE NOT partOf=""
+        AND regions.name=entity.name AND regions.partOf=partOf.name;
+DROP TABLE regions;
+
+-- populate database - regional_part.csv
+.import regional_part.csv regional_part
+INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM regional_part, entity, entity AS partOf
+    WHERE regional_part.entity = entity.name AND regional_part.partOf = partOf.name;
+DROP TABLE regional_part;
+
+
+
+
 .tables
 .schema
