@@ -83,9 +83,9 @@ namespace piper {
         * \param bodysection: a BodySection defined on HBM
         * \param type: the BodyDimensionType of the BodySectionDimension 
         */
-        void updateTargetBodySection(BodySection const& bodysection, BodyDimensionType const& type);
+        void updateTargetBodySection(BodySection const& bodysection, BodyDimensionType const& type, double const& scalefactor=1.0);
 
-        void updateTargetControlPoints(BodySection const& bodysection, BodyDimensionType const& type);
+        void updateTargetControlPoints(BodySection const& bodysection, BodyDimensionType const& type, double const& scalefactor = 1.0);
 
         /*!
         *  \brief get the target contour

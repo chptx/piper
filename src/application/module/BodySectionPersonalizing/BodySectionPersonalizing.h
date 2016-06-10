@@ -205,7 +205,7 @@ namespace piper {
                 *  \brief double property for target height
                 *
                 */
-                //Q_PROPERTY(QString targetHeight READ targetHeight WRITE settargetHeight NOTIFY targetHeightChanged)
+                Q_PROPERTY(QString targetHeight READ targetHeight WRITE setTargetHeight NOTIFY targetHeightChanged)
 
         public:
             BodySectionPersonalizing();
@@ -278,6 +278,8 @@ namespace piper {
             Q_INVOKABLE void kriging();
             Q_INVOKABLE void setResultinHistory(QString const& historyName);
             Q_INVOKABLE void setHeightcontrolPoints(const QString &value);
+            Q_INVOKABLE void setTargetHeight(const QString &value);
+            
             Q_INVOKABLE QString getHbmHeight() const;
 
             void setOperationSignals(bool model, bool bodysection);
@@ -300,6 +302,7 @@ namespace piper {
             double angletilt() const;
             bool optionScaleSkeleton();
             QString heightcontrolPoints() const;
+            QString targetHeight() const;
 
 		signals:
 			// signal PROPERTY RELATED TO HBM in CONTEXT
@@ -333,6 +336,7 @@ namespace piper {
 			void persoSourceTargetChanged();
             void optionScaleSkeletonChanged();
             void heightcontrolPointsChanged();
+            void targetHeightChanged();
 
 		private:
 

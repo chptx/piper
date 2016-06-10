@@ -129,6 +129,17 @@ namespace piper {
         * \return return vector of Coord
         */
         std::vector<hbm::Coord> const& controlpointsHeight_target() const { return m_controlpointsHeight_target; }
+        /*!
+        *  \brief set target height
+        *
+        */
+        void setTargetHeight(double const& value);
+        /*!
+        *  \brief get target height
+        *
+        * \return return the target height 
+        */
+        double const& targetHeight() const { return m_targetHeight; }
 
     private:
 
@@ -139,6 +150,7 @@ namespace piper {
         hbm::Id m_controlpointsid;
         std::vector<hbm::Coord> m_controlpointsHeight_source, m_controlpointsHeight_target;
         double m_targetHeight;
+        double m_scalefactorHeight;
 
         BodySectionCont m_bodysection;
         BodySectionDimensionCont m_bodydimension;
@@ -147,6 +159,7 @@ namespace piper {
         void init();
         bool checkHeightMetadata();
         void defineHeightcontrolPoints();
+        double getScaleFactorforHeight();
 
     };
 

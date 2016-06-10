@@ -910,10 +910,16 @@ Item {
                                         id: targetHeightText
                                         enabled: heightscalingCheckBox.checked
                                         placeholderText:qsTr("Target height")
-                                        //                                        onEditingFinished: {
-                                        ////                                            myBodySectionPersonalizing.optionAngularPosition = text
-                                        //                                        }
-                                        //                                        Component.onCompleted: text = myBodySectionPersonalizing.optionAngularPosition
+                                        text: myBodySectionPersonalizing.targetHeight
+                                        onEditingFinished: {
+                                            myBodySectionPersonalizing.targetHeight = text
+                                        }
+                                        Connections {
+                                            target: myBodySectionPersonalizing
+                                            onTargetHeightChanged: targetHeightText.text = myBodySectionPersonalizing.targetHeight
+                                        }
+                                        //                                        onTextChanged: myBodySectionPersonalizing.targetHeight = text
+//                                        Component.onCompleted: text = myBodySectionPersonalizing.targetHeight
                                         //                                        Connections {
                                         //                                            target: myBodySectionPersonalizing
                                         //                                            onOptionAngularPositionChanged: angularpositionText.text = myBodySectionPersonalizing.optionAngularPosition

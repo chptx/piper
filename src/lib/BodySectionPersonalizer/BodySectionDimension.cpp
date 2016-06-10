@@ -704,7 +704,7 @@ namespace piper {
         m_targetvalue = value;
     }
 
-    void BodySectionTarget::updateTargetBodySection(BodySection const& bodysection, BodyDimensionType const& type) {
+    void BodySectionTarget::updateTargetBodySection(BodySection const& bodysection, BodyDimensionType const& type, double const& scalefactor) {
         if (bodysection.m_contour.cols() > 0) {
             //define scaling value
             double sourvevalue = bodysection.getValue(type);
@@ -728,12 +728,19 @@ namespace piper {
             }
             // define contour in global frame
             m_contourtarget = bodysection.m_sectionentity*m_contourtarget;
+            // global scaling
+            if (scalefactor > 1.0) {
+                m_contourtarget.row(0) = m_contourtarget.row(0).array()  * scalefactor;
+                m_contourtarget.row(1) = m_contourtarget.row(1).array()  * scalefactor;
+                m_contourtarget.row(2) = m_contourtarget.row(2).array()  * scalefactor;
+
+            }
         }
 
-        updateTargetControlPoints(bodysection, type);
+        updateTargetControlPoints(bodysection, type, scalefactor);
     }
 
-    void BodySectionTarget::updateTargetControlPoints(BodySection const& bodysection, BodyDimensionType const& type) {
+    void BodySectionTarget::updateTargetControlPoints(BodySection const& bodysection, BodyDimensionType const& type, double const& scalefactor) {
         //define scaling value
         double sourvevalue = bodysection.getValue(type);
         double scale = m_targetvalue / sourvevalue;
@@ -758,9 +765,9 @@ namespace piper {
             }
             }
             curcoord = bodysection.m_sectionentity * curcoord;
-            cur[0] = curcoord[0];
-            cur[1] = curcoord[1];
-            cur[2] = curcoord[2];
+            cur[0] = curcoord[0] * scalefactor;
+            cur[1] = curcoord[1] * scalefactor;
+            cur[2] = curcoord[2] * scalefactor;
         }
     }
 

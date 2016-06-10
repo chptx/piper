@@ -14,7 +14,9 @@ using namespace piper;
 BodySectionPersonalizer::BodySectionPersonalizer(hbm::HumanBodyModel* hbmref)
     : m_hbm(hbmref),
     m_optionScaleSkeleton(false),
-    hascontrolpointsid(false)
+    hascontrolpointsid(false),
+    m_targetHeight(0.0),
+    m_scalefactorHeight(1.0)
 
 {
     init();
@@ -461,10 +463,20 @@ void BodySectionPersonalizer::updateTargets() {
     for (auto & cur : m_bodydimension) {
         std::vector<std::string> const& listsection = cur.second.getSectionNames();
         for (auto const& cursection : listsection) {
-            if (m_bodysectiontarget.find(cursection) != m_bodysectiontarget.end())
-                m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection.at(cursection), cur.second.getType());
+            if (m_bodysectiontarget.find(cursection) != m_bodysectiontarget.end()) {
+                std::cout << m_optionScaleSkeleton << " - " << m_scalefactorHeight << std::endl;
+                if (m_optionScaleSkeleton)
+                    m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection.at(cursection), cur.second.getType(), m_scalefactorHeight);
+                else
+                    m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection.at(cursection), cur.second.getType());
+            }
         }
     }
+    if (m_optionScaleSkeleton && hascontrolpointsid && m_scalefactorHeight != 1.0)
+        if (m_controlpointsHeight_target.size() > 0) {
+            for (auto & cur : m_controlpointsHeight_target)
+                cur = cur * m_scalefactorHeight;
+        }
 }
 
 BodySectionTarget const& BodySectionPersonalizer::getBodySectionTarget(std::string const& targetname) const {
@@ -540,6 +552,8 @@ void BodySectionPersonalizer::init() {
         if (ff.landmark().find(refname) == ff.landmark().end())
             ff.landmark().add(cur.first, m_hbm->metadata().landmark(cur.first).position(m_hbm->fem()));
     }
+    m_targetHeight = m_hbm->metadata().anthropometry().height.value();
+    m_scalefactorHeight = 1.0;
 }
 
 bool BodySectionPersonalizer::setOptionScaleSkeleton(bool const& truefalse) {
@@ -549,7 +563,8 @@ bool BodySectionPersonalizer::setOptionScaleSkeleton(bool const& truefalse) {
         if (!checkHeightMetadata())
             m_optionScaleSkeleton = false;
         else {
-            m_targetHeight = m_hbm->metadata().anthropometry().height.value();
+            //m_targetHeight = m_hbm->metadata().anthropometry().height.value();
+            //m_scalefactorHeight = m_hbm->metadata().anthropometry().height.value() / m_targetHeight;
             return true;
         }
     else
@@ -598,3 +613,19 @@ void BodySectionPersonalizer::defineHeightcontrolPoints() {
         m_controlpointsHeight_source.clear();
     }
 }
+
+
+void BodySectionPersonalizer::setTargetHeight(double const& value) {
+    if (value == 0) {
+        std::stringstream ss;
+        ss << "The target hight must > 0 " << std::endl;
+        throw std::runtime_error(ss.str());
+    }
+    m_targetHeight = value; 
+    m_scalefactorHeight = m_targetHeight / m_hbm->metadata().anthropometry().height.value();
+    std::cout << "new m_scalefactorHeight : " << m_scalefactorHeight << std::endl;
+    // update all targets
+    updateTargets();
+}
+
+

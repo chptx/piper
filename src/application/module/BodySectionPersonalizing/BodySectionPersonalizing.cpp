@@ -351,8 +351,11 @@ namespace piper {
 			connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::modelBodysectiondimChanged);
             connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::listBodysectionChanged);
 
+            
+            connect(this, &BodySectionPersonalizing::optionScaleSkeletonChanged, this, &BodySectionPersonalizing::targetHeightChanged);
+            connect(this, &BodySectionPersonalizing::targetHeightChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
 
-
+            
 			// launch init
 			//init();
 		}
@@ -492,6 +495,7 @@ namespace piper {
         void BodySectionPersonalizing::doInitpersonalizer() {
             pInfo() << INFO << "Initialisation of body section personalizer.";
             myBodySectionpersonalizer.setModel(&Context::instance().project().model());
+            emit this->targetHeightChanged();
             myBodySectionpersonalizer.check();
             std::vector<std::string> listing = myBodySectionpersonalizer.getListBodySection();
             m_modelBodysection->construct(listing);
@@ -598,7 +602,7 @@ namespace piper {
                             for (auto const& curpoint : points) {
                                 vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], 5);
                                 drawnControlPointsTarget[cur].push_back(pointActor);
-                                display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, true);
+                                display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, false);
                             }
                         }
                     }
@@ -614,7 +618,7 @@ namespace piper {
                         vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], 5);
                         pointActor->SetName("ControlPointsHeightSource_" + std::to_string(count));
                         drawnControlPointsHeightSource[pointActor->GetName()] = pointActor;
-                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, true);
+                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, false);
                         count++;
                     }
                 }
@@ -624,7 +628,7 @@ namespace piper {
                         vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], 5);
                         pointActor->SetName("ControlPointsHeightTarget_ " + std::to_string(count));
                         drawnControlPointsHeightTarget[pointActor->GetName()] = pointActor;
-                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, true);
+                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, false);
                         count++;
                     }
                 }
@@ -690,29 +694,29 @@ namespace piper {
                     for (auto const& cur : points){
                         vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(cur[0], cur[1], cur[2], 5);
                         drawnControlPoints.push_back(pointActor);
-                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, true);
+                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, false);
                     }
                 }
-                // display prox/Dist landmarks
-                std::vector<std::string> proxL, distL;
-                proxL = current.getProxLandmarks();
-                distL = current.getDistLandmarks();
-                if (proxL.size() > 0) {
-                    for (auto const& cur : proxL) {
-                        Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
-                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], 5);
-                        drawnProxLand[cur] = pointActor;
-                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, true);
-                    }
-                }
-                if (distL.size() > 0) {
-                    for (auto const& cur : distL) {
-                        Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
-                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], 5);
-                        drawnDistLand[cur] = pointActor;
-                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, true);
-                    }
-                }
+            //    // display prox/Dist landmarks
+            //    std::vector<std::string> proxL, distL;
+            //    proxL = current.getProxLandmarks();
+            //    distL = current.getDistLandmarks();
+            //    if (proxL.size() > 0) {
+            //        for (auto const& cur : proxL) {
+            //            Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
+            //            vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], 5);
+            //            drawnProxLand[cur] = pointActor;
+            //            display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, false);
+            //        }
+            //    }
+            //    if (distL.size() > 0) {
+            //        for (auto const& cur : distL) {
+            //            Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
+            //            vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], 5);
+            //            drawnDistLand[cur] = pointActor;
+            //            display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, false);
+            //        }
+            //    }
             }
             display.Refresh();
         }
@@ -1309,6 +1313,18 @@ namespace piper {
         QString BodySectionPersonalizing::getHbmHeight() const {
             std::string valuestr = std::to_string(Context::instance().project().model().metadata().anthropometry().height.value());
             return QString::fromStdString(valuestr);
+        }
+
+        void BodySectionPersonalizing::setTargetHeight(const QString &value) {
+            if (value.toDouble() == myBodySectionpersonalizer.targetHeight())
+                return;
+            myBodySectionpersonalizer.setTargetHeight(value.toDouble());
+            emit this->targetHeightChanged();
+
+        }
+
+        QString BodySectionPersonalizing::targetHeight() const {
+            return QString::fromStdString(std::to_string(myBodySectionpersonalizer.targetHeight()));
         }
 
 
