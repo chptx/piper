@@ -627,7 +627,7 @@ namespace piper {
                     PushGeneratedContours(cutter_points,temp1);
 
                     gebod_display->AddVtkPointSet(cutteroutput,name.str(),DISPLAY_MODE::GEBOD);
-                    gebod_display->SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
+                    gebod_display->SetObjectColor(name.str(), 1.0 , 0.2 ,0 ,0.8);
                     gebod_display->SetObjectWidth(name.str(),4);
                     name.clear();
 
