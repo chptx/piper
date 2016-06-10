@@ -46,12 +46,16 @@ namespace piper {
     {
         return static_cast<unsigned int>(static_cast<int>(a) ^ static_cast<int>(b));
     }
-
-
+    
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator&(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
 		return static_cast<DISPLAY_MODE>(static_cast<int>(a)& static_cast<int>(b));
 	}
+
+    PIPERCOMMON_EXPORT inline DISPLAY_MODE operator&(unsigned int a, DISPLAY_MODE b)
+    {
+        return static_cast<DISPLAY_MODE>(static_cast<int>(a)& static_cast<int>(b));
+    }
 
     PIPERCOMMON_EXPORT inline bool operator==(unsigned int a, DISPLAY_MODE b)
 	{

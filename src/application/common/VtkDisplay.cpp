@@ -113,17 +113,7 @@ namespace piper {
 		for (auto it = actors.begin(); it != actors.end(); it++)
 		{
 			// add it to the scene if it fits at least one of the display modes, otherwise remove it from the scene
-            if (
-                ((it->second->GetDisplayMode() & 1) == DISPLAY_MODE::FULL_MESH && (currentDisplayMode & 1) == DISPLAY_MODE::FULL_MESH)
-                ||
-                ((it->second->GetDisplayMode() & 2) == DISPLAY_MODE::ENTITIES && (currentDisplayMode & 2) == DISPLAY_MODE::ENTITIES)
-                ||
-                ((it->second->GetDisplayMode() & 4) == DISPLAY_MODE::LANDMARKS && (currentDisplayMode & 4) == DISPLAY_MODE::LANDMARKS)
-                ||
-                ((it->second->GetDisplayMode() & 8) == DISPLAY_MODE::POINTS && (currentDisplayMode & 8) == DISPLAY_MODE::POINTS)
-                ||
-                ((it->second->GetDisplayMode() & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS && (currentDisplayMode & 512) == DISPLAY_MODE::SELECTION_HIGHLIGHTERS)
-                )
+            if (((it->second->GetDisplayMode() & currentDisplayMode) != 0))
             {
                 if (it->second->GetPickable() && (it->second->GetDisplayMode() & pickableMode) != 0) // if it is pickable and at least one of it's modes is set as a pickable mode
                     rw->GetDefaultRenderer()->AddActor(it->second);
@@ -133,7 +123,7 @@ namespace piper {
                     rw->hasTransparentObjects = true;
             }
 		}
-        if ((currentDisplayMode & 16) == DISPLAY_MODE::AXES) // add axes actors if they are active
+        if ((currentDisplayMode & DISPLAY_MODE::AXES) == DISPLAY_MODE::AXES) // add axes actors if they are active
         {
             for (auto it = axesActors.begin(); it != axesActors.end(); it++)
                 rw->GetDefaultRenderer()->AddActor(it->second);
