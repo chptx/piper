@@ -581,6 +581,7 @@ namespace piper {
                 if (value == 1) // if it is one, now it will be zero - need to de-select
                     SelectCell(pickPosition, APPEND_ALL); //it must have been selected, calling SelectCell will deselect it
             }
+            data->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES); // updating the cellPixelHits will cause switch of active scalars. then if SelectCell is not called, it will stay as active
         }
     }
 
