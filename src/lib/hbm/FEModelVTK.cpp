@@ -46,7 +46,7 @@ namespace piper {
         FEModelVTK::~FEModelVTK()
         {
         }
-
+        
         void FEModelVTK::read(std::string const& filename) {
             vtkSmartPointer<vtkXMLUnstructuredGridReader> reader =
                 vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
@@ -269,6 +269,13 @@ namespace piper {
                 nid->SetComponent(i, 0, vid[i]);
             }
 
+            // udpate the landmark positions
+            for (int i = 0; i < m_landmarkMap.size(); i++)
+            {
+                Coord pos = m_landmarkMap[i]->position(femodel);
+                m_landmarksMesh->GetPoints()->SetPoint(m_landmarkIndexMap[m_landmarkMap[i]->name()], pos[0], pos[1], pos[2]);
+            }
+
             if (spy)
             {
                 m_2DElementMesh = NULL;
@@ -359,7 +366,7 @@ namespace piper {
             femodel.setMeshDef_NID();
         }
 
-
+#pragma region EntityHandling
         void FEModelVTK::setMeshAsEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes) {
             // if we want to reset the nodes, do it first
             if (resetNodes)
@@ -505,80 +512,142 @@ namespace piper {
             // adds the entity to the list based on its name
             m_entitymesh[entity.name()] = entityMesh;
         }
-        
+#pragma endregion
+
+#pragma region LandmarkHandling
         void FEModelVTK::addLandmark(Landmark landmark, FEModel& m_fem)
         {
 
             VId const& LandmarkgroupNodes = landmark.get_groupNode();
             VId const& LandmarkNodes = landmark.node;
-	        Landmark::Type type = landmark.type();
-	        std::string LandmarkType;
+            Landmark::Type type = landmark.type();
+            std::string LandmarkType;
 
-	        switch (type)
-	        {
-		        case Landmark::Type::POINT:
-		        {
-			        LandmarkType = "POINT";
-			        break;
-		        }
-		        case Landmark::Type::BARYCENTER:
-		        {
-			        LandmarkType = "BARYCENTER";
-			        break;
-		        }
-		        case Landmark::Type::SPHERE:
-		        {
-			        LandmarkType = "SPHERE";
-			        break;
-		        }
-		        case Landmark::Type::IITD_WORKAROUND_GOUPNODE:
-		        {
-			        LandmarkType = "IITD_WORKAROUND_GOUPNODE";
-			        break;
-		        }
-	        }
-
-            VId list;
-	        for (auto it1 = LandmarkgroupNodes.begin(); it1 != LandmarkgroupNodes.end(); ++it1) {
-		        VId currentGroupNode = m_fem.getGroupNode(*it1).get();
-		        for (VId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2){
-			        list.push_back(*it2);
-                    m_landmarksByPoints[*it2] = landmark.name();
-		        }
+            switch (type)
+            {
+                case Landmark::Type::POINT:
+                {
+                    LandmarkType = "POINT";
+                    break;
+                }
+                case Landmark::Type::BARYCENTER:
+                {
+                    LandmarkType = "BARYCENTER";
+                    break;
+                }
+                case Landmark::Type::SPHERE:
+                {
+                    LandmarkType = "SPHERE";
+                    break;
+                }
+                case Landmark::Type::IITD_WORKAROUND_GOUPNODE:
+                {
+                    LandmarkType = "IITD_WORKAROUND_GOUPNODE";
+                    break;
+                }
             }
 
-	        // adds the entity to the list based on its name
-            m_landmarks[landmark.name()] = list;
+            VId list;
+            for (auto it1 = LandmarkgroupNodes.begin(); it1 != LandmarkgroupNodes.end(); ++it1) {
+                VId currentGroupNode = m_fem.getGroupNode(*it1).get();
+                for (VId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2){
+                    list.push_back(*it2);
+                }
+            }
+
+            // adds the entity to the list based on its name
+            m_landmarkPoints[landmark.name()] = list;
+            // store the position of the new landmark in both the landmark mesh and the landmark map
+            Coord pos = landmark.position(m_fem);
+            int index = m_landmarksMesh->GetPoints()->InsertNextPoint(pos[0], pos[1], pos[2]);
+            m_landmarkMap.push_back(&landmark);
+            // mark the index and name in the maps
+            m_landmarkIndexMap[landmark.name()] = index;
+
+            // resize the active landmark arrays if needed
+            vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_landmarksMesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
+            for (int i = activeLandmarks->GetNumberOfTuples(); i < m_landmarkMap.size(); i++)
+                activeLandmarks->InsertNextValue(0); // set the new landmark as not active
         }
 
 
-        void FEModelVTK::setModelLandmarks(Metadata::LandmarkCont const& landmarks, FEModel& fem, bool resetNodes)
+        void FEModelVTK::setModelLandmarks(Metadata::LandmarkCont const &landmarks, FEModel& fem, bool resetNodes)
         {
             // if we want to reset the nodes, do it first
             if (resetNodes)
                 setPoints(fem);
 
             bool spy = fem.setMeshDef_INDEX();
-            m_landmarksByPoints.resize(m_mesh->GetNumberOfPoints()); // store the inverse map - for each point, store what landmark it belongs to
-            for (int i = 0; i < m_mesh->GetNumberOfPoints(); i++)
-                m_landmarksByPoints[i] = ""; // initialize it to empty strings
-            for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
-                addLandmark(it->second, fem);
-            }
 
-            // create the active landmarks array - used for visualization
+            // initialize the structures for landmarks
+            m_landmarksMesh = vtkSmartPointer<vtkPolyData>::New();
+            vtkSmartPointer<vtkPoints> landmarkpoints = vtkSmartPointer<vtkPoints>::New();
+            landmarkpoints->Allocate(landmarks.size());
+            m_landmarksMesh->SetPoints(landmarkpoints);
+
+            // create the active landmark points array - used for visualization
+            vtkSmartPointer<vtkBitArray> activeLandmarkPoints = vtkSmartPointer<vtkBitArray>::New();
+            activeLandmarkPoints->SetNumberOfValues(m_mesh->GetNumberOfPoints());
+            activeLandmarkPoints->SetName(ACTIVE_LANDMARK_POINTS);
+            for (int i = 0; i < activeLandmarkPoints->GetNumberOfTuples(); i++)
+                activeLandmarkPoints->SetValue(i, 0);
+            m_mesh->GetPointData()->AddArray(activeLandmarkPoints);
+
+            // create active landmarks array
             vtkSmartPointer<vtkBitArray> activeLandmarks = vtkSmartPointer<vtkBitArray>::New();
-            activeLandmarks->SetNumberOfValues(m_mesh->GetNumberOfPoints());
+            activeLandmarks->SetNumberOfValues(m_landmarksMesh->GetNumberOfPoints());
             activeLandmarks->SetName(ACTIVE_LANDMARK_POINTS);
             for (int i = 0; i < activeLandmarks->GetNumberOfTuples(); i++)
                 activeLandmarks->SetValue(i, 0);
-            m_mesh->GetPointData()->AddArray(activeLandmarks);
+            m_landmarksMesh->GetPointData()->AddArray(activeLandmarks);
+
+            // add all landmarks
+            for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it)
+                addLandmark(it->second, fem);
 
             if (spy)
                 fem.setMeshDef_NID();
         }
 
+        hbm::Landmark *FEModelVTK::getLandmarkByPosition(int pointID) {
+            if (pointID >= 0 && pointID < m_landmarkMap.size())
+                return m_landmarkMap[pointID];
+            return NULL;
+        }
 
+        int FEModelVTK::getLandmarkIndexByName(std::string landmarkName) {
+            auto ret = m_landmarkIndexMap.find(landmarkName);
+            if (ret != m_landmarkIndexMap.end())
+                return ret->second;
+            return -1;
+        }
+
+        VId *FEModelVTK::getLandmarkPoints(std::string landmarkName) {
+            auto ret = m_landmarkPoints.find(landmarkName);
+            if (ret != m_landmarkPoints.end())
+                return &(ret->second);
+            return NULL;
+        }
+
+        boost::container::vector<std::string> FEModelVTK::getLandmarkAssociatedWithPoint(int pointID)
+        {
+            boost::container::vector<std::string> ret;
+            for (auto it = m_landmarkPoints.begin(); it != m_landmarkPoints.end(); it++) // for each landmark
+            {
+                for (auto iter = it->second.begin(); iter != it->second.end(); iter++) // for each point that defines the landmark
+                {
+                    if (*iter == pointID) // if at least one of them is the specified point
+                    {
+                        ret.push_back(it->first); // store the name of the landmark
+                        break;
+                    }
+                }
+            }
+            return ret;
+        }
+
+#pragma endregion
+        
         /// <summary>
         /// Compute and save in the mesh, the cells quality of a VTK finite element model
         /// </summary>

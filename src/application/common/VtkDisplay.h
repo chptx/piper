@@ -299,12 +299,12 @@ namespace piper {
         void SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
 
         /// <summary>
-        /// Uses SelectGlyphedPoint to find and select the point the user clicked on and then also selects all other points of the landmark (if the user did
+        /// Uses SelectGlyphedPoint to find and select the point the user clicked on and then also highlights all other points of the landmark (if the user did
         /// click on landmark) that belong to the picked landmark if it is made of more points.
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of the point.</param>
         /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
-        void SelectLandmark(int pickPosition[2], PICK_APPENDING_STYLE append);
+        void SelectLandmarkPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
 	
 		/// <summary>
         /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
@@ -331,7 +331,11 @@ namespace piper {
         /// will be used to name the actor with the highlighters to differentiate between differently masked point sets.</param>
         /// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
         /// (i.e. all point highlighters must have the same size).</param>
-        void HighlightPoints(std::string name, bool refreshScreen = true, std::string maskArrayName = "", double radius = POINTHIGHLIGHT_DEF_RADIUS);
+        /// <param name="dummySourceData">If set to <c>false</c>, the input actor's dataset will be used a input for the newly created actor that represents the point highlighter.
+        /// If set to <c>true</c>, a dummy dataset that has the same points as the input actor's points will be created and set as a source for the highlighter actor. This can be useful
+        /// if you need to assign some scalar array as active to the highlighters, but don't want to affect the active scalars of the original dataset.
+        /// The maskArryaName from the original dataset will be also pointed to by the dummy data set.</param>
+        void HighlightPoints(std::string name, bool refreshScreen = true, std::string maskArrayName = "", double radius = POINTHIGHLIGHT_DEF_RADIUS, bool dummySourceData = false);
 
 
 
@@ -529,13 +533,22 @@ namespace piper {
         /// <param name="name">The name of the model. If the name is not specified, 
         /// coloring will be turned off for every model in the scene - i.e. only for active actors, not all registered actors.</param>
         void HighlightElementsByScalarsOff(std::string name = "");
-        // turns on visualization of the specified landmark of the mesh. displa_mode::landmarks must be active though, this does not activate it
-        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
-        void showFullMeshLandmark(std::string name);
 
-        // turns off visualization of the specified landmark of the mesh. displa_mode::landmarks must be active though, this does not activate it
+        // turns on visualization of the specified landmark of the mesh as a group of points that define the landmark. displa_mode::landmarks must be active though, this does not activate it
         // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
-        void hideFullMeshLandmark(std::string name);
+        void showFullMeshLandmarkPoints(std::string name);
+
+        // turns off visualization of the specified landmark of the mesh as a group of points that define the landmark. displa_mode::landmarks must be active though, this does not activate it
+        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
+        void hideFullMeshLandmarkPoints(std::string name);
+
+        // turns on visualization of the specified landmark of the mesh as a sphere around the landmark's position. displa_mode::landmarks must be active though, this does not activate it
+        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
+        void showFullMeshLandmarkPositions(std::string name);
+
+        // turns off visualization of the specified landmark of the mesh as a sphere around the landmark's position. displa_mode::landmarks must be active though, this does not activate it
+        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
+        void hideFullMeshLandmarkPositions(std::string name);
 
         
 	signals:
@@ -557,6 +570,7 @@ namespace piper {
 		unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
         // color by which to color highlighters (non-selected), e.g. spheres highlighting mesh points etc. in the ARGB 32-bit format
         unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
+        unsigned int _p_secondHighlighterColor = 0xFF00DDDD;
 	
 
         vtkSmartPointer<hbm::vtkSelectionTools> st;
@@ -626,8 +640,11 @@ namespace piper {
 		// converts the landmarks of the hbm in the context of the app into a set of meshes, displays each in a different color
 		void createActorsLandmarksContextHBM();
 
-        // activates or deactivates a given named landmark of the full mesh
-        void visualizeLandmark(std::string name, bool activate);
+        // activates or deactivates a given named landmark of the full mesh as a group of points that define the landmark
+        void visualizeLandmarkPoints(std::string name, bool activate);
+
+        // activates or deactivates a given named landmark of the full mesh as a sphere around the position of the landmark
+        void visualizeLandmarkPositions(std::string name, bool activate);
 	};
 
 

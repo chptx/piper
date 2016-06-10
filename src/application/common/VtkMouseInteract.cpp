@@ -467,7 +467,7 @@ namespace piper {
 
     void vtkMousePickStylePIPER::PickLandmark()
     {
-        this->parent->SelectLandmark(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
+        this->parent->SelectLandmarkPoint(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
     }
 
 	void vtkMousePickStylePIPER::CreatePointWC()

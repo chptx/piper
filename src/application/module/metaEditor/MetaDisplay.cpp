@@ -164,8 +164,8 @@ namespace piper {
                 if (m_meta.hasLandmark(it->second.name()) && (name == "all" || it->second.name() == name.toStdString())) // only do it for the specified name, or if all are specified
                 {
                     if (visible)
-                        display->showFullMeshLandmark(it->second.name());
-                    else display->hideFullMeshLandmark(it->second.name());
+                        display->showFullMeshLandmarkPoints(it->second.name());
+                    else display->hideFullMeshLandmarkPoints(it->second.name());
                     display->GetRenderWindow()->Render();
                     if (name != "all")
                         return;
