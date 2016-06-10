@@ -764,53 +764,55 @@ namespace piper {
         if (pickedPointID != -1) // is -1 in case of nothing being picked
         {
             vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
-            if (pickedActor->GetName() == "full_mesh_landmark_points")
+            if (pickedActor->GetName() == "full_mesh_landmark_points" || pickedActor->GetName() == "full_mesh_landmark_positions")
             {
                 vtkSmartPointer<vtkGlyph3DMapper> mapper = vtkGlyph3DMapper::SafeDownCast(pickedActor->GetMapper());
                 // if this dataset is not glyphed, do not continue
                 vtkPointSet *renderedData = vtkPointSet::SafeDownCast(mapper->GetInput()); // get the dataset that was rendered
                 int value = selectPointEvaluate(pickedActor, pickedPointID, append);
 
-                // highlight all the other points of all landmarks that this point belongs to 
-                FEModelVTK *fullMesh = Context::instance().project().model().fem().getFEModelVTK();
-                auto allPointsLandmarksNames = fullMesh->getLandmarkAssociatedWithPoint(pickedPointID);
-                vtkSmartPointer<vtkBitArray> highlightedPoints;
-                if (!renderedData->GetPointData()->HasArray("landmark_points_belonging_to_the_same_landmarks_as_the_selected_point")) // create it if it was not created yet
+                // highlight all the other points of all landmarks that this point belongs to - relevant only to the landmark-by-points representation
+                if (pickedActor->GetName() == "full_mesh_landmark_points")
                 {
-                    highlightedPoints = vtkSmartPointer<vtkBitArray>::New();
-                    highlightedPoints->Initialize();
-                    highlightedPoints->SetNumberOfTuples(renderedData->GetNumberOfPoints());
-                    highlightedPoints->SetName("landmark_points_belonging_to_the_same_landmarks_as_the_selected_point"); // give it a cool name
-                    renderedData->GetPointData()->AddArray(highlightedPoints); // store it
-                    highlightedPoints->FillComponent(0, 0); // reset the whole array with zeros - everything is masked out
-                }
-                else highlightedPoints = vtkBitArray::SafeDownCast(
-                        renderedData->GetPointData()->GetArray("landmark_points_belonging_to_the_same_landmarks_as_the_selected_point"));
-                if (append == DESELECT_ACTOR || append == DESELECT_ALL) // resetting
-                    highlightedPoints->FillComponent(0, 0);
-                for (auto it = allPointsLandmarksNames.begin(); it < allPointsLandmarksNames.end(); it++) // for all landmarks pickedPoint belongs to
-                {
-                    VId *landmarkPoints = fullMesh->getLandmarkPoints(*it);
-                    if (!value) // if we are supposed to deselect, first we have to find out if other points in the landmark are not selected. 
-                    // if some are, there is no need to turn off highlighting of the whole landmark
+                    FEModelVTK *fullMesh = Context::instance().project().model().fem().getFEModelVTK();
+                    auto allPointsLandmarksNames = fullMesh->getLandmarkAssociatedWithPoint(pickedPointID);
+                    vtkSmartPointer<vtkBitArray> highlightedPoints;
+                    if (!renderedData->GetPointData()->HasArray("landmark_points_belonging_to_the_same_landmarks_as_the_selected_point")) // create it if it was not created yet
                     {
-                        auto sel_points = st->ObtainSelectionArrayPoints(renderedData, false);
-                        for (int i = 0; i < landmarkPoints->size(); i++) // for each of the points
+                        highlightedPoints = vtkSmartPointer<vtkBitArray>::New();
+                        highlightedPoints->Initialize();
+                        highlightedPoints->SetNumberOfTuples(renderedData->GetNumberOfPoints());
+                        highlightedPoints->SetName("landmark_points_belonging_to_the_same_landmarks_as_the_selected_point"); // give it a cool name
+                        renderedData->GetPointData()->AddArray(highlightedPoints); // store it
+                        highlightedPoints->FillComponent(0, 0); // reset the whole array with zeros - everything is masked out
+                    }
+                    else highlightedPoints = vtkBitArray::SafeDownCast(
+                        renderedData->GetPointData()->GetArray("landmark_points_belonging_to_the_same_landmarks_as_the_selected_point"));
+                    if (append == DESELECT_ACTOR || append == DESELECT_ALL) // resetting
+                        highlightedPoints->FillComponent(0, 0);
+                    for (auto it = allPointsLandmarksNames.begin(); it < allPointsLandmarksNames.end(); it++) // for all landmarks pickedPoint belongs to
+                    {
+                        VId *landmarkPoints = fullMesh->getLandmarkPoints(*it);
+                        if (!value) // if we are supposed to deselect, first we have to find out if other points in the landmark are not selected. 
+                            // if some are, there is no need to turn off highlighting of the whole landmark
                         {
-                            if ((landmarkPoints->at(i) != pickedPointID) && (sel_points->GetValue(landmarkPoints->at(i)) == IS_PRIMITIVE_SELECTED))
+                            auto sel_points = st->ObtainSelectionArrayPoints(renderedData, false);
+                            for (int i = 0; i < landmarkPoints->size(); i++) // for each of the points
                             {
-                                value = IS_PRIMITIVE_SELECTED;
-                                break;
+                                if ((landmarkPoints->at(i) != pickedPointID) && (sel_points->GetValue(landmarkPoints->at(i)) == IS_PRIMITIVE_SELECTED))
+                                {
+                                    value = IS_PRIMITIVE_SELECTED;
+                                    break;
+                                }
                             }
                         }
+                        for (int i = 0; i < landmarkPoints->size(); i++) // for each of the points
+                            highlightedPoints->SetValue(landmarkPoints->at(i), value); // turn highglights on or off based on whether the landmark is selected or not
                     }
-                    for (int i = 0; i < landmarkPoints->size(); i++) // for each of the points
-                        highlightedPoints->SetValue(landmarkPoints->at(i), value); // turn highglights on or off based on whether the landmark is selected or not
+                    HighlightPoints(pickedActor->GetName(), false, "landmark_points_belonging_to_the_same_landmarks_as_the_selected_point", POINTHIGHLIGHT_DEF_RADIUS, true);
+                    pickedActor->GetPointHighlights()->SetPickable(false); // take the newly created actor for the highlight, set it as non-pickable
+                    SetObjectColor(pickedActor->GetPointHighlights()->GetName(), _p_secondHighlighterColor); // ..and assign a new color to it
                 }
-                HighlightPoints(pickedActor->GetName(), false, "landmark_points_belonging_to_the_same_landmarks_as_the_selected_point", POINTHIGHLIGHT_DEF_RADIUS, true);
-                pickedActor->GetPointHighlights()->SetPickable(false); // take the newly created actor for the highlight, set it as non-pickable
-                SetObjectColor(pickedActor->GetPointHighlights()->GetName(), _p_secondHighlighterColor); // ..and assign a new color to it
-
 
                 HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_DEF_RADIUS + 0.1); // highlight the points by rendering slightly bigger spheres around them
                 rw->Render();
