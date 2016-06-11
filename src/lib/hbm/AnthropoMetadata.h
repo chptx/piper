@@ -90,7 +90,7 @@ namespace piper {
             /// convert the metadata value
             template <typename targetunittype>
             void convertToUnit(targetunittype targetUnit) {
-                if (m_unit.getUnit() == targetUnit)
+                if (unit().getUnit() == targetUnit)
                     return;
                 doConvertToUnit(targetUnit, m_value);
                 unit().setUnit(targetUnit);
