@@ -498,9 +498,9 @@ namespace piper {
             emit this->targetHeightChanged();
             myBodySectionpersonalizer.check();
             updateModelBodysection();
-            if (myBodySectionpersonalizer.getListBodySection().size() > 0) {
+            //if (myBodySectionpersonalizer.getListBodySection().size() > 0) {
                 myBodySectionpersonalizer.initTargets();
-            }
+            //}
             emit this->currentBodysectionChanged();
         }
 
