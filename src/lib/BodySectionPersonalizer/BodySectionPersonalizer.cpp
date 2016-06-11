@@ -536,6 +536,10 @@ void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes) {
         controlPointsSource.insert(controlPointsSource.end(), cur.second.getControlPoints().begin(), cur.second.getControlPoints().end());
         controlPointsTarget.insert(controlPointsTarget.end(), m_bodysectiontarget.at(cur.first).getControlPoints().begin(), m_bodysectiontarget.at(cur.first).getControlPoints().end());
     }
+    if (m_optionScaleSkeleton && hascontrolpointsid) {
+        controlPointsSource.insert(controlPointsSource.end(), m_controlpointsHeight_source.begin(), m_controlpointsHeight_source.end());
+        controlPointsTarget.insert(controlPointsTarget.end(), m_controlpointsHeight_target.begin(), m_controlpointsHeight_target.end());
+    }
     kriging.setControlPoints(controlPointsSource, controlPointsTarget);
     kriging.compute(true, 0.001);
     kriging.applyDeformation(m_hbm->fem().getNodes(), &outputnodes);
