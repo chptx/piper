@@ -92,7 +92,7 @@ namespace piper {
             void convertToUnit(targetunittype targetUnit) {
                 if (AnthropoMetadataUnit < anthropounit >::unit().getUnit() == targetUnit)
                     return;
-                doConvertToUnit(targetUnit, m_value);
+                AnthropoMetadataUnit < anthropounit >::doConvertToUnit(targetUnit, m_value);
                 AnthropoMetadataUnit < anthropounit >::unit().setUnit(targetUnit);
             }
         protected:
