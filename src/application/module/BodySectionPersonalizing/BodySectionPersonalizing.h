@@ -10,9 +10,13 @@
 
 #include <vtkAxesActor.h>
 
+#define SPHERE_SIZE 2
+
 namespace piper {
 
     namespace BodySectionPersonalizing {
+
+
        
 		struct ModeItem {
 			ModeItem(QString name) : m_name(name) {}

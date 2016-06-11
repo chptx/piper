@@ -580,8 +580,9 @@ namespace piper {
                                 vtkcontour->InsertNextCell(VTK_LINE, 2, list);
 
                                 drawnContourTarget[cur] = drawer.polyLine(vtkcontour->GetPoints());
-                                drawnContourTarget[cur]->GetProperty()->SetDiffuseColor(0, 0, 1);
+                                //drawnContourTarget[cur]->GetProperty()->SetDiffuseColor(0, 204, 255);
                                 display.AddActor(drawnContourTarget[cur], cur, DISPLAY_MODE::ENTITIES); // maybe need a different display mode for contours
+                                display.SetObjectColor(cur, 0.0, 204.0 / 255.0, 255.0 / 255.0);
                             }
                         }
                     }
@@ -595,9 +596,10 @@ namespace piper {
                         std::vector<hbm::Coord> const& points = myBodySectionpersonalizer.getBodySectionTarget(cur).getControlPoints();
                         if (points.size() > 0) {
                             for (auto const& curpoint : points) {
-                                vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], 5);
+                                vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
                                 drawnControlPointsTarget[cur].push_back(pointActor);
                                 display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, false);
+                                display.SetObjectColor(pointActor->GetName(), 0.0, 204.0 / 255.0, 255.0 / 255.0);
                             }
                         }
                     }
@@ -610,20 +612,22 @@ namespace piper {
                 if (points_source.size() > 0) {
                     unsigned int count = 0;
                     for (auto const& curpoint : points_source) {
-                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], 5);
+                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
                         pointActor->SetName("ControlPointsHeightSource_" + std::to_string(count));
                         drawnControlPointsHeightSource[pointActor->GetName()] = pointActor;
                         display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, false);
+                        display.SetObjectColor(pointActor->GetName(), 255.0 / 255.0, 102 / 255.0, 0.0 / 255.0);
                         count++;
                     }
                 }
                 if (points_target.size() > 0) {
                     unsigned int count = 0;
                     for (auto const& curpoint : points_target) {
-                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], 5);
+                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
                         pointActor->SetName("ControlPointsHeightTarget_ " + std::to_string(count));
                         drawnControlPointsHeightTarget[pointActor->GetName()] = pointActor;
                         display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, false);
+                        display.SetObjectColor(pointActor->GetName(), 255.0 / 255.0, 204 / 255.0, 51.0 / 255.0);
                         count++;
                     }
                 }
@@ -687,7 +691,7 @@ namespace piper {
                 std::vector<hbm::Coord> const& points = current.getControlPoints();
                 if (points.size() > 0) {
                     for (auto const& cur : points){
-                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(cur[0], cur[1], cur[2], 5);
+                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(cur[0], cur[1], cur[2], SPHERE_SIZE);
                         drawnControlPoints.push_back(pointActor);
                         display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, false, false);
                     }
