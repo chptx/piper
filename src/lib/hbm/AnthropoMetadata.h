@@ -90,10 +90,10 @@ namespace piper {
             /// convert the metadata value
             template <typename targetunittype>
             void convertToUnit(targetunittype targetUnit) {
-                if (unit().getUnit() == targetUnit)
+                if (AnthropoMetadataUnit < anthropounit >::unit().getUnit() == targetUnit)
                     return;
                 doConvertToUnit(targetUnit, m_value);
-                unit().setUnit(targetUnit);
+                AnthropoMetadataUnit < anthropounit >::unit().setUnit(targetUnit);
             }
         protected:
             double m_value;
