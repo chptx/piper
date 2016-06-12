@@ -340,3 +340,10 @@ TEST(HumanBodyModel_test, readmodel_andreloadbaseline) {
     EXPECT_NEAR(noderoot->getCoordZ() + 30.0, nodemodif->getCoordZ(),1e-5);
     hbm.clear();
 }
+
+TEST(HumanBodyModel_test, geometric_model) {
+    HumanBodyModel hbm;
+    hbm.setSource( "model_01_description_LSDyna.pmr", piper::units::Length::mm);
+
+
+}

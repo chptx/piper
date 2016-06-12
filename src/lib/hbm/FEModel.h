@@ -287,6 +287,14 @@ namespace piper {
             *  \param metadata:
             *
             */
+            void readGeomMesh(Metadata& metadata);
+
+            /*!
+            *  \brief parse hbm files using information in metdata
+            *
+            *  \param metadata:
+            *
+            */
             void parseMesh(Metadata& metadata);
 
             /*!

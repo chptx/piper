@@ -152,8 +152,27 @@ unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsi
             break;
     }
     return ++iteration;
+
+
 }
 
+void getFiles(const std::string& p, const std::string& ext, std::vector<std::string>& ret)
+{
+    boost::filesystem::path root(p);
+    root = root.parent_path();
+    if (!fs::exists(root) || !fs::is_directory(root)) return;
+
+    fs::recursive_directory_iterator it(root);
+    fs::recursive_directory_iterator endit;
+
+    while (it != endit)
+    {
+        if (fs::is_regular_file(*it) && it->path().extension() == ext) ret.push_back(it->path().filename().string());
+        ++it;
+
+    }
+
+}
 
 
 }

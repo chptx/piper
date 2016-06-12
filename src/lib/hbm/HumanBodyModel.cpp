@@ -33,6 +33,14 @@ void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string c
     m_fem.normalizedFrame(lengthUnit);
 }
 
+void HumanBodyModel::setSource(std::string const& modelrulesFile, units::Length lengthUnit)
+{
+    clear();
+    m_metadata.setSource("Undefined", modelrulesFile, "Undefined");
+    m_fem.readGeomMesh(m_metadata);
+    m_metadata.lengthUnit() = lengthUnit;
+}
+
 void HumanBodyModel::read(std::string const& file)
 {
     clear();

@@ -12,7 +12,6 @@
 #include <algorithm>
 
 
-
 using namespace std;
 namespace piper { 
 	namespace hbm {
@@ -176,6 +175,21 @@ namespace piper {
             setCurrentModel(modelname);
         }
         
+        void FEModel::readGeomMesh(Metadata& metadata) {
+            std::string const& sourceDirectory = metadata.rulePath();
+            std::vector<std::string> listfiles;
+            getFiles(sourceDirectory, "obj", listfiles);
+            if (listfiles.size() == 0) {
+                std::stringstream str;
+                str << "Failed to import geometric mesh filew: " << std::endl;
+                str << "No obj files are pensent in the directory of file : " << metadata.rulePath() << std::endl;
+                throw std::runtime_error(str.str().c_str());
+            }
+
+
+
+        }
+
         
         void FEModel::parseMesh(Metadata& metadata) {
 			// parse mesh file
