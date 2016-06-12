@@ -100,7 +100,7 @@ namespace piper {
 
 
 ///Compute bezier control points from hermite curve
-	void VtkSkeleton::ComputeBezierCurve(MatrixXd spline_matrix)
+    void VtkSkeleton::ComputeBezierCurve(MatrixXd spline_matrix)
 	{
 		bezier_ctrl_pts = transformObj.convertSplineToBezier(spline_matrix);
 	}
@@ -487,7 +487,109 @@ namespace piper {
         return polyDataOut;
     }
 
+    ///Compute contours for a joint
+        void VtkSkeleton::ComputeContourForJoint(Joint* temp1)
+        {
+            //TODO: Find necessary contours required for a joint
+            double no_of_contours = 12;
 
+            //Get the Model Actor
+            std::string BodyRegion;
+            if(temp1->brname == "thighl" || temp1->brname =="ankletocalfl")
+                BodyRegion = "Skin_left_leg";
+            else if(temp1->brname == "thighr" || temp1->brname == "ankletocalfr" )
+                BodyRegion = "Skin_right_leg";
+            else
+                BodyRegion = "NA";
+
+            if(BodyRegion != "NA")
+            {
+
+                vtkPolyData *inputPolyData = (vtkPolyData*)(m_actors[BodyRegion]->GetMapper()->GetInput());
+
+
+#ifdef DUMP_GRID
+            if(temp1->brname == "thighr"){
+                vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
+                    vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
+                  writer->SetFileName("temp1->brname.vtu");
+                  writer->SetInputData(inputPolyData);
+
+                  writer->Write();
+            }
+#endif
+
+
+                double range[2],Normal[3];
+                vector<double> curve_point;
+                range[0] = - 10.0 ;
+                range[1] = 10.0 ;
+
+                curve_point = ComputePointsFromBezier(bezier_ctrl_pts,0.0);
+                double old_p[3] = { curve_point[0],curve_point[1],curve_point[2]};
+
+
+                for(double contour_count = 1 ; contour_count < no_of_contours; contour_count++)
+                {
+
+                    curve_point = ComputePointsFromBezier(bezier_ctrl_pts,contour_count/no_of_contours);
+                    double curr_p[3] = { curve_point[0],curve_point[1],curve_point[2]};
+
+                    Normal[0] = curr_p[0] - old_p[0];
+                    Normal[1] = curr_p[1] - old_p[1];
+                    Normal[2] = curr_p[2] - old_p[2];
+
+                    // Create a plane to cut
+                    vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
+                    plane->SetOrigin(curr_p);
+                    plane->SetNormal(Normal);
+
+
+                    // Create cutter
+                    vtkSmartPointer<vtkCutter> cutter = vtkSmartPointer<vtkCutter>::New();
+
+                    //Set cutting function- Here a plane
+                    cutter->SetCutFunction(plane);
+
+                    //Set Cutter Input data
+                    cutter->SetInputData(inputPolyData);
+
+                    //Set Cutter bounds
+                    cutter->GenerateValues(1,range);
+                    cutter->Update();
+
+                    vtkSmartPointer<vtkPolyData> polyDataOut = vtkSmartPointer<vtkPolyData>::New();
+                    polyDataOut->DeepCopy(cutter->GetOutput());
+
+
+                    // Lets get the cutter points
+                    vtkSmartPointer<vtkPoints> cutter_points =
+                            vtkSmartPointer<vtkPoints>::New();
+                    cutter_points = polyDataOut->GetPoints();
+
+
+                    //Scale circumference elements
+                    double scaling_factor = 1.10;
+                    vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
+                       scaled_cutter_points = ScaleCircumference(cutter_points,scaling_factor,curr_p);
+
+                     //Update the cutter points
+                     polyDataOut->SetPoints(scaled_cutter_points);
+
+
+                    //concatenate _contourelem and its no. to the jointname
+                    std::stringstream jname;
+                    jname << temp1->j_name << "_contourelem" << contour_count;
+                    gebod_display->AddVtkPointSet( polyDataOut,jname.str(),DISPLAY_MODE::GEBOD);
+                    gebod_display->SetObjectColor(jname.str(), 1.0 , 0.5 ,0 ,0.8);
+                    gebod_display->SetObjectWidth(jname.str(),5);
+                    jname.clear();
+
+
+                    memcpy(old_p,curr_p,3*sizeof(double));
+                }
+            }
+        }
 
 
     void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
@@ -891,8 +993,17 @@ namespace piper {
                 cout << temp1->j_name << std::endl;
                 cout << temp1->brname << std::endl;
                 if (temp1->sp){
+
+                    MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, temp1);
+
+                    //Init the Bezier Curve
+                    ComputeBezierCurve(spline_matrix);
+
+                    ComputeContourForJoint(temp1);
+
                     //Get and Display get contour
                     CreateContoursListForBR(m_fem, m_meta, temp1);
+
                 }
                 local.pop();
                 if (temp1->left != NULL)

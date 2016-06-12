@@ -117,6 +117,7 @@ class VtkSkeleton {
             vtkSmartPointer<vtkPoints> ScaleLinearElement(vtkSmartPointer<vtkPoints> points);
             vtkSmartPointer<vtkPolyData> CreateContourForBr(vtkPolyData* PolyDataBR,double Origin[],
                                                             double Normal[],int ContourCount ,double range[]);
+            void ComputeContourForJoint(Joint* temp1);
             void PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,Joint* temp1);
 
 
