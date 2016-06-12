@@ -4,14 +4,11 @@
 
     <!-- ENTITY -->
 	<entity name="Entity_1">
-		<keyword kw="obj">
-			<id>RefGeom_CCTs635_BP091_Humerus_R</id>
-		</keyword>
+		<keyword kw="RefGeom_CCTs635_BP091_Humerus_R" />
 	</entity>
 	<entity name="Entity_2">
-		<keyword kw="*SET_SHELL_LIST_TITLE">
-			<id>RefGeom_CCTs635_BP093_Ulna_R RefGeom_CCTs635_BP095_Radius_R</id>
-		</keyword>
+		<keyword kw="RefGeom_CCTs635_BP095_Ulna_R" />
+		<keyword kw="RefGeom_CCTs635_BP095_Radius_R" />
 	</entity>
 	<!-- LANDMARK -->
 	<landmarks name="land_1" type="point">
