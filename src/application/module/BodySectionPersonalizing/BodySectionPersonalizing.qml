@@ -1012,8 +1012,10 @@ Item {
     Action {
         id: newDim
         text: qsTr("Add New Dimension")
-        onTriggered:
+        onTriggered: {
+            bodydimTableView.deselectAllBodydim()
             nameDimensionDialog.open()
+        }
     }
     Action {
         id: deleteBodydimAction
