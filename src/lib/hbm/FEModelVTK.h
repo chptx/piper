@@ -226,7 +226,7 @@ namespace piper
             /// </summary>
             /// <param name="pointID">The point identifier that points into the landmarkMesh.</param>
             /// <returns>The landmark belonging to the point. Null if there is no such landmark.</returns>
-            hbm::Landmark *getLandmarkFromLandmarkMesh(int pointID);
+            hbm::Landmark const *getLandmarkFromLandmarkMesh(int pointID);
 
             /// <summary>
             /// Gets the index into the landmarkMesh of a landmark with the specified name.
@@ -251,7 +251,7 @@ namespace piper
             /// </summary>
             /// <param name="landmark">The landmark.</param>
             /// <param name="m_fem">The m_fem.</param>
-            void addLandmark(Landmark landmark, FEModel& m_fem);
+            void addLandmark(Landmark const *landmark, FEModel& m_fem);
 			
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
@@ -260,7 +260,7 @@ namespace piper
 
             boost::container::map<std::string, VId> m_landmarkPoints; // for each landmark, stores the indices of the points this landmark is made of
             vtkSmartPointer<vtkPolyData> m_landmarksMesh; // the points array of this mesh contains the positions of individual landmarks. The indexing has to be kept synchronized with indexing of m_landmarkMap!
-            boost::container::vector<hbm::Landmark*> m_landmarkMap; // maps pointers to hbm::landmarks by their index of the point in the landmarkMesh. The indexing has to be kept synchronized with indexing of points of m_landmarkMesh!
+            boost::container::vector<hbm::Landmark const*> m_landmarkMap; // maps pointers to hbm::landmarks by their index of the point in the landmarkMesh. The indexing has to be kept synchronized with indexing of points of m_landmarkMesh!
             boost::container::map<std::string, int> m_landmarkIndexMap; // maps indices of landmarks stored as points the m_landmarkMesh by the name of the landmark
 
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh; // only 2D elements of the mesh

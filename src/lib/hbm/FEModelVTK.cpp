@@ -300,11 +300,11 @@ namespace piper {
             }
 
             // udpate the landmark positions
-         /*   for (int i = 0; i < m_landmarkMap.size(); i++)
+            for (int i = 0; i < m_landmarkMap.size(); i++)
             {
                 Coord pos = m_landmarkMap[i]->position(femodel);
                 m_landmarksMesh->GetPoints()->SetPoint(m_landmarkIndexMap[m_landmarkMap[i]->name()], pos[0], pos[1], pos[2]);
-            }*/
+            }
 
             if (spy)
             {
@@ -545,12 +545,12 @@ namespace piper {
 #pragma endregion
 
 #pragma region LandmarkHandling
-        void FEModelVTK::addLandmark(Landmark landmark, FEModel& m_fem)
+        void FEModelVTK::addLandmark(Landmark const *landmark, FEModel& m_fem)
         {
 
-            VId const& LandmarkgroupNodes = landmark.get_groupNode();
-            VId const& LandmarkNodes = landmark.node;
-            Landmark::Type type = landmark.type();
+            VId const& LandmarkgroupNodes = landmark->get_groupNode();
+            VId const& LandmarkNodes = landmark->node;
+            Landmark::Type type = landmark->type();
             std::string LandmarkType;
 
             switch (type)
@@ -586,13 +586,13 @@ namespace piper {
             }
 
             // adds the entity to the list based on its name
-            m_landmarkPoints[landmark.name()] = list;
+            m_landmarkPoints[landmark->name()] = list;
             // store the position of the new landmark in both the landmark mesh and the landmark map
-            Coord pos = landmark.position(m_fem);
+            Coord pos = landmark->position(m_fem);
             int index = m_landmarksMesh->GetPoints()->InsertNextPoint(pos[0], pos[1], pos[2]);
-            m_landmarkMap.push_back(&landmark);
+            m_landmarkMap.push_back(landmark);
             // mark the index and name in the maps
-            m_landmarkIndexMap[landmark.name()] = index;
+            m_landmarkIndexMap[landmark->name()] = index;
 
             // resize the active landmark arrays if needed
             vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_landmarksMesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
@@ -633,13 +633,13 @@ namespace piper {
 
             // add all landmarks
             for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it)
-                addLandmark(it->second, fem);
+                addLandmark(&(it->second), fem);
 
             if (spy)
                 fem.setMeshDef_NID();
         }
 
-        hbm::Landmark *FEModelVTK::getLandmarkFromLandmarkMesh(int pointID) {
+        hbm::Landmark const *FEModelVTK::getLandmarkFromLandmarkMesh(int pointID) {
             if (pointID >= 0 && pointID < m_landmarkMap.size())
                 return m_landmarkMap[pointID];
             return NULL;
