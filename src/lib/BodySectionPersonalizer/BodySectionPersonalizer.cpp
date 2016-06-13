@@ -540,6 +540,24 @@ void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes) {
         controlPointsSource.insert(controlPointsSource.end(), m_controlpointsHeight_source.begin(), m_controlpointsHeight_source.end());
         controlPointsTarget.insert(controlPointsTarget.end(), m_controlpointsHeight_target.begin(), m_controlpointsHeight_target.end());
     }
+    else { // get all enveloppe nodes for bone entities
+        hbm::Metadata::EntityCont const& entities = m_hbm->metadata().entities();
+        if (entities.size() > 0) {
+            for (auto const& cur : entities) {
+                // check if it is a bone entities
+                if (anatomydb::isBone(cur.first)) {
+                    VId vid = cur.second.getEnvelopNodes(m_hbm->fem());
+                    // add vid as control points source & targets
+                    for (VId::const_iterator it = vid.begin(); it != vid.end(); ++it) {
+                        controlPointsSource.push_back(m_hbm->fem().getNode(*it).get());
+                        controlPointsTarget.push_back(m_hbm->fem().getNode(*it).get());
+                    }
+                }
+            }
+        }
+
+
+    }
     kriging.setControlPoints(controlPointsSource, controlPointsTarget);
     kriging.compute(true, 0.001);
     kriging.applyDeformation(m_hbm->fem().getNodes(), &outputnodes);
