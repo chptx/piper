@@ -470,6 +470,13 @@ namespace piper {
         void SetAxesVisible(std::string name, bool visible = true);
         
         /// <summary>
+        /// Determines whether there is a frame (axes) actor with this name. 
+        /// </summary>
+        /// <param name="name">The name of the frame. This has to be the same name that was used with AddAxesActor in order for this to return true.</param>
+        /// <returns>True if there is an axes actor with this name, false otherwise.</returns>
+        bool HasAxes(std::string name);
+        
+        /// <summary>
         /// Tells the VtkDisplay that selection target of the interactor has changed. VtkDisplay then calls necessarry routines to set up the selection tools.
         /// MUST be called whenever the target changes
         /// </summary>
@@ -565,9 +572,9 @@ namespace piper {
         unsigned int pickableMode; // only actors of these modes will be pickable - see DISPLAY_MODE for details
 		bool isInitialized = false; // tracks whether the render and interactors were initialized
 		boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> actors; // map of all actors registered in the display, mapped by name specified during insertion
-        boost::container::map<std::string, vtkSmartPointer<vtkAxesActor>> axesActors; // map of all axes actors registered in the display, mapped by name specified during insertion
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
-
+        // Name appended to the specified axes name for each of its parts.
+        static const std::string axisPartsNameSuffix[];
 
 		// visualization parameters
 		double _p_LandmarkPointSize = 10; // the point size of landmarks to be used during rendering

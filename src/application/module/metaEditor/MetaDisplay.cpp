@@ -242,7 +242,7 @@ namespace piper {
 					if (visible == 1)
 					{
 						// Show Frame if already created
-                        if (display->GetDisplayActors()->find(name.str()) != display->GetDisplayActors()->end()){
+                        if (display->HasAxes(name.str())) {
                             display->SetAxesVisible(name.str(), true);
                             display->GetRenderWindow()->Render();
 						}

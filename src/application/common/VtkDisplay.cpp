@@ -67,6 +67,8 @@ namespace piper {
 
 
     QQmlApplicationEngine* VtkDisplay::qmlEngine = nullptr;
+    // the ordering is based on the implementation of vtkAxesActor in VTK 7.0.0, in theory this does not work universally
+    const std::string VtkDisplay::axisPartsNameSuffix[] = { "_XShaft", "_YShaft", "_ZShaft", "_XTip", "_YTip", "_ZTip" };
 
 	VtkDisplay::VtkDisplay() : frameBuffer(nullptr)
 	{
@@ -122,12 +124,6 @@ namespace piper {
                     rw->hasTransparentObjects = true;
             }
 		}
-        if ((currentDisplayMode & DISPLAY_MODE::AXES) == DISPLAY_MODE::AXES) // add axes actors if they are active
-        {
-            for (auto it = axesActors.begin(); it != axesActors.end(); it++)
-                rw->GetDefaultRenderer()->AddActor(it->second);
-        }
-        
         if (resetCamera)
         {
             rw->GetDefaultRenderer()->ResetCamera();
@@ -150,11 +146,13 @@ namespace piper {
             rw->GetPickingRenderer()->RemoveActor(actors[name]);
             actors.erase(actors.find(name));
         }
-        else if (axesActors.find(name) != axesActors.end()) // if there is such object
+        else if (actors.find(name + axisPartsNameSuffix[0]) != actors.end()) // if there is an axes with this name
         {
-            rw->GetDefaultRenderer()->RemoveActor(axesActors[name]);
-            rw->GetPickingRenderer()->RemoveActor(axesActors[name]);
-            axesActors.erase(axesActors.find(name));
+            vtkSmartPointer<VtkDisplayActor> axesActor = actors[name + axisPartsNameSuffix[0]];
+            // remove all other parts
+            for (auto it = axesActor->GetOtherParts()->begin(); it != axesActor->GetOtherParts()->end(); it++)
+                RemoveActor(it->Get()->GetName()); // call remove actor with the actual name
+            RemoveActor(axesActor->GetName());
         }
     }
 
@@ -224,9 +222,19 @@ namespace piper {
 
     void VtkDisplay::SetAxesVisible(std::string name, bool visible)
     {
-        auto actorIt = axesActors.find(name);
-        if (actorIt != axesActors.end())
+        auto actorIt = actors.find(name + axisPartsNameSuffix[0]);
+        if (actorIt != actors.end())
+        {
             actorIt->second->SetVisibility(visible);
+            // do the same for all the other parts of the axes
+            for (auto it = actorIt->second->GetOtherParts()->begin(); it != actorIt->second->GetOtherParts()->end(); it++)
+                it->Get()->SetVisibility(visible);
+        }
+    }
+
+    bool VtkDisplay::HasAxes(std::string name)
+    {
+        return actors.find(name + axisPartsNameSuffix[0]) != actors.end();
     }
 
     void VtkDisplay::SelectionTargetChanged(SELECTION_TARGET currentSelectionTarget)
@@ -430,8 +438,35 @@ namespace piper {
 
     void VtkDisplay::AddAxesActor(vtkSmartPointer<vtkAxesActor> actor, std::string name, bool resetCamera)
     {
-        // register the actor
-        axesActors[name] = actor;
+        // extract the individual actors from the axes actor and transforom them into VtkDisplayActor
+        vtkSmartPointer<vtkPropCollection> axesActors = vtkSmartPointer<vtkPropCollection>::New();
+        actor->GetActors(axesActors);
+        axesActors->InitTraversal();
+        
+        for (int i = 0; i < 6; i++)
+        {
+            vtkActor *part = vtkActor::SafeDownCast(axesActors->GetNextProp());
+            AddVtkPointSet(vtkPointSet::SafeDownCast(part->GetMapper()->GetInput()), name + axisPartsNameSuffix[i], DISPLAY_MODE::AXES, true, resetCamera);
+            // copy the pointer to the property and set the color explicitly to overwrite the default colors
+            vtkSmartPointer<VtkDisplayActor> theNewActor = actors[name + axisPartsNameSuffix[i]];
+            theNewActor->SetProperty(part->GetProperty());
+            SetObjectColor(name + axisPartsNameSuffix[i], part->GetProperty()->GetDiffuseColor()[0],
+                part->GetProperty()->GetDiffuseColor()[1], part->GetProperty()->GetDiffuseColor()[2], part->GetProperty()->GetOpacity());
+            theNewActor->SetParentAxesActor(actor);
+            theNewActor->SetScale(part->GetScale());
+            theNewActor->SetPosition(part->GetPosition());
+            theNewActor->SetOrientation(part->GetOrientation());
+            theNewActor->SetUserTransform(part->GetUserTransform());
+        }
+        // give each part a reference to all other parts
+        for (int i = 0; i < 6; i++)
+        {
+            for (int j = i + 1; j < 6; j++)
+            {
+                actors[name + axisPartsNameSuffix[i]]->AddPart(actors[name + axisPartsNameSuffix[j]]);
+                actors[name + axisPartsNameSuffix[j]]->AddPart(actors[name + axisPartsNameSuffix[i]]);
+            }
+        }
 
         this->resetCamera = resetCamera;
     }
@@ -872,18 +907,32 @@ namespace piper {
                     // change the color. in case we want something more sophisticated, we will need a copy of the whole property and store it
                     actor->GetProperty()->GetDiffuseColor(actor->GetBaseColor()->GetData()); // store the current color
                     actor->GetProperty()->SetDiffuseColor(r, g, b); // write the selection color
+                    // do the same for all parts of the actor if it is made of more parts
+                    for (auto it = actor->GetOtherParts()->begin(); it != actor->GetOtherParts()->end(); it++)
+                    {
+                        it->Get()->GetMapper()->SetScalarVisibility(0); // turn of scalar visualization
+                        // change the color. in case we want something more sophisticated, we will need a copy of the whole property and store it
+                        it->Get()->GetProperty()->GetDiffuseColor(it->Get()->GetBaseColor()->GetData()); // store the current color
+                        it->Get()->GetProperty()->SetDiffuseColor(r, g, b); // write the selection color
+                    }
                 }
                 else
                 {
                     actor->GetProperty()->SetDiffuseColor(actor->GetBaseColor()->GetData());
                     actor->GetProperty()->SetOpacity(actor->GetBaseColor()->GetAlpha());
+                    // do the same for all parts of the actor if it is made of more parts
+                    for (auto it = actor->GetOtherParts()->begin(); it != actor->GetOtherParts()->end(); it++)
+                    {
+                        it->Get()->GetProperty()->SetDiffuseColor(it->Get()->GetBaseColor()->GetData());
+                        it->Get()->GetProperty()->SetOpacity(it->Get()->GetBaseColor()->GetAlpha());
+                    }
                 }
             }
             if (singleActor)
                 break;
         }
     }
-
+    
     void VtkDisplay::HighlightElementsByScalars(std::string name, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut)
 	{
         auto actorsIterator = actors.begin();
@@ -1047,7 +1096,6 @@ namespace piper {
                 data->GetPoint(i, currPoint);
                 vtkSmartPointer<VtkDisplayActor> actor = highlights.point(currPoint[0], currPoint[1], currPoint[2]);
                 actor->GetProperty()->SetDiffuseColor(r, g, b); // set the default color
-                actors[name]->AddChildren(actor);
                 AddActor(actor, nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false);
             }
 
