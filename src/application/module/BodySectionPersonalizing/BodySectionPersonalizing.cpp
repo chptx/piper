@@ -169,6 +169,7 @@ namespace piper {
 			//m_data.append("Add");
 			for (auto const& cur : values)
 				m_data.append(QString::fromStdString(cur));
+            m_data.sort();
 			emit dataChanged();
 		}
 
@@ -525,16 +526,16 @@ namespace piper {
             m_listBodysection->init(vlist);
             if (vbodysection.size() > 0) {
                 std::vector<std::pair<std::string, BodyDimensionType>> list = myBodySectionpersonalizer.getListBodySectionDimension();
-                if (list.size() > 0) {
-                    for (auto const& cur : list) {
-                        std::vector<std::string> const& listsection = myBodySectionpersonalizer.getBodyDimension(cur.first).getSectionNames();
-                        if (listsection.size() > 0) {
-                            for (auto const& cursection : listsection) {
-                                m_listBodysection->remove(QString::fromStdString(cursection));
-                            }
-                        }
-                    }
-                }
+                //if (list.size() > 0) {
+                //    for (auto const& cur : list) {
+                //        std::vector<std::string> const& listsection = myBodySectionpersonalizer.getBodyDimension(cur.first).getSectionNames();
+                //        if (listsection.size() > 0) {
+                //            for (auto const& cursection : listsection) {
+                //                m_listBodysection->remove(QString::fromStdString(cursection));
+                //            }
+                //        }
+                //    }
+                //}
             }
             emit this->listBodysectionChanged();
 		}
@@ -1150,13 +1151,13 @@ namespace piper {
 
         void BodySectionPersonalizing::addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
             myBodySectionpersonalizer.addBodySectiondim(nameBodydim.toStdString(), nameBodysection.toStdString());
-            m_listBodysection->remove(nameBodysection);
+            //m_listBodysection->remove(nameBodysection);
 			emit currentBodydimChanged();
 		}
 
 		void BodySectionPersonalizing::removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
             myBodySectionpersonalizer.removeBodySectiondim(nameBodydim.toStdString(), nameBodysection.toStdString());
-            m_listBodysection->append(nameBodysection);
+            //m_listBodysection->append(nameBodysection);
 			emit currentBodydimChanged();
 		}
 
