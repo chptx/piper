@@ -106,7 +106,7 @@ namespace piper {
 	{
 		initialize(); // just in case someone forgets to call initialize themselves
 		rw->GetDefaultRenderer()->RemoveAllViewProps(); // remove all actors
-        rw->GetNonPickablesRenderer()->RemoveAllViewProps(); // remove all actors
+        rw->GetPickingRenderer()->RemoveAllViewProps(); // remove all actors
 
         rw->hasTransparentObjects = false;
 		// activate actors based on current display mode
@@ -115,10 +115,9 @@ namespace piper {
 			// add it to the scene if it fits at least one of the display modes, otherwise remove it from the scene
             if (((it->second->GetDisplayMode() & currentDisplayMode) != 0))
             {
+                rw->GetDefaultRenderer()->AddActor(it->second);
                 if (it->second->GetPickable() && (it->second->GetDisplayMode() & pickableMode) != 0) // if it is pickable and at least one of it's modes is set as a pickable mode
-                    rw->GetDefaultRenderer()->AddActor(it->second);
-                else
-                    rw->GetNonPickablesRenderer()->AddActor(it->second);
+                    rw->GetPickingRenderer()->AddActor(it->second);
                 if (it->second->GetProperty()->GetOpacity() < 1)
                     rw->hasTransparentObjects = true;
             }
@@ -148,13 +147,13 @@ namespace piper {
         if (actors.find(name) != actors.end()) // if there is such object
         {
             rw->GetDefaultRenderer()->RemoveActor(actors[name]);
-            rw->GetNonPickablesRenderer()->RemoveActor(actors[name]);
+            rw->GetPickingRenderer()->RemoveActor(actors[name]);
             actors.erase(actors.find(name));
         }
         else if (axesActors.find(name) != axesActors.end()) // if there is such object
         {
             rw->GetDefaultRenderer()->RemoveActor(axesActors[name]);
-            rw->GetNonPickablesRenderer()->RemoveActor(axesActors[name]);
+            rw->GetPickingRenderer()->RemoveActor(axesActors[name]);
             axesActors.erase(axesActors.find(name));
         }
     }
@@ -163,7 +162,7 @@ namespace piper {
     {
         actors.clear();
         rw->GetDefaultRenderer()->RemoveAllViewProps();
-        rw->GetNonPickablesRenderer()->RemoveAllViewProps();
+        rw->GetPickingRenderer()->RemoveAllViewProps();
     }
 
     void VtkDisplay::SetIsCameraInMotion(bool isInMotion)
@@ -309,30 +308,20 @@ namespace piper {
 		if (!isInitialized)
 		{
 			vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
-            vtkSmartPointer<vtkRenderer> nonPickablesRenderer = vtkSmartPointer<vtkRenderer>::New();
+            vtkSmartPointer<vtkRenderer> pickingRenderer = vtkSmartPointer<vtkRenderer>::New();
 
             rw->SetDefaultRenderer(renderer);
-            rw->SetNonPickablesRenderer(nonPickablesRenderer);
+            rw->SetPickingRenderer(pickingRenderer);
 
-#ifdef AREA_PICKING
-			style = vtkSmartPointer<InteractorStyle>::New();
-			// now set the default style
-#else
             style = vtkSmartPointer<vtkMousePickStylePIPER>::New(); // picking demo
 			style->SetPickingType(SELECTION_TARGET::NONE, false); // turn off selection by default
             style->SetParentDisplay(this);
-#endif
 			style->SetDefaultRenderer(renderer);
 
 			// create a default interactor
 			vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
 			iren->Initialize();
 
-#ifdef AREA_PICKING
-			vtkSmartPointer<vtkAreaPicker> areaPicker =
-						vtkSmartPointer<vtkAreaPicker>::New();
-			iren->SetPicker(areaPicker);
-#endif
 			iren->SetInteractorStyle(style);
 			rw->SetInteractor(iren);
 
