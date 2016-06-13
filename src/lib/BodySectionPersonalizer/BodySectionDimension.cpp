@@ -54,8 +54,8 @@ namespace piper {
             m_type = BodyDimensionType::WIDTH;
             return;
         }
-        else if (!typeStr.compare("breadth")){
-            m_type = BodyDimensionType::BREADTH;
+        else if (!typeStr.compare("depth")){
+            m_type = BodyDimensionType::DEPTH;
             return;
         }
         throw std::runtime_error("Unknown dimensions type");
@@ -428,7 +428,7 @@ namespace piper {
                 break;
             }
 
-            case BodyDimensionType::BREADTH: {
+            case BodyDimensionType::DEPTH: {
                 value = m_contour.row(1).maxCoeff() - m_contour.row(1).minCoeff();
                 break;
             }
@@ -721,7 +721,7 @@ namespace piper {
                 m_contourtarget.row(0) = m_contourtarget.row(0).array() * scale;
                 break;
             }
-            case BodyDimensionType::BREADTH: {
+            case BodyDimensionType::DEPTH: {
                 m_contourtarget.row(1) = m_contourtarget.row(1).array()  * scale;
                 break;
             }
@@ -759,7 +759,7 @@ namespace piper {
                 curcoord[0] = curcoord[0] * scale;
                 break;
             }
-            case BodyDimensionType::BREADTH: {
+            case BodyDimensionType::DEPTH: {
                 curcoord[1] = curcoord[1] * scale;
                 break;
             }

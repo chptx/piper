@@ -31,7 +31,7 @@ namespace piper {
     enum class BodyDimensionType {
         CIRC = 0,     ///< defined a skin circumference
         WIDTH,     ///< defined a skin width
-        BREADTH,     ///< defined a skin breadth
+        DEPTH,     ///< defined a skin depth
     };
 
 	static const std::array<std::string, 4> AxisName_str = { { "X", "Y", "Z" } };
@@ -39,7 +39,7 @@ namespace piper {
     *  \brief Defined string equivalent to BodyDimensionType
     *
     */
-    static const std::array<std::string, 4> BodyDimensionType_str = { { "CIRC", "WIDTH", "BREADTH" } };
+    static const std::array<std::string, 4> BodyDimensionType_str = { { "CIRC", "WIDTH", "DEPTH" } };
 
     class BodySection;
 
