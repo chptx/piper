@@ -21,6 +21,8 @@
 #include <vector>
 #include <vtkMeshQuality.h>
 
+#include <boost/container/list.hpp>
+
 
 namespace piper {
     namespace hbm {
@@ -69,9 +71,37 @@ namespace piper {
         void FEModelVTK::write(std::string const& filename) const {
             vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
                 vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
+            // do not write bit arrays - vtkXMLWriter does not handle them for some reason
+            boost::container::list<vtkSmartPointer<vtkDataArray>> pointBitArrays;
+            for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
+            {
+                vtkSmartPointer<vtkDataArray> a = m_mesh->GetPointData()->GetArray(i);
+                if (a->GetDataType() == VTK_BIT) // if it is a bit array, store it and remove it from the mesh
+                {
+                    pointBitArrays.push_back(a);
+                    m_mesh->GetPointData()->RemoveArray(i);
+                    i--; // decrease i to account for the removed array
+                }
+            }
+            boost::container::list<vtkSmartPointer<vtkDataArray>> cellBitArrays;
+            for (int i = 0; i < m_mesh->GetCellData()->GetNumberOfArrays(); i++)
+            {
+                vtkSmartPointer<vtkDataArray> a = m_mesh->GetCellData()->GetArray(i);
+                if (a->GetDataType() == VTK_BIT) // if it is a bit array, store it and remove it from the mesh
+                {
+                    cellBitArrays.push_back(a);
+                    m_mesh->GetCellData()->RemoveArray(i);
+                    i--; // decrease i to account for the removed array
+                }
+            }
             writer->SetFileName(filename.c_str());
             writer->SetInputData(m_mesh);
             writer->Write();
+            //restore the removed bit arrays
+            for (auto it = pointBitArrays.begin(); it != pointBitArrays.end(); it++)
+                m_mesh->GetPointData()->AddArray(*it);
+            for (auto it = cellBitArrays.begin(); it != cellBitArrays.end(); it++)
+                m_mesh->GetCellData()->AddArray(*it);
         }
 
         vtkSmartPointer<vtkPolyData> FEModelVTK::get2DElements(bool rebuild) {
@@ -270,11 +300,11 @@ namespace piper {
             }
 
             // udpate the landmark positions
-            for (int i = 0; i < m_landmarkMap.size(); i++)
+         /*   for (int i = 0; i < m_landmarkMap.size(); i++)
             {
                 Coord pos = m_landmarkMap[i]->position(femodel);
                 m_landmarksMesh->GetPoints()->SetPoint(m_landmarkIndexMap[m_landmarkMap[i]->name()], pos[0], pos[1], pos[2]);
-            }
+            }*/
 
             if (spy)
             {
