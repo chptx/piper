@@ -169,7 +169,11 @@ namespace piper {
 			//m_data.append("Add");
 			for (auto const& cur : values)
 				m_data.append(QString::fromStdString(cur));
-            m_data.sort();
+            if (m_data.indexOf("Add") == 0) {
+                m_data.removeAll("Add");
+                m_data.sort();
+                m_data.insert(0, "Add");
+            }  
 			emit dataChanged();
 		}
 
