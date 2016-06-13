@@ -423,12 +423,12 @@ namespace piper {
                 break;
             }
 
-            case BodyDimensionType::WIDTH: {
+            case BodyDimensionType::DEPTH: {
                 value = m_contour.row(0).maxCoeff() - m_contour.row(0).minCoeff();
                 break;
             }
 
-            case BodyDimensionType::DEPTH: {
+            case BodyDimensionType::WIDTH: {
                 value = m_contour.row(1).maxCoeff() - m_contour.row(1).minCoeff();
                 break;
             }
@@ -690,84 +690,81 @@ namespace piper {
     }
 
 
+    void BodySectionTarget::init() {
+        m_targetvalue[BodyDimensionType::CIRC] = -1.0;
+        m_targetvalue[BodyDimensionType::DEPTH] = -1.0;
+        m_targetvalue[BodyDimensionType::WIDTH] = -1.0;
+    }
+
     BodySectionTarget::BodySectionTarget()
         : m_nametarget("undefined")
-        , m_targetvalue(-1)
-    {}
+    {
+        init();
+
+    }
 
     BodySectionTarget::BodySectionTarget(std::string const& name)
         : m_nametarget(name)
-        , m_targetvalue(-1)
-    {}
+    {
+        init();
 
-    void BodySectionTarget::setTargetValue(double const& value) {
-        m_targetvalue = value;
     }
 
-    void BodySectionTarget::updateTargetBodySection(BodySection const& bodysection, BodyDimensionType const& type, double const& scalefactor) {
+    void BodySectionTarget::setTargetValue(BodyDimensionType const& type, double const& value) {
+        m_targetvalue[type] = value;
+    }
+
+    void BodySectionTarget::updateTargetBodySection(BodySection const& bodysection, double const& scalefactor) {
         if (bodysection.m_contour.cols() > 0) {
-            //define scaling value
-            double sourvevalue = bodysection.getValue(type);
-            double scale = m_targetvalue / sourvevalue;
             // define target contours
             m_contourtarget.resize(3, bodysection.m_contour.cols());
             m_contourtarget = bodysection.m_contour;
-            switch (type) {
-            case BodyDimensionType::CIRC: {
+            if (m_targetvalue[BodyDimensionType::CIRC] != -1.0) {
+                double scale = m_targetvalue[BodyDimensionType::CIRC] / bodysection.getValue(BodyDimensionType::CIRC);
                 m_contourtarget = m_contourtarget * scale;
-                break;
             }
-            case BodyDimensionType::WIDTH: {
+            if (m_targetvalue[BodyDimensionType::DEPTH] != -1.0) {
+                double scale = m_targetvalue[BodyDimensionType::DEPTH] / bodysection.getValue(BodyDimensionType::DEPTH);
                 m_contourtarget.row(0) = m_contourtarget.row(0).array() * scale;
-                break;
             }
-            case BodyDimensionType::DEPTH: {
+            if (m_targetvalue[BodyDimensionType::WIDTH] != -1.0) {
+                double scale = m_targetvalue[BodyDimensionType::WIDTH] / bodysection.getValue(BodyDimensionType::WIDTH);
                 m_contourtarget.row(1) = m_contourtarget.row(1).array()  * scale;
-                break;
-            }
             }
             // define contour in global frame
             m_contourtarget = bodysection.m_sectionentity*m_contourtarget;
             // global scaling
             if (scalefactor != 1.0) {
-                m_contourtarget.row(0) = m_contourtarget.row(0).array()  * scalefactor;
-                m_contourtarget.row(1) = m_contourtarget.row(1).array()  * scalefactor;
-                m_contourtarget.row(2) = m_contourtarget.row(2).array()  * scalefactor;
+                m_contourtarget = m_contourtarget  * scalefactor;
 
             }
         }
 
-        updateTargetControlPoints(bodysection, type, scalefactor);
+        updateTargetControlPoints(bodysection, scalefactor);
     }
 
-    void BodySectionTarget::updateTargetControlPoints(BodySection const& bodysection, BodyDimensionType const& type, double const& scalefactor) {
-        //define scaling value
-        double sourvevalue = bodysection.getValue(type);
-        double scale = m_targetvalue / sourvevalue;
+    void BodySectionTarget::updateTargetControlPoints(BodySection const& bodysection, double const& scalefactor) {
+
         //define target control points
         Eigen::Isometry3d sectionentityInv = bodysection.m_sectionentity.inverse();
         m_controlpointstarget = bodysection.m_controlpoints;
         for (auto & cur : m_controlpointstarget) {
             hbm::Coord curcoord(cur[0], cur[1], cur[2]);
             curcoord = sectionentityInv * curcoord;
-            switch (type) {
-            case BodyDimensionType::CIRC: {
+            if (m_targetvalue[BodyDimensionType::CIRC] != -1.0) {
+                double scale = m_targetvalue[BodyDimensionType::CIRC] / bodysection.getValue(BodyDimensionType::CIRC);
                 curcoord = curcoord * scale;
-                break;
             }
-            case BodyDimensionType::WIDTH: {
+            if (m_targetvalue[BodyDimensionType::DEPTH] != -1.0) {
+                double scale = m_targetvalue[BodyDimensionType::DEPTH] / bodysection.getValue(BodyDimensionType::DEPTH);
                 curcoord[0] = curcoord[0] * scale;
-                break;
             }
-            case BodyDimensionType::DEPTH: {
+            if (m_targetvalue[BodyDimensionType::WIDTH] != -1.0) {
+                double scale = m_targetvalue[BodyDimensionType::WIDTH] / bodysection.getValue(BodyDimensionType::WIDTH);
                 curcoord[1] = curcoord[1] * scale;
-                break;
-            }
             }
             curcoord = bodysection.m_sectionentity * curcoord;
-            cur[0] = curcoord[0] * scalefactor;
-            cur[1] = curcoord[1] * scalefactor;
-            cur[2] = curcoord[2] * scalefactor;
+            cur = curcoord * scalefactor;
         }
     }
 
@@ -779,9 +776,16 @@ namespace piper {
         return m_controlpointstarget;
     }
 
-    double const& BodySectionTarget::getValue() const {
-        return m_targetvalue;
+    double const& BodySectionTarget::getValue(BodyDimensionType const& type) const {
+        return m_targetvalue.at(type);
     }
+
+    bool BodySectionTarget::isTargetDefined() const {
+        return (m_targetvalue.at(BodyDimensionType::CIRC) != -1.0 ||
+            m_targetvalue.at(BodyDimensionType::DEPTH) != -1.0 ||
+            m_targetvalue.at(BodyDimensionType::WIDTH) != -1.0);
+    }
+
 
 
 }

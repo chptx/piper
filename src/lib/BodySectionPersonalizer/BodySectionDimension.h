@@ -75,17 +75,18 @@ namespace piper {
         *  \brief set target value of the body section
         *
         * \param value: target value of the body section
+        * \param type: BodyDimensionType to scale the body section
         */
-        void setTargetValue(double const& value);
+        void setTargetValue(BodyDimensionType const& type, double const& value);
         /*!
         *  \brief update target description: recompute the target contour, target control points from a source body section on HBM and a body section type
         *
         * \param bodysection: a BodySection defined on HBM
         * \param type: the BodyDimensionType of the BodySectionDimension 
         */
-        void updateTargetBodySection(BodySection const& bodysection, BodyDimensionType const& type, double const& scalefactor=1.0);
+        void updateTargetBodySection(BodySection const& bodysection, double const& scalefactor=1.0);
 
-        void updateTargetControlPoints(BodySection const& bodysection, BodyDimensionType const& type, double const& scalefactor = 1.0);
+        void updateTargetControlPoints(BodySection const& bodysection, double const& scalefactor = 1.0);
 
         /*!
         *  \brief get the target contour
@@ -103,16 +104,20 @@ namespace piper {
         *  \brief get value of the target contour
         *
         * \param type: the BodyDimensionType of the dimension to compute the value
+        * \param type: the BodyDimensionType of the BodySectionDimension
         * \return the value
         */
-        double const& getValue() const;
+        double const& getValue(BodyDimensionType const& type ) const;
+
+        bool isTargetDefined() const;
 
     private:
         std::string m_nametarget;
         std::vector<hbm::Coord> m_controlpointstarget;
         Eigen::Matrix3Xd m_contourtarget;
-        double m_targetvalue;
+        std::map<BodyDimensionType, double> m_targetvalue;
 
+        void init();
     };
 
 	
@@ -326,12 +331,6 @@ namespace piper {
 
 		void checkmetadata(piper::hbm::HumanBodyModel* model) const;
 
-        /*!
-        *  \brief compute value of dimension related to the body section considering a BodyDimensionType
-        *
-        % \param type: the BodyDimensionType used to compute the value
-        * \return: Coord of proximal extremitiy of the segment
-        */
         double getValue(BodyDimensionType const& type) const;
 
 	private:

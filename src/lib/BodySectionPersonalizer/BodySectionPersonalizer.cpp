@@ -168,7 +168,7 @@ void BodySectionPersonalizer::computeControlPoints(std::string const& sectionnam
     for (auto const& cur : m_bodydimension) {
         std::vector<std::string> const& list = cur.second.getSectionNames();
         if (std::find(list.begin(), list.end(), sectionname) != list.end()) {
-            m_bodysectiontarget.at(sectionname).updateTargetControlPoints(m_bodysection.at(sectionname), cur.second.getType());
+            m_bodysectiontarget.at(sectionname).updateTargetControlPoints(m_bodysection.at(sectionname));
             return;
         }
     }
@@ -243,7 +243,7 @@ void BodySectionPersonalizer::computeBodySection(std::string const& sectionname)
     computeControlPoints(sectionname);
     for (auto const& cur : m_bodydimension) {
         if (std::find(cur.second.getSectionNames().begin(), cur.second.getSectionNames().end(), sectionname) != cur.second.getSectionNames().end()) {
-            m_bodysectiontarget[sectionname].updateTargetBodySection(m_bodysection.at(sectionname), cur.second.getType());
+            m_bodysectiontarget[sectionname].updateTargetBodySection(m_bodysection.at(sectionname));
         }
     }
 }
@@ -457,19 +457,30 @@ std::vector<std::string> BodySectionPersonalizer::getListTargets() const {
 	return listarget;
 }
 
-void BodySectionPersonalizer::addTarget(std::string const& name, hbm::AnthropometricBodySectiontarget const& target) {
-    m_bodysectiontarget[name].setTargetValue(target.value());
+void BodySectionPersonalizer::addTarget(std::string const& name, BodyDimensionType const& type, hbm::AnthropometricBodySectiontarget const& target) {
+    m_bodysectiontarget[name].setTargetValue(type, target.value());
 }
 
 void BodySectionPersonalizer::updateTargets() {
+    for (auto & cur : m_bodysectiontarget) {
+        if (cur.second.isTargetDefined()) {
+            if (m_optionScaleSkeleton)
+                cur.second.updateTargetBodySection(m_bodysection.at(cur.first), m_scalefactorHeight);
+            else
+                cur.second.updateTargetBodySection(m_bodysection.at(cur.first));
+        }
+
+    }
+
+
     for (auto & cur : m_bodydimension) {
         std::vector<std::string> const& listsection = cur.second.getSectionNames();
         for (auto const& cursection : listsection) {
             if (m_bodysectiontarget.find(cursection) != m_bodysectiontarget.end()) {
                 if (m_optionScaleSkeleton)
-                    m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection.at(cursection), cur.second.getType(), m_scalefactorHeight);
+                    m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection.at(cursection), m_scalefactorHeight);
                 else
-                    m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection.at(cursection), cur.second.getType());
+                    m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection.at(cursection) );
             }
         }
     }
@@ -502,8 +513,8 @@ void BodySectionPersonalizer::initTargets() {
         std::vector<std::string> const& list = cur.second.getSectionNames();
         for (auto const& cursection : list) {
             double value = m_bodysection.at(cursection).getValue(cur.second.getType());
-            m_bodysectiontarget.at(cursection).setTargetValue(value);
-            m_bodysectiontarget.at(cursection).updateTargetBodySection(m_bodysection.at(cursection), cur.second.getType());
+            m_bodysectiontarget.at(cursection).setTargetValue( cur.second.getType(), value);
+            m_bodysectiontarget.at(cursection).updateTargetBodySection(m_bodysection.at(cursection));
         }
     }
 }
@@ -511,21 +522,20 @@ void BodySectionPersonalizer::initTargets() {
 void BodySectionPersonalizer::addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection) {
     getBodyDimension(nameBodydim).setBodysection(nameBodysection);
     double value = getBodySection(nameBodysection).getValue(getBodyDimension(nameBodydim).getType());
-    getBodySectionTarget(nameBodysection).setTargetValue(value);
+    getBodySectionTarget(nameBodysection).setTargetValue(getBodyDimension(nameBodydim).getType(), value);
     getBodySectionTarget(nameBodysection).updateTargetBodySection(
-        getBodySection(nameBodysection),
-        getBodyDimension(nameBodydim).getType());
+        getBodySection(nameBodysection));
 }
 
 void BodySectionPersonalizer::removeBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection) {
     getBodyDimension(nameBodydim ).removeBodysection(nameBodysection );
-    getBodySectionTarget(nameBodysection ).setTargetValue(-1);
+    getBodySectionTarget(nameBodysection).setTargetValue(m_bodydimension.at(nameBodydim).getType(), - 1);
 }
 
 void BodySectionPersonalizer::setBodyDimensionTargetValue(std::string const& nameBodydim, double const& value) {
     std::vector<std::string> const& listsection=m_bodydimension.at(nameBodydim).getSectionNames();
     for (auto const& cur : listsection)
-        m_bodysectiontarget.at(cur).setTargetValue(value);
+        m_bodysectiontarget.at(cur).setTargetValue(m_bodydimension.at(nameBodydim).getType(), value);
 }
 
 

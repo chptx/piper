@@ -79,7 +79,7 @@ namespace piper {
         //void loadTargets(piper::hbm::TargetList& target);
         std::vector<std::string> getListTargets() const;
         void initTargets();
-        void addTarget(std::string const& name, hbm::AnthropometricBodySectiontarget const& target);
+        void addTarget(std::string const& name, BodyDimensionType const& type, hbm::AnthropometricBodySectiontarget const& target);
         void updateTargets();
         BodySectionTarget const& getBodySectionTarget(std::string const& targetname) const;
         BodySectionTarget& getBodySectionTarget(std::string const& targetname);

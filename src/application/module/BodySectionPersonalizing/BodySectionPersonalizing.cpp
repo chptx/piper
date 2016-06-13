@@ -272,8 +272,8 @@ namespace piper {
 				for (auto const& section : listbodysection) {
 					double value = personalizer.getBodySectionValue(section, dim.second);
                     value = round(value * 100) / 100;
-                    if (personalizer.getBodySectionTarget(section).getValue() != -1) {
-                        ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, section, value, personalizer.getBodySectionTarget(section).getValue());
+                    if (personalizer.getBodySectionTarget(section).getValue(dim.second) != -1.0) {
+                        ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, section, value, personalizer.getBodySectionTarget(section).getValue(dim.second));
                         items.append(tmp);
                     }
                     else {
@@ -568,7 +568,7 @@ namespace piper {
                 std::vector<std::string> listtarget = myBodySectionpersonalizer.getListTargets();
                 if (listtarget.size() > 0) {
                     for (auto const& cur : listtarget) {
-                        if (myBodySectionpersonalizer.getBodySectionTarget(cur).getValue() != -1) {
+                        if (myBodySectionpersonalizer.getBodySectionTarget(cur).isTargetDefined()) {
                             Eigen::Matrix3Xd const& curcontour = myBodySectionpersonalizer.getBodySectionTarget(cur).getContour();
                             if (curcontour.cols() > 0) {
                                 vtkSmartPointer<vtkPolyData> vtkcontour = vtkSmartPointer<vtkPolyData>::New();
@@ -600,7 +600,7 @@ namespace piper {
             if (m_showtargetcontrolpoint) {
                 std::vector<std::string> listtarget = myBodySectionpersonalizer.getListTargets();
                 for (auto const& cur : listtarget) {
-                    if (myBodySectionpersonalizer.getBodySectionTarget(cur).getValue() != -1) {
+                    if (myBodySectionpersonalizer.getBodySectionTarget(cur).isTargetDefined()) {
                         // display control points
                         std::vector<hbm::Coord> const& points = myBodySectionpersonalizer.getBodySectionTarget(cur).getControlPoints();
                         if (points.size() > 0) {
@@ -938,29 +938,31 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::setBodydimType(QString const& dimname, QString const& dimtype) {
-            myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).setType(dimtype.toStdString().c_str());
-            // recompute contour (imapct the target mainly)
-            std::vector<std::string> const& listsection = myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).getSectionNames();
-            //for (auto const& cur : listsection) {
-            //    // update source contour and target contour if defined
-            //    myBodySectionpersonalizer.computeBodySection(cur);
-            //    // update source control points and target control poinits if defined
-            //    myBodySectionpersonalizer.computeControlPoints(cur);
-            //}
 
-            // reinit targets
-            for (auto const& cur : listsection) {
-                myBodySectionpersonalizer.getBodySectionTarget(cur).setTargetValue(
-                    myBodySectionpersonalizer.getBodySection(cur).getValue(
-                    myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).getType()
-                    )
-                    );
-                myBodySectionpersonalizer.getBodySectionTarget(cur).updateTargetBodySection(
-                    myBodySectionpersonalizer.getBodySection(cur),
-                    myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).getType()
-                    );
+            BodyDimensionType oldtype = myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).getType();
+            if (BodyDimensionType_str[(unsigned int)oldtype] != dimtype.toStdString()) {
+                myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).setType(dimtype.toStdString().c_str());
+                // recompute contour (imapct the target mainly)
+                std::vector<std::string> const& listsection = myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).getSectionNames();
+                // reinit targets
+                for (auto const& cur : listsection) {
+
+                    myBodySectionpersonalizer.getBodySectionTarget(cur).setTargetValue(
+                        oldtype,
+                        -1.0
+                        );
+                    myBodySectionpersonalizer.getBodySectionTarget(cur).setTargetValue(
+                        myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).getType(),
+                        myBodySectionpersonalizer.getBodySection(cur).getValue(
+                        myBodySectionpersonalizer.getBodyDimension(dimname.toStdString()).getType()
+                        )
+                        );
+                    myBodySectionpersonalizer.getBodySectionTarget(cur).updateTargetBodySection(
+                        myBodySectionpersonalizer.getBodySection(cur)
+                        );
+                }
+                emit this->currentBodysectionChanged();
             }
-            emit this->currentBodysectionChanged();
         }
 
 
@@ -1231,9 +1233,16 @@ namespace piper {
 				else {
 					std::vector<std::string> const& listsection = myBodySectionpersonalizer.getAssociatedBodySection(bodysectiondimtarget.name());
 					for (auto const& cur : listsection) {
-						if (listtarget.find(cur) != listtarget.end())
-                            pInfo() << WARNING << "Body section  " << cur << " : overlaod already defined target (" << bodysectiondimtarget.name() << ") for body section " << cur << ".";
-                        myBodySectionpersonalizer.addTarget(cur,bodysectiondimtarget);
+						//if (listtarget.find(cur) == listtarget.end())
+      //                      pInfo() << WARNING << "Body section  " << cur << " : overlaod already defined target (" << bodysectiondimtarget.name() << ") for body section " << cur << ".";
+                        if (listtarget.find(cur) == listtarget.end())
+                            myBodySectionpersonalizer.addTarget(cur, 
+                            myBodySectionpersonalizer.getBodyDimension(bodysectiondimtarget.name()).getType(),
+                            bodysectiondimtarget);
+                        else
+                            myBodySectionpersonalizer.getBodySectionTarget(bodysectiondimtarget.name()).setTargetValue(
+                            myBodySectionpersonalizer.getBodyDimension(bodysectiondimtarget.name()).getType(),
+                            bodysectiondimtarget.value());                            
                         listtarget.insert(cur);
 					}
 				}
