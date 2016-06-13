@@ -147,7 +147,7 @@ namespace piper {
             items.clear();
             this->beginResetModel();
             for (auto it = listnames.begin(); it != listnames.end(); ++it) {
-                std::cout << it->first << " - " << BodyDimensionType_str[(unsigned int)it->second] << std::endl;
+                //std::cout << it->first << " - " << BodyDimensionType_str[(unsigned int)it->second] << std::endl;
                 items.append(new ModelcomboItem(QString::fromStdString(it->first), it->second));
             }
             this->endResetModel();
@@ -849,7 +849,7 @@ namespace piper {
         }
 
 		ModelTableCombo* BodySectionPersonalizing::modelBodydim() {
-            updateModelBodydim();
+            //updateModelBodydim();
 			return m_modelBodydim;
 		}
 
