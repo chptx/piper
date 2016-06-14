@@ -50,15 +50,18 @@ namespace piper {
         }
 
         void FEModelVTK::clear() {
-            m_mesh->Reset();
+            m_mesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+            m_mesh->Allocate();
+            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+            m_mesh->SetPoints(points);
             m_entitymesh.clear();
             m_enventitymesh.clear();
             m_landmarkMap.clear();
             m_landmarkPoints.clear();
             m_landmarkMap.clear();
             m_landmarkIndexMap.clear();
-            m_2DElementMesh->Reset();
-            m_mesh2Drep->Reset();
+            m_2DElementMesh = NULL;
+            m_mesh2Drep = NULL;
         }
 
         
