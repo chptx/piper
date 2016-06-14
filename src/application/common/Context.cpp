@@ -181,80 +181,79 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()));
     }
 
-void Context::setModelProperties(QString const& lengthUnit)
-{
-    try{
-        project().model().metadata().setLengthUnit(lengthUnit.toStdString());
+    void Context::setModelProperties(QString const& lengthUnit)
+    {
+        try{
+            project().model().metadata().setLengthUnit(lengthUnit.toStdString());
+        }
+        catch (std::exception e){
+            pCritical() << "Cannot change length unit to " << lengthUnit <<" :  "<<e.what();
+            return;
+        }
+        emit modelChanged();
+        m_project.target().convertToUnit(units::strToLength.at(lengthUnit.toStdString()));
+        emit targetChanged();
+        m_project.environment().scaleEnvModels(units::strToLength.at(lengthUnit.toStdString()));
+        emit envChanged();
+        pInfo() << INFO << "Changed lengthunit to " << lengthUnit ;
     }
-    catch (std::exception e){
-        pCritical() << "Cannot change length unit to " << lengthUnit <<" :  "<<e.what();
-        return;
+
+    QString const Context::currentModel() {
+        return QString::fromStdString(m_project.model().fem().getcurrentModelId());
     }
-    emit modelChanged();
-    m_project.target().convertToUnit(units::strToLength.at(lengthUnit.toStdString()));
-    emit targetChanged();
-    m_project.environment().scaleEnvModels(units::strToLength.at(lengthUnit.toStdString()));
-    emit envChanged();
-    pInfo() << INFO << "Changed lengthunit to " << lengthUnit ;
-}
 
-QString const Context::currentModel() {
-    return QString::fromStdString(m_project.model().fem().getcurrentModelId());
-}
+    void Context::setCurrentModel(QString const& historyname) {
+	    try{
+		    project().setCurrentModel(historyname.toStdString());
+	    }
+	    catch (std::exception e){
+		    pCritical() << e.what();
+		    return;
+	    }
+	    emit modelChanged();
+    }
 
-void Context::setCurrentModel(QString const& historyname) {
-	try{
-		project().setCurrentModel(historyname.toStdString());
-	}
-	catch (std::exception e){
-		pCritical() << e.what();
-		return;
-	}
-	emit modelChanged();
-}
+    void Context::reloadFEMesh() {
 
-void Context::reloadFEMesh() {
+	    setOperationSignals(true, false, false);
+	    void(*reloadFEMeshWrapper)(piper::Project*, void (Project::*)())
+		    = &wrapClassMethodCall<Project, void (Project::*)()>;
 
-	setOperationSignals(true, false, false);
-	void(*reloadFEMeshWrapper)(piper::Project*, void (Project::*)())
-		= &wrapClassMethodCall<Project, void (Project::*)()>;
-
-	operationWatcher().setFuture(QtConcurrent::run(reloadFEMeshWrapper, &m_project, &Project::reloadFEMesh));
-}
+	    operationWatcher().setFuture(QtConcurrent::run(reloadFEMeshWrapper, &m_project, &Project::reloadFEMesh));
+    }
 
 
-QStringList const Context::getHistory() {
-    QStringList Qhistory;
-    std::vector<std::string> const history = m_project.model().fem().getHistoryList();
-    for (std::string const& hist : history)
-        Qhistory.push_back(QString::fromStdString(hist));
-    return Qhistory;
+    QStringList const Context::getHistory() {
+        QStringList Qhistory;
+        std::vector<std::string> const history = m_project.model().fem().getHistoryList();
+        for (std::string const& hist : history)
+            Qhistory.push_back(QString::fromStdString(hist));
+        return Qhistory;
 
-}
+    }
 
-QString Context::getValidHistoryName(QString const& historyName)
-{
-    return QString::fromStdString(m_project.model().fem().getValidHistoryName(historyName.toStdString()));
-}
+    QString Context::getValidHistoryName(QString const& historyName)
+    {
+        return QString::fromStdString(m_project.model().fem().getValidHistoryName(historyName.toStdString()));
+    }
 
-void Context::addNewHistory(QString const& historyName)
-{
-    m_project.model().fem().addNewHistory(
-                m_project.model().fem().getValidHistoryName(historyName.toStdString())
-            );
-}
+    void Context::addNewHistory(QString const& historyName)
+    {
+        m_project.model().fem().addNewHistory(
+                    m_project.model().fem().getValidHistoryName(historyName.toStdString())
+                );
+    }
 
-void Context::renameCurrentModel(QString const& proposal) {
-	try{
-		project().model().fem().renameCurrentModel(proposal.toStdString());
-	}
-	catch (std::exception e){
-		pCritical() << e.what();
-		return;
-	}
-	emit modelChanged();
-}
-
+    void Context::renameCurrentModel(QString const& proposal) {
+	    try{
+		    project().model().fem().renameCurrentModel(proposal.toStdString());
+	    }
+	    catch (std::exception e){
+		    pCritical() << e.what();
+		    return;
+	    }
+	    emit modelChanged();
+    }
 
     void Context::saveProject(const QUrl& projectFile)
     {
@@ -349,5 +348,113 @@ void Context::renameCurrentModel(QString const& proposal) {
     {
         setNotBusy();
     }
+
+#pragma region VtkDisplayManagement
+
+    void Context::loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool forceReload)
+    {
+        std::cout << "loading data " << std::endl;
+        bool somethingWasLoaded = false;
+        if (loadFullMesh)
+        {
+            std::cout << "in load full mesh " << std::endl;
+            std::string fullMeshName = objectName().toStdString();
+            if (fullMeshName == "")
+                fullMeshName = "full_model";
+            if (forceReload || !m_display.HasActor(fullMeshName))
+            {
+                std::cout << "condition passed " << std::endl;
+                setOperationSignals(false, false, false);
+                somethingWasLoaded = true;
+                m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createActorFullHBM));
+            }
+        }
+        if (loadEntities)
+        {
+            std::cout << "in load entities " << std::endl;
+            // re-create entities if reload is forced or the amount of entities in the vtk-rep does not match what is in the hbm
+            if (forceReload || !entitiesLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKEntityMesh()->size() != m_project.model().metadata().entities().size())
+            {
+                std::cout << "condition passed " << std::endl;
+                setOperationSignals(false, false, false);
+                somethingWasLoaded = true;
+                m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createEntityActorsFromHBM));
+            }
+        }
+        if (loadLandmarks)
+        {
+            std::cout << "in load landmarks " << std::endl;
+            if (forceReload || !(m_display.HasActor("full_mesh_landmark_points") && m_display.HasActor("full_mesh_landmark_positions")))
+            {
+                std::cout << "condition passed " << std::endl;
+                setOperationSignals(false, false, false);
+                somethingWasLoaded = true;
+                m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createLandmarkActorsFromHBM));
+            }
+        }
+        if (somethingWasLoaded) // wait for the data to be loaded, then refresh the display
+        {
+            m_operationWatcher.waitForFinished();
+            m_display.Refresh();
+        }
+    }
+
+    void Context::createActorFullHBM()
+    {
+        pInfo() << START << QStringLiteral("Loading FE model to visualize...");
+        // Get the fem model and intilize the VTK Unstructured grid
+        FEModel& fem = m_project.model().fem();
+        FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
+
+        //Create a mapper and actor
+        std::string name = objectName().toStdString();
+        if (name == "")
+            name = "full_model";
+
+        m_display.AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), name, DISPLAY_MODE::FULL_MESH);
+        pInfo() << DONE;
+    }
+
+    void Context::createEntityActorsFromHBM()
+    {
+        pInfo() << START << QStringLiteral("Loading entities of the FE model to visualize...");
+
+        // Get the fem model and intilize the VTK Unstructured grid
+        HumanBodyModel* m_hbm = &m_project.model();
+
+        FEModel& fem = m_hbm->fem();
+        fem.updateVTKRepresentation();
+        FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
+        if (m_project.model().fem().getFEModelVTK()->getVTKEntityMesh()->size() != m_project.model().metadata().entities().size()) // only reload the entities if their numbers do not add up
+            vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm->metadata().entities(), fem, false);
+        auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
+        // for each entity, create its actor
+        for (auto it = map->begin(); it != map->end(); it++)
+        {
+            std::cout << "adding entity " << it->first << std::endl;
+            m_display.AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES); // if at least one adding fails, stop the process
+            m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
+        }
+        entitiesLoadedInDisplay = true;
+        pInfo() << DONE;
+    }
+
+    void Context::createLandmarkActorsFromHBM()
+    {
+        pInfo() << START << QStringLiteral("Loading landmarks of the FE model to visualize...");
+
+        HumanBodyModel m_hbm = m_project.model();
+        FEModel& fem = m_hbm.fem();
+        fem.updateVTKRepresentation();
+        fem.getFEModelVTK()->setModelLandmarks(m_hbm.metadata().landmarks(), fem, false);
+        // create an actor for the landmarks - all points of the full mesh
+        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), "full_mesh_landmark_points", ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
+        m_display.SetObjectColor("full_mesh_landmark_points", m_display._p_defaultHighlighterColor);
+        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), "full_mesh_landmark_positions", ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
+        m_display.SetObjectColor("full_mesh_landmark_positions", m_display._p_defaultHighlighterColor);
+        pInfo() << DONE;
+    }
+
+#pragma endregion
 
 }

@@ -1,5 +1,6 @@
 #include "VtkMouseInteract.h"
-#include "VtkDisplay.h"
+#include "Context.h"
+#include "message.h"
 #include <boost/container/list.hpp>
 #include <vtkPolyDataMapper2D.h>
 #include <vtkProperty2D.h>

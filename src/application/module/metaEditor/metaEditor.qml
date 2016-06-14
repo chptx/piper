@@ -21,9 +21,6 @@ Item {
 
     MetaEditor {
         id: myMetaEditor
-        Component.onCompleted : {
-            myMetaEditor.displayModel();
-        }
     }
 
 
@@ -103,9 +100,9 @@ Item {
                     objectName : "metadataEditorRenderWindow"
                     anchors.fill : parent
                     Component.onCompleted : {
-                        metaEditor.frameBuffer = Qt.binding(function(){ return metaEditorRenderWindow })
-                        metaEditor.initialize()
-                        metaDisplay.test()
+                        contextVtkDisplay.frameBuffer = vtkRenderWindow
+                        contextVtkDisplay.initialize();
+                        context.loadDataIntoDisplay(true, true, true); // in case it were not loaded yet (if it was, context will check it and won't do it again)
                     }
                 }
             }

@@ -7,28 +7,21 @@ namespace piper {
 	namespace contourdeformation {
 
 #pragma region Display
-		ContourDeformation::ContourDeformation() : display("contourDeformationDisplay"), metaDisplay("metaDisplay"){
+		ContourDeformation::ContourDeformation() : metaDisplay("metaDisplay"){
 
         }
 
 		ContourDeformation::~ContourDeformation() { }
 
-		VtkDisplay* ContourDeformation::getDisplay()
-		{
-			return &display;
-		}
-
 		void ContourDeformation::displayModel(){
-			display.loadContextData();
+            Context::instance().loadDataIntoDisplay(true, true, true);
 			modelDisplay(3);
 
-			rw = display.GetRenderWindow();
+			rw = Context::instance().display().GetRenderWindow();
 			renderer = rw->GetDefaultRenderer();
 
-            actors = display.GetDisplayActors();
+            actors = Context::instance().display().GetDisplayActors();
 			(*actors)["full_model"]->GetProperty()->SetOpacity(0.0);
-
-			metaDisplay.initialize(&display);
         }
 #pragma endregion
 
@@ -41,32 +34,32 @@ namespace piper {
 		void ContourDeformation::modelDisplay(int type){
 			switch (type){
 			case 0:
-				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 				break;
 			case 1:
-				display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 				break;
 			case 2:
-				display.SetDisplayMode(DISPLAY_MODE::LANDMARKS);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::LANDMARKS);
 				break;
 			case 3:
-				display.SetDisplayMode(DISPLAY_MODE::ALL);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::ALL);
 				break;
 			default:
-				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 				break;
 			}
-			display.Refresh();
+            Context::instance().display().Refresh();
 		}
 
 		void ContourDeformation::displayModel(int value){
 			if (value == 0){
-				display.SetDisplayMode(DISPLAY_MODE::ALL);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::ALL);
 			}
 			else{
-				display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 			}
-			display.Refresh();
+            Context::instance().display().Refresh();
 		}
 
 		void ContourDeformation::setOpacity(float value){
@@ -111,7 +104,7 @@ namespace piper {
                             std::stringstream name;
                             name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
 							auto actor = draw.polyLine(points);
-                            display.AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
+                            Context::instance().display().AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 							contourSet.push_back(actor);
 						}
 						i++;
@@ -158,7 +151,7 @@ namespace piper {
                             std::stringstream name;
                             name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
                             auto actor = draw.polyLine(points);
-                            display.AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
+                            Context::instance().display().AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 							contourSet.push_back(actor);
 						}
 						i++;
@@ -279,7 +272,7 @@ namespace piper {
                             std::stringstream name;
                             name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
                             auto actor = draw.polyLine(points);
-                            display.AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
+                            Context::instance().display().AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 							contourSet.push_back(actor);
 						}
 						i++;
@@ -355,8 +348,10 @@ namespace piper {
 		}
 
 		void ContourDeformation::refreshDisplay(){
-			display.loadContextData();
-			display.Refresh();
+            Context::instance().loadDataIntoDisplay(true, true, true); // is that necessary?
+            Context::instance().display().Refresh();
+            //display.loadContextData();
+			//display.Refresh();
 		}
 
 		void ContourDeformation::deformContours(){

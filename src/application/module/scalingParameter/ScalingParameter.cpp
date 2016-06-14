@@ -42,7 +42,9 @@ int TableParameterModel::rowCount(const QModelIndex &parent) const {
 QVariant TableParameterModel::data(const QModelIndex &index, int role) const {
     switch (role) {
         case NameRole: return items[index.row()]->m_name;
-        case ValueRole: return items[index.row()]->m_scalefactor;
+        case ValueRole:
+        default:
+            return items[index.row()]->m_scalefactor;
     }
 }
 

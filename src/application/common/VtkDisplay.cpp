@@ -12,21 +12,15 @@
 #include <vtkObjectFactory.h>
 #include <vtkRenderer.h>
 #include <vtkGenericOpenGLRenderWindow.h>
-#include <vtkXMLUnstructuredGridReader.h>
 #include <vtkDataSetMapper.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkIdTypeArray.h>
 #include <vtkFloatArray.h>
-#include <vtkPropPicker.h>
-#include <vtkCellPicker.h>
 #include <vtkSelectionNode.h>
 #include <vtkSelection.h>
 #include <vtkExtractSelection.h>
 #include <vtkDataSet.h>
 #include <vtkColorTransferFunction.h>
-
-
-
 
 #include <vtkSphereSource.h>
 
@@ -96,14 +90,7 @@ namespace piper {
 	VtkDisplay::~VtkDisplay()
 	{
 	}
-
-	void VtkDisplay::loadContextData()
-	{
-		this->createActorFromContextHBM();
-		this->createActorsEntitybasedContextHBM();
-        this->createActorsLandmarksContextHBM();
-	}
-
+    
     void VtkDisplay::setupScene()
 	{
 		initialize(); // just in case someone forgets to call initialize themselves
@@ -117,6 +104,7 @@ namespace piper {
 			// add it to the scene if it fits at least one of the display modes, otherwise remove it from the scene
             if (((it->second->GetDisplayMode() & currentDisplayMode) != 0))
             {
+                std::cout << "adding actor to scene: " << it->first << std::endl;
                 rw->GetDefaultRenderer()->AddActor(it->second);
                 if (it->second->GetPickable() && (it->second->GetDisplayMode() & pickableMode) != 0) // if it is pickable and at least one of it's modes is set as a pickable mode
                     rw->GetPickingRenderer()->AddActor(it->second);
@@ -133,6 +121,7 @@ namespace piper {
 
 	void VtkDisplay::Refresh()
 	{
+        std::cout << "refreshing, display mode: " << currentDisplayMode << std::endl;
         setupScene(); // make sure that the correct actors are loaded
         rw->scenePickerUpToDate = false;
 		rw->Render();
@@ -220,6 +209,11 @@ namespace piper {
         }
     }
 
+    bool VtkDisplay::HasActor(std::string name)
+    {
+        return actors.find(name) != actors.end();
+    }
+
     void VtkDisplay::SetFrameVisible(std::string name, bool visible)
     {
         auto actorIt = actors.find(name + axisPartsNameSuffix[0]);
@@ -295,21 +289,16 @@ namespace piper {
 	{
 		qmlEngine->rootContext()->setContextProperty(name.c_str(), this);
 	}
-
-	//#define AREA_PICKING 1
-#ifdef AREA_PICKING
-			vtkSmartPointer<InteractorStyle> style;
-#else
-    vtkSmartPointer<vtkMousePickStylePIPER> style;
-#endif
-
+    
 	/// <summary>
 	/// Creates a new rw if it is not existent yet and creates a new renderer and QTVTKInteractor
 	/// </summary>
 	void VtkDisplay::initialize()
 	{
+        std::cout << "initializing" << std::endl;
 		if (rw == nullptr)
 		{
+            std::cout << "registering framebuffer" << std::endl;
 			// if it is rendered by the qt, the source qml document should have a VtkRenderWindow
 			// (which is actually a qt-registered name for QVTKFrameBufferObjectItem) component
 			if (frameBuffer)
@@ -319,17 +308,19 @@ namespace piper {
 			else
 			{
                 pCritical() << "Rendering target for VtkDisplay not found in the QML definition. Check that the QML files (GUI) are valid.";
+                return;
 			}
 		}
 		if (!isInitialized)
 		{
+            std::cout << "inside initialize" << std::endl;
 			vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
             vtkSmartPointer<vtkRenderer> pickingRenderer = vtkSmartPointer<vtkRenderer>::New();
 
             rw->SetDefaultRenderer(renderer);
             rw->SetPickingRenderer(pickingRenderer);
 
-            style = vtkSmartPointer<vtkMousePickStylePIPER>::New(); // picking demo
+            vtkSmartPointer<vtkMousePickStylePIPER> style = vtkSmartPointer<vtkMousePickStylePIPER>::New(); // picking demo
 			style->SetPickingType(SELECTION_TARGET::NONE, false); // turn off selection by default
             style->SetParentDisplay(this);
 			style->SetDefaultRenderer(renderer);
@@ -440,7 +431,7 @@ namespace piper {
         actors[name] = actor;
 
         this->resetCamera = resetCamera;
-        if (isPickable) // new item in the scene, re-render scene-picker, but only if it is not a non-pickable item
+        if (rw && isPickable) // new item in the scene, re-render scene-picker, but only if it is not a non-pickable item
             rw->scenePickerUpToDate = false;
     }
 
@@ -1138,101 +1129,6 @@ namespace piper {
             }
         }
     }
-
-	void VtkDisplay::createActorFromContextHBM()
-	{
-        pInfo() << START << QStringLiteral("VTK display...");
-		// Get the fem model and intilize the VTK Unstructured grid
-		FEModel& fem = Context::instance().project().model().fem();
-		FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
-
-		//Create a mapper and actor
-		std::string name = "full_model";
-		if (Context::instance().objectName().toStdString() != ""){
-			name = Context::instance().objectName().toStdString();
-		}
-		AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), name, DISPLAY_MODE::FULL_MESH);
-	}
-
-
-	void VtkDisplay::displayEntity()
-	{
-        pInfo() << START << QStringLiteral("VTK Entity display...") ;
-		// Get the fem model and intilize the VTK Unstructured grid
-		HumanBodyModel* m_hbm = &Context::instance().project().model();
-		Metadata::EntityCont const& entities = m_hbm->metadata().entities();
-		FEModel& fem = Context::instance().project().model().fem();
-		FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
-		
-		std::string name = "Left_humerus";
-		for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-
-			if(it->first == name)
-				vtkUnstructuredEntityMesh->addEntityMesh(it->second, fem, true);
-			else
-				continue;
-		}
-	
-		initialize();
-
-		//Create a mapper and actor
-		AddVtkPointSet(vtkUnstructuredEntityMesh->getEntity(name), name, DISPLAY_MODE::ENTITIES);
-	}
-
-	void VtkDisplay::createActorsEntitybasedContextHBM()
-	{
-        pInfo() << START << QStringLiteral("VTK Entity based HBM display...") ;
-        
-		// Get the fem model and intilize the VTK Unstructured grid
-		HumanBodyModel* m_hbm = &Context::instance().project().model();
-
-		FEModel& fem = m_hbm->fem();
-		fem.updateVTKRepresentation();
-		FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
-		vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm->metadata().entities(), fem, true);
-		auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
-		// for each entity, create its actor
-		for (auto it = map->begin(); it != map->end(); it++)
-		{
-			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES);
-			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
-		}
-
-#ifdef AREA_PICKING
-		vtkSmartPointer<vtkAppendFilter> appendFilter =
-				vtkSmartPointer<vtkAppendFilter>::New();
-		for (auto it = map.begin(); it != map.end(); it++)
-			{
-				appendFilter->AddInputData(it->second);
-				break;
-			}
-		appendFilter->Update();
-
-
-		vtkSmartPointer<vtkGeometryFilter> geometryFilter =
-			vtkSmartPointer<vtkGeometryFilter>::New();
-
-		geometryFilter->SetInputData(appendFilter->GetOutput());
-		geometryFilter->Update();
-		vtkPolyData* polydata = geometryFilter->GetOutput();
-		style->SetPoints(polydata);
-#endif
-	}
-
-	void VtkDisplay::createActorsLandmarksContextHBM()
-	{
-        pInfo() << START << QStringLiteral("VTK Entity based HBM display...");
-	
-		HumanBodyModel* m_hbm = &Context::instance().project().model();
-		FEModel& fem = m_hbm->fem();
-		fem.updateVTKRepresentation();
-        fem.getFEModelVTK()->setModelLandmarks(m_hbm->metadata().landmarks(), fem, true);
-        // create an actor for the landmarks - all points of the full mesh
-        AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), "full_mesh_landmark_points", ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
-        SetObjectColor("full_mesh_landmark_points", _p_defaultHighlighterColor);
-        AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), "full_mesh_landmark_positions", ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
-        SetObjectColor("full_mesh_landmark_positions", _p_defaultHighlighterColor);
-	}
 
     void VtkDisplay::visualizeLandmarkPoints(std::string name, bool activate)
     {

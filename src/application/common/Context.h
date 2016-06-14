@@ -26,6 +26,7 @@
 #include "message.h"
 #include "logging.h"
 #include "Project.h"
+#include "VtkDisplay.h"
 
 namespace piper {
 
@@ -57,6 +58,8 @@ public:
     QUrl const& projectFile() const { return m_projectFile; }
     Project& project() { return m_project; }
     Project const& project() const { return m_project; }
+    VtkDisplay& display() { return m_display; }
+
     void clearProject();
 
     bool hasModel() { return !project().model().empty(); }
@@ -158,6 +161,19 @@ public slots:
     void logError(QString const& message);
     void logFailed(QString const& message);
 
+    /// <summary>
+    /// Loads data from the current hbm into the context's VtkDisplay.
+    /// </summary>
+    /// <param name="loadFullMesh">If set to <c>true</c>, an actor representing the whole FE mesh will be created.
+    /// The actor is added to the display in the FULL_MESH display mode.</param>
+    /// <param name="loadEntities">If set to <c>true</c>, actors for individual entites of the FE model will be created.
+    /// All these actors are added to the display in the ENTITIY display mode.</param>
+    /// <param name="loadLandmarks">If set to <c>true</c>, two actors representing the FE model's landmarks will be created.
+    /// One represents each landmark as the group of points that it is defined by, the other by the final position of the landmark (i.e. as a single point).
+    /// Both are added in the LANDMARK display mode.</param>
+    /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
+    void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool forceReload = false);
+
 signals:
     void busyChanged();
     void projectFileChanged();
@@ -178,6 +194,14 @@ private:
     Context();
     Context(Context const&) { }
 
+    // VtkDisplay-related methods
+    // converts the whole context HBM into a single mesh
+    void createActorFullHBM();
+    // converts the hbm in the context of the app into a set of entities, displays each in a different color
+    void createEntityActorsFromHBM();
+    // converts the landmarks of the hbm in the context of the app into a set of meshes
+    void createLandmarkActorsFromHBM();
+
 //    Context& operator=(Context const&) { } //must return a value
 
     QFutureWatcher<void> m_operationWatcher; ///< object to monitor operations worker thread
@@ -190,6 +214,9 @@ private:
     QString m_logMessage;
 
     void setProjectFile(QUrl const& projectFile);
+
+    VtkDisplay m_display;
+    bool entitiesLoadedInDisplay = false;
 
 private slots:
     void onOperationWatcherFinished();

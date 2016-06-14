@@ -405,13 +405,8 @@ namespace piper {
             bool spy = fem.setMeshDef_INDEX();
 
             m_entitymesh.clear(); // remove references to all possible previous entites
-            for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-                std::cout << "Entity: " << it->first << std::endl;
-
-
+            for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) 
                 addEntityMeshInternal(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
-
-            }
             if (spy)
                 fem.setMeshDef_NID();
         }

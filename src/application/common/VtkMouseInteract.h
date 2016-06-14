@@ -11,9 +11,6 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
-
-#include "message.h"
-#include "Context.h"
 #include "VtkDisplayHighlighters.h"
 #include <vtkObjectFactory.h>
 #include <vtkRenderer.h>
@@ -53,7 +50,6 @@
 namespace piper {
 
     class VtkDisplay;
-
 
     /// <summary>
     /// Serves the screen interactors to tell the VtkDisplay in what way to append or not append selected primitives (cells, points) to what is currently already selected.

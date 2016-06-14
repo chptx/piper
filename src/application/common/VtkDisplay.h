@@ -22,7 +22,6 @@
 #include <boost/container/map.hpp>
 #include <boost/container/list.hpp>
 #include "QVTKFramebufferObjectItem.h"
-#include "VtkDisplayHighlighters.h"
 #include "VtkMouseInteract.h"
 
 namespace piper {
@@ -461,6 +460,13 @@ namespace piper {
         /// <param name="visible">If set to <c>true</c>, the actor will be visible.
         /// If set to <c>false</c>, the actor will be invisible even if it is in an active DISPLAY_MODE.</param>
         void SetActorVisible(std::string name, bool visible = true);
+
+        /// <summary>
+        /// Determines whether there is an actor with this name. 
+        /// </summary>
+        /// <param name="name">The name of the actor. This has to be the same name that was used with AddActor or AddVtkPointSet in order for this to return true.</param>
+        /// <returns>True if there is an actor with this name, false otherwise.</returns>
+        bool HasActor(std::string name);
                 
         /// <summary>
         /// Sets the specified axes visible or invisible. Does not refresh the display - do it yourself.
@@ -513,6 +519,11 @@ namespace piper {
         std::string OriginalCellIdsArrayName = "vtkOriginalCellIds";
         std::string OriginalPointIdsArrayName = "vtkOriginalPointIds";
 
+        // visualization parameters
+        unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
+        // color by which to color highlighters (non-selected), e.g. spheres highlighting mesh points etc. in the ARGB 32-bit format
+        unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
+        unsigned int _p_secondHighlighterColor = 0xFF00DDDD;
 
 	public slots:
 
@@ -521,9 +532,6 @@ namespace piper {
         /// </summary>
         void Refresh();
     
-		// loads data from the current context hbm and prepares them for rendering
-		void loadContextData();
-
 		/// <summary>
 		/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor
 		/// </summary>
@@ -533,6 +541,7 @@ namespace piper {
 
 		void setFrameBuffer(QVTKFrameBufferObjectItem *fb)
         {
+            std::cout << "resetting framebuffer" << std::endl;
             frameBuffer = fb;  
             // invalidate initialization
             rw = nullptr;
@@ -582,15 +591,7 @@ namespace piper {
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
         // Name appended to the specified axes name for each of its parts.
         static const std::string axisPartsNameSuffix[];
-
-		// visualization parameters
-		double _p_LandmarkPointSize = 10; // the point size of landmarks to be used during rendering
-		unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
-        // color by which to color highlighters (non-selected), e.g. spheres highlighting mesh points etc. in the ARGB 32-bit format
-        unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
-        unsigned int _p_secondHighlighterColor = 0xFF00DDDD;
-	
-
+        
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
 
@@ -648,15 +649,6 @@ namespace piper {
         /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to
         /// render the rest.</param>
         void highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut = 0);
-
-		// converts the whole context HBM into a single mesh
-		void createActorFromContextHBM();
-		// displays one selected entity
-		void displayEntity();
-		// converts the hbm in the context of the app into a set of entities, displays each in a different color
-		void createActorsEntitybasedContextHBM();
-		// converts the landmarks of the hbm in the context of the app into a set of meshes, displays each in a different color
-		void createActorsLandmarksContextHBM();
 
         // activates or deactivates a given named landmark of the full mesh as a group of points that define the landmark
         void visualizeLandmarkPoints(std::string name, bool activate);

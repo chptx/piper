@@ -224,6 +224,8 @@ int main(int argc, char *argv[])
             pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
         VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
 		MetaDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
+        // register the context::display
+        Context::instance().display().RegisterToQmlContextAs("contextVtkDisplay");
 
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));

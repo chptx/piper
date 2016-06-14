@@ -12,7 +12,7 @@ ModuleToolWindow
     title: "Quality coloration"
     Layout.fillWidth: true
     Component.onCompleted: setCurrentWindowSizeFixed()
-    onClosing: vtkDisplay.HighlightElementsByScalarsOff("Quality")
+    onClosing: contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
 
     ScrollView 
     {
@@ -548,7 +548,7 @@ ModuleToolWindow
             ctfParamsArray[nbRanges] = [nbRanges, range3colorA.currentText, range3colorB.currentText, range3Lbx.value, range3Ubx.value];
             nbRanges = nbRanges + 1;
         }
-        vtkDisplay.QualityComputeAndVisualisation(ctfParamsArray, chooseMetricFunction.currentIndex, alphaValue.value)
+        contextVtkDisplay.QualityComputeAndVisualisation(ctfParamsArray, chooseMetricFunction.currentIndex, alphaValue.value)
     }   
 }
 

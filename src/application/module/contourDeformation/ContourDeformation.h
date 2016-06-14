@@ -22,9 +22,6 @@ namespace piper {
 
 		class ContourDeformation : public QObject
 		{
-			Q_OBJECT
-				Q_PROPERTY(VtkDisplay *display READ getDisplay NOTIFY displayChanged)
-
 			public:
 				ContourDeformation();
 				~ContourDeformation();
@@ -72,7 +69,6 @@ namespace piper {
 				void displayChanged();
 
 			private:
-                VtkDisplay display;
                 VtkSkeleton* pskeleton = NULL;
 			protected:
 				MetaDisplay metaDisplay;

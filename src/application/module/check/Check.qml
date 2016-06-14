@@ -12,10 +12,6 @@ ModuleLayout
 {
     id: root
     anchors.fill: parent
-    VtkDisplay 
-    {
-        id: vtkDisplay
-    }
     Check 
     {
         id: myCheck
@@ -53,10 +49,9 @@ ModuleLayout
 
                 Component.onCompleted : 
                 {
-                    vtkDisplay.frameBuffer= vtkRenderWindow
-                    vtkDisplay.initialize();
-                    vtkDisplay.loadContextData();
-                    vtkDisplay.Refresh();
+                    contextVtkDisplay.frameBuffer = vtkRenderWindow
+                    contextVtkDisplay.initialize();
+                    context.loadDataIntoDisplay(true, true, true); // in case it were not loaded yet (if it was, context will check it and won't do it again)
                 }
             }
         }
