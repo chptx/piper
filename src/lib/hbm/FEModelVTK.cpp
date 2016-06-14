@@ -48,6 +48,14 @@ namespace piper {
         FEModelVTK::~FEModelVTK()
         {
         }
+
+        void FEModelVTK::clear() {
+            m_landmarkMap.clear();
+            m_landmarkPoints.clear();
+            m_landmarkMap.clear();
+            m_landmarkIndexMap.clear();
+        }
+
         
         void FEModelVTK::read(std::string const& filename) {
             vtkSmartPointer<vtkXMLUnstructuredGridReader> reader =
