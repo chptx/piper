@@ -50,10 +50,15 @@ namespace piper {
         }
 
         void FEModelVTK::clear() {
+            m_mesh->Reset();
+            m_entitymesh.clear();
+            m_enventitymesh.clear();
             m_landmarkMap.clear();
             m_landmarkPoints.clear();
             m_landmarkMap.clear();
             m_landmarkIndexMap.clear();
+            m_2DElementMesh->Reset();
+            m_mesh2Drep->Reset();
         }
 
         
