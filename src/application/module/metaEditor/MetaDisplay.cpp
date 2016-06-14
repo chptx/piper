@@ -242,8 +242,8 @@ namespace piper {
 					if (visible == 1)
 					{
 						// Show Frame if already created
-                        if (display->HasAxes(name.str())) {
-                            display->SetAxesVisible(name.str(), true);
+                        if (display->HasFrame(name.str())) {
+                            display->SetFrameVisible(name.str(), true);
                             display->GetRenderWindow()->Render();
 						}
 						else{
@@ -267,7 +267,7 @@ namespace piper {
 						}
 					}
 					else if (visible == 0){ // no need to check if it exists or not - if it doesnt, nothing will happen
-                        display->SetAxesVisible(name.str(), false);
+                        display->SetFrameVisible(name.str(), false);
                         display->GetRenderWindow()->Render();
 					}
 				}

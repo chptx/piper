@@ -220,7 +220,7 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::SetAxesVisible(std::string name, bool visible)
+    void VtkDisplay::SetFrameVisible(std::string name, bool visible)
     {
         auto actorIt = actors.find(name + axisPartsNameSuffix[0]);
         if (actorIt != actors.end())
@@ -232,9 +232,17 @@ namespace piper {
         }
     }
 
-    bool VtkDisplay::HasAxes(std::string name)
+    bool VtkDisplay::HasFrame(std::string name)
     {
         return actors.find(name + axisPartsNameSuffix[0]) != actors.end();
+    }
+
+    bool VtkDisplay::IsFrameSelected(std::string name)
+    {
+        auto actorIter = actors.find(name + axisPartsNameSuffix[0]);
+        if (actorIter != actors.end())
+            return actorIter->second->GetIsSelected();
+        return false;
     }
 
     void VtkDisplay::SelectionTargetChanged(SELECTION_TARGET currentSelectionTarget)
@@ -973,6 +981,8 @@ namespace piper {
             actorsMapper->SetScalarVisibility(1);
             actorsMapper->SetScalarModeToUseCellData();
             actorsMapper->GetInput()->GetCellData()->SetActiveScalars(scalarArrayName.data());
+            if (lut->GetAlpha() < 1)
+                rw->hasTransparentObjects = true;
         }
     }
 

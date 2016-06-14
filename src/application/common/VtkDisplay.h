@@ -467,14 +467,21 @@ namespace piper {
         /// </summary>
         /// <param name="name">The name of the axes.</param>
         /// <param name="visible">Toggles visibility of the axes.</param>
-        void SetAxesVisible(std::string name, bool visible = true);
+        void SetFrameVisible(std::string name, bool visible = true);
         
         /// <summary>
-        /// Determines whether there is a frame (axes) actor with this name. 
+        /// Determines whether there is a frame (axesActor) actor with this name. 
         /// </summary>
         /// <param name="name">The name of the frame. This has to be the same name that was used with AddAxesActor in order for this to return true.</param>
         /// <returns>True if there is an axes actor with this name, false otherwise.</returns>
-        bool HasAxes(std::string name);
+        bool HasFrame(std::string name);
+        
+        /// <summary>
+        /// Determines whether the specified frame is selected.
+        /// </summary>
+        /// <param name="name">The name of the frame. This has to be the same name that was used with AddAxesActor in order for this to be succesful.</param>
+        /// <returns>True if the frame is selected, false if it is not OR if there is no frame with such name.</returns>
+        bool IsFrameSelected(std::string name);
         
         /// <summary>
         /// Tells the VtkDisplay that selection target of the interactor has changed. VtkDisplay then calls necessarry routines to set up the selection tools.
