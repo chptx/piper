@@ -1163,7 +1163,7 @@ namespace piper {
 
 	void VtkDisplay::createActorsLandmarksContextHBM()
 	{
-        pInfo() << START << QStringLiteral("VTK Entity based HBM display...");
+        pInfo() << START << QStringLiteral("VTK LAndmarks based HBM display...");
 	
 		HumanBodyModel* m_hbm = &Context::instance().project().model();
 		FEModel& fem = m_hbm->fem();
