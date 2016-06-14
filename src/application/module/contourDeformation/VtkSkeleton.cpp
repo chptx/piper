@@ -642,9 +642,9 @@ namespace piper {
 
                     //Get the Model Actor
                     std::string BodyRegion;
-                    if(temp1->brname == "thighl" || temp1->brname =="ankletocalfl")
+                    if(temp1->brname == "thighl" || temp1->brname =="ankletocalfl" || temp1->brname =="footl")
                         BodyRegion = "Skin_left_leg";
-                    else if(temp1->brname == "thighr" || temp1->brname == "ankletocalfr" )
+                    else if(temp1->brname == "thighr" || temp1->brname == "ankletocalfr" || temp1->brname =="footr" )
                         BodyRegion = "Skin_right_leg";
                     else //Not found, intersect with full model
                         BodyRegion = "NA";
@@ -655,6 +655,8 @@ namespace piper {
                         number_of_contours = 40;
                     else if( temp1->brname == "ankletocalfr" || temp1->brname == "ankletocalfl")
                         number_of_contours = 60;
+                    else if( temp1->brname == "footr" || temp1->brname == "footl")
+                        number_of_contours = 20;
 
                     if(BodyRegion != "NA")
                     {
