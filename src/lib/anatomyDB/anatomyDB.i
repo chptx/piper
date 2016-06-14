@@ -71,9 +71,10 @@ std::vector<std::string> getEntityBibliographyList(std::string const& name);
 std::vector<std::string> getLandmarkBoneList(std::string const& name);
 std::list<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 
+%nodefaultctor LandmarkCont;
+%nodefaultdtor LandmarkCont;
 class LandmarkCont {
 public:
-    LandmarkCont();
 //    void add(std::string const& name, anatomydb::Vector3 const& coord); // TODO: s.t. wrong with eigen swig typemaps ?
     anatomydb::Vector3 const& get(std::string const& name) const;
     void clear();
