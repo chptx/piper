@@ -17,9 +17,9 @@ class AnatomicTreeModel : public QObject
     Q_PROPERTY(QList<QVariant> qdataList READ getQDataList WRITE setQDataList NOTIFY listChanged)
 public:
     AnatomicTreeModel();
-    AnatomicTreeModel(QString className,QList<QVariant> rootData);
     AnatomicTreeModel(std::vector<std::string> valList, QString className, QList<QVariant> rootData);
-//    ~AnatomicTreeModel();
+    AnatomicTreeModel(QList<QVariant> rootData);
+    //    ~AnatomicTreeModel();
 
     QString className();
     void setClassName(QString name);
@@ -49,10 +49,10 @@ signals:
     void listChanged();
 
 private:
+    void buildModelTreeFromList(std::map<QVariant,QList<QVariant>>* model_relations, std::map<QVariant, QList<QVariant> > *model_data);
+    void buildModelTreeFromList(std::map<QVariant,QList<QVariant>> *modelMap, std::vector<std::string> valList);
     void buildModelTree(std::map<QVariant,QList<QVariant>>* modelMap);
-    void buildModelTreeFromList(std::map<QVariant,QList<QVariant>>* modelMap, std::vector<std::string> valList);
     std::vector<std::string> getParentsAmong(std::string element, std::vector<std::string> valList);
-    std::vector<std::string> getAllParents(std::string element);
 
     TreeModel *m_model;
     QString m_className;

@@ -57,10 +57,10 @@ TreeModel::TreeModel(std::map<QVariant, QList<QVariant>> &relations_model, QList
     //first we set all the roles of the model
     for( nbRoles = 0 ; nbRoles < rootData.size() ; nbRoles++){ //we don't start from 0, it is the parent
         m_roleNameMapping[nbRoles] = rootData.at(nbRoles).toByteArray();
-//        std::cerr << "this is a role : " << rootData.at(nbRoles).toString().toStdString() << "\n";
+        std::cerr << "this is a role : " << rootData.at(nbRoles).toString().toStdString() << "\n";
     }
 
-//    nbRoles --;
+    nbRoles --;
 
     std::map<QVariant,TreeItem*> refersTo;
     QList<QVariant> tempData;
@@ -97,13 +97,29 @@ TreeModel::TreeModel(std::map<QVariant, QList<QVariant>> &relations_model, QList
     for (it=relations_model.begin(); it!=relations_model.end(); ++it){
 //        std::cerr << "\n" << it->first.toString().toStdString() << " is child of : " << (it->second).at(0).toString().toStdString();
         TreeItem* currentItem = refersTo[it->first];             //get the item matching the name
-//        std::cerr << "\n    before child of parent" ;
         refersTo[(it->second).at(0)]->appendChild(currentItem);           //bind the child as the child
-//        std::cerr << "\n    before parent of child" ;
-        currentItem->setParentItem(refersTo[(it->second).at(0)]);        //bind the parent as the parent
+//        currentItem->m_parentItem = refersTo[(it->second).at(0)];
+//        currentItem->setParentItem(refersTo[(it->second).at(0)]);        //bind the parent as the parent
     }
 //    std::cerr << "\n";
 }
+
+/**
+ * @brief TreeModel::TreeModel the constructor to use
+ * @param relations
+ * @param data
+ * @param rootData
+ * @param parent
+ */
+TreeModel::TreeModel(std::map<QVariant, QList<QVariant>> &relations, std::map<QVariant, QList<QVariant>> &data, QList<QVariant> rootData, QObject * parent){
+    for(int nbRoles = 0 ; nbRoles < rootData.size() ; nbRoles++)
+        m_roleNameMapping[nbRoles] = rootData.at(nbRoles).toByteArray();
+
+    rootItem = new TreeItem(rootData);
+    rootItem = buildData(relations,data,rootData[0],0);
+}
+
+
 
 TreeModel::~TreeModel()
 {
@@ -112,12 +128,11 @@ TreeModel::~TreeModel()
 
 int TreeModel::columnCount(const QModelIndex &parent) const
 {
-    int returnVal;
+//    int returnVal;
     if (parent.isValid())
-        returnVal = static_cast<TreeItem*>(parent.internalPointer())->columnCount();
+        return static_cast<TreeItem*>(parent.internalPointer())->columnCount();
     else
-        returnVal = rootItem->columnCount();
-    return returnVal;
+        return rootItem->columnCount();
 }
 
 QVariant TreeModel::data(const QModelIndex &index, int role) const
@@ -194,10 +209,15 @@ int TreeModel::rowCount(const QModelIndex &parent) const
     if (parent.column() > 0)
         return 0;
 
-    if (!parent.isValid())
+    if (!parent.isValid()){
+//        std::cerr << "Invalid parent for " << rootItem->data(0).toString().toStdString() <<" \n";
         parentItem = rootItem;
-    else
+    }else
         parentItem = static_cast<TreeItem*>(parent.internalPointer());
+
+//    if(parentItem != rootItem){
+//        std::cerr << "The item "<< parentItem->data(0).toString().toStdString()  << " has " << parentItem->childCount() << " children. \n";
+//    }
 
     return parentItem->childCount();
 }
@@ -205,4 +225,37 @@ int TreeModel::rowCount(const QModelIndex &parent) const
 QHash<int, QByteArray> TreeModel::roleNames() const
 {
     return m_roleNameMapping;
+}
+
+
+TreeItem* TreeModel::buildData(std::map<QVariant, QList<QVariant>> &relations, std::map<QVariant, QList<QVariant>> &data, QVariant current, TreeItem* parent){
+    TreeItem* item;
+    if(current==rootItem->data(0)){ // parent == 0){ //Current is rootItem
+        item = rootItem;
+//        std::cerr << "** " << item->data(0).toString().toStdString() << "is the root item\n";
+    }else{
+
+        QList<QVariant> item_data = data.at(current);
+//        std::cerr << "The item name of " << current.toString().toStdString() << " : " << item_data.at(0).toString().toStdString() << "is empty \n";
+        item_data.push_front(current);
+//        item_data.replace(0,current);
+        item = new TreeItem(item_data,parent);
+//          std::cerr << "The item name of " << current.toString().toStdString() << " : " << data.at(current).at(0).toString().toStdString() << "is full \n";
+    }
+//    std::cerr << "** " << current.toString().toStdString();
+//    std::cerr << "** " << item->data(0).toString().toStdString();
+
+    if(relations.find(current) != relations.end()){
+
+        QList<QVariant> children = relations.at(current);
+//        std::cerr << " is parent of " << children.size() <<" children : \n";
+        for (int i = 0; i < children.size(); i++){
+            TreeItem* child = buildData(relations,data,children.at(i),item);
+            item->appendChild(child);
+//            std::cerr << " ";
+        }
+    }
+
+//    std::cerr << "****** End "<< current.toString().toStdString() <<" ****** \n";
+    return item;
 }

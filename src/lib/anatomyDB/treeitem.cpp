@@ -38,6 +38,7 @@
 **
 ****************************************************************************/
 
+#include <QStringList>
 
 #include "treeitem.h"
 
@@ -82,9 +83,14 @@ TreeItem *TreeItem::parentItem()
     return m_parentItem;
 }
 
-void TreeItem::setParentItem(TreeItem* parent){
-    this->m_parentItem = parent;
-}
+//void TreeItem::setParentItem(TreeItem* parent){
+//    if(m_parentItem!=0){
+//        std::cerr << "The item " << this->data(0).toString().toStdString() << " has already a parent (" << m_parentItem->data(0).toString().toStdString() << ") so there is no room for " << parent->data(0).toString().toStdString() << "\n";
+
+//    }else{
+//        this->m_parentItem = parent;
+//    }
+//}
 
 int TreeItem::row() const
 {

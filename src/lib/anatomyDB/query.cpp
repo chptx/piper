@@ -356,4 +356,14 @@ std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& cl
     return entityList;
 }
 
+std::vector<std::string> getAllParents(std::string const& element, std::string const& className){
+    std::vector<std::string> parents = anatomydb::getPartOfList(element,className);
+    if(parents.empty()) return {};
+
+    std::vector<std::string> ret = getAllParents(parents[0], className);
+    if(ret.empty()) return std::vector<std::string>(1,parents[0]);
+    ret.insert(ret.begin(),parents[0]); //The first parent of the list is the closest one to the element
+    return ret;
+}
+
 } // anatomydb

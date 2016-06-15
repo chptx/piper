@@ -107,6 +107,11 @@ ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
  */
 ANATOMYDB_EXPORT std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 
+/** get all the ancestors of an element of class \a className
+ * @return all the element's parents/ancestors, ordering them by distance, from closer to farther
+ */
+ANATOMYDB_EXPORT std::vector<std::string> getAllParents(std::string const& element, std::string const& className);
+
 /*! @} */
 
 } // anatomydb
