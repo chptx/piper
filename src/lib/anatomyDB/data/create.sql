@@ -17,10 +17,11 @@ FOREIGN KEY(partOf) REFERENCES entity(id),
 PRIMARY KEY(entity, partOf)
 );
 
-CREATE TABLE synonym (
+CREATE TABLE hasSynonym (
 entity INTEGER NOT NULL,
-synonym TEXT NOT NULL UNIQUE,
+synonym INTEGER NOT NULL,
 FOREIGN KEY(entity) REFERENCES entity(id),
+FOREIGN KEY(synonym) REFERENCES entity(id),
 PRIMARY KEY(entity, synonym)
 );
 
@@ -82,29 +83,56 @@ DROP TABLE entity_mycf;
 
 -- populate database - synonym.csv
 .import synonym.csv synonym_tmp
-INSERT INTO synonym(entity,synonym) SELECT id,synonym FROM synonym_tmp,entity
-    WHERE NOT synonym=""
-        AND synonym_tmp.entity=entity.name;
+
+INSERT INTO entity(name) SELECT synonym FROM synonym_tmp
+    WHERE NOT synonym_tmp.synonym="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM synonym_tmp,entity
+    WHERE NOT synonym_tmp.synonym="" AND synonym_tmp.synonym=entity.name;
+INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM synonym_tmp, entity, entity AS synonym
+    WHERE NOT synonym_tmp.synonym="" AND synonym_tmp.entity=entity.name AND synonym_tmp.synonym=synonym.name;
 DROP TABLE synonym_tmp;
 
 -- populate database - landmark.csv
 .import landmark.csv landmark_tmp
+-- landmark
 INSERT INTO entity(name,description) SELECT name,description FROM landmark_tmp WHERE NOT name="";
-INSERT INTO synonym(entity,synonym) SELECT id,synonym_01 AS synonym FROM landmark_tmp,entity
-    WHERE NOT landmark_tmp.name="" AND NOT synonym=""
-        AND landmark_tmp.name=entity.name;
-INSERT INTO synonym(entity,synonym) SELECT id,synonym_02 AS synonym FROM landmark_tmp,entity
-    WHERE NOT landmark_tmp.name="" AND NOT synonym=""
-        AND landmark_tmp.name=entity.name;
-INSERT INTO synonym(entity,synonym) SELECT id,synonym_03 AS synonym FROM landmark_tmp,entity
-    WHERE NOT landmark_tmp.name="" AND NOT synonym=""
-        AND landmark_tmp.name=entity.name;
-INSERT INTO synonym(entity,synonym) SELECT id,synonym_04 AS synonym FROM landmark_tmp,entity
-    WHERE NOT landmark_tmp.name="" AND NOT synonym=""
-        AND landmark_tmp.name=entity.name;
 INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Landmark')
     FROM landmark_tmp,entity
     WHERE NOT landmark_tmp.name="" AND landmark_tmp.name=entity.name;
+-- synonym_01
+INSERT INTO entity(name) SELECT synonym_01 FROM landmark_tmp
+    WHERE NOT synonym_01="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM landmark_tmp,entity
+    WHERE NOT synonym_01="" AND synonym_01=entity.name;
+INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM landmark_tmp, entity, entity AS synonym
+    WHERE NOT synonym_01="" AND landmark_tmp.name=entity.name AND synonym_01=synonym.name;
+-- synonym_02
+INSERT INTO entity(name) SELECT synonym_02 FROM landmark_tmp
+    WHERE NOT synonym_02="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM landmark_tmp,entity
+    WHERE NOT synonym_02="" AND synonym_02=entity.name;
+INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM landmark_tmp, entity, entity AS synonym
+    WHERE NOT synonym_02="" AND landmark_tmp.name=entity.name AND synonym_02=synonym.name;
+-- synonym_03
+INSERT INTO entity(name) SELECT synonym_03 FROM landmark_tmp
+    WHERE NOT synonym_03="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM landmark_tmp,entity
+    WHERE NOT synonym_03="" AND synonym_03=entity.name;
+INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM landmark_tmp, entity, entity AS synonym
+    WHERE NOT synonym_03="" AND landmark_tmp.name=entity.name AND synonym_03=synonym.name;
+-- synonym_04
+INSERT INTO entity(name) SELECT synonym_04 FROM landmark_tmp
+    WHERE NOT synonym_04="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM landmark_tmp,entity
+    WHERE NOT synonym_04="" AND synonym_04=entity.name;
+INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM landmark_tmp, entity, entity AS synonym
+    WHERE NOT synonym_04="" AND landmark_tmp.name=entity.name AND synonym_04=synonym.name;
+
 INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM landmark_tmp,entity,entity AS partOf
     WHERE NOT landmark_tmp.name="" AND NOT landmark_tmp.partOf=""
         AND landmark_tmp.name=entity.name

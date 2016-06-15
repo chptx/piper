@@ -56,6 +56,9 @@ ANATOMYDB_EXPORT std::string getEntityDescription(std::string const& name);
 /// Is \a name subclass of \a className ?
 ANATOMYDB_EXPORT bool isEntitySubClassOf(std::string const& name, std::string const& className);
 
+/// Is \a name a synonym ?
+ANATOMYDB_EXPORT bool isSynonym(std::string const& name);
+
 /// Is \a name an anatomical entity ?
 ANATOMYDB_EXPORT bool isAnatomicalEntity(std::string const& name);
 
