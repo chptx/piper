@@ -10,23 +10,23 @@ description TEXT
 );
 
 CREATE TABLE partOf (
-entity TEXT NOT NULL,
-partOf TEXT NOT NULL,
+entity INTEGER NOT NULL,
+partOf INTEGER NOT NULL,
 FOREIGN KEY(entity) REFERENCES entity(id),
 FOREIGN KEY(partOf) REFERENCES entity(id),
 PRIMARY KEY(entity, partOf)
 );
 
 CREATE TABLE synonym (
-entity TEXT NOT NULL,
+entity INTEGER NOT NULL,
 synonym TEXT NOT NULL UNIQUE,
 FOREIGN KEY(entity) REFERENCES entity(id),
 PRIMARY KEY(entity, synonym)
 );
 
 CREATE TABLE subClassOf (
-entity TEXT NOT NULL,
-subClassOf TEXT NOT NULL,
+entity INTEGER NOT NULL,
+subClassOf INTEGER NOT NULL,
 FOREIGN KEY(entity) REFERENCES entity(id),
 FOREIGN KEY(subClassOf) REFERENCES entity(id),
 PRIMARY KEY(entity, subClassOf)
@@ -41,8 +41,8 @@ PRIMARY KEY(entity, subClassOf)
 --);
 
 CREATE TABLE fromBibliography (
-entity TEXT NOT NULL,
-fromBibliography TEXT NOT NULL,
+entity INTEGER NOT NULL,
+fromBibliography INTEGER NOT NULL,
 FOREIGN KEY(entity) REFERENCES entity(id),
 FOREIGN KEY(fromBibliography) REFERENCES entity(id),
 PRIMARY KEY(entity, fromBibliography)
