@@ -67,8 +67,6 @@ DROP TABLE bibliography_tmp;
 -- populate database - entity_mycf_doNotEdit.csv
 .import entity_mycf_doNotEdit.csv entity_mycf
 INSERT INTO entity(name,description) SELECT name,description FROM entity_mycf;
-INSERT INTO synonym(entity,synonym) SELECT id,synonym
-    FROM entity_mycf, entity WHERE NOT synonym="" AND entity_mycf.name=entity.name;
 INSERT INTO subClassOf(entity,subClassOf)
     SELECT entity.id,subClassOf.id FROM entity_mycf, entity, entity AS subClassOf
     WHERE NOT entity_mycf.subClassOf_01=""
