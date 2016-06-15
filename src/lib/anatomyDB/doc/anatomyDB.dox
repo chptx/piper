@@ -43,6 +43,8 @@ ans =
   [3,1] = Right_hip_bone
   [4,1] = Sacrum
 }
+Right_anterior_superior_iliac_spine in Kepple1997:
+ans = RASIS
 Landmarks defined in Kepple1997:
 ans = 
 {

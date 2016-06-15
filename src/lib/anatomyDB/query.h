@@ -50,6 +50,9 @@ ANATOMYDB_EXPORT std::string getReferenceNameNoThrow(std::string const& name);
 /// @return reference name and synonyms for \a name, \a name is searched in synonyms too, reference name is returned first
 ANATOMYDB_EXPORT std::vector<std::string> getSynonymList(std::string const& name);
 
+/// @return synonym for \a name given by bibliography \a fromBibliography
+ANATOMYDB_EXPORT std::string getSynonymFromBibliography(std::string const& name, std::string const& fromBibliography);
+
 /// @returns description for \a name
 ANATOMYDB_EXPORT std::string getEntityDescription(std::string const& name);
 

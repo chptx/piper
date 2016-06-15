@@ -113,6 +113,39 @@ std::vector<std::string> getSynonymList(std::string const& name)
     return synonymList;
 }
 
+std::string getSynonymFromBibliography(std::string const& name, std::string const& fromBibliography)
+{
+    QSqlQuery query;
+
+    unsigned int entityId = getEntityId(name);
+    unsigned int bibliographyId = getEntityId(fromBibliography);
+
+    // try if the reference entity is from bibliography
+    query.prepare("SELECT synonym.name FROM entity AS synonym, fromBibliography "
+                  "WHERE synonym.id = :entityId "
+                      "AND synonym.id=fromBibliography.entity "
+                      "AND fromBibliography.fromBibliography=:fromBibliographyId");
+    query.bindValue(":entityId", entityId);
+    query.bindValue(":fromBibliographyId", bibliographyId);
+    query.exec();
+    if (query.next())
+        return query.value(0).toString().toStdString();
+
+    // if not look for correct bibliography in synonyms
+    query.prepare("SELECT synonym.name FROM entity AS synonym, hasSynonym, fromBibliography "
+                  "WHERE synonym.id = hasSynonym.synonym "
+                      "AND synonym.id=fromBibliography.entity "
+                      "AND hasSynonym.entity=:entityId "
+                      "AND hasSynonym.synonym = fromBibliography.entity "
+                      "AND fromBibliography.fromBibliography=:fromBibliographyId");
+    query.bindValue(":entityId", entityId);
+    query.bindValue(":fromBibliographyId", bibliographyId);
+    query.exec();
+    if (query.next())
+        return query.value(0).toString().toStdString();
+    return "";
+}
+
 std::string getEntityDescription(std::string const& name)
 {
     QSqlQuery query;

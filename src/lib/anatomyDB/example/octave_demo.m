@@ -7,6 +7,8 @@ printf "C1 synonyms:\n"
 anatomyDB.getSynonymList("C1")
 printf "Bony parts of pelvis:\n"
 anatomyDB.getSubPartOfList("Pelvic_skeleton","Bone")
+printf "Right_anterior_superior_iliac_spine in Kepple1997:\n"
+anatomyDB.getSynonymFromBibliography("Right_anterior_superior_iliac_spine", "Kepple1997")
 printf "Landmarks defined in Kepple1997:\n"
 anatomyDB.getSubClassOfFromBibliographyList("Landmark","Kepple1997")
 

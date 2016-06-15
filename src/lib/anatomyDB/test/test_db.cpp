@@ -158,10 +158,15 @@ TEST(AnatomyDB_test, getSynonymList) {
     EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "First_thoracic_vertebra")!=synonymList.end() );
 }
 
-//TEST(AnatomyDB_test, getSynonym) {
-//    std::string synonym = anatomydb::getSynonym("Fourth_cervical_vertebra", "FMA");
-//    EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "C4")!=synonymList.end() );
-//}
+TEST(AnatomyDB_test, getSynonymFromBibliography) {
+    EXPECT_EQ("Fourth_cervical_vertebra", anatomydb::getSynonymFromBibliography("Fourth_cervical_vertebra", "FMA"));
+    EXPECT_EQ("Fifth_cervical_vertebra", anatomydb::getSynonymFromBibliography("C5", "FMA"));
+    EXPECT_EQ("Right_anterior_superior_iliac_spine", anatomydb::getSynonymFromBibliography("RASIS", "FMA"));
+    EXPECT_EQ("Right_anterior_superior_iliac_spine", anatomydb::getSynonymFromBibliography("Right_anterior_superior_iliac_spine", "FMA"));
+    EXPECT_EQ("LHJCPEL", anatomydb::getSynonymFromBibliography("LHJCPEL", "Kepple1997"));
+    EXPECT_EQ("LHJCPEL", anatomydb::getSynonymFromBibliography("Left_acetabular_center", "Kepple1997"));
+    EXPECT_EQ("", anatomydb::getSynonymFromBibliography("LHJCPEL", "FMA"));
+}
 
 TEST(AnatomyDB_test, getEntityBibliographyList) {
     std::vector<std::string> bibliographyList = anatomydb::getEntityBibliographyList("RASIS");
