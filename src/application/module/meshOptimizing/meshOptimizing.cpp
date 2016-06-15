@@ -272,7 +272,7 @@ namespace piper {
 
 #pragma endregion
         
-		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK), hbm_orig(), display("optimizationDisplay")
+		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK), hbm_orig()
         {
 
             m_option[QUALITY_OPT::ElementInverted] = true;
@@ -282,8 +282,8 @@ namespace piper {
             //setMetric(METRIC_TYPE::VTK);
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
 
+            isOrigModelLoaded = false;
             pInfo() << INFO << "Mesh Optimizer module initialized" ;
-			isOrigModelLoaded = false;
         }
 
         MeshOptimizing::~MeshOptimizing() { }
@@ -294,6 +294,7 @@ namespace piper {
             myoptimizer = m_optimizerManager.getOptimizer(m_metric);
             m_tablemodel = m_tablemanager.getTableQuality(m_metric);
             connect(this, &MeshOptimizing::modelChanged, m_tablemodel, &TableQualityModel::update);
+            resetCamera = true;
             emit metricChanged();
             emit qualityStatusChanged();
             emit modelChanged();
@@ -527,7 +528,7 @@ namespace piper {
 		void MeshOptimizing::doSetupVisualization(hbm::HumanBodyModel* hbm)
 		{
             pInfo() << START << "Setting up visualization";
-            display.RemoveAllActors(); // first clear the display
+            Context::instance().display().RemoveAllActors(); // first clear the display
 			switch (myoptimizer->getMetric())
 			{
 				case METRIC_TYPE::SURFSMOOTH:
@@ -543,7 +544,7 @@ namespace piper {
 					vtkSmartPointer<vtkBitArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, true);
 
 					vtkSmartPointer<vtkLookupTable> lut;
-                    lut = display.highlights.CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
+                    lut = Context::instance().display().highlights.CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
 
 					// debug visualization - visualize each cluster with different color instead of damaged elements
 #if 0
@@ -610,8 +611,8 @@ namespace piper {
                                 OBB->SetPoints(pts);
                                 piper::hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation((*it)->Corner, (*it)->Axes, OBB);
                                 name << "bounding box" << k++;
-                                display.AddVtkPointSet(OBB, name.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
-                                display.SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5); // green, half transparent
+                                Context::instance().display().AddVtkPointSet(OBB, name.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, resetCamera);
+                                Context::instance().display().SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5); // green, half transparent
                                 name.clear();
                             }
                             delete *it;
@@ -619,12 +620,12 @@ namespace piper {
                     }
                     if (visualizeSkinOnly)
                     {
-                        display.AddVtkPointSet(polyModel, lut, VIS_MESH_NAME);
-                        display.HighlightElementsByScalars(VIS_MESH_NAME);
+                        Context::instance().display().AddVtkPointSet(polyModel, lut, VIS_MESH_NAME, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                        Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME);
                     }
                     else
                     {
-                        display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME);
+                        Context::instance().display().AddVtkPointSet(contextModel, lut, VIS_MESH_NAME, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                     }
                     if (visualizeBoxSelection)
                     {
@@ -632,17 +633,16 @@ namespace piper {
                         hbm::VId vid_ignoreNodes = hbm->findBoneNodes();
                         for (auto it = vid_ignoreNodes.begin(); it != vid_ignoreNodes.end(); it++)
                             sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // remove bones from selection
-                        display.SetDisplayMode(DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
-                        display.HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
+                        Context::instance().display().HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
                     }
-                    else
-                        display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+                    Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+                    if (visualizeBoxes || visualizeBoxSelection)
+                        Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
 				}
 					break;
 				case METRIC_TYPE::MESQUITE:
 				case METRIC_TYPE::VTK: // the same visualization can be used for both
 				{
-                    display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 					// color each element that is below the threshold with one color, rest with other - low quality
 					// TODO - non-binary coloring
 					vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
@@ -654,7 +654,7 @@ namespace piper {
 					// Create a lookup table to map cell data to colors
                     vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
 					vtkSmartPointer<vtkLookupTable> lut;
-                    lut = display.highlights.CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color low quality elements
+                    lut = Context::instance().display().highlights.CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color low quality elements
 
 					vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
 
@@ -672,12 +672,14 @@ namespace piper {
 						}
 					}
 
-					display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME); // use the same name 
-					display.HighlightElementsByScalars(VIS_MESH_NAME);
+					Context::instance().display().AddVtkPointSet(contextModel, lut, VIS_MESH_NAME, DISPLAY_MODE::FULL_MESH, true, resetCamera); // use the same name 
+                    Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME);
+                    Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 				}
 				break;
 			}
-			display.Refresh();
+			Context::instance().display().Refresh();
+            resetCamera = false;
             pInfo() << DONE;
 		}
 
@@ -721,11 +723,6 @@ namespace piper {
         void MeshOptimizing::setThreshold(QString metric, const QVariant &value) {
             m_tablemodel->setThreshold(metric, value);
         }
-
-		VtkDisplay* MeshOptimizing::getDisplay()
-		{
-			return &display;
-		}
 
         void MeshOptimizing::setOptionBone(const QVariant &value) {
             m_option[QUALITY_OPT::evaluatedBone] = value.toBool();
