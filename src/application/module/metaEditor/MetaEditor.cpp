@@ -1,5 +1,5 @@
 #include "MetaEditor.h"
-#include "lib/hbm/vtkSelectionTools.h"
+#include "lib/hbm/VtkSelectionTools.h"
 
 #include <vtkPlane.h>
 #include <vtkCutter.h>
@@ -17,7 +17,7 @@ namespace piper {
 		MetaEditor::MetaEditor() : display("metaEditor"), metaDisplay("metaDisplay")
         {
             style = vtkSmartPointer<vtkMousePickStylePIPER>::New();
-            style->SetPickingType(SELECTION_TARGET::NONE);
+            style->SetPickingType(SELECTION_TARGET::NONE, false);
             style->SetParentDisplay(&display);
 		}
 
@@ -25,48 +25,74 @@ namespace piper {
 
 		void MetaEditor::displayModel(){
 			display.loadContextData();
-			modelDisplay(3);		
+			modelDisplay(1); // show entities by default
 
 			rw = display.GetRenderWindow();
-			renderer = rw->GetRenderers()->GetFirstRenderer();
+			renderer = rw->GetDefaultRenderer();
 
-			actors = display.GetSceneActors();
-			actors["full_model"]->GetProperty()->SetOpacity(0.0);
+			actors = display.GetDisplayActors();
+			(*actors)["full_model"]->GetProperty()->SetOpacity(0.0);
 
 			style->SetDefaultRenderer(renderer);
 
 			rw->GetInteractor()->SetInteractorStyle(style);
 			
-			metaDisplay.initialize(rw);
-			metaDisplay.SetSceneActors(actors);
+			metaDisplay.initialize(&display);
 		}
 
 		void MetaEditor::SetPickingType(int type){
 
             switch (type){
-            case -1:
-                style->SetPickingType(SELECTION_TARGET::NONE);
-                break;
 			case 0:
-				style->SetPickingType(SELECTION_TARGET::NODES);
+                display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+                style->SetPickingType(SELECTION_TARGET::NODES, false);
 				break;
 			case 1:
-				style->SetPickingType(SELECTION_TARGET::FACES);
+                display.DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
+                style->SetPickingType(SELECTION_TARGET::FACES, false);
 				break;
 			case 2:
-				style->SetPickingType(SELECTION_TARGET::ELEMENTS);
+                display.DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
+                style->SetPickingType(SELECTION_TARGET::ELEMENTS, false);
 				break;
 			case 3:
-				style->SetPickingType(SELECTION_TARGET::ENTITIES);
+                display.DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+                style->SetPickingType(SELECTION_TARGET::ENTITIES, false);
 				break;
+            case 4:
+                display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+                style->SetPickingType(SELECTION_TARGET::FREE_POINTS, false);
+                break;
+            case 5:
+                display.DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
+                style->SetPickingType(SELECTION_TARGET::ELEMENTS, true); // RUBBERBAND PICKING OF ELEMENTS
+                break;
+            case 6:
+                display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+                style->SetPickingType(SELECTION_TARGET::CREATE_POINTS, false);
+                break;
+            case 7:
+                display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+                style->SetPickingType(SELECTION_TARGET::LANDMARKS, false);
+                break;
+            case -1:
 			default:
-				style->SetPickingType(SELECTION_TARGET::NONE);
+                display.DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
+                style->SetPickingType(SELECTION_TARGET::NONE, false);
 				break;
 			}
 
 			style->SetDefaultRenderer(renderer);
 			rw->GetInteractor()->SetInteractorStyle(style);
 		}
+
+        void MetaEditor::FramesActive(bool activateFrames)
+        {
+            if (activateFrames)
+                display.ActivateDisplayMode(DISPLAY_MODE::AXES);
+            else display.DeactivateDisplayMode(DISPLAY_MODE::AXES);
+            display.Refresh();
+        }
 
 #pragma region Tables
 
@@ -111,7 +137,7 @@ namespace piper {
 				display.SetDisplayMode(DISPLAY_MODE::ALL);
 				break;
 			default:
-				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+				display.SetDisplayMode(DISPLAY_MODE::NONE);
 				break;
 			}
 			display.Refresh();
@@ -128,14 +154,17 @@ namespace piper {
 			for (auto it = Elements.begin(); it != Elements.end(); ++it){
 				std::vector <point> Points = Elements.at(i).Points;
 				int j = 0;
-				vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();;
+				vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
 				for (auto itt = Points.begin(); itt != Points.end(); ++itt){
 					pts->InsertNextPoint(Points.at(j).cords);
 					j++;
 				}
-				vtkSmartPointer<vtkActor> actor;
-				actor = draw.polygon(rw, pts);
+                // create a new polygon for each and add it to the display - this is pretty bad, it should just be one new vtkUnstructuredGrid containing all the elements
+				auto actor = draw.polygon(pts);
 				actor->GetProperty()->SetColor(0.0, 0.0, 1.0);
+                std::stringstream name;
+                name << "element_set_" << index << "_element_" << i;
+                display.AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); 
 				i++;
 			}
 			rw->Render();
@@ -255,36 +284,72 @@ namespace piper {
 		/// <summary>
 		/// Add newly created Element Set to local vectors
 		/// </summary>
-		void MetaEditor::addElementSet(QString name){
-			int j = 0;
-			std::vector<vtkSmartPointer<vtkCellPicker>> selectedElements = style->getSelectedElements();
+		void MetaEditor::addElementSet(QString name){            
 			elementSet eleSet;
 			eleSet.Name = name.toStdString();
-			for (auto it = selectedElements.begin(); it != selectedElements.end(); ++it){
-				vtkSmartPointer<vtkPoints> pts = selectedElements.at(j)->GetDataSet()->GetCell(selectedElements.at(j)->GetCellId())->GetPoints();
-				int nbPoints = pts->GetNumberOfPoints();
+            vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
 
-				element Element;
-				Element.Type = selectedElements.at(j)->GetDataSet()->GetCell(selectedElements.at(j)->GetCellId())->GetCellType();
+            auto actors = display.GetDisplayActors();
+            for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
+            {
+                if (it->second->HasSelectedCells())
+                {
+                    auto sel_primitives = st->ObtainSelectionArrayCells(it->second->GetOriginalDataSet(), false); // get the selection array for cells of the original dataset of the actor
+                    for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++) // for each cell
+                    {
+                        if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED) // if that cell is selected, add it to the element
+                        {
+                            vtkCell *cell = it->second->GetOriginalDataSet()->GetCell(i); // the element to be added
+                            vtkSmartPointer<vtkPoints> pts = cell->GetPoints();
+                            int nbPoints = pts->GetNumberOfPoints();
 
-				for (int i = 0; i < nbPoints; i++){
-					point Pt;
+                            element Element;
+                            Element.Type = cell->GetCellType();
 
-					double p[3];
-					pts->GetPoint(i, p);
-					Pt.cords[0] = p[0];
-					Pt.cords[1] = p[1];
-					Pt.cords[2] = p[2];
-
-					Element.Points.push_back(Pt);
-				}
-				eleSet.Elements.push_back(Element);
-
-				j++;
+                            for (int i = 0; i < nbPoints; i++){
+                                point Pt;
+                                pts->GetPoint(i, Pt.cords);
+                                Element.Points.push_back(Pt);
+                            }
+                            eleSet.Elements.push_back(Element);
+                        }
+                    }
+                }
 			}
+            std::cout << eleSet.Elements.size() << std::endl;
 			activeElementSets.push_back(eleSet);
-
 		}		
+
+        void MetaEditor::addElementSet_LegacyForLandmarkEditor(QString name){
+            int j = 0;
+            std::vector<vtkSmartPointer<vtkCellPicker>> selectedElements = style->getSelectedElements();
+            elementSet eleSet;
+            eleSet.Name = name.toStdString();
+            for (auto it = selectedElements.begin(); it != selectedElements.end(); ++it){
+                vtkSmartPointer<vtkPoints> pts = selectedElements.at(j)->GetDataSet()->GetCell(selectedElements.at(j)->GetCellId())->GetPoints();
+                int nbPoints = pts->GetNumberOfPoints();
+
+                element Element;
+                Element.Type = selectedElements.at(j)->GetDataSet()->GetCell(selectedElements.at(j)->GetCellId())->GetCellType();
+
+                for (int i = 0; i < nbPoints; i++){
+                    point Pt;
+
+                    double p[3];
+                    pts->GetPoint(i, p);
+                    Pt.cords[0] = p[0];
+                    Pt.cords[1] = p[1];
+                    Pt.cords[2] = p[2];
+
+                    Element.Points.push_back(Pt);
+                }
+                eleSet.Elements.push_back(Element);
+
+                j++;
+            }
+            activeElementSets.push_back(eleSet);
+        }
+
 
 		void MetaEditor::clip(){
 			// Get the fem model and intilize the VTK Unstructured grid
@@ -449,72 +514,100 @@ namespace piper {
 		}
 
 		void MetaEditor::makeFrame(){
-			std::vector<vtkSmartPointer<vtkActor>> selectedPoints = style->getSelectedActors();
+            auto actors = display.GetDisplayActors();
+            vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
+            for (auto it = actors->begin(); it != actors->end(); it++)
+            {
+                vtkSmartPointer<VtkDisplayActor> actor = it->second;
+                if (actor->GetNoSelectedPoints() > 2) // we need three selected points
+                {
+                    auto sel_primitives = st->ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);
 
-			double origin[3] = { selectedPoints.at(0)->GetCenter()[0], selectedPoints.at(0)->GetCenter()[1], selectedPoints.at(0)->GetCenter()[2] };
-			double d1[3] = { selectedPoints.at(1)->GetCenter()[0], selectedPoints.at(1)->GetCenter()[1], selectedPoints.at(1)->GetCenter()[2] };
-			double d2[3] = { selectedPoints.at(2)->GetCenter()[0], selectedPoints.at(2)->GetCenter()[1], selectedPoints.at(2)->GetCenter()[2] };
+                    // get the first three selected points
+                    // this is a bit ineffective, but I don't think it will be a bottle neck. in case it feels like it is, we can add a special list to the VtkDisplayActor
+                    // that contains the IDs of the picked points
+                    vtkIdType indx[3];
+                    for (vtkIdType i = 0, count = 0; count < 3; i++) // we need the actor has at least three selected points, so the count < 3 should stop the loop always...assumes that nothing messes up the selected points count
+                    {
+                        if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                            indx[count++] = i;
+                    }
 
-			double v1[3] = { (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]) };
-			double v2[3] = { 1, 0, 0 };
-			double dot = vtkMath::Dot(v1, v2);
-			if (dot > 1.0)
-			{
-				dot = 1.0;
-			}
-			else if (dot < -1.0)
-			{
-				dot = -1.0;
-			}
-			double angleX = vtkMath::DegreesFromRadians(acos(dot));
+                    // the three selected points - origin, d1 and d2
+                    double origin[3];// = { selectedPoints.at(0)->GetCenter()[0], selectedPoints.at(0)->GetCenter()[1], selectedPoints.at(0)->GetCenter()[2] };
+                    double d1[3];// = { selectedPoints.at(1)->GetCenter()[0], selectedPoints.at(1)->GetCenter()[1], selectedPoints.at(1)->GetCenter()[2] };
+                    double d2[3];//= { selectedPoints.at(2)->GetCenter()[0], selectedPoints.at(2)->GetCenter()[1], selectedPoints.at(2)->GetCenter()[2] };
+                    actor->GetOriginalDataSet()->GetPoint(indx[0], origin);
+                    actor->GetOriginalDataSet()->GetPoint(indx[1], d1);
+                    actor->GetOriginalDataSet()->GetPoint(indx[2], d2);
 
-			double vy1[3] = { (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]) };
-			double vy2[3] = { 0, 1, 0 };
-			double doty = vtkMath::Dot(vy1, vy2);
-			if (doty > 1.0)
-			{
-				doty = 1.0;
-			}
-			else if (doty < -1.0)
-			{
-				doty = -1.0;
-			}
-			double angleY = vtkMath::DegreesFromRadians(acos(doty));
+                    // dont understand this part - v2 is 1,0,0, so result of v1 dot v2 will always be v1[0]...so I skipped all the computations since v1 and v2 is not used elsewhere
+              //      double v1[3] = { (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(1)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]) };
+                //    double v2[3] = { 1, 0, 0 };
+                    double dot = d1[0] - origin[0]; // vtkMath::Dot(v1, v2);
+                    if (dot > 1.0)
+                    {
+                        dot = 1.0;
+                    }
+                    else if (dot < -1.0)
+                    {
+                        dot = -1.0;
+                    }
+                    double angleX = vtkMath::DegreesFromRadians(acos(dot));
 
-			double thirddir[3];
-			vtkMath::Cross(vy1, vy2, thirddir);
+                    // is it supposed to be the same three terms in each axis?
+                    double vy1[3] = { d2[0] - origin[0], d2[0] - origin[0], d2[0] - origin[0] }; //{ (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]), (selectedPoints.at(2)->GetCenter()[0] - selectedPoints.at(0)->GetCenter()[0]) };
+                    double vy2[3] = { 0, 1, 0 };
+                    double doty = vtkMath::Dot(vy1, vy2);
+                    if (doty > 1.0)
+                    {
+                        doty = 1.0;
+                    }
+                    else if (doty < -1.0)
+                    {
+                        doty = -1.0;
+                    }
+                    double angleY = vtkMath::DegreesFromRadians(acos(doty));
 
-			double vz1[3] = { (thirddir[0] - 0), (thirddir[1] - 0), (thirddir[2] - 0) };
-			double vz2[3] = { 0, 0, 1 };
-			double dotz = vtkMath::Dot(vz1, vz2);
-			if (dotz > 1.0)
-			{
-				dotz = 1.0;
-			}
-			else if (dotz < -1.0)
-			{
-				dotz = -1.0;
-			}
-			double angleZ = vtkMath::DegreesFromRadians(acos(dotz));
+                    double thirddir[3];
+                    vtkMath::Cross(vy1, vy2, thirddir);
 
-			vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
-			transform->Translate(selectedPoints.at(0)->GetCenter()[0], selectedPoints.at(0)->GetCenter()[1], selectedPoints.at(0)->GetCenter()[2]);
+                    double vz1[3] = { (thirddir[0] - 0), (thirddir[1] - 0), (thirddir[2] - 0) };
+                    double vz2[3] = { 0, 0, 1 };
+                    double dotz = vtkMath::Dot(vz1, vz2);
+                    if (dotz > 1.0)
+                    {
+                        dotz = 1.0;
+                    }
+                    else if (dotz < -1.0)
+                    {
+                        dotz = -1.0;
+                    }
+                    double angleZ = vtkMath::DegreesFromRadians(acos(dotz));
 
-			vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
+                    vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+                    transform->Translate(origin[0], origin[1], origin[2]);
 
-			// The axes are positioned with a user transform
-			axes->SetUserTransform(transform);
+                    vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
 
-			// axis label		
-			axes->SetXAxisLabelText("");
-			axes->SetYAxisLabelText("");
-			axes->SetZAxisLabelText("");
+                    // The axes are positioned with a user transform
+                    axes->SetUserTransform(transform);
 
-			double v[3] = { 200.0, 200.0, 200.0 };
-			axes->SetTotalLength(v);
+                    // axis label		
+                    axes->SetXAxisLabelText("");
+                    axes->SetYAxisLabelText("");
+                    axes->SetZAxisLabelText("");
 
-			rw->GetRenderers()->GetFirstRenderer()->AddActor(axes);
-			rw->Render();
+                    double v[3] = { 100.0, 100.0, 100.0 };
+                    axes->SetTotalLength(v);
+                    std::stringstream name;
+                    name << "axes_at_" << origin[0] << "_" << origin[1] << "_" << origin[2];
+                    display.AddAxesActor(axes, name.str());
+                    display.ActivateDisplayMode(DISPLAY_MODE::AXES);
+                }
+            }
+
+            display.Refresh();
 		}
 
 		void MetaEditor::selectBoxWidget(QString state){

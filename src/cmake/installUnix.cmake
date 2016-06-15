@@ -39,7 +39,7 @@ foreach(qt_qml_module_i ${PIPER_QT_QML_MODULES})
 endforeach()
 
 # vtk
-find_package(VTK 6.2 REQUIRED)
+find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})
 set(VTK_ROOT ${VTK_DIR}/../../..)
 foreach(vtk_lib_i ${PIPER_VTK_LIBS})

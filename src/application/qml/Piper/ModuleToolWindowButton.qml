@@ -6,7 +6,8 @@ Button {
     checkable: true
     checked: false
     property ModuleToolWindow toolWindow
-    property alias sequence : shortcut.sequence
+    property string shortcutChar
+
     onCheckedChanged: {
         if (checked)
             toolWindow.show()
@@ -21,5 +22,6 @@ Button {
         id: shortcut
         context: Qt.ApplicationShortcut
         onActivated: {checked=!checked;}
+        sequence: "Shift+"+shortcutChar
     }
 }

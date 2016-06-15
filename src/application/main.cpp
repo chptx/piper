@@ -25,6 +25,7 @@
 #include <sofa/gui/BaseGUI.h>
 
 #include "version.h"
+#include "UpdateMemoryUsageThread.h"
 
 #include <common/init.h>
 #include <common/batch.h>
@@ -37,7 +38,6 @@
 #include <module/check/Check.h>
 #include <module/kriging/Kriging.h>
 #include <module/scalingParameter/ScalingParameter.h>
-#include <module/sofaDisplay/SofaDisplay.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/iitd/iitd.h>
 #include <module/iitd/FrameDisplay.h>
@@ -56,6 +56,8 @@ using namespace piper;
 
 int main(int argc, char *argv[])
 {
+    UpdateMemoryUsageThread t;
+
     // TODO: this command disable the multithreaded render loop, currently we need this on Linux/OSX because our implementation of the sofa interface is not thread-safe
     qputenv("QSG_RENDER_LOOP", "basic");
     QGuiApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
@@ -67,6 +69,7 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
     QObject::connect(&app, &QCoreApplication::aboutToQuit, piper::cleanup);
+    QObject::connect(&t, SIGNAL(finished()), &app, SLOT(quit()));
 
     // command line arguments
     QCommandLineParser argumentParser;
@@ -161,7 +164,6 @@ int main(int argc, char *argv[])
         // register modules
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
-        qmlRegisterType<piper::SofaDisplay>("piper.SofaDisplay",1,0,"SofaDisplay");
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
 
@@ -207,6 +209,13 @@ int main(int argc, char *argv[])
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
+        //Get a pointer on the main window
+        QObject *topLevel = engine.rootObjects().value(0);
+        QQuickWindow *main = qobject_cast<QQuickWindow *>(topLevel);
+        //Connect the memory use update thread with main application window
+        QObject::connect(&t, SIGNAL(memoryUsageUpdated(QVariant)), main, SLOT(onMemoryUsageUpdated(QVariant)));
+
+
         // once the gui is loaded, messages can be sent to the log panel
         LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
         LoggingParameter::instance().addMessageHandler(piper::logPanelMessageHandler);
@@ -219,6 +228,9 @@ int main(int argc, char *argv[])
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));
 
+        //Launch memory use thread
+        t.start();
         return app.exec();
+
     }
 }

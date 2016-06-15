@@ -157,7 +157,7 @@ Item {
                                       }
                                   }
                                   Button{
-                                      tooltip: "Face Picker"
+                                      tooltip: "Rubberband Element Picker"
                                       checkable: true
                                       iconSource: "qrc:///module/iitd/icon/cursor.png"
                                       onClicked:{
@@ -165,7 +165,7 @@ Item {
                                         {
                                           uncheckPickerButtons();
                                           checked = true;
-                                          myMetaEditor.SetPickingType(1);
+                                          myMetaEditor.SetPickingType(5);
                                         }
                                         else myMetaEditor.SetPickingType(-1);
                                       }
@@ -182,6 +182,20 @@ Item {
                                           myMetaEditor.SetPickingType(2);
                                         }
                                         else myMetaEditor.SetPickingType(-1);
+                                      }
+                                  }
+                                  Button{
+                                  iconSource: "qrc:///module/iitd/icon/cursor.png"
+                                      tooltip : "Landmark picker"
+                                      checkable : true
+                                      onClicked : {
+                                          if (checked)
+                                          {
+                                              uncheckPickerButtons();
+                                              checked = true;
+                                              myMetaEditor.SetPickingType(7)
+                                          }
+                                          else myMetaEditor.SetPickingType(-1)
                                       }
                                   }
                               }

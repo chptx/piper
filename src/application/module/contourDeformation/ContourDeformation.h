@@ -33,7 +33,7 @@ namespace piper {
 
                 void DisplaySkeleton();
                 void HideSkeleton();
-                vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
+                vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
 
@@ -124,7 +124,7 @@ namespace piper {
 
 				int maxBodyRegions = 34;
 
-				boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;
+                boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
 		};
 
 	}

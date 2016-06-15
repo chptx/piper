@@ -24,6 +24,8 @@
 #include <vtkSmartPointer.h>
 #include <vtkGenericOpenGLRenderWindow.h>
 
+#include <vtkHardwareSelector.h>
+
 class vtkGenericOpenGLRenderWindow;
 class QVTKFramebufferObjectRenderer;
 class QVTKInteractorAdapter;
@@ -66,6 +68,7 @@ protected:
     virtual void mouseMoveEvent(QMouseEvent * event);
     virtual void mousePressEvent(QMouseEvent * event);
     virtual void mouseReleaseEvent(QMouseEvent * event);
+    virtual void mouseDoubleClickEvent(QMouseEvent * event);
     virtual void wheelEvent(QWheelEvent *event);
     virtual void keyPressEvent(QKeyEvent* event);
     virtual void keyReleaseEvent(QKeyEvent* event);
@@ -109,6 +112,39 @@ public:
 
     // Do the actual OpenGL rendering
     void InternalRender();
+    
+    /// <summary>
+    /// Stores a reference for a special renderer that will be used for the picking rendering pass and adds it to the active renderers collection of the renderwindow.
+    /// Only actors in this renderer will be available for picking.
+    /// </summary>
+    /// <param name="renderer">The renderer.</param>
+    void SetPickingRenderer(vtkSmartPointer<vtkRenderer> renderer);
+    
+    /// <summary>
+    /// Gets the picking renderer.
+    /// </summary>
+    /// <returns>A renderer that the renderWindow does not use for visualization, but only for picking - i.e. only actors in this renderer are pickable,
+    /// but to visualize them you have to also add them to the default renderer.</returns>
+    vtkSmartPointer<vtkRenderer> GetPickingRenderer() { return this->pickingRender; }
+
+    /// <summary>
+    /// Stores a reference for the default renderer meant to draw every visible prop and adds it to the active renderers collection of the renderwindow.
+    /// </summary>
+    /// <param name="renderer">The renderer.</param>
+    void SetDefaultRenderer(vtkSmartPointer<vtkRenderer> renderer);
+    
+    /// <summary>
+    /// Gets the default renderer.
+    /// </summary>
+    /// <returns>Renderer containing all actors that should be visible on the screen.</returns>
+    vtkSmartPointer<vtkRenderer> GetDefaultRenderer() { return this->defaultRenderer; }
+    
+    /// <summary>
+    /// Adds the render to the window and sets it as "default".
+    /// Consider using SetDefaultRenderer and SetNonPickablesRenderer instead.
+    /// </summary>
+    /// <param name="renderer">The renderer.</param>
+    virtual void AddRenderer(vtkRenderer *renderer);
 
     // Provides a convenient way to set the protected FBO ivars from an existing
     // FBO that was created and owned by Qt's FBO abstraction class
@@ -118,15 +154,17 @@ public:
     QVTKFramebufferObjectRenderer *QtParentRenderer;
 
     bool hasTransparentObjects = false;
+    vtkSmartPointer<vtkHardwareSelector> scenePicker;
+    bool scenePickerUpToDate = false;
+    bool blockScenePicker = true;
 
 protected:
 
-    vtkSmartPointer<vtkOpenGLExtensionManager> extensionsManager;
+    bool pickerRenderPass = false;
+    vtkSmartPointer<vtkRenderer> defaultRenderer = NULL;
+    vtkSmartPointer<vtkRenderer> pickingRender = NULL;
 
-    vtkInternalOpenGLRenderWindow() :
-        QtParentRenderer(0)
-    {
-    }
+    vtkInternalOpenGLRenderWindow(); 
 
     ~vtkInternalOpenGLRenderWindow()
     {

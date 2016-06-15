@@ -13,7 +13,7 @@
 namespace piper {
 
     namespace BodySectionPersonalizing {
-
+       
 		struct ModeItem {
 			ModeItem(QString name) : m_name(name) {}
 			QString m_name;
@@ -363,15 +363,13 @@ namespace piper {
 
             //display managment
             VtkDisplayHighlighters drawer;
-            vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
-            VtkDisplayHighlighters draw;
             vtkSmartPointer<vtkAxesActor> drawnFrames;
-            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnContour;
-            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnContourTarget;
-            std::vector<vtkSmartPointer<vtkActor>> drawnControlPoints;
-            boost::container::map<std::string, std::vector<vtkSmartPointer<vtkActor>>> drawnControlPointsTarget;
-            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnProxLand;
-            boost::container::map<std::string, vtkSmartPointer<vtkActor>> drawnDistLand;
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnContour;
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnContourTarget;
+            std::vector<vtkSmartPointer<VtkDisplayActor>> drawnControlPoints;
+            boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnControlPointsTarget;
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnProxLand;
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnDistLand;
 
         };
 

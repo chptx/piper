@@ -22,6 +22,7 @@ namespace anatomydb {
  * The queries look for entity name in synonyms, but the result contains only reference name(s).
  * This is the responsability of the user to get the synonyms of the result if needed using getSynonymList(std::string const& name).
  * \todo add an option to make the entity names in request case insensitive ?
+ * \todo make it possible to have several entities, of different class, have the same reference name (class needs to be added to some queries)
  * @{
  */
 
@@ -49,11 +50,17 @@ ANATOMYDB_EXPORT std::string getReferenceNameNoThrow(std::string const& name);
 /// @return reference name and synonyms for \a name, \a name is searched in synonyms too, reference name is returned first
 ANATOMYDB_EXPORT std::vector<std::string> getSynonymList(std::string const& name);
 
+/// @return synonym for \a name given by bibliography \a fromBibliography
+ANATOMYDB_EXPORT std::string getSynonymFromBibliography(std::string const& name, std::string const& fromBibliography);
+
 /// @returns description for \a name
 ANATOMYDB_EXPORT std::string getEntityDescription(std::string const& name);
 
 /// Is \a name subclass of \a className ?
 ANATOMYDB_EXPORT bool isEntitySubClassOf(std::string const& name, std::string const& className);
+
+/// Is \a name a synonym ?
+ANATOMYDB_EXPORT bool isSynonym(std::string const& name);
 
 /// Is \a name an anatomical entity ?
 ANATOMYDB_EXPORT bool isAnatomicalEntity(std::string const& name);
@@ -97,9 +104,8 @@ ANATOMYDB_EXPORT void getJointList(std::vector<std::string> &jointList);
 ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
 
 /** get entities that are subClass of \a className and from \a bibliography
- * result is output in \a entityList
  */
-ANATOMYDB_EXPORT std::list<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
+ANATOMYDB_EXPORT std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 
 /** get all the ancestors of an element of class \a className
  * @return all the element's parents/ancestors, ordering them by distance, from closer to farther

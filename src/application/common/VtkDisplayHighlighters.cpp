@@ -6,7 +6,6 @@
 #include <vtkObjectFactory.h>
 #include <vtkRenderer.h>
 #include <vtkDataSetMapper.h>
-#include <vtkPolyDataMapper.h>
 #include <vtkInteractorStyleTrackballCamera.h>
 #include <vtkIdTypeArray.h>
 #include <vtkFloatArray.h>
@@ -25,7 +24,6 @@
 #include <vtkLookupTable.h>
 #include <vtkCellData.h>
 #include <vtkPointData.h>
-#include <vtkSignedCharArray.h>
 
 #include <vtkCellArray.h>
 #include <vtkPoints.h>
@@ -46,7 +44,14 @@
 #include <vtkPolygon.h>
 
 namespace piper {
-    void VtkDisplayHighlighters::plane(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
+
+    vtkStandardNewMacro(VtkDisplayActor)
+
+    VtkDisplayHighlighters::VtkDisplayHighlighters()
+    {
+    }
+
+    void VtkDisplayHighlighters::plane(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
 
 		// Create a plane
 		vtkSmartPointer<vtkPlaneSource> planeSource = vtkSmartPointer<vtkPlaneSource>::New();
@@ -73,13 +78,13 @@ namespace piper {
 		actor->SetMapper(mapper);
 		actor->GetProperty()->SetOpacity(0.5);
 		// Add the actors to the scene
-		rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
+		rw->GetDefaultRenderer()->AddActor(actor);
 
 		// Render and interact
 		rw->Render();
 	}
 
-    vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(vtkSmartPointer<vtkRenderWindow> rw, double const* tmp, double const& size) {
+    vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(double const* tmp, double const& size) {
         vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
         transform->SetMatrix(tmp);
         vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
@@ -94,16 +99,11 @@ namespace piper {
 
         double v[3] = { size, size, size };
         axes->SetTotalLength(v);
-
-        rw->GetRenderers()->GetFirstRenderer()->AddActor(axes);
-        rw->Render();
-
+        
         return axes;
-
     }
 
-    vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(vtkSmartPointer<vtkRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
-		
+    vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
 		double v1[3] = { (nodefirstdir.getCoordX() - nodeorigin.getCoordX()), (nodefirstdir.getCoordY() - nodeorigin.getCoordY()), (nodefirstdir.getCoordZ() - nodeorigin.getCoordZ()) };
 		double v2[3] = { 1,0,0 };
 		double dot = vtkMath::Dot(v1, v2);
@@ -144,16 +144,13 @@ namespace piper {
 		axes->SetYAxisLabelText("");
 		axes->SetZAxisLabelText("");
 
-		double v[3] = { 200.0, 200.0, 200.0 };
+		double v[3] = { 100.0, 100.0, 100.0 };
 		axes->SetTotalLength(v);
-
-		rw->GetRenderers()->GetFirstRenderer()->AddActor(axes);
-		rw->Render();
 
 		return axes;
 	}
 
-    void VtkDisplayHighlighters::cube(vtkSmartPointer<vtkRenderWindow> rw, double center[3]){
+    void VtkDisplayHighlighters::cube(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double center[3]){
 
 		// Create a cube.
 		vtkSmartPointer<vtkCubeSource> cubeSource =
@@ -179,31 +176,45 @@ namespace piper {
 			vtkSmartPointer<vtkActor>::New();
 		actor->SetMapper(mapper);
 		actor->GetProperty()->SetOpacity(0.5);
-		rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
+		rw->GetDefaultRenderer()->AddActor(actor);
 		rw->Render();
 	}
 
-    vtkSmartPointer<vtkActor> VtkDisplayHighlighters::point(vtkSmartPointer<vtkRenderWindow> rw, double x, double y, double z, double radius){
-		// Create a sphere
-		vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
-		sphereSource->SetCenter(x, y, z);
-		sphereSource->SetRadius(radius);
 
-		vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-		mapper->SetInputConnection(sphereSource->GetOutputPort());
 
-		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
-		actor->SetMapper(mapper);
+    vtkSmartPointer<vtkGlyph3DMapper> VtkDisplayHighlighters::AllPoints(vtkSmartPointer<vtkDataSet> sourceData, double radius)
+    {
 
-		// Setup render window, renderer, and interactor
-		rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
+        // initialize mapper for point highlighting
+        vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+        sphereSource->SetCenter(0, 0, 0);
+        sphereSource->SetRadius(POINTHIGHLIGHT_DEF_RADIUS);
+        vtkSmartPointer<vtkGlyph3DMapper> pointHighlight = vtkSmartPointer<vtkGlyph3DMapper>::New();
+        pointHighlight->OrientOff();
 
-		rw->Render();
+        pointHighlight->SetSourceConnection(sphereSource->GetOutputPort());
+        pointHighlight->SetInputData(sourceData);
 
-		return actor;
+        return pointHighlight;
 	}
 
-    vtkSmartPointer<vtkActor> VtkDisplayHighlighters::polyLine(vtkSmartPointer<vtkRenderWindow> rw, vtkSmartPointer<vtkPoints> points){
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::point(double x, double y, double z, double radius, float r, float g, float b)
+    {
+        std::stringstream name;
+        name << "point_" << x << "_" << y << "_" << z;
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
+        vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+        sphereSource->SetCenter(x, y, z);
+        sphereSource->SetRadius(radius);
+        vtkSmartPointer<vtkPolyDataMapper> pointHighlight = vtkSmartPointer<vtkPolyDataMapper>::New();
+        pointHighlight->SetInputConnection(sphereSource->GetOutputPort());
+        actor->SetMapper(pointHighlight);
+        actor->GetProperty()->SetDiffuseColor(r, g, b);
+        actor->SetName(name.str());
+        return actor;
+    }
+
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::polyLine(vtkSmartPointer<vtkPoints> points){
 
 		vtkSmartPointer<vtkPolyLine> polyLine = vtkSmartPointer<vtkPolyLine>::New();
 		polyLine->GetPointIds()->SetNumberOfIds(points->GetNumberOfPoints());
@@ -232,18 +243,13 @@ namespace piper {
 #else
 		mapper->SetInputData(polyData);
 #endif
-		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
 		actor->SetMapper(mapper);
-
-		// Setup render window, renderer, and interactor
-		rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
-
-		rw->Render();
-
+        
 		return actor;
 	}
 
-    vtkSmartPointer<vtkActor> VtkDisplayHighlighters::polygon(vtkSmartPointer<vtkRenderWindow> rw, vtkSmartPointer<vtkPoints> pts){
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::polygon(vtkSmartPointer<vtkPoints> pts){
 		// Create a polygon
 		vtkSmartPointer<vtkPolygon> polygon = vtkSmartPointer<vtkPolygon>::New();
 		int nbPoints = pts->GetNumberOfPoints();
@@ -269,10 +275,9 @@ namespace piper {
 		mapper->SetInputData(polyData);
 #endif
 
-		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
 		actor->SetMapper(mapper);
 		actor->GetProperty()->SetColor(1.0, 0, 0);
-		rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
 
 		return actor;
 	}
