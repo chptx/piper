@@ -298,15 +298,15 @@ std::list<std::string> getSubClassOfFromBibliographyList(std::string const& clas
 {
     std::list<std::string> entityList;
     QSqlQuery query;
-    query.prepare("SELECT entity.name FROM entity,subClassOf,fromBibliography "
-                  "WHERE subClassOf.entity=fromBibliography.entity "
-                  "AND entity.id=subClassOf.entity "
-                  "AND subClassOf.subClassOf=:classId AND fromBibliography.fromBibliography=:bibliographyId");
-    query.bindValue(":classId", getEntityId(className));
+    query.prepare("SELECT entity.name FROM entity,fromBibliography "
+                  "WHERE fromBibliography.entity=entity.id AND fromBibliography.fromBibliography=:bibliographyId");
     query.bindValue(":bibliographyId", getEntityId(bibliography));
     query.exec();
-    while (query.next())
-        entityList.push_back(query.value(0).toString().toStdString());
+    while (query.next()) {
+        std::string entity = query.value(0).toString().toStdString();
+        if (isEntitySubClassOf(entity, className))
+            entityList.push_back(entity);
+    }
     return entityList;
 }
 

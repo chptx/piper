@@ -101,7 +101,6 @@ ANATOMYDB_EXPORT void getJointList(std::vector<std::string> &jointList);
 ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
 
 /** get entities that are subClass of \a className and from \a bibliography
- * result is output in \a entityList
  */
 ANATOMYDB_EXPORT std::list<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 

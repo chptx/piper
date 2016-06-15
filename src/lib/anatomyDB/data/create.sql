@@ -79,6 +79,8 @@ INSERT INTO subClassOf(entity,subClassOf)
 INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM entity_mycf, entity, entity AS partOf
     WHERE NOT partOf=""
         AND entity_mycf.name=entity.name AND entity_mycf.partOf=partOf.name;
+INSERT INTO fromBibliography(entity, fromBibliography) SELECT entity.id,(SELECT id FROM entity WHERE name='FMA')
+    FROM entity_mycf, entity WHERE entity_mycf.name=entity.name;
 DROP TABLE entity_mycf;
 
 -- populate database - synonym.csv
