@@ -100,8 +100,7 @@ Item {
                     objectName : "metadataEditorRenderWindow"
                     anchors.fill : parent
                     Component.onCompleted : {
-                        contextVtkDisplay.frameBuffer = vtkRenderWindow
-                        contextVtkDisplay.initialize();
+                        contextVtkDisplay.frameBuffer = metaEditorRenderWindow
                         context.loadDataIntoDisplay(true, true, true); // in case it were not loaded yet (if it was, context will check it and won't do it again)
                     }
                 }

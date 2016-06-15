@@ -538,15 +538,12 @@ namespace piper {
 		void initialize();
 
 		QVTKFrameBufferObjectItem *getFrameBuffer() { return frameBuffer; }
-
-		void setFrameBuffer(QVTKFrameBufferObjectItem *fb)
-        {
-            std::cout << "resetting framebuffer" << std::endl;
-            frameBuffer = fb;  
-            // invalidate initialization
-            rw = nullptr;
-            isInitialized = false;
-        }
+        
+        /// <summary>
+        /// Sets the frame buffer and then re-initializes the display based on this new framebuffer.
+        /// </summary>
+        /// <param name="fb">The framebuffer to render to.</param>
+        void setFrameBuffer(QVTKFrameBufferObjectItem *fb);
 
         //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
         void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);

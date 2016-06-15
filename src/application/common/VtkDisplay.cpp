@@ -335,6 +335,18 @@ namespace piper {
 			isInitialized = true;
 		}
 	}
+
+
+    void VtkDisplay::setFrameBuffer(QVTKFrameBufferObjectItem *fb)
+    {
+        std::cout << "resetting framebuffer" << std::endl;
+        frameBuffer = fb;
+        // invalidate initialization
+        rw = nullptr;
+        isInitialized = false;
+        resetCamera = true;
+        initialize();
+    }
     
 
     void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn, bool isPickable, bool resetCamera)

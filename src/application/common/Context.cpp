@@ -354,7 +354,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool forceReload)
     {
         std::cout << "loading data " << std::endl;
-        bool somethingWasLoaded = false;
         if (loadFullMesh)
         {
             std::cout << "in load full mesh " << std::endl;
@@ -365,7 +364,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             {
                 std::cout << "condition passed " << std::endl;
                 setOperationSignals(false, false, false);
-                somethingWasLoaded = true;
                 m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createActorFullHBM));
             }
         }
@@ -377,7 +375,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             {
                 std::cout << "condition passed " << std::endl;
                 setOperationSignals(false, false, false);
-                somethingWasLoaded = true;
                 m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createEntityActorsFromHBM));
             }
         }
@@ -388,15 +385,13 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             {
                 std::cout << "condition passed " << std::endl;
                 setOperationSignals(false, false, false);
-                somethingWasLoaded = true;
                 m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createLandmarkActorsFromHBM));
             }
         }
-        if (somethingWasLoaded) // wait for the data to be loaded, then refresh the display
-        {
-            m_operationWatcher.waitForFinished();
-            m_display.Refresh();
-        }
+
+        // wait for the data to be loaded, then refresh the display
+        m_operationWatcher.waitForFinished();
+        m_display.Refresh();
     }
 
     void Context::createActorFullHBM()
