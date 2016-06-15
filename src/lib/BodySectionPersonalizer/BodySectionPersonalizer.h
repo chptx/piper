@@ -61,7 +61,6 @@ namespace piper {
         bool addNewBodySection(std::string const& name);
 
         //void computeDimensions();
-        BodySectionDimension& getBodyDimension(std::string const& dimname);
         BodySectionDimension const& getBodyDimension(std::string const& dimname) const;
         std::vector<std::pair<std::string, BodyDimensionType>> getListBodySectionDimension() const;
         std::vector<std::string> const& getAssociatedBodySection(std::string const& bodydim) const;
@@ -70,7 +69,9 @@ namespace piper {
         bool addNewBodyDimension(std::string const& name, std::string const& type);
         void addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection);
         void removeBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection);
-        void setBodyDimensionTargetValue(std::string const& nameBodydim, double const& value);
+        void BodyDimension_setTargetValue(std::string const& nameBodydim, double const& value);
+        void BodyDimension_setType(std::string const& nameBodydim, BodyDimensionType const& dimtype);
+        BodyDimensionType const& BodyDimension_getType(std::string const& nameBodydim) const;
         //std::vector<hbm::Coord> const& getANSURDimensionValue(std::string const& namedimension) const;
 
         void check();
@@ -84,7 +85,7 @@ namespace piper {
         BodySectionTarget const& getBodySectionTarget(std::string const& targetname) const;
         BodySectionTarget& getBodySectionTarget(std::string const& targetname);
         void deleteTarget(std::string const& name);
-
+        void resetTarget(std::string const& name);
 
         //transformation & option
         void applyKriging(hbm::Nodes& outputnodes);
@@ -159,6 +160,9 @@ namespace piper {
         bool checkHeightMetadata();
         void defineHeightcontrolPoints();
         double getScaleFactorforHeight();
+
+        BodySectionDimension& getBodyDimension(std::string const& dimname);
+
 
     };
 

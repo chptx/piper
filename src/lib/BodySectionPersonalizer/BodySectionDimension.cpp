@@ -40,25 +40,31 @@ namespace piper {
         return section.getValue(m_type);
     }
 
-    void BodySectionDimension::setType(std::string const& type){
-        //if (!type)
-        //	throw std::runtime_error("Unknown dimensions type");
+    BodyDimensionType getBodyDimensionTypeFromString(std::string const& typestr) {
+        BodyDimensionType type;
+        std::string typestrcopy(typestr);
+        std::transform(typestrcopy.begin(), typestrcopy.end(), typestrcopy.begin(), ::tolower);
+        if (!typestrcopy.compare("circ")){
+            type = BodyDimensionType::CIRC;
+        }
+        else if (!typestrcopy.compare("width")){
+            type = BodyDimensionType::WIDTH;
+        }
+        else if (!typestrcopy.compare("depth")){
+            type = BodyDimensionType::DEPTH;
+        }
+        else
+            throw std::runtime_error("Unknown dimensions type");
+        return type;
+    }
 
-        std::string typeStr(type);
-        std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::tolower);
-        if (!typeStr.compare("circ")){
-            m_type = BodyDimensionType::CIRC;
-            return;
-        }
-        else if (!typeStr.compare("width")){
-            m_type = BodyDimensionType::WIDTH;
-            return;
-        }
-        else if (!typeStr.compare("depth")){
-            m_type = BodyDimensionType::DEPTH;
-            return;
-        }
-        throw std::runtime_error("Unknown dimensions type");
+
+    void BodySectionDimension::setType(std::string const& type) {
+        m_type = getBodyDimensionTypeFromString(type);
+    }
+
+    void BodySectionDimension::setType(BodyDimensionType const& type) {
+        m_type = type;
     }
 
     void BodySectionDimension::parseXml(tinyxml2::XMLElement* element)
@@ -784,6 +790,13 @@ namespace piper {
         return (m_targetvalue.at(BodyDimensionType::CIRC) != -1.0 ||
             m_targetvalue.at(BodyDimensionType::DEPTH) != -1.0 ||
             m_targetvalue.at(BodyDimensionType::WIDTH) != -1.0);
+    }
+
+    void BodySectionTarget::reset() {
+        m_targetvalue.at(BodyDimensionType::CIRC) = -1.0;
+        m_targetvalue.at(BodyDimensionType::DEPTH) = -1.0;
+        m_targetvalue.at(BodyDimensionType::WIDTH) = -1.0;
+
     }
 
 

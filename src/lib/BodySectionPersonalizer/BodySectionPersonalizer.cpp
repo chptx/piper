@@ -121,25 +121,25 @@ void BodySectionPersonalizer::exportBodySection(std::string file) {
 void BodySectionPersonalizer::importBodySection(std::string file) {
 
 
-	tinyxml2::XMLDocument model;
-	model.LoadFile(file.c_str());
-	if (model.Error()) {
-		std::stringstream str;
-		str << "Failed to load model file: " << file << std::endl;
-		if (model.ErrorName())	    str << model.ErrorName() << std::endl;
-		if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
-		if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
-		throw std::runtime_error(str.str().c_str());
-	}
+    tinyxml2::XMLDocument model;
+    model.LoadFile(file.c_str());
+    if (model.Error()) {
+        std::stringstream str;
+        str << "Failed to load model file: " << file << std::endl;
+        if (model.ErrorName())	    str << model.ErrorName() << std::endl;
+        if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+        if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+        throw std::runtime_error(str.str().c_str());
+    }
     parseXml(model.RootElement());
 
 
 }
 
-void BodySectionPersonalizer::check() {    
+void BodySectionPersonalizer::check() {
     // for each section, check metadata
     for (auto const& curdim : m_bodysection)
-		curdim.second.checkmetadata(m_hbm);
+        curdim.second.checkmetadata(m_hbm);
 }
 
 bool BodySectionPersonalizer::checkHeightMetadata() {
@@ -152,19 +152,19 @@ bool BodySectionPersonalizer::checkHeightMetadata() {
 
 
 void BodySectionPersonalizer::computeBodySection() {
-	// determine points to support dimensions
-	for (auto & curdim : m_bodysection)
-		curdim.second.defineBodySection(m_hbm);
+    // determine points to support dimensions
+    for (auto & curdim : m_bodysection)
+        curdim.second.defineBodySection(m_hbm);
 }
 
 void BodySectionPersonalizer::computeControlPoints() {
-	// determine points to support dimensions
-	for (auto & curdim : m_bodysection)
-		curdim.second.defineControlPoints();
+    // determine points to support dimensions
+    for (auto & curdim : m_bodysection)
+        curdim.second.defineControlPoints();
 }
 
 void BodySectionPersonalizer::computeControlPoints(std::string const& sectionname) {
-	m_bodysection.at(sectionname).defineControlPoints();
+    m_bodysection.at(sectionname).defineControlPoints();
     for (auto const& cur : m_bodydimension) {
         std::vector<std::string> const& list = cur.second.getSectionNames();
         if (std::find(list.begin(), list.end(), sectionname) != list.end()) {
@@ -177,8 +177,8 @@ void BodySectionPersonalizer::computeControlPoints(std::string const& sectionnam
 std::vector<std::string> BodySectionPersonalizer::getListBodySection() const {
     std::vector<std::string> listbodysections;
     for (auto const& cur : m_bodysection)
-		listbodysections.push_back(cur.first);
-	return listbodysections;
+        listbodysections.push_back(cur.first);
+    return listbodysections;
 }
 
 std::vector<std::pair<std::string, BodyDimensionType>> BodySectionPersonalizer::getListBodySectionDimension() const {
@@ -189,7 +189,7 @@ std::vector<std::pair<std::string, BodyDimensionType>> BodySectionPersonalizer::
             listbodydimensions.push_back(curpair);
         }
     }
-	return listbodydimensions;
+    return listbodydimensions;
 }
 
 //void BodySectionPersonalizer::computeDimensions() {
@@ -216,25 +216,28 @@ std::vector<std::pair<std::string, BodyDimensionType>> BodySectionPersonalizer::
 //}
 
 BodySection& BodySectionPersonalizer::getBodySection(std::string const& sectionname) {
-	return m_bodysection.at(sectionname);
+    return m_bodysection.at(sectionname);
 }
 
 BodySection const& BodySectionPersonalizer::getBodySection(std::string const& sectionname) const {
-    if (m_bodysection.find(sectionname) != m_bodysection.end()) {
+    if (m_bodysection.find(sectionname) != m_bodysection.end())
         return m_bodysection.at(sectionname);
-    }
+    else
+        throw std::runtime_error("Unknown body section: " + sectionname);
 }
 
 BodySectionDimension& BodySectionPersonalizer::getBodyDimension(std::string const& dimname) {
-    if (m_bodydimension.find(dimname) != m_bodydimension.end()) {
+    if (m_bodydimension.find(dimname) != m_bodydimension.end())
         return m_bodydimension.at(dimname);
-    }
+    else
+        throw std::runtime_error("Unknown body dimension: " + dimname);
 }
 
 BodySectionDimension const& BodySectionPersonalizer::getBodyDimension(std::string const& dimname) const {
-    if (m_bodydimension.find(dimname) != m_bodydimension.end()) {
+    if (m_bodydimension.find(dimname) != m_bodydimension.end()) 
         return m_bodydimension.at(dimname);
-    }
+    else 
+        throw std::runtime_error("Unknown body dimension: " + dimname);
 }
 
 
@@ -319,71 +322,71 @@ void BodySectionPersonalizer::BodySection_removeDistLandmark(std::string const& 
 
 
 void BodySectionPersonalizer::clear() {
-	m_bodysection.clear();
-	m_bodydimension.clear();
+    m_bodysection.clear();
+    m_bodydimension.clear();
     m_bodysectiontarget.clear();
 }
 
 void BodySectionPersonalizer::setModel(hbm::HumanBodyModel* hbmref) {
-	m_hbm = hbmref;
+    m_hbm = hbmref;
     init();
 }
 
 
 void BodySectionPersonalizer::deleteBodysection(std::string const& name) {
-	if (m_bodysection.find(name) != m_bodysection.end()) {
-		m_bodysection.erase(name);
+    if (m_bodysection.find(name) != m_bodysection.end()) {
+        m_bodysection.erase(name);
         m_bodysectiontarget.erase(name);
-	}
-	for (auto & cur : m_bodydimension)
-		cur.second.removeBodysection(name);
+    }
+    for (auto & cur : m_bodydimension)
+        cur.second.removeBodysection(name);
 }
 
 bool BodySectionPersonalizer::renameBodysection(std::string const& oldname, std::string const& newname) {
-	if (m_bodysection.find(newname) != m_bodysection.end())
-		return false;
-	if (m_bodysection.find(oldname) == m_bodysection.end())
-		return false;
-	else {
+    if (m_bodysection.find(newname) != m_bodysection.end())
+        return false;
+    if (m_bodysection.find(oldname) == m_bodysection.end())
+        return false;
+    else {
         // rename body section
-		addNewBodySection(newname);
-		m_bodysection.at(newname) = m_bodysection.at(oldname);
-		m_bodysection.at(newname).setName(newname);
-		m_bodysection.erase(oldname);
+        addNewBodySection(newname);
+        m_bodysection.at(newname) = m_bodysection.at(oldname);
+        m_bodysection.at(newname).setName(newname);
+        m_bodysection.erase(oldname);
         // rename body section target
         m_bodysectiontarget.at(newname) = m_bodysectiontarget.at(oldname);
         m_bodysectiontarget.at(newname).setName(newname);
         m_bodysectiontarget.erase(oldname);
         // update body section dim
-		for (auto & cur : m_bodydimension) {
-			std::vector<std::string>& cursections = cur.second.getSectionNames();
-			std::vector<std::string>::iterator it;
-			it = std::find(cursections.begin(), cursections.end(), oldname);
-			if (it != cursections.end()) {
-				cur.second.removeBodysection(oldname);
-				cur.second.setBodysection(newname);
-			}
-		}
-	}
-	return true;
+        for (auto & cur : m_bodydimension) {
+            std::vector<std::string>& cursections = cur.second.getSectionNames();
+            std::vector<std::string>::iterator it;
+            it = std::find(cursections.begin(), cursections.end(), oldname);
+            if (it != cursections.end()) {
+                cur.second.removeBodysection(oldname);
+                cur.second.setBodysection(newname);
+            }
+        }
+    }
+    return true;
 }
 
 bool BodySectionPersonalizer::addNewBodySection(std::string const& name) {
-	if (m_bodysection.find(name) == m_bodysection.end()) {
+    if (m_bodysection.find(name) == m_bodysection.end()) {
         m_bodysection.insert(std::pair<std::string, BodySection>(name, BodySection(name)));
         m_bodysectiontarget.insert(std::pair<std::string, BodySectionTarget>(name, BodySectionTarget(name)));
-		return true;
-	}
-	else return false;
+        return true;
+    }
+    else return false;
 }
 
 std::vector<std::string> const& BodySectionPersonalizer::getAssociatedBodySection(std::string const& bodydim) const {
-	if (m_bodydimension.find(bodydim) != m_bodydimension.end())
-		return m_bodydimension.at(bodydim).getSectionNames();
-	else {
+    if (m_bodydimension.find(bodydim) != m_bodydimension.end())
+        return m_bodydimension.at(bodydim).getSectionNames();
+    else {
         static std::vector<std::string> empty;
-		return empty;
-	}
+        return empty;
+    }
 }
 
 bool BodySectionPersonalizer::addNewBodyDimension(std::string const& name, std::string const& type) {
@@ -399,13 +402,18 @@ void BodySectionPersonalizer::deleteTarget(std::string const& name) {
         m_bodysectiontarget.erase(name);
 }
 
+void BodySectionPersonalizer::resetTarget(std::string const& name) {
+    if (m_bodysectiontarget.find(name) != m_bodysectiontarget.end())
+        m_bodysectiontarget.at(name).reset();;
+}
+
 void BodySectionPersonalizer::deleteBodyDimension(std::string const& name) {
 
     if (m_bodydimension.find(name) != m_bodydimension.end()) {
         std::vector<std::string> const& list = m_bodydimension[name].getSectionNames();
         if (list.size() > 0) {
             for (auto const cur : list)
-                deleteTarget(cur);
+                resetTarget(cur);
         }
         m_bodydimension.erase(name);
     }
@@ -427,9 +435,9 @@ bool BodySectionPersonalizer::renameBodyDimension(std::string const& oldname, st
 
 
 double BodySectionPersonalizer::getBodySectionValue(std::string const& sectionname, BodyDimensionType type) const {
-	if (m_bodysection.find(sectionname) != m_bodysection.end())
-		return m_bodysection.at(sectionname).getValue(type);
-	else return 0;
+    if (m_bodysection.find(sectionname) != m_bodysection.end())
+        return m_bodysection.at(sectionname).getValue(type);
+    else return 0;
 }
 
 
@@ -449,12 +457,12 @@ double BodySectionPersonalizer::getBodySectionValue(std::string const& sectionna
 //}
 
 std::vector<std::string> BodySectionPersonalizer::getListTargets() const {
-	std::vector<std::string> listarget;
-	if (m_bodysectiontarget.size() > 0) {
-		for (auto const& cur : m_bodysectiontarget)
-			listarget.push_back(cur.first);
-	}
-	return listarget;
+    std::vector<std::string> listarget;
+    if (m_bodysectiontarget.size() > 0) {
+        for (auto const& cur : m_bodysectiontarget)
+            listarget.push_back(cur.first);
+    }
+    return listarget;
 }
 
 void BodySectionPersonalizer::addTarget(std::string const& name, BodyDimensionType const& type, hbm::AnthropometricBodySectiontarget const& target) {
@@ -480,7 +488,7 @@ void BodySectionPersonalizer::updateTargets() {
                 if (m_optionScaleSkeleton)
                     m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection.at(cursection), m_scalefactorHeight);
                 else
-                    m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection.at(cursection) );
+                    m_bodysectiontarget[cursection].updateTargetBodySection(m_bodysection.at(cursection));
             }
         }
     }
@@ -494,11 +502,15 @@ void BodySectionPersonalizer::updateTargets() {
 BodySectionTarget const& BodySectionPersonalizer::getBodySectionTarget(std::string const& targetname) const {
     if (m_bodysectiontarget.find(targetname) != m_bodysectiontarget.end())
         return m_bodysectiontarget.at(targetname);
+    else
+        throw std::runtime_error("Unknown target body section: " + targetname);
 }
 
 BodySectionTarget& BodySectionPersonalizer::getBodySectionTarget(std::string const& targetname) {
     if (m_bodysectiontarget.find(targetname) != m_bodysectiontarget.end())
         return m_bodysectiontarget.at(targetname);
+    else
+        throw std::runtime_error("Unknown target body section: " + targetname);
 }
 
 void BodySectionPersonalizer::initTargets() {
@@ -513,7 +525,7 @@ void BodySectionPersonalizer::initTargets() {
         std::vector<std::string> const& list = cur.second.getSectionNames();
         for (auto const& cursection : list) {
             double value = m_bodysection.at(cursection).getValue(cur.second.getType());
-            m_bodysectiontarget.at(cursection).setTargetValue( cur.second.getType(), value);
+            m_bodysectiontarget.at(cursection).setTargetValue(cur.second.getType(), value);
             m_bodysectiontarget.at(cursection).updateTargetBodySection(m_bodysection.at(cursection));
         }
     }
@@ -528,12 +540,12 @@ void BodySectionPersonalizer::addBodySectiondim(std::string const& nameBodydim, 
 }
 
 void BodySectionPersonalizer::removeBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection) {
-    getBodyDimension(nameBodydim ).removeBodysection(nameBodysection );
-    getBodySectionTarget(nameBodysection).setTargetValue(m_bodydimension.at(nameBodydim).getType(), - 1);
+    getBodyDimension(nameBodydim).removeBodysection(nameBodysection);
+    getBodySectionTarget(nameBodysection).setTargetValue(m_bodydimension.at(nameBodydim).getType(), -1);
 }
 
-void BodySectionPersonalizer::setBodyDimensionTargetValue(std::string const& nameBodydim, double const& value) {
-    std::vector<std::string> const& listsection=m_bodydimension.at(nameBodydim).getSectionNames();
+void BodySectionPersonalizer::BodyDimension_setTargetValue(std::string const& nameBodydim, double const& value) {
+    std::vector<std::string> const& listsection = m_bodydimension.at(nameBodydim).getSectionNames();
     for (auto const& cur : listsection)
         m_bodysectiontarget.at(cur).setTargetValue(m_bodydimension.at(nameBodydim).getType(), value);
 }
@@ -648,10 +660,40 @@ void BodySectionPersonalizer::setTargetHeight(double const& value) {
         ss << "The target hight must > 0 " << std::endl;
         throw std::runtime_error(ss.str());
     }
-    m_targetHeight = value; 
+    m_targetHeight = value;
     m_scalefactorHeight = m_targetHeight / m_hbm->metadata().anthropometry().height.value();
     // update all targets
     updateTargets();
 }
+
+void BodySectionPersonalizer::BodyDimension_setType(std::string const& nameBodydim, BodyDimensionType const& dimtype) {
+    BodyDimensionType oldtype = getBodyDimension(nameBodydim).getType();
+    if (oldtype != dimtype) {
+        getBodyDimension(nameBodydim).setType(dimtype);
+        // recompute contour (imapct the target mainly)
+        std::vector<std::string> const& listsection = getBodyDimension(nameBodydim).getSectionNames();
+        // reinit targets
+        for (auto const& cur : listsection) {
+            getBodySectionTarget(cur).setTargetValue(
+                oldtype,
+                -1.0
+                );
+            getBodySectionTarget(cur).setTargetValue(
+                getBodyDimension(nameBodydim).getType(),
+                getBodySection(cur).getValue(
+                getBodyDimension(nameBodydim).getType()
+                )
+                );
+            getBodySectionTarget(cur).updateTargetBodySection(
+                getBodySection(cur)
+                );
+        }
+    }
+}
+
+BodyDimensionType const& BodySectionPersonalizer::BodyDimension_getType(std::string const& nameBodydim) const {
+    return getBodyDimension(nameBodydim).getType();
+}
+
 
 

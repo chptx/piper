@@ -31,7 +31,8 @@ namespace piper {
 			ModelTable(std::vector<std::string>& listnames, QObject *parent = 0);
 			//implement abstract method of QAbstractTableModel
 			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
-			Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
+            Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
+            Q_INVOKABLE QVariant const get(QString const& value) const;
 			int rowCount(const QModelIndex &parent) const;
 			int columnCount(const QModelIndex &parent) const;
 			QHash<int, QByteArray> roleNames() const;
@@ -70,7 +71,8 @@ namespace piper {
             QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
             Q_INVOKABLE QString const getName(int index) const { return items.at(index)->m_name; }
             Q_INVOKABLE QString const getType(int index) const { return items.at(index)->m_type; }
-            int rowCount(const QModelIndex &parent) const;
+            Q_INVOKABLE QVariant const get(QString const& value) const;
+            Q_INVOKABLE int rowCount(const QModelIndex &parent) const;
             int columnCount(const QModelIndex &parent) const;
             QHash<int, QByteArray> roleNames() const;
             enum Roles {
@@ -290,7 +292,9 @@ namespace piper {
 
 
         public slots:
-			void updateBodysectionDisplay();
+            void updateBodysectionDisplay();
+            //void updateListBodysection();
+            //void updateModelBodydim();
 			void updateBodysectioncontrolPoints();
 			void updateCurrentBodysectionDisplay();
 			void updateCurrentBodydimDisplay();

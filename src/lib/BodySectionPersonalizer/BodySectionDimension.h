@@ -40,6 +40,8 @@ namespace piper {
     *
     */
     static const std::array<std::string, 4> BodyDimensionType_str = { { "CIRC", "WIDTH", "DEPTH" } };
+    
+    BODYSECTIONPERSONALIZER_EXPORT BodyDimensionType getBodyDimensionTypeFromString(std::string const& typestr);
 
     class BodySection;
 
@@ -111,6 +113,8 @@ namespace piper {
 
         bool isTargetDefined() const;
 
+        void reset();
+
     private:
         std::string m_nametarget;
         std::vector<hbm::Coord> m_controlpointstarget;
@@ -172,6 +176,7 @@ namespace piper {
 
 
         void setType( std::string const& type);
+        void setType(BodyDimensionType const& type);
         BodyDimensionType const& getType() const { return m_type; }
 
 		void setBodysection(std::string const& nameBodysection);

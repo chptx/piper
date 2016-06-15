@@ -615,22 +615,18 @@ Item {
                                                 onActivated: {
 //                                                    console.log("bodydimTableView.currentIndex : " + bodydimTableView.currentRow)
                                                     if (bodydimTableView.currentRow > -1) {
-//                                                        console.log("index changed: " + bodydimTableView.model.getName(bodydimTableView.currentRow) + " - " + typeCombo.textAt(typeCombo.currentIndex))
+                                                        console.log("index changed: " + bodydimTableView.model.getName(bodydimTableView.currentRow) + " - " + typeCombo.textAt(typeCombo.currentIndex))
                                                         myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(typeCombo.currentIndex))
                                                     }
                                                 }
-//                                                Connections {
-//                                                    target: myBodySectionPersonalizing
-//                                                    onModelBodydimChanged: {
-//                                                        console.log("modelchanged: " + typeCombo.find(styleData.value))
-//                                                        typeCombo.currentIndex = typeCombo.find(styleData.value)
-//                                                    }
-//                                                }
                                                 Connections {
                                                     target: bodydimTableView
                                                     onModelChanged: {
-//                                                        console.log("modelchanged: " + typeCombo.find(styleData.value))
-                                                        typeCombo.currentIndex = typeCombo.find(styleData.value)
+                                                        console.log(styleData.row)
+                                                        if (styleData.row > -1){
+                                                            console.log("onModelBodydimChanged: " + bodydimTableView.model.getName(styleData.row)+ " - " + typeCombo.textAt(styleData.value))
+                                                            typeCombo.currentIndex = typeCombo.find(styleData.value)
+                                                        }
                                                     }
                                                 }
                                                 Connections {
@@ -1020,7 +1016,6 @@ Item {
         id: newDim
         text: qsTr("Add New Dimension")
         onTriggered: {
-            bodydimTableView.deselectAllBodydim()
             nameDimensionDialog.open()
         }
     }
@@ -1096,10 +1091,14 @@ Item {
         property bool spy
         onAccepted: {
             spy = myBodySectionPersonalizing.newBodysection(modelname.text)
-            modelname.text=""
             if (!(spy))
                 warningDialog.open()
-            bodysectionTableView.deselectAllBodysection()
+            else {
+                //myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
+                bodysectionTableView.currentRow = bodysectionTableView.model.get(modelname.text)
+                bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
+                modelname.text=""
+            }
         }
         TextField {
             id: modelname
@@ -1122,11 +1121,15 @@ Item {
         property bool spy
         onAccepted: {
             spy = myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
-            bodydimTableView.currentRow=-1
-            newname.text=""
-            newtypeCombo.currentIndex=0
             if (!(spy))
                 warningDialog.open()
+            else {
+                //myBodySectionPersonalizing.setCurrentBodydim(newname.text)
+                bodydimTableView.currentRow = bodydimTableView.model.get(newname.text)
+                bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
+                newname.text=""
+                newtypeCombo.currentIndex=0
+            }
         }
         RowLayout {
             width: parent.width
@@ -1159,10 +1162,22 @@ Item {
         property bool spy
         onAccepted: {
             renameDialog.spy = myBodySectionPersonalizing.renameBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
-            modelrename.text=""
-            if (!(renameDialog.spy))
+            if (!(spy))
                 warningDialog.open()
-            bodysectionTableView.deselectAllBodysection()
+            else {
+                //myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
+                bodysectionTableView.currentRow = bodysectionTableView.model.get(modelrename.text)
+                bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
+                modelrename.text=""
+            }
+        }
+        onVisibleChanged: {
+            if (visible == true) {
+                if (bodysectionTableView.currentRow > -1)
+                    modelrename.text=myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow)
+                else
+                    modelrename.text=""
+            }
         }
         TextField {
             id: modelrename
@@ -1170,11 +1185,13 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             focus: true
-            text: ""
         }
         Component.onCompleted: {
             width=500;
-            modelrename.text=""
+            if (bodysectionTableView.currentRow > -1)
+                modelrename.text=myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow)
+            else
+                modelrename.text=""
         }
     }
     Dialog {
@@ -1183,15 +1200,23 @@ Item {
         standardButtons: StandardButton.Ok | StandardButton.Cancel
         property bool spy
         onAccepted: {
-//            console.log("rename dim")
-//            console.log(myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow))
-//            console.log(modelrenamedim.text)
-
             spy = myBodySectionPersonalizing.renameBodydim(myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow), modelrenamedim.text)
-//            console.log(spy)
-            modelrenamedim.text=""
             if (!(spy))
                 warningDialog.open()
+            else {
+                //myBodySectionPersonalizing.setCurrentBodydim(newname.text)
+                bodydimTableView.currentRow = bodydimTableView.model.get(modelrenamedim.text)
+                bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
+                modelrenamedim.text=""
+            }
+        }
+        onVisibleChanged: {
+            if (visible == true) {
+                if (bodydimTableView.currentRow>-1)
+                    modelrenamedim.text=myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow)
+                else
+                    modelrenamedim.text=""
+            }
         }
         TextField {
             id: modelrenamedim
@@ -1199,11 +1224,13 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             focus: true
-            text: ""
         }
         Component.onCompleted: {
             width=500;
-            modelrenamedim.text=""
+            if (bodydimTableView.currentRow>-1)
+                modelrenamedim.text=myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow)
+            else
+                modelrenamedim.text=""
         }
     }
     MessageDialog {
