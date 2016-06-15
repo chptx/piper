@@ -298,9 +298,9 @@ void getJointList(std::vector<std::string> &jointList)
     getSubClassOfList("Joint", jointList);
 }
 
-std::list<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography)
+std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography)
 {
-    std::list<std::string> entityList;
+    std::vector<std::string> entityList;
     QSqlQuery query;
     query.prepare("SELECT entity.name FROM entity,fromBibliography "
                   "WHERE fromBibliography.entity=entity.id AND fromBibliography.fromBibliography=:bibliographyId");

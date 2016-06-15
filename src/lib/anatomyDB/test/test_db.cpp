@@ -90,7 +90,7 @@ TEST(AnatomyDB_test, getSubClassOfList) {
 }
 
 TEST(AnatomyDB_test, getSubClassOfFromBibliographyList) {
-    std::list<std::string> entityList;
+    std::vector<std::string> entityList;
 
     entityList = anatomydb::getSubClassOfFromBibliographyList("Frame","ISB_JCS");
     EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Pelvis_right_hip")!=entityList.end() );
@@ -99,6 +99,14 @@ TEST(AnatomyDB_test, getSubClassOfFromBibliographyList) {
     entityList = anatomydb::getSubClassOfFromBibliographyList("Bone","FMA");
     EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Left_femur")!=entityList.end() );
     EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Pelvic_skeleton")!=entityList.end() );
+
+    entityList = anatomydb::getSubClassOfFromBibliographyList("Bone","Kepple1997");
+    EXPECT_TRUE(entityList.empty());
+
+    entityList = anatomydb::getSubClassOfFromBibliographyList("Landmark","Kepple1997");
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "RASIS")!=entityList.end() );
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "RAIIS")!=entityList.end() );
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "RMEDEPIC")!=entityList.end() );
 }
 
 TEST(AnatomyDB_test, getParentClassList) {

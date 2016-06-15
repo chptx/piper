@@ -102,7 +102,7 @@ ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
 
 /** get entities that are subClass of \a className and from \a bibliography
  */
-ANATOMYDB_EXPORT std::list<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
+ANATOMYDB_EXPORT std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 
 /*! @} */
 

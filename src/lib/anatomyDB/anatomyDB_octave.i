@@ -96,7 +96,7 @@ std::vector<std::string> getSubPartOfList(std::string const& name, std::string c
 std::vector<std::string> getSynonymList(std::string const& name);
 std::vector<std::string> getEntityBibliographyList(std::string const& name);
 std::vector<std::string> getLandmarkBoneList(std::string const& name);
-//std::list<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
+std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 
 %nodefaultctor LandmarkCont;
 %nodefaultdtor LandmarkCont;
