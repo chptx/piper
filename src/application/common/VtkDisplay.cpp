@@ -954,7 +954,7 @@ namespace piper {
         for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if name was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
 		{
             if ((actorsIterator->second->GetDisplayMode() & currentDisplayMode) != 0) // if the actor is active
-                highlightElementsByScalars(actorsIterator->second, scalarArrayName);
+                highlightElementsByScalars(actorsIterator->second, scalarArrayName, lut);
             
             if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
                 return;
