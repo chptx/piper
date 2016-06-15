@@ -19,7 +19,10 @@ void init(std::string const& databaseFile)
 
     QString _databaseFile;
     if (databaseFile.empty())
-        _databaseFile = QDir(QCoreApplication::applicationDirPath()).filePath("anatomyDB.sqlite");
+        if (QCoreApplication::instance()!=nullptr)
+            _databaseFile = QDir(QCoreApplication::applicationDirPath()).filePath("anatomyDB.sqlite");
+        else
+            _databaseFile = "anatomyDB.sqlite";
     else
         _databaseFile = QString::fromStdString(databaseFile);
 
