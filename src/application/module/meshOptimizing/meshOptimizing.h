@@ -332,6 +332,18 @@ private:
     bool visualizeBoxSelection = false;
     bool visualizeSkinOnly = true;
     bool resetCamera = true; // flag to turn off or on if a certain action should cause resetting of camera
+    bool boxesUpToDate = false;
+    bool boxSelectionUpToDate = false;
+    
+    /// <summary>
+    /// Removes actors related to meshoptimizing only from the context display.
+    /// </summary>
+    void clearCustomActors();
+    
+    /// <summary>
+    /// Turns off all "upToDate" flags of objects that are being visualized. Should be called whenever the output data changes.
+    /// </summary>
+    void invalidateVisualization();
 };
 
 }
