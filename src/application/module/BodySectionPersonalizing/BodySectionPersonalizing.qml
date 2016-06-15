@@ -612,27 +612,27 @@ Item {
                                                 enabled: false
                                                 anchors.fill:parent
                                                 model: mylistetype
-                                                onCurrentIndexChanged: {
+                                                onActivated: {
 //                                                    console.log("bodydimTableView.currentIndex : " + bodydimTableView.currentRow)
                                                     if (bodydimTableView.currentRow > -1) {
 //                                                        console.log("index changed: " + bodydimTableView.model.getName(bodydimTableView.currentRow) + " - " + typeCombo.textAt(typeCombo.currentIndex))
                                                         myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(typeCombo.currentIndex))
                                                     }
                                                 }
-                                                Connections {
-                                                    target: myBodySectionPersonalizing
-                                                    onModelBodydimChanged: {
-                                                        console.log("modelchanged: " + typeCombo.find(styleData.value))
-                                                        typeCombo.currentIndex = typeCombo.find(styleData.value)
-                                                    }
-                                                }
 //                                                Connections {
-//                                                    target: bodydimTableView
-//                                                    onModelChanged: {
+//                                                    target: myBodySectionPersonalizing
+//                                                    onModelBodydimChanged: {
 //                                                        console.log("modelchanged: " + typeCombo.find(styleData.value))
 //                                                        typeCombo.currentIndex = typeCombo.find(styleData.value)
 //                                                    }
 //                                                }
+                                                Connections {
+                                                    target: bodydimTableView
+                                                    onModelChanged: {
+//                                                        console.log("modelchanged: " + typeCombo.find(styleData.value))
+                                                        typeCombo.currentIndex = typeCombo.find(styleData.value)
+                                                    }
+                                                }
                                                 Connections {
                                                     target: bodydimTableView
                                                     onCurrentRowChanged: {
@@ -1186,6 +1186,7 @@ Item {
 //            console.log("rename dim")
 //            console.log(myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow))
 //            console.log(modelrenamedim.text)
+
             spy = myBodySectionPersonalizing.renameBodydim(myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow), modelrenamedim.text)
 //            console.log(spy)
             modelrenamedim.text=""
