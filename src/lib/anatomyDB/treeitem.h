@@ -61,7 +61,7 @@ public:
     QVariant data(int column) const;
     int row() const;
     TreeItem *parentItem();
-    void setParentItem(TreeItem* parent);
+//    void setParentItem(TreeItem* parent); //Formerly used
 
 private:
     QList<TreeItem*> m_childItems;

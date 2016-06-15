@@ -51,7 +51,7 @@
 #include <QModelIndex>
 #include <QtQml>
 
-#include "treeitem.h"
+//#include "treeitem.h"
 
 class TreeItem;
 
@@ -59,15 +59,11 @@ class TreeModel : public QAbstractItemModel
 {
     Q_OBJECT
 
-public:    
-//    enum TreeModelRoles
-//    {
-//        TreeModelRoleName = Qt::DisplayRole +1,
-//        TreeModelRoleDescription
-//    };
+public:
         
     explicit TreeModel(std::map<QVariant, QList<QVariant>> &relations_model, QList<QVariant> rootData, QObject *parent = 0);
-//    explicit TreeModel(QList<QVariant> rootData, QObject *parent = 0);
+    explicit TreeModel(std::map<QVariant, QList<QVariant>> &relations, std::map<QVariant, QList<QVariant>> &data, QList<QVariant> rootData, QObject * parent = 0);
+
     ~TreeModel();
 
     QVariant data(const QModelIndex &index, int role) const Q_DECL_OVERRIDE;
@@ -81,10 +77,9 @@ public:
     int columnCount(const QModelIndex &parent = QModelIndex()) const Q_DECL_OVERRIDE;
 
     QHash<int, QByteArray> roleNames() const override;
-//    void buildModelTree(std::string searchWord, std::map<QVariant,QList<QVariant>> *modelMap, QList<QVariant> rootData);
-
 
 private:    
+    TreeItem* buildData(std::map<QVariant, QList<QVariant>> &relations, std::map<QVariant, QList<QVariant>> &data, QVariant current, TreeItem* parent);
 
     TreeItem *rootItem;    
     QHash<int, QByteArray> m_roleNameMapping;
