@@ -145,15 +145,13 @@ namespace piper {
     /// <param name="name">QSting value indicating the name of Landmark</param>
     /// <param name="visualizeAsPoints">If set to <c>true</c>, landmarks will be visualized as sets of points that define the landmark.
     /// If set to <c>false</c>, they will be visualized as a single sphere around the point defined by Landmark::position().</param>
-    /// TODO Calculate centroid and plot landmarks
     void MetaDisplay::landmarkDisplay(int visible, QString name, bool visualizeAsPoints){
         if (!Context::instance().project().model().empty()) {
             hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
             piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
             piper::hbm::Metadata& m_meta = m_humanBodyModel.metadata();
             Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
-            Context::instance().display().SetActorVisible("full_mesh_landmark_points", visualizeAsPoints);
-            Context::instance().display().SetActorVisible("full_mesh_landmark_positions", !visualizeAsPoints);
+
             for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) 
             {
                 if (m_meta.hasLandmark(it->second.name()) && (name == "all" || it->second.name() == name.toStdString())) // only do it for the specified name, or if all are specified
@@ -161,53 +159,20 @@ namespace piper {
                     if (visualizeAsPoints)
                     {
                         if (visible)
-                            Context::instance().display().showFullMeshLandmarkPoints(it->second.name());
+                            m_fem.getFEModelVTK()->activateLandmarkPoints(it->second.name());
                         else
-                            Context::instance().display().hideFullMeshLandmarkPoints(it->second.name());
+                            m_fem.getFEModelVTK()->deactivateLandmarkPoints(it->second.name());
                     }
                     else
                     {
                         if (visible)
-                            Context::instance().display().showFullMeshLandmarkPositions(it->second.name());
+                            m_fem.getFEModelVTK()->activateLandmarkPositions(it->second.name());
                         else
-                            Context::instance().display().hideFullMeshLandmarkPositions(it->second.name());
+                            m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
                     }
                     Context::instance().display().GetRenderWindow()->Render();
                     if (name != "all")
                         return;
-                /*    if (Context::instance().display().GetDisplayActors()->find(it->second.name()) != Context::instance().display().GetDisplayActors()->end())
-                    {
-                        Context::instance().display().SetActorVisible(it->second.name(), visible);
-                        if (name != "all")
-                        {
-                            Context::instance().display().GetRenderWindow()->Render();
-                            return; // return so that we do not do an uneccessary refresh
-                        }
-                    }
-                    else // if it does not exist, create it
-                    {
-                        vtkSmartPointer<vtkPolyData> LMpolydata = vtkSmartPointer<vtkPolyData>::New(); // polydata to represent the landmark
-                        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New(); // all points the landmark is made of
-                        points->Initialize();
-                        VId idgroupe = m_meta.landmark(it->second.name()).get_groupNode();
-                        for (auto iter = idgroupe.begin(); iter != idgroupe.end(); ++iter){
-                            for (auto itt = m_fem.get<GroupNode>(*iter)->get().begin(); itt != m_fem.get<GroupNode>(*iter)->get().end(); ++itt){
-                                Node* x = m_fem.get<Node>(*itt);
-                                points->InsertNextPoint(x->getCoordX(), x->getCoordY(), x->getCoordZ());
-                            }
-                        }
-                        LMpolydata->SetPoints(points);
-                        // add the landmark to the display, an actor will be created for it
-                        Context::instance().display().AddVtkPointSet(LMpolydata, it->second.name(), DISPLAY_MODE::LANDMARKS, false, false); // non-pickable - the dummy set with no faces cant be picked on anyway
-                        Context::instance().display().HighlightPoints(it->second.name(), false); // turn on points highlighting - will create a glyph (a sphere, using draw.point) for each point of the landmark
-                        std::stringstream nameOfhighlighters;
-                        nameOfhighlighters << it->second.name() << "_pointHighlights_";
-                        // change the display mode of the highlighters to landmark - by default it is SELECTION_HIGHLIGHTERS in current implementation
-                        (*(Context::instance().display().GetDisplayActors()))[nameOfhighlighters.str()]->SetDisplayMode((unsigned int)(DISPLAY_MODE::LANDMARKS));
-
-                        if (name != "all")
-                            break;
-                    }*/
                 }
             }
         }

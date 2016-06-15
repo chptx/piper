@@ -671,7 +671,46 @@ namespace piper {
             return ret;
         }
 
-#pragma endregion
+        void FEModelVTK::activateLandmarkPoints(std::string name, bool activate)
+        {
+            VId *landmark = getLandmarkPoints(name);
+            // use the list as a mask 
+            vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_mesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
+            for (auto it = landmark->begin(); it != landmark->end(); it++)
+                activeLandmarks->SetValue(*it, activate);
+            m_mesh->Modified();
+        }
+
+        void FEModelVTK::activateLandmarkPositions(std::string name, bool activate)
+        {
+            // get the list of point indices the landmark is made of
+            // use the list as a mask 
+            vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_landmarksMesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
+            activeLandmarks->SetValue(getLandmarkIndexByName(name), activate);
+            m_landmarksMesh->Modified();
+        }
+
+        void FEModelVTK::activateLandmarkPoints(std::string name)
+        {
+            activateLandmarkPoints(name, true);
+        }
+
+        void FEModelVTK::deactivateLandmarkPoints(std::string name)
+        {
+            activateLandmarkPoints(name, false);
+        }
+
+        void FEModelVTK::activateLandmarkPositions(std::string name)
+        {
+            activateLandmarkPositions(name, true);
+        }
+
+        void FEModelVTK::deactivateMeshLandmarkPositions(std::string name)
+        {
+            activateLandmarkPositions(name, false);
+        }
+
+#pragma endregion // landmarks
         
         /// <summary>
         /// Compute and save in the mesh, the cells quality of a VTK finite element model

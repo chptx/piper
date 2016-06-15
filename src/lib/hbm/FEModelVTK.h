@@ -15,10 +15,10 @@
 #include <boost/container/map.hpp>
 #include <boost/container/vector.hpp>
 #include "Metadata.h"
-#include "vtkUnstructuredGrid.h"
-#include "vtkSmartPointer.h"
-#include "vtkPolyData.h"
-#include "vtkPoints.h"
+#include <vtkUnstructuredGrid.h>
+#include <vtkSmartPointer.h>
+#include <vtkPolyData.h>
+#include <vtkPoints.h>
 
 // the name of the scalar array that contains the computed element quality
 #define QUALITY_SCALAR_ARRAY "Quality"
@@ -242,7 +242,6 @@ namespace piper
             /// <returns>The landmark as a list of node indices that it is made of. NULL if there is no landmark with the specified name.</returns>
             VId *getLandmarkPoints(std::string landmarkName);
 
-
             void setModelLandmarks(Metadata::LandmarkCont const &landmarks, FEModel& fem, bool resetNodes);
             
             /// <summary>
@@ -252,6 +251,30 @@ namespace piper
             /// <param name="landmark">The landmark.</param>
             /// <param name="m_fem">The m_fem.</param>
             void addLandmark(Landmark const *landmark, FEModel& m_fem);
+
+            /// <summary>
+            /// Mark the group of points defining the specified landmark as "active". This is used mainly by visualization - only active landmarks are visualized.
+            /// </summary>
+            /// <param name="name">The name of the landmark.</param>
+            void activateLandmarkPoints(std::string name);
+
+            /// <summary>
+            /// Mark the group of points defining the specified landmark as "inactive". This is used mainly by visualization - only active landmarks are visualized.
+            /// </summary>
+            /// <param name="name">The name of the landmark.</param>
+            void deactivateLandmarkPoints(std::string name);
+
+            /// <summary>
+            /// Mark the specified landmark as "active". This is used mainly by visualization - only active landmarks are visualized.
+            /// </summary>
+            /// <param name="name">The name of the landmark.</param>
+            void activateLandmarkPositions(std::string name);
+
+            /// <summary>
+            /// Mark the specified landmark as "inactive". This is used mainly by visualization - only active landmarks are visualized.
+            /// </summary>
+            /// <param name="name">The name of the landmark.</param>
+            void deactivateMeshLandmarkPositions(std::string name);
 			
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
@@ -276,6 +299,22 @@ namespace piper
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
 			void addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
+
+
+
+            /// <summary>
+            /// Mark the specified landmark. This is used mainly by visualization - only active landmarks are visualized.
+            /// </summary>
+            /// <param name="name">The name of the landmark.</param>
+            /// <param name="activate">True to mark the landmark as active, false to mark it as inactive.</param>
+            void activateLandmarkPoints(std::string name, bool activate);
+
+            /// <summary>
+            /// Mark the group of points defining the specified landmark. This is used mainly by visualization - only active landmarks are visualized.
+            /// </summary>
+            /// <param name="name">The name of the landmark.</param>
+            /// <param name="activate">True to mark the landmark as active, false to mark it as inactive.</param>
+            void activateLandmarkPositions(std::string name, bool activate);
 
         };
 

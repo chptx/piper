@@ -1149,60 +1149,6 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::visualizeLandmarkPoints(std::string name, bool activate)
-    {
-        auto actorIter = actors.find("full_mesh_landmark_points");
-        if (actorIter != actors.end()) // do nothing if it was not created
-        {
-            vtkSmartPointer<VtkDisplayActor> landmarkActor = actorIter->second;
-            // get the list of point indices the landmark is made of
-            FEModelVTK *fullMesh = Context::instance().project().model().fem().getFEModelVTK();
-            VId *landmark = fullMesh->getLandmarkPoints(name);
-            // use the list as a mask 
-            vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(fullMesh->getVTKMesh()->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
-            for (auto it = landmark->begin(); it != landmark->end(); it++)
-                activeLandmarks->SetValue(*it, activate);
-            landmarkActor->GetMapper()->Modified();
-            landmarkActor->GetMapper()->Update();
-        }
-    }
-
-    void VtkDisplay::showFullMeshLandmarkPoints(std::string name)
-    {
-        visualizeLandmarkPoints(name, true);
-    }
-
-    void VtkDisplay::hideFullMeshLandmarkPoints(std::string name)
-    {
-        visualizeLandmarkPoints(name, false);
-    }
-
-    void VtkDisplay::visualizeLandmarkPositions(std::string name, bool activate)
-    {
-        auto actorIter = actors.find("full_mesh_landmark_positions");
-        if (actorIter != actors.end()) // do nothing if it was not created
-        {
-            vtkSmartPointer<VtkDisplayActor> landmarkActor = actorIter->second;
-            // get the list of point indices the landmark is made of
-            FEModelVTK *fullMesh = Context::instance().project().model().fem().getFEModelVTK();
-            // use the list as a mask 
-            vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(fullMesh->getLandmarkMesh()->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
-            activeLandmarks->SetValue(fullMesh->getLandmarkIndexByName(name), activate);
-            landmarkActor->GetMapper()->Modified();
-            landmarkActor->GetMapper()->Update();
-        }
-    }
-
-    void VtkDisplay::showFullMeshLandmarkPositions(std::string name)
-    {
-        visualizeLandmarkPositions(name, true);
-    }
-
-    void VtkDisplay::hideFullMeshLandmarkPositions(std::string name)
-    {
-        visualizeLandmarkPositions(name, false);
-    }
-
     vtkSmartPointer<vtkInternalOpenGLRenderWindow> VtkDisplay::GetRenderWindow(){
 		return rw;
 	}

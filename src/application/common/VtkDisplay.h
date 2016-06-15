@@ -563,23 +563,6 @@ namespace piper {
         /// <param name="name">The name of the model. If the name is not specified, 
         /// coloring will be turned off for every model in the scene - i.e. only for active actors, not all registered actors.</param>
         void HighlightElementsByScalarsOff(std::string name = "");
-
-        // turns on visualization of the specified landmark of the mesh as a group of points that define the landmark. displa_mode::landmarks must be active though, this does not activate it
-        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
-        void showFullMeshLandmarkPoints(std::string name);
-
-        // turns off visualization of the specified landmark of the mesh as a group of points that define the landmark. displa_mode::landmarks must be active though, this does not activate it
-        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
-        void hideFullMeshLandmarkPoints(std::string name);
-
-        // turns on visualization of the specified landmark of the mesh as a sphere around the landmark's position. displa_mode::landmarks must be active though, this does not activate it
-        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
-        void showFullMeshLandmarkPositions(std::string name);
-
-        // turns off visualization of the specified landmark of the mesh as a sphere around the landmark's position. displa_mode::landmarks must be active though, this does not activate it
-        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
-        void hideFullMeshLandmarkPositions(std::string name);
-
         
 	signals:
 		void onFrameBufferChanged();
@@ -597,7 +580,6 @@ namespace piper {
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
-
 
         /// <summary>
         /// Initializes the scene based on the current DISPLAY_MODE, i.e. sets which actors are active and which are not.
@@ -652,12 +634,6 @@ namespace piper {
         /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to
         /// render the rest.</param>
         void highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut = 0);
-
-        // activates or deactivates a given named landmark of the full mesh as a group of points that define the landmark
-        void visualizeLandmarkPoints(std::string name, bool activate);
-
-        // activates or deactivates a given named landmark of the full mesh as a sphere around the position of the landmark
-        void visualizeLandmarkPositions(std::string name, bool activate);
 	};
 
 
