@@ -349,6 +349,12 @@ namespace piper {
 		/// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
         /// (i.e. all point highlighters must have the same size).</param>
 		void HighlightSelectedPoints(std::string name, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+        
+        /// <summary>
+        /// Turns off highlighting of points for a given actor off (invisible).
+        /// </summary>
+        /// <param name="name">The name of the parent model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+        void HighlightSelectedPointsOff(std::string name);
 
         /// <summary>
         /// Creates a small sphere around a given point and set it for rendering.

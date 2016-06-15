@@ -1074,7 +1074,7 @@ namespace piper {
 	void VtkDisplay::HighlightSelectedPoints(std::string name, double radius)
 	{
         auto backup = actors[name]->GetPointHighlights(); // HighlightPoints will write to the PointHighlights property - back it up
-        actors[name]->SetPointHighlights(NULL);
+        actors[name]->SetPointHighlights(actors[name]->GetSelectedPointHighlights());
         HighlightPoints(name, false, SELECTED_PRIMITIVES, radius);
         SetObjectColor(actors[name]->GetPointHighlights()->GetName(), _p_colorOfSelection);
         actors[name]->SetSelectedPointHighlights(actors[name]->GetPointHighlights());
@@ -1085,6 +1085,15 @@ namespace piper {
         Refresh(); // we have added a new actor - need to re-setup the scene and re-render
 	}
 
+    void VtkDisplay::HighlightSelectedPointsOff(std::string name)
+    {
+        auto actorIter = actors.find(name);
+        if (actorIter != actors.end() && actorIter->second->GetSelectedPointHighlights()) // if there is such object
+        {
+            actorIter->second->GetSelectedPointHighlights()->SetVisibility(false);
+            rw->Render(); // we have added a new actor - need to re-setup the scene and re-render
+        }
+    }
 
     void VtkDisplay::HighlightSinglePoint(std::string name, unsigned int baseColor, int pointID)
     {
