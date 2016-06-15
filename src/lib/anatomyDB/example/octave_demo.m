@@ -7,6 +7,8 @@ printf "C1 synonyms:\n"
 anatomyDB.getSynonymList("C1")
 printf "Bony parts of pelvis:\n"
 anatomyDB.getSubPartOfList("Pelvic_skeleton","Bone")
+printf "Landmarks defined in Kepple1997:\n"
+anatomyDB.getSubClassOfFromBibliographyList("Landmark","Kepple1997")
 
 printf "Fill landmarks coordinates:\n"
 ff = anatomyDB.FrameFactory_instance()
@@ -17,3 +19,4 @@ printf "Left_scapula_glenohumeral frame:\n"
 ff.computeFrame("Left_scapula_glenohumeral")
 printf "Left_femur_hip frame cannot be computed (missing landmarks):\n"
 ff.computeFrame("Left_femur_hip")
+
