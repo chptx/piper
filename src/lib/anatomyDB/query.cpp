@@ -238,14 +238,18 @@ std::vector<std::string> getSubPartOfList(std::string const& name, const std::st
 std::vector<std::string> getEntityBibliographyList(std::string const& name)
 {
     std::vector<std::string> bibliographyList;
+
+    std::vector<std::string> synonymList = getSynonymList(name);
+
     QSqlQuery query;
     query.prepare("SELECT entity.name FROM entity,fromBibliography "
-                  "WHERE fromBibliography.entity=:id AND entity.id=fromBibliography.fromBibliography");
-    query.bindValue(":id", getEntityId(name));
-    query.exec();
-    while (query.next())
-        bibliographyList.push_back(query.value(0).toString().toStdString());
-
+                  "WHERE fromBibliography.entity=(SELECT id FROM entity WHERE entity.name=:name) AND entity.id=fromBibliography.fromBibliography");
+    for (std::string const& synonym : synonymList) {
+        query.bindValue(":name", QString::fromStdString(synonym));
+        query.exec();
+        if (query.next())
+            bibliographyList.push_back(query.value(0).toString().toStdString());
+    }
     return bibliographyList;
 }
 
