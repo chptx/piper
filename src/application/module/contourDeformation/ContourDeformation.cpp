@@ -1,5 +1,5 @@
 #include "ContourDeformation.h"
-#include "lib/hbm/vtkSelectionTools.h"
+#include "lib/hbm/VtkSelectionTools.h"
 
 using namespace std;
 using namespace piper::contourdeformation;
@@ -23,13 +23,12 @@ namespace piper {
 			modelDisplay(3);
 
 			rw = display.GetRenderWindow();
-			renderer = rw->GetRenderers()->GetFirstRenderer();
+			renderer = rw->GetDefaultRenderer();
 
-			actors = display.GetSceneActors();
-			actors["full_model"]->GetProperty()->SetOpacity(0.0);
+            actors = display.GetDisplayActors();
+			(*actors)["full_model"]->GetProperty()->SetOpacity(0.0);
 
-			metaDisplay.initialize(rw);
-			metaDisplay.SetSceneActors(actors);
+			metaDisplay.initialize(&display);
         }
 #pragma endregion
 
@@ -71,7 +70,7 @@ namespace piper {
 		}
 
 		void ContourDeformation::setOpacity(float value){
-			for (auto it = actors.begin(); it != actors.end(); ++it)
+			for (auto it = actors->begin(); it != actors->end(); ++it)
 				it->second->GetProperty()->SetOpacity(value);
 			rw->Render();
 		}
@@ -109,8 +108,10 @@ namespace piper {
 							//Join Last Point to First to close the Contour
 							double pt[3] = { bodyRegion.at(i)->contour_points.at(0)->getCoordX(), bodyRegion.at(i)->contour_points.at(0)->getCoordY(), bodyRegion.at(i)->contour_points.at(0)->getCoordZ() };
 							points->InsertNextPoint(pt);
-
-							vtkSmartPointer<vtkActor> actor = draw.polyLine(rw, points);
+                            std::stringstream name;
+                            name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
+							auto actor = draw.polyLine(points);
+                            display.AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 							contourSet.push_back(actor);
 						}
 						i++;
@@ -154,7 +155,10 @@ namespace piper {
 							double pt[3] = { bodyRegion.at(i)->contour_points.at(0)->getCoordX(), bodyRegion.at(i)->contour_points.at(0)->getCoordY(), bodyRegion.at(i)->contour_points.at(0)->getCoordZ() };
 							points->InsertNextPoint(pt);
 
-							vtkSmartPointer<vtkActor> actor = draw.polyLine(rw, points);
+                            std::stringstream name;
+                            name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
+                            auto actor = draw.polyLine(points);
+                            display.AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 							contourSet.push_back(actor);
 						}
 						i++;
@@ -286,7 +290,10 @@ namespace piper {
 							double pt[3] = { bodyRegion.at(i)->contour_points.at(0)->getCoordX(), bodyRegion.at(i)->contour_points.at(0)->getCoordY(), bodyRegion.at(i)->contour_points.at(0)->getCoordZ() };
 							points->InsertNextPoint(pt);
 
-							vtkSmartPointer<vtkActor> actor = draw.polyLine(rw, points);
+                            std::stringstream name;
+                            name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
+                            auto actor = draw.polyLine(points);
+                            display.AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 							contourSet.push_back(actor);
 						}
 						i++;
@@ -1074,7 +1081,7 @@ namespace piper {
 ///Parse and Display vtk based skeleton
         void ContourDeformation::DisplaySkeleton()
         {
-            pskeleton = new VtkSkeleton(&display,renderer,actors);
+            //pskeleton = new VtkSkeleton(&display,renderer,actors);
             pskeleton->ComputeSkeleton();
             skeleton_created = true;
         }

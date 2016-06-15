@@ -330,14 +330,14 @@ namespace piper {
             name = "forearmr_circumelem";
 
         std::cout << name  <<std::endl;
-        m_actors = gebod_display->GetSceneActors();
+        //m_actors = gebod_display->GetSceneActors();
 
          inputPolyData = (vtkPolyData*)(m_actors[name]->GetMapper()->GetInput());
 
          if(inputPolyData != NULL)
          {
 
-            gebod_display->SelectActor(m_actors[name],true);
+            //gebod_display->SelectActor(m_actors[name],true);
             //inputPolyData->DebugOn();
 
          //Compute the center of mass

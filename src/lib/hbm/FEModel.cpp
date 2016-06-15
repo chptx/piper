@@ -154,6 +154,8 @@ namespace piper {
 			m_registorGroupE2D.clear();
 			m_registorGroupE3D.clear();
 			m_registorGroupGroup.clear();
+
+            vtk_representation.clear();
 		}
 
         void FEModel::reloadFEmesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile) {

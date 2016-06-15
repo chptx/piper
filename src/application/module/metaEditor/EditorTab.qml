@@ -29,9 +29,11 @@ SplitView {
                                  if(checked == true){
                                      entityBox.visible = true
                                      allEntitiesSelection();
+                                     metaDisplay.setDisplayModeActive(2, true); // turn on entity display
                                  }else{
                                      entityBox.visible = false
                                      noneEntitiesSelection();
+                                     metaDisplay.setDisplayModeActive(2, false); // turn off entity display
                                  }
                              }
                           }
@@ -40,12 +42,14 @@ SplitView {
                              onClicked: {
                                  if(checked == true){
                                      landmarkBox.visible = true
+                                      metaDisplay.setDisplayModeActive(4, true); // turn on landmark display
                                      //landmarksTableView.selection.selectAll();
                                      //metaDisplay.landmarkDisplay(1, 'all');
                                  }else{
                                      landmarkBox.visible = false
                                      landmarksTableView.selection.clear();
-                                     metaDisplay.landmarkDisplay(0, 'none');
+                                     metaDisplay.landmarkDisplay(0, 'all', true);
+                                     metaDisplay.setDisplayModeActive(4, false); // turn off landmark display
                                  }
                              }
                           }
@@ -56,10 +60,12 @@ SplitView {
                                      frameBox.visible = true
                                      allFramesSelection()
                                      framesTableView.selection.selectAll();
+                                     metaDisplay.setDisplayModeActive(16, true); // turn on axes display
                                  }else{
                                      frameBox.visible = false
                                      noneFramesSelection()
                                      framesTableView.selection.clear();
+                                     metaDisplay.setDisplayModeActive(16, false); // turn off axes display
                                  }
                              }
                           }
@@ -68,8 +74,11 @@ SplitView {
                              onClicked: {
                                  if(checked == true){
                                      contourBox.visible = true
+                                     metaDisplay.setDisplayModeActive(8, true); // turn on points display to see landmark points
+                                     metaDisplay.setDisplayModeActive(2, true); // turn on entity display - polylines currently added as entities, maybe it is a good idea to create a new mode for it
                                  }else{
                                      contourBox.visible = false
+                                     metaDisplay.setDisplayModeActive(8, false); // turn off points display
                                  }
                              }
                           }
@@ -83,9 +92,10 @@ SplitView {
                                  if(checked == true){
                                      metaDisplay.setOpacity(fullModelOpacity.value);
                                      fullModelOpacity.enabled =true
+                                     metaDisplay.setDisplayModeActive(1, true); // turn on full mesh
                                  }else{
-                                     metaDisplay.setOpacity(0.0);
                                      fullModelOpacity.enabled = false
+                                     metaDisplay.setDisplayModeActive(1, false); // turn off full mesh
                                  }
                              }
                           }
@@ -210,6 +220,9 @@ SplitView {
                                     contourEditSection.visible = false
                                     entityEditSection.visible = true
                                 }
+                                if (checked == false) {
+                                    myMetaEditor.SetPickingType(-1) // turn off picking in case user does not turn it off himself before closeing the "Edit entites" panel.
+                                }
                             }
                         }
                     }
@@ -235,7 +248,7 @@ SplitView {
 
                                     onClicked: {
                                         landmarksTableView.selection.clear();
-                                        metaDisplay.landmarkDisplay(0, 'none');
+                                        metaDisplay.landmarkDisplay(0, 'all', true);
                                     }
                                 }
 
@@ -245,7 +258,7 @@ SplitView {
 
                                     onClicked: {
                                         landmarksTableView.selection.selectAll();
-                                        metaDisplay.landmarkDisplay(1, 'all');
+                                        metaDisplay.landmarkDisplay(1, 'all', true);
                                     }
                                 }
 
@@ -289,10 +302,10 @@ SplitView {
 
                             function togglelandmarkDisplay(index) {
                                 if(landmarksTableView.selection.contains(index)){
-                                   metaDisplay.landmarkDisplay(1, landmarksList.get(index).landmark);
+                                   metaDisplay.landmarkDisplay(1, landmarksList.get(index).landmark, true);
                                 }
                                 else {
-                                   metaDisplay.landmarkDisplay(0, landmarksList.get(index).landmark);
+                                   metaDisplay.landmarkDisplay(0, landmarksList.get(index).landmark, true);
                                 }
                             }
 
@@ -322,6 +335,8 @@ SplitView {
                                     contourEditSection.visible = false
                                     landmarkEditSection.visible = true
                                 }
+                                if (checked == false)
+                                    myMetaEditor.SetPickingType(-1); // in case user does not turn it on himself before exiting the landmark editor
                             }
                         }
 
@@ -430,6 +445,13 @@ SplitView {
                                     entityEditSection.visible = false
                                     contourEditSection.visible = false
                                     frameEditSection.visible = true
+                                }
+                                if (checked == false) {
+                                    myMetaEditor.SetPickingType(-1); // in case user does not turn it on himself before exiting the frame editor
+                                    myMetaEditor.FramesActive(true);
+                                }
+                                else { 
+                                    myMetaEditor.FramesActive(false);
                                 }
                             }
                         }
@@ -903,7 +925,9 @@ SplitView {
                     checkable: true
                     exclusiveGroup: group
                     onClicked:{
-                        myMetaEditor.SetPickingType(2);
+                        if (checked)
+                            myMetaEditor.SetPickingType(2);
+                        else myMetaEditor.SetPickingType(-1); // turn off when we turn it off
                     }
                 }
             }
@@ -991,7 +1015,14 @@ SplitView {
                     checkable: true
                     exclusiveGroup: group
                     onClicked:{
-                        myMetaEditor.SetPickingType(0);
+                        if (checked) {
+                            myMetaEditor.SetPickingType(6); // 6 == create points
+                            metaDisplay.setDisplayModeActive(8, true); // turn on points display
+                        }
+                        else {
+                            myMetaEditor.SetPickingType(-1);
+                            metaDisplay.setDisplayModeActive(8, false); // turn off points display
+                        }
                     }
                 }
             }
@@ -1000,15 +1031,15 @@ SplitView {
                     text: "Name"
                 }
                 TextField {
-                    id:addPiontSetName;
+                    id:addPointSetName;
                     placeholderText: qsTr("Name")
                 }
                 Button {
-                    id: addPiontSet
+                    id: addPointSet
                     text: "Add"
                     tooltip: "Add"
                     onClicked: {
-                        myMetaEditor.addElementSet(addPiontSetName.text);
+                        myMetaEditor.addElementSet_LegacyForLandmarkEditor(addPointSetName.text);
                         pointSetView.getList();
                     }
                 }
@@ -1086,8 +1117,12 @@ SplitView {
                                 checkable: true
                                 exclusiveGroup: group
                                 onClicked:{
-                                    myMetaEditor.SetPickingType(0);
-                                    framesMake.enabled = true
+                                    if (checked) {
+                                        myMetaEditor.SetPickingType(0);
+                                        framesMake.enabled = true
+                                    }
+                                    else
+                                        myMetaEditor.SetPickingType(-1);
                                 }
                             }
                         }
@@ -1295,11 +1330,11 @@ SplitView {
         for(var i=0;i<nb_landmarks;i++){
             if(landmarksTableView.selection.contains(i)){
                 landmarksTableView.selection.deselect(i)
-                metaDisplay.landmarkDisplay(0, landmarksList.get(i).landmark);
+                metaDisplay.landmarkDisplay(0, landmarksList.get(i).landmark, true);
                 }
             else{
                 landmarksTableView.selection.select(i)
-                metaDisplay.landmarkDisplay(1, landmarksList.get(i).landmark);
+                metaDisplay.landmarkDisplay(1, landmarksList.get(i).landmark, true);
             }
         }
     }

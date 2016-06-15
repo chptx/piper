@@ -169,7 +169,7 @@ signals:
      */
     void operationFinished();
     void logMessageChanged();
-    void makeLogPanelVisible();
+    void importantMessageReceived();
 
 private:
 //    FRIEND_TEST(common_test, read);

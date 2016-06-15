@@ -429,7 +429,7 @@ namespace piper {
 		/// </summary>
 		/// <param name="mesh">The mesh to smooth.</param>
 		/// <param name="useSelectiveSmoothing">If set to <c>true</c>, only vertices marked by 1 in the point data scalar array 
-		/// SELECTED_PRIMITIVES (macro defined in hbm/vtkSelectionTools.h) will be smoothed.</param>
+		/// SELECTED_PRIMITIVES (macro defined in hbm/VtkSelectionTools.h) will be smoothed.</param>
 		void meshOptimizer::optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh, bool useSelectiveSmoothing)
 		{
 			vtkWindowedSincPolyDataFilter *smoother;
@@ -461,8 +461,8 @@ namespace piper {
 		/// Weights relevant only for the subset that is selected will be extracted inside this method, so provide the full weight array.</param>
 		/// <returns>True if kriging was performed, false if it was not (due to low amount of nodes / control points).</returns>
 		bool meshOptimizer::optimizeMesh_KrigingSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,
-			vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkPoints> resultCummulative, vtkSmartPointer<vtkSignedCharArray> selectedIDs,
-			vtkSmartPointer<vtkSignedCharArray> controlIDs, boost::container::vector<double> ctrlPtWeight)
+			vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkPoints> resultCummulative, vtkSmartPointer<vtkBitArray> selectedIDs,
+			vtkSmartPointer<vtkBitArray> controlIDs, boost::container::vector<double> ctrlPtWeight)
 		{
 			std::vector<Coord> srcControlPoints;
 			std::vector<Coord> targetControlPoints;
