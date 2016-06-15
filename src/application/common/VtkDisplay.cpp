@@ -349,7 +349,7 @@ namespace piper {
 
     void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn, bool isPickable, bool resetCamera)
     {
-        AddVtkPointSet(model, name, (unsigned int)activeIn, resetCamera, isPickable);
+        AddVtkPointSet(model, name, (unsigned int)activeIn, isPickable, resetCamera);
     }
 
 
@@ -378,7 +378,7 @@ namespace piper {
 		}
 
         actor->SetOriginalDataSet(model);
-        AddActor(actor, name, activeIn, resetCamera, isPickable);
+        AddActor(actor, name, activeIn, isPickable, resetCamera);
 	}
 
     void VtkDisplay::AddGroupOfPoints(vtkDataSet *model, std::string name, std::string maskArrayName, DISPLAY_MODE activeIn, double radius, bool isPickable, bool resetCamera)
