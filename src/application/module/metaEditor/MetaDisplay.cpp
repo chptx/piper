@@ -261,6 +261,7 @@ namespace piper {
                         Context::instance().display().SetFrameVisible(name.str(), false);
                         Context::instance().display().GetRenderWindow()->Render();
 					}
+                    break;
 				}
 			}
 		}

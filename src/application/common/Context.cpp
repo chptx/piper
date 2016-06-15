@@ -214,7 +214,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
 
     void Context::reloadFEMesh() {
-
 	    setOperationSignals(true, false, false);
 	    void(*reloadFEMeshWrapper)(piper::Project*, void (Project::*)())
 		    = &wrapClassMethodCall<Project, void (Project::*)()>;
@@ -229,7 +228,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         for (std::string const& hist : history)
             Qhistory.push_back(QString::fromStdString(hist));
         return Qhistory;
-
     }
 
     QString Context::getValidHistoryName(QString const& historyName)
@@ -353,42 +351,37 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     void Context::loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool forceReload)
     {
-        std::cout << "loading data " << std::endl;
         if (loadFullMesh)
         {
-            std::cout << "in load full mesh " << std::endl;
             std::string fullMeshName = objectName().toStdString();
             if (fullMeshName == "")
                 fullMeshName = "full_model";
             if (forceReload || !m_display.HasActor(fullMeshName))
             {
-                std::cout << "condition passed " << std::endl;
                 setOperationSignals(false, false, false);
                 m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createActorFullHBM));
             }
         }
         if (loadEntities)
         {
-            std::cout << "in load entities " << std::endl;
             // re-create entities if reload is forced or the amount of entities in the vtk-rep does not match what is in the hbm
             if (forceReload || !entitiesLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKEntityMesh()->size() != m_project.model().metadata().entities().size())
             {
-                std::cout << "condition passed " << std::endl;
+                m_operationWatcher.waitForFinished();
                 setOperationSignals(false, false, false);
                 m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createEntityActorsFromHBM));
             }
         }
         if (loadLandmarks)
         {
-            std::cout << "in load landmarks " << std::endl;
             if (forceReload || !(m_display.HasActor("full_mesh_landmark_points") && m_display.HasActor("full_mesh_landmark_positions")))
             {
-                std::cout << "condition passed " << std::endl;
+                m_operationWatcher.waitForFinished();
                 setOperationSignals(false, false, false);
                 m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createLandmarkActorsFromHBM));
             }
         }
-
+        
         // wait for the data to be loaded, then refresh the display
         m_operationWatcher.waitForFinished();
         m_display.Refresh();
@@ -418,9 +411,8 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         HumanBodyModel* m_hbm = &m_project.model();
 
         FEModel& fem = m_hbm->fem();
-        fem.updateVTKRepresentation();
         FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
-        if (m_project.model().fem().getFEModelVTK()->getVTKEntityMesh()->size() != m_project.model().metadata().entities().size()) // only reload the entities if their numbers do not add up
+        if (fem.getFEModelVTK()->getVTKEntityMesh()->size() != m_hbm->metadata().entities().size()) // only reload the entities if their numbers do not add up
             vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm->metadata().entities(), fem, false);
         auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
         // for each entity, create its actor
@@ -438,10 +430,9 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         pInfo() << START << QStringLiteral("Loading landmarks of the FE model to visualize...");
 
-        HumanBodyModel m_hbm = m_project.model();
-        FEModel& fem = m_hbm.fem();
-        fem.updateVTKRepresentation();
-        fem.getFEModelVTK()->setModelLandmarks(m_hbm.metadata().landmarks(), fem, false);
+        HumanBodyModel* m_hbm = &m_project.model();
+        FEModel& fem = m_hbm->fem();
+        fem.getFEModelVTK()->setModelLandmarks(m_hbm->metadata().landmarks(), fem, false);
         // create an actor for the landmarks - all points of the full mesh
         m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), "full_mesh_landmark_points", ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
         m_display.SetObjectColor("full_mesh_landmark_points", m_display._p_defaultHighlighterColor);

@@ -104,7 +104,6 @@ namespace piper {
 			// add it to the scene if it fits at least one of the display modes, otherwise remove it from the scene
             if (((it->second->GetDisplayMode() & currentDisplayMode) != 0))
             {
-                std::cout << "adding actor to scene: " << it->first << std::endl;
                 rw->GetDefaultRenderer()->AddActor(it->second);
                 if (it->second->GetPickable() && (it->second->GetDisplayMode() & pickableMode) != 0) // if it is pickable and at least one of it's modes is set as a pickable mode
                     rw->GetPickingRenderer()->AddActor(it->second);
@@ -121,7 +120,6 @@ namespace piper {
 
 	void VtkDisplay::Refresh()
 	{
-        std::cout << "refreshing, display mode: " << currentDisplayMode << std::endl;
         setupScene(); // make sure that the correct actors are loaded
         rw->scenePickerUpToDate = false;
 		rw->Render();
