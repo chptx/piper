@@ -506,6 +506,7 @@ namespace piper {
             if(BodyRegion != "NA")
             {
 
+                m_actors = gebod_display->GetDisplayActors();
                 vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
 #ifdef DUMP_GRID
@@ -656,7 +657,7 @@ namespace piper {
 
                     if(BodyRegion != "NA")
                     {
-
+                        m_actors = gebod_display->GetDisplayActors();
                         vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
 
@@ -819,7 +820,11 @@ namespace piper {
             else //Not found, intersect with full model
                 BodyRegion = "Skin";
 
+
+
+             BodyRegion = "Skin";
             std::cout << BodyRegion << std::endl;
+            m_actors = gebod_display->GetDisplayActors();
 
             vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
