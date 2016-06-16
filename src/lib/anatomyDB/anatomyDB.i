@@ -10,7 +10,6 @@
 
 %include "std_string.i"
 %include "std_vector.i"
-%include "std_list.i"
 %include "std_array.i"
 %include "std_map.i"
 %include "eigen.i"
@@ -43,7 +42,6 @@ namespace anatomydb {
 %eigen_typemaps(anatomydb::Vector3);
 
 namespace std {
-%template(ListStr) std::list<std::string>;
 %template(VecStr) std::vector<std::string>;
 %template(Array3d) std::array<double,3>;
 //%template(MapStrVec3) std::map< std::string, anatomydb::Vector3 >;
@@ -127,7 +125,7 @@ public:
     LandmarkCont & landmark();
 
     bool isFrameRegistered(std::string const& name);
-    std::list<std::string> registeredFrameList() const;
+    std::vector<std::string> registeredFrameList() const;
     void computeFrame(std::string const& name, Frame& frame);
     bool computeFrameNoThrow(std::string const& name, Frame& frame);
 };

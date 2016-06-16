@@ -118,7 +118,7 @@ public:
     LandmarkCont & landmark();
 
     bool isFrameRegistered(std::string const& name);
-    // std::list<std::string> registeredFrameList() const; // bad default swig binding for list !?
+    std::vector<std::string> registeredFrameList() const;
 };
 %extend FrameFactory {
     anatomydb::Frame computeFrame(std::string const& name)
@@ -126,14 +126,6 @@ public:
         anatomydb::Frame frame;
         self->computeFrame(name, frame);
         return frame;
-    }
-
-    std::vector<std::string> registeredFrameList() const
-    {
-        std::list<std::string> list = self->registeredFrameList();
-        std::vector<std::string> vec;
-        std::copy(list.begin(), list.end(),  std::back_inserter(vec));
-        return vec;
     }
 }
 
