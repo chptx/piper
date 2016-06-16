@@ -189,7 +189,7 @@ Item {
                                           {
                                               uncheckPickerButtons();
                                               checked = true;
-                                              myMetaEditor.SetPickingType(7)
+                                              myMetaEditor.SetPickingType(4)
                                           }
                                           else myMetaEditor.SetPickingType(-1)
                                       }

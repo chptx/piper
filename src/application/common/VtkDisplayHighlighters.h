@@ -148,10 +148,23 @@ namespace piper {
 
         vtkSmartPointer<VtkDisplayActor> GetSelectedPointHighlights() { return this->selectedPointHighlights; }
         void SetSelectedPointHighlights(vtkSmartPointer<VtkDisplayActor> actor) { this->selectedPointHighlights = actor; }
+        
+        /// <summary>
+        /// If it is not NULL, this model has been used to create this actor.
+        /// </summary>
+        /// <returns>The FE model that was used to create this actor.</returns>
+        hbm::FEModelVTK *GetFEModelWithLandmarkInfo() { return this->modelContainingLandmarkInfo; }
+        
+        /// <summary>
+        /// Sets the FE model that (among other things) contains the landmark information. Use this only if you want this actor to be treated as
+        /// a set of groups of points that define landmarks, otherwise leave it blank even if the FEModelVTK's mesh is used to create this actor!
+        /// </summary>
+        /// <returns>The FE model that was used to create this actor.</returns>
+        void SetFEModelWithLandmarkInfo(hbm::FEModelVTK *model) { this->modelContainingLandmarkInfo = model; }
 
     protected:
 
-        VtkDisplayActor() { pointHighlights = NULL; selectedPointHighlights = NULL; originalDataSet == NULL; parentAxesActor = NULL; }
+        VtkDisplayActor() { pointHighlights = NULL; selectedPointHighlights = NULL; originalDataSet == NULL; parentAxesActor = NULL; modelContainingLandmarkInfo = NULL; }
         ~VtkDisplayActor(){}
 
         std::string Name;
@@ -166,6 +179,7 @@ namespace piper {
         // this is a link to the very original data set before any vtk processing is done to it. 
         // most commonly, this will be a vtkUnstructuredGrid containing a FE model BEFORE it was processed by vtkDataSetSurfaceFilter and used for this actor
         vtkSmartPointer<vtkPointSet> originalDataSet;
+        hbm::FEModelVTK *modelContainingLandmarkInfo;
 
         vtkSmartPointer<VtkDisplayActor> pointHighlights;
         vtkSmartPointer<VtkDisplayActor> selectedPointHighlights;

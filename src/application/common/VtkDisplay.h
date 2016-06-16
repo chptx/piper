@@ -24,7 +24,10 @@
 #include "QVTKFramebufferObjectItem.h"
 #include "VtkMouseInteract.h"
 
+class piper::hbm::FEModelVTK; // forward declaration for landmark handling
+
 namespace piper {
+
 
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
@@ -144,12 +147,12 @@ namespace piper {
         void AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn, bool isPickable = true, bool resetCamera = true);
 
         /// <summary>
-        /// Creates an actor for only the points of the specified dataset and add it to the current display. 
+        /// Creates an actor for only the points of the specified dataset and add it to the current display.
         /// The points will be visualized using glyphs for each point - a sphere with a given radius.
         /// </summary>
         /// <param name="model">The model.
         /// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
-        /// <param name="name">Name of the model that you want to be visible in the GUI. 
+        /// <param name="name">Name of the model that you want to be visible in the GUI.
         /// Uniqueness is not checked here, but the name has to be unique, otherwise it will overwrite other actors.</param>
         /// <param name="maskArrayName">The name of the scalar pointdata array to use as a mask. It must be a vtkBitArray with a value for each point,
         /// all points with value 0 will not be highlighted. Default empty - all points are highlighted.</param>
@@ -160,8 +163,14 @@ namespace piper {
         /// Note that glyphed points are only possible to pick using the FREE_POINTS picking style - it will not be possible to pick this actor using node picker or entity picker!</param>
         /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
         /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
+        /// <param name="parentContainingLandmarkInfo">If you specify a FEModelVTK here, the group of points will be treated as points defining landmarks of the specified FEModel.
+        /// This is used mainly for selection - groups of points with non-NULL parentIncludingLandmarkInfo will use the parent to find out other points 
+        /// that define the same landmark as the selected point in order to highlight them. 
+        /// !!! If you specify this, the "model" parameter will be ignored, instead the return value of getVTKMesh() of this FEModelVTK will be used
+        /// - otherwise it does nto make sense !!! 
+        /// If you are adding landmarks directly (one points = position of one landmark), do not specify this.</param>
         void AddGroupOfPoints(vtkDataSet *model, std::string name, std::string maskArrayName = "", DISPLAY_MODE activeIn = DISPLAY_MODE::POINTS,
-            double radius = POINTHIGHLIGHT_DEF_RADIUS, bool isPickable = true, bool resetCamera = true);
+            double radius = POINTHIGHLIGHT_DEF_RADIUS, bool isPickable = true, bool resetCamera = true, hbm::FEModelVTK *parentContainingLandmarkInfo = NULL);
 
         /// <summary>
         /// Adds the specified actor to the current display.
@@ -211,6 +220,30 @@ namespace piper {
 			colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
 			SetObjectColor(name, r, g, b, a);
 		}
+
+        /// <summary>
+        /// Sets the diffuse color of the point highlighters (spheres rendered around points of the dataset)and opacity for the specified actor.
+        /// Note - this changes color only for the "pointHighlighters", not the "selectedPointsHighlighters".
+        /// </summary>
+        /// <param name="name">The name of the actor. If it does not exists or it does not have point highlighters, nothing will happen.</param>
+        /// <param name="r">The r channel of the color in the range of 0 to 1.</param>
+        /// <param name="g">The g channel of the color in the range of 0 to 1.</param>
+        /// <param name="b">The b channel of the color in the range of 0 to 1.</param>
+        /// <param name="a">The opacity channel of the color in the range of 0 (fully transparent) to 1 (opaque). Default opaque.</param>
+        void SetActorPointHighlightsColor(std::string name, float r, float g, float b, float a = 1);
+
+        /// <summary>
+        /// Sets the diffuse color of the point highlighters (spheres rendered around points of the dataset)and opacity for the specified actor.
+        /// Note - this changes color only for the "pointHighlighters", not the "selectedPointsHighlighters".
+        /// </summary>
+        /// <param name="name">The name of the actor. If it does not exists or it does not have point highlighters, nothing will happen.</param>
+        /// <param name="color">The color in the UINT 4x8-bit format.</param>
+        void SetActorPointHighlightsColor(std::string name, unsigned int color)
+        {
+            float r, g, b, a;
+            colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
+            SetActorPointHighlightsColor(name, r, g, b, a);
+        }
         
         /// <summary>
         /// Sets the opacity of the specified object, keeping the current color.
@@ -294,21 +327,17 @@ namespace piper {
         void SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append);
         
         /// <summary>
-        /// Selects a point that is represented as a glyph (using vtkGlyph3DMapper) based on a dataset that is an input to this mapper. 
+        /// Selects a point that is represented as a glyph (using vtkGlyph3DMapper) based on a dataset that is an input to this mapper.
         /// The results of the selectino are stored in the SELECTED_PRIMITIVES point array of the input dataset.
+        /// If the selected actor is a ladnmark-by-points actor (it has a non-NULL FEModelVTK assigned), the FEModelVTK will be used to find other points
+        /// that belong to the same landmark as the selected point and highlight them in a different color.
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of the point.</param>
         /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
-        void SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
+        /// <param name="pickOnlyThisName">If this string is non-empty (empty by default), the picking will be processed only if the picked actor has the specified name.</param>
+        /// <returns>The ID of the picked point, -1 if nothing was picked. -1 is also returned if pickOnlyThisName is specified but the picked actor has a different name.</returns>
+        int SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append, std::string pickOnlyThisName = "");
 
-        /// <summary>
-        /// Uses SelectGlyphedPoint to find and select the point the user clicked on and then also highlights all other points of the landmark (if the user did
-        /// click on landmark) that belong to the picked landmark if it is made of more points.
-        /// </summary>
-        /// <param name="pickPosition">The screen space coordinates of the point.</param>
-        /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
-        void SelectLandmarkPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
-	
 		/// <summary>
         /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
 		/// </summary>
@@ -322,8 +351,6 @@ namespace piper {
 		/// </param>
         void HighlightElementsByScalars(std::string name = "", std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0);
        
-
-        
         /// <summary>
         /// Creates a small sphere around each point of the actor's mapper's input data and set it for rendering.
         /// </summary>
@@ -339,8 +366,6 @@ namespace piper {
         /// if you need to assign some scalar array as active to the highlighters, but don't want to affect the active scalars of the original dataset.
         /// The maskArryaName from the original dataset will be also pointed to by the dummy data set.</param>
         void HighlightPoints(std::string name, bool refreshScreen = true, std::string maskArrayName = "", double radius = POINTHIGHLIGHT_DEF_RADIUS, bool dummySourceData = false);
-
-
 
 		/// <summary>
 		/// Creates a small sphere around each selected point of the actor's mapper's input data, according to the SELECTED_PRIMITIVES array, and set it for rendering.
@@ -457,6 +482,22 @@ namespace piper {
         /// </summary>
         /// <param name="mode">The mode to deactivate.</param>
         void DeactivatePickableDisplayMode(unsigned int mode);
+        
+        /// <summary>
+        /// Makes the specified actor (un)available for picking.
+        /// Note - his display mode must be pickable as well in order to make it pickeable - use ActivatePickableDisplayMode etc.
+        /// </summary>
+        /// <param name="name">The name of the actor.</param>
+        /// <param name="pickable">If set to <c>true</c>, the actor will be pickable if it exists, if <c>false</c>, it will be made unavailable for picking.</param>
+        void SetActorPickable(std::string name, bool pickable);
+        
+        /// <summary>
+        /// Makes the highlighters of points (spheres rendered around the points) of the specified actor (un)available for picking.
+        /// Note - his display mode SELECTION_HIGHLIGHTERS must be pickable as well in order to make it pickeable - use ActivatePickableDisplayMode etc.
+        /// </summary>
+        /// <param name="name">The name of the actor.</param>
+        /// <param name="pickable">If set to <c>true</c>, the actor will be pickable if it exists, if <c>false</c>, it will be made unavailable for picking.</param>
+        void SetActorPointHighlightersPickable(std::string name, bool pickable);
         
         /// <summary>
         /// Sets the specified actor visible or invisible. If it does not exist, nothing will happen. Does not refresh the display - do it yourself.
