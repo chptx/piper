@@ -14,7 +14,7 @@
 using namespace piper::metaeditor;
 namespace piper {
 	namespace metaeditor {
-		MetaEditor::MetaEditor() : display("metaEditor"), metaDisplay("metaDisplay")
+		MetaEditor::MetaEditor() : display("vtkDisplay"), metaDisplay("metaDisplay")
         {
             style = vtkSmartPointer<vtkMousePickStylePIPER>::New();
             style->SetPickingType(SELECTION_TARGET::NONE, false);

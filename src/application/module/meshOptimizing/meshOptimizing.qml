@@ -9,7 +9,6 @@ import Piper 1.0
 import piper.VtkDisplay 1.0
 
 
-
 Item {
 	objectName: "meshOptimizingRoot"
     MeshOptimizing {
@@ -46,8 +45,8 @@ Item {
 				    objectName : "meshOptimizingRenderWindow"
 				    anchors.fill : parent
 				    Component.onCompleted : {
-					    optimizationDisplay.frameBuffer = Qt.binding(function(){ return optimizationRenderWindow })
-					    optimizationDisplay.initialize()		
+					    vtkDisplay.frameBuffer = Qt.binding(function(){ return optimizationRenderWindow })
+					    vtkDisplay.initialize()		
 				    }
 			    }
 
@@ -265,10 +264,10 @@ Item {
 					}
                 }
             } // Button
-
             
             ModuleToolWindowButton 
             {
+                id: compQualButton
                 text:"\&Compute Quality"
                 toolWindow: qualityColorationWindow
                 sequence: "Ctrl+Q"
@@ -298,11 +297,11 @@ Item {
                 }
             }*/
             
-               /*
+             
          
             Button {
 			id: computeQuality
-				anchors.top : optionbones.bottom
+				anchors.top : compQualButton.bottom
 				anchors.topMargin : 10
 				anchors.right : optimGUI.right
 				anchors.rightMargin : 10
@@ -319,10 +318,7 @@ Item {
 					}
 				}
             } // Button
-            */
-
-
-
+            
 			Button{
 				id: loadOriginalMesh
 				anchors.top : computeQuality.bottom
@@ -755,8 +751,8 @@ Item {
                     anchors.left : rectVisOptions.left
                     anchors.leftMargin : 10
                     text : qsTr("See selection by boxes instead of by damage detector")
-                  // apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
-                  //  tooltip : qsTr("Warning - ~10s might be needed to setup the visualization if you want to see the selection by bounding boxes. This option visualizes all nodes selected in the mesh by bounding boxes. If it is turned off, elements of the skin evaluated as damaged are instead visualized.")
+                    //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
+                    //tooltip : qsTr("Warning - ~10s might be needed to setup the visualization if you want to see the selection by bounding boxes. This option visualizes all nodes selected in the mesh by bounding boxes. If it is turned off, elements of the skin evaluated as damaged are instead visualized.")
                     onClicked :  myMeshoptimizing.optionVisualizeBoxSelection = checked
                     Component.onCompleted : checked = myMeshoptimizing.optionVisualizeBoxSelection
                     Connections{

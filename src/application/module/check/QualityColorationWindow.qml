@@ -371,7 +371,8 @@ ModuleToolWindow
 		                        tooltip: "Compute and visualize mesh quality"
                                 onClicked: 
                                 {
-                                    onClicked: getLUTParametersForQuality()
+                                    onClicked: getLUTParametersForQuality();
+                                    indexOfMetricUsedForComputeQuality = chooseMetricFunction.currentIndex;
 		                        }
 		                    }
                         }
@@ -507,7 +508,9 @@ ModuleToolWindow
         id: displayVTK
     }
 
+    property variant indexOfMetricUsedForComputeQuality: 100
     property variant ctfParamsArray: [[]]
+
 
     //Return an array to c++ with all the quality parameters setled in the GUI by the user
     function getLUTParametersForQuality()
@@ -547,7 +550,7 @@ ModuleToolWindow
         title: qsTr("Save quality as...")
         selectExisting: false
         nameFilters: ["Quality files (*.csv)"]
-        onAccepted: vtkDisplay.exportQuality(saveQualityDialog.fileUrl)
+        onAccepted: vtkDisplay.exportQualityFile(saveQualityDialog.fileUrl, indexOfMetricUsedForComputeQuality)
     }
  
 }

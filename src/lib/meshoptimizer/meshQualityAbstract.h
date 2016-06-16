@@ -31,7 +31,7 @@ namespace piper {
 			MSHDMGDETECTOR_ClusterSizeBoundaryPercentage,
             SIZE,
         };
-        static const std::array<std::string, 7> QualityMetrics_str = { 
+        static const std::array<std::string, 7> QualityMetrics_str = {
             { "VTK_SCALED_JACOBIAN", "VTK_SIZE_SHAPE",
             "MESQUITE_UntangleBeta", "MESQUITE_InverseMeanRatio", "MESQUITE_ConditionNumber", "MESQUITE_Inverted" }
         };
