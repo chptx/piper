@@ -203,6 +203,10 @@ void AnatomicTreeModel::reloadModelTree(){
     std::map<QVariant,QList<QVariant>> relations_model;
     std::map<QVariant,QList<QVariant>> data_model;
 
+//    if(fromClassName==true){
+//        dataList = anatomydb::getSubClassOfList(m_className.toStdString());
+//    }
+
     if (dataList.size()>0){
         std::cerr << "Datalist exists \n";
 //        buildModelTreeFromList(&relations_model, dataList);
@@ -373,7 +377,6 @@ void AnatomicTreeModel::buildModelTreeFromList(std::map<QVariant,QList<QVariant>
         //objects to get the database statement's answer
 //        std::vector<std::string> regionsList = anatomydb::getSubClassOfList(m_className.toStdString());
         std::vector<std::string>  parents;
-
         std::vector<std::string>  synonymsList;
         std::string  synonymsString ;
 
@@ -396,33 +399,34 @@ void AnatomicTreeModel::buildModelTreeFromList(std::map<QVariant,QList<QVariant>
 //            }
 //            std::cerr << "in the list.\n\n";
 
-            if(parents.empty()){  //This is a root item (ex : Body, Landmark, Skin etc.)
-                (*model_relations)[rolesList[0]] <<  qElem; //So its the child of the root item
-                nbRootItems ++;
-            }else{
-                (*model_relations)[QString::fromStdString(parents[0])] << qElem;
-            }
-
-                    //Now we add the other interesting data (the ones that will be displayed in the table) to model_data
-                    //It can be none, it can be several. Here we add the synonyms (as a QVariant) if it is defined
-            if(rolesList.size()>1){
-                synonymsList = anatomydb::getSynonymList(elem);
-                synonymsString = "";
-                unsigned int k ;
-                std::cerr << "Element " << elem << " has synonyms : ";
-                for(k = 1 ; k < synonymsList.size(); k++){
-                    if( k != 1) synonymsString.append(", ");
-                    synonymsString.append(synonymsList.at(k));
-                    std::cerr << synonymsList.at(k) << ", ";
+            if(anatomydb::isEntitySubClassOf(elem,m_className.toStdString())){
+                if(parents.empty()){  //This is a root item (ex : Body, Landmark, Skin etc.)
+                    (*model_relations)[rolesList[0]] <<  qElem; //So its the child of the root item
+                    nbRootItems ++;
+                }else{
+                    (*model_relations)[QString::fromStdString(parents[0])] << qElem;
                 }
-                std::cerr <<  " !   and his synonyms are : " << synonymsString << " .\n";
-                (*model_data)[qElem] << QString::fromStdString(synonymsString);
-            }
 
-            for(int k = 2; k<rolesList.size(); k++){
-               (*model_data)[qElem].insert(k,QString::fromStdString(""));
-            }
+                        //Now we add the other interesting data (the ones that will be displayed in the table) to model_data
+                        //It can be none, it can be several. Here we add the synonyms (as a QVariant) if it is defined
+                if(rolesList.size()>1){
+                    synonymsList = anatomydb::getSynonymList(elem);
+                    synonymsString = "";
+                    unsigned int k ;
+    //                std::cerr << "Element " << elem << " has synonyms : ";
+                    for(k = 1 ; k < synonymsList.size(); k++){
+                        if( k != 1) synonymsString.append(", ");
+                        synonymsString.append(synonymsList.at(k));
+    //                    std::cerr << synonymsList.at(k) << ", ";
+                    }
+    //                std::cerr <<  " !   and his synonyms are : " << synonymsString << " .\n";
+                    (*model_data)[qElem] << QString::fromStdString(synonymsString);
+                }
 
+                for(int k = 2; k<rolesList.size(); k++){
+                   (*model_data)[qElem].insert(k,QString::fromStdString(""));
+                }
+            }
         }
 
         //Recap of the results, with interesting data
@@ -472,6 +476,19 @@ std::vector<std::string> AnatomicTreeModel::getParentsAmong(std::string element,
 //        std::cerr << " \n";
     }
 //    std::cerr << "There is " << i << " values ! \n";
+    return ret;
+}
+
+QStringList AnatomicTreeModel::searchTree(QString const& word, bool doSynonyms){
+    std::string stdWord = word.toStdString();
+    std::vector<std::string> result = anatomydb::search(stdWord,m_className.toStdString(),doSynonyms);
+    QStringList ret = {};
+//    std::cerr << "Search tree : ";
+    for(int i = 0; i<result.size(); i++){
+        ret << QString::fromStdString(result[i]);
+//        std::cerr << result[i] << " : " <<ret.at(i).toStdString() << ", ";
+    }
+//    std::cerr << "\n";
     return ret;
 }
 

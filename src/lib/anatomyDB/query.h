@@ -112,6 +112,10 @@ ANATOMYDB_EXPORT std::vector<std::string> getSubClassOfFromBibliographyList(std:
  */
 ANATOMYDB_EXPORT std::vector<std::string> getAllParents(std::string const& element, std::string const& className);
 
+/** get all the names that matches the \a word, with an option to take into account the synonyms
+ */
+ANATOMYDB_EXPORT std::vector<std::string> search(std::string const& word, const std::string &className, bool doSynonyms = false);
+
 /*! @} */
 
 } // anatomydb
