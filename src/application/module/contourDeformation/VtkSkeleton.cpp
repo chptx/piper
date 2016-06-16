@@ -4,7 +4,7 @@ using namespace std;
 namespace piper {
     namespace contourdeformation {
 
-    VtkSkeleton::VtkSkeleton( VtkDisplay* display, vtkSmartPointer<vtkRenderer> renderer, boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors)
+    VtkSkeleton::VtkSkeleton( VtkDisplay* display, vtkSmartPointer<vtkRenderer> renderer, boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors)
     { 
         skeleton_renderer = renderer; 
         m_actors = actors;
@@ -315,7 +315,7 @@ namespace piper {
     {
         ScalingValue = scale_value;
         scalingregion = circum_element;
-        vtkPolyData *inputPolyData = NULL;
+        vtkUnstructuredGrid *inputPolyData = NULL;
 
         std::string name;
         std::cout << ScalingValue << "   " << scalingregion <<std::endl;
@@ -330,9 +330,8 @@ namespace piper {
             name = "forearmr_circumelem";
 
         std::cout << name  <<std::endl;
-        //m_actors = gebod_display->GetSceneActors();
-
-         inputPolyData = (vtkPolyData*)(m_actors[name]->GetMapper()->GetInput());
+        m_actors = gebod_display->GetDisplayActors();
+        inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[name])->GetOriginalDataSet());
 
          if(inputPolyData != NULL)
          {
@@ -354,8 +353,6 @@ namespace piper {
          vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
             scaled_cutter_points = ScaleCircumference(inputPolyData->GetPoints(),ScalingValue,center);
            inputPolyData->SetPoints(scaled_cutter_points);
-
-           PlaceBoxWidgetAroundActor(name);
 
          }
          else
@@ -457,7 +454,7 @@ namespace piper {
 
 
     ///Creates Contour for a provided body region
-    vtkSmartPointer<vtkPolyData> VtkSkeleton::CreateContourForBr(vtkPolyData* PolyDataBR, double Origin[],
+    vtkSmartPointer<vtkPolyData> VtkSkeleton::CreateContourForBr(vtkUnstructuredGrid* PolyDataBR, double Origin[],
                                                   double Normal[],int ContourCount ,double range[])
     {
         // Create a plane to cut
@@ -509,8 +506,7 @@ namespace piper {
             if(BodyRegion != "NA")
             {
 
-                vtkPolyData *inputPolyData = (vtkPolyData*)(m_actors[BodyRegion]->GetMapper()->GetInput());
-
+                vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
 #ifdef DUMP_GRID
             if(temp1->brname == "thighr"){
@@ -661,7 +657,7 @@ namespace piper {
                     if(BodyRegion != "NA")
                     {
 
-                        vtkPolyData *inputPolyData = (vtkPolyData*)(m_actors[BodyRegion]->GetMapper()->GetInput());
+                        vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
 
         #ifdef DUMP_GRID
@@ -825,8 +821,9 @@ namespace piper {
 
             std::cout << BodyRegion << std::endl;
 
-            vtkPolyData *inputPolyData = (vtkPolyData*)(m_actors[BodyRegion]->GetMapper()->GetInput());
+            vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
+            std::cout << __LINE__ << std::endl;
 
 #ifdef DUMP_GRID
             if(temp1->brname == "thighr"){
@@ -840,6 +837,7 @@ namespace piper {
             }
 #endif
 
+            std::cout << __LINE__ << std::endl;
 
             //Get Data Bounds Here
             double minBound[3];
@@ -1032,57 +1030,6 @@ namespace piper {
         }
 
     }
-
-
-    //Not working
-
-        class vtkBoxCallback : public vtkCommand
-     {
-     public:
-         static vtkBoxCallback *New()
-         {
-             return new vtkBoxCallback;
-         }
-
-         vtkSmartPointer<vtkActor> m_actor;
-
-         void SetActor(vtkSmartPointer<vtkActor> actor)
-         {
-             m_actor = actor;
-         }
-
-         virtual void Execute(vtkObject *caller, unsigned long, void*)
-         {
-             vtkSmartPointer<vtkBoxWidget2> boxWidget =
-                 vtkBoxWidget2::SafeDownCast(caller);
-
-             vtkSmartPointer<vtkTransform> t =
-                 vtkSmartPointer<vtkTransform>::New();
-
-             vtkBoxRepresentation::SafeDownCast(boxWidget->GetRepresentation())->GetTransform(t);
-             this->m_actor->SetUserTransform(t);
-         }
-
-         vtkBoxCallback(){}
-     };
-
-
-     void VtkSkeleton::PlaceBoxWidgetAroundActor(std::string name)
-     {
-         vtkSmartPointer<vtkBoxWidget2> boxWidget = vtkSmartPointer<vtkBoxWidget2>::New();
-             boxWidget->GetRepresentation()->SetPlaceFactor(1.25); // Default is 0.5
-             boxWidget->GetRepresentation()->PlaceWidget(m_actors[name]->GetBounds());
-             boxWidget->SetInteractor(skeleton_renderer->GetRenderWindow()->GetInteractor());
-             // Set up a callback for the interactor to call so we can manipulate the actor
-             vtkSmartPointer<vtkBoxCallback> boxCallback =
-                 vtkSmartPointer<vtkBoxCallback>::New();
-             boxCallback->SetActor(m_actors[name]);
-             boxWidget->AddObserver(vtkCommand::InteractionEvent, boxCallback);
-             boxWidget->On();
-     }
-
-
-
 
 
 

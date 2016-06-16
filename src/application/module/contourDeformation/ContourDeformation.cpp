@@ -1081,7 +1081,7 @@ namespace piper {
 ///Parse and Display vtk based skeleton
         void ContourDeformation::DisplaySkeleton()
         {
-            //pskeleton = new VtkSkeleton(&display,renderer,actors);
+            pskeleton = new VtkSkeleton(&display,renderer,actors);
             pskeleton->ComputeSkeleton();
             skeleton_created = true;
         }

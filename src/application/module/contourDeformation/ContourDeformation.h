@@ -35,12 +35,9 @@ namespace piper {
 				~ContourDeformation();
 				Q_INVOKABLE void displayModel();
 				Q_INVOKABLE VtkDisplay *getDisplay();
-
-                void DisplaySkeleton();
-                void HideSkeleton();
                 vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
-                //boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;
+                boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
@@ -81,6 +78,8 @@ namespace piper {
             private:
                 VtkSkeleton* pskeleton = NULL;
                 bool skeleton_created;
+                void DisplaySkeleton();
+                void HideSkeleton();
 			protected:
 				VtkDisplay display;
 				MetaDisplay metaDisplay;
@@ -132,8 +131,6 @@ namespace piper {
                 VtkDisplayHighlighters draw;
 
 				int maxBodyRegions = 34;
-
-                boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
 		};
 
 	}
