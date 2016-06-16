@@ -548,6 +548,15 @@ namespace piper {
 		/// </summary>
 		/// <param name="name">The name by which to register this display. This name can be then used in the qml to refer to this display.</param>
 		void RegisterToQmlContextAs(std::string name = "myVtkDisplay");
+        
+        /// <summary>
+        /// Forces the VTK pipeline connected to this actor to update (specifically, the actor's mapper will be updated).
+        /// Sometimes you will have to call this to make changes made in the original dataset project onto the rendered actors,
+        /// but don't do this unless you need to - especially if the actor is based on vtkUnstructuredGrid dataset, this can slower the performance.
+        /// Basically, if something does not render the way it should, try calling this. If it does not help, remove it from your code again.
+        /// </summary>
+        /// <param name="name">The name of the actor to update. If it does not exist, nothing happens.</param>
+        void UpdateActor(std::string name);
 
 		/// <summary>
 		/// Returns vtkRenderWindow
@@ -591,12 +600,6 @@ namespace piper {
         /// </summary>
         /// <param name="fb">The framebuffer to render to.</param>
         void setFrameBuffer(QVTKFrameBufferObjectItem *fb);
-
-        //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
-        void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
-
-        // compute mesh quality and displays it whith the color code choosed by the user
-        void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
         /// <summary>
         /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).

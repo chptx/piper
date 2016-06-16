@@ -838,6 +838,7 @@ namespace piper {
             //Save the quality array in the mesh
             //m_mesh->GetCellData()->AddArray(qualityArray);
             m_entitymesh[name]->GetCellData()->AddArray(qualityArray);
+            m_entitymesh[name]->Modified();
         }
     } //hbm
 } //piper

@@ -1,24 +1,15 @@
 #include "VtkDisplay.h"
 #include "hbm/FEModelVTK.h"
-
-#include "message.h"
 #include "logging.h"
-#include "Context.h"
 
 #include <QObject>
 #include <QQmlContext>
-#include <QtConcurrent>
 
-#include <vtkObjectFactory.h>
 #include <vtkRenderer.h>
-#include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkDataSetMapper.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkIdTypeArray.h>
 #include <vtkFloatArray.h>
-#include <vtkSelectionNode.h>
-#include <vtkSelection.h>
-#include <vtkExtractSelection.h>
 #include <vtkDataSet.h>
 #include <vtkColorTransferFunction.h>
 
@@ -33,11 +24,9 @@
 #include <vtkPointData.h>
 #include <vtkAppendPolyData.h>
 
-
 //Area picking
 #include <vtkExtractGeometry.h>
 #include <vtkVertexGlyphFilter.h>
-#include <vtkPlanes.h>
 #include <vtkGeometryFilter.h>
 #include <vtkAppendFilter.h>
 
@@ -307,6 +296,15 @@ namespace piper {
 	{
 		qmlEngine->rootContext()->setContextProperty(name.c_str(), this);
 	}
+
+    void VtkDisplay::UpdateActor(std::string name)
+    {
+        auto actorIter = actors.find(name);
+        if (actorIter != actors.end())
+        {
+            actorIter->second->GetMapper()->Update();
+        }
+    }
     
 	/// <summary>
 	/// Creates a new rw if it is not existent yet and creates a new renderer and QTVTKInteractor
@@ -385,7 +383,7 @@ namespace piper {
             extractor->SetPassThroughCellIds(true);
             extractor->SetPassThroughPointIds(true);
             extractor->UseStripsOff();
-            extractor->SetInputData(model);
+            extractor->SetInputDataObject(model);
             vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
             mapper->SetInputConnection(extractor->GetOutputPort());
             actor->SetMapper(mapper);
@@ -393,7 +391,7 @@ namespace piper {
 		else if (model->GetDataObjectType() == VTK_POLY_DATA)
 		{
             vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-			mapper->SetInputData((vtkPolyData *)model);
+			mapper->SetInputDataObject((vtkPolyData *)model);
 			actor->SetMapper(mapper);
 		}
 
@@ -1171,118 +1169,6 @@ namespace piper {
 
 	boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *VtkDisplay::GetDisplayActors(){
 		return &actors;
-	}
-
-
-    //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
-    void VtkDisplay::QualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
-    {
-        //Print in the log panel that mesh quality computation have started
-        pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
-        //Compute the mesh quality
-        Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed, alphaValue));
-    }
-
-
-    // compute mesh quality and displays it whith the color code choosed by the user
-    void VtkDisplay::doQualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
-    {
-        //Check if a model has been loaded in the application
-        if (Context::instance().project().model().empty() == false)
-        {
-            //Define ranges
-            double rangeMin, rangeMax;
-
-            //Define some colors
-            QColor firstColorInterpol, lastColorInterpol;
-
-            //This object will compute colors between the two given by the user
-            vtkSmartPointer<vtkColorTransferFunction> ctf =
-                vtkSmartPointer<vtkColorTransferFunction>::New();
-             
-            //set default color for every polygons not in the ranges of the ctf
-            double *defaultColor = actors["full_model"]->GetProperty()->GetDiffuseColor();
-            ctf->SetAboveRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
-            ctf->SetBelowRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
-            ctf->UseAboveRangeColorOn();
-            ctf->UseBelowRangeColorOn();
-
-            //If the parameters array is not empty
-            if (userInputArray.size())
-            {
-                //Get the number of ranges seted in GUI by the user
-                int nbRanges = userInputArray.size();
-                double rangesBias = 0.00000001;
-
-                //Go trough the user input array given by QML
-                for (int y = 0; y < nbRanges; y++)
-                {
-                    //Read the user input array line by line
-                    QList <QVariant> currentLine = userInputArray[y].toList();
-
-                    //Get the min and max of this range
-                    rangeMin = currentLine[3].toDouble();
-                    rangeMax = currentLine[4].toDouble();
-
-                    //If just the first color of the line is defined
-                    if (currentLine[1].toString() != " " && currentLine[2].toString() == " ")
-                    {
-                        //We only need one color, so set the same color as first and last interpollation color
-                        firstColorInterpol = QColor(currentLine[1].toString());
-                        lastColorInterpol = QColor(currentLine[1].toString());
-                    }
-                    //If color A and B are defined, then proceed to interpolation
-                    else if (currentLine[1].toString() != " " && currentLine[2].toString() != " ")
-                    {
-                        //Get the two defined colors
-                        firstColorInterpol = QColor(currentLine[1].toString());
-                        lastColorInterpol = QColor(currentLine[2].toString());
-                    }
-                    //Set the first and last colors for color transfert function
-                    //We use a Bias to respect the includes or excludes some values on the edge of the interval (as displayed in GUI)
-                    //[[  range 1
-                    if (y == 0)
-                    {
-                        ctf->AddRGBPoint(rangeMin, (double)firstColorInterpol.redF(), (double)firstColorInterpol.greenF(), (double)firstColorInterpol.blueF());
-                        ctf->AddRGBPoint(rangeMax - rangesBias, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
-                    }
-                    //[]  range 2
-                    else if (y == 1)
-                    {
-                        ctf->AddRGBPoint(rangeMin, (double)firstColorInterpol.redF(), (double)firstColorInterpol.greenF(), (double)firstColorInterpol.blueF());
-                        ctf->AddRGBPoint(rangeMax, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
-                    }
-                    //]]  range 3
-                    else if (y == 2)
-                    {
-                        ctf->AddRGBPoint(rangeMin + rangesBias, (double)firstColorInterpol.redF(), (double)firstColorInterpol.greenF(), (double)firstColorInterpol.blueF());
-                        ctf->AddRGBPoint(rangeMax, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
-                    }
-                }
-                
-                // Get the fem models in the scene and browse through them 
-                HumanBodyModel* m_hbm = &Context::instance().project().model();
-                FEModel& fem = m_hbm->fem();
-
-                auto map = fem.getFEModelVTK()->getVTKEntityMesh();
-                ctf->SetAlpha(alphaValue);
-                for (auto it = map->begin(); it != map->end(); it++)
-                {
-                    //Compute quality for current mesh
-                    fem.getFEModelVTK()->computeMeshQuality(indexMetricFunctionUsed, it->first);
-                    actors[it->first]->GetMapper()->Update();
-                    //Color the mesh according to quality values
-                    highlightElementsByScalars(actors[it->first], QUALITY_SCALAR_ARRAY, ctf);
-                }
-                //Update the scene
-                rw->Render();
-                pInfo() << START << QStringLiteral("Mesh coloration completed");
-            }
-        }
-        else
-        {
-            pInfo() << START << QStringLiteral("No mesh loaded yet");
-        }
-    }
+	}    
 }
 

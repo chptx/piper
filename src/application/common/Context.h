@@ -127,7 +127,7 @@ public:
     Q_INVOKABLE QString getValidHistoryName(QString const& historyName);
     Q_INVOKABLE void addNewHistory(QString const& historyName);
 	Q_INVOKABLE void renameCurrentModel(QString const& proposal);
-
+    
 public slots:
 
     void setBusy();
@@ -163,6 +163,9 @@ public slots:
     void logWarning(QString const& message);
     void logError(QString const& message);
     void logFailed(QString const& message);
+
+    //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+    void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
     /// <summary>
     /// Loads data from the current hbm into the context's VtkDisplay.
@@ -220,6 +223,10 @@ private:
 
     VtkDisplay m_display;
     bool entitiesLoadedInDisplay = false;
+
+
+    // compute mesh quality and displays it whith the color code choosed by the user
+    void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
 private slots:
     void onOperationWatcherFinished();
