@@ -351,13 +351,47 @@ std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& cl
 }
 
 std::vector<std::string> getAllParents(std::string const& element, std::string const& className){
-    std::vector<std::string> parents = anatomydb::getPartOfList(element,className);
+    std::vector<std::string> parents = getPartOfList(element,className);
     if(parents.empty()) return {};
 
     std::vector<std::string> ret = getAllParents(parents[0], className);
     if(ret.empty()) return std::vector<std::string>(1,parents[0]);
     ret.insert(ret.begin(),parents[0]); //The first parent of the list is the closest one to the element
     return ret;
+}
+
+std::vector<std::string> search(std::string const& word, const std::string &className, bool doSynonyms){
+    std::vector<std::string> names = getSubClassOfList(className);
+    std::vector<std::string> results = {};
+
+    std::string wordLower = word;
+    for (int i=0; i<wordLower.size(); i++) wordLower[i] = tolower(wordLower[i]);
+
+    if(names.empty()) std::cerr << "No elements in class " << className << "\n";
+
+    for(int i = 0; i < names.size(); i++){
+        std::string currentName = names.at(i);
+        std::string currentNameLower = currentName;
+        for (int i=0; i<currentNameLower.size(); i++) currentNameLower[i] = tolower(currentNameLower[i]);
+        std::string::size_type fit = currentNameLower.find(wordLower);
+        if(fit != std::string::npos){
+            results.push_back(currentName);
+        }else{
+            if(doSynonyms){
+                std::vector<std::string> synonyms = getSynonymList(currentName);
+                for(int j = 0; j < synonyms.size(); j++){
+                    std::string syn = synonyms.at(j);
+                    for (int i=0; i<syn.size(); i++) syn[i] = tolower(syn[i]);
+                    if(syn.find(wordLower) != std::string::npos){
+                        results.push_back(currentName);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return results;
+
 }
 
 } // anatomydb

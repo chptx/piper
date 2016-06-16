@@ -41,6 +41,7 @@ public:
     Q_INVOKABLE QVariant removeRole(int index);
     Q_INVOKABLE int removeRole(QVariant value);
     Q_INVOKABLE void reloadModelTree();
+    Q_INVOKABLE QStringList searchTree(QString const& word, bool doSynonyms);
 
 signals:
     void classNameChanged();
