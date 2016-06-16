@@ -1,5 +1,5 @@
 #include "FEModelVTK.h"
-
+#include "VtkSelectionTools.h"
 #include "vtkFloatArray.h"
 #include "vtkPoints.h"
 #include "vtkCellType.h"
@@ -676,9 +676,21 @@ namespace piper {
             VId *landmark = getLandmarkPoints(name);
             // use the list as a mask 
             vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_mesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
+            vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, false);
+            vtkSmartPointer<vtkBitArray> sel_groupHighlights = vtkSelectionTools::ObtainArrayHighlightedGroupOfPoints(m_mesh, false);
             for (auto it = landmark->begin(); it != landmark->end(); it++)
+            {
                 activeLandmarks->SetValue(*it, activate);
-            m_mesh->Modified();
+                if (!activate) // deselect on deactivating
+                {
+                    sel_prim->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED);
+                    sel_groupHighlights->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED);
+                }
+            }
+            // mark the changed arrays as modified to notify the mappers to refresh the data
+            sel_groupHighlights->Modified();
+            sel_prim->Modified();
+            activeLandmarks->Modified();
         }
 
         void FEModelVTK::activateLandmarkPositions(std::string name, bool activate)
@@ -686,8 +698,15 @@ namespace piper {
             // get the list of point indices the landmark is made of
             // use the list as a mask 
             vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_landmarksMesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
-            activeLandmarks->SetValue(getLandmarkIndexByName(name), activate);
-            m_landmarksMesh->Modified();
+            int index = getLandmarkIndexByName(name);
+            activeLandmarks->SetValue(index, activate);
+            if (!activate)
+            {
+                vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(m_landmarksMesh, false);
+                sel_prim->SetValue(index, IS_NOT_PRIMITIVE_SELECTED);
+                sel_prim->Modified(); // mark the changed arrays as modified to notify the mappers to refresh the data
+            }            
+            activeLandmarks->Modified();
         }
 
         void FEModelVTK::activateLandmarkPoints(std::string name)

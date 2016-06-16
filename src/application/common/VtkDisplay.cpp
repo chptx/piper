@@ -821,23 +821,11 @@ namespace piper {
                     if (pickedActor->GetFEModelWithLandmarkInfo()) // if this is not NULL, this dataset should be treated as landmarks defined by groups of points
                     {
                         auto allPointsLandmarksNames = pickedActor->GetFEModelWithLandmarkInfo()->getLandmarkAssociatedWithPoint(pickedPointID);
-                        vtkSmartPointer<vtkBitArray> highlightedPoints;
-                        auto sel_points = vtkSelectionTools::ObtainSelectionArrayPoints(pickedActor->GetFEModelWithLandmarkInfo()->getVTKMesh(), false); 
-                        if (!pickedActor->GetFEModelWithLandmarkInfo()->getVTKMesh()->GetPointData()->
-                            HasArray("landmark_points_belonging_to_the_same_landmarks_as_the_selected_point")) // create it if it was not created yet
-                        {
-                            highlightedPoints = vtkSmartPointer<vtkBitArray>::New();
-                            highlightedPoints->Initialize();
-                            highlightedPoints->SetNumberOfTuples(pickedActor->GetFEModelWithLandmarkInfo()->getVTKMesh()->GetNumberOfPoints());
-                            highlightedPoints->SetName("landmark_points_belonging_to_the_same_landmarks_as_the_selected_point"); // give it a cool name
-                            pickedActor->GetFEModelWithLandmarkInfo()->getVTKMesh()->GetPointData()->AddArray(highlightedPoints); // store it
-                            highlightedPoints->FillComponent(0, 0); // reset the whole array with zeros - everything is masked out
-                        }
-                        else highlightedPoints = vtkBitArray::SafeDownCast(
-                            pickedActor->GetFEModelWithLandmarkInfo()->getVTKMesh()->GetPointData()->
-                                GetArray("landmark_points_belonging_to_the_same_landmarks_as_the_selected_point"));
-                        if (append == DESELECT_ACTOR || append == DESELECT_ALL) // resetting
-                            highlightedPoints->FillComponent(0, 0);
+                        vtkSmartPointer<vtkBitArray> sel_points = vtkSelectionTools::ObtainSelectionArrayPoints(pickedActor->GetFEModelWithLandmarkInfo()->getVTKMesh(), false);
+
+                        vtkSmartPointer<vtkBitArray> highlightedPoints = vtkSelectionTools::ObtainArrayHighlightedGroupOfPoints(
+                            pickedActor->GetFEModelWithLandmarkInfo()->getVTKMesh(), (append == DESELECT_ACTOR || append == DESELECT_ALL) ? true : false);
+
                         int value = sel_points->GetValue(pickedPointID);
                         bool wasPointDeselected = !value;
                         for (auto it = allPointsLandmarksNames.begin(); it < allPointsLandmarksNames.end(); it++) // for all landmarks pickedPoint belongs to
@@ -858,7 +846,7 @@ namespace piper {
                             for (int i = 0; i < landmarkPoints->size(); i++) // for each of the points
                                 highlightedPoints->SetValue(landmarkPoints->at(i), value); // turn highglights on or off based on whether the landmark is selected or not
                         }
-                        HighlightPoints(pickedActor->GetName(), false, "landmark_points_belonging_to_the_same_landmarks_as_the_selected_point", POINTHIGHLIGHT_DEF_RADIUS, true);
+                        HighlightPoints(pickedActor->GetName(), false,  SELECTED_POINT_GROUPS, POINTHIGHLIGHT_DEF_RADIUS, true);
                         pickedActor->GetPointHighlights()->SetPickable(false); // take the newly created actor for the highlight, set it as non-pickable
                         SetActorPointHighlightsColor(pickedActor->GetName(), _p_secondHighlighterColor); // ..and assign a new color to it
                     }

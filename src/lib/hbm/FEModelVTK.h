@@ -260,6 +260,7 @@ namespace piper
 
             /// <summary>
             /// Mark the group of points defining the specified landmark as "inactive". This is used mainly by visualization - only active landmarks are visualized.
+            /// Note - deactivating a landmark will also de-select it if it is selected.
             /// </summary>
             /// <param name="name">The name of the landmark.</param>
             void deactivateLandmarkPoints(std::string name);
@@ -272,6 +273,7 @@ namespace piper
 
             /// <summary>
             /// Mark the specified landmark as "inactive". This is used mainly by visualization - only active landmarks are visualized.
+            /// Note - deactivating a landmark will also de-select it if it is selected.
             /// </summary>
             /// <param name="name">The name of the landmark.</param>
             void deactivateMeshLandmarkPositions(std::string name);
