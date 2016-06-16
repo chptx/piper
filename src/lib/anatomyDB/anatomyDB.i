@@ -28,6 +28,15 @@
   }
 }
 
+%exception computeFrame {
+  try {
+    $action
+  } catch (const std::runtime_error& e) {
+    std::cerr << e.what() << std::endl; // just give info to the user
+    Py_RETURN_NONE;
+  }
+}
+
 %inline {
 namespace anatomydb {
     typedef Eigen::Matrix<double,7,1> Vector7;
@@ -103,6 +112,7 @@ public:
     }
 }
 
+%nodefaultctor Frame;
 class Frame {};
 
 %extend Frame {
@@ -126,9 +136,15 @@ public:
 
     bool isFrameRegistered(std::string const& name);
     std::vector<std::string> registeredFrameList() const;
-    void computeFrame(std::string const& name, Frame& frame);
-    bool computeFrameNoThrow(std::string const& name, Frame& frame);
 };
+%extend FrameFactory {
+    anatomydb::Frame computeFrame(std::string const& name)
+    {
+        anatomydb::Frame frame;
+        self->computeFrame(name, frame);
+        return frame;
+    }
+}
 
 } // anatomydb
 
