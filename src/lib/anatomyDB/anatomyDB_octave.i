@@ -130,23 +130,23 @@ public:
 }
 
 } // anatomydb
-// 
-// 
-// %inline %{
-// std::vector<std::string> getAnatomicalEntityList() {
-//     std::vector<std::string> entityList;
-//     anatomydb::getAnatomicalEntityList(entityList);
-//     return entityList;
-// }
-// std::vector<std::string> getLandmarkList() {
-//     std::vector<std::string> landmarkList;
-//     anatomydb::getLandmarkList(landmarkList);
-//     return landmarkList;
-// }
-// std::vector<std::string> getJointList() {
-//     std::vector<std::string> jointList;
-//     anatomydb::getJointList(jointList);
-//     return jointList;
-// }
-// %}
+
+
+%inline %{
+std::vector<std::string> getAnatomicalEntityList() {
+    std::vector<std::string> entityList;
+    anatomydb::getAnatomicalEntityList(entityList);
+    return entityList;
+}
+std::vector<std::string> getLandmarkList() {
+    std::vector<std::string> landmarkList;
+    anatomydb::getLandmarkList(landmarkList);
+    return landmarkList;
+}
+std::vector<std::string> getJointList() {
+    std::vector<std::string> jointList;
+    anatomydb::getJointList(jointList);
+    return jointList;
+}
+%}
 
