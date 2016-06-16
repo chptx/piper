@@ -48,7 +48,7 @@ SplitView {
                                  }else{
                                      landmarkBox.visible = false
                                      landmarksTableView.selection.clear();
-                                     metaDisplay.landmarkDisplay(0, 'all');
+                                     metaDisplay.landmarkDisplay(0, 'all', true);
                                      metaDisplay.setDisplayModeActive(4, false); // turn off landmark display
                                  }
                              }
@@ -248,7 +248,7 @@ SplitView {
 
                                     onClicked: {
                                         landmarksTableView.selection.clear();
-                                        metaDisplay.landmarkDisplay(0, 'all');
+                                        metaDisplay.landmarkDisplay(0, 'all', true);
                                     }
                                 }
 
@@ -258,7 +258,7 @@ SplitView {
 
                                     onClicked: {
                                         landmarksTableView.selection.selectAll();
-                                        metaDisplay.landmarkDisplay(1, 'all');
+                                        metaDisplay.landmarkDisplay(1, 'all', true);
                                     }
                                 }
 
@@ -302,10 +302,10 @@ SplitView {
 
                             function togglelandmarkDisplay(index) {
                                 if(landmarksTableView.selection.contains(index)){
-                                   metaDisplay.landmarkDisplay(1, landmarksList.get(index).landmark);
+                                   metaDisplay.landmarkDisplay(1, landmarksList.get(index).landmark, true);
                                 }
                                 else {
-                                   metaDisplay.landmarkDisplay(0, landmarksList.get(index).landmark);
+                                   metaDisplay.landmarkDisplay(0, landmarksList.get(index).landmark, true);
                                 }
                             }
 
@@ -1015,9 +1015,14 @@ SplitView {
                     checkable: true
                     exclusiveGroup: group
                     onClicked:{
-                        if (checked)
-                            myMetaEditor.SetPickingType(4); // 4 == free points
-                        else myMetaEditor.SetPickingType(-1);
+                        if (checked) {
+                            myMetaEditor.SetPickingType(6); // 6 == create points
+                            metaDisplay.setDisplayModeActive(8, true); // turn on points display
+                        }
+                        else {
+                            myMetaEditor.SetPickingType(-1);
+                            metaDisplay.setDisplayModeActive(8, false); // turn off points display
+                        }
                     }
                 }
             }
@@ -1325,11 +1330,11 @@ SplitView {
         for(var i=0;i<nb_landmarks;i++){
             if(landmarksTableView.selection.contains(i)){
                 landmarksTableView.selection.deselect(i)
-                metaDisplay.landmarkDisplay(0, landmarksList.get(i).landmark);
+                metaDisplay.landmarkDisplay(0, landmarksList.get(i).landmark, true);
                 }
             else{
                 landmarksTableView.selection.select(i)
-                metaDisplay.landmarkDisplay(1, landmarksList.get(i).landmark);
+                metaDisplay.landmarkDisplay(1, landmarksList.get(i).landmark, true);
             }
         }
     }

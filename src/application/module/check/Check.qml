@@ -97,13 +97,13 @@ ModuleLayout
             {
                 text:"\&Display"
                 toolWindow: displayToolWindow
-                sequence: "Ctrl+D"
+                shortcutChar: "D"
             }
             ModuleToolWindowButton 
             {
                 text:"\&Compute Quality"
                 toolWindow: qualityColorationWindow
-                sequence: "Ctrl+Q"
+                shortcutChar: "Q"
             }
         }
     }

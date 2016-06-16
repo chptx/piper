@@ -147,27 +147,44 @@ namespace piper {
         display->GetRenderWindow()->Render();
 	}
 
-	// TODO Calculate centroid and plot landmarks
-	/// <summary>
-	/// Show/hide Specific Landmark
-	/// </summary>
-	/// <param name="visible">Integer value indicating the visibility of Landmark, 0: Hide, 1: Show</param>
-	/// <param name="name">QSting value indicating the name of Landmark</param>
-	void MetaDisplay::landmarkDisplay(int visible, QString name){
-
-        // TODO - split the code to separate functions - one for creating landmark actors, one for toggling visibility
-
+    /// <summary>
+    /// Show/hide Specific Landmark
+    /// </summary>
+    /// <param name="visible">Integer value indicating the visibility of Landmark, 0: Hide, 1: Show</param>
+    /// <param name="name">QSting value indicating the name of Landmark</param>
+    /// <param name="visualizeAsPoints">If set to <c>true</c>, landmarks will be visualized as sets of points that define the landmark.
+    /// If set to <c>false</c>, they will be visualized as a single sphere around the point defined by Landmark::position().</param>
+    /// TODO Calculate centroid and plot landmarks
+    void MetaDisplay::landmarkDisplay(int visible, QString name, bool visualizeAsPoints){
         if (!Context::instance().project().model().empty()) {
             hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
             piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
             piper::hbm::Metadata& m_meta = m_humanBodyModel.metadata();
             Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+            display->SetActorVisible("full_mesh_landmark_points", visualizeAsPoints);
+            display->SetActorVisible("full_mesh_landmark_positions", !visualizeAsPoints);
             for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) 
             {
                 if (m_meta.hasLandmark(it->second.name()) && (name == "all" || it->second.name() == name.toStdString())) // only do it for the specified name, or if all are specified
                 {
-                    // if the landmark exists, turn it on or off
-                    if (display->GetDisplayActors()->find(it->second.name()) != display->GetDisplayActors()->end())
+                    if (visualizeAsPoints)
+                    {
+                        if (visible)
+                            display->showFullMeshLandmarkPoints(it->second.name());
+                        else
+                            display->hideFullMeshLandmarkPoints(it->second.name());
+                    }
+                    else
+                    {
+                        if (visible)
+                            display->showFullMeshLandmarkPositions(it->second.name());
+                        else
+                            display->hideFullMeshLandmarkPositions(it->second.name());
+                    }
+                    display->GetRenderWindow()->Render();
+                    if (name != "all")
+                        return;
+                /*    if (display->GetDisplayActors()->find(it->second.name()) != display->GetDisplayActors()->end())
                     {
                         display->SetActorVisible(it->second.name(), visible);
                         if (name != "all")
@@ -199,10 +216,9 @@ namespace piper {
 
                         if (name != "all")
                             break;
-                    }
+                    }*/
                 }
             }
-            display->Refresh();
         }
 	}
 
@@ -226,8 +242,8 @@ namespace piper {
 					if (visible == 1)
 					{
 						// Show Frame if already created
-                        if (display->GetDisplayActors()->find(name.str()) != display->GetDisplayActors()->end()){
-                            display->SetAxesVisible(name.str(), true);
+                        if (display->HasFrame(name.str())) {
+                            display->SetFrameVisible(name.str(), true);
                             display->GetRenderWindow()->Render();
 						}
 						else{
@@ -251,7 +267,7 @@ namespace piper {
 						}
 					}
 					else if (visible == 0){ // no need to check if it exists or not - if it doesnt, nothing will happen
-                        display->SetAxesVisible(name.str(), false);
+                        display->SetFrameVisible(name.str(), false);
                         display->GetRenderWindow()->Render();
 					}
 				}

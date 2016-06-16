@@ -28,6 +28,7 @@ ANATOMYDB_EXPORT bool checkSynonymUnicity();
 /// TODO check that all entities in the fromBibliography column are subclass of Bibliographiy
 //ANATOMYDB_EXPORT bool checkBibliography();
 
+// TODO check bibliography refers to a single entity (the reference entity or its synonym)
 
 } // anatomydb
 

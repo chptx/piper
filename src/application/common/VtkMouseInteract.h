@@ -117,8 +117,16 @@ namespace piper {
         void SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand);
 		void PickEntity();
         void CreatePointWC();
-		void PickElement();
+		void PickElement();        
+        /// <summary>
+        /// For picking nodes of a mesh.
+        /// </summary>
+        void PickNode();        
+        /// <summary>
+        /// For picking any free points / landmarks - assumes that points are represented by a vtkGlyph3DMapper.
+        /// </summary>
         void PickPoint();
+        void PickLandmark();
 		void setStyleData(vtkPolyData* pStyleData);
 
 		// actions that can be bound to buttons        

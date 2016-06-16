@@ -2,6 +2,7 @@
 
 #include <QDebug>
 #include <QString>
+#include <QRegularExpression>
 #include <QTextStream>
 #include <QFileInfo>
 #include <QProcess>
@@ -301,7 +302,7 @@ void Check::highlight(QString word)
 {
     m_info = m_rawInfo;
     if (word.length()>0)
-        m_info.replace(word,"<font style=\"background-color: yellow\">"+word+"</font>");
+        m_info.replace(QRegularExpression(word+"(?!([^<]+)?>)"),"<font style=\"background-color: yellow\">"+word+"</font>");
     emit infoChanged();
 }
 

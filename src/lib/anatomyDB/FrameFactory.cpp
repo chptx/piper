@@ -49,9 +49,9 @@ bool FrameFactory::isFrameRegistered(std::string const& name)
     return m_computeFrame.find(name) != m_computeFrame.end();
 }
 
-std::list<std::string> FrameFactory::registeredFrameList() const
+std::vector<std::string> FrameFactory::registeredFrameList() const
 {
-    std::list<std::string> list;
+    std::vector<std::string> list;
     for (auto const& name_compute: m_computeFrame)
          list.push_back(name_compute.first);
     return list;

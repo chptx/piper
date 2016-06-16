@@ -189,10 +189,20 @@ Item {
                                         else myMetaEditor.SetPickingType(-1);
                                       }
                                   }
-
-
-                              }
-
+                                  Button{
+                                  iconSource: "qrc:///module/iitd/icon/cursor.png"
+                                      tooltip : "Landmark picker"
+                                      checkable : true
+                                      onClicked : {
+                                          if (checked)
+                                          {
+                                              uncheckPickerButtons();
+                                              checked = true;
+                                              myMetaEditor.SetPickingType(7)
+                                          }
+                                          else myMetaEditor.SetPickingType(-1)
+                                      }
+                                  }
                             }
                         }
                     }

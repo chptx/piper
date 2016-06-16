@@ -51,7 +51,7 @@ SplitView {
                                 else{
                                     landmarkBox.visible = false
                                     landmarksTableView.selection.clear();
-                                    metaDisplay.landmarkDisplay(0, 'none');
+                                    metaDisplay.landmarkDisplay(0, 'none', false);
                                     metaDisplay.setDisplayModeActive(4, false); // turn off landmark display
                                 }
                              }
@@ -234,7 +234,7 @@ SplitView {
 
                                     onClicked: {
                                         landmarksTableView.selection.clear();
-                                        metaDisplay.landmarkDisplay(0, 'all');
+                                        metaDisplay.landmarkDisplay(0, 'all', false);
                                     }
                                 }
 
@@ -244,7 +244,7 @@ SplitView {
 
                                     onClicked: {
                                         landmarksTableView.selection.selectAll();
-                                        metaDisplay.landmarkDisplay(1, 'all');
+                                        metaDisplay.landmarkDisplay(1, 'all', false);
                                     }
                                 }
 
@@ -288,10 +288,10 @@ SplitView {
 
                             function togglelandmarkDisplay(index) {
                                 if(landmarksTableView.selection.contains(index)){
-                                   metaDisplay.landmarkDisplay(1, landmarksList.get(index).landmark);
+                                   metaDisplay.landmarkDisplay(1, landmarksList.get(index).landmark, false);
                                 }
                                 else {
-                                   metaDisplay.landmarkDisplay(0, landmarksList.get(index).landmark);
+                                   metaDisplay.landmarkDisplay(0, landmarksList.get(index).landmark, false);
                                 }
                             }
 
@@ -864,11 +864,11 @@ SplitView {
         for(var i=0;i<nb_landmarks;i++){
             if(landmarksTableView.selection.contains(i)){
                 landmarksTableView.selection.deselect(i)
-                metaDisplay.landmarkDisplay(0, landmarksList.get(i).landmark);
+                metaDisplay.landmarkDisplay(0, landmarksList.get(i).landmark, false);
                 }
             else{
                 landmarksTableView.selection.select(i)
-                metaDisplay.landmarkDisplay(1, landmarksList.get(i).landmark);
+                metaDisplay.landmarkDisplay(1, landmarksList.get(i).landmark, false);
             }
         }
     }
