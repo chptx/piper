@@ -152,6 +152,9 @@ namespace piper {
             piper::hbm::Metadata& m_meta = m_humanBodyModel.metadata();
             Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
 
+            Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, visualizeAsPoints);
+            Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, !visualizeAsPoints);
+
             for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) 
             {
                 if (m_meta.hasLandmark(it->second.name()) && (name == "all" || it->second.name() == name.toStdString())) // only do it for the specified name, or if all are specified

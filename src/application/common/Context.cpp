@@ -374,7 +374,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         }
         if (loadLandmarks)
         {
-            if (forceReload || !(m_display.HasActor("full_mesh_landmark_points") && m_display.HasActor("full_mesh_landmark_positions")))
+            if (forceReload || !(m_display.HasActor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME) && m_display.HasActor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME)))
             {
                 m_operationWatcher.waitForFinished();
                 setOperationSignals(false, false, false);
@@ -434,11 +434,11 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         FEModel& fem = m_hbm->fem();
         fem.getFEModelVTK()->setModelLandmarks(m_hbm->metadata().landmarks(), fem, false);
         // create an actor for the landmarks - all points of the full mesh
-        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), "full_mesh_landmark_points", ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS,
+        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS,
             POINTHIGHLIGHT_DEF_RADIUS, true, true, fem.getFEModelVTK());
-        m_display.SetObjectColor("full_mesh_landmark_points", m_display._p_defaultHighlighterColor);
-        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), "full_mesh_landmark_positions", ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
-        m_display.SetObjectColor("full_mesh_landmark_positions", m_display._p_defaultHighlighterColor);
+        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, m_display._p_defaultHighlighterColor);
+        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
+        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, m_display._p_defaultHighlighterColor);
         pInfo() << DONE;
     }
 
