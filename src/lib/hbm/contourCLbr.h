@@ -10,7 +10,8 @@
 #else
 #	define HBM_EXPORT
 #endif
-#include "HumanBodyModel.h"
+#include "Contour.h"
+
 namespace piper {
 	namespace hbm {
 

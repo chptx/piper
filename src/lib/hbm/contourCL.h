@@ -10,7 +10,6 @@
 #else
 #	define HBM_EXPORT
 #endif
-#include "contours/ContoursHbmInterface.h"
 #include "contourCLj.h"
 #include "contourCLbr.h"
 #include <queue>
