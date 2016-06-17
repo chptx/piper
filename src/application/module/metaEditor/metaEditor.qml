@@ -207,15 +207,15 @@ Item {
                         }
                     }
                 }
+            }
             ModuleToolWindowButton 
             {
-                id: compQualButton
                 text:"\&Compute Quality"
                 toolWindow: qualityColorationWindow
-                sequence: "Ctrl+Q"
-
+                shortcutChar: "Q"
             }
 /*
+
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
                     title: "Tools"
