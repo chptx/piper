@@ -56,6 +56,7 @@ set(HEADER_FILES
     GenericMetadata.h
     History.h
     History.inl
+    contourCLbr.h
 
 )
 
@@ -93,6 +94,7 @@ set(SOURCE_FILES
     BaseMetadata.cpp
     GenericMetadata.cpp
     IdGenerator.cpp
+    contourCLbr.cpp
 )
 
 set(SWIG_FILES
