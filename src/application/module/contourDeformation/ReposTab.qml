@@ -263,7 +263,7 @@ ScrollView {
                         RowLayout{
                             CheckBox {
                                 id: showContours
-                                 text: qsTr("Generate Contours")
+                                 text: qsTr("Display Contours")
                                  onClicked: {
                                      if(checked == true){
                                          myContourDeformation.ui_contourDisplay(1);

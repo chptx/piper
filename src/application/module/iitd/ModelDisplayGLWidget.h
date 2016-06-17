@@ -21,6 +21,8 @@
 #include "contours/ParserContourFile.h"
 #include "contours/ContoursDeformation.h"
 #include "contours/ParseLineSkeleton.h"
+#include "../contourDeformation/VtkSkeleton.h"
+
 #define FEATURE_COORD_FRAMES
 //#define FEATURE_MOUSE_PICKING
 #define FEATURE_MOUSE_SELECTION

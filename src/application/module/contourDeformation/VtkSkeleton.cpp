@@ -750,7 +750,14 @@ namespace piper {
             node->setCoord(p[0],p[1],p[2]);
             contour->contour_points.push_back(node);
         }
-
+		hbm::Metadata* m_meta;
+		if (temp1->j_name == "kneel"){
+			
+			m_meta->m_hbm_contours.knee_left1.push_back(contour);
+		}
+		else if (temp1->j_name == "anklel"){
+			m_meta->m_hbm_contours.left_ankle.push_back(contour);
+		}
         temp1->jcontour.push_back(contour);
     }
 
