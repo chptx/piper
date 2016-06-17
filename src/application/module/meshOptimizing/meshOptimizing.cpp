@@ -591,7 +591,6 @@ namespace piper {
                         name << "bounding box" << k++;
                         while (Context::instance().display().HasActor(name.str()))
                         {
-                            std::cout << "making box " << name.str() << (visualizeBoxes ? "visible" : "invisible")  << std::endl;
                             Context::instance().display().SetActorVisible(name.str(), visualizeBoxes);
                             name.clear();
                             name.str("");

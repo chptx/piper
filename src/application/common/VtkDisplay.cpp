@@ -311,10 +311,8 @@ namespace piper {
 	/// </summary>
 	void VtkDisplay::initialize()
 	{
-        std::cout << "initializing" << std::endl;
 		if (rw == nullptr)
 		{
-            std::cout << "registering framebuffer" << std::endl;
 			// if it is rendered by the qt, the source qml document should have a VtkRenderWindow
 			// (which is actually a qt-registered name for QVTKFrameBufferObjectItem) component
 			if (frameBuffer)
@@ -329,7 +327,6 @@ namespace piper {
 		}
 		if (!isInitialized)
 		{
-            std::cout << "inside initialize" << std::endl;
 			vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
             vtkSmartPointer<vtkRenderer> pickingRenderer = vtkSmartPointer<vtkRenderer>::New();
 
@@ -355,7 +352,6 @@ namespace piper {
 
     void VtkDisplay::setFrameBuffer(QVTKFrameBufferObjectItem *fb)
     {
-        std::cout << "resetting framebuffer" << std::endl;
         frameBuffer = fb;
         // invalidate initialization
         rw = nullptr;

@@ -420,7 +420,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         // for each entity, create its actor
         for (auto it = map->begin(); it != map->end(); it++)
         {
-            std::cout << "adding entity " << it->first << std::endl;
             m_display.AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES); // if at least one adding fails, stop the process
             m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
         }
