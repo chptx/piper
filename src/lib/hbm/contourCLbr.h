@@ -29,7 +29,7 @@ namespace piper {
 			ContourCLbr();
 			~ContourCLbr();
             
-        private:
+      
 			std::string name;
 			std::vector<std::string> cplandmarks;
 			std::vector<Eigen::Vector3d> ctrlpts;

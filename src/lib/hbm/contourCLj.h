@@ -2,10 +2,10 @@
 #define PIPER_CONTOURS_CONTOURCLJ_H
 
 #ifdef WIN32
-#	ifdef contours_EXPORTS
-#		define CONTOURS_EXPORT __declspec( dllexport )
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
 #	else
-#		define CONTOURS_EXPORT __declspec( dllimport )
+#		define HBM_EXPORT __declspec( dllimport )
 #	endif
 #else
 #	define HBM_EXPORT
@@ -33,7 +33,7 @@ namespace piper {
 			ContourCLj();
 			~ContourCLj();
             
-        private:
+      
             std::string name;
             std::vector<Contour*> jointcont;
             ContourCLbr* childbodyregion;

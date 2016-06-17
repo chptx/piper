@@ -58,6 +58,7 @@ set(HEADER_FILES
     History.inl
     contourCLbr.h
     contourCLj.h
+    contourCL.h
 )
 
 set(SOURCE_FILES
@@ -96,6 +97,7 @@ set(SOURCE_FILES
     IdGenerator.cpp
     contourCLbr.cpp
     contourCLj.cpp
+    contourCL.cpp
 )
 
 set(SWIG_FILES
