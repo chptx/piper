@@ -207,6 +207,11 @@ private:
     void createEntityActorsFromHBM();
     // converts the landmarks of the hbm in the context of the app into a set of meshes
     void createLandmarkActorsFromHBM();
+    
+    /// <summary>
+    /// Checks which type of data was previously loaded with loadDataIntoDisplay and reloads them. Should be called after the data has changed.
+    /// </summary>
+    void reloadVisualization();
 
 //    Context& operator=(Context const&) { } //must return a value
 
@@ -223,6 +228,8 @@ private:
 
     VtkDisplay m_display;
     bool entitiesLoadedInDisplay = false;
+    bool fullModelLoadedInDisplay = false;
+    bool landmarksLoadedInDisplay = false;
 
 
     // compute mesh quality and displays it whith the color code choosed by the user

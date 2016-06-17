@@ -171,6 +171,9 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         setOperationSignals(true, false, false);
         operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
+
+        // model is changing, reload it after it is changed
+        reloadVisualization();
     }
 
     void Context::openProject(const QUrl& projectFile) {
@@ -181,6 +184,9 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                 = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()));
+
+        // model is changing, reload it after it is changed
+        reloadVisualization();
     }
 
     void Context::setModelProperties(QString const& lengthUnit)
@@ -277,6 +283,9 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
         setOperationSignals(true, false, false);
         m_operationWatcher.setFuture(QtConcurrent::run(loadModelWrapper, &m_project, &Project::loadModel, modelFile.toLocalFile().toStdString()));
+
+        // model is changing, reload it after it is changed
+        reloadVisualization();
     }
 
     void Context::saveModel(const QUrl& modelFile)
@@ -358,7 +367,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             std::string fullMeshName = objectName().toStdString();
             if (fullMeshName == "")
                 fullMeshName = "full_model";
-            if (forceReload || !m_display.HasActor(fullMeshName))
+            if (forceReload || !fullModelLoadedInDisplay)
             {
                 setOperationSignals(false, false, false);
                 m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createActorFullHBM));
@@ -376,7 +385,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         }
         if (loadLandmarks)
         {
-            if (forceReload || !(m_display.HasActor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME) && m_display.HasActor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME)))
+            if (forceReload || !landmarksLoadedInDisplay)
             {
                 m_operationWatcher.waitForFinished();
                 setOperationSignals(false, false, false);
@@ -402,6 +411,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             name = "full_model";
 
         m_display.AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), name, DISPLAY_MODE::FULL_MESH);
+        fullModelLoadedInDisplay = true;
         pInfo() << DONE;
     }
 
@@ -440,7 +450,24 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, m_display._p_defaultHighlighterColor);
         m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
         m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, m_display._p_defaultHighlighterColor);
+        landmarksLoadedInDisplay = true;
         pInfo() << DONE;
+    }
+
+    void Context::reloadVisualization()
+    {
+        if (fullModelLoadedInDisplay || entitiesLoadedInDisplay || landmarksLoadedInDisplay)
+        {
+            bool oldFullModelFlag = fullModelLoadedInDisplay;
+            bool oldEntityFlag = entitiesLoadedInDisplay;
+            bool oldLandmarkFlag = landmarksLoadedInDisplay;
+
+            fullModelLoadedInDisplay = false;
+            entitiesLoadedInDisplay = false;
+            landmarksLoadedInDisplay = false;
+            m_operationWatcher.waitForFinished();
+            m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::loadDataIntoDisplay, oldFullModelFlag, oldEntityFlag, oldLandmarkFlag, false));
+        }
     }
 
 #pragma endregion
