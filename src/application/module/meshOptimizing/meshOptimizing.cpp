@@ -286,7 +286,10 @@ namespace piper {
             pInfo() << INFO << "Mesh Optimizer module initialized" ;
         }
 
-        MeshOptimizing::~MeshOptimizing() { }
+        MeshOptimizing::~MeshOptimizing() 
+        {
+            clearCustomActors();
+        }
 
 
         void MeshOptimizing::setMetric(meshoptimizer::METRIC_TYPE metric) {

@@ -87,6 +87,7 @@ namespace piper {
         rw->GetPickingRenderer()->RemoveAllViewProps(); // remove all actors
 
         rw->hasTransparentObjects = false;
+        boost::container::list<vtkSmartPointer<VtkDisplayActor>> highlightersToRemove;
 		// activate actors based on current display mode
 		for (auto it = actors.begin(); it != actors.end(); it++)
 		{
@@ -99,7 +100,20 @@ namespace piper {
                 if (it->second->GetProperty()->GetOpacity() < 1)
                     rw->hasTransparentObjects = true;
             }
+            else // if it is not added, make sure that the dependent actors are not added as well
+            {
+                if (it->second->GetPointHighlights() && (it->second->GetPointHighlights()->GetDisplayMode() & currentDisplayMode) != 0)
+                    highlightersToRemove.push_back(it->second->GetPointHighlights());
+                if (it->second->GetSelectedPointHighlights() && (it->second->GetSelectedPointHighlights()->GetDisplayMode() & currentDisplayMode) != 0)
+                    highlightersToRemove.push_back(it->second->GetSelectedPointHighlights());
+            }
 		}
+        for (auto it = highlightersToRemove.begin(); it != highlightersToRemove.end(); it++)
+        {
+            rw->GetDefaultRenderer()->RemoveActor(*it);
+            if (it->Get()->GetPickable())
+                rw->GetPickingRenderer()->RemoveActor(*it);
+        }
         if (resetCamera)
         {
             rw->GetDefaultRenderer()->ResetCamera();
