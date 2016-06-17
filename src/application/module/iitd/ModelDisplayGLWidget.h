@@ -22,6 +22,7 @@
 #include "contours/ContoursDeformation.h"
 #include "contours/ParseLineSkeleton.h"
 #include "../contourDeformation/VtkSkeleton.h"
+#include "contours/ParseContourCL.h"
 
 #define FEATURE_COORD_FRAMES
 //#define FEATURE_MOUSE_PICKING
@@ -128,6 +129,7 @@ public:
 	piper::contours::ParserContourFile parser;
 	piper::contours::ContoursDeformation contdeform;
 	piper::contours::ParseLineSkeleton skeleparse;
+	piper::contours::ParseContourCL parsecontcl;
 
 	void displayPoints();
 
