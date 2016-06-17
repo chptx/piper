@@ -21,19 +21,19 @@ namespace piper {
 		* @author Aditya Chhabra @date 2016 
 		*/
 
-//		class Joint;
+		class ContourCLj;
 
-		class HBM_EXPORT contourCLbr {
+		class HBM_EXPORT ContourCLbr {
 		public:
 
-			contourCLbr();
-			~contourCLbr();
+			ContourCLbr();
+			~ContourCLbr();
             
         private:
 			std::string name;
 			std::vector<std::string> cplandmarks;
 			std::vector<Eigen::Vector3d> ctrlpts;
-//			std::vector<Joint*> childrenjts;
+			std::vector<ContourCLj*> childrenjts;
             std::vector<Contour*> brcont;
             bool flexible;
             std::string skingenericmetadata;
@@ -42,7 +42,7 @@ namespace piper {
         public:
 			void setName(std::string name);
 			void setBodyRegionLandmarks(std::vector<std::string>);
-//			void addChildJoint(Joint*);
+			void addChildJoint(ContourCLj*);
 		};
 
 
