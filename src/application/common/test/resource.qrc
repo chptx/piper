@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file>VtkDisplay_test_window.qml</file>
+    </qresource>
+</RCC>
