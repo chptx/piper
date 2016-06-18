@@ -93,12 +93,10 @@ namespace piper {
 
 		void ModelTable::construct(const std::vector<std::string>& listnames) {
 			items.clear();
-            std::cout << "init ModelTable " << std::endl;
             this->beginResetModel();
 			for (auto it = listnames.begin(); it != listnames.end(); ++it)
 				items.append(new ModeItem(QString::fromStdString(*it)));
 			this->endResetModel();
-            std::cout << "init ModelTable ok " << std::endl;
 		}
 
 		Qt::ItemFlags ModelTable::flags(const QModelIndex &index) const {
@@ -166,14 +164,13 @@ namespace piper {
 
         void ModelTableCombo::construct(const std::vector<std::pair<std::string, BodyDimensionType>>& listnames) {
             items.clear();
-            std::cout << "init ModelTableCombo " << std::endl;
-            this->beginResetModel();
+            //this->beginResetModel();
             for (auto it = listnames.begin(); it != listnames.end(); ++it) {
-                std::cout << it->first << " - " << BodyDimensionType_str[(unsigned int)it->second] << std::endl;
+                //std::cout << it->first << " - " << BodyDimensionType_str[(unsigned int)it->second] << std::endl;
                 items.append(new ModelcomboItem(QString::fromStdString(it->first), it->second));
             }
+            this->beginResetModel();
             this->endResetModel();
-            std::cout << "init ModelTableCombo ok " << std::endl;
         }
 
         Qt::ItemFlags ModelTableCombo::flags(const QModelIndex &index) const {
@@ -191,7 +188,6 @@ namespace piper {
 
 		void ListModel::init(const std::vector<std::string>& values) {
 			m_data.clear();
-            std::cout << "init ListModel " << std::endl;
             //m_data.append("Add");
 			for (auto const& cur : values)
 				m_data.append(QString::fromStdString(cur));
@@ -200,7 +196,6 @@ namespace piper {
                 m_data.sort();
                 m_data.insert(0, "Add");
             }  
-            std::cout << "init ListModel ok " << std::endl;
 			emit dataChanged();
 		}
 
@@ -292,7 +287,6 @@ namespace piper {
 			items.clear();
 			this->beginResetModel();
 			std::vector<std::pair<std::string, BodyDimensionType>> vbodydim = personalizer.getListBodySectionDimension();
-            std::cout << "init PersoSourceTargetTable " << std::endl;
 			for (auto const& dim : vbodydim) {
 				std::vector<std::string> const& listbodysection = personalizer.getAssociatedBodySection(dim.first);
 				for (auto const& section : listbodysection) {
@@ -309,7 +303,6 @@ namespace piper {
 				}
 			}
 			this->endResetModel();
-            std::cout << "init PersoSourceTargetTable ok" << std::endl;
 		}
 
 		Qt::ItemFlags PersoSourceTargetTable::flags(const QModelIndex &index) const {
@@ -1210,28 +1203,36 @@ namespace piper {
 
 		
         void BodySectionPersonalizing::loadTargets() {
+            std::cout << "here 0" << std::endl;
             pInfo() << START << "Load anthropometricBodySection targets";
 			std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
 			std::set<std::string> listbodydim, listtarget;
 			for (auto const& cur : listdim)
 				listbodydim.insert(cur.first);
-			for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
-				if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
+            std::cout << "here 1" << std::endl;
+            for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
+                std::cout << "here 1 : " << bodysectiondimtarget.name() << std::endl;
+                if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
 					pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
 				else {
-					std::vector<std::string> const& listsection = myBodySectionpersonalizer.getAssociatedBodySection(bodysectiondimtarget.name());
+                    std::cout << "here 1 else : " << bodysectiondimtarget.name() << std::endl;
+                    std::vector<std::string> const& listsection = myBodySectionpersonalizer.getAssociatedBodySection(bodysectiondimtarget.name());
 					for (auto const& cur : listsection) {
-						//if (listtarget.find(cur) == listtarget.end())
-      //                      pInfo() << WARNING << "Body section  " << cur << " : overlaod already defined target (" << bodysectiondimtarget.name() << ") for body section " << cur << ".";
-                        if (listtarget.find(cur) == listtarget.end())
-                            myBodySectionpersonalizer.addTarget(cur, 
-                            myBodySectionpersonalizer.BodyDimension_getType(bodysectiondimtarget.name()),
-                            bodysectiondimtarget);
-                        else
+                        //if (listtarget.find(cur) == listtarget.end())
+                        //                      pInfo() << WARNING << "Body section  " << cur << " : overlaod already defined target (" << bodysectiondimtarget.name() << ") for body section " << cur << ".";
+                        if (listtarget.find(cur) == listtarget.end() ){
+                            std::cout << "here 2" << std::endl;
+                            myBodySectionpersonalizer.addTarget(cur,
+                                myBodySectionpersonalizer.BodyDimension_getType(bodysectiondimtarget.name()),
+                                bodysectiondimtarget);
+                        }
+                        else {
+                            std::cout << "here 3" << std::endl;
                             myBodySectionpersonalizer.getBodySectionTarget(bodysectiondimtarget.name()).setTargetValue(
-                            myBodySectionpersonalizer.BodyDimension_getType(bodysectiondimtarget.name()),
-                            bodysectiondimtarget.value());                            
-                        listtarget.insert(cur);
+                                myBodySectionpersonalizer.BodyDimension_getType(bodysectiondimtarget.name()),
+                                bodysectiondimtarget.value());
+                            listtarget.insert(cur);
+                        }
 					}
 				}
 			}

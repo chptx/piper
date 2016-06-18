@@ -10,7 +10,7 @@
 
 #include <vtkAxesActor.h>
 
-#define SPHERE_SIZE 2
+#define SPHERE_SIZE 4
 
 namespace piper {
 
