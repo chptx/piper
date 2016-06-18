@@ -49,7 +49,7 @@ namespace piper {
 
                 ContourCL();
                 ~ContourCL();
-				void printSkele(ContourCLbr*);
+				void printSkele();
             
 
                 ContourCLbr* root;  //pointer to body region

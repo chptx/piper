@@ -74,9 +74,9 @@ namespace piper {
 					c_meta.ctrl_line.root = tempbr;
 				}
 
-				bool k = skeleParse(element2, tempj, c_meta);
 				tempbr->addChildJoint(tempj);
 				tempj->setParentBodyRegion(tempbr);
+				bool k = skeleParse(element2, tempj, c_meta);
 				if (k != true){
 					return false;
 				}
@@ -171,9 +171,7 @@ namespace piper {
 			ContourCLj* temprj = new  ContourCLj;
 			bool k = skeleParse(pElement, temprj, c_meta);
 
-			ContourCLbr* breg = new ContourCLbr;
-			breg = NULL;
-			c_meta.ctrl_line.printSkele(breg);
+			c_meta.ctrl_line.printSkele();
 
 			cout << "hey" << endl;
 			return k;
