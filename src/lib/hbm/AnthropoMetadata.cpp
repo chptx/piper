@@ -25,9 +25,9 @@ namespace piper {
         }
 
         void Anthropometry::clear() {
-            age.setValue(-1.0);
-            height.setValue(-1.0);
-            weight.setValue(-1.0);
+            age.setValue(0.0);
+            height.setValue(0.0);
+            weight.setValue(0.0);
         }
 
 

@@ -43,7 +43,6 @@ void Metadata::clear()
     m_contacts.clear();
 	m_hbmparameters.clear();
     m_anthropometry.clear();
-    m_anthropometry.convertToUnit(m_lengthUnit, m_massUnit, m_ageUnit);
 }
 
 void Metadata::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
