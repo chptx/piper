@@ -470,15 +470,15 @@ void BodySectionPersonalizer::addTarget(std::string const& name, BodyDimensionTy
 }
 
 void BodySectionPersonalizer::updateTargets() {
-    for (auto & cur : m_bodysectiontarget) {
-        if (cur.second.isTargetDefined()) {
-            if (m_optionScaleSkeleton)
-                cur.second.updateTargetBodySection(m_bodysection.at(cur.first), m_scalefactorHeight);
-            else
-                cur.second.updateTargetBodySection(m_bodysection.at(cur.first));
-        }
+    //for (auto & cur : m_bodysectiontarget) {
+    //    if (cur.second.isTargetDefined()) {
+    //        if (m_optionScaleSkeleton)
+    //            cur.second.updateTargetBodySection(m_bodysection.at(cur.first), m_scalefactorHeight);
+    //        else
+    //            cur.second.updateTargetBodySection(m_bodysection.at(cur.first));
+    //    }
 
-    }
+    //}
 
 
     for (auto & cur : m_bodydimension) {
@@ -494,6 +494,7 @@ void BodySectionPersonalizer::updateTargets() {
     }
     if (m_optionScaleSkeleton && hascontrolpointsid && m_scalefactorHeight != 1.0)
         if (m_controlpointsHeight_target.size() > 0) {
+            m_controlpointsHeight_target = m_controlpointsHeight_source;
             for (auto & cur : m_controlpointsHeight_target)
                 cur = cur * m_scalefactorHeight;
         }
@@ -573,6 +574,7 @@ void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes) {
                     for (VId::const_iterator it = vid.begin(); it != vid.end(); ++it) {
                         controlPointsSource.push_back(m_hbm->fem().getNode(*it).get());
                         controlPointsTarget.push_back(m_hbm->fem().getNode(*it).get());
+                        ++it;
                     }
                 }
             }

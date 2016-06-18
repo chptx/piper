@@ -944,7 +944,8 @@ namespace piper {
 
         void BodySectionPersonalizing::setBodydimType(QString const& dimname, QString const& dimtype) {
             myBodySectionpersonalizer.BodyDimension_setType(dimname.toStdString(), piper::getBodyDimensionTypeFromString(dimtype.toStdString()));
-            emit this->currentBodysectionChanged();            
+            updateModelBodydim();
+            emit this->currentBodysectionChanged();
         }
 
 
@@ -1204,31 +1205,25 @@ namespace piper {
 
 		
         void BodySectionPersonalizing::loadTargets() {
-            std::cout << "here 0" << std::endl;
             pInfo() << START << "Load anthropometricBodySection targets";
 			std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
 			std::set<std::string> listbodydim, listtarget;
 			for (auto const& cur : listdim)
 				listbodydim.insert(cur.first);
-            std::cout << "here 1" << std::endl;
             for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
-                std::cout << "here 1 : " << bodysectiondimtarget.name() << std::endl;
                 if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
 					pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
 				else {
-                    std::cout << "here 1 else : " << bodysectiondimtarget.name() << std::endl;
                     std::vector<std::string> const& listsection = myBodySectionpersonalizer.getAssociatedBodySection(bodysectiondimtarget.name());
 					for (auto const& cur : listsection) {
                         //if (listtarget.find(cur) == listtarget.end())
                         //                      pInfo() << WARNING << "Body section  " << cur << " : overlaod already defined target (" << bodysectiondimtarget.name() << ") for body section " << cur << ".";
                         if (listtarget.find(cur) == listtarget.end() ){
-                            std::cout << "here 2" << std::endl;
                             myBodySectionpersonalizer.addTarget(cur,
                                 myBodySectionpersonalizer.BodyDimension_getType(bodysectiondimtarget.name()),
                                 bodysectiondimtarget);
                         }
                         else {
-                            std::cout << "here 3" << std::endl;
                             myBodySectionpersonalizer.getBodySectionTarget(bodysectiondimtarget.name()).setTargetValue(
                                 myBodySectionpersonalizer.BodyDimension_getType(bodysectiondimtarget.name()),
                                 bodysectiondimtarget.value());
