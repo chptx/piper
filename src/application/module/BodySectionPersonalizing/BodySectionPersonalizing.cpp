@@ -525,6 +525,7 @@ namespace piper {
             pInfo() << INFO << "Initialisation of body section personalizer.";
             myBodySectionpersonalizer.setModel(&Context::instance().project().model());
             emit this->targetHeightChanged();
+            emit this->optionScaleSkeletonChanged();
             myBodySectionpersonalizer.check();
             updateModelBodysection();
             myBodySectionpersonalizer.initTargets();

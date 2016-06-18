@@ -600,6 +600,7 @@ void BodySectionPersonalizer::init() {
     m_targetHeight = m_hbm->metadata().anthropometry().height.value();
     m_scalefactorHeight = 1.0;
     //
+    m_optionScaleSkeleton = false;
     hascontrolpointsid = false;
     defineHeightcontrolPoints();
 }
