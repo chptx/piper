@@ -178,19 +178,86 @@ namespace piper {
         void FEModel::readGeomMesh(Metadata& metadata) {
             std::string const& sourceDirectory = metadata.rulePath();
             std::vector<std::string> listfiles;
-            getFiles(sourceDirectory, "obj", listfiles);
+            getFiles(sourceDirectory, ".obj", listfiles);
             if (listfiles.size() == 0) {
                 std::stringstream str;
                 str << "Failed to import geometric mesh filew: " << std::endl;
                 str << "No obj files are pensent in the directory of file : " << metadata.rulePath() << std::endl;
                 throw std::runtime_error(str.str().c_str());
             }
-
-
-
+            else {
+                for (auto const& cur : listfiles)
+                    this->readOBJ(cur);
+            }
         }
 
-        
+        void FEModel::readOBJ(std::string const& filename) {
+
+            ifstream infile;
+            infile.open(filename);
+            if (!infile.is_open()) {
+                std::stringstream ss;
+                ss << "Can not open the file: " << filename << std::endl;
+                throw std::runtime_error(ss.str());
+            }
+            else {
+                boost::filesystem::path p(filename);
+                //use of the name file as a keyword for piper ids
+                const std::string& key = p.stem().string();
+                // create a group of E2D for this obj file,
+                GroupElements2D* newgrp = new GroupElements2D();
+                //counter
+                unsigned int countn = 0;
+                unsigned int counte = 0;
+                std::string line;
+                while (std::getline(infile, line)) {
+                    if (line.empty()) continue;
+                    std::istringstream streamline(line);
+                    std::string token;
+                    //get first token
+                    streamline >> token;
+                    if (token == "v") {/* this is a new node */
+                        double x, y, z;
+                        streamline >> x >> y >> z;
+                        Node* nd = new Node();
+                        nd->setCoord(x, y, z);
+                        this->set(nd, key, countn);
+                        countn++;
+                    }
+
+                    else if (token == "f") { /* new triangle */
+                        ElemDef elemdef;
+                        while (!streamline.eof()) {
+                            std::vector<int> v, vt, vn;
+                            std::string face;
+                            int value[3];
+                            streamline >> face;
+                            if (face.empty()) continue;
+                            for (int j = 0; j < 3; ++j) {
+                                value[j] = 0; //init
+                                std::string::size_type pos = face.find('/');
+                                std::string tmp = face.substr(0, pos);
+                                if (pos == std::string::npos)
+                                    face = "";
+                                else
+                                    face = face.substr(pos + 1);
+                                if (!tmp.empty())
+                                    value[j] = atoi(tmp.c_str()) - 1; 
+                            }
+                            elemdef.push_back(value[0]);
+                        }
+                        Element2D* e2d = new Element2D();
+                        e2d->setElemDef(elemdef);
+                        this->set(e2d, key, counte);
+                        counte++;
+                        newgrp->addInGroup(e2d->getId());
+                    }
+                }
+                //add newgrp
+                this->set(newgrp, key);
+            }
+        }
+
         void FEModel::parseMesh(Metadata& metadata) {
 			// parse mesh file
             parser::ParserModelFile* p = new parser::ParserModelFile( metadata.sourceFormat(), metadata.rulePath());

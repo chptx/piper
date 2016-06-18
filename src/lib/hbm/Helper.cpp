@@ -167,7 +167,7 @@ void getFiles(const std::string& p, const std::string& ext, std::vector<std::str
 
     while (it != endit)
     {
-        if (fs::is_regular_file(*it) && it->path().extension() == ext) ret.push_back(it->path().filename().string());
+        if (fs::is_regular_file(*it) && it->path().extension() == ext) ret.push_back(it->path().string());
         ++it;
 
     }

@@ -474,7 +474,7 @@ namespace piper {
             static void parseIdXml(tinyxml2::XMLElement* element, IdRegistrator<T, TT>& registrator, FEModel* femodel);
 
 
-
+            void readOBJ(std::string const& filename);
         };
 
         template< > HBM_EXPORT void FEModel::set<Node>(Node* node);
