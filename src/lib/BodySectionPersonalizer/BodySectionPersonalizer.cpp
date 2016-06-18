@@ -404,7 +404,7 @@ void BodySectionPersonalizer::deleteTarget(std::string const& name) {
 
 void BodySectionPersonalizer::resetTarget(std::string const& name) {
     if (m_bodysectiontarget.find(name) != m_bodysectiontarget.end())
-        m_bodysectiontarget.at(name).reset();;
+        m_bodysectiontarget.at(name).reset();
 }
 
 void BodySectionPersonalizer::deleteBodyDimension(std::string const& name) {

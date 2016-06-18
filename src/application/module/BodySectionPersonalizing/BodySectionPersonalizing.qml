@@ -915,6 +915,10 @@ Item {
                                             target: context
                                             onModelChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
                                         }
+                                        Connections {
+                                            target: myBodySectionPersonalizing
+                                            onOptionScaleSkeletonChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
+                                        }
                                     }
 
                                 }
