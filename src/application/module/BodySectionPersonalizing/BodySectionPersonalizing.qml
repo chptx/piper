@@ -613,42 +613,16 @@ Item {
                                                 anchors.fill:parent
                                                 model: mylistetype
                                                 Component.onCompleted: {
-                                                    console.log("styleData.value : " + styleData.row + " - " + styleData.column + " - " + bodydimTableView.model.getType(styleData.row))
-                                                    console.log("find : " + find("DEPTH"))
-                                                    console.log("find : " + find(bodydimTableView.model.getType(styleData.row)))
                                                     currentIndex= find(bodydimTableView.model.getType(styleData.row))
                                                 }
                                                 onActivated: {
-//                                                    console.log("bodydimTableView.currentIndex : " + bodydimTableView.currentRow)
                                                     if (bodydimTableView.currentRow > -1) {
-                                                        console.log("index changed: " + bodydimTableView.model.getName(bodydimTableView.currentRow) + " - " + typeCombo.textAt(typeCombo.currentIndex))
-                                                        myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(typeCombo.currentIndex))
+                                                        myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(index))
                                                     }
                                                 }
-//                                                Connections {
-//                                                    target: bodydimTableView
-//                                                    onModelChanged: {
-//                                                        console.log(styleData.row)
-//                                                        if (styleData.row > -1){
-//                                                            console.log("onModelBodydimChanged: " + bodydimTableView.model.getName(styleData.row)+ " - " + typeCombo.textAt(styleData.value))
-//                                                            typeCombo.currentIndex = typeCombo.find(styleData.value)
-//                                                        }
-//                                                    }
-//                                                }
-//                                                Connections {
-//                                                    target: myBodySectionPersonalizing
-//                                                    onModelBodydimChanged: {
-//                                                        console.log(styleData.row)
-//                                                        if (styleData.row > -1){
-//                                                            console.log("onModelBodydimChanged: " + bodydimTableView.model.getName(styleData.row)+ " - " + typeCombo.textAt(styleData.value))
-//                                                            typeCombo.currentIndex = typeCombo.find(styleData.value)
-//                                                        }
-//                                                    }
-//                                                }
                                                 Connections {
                                                     target: bodydimTableView
                                                     onCurrentRowChanged: {
-//                                                        console.log(bodydimTableView.currentRow + " - " + styleData.row)
                                                         if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
                                                             typeCombo.enabled=true
                                                         else
