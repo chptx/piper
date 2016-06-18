@@ -60,7 +60,7 @@ namespace piper {
         template <typename anthropounit>
         class HBM_EXPORT AnthropoMetadata : public BaseMetadata, public AnthropoMetadataUnit<anthropounit> {
         public:
-            AnthropoMetadata() : BaseMetadata("undefined"), m_value(0) {}
+            AnthropoMetadata() : BaseMetadata("undefined"), m_value(-1) {}
             AnthropoMetadata(std::string const& name) : BaseMetadata(name){}
             AnthropoMetadata(tinyxml2::XMLElement* element) {
                 parseXml(element);
@@ -78,7 +78,7 @@ namespace piper {
                 element->InsertEndChild(xmlAnthropo);
             }
 
-            bool isDefined() const { return (m_value != 0); }
+            bool isDefined() const { return (m_value != -1); }
 
             void setValue(double const& value) {
                 if (value < 0)
@@ -141,6 +141,7 @@ namespace piper {
             AnthropoMetadataAge age;
             AnthropoMetadataWeight weight;
             AnthropoMetadataHeight height;
+            void clear();
         };
     }
 }

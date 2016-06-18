@@ -24,6 +24,12 @@ namespace piper {
             AnthropoMetadata<units::UnitAge>::parseXml(element);
         }
 
+        void Anthropometry::clear() {
+            age.setValue(-1.0);
+            height.setValue(-1.0);
+            weight.setValue(-1.0);
+        }
+
 
         void Anthropometry::setAnthropometry(tinyxml2::XMLElement* element) {
             if (element->FirstChildElement("name") != nullptr && element->FirstChildElement("name")->GetText() != nullptr) {
