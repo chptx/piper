@@ -343,25 +343,26 @@ namespace piper {
 
 			//signals related to hbm/model status
             connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::doInit);
-            //connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::initDisplay);
+
+            //coonect model signals to properties changed signals
             connect(this, &BodySectionPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
 			connect(this->m_hbmskinentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmskinentitiesChanged);
 			connect(this->m_hbmframeentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmframeentitiesChanged);
             connect(this->m_hbmcontrolpoints, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmcontrolpointsChanged);
-            //connect(this->m_modelBodydim, &ModelTableCombo::dataChanged, this, &BodySectionPersonalizing::modelBodydimChanged);
-            // connect initialiazers
-			//connect(this, &BodySectionPersonalizing::personalizerInitRequired, this, &BodySectionPersonalizing::doInitpersonalizer);
 			
-			//coonect to display
-			connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
-			//connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::updateModelBodydim);
-   //         connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::updateListBodysection);
+			//connect models updates
+            connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::updateModelBodydim);
+            connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::updateListBodysection);
+
+
+            // conect to the display
+            connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
+            connect(this, &BodySectionPersonalizing::persoSourceTargetChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
 
             
 
             // connection signal to update GUI
-            connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
             connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::optionMinMaxWidthChanged);
             connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::optionMinMaxDepthChanged);
 			connect(this, &BodySectionPersonalizing::currentBodysectionChanged, this, &BodySectionPersonalizing::optionAngularPositionChanged);
@@ -376,7 +377,6 @@ namespace piper {
 
 			connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::updateCurrentBodydimDisplay);
 			connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::modelBodysectiondimChanged);
-            //connect(this, &BodySectionPersonalizing::currentBodydimChanged, this, &BodySectionPersonalizing::listBodysectionChanged);
 
             
             connect(this, &BodySectionPersonalizing::optionScaleSkeletonChanged, this, &BodySectionPersonalizing::targetHeightChanged);
@@ -521,6 +521,7 @@ namespace piper {
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(initpersonalizerWrapper, this, &BodySectionPersonalizing::doInitpersonalizer));
 
         }
+
         void BodySectionPersonalizing::doInitpersonalizer() {
             pInfo() << INFO << "Initialisation of body section personalizer.";
             myBodySectionpersonalizer.setModel(&Context::instance().project().model());
@@ -529,6 +530,7 @@ namespace piper {
             myBodySectionpersonalizer.check();
             updateModelBodysection();
             myBodySectionpersonalizer.initTargets();
+            //
             emit this->currentBodysectionChanged();
         }
 
@@ -536,8 +538,8 @@ namespace piper {
             m_modelBodysection->clear();
             m_modelBodysection->construct(myBodySectionpersonalizer.getListBodySection());
             emit this->modelBodysectionChanged();
-            updateModelBodydim();
-            updateListBodysection();
+            //updateModelBodydim();
+            //updateListBodysection();
         }
 
 		void BodySectionPersonalizing::updateModelBodydim() {
@@ -857,7 +859,6 @@ namespace piper {
         }
 
 		ModelTableCombo* BodySectionPersonalizing::modelBodydim() {
-            //updateModelBodydim();
 			return m_modelBodydim;
 		}
 
@@ -887,8 +888,6 @@ namespace piper {
 			bool spy=false;
             if (oldname != newname)
 				spy =  myBodySectionpersonalizer.renameBodysection(oldname.toStdString(), newname.toStdString());
-			//if (oldname.toStdString() == m_currentBodysection)
-			//	m_currentBodysection = newname.toStdString();
 			if (spy) {
 				m_currentBodysection = "";
 				updateModelBodysection();
@@ -945,6 +944,7 @@ namespace piper {
         void BodySectionPersonalizing::setBodydimType(QString const& dimname, QString const& dimtype) {
             myBodySectionpersonalizer.BodyDimension_setType(dimname.toStdString(), piper::getBodyDimensionTypeFromString(dimtype.toStdString()));
             updateModelBodydim();
+            myBodySectionpersonalizer.updateTargets();
             emit this->currentBodysectionChanged();
         }
 
@@ -1264,7 +1264,6 @@ namespace piper {
         void BodySectionPersonalizing::setNewTargetValue(QString const& nameBodydim, const QVariant &value) {
             myBodySectionpersonalizer.BodyDimension_setTargetValue(nameBodydim.toStdString(), value.toDouble());
             myBodySectionpersonalizer.updateTargets();
-            emit this->currentBodysectionChanged();
             emit this->persoSourceTargetChanged();
         }
 
@@ -1305,7 +1304,7 @@ namespace piper {
             if (value.toStdString() == myBodySectionpersonalizer.heightcontrolPoints())
                 return;
             myBodySectionpersonalizer.setHeightcontrolPoints(value.toStdString());
-            emit this->currentBodysectionChanged();
+            updateBodysectionDisplay();
 
         }
 

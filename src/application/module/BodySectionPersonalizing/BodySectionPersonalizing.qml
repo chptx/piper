@@ -618,6 +618,8 @@ Item {
                                                 onActivated: {
                                                     if (bodydimTableView.currentRow > -1) {
                                                         myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(index))
+                                                        bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
+
                                                     }
                                                 }
                                                 Connections {
