@@ -725,6 +725,8 @@ namespace piper {
             // define target contours
             m_contourtarget.resize(3, bodysection.m_contour.cols());
             m_contourtarget = bodysection.m_contour;
+            m_contourtarget = m_contourtarget  / scalefactor;
+            // global scaling
             if (m_targetvalue[BodyDimensionType::CIRC] != -1.0) {
                 double scale = m_targetvalue[BodyDimensionType::CIRC] / bodysection.getValue(BodyDimensionType::CIRC);
                 m_contourtarget = m_contourtarget * scale;
@@ -739,13 +741,10 @@ namespace piper {
             }
             // define contour in global frame
             m_contourtarget = bodysection.m_sectionentity*m_contourtarget;
-            // global scaling
-            if (scalefactor != 1.0) {
+            if (scalefactor != 1.0)
                 m_contourtarget = m_contourtarget  * scalefactor;
 
-            }
         }
-
         updateTargetControlPoints(bodysection, scalefactor);
     }
 
@@ -759,15 +758,15 @@ namespace piper {
             curcoord = sectionentityInv * curcoord;
             if (m_targetvalue[BodyDimensionType::CIRC] != -1.0) {
                 double scale = m_targetvalue[BodyDimensionType::CIRC] / bodysection.getValue(BodyDimensionType::CIRC);
-                curcoord = curcoord * scale;
+                curcoord = curcoord * scale / scalefactor;
             }
             if (m_targetvalue[BodyDimensionType::DEPTH] != -1.0) {
                 double scale = m_targetvalue[BodyDimensionType::DEPTH] / bodysection.getValue(BodyDimensionType::DEPTH);
-                curcoord[0] = curcoord[0] * scale;
+                curcoord[0] = curcoord[0] * scale / scalefactor;
             }
             if (m_targetvalue[BodyDimensionType::WIDTH] != -1.0) {
                 double scale = m_targetvalue[BodyDimensionType::WIDTH] / bodysection.getValue(BodyDimensionType::WIDTH);
-                curcoord[1] = curcoord[1] * scale;
+                curcoord[1] = curcoord[1] * scale / scalefactor;
             }
             curcoord = bodysection.m_sectionentity * curcoord;
             cur = curcoord * scalefactor;
