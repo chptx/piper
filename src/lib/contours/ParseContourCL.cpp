@@ -177,6 +177,115 @@ namespace piper {
 			return k;
 		}
 
+		bool ParseContourCL::populateInfo(tinyxml2::XMLElement* element, hbm::Metadata& c_meta, ContourCLj* tj ){
+
+
+			ContourCLbr* tempbr = new ContourCLbr;
+
+			cout << "internal func starts" << endl;
+			
+			if (tj != NULL){
+				tj->childbodyregion = tempbr;
+			}
+
+			string bname;
+
+			string jtname;
+			vector<string> landmarknames;
+
+			bname = element->Attribute("name");
+			cout << "bname  " << bname << endl;
+			tempbr->name = bname;
+			cout << endl << "DS: " << tempbr->name;
+
+			tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpointlandmark");
+			if (element1 == nullptr){
+				return XML_ERROR_PARSING_ELEMENT;
+			}
+
+			while (element1 != nullptr){
+				cout << element1->GetText() << endl;
+				string ctrlpointlandmark = element1->GetText();
+				landmarknames.push_back(ctrlpointlandmark);
+				cout << "ctrlpointlandmark:  " << ctrlpointlandmark << endl;
+				element1 = element1->NextSiblingElement("ctrlpointlandmark");
+			}
+			landmarknames.clear();
+
+			tempbr->setBodyRegionLandmarks(landmarknames);
+
+
+
+
+			element1 = element->FirstChildElement("joint");
+
+
+
+
+
+			while (element1 != nullptr){
+				cout << element1->Attribute("name");
+
+				jtname = element1->Attribute("name");
+
+				cout << "jtname:  " << jtname << endl;
+				ContourCLj* tempj = new  ContourCLj;
+				tempj->name = jtname;
+				cout << "DS: " << tempj->name;
+				tinyxml2::XMLElement* element2 = element1->FirstChildElement("bodyregion");
+				if (element2 == nullptr){
+					return XML_ERROR_PARSING_ELEMENT;
+				}
+
+				tempbr->addChildJoint(tempj);
+				
+				if (c_meta.ctrl_line.root == NULL){
+					c_meta.ctrl_line.root = tempbr;
+				}
+
+				bool k = populateInfo(element2, c_meta, tempj );
+				if (k != true){
+					return false;
+				}
+				element1 = element1->NextSiblingElement("joint");
+			}
+
+
+			return true;
+		}
+
+
+		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta){
+
+			c_meta.ctrl_line.root = NULL;
+			tinyxml2::XMLDocument xmldoc;
+
+			tinyxml2::XMLError eResult = xmldoc.LoadFile("testxml.xml");
+			if (eResult != tinyxml2::XML_SUCCESS){
+				return false;
+			}
+
+			XMLNode * pRoot = xmldoc.FirstChild();
+			if (pRoot == nullptr){
+				return XML_ERROR_FILE_READ_ERROR;
+			}
+
+
+			XMLElement * pElement = pRoot->FirstChildElement("bodyregion");
+			if (pElement == nullptr){
+				return XML_ERROR_PARSING_ELEMENT;
+			}
+			ContourCLj* tempj = new ContourCLj;
+			tempj = NULL;
+			bool k = populateInfo(pElement, c_meta, tempj);
+
+//			c_meta.ctrl_line.printSkele();
+
+			cout << "hey" << endl;
+			return k;
+		}
+
+
 
 	}
 }

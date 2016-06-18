@@ -3763,8 +3763,14 @@ void ModelDisplayGLWidget::repositioning(){
 		//right_flesh_leg
 
 
-		bool z = parsecontcl.readSkeletonXml(fem1, m_meta);
+//		bool z = parsecontcl.readSkeletonXml(fem1, m_meta);
+
+		bool z = parsecontcl.readContourCLxml(fem1, m_meta);
+		
 		cout << z;
+
+		m_meta.ctrl_line.printSkele();
+
 
 		std::ofstream display_points("disp.k");
 		std::vector<Node> c_point;
