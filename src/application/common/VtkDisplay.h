@@ -467,7 +467,21 @@ namespace piper {
         /// </summary>
         /// <param name="name">The name of the axes.</param>
         /// <param name="visible">Toggles visibility of the axes.</param>
-        void SetAxesVisible(std::string name, bool visible = true);
+        void SetFrameVisible(std::string name, bool visible = true);
+        
+        /// <summary>
+        /// Determines whether there is a frame (axesActor) actor with this name. 
+        /// </summary>
+        /// <param name="name">The name of the frame. This has to be the same name that was used with AddAxesActor in order for this to return true.</param>
+        /// <returns>True if there is an axes actor with this name, false otherwise.</returns>
+        bool HasFrame(std::string name);
+        
+        /// <summary>
+        /// Determines whether the specified frame is selected.
+        /// </summary>
+        /// <param name="name">The name of the frame. This has to be the same name that was used with AddAxesActor in order for this to be succesful.</param>
+        /// <returns>True if the frame is selected, false if it is not OR if there is no frame with such name.</returns>
+        bool IsFrameSelected(std::string name);
         
         /// <summary>
         /// Tells the VtkDisplay that selection target of the interactor has changed. VtkDisplay then calls necessarry routines to set up the selection tools.
@@ -499,6 +513,8 @@ namespace piper {
         std::string OriginalCellIdsArrayName = "vtkOriginalCellIds";
         std::string OriginalPointIdsArrayName = "vtkOriginalPointIds";
 
+        //void VtkDisplay::exportQualityfile(std::string const& file) const;
+
 
 	public slots:
 
@@ -525,10 +541,17 @@ namespace piper {
             isInitialized = false;
         }
 
-        //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+        /// <summary>
+        /// his function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+        /// </summary>
         void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
-        // compute mesh quality and displays it whith the color code choosed by the user
+        /// <summary>
+        ///  Compute the quality of a mesh and displays it whith the color code choosed by the user
+        /// </summary>
+        /// <param name="userInputArray">An array containing all the infroamtions set by the user in the mesh coloration GUI, concerning ranges and colors</param>
+        /// <param name="indexMetricFunctionUsed">The index of the metric function used to compute quality</param>
+        /// <param name="alphaValue">The level of oppacity we want our quality coloration in</param>
         void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
         /// <summary>
@@ -555,6 +578,20 @@ namespace piper {
         void hideFullMeshLandmarkPositions(std::string name);
 
         
+        /// <summary>
+        /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
+        /// </summary>
+        /// <param name="file">The file we want to export quality values in. </param>
+        /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+        void exportQualityFile(const QUrl& file, int indexMetricUsed);
+
+        /// <summary>
+        /// Checks if a quality array exists, then call writeQualityFile on a FEModelVTK object
+        /// </summary>
+        /// <param name="file">The file we want to export quality values in. </param>
+        /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+        void VtkDisplay::doExportQualityFile(std::string const& filePath, int indexMetricUsed) const;
+
 	signals:
 		void onFrameBufferChanged();
 
@@ -565,9 +602,9 @@ namespace piper {
         unsigned int pickableMode; // only actors of these modes will be pickable - see DISPLAY_MODE for details
 		bool isInitialized = false; // tracks whether the render and interactors were initialized
 		boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> actors; // map of all actors registered in the display, mapped by name specified during insertion
-        boost::container::map<std::string, vtkSmartPointer<vtkAxesActor>> axesActors; // map of all axes actors registered in the display, mapped by name specified during insertion
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
-
+        // Name appended to the specified axes name for each of its parts.
+        static const std::string axisPartsNameSuffix[];
 
 		// visualization parameters
 		double _p_LandmarkPointSize = 10; // the point size of landmarks to be used during rendering

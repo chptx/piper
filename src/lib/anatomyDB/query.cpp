@@ -19,7 +19,10 @@ void init(std::string const& databaseFile)
 
     QString _databaseFile;
     if (databaseFile.empty())
-        _databaseFile = QDir(QCoreApplication::applicationDirPath()).filePath("anatomyDB.sqlite");
+        if (QCoreApplication::instance()!=nullptr)
+            _databaseFile = QDir(QCoreApplication::applicationDirPath()).filePath("anatomyDB.sqlite");
+        else
+            _databaseFile = "anatomyDB.sqlite";
     else
         _databaseFile = QString::fromStdString(databaseFile);
 
@@ -34,17 +37,27 @@ void init(std::string const& databaseFile)
 unsigned int getEntityId(std::string const& name)
 {
     QSqlQuery query;
+    // look if name exists
     query.prepare("SELECT id FROM entity WHERE entity.name=:name");
-    query.bindValue(":name", QString::fromStdString(name));
-    query.exec();
-    if (query.next())
-        return query.value(0).toUInt();
-    query.prepare("SELECT entity FROM synonym WHERE synonym=:name");
     query.bindValue(":name", QString::fromStdString(name));
     query.exec();
     if (!query.next())
         throw std::runtime_error("anatomyDB: unknown name "+name);
-    return query.value(0).toUInt();
+    unsigned int id = query.value(0).toUInt();
+    // is it a synonym ?
+    query.prepare("SELECT * FROM subClassOf WHERE entity=:id AND subClassOf=(SELECT id FROM entity WHERE name=\"Synonym\")");
+    query.bindValue(":id", id);
+    query.exec();
+    if (!query.next())
+        return id;
+
+    // If it is a synonym, look for the entity id
+    query.prepare("SELECT hasSynonym.entity FROM hasSynonym WHERE hasSynonym.synonym=:id");
+    query.bindValue(":id", id);
+    query.exec();
+    if (query.next())
+        return query.value(0).toUInt();
+    throw std::runtime_error("anatomyDB: internal error looking for "+name);
 }
 
 bool exists(std::string const& name)
@@ -53,29 +66,29 @@ bool exists(std::string const& name)
     query.prepare("SELECT name FROM entity WHERE entity.name=:name");
     query.bindValue(":name", QString::fromStdString(name));
     query.exec();
-    if (query.next())
-        return true;
-    query.prepare("SELECT entity FROM synonym WHERE synonym=:name");
-    query.bindValue(":name", QString::fromStdString(name));
-    query.exec();
     return query.next();
 }
 
 std::string getReferenceName(std::string const& name)
 {
     QSqlQuery query;
-    query.prepare("SELECT name FROM entity WHERE entity.name=:name");
-    query.bindValue(":name", QString::fromStdString(name));
-    query.exec();
-    if (query.next())
-        return name;
-
-    query.prepare("SELECT entity.name FROM entity,synonym WHERE entity.id=synonym.entity AND synonym=:name");
-    query.bindValue(":name", QString::fromStdString(name));
-    query.exec();
-    if (!query.next())
-        throw std::runtime_error("anatomyDB: unknown name "+name);
-    return query.value(0).toString().toStdString();
+    // is name already an entity name ?
+    if (isSynonym(name)) {
+        query.prepare("SELECT entity.name FROM entity, hasSynonym, entity AS synonym "
+                      "WHERE entity.id=hasSynonym.entity AND synonym.id=hasSynonym.synonym AND synonym.name=:name");
+        query.bindValue(":name", QString::fromStdString(name));
+        query.exec();
+        if (query.next())
+            return query.value(0).toString().toStdString();
+    }
+    else {
+        query.prepare("SELECT name FROM entity WHERE entity.name=:name");
+        query.bindValue(":name", QString::fromStdString(name));
+        query.exec();
+        if (query.next())
+            return name;
+    }
+    throw std::runtime_error("anatomyDB: unknown name "+name);
 }
 
 std::string getReferenceNameNoThrow(std::string const& name)
@@ -94,13 +107,46 @@ std::vector<std::string> getSynonymList(std::string const& name)
     synonymList.push_back(getReferenceName(name));
 
     QSqlQuery query;
-    query.prepare("SELECT synonym FROM synonym WHERE synonym.entity=:id");
+    query.prepare("SELECT synonym.name FROM hasSynonym, entity AS synonym WHERE hasSynonym.synonym=synonym.id AND hasSynonym.entity=:id");
     query.bindValue(":id", getEntityId(synonymList.front()));
     query.exec();
     while (query.next())
         synonymList.push_back(query.value(0).toString().toStdString());
 
     return synonymList;
+}
+
+std::string getSynonymFromBibliography(std::string const& name, std::string const& fromBibliography)
+{
+    QSqlQuery query;
+
+    unsigned int entityId = getEntityId(name);
+    unsigned int bibliographyId = getEntityId(fromBibliography);
+
+    // try if the reference entity is from bibliography
+    query.prepare("SELECT synonym.name FROM entity AS synonym, fromBibliography "
+                  "WHERE synonym.id = :entityId "
+                      "AND synonym.id=fromBibliography.entity "
+                      "AND fromBibliography.fromBibliography=:fromBibliographyId");
+    query.bindValue(":entityId", entityId);
+    query.bindValue(":fromBibliographyId", bibliographyId);
+    query.exec();
+    if (query.next())
+        return query.value(0).toString().toStdString();
+
+    // if not look for correct bibliography in synonyms
+    query.prepare("SELECT synonym.name FROM entity AS synonym, hasSynonym, fromBibliography "
+                  "WHERE synonym.id = hasSynonym.synonym "
+                      "AND synonym.id=fromBibliography.entity "
+                      "AND hasSynonym.entity=:entityId "
+                      "AND hasSynonym.synonym = fromBibliography.entity "
+                      "AND fromBibliography.fromBibliography=:fromBibliographyId");
+    query.bindValue(":entityId", entityId);
+    query.bindValue(":fromBibliographyId", bibliographyId);
+    query.exec();
+    if (query.next())
+        return query.value(0).toString().toStdString();
+    return "";
 }
 
 std::string getEntityDescription(std::string const& name)
@@ -120,27 +166,46 @@ bool isEntitySubClassOf(std::string const& name, std::string const& className)
         return false;
     if (!exists(className))
         return false;
+    // special case for synonym, because below reference name is used
+    if (className=="Synonym") return isSynonym(name);
+
     QSqlQuery query;
-    query.prepare("SELECT * FROM subClassOf WHERE subClassOf.entity=:entityId AND subClassOf.subClassOf=:classId");
-    query.bindValue(":classId", getEntityId(className));
-    query.bindValue(":entityId", getEntityId(name));
+    query.prepare("SELECT * FROM subClassOf "
+                  "WHERE subClassOf.entity=(SELECT id FROM entity WHERE name=:name) "
+                  "AND subClassOf.subClassOf=(SELECT id FROM entity WHERE name=:className)");
+    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
+    query.bindValue(":className", QString::fromStdString(className));
+    query.exec();
+    return query.next();
+}
+
+bool isSynonym(std::string const& name)
+{
+    if (!exists(name))
+        return false;
+    QSqlQuery query;
+
+    query.prepare("SELECT * FROM subClassOf "
+                  "WHERE subClassOf.entity=(SELECT id FROM entity WHERE name=:name) "
+                  "AND subClassOf.subClassOf=(SELECT id FROM entity WHERE name=\"Synonym\")");
+    query.bindValue(":name", QString::fromStdString(name));
     query.exec();
     return query.next();
 }
 
 bool isAnatomicalEntity(std::string const& name)
 {
-    return isEntitySubClassOf(name,"Anatomical_entity");
+    return isEntitySubClassOf(name, "Anatomical_entity");
 }
 
 bool isBone(std::string const& name)
 {
-    return isEntitySubClassOf(name,"Bone");
+    return isEntitySubClassOf(name, "Bone");
 }
 
 bool isLandmark(std::string const& name)
 {
-    return isEntitySubClassOf(name,"Landmark");
+    return isEntitySubClassOf(name, "Landmark");
 }
 
 std::vector<std::string> getSubClassOfList(std::string const& className)
@@ -209,14 +274,18 @@ std::vector<std::string> getSubPartOfList(std::string const& name, const std::st
 std::vector<std::string> getEntityBibliographyList(std::string const& name)
 {
     std::vector<std::string> bibliographyList;
+
+    std::vector<std::string> synonymList = getSynonymList(name);
+
     QSqlQuery query;
     query.prepare("SELECT entity.name FROM entity,fromBibliography "
-                  "WHERE fromBibliography.entity=:id AND entity.id=fromBibliography.fromBibliography");
-    query.bindValue(":id", getEntityId(name));
-    query.exec();
-    while (query.next())
-        bibliographyList.push_back(query.value(0).toString().toStdString());
-
+                  "WHERE fromBibliography.entity=(SELECT id FROM entity WHERE entity.name=:name) AND entity.id=fromBibliography.fromBibliography");
+    for (std::string const& synonym : synonymList) {
+        query.bindValue(":name", QString::fromStdString(synonym));
+        query.exec();
+        if (query.next())
+            bibliographyList.push_back(query.value(0).toString().toStdString());
+    }
     return bibliographyList;
 }
 
@@ -265,19 +334,19 @@ void getJointList(std::vector<std::string> &jointList)
     getSubClassOfList("Joint", jointList);
 }
 
-std::list<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography)
+std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography)
 {
-    std::list<std::string> entityList;
+    std::vector<std::string> entityList;
     QSqlQuery query;
-    query.prepare("SELECT entity.name FROM entity,subClassOf,fromBibliography "
-                  "WHERE subClassOf.entity=fromBibliography.entity "
-                  "AND entity.id=subClassOf.entity "
-                  "AND subClassOf.subClassOf=:classId AND fromBibliography.fromBibliography=:bibliographyId");
-    query.bindValue(":classId", getEntityId(className));
+    query.prepare("SELECT entity.name FROM entity,fromBibliography "
+                  "WHERE fromBibliography.entity=entity.id AND fromBibliography.fromBibliography=:bibliographyId");
     query.bindValue(":bibliographyId", getEntityId(bibliography));
     query.exec();
-    while (query.next())
-        entityList.push_back(query.value(0).toString().toStdString());
+    while (query.next()) {
+        std::string entity = query.value(0).toString().toStdString();
+        if (isEntitySubClassOf(entity, className))
+            entityList.push_back(entity);
+    }
     return entityList;
 }
 

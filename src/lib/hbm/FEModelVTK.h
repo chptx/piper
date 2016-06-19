@@ -20,6 +20,7 @@
 #include "vtkPolyData.h"
 #include "vtkPoints.h"
 
+
 // the name of the scalar array that contains the computed element quality
 #define QUALITY_SCALAR_ARRAY "Quality"
 // the name of the scalar bit array that contains 1 for landmark points that should be visualized and 0 for the rest
@@ -28,8 +29,14 @@
 namespace piper 
 {
     // an enum for the differents metric function a user can chose for quality coloration
-    enum class METRIC_FUNCTION { ASPECT_FROBENIUS, MIN_ANGLE, MAX_ANGLE, CONDITION, SCALED_JACOBIAN, RELATIVE_SIZE_SQUARED, 
-                                SHAPE, SHAPE_AND_SIZE, DISTORTION, AREA, EDGE_RATIO, ASPECT_RATIO, RADIUS_RATIO };
+    enum class METRIC_FUNCTION { ASPECT_FROBENIUS, MIN_ANGLE, MAX_ANGLE, CONDITION, SCALED_JACOBIAN, 
+        RELATIVE_SIZE_SQUARED, SHAPE, SHAPE_AND_SIZE, DISTORTION, AREA, EDGE_RATIO, ASPECT_RATIO, RADIUS_RATIO
+    };
+
+    static const std::array<std::string, 13> QualityMetrics_str = {
+            { "ASPECT_FROBENIUS_VTK", "MIN_ANGLE_VTK", "MAX_ANGLE_VTK", "CONDITION_VTK", "SCALED_JACOBIAN_VTK", 
+            "RELATIVE_SIZE_SQUARED_VTK", "SHAPE_VTK", "SHAPE_AND_SIZE_VTK", "DISTORTION_VTK", "AREA_VTK", "EDGE_RATIO_VTK", "ASPECT_RATIO_VTK", "RADIUS_RATIO_VTK"}
+    };
 
     inline bool operator==(unsigned int a, METRIC_FUNCTION b)
     {
@@ -56,7 +63,9 @@ namespace piper
             FEModelVTK();
 			FEModelVTK(FEModel& femodel);
 			~FEModelVTK();
-            void computeMeshQuality(int indexMetricFunctionUsed, std::string name);
+            void static computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> actorData);
+            //void exportQualityfile(std::string const& file) const;
+            void clear();
 
             vtkUnstructuredGrid* getVTKMesh() {
                 return m_mesh;
@@ -194,6 +203,14 @@ namespace piper
 			/// <param name="femodel">The FE model to which the elements will be assigned.</param>
 			void generateFEmodelNodes(FEModel& femodel);
 
+            /// <summary>
+            ///  Writes the quality values of what's in the scene in a excell file
+            /// </summary>
+            /// <param name="filename">Path to the file we want to create with this function</param>
+            /// <param name="indexMetricUsed">The index of the metric function used to compute this quality</param>
+            /// <param name="nbOfElements">Gives us the display mode currently in the scene</param>
+            void writeQualityIntoFile(std::string const& filename, int indexMetricUsed, int currentDisplayMode);
+
 
 
             /// <summary>
@@ -226,7 +243,7 @@ namespace piper
             /// </summary>
             /// <param name="pointID">The point identifier that points into the landmarkMesh.</param>
             /// <returns>The landmark belonging to the point. Null if there is no such landmark.</returns>
-            hbm::Landmark *getLandmarkFromLandmarkMesh(int pointID);
+            hbm::Landmark const *getLandmarkFromLandmarkMesh(int pointID);
 
             /// <summary>
             /// Gets the index into the landmarkMesh of a landmark with the specified name.
@@ -251,7 +268,7 @@ namespace piper
             /// </summary>
             /// <param name="landmark">The landmark.</param>
             /// <param name="m_fem">The m_fem.</param>
-            void addLandmark(Landmark landmark, FEModel& m_fem);
+            void addLandmark(Landmark const *landmark, FEModel& m_fem);
 			
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
@@ -260,7 +277,7 @@ namespace piper
 
             boost::container::map<std::string, VId> m_landmarkPoints; // for each landmark, stores the indices of the points this landmark is made of
             vtkSmartPointer<vtkPolyData> m_landmarksMesh; // the points array of this mesh contains the positions of individual landmarks. The indexing has to be kept synchronized with indexing of m_landmarkMap!
-            boost::container::vector<hbm::Landmark*> m_landmarkMap; // maps pointers to hbm::landmarks by their index of the point in the landmarkMesh. The indexing has to be kept synchronized with indexing of points of m_landmarkMesh!
+            boost::container::vector<hbm::Landmark const*> m_landmarkMap; // maps pointers to hbm::landmarks by their index of the point in the landmarkMesh. The indexing has to be kept synchronized with indexing of points of m_landmarkMesh!
             boost::container::map<std::string, int> m_landmarkIndexMap; // maps indices of landmarks stored as points the m_landmarkMesh by the name of the landmark
 
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh; // only 2D elements of the mesh
@@ -276,7 +293,6 @@ namespace piper
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
 			void addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
-
         };
 
     }

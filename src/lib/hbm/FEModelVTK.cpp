@@ -21,11 +21,14 @@
 #include <vector>
 #include <vtkMeshQuality.h>
 
+#include <boost/filesystem.hpp>
+#include <boost/container/list.hpp>
+
 
 namespace piper {
     namespace hbm {
         FEModelVTK::FEModelVTK() :
-            m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New())
+        m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New())
         {
             m_mesh->Allocate();
             vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
@@ -46,6 +49,22 @@ namespace piper {
         FEModelVTK::~FEModelVTK()
         {
         }
+
+        void FEModelVTK::clear() {
+            m_mesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+            m_mesh->Allocate();
+            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+            m_mesh->SetPoints(points);
+            m_entitymesh.clear();
+            m_enventitymesh.clear();
+            m_landmarkMap.clear();
+            m_landmarkPoints.clear();
+            m_landmarkMap.clear();
+            m_landmarkIndexMap.clear();
+            m_2DElementMesh = NULL;
+            m_mesh2Drep = NULL;
+        }
+
         
         void FEModelVTK::read(std::string const& filename) {
             vtkSmartPointer<vtkXMLUnstructuredGridReader> reader =
@@ -69,9 +88,37 @@ namespace piper {
         void FEModelVTK::write(std::string const& filename) const {
             vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
                 vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
+            // do not write bit arrays - vtkXMLWriter does not handle them for some reason
+            boost::container::list<vtkSmartPointer<vtkDataArray>> pointBitArrays;
+            for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
+            {
+                vtkSmartPointer<vtkDataArray> a = m_mesh->GetPointData()->GetArray(i);
+                if (a->GetDataType() == VTK_BIT) // if it is a bit array, store it and remove it from the mesh
+                {
+                    pointBitArrays.push_back(a);
+                    m_mesh->GetPointData()->RemoveArray(i);
+                    i--; // decrease i to account for the removed array
+                }
+            }
+            boost::container::list<vtkSmartPointer<vtkDataArray>> cellBitArrays;
+            for (int i = 0; i < m_mesh->GetCellData()->GetNumberOfArrays(); i++)
+            {
+                vtkSmartPointer<vtkDataArray> a = m_mesh->GetCellData()->GetArray(i);
+                if (a->GetDataType() == VTK_BIT) // if it is a bit array, store it and remove it from the mesh
+                {
+                    cellBitArrays.push_back(a);
+                    m_mesh->GetCellData()->RemoveArray(i);
+                    i--; // decrease i to account for the removed array
+                }
+            }
             writer->SetFileName(filename.c_str());
             writer->SetInputData(m_mesh);
             writer->Write();
+            //restore the removed bit arrays
+            for (auto it = pointBitArrays.begin(); it != pointBitArrays.end(); it++)
+                m_mesh->GetPointData()->AddArray(*it);
+            for (auto it = cellBitArrays.begin(); it != cellBitArrays.end(); it++)
+                m_mesh->GetCellData()->AddArray(*it);
         }
 
         vtkSmartPointer<vtkPolyData> FEModelVTK::get2DElements(bool rebuild) {
@@ -515,12 +562,12 @@ namespace piper {
 #pragma endregion
 
 #pragma region LandmarkHandling
-        void FEModelVTK::addLandmark(Landmark landmark, FEModel& m_fem)
+        void FEModelVTK::addLandmark(Landmark const *landmark, FEModel& m_fem)
         {
 
-            VId const& LandmarkgroupNodes = landmark.get_groupNode();
-            VId const& LandmarkNodes = landmark.node;
-            Landmark::Type type = landmark.type();
+            VId const& LandmarkgroupNodes = landmark->get_groupNode();
+            VId const& LandmarkNodes = landmark->node;
+            Landmark::Type type = landmark->type();
             std::string LandmarkType;
 
             switch (type)
@@ -556,13 +603,13 @@ namespace piper {
             }
 
             // adds the entity to the list based on its name
-            m_landmarkPoints[landmark.name()] = list;
+            m_landmarkPoints[landmark->name()] = list;
             // store the position of the new landmark in both the landmark mesh and the landmark map
-            Coord pos = landmark.position(m_fem);
+            Coord pos = landmark->position(m_fem);
             int index = m_landmarksMesh->GetPoints()->InsertNextPoint(pos[0], pos[1], pos[2]);
-            m_landmarkMap.push_back(&landmark);
+            m_landmarkMap.push_back(landmark);
             // mark the index and name in the maps
-            m_landmarkIndexMap[landmark.name()] = index;
+            m_landmarkIndexMap[landmark->name()] = index;
 
             // resize the active landmark arrays if needed
             vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_landmarksMesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
@@ -603,13 +650,13 @@ namespace piper {
 
             // add all landmarks
             for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it)
-                addLandmark(it->second, fem);
+                addLandmark(&(it->second), fem);
 
             if (spy)
                 fem.setMeshDef_NID();
         }
 
-        hbm::Landmark *FEModelVTK::getLandmarkFromLandmarkMesh(int pointID) {
+        hbm::Landmark const *FEModelVTK::getLandmarkFromLandmarkMesh(int pointID) {
             if (pointID >= 0 && pointID < m_landmarkMap.size())
                 return m_landmarkMap[pointID];
             return NULL;
@@ -647,11 +694,12 @@ namespace piper {
         }
 
 #pragma endregion
-        
         /// <summary>
-        /// Compute and save in the mesh, the cells quality of a VTK finite element model
+        ///  Compute and save in the mesh, the cells quality of a VTK finite element model
         /// </summary>
-        void FEModelVTK::computeMeshQuality(int indexMetricFunctionUsed, std::string name)
+        /// <param name="indexMetricFunctionUsed">The index of the metric function used to compute this quality</param>
+        /// <param name="actorData">Original data set of the mesh quality have been computed on</param>
+        void FEModelVTK::computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> actorData)
         {
             //New instance of mesh quality object
             vtkSmartPointer<vtkMeshQuality> meshQuality = vtkSmartPointer<vtkMeshQuality>::New();
@@ -738,12 +786,13 @@ namespace piper {
                     meshQuality->SetHexQualityMeasureToScaledJacobian();
                     break;
             }
-            
+
+
             //Set input parameters
         #if VTK_MAJOR_VERSION <= 5
             meshQuality->SetInputConnection(mesh->GetProducerPort());
         #else
-            meshQuality->SetInputData(m_entitymesh[name]);
+            meshQuality->SetInputData(actorData);
         #endif
             //compute the mesh quality
             meshQuality->Update();
@@ -753,8 +802,77 @@ namespace piper {
                 vtkDoubleArray::SafeDownCast(meshQuality->GetOutput()->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
 
             //Save the quality array in the mesh
-            //m_mesh->GetCellData()->AddArray(qualityArray);
-            m_entitymesh[name]->GetCellData()->AddArray(qualityArray);
+            actorData->GetCellData()->AddArray(qualityArray);
         }
+        
+        /// <summary>
+        ///  Writes the quality values of what's in the scene in a excell file
+        /// </summary>
+        /// <param name="filename">Path to the file we want to create with this function</param>
+        /// <param name="indexMetricUsed">The index of the metric function used to compute this quality</param>
+        /// <param name="nbOfElementsInScene">Gives us the number of  mode currently in the scene</param>
+        void FEModelVTK::writeQualityIntoFile(std::string const& filename, int indexMetricUsed, int currentDisplayMode)
+        {
+
+            //Generate the title
+            std::vector<std::string> title;
+            title.push_back(" cell ID ");
+            title.push_back(" Quality Value ");
+            title.push_back(std::string(" " + QualityMetrics_str[indexMetricUsed] + " "));
+
+            /*  Not used anymore, but may be usefull in the future (I don't know)
+            bool writeFEInfo = m_fem->isFEmodel(); // te original implementation
+            writeFEInfo = false; // writing the FEinfo takes incredibly long time + it is useless for comparing two meshes
+            if (writeFEInfo) {
+                title.push_back("\"FE Keywords\"");
+                title.push_back("\"FE Id\"");
+            }
+            */
+
+            //Create and open the excell file we want to write in
+            boost::filesystem::path filePath(filename);
+            ofstream file(filePath.string(), ios::out | ios::trunc);
+            if (file.is_open()) 
+            {
+                //Write the title on the first line
+                for (int i = 0; i < title.size(); ++i) 
+                {
+                    if (i == title.size() - 1)
+                        file << title[i] << std::endl;
+                    else
+                        file << title[i] << ",";
+                }
+
+                vtkSmartPointer<vtkDoubleArray> qualityArray;
+                //Get the quality array of current object
+                if (currentDisplayMode == 1)
+                {
+                    qualityArray = vtkDoubleArray::SafeDownCast(m_mesh->GetCellData()->GetArray("Quality"));
+                    for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
+                    {
+                        double val = qualityArray->GetValue(x);
+                        file << x << " , " << val << std::endl;
+                    }
+                }
+                else if (currentDisplayMode > 1)
+                {
+                    auto actorsIterator = m_entitymesh.begin();
+                    for (; actorsIterator != m_entitymesh.end(); actorsIterator++) // for each object in the scene
+                    {
+                        qualityArray = vtkDoubleArray::SafeDownCast(actorsIterator->second->GetCellData()->GetArray("Quality"));
+                        for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
+                        {
+                            double val = qualityArray->GetValue(x);
+                            file << x << " , " << val << std::endl;
+                        }
+                    }
+                    
+                    
+                }
+                //std::cout << "on se trippe dans la fonction 4444 " << std::endl;
+                file.close();
+            }           
+        }
+
     } //hbm
 } //piper

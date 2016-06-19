@@ -430,7 +430,7 @@ namespace piper {
 			std::vector<std::string> listbones;
 			listbones.push_back("global");
 			anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
-			std::list<std::string> list = ff.registeredFrameList();
+            std::vector<std::string> list = ff.registeredFrameList();
 			listbones.insert(listbones.end(), list.begin(), list.end());
 			m_hbmframeentities->init(listbones);
 			//
