@@ -5,6 +5,8 @@
 #include "logging.h"
 #include "Context.h"
 
+//#include <QTextStream>
+
 #include <QObject>
 #include <QQmlContext>
 #include <QtConcurrent>
@@ -25,9 +27,6 @@
 #include <vtkDataSet.h>
 #include <vtkColorTransferFunction.h>
 
-
-
-
 #include <vtkSphereSource.h>
 
 #include <vtkMath.h>
@@ -38,7 +37,6 @@
 #include <vtkCellData.h>
 #include <vtkPointData.h>
 #include <vtkAppendPolyData.h>
-
 
 //Area picking
 #include <vtkExtractGeometry.h>
@@ -67,6 +65,8 @@ namespace piper {
 
 
     QQmlApplicationEngine* VtkDisplay::qmlEngine = nullptr;
+    // the ordering is based on the implementation of vtkAxesActor in VTK 7.0.0, in theory this does not work universally
+    const std::string VtkDisplay::axisPartsNameSuffix[] = { "_XShaft", "_YShaft", "_ZShaft", "_XTip", "_YTip", "_ZTip" };
 
 	VtkDisplay::VtkDisplay() : frameBuffer(nullptr)
 	{
@@ -122,12 +122,6 @@ namespace piper {
                     rw->hasTransparentObjects = true;
             }
 		}
-        if ((currentDisplayMode & DISPLAY_MODE::AXES) == DISPLAY_MODE::AXES) // add axes actors if they are active
-        {
-            for (auto it = axesActors.begin(); it != axesActors.end(); it++)
-                rw->GetDefaultRenderer()->AddActor(it->second);
-        }
-        
         if (resetCamera)
         {
             rw->GetDefaultRenderer()->ResetCamera();
@@ -150,11 +144,13 @@ namespace piper {
             rw->GetPickingRenderer()->RemoveActor(actors[name]);
             actors.erase(actors.find(name));
         }
-        else if (axesActors.find(name) != axesActors.end()) // if there is such object
+        else if (actors.find(name + axisPartsNameSuffix[0]) != actors.end()) // if there is an axes with this name
         {
-            rw->GetDefaultRenderer()->RemoveActor(axesActors[name]);
-            rw->GetPickingRenderer()->RemoveActor(axesActors[name]);
-            axesActors.erase(axesActors.find(name));
+            vtkSmartPointer<VtkDisplayActor> axesActor = actors[name + axisPartsNameSuffix[0]];
+            // remove all other parts
+            for (auto it = axesActor->GetOtherParts()->begin(); it != axesActor->GetOtherParts()->end(); it++)
+                RemoveActor(it->Get()->GetName()); // call remove actor with the actual name
+            RemoveActor(axesActor->GetName());
         }
     }
 
@@ -222,11 +218,29 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::SetAxesVisible(std::string name, bool visible)
+    void VtkDisplay::SetFrameVisible(std::string name, bool visible)
     {
-        auto actorIt = axesActors.find(name);
-        if (actorIt != axesActors.end())
+        auto actorIt = actors.find(name + axisPartsNameSuffix[0]);
+        if (actorIt != actors.end())
+        {
             actorIt->second->SetVisibility(visible);
+            // do the same for all the other parts of the axes
+            for (auto it = actorIt->second->GetOtherParts()->begin(); it != actorIt->second->GetOtherParts()->end(); it++)
+                it->Get()->SetVisibility(visible);
+        }
+    }
+
+    bool VtkDisplay::HasFrame(std::string name)
+    {
+        return actors.find(name + axisPartsNameSuffix[0]) != actors.end();
+    }
+
+    bool VtkDisplay::IsFrameSelected(std::string name)
+    {
+        auto actorIter = actors.find(name + axisPartsNameSuffix[0]);
+        if (actorIter != actors.end())
+            return actorIter->second->GetIsSelected();
+        return false;
     }
 
     void VtkDisplay::SelectionTargetChanged(SELECTION_TARGET currentSelectionTarget)
@@ -430,8 +444,35 @@ namespace piper {
 
     void VtkDisplay::AddAxesActor(vtkSmartPointer<vtkAxesActor> actor, std::string name, bool resetCamera)
     {
-        // register the actor
-        axesActors[name] = actor;
+        // extract the individual actors from the axes actor and transforom them into VtkDisplayActor
+        vtkSmartPointer<vtkPropCollection> axesActors = vtkSmartPointer<vtkPropCollection>::New();
+        actor->GetActors(axesActors);
+        axesActors->InitTraversal();
+        
+        for (int i = 0; i < 6; i++)
+        {
+            vtkActor *part = vtkActor::SafeDownCast(axesActors->GetNextProp());
+            AddVtkPointSet(vtkPointSet::SafeDownCast(part->GetMapper()->GetInput()), name + axisPartsNameSuffix[i], DISPLAY_MODE::AXES, true, resetCamera);
+            // copy the pointer to the property and set the color explicitly to overwrite the default colors
+            vtkSmartPointer<VtkDisplayActor> theNewActor = actors[name + axisPartsNameSuffix[i]];
+            theNewActor->SetProperty(part->GetProperty());
+            SetObjectColor(name + axisPartsNameSuffix[i], part->GetProperty()->GetDiffuseColor()[0],
+                part->GetProperty()->GetDiffuseColor()[1], part->GetProperty()->GetDiffuseColor()[2], part->GetProperty()->GetOpacity());
+            theNewActor->SetParentAxesActor(actor);
+            theNewActor->SetScale(part->GetScale());
+            theNewActor->SetPosition(part->GetPosition());
+            theNewActor->SetOrientation(part->GetOrientation());
+            theNewActor->SetUserTransform(part->GetUserTransform());
+        }
+        // give each part a reference to all other parts
+        for (int i = 0; i < 6; i++)
+        {
+            for (int j = i + 1; j < 6; j++)
+            {
+                actors[name + axisPartsNameSuffix[i]]->AddPart(actors[name + axisPartsNameSuffix[j]]);
+                actors[name + axisPartsNameSuffix[j]]->AddPart(actors[name + axisPartsNameSuffix[i]]);
+            }
+        }
 
         this->resetCamera = resetCamera;
     }
@@ -872,18 +913,32 @@ namespace piper {
                     // change the color. in case we want something more sophisticated, we will need a copy of the whole property and store it
                     actor->GetProperty()->GetDiffuseColor(actor->GetBaseColor()->GetData()); // store the current color
                     actor->GetProperty()->SetDiffuseColor(r, g, b); // write the selection color
+                    // do the same for all parts of the actor if it is made of more parts
+                    for (auto it = actor->GetOtherParts()->begin(); it != actor->GetOtherParts()->end(); it++)
+                    {
+                        it->Get()->GetMapper()->SetScalarVisibility(0); // turn of scalar visualization
+                        // change the color. in case we want something more sophisticated, we will need a copy of the whole property and store it
+                        it->Get()->GetProperty()->GetDiffuseColor(it->Get()->GetBaseColor()->GetData()); // store the current color
+                        it->Get()->GetProperty()->SetDiffuseColor(r, g, b); // write the selection color
+                    }
                 }
                 else
                 {
                     actor->GetProperty()->SetDiffuseColor(actor->GetBaseColor()->GetData());
                     actor->GetProperty()->SetOpacity(actor->GetBaseColor()->GetAlpha());
+                    // do the same for all parts of the actor if it is made of more parts
+                    for (auto it = actor->GetOtherParts()->begin(); it != actor->GetOtherParts()->end(); it++)
+                    {
+                        it->Get()->GetProperty()->SetDiffuseColor(it->Get()->GetBaseColor()->GetData());
+                        it->Get()->GetProperty()->SetOpacity(it->Get()->GetBaseColor()->GetAlpha());
+                    }
                 }
             }
             if (singleActor)
                 break;
         }
     }
-
+    
     void VtkDisplay::HighlightElementsByScalars(std::string name, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut)
 	{
         auto actorsIterator = actors.begin();
@@ -924,6 +979,8 @@ namespace piper {
             actorsMapper->SetScalarVisibility(1);
             actorsMapper->SetScalarModeToUseCellData();
             actorsMapper->GetInput()->GetCellData()->SetActiveScalars(scalarArrayName.data());
+            if (lut->GetAlpha() < 1)
+                rw->hasTransparentObjects = true;
         }
     }
 
@@ -1047,7 +1104,6 @@ namespace piper {
                 data->GetPoint(i, currPoint);
                 vtkSmartPointer<VtkDisplayActor> actor = highlights.point(currPoint[0], currPoint[1], currPoint[2]);
                 actor->GetProperty()->SetDiffuseColor(r, g, b); // set the default color
-                actors[name]->AddChildren(actor);
                 AddActor(actor, nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false);
             }
 
@@ -1085,7 +1141,7 @@ namespace piper {
 	{
         pInfo() << START << QStringLiteral("VTK display...");
 		// Get the fem model and intilize the VTK Unstructured grid
-		FEModel& fem = Context::instance().project().model().fem();
+        FEModel& fem = Context::instance().project().model().fem();
 		FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
 
 		//Create a mapper and actor
@@ -1114,7 +1170,6 @@ namespace piper {
 			else
 				continue;
 		}
-	
 		initialize();
 
 		//Create a mapper and actor
@@ -1257,18 +1312,18 @@ namespace piper {
         {
             //Define ranges
             double rangeMin, rangeMax;
-
             //Define some colors
             QColor firstColorInterpol, lastColorInterpol;
-
             //This object will compute colors between the two given by the user
             vtkSmartPointer<vtkColorTransferFunction> ctf =
                 vtkSmartPointer<vtkColorTransferFunction>::New();
-             
+
             //set default color for every polygons not in the ranges of the ctf
-            double *defaultColor = actors["full_model"]->GetProperty()->GetDiffuseColor();
-            ctf->SetAboveRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
-            ctf->SetBelowRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
+            QColor defaultColor = QColor("lightGray");
+
+            //double *defaultColor = actors["full_model"]->GetProperty()->GetDiffuseColor();
+            ctf->SetAboveRangeColor((double)defaultColor.redF(), (double)defaultColor.greenF(), (double)defaultColor.blueF());
+            ctf->SetBelowRangeColor((double)defaultColor.redF(), (double)defaultColor.greenF(), (double)defaultColor.blueF());
             ctf->UseAboveRangeColorOn();
             ctf->UseBelowRangeColorOn();
 
@@ -1303,6 +1358,7 @@ namespace piper {
                         firstColorInterpol = QColor(currentLine[1].toString());
                         lastColorInterpol = QColor(currentLine[2].toString());
                     }
+
                     //Set the first and last colors for color transfert function
                     //We use a Bias to respect the includes or excludes some values on the edge of the interval (as displayed in GUI)
                     //[[  range 1
@@ -1324,20 +1380,21 @@ namespace piper {
                         ctf->AddRGBPoint(rangeMax, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
                     }
                 }
-                
-                // Get the fem models in the scene and browse through them 
-                HumanBodyModel* m_hbm = &Context::instance().project().model();
-                FEModel& fem = m_hbm->fem();
 
-                auto map = fem.getFEModelVTK()->getVTKEntityMesh();
                 ctf->SetAlpha(alphaValue);
-                for (auto it = map->begin(); it != map->end(); it++)
+
+                // for each object in the scene
+                auto actorsIterator = actors.begin();
+                for (; actorsIterator != actors.end(); actorsIterator++)
                 {
+
                     //Compute quality for current mesh
-                    fem.getFEModelVTK()->computeMeshQuality(indexMetricFunctionUsed, it->first);
-                    actors[it->first]->GetMapper()->Update();
+                    FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, actorsIterator->second->GetOriginalDataSet());
+                
+                    actors[actorsIterator->first]->GetMapper()->Update();
+
                     //Color the mesh according to quality values
-                    highlightElementsByScalars(actors[it->first], QUALITY_SCALAR_ARRAY, ctf);
+                    highlightElementsByScalars(actors[actorsIterator->first], QUALITY_SCALAR_ARRAY, ctf);
                 }
                 //Update the scene
                 rw->Render();
@@ -1347,6 +1404,36 @@ namespace piper {
         else
         {
             pInfo() << START << QStringLiteral("No mesh loaded yet");
+        }
+    }
+
+
+    void VtkDisplay::exportQualityFile(const QUrl& file, int indexMetricUsed) {
+        //Check if a model has been loaded in the application
+        if (Context::instance().project().model().empty() == false)
+        {
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doExportQualityFile, file.toLocalFile().toStdString(), indexMetricUsed));
+        }
+        else{
+            pInfo() << START << QStringLiteral("No mesh loaded yet");
+        }
+    }
+
+    //Allow you to lauch the saving in a file of mesh qualitiy
+    void VtkDisplay::doExportQualityFile(std::string const& filePath, int indexMetricUsed) const
+    {
+        //Instanciate a FEModelVTK object
+        FEModelVTK* vtkUnstructuredMesh = Context::instance().project().model().fem().getFEModelVTK();
+        //If the quality array has been defined
+        if (vtkUnstructuredMesh->getPolyDataRep(true)->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY) != NULL)
+        {
+            //Use FEModelVTK to call writeQualityResults that will save the quality in a .csv file
+            vtkUnstructuredMesh->writeQualityIntoFile(filePath, indexMetricUsed, actors.size());
+            pInfo() << START << "Save Quality in file: " << filePath;
+        }
+        else
+        {
+            pInfo() << START << QStringLiteral("Be sure to compute mesh quality before saving it !");
         }
     }
 }

@@ -26,6 +26,8 @@ class FEModel;
  * A Landmark defines a named point, its coordinate can be computed. There are several types of landmarks :
  * Type::POINT, Type::SPHERE and Type::BARYCENTER.
  *
+ * \todo currently BARYCENTER computes the isobarycenter, extend it to barycentric coordinates
+ *
  * @author Thomas Lemaire @date 2015
  */
 class HBM_EXPORT Landmark: public BaseMetadataGroup {
