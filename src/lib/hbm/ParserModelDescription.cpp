@@ -55,11 +55,11 @@ namespace piper {
 
 
 
-			ParserModelDescription::ParserModelDescription( const string& file) {
+            void ParserModelDescription::setFile(const std::string& file) {
                 initFactory();
-				tinyxml2::XMLDocument model;
-				model.LoadFile(file.c_str());
-				if (model.Error()) {
+                tinyxml2::XMLDocument model;
+                model.LoadFile(file.c_str());
+                if (model.Error()) {
                     std::stringstream str;
                     str << "[FAILED] Load description file: " << file << endl;
                     if (model.ErrorName())    str << model.ErrorName() << endl;
@@ -67,11 +67,16 @@ namespace piper {
                     if (model.GetErrorStr2()) str << model.GetErrorStr2() << endl;
                     throw std::runtime_error(str.str().c_str());
                     return;
-				}
-				tinyxml2::XMLElement* element;
-				//
-				element = model.FirstChildElement("model_description");
-				TermDescription::parseXml( element);
+                }
+                tinyxml2::XMLElement* element;
+                //
+                element = model.FirstChildElement("model_description");
+                TermDescription::parseXml(element);
+
+            }
+            
+            ParserModelDescription::ParserModelDescription(const string& file) {
+                setFile(file);
 			}
 
             void ParserModelDescription::initFactory() {
@@ -219,7 +224,7 @@ namespace piper {
 				return true;
 			}
 
-			void AssociationEntity::fillmetadata( FEModel* femodel, Metadata& metadata) const{
+			void AssociationEntity::fillmetadata( FEModel* femodel, Metadata& metadata) const {
                 if (key.size()>0) {
 					Entity newentity;
                     auto itt = vidkey.begin();

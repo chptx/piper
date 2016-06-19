@@ -343,7 +343,21 @@ TEST(HumanBodyModel_test, readmodel_andreloadbaseline) {
 
 TEST(HumanBodyModel_test, geometric_model) {
     HumanBodyModel hbm;
-    hbm.setSource( "model_01_description_LSDyna.pmr", piper::units::Length::mm);
-
-
+    hbm.setSource( "./RefGeom_description.pmr", piper::units::Length::mm);
+    // FEM
+    EXPECT_EQ((301+1010+773), hbm.fem().getNodes().size());
+    EXPECT_EQ((572 + 1976 + 1497), hbm.fem().getElements2D().size());
+    EXPECT_EQ(3, hbm.fem().getGroupElements2D().size());
+    EXPECT_EQ(1976, hbm.fem().get < GroupElements2D>("obj", IdKey("RefGeom_CCTs635_BP091_Humerus_R"))->size());
+    EXPECT_EQ(572, hbm.fem().get < GroupElements2D>("obj", IdKey("RefGeom_CCTs635_BP095_Radius_R"))->size());
+    EXPECT_EQ(1497, hbm.fem().get < GroupElements2D>("obj", IdKey("RefGeom_CCTs635_BP093_Ulna_R"))->size());
+    // metadata
+    EXPECT_EQ(2, hbm.metadata().entities().size());
+    EXPECT_EQ(1, hbm.metadata().entity("Entity_1").get_groupElement2D().size());
+    EXPECT_EQ(2, hbm.metadata().entity("Entity_2").get_groupElement2D().size());
+    EXPECT_EQ(2, hbm.metadata().landmarks().size());
+    EXPECT_EQ(Landmark::Type::POINT, hbm.metadata().landmark("land_1").type());
+    EXPECT_EQ(1, hbm.metadata().landmark("land_1").node.size());
+    EXPECT_EQ(Landmark::Type::BARYCENTER, hbm.metadata().landmark("land_2").type());
+    EXPECT_EQ(4, hbm.metadata().landmark("land_2").node.size());
 }

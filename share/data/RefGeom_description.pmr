@@ -4,11 +4,14 @@
 
     <!-- ENTITY -->
 	<entity name="Entity_1">
-		<keyword kw="RefGeom_CCTs635_BP091_Humerus_R" />
+		<keyword kw="obj">
+        	<name>RefGeom_CCTs635_BP091_Humerus_R</name>
+         </keyword>
 	</entity>
 	<entity name="Entity_2">
-		<keyword kw="RefGeom_CCTs635_BP095_Ulna_R" />
-		<keyword kw="RefGeom_CCTs635_BP095_Radius_R" />
+		<keyword kw="obj">
+         	<name>RefGeom_CCTs635_BP095_Radius_R RefGeom_CCTs635_BP093_Ulna_R</name>
+       </keyword>
 	</entity>
 	<!-- LANDMARK -->
 	<landmarks name="land_1" type="point">
@@ -16,7 +19,7 @@
 			<id>154</id>
 		</keyword>
 	</landmarks>
-	<landmarks name="auto" type="barycentre">
+	<landmarks name="land_2" type="barycenter">
 		<keyword kw="RefGeom_CCTs635_BP091_Humerus_R">
 			<id>201 203 202 204</id>
 		</keyword>
