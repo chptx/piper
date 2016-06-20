@@ -28,50 +28,47 @@ SplitView {
                              text: qsTr("Entities")
                              checked: true
                              onClicked: {
-                                if (checked == true){
-                                    entityBox.visible = true
-                                    allEntitiesSelection();
-                                    metaDisplay.setDisplayModeActive(2, true); // turn on entity display
-                                }
-                                else{
-                                    entityBox.visible = false
-                                    noneEntitiesSelection();
-                                    metaDisplay.setDisplayModeActive(2, false); // turn off entity display
-                                }
+                                 if(checked == true){
+                                     entityBox.visible = true
+                                     allEntitiesSelection();
+                                     metaDisplay.setDisplayModeActive(2, true); // turn on entity display
+                                 }else{
+                                     entityBox.visible = false
+                                     noneEntitiesSelection();
+                                     metaDisplay.setDisplayModeActive(2, false); // turn off entity display
+                                 }
                              }
                           }
                         CheckBox {
                              text: qsTr("Landmarks")
                              onClicked: {
-                                if (checked == true){
-                                    landmarkBox.visible = true
-                                    metaDisplay.setDisplayModeActive(4, true); // turn on landmark display
-                                    //landmarksTableView.selection.selectAll();
-                                    //metaDisplay.landmarkDisplay(1, 'all');
-                                }
-                                else{
-                                    landmarkBox.visible = false
-                                    landmarksTableView.selection.clear();
-                                    metaDisplay.landmarkDisplay(0, 'none', false);
-                                    metaDisplay.setDisplayModeActive(4, false); // turn off landmark display
-                                }
+                                 if(checked == true){
+                                     landmarkBox.visible = true
+                                      metaDisplay.setDisplayModeActive(4, true); // turn on landmark display
+                                     landmarksTableView.selection.selectAll();
+                                     metaDisplay.landmarkDisplay(1, 'all', true);
+                                 }else{
+                                     landmarkBox.visible = false
+                                     landmarksTableView.selection.clear();
+                                     metaDisplay.landmarkDisplay(0, 'all', true);
+                                     metaDisplay.setDisplayModeActive(4, false); // turn off landmark display
+                                 }
                              }
                           }
                         CheckBox {
                              text: qsTr("Frames")
                              onClicked: {
-                                if (checked == true){
-                                    frameBox.visible = true
-                                        allFramesSelection()
-                                        framesTableView.selection.selectAll();
-                                    metaDisplay.setDisplayModeActive(16, true); // turn on axes display
-                                }
-                                else{
-                                    frameBox.visible = false
-                                        noneFramesSelection()
-                                        framesTableView.selection.clear();
-                                    metaDisplay.setDisplayModeActive(16, false); // turn off axes display
-                                }
+                                 if(checked == true){
+                                     frameBox.visible = true
+                                     allFramesSelection()
+                                     framesTableView.selection.selectAll();
+                                     metaDisplay.setDisplayModeActive(16, true); // turn on axes display
+                                 }else{
+                                     frameBox.visible = false
+                                     noneFramesSelection()
+                                     framesTableView.selection.clear();
+                                     metaDisplay.setDisplayModeActive(16, false); // turn off axes display
+                                 }
                              }
                           }
                         CheckBox {
@@ -245,7 +242,7 @@ SplitView {
 
                                     onClicked: {
                                         landmarksTableView.selection.clear();
-                                        metaDisplay.landmarkDisplay(0, 'all', false);
+                                        metaDisplay.landmarkDisplay(0, 'all', true);
                                     }
                                 }
 
@@ -255,7 +252,7 @@ SplitView {
 
                                     onClicked: {
                                         landmarksTableView.selection.selectAll();
-                                        metaDisplay.landmarkDisplay(1, 'all', false);
+                                        metaDisplay.landmarkDisplay(1, 'all', true);
                                     }
                                 }
 
@@ -299,10 +296,10 @@ SplitView {
 
                             function togglelandmarkDisplay(index) {
                                 if(landmarksTableView.selection.contains(index)){
-                                   metaDisplay.landmarkDisplay(1, landmarksList.get(index).landmark, false);
+                                   metaDisplay.landmarkDisplay(1, landmarksList.get(index).landmark, true);
                                 }
                                 else {
-                                   metaDisplay.landmarkDisplay(0, landmarksList.get(index).landmark, false);
+                                   metaDisplay.landmarkDisplay(0, landmarksList.get(index).landmark, true);
                                 }
                             }
 
@@ -963,11 +960,11 @@ SplitView {
         for(var i=0;i<nb_landmarks;i++){
             if(landmarksTableView.selection.contains(i)){
                 landmarksTableView.selection.deselect(i)
-                metaDisplay.landmarkDisplay(0, landmarksList.get(i).landmark, false);
+                metaDisplay.landmarkDisplay(0, landmarksList.get(i).landmark, true);
                 }
             else{
                 landmarksTableView.selection.select(i)
-                metaDisplay.landmarkDisplay(1, landmarksList.get(i).landmark, false);
+                metaDisplay.landmarkDisplay(1, landmarksList.get(i).landmark, true);
             }
         }
     }
