@@ -252,6 +252,9 @@ namespace piper {
                             }
                             elemdef.push_back(value[0]);
                         }
+                        // convert elemdef with piper node id
+                        for (auto & cur : elemdef)
+                            cur = this->get<Node>(key, cur)->getId();
                         Element2D* e2d = new Element2D();
                         e2d->setElemDef(elemdef);
                         this->set(e2d, key, counte);
