@@ -1,6 +1,8 @@
 #include "HumanBodyModel.h"
 #include "anatomyDB/query.h"
 
+#include <boost/filesystem.hpp>
+
 namespace piper {
 namespace hbm {
 
@@ -36,7 +38,8 @@ void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string c
 void HumanBodyModel::setSource(std::string const& modelrulesFile, units::Length lengthUnit)
 {
     clear();
-    m_metadata.setSource("Undefined", modelrulesFile, "Undefined");
+    boost::filesystem::path p(modelrulesFile);
+    m_metadata.setSource("Undefined", modelrulesFile, p.parent_path().string() );
     m_fem.readGeomMesh(m_metadata);
     m_metadata.lengthUnit() = lengthUnit;
 }
