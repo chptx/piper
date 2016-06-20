@@ -4,7 +4,7 @@ import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.2
 
 Dialog {
-    title: "Import FE model"
+    title: "Import Geometric model"
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
 
