@@ -263,7 +263,7 @@ ApplicationWindow {
     }
     Action {
         id: importGeomModelAction
-        text: qsTr("Import HBM from WaveFront files")
+        text: qsTr("Import HBM from .obj files")
         tooltip: qsTr("Import a human body skeleton model from obj files")
         onTriggered: importGeomModelDialog.open()
     }
