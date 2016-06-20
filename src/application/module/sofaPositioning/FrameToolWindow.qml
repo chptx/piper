@@ -156,7 +156,11 @@ ModuleToolWindow {
                     }
                     CheckBox {
                         id: dofRxCheckBox
-                        onCheckedChanged: root.updateEnabled()
+                        onCheckedChanged: {
+                            dofRyCheckBox.checked=checked;
+                            dofRzCheckBox.checked=checked;
+                            root.updateEnabled();
+                        }
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "rx"
@@ -166,7 +170,11 @@ ModuleToolWindow {
                     }
                     CheckBox {
                         id: dofRyCheckBox
-                        onCheckedChanged: root.updateEnabled()
+                        onCheckedChanged: {
+                            dofRxCheckBox.checked=checked;
+                            dofRzCheckBox.checked=checked;
+                            root.updateEnabled();
+                        }
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "ry"
@@ -176,7 +184,11 @@ ModuleToolWindow {
                     }
                     CheckBox {
                         id: dofRzCheckBox
-                        onCheckedChanged: root.updateEnabled()
+                        onCheckedChanged: {
+                            dofRxCheckBox.checked=checked;
+                            dofRyCheckBox.checked=checked;
+                            root.updateEnabled();
+                        }
                         style: CheckBoxStyle {
                             label: Label {
                                 text: "rz"
