@@ -5,6 +5,8 @@
 #include "logging.h"
 #include "Context.h"
 
+//#include <QTextStream>
+
 #include <QObject>
 #include <QQmlContext>
 #include <QtConcurrent>
@@ -25,9 +27,6 @@
 #include <vtkDataSet.h>
 #include <vtkColorTransferFunction.h>
 
-
-
-
 #include <vtkSphereSource.h>
 
 #include <vtkMath.h>
@@ -38,7 +37,6 @@
 #include <vtkCellData.h>
 #include <vtkPointData.h>
 #include <vtkAppendPolyData.h>
-
 
 //Area picking
 #include <vtkExtractGeometry.h>
@@ -1143,7 +1141,7 @@ namespace piper {
 	{
         pInfo() << START << QStringLiteral("VTK display...");
 		// Get the fem model and intilize the VTK Unstructured grid
-		FEModel& fem = Context::instance().project().model().fem();
+        FEModel& fem = Context::instance().project().model().fem();
 		FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
 
 		//Create a mapper and actor
@@ -1172,7 +1170,6 @@ namespace piper {
 			else
 				continue;
 		}
-	
 		initialize();
 
 		//Create a mapper and actor
@@ -1315,18 +1312,18 @@ namespace piper {
         {
             //Define ranges
             double rangeMin, rangeMax;
-
             //Define some colors
             QColor firstColorInterpol, lastColorInterpol;
-
             //This object will compute colors between the two given by the user
             vtkSmartPointer<vtkColorTransferFunction> ctf =
                 vtkSmartPointer<vtkColorTransferFunction>::New();
-             
+
             //set default color for every polygons not in the ranges of the ctf
-            double *defaultColor = actors["full_model"]->GetProperty()->GetDiffuseColor();
-            ctf->SetAboveRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
-            ctf->SetBelowRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
+            QColor defaultColor = QColor("lightGray");
+
+            //double *defaultColor = actors["full_model"]->GetProperty()->GetDiffuseColor();
+            ctf->SetAboveRangeColor((double)defaultColor.redF(), (double)defaultColor.greenF(), (double)defaultColor.blueF());
+            ctf->SetBelowRangeColor((double)defaultColor.redF(), (double)defaultColor.greenF(), (double)defaultColor.blueF());
             ctf->UseAboveRangeColorOn();
             ctf->UseBelowRangeColorOn();
 
@@ -1361,6 +1358,7 @@ namespace piper {
                         firstColorInterpol = QColor(currentLine[1].toString());
                         lastColorInterpol = QColor(currentLine[2].toString());
                     }
+
                     //Set the first and last colors for color transfert function
                     //We use a Bias to respect the includes or excludes some values on the edge of the interval (as displayed in GUI)
                     //[[  range 1
@@ -1382,20 +1380,21 @@ namespace piper {
                         ctf->AddRGBPoint(rangeMax, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
                     }
                 }
-                
-                // Get the fem models in the scene and browse through them 
-                HumanBodyModel* m_hbm = &Context::instance().project().model();
-                FEModel& fem = m_hbm->fem();
 
-                auto map = fem.getFEModelVTK()->getVTKEntityMesh();
                 ctf->SetAlpha(alphaValue);
-                for (auto it = map->begin(); it != map->end(); it++)
+
+                // for each object in the scene
+                auto actorsIterator = actors.begin();
+                for (; actorsIterator != actors.end(); actorsIterator++)
                 {
+
                     //Compute quality for current mesh
-                    fem.getFEModelVTK()->computeMeshQuality(indexMetricFunctionUsed, it->first);
-                    actors[it->first]->GetMapper()->Update();
+                    FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, actorsIterator->second->GetOriginalDataSet());
+                
+                    actors[actorsIterator->first]->GetMapper()->Update();
+
                     //Color the mesh according to quality values
-                    highlightElementsByScalars(actors[it->first], QUALITY_SCALAR_ARRAY, ctf);
+                    highlightElementsByScalars(actors[actorsIterator->first], QUALITY_SCALAR_ARRAY, ctf);
                 }
                 //Update the scene
                 rw->Render();
@@ -1405,6 +1404,36 @@ namespace piper {
         else
         {
             pInfo() << START << QStringLiteral("No mesh loaded yet");
+        }
+    }
+
+
+    void VtkDisplay::exportQualityFile(const QUrl& file, int indexMetricUsed) {
+        //Check if a model has been loaded in the application
+        if (Context::instance().project().model().empty() == false)
+        {
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doExportQualityFile, file.toLocalFile().toStdString(), indexMetricUsed));
+        }
+        else{
+            pInfo() << START << QStringLiteral("No mesh loaded yet");
+        }
+    }
+
+    //Allow you to lauch the saving in a file of mesh qualitiy
+    void VtkDisplay::doExportQualityFile(std::string const& filePath, int indexMetricUsed) const
+    {
+        //Instanciate a FEModelVTK object
+        FEModelVTK* vtkUnstructuredMesh = Context::instance().project().model().fem().getFEModelVTK();
+        //If the quality array has been defined
+        if (vtkUnstructuredMesh->getPolyDataRep(true)->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY) != NULL)
+        {
+            //Use FEModelVTK to call writeQualityResults that will save the quality in a .csv file
+            vtkUnstructuredMesh->writeQualityIntoFile(filePath, indexMetricUsed, actors.size());
+            pInfo() << START << "Save Quality in file: " << filePath;
+        }
+        else
+        {
+            pInfo() << START << QStringLiteral("Be sure to compute mesh quality before saving it !");
         }
     }
 }

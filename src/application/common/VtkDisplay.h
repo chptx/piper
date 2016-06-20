@@ -513,6 +513,8 @@ namespace piper {
         std::string OriginalCellIdsArrayName = "vtkOriginalCellIds";
         std::string OriginalPointIdsArrayName = "vtkOriginalPointIds";
 
+        //void VtkDisplay::exportQualityfile(std::string const& file) const;
+
 
 	public slots:
 
@@ -539,10 +541,17 @@ namespace piper {
             isInitialized = false;
         }
 
-        //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+        /// <summary>
+        /// his function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+        /// </summary>
         void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
-        // compute mesh quality and displays it whith the color code choosed by the user
+        /// <summary>
+        ///  Compute the quality of a mesh and displays it whith the color code choosed by the user
+        /// </summary>
+        /// <param name="userInputArray">An array containing all the infroamtions set by the user in the mesh coloration GUI, concerning ranges and colors</param>
+        /// <param name="indexMetricFunctionUsed">The index of the metric function used to compute quality</param>
+        /// <param name="alphaValue">The level of oppacity we want our quality coloration in</param>
         void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
         /// <summary>
@@ -569,6 +578,20 @@ namespace piper {
         void hideFullMeshLandmarkPositions(std::string name);
 
         
+        /// <summary>
+        /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
+        /// </summary>
+        /// <param name="file">The file we want to export quality values in. </param>
+        /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+        void exportQualityFile(const QUrl& file, int indexMetricUsed);
+
+        /// <summary>
+        /// Checks if a quality array exists, then call writeQualityFile on a FEModelVTK object
+        /// </summary>
+        /// <param name="file">The file we want to export quality values in. </param>
+        /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+        void VtkDisplay::doExportQualityFile(std::string const& filePath, int indexMetricUsed) const;
+
 	signals:
 		void onFrameBufferChanged();
 

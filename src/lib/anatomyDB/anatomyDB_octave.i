@@ -94,9 +94,10 @@ std::vector<std::string> getParentClassList(std::string const& name);
 std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
 std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className);
 std::vector<std::string> getSynonymList(std::string const& name);
+std::string getSynonymFromBibliography(std::string const& name, std::string const& fromBibliography);
 std::vector<std::string> getEntityBibliographyList(std::string const& name);
 std::vector<std::string> getLandmarkBoneList(std::string const& name);
-//std::list<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
+std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 
 %nodefaultctor LandmarkCont;
 %nodefaultdtor LandmarkCont;
@@ -117,7 +118,7 @@ public:
     LandmarkCont & landmark();
 
     bool isFrameRegistered(std::string const& name);
-    // std::list<std::string> registeredFrameList() const; // bad default swig binding for list !?
+    std::vector<std::string> registeredFrameList() const;
 };
 %extend FrameFactory {
     anatomydb::Frame computeFrame(std::string const& name)
@@ -126,34 +127,26 @@ public:
         self->computeFrame(name, frame);
         return frame;
     }
-
-    std::vector<std::string> registeredFrameList() const
-    {
-        std::list<std::string> list = self->registeredFrameList();
-        std::vector<std::string> vec;
-        std::copy(list.begin(), list.end(),  std::back_inserter(vec));
-        return vec;
-    }
 }
 
 } // anatomydb
-// 
-// 
-// %inline %{
-// std::vector<std::string> getAnatomicalEntityList() {
-//     std::vector<std::string> entityList;
-//     anatomydb::getAnatomicalEntityList(entityList);
-//     return entityList;
-// }
-// std::vector<std::string> getLandmarkList() {
-//     std::vector<std::string> landmarkList;
-//     anatomydb::getLandmarkList(landmarkList);
-//     return landmarkList;
-// }
-// std::vector<std::string> getJointList() {
-//     std::vector<std::string> jointList;
-//     anatomydb::getJointList(jointList);
-//     return jointList;
-// }
-// %}
+
+
+%inline %{
+std::vector<std::string> getAnatomicalEntityList() {
+    std::vector<std::string> entityList;
+    anatomydb::getAnatomicalEntityList(entityList);
+    return entityList;
+}
+std::vector<std::string> getLandmarkList() {
+    std::vector<std::string> landmarkList;
+    anatomydb::getLandmarkList(landmarkList);
+    return landmarkList;
+}
+std::vector<std::string> getJointList() {
+    std::vector<std::string> jointList;
+    anatomydb::getJointList(jointList);
+    return jointList;
+}
+%}
 

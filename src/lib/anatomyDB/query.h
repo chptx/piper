@@ -50,11 +50,17 @@ ANATOMYDB_EXPORT std::string getReferenceNameNoThrow(std::string const& name);
 /// @return reference name and synonyms for \a name, \a name is searched in synonyms too, reference name is returned first
 ANATOMYDB_EXPORT std::vector<std::string> getSynonymList(std::string const& name);
 
+/// @return synonym for \a name given by bibliography \a fromBibliography
+ANATOMYDB_EXPORT std::string getSynonymFromBibliography(std::string const& name, std::string const& fromBibliography);
+
 /// @returns description for \a name
 ANATOMYDB_EXPORT std::string getEntityDescription(std::string const& name);
 
 /// Is \a name subclass of \a className ?
 ANATOMYDB_EXPORT bool isEntitySubClassOf(std::string const& name, std::string const& className);
+
+/// Is \a name a synonym ?
+ANATOMYDB_EXPORT bool isSynonym(std::string const& name);
 
 /// Is \a name an anatomical entity ?
 ANATOMYDB_EXPORT bool isAnatomicalEntity(std::string const& name);
@@ -98,9 +104,8 @@ ANATOMYDB_EXPORT void getJointList(std::vector<std::string> &jointList);
 ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
 
 /** get entities that are subClass of \a className and from \a bibliography
- * result is output in \a entityList
  */
-ANATOMYDB_EXPORT std::list<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
+ANATOMYDB_EXPORT std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 
 /*! @} */
 

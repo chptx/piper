@@ -141,9 +141,11 @@ if(SWIG_FOUND AND OCTAVE_FOUND)
     set_target_properties("${PROJECT_NAME}_octave" PROPERTIES OUTPUT_NAME ${PROJECT_NAME}) # output file is anatomyDB.oct
     swig_link_libraries("${PROJECT_NAME}_octave" ${OCTAVE_LIBRARIES} ${PROJECT_NAME})
 
- # TODO
- #    install(TARGETS ${SWIG_MODULE_anatomyDB_octave_REAL_NAME} DESTINATION lib/octave/package)
- #    install(FILES ${CMAKE_SWIG_OUTDIR}/anatomyDB.py DESTINATION lib/octave/package)
+    install(TARGETS "${PROJECT_NAME}_octave" DESTINATION "lib/octave/${OCTAVE_MAJOR_VERSION}.${OCTAVE_MINOR_VERSION}.${OCTAVE_PATCH_VERSION}/oct")
+    if(UNIX)
+        set_target_properties("${PROJECT_NAME}_octave" PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
+        set_target_properties("${PROJECT_NAME}_octave" PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
+    endif()
 
 endif()
 

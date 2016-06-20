@@ -43,6 +43,21 @@ ans =
   [3,1] = Right_hip_bone
   [4,1] = Sacrum
 }
+Right_anterior_superior_iliac_spine in Kepple1997:
+ans = RASIS
+Landmarks defined in Kepple1997:
+ans = 
+{
+  [1,1] = RASIS
+  [2,1] = LASIS
+  [3,1] = RPSIS
+  [4,1] = LPSIS
+  [5,1] = RHJCPEL
+  [6,1] = LHJCPEL
+  [7,1] = RAIIS
+  [8,1] = LAIIS
+  ...
+}
 Fill landmarks coordinates:
 ff =
 
