@@ -146,6 +146,13 @@ namespace piper {
 			/***************New Implementation***********/
 
 
+			inline double FindVolume(const point & p1, const point & p2, const point & p3, const point & p4)
+			{
+
+				double volume = ((p1.p_x - p4.p_x)*((p2.p_y - p4.p_y)*(p3.p_z - p4.p_z) - (p3.p_y - p4.p_y)*(p2.p_z - p4.p_z)) - (p2.p_x - p4.p_x)*((p1.p_y - p4.p_y)*(p3.p_z - p4.p_z) - (p3.p_y - p4.p_y)*(p1.p_z - p4.p_z)) + (p3.p_x - p4.p_x)*((p1.p_y - p4.p_y)*(p2.p_z - p4.p_z) - (p2.p_y - p4.p_y)*(p1.p_z - p4.p_z))) / 6;
+				return volume;
+			}
+
 			inline bool PointInTet(const point & n, const point & p0, const point& p1, const point & p2, const point & p3, vector<double>&ratios)
 			{
 
