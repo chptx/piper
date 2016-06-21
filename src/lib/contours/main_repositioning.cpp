@@ -9790,6 +9790,216 @@ namespace piper {
 		}
 
 
+		void MainRepositioning::neck_lateral3(double angle, std::set<hbm::Id> skin, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, std::set<hbm::Id> headID, std::set<hbm::Id> neck_fleshID, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent)
+		{
+			vector<Node* > cstore;
+			// contains centroids of vertebrae
+			vector<Node* > neck_flesh;
+			vector<vector<Node*> > all_nodes;
+			// all vertebrae nodes
+			vector<Node* > cubicPart;
+			//cubicPart not used here
+			vector<Node*> oct;
+			vector<Node*> c1;
+			vector<Node*> c2;
+			vector<Node*> c3;
+			vector<Node*> c4;
+			vector<Node*> c5;
+			vector<Node*> c6;
+			vector<Node*> c7;
+			vector<Node*> t1;
+			vector<Node*> head;
+			for (auto it = neck_fleshID.begin(); it != neck_fleshID.end(); it++)
+			{
+				neck_flesh.push_back(fem1.get<Node>(*it));
+			}
+
+			// we load all the vertebrae
+			for (auto it = c1ID.begin(); it != c1ID.end(); it++)
+			{
+				c1.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c1));
+			all_nodes.push_back(c1);
+			for (auto it = c2ID.begin(); it != c2ID.end(); it++)
+			{
+				c2.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c2));
+			all_nodes.push_back(c2);
+			for (auto it = c3ID.begin(); it != c3ID.end(); it++)
+			{
+				c3.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c3));
+			all_nodes.push_back(c3);
+			for (auto it = c4ID.begin(); it != c4ID.end(); it++)
+			{
+				c4.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c4));
+			all_nodes.push_back(c4);
+			for (auto it = c5ID.begin(); it != c5ID.end(); it++)
+			{
+				c5.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c5));
+			all_nodes.push_back(c5);
+			for (auto it = c6ID.begin(); it != c6ID.end(); it++)
+			{
+				c6.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c6));
+			all_nodes.push_back(c6);
+			for (auto it = c7ID.begin(); it != c7ID.end(); it++)
+			{
+				c7.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c7));
+			all_nodes.push_back(c7);
+			for (auto it = t1ID.begin(); it != t1ID.end(); it++)
+			{
+				t1.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(t1));
+			all_nodes.push_back(t1);
+
+			for (auto it = headID.begin(); it != headID.end(); it++)
+			{
+				head.push_back(fem1.get<Node>(*it));
+			}
+
+			//fraction ratios are ued for rotation of  vertebrae
+			vector<double> fracAngle;
+			fracAngle.push_back(2 / 16);
+			fracAngle.push_back(1);
+			fracAngle.push_back(1 / 3.2);
+			fracAngle.push_back(1 / 3.1);
+			fracAngle.push_back(1 / 2.9);
+			fracAngle.push_back(1 / 3.1);
+			fracAngle.push_back(1 / 3);
+
+			//setting the y coordinate as zero
+			for (int i = 0; i < cstore.size(); i++)
+			{
+				double y = 0;
+				cstore[i]->setCoord(cstore[i]->getCoordX(), y, cstore[i]->getCoordZ());
+			}
+
+			// disfrac was just used for testing purposes
+			double disfrac = 0;
+
+			for (int i = 0; i<fracAngle.size(); i++)
+			{
+				disfrac += fracAngle[i];
+			}
+			// rel_rot is fraction of angle to be distributed to different rotation
+			double rel_rotation = angle / disfrac;
+
+			// rotation of bones
+			for (int i = cstore.size() - 1; i>0; i--)
+			{
+				for (int j = i - 1; j >= 0; j--)
+				{
+					for (int k = 0; k<all_nodes[j].size(); k++)
+					{
+						all_nodes[j][k] = repo.perform_rotation(all_nodes[j][k], rel_rotation*fracAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+					}
+				}
+			}
+
+			double low_dis = 0;
+
+			double tminz = 1e6;
+			double tmaxz = -1e6;
+			vector<Node*> smaller;
+
+			// this section is used for ensuring at the continuity at the neck-body interface
+			// we use distance from the head for this purpose
+			for (int i = 0; i < head.size(); i++)
+			{
+				if (head[i]->getCoordZ() < tminz) tminz = head[i]->getCoordZ();
+				if (head[i]->getCoordZ() > tmaxz) tmaxz = head[i]->getCoordZ();
+			}
+			std::cout << "min-z : " << tminz << endl;
+			std::cout << "max-z : " << tmaxz << endl;
+			std::map<int, bool> exists;
+			for (int i = 0; i < head.size(); i++)
+			{
+				//Node* tin = fem1.get<Node>(*(skin.begin()));
+				exists.insert(std::pair<int, bool>(head[i]->getId(), true));
+				if (abs(tmaxz - tminz)*0.3 - abs(tmaxz - head[i]->getCoordZ()) >= 1e-6)
+				{
+					smaller.push_back(head[i]);
+				}
+				//	else
+				//	cout << "compared to: " << abs(tmaxz - tminz)*0.30 << " we got: " << abs(tmaxz - tin->getCoordZ());
+			}
+
+			std::cout << "Skin Start!!!" << skin.size() << "\n";
+			std::cout << "Smaller Size!!!" << smaller.size() << "\n";
+			for (auto it = skin.begin(); it != skin.end(); it++)
+			{
+				Node* tin = fem1.get<Node>(*it);
+				double dis = 1e6;
+				Node* mini = new Node();
+				mini->setCoord(dis, dis, dis);
+				for (int i = 0; i<smaller.size(); i++)
+				{
+					if (abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
+					{
+						dis = abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
+						mini->setCoord(smaller[i]->getCoordX(), smaller[i]->getCoordY(), smaller[i]->getCoordZ());
+					}
+
+				}
+				low_dis = max(low_dis, dis);
+			}
+
+			std::cout << "done Size!!!\n";
+			double regflex = (180 / PI)*acos(((vectors(cent(all_nodes[0])).operator-(cent(all_nodes[all_nodes.size() - 1]))).unit()).dot((vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit())));
+			int printer = 0;
+			double smaxz = -1e6;
+			double sminz = 1e6;
+
+			for (auto it = skin.begin(); it != skin.end(); it++)
+			{
+				Node* tin = fem1.get<Node>(*it);
+				smaxz = max(tin->getCoordZ(), smaxz);
+				sminz = min(tin->getCoordZ(), sminz);
+			}
+			for (auto it = skin.begin(); it != skin.end(); it++)
+			{
+				Node* tin = fem1.get<Node>(*it);
+				double dis = 1e6;
+				Node* mini = new Node();
+				mini->setCoord(dis, dis, dis);
+				for (int i = 0; i<smaller.size(); i++)
+				{
+					if (abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()))<dis)
+					{
+						dis = abs(vectors(smaller[i]).operator-(tin).dot(vectors(cstore[0]).operator-(cstore[cstore.size() - 1]).unit()));
+						mini = smaller[i];
+					}
+
+				}
+				if ((dis - 0.7*low_dis<double(0)) && ((tin->getCoordZ() - sminz) / (smaxz - sminz)<0.7) && (exists.count(tin->getId()) == 0))
+					tin = repo.perform_rotation(tin, (1 - pow(dis / (0.7*low_dis), 1))*regflex, vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+				//else if (printer % 100 == 0) std::cout << "There There!!\n";
+				//printer++;
+
+			}
+
+			//std::cout << "YOLOOOOOOOOOOOOOOOO\n";
+			std::cout << "Skin Done!!!\n";
+			// rigid rotation of head
+			for (int k = 0; k<head.size(); k++)
+			{
+
+				head[k] = repo.perform_rotation(head[k], angle, vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+			}
+			std::cout << "Head Done!!!\n";
+		};
 
 
 }

@@ -156,7 +156,6 @@ namespace piper {
 
 
 
-
 			void readTetNodeListFile(std::string node_fileName);
 
 
@@ -196,6 +195,11 @@ namespace piper {
 			std::vector<point> ProcessTetMapping(std::vector<piper::hbm::Node> initial_node_list,std::vector<piper::hbm::Node> final_node_list,
 					std::vector<piper::hbm::Node*>& mapping_nodes, std::vector<tet_element> vtk_tet_list);
 			void DebugTets();
+
+
+			/********New Implementation********/
+			void MappingNodes(vector<point> & NodesToMap, vector<tet_element> & tet_list, vector<point> & tet_node_list);
+			/********New Implementation********/
 
 
 

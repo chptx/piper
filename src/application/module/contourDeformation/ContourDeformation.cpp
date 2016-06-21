@@ -560,7 +560,12 @@ namespace piper {
 				head = c_interface.getGenericMetadataNodeids(fem1, m_meta, "full_head_3d_2d");
 				logger << "head " << head.size() << std::endl;
 
-				main_repo.neck_lateral2(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, fem, fem1, m_meta);
+				std::set<hbm::Id> neck_fleshID;
+				neck_fleshID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "neck_flesh");
+				logger << "head " << neck_fleshID.size() << std::endl;
+
+				main_repo.neck_lateral3(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
+
 
 
 
