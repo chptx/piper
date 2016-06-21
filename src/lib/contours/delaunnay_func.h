@@ -198,7 +198,7 @@ namespace piper {
 
 
 			/********New Implementation********/
-			void MappingNodes(vector<point> & NodesToMap, vector<tet_element> & tet_list, vector<point> & tet_node_list);
+			void MappingNodes(std::vector<hbm::Node*>&);
 			/********New Implementation********/
 
 
