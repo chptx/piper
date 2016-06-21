@@ -357,7 +357,15 @@ namespace piper {
 			//				std::cout << "\n\n""Reading Done""\n";
 			//				std::cout << "\n""Mapping nodes to tet....""\n";
 			/***comments removed***/
-			mappingNodesToTet4(mapping_nodes);
+
+
+
+//			mappingNodesToTet4(mapping_nodes);
+			/***********New Imple*******/
+			MappingNodes(mapping_nodes);
+			/***********New Imple*******/
+
+
 			/***comments removed***/
 			//				std::cout << "\n""Mapping Done""\n";
 			/***comments removed***/
@@ -1181,7 +1189,7 @@ namespace piper {
 									{
 										volume_cordinates v(p.point_id, t.id_label, ratios);
 										map_file << setw(8) << p.point_id << setw(8) << t.id_label << setw(16) << ratios[0] << setw(16) << ratios[1] << setw(16) << ratios[2] << setw(16) << ratios[3] << std::endl;
-										mapped_nodes.push_back(v);
+										mapped_node_list.push_back(v);
 										break;
 									}
 								}
