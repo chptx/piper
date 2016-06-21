@@ -104,7 +104,7 @@ namespace piper {
                             std::stringstream name;
                             name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
 							auto actor = draw.polyLine(points);
-                            Context::instance().display().AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
+                            Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 							contourSet.push_back(actor);
 						}
 						i++;
@@ -151,7 +151,7 @@ namespace piper {
                             std::stringstream name;
                             name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
                             auto actor = draw.polyLine(points);
-                            Context::instance().display().AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
+                            Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 							contourSet.push_back(actor);
 						}
 						i++;
@@ -272,7 +272,7 @@ namespace piper {
                             std::stringstream name;
                             name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
                             auto actor = draw.polyLine(points);
-                            Context::instance().display().AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
+                            Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 							contourSet.push_back(actor);
 						}
 						i++;

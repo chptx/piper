@@ -207,6 +207,11 @@ int main(int argc, char *argv[])
 		engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
 
+        VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
+        MetaDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
+        // register the context::display
+        Context::instance().display().RegisterToQmlContextAs("contextVtkDisplay");
+
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
         //Get a pointer on the main window
@@ -222,10 +227,6 @@ int main(int argc, char *argv[])
         pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
         if (argumentParser.isSet(logToFileOption))
             pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
-        VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
-		MetaDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
-        // register the context::display
-        Context::instance().display().RegisterToQmlContextAs("contextVtkDisplay");
 
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));

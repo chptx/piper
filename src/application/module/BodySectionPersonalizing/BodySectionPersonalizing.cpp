@@ -532,7 +532,7 @@ namespace piper {
                 for (auto const& cur : listBodysections) {
                     vtkSmartPointer<vtkCutter>& cutter = myBodySectionpersonalizer.getBodySection(cur).getBodySectionCutters();
                     if (myBodySectionpersonalizer.getBodySection(cur).getContourCoord().cols() > 0) {
-                        Context::instance().display().AddVtkPointSet(cutter->GetOutput(), "contour" + cur);
+                        Context::instance().display().AddVtkPointSet(cutter->GetOutput(), "contour" + cur, false);
                         drawnContour["contour" + cur] = (*(Context::instance().display().GetDisplayActors()))["contour" + cur]; // store the pointer to the contour
                     }
                 }
@@ -564,7 +564,7 @@ namespace piper {
 
                                 drawnContourTarget[cur] = drawer.polyLine(vtkcontour->GetPoints());
                                 drawnContourTarget[cur]->GetProperty()->SetDiffuseColor(0, 0, 1);
-                                Context::instance().display().AddActor(drawnContourTarget[cur], cur, DISPLAY_MODE::ENTITIES); // maybe need a different display mode for contours
+                                Context::instance().display().AddActor(drawnContourTarget[cur], cur, false, DISPLAY_MODE::ENTITIES); // maybe need a different display mode for contours
                             }
                         }
                     }
@@ -580,7 +580,7 @@ namespace piper {
                             for (auto const& curpoint : points) {
                                 vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], 5);
                                 drawnControlPointsTarget[cur].push_back(pointActor);
-                                Context::instance().display().AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
+                                Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
                             }
                         }
                     }
@@ -634,14 +634,14 @@ namespace piper {
                     }
                 }
                 drawnFrames = drawer.frame(tmp_transpose, 50.0);
-                Context::instance().display().AddAxesActor(drawnFrames, "bodysectionframe");
+                Context::instance().display().AddAxesActor(drawnFrames, "bodysectionframe", false);
                 // display control points
                 std::vector<hbm::Coord> const& points = current.getControlPoints();
                 if (points.size() > 0) {
                     for (auto const& cur : points){
                         vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(cur[0], cur[1], cur[2], 5);
                         drawnControlPoints.push_back(pointActor);
-                        Context::instance().display().AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
+                        Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
                     }
                 }
                 // display prox/Dist landmarks
@@ -653,7 +653,7 @@ namespace piper {
                         Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
                         vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], 5);
                         drawnProxLand[cur] = pointActor;
-                        Context::instance().display().AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
+                        Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
                     }
                 }
                 if (distL.size() > 0) {
@@ -661,7 +661,7 @@ namespace piper {
                         Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
                         vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], 5);
                         drawnDistLand[cur] = pointActor;
-                        Context::instance().display().AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
+                        Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
                     }
                 }
             }

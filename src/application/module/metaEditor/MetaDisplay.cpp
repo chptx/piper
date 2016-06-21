@@ -221,7 +221,7 @@ namespace piper {
 							const Id& seconddirid = pFrame->getPlaneId();
 							Node const& nodeseconddir = m_fem.getNode(seconddirid);
 
-                            Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str());
+                            Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str(), false);
                             Context::instance().display().Refresh();
 						}
 					}
@@ -295,7 +295,7 @@ namespace piper {
                 bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(),
                 bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
 			actor->GetProperty()->SetColor(1.0, 0.0, 0.0);
-            Context::instance().display().AddActor(actor, name.str(), DISPLAY_MODE::POINTS);
+            Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::POINTS);
 		}
         Context::instance().display().Refresh();
 	}
@@ -348,7 +348,7 @@ namespace piper {
                         std::stringstream name;
                         name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
 						auto actor = draw.polyLine(points);
-                        Context::instance().display().AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
+                        Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 						contourSet.push_back(actor);
 					}
 					else{

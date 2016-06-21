@@ -376,13 +376,13 @@ namespace piper {
     }
     
 
-    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn, bool isPickable, bool resetCamera)
+    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, bool persistent, DISPLAY_MODE activeIn, bool isPickable, bool resetCamera)
     {
-        AddVtkPointSet(model, name, (unsigned int)activeIn, isPickable, resetCamera);
+        AddVtkPointSet(model, name, persistent, (unsigned int)activeIn, isPickable, resetCamera);
     }
 
 
-    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn, bool isPickable, bool resetCamera)
+    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name, bool persistent, unsigned int activeIn, bool isPickable, bool resetCamera)
 	{
 		//Create a mapper and actor
         vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
@@ -407,10 +407,10 @@ namespace piper {
 		}
 
         actor->SetOriginalDataSet(model);
-        AddActor(actor, name, activeIn, isPickable, resetCamera);
+        AddActor(actor, name, persistent, activeIn, isPickable, resetCamera);
 	}
 
-    void VtkDisplay::AddGroupOfPoints(vtkDataSet *model, std::string name, std::string maskArrayName, DISPLAY_MODE activeIn,
+    void VtkDisplay::AddGroupOfPoints(vtkDataSet *model, std::string name, bool persistent, std::string maskArrayName, DISPLAY_MODE activeIn,
         double radius, bool isPickable, bool resetCamera, hbm::FEModelVTK *parentContainingLandmarkInfo)
     {
         if (parentContainingLandmarkInfo)
@@ -427,7 +427,7 @@ namespace piper {
                 mapper->SetMaskArray(maskArrayName.data());
             }
             actor->SetFEModelWithLandmarkInfo(parentContainingLandmarkInfo);
-            AddActor(actor, name, activeIn, isPickable, resetCamera);
+            AddActor(actor, name, persistent, activeIn, isPickable, resetCamera);
         }
         else // legacy code - but picking on this will not work (user has been warned during the render window creation)!
         {
@@ -455,13 +455,13 @@ namespace piper {
             }
             appender->Update();
 
-            AddVtkPointSet(appender->GetOutput(), name, activeIn, isPickable, resetCamera);
+            AddVtkPointSet(appender->GetOutput(), name, persistent, activeIn, isPickable, resetCamera);
             actors[name]->SetFEModelWithLandmarkInfo(parentContainingLandmarkInfo);
         }
     }
 
 
-    void VtkDisplay::AddActor(vtkSmartPointer<VtkDisplayActor> actor, std::string name, unsigned int activeIn, bool isPickable, bool resetCamera)
+    void VtkDisplay::AddActor(vtkSmartPointer<VtkDisplayActor> actor, std::string name, bool persistent, unsigned int activeIn, bool isPickable, bool resetCamera)
     {
         actor->SetName(name);
         // register the mode in which the actor is active
@@ -471,6 +471,7 @@ namespace piper {
         if (actor->GetOriginalDataSet() == NULL)
             actor->SetOriginalDataSet(vtkPointSet::SafeDownCast(actor->GetMapper()->GetInput()));
         actor->SetPickable(isPickable);
+        actor->SetIsPersistent(persistent);
         // register the actor
         actors[name] = actor;
 
@@ -479,7 +480,7 @@ namespace piper {
             rw->scenePickerUpToDate = false;
     }
 
-    void VtkDisplay::AddAxesActor(vtkSmartPointer<vtkAxesActor> actor, std::string name, bool resetCamera)
+    void VtkDisplay::AddAxesActor(vtkSmartPointer<vtkAxesActor> actor, std::string name, bool persistent, bool resetCamera)
     {
         // extract the individual actors from the axes actor and transforom them into VtkDisplayActor
         vtkSmartPointer<vtkPropCollection> axesActors = vtkSmartPointer<vtkPropCollection>::New();
@@ -489,7 +490,7 @@ namespace piper {
         for (int i = 0; i < 6; i++)
         {
             vtkActor *part = vtkActor::SafeDownCast(axesActors->GetNextProp());
-            AddVtkPointSet(vtkPointSet::SafeDownCast(part->GetMapper()->GetInput()), name + axisPartsNameSuffix[i], DISPLAY_MODE::AXES, true, resetCamera);
+            AddVtkPointSet(vtkPointSet::SafeDownCast(part->GetMapper()->GetInput()), name + axisPartsNameSuffix[i], persistent, DISPLAY_MODE::AXES, true, resetCamera);
             // copy the pointer to the property and set the color explicitly to overwrite the default colors
             vtkSmartPointer<VtkDisplayActor> theNewActor = actors[name + axisPartsNameSuffix[i]];
             theNewActor->SetProperty(part->GetProperty());
@@ -515,7 +516,7 @@ namespace piper {
     }
 
 
-    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn, bool isPickable, bool resetCamera)
+    void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, bool persistent, DISPLAY_MODE activeIn, bool isPickable, bool resetCamera)
 	{
 		AddVtkPointSet(model, name, (unsigned int)activeIn, isPickable, resetCamera);
 		actors[name]->GetMapper()->SetScalarRange(0, lut->GetNumberOfTableValues() - 1);
@@ -855,7 +856,7 @@ namespace piper {
                             for (int i = 0; i < landmarkPoints->size(); i++) // for each of the points
                                 highlightedPoints->SetValue(landmarkPoints->at(i), value); // turn highglights on or off based on whether the landmark is selected or not
                         }
-                        HighlightPoints(pickedActor->GetName(), false,  SELECTED_POINT_GROUPS, POINTHIGHLIGHT_DEF_RADIUS, true);
+                        HighlightPoints(pickedActor->GetName(), true, false,  SELECTED_POINT_GROUPS, POINTHIGHLIGHT_DEF_RADIUS, true);
                         pickedActor->GetPointHighlights()->SetPickable(false); // take the newly created actor for the highlight, set it as non-pickable
                         SetActorPointHighlightsColor(pickedActor->GetName(), _p_secondHighlighterColor); // ..and assign a new color to it
                     }
@@ -1037,10 +1038,21 @@ namespace piper {
         rw->Render();
     }
 
+    void VtkDisplay::RemoveNonpersistentActors()
+    {
+        for (auto it = actors.begin(); it != actors.end(); it++)
+        {
+            if (!(it->second->GetIsPersistent()))
+            {
+                std::string name = it->first;
+                it++; // go to the next
+                RemoveActor(name);
+                it--; // get back one so that the it++ in the loop control gets us to the next
+            }
+        }
+    }
 
-
-
-    void VtkDisplay::HighlightPoints(std::string name, bool refreshScreen, std::string maskArrayName, double radius, bool dummySourceData)
+    void VtkDisplay::HighlightPoints(std::string name, bool persistent, bool refreshScreen, std::string maskArrayName, double radius, bool dummySourceData)
     {
         if (actors.find(name) != actors.end()) // if there is such object
         {
@@ -1059,7 +1071,7 @@ namespace piper {
                         dummyData->GetPointData()->AddArray(data->GetPointData()->GetArray(maskArrayName.data()));
                         data = dummyData;
                     }
-                    AddGroupOfPoints(data, nameOfSpheres.str(), maskArrayName,
+                    AddGroupOfPoints(data, nameOfSpheres.str(), persistent, maskArrayName,
                         DISPLAY_MODE::SELECTION_HIGHLIGHTERS, POINTHIGHLIGHT_DEF_RADIUS, true, false);
                     SetObjectColor(nameOfSpheres.str(), _p_defaultHighlighterColor);
                     actor->SetPointHighlights(actors[nameOfSpheres.str()]);
@@ -1069,6 +1081,8 @@ namespace piper {
                     vtkGlyph3DMapper::SafeDownCast(actor->GetPointHighlights()->GetMapper())->MaskingOn();
                     vtkGlyph3DMapper::SafeDownCast(actor->GetPointHighlights()->GetMapper())->SetMaskArray(maskArrayName.data());
                 }
+                else
+                    vtkGlyph3DMapper::SafeDownCast(actor->GetPointHighlights()->GetMapper())->MaskingOff();
                 actor->GetPointHighlights()->GetMapper()->Modified();
                 actor->GetPointHighlights()->GetMapper()->Update();
             }            
@@ -1077,7 +1091,7 @@ namespace piper {
                 actor->GetMapper()->Update();
                 vtkDataSet * data = actor->GetMapper()->GetInput();
 
-                AddGroupOfPoints(data, nameOfSpheres.str(), maskArrayName, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, radius, true, false); // add as non-pickable
+                AddGroupOfPoints(data, nameOfSpheres.str(), persistent, maskArrayName, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, radius, true, false); // add as non-pickable
                 SetObjectColor(nameOfSpheres.str(), _p_defaultHighlighterColor);
                 actor->SetPointHighlights(actors[nameOfSpheres.str()]);
             }
@@ -1087,6 +1101,16 @@ namespace piper {
                 resetCamera = false; // we don't want to reset the camera after adding the highlighters
                 Refresh(); // we have added a new actor - need to re-setup the scene and re-render
             }
+        }
+    }
+
+    void VtkDisplay::HighlightPointsOff(std::string name)
+    {
+        auto actorIter = actors.find(name);
+        if (actorIter != actors.end() && actorIter->second->GetPointHighlights()) // if there is such object
+        {
+            actorIter->second->GetPointHighlights()->SetVisibility(false);
+            rw->Render(); 
         }
     }
 
@@ -1100,7 +1124,7 @@ namespace piper {
 	{
         auto backup = actors[name]->GetPointHighlights(); // HighlightPoints will write to the PointHighlights property - back it up
         actors[name]->SetPointHighlights(actors[name]->GetSelectedPointHighlights());
-        HighlightPoints(name, false, SELECTED_PRIMITIVES, radius);
+        HighlightPoints(name, true, false, SELECTED_PRIMITIVES, radius);
         SetObjectColor(actors[name]->GetPointHighlights()->GetName(), _p_colorOfSelection);
         actors[name]->SetSelectedPointHighlights(actors[name]->GetPointHighlights());
         actors[name]->GetPointHighlights()->SetPickable(false);
@@ -1116,11 +1140,11 @@ namespace piper {
         if (actorIter != actors.end() && actorIter->second->GetSelectedPointHighlights()) // if there is such object
         {
             actorIter->second->GetSelectedPointHighlights()->SetVisibility(false);
-            rw->Render(); // we have added a new actor - need to re-setup the scene and re-render
+            rw->Render();
         }
     }
 
-    void VtkDisplay::HighlightSinglePoint(std::string name, unsigned int baseColor, int pointID)
+    void VtkDisplay::HighlightSinglePoint(std::string name, bool persistent, unsigned int baseColor, int pointID)
     {
         if (actors.find(name) != actors.end()) // if there is such object
         {
@@ -1141,7 +1165,7 @@ namespace piper {
                 data->GetPoint(i, currPoint);
                 vtkSmartPointer<VtkDisplayActor> actor = highlights.point(currPoint[0], currPoint[1], currPoint[2]);
                 actor->GetProperty()->SetDiffuseColor(r, g, b); // set the default color
-                AddActor(actor, nameOfSpheres.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false);
+                AddActor(actor, nameOfSpheres.str(), persistent, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false);
             }
 
             resetCamera = false; // we don't want to reset the camera after adding the highlighters

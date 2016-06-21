@@ -85,6 +85,9 @@ namespace piper {
         void SetIsSelected(bool isSelected) { this->IsSelected = isSelected; }
         bool GetIsSelected() { return this->IsSelected; }
 
+        void SetIsPersistent(bool persistent) { this->IsPersistent = persistent; }
+        bool GetIsPersistent() { return this->IsPersistent; }
+
         int GetNoSelectedCells() { return noOfSelectedCells; }
         void CellsSelected(int noOfCells) { this->noOfSelectedCells += noOfCells; }
         void CellsDeselected(int noOfCells) { this->noOfSelectedCells -= noOfCells; }
@@ -169,6 +172,7 @@ namespace piper {
 
         std::string Name;
         bool IsSelected;
+        bool IsPersistent;
         unsigned int noOfSelectedCells = 0;
         unsigned int noOfSelectedPoints = 0;
         unsigned int DisplayMode;

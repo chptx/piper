@@ -399,6 +399,7 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_check.png"
             tooltip: qsTr("Check the current model")
             onTriggered: {
+                contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/check/Check.qml");
             }
@@ -410,6 +411,7 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_personalizing_kriging.png"
             tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
+                contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml");
             }
@@ -421,6 +423,7 @@ ApplicationWindow {
             iconSource : "qrc:///icon/module_VTKdisplay.png"
             tooltip : qsTr("Vtk 3D Display")
             onToggled: {
+                contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml");
             }
@@ -432,6 +435,7 @@ ApplicationWindow {
             tooltip: qsTr("MetaEditor")
             iconSource : "qrc:///icon/module_metadata_editor.png"
             onToggled: {
+                contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/metaEditor/metaEditor.qml");
             }
@@ -443,7 +447,7 @@ ApplicationWindow {
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             onToggled: {
-                
+                contextVtkDisplay.RemoveNonpersistentActors();                
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml");
                 onModuleChanged(physPositioningInteractiveAction.text);
             }
@@ -455,6 +459,7 @@ ApplicationWindow {
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
             onToggled: {
+                contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml");
             }
@@ -465,7 +470,8 @@ ApplicationWindow {
             text: qsTr("Parameter")
             tooltip: qsTr("Scaling Parameter")
             iconSource: "qrc:///icon/module_parameter.png"
-            onTriggered: {
+                    onTriggered : {
+            contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml");
             }
@@ -477,6 +483,7 @@ ApplicationWindow {
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
             onTriggered: {
+                contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml");
             }
@@ -488,6 +495,7 @@ ApplicationWindow {
             tooltip: qsTr("IITD Module")
             iconSource: "qrc:///icon/module_iitd.png"
             onTriggered: {
+                contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/iitd/iitd.qml");
             }
@@ -499,6 +507,7 @@ ApplicationWindow {
             tooltip: qsTr("Body Section")
             iconSource: "qrc:///icon/module_bodysection.png"
             onTriggered: {
+                contextVtkDisplay.RemoveNonpersistentActors();
                 moduleLoader.setSource("qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml")
                 applicationWindow.title= "Piper "+Qt.application.version+" | "+bodysectionModuleAction.text+" Module"
             }
@@ -511,6 +520,7 @@ ApplicationWindow {
             tooltip: qsTr("Contour")
             iconSource: "qrc:///icon/module_contour_deformation.png"
             onTriggered: {
+                contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/contourDeformation/contourDeformation.qml");
             }

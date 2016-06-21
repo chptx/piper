@@ -288,7 +288,7 @@ namespace piper {
 
         MeshOptimizing::~MeshOptimizing() 
         {
-            clearCustomActors();
+            //clearCustomActors();
         }
 
 
@@ -640,7 +640,7 @@ namespace piper {
                                 OBB->SetPoints(pts);
                                 piper::hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation((*it)->Corner, (*it)->Axes, OBB);
                                 name << "bounding box" << k;
-                                Context::instance().display().AddVtkPointSet(OBB, name.str(), DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, resetCamera);
+                                Context::instance().display().AddVtkPointSet(OBB, name.str(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, resetCamera);
                                 Context::instance().display().SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5); // green, half transparent
                                 name.clear();
                                 name.str("");
@@ -655,7 +655,7 @@ namespace piper {
                     if (visualizeSkinOnly)
                     {
                         if (!Context::instance().display().HasActor(VIS_MESH_NAME))
-                            Context::instance().display().AddVtkPointSet(polyModel, lut, VIS_MESH_NAME, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                            Context::instance().display().AddVtkPointSet(polyModel, lut, VIS_MESH_NAME, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                         Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME, SELECTED_PRIMITIVES, lut);
                         Context::instance().display().SetActorVisible(fullModelName, false);
                         Context::instance().display().SetActorVisible(VIS_MESH_NAME, true);
@@ -663,7 +663,7 @@ namespace piper {
                     else
                     {
                         if (!Context::instance().display().HasActor(fullModelName))
-                            Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                            Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                         Context::instance().display().HighlightElementsByScalars(fullModelName);
                         Context::instance().display().SetActorVisible(fullModelName, true);
                         Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
@@ -719,7 +719,7 @@ namespace piper {
 						}
 					}
                     if (!Context::instance().display().HasActor(fullModelName))
-                        Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                        Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                     Context::instance().display().HighlightElementsByScalars(fullModelName, SELECTED_PRIMITIVES, lut);
                     Context::instance().display().SetActorVisible(fullModelName, true);
                     Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);

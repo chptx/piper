@@ -410,7 +410,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         if (name == "")
             name = "full_model";
 
-        m_display.AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), name, DISPLAY_MODE::FULL_MESH);
+        m_display.AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), name, true, DISPLAY_MODE::FULL_MESH);
         fullModelLoadedInDisplay = true;
         pInfo() << DONE;
     }
@@ -430,7 +430,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         // for each entity, create its actor
         for (auto it = map->begin(); it != map->end(); it++)
         {
-            m_display.AddVtkPointSet(it->second, it->first, DISPLAY_MODE::ENTITIES); // if at least one adding fails, stop the process
+            m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::ENTITIES); // if at least one adding fails, stop the process
             m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
         }
         entitiesLoadedInDisplay = true;
@@ -445,10 +445,10 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         FEModel& fem = m_hbm->fem();
         fem.getFEModelVTK()->setModelLandmarks(m_hbm->metadata().landmarks(), fem, false);
         // create an actor for the landmarks - all points of the full mesh
-        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS,
+        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS,
             POINTHIGHLIGHT_DEF_RADIUS, true, true, fem.getFEModelVTK());
         m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, m_display._p_defaultHighlighterColor);
-        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
+        m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
         m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, m_display._p_defaultHighlighterColor);
         landmarksLoadedInDisplay = true;
         pInfo() << DONE;

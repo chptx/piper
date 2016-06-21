@@ -493,7 +493,7 @@ namespace piper {
         vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
 		actor = draw.point(worldPosition[0], worldPosition[1], worldPosition[2]);
 		actor->GetProperty()->SetColor(0, 1.0, 1.0);
-        this->parent->AddActor(actor, actor->GetName(), DISPLAY_MODE::POINTS, false); // add the point actor properly to the display
+        this->parent->AddActor(actor, actor->GetName(), false, DISPLAY_MODE::POINTS, false); // add the point actor properly to the display
         this->parent->Refresh();
 		//Add to selected Actors
 		selectedElements.push_back(picker);

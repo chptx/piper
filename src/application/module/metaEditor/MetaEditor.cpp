@@ -143,7 +143,7 @@ namespace piper {
 				actor->GetProperty()->SetColor(0.0, 0.0, 1.0);
                 std::stringstream name;
                 name << "element_set_" << index << "_element_" << i;
-                Context::instance().display().AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES);
+                Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES);
 				i++;
 			}
 			Context::instance().display().GetRenderWindow()->Render();
@@ -309,8 +309,8 @@ namespace piper {
 			cubeActor->GetProperty()->SetRepresentationToWireframe();
 			cubeActor->GetProperty()->SetOpacity(0.5);
 
-            Context::instance().display().AddActor(clippedActor, "metaEditorClippedActor", DISPLAY_MODE::ENTITIES, true, false);
-            Context::instance().display().AddActor(cubeActor, "metaEditorCubeActor", DISPLAY_MODE::ENTITIES, true, false);
+            Context::instance().display().AddActor(clippedActor, "metaEditorClippedActor", false, DISPLAY_MODE::ENTITIES, true, false);
+            Context::instance().display().AddActor(cubeActor, "metaEditorCubeActor", false, DISPLAY_MODE::ENTITIES, true, false);
             Context::instance().display().GetRenderWindow()->Render();
 		}
 
@@ -378,7 +378,7 @@ namespace piper {
 			planeActor->GetProperty()->SetLineWidth(3);
 			planeActor->SetMapper(cutterMapper);
 
-            Context::instance().display().AddActor(planeActor, "metaEditorplaneActor", DISPLAY_MODE::ENTITIES, true, false);
+            Context::instance().display().AddActor(planeActor, "metaEditorplaneActor", false, DISPLAY_MODE::ENTITIES, true, false);
             Context::instance().display().GetRenderWindow()->Render();
 		}
 
@@ -471,7 +471,7 @@ namespace piper {
                     axes->SetTotalLength(v);
                     std::stringstream name;
                     name << "axes_at_" << origin[0] << "_" << origin[1] << "_" << origin[2];
-                    Context::instance().display().AddAxesActor(axes, name.str());
+                    Context::instance().display().AddAxesActor(axes, name.str(), false);
                     Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
                 }
             }
