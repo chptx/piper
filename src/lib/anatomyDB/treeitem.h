@@ -44,10 +44,13 @@
 #include <QList>
 #include <QVariant>
 
-//! [0]
+/**
+ * @brief The TreeItem class, from QT SimpleTreeModel example. It is the item used for the QAbstractItemModel implementation TreeModel.
+ */
 class TreeItem
 {
 public:
+
     explicit TreeItem(const QList<QVariant> &data, TreeItem *parentItem = 0);
     ~TreeItem();
 
