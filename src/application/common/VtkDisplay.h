@@ -20,34 +20,54 @@
 #include <vtkActor.h>
 #include <string>
 #include <boost/container/map.hpp>
-#include "lib/hbm/vtkSelectionTools.h"
+#include <boost/container/list.hpp>
 #include "QVTKFramebufferObjectItem.h"
 #include "VtkDisplayHighlighters.h"
-#include "vtkColor.h"
+#include "VtkMouseInteract.h"
 
 namespace piper {
 
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
 
-
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
-    enum class DISPLAY_MODE { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, GENERICMETADATA = 5,GEBOD = 6,ALL = 0x7FFFFFFF };
+	enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, GENERICMETADATA = 5, GEBOD = 6, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
 
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator|(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
 		return static_cast<DISPLAY_MODE>(static_cast<int>(a) | static_cast<int>(b));
 	}
 
+    PIPERCOMMON_EXPORT inline unsigned int operator|(unsigned int a, DISPLAY_MODE b)
+    {
+        return static_cast<unsigned int>(static_cast<int>(a) | static_cast<int>(b));
+    }
+
+    PIPERCOMMON_EXPORT inline unsigned int operator^(unsigned int a, DISPLAY_MODE b)
+    {
+        return static_cast<unsigned int>(static_cast<int>(a) ^ static_cast<int>(b));
+    }
+    
     PIPERCOMMON_EXPORT inline DISPLAY_MODE operator&(DISPLAY_MODE a, DISPLAY_MODE b)
 	{
 		return static_cast<DISPLAY_MODE>(static_cast<int>(a)& static_cast<int>(b));
 	}
+
+    PIPERCOMMON_EXPORT inline DISPLAY_MODE operator&(unsigned int a, DISPLAY_MODE b)
+    {
+        return static_cast<DISPLAY_MODE>(static_cast<int>(a)& static_cast<int>(b));
+    }
 
     PIPERCOMMON_EXPORT inline bool operator==(unsigned int a, DISPLAY_MODE b)
 	{
 		return static_cast<int>(a) == static_cast<int>(b);
 	}
 
+    PIPERCOMMON_EXPORT inline bool operator!=(unsigned int a, DISPLAY_MODE b)
+    {
+        return static_cast<int>(a) != static_cast<int>(b);
+    }
+    
+  
 	/**
 	!!! READ HOW TO INCORPORATE VTKDISPLAY IN YOUR MODULE !!!
 	A component of type 'VtkRenderWindow' has to be defined in a qml file in order for VtkDisplay to work under the QT context.
@@ -81,37 +101,23 @@ namespace piper {
 		/// <param name="displayNameInQML">The display name to be used in qml files.</param>
 		VtkDisplay(std::string displayNameInQML);
 		~VtkDisplay();
-
-
 		static QQmlApplicationEngine* qmlEngine;
 
-		/// <summary>
-		/// Creates an actor for the model and add it to the current render window.
-		/// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
-		/// </summary>
-		/// <param name="model">The model.
-		/// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
-		/// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
-		/// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
-		/// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
-		void AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL);
-	
-		/// <summary>
-		/// Creates an actor for the model and add it to the current render window.
-		/// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
-		/// </summary>
-		/// <param name="model">The model.
-		/// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
-		/// <param name="lut">The look up table for colors. The colors must be already set as a scalar array named "elemColorIndex" (ELEM_COLOR_INDEX_ARRAY)
-		/// in the mesh. The values of the scalar array are indices into the lut, which contains different colors to use for coloring the elements.</param>
-		/// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
-		/// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
-		/// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
-		void AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL);
-        
         /// <summary>
         /// Creates an actor for the model and add it to the current render window.
-        /// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
+        /// </summary>
+        /// <param name="model">The model.
+        /// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
+        /// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
+        /// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
+        /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
+        /// <param name="isPickable">If set to <c>true</c>, it will be possible to select this data, otherwise it won't be.</param>
+        /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
+        /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
+        void AddVtkPointSet(vtkPointSet *model, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL, bool isPickable = true, bool resetCamera = true);
+	
+        /// <summary>
+        /// Creates an actor for the model and add it to the current render window.
         /// </summary>
         /// <param name="model">The model.
         /// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
@@ -120,7 +126,70 @@ namespace piper {
         /// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
         /// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
         /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
-        void AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn);
+        /// <param name="isPickable">If set to <c>true</c>, it will be possible to select this data, otherwise it won't be.</param>
+        /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
+        /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
+        void AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name, DISPLAY_MODE activeIn = DISPLAY_MODE::ALL, bool isPickable = true, bool resetCamera = true);
+        
+        /// <summary>
+        /// Creates an actor for the model and add it to the current display.
+        /// </summary>
+        /// <param name="model">The model.
+        /// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
+        /// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
+        /// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
+        /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
+        /// <param name="isPickable">If set to <c>true</c>, it will be possible to select this data, otherwise it won't be.</param>
+        /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
+        /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
+        void AddVtkPointSet(vtkPointSet *model, std::string name, unsigned int activeIn, bool isPickable = true, bool resetCamera = true);
+
+        /// <summary>
+        /// Creates an actor for only the points of the specified dataset and add it to the current display. 
+        /// The points will be visualized using glyphs for each point - a sphere with a given radius.
+        /// </summary>
+        /// <param name="model">The model.
+        /// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
+        /// <param name="name">Name of the model that you want to be visible in the GUI. 
+        /// Uniqueness is not checked here, but the name has to be unique, otherwise it will overwrite other actors.</param>
+        /// <param name="maskArrayName">The name of the scalar pointdata array to use as a mask. It must be a vtkBitArray with a value for each point,
+        /// all points with value 0 will not be highlighted. Default empty - all points are highlighted.</param>
+        /// <param name="activeIn">Sets in which display mode should this point set be rendered. You can use bitwise operations to select more modes.
+        /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
+        /// <param name="radius">The radius of the sphere by which to represent the points.</param>
+        /// <param name="isPickable">If set to <c>true</c>, it will be possible to select this data, otherwise it won't be.
+        /// Note that glyphed points are only possible to pick using the FREE_POINTS picking style - it will not be possible to pick this actor using node picker or entity picker!</param>
+        /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
+        /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
+        void AddGroupOfPoints(vtkDataSet *model, std::string name, std::string maskArrayName = "", DISPLAY_MODE activeIn = DISPLAY_MODE::POINTS,
+            double radius = POINTHIGHLIGHT_DEF_RADIUS, bool isPickable = true, bool resetCamera = true);
+
+        /// <summary>
+        /// Adds the specified actor to the current display.
+        /// </summary>
+        /// <param name="actor">The actor to add.</param>
+        /// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
+        /// <param name="activeIn">Sets in which display mode should this actor be rendered. You can use bitwise operations to select more modes.
+        /// The mesh will be rendered only when the display is set to the selected mode(s), otherwise it won't.</param>
+        /// <param name="isPickable">If set to <c>true</c>, it will be possible to select this data, otherwise it won't be.</param>
+        /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor. Useful when
+        /// creating new scene, but you might want to turn it off when adding some small parts (e.g. highlighting primitives).</param>
+        void AddActor(vtkSmartPointer<VtkDisplayActor> actor, std::string name, unsigned int activeIn, bool isPickable = true, bool resetCamera = false);
+
+        void AddActor(vtkSmartPointer<VtkDisplayActor> actor, std::string name, DISPLAY_MODE activeIn, bool isPickable = true, bool resetCamera = false)
+        {
+            AddActor(actor, name, (unsigned int)activeIn, isPickable, resetCamera);
+        }
+        
+        /// <summary>
+        /// Adds an axes actor to the display. This actor is held in a data structure separate from the other regular axes. 
+        /// It cannot be be picked or otherwise selected and majority of VtkDisplay's methods that do not have "Axes" in it's name will not affect it.
+        /// The DISPLAY_MODE::AXES must be active to render the axes actors.
+        /// </summary>
+        /// <param name="actor">The axes actor.</param>
+        /// <param name="name">The name of the actor.</param>
+        /// <param name="resetCamera">If set to <c>true</c>, the camera's position will be reset after adding this actor.</param>
+        void AddAxesActor(vtkSmartPointer<vtkAxesActor> actor, std::string name, bool resetCamera = false);
 	
 		/// <summary>
 		/// Sets the diffuse color of the object and opacity.
@@ -143,57 +212,283 @@ namespace piper {
 			colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
 			SetObjectColor(name, r, g, b, a);
 		}
+        
+        /// <summary>
+        /// Sets the opacity of the specified object, keeping the current color.
+        /// </summary>
+        /// <param name="name">The name of the object.</param>
+        /// <param name="value">The value of the opacity - 1 totally opaque, 0 transparent.</param>
+        void SetObjectOpacity(std::string name, float value);
 
         void SetObjectWidth(std::string name, float width);
         
         /// <summary>
-        /// Marks the specified actor as selected. Then refreshes the display so that the actor is properly highlighted.
+        /// Marks the specified actor as selected. Then re-renders the display so that the actor is properly highlighted.
         /// </summary>
         /// <param name="actor">The actor to be selected. In case this actor is not in the scene or is already selected, nothing happens. 
-        /// If no actor is specified, selects all actors.</param>
-        /// <param name="select">If set to <c>true</c> (default), selects the actor. If false, it deselects it.</param>
-        void SelectActor(vtkSmartPointer<vtkActor> actor = 0, bool select = true);
-        
+        /// If the actor is NULL, nothing happens.</param>
+        /// <param name="append">Defines how are the other selected actors treated when adding this actor.
+        /// If set to APPEND_ACTOR (default), only this actor will be selected, all previously selected actors will be deselected.
+        /// If set to APPEND_ALL, all previously selected actors will remain selected.
+        /// If set to DESELECT_ACTOR, only this actor will be deselected.
+        /// If set to DESELECT_ALL, all actors will be deselected.</param>
+        /// <param name="forceSelect">If set to true, the actor will always end up selected, regardless of whether it currently is selected or not. 
+        /// If set to false, it will be selected only if it is not selected and deselected if it is currently selected (the selection will toggle).</param>
+        /// </param>
+        void SelectActor(vtkSmartPointer<VtkDisplayActor> actor, PICK_APPENDING_STYLE append = PICK_APPENDING_STYLE::APPEND_ACTOR, bool forceSelect = false);
+
         /// <summary>
-        /// Marks the specified actor as not selected. Then refreshes the display so that the actor is properly highlighted.
+        /// Selects the actor that is beneath the specified pixel. Then re-renders the display so that the actor is properly highlighted.
+        /// If there is none under the specified pixel and append style is not APPEND_ALL, all actors will be deselected.
         /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of a point on a cell that belongs to the actor.</param>
         /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.
         /// If no actor is specified, deselects all actors.</param>
-        void DeselectActor(vtkSmartPointer<vtkActor> actor = 0) { SelectActor(actor, false); }
-	
-		/// <summary>
-		/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
-		/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
-		/// </summary>
-		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.
-        /// If no name is specified, coloring will be turned on for every model.</param>
-		/// <param name="lut">A binary LUT with the color mapping you want to use.
-		/// If the model does not have any LUT assigned and you do not provide one, a default one will be created, using the colorOfSelection.
-		/// </param>
-		void ColorElementsBySelection(std::string name = "", vtkSmartPointer<vtkLookupTable> lut = 0);
+        void SelectActor(int pickPosition[2], PICK_APPENDING_STYLE append);
         
         /// <summary>
-        /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
+        /// Selects all active actors, i.e. only those that are being rendered.
         /// </summary>
-        /// <param name="name">The name of the model. If the name is not specified, coloring will be turned off for every model.</param>
-        void ColorElementsByScalarsOff(std::string name = "");
+        void SelectAllActors();
+        
+        /// <summary>
+        /// Marks the specified actor as not selected. Then re-renders the display so that the actor is properly highlighted.
+        /// </summary>
+        /// <param name="actor">The actor to be deselected. In case this actor is not in the scene or is not selected, nothing happens.</param>
+        void DeselectActor(vtkSmartPointer<VtkDisplayActor> actor) { SelectActor(actor, PICK_APPENDING_STYLE::DESELECT_ACTOR); }
+                
+        /// <summary>
+        /// Deselects all active actors, i.e. only those that are being rendered.
+        /// </summary>
+        void DeselectAllActors();
+
+        /// <summary>
+        /// Selects the cell that has been rendered on a given screen space coordinates.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of a point on the cell.</param>
+        /// <param name="append">Controls the way previously selected cells are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append);
+        
+        /// <summary>
+        /// Deselects all cells in all actors.
+        /// </summary>
+        void DeselectAllCells();
+        
+        /// <summary>
+        /// Increases or decreases the "hit pixel count" for a cell to which the picked pixel belongs.
+        /// The counter is stored in the dataset's celldata array HIT_PIXEL_COUNT. If the pixel count changes to/from 0, the cell is deselected / selected.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of a point on the cell.</param>
+        /// <param name="select">True if the counter should be increased (pixel was selected), false if decreased (pixel was deselected).</param>
+        void SelectCellPixel(int pickPosition[2], bool select);
+        
+        /// <summary>
+        /// Removes the cell pixel hit arrays for each actor (see SelectCellPixel).
+        /// </summary>
+        void RemoveCellPixelHitArrays();
+
+        /// <summary>
+        /// Selects a node of some mesh that has been rendered near a given screen space coordinates.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the point.</param>
+        /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        void SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append);
+        
+        /// <summary>
+        /// Selects a point that is represented as a glyph (using vtkGlyph3DMapper) based on a dataset that is an input to this mapper. 
+        /// The results of the selectino are stored in the SELECTED_PRIMITIVES point array of the input dataset.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the point.</param>
+        /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        void SelectGlyphedPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
+
+        /// <summary>
+        /// Uses SelectGlyphedPoint to find and select the point the user clicked on and then also highlights all other points of the landmark (if the user did
+        /// click on landmark) that belong to the picked landmark if it is made of more points.
+        /// </summary>
+        /// <param name="pickPosition">The screen space coordinates of the point.</param>
+        /// <param name="append">Controls the way previously selected points are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        void SelectLandmarkPoint(int pickPosition[2], PICK_APPENDING_STYLE append);
+	
+		/// <summary>
+        /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
+		/// </summary>
+		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.
+        /// If no name is specified, coloring will be turned on for every model in the scene - i.e. only for active actors, not all registered actors.</param>
+        /// <param name="scalarArrayName">Name of the scalar array to use for coloring the . 
+        /// If the actor's mapper's input does not have "scalarArrayName" array for cells, nothing will happen.</param>
+		/// <param name="lut">A binary LUT with the color mapping you want to use.
+		/// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
+        /// render the rest.
+		/// </param>
+        void HighlightElementsByScalars(std::string name = "", std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0);
+       
+
+        
+        /// <summary>
+        /// Creates a small sphere around each point of the actor's mapper's input data and set it for rendering.
+        /// </summary>
+        /// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+        /// <param name="refreshScreen">If set to <c>true</c>, the display will be refreshed after adding the actor.</param>
+        /// <param name="maskArrayName">The name of the scalar pointdata array to use as a mask. It must be a vtkBitArray with a value for each point,
+        /// all points with value 0 will not be highlighted. Default empty - all points are highlighted. The name of the mask array, if present,
+        /// will be used to name the actor with the highlighters to differentiate between differently masked point sets.</param>
+        /// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
+        /// (i.e. all point highlighters must have the same size).</param>
+        /// <param name="dummySourceData">If set to <c>false</c>, the input actor's dataset will be used a input for the newly created actor that represents the point highlighter.
+        /// If set to <c>true</c>, a dummy dataset that has the same points as the input actor's points will be created and set as a source for the highlighter actor. This can be useful
+        /// if you need to assign some scalar array as active to the highlighters, but don't want to affect the active scalars of the original dataset.
+        /// The maskArryaName from the original dataset will be also pointed to by the dummy data set.</param>
+        void HighlightPoints(std::string name, bool refreshScreen = true, std::string maskArrayName = "", double radius = POINTHIGHLIGHT_DEF_RADIUS, bool dummySourceData = false);
+
+
 
 		/// <summary>
-		/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and set it for rendering.
-		/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
+		/// Creates a small sphere around each selected point of the actor's mapper's input data, according to the SELECTED_PRIMITIVES array, and set it for rendering.
 		/// </summary>
 		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
-		/// <param name="radius">The size of the sphere for each point.</param>
-		void HighlightSelectedPoints(std::string name, double radius = 0.5);
-	
+		/// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
+        /// (i.e. all point highlighters must have the same size).</param>
+		void HighlightSelectedPoints(std::string name, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+
+        /// <summary>
+        /// Creates a small sphere around a given point and set it for rendering.
+        /// Creates a unique actor for the point - not recommended if you want to highlight a large number of points. In such cases, consider using HighlighSelectedPoints.
+        /// </summary>
+        /// <param name="name">The name of the parent model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+        /// <param name="baseColor">Color that should be considered as the default one for the new actor.</param>
+        /// <param name="pointID">The ID of the point in the parent model that should be highlighted.</param>
+        void HighlightSinglePoint(std::string name, unsigned int baseColor, int pointID);
+
+        /// <summary>
+        /// Removes the highlighter of a given point.
+        /// </summary>
+        /// <param name="name">The name of the parent model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+        /// <param name="pointID">The ID of the point in the parent model that should be not highlighted. 
+        /// If -1 (the default) is specified, highlighting of all points of the named actor will be turned off.</param>
+        void HighlightPointOff(std::string name, int pointID = -1);
+        
+        /// <summary>
+        /// Removes an actor from the VtkDisplay completely - this does not just hide it, it removes it!.
+        /// </summary>
+        /// <param name="name">The name of the actor. If actor with the name is non-existent, nothing will happen.</param>
+        void RemoveActor(std::string const& name);
+        
+        /// <summary>
+        /// Removes all actors from the display - not just hide, it removes!.
+        /// </summary>
         void RemoveAllActors();
+        /// <summary>
+        /// Sets a flag
+        /// </summary>
+        /// <param name="isInMotion">Flag describing whether the camera is currently being moved.
+        /// Should be set at the beggining of any camera moving events to enhance performance, otherwise some irrelevant 
+        /// calls (updating of selection data structures) might be called during the camera motion, 
+        /// where it would make sense to call them only after the camera is standing still.
+        /// Should be set to false after any camera update to notify the display that the motion has ended and it is needed to update the aforementioned structures.</param>
+        void SetIsCameraInMotion(bool isInMotion);
 
 
 		/// <summary>
-		/// Sets what type of data should be visualized.
+		/// Sets what type of data that should be visualized. Only the specified mode will be active.
+        /// If you want to only add this mode to the already active ones, use ActivateDisplayMode instead.
 		/// </summary>
-		/// <param name="type">The type. You can use bitwise operations to set more modes at once.</param>
-		void SetDisplayMode(DISPLAY_MODE type);
+		/// <param name="mode">The type. You can use bitwise operations to set more modes at once.</param>
+		void SetDisplayMode(DISPLAY_MODE mode);
+        
+        /// <summary>
+        /// Activates the specified display mode - adds it to the already activated modes. If it is already activated, nothing changes.
+        /// </summary>
+        /// <param name="mode">The mode to activate.</param>
+        void ActivateDisplayMode(DISPLAY_MODE mode) { ActivateDisplayMode((unsigned int)mode); }
+
+        /// <summary>
+        /// Activates the specified display mode - adds it to the already activated modes. If it is already activated, nothing changes.
+        /// If you want only this mode to be active, you SetDisplayMode instead.
+        /// </summary>
+        /// <param name="mode">The mode to activate.</param>
+        void ActivateDisplayMode(unsigned int mode);
+
+        /// <summary>
+        /// Deactivates the specified display mode. If it is not active, nothing will change.
+        /// </summary>
+        /// <param name="mode">The mode to deactivate.</param>
+        void DeactivateDisplayMode(DISPLAY_MODE mode) { DeactivateDisplayMode((unsigned int)mode); }
+
+        /// <summary>
+        /// Deactivates the specified display mode. If it is not active, nothing will change.
+        /// </summary>
+        /// <param name="mode">The mode to deactivate.</param>
+        void DeactivateDisplayMode(unsigned int mode);
+
+        /// <summary>
+        /// Sets what type of data that should be pickable/selectable. Only the specified mode will be active.
+        /// If this mode is not active for visualization (see SetDisplayMode), the specified actors will obviously not be pickable.
+        /// If you want to only add this mode to the already active ones, use ActivatePickableDisplayMode instead.
+        /// </summary>
+        /// <param name="mode">The type. You can use bitwise operations to set more modes at once.</param>
+        void SetPickableDisplayMode(DISPLAY_MODE mode);
+
+        /// <summary>
+        /// Allow actors of the specified display mode to be pickable - adds it to the already activated pickable modes. If it is already activated, nothing changes.
+        /// </summary>
+        /// <param name="mode">The mode to activate.</param>
+        void ActivatePickableDisplayMode(DISPLAY_MODE mode) { ActivatePickableDisplayMode((unsigned int)mode); }
+
+        /// <summary>
+        /// Allow actors of the specified display mode to be pickable - adds it to the already activated pickable modes. If it is already activated, nothing changes.
+        /// </summary>
+        /// <param name="mode">The mode to activate.</param>
+        void ActivatePickableDisplayMode(unsigned int mode);
+
+        /// <summary>
+        /// Disables actors of the specified display mode to be pickable. If it is already disabled, nothing changes.
+        /// </summary>
+        /// <param name="mode">The mode to deactivate.</param>
+        void DeactivatePickableDisplayMode(DISPLAY_MODE mode) { DeactivatePickableDisplayMode((unsigned int)mode); }
+
+        /// <summary>
+        /// Disables actors of the specified display mode to be pickable. If it is already disabled, nothing changes.
+        /// </summary>
+        /// <param name="mode">The mode to deactivate.</param>
+        void DeactivatePickableDisplayMode(unsigned int mode);
+        
+        /// <summary>
+        /// Sets the specified actor visible or invisible. If it does not exist, nothing will happen. Does not refresh the display - do it yourself.
+        /// Note - to change visibility of axes actors, use SetAxesVisible.
+        /// </summary>
+        /// <param name="name">The name of the actor.</param>
+        /// <param name="visible">If set to <c>true</c>, the actor will be visible.
+        /// If set to <c>false</c>, the actor will be invisible even if it is in an active DISPLAY_MODE.</param>
+        void SetActorVisible(std::string name, bool visible = true);
+                
+        /// <summary>
+        /// Sets the specified axes visible or invisible. Does not refresh the display - do it yourself.
+        /// </summary>
+        /// <param name="name">The name of the axes.</param>
+        /// <param name="visible">Toggles visibility of the axes.</param>
+        void SetFrameVisible(std::string name, bool visible = true);
+        
+        /// <summary>
+        /// Determines whether there is a frame (axesActor) actor with this name. 
+        /// </summary>
+        /// <param name="name">The name of the frame. This has to be the same name that was used with AddAxesActor in order for this to return true.</param>
+        /// <returns>True if there is an axes actor with this name, false otherwise.</returns>
+        bool HasFrame(std::string name);
+        
+        /// <summary>
+        /// Determines whether the specified frame is selected.
+        /// </summary>
+        /// <param name="name">The name of the frame. This has to be the same name that was used with AddAxesActor in order for this to be succesful.</param>
+        /// <returns>True if the frame is selected, false if it is not OR if there is no frame with such name.</returns>
+        bool IsFrameSelected(std::string name);
+        
+        /// <summary>
+        /// Tells the VtkDisplay that selection target of the interactor has changed. VtkDisplay then calls necessarry routines to set up the selection tools.
+        /// MUST be called whenever the target changes
+        /// </summary>
+        /// <param name="currentSelectionTarget">The current selection target.</param>
+        void SelectionTargetChanged(piper::hbm::SELECTION_TARGET currentSelectionTarget);
 	
 		/// <summary>
 		/// Registers this vtk display as a context property of the current qml context (pointed to by VtkDisplay::qmlEngine)
@@ -204,15 +499,21 @@ namespace piper {
 		/// <summary>
 		/// Returns vtkRenderWindow
 		/// </summary>
-		vtkSmartPointer<vtkRenderWindow> GetRenderWindow();
+        vtkSmartPointer<vtkInternalOpenGLRenderWindow> GetRenderWindow();
 
 		/// <summary>
-		/// Returns an actor involved in the current scene
+		/// Returns all actors registered in the display.
 		/// </summary>
-		boost::container::map<std::string, vtkSmartPointer<vtkActor>> GetSceneActors();
+        boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *GetDisplayActors();
 
         // a generator of highlighting primitives for this display
         VtkDisplayHighlighters highlights;
+        // name of the scalar arrays that vtkDataSetSurfaceFilter creates to map the original input mesh (which has 3D elements) to the output surface mesh
+        // that is used for rendering and contains only 2D elements. these arrays contain for each output cell an ID of the original cell that created it (and the same for points)
+        std::string OriginalCellIdsArrayName = "vtkOriginalCellIds";
+        std::string OriginalPointIdsArrayName = "vtkOriginalPointIds";
+
+        //void VtkDisplay::exportQualityfile(std::string const& file) const;
 
 
 	public slots:
@@ -232,25 +533,85 @@ namespace piper {
 
 		QVTKFrameBufferObjectItem *getFrameBuffer() { return frameBuffer; }
 
-		void setFrameBuffer(QVTKFrameBufferObjectItem *fb) { frameBuffer = fb; }
+		void setFrameBuffer(QVTKFrameBufferObjectItem *fb)
+        {
+            frameBuffer = fb;  
+            // invalidate initialization
+            rw = nullptr;
+            isInitialized = false;
+        }
+
+        /// <summary>
+        /// his function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+        /// </summary>
+        void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
+
+        /// <summary>
+        ///  Compute the quality of a mesh and displays it whith the color code choosed by the user
+        /// </summary>
+        /// <param name="userInputArray">An array containing all the infroamtions set by the user in the mesh coloration GUI, concerning ranges and colors</param>
+        /// <param name="indexMetricFunctionUsed">The index of the metric function used to compute quality</param>
+        /// <param name="alphaValue">The level of oppacity we want our quality coloration in</param>
+        void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
+
+        /// <summary>
+        /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
+        /// </summary>
+        /// <param name="name">The name of the model. If the name is not specified, 
+        /// coloring will be turned off for every model in the scene - i.e. only for active actors, not all registered actors.</param>
+        void HighlightElementsByScalarsOff(std::string name = "");
+
+        // turns on visualization of the specified landmark of the mesh as a group of points that define the landmark. displa_mode::landmarks must be active though, this does not activate it
+        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
+        void showFullMeshLandmarkPoints(std::string name);
+
+        // turns off visualization of the specified landmark of the mesh as a group of points that define the landmark. displa_mode::landmarks must be active though, this does not activate it
+        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
+        void hideFullMeshLandmarkPoints(std::string name);
+
+        // turns on visualization of the specified landmark of the mesh as a sphere around the landmark's position. displa_mode::landmarks must be active though, this does not activate it
+        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
+        void showFullMeshLandmarkPositions(std::string name);
+
+        // turns off visualization of the specified landmark of the mesh as a sphere around the landmark's position. displa_mode::landmarks must be active though, this does not activate it
+        // this method should be in the future moved the the "manager" class (once it exists), as well as all the create****() methods
+        void hideFullMeshLandmarkPositions(std::string name);
+
+        
+        /// <summary>
+        /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
+        /// </summary>
+        /// <param name="file">The file we want to export quality values in. </param>
+        /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+        void exportQualityFile(const QUrl& file, int indexMetricUsed);
+
+        /// <summary>
+        /// Checks if a quality array exists, then call writeQualityFile on a FEModelVTK object
+        /// </summary>
+        /// <param name="file">The file we want to export quality values in. </param>
+        /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+        void VtkDisplay::doExportQualityFile(std::string const& filePath, int indexMetricUsed) const;
 
 	signals:
 		void onFrameBufferChanged();
+
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;
 		unsigned int currentDisplayMode; // a visualization mode - see DISPLAY_MODE for details
+        unsigned int pickableMode; // only actors of these modes will be pickable - see DISPLAY_MODE for details
 		bool isInitialized = false; // tracks whether the render and interactors were initialized
-		boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors; // map of all actors involved in the current scene, mapped by name specified during insertion
-		boost::container::map<std::string, unsigned int> actorModes; // maps the names of actors based on in which rendering mode they should be active
-
-        boost::container::map<vtkSmartPointer<vtkActor>, bool> selectedActors; // for each actor, holds a value indicating whether it is selected or not
-        // for each actor, holds its original color - used with selection to roll back from the "selection highlight color" to the original color after the actor is de-selected
-        boost::container::map<vtkSmartPointer<vtkActor>, vtkColor3d> originalActorColor;
+		boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> actors; // map of all actors registered in the display, mapped by name specified during insertion
+        bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
+        // Name appended to the specified axes name for each of its parts.
+        static const std::string axisPartsNameSuffix[];
 
 		// visualization parameters
 		double _p_LandmarkPointSize = 10; // the point size of landmarks to be used during rendering
 		unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
+        // color by which to color highlighters (non-selected), e.g. spheres highlighting mesh points etc. in the ARGB 32-bit format
+        unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
+        unsigned int _p_secondHighlighterColor = 0xFF00DDDD;
 	
 
         vtkSmartPointer<hbm::vtkSelectionTools> st;
@@ -262,14 +623,54 @@ namespace piper {
         /// </summary>
         void setupScene();
 	
-		/// <summary>
-		/// Adds the actor to the scene - stores it in the actors map and interconnects it with the rendering pipeline (adds it to the default renderer).
-		/// </summary>
-		/// <param name="actor">The actor to be added.</param>
-		/// <param name="name">The name of the actor as you want it to appear in the GUI. Should be unique, otherwise it will rewrite other actor.</param>
-		void addActorToScene(vtkActor *actor, std::string name);
+        /// <summary>
+        /// Clears the selection array for the mesh represented by the specified actor.
+        /// In case the mesh is mapped using vtkDataSurfaceFilter, which is done if the original input mesh is vtkUnstructuredGrid, it resets the selection for both
+        /// the original unstructured grid and for the rendered surface mesh.
+        /// </summary>
+        /// <param name="actor">The actor that represents the dataset.</param>
+        void deselectCells(vtkSmartPointer<VtkDisplayActor> actor);
+        
+        /// <summary>
+        /// Selects or deselects specified point based on its current value and the pick appending append rule.
+        /// Result is written into the SELECTED_PRIMITIVES array.
+        /// </summary>
+        /// <param name="actor">The actor to which the point belongs - more precisely, the point has to belong to the OriginalData of that actor.</param>
+        /// <param name="pointID">The ID of the point.</param>
+        /// <param name="append">The append rule.</param>
+        /// <param name="forceValue">If set to true, the point will always end up having the value specified by the next parameter,
+        ///  if false, the selection value will be evaluate based on the current value -
+        /// it will be toggled - if it is selected, it will be deselected, if it is not selected, it will be selected.</param>
+        /// <param name="value">The value to assign to the point. Only used if forceValue is true.</param>
+        /// <returns>IS_PRIMITIVE_SELECTED if the point is now selected, IS_NOT_PRIMITIVE_SELECTED otherwise.</returns>
+        int selectPointEvaluate(vtkSmartPointer<VtkDisplayActor> actor, int pointID, PICK_APPENDING_STYLE append, bool forceValue = false, int value = IS_PRIMITIVE_SELECTED);
 
-
+        /// <summary>
+        /// Clears the selection array for the mesh represented by the specified actor.
+        /// In case the mesh is mapped using vtkDataSurfaceFilter, which is done if the original input mesh is vtkUnstructuredGrid, it resets the selection for both
+        /// the original unstructured grid and for the rendered surface mesh.
+        /// </summary>
+        /// <param name="actor">The actor that represents the dataset.</param>
+        void deselectPoints(vtkSmartPointer<VtkDisplayActor> actor);
+        
+        /// <summary>
+        /// Toggles off or on highlighting of a specified actor.
+        /// </summary>
+        /// <param name="on">If set to <c>true</c>, all selected actor will be highlighted. By setting it to <c>false</c>, highlighting will be turned off.
+        /// Note that this has no effect on whether the actor is actually selected or not - that is handled by the selectedActors map.</param>
+        /// <param name="actor">The actor to highlight. If it is null (the default), the highlighting for all actors in the scene (active actors) will be turned on/off.</param>
+        void selectedActorHighlighting(bool on, vtkSmartPointer<VtkDisplayActor> actor = 0);
+        
+        /// <summary>
+        /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
+        /// </summary>
+        /// <param name="actor">The actor.</param>
+        /// <param name="scalarArrayName">Name of the scalar array to use for coloring the . 
+        /// If the actor's mapper's input does not have "scalarArrayName" array for cells, nothing will happen.</param>
+        /// <param name="lut">A binary LUT with the color mapping you want to use.
+        /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to
+        /// render the rest.</param>
+        void highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut = 0);
 
 		// converts the whole context HBM into a single mesh
 		void createActorFromContextHBM();
@@ -280,8 +681,11 @@ namespace piper {
 		// converts the landmarks of the hbm in the context of the app into a set of meshes, displays each in a different color
 		void createActorsLandmarksContextHBM();
 
-		void createActorsGenericMetadatabasedContextHBM();
+        // activates or deactivates a given named landmark of the full mesh as a group of points that define the landmark
+        void visualizeLandmarkPoints(std::string name, bool activate);
 
+        // activates or deactivates a given named landmark of the full mesh as a sphere around the position of the landmark
+        void visualizeLandmarkPositions(std::string name, bool activate);
 	};
 
 

@@ -21,7 +21,7 @@ if (MSVC AND MSVC_VERSION EQUAL 1700)
 endif()
 
 add_executable(test_meshoptimizer ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(test_meshoptimizer meshoptimizer gtest_main anatomyDB KrigingDeformation)
+target_link_libraries(test_meshoptimizer meshoptimizer gtest_main KrigingDeformation)
 
 if(MSVC_IDE)
 foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
@@ -34,8 +34,7 @@ endif()
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(MSVC_IDE)
-    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${Mesquite_BINARY_DIR}/;${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;
-	QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
+    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${Boost_LIBRARY_DIRS};${VTK_INSTALL_PREFIX}/bin;${Mesquite_BINARY_DIR}/;${_qt5Core_install_prefix}/bin;
 	PYTHONPATH=${PYTHON_DIR}/
 	PYTHONHOME=${PYTHON_DIR}/
 	PYTHONUSERBASE=${PYTHON_DIR}/")

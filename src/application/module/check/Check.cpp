@@ -2,6 +2,7 @@
 
 #include <QDebug>
 #include <QString>
+#include <QRegularExpression>
 #include <QTextStream>
 #include <QFileInfo>
 #include <QProcess>
@@ -39,8 +40,8 @@ QString Check::info() const
 void Check::check()
 {
     if (!m_isDirty) return;
-    m_info.clear();
-    QTextStream out(&m_info, QIODevice::WriteOnly);
+    m_rawInfo.clear();
+    QTextStream out(&m_rawInfo, QIODevice::WriteOnly);
     hbm::HumanBodyModel & model = Context::instance().project().model(); // TODO: should be a const reference
     if (!model.empty()) {
         QFileInfo source(QString::fromStdString(model.metadata().sourcePath()));
@@ -293,7 +294,22 @@ void Check::check()
 
     pInfo() << INFO << QStringLiteral("Project checked") ;
     m_isDirty = false;
+    m_info = m_rawInfo;
     emit infoChanged();
+}
+
+void Check::highlight(QString word)
+{
+    m_info = m_rawInfo;
+    if (word.length()>0)
+        m_info.replace(QRegularExpression(word+"(?!([^<]+)?>)"),"<font style=\"background-color: yellow\">"+word+"</font>");
+    emit infoChanged();
+}
+
+void Check::exportLandmarks(QUrl filename)
+{
+    std::size_t nb = Context::instance().project().model().exportLandmarks(filename.toLocalFile().toStdString());
+    pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
 }
 
 }

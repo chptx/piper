@@ -228,12 +228,83 @@ BodySectionDimension const& BodySectionPersonalizer::getBodyDimension(std::strin
 
 void BodySectionPersonalizer::computeBodySection(std::string const& sectionname) {
     m_bodysection.at(sectionname).defineBodySection(m_hbm);
+    computeControlPoints(sectionname);
     for (auto const& cur : m_bodydimension) {
         if (std::find(cur.second.getSectionNames().begin(), cur.second.getSectionNames().end(), sectionname) != cur.second.getSectionNames().end()) {
             m_bodysectiontarget[sectionname].updateTargetBodySection(m_bodysection.at(sectionname), cur.second.getType());
         }
     }
 }
+
+void BodySectionPersonalizer::BodySection_setAnglerotationaxe(std::string const& sectionname, const double &value) {
+    m_bodysection.at(sectionname).setRotationAngleAxial(value);
+    computeBodySection(sectionname);
+}
+
+void BodySectionPersonalizer::BodySection_setAngletilt(std::string const& sectionname, const double &value) {
+    m_bodysection.at(sectionname).setTiltangle(value);
+    computeBodySection(sectionname);
+}
+
+void BodySectionPersonalizer::BodySection_setOptionAngularPosition(std::string const& sectionname, std::vector<double> const& values) {
+    m_bodysection.at(sectionname).setcontrolPointsPosition(values);
+    computeControlPoints(sectionname);
+}
+
+void BodySectionPersonalizer::BodySection_setOptionCenter(std::string const& sectionname, bool truefalse) {
+    m_bodysection.at(sectionname).setControlPointatCenter(truefalse);
+    computeControlPoints(sectionname);
+}
+
+void BodySectionPersonalizer::BodySection_setOptionMinMaxDepth(std::string const& sectionname, bool truefalse) {
+    m_bodysection.at(sectionname).setControlPointatMinMaxDepth(truefalse);
+    computeControlPoints(sectionname);
+}
+void BodySectionPersonalizer::BodySection_setOptionMinMaxWidth(std::string const& sectionname, bool truefalse) {
+    m_bodysection.at(sectionname).setControlPointatMinMaxWidth(truefalse);
+    computeControlPoints(sectionname);
+}
+
+void BodySectionPersonalizer::BodySection_setPosition(std::string const& sectionname, const double &value) {
+    m_bodysection.at(sectionname).setPosition(value);
+    computeBodySection(sectionname);
+}
+
+void BodySectionPersonalizer::BodySection_setSkinRegion(std::string const& sectionname, std::string const& regionname) {
+    m_bodysection.at(sectionname).setSkinRegion(regionname);
+    computeBodySection(sectionname);
+}
+
+void BodySectionPersonalizer::BodySection_setRefFrame(std::string const& sectionname, std::string const& framename) {
+    m_bodysection.at(sectionname).setRefFrameName(framename);
+    computeBodySection(sectionname);
+}
+
+void BodySectionPersonalizer::BodySection_setProxLandmark(std::string const& sectionname, std::string const& landname) {
+    m_bodysection.at(sectionname).addProxLandmarks(landname);
+    computeBodySection(sectionname);
+}
+
+void BodySectionPersonalizer::BodySection_setDistLandmark(std::string const& sectionname, std::string const& landname) {
+    m_bodysection.at(sectionname).addDistLandmarks(landname);
+    computeBodySection(sectionname);
+}
+
+void BodySectionPersonalizer::BodySection_removeSkinRegion(std::string const& sectionname, std::string const& regionname) {
+    m_bodysection.at(sectionname).removeSkinRegion(regionname);
+    computeBodySection(sectionname);
+}
+
+void BodySectionPersonalizer::BodySection_removeProxLandmark(std::string const& sectionname, std::string const& landname) {
+    m_bodysection.at(sectionname).removeProxLandmarks(landname);
+    computeBodySection(sectionname);
+}
+
+void BodySectionPersonalizer::BodySection_removeDistLandmark(std::string const& sectionname, std::string const& landname) {
+    m_bodysection.at(sectionname).removeDistLandmarks(landname);
+    computeBodySection(sectionname);
+}
+
 
 void BodySectionPersonalizer::clear() {
 	m_bodysection.clear();
@@ -298,7 +369,7 @@ std::vector<std::string> const& BodySectionPersonalizer::getAssociatedBodySectio
 	if (m_bodydimension.find(bodydim) != m_bodydimension.end())
 		return m_bodydimension.at(bodydim).getSectionNames();
 	else {
-		std::vector<std::string> empty;
+        static std::vector<std::string> empty;
 		return empty;
 	}
 }

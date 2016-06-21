@@ -25,10 +25,8 @@ namespace piper {
 			static QQmlApplicationEngine* qmlEngine;
 			void RegisterToQmlContextAs(std::string name = "myMetaDisplay");
 
-			void initialize(vtkSmartPointer<vtkRenderWindow> renderWindow);
-
-			void SetSceneActors(boost::container::map<std::string, vtkSmartPointer<vtkActor>> sceneActors);
-
+            void initialize(VtkDisplay *display);
+            
 		public slots:
 			void openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
 
@@ -41,8 +39,7 @@ namespace piper {
 
 			//DISPLAY ---
 			void entityDisplay(int visible, QString name);
-			void landmarkDisplay(int visible, QString name);
-			void genericMetadataDisplay(int visible, QString name);
+            void landmarkDisplay(int visible, QString name, bool visualizeAsPoints);
 			void frameDisplay(int visible, int frameNo);
 			void contourBodyRegionDisplay(int visible, int bodyRegion);
 			void contourDisplay(int visible, int bodyRegion, int contourNo);
@@ -50,20 +47,19 @@ namespace piper {
 
 			void setOpacity(float value);
 
+            // Sets a given display mode as active of inactive
+            // DISPLAY_MODE: { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
+            void setDisplayModeActive(unsigned int displayMode, bool active = true);
+
 			void test();
 
 		protected:
 			void openContour(std::string const& modelFile);
 			int maxBodyRegions = 34;
 
-			vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
-			vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
+            VtkDisplay *display; // the display used for current rendering
 
             VtkDisplayHighlighters draw;
-
-			std::map<int, vtkSmartPointer<vtkAxesActor>> drawnFrames;
-
-			boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors;
 
 			//CONTOURS ---
 			std::vector<std::vector<vtkSmartPointer<vtkActor>>> contourBRSet;

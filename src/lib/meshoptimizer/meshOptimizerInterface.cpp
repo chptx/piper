@@ -3,7 +3,7 @@
 #include "meshQualityMesquite.h"
 #include "meshQualityVTK.h"
 #include "meshDamageDetector.h"
-#include "hbm/vtkSelectionTools.h"
+#include "hbm/VtkSelectionTools.h"
 #include "vtkPolyData.h"
 #include "vtkUnstructuredGrid.h"
 #include "vtkCellData.h"
@@ -192,13 +192,13 @@ namespace piper {
             VId &controlNodesCandidates, vector<double> &ctrlPtWeight, vector<vtkOBBNode *> &OBBNodes, VId &fixedNodes, bool progressiveKriging, bool decimateControlPoints)
         {
             // selected points will be kriged - obtain the sel_prim array
-            vtkSmartPointer<vtkSignedCharArray> sel_nodes = vtkSelectionTools::ObtainSelectionArrayPoints(deformedMesh, false);
+            vtkSmartPointer<vtkBitArray> sel_nodes = vtkSelectionTools::ObtainSelectionArrayPoints(deformedMesh, false);
 
             // make a backup of the selection and revert to the previously selected nodes after the kriging
-            vtkSmartPointer<vtkSignedCharArray> sel_nodesBackup = vtkSmartPointer<vtkSignedCharArray>::New();
+            vtkSmartPointer<vtkBitArray> sel_nodesBackup = vtkSmartPointer<vtkBitArray>::New();
             sel_nodesBackup->DeepCopy(sel_nodes); // copies coordinates, name, everything
 
-            vtkSmartPointer<vtkSignedCharArray> control_nodes = vtkSmartPointer<vtkSignedCharArray>::New();
+            vtkSmartPointer<vtkBitArray> control_nodes = vtkSmartPointer<vtkBitArray>::New();
             control_nodes->SetNumberOfValues(sel_nodesBackup->GetNumberOfTuples());
 
             meshOptimizer myoptimizer;

@@ -26,13 +26,16 @@ SplitView {
                     RowLayout {
                         CheckBox {
                              text: qsTr("Entities")
+                             checked: true
                              onClicked: {
                                  if(checked == true){
                                      entityBox.visible = true
                                      allEntitiesSelection();
+                                     metaDisplay.setDisplayModeActive(2, true); // turn on entity display
                                  }else{
                                      entityBox.visible = false
                                      noneEntitiesSelection();
+                                     metaDisplay.setDisplayModeActive(2, false); // turn off entity display
                                  }
                              }
                           }
@@ -41,12 +44,14 @@ SplitView {
                              onClicked: {
                                  if(checked == true){
                                      landmarkBox.visible = true
-                                     //landmarksTableView.selection.selectAll();
-                                     //metaDisplay.landmarkDisplay(1, 'all');
+                                      metaDisplay.setDisplayModeActive(4, true); // turn on landmark display
+                                     landmarksTableView.selection.selectAll();
+                                     metaDisplay.landmarkDisplay(1, 'all', true);
                                  }else{
                                      landmarkBox.visible = false
                                      landmarksTableView.selection.clear();
-                                     metaDisplay.landmarkDisplay(0, 'none');
+                                     metaDisplay.landmarkDisplay(0, 'all', true);
+                                     metaDisplay.setDisplayModeActive(4, false); // turn off landmark display
                                  }
                              }
                           }
@@ -57,21 +62,27 @@ SplitView {
                                      frameBox.visible = true
                                      allFramesSelection()
                                      framesTableView.selection.selectAll();
+                                     metaDisplay.setDisplayModeActive(16, true); // turn on axes display
                                  }else{
                                      frameBox.visible = false
                                      noneFramesSelection()
                                      framesTableView.selection.clear();
+                                     metaDisplay.setDisplayModeActive(16, false); // turn off axes display
                                  }
                              }
                           }
                         CheckBox {
                              text: qsTr("Contours")
                              onClicked: {
-                                 if(checked == true){
-                                     contourBox.visible = true
-                                 }else{
-                                     contourBox.visible = false
-                                 }
+                                if (checked == true){
+                                    contourBox.visible = true
+                                    metaDisplay.setDisplayModeActive(8, true); // turn on points display to see landmark points
+                                    metaDisplay.setDisplayModeActive(2, true); // turn on entity display - polylines currently added as entities, maybe it is a good idea to create a new mode for it
+                                }
+                                else{
+                                    contourBox.visible = false
+                                        metaDisplay.setDisplayModeActive(8, false); // turn off points display
+                                }
                              }
                           }
                         CheckBox {
@@ -91,13 +102,15 @@ SplitView {
                         CheckBox {
                              text: qsTr("Full Model")
                              onClicked: {
-                                 if(checked == true){
-                                     metaDisplay.setOpacity(fullModelOpacity.value);
-                                     fullModelOpacity.enabled =true
-                                 }else{
-                                     metaDisplay.setOpacity(0.0);
-                                     fullModelOpacity.enabled = false
-                                 }
+                                if (checked == true){
+                                    metaDisplay.setOpacity(fullModelOpacity.value);
+                                    fullModelOpacity.enabled = true
+                                        metaDisplay.setDisplayModeActive(1, true); // turn on full mesh
+                                }
+                                else{
+                                    fullModelOpacity.enabled = false
+                                        metaDisplay.setDisplayModeActive(1, false); // turn off full mesh
+                                }
                              }
                           }
                         Label{text:"Opacity"}
@@ -229,7 +242,7 @@ SplitView {
 
                                     onClicked: {
                                         landmarksTableView.selection.clear();
-                                        metaDisplay.landmarkDisplay(0, 'none');
+                                        metaDisplay.landmarkDisplay(0, 'all', true);
                                     }
                                 }
 
@@ -239,7 +252,7 @@ SplitView {
 
                                     onClicked: {
                                         landmarksTableView.selection.selectAll();
-                                        metaDisplay.landmarkDisplay(1, 'all');
+                                        metaDisplay.landmarkDisplay(1, 'all', true);
                                     }
                                 }
 
@@ -283,10 +296,10 @@ SplitView {
 
                             function togglelandmarkDisplay(index) {
                                 if(landmarksTableView.selection.contains(index)){
-                                   metaDisplay.landmarkDisplay(1, landmarksList.get(index).landmark);
+                                   metaDisplay.landmarkDisplay(1, landmarksList.get(index).landmark, true);
                                 }
                                 else {
-                                   metaDisplay.landmarkDisplay(0, landmarksList.get(index).landmark);
+                                   metaDisplay.landmarkDisplay(0, landmarksList.get(index).landmark, true);
                                 }
                             }
 
@@ -910,6 +923,10 @@ SplitView {
                 }*/
             }
         }
+        Component.onCompleted : { // by default, turn on entities
+            entityBox.visible = true
+            allEntitiesSelection();
+        }
     }
 
     function invertEntitiesSelection(){
@@ -943,11 +960,11 @@ SplitView {
         for(var i=0;i<nb_landmarks;i++){
             if(landmarksTableView.selection.contains(i)){
                 landmarksTableView.selection.deselect(i)
-                metaDisplay.landmarkDisplay(0, landmarksList.get(i).landmark);
+                metaDisplay.landmarkDisplay(0, landmarksList.get(i).landmark, true);
                 }
             else{
                 landmarksTableView.selection.select(i)
-                metaDisplay.landmarkDisplay(1, landmarksList.get(i).landmark);
+                metaDisplay.landmarkDisplay(1, landmarksList.get(i).landmark, true);
             }
         }
     }

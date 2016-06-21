@@ -87,7 +87,7 @@ namespace piper {
 class VtkSkeleton {
     public:
         VtkSkeleton();
-        VtkSkeleton( VtkDisplay* display,vtkSmartPointer<vtkRenderer> renderer,boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors);
+        VtkSkeleton( VtkDisplay* display,vtkSmartPointer<vtkRenderer> renderer,boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors);
         ~VtkSkeleton();
 	    void ComputeSkeleton();
         void RemoveSkeletonActors();
@@ -115,17 +115,13 @@ class VtkSkeleton {
             vtkSmartPointer<vtkPoints> ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                           double scaling_factor,double Origin[3]);
             vtkSmartPointer<vtkPoints> ScaleLinearElement(vtkSmartPointer<vtkPoints> points);
-            vtkSmartPointer<vtkPolyData> CreateContourForBr(vtkPolyData* PolyDataBR,double Origin[],
+            vtkSmartPointer<vtkPolyData> CreateContourForBr(vtkUnstructuredGrid* PolyDataBR,double Origin[],
                                                             double Normal[],int ContourCount ,double range[]);
             void ComputeContourForJoint(Joint* temp1);
             void PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,Joint* temp1);
 
-
-            //Not used as of now
-            void PlaceBoxWidgetAroundActor(std::string name);
-
             contours::ParserContourFile parser;
-            boost::container::map<std::string, vtkSmartPointer<vtkActor>> m_actors;
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *m_actors;
             double ScalingValue = 1.0;
             std::string scalingregion;
     };

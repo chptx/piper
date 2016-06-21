@@ -13,6 +13,9 @@ import piper.MetaEditor 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
 import piper.MetaDisplay 1.0
+import "../check"
+import Piper 1.0
+
 
 Item {
     objectName: "MetaEditorModuleRoot"
@@ -31,6 +34,7 @@ Item {
         anchors.fill: parent
         orientation: Qt.Horizontal
         layer.enabled: true
+
 
         SplitView {
             id: splitViewDisplayTools
@@ -102,9 +106,10 @@ Item {
                     id: metaEditorRenderWindow
                     objectName : "metadataEditorRenderWindow"
                     anchors.fill : parent
+
                     Component.onCompleted : {
-                        metaEditor.frameBuffer = Qt.binding(function(){ return metaEditorRenderWindow })
-                        metaEditor.initialize()
+                        vtkDisplay.frameBuffer = Qt.binding(function(){ return metaEditorRenderWindow })
+                        vtkDisplay.initialize()
                         metaDisplay.test()
                     }
                 }
@@ -157,7 +162,7 @@ Item {
                                       }
                                   }
                                   Button{
-                                      tooltip: "Face Picker"
+                                      tooltip: "Rubberband Element Picker"
                                       checkable: true
                                       iconSource: "qrc:///module/iitd/icon/cursor.png"
                                       onClicked:{
@@ -165,7 +170,7 @@ Item {
                                         {
                                           uncheckPickerButtons();
                                           checked = true;
-                                          myMetaEditor.SetPickingType(1);
+                                          myMetaEditor.SetPickingType(5);
                                         }
                                         else myMetaEditor.SetPickingType(-1);
                                       }
@@ -184,12 +189,33 @@ Item {
                                         else myMetaEditor.SetPickingType(-1);
                                       }
                                   }
-                              }
+                                  Button{
+                                  iconSource: "qrc:///module/iitd/icon/cursor.png"
+                                      tooltip : "Landmark picker"
+                                      checkable : true
+                                      onClicked : {
+                                          if (checked)
+                                          {
+                                              uncheckPickerButtons();
+                                              checked = true;
+                                              myMetaEditor.SetPickingType(7)
+                                          }
+                                          else myMetaEditor.SetPickingType(-1)
+                                      }
+                                  }
                             }
                         }
                     }
                 }
+            }
+            ModuleToolWindowButton 
+            {
+                text:"\&Compute Quality"
+                toolWindow: qualityColorationWindow
+                shortcutChar: "Q"
+            }
 /*
+
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
                     title: "Tools"
@@ -307,6 +333,8 @@ Item {
             }
         }
     }
+
+
     // uncheck all the buttons in the pickerButtons panel
     function uncheckPickerButtons()
     {
@@ -314,5 +342,9 @@ Item {
         {
             pickerButtons.children[i].checked = false;
         }
+    }
+
+    QualityColorationWindow{
+        id: qualityColorationWindow
     }
 }

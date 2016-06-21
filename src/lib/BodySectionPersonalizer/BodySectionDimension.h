@@ -254,7 +254,7 @@ namespace piper {
         */
         std::vector<std::string> const& getSkinRegion() const;
         void setSkinRegion(std::vector<std::string> const& reg);
-        void addSkinRegion(std::string const& reg);
+        void setSkinRegion(std::string const& reg);
         void removeSkinRegion(std::string const& reg);
         /*!
         *  \brief get angle that defines axial rotation of the reference frame

@@ -13,15 +13,38 @@
 
 
 #include <boost/container/map.hpp>
+#include <boost/container/vector.hpp>
 #include "Metadata.h"
 #include "vtkUnstructuredGrid.h"
 #include "vtkSmartPointer.h"
 #include "vtkPolyData.h"
 #include "vtkPoints.h"
 
-namespace piper {
-    namespace hbm {
 
+// the name of the scalar array that contains the computed element quality
+#define QUALITY_SCALAR_ARRAY "Quality"
+// the name of the scalar bit array that contains 1 for landmark points that should be visualized and 0 for the rest
+#define ACTIVE_LANDMARK_POINTS "ActiveLandmarks"
+
+namespace piper 
+{
+    // an enum for the differents metric function a user can chose for quality coloration
+    enum class METRIC_FUNCTION { ASPECT_FROBENIUS, MIN_ANGLE, MAX_ANGLE, CONDITION, SCALED_JACOBIAN, 
+        RELATIVE_SIZE_SQUARED, SHAPE, SHAPE_AND_SIZE, DISTORTION, AREA, EDGE_RATIO, ASPECT_RATIO, RADIUS_RATIO
+    };
+
+    static const std::array<std::string, 13> QualityMetrics_str = {
+            { "ASPECT_FROBENIUS_VTK", "MIN_ANGLE_VTK", "MAX_ANGLE_VTK", "CONDITION_VTK", "SCALED_JACOBIAN_VTK", 
+            "RELATIVE_SIZE_SQUARED_VTK", "SHAPE_VTK", "SHAPE_AND_SIZE_VTK", "DISTORTION_VTK", "AREA_VTK", "EDGE_RATIO_VTK", "ASPECT_RATIO_VTK", "RADIUS_RATIO_VTK"}
+    };
+
+    inline bool operator==(unsigned int a, METRIC_FUNCTION b)
+    {
+        return static_cast<int>(a) == static_cast<int>(b);
+    }
+
+    namespace hbm 
+    {
 		class HBM_EXPORT FEModel;
 
 		/**
@@ -34,12 +57,15 @@ namespace piper {
 		* \ingroup libhbm
 		* \ref piper::hbm::FEModel
 		*/
-		class HBM_EXPORT FEModelVTK   {
-			
+		class HBM_EXPORT FEModelVTK {
+
         public:	
             FEModelVTK();
 			FEModelVTK(FEModel& femodel);
 			~FEModelVTK();
+            void static computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> actorData);
+            //void exportQualityfile(std::string const& file) const;
+            void clear();
 
             vtkUnstructuredGrid* getVTKMesh() {
                 return m_mesh;
@@ -52,16 +78,8 @@ namespace piper {
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *getVTKEntityMesh() {
 				return &m_entitymesh;
 			};
-			
-			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *getVTKLandmarkMesh() {
-				return &m_landmarks;
-			};
 
-			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *getVTKGenericMetadataMesh() {
-				return &m_genericmetadatamesh;
-			};
-            
-            /// <summary>
+			/// <summary>
             /// Returns the mesh of a single entity of the current FEModel.
             /// </summary>
             /// <param name="name">The name of the entity.</param>
@@ -98,10 +116,6 @@ namespace piper {
 			/// If set to true, nodes will be extracted.</param>
 			void setMeshAsEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes);
 
-			void setMeshAsLandmarks(Metadata::LandmarkCont const& landmarks, FEModel& fem, bool resetNodes);
-
-			void setMeshAsGenericMetadatas(Metadata::GenericMetadataCont const& genericMetadatas, FEModel& fem, bool resetNodes);
-
 
 			/// <summary>
 			/// Converts a single selected entity of one FEModel to a vtk representation.
@@ -113,8 +127,6 @@ namespace piper {
 			/// If set to true, nodes will be extracted.</param>
 			void addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes);
 			
-			void addLandmarkMesh(Landmark landmark, FEModel& m_fem, bool resetNodes);
-
 			/// <summary>
 			/// Creates a vtk representation of all the nodes of the selected FE model and stores them in the m_points variable.
 			/// </summary>
@@ -190,12 +202,84 @@ namespace piper {
 			/// </summary>
 			/// <param name="femodel">The FE model to which the elements will be assigned.</param>
 			void generateFEmodelNodes(FEModel& femodel);
+
+            /// <summary>
+            ///  Writes the quality values of what's in the scene in a excell file
+            /// </summary>
+            /// <param name="filename">Path to the file we want to create with this function</param>
+            /// <param name="indexMetricUsed">The index of the metric function used to compute this quality</param>
+            /// <param name="nbOfElements">Gives us the display mode currently in the scene</param>
+            void writeQualityIntoFile(std::string const& filename, int indexMetricUsed, int currentDisplayMode);
+
+
+
+            /// <summary>
+            /// Gets all landmarks.
+            /// </summary>
+            /// <returns>A list of all landmark mapped by the landmark's name. Landmark is here represented as a list of node indices that the landmark is made of.</returns>
+            boost::container::map<std::string, VId> *getAllLandmarkPoints() {
+                return &m_landmarkPoints;
+            };
+
+            /// <summary>
+            /// Gets the landmark mesh. This is a mesh with no cells, only points. Each point is a position of one landmark. 
+            /// Use getLandmarkNameByPosition to get the name of a landmark with a given point index, or getLandmarkIndexByName to get the point index by name.
+            /// </summary>
+            /// <returns>Mesh with points representing landmark positions.</returns>
+            vtkSmartPointer<vtkPolyData> getLandmarkMesh() {
+                return m_landmarksMesh;
+            };
+
+            /// <summary>
+            /// For a given point of the FE model, returns each landmark that uses this point in its definition.
+            /// </summary>
+            /// <param name="pointID">The point identifier of a mesh point. 
+            /// This is a point in the main mesh - not a point tha represents a landmark mesh! If that is what you want, use getLandmarkNameByPosition.</param>
+            /// <returns>Name of all landmarks this point belongs to or empty container if it is not associated with any landmark.</returns>
+            boost::container::vector<std::string> getLandmarkAssociatedWithPoint(int pointID);
+
+            /// <summary>
+            /// Gives a landmark that is at the position described by the point with pointID in the landmarkMesh (obtainable by getLandmarkMesh).
+            /// </summary>
+            /// <param name="pointID">The point identifier that points into the landmarkMesh.</param>
+            /// <returns>The landmark belonging to the point. Null if there is no such landmark.</returns>
+            hbm::Landmark const *getLandmarkFromLandmarkMesh(int pointID);
+
+            /// <summary>
+            /// Gets the index into the landmarkMesh of a landmark with the specified name.
+            /// </summary>
+            /// <param name="landmarkName">Name of the landmark.</param>
+            /// <returns>Index of a point in the landmarkMesh (obtainable through getLandmarkMesh) that represents a landmark with the given name. -1 if there is no such landmark.</returns>
+            int getLandmarkIndexByName(std::string landmarkName);
+
+            /// <summary>
+            /// Returns the points that define the specified landmark if it exists in the model.
+            /// </summary>
+            /// <param name="landmarkName">Name of the landmark to retrieve.</param>
+            /// <returns>The landmark as a list of node indices that it is made of. NULL if there is no landmark with the specified name.</returns>
+            VId *getLandmarkPoints(std::string landmarkName);
+
+
+            void setModelLandmarks(Metadata::LandmarkCont const &landmarks, FEModel& fem, bool resetNodes);
+            
+            /// <summary>
+            /// Adds the landmark to the landmark mesh and updates all landmark-related structures. 
+            /// !!! setModelLandmarks MUST BE CALLED AT LEAST ONCE BEFORE ADDING ANY LANDMARK !!!
+            /// </summary>
+            /// <param name="landmark">The landmark.</param>
+            /// <param name="m_fem">The m_fem.</param>
+            void addLandmark(Landmark const *landmark, FEModel& m_fem);
 			
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_entitymesh;
-			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_landmarks;
-			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_genericmetadatamesh;
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_enventitymesh;
+
+            boost::container::map<std::string, VId> m_landmarkPoints; // for each landmark, stores the indices of the points this landmark is made of
+            vtkSmartPointer<vtkPolyData> m_landmarksMesh; // the points array of this mesh contains the positions of individual landmarks. The indexing has to be kept synchronized with indexing of m_landmarkMap!
+            boost::container::vector<hbm::Landmark const*> m_landmarkMap; // maps pointers to hbm::landmarks by their index of the point in the landmarkMesh. The indexing has to be kept synchronized with indexing of points of m_landmarkMesh!
+            boost::container::map<std::string, int> m_landmarkIndexMap; // maps indices of landmarks stored as points the m_landmarkMesh by the name of the landmark
+
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh; // only 2D elements of the mesh
 			vtkSmartPointer<vtkPolyData> m_mesh2Drep; // all elements converted to 2D elements
 
@@ -209,8 +293,6 @@ namespace piper {
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
 			void addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
-
-			void addGenericMetadataMeshInternal(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes);
         };
 
     }
