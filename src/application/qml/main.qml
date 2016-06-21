@@ -261,6 +261,12 @@ ApplicationWindow {
         tooltip: qsTr("Import a human body finite element model from vendor files (lsdyna, pamcrash,...)")
         onTriggered: importFEModelDialog.open()
     }
+    Action {
+        id: importGeomModelAction
+        text: qsTr("Import HBM from .obj files")
+        tooltip: qsTr("Import a human body skeleton model from obj files")
+        onTriggered: importGeomModelDialog.open()
+    }
 
      Action {
         id: importModelAction
@@ -547,6 +553,7 @@ ApplicationWindow {
                 id: menuImport
                 title: qsTr("Import...")
                 MenuItem { action: importFEmodelAction }
+                MenuItem { action: importGeomModelAction}
                 MenuItem { action: importModelAction }
             }
             //MenuItem { action: importFEmodelAction }
@@ -906,6 +913,13 @@ ApplicationWindow {
         id: importFEModelDialog
         onAccepted: {
             context.importModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
+        }
+    }
+
+    ImportGeomModelDialog {
+        id: importGeomModelDialog
+        onAccepted: {
+            context.importModel( importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelLengthUnit)
         }
     }
 

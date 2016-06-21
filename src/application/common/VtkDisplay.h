@@ -623,6 +623,7 @@ namespace piper {
         /// <param name="fb">The framebuffer to render to.</param>
         void setFrameBuffer(QVTKFrameBufferObjectItem *fb);
 
+
         /// <summary>
         /// Turns off coloring of a given model by any scalar array (the model will be rendered using default colors).
         /// </summary>
@@ -635,6 +636,20 @@ namespace piper {
         /// </summary>
         void RemoveNonpersistentActors();
         
+        /// <summary>
+        /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
+        /// </summary>
+        /// <param name="file">The file we want to export quality values in. </param>
+        /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+        void exportQualityFile(const QUrl& file, int indexMetricUsed);
+
+        /// <summary>
+        /// Checks if a quality array exists, then call writeQualityFile on a FEModelVTK object
+        /// </summary>
+        /// <param name="file">The file we want to export quality values in. </param>
+        /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+        void doExportQualityFile(std::string const& filePath, int indexMetricUsed) const;
+
 	signals:
 		void onFrameBufferChanged();
 

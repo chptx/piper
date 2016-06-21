@@ -5,21 +5,28 @@ import QtQuick.Window 2.2
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import Piper 1.0
-
+import piper.VtkDisplay 1.0
+import "../meshOptimizing"
+import "../metaEditor"
 
 ModuleToolWindow 
 {
     title: "Quality coloration"
     Layout.fillWidth: true
+
     Component.onCompleted: setCurrentWindowSizeFixed()
     onClosing: contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
 
+    onVisibleChanged: {
+        if (visible == false) {
+            contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
+        }
+    }
     ScrollView 
     {
         Layout.fillWidth: true
         implicitWidth:555
-        implicitHeight:120
-
+        implicitHeight:140
         Rectangle 
         {
             Layout.fillWidth: true
@@ -29,40 +36,6 @@ ModuleToolWindow
             {
                 Layout.fillWidth: true
                 height:childrenRect.height
-                /*
-                GroupBox 
-                {
-                    title: ""
-                    Layout.fillWidth: true
-                    ColumnLayout
-                    {
-                        RowLayout 
-                        {
-                            CheckBox 
-                            {
-                                id: lightChkbx; 
-                                text: "draw quality with lights"; 
-                                checked: false; 
-                            }
-                            CheckBox 
-                            {
-                                id: alphaChkbx;
-                                text: "draw quality with transparency";
-                                checked: false; 
-                            }
-                        }
-                        Button 
-                        {
-		                    id: saveQualityToFile
-		                    text: "save Quality to File"
-		                    tooltip: "save Quality to File"
-	  	                    onClicked: 
-                            {
-                                saveQualityDialog.open()
-		                    }
-		                }
-                    }
-                }*/
                 RowLayout 
                 {
                     Layout.fillWidth: true
@@ -97,8 +70,8 @@ ModuleToolWindow
                                     { 
                                         text:" Alpha: "
                                     }
-                                    SpinBox 
-                                    { 
+                                    SpinBox
+                                    {
                                         id: alphaValue; 
                                         decimals: 2
                                         minimumValue: 0
@@ -106,6 +79,12 @@ ModuleToolWindow
                                         stepSize: 0.1
                                         value: 1
                                         enabled: true
+                                    }
+                               
+                                    Button
+                                    {
+                                        id: applySaveQuality
+                                        action: applySaveQualityAction
                                     }
                                 }
                                 RowLayout 
@@ -389,10 +368,11 @@ ModuleToolWindow
                             Button 
                             {
 		                        text: "ok"
-		                        tooltip: "update range values"
+		                        tooltip: "Compute and visualize mesh quality"
                                 onClicked: 
                                 {
-                                    onClicked: getLUTParametersForQuality()
+                                    onClicked: getLUTParametersForQuality();
+                                    indexOfMetricUsedForComputeQuality = chooseMetricFunction.currentIndex;
 		                        }
 		                    }
                         }
@@ -524,8 +504,13 @@ ModuleToolWindow
             }
         }
     }
+    VtkDisplay{
+        id: displayVTK
+    }
 
+    property variant indexOfMetricUsedForComputeQuality: 100
     property variant ctfParamsArray: [[]]
+
 
     //Return an array to c++ with all the quality parameters setled in the GUI by the user
     function getLUTParametersForQuality()
@@ -549,7 +534,25 @@ ModuleToolWindow
             nbRanges = nbRanges + 1;
         }
         context.QualityComputeAndVisualisation(ctfParamsArray, chooseMetricFunction.currentIndex, alphaValue.value)
-    }   
+    }  
+    
+    Action 
+    {
+        id: applySaveQualityAction
+        text: qsTr("Save Quality")
+        shortcut: StandardKey.Refresh
+        onTriggered: saveQualityDialog.open()
+    }
+
+    FileDialog 
+    {
+        id: saveQualityDialog
+        title: qsTr("Save quality as...")
+        selectExisting: false
+        nameFilters: ["Quality files (*.csv)"]
+        onAccepted: vtkDisplay.exportQualityFile(saveQualityDialog.fileUrl, indexOfMetricUsedForComputeQuality)
+    }
+ 
 }
 
        

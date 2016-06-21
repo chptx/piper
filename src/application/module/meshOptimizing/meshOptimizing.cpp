@@ -861,7 +861,7 @@ namespace piper {
         void MeshOptimizing::exportQualityfile(std::string const& file) const {
             myoptimizer->exportQuality(file);
         }
-
+        
 
         void MeshOptimizing::exportQuality(const QUrl& file) {
             pInfo() << START << "Save Quality in file: " << file.path() ;

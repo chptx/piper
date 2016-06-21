@@ -13,12 +13,15 @@ TEST(AnatomyDB_test, synonymUnicity) {
 }
 
 TEST(AnatomyDB_test, getEntityId) {
+    EXPECT_NO_THROW( anatomydb::getEntityId("Bone") );
     EXPECT_NO_THROW( anatomydb::getEntityId("Left_femur") );
     EXPECT_NO_THROW( anatomydb::getEntityId("C5") );
     EXPECT_THROW( anatomydb::getEntityId("blablabla"), std::runtime_error );
 }
 
 TEST(AnatomyDB_test, exists) {
+    EXPECT_TRUE( anatomydb::exists("Bone") );
+    EXPECT_TRUE( anatomydb::exists("Synonym") );
     EXPECT_TRUE( anatomydb::exists("Left_femur") );
     EXPECT_TRUE( anatomydb::exists("C5") );
     EXPECT_FALSE( anatomydb::exists("blablabla") );
@@ -31,6 +34,31 @@ TEST(AnatomyDB_test, getReferenceName) {
 
 TEST(AnatomyDB_test, getEntityDescription) {
     EXPECT_GT(anatomydb::getEntityDescription("Bone").size(), 0);
+}
+
+TEST(AnatomyDB_test, isEntitySubClassOf) {
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("C5","Synonym") );
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Skin","Anatomical_entity") );
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Left_femur","Anatomical_entity") );
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("C5","Anatomical_entity") );
+    EXPECT_FALSE( anatomydb::isEntitySubClassOf("Right_anterior_superior_iliac_spine","Anatomical_entity") );
+
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Left_femur","Bone") );
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Skull","Bone") );
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Skeleton_of_rib_cage","Bone") );
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Left_third_rib","Bone") );
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Fifth_cervical_vertebra","Bone") );
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("C5","Bone") );
+    EXPECT_FALSE( anatomydb::isEntitySubClassOf("Skin","Bone") );
+
+    EXPECT_TRUE( anatomydb::isEntitySubClassOf("Right_anterior_superior_iliac_spine","Landmark") );
+    EXPECT_FALSE( anatomydb::isEntitySubClassOf("Left_femur","Landmark") );
+
+}
+
+TEST(AnatomyDB_test, isSynonym) {
+    EXPECT_TRUE( anatomydb::isSynonym("C5") );
+    EXPECT_FALSE( anatomydb::isSynonym("Left_femur") );
 }
 
 TEST(AnatomyDB_test, isAnatomicalEntity) {
@@ -62,9 +90,23 @@ TEST(AnatomyDB_test, getSubClassOfList) {
 }
 
 TEST(AnatomyDB_test, getSubClassOfFromBibliographyList) {
-    std::list<std::string> entityList = anatomydb::getSubClassOfFromBibliographyList("Frame","ISB_JCS");
+    std::vector<std::string> entityList;
+
+    entityList = anatomydb::getSubClassOfFromBibliographyList("Frame","ISB_JCS");
     EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Pelvis_right_hip")!=entityList.end() );
     EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Right_femur_hip")!=entityList.end() );
+
+    entityList = anatomydb::getSubClassOfFromBibliographyList("Bone","FMA");
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Left_femur")!=entityList.end() );
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Pelvic_skeleton")!=entityList.end() );
+
+    entityList = anatomydb::getSubClassOfFromBibliographyList("Bone","Kepple1997");
+    EXPECT_TRUE(entityList.empty());
+
+    entityList = anatomydb::getSubClassOfFromBibliographyList("Landmark","Kepple1997");
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "RASIS")!=entityList.end() );
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "RAIIS")!=entityList.end() );
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "RMEDEPIC")!=entityList.end() );
 }
 
 TEST(AnatomyDB_test, getParentClassList) {
@@ -106,8 +148,24 @@ TEST(AnatomyDB_test, getSubPartOfList) {
 }
 
 TEST(AnatomyDB_test, getSynonymList) {
-    std::vector<std::string> synonymList = anatomydb::getSynonymList("Fourth_cervical_vertebra");
+    std::vector<std::string> synonymList;
+    synonymList = anatomydb::getSynonymList("Fourth_cervical_vertebra");
     EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "C4")!=synonymList.end() );
+    EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "Fourth_cervical_vertebra")!=synonymList.end() );
+
+    synonymList = anatomydb::getSynonymList("T1");
+    EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "T1")!=synonymList.end() );
+    EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "First_thoracic_vertebra")!=synonymList.end() );
+}
+
+TEST(AnatomyDB_test, getSynonymFromBibliography) {
+    EXPECT_EQ("Fourth_cervical_vertebra", anatomydb::getSynonymFromBibliography("Fourth_cervical_vertebra", "FMA"));
+    EXPECT_EQ("Fifth_cervical_vertebra", anatomydb::getSynonymFromBibliography("C5", "FMA"));
+    EXPECT_EQ("Right_anterior_superior_iliac_spine", anatomydb::getSynonymFromBibliography("RASIS", "FMA"));
+    EXPECT_EQ("Right_anterior_superior_iliac_spine", anatomydb::getSynonymFromBibliography("Right_anterior_superior_iliac_spine", "FMA"));
+    EXPECT_EQ("LHJCPEL", anatomydb::getSynonymFromBibliography("LHJCPEL", "Kepple1997"));
+    EXPECT_EQ("LHJCPEL", anatomydb::getSynonymFromBibliography("Left_acetabular_center", "Kepple1997"));
+    EXPECT_EQ("", anatomydb::getSynonymFromBibliography("LHJCPEL", "FMA"));
 }
 
 TEST(AnatomyDB_test, getEntityBibliographyList) {

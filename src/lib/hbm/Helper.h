@@ -131,8 +131,13 @@ namespace piper {
         unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsigned int maxIterations=1000);
 
 
+        /** /et of file in a directory with a specific extension
+        *
+        */
+        namespace fs = ::boost::filesystem;
+        void getFiles(const std::string& p, const std::string& ext, std::vector<std::string>& ret);
 
-	}
+    }
 }
 /** @} */
 

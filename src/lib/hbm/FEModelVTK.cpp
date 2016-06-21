@@ -21,13 +21,14 @@
 #include <vector>
 #include <vtkMeshQuality.h>
 
+#include <boost/filesystem.hpp>
 #include <boost/container/list.hpp>
 
 
 namespace piper {
     namespace hbm {
         FEModelVTK::FEModelVTK() :
-            m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New())
+        m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New())
         {
             m_mesh->Allocate();
             vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
@@ -48,6 +49,22 @@ namespace piper {
         FEModelVTK::~FEModelVTK()
         {
         }
+
+        void FEModelVTK::clear() {
+            m_mesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+            m_mesh->Allocate();
+            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+            m_mesh->SetPoints(points);
+            m_entitymesh.clear();
+            m_enventitymesh.clear();
+            m_landmarkMap.clear();
+            m_landmarkPoints.clear();
+            m_landmarkMap.clear();
+            m_landmarkIndexMap.clear();
+            m_2DElementMesh = NULL;
+            m_mesh2Drep = NULL;
+        }
+
         
         void FEModelVTK::read(std::string const& filename) {
             vtkSmartPointer<vtkXMLUnstructuredGridReader> reader =
@@ -730,11 +747,12 @@ namespace piper {
         }
 
 #pragma endregion // landmarks
-        
         /// <summary>
-        /// Compute and save in the mesh, the cells quality of a VTK finite element model
+        ///  Compute and save in the mesh, the cells quality of a VTK finite element model
         /// </summary>
-        void FEModelVTK::computeMeshQuality(int indexMetricFunctionUsed, std::string name)
+        /// <param name="indexMetricFunctionUsed">The index of the metric function used to compute this quality</param>
+        /// <param name="actorData">Original data set of the mesh quality have been computed on</param>
+        void FEModelVTK::computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> actorData)
         {
             //New instance of mesh quality object
             vtkSmartPointer<vtkMeshQuality> meshQuality = vtkSmartPointer<vtkMeshQuality>::New();
@@ -821,12 +839,13 @@ namespace piper {
                     meshQuality->SetHexQualityMeasureToScaledJacobian();
                     break;
             }
-            
+
+
             //Set input parameters
         #if VTK_MAJOR_VERSION <= 5
             meshQuality->SetInputConnection(mesh->GetProducerPort());
         #else
-            meshQuality->SetInputData(m_entitymesh[name]);
+            meshQuality->SetInputData(actorData);
         #endif
             //compute the mesh quality
             meshQuality->Update();
@@ -836,9 +855,77 @@ namespace piper {
                 vtkDoubleArray::SafeDownCast(meshQuality->GetOutput()->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
 
             //Save the quality array in the mesh
-            //m_mesh->GetCellData()->AddArray(qualityArray);
-            m_entitymesh[name]->GetCellData()->AddArray(qualityArray);
-            m_entitymesh[name]->Modified();
+            actorData->GetCellData()->AddArray(qualityArray);
         }
+            m_entitymesh[name]->Modified();
+        /// <summary>
+        ///  Writes the quality values of what's in the scene in a excell file
+        /// </summary>
+        /// <param name="filename">Path to the file we want to create with this function</param>
+        /// <param name="indexMetricUsed">The index of the metric function used to compute this quality</param>
+        /// <param name="nbOfElementsInScene">Gives us the number of  mode currently in the scene</param>
+        void FEModelVTK::writeQualityIntoFile(std::string const& filename, int indexMetricUsed, int currentDisplayMode)
+        {
+
+            //Generate the title
+            std::vector<std::string> title;
+            title.push_back(" cell ID ");
+            title.push_back(" Quality Value ");
+            title.push_back(std::string(" " + QualityMetrics_str[indexMetricUsed] + " "));
+
+            /*  Not used anymore, but may be usefull in the future (I don't know)
+            bool writeFEInfo = m_fem->isFEmodel(); // te original implementation
+            writeFEInfo = false; // writing the FEinfo takes incredibly long time + it is useless for comparing two meshes
+            if (writeFEInfo) {
+                title.push_back("\"FE Keywords\"");
+                title.push_back("\"FE Id\"");
+            }
+            */
+
+            //Create and open the excell file we want to write in
+            boost::filesystem::path filePath(filename);
+            ofstream file(filePath.string(), ios::out | ios::trunc);
+            if (file.is_open()) 
+            {
+                //Write the title on the first line
+                for (int i = 0; i < title.size(); ++i) 
+                {
+                    if (i == title.size() - 1)
+                        file << title[i] << std::endl;
+                    else
+                        file << title[i] << ",";
+                }
+
+                vtkSmartPointer<vtkDoubleArray> qualityArray;
+                //Get the quality array of current object
+                if (currentDisplayMode == 1)
+                {
+                    qualityArray = vtkDoubleArray::SafeDownCast(m_mesh->GetCellData()->GetArray("Quality"));
+                    for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
+                    {
+                        double val = qualityArray->GetValue(x);
+                        file << x << " , " << val << std::endl;
+                    }
+                }
+                else if (currentDisplayMode > 1)
+                {
+                    auto actorsIterator = m_entitymesh.begin();
+                    for (; actorsIterator != m_entitymesh.end(); actorsIterator++) // for each object in the scene
+                    {
+                        qualityArray = vtkDoubleArray::SafeDownCast(actorsIterator->second->GetCellData()->GetArray("Quality"));
+                        for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
+                        {
+                            double val = qualityArray->GetValue(x);
+                            file << x << " , " << val << std::endl;
+                        }
+                    }
+                    
+                    
+                }
+                //std::cout << "on se trippe dans la fonction 4444 " << std::endl;
+                file.close();
+            }           
+        }
+
     } //hbm
 } //piper

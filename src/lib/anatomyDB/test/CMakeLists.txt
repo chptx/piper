@@ -31,7 +31,7 @@ IF(MSVC_IDE)
 	# Configure the template file
 	SET(USER_FILE ${PROJECT_NAME}.vcxproj.user)
 	SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
-    CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
+    CONFIGURE_FILE(${PIPER_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
     foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
       	set (NEWPATH $ENV{PATH})
 	    STRING(REPLACE ";" "\\;" NEWPATH "${NEWPATH}")
