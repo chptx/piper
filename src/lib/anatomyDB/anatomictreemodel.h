@@ -16,8 +16,20 @@ class AnatomicTreeModel : public QObject
     Q_PROPERTY(QList<QVariant> roles READ getRoles WRITE setRoles NOTIFY roleChanged)
     Q_PROPERTY(QList<QVariant> qdataList READ getQDataList WRITE setQDataList NOTIFY listChanged)
 public:
+    /**
+     * @brief AnatomicTreeModel : basic constructor so we can use qmlRegisterType. This builds an empty tree.
+     */
     AnatomicTreeModel();
-    AnatomicTreeModel(std::vector<std::string> valList, QString className, QList<QVariant> rootData);
+    /**
+     * @brief AnatomicTreeModel : creates a tree model from a list of values.
+     * @param valList : a list of strings from which the tree will be built
+     * @param className : the class to display in the list. Ex : We can have a list of entities that have different classes, and we want to have a tree with just the Bones.
+     * className can take a value among those data : Anatomical_entity, Joint, Bone, Landmark
+     * @param roles : the details about an entity to display on the tree. It must start with "Name" which is the identifier for the entity in the tree.
+     * roles can take a value among those data : Name, Synonyms, Class, Joints.
+     * @todo maybe have an enum for those two parameters, especially the last one that is very specific to the AnatomicTreeModel.
+     */
+    AnatomicTreeModel(std::vector<std::string> valList, QString className, QList<QVariant> roles);
 
     QString className();
     void setClassName(QString name);
@@ -38,7 +50,16 @@ public:
     Q_INVOKABLE void appendRole(QVariant value);
     Q_INVOKABLE QVariant removeRole(int index);
     Q_INVOKABLE int removeRole(QVariant value);
+
+    /**
+     * @brief reloads the content of the tree. It must be called when the class, the datalist or the roles changed so that the model is up to date.
+     * @todo instead of having this data to call on change, maybe call this method on setters, and make it private.
+     */
     Q_INVOKABLE void reloadModelTree();
+
+    /**
+     * @brief  returns the results for the search function of anatomydb from dataList and className of that class
+     */
     Q_INVOKABLE QStringList searchTree(QString const& word, bool doSynonyms);
 
 signals:
@@ -48,11 +69,29 @@ signals:
     void listChanged();
 
 private:
+    /**
+     * @brief buildModelTreeFromList : fills model_relations and model_data with the right data to create the TreeModel.
+     * @param model_relations : a map with the parent's name as the key and the list of its children's name as the value
+     * @param model_data : a map with an element's name as the key and the data to set in the tree for that item.
+     */
     void buildModelTreeFromList(std::map<QVariant,QList<QVariant> >* model_relations, std::map<QVariant, QList<QVariant> > *model_data);
+    /**
+     * @brief getParentsAmong
+     * @param element
+     * @param valList
+     * @return the element's parents that are among valList, from the closest to the further
+     */
     std::vector<std::string> getParentsAmong(std::string element, std::vector<std::string> valList);
+    /**
+     * @brief getDataRole
+     * @param role
+     * @param element
+     * @return the value to set at the element's role
+     */
+    QVariant getDataRole(QVariant role, std::string element);
 
     TreeModel *m_model;
-    QString m_className;
+    QString m_className;// = QString::fromStdString("Anatomical_entity");
     QList<QVariant> rolesList;
     QList<QVariant> m_qdataList;
     std::vector<std::string> dataList;

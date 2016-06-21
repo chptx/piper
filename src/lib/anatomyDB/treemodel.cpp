@@ -57,14 +57,14 @@
  * @param rootData
  * @param parent
  */
-TreeModel::TreeModel(std::map<QVariant, QList<QVariant>> &relations, std::map<QVariant, QList<QVariant>> &data, QList<QVariant> rootData, QObject * parent)
+TreeModel::TreeModel(std::map<QVariant, QList<QVariant>> &relations, std::map<QVariant, QList<QVariant>> &data, QList<QVariant> roles, QObject * parent)
     : QAbstractItemModel(parent)
 {
-    for( int i = 0 ; i < rootData.size() ; i++)
-        m_roleNameMapping[i] = rootData.at(i).toByteArray();
+    for( int i = 0 ; i < roles.size() ; i++)
+        m_roleNameMapping[i] = roles.at(i).toByteArray();
 
-    rootItem = new TreeItem(rootData);
-    rootItem = buildData(relations,data,rootData[0],0);
+    rootItem = new TreeItem(roles);
+    rootItem = buildData(relations,data,roles[0],0);
 }
 
 TreeModel::~TreeModel()

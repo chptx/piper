@@ -55,13 +55,24 @@
 
 class TreeItem;
 
+/**
+ * @brief The TreeModel class, from Qt SimpleTreeModel example. It implements QAstractItemModel and uses
+ * TreeItem as items. Some modifications has been added to fit our needs.
+ */
 class TreeModel : public QAbstractItemModel
 {
     Q_OBJECT
 
 public:
 
-    explicit TreeModel(std::map<QVariant, QList<QVariant> > &relations, std::map<QVariant, QList<QVariant> > &data, QList<QVariant> rootData, QObject * parent = 0);
+    /**
+     * @brief TreeModel
+     * @param relations : the map that associates an item's name with its parent's name. The relations that doesn't match with a tree structure (no parents nor children) will be ignored.
+     * @param data : the map that associates an item's name with the rest of its data (this map can be empty).
+     * @param roles : The different roles to display on the tree. This data is also used to build the root item.
+     * @param parent
+     */
+    explicit TreeModel(std::map<QVariant, QList<QVariant> > &relations, std::map<QVariant, QList<QVariant> > &data, QList<QVariant> roles, QObject * parent = 0);
 
     ~TreeModel();
 
@@ -75,12 +86,24 @@ public:
     int rowCount(const QModelIndex &parent = QModelIndex()) const Q_DECL_OVERRIDE;
     int columnCount(const QModelIndex &parent = QModelIndex()) const Q_DECL_OVERRIDE;
 
+    /**
+     * @brief roleNames
+     * @return the hashmap that contains the roles of the tree
+     */
     QHash<int, QByteArray> roleNames() const override;
 
 private:    
+    /**
+     * @brief buildData
+     * @param relations : all the known relations between the items
+     * @param data : the data known for each item
+     * @param current : the name of the item to build
+     * @param parent : the parent item of current
+     * @return the TreeItem build from current, knowing the relations and the data, with all its descendants corrects
+     */
     TreeItem* buildData(std::map<QVariant, QList<QVariant> > &relations, std::map<QVariant, QList<QVariant> > &data, QVariant current, TreeItem* parent);
 
-    TreeItem *rootItem;    
+    TreeItem *rootItem;
     QHash<int, QByteArray> m_roleNameMapping;
 };
 
