@@ -60,9 +60,8 @@ class TreeModel : public QAbstractItemModel
     Q_OBJECT
 
 public:
-        
-    explicit TreeModel(std::map<QVariant, QList<QVariant>> &relations_model, QList<QVariant> rootData, QObject *parent = 0);
-    explicit TreeModel(std::map<QVariant, QList<QVariant>> &relations, std::map<QVariant, QList<QVariant>> &data, QList<QVariant> rootData, QObject * parent = 0);
+
+    explicit TreeModel(std::map<QVariant, QList<QVariant> > &relations, std::map<QVariant, QList<QVariant> > &data, QList<QVariant> rootData, QObject * parent = 0);
 
     ~TreeModel();
 
@@ -79,7 +78,7 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
 private:    
-    TreeItem* buildData(std::map<QVariant, QList<QVariant>> &relations, std::map<QVariant, QList<QVariant>> &data, QVariant current, TreeItem* parent);
+    TreeItem* buildData(std::map<QVariant, QList<QVariant> > &relations, std::map<QVariant, QList<QVariant> > &data, QVariant current, TreeItem* parent);
 
     TreeItem *rootItem;    
     QHash<int, QByteArray> m_roleNameMapping;

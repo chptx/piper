@@ -38,15 +38,13 @@
 **
 ****************************************************************************/
 
-
 #ifndef TREEITEM_H
 #define TREEITEM_H
 
 #include <QList>
 #include <QVariant>
-#include <stdlib.h>
-#include <iostream>
 
+//! [0]
 class TreeItem
 {
 public:
@@ -61,12 +59,12 @@ public:
     QVariant data(int column) const;
     int row() const;
     TreeItem *parentItem();
-//    void setParentItem(TreeItem* parent); //Formerly used
 
 private:
     QList<TreeItem*> m_childItems;
     QList<QVariant> m_itemData;
     TreeItem *m_parentItem;
 };
+//! [0]
 
 #endif // TREEITEM_H
