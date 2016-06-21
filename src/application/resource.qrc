@@ -72,6 +72,7 @@
         <file>icon/module_VTKdisplay_clicked.png</file>
         <file>module/sofaPositioning/FixedBoneController.qml</file>
         <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
+        <file>module/metaEditor/MetaEditorToolWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
         <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>
         <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
