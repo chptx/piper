@@ -934,8 +934,12 @@ namespace piper {
 			vector<int> SkippedNodes;
 			std::vector<point> nodes;
 
+			std::cout << "NEW IMP" << std::endl;
+
 			int mesh_node_count = 0;
 
+			clock_t t1, t2;
+			t1 = clock();
 			for (int i = 0; i < nodes_for_mapping.size(); i++)
 			{
 				node_list.push_back(nodes_for_mapping[i]);
@@ -1208,6 +1212,12 @@ namespace piper {
 
 
 			}
+
+			t2 = clock();
+
+			cout << "time: " << ((float)t2 - (float)t1)/CLOCKS_PER_SEC << endl;
+
+
 
 
 		}

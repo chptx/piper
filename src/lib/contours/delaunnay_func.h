@@ -23,6 +23,7 @@
 #include "processing_func.h"
 #define PI 3.1415926535897932384626433832795
 
+
 //#define CONTOURS_EXPORT __declspec( dllexport )
 
 
@@ -145,7 +146,6 @@ namespace piper {
 
 			/***************New Implementation***********/
 
-
 			inline double FindVolume(const point & p1, const point & p2, const point & p3, const point & p4)
 			{
 
@@ -153,7 +153,7 @@ namespace piper {
 				return volume;
 			}
 
-			inline bool PointInTet(const point & n, const point & p0, const point& p1, const point & p2, const point & p3, vector<double>&ratios)
+			inline bool PointInTet(const point & n, const point & p0, const point& p1, const point & p2, const point & p3, std::vector<double>&ratios)
 			{
 
 				double tetvol = FindVolume(p0, p1, p2, p3);
