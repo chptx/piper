@@ -1,24 +1,12 @@
 
-find_package(Qt5 COMPONENTS Core Widgets Qml Quick Concurrent REQUIRED)
 set(CMAKE_AUTOMOC ON)
 
 set(SOURCE_FILES
     Project_test.cpp
     ModuleParameter_test.cpp
     VtkDisplay_test.cpp
-    VtkDisplay_test_window.qml
 )
 
-set(QML_FILES
-    VtkDisplay_test_window.qml
-)
-
-set(QRC_FILES
-    resource.qrc
-)
-
-
-qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(test_common ${SOURCE_FILES})
 target_link_libraries(test_common Qt5::Core pipercommon gtest)
