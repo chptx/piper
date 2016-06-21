@@ -170,6 +170,27 @@ std::vector<std::string> getParentClassList(std::string const& name)
     return parentClassList;
 }
 
+// internal non recursive version
+bool _isEntityPartOf(std::string const& entity, std::string const& parent)
+{
+    QSqlQuery query;
+    query.prepare("SELECT entity FROM partOf "
+                  "WHERE partOf.entity=:entityId "
+                  "AND partOf.partOf=:partId");
+    query.bindValue(":entityId", getEntityId(entity));
+    query.bindValue(":partId", getEntityId(parent));
+    query.exec();
+    return query.next();
+}
+
+bool isEntityPartOf(std::string const& entity, std::string const& parent, bool recursive)
+{
+    if (!recursive)
+        return _isEntityPartOf(entity, parent);
+    else
+        throw std::runtime_error("Not implemented");
+}
+
 std::vector<std::string> getPartOfList(std::string const& name, const std::string &className)
 {
     std::vector<std::string> partOfList;
