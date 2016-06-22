@@ -24,7 +24,6 @@ Item
     MetaEditor 
     {
         id: myMetaEditor
-        {
     }
     SplitView 
     {
@@ -191,29 +190,28 @@ Item
                     toolWindow: metaEditorToolWindow
                     shortcutChar: "E"
                 }
-                }
             }
         }
-        // uncheck all the buttons in the pickerButtons panel
-        function uncheckPickerButtons()
+    }
+    // uncheck all the buttons in the pickerButtons panel
+    function uncheckPickerButtons()
+    {
+        for (var i = 0; i < pickerButtons.children.length; i++)
         {
-            for (var i = 0; i < pickerButtons.children.length; i++)
-            {
-                pickerButtons.children[i].checked = false;
-            }
+            pickerButtons.children[i].checked = false;
         }
+    }
 
-        QualityColorationWindow
-        {
-            id: qualityColorationWindow
-        }
-        DisplayToolWindow
-        {
-            id: displayToolWindow
-        }
-        MetaEditorToolWindow
-        {
-            id: metaEditorToolWindow
-        }
-
+    QualityColorationWindow
+    {
+        id: qualityColorationWindow
+    }
+    DisplayToolWindow
+    {
+        id: displayToolWindow
+    }
+    MetaEditorToolWindow
+    {
+        id: metaEditorToolWindow
+    }
 }
