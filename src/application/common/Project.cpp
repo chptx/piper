@@ -223,6 +223,16 @@ void Project::importModel(std::string const& formatrulesFile, std::string const&
     pInfo() << DONE;
 }
 
+void Project::importGeomModel(std::string const& modelrulesFile, units::Length& lengthUnit) {
+    pInfo() << START << "New model | model description: " << modelrulesFile;
+
+    // validity check of the model rules file
+    validateXml(modelrulesFile, "ModelRules.dtd");
+
+    model().setSource( modelrulesFile, lengthUnit);
+    pInfo() << DONE;
+}
+
 void Project::exportModel(std::string const& directory)
 {
     pInfo() << START << "Export model in: " << directory;

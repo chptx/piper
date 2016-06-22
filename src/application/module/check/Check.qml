@@ -95,7 +95,7 @@ ModuleLayout
         {
             ModuleToolWindowButton 
             {
-                text:"\&Display"
+                text:"\&Display Options"
                 toolWindow: displayToolWindow
                 shortcutChar: "D"
             }
