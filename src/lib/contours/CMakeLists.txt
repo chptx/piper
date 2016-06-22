@@ -32,6 +32,7 @@ set(HEADER_FILES
     VtkDelaunay.h
     LineSkeleton.h
     ParseLineSkeleton.h
+    ParseContourCL.h
 )
 
 SET(SOURCE_FILES
@@ -53,6 +54,8 @@ SET(SOURCE_FILES
     VtkDelaunay.cpp
     LineSkeleton.cpp
     ParseLineSkeleton.cpp
+    ParseContourCL.cpp
+
 )
 
 
