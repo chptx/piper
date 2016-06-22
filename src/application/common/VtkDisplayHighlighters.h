@@ -25,6 +25,7 @@
 #include <boost/container/list.hpp>
 #include "lib/hbm/VtkSelectionTools.h"
 #include "QVTKFramebufferObjectItem.h"
+#include "lib/hbm/FEModelVTK.h"
 #include <vtkSmartPointer.h>
 #include <vtkAssembly.h>
 #include <vtkPropAssembly.h>
@@ -35,8 +36,6 @@
 #include <vtkColor.h>
 #include <lib/hbm/Node.h>
 
-
-PIPERCOMMON_EXPORT class piper::hbm::FEModelVTK; // forward declaration for parent FEModel
 
 namespace piper {
 
