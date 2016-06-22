@@ -118,6 +118,9 @@ set(QML_FILES
 	module/metaEditor/metaEditor.qml
 	module/metaEditor/DisplayTab.qml
 	module/metaEditor/EditorTab.qml
+	module/meshOptimizing/VtkOptionWindow.qml
+#	module/meshOptimizing/mesquiteOptionWindow.qml
+#	module/meshOptimizing/surfaceSmoothingOptionWindow.qml
 )
 
 set(SOFA_SCENES
