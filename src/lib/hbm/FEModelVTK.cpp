@@ -61,6 +61,7 @@ namespace piper {
             m_landmarkPoints.clear();
             m_landmarkMap.clear();
             m_landmarkIndexMap.clear();
+			m_genericmetadatamesh.clear();
             m_2DElementMesh = NULL;
             m_mesh2Drep = NULL;
         }
@@ -694,6 +695,155 @@ namespace piper {
         }
 
 #pragma endregion
+
+#pragma region GenericMetadataHandling
+		void FEModelVTK::setMeshAsGenericMetadatas(Metadata::GenericMetadataCont const& genericMetadatas, FEModel& fem, bool resetNodes) {
+			// if we want to reset the nodes, do it first
+			if (resetNodes)
+				setPoints(fem);
+
+			bool spy = fem.setMeshDef_INDEX();
+
+			m_genericmetadatamesh.clear(); // remove references to all possible previous genericMetadatas
+			for (Metadata::GenericMetadataCont::const_iterator it = genericMetadatas.begin(); it != genericMetadatas.end(); ++it) {
+				std::cout << "GenericMetadata: " << it->first << std::endl;
+
+
+				addGenericMetadataMeshInternal(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first run because m_points will be null
+
+			}
+			if (spy)
+				fem.setMeshDef_NID();
+		}
+
+
+		vtkSmartPointer<vtkUnstructuredGrid> FEModelVTK::getGenericMetadata(std::string name)
+		{
+			auto it = m_genericmetadatamesh.find(name);
+			if (it == m_genericmetadatamesh.end()) return NULL; // if there is no such genericMetadata, return NULL
+			return (*it).second;  // else return the genericMetadata
+		}
+
+		/// <summary>
+		/// Gets the list of node IDs of nodes that a given genericMetadata is made of.
+		/// </summary>
+		/// <param name="name">The name of the genericMetadata.</param>
+		/// <param name="genericMetadataNodes">List of node IDs the genericMetadata is made of, i.e. nodes that are used by the elements of this genericMetadata. These indices
+		/// point to the array you can obtain by calling getPoints on your genericMetadata.</param>
+		void FEModelVTK::getGenericMetadataNodesIDs(std::string name, VId &genericMetadataNodes)
+		{
+			genericMetadataNodes.clear();
+			vtkSmartPointer<vtkUnstructuredGrid> genericMetadata = m_genericmetadatamesh[name];
+			for (int i = 0; i < genericMetadata->GetNumberOfCells(); i++) // for each cell of the genericMetadata
+			{
+				for (int j = 0; j < genericMetadata->GetCell(i)->GetNumberOfPoints(); j++) // for each point of that cell
+					genericMetadataNodes.push_back(genericMetadata->GetCell(i)->GetPointIds()->GetId(j)); // add that point to that list
+			}
+			// remove duplicated points from the list
+			std::sort(genericMetadataNodes.begin(), genericMetadataNodes.end());
+			VId::iterator it = std::unique(genericMetadataNodes.begin(), genericMetadataNodes.end());
+			genericMetadataNodes.resize(std::distance(genericMetadataNodes.begin(), it));
+		}
+
+
+		void FEModelVTK::addGenericMetadataMesh(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes) {
+			bool spy = m_fem.setMeshDef_INDEX();
+			addGenericMetadataMeshInternal(genericMetadata, m_fem, resetNodes);
+			if (spy)
+				m_fem.setMeshDef_NID();
+		}
+
+		/// <summary>
+		/// Converts a single selected genericMetadata of one FEModel to a vtk representation. 
+		/// The only difference between this and addEnitityMesh is that it already assumes that m_fem->setMeshDef_INDEX() has already been called.
+		/// </summary>
+		void FEModelVTK::addGenericMetadataMeshInternal(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes)
+		{
+			//Get the elements for a GenericMetadata
+			VId const& groupElement1D = genericMetadata.get_groupElement1D();
+			VId const& groupElement2D = genericMetadata.get_groupElement2D();
+			VId const& groupElement3D = genericMetadata.get_groupElement3D();
+
+			unsigned int nb1Delementnodes = 0;
+			unsigned int nb2Delementnodes = 0;
+			unsigned int nb3Delementnodes = 0;
+
+			vtkSmartPointer<vtkUnstructuredGrid> genericMetadataMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+			genericMetadataMesh->Allocate();
+
+			vtkIdType list[8];
+			//Push 1D elements for a particular genericMetadata
+
+			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
+				VId sid = m_fem.getGroupElements1D(*it).get();
+				for (auto it = sid.begin(); it != sid.end(); ++it) {
+					Element1D const& elem = m_fem.getElement1D(*it);
+					ElemDef const& elemDef = elem.get();
+					for (auto n = 0; n < elemDef.size(); ++n)
+					{
+						list[n] = elemDef[n];
+						nb1Delementnodes++;
+					}
+
+					genericMetadataMesh->InsertNextCell(VTK_LINE, 2, list);
+				}
+			}
+
+
+			//Push 2D elements for a particular genericMetadata
+
+			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
+				VId sid = m_fem.getGroupElements2D(*it).get();
+				for (auto it = sid.begin(); it != sid.end(); ++it) {
+
+					Element2D const& elem = m_fem.getElement2D(*it);
+					ElemDef const& elemDef = elem.get();
+					for (auto n = 0; n < elemDef.size(); ++n)
+					{
+						list[n] = elemDef[n];
+						nb2Delementnodes++;
+					}
+
+					if ((elem.getType() == ELT_TRI) || (elem.getType() == ELT_TRI_THICK))
+						genericMetadataMesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
+					else
+						genericMetadataMesh->InsertNextCell(VTK_QUAD, elemDef.size(), list);
+				}
+			}
+
+			//Push 3D elements for a particular genericMetadataMesh
+			for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
+				VId sid = m_fem.getGroupElements3D(*it).get();
+				for (auto it = sid.begin(); it != sid.end(); ++it) {
+					Element3D const& elem = *(m_fem.get<Element3D>(*it));
+					ElemDef const& elemDef = elem.get();
+					for (auto n = 0; n < elemDef.size(); ++n)
+					{
+						list[n] = elemDef[n];
+						nb3Delementnodes++;
+					}
+					if (elem.getType() == ELT_HEXA)
+						genericMetadataMesh->InsertNextCell(VTK_HEXAHEDRON, elemDef.size(), list);
+					else if (elem.getType() == ELT_PENTA)
+						genericMetadataMesh->InsertNextCell(VTK_WEDGE, elemDef.size(), list);
+					else if (elem.getType() == ELT_TETRA)
+						genericMetadataMesh->InsertNextCell(VTK_TETRA, elemDef.size(), list);
+					else if (elem.getType() == ELT_PYRA)
+						genericMetadataMesh->InsertNextCell(VTK_PYRAMID, elemDef.size(), list);
+				}
+			}
+
+
+			// extracts the nodes if needed
+			if (resetNodes)
+				setPoints(m_fem);
+			// set the nodes
+			genericMetadataMesh->SetPoints(m_mesh->GetPoints());
+			// adds the genericMetadata to the list based on its name
+			m_genericmetadatamesh[genericMetadata.name()] = genericMetadataMesh;
+		}
+#pragma endregion
+
         /// <summary>
         ///  Compute and save in the mesh, the cells quality of a VTK finite element model
         /// </summary>

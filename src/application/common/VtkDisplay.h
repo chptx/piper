@@ -686,6 +686,11 @@ namespace piper {
 
         // activates or deactivates a given named landmark of the full mesh as a sphere around the position of the landmark
         void visualizeLandmarkPositions(std::string name, bool activate);
+
+		// displays one selected genericMetadata
+		void displayGenericMetadata(std::string name);
+		// converts the hbm in the context of the app into a set of genericMetadatas, displays each in a different color
+		void createActorsGenericMetadatabasedContextHBM();
 	};
 
 

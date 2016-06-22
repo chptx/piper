@@ -269,6 +269,53 @@ namespace piper
             /// <param name="landmark">The landmark.</param>
             /// <param name="m_fem">The m_fem.</param>
             void addLandmark(Landmark const *landmark, FEModel& m_fem);
+
+
+			/// <summary>
+			/// Gets the list of genericMetadata meshes. Each genericMetadata is denoted by its name.
+			/// </summary>
+			/// <returns>List of genericMetadata meshes. Each genericMetadata is denoted by its name.</returns>
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *getVTKGenericMetadataMesh() {
+				return &m_genericmetadatamesh;
+			};
+
+			/// <summary>
+			/// Converts each genericMetadata of the HumanBodyModel into a vtk representation and stores it. Unlike setMesh,
+			/// this does not create the return value for getVTKMesh, only for the getVTKEntityMesh!
+			/// </summary>
+			/// <param name="genericMetadatas">List of genericMetadatas of the FE model.</param>
+			/// <param name="fem">The femodel to convert.</param>
+			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
+			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
+			/// If set to true, nodes will be extracted.</param>
+			void setMeshAsGenericMetadatas(Metadata::GenericMetadataCont const& genericMetadatas, FEModel& fem, bool resetNodes);
+
+			/// <summary>
+			/// Returns the mesh of a single genericMetadata of the current FEModel.
+			/// </summary>
+			/// <param name="name">The name of the genericMetadata.</param>
+			/// <returns>The genericMetadata as a vtkUnstructuredGrid. Note that the "points" of this genericMetadata (that you can get through getPoints) are
+			/// ALL the nodes of the mesh. To get indices of only the nodes this entity is made of, use "getGenericMetadataNodes".
+			/// If there is no such genericMetadata present, returns NULL.</returns>
+			vtkSmartPointer<vtkUnstructuredGrid> getGenericMetadata(std::string name);
+
+			/// <summary>
+			/// Gets the list of node IDs of nodes that a given genericMetadata is made of.
+			/// </summary>
+			/// <param name="name">The name of the genericMetadata.</param>
+			/// <param name="genericMetadataNodes">List of node IDs the genericMetadata is made of, i.e. nodes that are used by the elements of this genericMetadata. These indices
+			/// point to the array you can obtain by calling getPoints on your genericMetadata.</param>
+			void getGenericMetadataNodesIDs(std::string name, hbm::VId &genericMetadataNodes);
+
+			/// <summary>
+			/// Converts a single selected genericMetadata of one FEModel to a vtk representation.
+			/// </summary>
+			/// <param name="genericMetadata">The genericMetadata to be convert.</param>
+			/// <param name="m_fem">The model that has all the entities.</param>
+			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
+			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
+			/// If set to true, nodes will be extracted.</param>
+			void addGenericMetadataMesh(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes);
 			
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
@@ -279,6 +326,8 @@ namespace piper
             vtkSmartPointer<vtkPolyData> m_landmarksMesh; // the points array of this mesh contains the positions of individual landmarks. The indexing has to be kept synchronized with indexing of m_landmarkMap!
             boost::container::vector<hbm::Landmark const*> m_landmarkMap; // maps pointers to hbm::landmarks by their index of the point in the landmarkMesh. The indexing has to be kept synchronized with indexing of points of m_landmarkMesh!
             boost::container::map<std::string, int> m_landmarkIndexMap; // maps indices of landmarks stored as points the m_landmarkMesh by the name of the landmark
+
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_genericmetadatamesh;
 
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh; // only 2D elements of the mesh
 			vtkSmartPointer<vtkPolyData> m_mesh2Drep; // all elements converted to 2D elements
@@ -293,6 +342,18 @@ namespace piper
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
 			void addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
+
+
+			/// <summary>
+			/// Converts a single selected genericMetadata of one FEModel to a vtk representation. 
+			/// The only difference between this and addGenericMetadataMesh is that it already assumes that m_fem->setMeshDef_INDEX() has already been called.
+			/// </summary>
+			/// <param name="genericMetadata">The genericMetadata to be convert.</param>
+			/// <param name="m_fem">The model that has all the genericMetadatas.</param>
+			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
+			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
+			/// If set to true, nodes will be extracted.</param>
+			void addGenericMetadataMeshInternal(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes);
         };
 
     }

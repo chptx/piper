@@ -82,6 +82,20 @@ SplitView {
                                  }
                              }
                           }
+                        CheckBox {
+                             text: qsTr("GenericMetadatas")
+                             onClicked: {
+                                 if(checked == true){
+                                     genericMetadataBox.visible = true
+                                     allGenericMetadataBoxsSelection();
+                                     metaDisplay.setDisplayModeActive(5, true); // turn on genericMetadata display
+                                 }else{
+                                     genericMetadataBox.visible = false
+                                     noneGenericMetadatasSelection();
+                                     metaDisplay.setDisplayModeActive(5, false); // turn off genericMetadata display
+                                 }
+                             }
+                          }
                     }
                 }
                 GroupBox {
@@ -456,6 +470,114 @@ SplitView {
                             }
                         }
 
+                    }
+                }
+
+                GroupBox{
+                    id: genericMetadataBox
+                    title: "GenericMetadatas"
+                    visible: false
+                    RowLayout {
+                        Layout.alignment: Qt.AlignTop
+                        ColumnLayout {
+                            id: genericMetadatasButtonsColumn
+                            width:childrenRect.width
+                            ColumnLayout {
+                                id: genericMetadataButtonsColumn
+                                width:childrenRect.width
+
+                                Button {
+                                    id: genericMetadatasClearSelectionBtn
+                                    text: "None"
+                                    tooltip: "Clear Selection"
+
+                                    onClicked: noneGenericMetadatasSelection();
+                                }
+
+                                Button {
+                                    id: genericMetadatasSelectAllBtn
+                                    text: "All"
+                                    tooltip: "select all"
+
+                                    onClicked: allGenericMetadatasSelection();
+                                }
+
+                                Button {
+                                    id: genericMetadatasInvertSelectionBtn
+                                    text: "Invert"
+                                    tooltip: "Invert Selection"
+
+                                    onClicked: invertGenericMetadatasSelection();
+                                }
+                            }
+                        }
+
+                        ListModel{
+                            id:genericMetadatasList
+                        }
+
+                        TableView {
+                            id: genericMetadatasTableView
+                            Layout.minimumHeight: 100
+                            Layout.fillHeight: true
+                            Layout.fillWidth: true
+                            clip: true
+                            focus: false
+                            headerVisible:true
+                            selectionMode:SelectionMode.MultiSelection
+                            model: genericMetadatasList
+                            property variant vals;
+
+                            function getList() {
+                                vals = metaDisplay.getGenericMetadataList();
+                                for(var i =0; i<vals.length; i++){
+                                    genericMetadatasList.append({genericMetadata: vals[i]});
+                                    nb_entities++;
+                                }
+                                genericMetadatasTableView.selection.selectAll();
+                            }
+
+                            function togglegenericMetadataDisplay(index) {
+                                if(genericMetadatasTableView.selection.contains(index)){
+                                   metaDisplay.genericMetadataDisplay(1, genericMetadatasList.get(index).genericMetadata);
+                                }
+                                else {
+                                   metaDisplay.genericMetadataDisplay(0, genericMetadatasList.get(index).genericMetadata);
+                                }
+                            }
+
+                            TableViewColumn {
+                                role: "genericMetadata"
+                                title: "GenericMetadatas"
+                            }
+
+                            onClicked:toggleGenericMetadataDisplay(row);
+
+                            Component.onCompleted: {
+                                getList();
+                                genericMetadatasTableView.selection.selectAll();
+                            }
+                        }
+                    }
+                    RowLayout{
+                        Button {
+                            text: "Edit GenericMetadatas"
+                            tooltip: "Edit GenericMetadatas"
+                            checkable: true
+                            onClicked: {
+                                if(genericMetadataEditSection.visible == true){
+                                    genericMetadataEditSection.visible = false
+                                }else{
+                                    landmarkEditSection.visible = false
+                                    frameEditSection.visible = false
+                                    contourEditSection.visible = false
+                                    genericMetadataEditSection.visible = true
+                                }
+                                if (checked == false) {
+                                    myMetaEditor.SetPickingType(-1) // turn off picking in case user does not turn it off himself before closeing the "Edit entites" panel.
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -1197,6 +1319,96 @@ SplitView {
                             width:parent.width
                             text:"2) Click on Create frame"
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        id:genericMetadataEditSection
+        visible: false
+        width: 250
+        Text {
+            id:genericMetadataHeading
+            text: "GENERICMETADATA EDITOR"
+            anchors.left: parent.left
+            anchors.top: parent.top
+            width: parent.width
+            horizontalAlignment : Text.AlignHCenter
+        }
+        ColumnLayout{
+            width: parent.width
+            anchors.top: editorHeading.bottom
+            Layout.fillHeight: true
+            RowLayout{
+                width: parent.width
+                Button{
+                    text: "Select Elements"
+                    tooltip: "Select Elements"
+                    checkable: true
+                    exclusiveGroup: group
+                    onClicked:{
+                        if (checked)
+                            myMetaEditor.SetPickingType(2);
+                        else myMetaEditor.SetPickingType(-1); // turn off when we turn it off
+                    }
+                }
+            }
+            RowLayout{
+                Label {
+                    text: "Name"
+                }
+                TextField {
+                    id:addgenericMetadataName;
+                    placeholderText: qsTr("Name")
+                }
+                Button {
+                    id: addGenericMetadata
+                    text: "Add"
+                    tooltip: "Add"
+                    onClicked: {
+                        myMetaEditor.addElementSet(addgenericMetadataName.text);
+                        genericMetadataListView.getList();
+                    }
+                }
+            }
+            RowLayout{
+                ListModel{
+                    id:genericMetadataSetList
+                }
+
+                TableView {
+                    id: genericMetadataListView
+                    Layout.minimumHeight: 100
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                    clip: true
+                    focus: false
+                    headerVisible:true
+                    selectionMode:SelectionMode.MultiSelection
+                    model: genericMetadataSetList
+                    property variant vals;
+
+                    function getList() {
+                        genericMetadataSetList.clear();
+                        vals = myMetaEditor.getElementSetList();
+                        for(var i =0; i<vals.length; i++){
+                            genericMetadataSetList.append({genericMetadatas: vals[i]});
+                        }
+                    }
+
+                    function processClickedItem(index) {
+                        myMetaEditor.elementSetDisplay(index)
+                    }
+
+                    TableViewColumn {
+                        role: "genericMetadatas"
+                        title: "GenericMetadatas"
+                    }
+                    onClicked:processClickedItem(row)
+                    Component.onCompleted: {
+                        getList()
                     }
                 }
             }
