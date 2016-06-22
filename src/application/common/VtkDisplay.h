@@ -24,8 +24,6 @@
 #include "QVTKFramebufferObjectItem.h"
 #include "VtkMouseInteract.h"
 
-class piper::hbm::FEModelVTK; // forward declaration for landmark handling
-
 namespace piper {
 
 
