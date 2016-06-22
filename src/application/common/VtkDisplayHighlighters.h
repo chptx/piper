@@ -36,7 +36,7 @@
 #include <lib/hbm/Node.h>
 
 
-class piper::hbm::FEModelVTK; // forward declaration for parent FEModel
+PIPERCOMMON_EXPORT class piper::hbm::FEModelVTK; // forward declaration for parent FEModel
 
 namespace piper {
 
