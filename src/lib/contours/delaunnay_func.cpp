@@ -360,9 +360,9 @@ namespace piper {
 
 
 
-			mappingNodesToTet4(mapping_nodes);
+//			mappingNodesToTet4(mapping_nodes);
 			/***********New Imple*******/
-//			MappingNodes(mapping_nodes);
+			MappingNodes(mapping_nodes);
 			/***********New Imple*******/
 
 
@@ -552,10 +552,10 @@ namespace piper {
 
 			std::ofstream nodes_for_map("nodes_for_mapping.txt");
 
-			for (int i = 0; i < nodes_for_mapping.size(); i++){
+/*			for (int i = 0; i < nodes_for_mapping.size(); i++){
 				nodes_for_map << nodes_for_mapping.at(i)->getId() << "     " << nodes_for_mapping.at(i)->getCoordX() << "     " << nodes_for_mapping.at(i)->getCoordY() << "     " << nodes_for_mapping.at(i)->getCoordZ() << std::endl;
 			}
-
+			*/
 			nodes_for_map.close();
 
 			t1 = clock();
@@ -667,12 +667,12 @@ namespace piper {
 
 			std::sort(tet_list_ilist.begin(), tet_list_ilist.end(), zmin_comparator());
 
-			std::ofstream tet_list_zmin("tet_list_zmin.k");
+/*			std::ofstream tet_list_zmin("tet_list_zmin.k");
 			for (std::vector< pair<vector<int>::size_type, double> >::iterator it = tet_list_ilist.begin(); it != tet_list_ilist.end(); ++it) {
 				pair<vector<int>::size_type, double> a = *it;
 				tet_list_zmin << std::endl << std::setw(8) << a.first << std::setw(16) << a.second;
 			}
-
+			*/
 
 
 
