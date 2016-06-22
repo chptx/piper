@@ -439,9 +439,6 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::initDisplay() {
-            Context::instance().display().RemoveAllActors();
-            Context::instance().display().initialize();
-            Context::instance().loadDataIntoDisplay(true, true, true); // or is something else wanted?
             // if there isn't anything we DON'T want to see, we can also just set DISPLAY_MODE::ALL...
             Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
             Context::instance().display().Refresh();
