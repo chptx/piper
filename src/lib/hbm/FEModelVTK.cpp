@@ -747,12 +747,8 @@ namespace piper {
         }
 
 #pragma endregion // landmarks
-        /// <summary>
-        ///  Compute and save in the mesh, the cells quality of a VTK finite element model
-        /// </summary>
-        /// <param name="indexMetricFunctionUsed">The index of the metric function used to compute this quality</param>
-        /// <param name="actorData">Original data set of the mesh quality have been computed on</param>
-        void FEModelVTK::computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> actorData)
+
+        void FEModelVTK::computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> data)
         {
             //New instance of mesh quality object
             vtkSmartPointer<vtkMeshQuality> meshQuality = vtkSmartPointer<vtkMeshQuality>::New();
@@ -840,13 +836,7 @@ namespace piper {
                     break;
             }
 
-
-            //Set input parameters
-        #if VTK_MAJOR_VERSION <= 5
-            meshQuality->SetInputConnection(mesh->GetProducerPort());
-        #else
-            meshQuality->SetInputData(actorData);
-        #endif
+            meshQuality->SetInputData(data);
             //compute the mesh quality
             meshQuality->Update();
 
@@ -855,16 +845,15 @@ namespace piper {
                 vtkDoubleArray::SafeDownCast(meshQuality->GetOutput()->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
 
             //Save the quality array in the mesh
-            actorData->GetCellData()->AddArray(qualityArray);
+            data->GetCellData()->AddArray(qualityArray);
         }
-            m_entitymesh[name]->Modified();
+
         /// <summary>
         ///  Writes the quality values of what's in the scene in a excell file
         /// </summary>
         /// <param name="filename">Path to the file we want to create with this function</param>
         /// <param name="indexMetricUsed">The index of the metric function used to compute this quality</param>
-        /// <param name="nbOfElementsInScene">Gives us the number of  mode currently in the scene</param>
-        void FEModelVTK::writeQualityIntoFile(std::string const& filename, int indexMetricUsed, int currentDisplayMode)
+        void FEModelVTK::writeEntitiesQualityIntoFile(std::string const& filename, int indexMetricUsed)
         {
 
             //Generate the title
@@ -896,33 +885,28 @@ namespace piper {
                         file << title[i] << ",";
                 }
 
-                vtkSmartPointer<vtkDoubleArray> qualityArray;
-                //Get the quality array of current object
-                if (currentDisplayMode == 1)
+                if (!(m_mesh->GetCellData()->HasArray(QUALITY_SCALAR_ARRAY))) // if quality is not computed for the whole mesh, compute it
+                    computeMeshQuality(indexMetricUsed, m_mesh);
+
+                vtkSmartPointer<vtkDoubleArray> qualityArray = vtkDoubleArray::SafeDownCast(m_mesh->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
+                for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
                 {
-                    qualityArray = vtkDoubleArray::SafeDownCast(m_mesh->GetCellData()->GetArray("Quality"));
-                    for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
-                    {
-                        double val = qualityArray->GetValue(x);
-                        file << x << " , " << val << std::endl;
-                    }
+                    double val = qualityArray->GetValue(x);
+                    file << x << " , " << val << std::endl;
                 }
-                else if (currentDisplayMode > 1)
+                /* Writing the quality per entity leads to mismatch element IDs so it probably does not have a lot of utility
+                for (auto it = m_entitymesh.begin(); it != m_entitymesh.end(); it++) // for each entity
                 {
-                    auto actorsIterator = m_entitymesh.begin();
-                    for (; actorsIterator != m_entitymesh.end(); actorsIterator++) // for each object in the scene
+                    if (it->second->GetCellData()->HasArray(QUALITY_SCALAR_ARRAY))
                     {
-                        qualityArray = vtkDoubleArray::SafeDownCast(actorsIterator->second->GetCellData()->GetArray("Quality"));
+                        vtkSmartPointer<vtkDoubleArray> qualityArray = vtkDoubleArray::SafeDownCast(it->second->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
                         for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
                         {
                             double val = qualityArray->GetValue(x);
                             file << x << " , " << val << std::endl;
                         }
                     }
-                    
-                    
-                }
-                //std::cout << "on se trippe dans la fonction 4444 " << std::endl;
+                }*/
                 file.close();
             }           
         }

@@ -532,10 +532,20 @@ namespace piper {
 
         /// <summary>
         /// Determines whether there is an actor with this name. 
+        /// Note - this does not work on frames (will return false even if you give a correct frame name), use HasFrame to find out if there is a frame with this name.
         /// </summary>
         /// <param name="name">The name of the actor. This has to be the same name that was used with AddActor or AddVtkPointSet in order for this to return true.</param>
         /// <returns>True if there is an actor with this name, false otherwise.</returns>
         bool HasActor(std::string name);
+        
+        /// <summary>
+        /// Determines whether the object with the specified name is visible. This does not check only the "visibility" property but also 
+        /// the current display mode etc. Simply put, if this returns true, you should be able to see the object on the screen (if it's within the camera).
+        /// Note - this does not work on frames (will return false even if you give a correct frame name).
+        /// </summary>
+        /// <param name="name">The name of the actor.</param>
+        /// <returns>True if the object is currently being rendered, false otherwise. Also returns false if the object does not exist.</returns>
+        bool IsActorVisible(std::string name);
                 
         /// <summary>
         /// Sets the specified axes visible or invisible. Does not refresh the display - do it yourself.
@@ -635,20 +645,6 @@ namespace piper {
         /// Removes all actors that were not marked as persistent from the display.
         /// </summary>
         void RemoveNonpersistentActors();
-        
-        /// <summary>
-        /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
-        /// </summary>
-        /// <param name="file">The file we want to export quality values in. </param>
-        /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
-        void exportQualityFile(const QUrl& file, int indexMetricUsed);
-
-        /// <summary>
-        /// Checks if a quality array exists, then call writeQualityFile on a FEModelVTK object
-        /// </summary>
-        /// <param name="file">The file we want to export quality values in. </param>
-        /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
-        void doExportQualityFile(std::string const& filePath, int indexMetricUsed) const;
 
 	signals:
 		void onFrameBufferChanged();

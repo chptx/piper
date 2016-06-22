@@ -239,6 +239,15 @@ namespace piper {
         return actors.find(name) != actors.end();
     }
 
+    bool VtkDisplay::IsActorVisible(std::string name)
+    {
+        auto actorIt = actors.find(name);
+        if (actorIt != actors.end() && actorIt->second->GetVisibility() &&
+            (currentDisplayMode & actorIt->second->GetDisplayMode()) != 0)
+            return true;
+        return false;
+    }
+
     void VtkDisplay::SetFrameVisible(std::string name, bool visible)
     {
         auto actorIt = actors.find(name + axisPartsNameSuffix[0]);
@@ -1207,44 +1216,6 @@ namespace piper {
 	boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *VtkDisplay::GetDisplayActors(){
 		return &actors;
 	}    
-            ctf->SetAboveRangeColor((double)defaultColor.redF(), (double)defaultColor.greenF(), (double)defaultColor.blueF());
-            ctf->SetBelowRangeColor((double)defaultColor.redF(), (double)defaultColor.greenF(), (double)defaultColor.blueF());
 
-                // for each object in the scene
-                auto actorsIterator = actors.begin();
-                for (; actorsIterator != actors.end(); actorsIterator++)
-
-                    actors[actorsIterator->first]->GetMapper()->Update();
-
-        }
-    }
-
-
-    void VtkDisplay::exportQualityFile(const QUrl& file, int indexMetricUsed) {
-        //Check if a model has been loaded in the application
-        if (Context::instance().project().model().empty() == false)
-        {
-            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &VtkDisplay::doExportQualityFile, file.toLocalFile().toStdString(), indexMetricUsed));
-        }
-        else{
-            pInfo() << START << QStringLiteral("No mesh loaded yet");
-        }
-    }
-
-    //Allow you to lauch the saving in a file of mesh qualitiy
-    void VtkDisplay::doExportQualityFile(std::string const& filePath, int indexMetricUsed) const
-    {
-        //Instanciate a FEModelVTK object
-        FEModelVTK* vtkUnstructuredMesh = Context::instance().project().model().fem().getFEModelVTK();
-        //If the quality array has been defined
-        if (vtkUnstructuredMesh->getPolyDataRep(true)->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY) != NULL)
-        {
-            //Use FEModelVTK to call writeQualityResults that will save the quality in a .csv file
-            vtkUnstructuredMesh->writeQualityIntoFile(filePath, indexMetricUsed, actors.size());
-            pInfo() << START << "Save Quality in file: " << filePath;
-        }
-        else
-        {
-            pInfo() << START << QStringLiteral("Be sure to compute mesh quality before saving it !");
 }
 

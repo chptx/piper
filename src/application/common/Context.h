@@ -165,6 +165,14 @@ public slots:
     void logError(QString const& message);
     void logFailed(QString const& message);
 
+
+    /// <summary>
+    /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
+    /// </summary>
+    /// <param name="file">The file we want to export quality values in. </param>
+    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+    void exportQualityFile(const QUrl& file, int indexMetricUsed);
+    
     //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
     void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
@@ -232,6 +240,13 @@ private:
     bool fullModelLoadedInDisplay = false;
     bool landmarksLoadedInDisplay = false;
 
+
+    /// <summary>
+    /// Checks if a quality array exists, then call writeQualityFile on a FEModelVTK object
+    /// </summary>
+    /// <param name="file">The file we want to export quality values in. </param>
+    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+    void doExportQualityFile(std::string const& filePath, int indexMetricUsed);
 
     // compute mesh quality and displays it whith the color code choosed by the user
     void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);

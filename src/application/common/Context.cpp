@@ -17,6 +17,7 @@
 
 #include "version.h"
 #include "hbm/Helper.h"
+#include "hbm/FEModelVTK.h"
 
 #include <vtkColorTransferFunction.h>
 
@@ -480,22 +481,39 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
 #pragma endregion
 
+    void Context::exportQualityFile(const QUrl& file, int indexMetricUsed) {
+        //Check if a model has been loaded in the application
+        if (m_project.model().empty() == false)
+        {
+            m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::doExportQualityFile, file.toLocalFile().toStdString(), indexMetricUsed));
+        }
+        else{
+            pInfo() << WARNING << QStringLiteral("No mesh loaded yet");
+        }
+    }
+
+    //Allow you to lauch the saving in a file of mesh qualitiy
+    void Context::doExportQualityFile(std::string const& filePath, int indexMetricUsed)
+    {
+        pInfo() << START << "Save Quality in file: " << filePath;
+        hbm::FEModelVTK* vtkUnstructuredMesh = m_project.model().fem().getFEModelVTK();
+        vtkUnstructuredMesh->writeEntitiesQualityIntoFile(filePath, indexMetricUsed);
+        pInfo() << DONE;
+    }
 
     //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
     void Context::QualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
     {
-        //Print in the log panel that mesh quality computation have started
-        pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
-        //Compute the mesh quality
-        Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &Context::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed, alphaValue));
+        m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed, alphaValue));
     }
 
 
     // compute mesh quality and displays it whith the color code choosed by the user
     void Context::doQualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
     {
+        pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
         //Check if a model has been loaded in the application
-        if (Context::instance().project().model().empty() == false)
+        if (m_project.model().empty() == false)
         {
             //Define ranges
             double rangeMin, rangeMax;
@@ -551,45 +569,53 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                     //[[  range 1
                     if (y == 0)
                     {
-                        ctf->AddRGBPoint(rangeMin, (double)firstColorInterpol.redF(), (double)firstColorInterpol.greenF(), (double)firstColorInterpol.blueF());
-                        ctf->AddRGBPoint(rangeMax - rangesBias, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
+                        ctf->AddRGBPoint(rangeMin, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
+                        ctf->AddRGBPoint(rangeMax - rangesBias, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
                     }
                     //[]  range 2
                     else if (y == 1)
                     {
-                        ctf->AddRGBPoint(rangeMin, (double)firstColorInterpol.redF(), (double)firstColorInterpol.greenF(), (double)firstColorInterpol.blueF());
-                        ctf->AddRGBPoint(rangeMax, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
+                        ctf->AddRGBPoint(rangeMin, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
+                        ctf->AddRGBPoint(rangeMax, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
                     }
                     //]]  range 3
                     else if (y == 2)
                     {
-                        ctf->AddRGBPoint(rangeMin + rangesBias, (double)firstColorInterpol.redF(), (double)firstColorInterpol.greenF(), (double)firstColorInterpol.blueF());
-                        ctf->AddRGBPoint(rangeMax, (double)lastColorInterpol.redF(), (double)lastColorInterpol.greenF(), (double)lastColorInterpol.blueF());
+                        ctf->AddRGBPoint(rangeMin + rangesBias, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
+                        ctf->AddRGBPoint(rangeMax, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
                     }
                 }
+                ctf->SetAlpha(alphaValue);
 
                 // Get the fem models in the scene and browse through them 
                 FEModel& fem = m_project.model().fem();
 
-                auto map = fem.getFEModelVTK()->getVTKEntityMesh();
-                ctf->SetAlpha(alphaValue);
-                for (auto it = map->begin(); it != map->end(); it++)
+                std::string name = objectName().toStdString();
+                if (name == "")
+                    name = "full_model";
+
+                if (fullModelLoadedInDisplay && m_display.IsActorVisible(name)) // if the full mesh is being rendered, color it, otherwise color the entities
+                    FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, fem.getFEModelVTK()->getVTKMesh());
+                else if (entitiesLoadedInDisplay)
                 {
-                    //Compute quality for current mesh
-                    fem.getFEModelVTK()->computeMeshQuality(indexMetricFunctionUsed, it->first);
-                    m_display.UpdateActor(it->first);
-                    m_display.HighlightElementsByScalars(it->first, QUALITY_SCALAR_ARRAY, ctf);
+                    auto map = fem.getFEModelVTK()->getVTKEntityMesh();
+                    for (auto it = map->begin(); it != map->end(); it++)
+                    {
+                        //Compute quality for current mesh
+                        FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, it->second);
+                        m_display.UpdateActor(it->first);
+                        m_display.HighlightElementsByScalars(it->first, QUALITY_SCALAR_ARRAY, ctf);
+                    }
                 }
                 //Update the scene
                 m_display.GetRenderWindow()->Render();
-                pInfo() << DONE;
             }
         }
         else
         {
             pInfo() << INFO << QStringLiteral("No mesh loaded yet");
-            pInfo() << DONE;
         }
+        pInfo() << DONE;
     }
 
 }

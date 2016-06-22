@@ -504,10 +504,6 @@ ModuleToolWindow
             }
         }
     }
-    VtkDisplay{
-        id: displayVTK
-    }
-
     property variant indexOfMetricUsedForComputeQuality: 100
     property variant ctfParamsArray: [[]]
 
@@ -550,7 +546,7 @@ ModuleToolWindow
         title: qsTr("Save quality as...")
         selectExisting: false
         nameFilters: ["Quality files (*.csv)"]
-        onAccepted: vtkDisplay.exportQualityFile(saveQualityDialog.fileUrl, indexOfMetricUsedForComputeQuality)
+        onAccepted: context.exportQualityFile(saveQualityDialog.fileUrl, indexOfMetricUsedForComputeQuality)
     }
  
 }

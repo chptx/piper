@@ -63,7 +63,13 @@ namespace piper
             FEModelVTK();
 			FEModelVTK(FEModel& femodel);
 			~FEModelVTK();
-            void static computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> actorData);
+
+            /// <summary>
+            ///  Compute and save in the mesh, the cells quality of a VTK finite element model
+            /// </summary>
+            /// <param name="indexMetricFunctionUsed">The index of the metric function used to compute this quality</param>
+            /// <param name="data">Data set of the mesh on which to compute the quality.</param>
+            void static computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> data);
             //void exportQualityfile(std::string const& file) const;
             void clear();
 
@@ -204,13 +210,11 @@ namespace piper
 			void generateFEmodelNodes(FEModel& femodel);
 
             /// <summary>
-            ///  Writes the quality values of what's in the scene in a excell file
+            ///  Writes the quality values of the whole mesh in an excell file.
             /// </summary>
             /// <param name="filename">Path to the file we want to create with this function</param>
             /// <param name="indexMetricUsed">The index of the metric function used to compute this quality</param>
-            /// <param name="nbOfElements">Gives us the display mode currently in the scene</param>
-            void writeQualityIntoFile(std::string const& filename, int indexMetricUsed, int currentDisplayMode);
-
+            void writeEntitiesQualityIntoFile(std::string const& filename, int indexMetricUsed);
 
 
             /// <summary>
