@@ -16,6 +16,16 @@ class AnatomicTreeModel : public QObject
     Q_PROPERTY(QList<QVariant> roles READ getRoles WRITE setRoles NOTIFY roleChanged)
     Q_PROPERTY(QList<QVariant> qdataList READ getQDataList WRITE setQDataList NOTIFY listChanged)
 public:
+
+    enum Role
+       {
+          Name,
+          Synonyms,
+          Class,
+          Joints,
+          Other
+       };
+
     /**
      * @brief AnatomicTreeModel : basic constructor so we can use qmlRegisterType. This builds an empty tree.
      */
@@ -88,12 +98,20 @@ private:
      * @param element
      * @return the value to set at the element's role
      */
-    QVariant getDataRole(QVariant role, std::string element);
+    QVariant getDataRole(int index, std::string element);
+
+    std::vector<std::string> getDataList();
+    void setDataList(std::vector<std::string>* list);
+
+    QVariant roleToQVariant(Role r);
+    Role roleFromQVariant(QVariant val);
+    Role getRole(int i);
 
     TreeModel *m_model;
     QString m_className;// = QString::fromStdString("Anatomical_entity");
-    QList<QVariant> rolesList;
-    QList<QVariant> m_qdataList;
+    QList<Role> m_rolesList;
+//    QList<QVariant> rolesList2;
+//    QList<QVariant> m_qdataList;
     std::vector<std::string> dataList;
 };
 

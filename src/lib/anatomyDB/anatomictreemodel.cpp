@@ -10,19 +10,23 @@
 
 AnatomicTreeModel::AnatomicTreeModel()
 {
-    m_className = QString::fromStdString("");
+
+    std::cerr << "\n***************Default anatomic tree model****************\n";
+
+    setClassName(QString::fromStdString(""));
 
     QList<QVariant> roles;
     roles << QString::fromStdString("");
-    rolesList = roles;
-    dataList = {};
-    m_qdataList = {};
-
-//    std::cerr << "\n***************Default anatomic tree model****************\n";
+    setRoles(roles);
+//    std::cerr << "Before set DataList \n";
+    setDataList(new std::vector<std::string>());
 
     std::map<QVariant,QList<QVariant>> relations_model = {};
     std::map<QVariant,QList<QVariant>> data_model = {};
-    this->m_model = new TreeModel(relations_model, data_model, rolesList);
+    std::cerr << "Before set Model\n";
+
+//    setModel(new TreeModel(relations_model, data_model, this->getRoles()));
+    this->m_model = new TreeModel(relations_model, data_model, this->getRoles());
 
 //    std::cerr << "\n******************************************************************\n\n";
 }
@@ -30,21 +34,21 @@ AnatomicTreeModel::AnatomicTreeModel()
 AnatomicTreeModel::AnatomicTreeModel(std::vector<std::string> valList, QString className, QList<QVariant> roles)
 {
     if(className == QString::fromStdString(""))
-        m_className = QString::fromStdString("Anatomical_entity");
-    else
-        m_className = className;
-    rolesList.clear();
-    rolesList = roles;
+        className = QString::fromStdString("Anatomical_entity");
 
-    dataList = valList;
-    m_qdataList = {};
+    this->setClassName(className);
+    this->setRoles(roles);
+//    this->setQDataList({});
+    this->setDataList(&valList);
 
-    std::cerr << "\n***************Initialisation with List of values****************\nroot data is : " << roles.at(0).toString().toStdString() << "\n";
+    std::cerr << "\n***************Initialisation with List of values****************\n";
 
     std::map<QVariant,QList<QVariant>> relations_model;
     std::map<QVariant,QList<QVariant>> data_model;
 
     buildModelTreeFromList(&relations_model, &data_model);
+    std::cerr << "\n***************Building done, model to go!****************\n";
+//    setModel(new TreeModel(relations_model,data_model,getRoles()));
     this->m_model = new TreeModel(relations_model,data_model,roles);
 }
 
@@ -53,7 +57,9 @@ AnatomicTreeModel::AnatomicTreeModel(std::vector<std::string> valList, QString c
  * @return the className used to build the model
  */
 QString AnatomicTreeModel::className(){
-    return m_className;
+//    if(anatomydb::exists(m_className))
+        return m_className;
+//    return QString::fromStdString("");
 }
 
 /**
@@ -61,6 +67,7 @@ QString AnatomicTreeModel::className(){
  * @param name : the new class to build the model from (this modification must change the model)
  */
 void AnatomicTreeModel::setClassName(QString name){
+//    if(anatomydb::exists(m_className.toStdString()))
     m_className = name;
 //    std::cerr << "\n----------------className changed-----------------\n";
     emit classNameChanged();
@@ -80,9 +87,9 @@ TreeModel* AnatomicTreeModel::getModel(){
  * @param model to set
  */
 void AnatomicTreeModel::setModel(TreeModel* model){
-    delete m_model;
+    delete this->m_model;
     m_model = model;
-//    std::cerr << "\n----------------model changed-----------------\n";
+    std::cerr << "\n----------------model changed-----------------\n";
     emit modelChanged();
 }
 
@@ -91,7 +98,14 @@ void AnatomicTreeModel::setModel(TreeModel* model){
  * @return  the roles that are normally displayed on the screen.
  */
 QList<QVariant> AnatomicTreeModel::getRoles(){
-    return rolesList;
+    QList<QVariant> roles = {};
+//    std::cerr << "GET - Roles are : ";
+    for (unsigned int i = 0; i< m_rolesList.size(); i++){
+        roles << roleToQVariant(m_rolesList.at(i));
+//        std::cerr << roles.at(i).toString().toStdString() << ", ";
+    }
+//    std::cerr << " \n";
+    return roles;
 }
 
 /**
@@ -99,28 +113,37 @@ QList<QVariant> AnatomicTreeModel::getRoles(){
  * @param roles
  */
 void AnatomicTreeModel::setRoles(QList<QVariant> roles){
-    rolesList.clear();
-    rolesList = roles;
-//    std::cerr << "\n----------------role changed-----------------\n";
+    m_rolesList.clear();
+//    QList<Role> list = {};
+    std::cerr << "Root data is : ";
+    for (unsigned int i = 0; i< roles.size(); i++){
+        m_rolesList << roleFromQVariant(roles.at(i));
+        std::cerr << this->roleToQVariant(getRole(i)).toString().toStdString() << ", ";
+    }
+//    m_rolesList = list;
+    std::cerr << "\n----------------role changed-----------------\n";
     emit roleChanged();
 }
 
 QList<QVariant> AnatomicTreeModel::getQDataList(){
     QList<QVariant> list = {};
-    for(unsigned int i = 0; i < dataList.size(); i++ ){
-        list.append(QString::fromStdString(dataList.at(i)));
+    for(unsigned int i = 0; i < getDataList().size(); i++ ){
+        list.append(QString::fromStdString(getDataList().at(i)));
     }
     return list;
 }
 
-void AnatomicTreeModel::setQDataList(QList<QVariant> list){
-    dataList.clear();
-    dataList = {};
+void AnatomicTreeModel::setQDataList(QList<QVariant> qlist){
 
-    for(unsigned int i = 0; i < list.size(); i++ ){
-        dataList.push_back(list.at(i).toString().toStdString());
+    std::vector<std::string> list = {};
+//    std::cerr << " QData list set, size : " << qlist.size() << ".\n";
+
+    for(unsigned int i = 0; i < qlist.size(); i++ ){
+        list.push_back(qlist.at(i).toString().toStdString());
     }
-    emit listChanged();
+
+    setDataList(&list);
+
 //    std::cerr << "\n----------------list changed-----------------\n";
 }
 
@@ -130,12 +153,13 @@ void AnatomicTreeModel::setQDataList(QList<QVariant> list){
  * @param index where the value is put in rolesList
  */
 void AnatomicTreeModel::addRole(QVariant value, int index){
-    rolesList.insert(index,value);
+    m_rolesList.insert(index,roleFromQVariant(value));
     emit roleChanged();
 }
 
 void AnatomicTreeModel::appendRole(QVariant value){
-    rolesList.append(value);
+    m_rolesList.append(roleFromQVariant(value));
+    std::cerr << " The role " << value.toString().toStdString() << " is appened and there are now " << m_rolesList.size() << " roles. \n";
     emit roleChanged();
 }
 
@@ -145,8 +169,8 @@ void AnatomicTreeModel::appendRole(QVariant value){
  * @return the role that has been remove
  */
 QVariant AnatomicTreeModel::removeRole(int index){
-    QVariant role = rolesList.at(index);
-    rolesList.removeAt(index);
+    QVariant role = roleToQVariant(m_rolesList.at(index));
+    m_rolesList.removeAt(index);
     emit roleChanged();
     return role;
 }
@@ -157,30 +181,30 @@ QVariant AnatomicTreeModel::removeRole(int index){
  * @return the index of the removed role
  */
 int AnatomicTreeModel::removeRole(QVariant value){
-    int index = rolesList.indexOf(value);
-    rolesList.removeAt(index);
+    int index = m_rolesList.indexOf(roleFromQVariant(value));
+    m_rolesList.removeAt(index);
+    std::cerr << " The role " << value.toString().toStdString() << " is removed and there are now " << m_rolesList.size() << " roles. \n";
     emit roleChanged();
     return index;
 }
 
 void AnatomicTreeModel::reloadModelTree(){
-    std::cerr << "\n***************Model reloading****************\n Class is " << m_className.toStdString() << " \n";
-    std::map<QVariant,QList<QVariant> > relations_model;
-    std::map<QVariant,QList<QVariant> > data_model;
+    std::cerr << "\n***************Model reloading****************\n Class is " <<  this->className().toStdString() << ", " << getRoles().size() << " roles. \n";
+    std::map<QVariant,QList<QVariant> > relations_model = {};
+    std::map<QVariant,QList<QVariant> > data_model = {};
 
 
-    if (dataList.size()>0){
+    if (getDataList().size()>0){
         std::cerr << "Datalist exists \n";
 //        buildModelTreeFromList(&relations_model, dataList);
         buildModelTreeFromList(&relations_model,&data_model);
-        this->setModel(new TreeModel(relations_model,data_model, rolesList));
     }
-    else{ //If there is no data list to match (must not happen)
-        relations_model = {};
-        data_model = {};
-        std::cerr << "No data list : you must provide a data list to create a tree\n";
-        this->setModel(new TreeModel(relations_model,data_model, rolesList));
-    }
+//    else{ //If there is no data list to match (must not happen)
+//        relations_model = {};
+//        data_model = {};
+//        std::cerr << "No data list : you must provide a data list to create a tree\n";
+//    }
+    this->setModel(new TreeModel(relations_model,data_model, getRoles()));
 
     std::cerr << "\n******************************************************************\n\n";
 }
@@ -194,7 +218,7 @@ void AnatomicTreeModel::reloadModelTree(){
  */
 QStringList AnatomicTreeModel::searchTree(QString const& word, bool doSynonyms){
     std::string stdWord = word.toStdString();
-    std::vector<std::string> result = anatomydb::search(stdWord,m_className.toStdString(),doSynonyms);
+    std::vector<std::string> result = anatomydb::search(stdWord,className().toStdString(),doSynonyms);
     QStringList ret = {};
 //    std::cerr << "Search tree : ";
     for(int i = 0; i<result.size(); i++){
@@ -208,82 +232,63 @@ QStringList AnatomicTreeModel::searchTree(QString const& word, bool doSynonyms){
 
 void AnatomicTreeModel::buildModelTreeFromList(std::map<QVariant,QList<QVariant>> *model_relations, std::map<QVariant,QList<QVariant>> *model_data){
 
-//    std::cerr << "Class value : " << m_className.toStdString() ;
-    bool classExists = anatomydb::exists(m_className.toStdString());
+    std::cerr << "Class value : " << className().toStdString() ;
+    bool classExists = anatomydb::exists(className().toStdString());
+    std::cerr << " exists : " << classExists << ".\n";
 
-//    std::cerr << " exists : " << classExists << ".\n";
+    if(classExists){
+        std::vector<std::string>  parents;
 
-    std::vector<std::string>  parents;
+        unsigned int i;
+        int nbRootItems =0;
+        int nbDisplayedElements =0;
 
-    unsigned int i;
-    int nbRootItems =0;
+        std::cerr << "\n***** New building ****\n";
+        std::cerr << "List size : " << getDataList().size() << "\n";
 
-//        std::cerr << "\n***** New building ****\n";
-//        std::cerr << "List size : " << dataList.size() << "\n";
+        for(i=0 ; i<getDataList().size() ; i++){
+            std::string elem = getDataList().at(i);
+            QString qElem = QString::fromStdString(elem);   //Get the element of the list to add
 
-    for(i=0 ; i<dataList.size() ; i++){
-        std::string elem = dataList[i];
-        QString qElem = QString::fromStdString(elem);   //Get the element of the list to add
-        parents = getParentsAmong(elem, dataList);      //Get its parents among the list
 
-//            std::cerr << "\nThe element " << elem << " is child of : ****\n";
-//            for(int j=0 ; j<parents.size() ; j++){
-//                std::cerr << "*" << parents.at(j) << "\n";
-//            }
-//            std::cerr << "in the list.\n\n";
+            if(classExists && anatomydb::isEntitySubClassOf(elem,className().toStdString())){
+                            //If the class is not in the database or if the element is subclass of className, add the element
 
-        if(!classExists || anatomydb::isEntitySubClassOf(elem,m_className.toStdString())){
-                        //If the class is not in the database or if the element is subclass of className, add the element
-            QVariant parent;
-            if(parents.empty()){  //This is a root item (ex : Body, Landmark, Skin etc.)
-                parent = rolesList[0];      //So its the child of the root item
-                nbRootItems ++;
-            }else{
-                parent = QString::fromStdString(parents[0]);
-//                (*model_relations)[QString::fromStdString(parents[0])] << qElem;
-            }
-            (*model_relations)[parent] <<  qElem;
+                nbDisplayedElements ++;
+//                std::cerr << "The element " << elem << " is displayed ! \n";
 
-                    //Now we add the other interesting data (the ones that will be displayed in the table) to model_data
-                    //It can be none, it can be several. Here we add the synonyms (as a QVariant) if it is defined
-//            if(rolesList.size()>1){
-                for(int k = 1; k<rolesList.size(); k++){
-                   (*model_data)[qElem].insert(k,getDataRole(rolesList.at(k),elem));
+                parents = getParentsAmong(elem, getDataList());      //Get its parents among the list
+                QVariant parent;
+                if(parents.empty()){  //This is a root item (ex : Body, Landmark, Skin etc.)
+                    parent = getRoles().at(0);      //So its the child of the root item
+                    nbRootItems ++;
+                }else{
+                    parent = QString::fromStdString(parents[0]);
+    //                (*model_relations)[QString::fromStdString(parents[0])] << qElem;
                 }
+                (*model_relations)[parent] <<  qElem;
 
-
-//                    synonymsList = anatomydb::getSynonymList(elem);
-//                    synonymsString = "";
-//                    unsigned int k ;
-//    //                std::cerr << "Element " << elem << " has synonyms : ";
-//                    for(k = 1 ; k < synonymsList.size(); k++){
-//                        if( k != 1) synonymsString.append(", ");
-//                        synonymsString.append(synonymsList.at(k));
-//    //                    std::cerr << synonymsList.at(k) << ", ";
-//                    }
-//    //                std::cerr <<  " !   and his synonyms are : " << synonymsString << " .\n";
-//                    (*model_data)[qElem] << QString::fromStdString(synonymsString);
-//                }
-
-//                for(int k = 2; k<rolesList.size(); k++){
-//                   (*model_data)[qElem].insert(k,QString::fromStdString(""));
-//            }
+                        //Now we add the other interesting data (the ones that will be displayed in the table) to model_data
+                    for(int k = 1; k<getRoles().size(); k++){
+                       (*model_data)[qElem].insert(k,getDataRole(k,elem));
+                    }
+            }
         }
-    }
 
     //Recap of the results, with interesting data
-    std::cerr << "Results for " << m_className.toStdString()
+    std::cerr << "Results for " << className().toStdString()
 //                  << " : \n Number out of bounds " << outOfBounds
               << " \n Number of elements : " << i
+              << " \n Number of displayed elements : " << nbDisplayedElements
               << " \n Number of root items : " << nbRootItems << "\n";
-//    }else{
-//        std::cerr << "Access to " << m_className.toStdString() << " in database impossible. \n";
-//    }
+    }else{
+        std::cerr << "Access to " << m_className.toStdString() << " in database impossible. \n";
+    }
 }
 
 std::vector<std::string> AnatomicTreeModel::getParentsAmong(std::string element, std::vector<std::string> valList){
     std::vector<std::string> ret;
-    ret = anatomydb::getAllParents(element,m_className.toStdString());
+    ret = anatomydb::getAllParents(element,className().toStdString());
 
 //    std::cerr << "Element " << element << " is child of : ";
 //    for(int i=0 ; i<ret.size() ; ++i)
@@ -310,45 +315,89 @@ std::vector<std::string> AnatomicTreeModel::getParentsAmong(std::string element,
         }
 //        std::cerr << " \n";
     }
-//    std::cerr << "There is " << i << " values ! \n";
+//    std::cerr << "There is " << i << " parents in that list ! \n";
     return ret;
 }
 
-QVariant AnatomicTreeModel::getDataRole(QVariant role, std::string element){
+QVariant AnatomicTreeModel::getDataRole(int index, std::string element){
 
-    std::vector<std::string>  valuesList;
-    std::string  valuesString ;
+    std::vector<std::string>  valuesList = {};
+    std::string  valuesString = "";
 
-    if(role == QString::fromStdString("Name")) return QString::fromStdString(element);
-    if(role == QString::fromStdString("Synonyms")){
+    switch(getRole(index)){
+    case Name :
+        valuesList.push_back(element);
+        break;
+    case Synonyms :
         valuesList = anatomydb::getSynonymList(element);
-        valuesString = "";
-        unsigned int k ;
-//                std::cerr << "Element " << elem << " has synonyms : ";
-        for(k = 1 ; k < valuesList.size(); k++){
-            if( k != 1) valuesString.append(", ");
-            valuesString.append(valuesList.at(k));
-//                    std::cerr << synonymsList.at(k) << ", ";
-        }
-//                std::cerr <<  " !   and his synonyms are : " << synonymsString << " .\n";
-        return QString::fromStdString(valuesString);
-    }
-    if(role == QString::fromStdString("Class")){
+        break;
+    case Class :
         valuesList = anatomydb::getParentClassList(element);
-        return QString::fromStdString(valuesList.at(0)); //return the first class as the class of the element
-    }
-    if(role == QString::fromStdString("Joints")){
-        valuesString = "";
-        if(anatomydb::exists("Joint")){
+        break;
+    case Joints :
+        if(anatomydb::exists("Joint"))
             valuesList = anatomydb::getPartOfList(element,"Joint");
-            unsigned int k ;
-            for(k = 1 ; k < valuesList.size(); k++){
-                if( k != 1) valuesString.append(", ");
-                valuesString.append(valuesList.at(k));
-            }
-        }
-        return QString::fromStdString(valuesString);
+        break;
+    default :
+        break;
     }
-    return QString::fromStdString("");
+
+    for(unsigned int k = 0 ; k < valuesList.size(); k++){
+        if( k != 0) valuesString.append(", ");
+        valuesString.append(valuesList.at(k));
+    }
+    return QString::fromStdString(valuesString);
+}
+
+
+std::vector<std::string> AnatomicTreeModel::getDataList(){
+//    std::cerr << " Data list accessed, size : " << dataList.size() << ".\n";
+    return this->dataList;
+}
+
+void AnatomicTreeModel::setDataList(std::vector<std::string> *list){
+    this->dataList.clear();
+
+    for(unsigned int i = 0; i < list->size(); i++ ){
+        this->dataList.push_back(list->at(i));
+    }
+    std::cerr << " Data list set, size : " << dataList.size() << ", and original list size : " << list->size() << "\n";
+
+    emit listChanged();
+}
+
+QVariant AnatomicTreeModel::roleToQVariant(Role r){
+    QVariant ret;
+    switch (r) {
+    case Name:
+        ret = QString::fromStdString("Name");
+        break;
+    case Synonyms:
+        ret = QString::fromStdString("Synonyms");
+        break;
+    case Class:
+        ret = QString::fromStdString("Class");
+        break;
+    case Joints:
+        ret = QString::fromStdString("Joints");
+        break;
+    default:
+        ret = QString::fromStdString("");
+        break;
+    }
+    return ret;
+}
+
+AnatomicTreeModel::Role AnatomicTreeModel::roleFromQVariant(QVariant val){
+    std::string testVal = val.toString().toStdString();
+    if(testVal == "Name") return Name;
+    if(testVal == "Synonyms") return Synonyms;
+    if(testVal == "Class") return Class;
+    if(testVal == "Joints") return Joints;
+    return Other;
+}
+
+AnatomicTreeModel::Role AnatomicTreeModel::getRole(int i){
+    return this->m_rolesList.at(i);
 }
 
