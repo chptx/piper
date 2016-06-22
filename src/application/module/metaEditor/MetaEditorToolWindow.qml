@@ -1410,6 +1410,7 @@ ModuleToolWindow
             }
         }
     }
+    }
     function invertEntitiesSelection()
     {
         for(var i=0;i<nb_entities;i++)
@@ -1490,7 +1491,5 @@ ModuleToolWindow
         {
             metaDisplay.frameDisplay(1, framesList.get(i).frame);
         }
-    }
-
     }
 }
