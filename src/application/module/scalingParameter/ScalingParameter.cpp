@@ -1,14 +1,6 @@
-#include "ScalingParameter.h"
-
-#include <QDebug>
-#include <QString>
-#include <QTextStream>
-#include <QFileInfo>
-#include <QProcess>
-#include <QCoreApplication>
-#include <QtQuick>
 #include <utility>
-
+#include <fstream>
+#include <string>
 #include <tinyxml/tinyxml2.h>
 
 #include "common/message.h"
@@ -17,8 +9,16 @@
 
 #include "hbmscalingparameter/HbmScalingParameter.h"
 
-#include <fstream>
-#include <string>
+#include "ScalingParameter.h"
+
+#include <QString>
+#include <QTextStream>
+#include <QFileInfo>
+#include <QProcess>
+#include <QCoreApplication>
+#include <QtQuick>
+
+
 
 namespace piper {
     namespace scalingparameter {

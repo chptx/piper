@@ -9,15 +9,6 @@
 //#endif
 
 #include <cstdio>
-
-#include <QtDebug>
-#include <QString>
-#include <QApplication>
-#include <QCommandLineParser>
-#include <QtQml>
-#include <QQmlApplicationEngine>
-#include <QQmlContext>
-
 #include <sofa/helper/Utils.h>
 #include <sofa/helper/system/PluginManager.h>
 #include <sofa/helper/logging/MessageDispatcher.h>
@@ -37,7 +28,6 @@
 
 #include <module/check/Check.h>
 #include <module/kriging/Kriging.h>
-#include <module/scalingParameter/ScalingParameter.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/iitd/iitd.h>
 #include <module/iitd/FrameDisplay.h>
@@ -48,9 +38,20 @@
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
 #include <module/contourDeformation/ContourDeformation.h>
 #include <module/metaEditor/MetaEditor.h>
+#include <module/scalingParameter/ScalingParameter.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
 #include "pathHelper.h"
+
+
+#include <QtDebug>
+#include <QString>
+#include <QApplication>
+#include <QCommandLineParser>
+#include <QtQml>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+
 
 using namespace piper;
 
