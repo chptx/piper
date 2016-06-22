@@ -35,6 +35,9 @@
 #include <vtkColor.h>
 #include <lib/hbm/Node.h>
 
+
+class piper::hbm::FEModelVTK; // forward declaration for parent FEModel
+
 namespace piper {
 
 #define POINTHIGHLIGHT_DEF_RADIUS 1
