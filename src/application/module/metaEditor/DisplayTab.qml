@@ -90,8 +90,12 @@ SplitView {
                              onClicked: {
                                  if(checked == true){
                                      genericMetadataBox.visible = true
+                                     allGenericMetadatasSelection();
+                                     metaDisplay.setDisplayModeActive(5, true); // turn on genericMetadata display
                                  }else{
-                                     genericMetadataBox.visible = false
+                                     entityBox.visible = false
+                                     noneGenericMetadatasSelection();
+                                     metaDisplay.setDisplayModeActive(5, false); // turn off genericMetadata display
                                  }
                              }
                           }
@@ -428,7 +432,7 @@ SplitView {
                                     text: "None"
                                     tooltip: "Clear Selection"
 
-                                    onClicked: noneEntitiesSelection();
+                                    onClicked: noneGenericMetadatasSelection();
                                 }
 
                                 Button {

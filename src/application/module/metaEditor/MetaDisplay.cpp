@@ -293,6 +293,16 @@ namespace piper {
 	}
 
 	/// <summary>
+	/// Show/hide Specific GenericMetadata
+	/// </summary>
+	/// <param name="visible">Integer value indicating the visibility of GenericMetadata, 0: Hide, 1: Show</param>
+	/// <param name="name">QSting value indicating the name of GenericMetadata</param>
+	void MetaDisplay::genericMetadataDisplay(int visible, QString name){
+		display->SetActorVisible(name.toStdString(), visible);
+		display->GetRenderWindow()->Render();
+	}
+
+	/// <summary>
 	/// Show/hide a specific Contour Body Region
 	/// </summary>
 	void MetaDisplay::contourBodyRegionDisplay(int visible, int body_region){

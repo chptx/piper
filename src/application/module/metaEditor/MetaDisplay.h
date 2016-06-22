@@ -39,6 +39,7 @@ namespace piper {
 
 			//DISPLAY ---
 			void entityDisplay(int visible, QString name);
+			void genericMetadataDisplay(int visible, QString name);
             void landmarkDisplay(int visible, QString name, bool visualizeAsPoints);
 			void frameDisplay(int visible, int frameNo);
 			void contourBodyRegionDisplay(int visible, int bodyRegion);

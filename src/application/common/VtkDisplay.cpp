@@ -100,6 +100,7 @@ namespace piper {
 		this->createActorFromContextHBM();
 		this->createActorsEntitybasedContextHBM();
         this->createActorsLandmarksContextHBM();
+		this->createActorsGenericMetadatabasedContextHBM();
 	}
 
     void VtkDisplay::setupScene()
@@ -1284,6 +1285,68 @@ namespace piper {
     {
         visualizeLandmarkPositions(name, false);
     }
+
+	void VtkDisplay::displayGenericMetadata(std::string name)
+	{
+		pInfo() << START << QStringLiteral("VTK GenericMetadata display...");
+		// Get the fem model and intilize the VTK Unstructured grid
+		HumanBodyModel* m_hbm = &Context::instance().project().model();
+		Metadata::GenericMetadataCont const& genericMetadatas = m_hbm->metadata().genericmetadatas();
+		FEModel& fem = Context::instance().project().model().fem();
+		FEModelVTK* vtkUnstructuredGenericMetadataMesh = fem.getFEModelVTK();
+
+		for (Metadata::GenericMetadataCont::const_iterator it = genericMetadatas.begin(); it != genericMetadatas.end(); ++it) {
+
+			if (it->first == name)
+				vtkUnstructuredGenericMetadataMesh->addGenericMetadataMesh(it->second, fem, true);
+			else
+				continue;
+		}
+		initialize();
+
+		//Create a mapper and actor
+		AddVtkPointSet(vtkUnstructuredGenericMetadataMesh->getGenericMetadata(name), name, DISPLAY_MODE::GENERICMETADATA);
+	}
+
+	void VtkDisplay::createActorsGenericMetadatabasedContextHBM()
+	{
+		pInfo() << START << QStringLiteral("VTK GenericMetadata based HBM display...");
+
+		// Get the fem model and intilize the VTK Unstructured grid
+		HumanBodyModel* m_hbm = &Context::instance().project().model();
+
+		FEModel& fem = m_hbm->fem();
+		fem.updateVTKRepresentation();
+		FEModelVTK* vtkUnstructuredGenericMetadataMesh = fem.getFEModelVTK();
+		vtkUnstructuredGenericMetadataMesh->setMeshAsGenericMetadatas(m_hbm->metadata().genericmetadatas(), fem, true);
+		auto map = vtkUnstructuredGenericMetadataMesh->getVTKGenericMetadataMesh();
+		// for each genericMetadata, create its actor
+		for (auto it = map->begin(); it != map->end(); it++)
+		{
+			AddVtkPointSet(it->second, it->first, DISPLAY_MODE::GENERICMETADATA);
+			SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
+		}
+
+#ifdef AREA_PICKING
+		vtkSmartPointer<vtkAppendFilter> appendFilter =
+			vtkSmartPointer<vtkAppendFilter>::New();
+		for (auto it = map.begin(); it != map.end(); it++)
+		{
+			appendFilter->AddInputData(it->second);
+			break;
+		}
+		appendFilter->Update();
+
+
+		vtkSmartPointer<vtkGeometryFilter> geometryFilter =
+			vtkSmartPointer<vtkGeometryFilter>::New();
+
+		geometryFilter->SetInputData(appendFilter->GetOutput());
+		geometryFilter->Update();
+		vtkPolyData* polydata = geometryFilter->GetOutput();
+		style->SetPoints(polydata);
+#endif
+	}
 
     vtkSmartPointer<vtkInternalOpenGLRenderWindow> VtkDisplay::GetRenderWindow(){
 		return rw;

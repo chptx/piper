@@ -590,7 +590,7 @@ namespace piper {
         /// </summary>
         /// <param name="file">The file we want to export quality values in. </param>
         /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
-        void VtkDisplay::doExportQualityFile(std::string const& filePath, int indexMetricUsed) const;
+        void doExportQualityFile(std::string const& filePath, int indexMetricUsed) const;
 
 	signals:
 		void onFrameBufferChanged();
@@ -686,6 +686,11 @@ namespace piper {
 
         // activates or deactivates a given named landmark of the full mesh as a sphere around the position of the landmark
         void visualizeLandmarkPositions(std::string name, bool activate);
+
+		// displays one selected genericMetadata
+		void displayGenericMetadata(std::string name);
+		// converts the hbm in the context of the app into a set of genericMetadatas, displays each in a different color
+		void createActorsGenericMetadatabasedContextHBM();
 	};
 
 
