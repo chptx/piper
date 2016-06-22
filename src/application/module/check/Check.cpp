@@ -29,6 +29,8 @@ Check::Check() :
     connect(&Context::instance(), &Context::targetChanged, this, &Check::setDirty);
     connect(&Context::instance(), &Context::envChanged,    this, &Check::setDirty);
     connect(&Context::instance(), &Context::operationFinished, this, &Check::check);
+    // setup default values for the vtkDisplay
+    Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 	check();
 }
 
@@ -297,6 +299,7 @@ void Check::check()
     pInfo() << INFO << QStringLiteral("Project checked") ;
     m_isDirty = false;
     m_info = m_rawInfo;
+
     emit infoChanged();
 }
 

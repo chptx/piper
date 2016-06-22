@@ -1,5 +1,5 @@
 #include "FEModelVTK.h"
-
+#include "VtkSelectionTools.h"
 #include "vtkFloatArray.h"
 #include "vtkPoints.h"
 #include "vtkCellType.h"
@@ -422,13 +422,8 @@ namespace piper {
             bool spy = fem.setMeshDef_INDEX();
 
             m_entitymesh.clear(); // remove references to all possible previous entites
-            for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-                std::cout << "Entity: " << it->first << std::endl;
-
-
+            for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) 
                 addEntityMeshInternal(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
-
-            }
             if (spy)
                 fem.setMeshDef_NID();
         }
@@ -693,13 +688,67 @@ namespace piper {
             return ret;
         }
 
-#pragma endregion
-        /// <summary>
-        ///  Compute and save in the mesh, the cells quality of a VTK finite element model
-        /// </summary>
-        /// <param name="indexMetricFunctionUsed">The index of the metric function used to compute this quality</param>
-        /// <param name="actorData">Original data set of the mesh quality have been computed on</param>
-        void FEModelVTK::computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> actorData)
+        void FEModelVTK::activateLandmarkPoints(std::string name, bool activate)
+        {
+            VId *landmark = getLandmarkPoints(name);
+            // use the list as a mask 
+            vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_mesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
+            vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, false);
+            vtkSmartPointer<vtkBitArray> sel_groupHighlights = vtkSelectionTools::ObtainArrayHighlightedGroupOfPoints(m_mesh, false);
+            for (auto it = landmark->begin(); it != landmark->end(); it++)
+            {
+                activeLandmarks->SetValue(*it, activate);
+                if (!activate) // deselect on deactivating
+                {
+                    sel_prim->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED);
+                    sel_groupHighlights->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED);
+                }
+            }
+            // mark the changed arrays as modified to notify the mappers to refresh the data
+            sel_groupHighlights->Modified();
+            sel_prim->Modified();
+            activeLandmarks->Modified();
+        }
+
+        void FEModelVTK::activateLandmarkPositions(std::string name, bool activate)
+        {
+            // get the list of point indices the landmark is made of
+            // use the list as a mask 
+            vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_landmarksMesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
+            int index = getLandmarkIndexByName(name);
+            activeLandmarks->SetValue(index, activate);
+            if (!activate)
+            {
+                vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(m_landmarksMesh, false);
+                sel_prim->SetValue(index, IS_NOT_PRIMITIVE_SELECTED);
+                sel_prim->Modified(); // mark the changed arrays as modified to notify the mappers to refresh the data
+            }            
+            activeLandmarks->Modified();
+        }
+
+        void FEModelVTK::activateLandmarkPoints(std::string name)
+        {
+            activateLandmarkPoints(name, true);
+        }
+
+        void FEModelVTK::deactivateLandmarkPoints(std::string name)
+        {
+            activateLandmarkPoints(name, false);
+        }
+
+        void FEModelVTK::activateLandmarkPositions(std::string name)
+        {
+            activateLandmarkPositions(name, true);
+        }
+
+        void FEModelVTK::deactivateMeshLandmarkPositions(std::string name)
+        {
+            activateLandmarkPositions(name, false);
+        }
+
+#pragma endregion // landmarks
+
+        void FEModelVTK::computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> data)
         {
             //New instance of mesh quality object
             vtkSmartPointer<vtkMeshQuality> meshQuality = vtkSmartPointer<vtkMeshQuality>::New();
@@ -787,13 +836,7 @@ namespace piper {
                     break;
             }
 
-
-            //Set input parameters
-        #if VTK_MAJOR_VERSION <= 5
-            meshQuality->SetInputConnection(mesh->GetProducerPort());
-        #else
-            meshQuality->SetInputData(actorData);
-        #endif
+            meshQuality->SetInputData(data);
             //compute the mesh quality
             meshQuality->Update();
 
@@ -802,16 +845,15 @@ namespace piper {
                 vtkDoubleArray::SafeDownCast(meshQuality->GetOutput()->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
 
             //Save the quality array in the mesh
-            actorData->GetCellData()->AddArray(qualityArray);
+            data->GetCellData()->AddArray(qualityArray);
         }
-        
+
         /// <summary>
         ///  Writes the quality values of what's in the scene in a excell file
         /// </summary>
         /// <param name="filename">Path to the file we want to create with this function</param>
         /// <param name="indexMetricUsed">The index of the metric function used to compute this quality</param>
-        /// <param name="nbOfElementsInScene">Gives us the number of  mode currently in the scene</param>
-        void FEModelVTK::writeQualityIntoFile(std::string const& filename, int indexMetricUsed, int currentDisplayMode)
+        void FEModelVTK::writeEntitiesQualityIntoFile(std::string const& filename, int indexMetricUsed)
         {
 
             //Generate the title
@@ -843,33 +885,28 @@ namespace piper {
                         file << title[i] << ",";
                 }
 
-                vtkSmartPointer<vtkDoubleArray> qualityArray;
-                //Get the quality array of current object
-                if (currentDisplayMode == 1)
+                if (!(m_mesh->GetCellData()->HasArray(QUALITY_SCALAR_ARRAY))) // if quality is not computed for the whole mesh, compute it
+                    computeMeshQuality(indexMetricUsed, m_mesh);
+
+                vtkSmartPointer<vtkDoubleArray> qualityArray = vtkDoubleArray::SafeDownCast(m_mesh->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
+                for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
                 {
-                    qualityArray = vtkDoubleArray::SafeDownCast(m_mesh->GetCellData()->GetArray("Quality"));
-                    for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
-                    {
-                        double val = qualityArray->GetValue(x);
-                        file << x << " , " << val << std::endl;
-                    }
+                    double val = qualityArray->GetValue(x);
+                    file << x << " , " << val << std::endl;
                 }
-                else if (currentDisplayMode > 1)
+                /* Writing the quality per entity leads to mismatch element IDs so it probably does not have a lot of utility
+                for (auto it = m_entitymesh.begin(); it != m_entitymesh.end(); it++) // for each entity
                 {
-                    auto actorsIterator = m_entitymesh.begin();
-                    for (; actorsIterator != m_entitymesh.end(); actorsIterator++) // for each object in the scene
+                    if (it->second->GetCellData()->HasArray(QUALITY_SCALAR_ARRAY))
                     {
-                        qualityArray = vtkDoubleArray::SafeDownCast(actorsIterator->second->GetCellData()->GetArray("Quality"));
+                        vtkSmartPointer<vtkDoubleArray> qualityArray = vtkDoubleArray::SafeDownCast(it->second->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
                         for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
                         {
                             double val = qualityArray->GetValue(x);
                             file << x << " , " << val << std::endl;
                         }
                     }
-                    
-                    
-                }
-                //std::cout << "on se trippe dans la fonction 4444 " << std::endl;
+                }*/
                 file.close();
             }           
         }

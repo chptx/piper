@@ -15,10 +15,10 @@
 #include <boost/container/map.hpp>
 #include <boost/container/vector.hpp>
 #include "Metadata.h"
-#include "vtkUnstructuredGrid.h"
-#include "vtkSmartPointer.h"
-#include "vtkPolyData.h"
-#include "vtkPoints.h"
+#include <vtkUnstructuredGrid.h>
+#include <vtkSmartPointer.h>
+#include <vtkPolyData.h>
+#include <vtkPoints.h>
 
 
 // the name of the scalar array that contains the computed element quality
@@ -63,7 +63,13 @@ namespace piper
             FEModelVTK();
 			FEModelVTK(FEModel& femodel);
 			~FEModelVTK();
-            void static computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> actorData);
+
+            /// <summary>
+            ///  Compute and save in the mesh, the cells quality of a VTK finite element model
+            /// </summary>
+            /// <param name="indexMetricFunctionUsed">The index of the metric function used to compute this quality</param>
+            /// <param name="data">Data set of the mesh on which to compute the quality.</param>
+            void static computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> data);
             //void exportQualityfile(std::string const& file) const;
             void clear();
 
@@ -204,13 +210,11 @@ namespace piper
 			void generateFEmodelNodes(FEModel& femodel);
 
             /// <summary>
-            ///  Writes the quality values of what's in the scene in a excell file
+            ///  Writes the quality values of the whole mesh in an excell file.
             /// </summary>
             /// <param name="filename">Path to the file we want to create with this function</param>
             /// <param name="indexMetricUsed">The index of the metric function used to compute this quality</param>
-            /// <param name="nbOfElements">Gives us the display mode currently in the scene</param>
-            void writeQualityIntoFile(std::string const& filename, int indexMetricUsed, int currentDisplayMode);
-
+            void writeEntitiesQualityIntoFile(std::string const& filename, int indexMetricUsed);
 
 
             /// <summary>
@@ -259,7 +263,6 @@ namespace piper
             /// <returns>The landmark as a list of node indices that it is made of. NULL if there is no landmark with the specified name.</returns>
             VId *getLandmarkPoints(std::string landmarkName);
 
-
             void setModelLandmarks(Metadata::LandmarkCont const &landmarks, FEModel& fem, bool resetNodes);
             
             /// <summary>
@@ -269,6 +272,32 @@ namespace piper
             /// <param name="landmark">The landmark.</param>
             /// <param name="m_fem">The m_fem.</param>
             void addLandmark(Landmark const *landmark, FEModel& m_fem);
+
+            /// <summary>
+            /// Mark the group of points defining the specified landmark as "active". This is used mainly by visualization - only active landmarks are visualized.
+            /// </summary>
+            /// <param name="name">The name of the landmark.</param>
+            void activateLandmarkPoints(std::string name);
+
+            /// <summary>
+            /// Mark the group of points defining the specified landmark as "inactive". This is used mainly by visualization - only active landmarks are visualized.
+            /// Note - deactivating a landmark will also de-select it if it is selected.
+            /// </summary>
+            /// <param name="name">The name of the landmark.</param>
+            void deactivateLandmarkPoints(std::string name);
+
+            /// <summary>
+            /// Mark the specified landmark as "active". This is used mainly by visualization - only active landmarks are visualized.
+            /// </summary>
+            /// <param name="name">The name of the landmark.</param>
+            void activateLandmarkPositions(std::string name);
+
+            /// <summary>
+            /// Mark the specified landmark as "inactive". This is used mainly by visualization - only active landmarks are visualized.
+            /// Note - deactivating a landmark will also de-select it if it is selected.
+            /// </summary>
+            /// <param name="name">The name of the landmark.</param>
+            void deactivateMeshLandmarkPositions(std::string name);
 			
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
@@ -293,6 +322,22 @@ namespace piper
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
 			void addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
+
+
+
+            /// <summary>
+            /// Mark the specified landmark. This is used mainly by visualization - only active landmarks are visualized.
+            /// </summary>
+            /// <param name="name">The name of the landmark.</param>
+            /// <param name="activate">True to mark the landmark as active, false to mark it as inactive.</param>
+            void activateLandmarkPoints(std::string name, bool activate);
+
+            /// <summary>
+            /// Mark the group of points defining the specified landmark. This is used mainly by visualization - only active landmarks are visualized.
+            /// </summary>
+            /// <param name="name">The name of the landmark.</param>
+            /// <param name="activate">True to mark the landmark as active, false to mark it as inactive.</param>
+            void activateLandmarkPositions(std::string name, bool activate);
         };
 
     }

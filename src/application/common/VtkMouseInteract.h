@@ -11,9 +11,6 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
-
-#include "message.h"
-#include "Context.h"
 #include "VtkDisplayHighlighters.h"
 #include <vtkObjectFactory.h>
 #include <vtkRenderer.h>
@@ -53,7 +50,6 @@
 namespace piper {
 
     class VtkDisplay;
-
 
     /// <summary>
     /// Serves the screen interactors to tell the VtkDisplay in what way to append or not append selected primitives (cells, points) to what is currently already selected.
@@ -125,8 +121,7 @@ namespace piper {
         /// <summary>
         /// For picking any free points / landmarks - assumes that points are represented by a vtkGlyph3DMapper.
         /// </summary>
-        void PickPoint();
-        void PickLandmark();
+        void PickPoint();        
 		void setStyleData(vtkPolyData* pStyleData);
 
 		// actions that can be bound to buttons        

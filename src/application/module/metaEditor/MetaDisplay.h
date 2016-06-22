@@ -25,8 +25,6 @@ namespace piper {
 			static QQmlApplicationEngine* qmlEngine;
 			void RegisterToQmlContextAs(std::string name = "myMetaDisplay");
 
-            void initialize(VtkDisplay *display);
-            
 		public slots:
 			void openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
 
@@ -50,13 +48,9 @@ namespace piper {
             // DISPLAY_MODE: { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
             void setDisplayModeActive(unsigned int displayMode, bool active = true);
 
-			void test();
-
 		protected:
 			void openContour(std::string const& modelFile);
 			int maxBodyRegions = 34;
-
-            VtkDisplay *display; // the display used for current rendering
 
             VtkDisplayHighlighters draw;
 

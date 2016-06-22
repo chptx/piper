@@ -41,20 +41,20 @@ Item
 			        id: visDisplay
                     anchors.fill: parent
 			        Layout.minimumWidth : 400
-			        color : "black"
+			    color : "dimgrey"
 			        Component.onCompleted : 
                     {
 				        visible = false;
 			        }
 			        VtkRenderWindow
-                    {
+                                {
 				        id: optimizationRenderWindow
 				        objectName : "meshOptimizingRenderWindow"
 				        anchors.fill : parent
 				        Component.onCompleted : 
-                        {
-					        vtkDisplay.frameBuffer = Qt.binding(function(){ return optimizationRenderWindow })
-					        vtkDisplay.initialize()		
+				        {
+			                        contextVtkDisplay.frameBuffer = optimizationRenderWindow
+                        			context.loadDataIntoDisplay(true, false, false); // in case it were not loaded yet (if it was, context will check it and won't do it again)	
 				        }
 			        }
 		        }

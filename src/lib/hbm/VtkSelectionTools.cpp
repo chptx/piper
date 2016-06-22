@@ -378,15 +378,11 @@ namespace piper {
                 sel_prim = vtkSmartPointer<vtkBitArray>::New();
                 sel_prim->SetNumberOfValues(data->GetNumberOfCells());
                 sel_prim->SetName(SELECTED_PRIMITIVES);
-                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
-                    sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+                sel_prim->FillComponent(0, IS_NOT_PRIMITIVE_SELECTED);
                 data->GetCellData()->AddArray(sel_prim);
             }
             else if (reset)
-            {
-                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
-                    sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
-            }
+                sel_prim->FillComponent(0, IS_NOT_PRIMITIVE_SELECTED);
             return sel_prim;
         }
 
@@ -409,15 +405,11 @@ namespace piper {
                 sel_prim = vtkSmartPointer<vtkBitArray>::New();
                 sel_prim->SetNumberOfValues(data->GetNumberOfPoints());
                 sel_prim->SetName(SELECTED_PRIMITIVES);
-                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
-                    sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+                sel_prim->FillComponent(0, IS_NOT_PRIMITIVE_SELECTED);
                 data->GetPointData()->AddArray(sel_prim);
             }
             else if (reset)
-            {
-                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
-                    sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
-            }
+                sel_prim->FillComponent(0, IS_NOT_PRIMITIVE_SELECTED);
             return sel_prim;
         }
 
@@ -430,15 +422,29 @@ namespace piper {
                 sel_prim = vtkSmartPointer<vtkIntArray>::New();
                 sel_prim->SetNumberOfValues(data->GetNumberOfCells());
                 sel_prim->SetName(HIT_PIXEL_COUNT);
-                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
-                    sel_prim->SetValue(i, 0);
+                sel_prim->FillComponent(0, 0);
                 data->GetCellData()->AddArray(sel_prim);
             }
             else if (reset)
+                sel_prim->FillComponent(0, 0);
+            return sel_prim;
+        }
+
+        vtkSmartPointer<vtkBitArray> vtkSelectionTools::ObtainArrayHighlightedGroupOfPoints(vtkPointSet *data, bool reset)
+        {
+            if (!data) return NULL;
+            vtkSmartPointer<vtkBitArray> sel_prim = vtkBitArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_POINT_GROUPS));
+            if (!sel_prim || sel_prim->GetNumberOfTuples() != data->GetNumberOfPoints()) // if it does not have anything selected, initialize the selection array
             {
-                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
-                    sel_prim->SetValue(i, 0);
+                sel_prim = vtkSmartPointer<vtkBitArray>::New();
+                sel_prim->SetNumberOfValues(data->GetNumberOfPoints());
+                sel_prim->SetName(SELECTED_POINT_GROUPS);
+                sel_prim->FillComponent(0, IS_NOT_PRIMITIVE_SELECTED);
+                data->GetPointData()->AddArray(sel_prim);
             }
+            else if (reset)
+                sel_prim->FillComponent(0, IS_NOT_PRIMITIVE_SELECTED);
+
             return sel_prim;
         }
 

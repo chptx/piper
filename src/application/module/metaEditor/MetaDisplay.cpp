@@ -36,15 +36,6 @@ namespace piper {
 		qmlEngine->rootContext()->setContextProperty(name.c_str(), this);
 	}
 
-	void MetaDisplay::test()
-	{
-		std::cout << "Meta Display Test Funtion \n";
-	}
-
-	void MetaDisplay::initialize(VtkDisplay *display){
-        this->display = display;
-	}
-
 #pragma region Tables
 
 	/// <summary>
@@ -143,8 +134,8 @@ namespace piper {
 	/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
 	/// <param name="name">QSting value indicating the name of Entity</param>
 	void MetaDisplay::entityDisplay(int visible, QString name){
-        display->SetActorVisible(name.toStdString(), visible);
-        display->GetRenderWindow()->Render();
+        Context::instance().display().SetActorVisible(name.toStdString(), visible);
+        Context::instance().display().GetRenderWindow()->Render();
 	}
 
     /// <summary>
@@ -154,15 +145,16 @@ namespace piper {
     /// <param name="name">QSting value indicating the name of Landmark</param>
     /// <param name="visualizeAsPoints">If set to <c>true</c>, landmarks will be visualized as sets of points that define the landmark.
     /// If set to <c>false</c>, they will be visualized as a single sphere around the point defined by Landmark::position().</param>
-    /// TODO Calculate centroid and plot landmarks
     void MetaDisplay::landmarkDisplay(int visible, QString name, bool visualizeAsPoints){
         if (!Context::instance().project().model().empty()) {
             hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
             piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
             piper::hbm::Metadata& m_meta = m_humanBodyModel.metadata();
             Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
-            display->SetActorVisible("full_mesh_landmark_points", visualizeAsPoints);
-            display->SetActorVisible("full_mesh_landmark_positions", !visualizeAsPoints);
+
+            Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, visualizeAsPoints);
+            Context::instance().display().SetActorVisible(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, !visualizeAsPoints);
+
             for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) 
             {
                 if (m_meta.hasLandmark(it->second.name()) && (name == "all" || it->second.name() == name.toStdString())) // only do it for the specified name, or if all are specified
@@ -170,53 +162,20 @@ namespace piper {
                     if (visualizeAsPoints)
                     {
                         if (visible)
-                            display->showFullMeshLandmarkPoints(it->second.name());
+                            m_fem.getFEModelVTK()->activateLandmarkPoints(it->second.name());
                         else
-                            display->hideFullMeshLandmarkPoints(it->second.name());
+                            m_fem.getFEModelVTK()->deactivateLandmarkPoints(it->second.name());
                     }
                     else
                     {
                         if (visible)
-                            display->showFullMeshLandmarkPositions(it->second.name());
+                            m_fem.getFEModelVTK()->activateLandmarkPositions(it->second.name());
                         else
-                            display->hideFullMeshLandmarkPositions(it->second.name());
+                            m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
                     }
-                    display->GetRenderWindow()->Render();
+                    Context::instance().display().GetRenderWindow()->Render();
                     if (name != "all")
                         return;
-                /*    if (display->GetDisplayActors()->find(it->second.name()) != display->GetDisplayActors()->end())
-                    {
-                        display->SetActorVisible(it->second.name(), visible);
-                        if (name != "all")
-                        {
-                            display->GetRenderWindow()->Render();
-                            return; // return so that we do not do an uneccessary refresh
-                        }
-                    }
-                    else // if it does not exist, create it
-                    {
-                        vtkSmartPointer<vtkPolyData> LMpolydata = vtkSmartPointer<vtkPolyData>::New(); // polydata to represent the landmark
-                        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New(); // all points the landmark is made of
-                        points->Initialize();
-                        VId idgroupe = m_meta.landmark(it->second.name()).get_groupNode();
-                        for (auto iter = idgroupe.begin(); iter != idgroupe.end(); ++iter){
-                            for (auto itt = m_fem.get<GroupNode>(*iter)->get().begin(); itt != m_fem.get<GroupNode>(*iter)->get().end(); ++itt){
-                                Node* x = m_fem.get<Node>(*itt);
-                                points->InsertNextPoint(x->getCoordX(), x->getCoordY(), x->getCoordZ());
-                            }
-                        }
-                        LMpolydata->SetPoints(points);
-                        // add the landmark to the display, an actor will be created for it
-                        display->AddVtkPointSet(LMpolydata, it->second.name(), DISPLAY_MODE::LANDMARKS, false, false); // non-pickable - the dummy set with no faces cant be picked on anyway
-                        display->HighlightPoints(it->second.name(), false); // turn on points highlighting - will create a glyph (a sphere, using draw.point) for each point of the landmark
-                        std::stringstream nameOfhighlighters;
-                        nameOfhighlighters << it->second.name() << "_pointHighlights_";
-                        // change the display mode of the highlighters to landmark - by default it is SELECTION_HIGHLIGHTERS in current implementation
-                        (*(display->GetDisplayActors()))[nameOfhighlighters.str()]->SetDisplayMode((unsigned int)(DISPLAY_MODE::LANDMARKS));
-
-                        if (name != "all")
-                            break;
-                    }*/
                 }
             }
         }
@@ -242,9 +201,9 @@ namespace piper {
 					if (visible == 1)
 					{
 						// Show Frame if already created
-                        if (display->HasFrame(name.str())) {
-                            display->SetFrameVisible(name.str(), true);
-                            display->GetRenderWindow()->Render();
+                        if (Context::instance().display().HasFrame(name.str())) {
+                            Context::instance().display().SetFrameVisible(name.str(), true);
+                            Context::instance().display().GetRenderWindow()->Render();
 						}
 						else{
 							// Create Frame if it does not exist
@@ -262,14 +221,15 @@ namespace piper {
 							const Id& seconddirid = pFrame->getPlaneId();
 							Node const& nodeseconddir = m_fem.getNode(seconddirid);
 
-                            display->AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str());
-                            display->Refresh();
+                            Context::instance().display().AddAxesActor(draw.frame(nodeorigin, nodefirstdir, nodeseconddir), name.str(), false);
+                            Context::instance().display().Refresh();
 						}
 					}
 					else if (visible == 0){ // no need to check if it exists or not - if it doesnt, nothing will happen
-                        display->SetFrameVisible(name.str(), false);
-                        display->GetRenderWindow()->Render();
+                        Context::instance().display().SetFrameVisible(name.str(), false);
+                        Context::instance().display().GetRenderWindow()->Render();
 					}
+                    break;
 				}
 			}
 		}
@@ -290,7 +250,7 @@ namespace piper {
 			}
 			i++;
 		}
-		display->GetRenderWindow()->Render();
+		Context::instance().display().GetRenderWindow()->Render();
 	}
 
 	/// <summary>
@@ -310,7 +270,7 @@ namespace piper {
 			}
 			i++;
 		}
-        display->GetRenderWindow()->Render();
+        Context::instance().display().GetRenderWindow()->Render();
 	}
 
 	/// <summary>
@@ -326,7 +286,7 @@ namespace piper {
             bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ();
 
 		if (visible == 0){
-			display->RemoveActor(name.str()); // remove it from the display if visibility == 0 - don't we want to just set it invisible using SetActorVisible(false)?
+			Context::instance().display().RemoveActor(name.str()); // remove it from the display if visibility == 0 - don't we want to just set it invisible using SetActorVisible(false)?
 		}
 		else{
             // create a point actor for it
@@ -335,9 +295,9 @@ namespace piper {
                 bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(),
                 bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ());
 			actor->GetProperty()->SetColor(1.0, 0.0, 0.0);
-            display->AddActor(actor, name.str(), DISPLAY_MODE::POINTS);
+            Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::POINTS);
 		}
-        display->Refresh();
+        Context::instance().display().Refresh();
 	}
 
 #pragma endregion
@@ -388,7 +348,7 @@ namespace piper {
                         std::stringstream name;
                         name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
 						auto actor = draw.polyLine(points);
-                        display->AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
+                        Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 						contourSet.push_back(actor);
 					}
 					else{
@@ -398,7 +358,7 @@ namespace piper {
 				}
 				contourBRSet.push_back(contourSet);
 			}
-            display->Refresh();
+            Context::instance().display().Refresh();
 		}
 	}
 
@@ -450,15 +410,15 @@ namespace piper {
 	}
 
 	void MetaDisplay::setOpacity(float value){
-        display->SetObjectOpacity("full_model", value);
+        Context::instance().display().SetObjectOpacity("full_model", value);
 	}
 
     void MetaDisplay::setDisplayModeActive(unsigned int displayMode, bool active)
     {
         if (active)
-            display->ActivateDisplayMode(displayMode);
-        else display->DeactivateDisplayMode(displayMode);
-        display->Refresh();
+            Context::instance().display().ActivateDisplayMode(displayMode);
+        else Context::instance().display().DeactivateDisplayMode(displayMode);
+        Context::instance().display().Refresh();
     }
 }
 
