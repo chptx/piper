@@ -479,8 +479,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         }
     }
 
-#pragma endregion
-
     void Context::exportQualityFile(const QUrl& file, int indexMetricUsed) {
         //Check if a model has been loaded in the application
         if (m_project.model().empty() == false)
@@ -595,7 +593,11 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                     name = "full_model";
 
                 if (fullModelLoadedInDisplay && m_display.IsActorVisible(name)) // if the full mesh is being rendered, color it, otherwise color the entities
+                {
                     FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, fem.getFEModelVTK()->getVTKMesh());
+                    m_display.UpdateActor(name);
+                    m_display.HighlightElementsByScalars(name, QUALITY_SCALAR_ARRAY, ctf);
+                }
                 else if (entitiesLoadedInDisplay)
                 {
                     auto map = fem.getFEModelVTK()->getVTKEntityMesh();
@@ -617,5 +619,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         }
         pInfo() << DONE;
     }
+
+#pragma endregion
 
 }
