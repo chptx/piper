@@ -118,6 +118,7 @@ set(QML_FILES
 	module/metaEditor/metaEditor.qml
 	module/metaEditor/DisplayTab.qml
 	module/metaEditor/EditorTab.qml
+    module/metaEditor/MetaEditorToolWindow.qml
 )
 
 set(SOFA_SCENES
