@@ -360,9 +360,9 @@ namespace piper {
 
 
 
-//			mappingNodesToTet4(mapping_nodes);
+			mappingNodesToTet4(mapping_nodes);
 			/***********New Imple*******/
-			MappingNodes(mapping_nodes);
+//			MappingNodes(mapping_nodes);
 			/***********New Imple*******/
 
 
@@ -539,10 +539,16 @@ namespace piper {
 			data << "*END";
 			node_file.close();
 			data.close();
+
+			
+
 		}
 
 		void DelaunnayFunc::mappingNodesToTet4(std::vector<Node*>& nodes_for_mapping)
 		{
+
+			
+			clock_t t1, t2;
 
 			std::ofstream nodes_for_map("nodes_for_mapping.txt");
 
@@ -551,6 +557,8 @@ namespace piper {
 			}
 
 			nodes_for_map.close();
+
+			t1 = clock();
 
 			std::ofstream node_list_initial("node_list_initial.k");
 			std::ofstream sorted_node_list_file("sorted_node_list.k");
@@ -925,7 +933,9 @@ namespace piper {
 			map_file.close();
 			skipped_nodes_file.close();
 
+			t2 = clock();
 
+			cout << "time: " << ((float)t2 - (float)t1) / CLOCKS_PER_SEC << endl;
 		}
 
 
