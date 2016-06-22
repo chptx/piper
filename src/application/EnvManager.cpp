@@ -1,13 +1,5 @@
-#include "EnvManager.h"
-
-#include <QDebug>
-#include <QString>
-#include <QTextStream>
-#include <QFileInfo>
-#include <QProcess>
-#include <QCoreApplication>
-#include <QtQuick>
 #include <utility>
+
 
 #include <tinyxml/tinyxml2.h>
 
@@ -19,6 +11,13 @@
 
 #include <fstream>
 #include <sstream>
+
+#include "EnvManager.h"
+#include <QTextStream>
+#include <QFileInfo>
+#include <QProcess>
+#include <QCoreApplication>
+#include <QtQuick>
 
 namespace piper {
     namespace envmanager {

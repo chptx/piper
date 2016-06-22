@@ -1,15 +1,5 @@
-#include "meshOptimizing.h"
 
-#include <QDebug>
-#include <QString>
-#include <QTextStream>
-#include <QFileInfo>
-#include <QProcess>
-#include <QCoreApplication>
-#include <QtQuick>
 #include <utility>
-#include <QFuture>
-#include <QtConcurrent/QtConcurrent>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -29,6 +19,18 @@
 #include "vtkFloatArray.h"
 #include "vtkOBBTree.h"
 #include "vtkCellArray.h"
+
+#include "meshOptimizing.h"
+
+#include <QDebug>
+#include <QString>
+#include <QTextStream>
+#include <QFileInfo>
+#include <QProcess>
+#include <QCoreApplication>
+#include <QtQuick>
+#include <QFuture>
+#include <QtConcurrent/QtConcurrent>
 
 using namespace piper::hbm;
 using namespace piper::meshoptimizer;
