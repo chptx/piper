@@ -1,16 +1,12 @@
 #ifndef PIPER_CONTOURDEFORMATION_H
 #define PIPER_CONTOURDEFORMATION_H
 
-
-#include "common/VtkDisplay.h"
 #include "common/Context.h"
-#include "common/message.h"
 
 #include "hbm/HumanBodyModel.h"
 #include "contours/main_repositioning.h"
 #include "contours/ContoursHbmInterface.h"
 #include "contours/ParserContourFile.h"
-#include <vtkRenderWindow.h>
 #include <vtkRenderer.h>
 #include <vtkRendererCollection.h>
 #include "VtkSkeleton.h"
@@ -24,7 +20,6 @@ namespace piper {
 				ContourDeformation();
 				~ContourDeformation();
 				Q_INVOKABLE void displayModel();
-				Q_INVOKABLE VtkDisplay *getDisplay();
 
                 void DisplaySkeleton();
                 void HideSkeleton();

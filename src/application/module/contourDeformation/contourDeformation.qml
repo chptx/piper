@@ -87,8 +87,8 @@ Item {
                     objectName : "contourRepositioningRenderWindow"
                     anchors.fill : parent
                     Component.onCompleted : {
-                        contourDeformationDisplay.frameBuffer = Qt.binding(function(){ return contourDeformationRenderWindow })
-                        contourDeformationDisplay.initialize()
+                        contextVtkDisplay.frameBuffer = Qt.binding(function(){ return contourDeformationRenderWindow })
+                        context.loadDataIntoDisplay(true, true, true, true);
                     }
                 }
             }
