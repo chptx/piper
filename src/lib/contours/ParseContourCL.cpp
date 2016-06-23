@@ -260,7 +260,7 @@ namespace piper {
 			c_meta.ctrl_line.root = NULL;
 			tinyxml2::XMLDocument xmldoc;
 
-			tinyxml2::XMLError eResult = xmldoc.LoadFile("testxml.xml");
+			tinyxml2::XMLError eResult = xmldoc.LoadFile("contourCL.xml");
 			if (eResult != tinyxml2::XML_SUCCESS){
 				return false;
 			}

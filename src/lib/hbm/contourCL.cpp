@@ -43,9 +43,9 @@ namespace piper {
 				for (int i = 0; i < temp1->childrenjts.size(); i++){
 					std::cout << temp1->childrenjts.size() << endl;
 					std::cout << endl << temp1->childrenjts.at(i)->name << endl;
-					std::cout << endl << temp1->childrenjts.at(i)->childbodyregion->name << endl;
+//					std::cout << endl << temp1->childrenjts.at(i)->childbodyregion->name << endl;
 					local.push(temp1->childrenjts.at(i)->childbodyregion);
-					std::cout << temp1->childrenjts.size() << "i" << i <<endl;
+//					std::cout << temp1->childrenjts.size() << "i" << i <<endl;
 				}
 			}
 
