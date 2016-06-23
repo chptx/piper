@@ -41,7 +41,7 @@ void HumanBodyModel::setSource(std::string const& modelrulesFile, units::Length 
     boost::filesystem::path p(modelrulesFile);
     m_metadata.setSource("Undefined", modelrulesFile, p.parent_path().string() );
     m_fem.readGeomMesh(m_metadata);
-    m_metadata.lengthUnit() = lengthUnit;
+    m_metadata.setLengthUnit(units::lengthToStr[lengthUnit]);
 }
 
 void HumanBodyModel::read(std::string const& file)
