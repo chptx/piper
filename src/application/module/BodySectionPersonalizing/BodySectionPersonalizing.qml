@@ -364,8 +364,11 @@ Item {
                                                 myBodySectionPersonalizing.setProxLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                         }
                                         onSetCurrentItem: {
-                                            if (bodysectionTableView.currentRow > -1)
-                                                myBodySectionPersonalizing.updateProxLandmarks( tableItem)
+//                                            console.log(bodysectionTableView.currentRow + " " + tableItem)
+                                            if (bodysectionTableView.currentRow > -1) {
+                                                myBodySectionPersonalizing.updateSegmentLandmarks( tableItem)
+                                                bodysegment2.clear()
+                                            }
                                         }
                                         onRemoveCurrentItem: {
                                             if (bodysectionTableView.currentRow > -1)
@@ -387,8 +390,10 @@ Item {
                                                 myBodySectionPersonalizing.setDistLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                         }
                                         onSetCurrentItem: {
-                                            if (bodysectionTableView.currentRow > -1)
-                                                myBodySectionPersonalizing.updateDistLandmarks( tableItem)
+                                            if (bodysectionTableView.currentRow > -1) {
+                                                bodysegment1.clear()
+                                                myBodySectionPersonalizing.updateSegmentLandmarks( tableItem)
+                                            }
                                         }
                                         onRemoveCurrentItem: {
                                             if (bodysectionTableView.currentRow > -1)

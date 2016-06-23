@@ -720,6 +720,7 @@ namespace piper {
                     for (auto const& cur : proxL) {
                         Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
                         vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
+                        pointActor->SetName(cur);
                         drawnProxLand[cur] = pointActor;
                         Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
                     }
@@ -728,6 +729,7 @@ namespace piper {
                     for (auto const& cur : distL) {
                         Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
                         vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
+                        pointActor->SetName(cur);
                         drawnDistLand[cur] = pointActor;
                         Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
                     }
@@ -751,21 +753,19 @@ namespace piper {
 			}
 		}
 
-        void BodySectionPersonalizing::updateProxLandmarks(QString const& name) {
+        void BodySectionPersonalizing::updateSegmentLandmarks(QString const& name) {
             for (auto const& cur : drawnProxLand)
-                drawnProxLand[name.toStdString()]->GetProperty()->SetDiffuseColor(0, 1, 0);
+                drawnProxLand[cur.first].GetPointer()->GetProperty()->SetDiffuseColor(1, 1, 1);
+            for (auto const& cur : drawnDistLand)
+                drawnDistLand[cur.first].GetPointer()->GetProperty()->SetDiffuseColor(1, 1, 1);
 
             if (drawnProxLand.find(name.toStdString()) != drawnProxLand.end())
-                drawnProxLand[name.toStdString()]->GetProperty()->SetDiffuseColor(1, 1, 1);
-        }
-
-        void BodySectionPersonalizing::updateDistLandmarks(QString const& name) {
-            for (auto const& cur : drawnDistLand)
-                drawnDistLand[name.toStdString()]->GetProperty()->SetDiffuseColor(0, 1, 0);
-
+                drawnProxLand[name.toStdString()].GetPointer()->GetProperty()->SetDiffuseColor(0, 1, 0);
             if (drawnDistLand.find(name.toStdString()) != drawnDistLand.end())
-                drawnDistLand[name.toStdString()]->GetProperty()->SetDiffuseColor(1, 1, 1);
+                drawnDistLand[name.toStdString()].GetPointer()->GetProperty()->SetDiffuseColor(0, 1, 0);
+            Context::instance().display().Refresh();
         }
+
 
         void BodySectionPersonalizing::importBodySection(QUrl filename){
 			//Context::instance().setBusy();

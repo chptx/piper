@@ -249,8 +249,7 @@ namespace piper {
             Q_INVOKABLE ModelTable* lislandmarkdist() const;
             Q_INVOKABLE ModelTable* skinRegion() const;
 
-			Q_INVOKABLE void updateProxLandmarks(QString const& name);
-			Q_INVOKABLE void updateDistLandmarks(QString const& name);
+            Q_INVOKABLE void updateSegmentLandmarks(QString const& name);
             //Q_INVOKABLE void updateSkinregion(QString const& name);
 
             Q_INVOKABLE ModelTableCombo* modelBodydim();
