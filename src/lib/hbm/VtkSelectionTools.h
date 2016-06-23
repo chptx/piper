@@ -24,6 +24,7 @@
 // and which are not (0).
 #define SELECTED_PRIMITIVES "selected_primitives" 
 #define HIT_PIXEL_COUNT "hit_pixel_count" // macro for vtkIntArray cellData that counts how many pixels of the given cells are currently selected - used for area picking
+#define SELECTED_POINT_GROUPS "selected_groups_of_points" // macro for vtkBitArray pointData that marks points belonging to a group of points that has at least one selected point
 #define IS_PRIMITIVE_SELECTED 1
 #define IS_NOT_PRIMITIVE_SELECTED 0
 
@@ -63,7 +64,6 @@ namespace piper {
             ELEMENTS = 4, // whole elements will be marked - for 2D this is equal to selecting FACES
             ENTITIES = 8, // processes an ELEMENTS selection and then marks each whole entity that includes at least one of the selected elements
             FREE_POINTS = 16, // points that are not tied to any other entity - they are an object on their own and can be anywhere. useful for landmarks
-            LANDMARKS = 32, // landmark picking, almost the same as FREE_POINTS, except that one landmark can actually be made of several points
             CREATE_POINTS = 64 // used to create points on the selected coordinates
         };
 
@@ -195,7 +195,7 @@ namespace piper {
             /// assigned to the data set and the pointer will be returned.
             /// </summary>
             /// <param name="data">The dataset for which to get the array.</param>
-            /// <param name="reset">If true, the array will be reset for all primitives to be not selected.</param>
+            /// <param name="reset">If true, the array will be reset for all primitives to be not selected.
             /// Note that if the array does not exist, it will always be reset on initialization to not-selected for all primitives.</param>
             /// <returns>A pointer to the array. Unless the data is NULL, this array will always be
             /// initialized and have the proper size and name and will be linked to the dataset.</returns>
@@ -207,7 +207,7 @@ namespace piper {
             /// assigned to the data set and the pointer will be returned.
             /// </summary>
             /// <param name="data">The dataset for which to get the array.</param>
-            /// <param name="reset">If true, the array will be reset for all primitives to be not selected.</param>
+            /// <param name="reset">If true, the array will be reset for all primitives to be not selected.
             /// Note that if the array does not exist, it will always be reset on initialization to not-selected for all primitives.</param>
             /// <returns>A pointer to the array. Unless the data is NULL, this array will always be
             /// initialized and have the proper size and name and will be linked to the dataset.</returns>
@@ -217,11 +217,21 @@ namespace piper {
             /// Obtains the array counting how many pixels on a given cells are currently selected - useful for area picking.
             /// </summary>
             /// <param name="data">The dataset for which to get the array.</param>
-            /// <param name="reset">If true, the array will be reset for all primitives to be not selected.</param>
+            /// <param name="reset">If true, the array will be reset for all primitives to be not selected.
             /// Note that if the array does not exist, it will always be reset on initialization to not-selected for all primitives.</param>
             /// <returns>A pointer to the array. Unless the data is NULL, this array will always be
             /// initialized and have the proper size and name and will be linked to the dataset.</returns>
             static vtkSmartPointer<vtkIntArray> ObtainCellPixelHitArray(vtkPointSet *data, bool reset);
+            
+            /// <summary>
+            /// Obtains the array that marks as selected all points that belong to the same group of points as at least one selected point (marked in the standard SelectionArray).
+            /// </summary>
+            /// <param name="data">The dataset for which to get the array.</param>
+            /// <param name="reset">If true, the array will be reset for all primitives to be not selected.
+            /// Note that if the array does not exist, it will always be reset on initialization to not-selected for all primitives.</param>
+            /// <returns>A pointer to the array. Unless the data is NULL, this array will always be
+            /// initialized and have the proper size and name and will be linked to the dataset.</returns>
+            static vtkSmartPointer<vtkBitArray> ObtainArrayHighlightedGroupOfPoints(vtkPointSet *data, bool reset);
 
 
             /// <summary>

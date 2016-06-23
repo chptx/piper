@@ -15,11 +15,6 @@
 #include <vtkRendererCollection.h>
 #include "VtkSkeleton.h"
 
-
-
-
-
-
 #include "module/metaEditor/MetaDisplay.h"
 
 namespace piper {
@@ -27,17 +22,17 @@ namespace piper {
 
 		class ContourDeformation : public QObject
 		{
-			Q_OBJECT
-				Q_PROPERTY(VtkDisplay *display READ getDisplay NOTIFY displayChanged)
-
 			public:
 				ContourDeformation();
 				~ContourDeformation();
 				Q_INVOKABLE void displayModel();
 				Q_INVOKABLE VtkDisplay *getDisplay();
+
+                void DisplaySkeleton();
+                void HideSkeleton();
                 vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
-                boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
+
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
@@ -64,24 +59,18 @@ namespace piper {
 					b13, double b14, double b15, double b16, double b17);
 
 				void ui_skeletonDisplay(int visible);
-                void ui_contourDisplay(int visible);
 
 				void displayModel(int value);
 				void setOpacity(float value);
-                void setScale(float value,QString CircumElement);
 
 				void modelDisplay(int type);
 
-            signals:
+			signals:
 				void displayChanged();
 
-            private:
+			private:
                 VtkSkeleton* pskeleton = NULL;
-                bool skeleton_created;
-                void DisplaySkeleton();
-                void HideSkeleton();
 			protected:
-				VtkDisplay display;
 				MetaDisplay metaDisplay;
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);
@@ -126,11 +115,12 @@ namespace piper {
 				FEModel& fem1 = Context::instance().project().model().fem();
 				Metadata& m_meta = Context::instance().project().model().metadata();
 				std::vector<piper::hbm::Contour*> getBodyRegion(piper::hbm::Metadata& m_meta, int body_region);
-                
 
                 VtkDisplayHighlighters draw;
 
 				int maxBodyRegions = 34;
+
+                boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
 		};
 
 	}

@@ -15,11 +15,11 @@ ModuleToolWindow
     Layout.fillWidth: true
 
     Component.onCompleted: setCurrentWindowSizeFixed()
-    onClosing: vtkDisplay.HighlightElementsByScalarsOff("Quality")
+    onClosing: contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
 
     onVisibleChanged: {
         if (visible == false) {
-            vtkDisplay.HighlightElementsByScalarsOff("Quality")
+            contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
         }
     }
     ScrollView 
@@ -504,10 +504,6 @@ ModuleToolWindow
             }
         }
     }
-    VtkDisplay{
-        id: displayVTK
-    }
-
     property variant indexOfMetricUsedForComputeQuality: 100
     property variant ctfParamsArray: [[]]
 
@@ -533,7 +529,7 @@ ModuleToolWindow
             ctfParamsArray[nbRanges] = [nbRanges, range3colorA.currentText, range3colorB.currentText, range3Lbx.value, range3Ubx.value];
             nbRanges = nbRanges + 1;
         }
-        vtkDisplay.QualityComputeAndVisualisation(ctfParamsArray, chooseMetricFunction.currentIndex, alphaValue.value)
+        context.QualityComputeAndVisualisation(ctfParamsArray, chooseMetricFunction.currentIndex, alphaValue.value)
     }  
     
     Action 
@@ -550,7 +546,7 @@ ModuleToolWindow
         title: qsTr("Save quality as...")
         selectExisting: false
         nameFilters: ["Quality files (*.csv)"]
-        onAccepted: vtkDisplay.exportQualityFile(saveQualityDialog.fileUrl, indexOfMetricUsedForComputeQuality)
+        onAccepted: context.exportQualityFile(saveQualityDialog.fileUrl, indexOfMetricUsedForComputeQuality)
     }
  
 }

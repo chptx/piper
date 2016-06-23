@@ -19,7 +19,6 @@ namespace piper {
 			~MetaEditor();					
 
 		public slots:
-			void displayModel();		
 
 			void SetPickingType(int = 0);
             
@@ -32,8 +31,6 @@ namespace piper {
 			//DISPLAY --
 			void modelDisplay(int type);
 			void elementSetDisplay(int index);
-
-			void testr();
 
 			void addElementSet(QString name);
             
@@ -60,12 +57,8 @@ namespace piper {
 			QList<QString> getElementSetList();
 
 		private:
-			VtkDisplay display;
 			MetaDisplay metaDisplay;
-
-            vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
-			vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
-
+            
 			struct point{
 				double cords[3];
 			};
@@ -84,11 +77,7 @@ namespace piper {
 
             VtkDisplayHighlighters draw;
 
-            vtkSmartPointer<vtkMousePickStylePIPER> style;
-
 			vtkSmartPointer<vtkBoxWidget2> boxWidget;
-			boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
-
 
 		};
 

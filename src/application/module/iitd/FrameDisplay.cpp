@@ -1,14 +1,4 @@
-#include "FrameDisplay.h"
-
-#include <QDebug>
-#include <QString>
-#include <QTextStream>
-#include <QFileInfo>
-#include <QProcess>
-#include <QCoreApplication>
-#include <QtQuick>
 #include <utility>
-
 #include <tinyxml/tinyxml2.h>
 
 #include "common/message.h"
@@ -18,6 +8,16 @@
 //#include "ModelDisplayGLWidget.h"
 
 #include <fstream>
+
+
+#include "FrameDisplay.h"
+
+#include <QTextStream>
+#include <QFileInfo>
+#include <QProcess>
+#include <QCoreApplication>
+#include <QtQuick>
+
 
 
 namespace piper {
