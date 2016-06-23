@@ -1,5 +1,6 @@
 #include "VtkMouseInteract.h"
-#include "VtkDisplay.h"
+#include "Context.h"
+#include "message.h"
 #include <boost/container/list.hpp>
 #include <vtkPolyDataMapper2D.h>
 #include <vtkProperty2D.h>
@@ -166,9 +167,6 @@ namespace piper {
 
             case SELECTION_TARGET::FREE_POINTS:
                 PickPoint();
-                break;
-            case SELECTION_TARGET::LANDMARKS:
-                PickLandmark();
                 break;
             case SELECTION_TARGET::CREATE_POINTS:
                 CreatePointWC();
@@ -465,11 +463,6 @@ namespace piper {
         this->parent->SelectGlyphedPoint(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
     }
 
-    void vtkMousePickStylePIPER::PickLandmark()
-    {
-        this->parent->SelectLandmarkPoint(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
-    }
-
 	void vtkMousePickStylePIPER::CreatePointWC()
 	{
 		//Clear selections if Shift key is not held down
@@ -500,7 +493,7 @@ namespace piper {
         vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
 		actor = draw.point(worldPosition[0], worldPosition[1], worldPosition[2]);
 		actor->GetProperty()->SetColor(0, 1.0, 1.0);
-        this->parent->AddActor(actor, actor->GetName(), DISPLAY_MODE::POINTS, false); // add the point actor properly to the display
+        this->parent->AddActor(actor, actor->GetName(), false, DISPLAY_MODE::POINTS, false); // add the point actor properly to the display
         this->parent->Refresh();
 		//Add to selected Actors
 		selectedElements.push_back(picker);

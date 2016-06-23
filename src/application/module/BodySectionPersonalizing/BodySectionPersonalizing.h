@@ -313,7 +313,6 @@ namespace piper {
 		private:
 
 			BodySectionPersonalizer& myBodySectionpersonalizer;
-            VtkDisplay display; // a display for visualizing
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT
 			ListModel* m_hbmlandmarks;

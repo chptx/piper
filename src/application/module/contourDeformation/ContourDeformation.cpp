@@ -7,28 +7,21 @@ namespace piper {
 	namespace contourdeformation {
 
 #pragma region Display
-		ContourDeformation::ContourDeformation() : display("contourDeformationDisplay"), metaDisplay("metaDisplay"){
-            skeleton_created = false;
+		ContourDeformation::ContourDeformation() : metaDisplay("metaDisplay"){
+
         }
 
 		ContourDeformation::~ContourDeformation() { }
 
-		VtkDisplay* ContourDeformation::getDisplay()
-		{
-			return &display;
-		}
-
 		void ContourDeformation::displayModel(){
-			display.loadContextData();
+            Context::instance().loadDataIntoDisplay(true, true, true, true);
 			modelDisplay(3);
 
-			rw = display.GetRenderWindow();
+			rw = Context::instance().display().GetRenderWindow();
 			renderer = rw->GetDefaultRenderer();
 
-            actors = display.GetDisplayActors();
+            actors = Context::instance().display().GetDisplayActors();
 			(*actors)["full_model"]->GetProperty()->SetOpacity(0.0);
-
-			metaDisplay.initialize(&display);
         }
 #pragma endregion
 
@@ -41,32 +34,32 @@ namespace piper {
 		void ContourDeformation::modelDisplay(int type){
 			switch (type){
 			case 0:
-				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 				break;
 			case 1:
-				display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 				break;
 			case 2:
-				display.SetDisplayMode(DISPLAY_MODE::LANDMARKS);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::LANDMARKS);
 				break;
 			case 3:
-				display.SetDisplayMode(DISPLAY_MODE::ALL);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::ALL);
 				break;
 			default:
-				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 				break;
 			}
-			display.Refresh();
+            Context::instance().display().Refresh();
 		}
 
 		void ContourDeformation::displayModel(int value){
 			if (value == 0){
-				display.SetDisplayMode(DISPLAY_MODE::ALL);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::ALL);
 			}
 			else{
-                display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 			}
-			display.Refresh();
+            Context::instance().display().Refresh();
 		}
 
 		void ContourDeformation::setOpacity(float value){
@@ -111,7 +104,7 @@ namespace piper {
                             std::stringstream name;
                             name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
 							auto actor = draw.polyLine(points);
-                            display.AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
+                            Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 							contourSet.push_back(actor);
 						}
 						i++;
@@ -158,7 +151,7 @@ namespace piper {
                             std::stringstream name;
                             name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
                             auto actor = draw.polyLine(points);
-                            display.AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
+                            Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 							contourSet.push_back(actor);
 						}
 						i++;
@@ -240,20 +233,6 @@ namespace piper {
 			}
 		}
 
-        void ContourDeformation::ui_contourDisplay(int visible){
-            if (visible == 1){
-                pInfo() << INFO << QStringLiteral("Show Contours") << endl;
-                if(skeleton_created)
-                pskeleton->ComputeContours();
-            }
-            else{
-
-                pInfo() << INFO << QStringLiteral("Hide Contours") << endl;
-            }
-        }
-
-
-
 #pragma endregion
 
 		void ContourDeformation::openContour(std::string const& contourFile){
@@ -293,7 +272,7 @@ namespace piper {
                             std::stringstream name;
                             name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
                             auto actor = draw.polyLine(points);
-                            display.AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); // maybe some other display mode?
+                            Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 							contourSet.push_back(actor);
 						}
 						i++;
@@ -369,8 +348,10 @@ namespace piper {
 		}
 
 		void ContourDeformation::refreshDisplay(){
-			display.loadContextData();
-			display.Refresh();
+			Context::instance().loadDataIntoDisplay(true, true, true, true); // is that necessary?
+            Context::instance().display().Refresh();
+            //display.loadContextData();
+			//display.Refresh();
 		}
 
 		void ContourDeformation::deformContours(){
@@ -378,33 +359,25 @@ namespace piper {
 
 			switch (reposFunc){
 			case 1:{
-
-				switch (reposSide){   // Repos side Left or Right
-				case 0:{  //Left
-
-					// Left Knee (Normal)					
-					m_meta.setids.clear();
-
+				switch (reposSide){
+				case 0:{
+					cout << "Starting Left Knee Repositioning\n";
+					//Knee Left
 					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
-						pInfo() << "Left Knee Contour Deformation starts for angle " << flexion_angle;
+						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
 						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
 					}
 					else{
-						pCritical() << "Missing metadata name for Left Knee Contour Deformation";
+						pCritical() << "Missing metadata name for Left Knee Repositioning";
 					}
 					break;
-
-
 				}
-
-				case 1:{  // Right
-
+				case 1:{
+					cout << "Starting Right Knee Repositioning\n";
 					//Knee Right
-
 					m_meta.setids.clear();
-
-					// For Three Year Old Model
 					if (m_meta.hasLandmark("three_yo_knee")){
+					
 						if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasLandmark("three_yo_knee") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
 							pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle;
 							main_repo.Right_Leg_Repositioning_child(flexion_angle, fem, m_meta, &m_meta.m_hbm_contours);
@@ -424,15 +397,11 @@ namespace piper {
 						}
 					}
 					break;
-
-
 				}
-			  }// Repos side Left or Right
+				}
 				break;
 			}
-
 			case 2:{
-
 				//Hip
 				if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("flexion_axis_hip_a") && m_meta.hasLandmark("flexion_axis_hip_b")){
 
@@ -520,58 +489,98 @@ namespace piper {
 //@				parser.parseHbmSkeleton(fem1, m_meta);
 
 
+
+				if (!m_meta.hasGenericmetadata("right_flesh_hand")){
+					pInfo() << ERRORMSG << "Missing metadata name right_flesh_hand" << endl;
+				}
+
+				if (!m_meta.hasGenericmetadata("right_hand_skeleton")){
+					pInfo() << ERRORMSG << "Missing metadata name right_hand_skeleton" << endl;
+				}
+
+				if (!m_meta.hasGenericmetadata("radius_right")){
+					pInfo() << ERRORMSG << "Missing metadata name radius_right" << endl;
+				}
+
+				if (!m_meta.hasGenericmetadata("humerus_right")){
+					pInfo() << ERRORMSG << "Missing metadata name humerus_right" << endl;
+				}
+
+				if (!m_meta.hasGenericmetadata("ulna_right")){
+					pInfo() << ERRORMSG << "Missing metadata name ulna_right" << endl;
+				}
+
+				if (!m_meta.hasLandmark("ulna_axis_a_left")){
+					pInfo() << ERRORMSG << "Missing metadata name ulna_axis_a_left" << endl;
+				}
+
+				if (!m_meta.hasLandmark("ulna_axis_b_left")){
+					pInfo() << ERRORMSG << "Missing metadata name ulna_axis_b_left" << endl;
+				}
+
+				if (!m_meta.hasLandmark("radius_axis_a_left")){
+					pInfo() << ERRORMSG << "Missing metadata name radius_axis_a_left" << endl;
+				}
+				if (!m_meta.hasLandmark("radius_axis_b_left")){
+					pInfo() << ERRORMSG << "Missing metadata name radius_axis_b_left" << endl;
+				}
+
+			
+
+
+
+
+
+				//Elbow
+				/*------------------------------------------Twisting ------------------------------------*/
+				if (m_meta.hasGenericmetadata("right_flesh_hand") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a_left") && m_meta.hasLandmark("ulna_axis_b_left") && m_meta.hasLandmark("radius_axis_a_left") && m_meta.hasLandmark("radius_axis_b_left")){
+
 				std::ofstream logger("twist_elbow.txt");
 				double angle = flexion_angle;
 
+				std::set<hbm::Id> radius;
+				radius = c_interface.getGenericMetadataNodeids(fem1, m_meta, "radius_right");
+				logger << "radius " << radius.size() << std::endl;
+
+				std::set<hbm::Id> ulna;
+				ulna = c_interface.getGenericMetadataNodeids(fem1, m_meta, "ulna_right");
+				logger << "ulna " << ulna.size() << std::endl;
+
+				std::set<hbm::Id> hand;
+				hand = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_hand_skeleton");
+				logger << "hand " << hand.size() << std::endl;
+
 				std::set<hbm::Id> skin;
-				skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "skin_neck_2d");
-				logger << "radius " << skin.size() << std::endl;
+				skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_flesh_hand");
+				logger << "skin " << skin.size() << std::endl;
+
+
+
+				std::set<hbm::Id> flesh;
+
+				std::set<hbm::Id> humerus;
+				humerus = c_interface.getGenericMetadataNodeids(fem1, m_meta, "humerus_right");
+				logger << "humerus " << humerus.size() << std::endl;
+
+				std::set<hbm::Id> tempselector;
+
+				std::string radius_axis_a = "radius_axis_a_left";
+				std::string radius_axis_b = "radius_axis_b_left";
+				std::string ulna_axis_a = "ulna_axis_a_left";
+				std::string ulna_axis_b = "ulna_axis_b_left";
+
+				main_repo.Right_arm_twist( radius_axis_a,  radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
+
+
+
+				}
+				else{
+				pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
+				}
+
 				
-				std::set<hbm::Id> oct;
-				oct = c_interface.getGenericMetadataNodeids(fem1, m_meta, "oct_3d");
-				logger << "radius " << oct.size() << std::endl;
 
-				std::set<hbm::Id> c1;
-				c1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c1_3d");
-				logger << "radius " << c1.size() << std::endl;
 
-				std::set<hbm::Id> c2;
-				c2 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c2_3d");
-				logger << "radius " << c2.size() << std::endl;
-
-				std::set<hbm::Id> c3;
-				c3 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c3_3d");
-				logger << "radius " << c3.size() << std::endl;
-
-				std::set<hbm::Id> c4;
-				c4 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c4_3d");
-				logger << "radius " << c4.size() << std::endl;
-
-				std::set<hbm::Id> c5;
-				c5 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c5_3d");
-				logger << "radius " << c5.size() << std::endl;
-
-				std::set<hbm::Id> c6;
-				c6 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c6_3d");
-				logger << "radius " << c6.size() << std::endl;
-
-				std::set<hbm::Id> c7;
-				c7 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c7_3d");
-				logger << "radius " << c7.size() << std::endl;
-
-				std::set<hbm::Id> t1;
-				t1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "t1_3d");
-				logger << "radius " << t1.size() << std::endl;
-
-				std::set<hbm::Id> head;
-				head = c_interface.getGenericMetadataNodeids(fem1, m_meta, "full_head_3d_2d");
-				logger << "head " << head.size() << std::endl;
-
-				std::set<hbm::Id> neck_fleshID;
-				neck_fleshID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "neck_flesh");
-				logger << "head " << neck_fleshID.size() << std::endl;
-
-				main_repo.neck_lateral3(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
 
 
 
@@ -816,92 +825,6 @@ namespace piper {
 				}
 				break;
 			}
-
-			case 7:{
-				//Right_Foot
-				//right_flesh_leg
-				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
-					pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
-					main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
-				}
-				else{
-					pInfo() << ERRORMSG << "missing metadata name" << endl;
-				}
-				break;
-			}
-
-			case 8:{
-				//Right_Foot
-				//right_flesh_leg
-				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
-					pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
-					main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
-				}
-				else{
-					pInfo() << ERRORMSG << "missing metadata name" << endl;
-				}
-				break;
-			}
-
-
-			case 9:{
-				//Right_Foot
-				//right_flesh_leg
-				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
-					pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
-					main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
-				}
-				else{
-					pInfo() << ERRORMSG << "missing metadata name" << endl;
-				}
-				break;
-			}
-
-
-			case 10:{
-				//Right_Foot
-				//right_flesh_leg
-				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
-					pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
-					main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
-				}
-				else{
-					pInfo() << ERRORMSG << "missing metadata name" << endl;
-				}
-				break;
-			}
-
-
-
-			case 11:{
-				//Right_Foot
-				//right_flesh_leg
-				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
-					pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
-					main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
-				}
-				else{
-					pInfo() << ERRORMSG << "missing metadata name" << endl;
-				}
-				break;
-			}
-
-
-			case 12:{
-				//Right_Foot
-				//right_flesh_leg
-				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
-					pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
-					main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
-				}
-				else{
-					pInfo() << ERRORMSG << "missing metadata name" << endl;
-				}
-				break;
-			}
-
-
-
 			}
 			MODIFIED_STATE = true;
 		}
@@ -1086,9 +1009,9 @@ namespace piper {
 ///Parse and Display vtk based skeleton
         void ContourDeformation::DisplaySkeleton()
         {
-            pskeleton = new VtkSkeleton(&display,renderer,actors);
-            pskeleton->ComputeSkeleton();
-            skeleton_created = true;
+			pskeleton = new VtkSkeleton(&Context::instance().display(), renderer, actors);
+			pskeleton->ComputeSkeleton();
+
         }
 
 ///Hide vtk based skeleton
@@ -1100,11 +1023,6 @@ namespace piper {
 
         }
 
-        void ContourDeformation::setScale(float value,QString CircumElement)
-        {
-             if(skeleton_created)
-             pskeleton->SetScalingValue(value,CircumElement.toStdString());
-        }
 
 	}
 }

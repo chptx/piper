@@ -1,11 +1,11 @@
-#include "ContourDisplay.h"
-
 #include "common/message.h"
 #include "common/logging.h"
 
 #include <tinyxml/tinyxml2.h>
 
 #include "hbm/Contour.h"
+
+#include "ContourDisplay.h"
 
 
 namespace piper {

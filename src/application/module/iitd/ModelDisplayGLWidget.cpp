@@ -3911,8 +3911,8 @@ void ModelDisplayGLWidget::renderContours(){
 }
 
 vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
+    vector<piper::hbm::Contour*> bodyRegion;
     if (!Context::instance().project().model().empty()) {
-		vector<piper::hbm::Contour*> bodyRegion;
 		switch (body_region){
 		case 1:		bodyRegion = m_meta.m_hbm_contours.Right_Foot;	break;
 		case 2:		bodyRegion = m_meta.m_hbm_contours.Left_Foot;	break;
@@ -3949,8 +3949,8 @@ vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Met
 		case 33:	bodyRegion = m_meta.m_hbm_contours.Right_Thorax;	break;
 		case 34:	bodyRegion = m_meta.m_hbm_contours.Left_Thorax;	break;
 		}
-		return bodyRegion;
-	}
+    }
+    return bodyRegion;
 }
 
 void ModelDisplayGLWidget::contourDisplay(int body_region , int* contour_no){
@@ -5477,10 +5477,10 @@ QVariantMap ModelDisplayGLWidget::setGebodVals(){
 			map.insert(QString::fromUtf8(name.c_str()), QString::number((*it).value()));
 			cout << (*it).name().c_str() << " :: " << (*it).value() << "\n";
 		}
-		return map;
 	}
 	else
-		pInfo() << INFO << "Target dimensions not generated" ;
+        pInfo() << INFO << "Target dimensions not generated";
+    return map;
 }
 
 void ModelDisplayGLWidget::addLandmark(const QString& m_name){

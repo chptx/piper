@@ -9,15 +9,6 @@
 //#endif
 
 #include <cstdio>
-
-#include <QtDebug>
-#include <QString>
-#include <QApplication>
-#include <QCommandLineParser>
-#include <QtQml>
-#include <QQmlApplicationEngine>
-#include <QQmlContext>
-
 #include <sofa/helper/Utils.h>
 #include <sofa/helper/system/PluginManager.h>
 #include <sofa/helper/logging/MessageDispatcher.h>
@@ -37,7 +28,6 @@
 
 #include <module/check/Check.h>
 #include <module/kriging/Kriging.h>
-#include <module/scalingParameter/ScalingParameter.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/iitd/iitd.h>
 #include <module/iitd/FrameDisplay.h>
@@ -48,9 +38,20 @@
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
 #include <module/contourDeformation/ContourDeformation.h>
 #include <module/metaEditor/MetaEditor.h>
+#include <module/scalingParameter/ScalingParameter.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
 #include "pathHelper.h"
+
+
+#include <QtDebug>
+#include <QString>
+#include <QApplication>
+#include <QCommandLineParser>
+#include <QtQml>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+
 
 using namespace piper;
 
@@ -207,6 +208,11 @@ int main(int argc, char *argv[])
 		engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
 
+        VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
+        MetaDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
+        // register the context::display
+        Context::instance().display().RegisterToQmlContextAs("contextVtkDisplay");
+
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
         //Get a pointer on the main window
@@ -222,8 +228,6 @@ int main(int argc, char *argv[])
         pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
         if (argumentParser.isSet(logToFileOption))
             pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
-        VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
-		MetaDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
 
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));
