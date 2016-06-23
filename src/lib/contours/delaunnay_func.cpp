@@ -539,18 +539,26 @@ namespace piper {
 			data << "*END";
 			node_file.close();
 			data.close();
+
+			
+
 		}
 
 		void DelaunnayFunc::mappingNodesToTet4(std::vector<Node*>& nodes_for_mapping)
 		{
 
+			
+			clock_t t1, t2;
+
 			std::ofstream nodes_for_map("nodes_for_mapping.txt");
 
-			for (int i = 0; i < nodes_for_mapping.size(); i++){
+/*			for (int i = 0; i < nodes_for_mapping.size(); i++){
 				nodes_for_map << nodes_for_mapping.at(i)->getId() << "     " << nodes_for_mapping.at(i)->getCoordX() << "     " << nodes_for_mapping.at(i)->getCoordY() << "     " << nodes_for_mapping.at(i)->getCoordZ() << std::endl;
 			}
-
+			*/
 			nodes_for_map.close();
+
+			t1 = clock();
 
 			std::ofstream node_list_initial("node_list_initial.k");
 			std::ofstream sorted_node_list_file("sorted_node_list.k");
@@ -659,12 +667,12 @@ namespace piper {
 
 			std::sort(tet_list_ilist.begin(), tet_list_ilist.end(), zmin_comparator());
 
-			std::ofstream tet_list_zmin("tet_list_zmin.k");
+/*			std::ofstream tet_list_zmin("tet_list_zmin.k");
 			for (std::vector< pair<vector<int>::size_type, double> >::iterator it = tet_list_ilist.begin(); it != tet_list_ilist.end(); ++it) {
 				pair<vector<int>::size_type, double> a = *it;
 				tet_list_zmin << std::endl << std::setw(8) << a.first << std::setw(16) << a.second;
 			}
-
+			*/
 
 
 
@@ -925,7 +933,9 @@ namespace piper {
 			map_file.close();
 			skipped_nodes_file.close();
 
+			t2 = clock();
 
+			cout << "time: " << ((float)t2 - (float)t1) / CLOCKS_PER_SEC << endl;
 		}
 
 

@@ -232,7 +232,58 @@ namespace piper {
 				ContourCLj* tempj = new  ContourCLj;
 				tempj->name = jtname;
 				cout << "DS: " << tempj->name;
-				tinyxml2::XMLElement* element2 = element1->FirstChildElement("bodyregion");
+
+
+
+
+
+
+				tinyxml2::XMLElement* element2 = element1->FirstChildElement("entityjoint");
+				if (element2 != NULL){
+					tempj->entityjointname = element2->GetText();
+				}
+				element2 = element1->FirstChildElement("circumference");
+				if (element2 != NULL){
+					tempj->circum = element2->GetText();
+				}
+
+				element2 = element1->FirstChildElement("special_landmark1");
+				if (element2 != NULL){
+					tempj->special_landmark1 = element2->GetText();
+				}
+
+				element2 = element1->FirstChildElement("special_landmark2");
+				if (element2 != NULL){
+					tempj->special_landmark2 = element2->GetText();
+				}
+
+
+				element2 = element1->FirstChildElement("spline");
+				if (element2 != NULL){
+					tempj->sp = true;
+					tinyxml2::XMLElement* elem = element2->FirstChildElement("p0");
+					string pt0 = elem->GetText();
+					tempj->joint_splinep0 = pt0;
+					cout << tempj->joint_splinep0 << endl;
+
+					elem = element2->FirstChildElement("p1");
+					string pt1 = elem->GetText();
+					tempj->joint_splinep1 = pt1;
+					cout << tempj->joint_splinep1 << endl;
+
+					elem = element2->FirstChildElement("t1");
+					string t1 = elem->GetText();
+					tempj->joint_splinet1 = t1;
+					cout << tempj->joint_splinet1 << endl;
+
+					elem = element2->FirstChildElement("t2");
+					string t2 = elem->GetText();
+					tempj->joint_splinet2 = t2;
+					cout << tempj->joint_splinet2 << endl;
+				}
+
+
+				element2 = element1->FirstChildElement("bodyregion");
 				if (element2 == nullptr){
 					return XML_ERROR_PARSING_ELEMENT;
 				}
@@ -242,6 +293,8 @@ namespace piper {
 				if (c_meta.ctrl_line.root == NULL){
 					c_meta.ctrl_line.root = tempbr;
 				}
+
+
 
 				bool k = populateInfo(element2, c_meta, tempj );
 				if (k != true){
@@ -260,7 +313,7 @@ namespace piper {
 			c_meta.ctrl_line.root = NULL;
 			tinyxml2::XMLDocument xmldoc;
 
-			tinyxml2::XMLError eResult = xmldoc.LoadFile("testxml.xml");
+			tinyxml2::XMLError eResult = xmldoc.LoadFile("contourCL.xml");
 			if (eResult != tinyxml2::XML_SUCCESS){
 				return false;
 			}
@@ -278,6 +331,9 @@ namespace piper {
 			ContourCLj* tempj = new ContourCLj;
 			tempj = NULL;
 			bool k = populateInfo(pElement, c_meta, tempj);
+
+
+
 
 //			c_meta.ctrl_line.printSkele();
 

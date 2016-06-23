@@ -11,6 +11,7 @@
 #	define HBM_EXPORT
 #endif
 #include "Contour.h"
+
 namespace piper {
 	namespace hbm {
 
@@ -41,7 +42,16 @@ namespace piper {
             std::vector<Eigen::Vector3d> ctrlpointsparent;
             std::string skingm;
             std::string fleshgm;
-            std::vector<std::string> flexionaxeslandmarks;
+			std::string entityjointname;
+			std::string circum;
+			std::string special_landmark1;
+			std::string special_landmark2;
+			bool sp = false;
+			std::string joint_splinep0;
+			std::string joint_splinep1;
+			std::string joint_splinet1;
+			std::string joint_splinet2;
+			std::vector<std::string> flexionaxeslandmarks;
             std::vector<Eigen::Vector3d> flexionaxes;
             std::array<bool, 6> c_dof;
             std::array<double, 3> c_max_angle;
