@@ -86,5 +86,6 @@
         <file>module/sofaPositioning/dof.js</file>
         <file>module/sofaPositioning/LandmarkToolWindow.qml</file>
         <file>module/sofaPositioning/UpdateModel.qml</file>
+        <file>module/sofaPositioning/SpineToolWindow.qml</file>
     </qresource>
 </RCC>

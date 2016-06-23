@@ -93,6 +93,7 @@ set(QML_FILES
     module/sofaPositioning/JointToolWindow.qml
     module/sofaPositioning/LandmarkToolWindow.qml
     module/sofaPositioning/FrameToolWindow.qml
+    module/sofaPositioning/SpineToolWindow.qml
     module/sofaPositioning/ControlToolWindow.qml
     module/sofaPositioning/VisualizationToolWindow.qml
     module/sofaPositioning/TargetToolWindow.qml

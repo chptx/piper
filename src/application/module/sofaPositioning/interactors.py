@@ -224,3 +224,50 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         target=list(sceneCommon.frameControllers[name].getTarget())
         target[sceneCommon.dofToTargetIndex(int(dofIndex), sceneCommon.frameControllers[name].mask)]=value # int(dofIndex) workaround for dof beeing a float
         sceneCommon.frameControllers[name].setTarget(target)
+
+class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
+    def onLoaded(self,node):
+        self.ctrlpDof = None # MechanicalObject which contains spline control points
+        self.spline = ContactMapping.StructuralAPI.ContactObject()
+        self.spine = sceneCommon.spine # shortcut
+        self.spineReferencePoints = sceneCommon.spineReferencePoints # shortcut
+        self.contact = None # The contact to constrain the spine on the spline
+
+    def addController(self):
+        self.spline.node = sceneCommon.scene.node.createChild("spineSpline")
+        initPoints = ["L5", "L1", "T12", "T1", "C7", "C1"]
+        ctrlp = list()
+        for pt in initPoints:
+            refName = piper.anatomyDB.getReferenceName(pt)
+            if not refName in self.spineReferencePoints:
+                piper.app.logWarning("Missing vertebra {0}".format(refName))
+                continue
+            ctrlp.append(self.spineReferencePoints[refName].dofs.position[0])
+
+        ctrlpDofNode = sceneCommon.scene.node.createChild("spineSplineCtrlp")
+        self.ctrlpDof =ctrlpDofNode.createObject("MechanicalObject", template="Vec3", name="ctrlp", tags="ctrlp", position=SofaPython.Tools.listListToStr(ctrlp), showObject=True, drawMode=1, showObjectScale=SofaPython.units.length_from_SI(0.01), showColor="0 1 0 1")
+
+        self.spline.node.createObject("SplineEngine", template="Vec3", name="spline", controlPoints="@../spineSplineCtrlp/ctrlp.position", ds=0.01)
+        self.spline.dofs = self.spline.node.createObject("MechanicalObject", template="Vec3", name="dofs", position="@spline.position")
+        self.spline.topology = self.spline.node.createObject("MeshTopology", name="topology", position="@dofs.position", edges="@spline.edges", drawEdges=True)
+        self.spline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
+        self.spline.node.createObject("FixedConstraint", fixAll=True)
+
+        # create the constraint between the vertebra centers and the spline
+        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", self.spine, self.spline, compliance=1e-4, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
+        self.contact.closestPoints.drawMode=1
+
+    def removeController(self):
+        pass
+
+    def getNbCtrlp(self):
+        return len(self.ctrlpDof.position)
+
+    def setCtrlpPosition(self, index, position):
+        allPosition = self.ctrlpDof.position
+        allPosition[index]=position
+        self.ctrlpDof.position=SofaPython.Tools.listListToStr(allPosition)
+
+    def getCtrlpPosition(self, index):
+        return self.ctrlpDof.position[index]
+

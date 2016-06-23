@@ -51,6 +51,7 @@ ModuleLayout {
                 landmarkToolWindow.init()
                 jointToolWindow.init();
                 frameToolWindow.init();
+                spineToolWindow.init();
                 // back to the default value
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
@@ -114,6 +115,12 @@ ModuleLayout {
             toolWindow: frameToolWindow
         }
         ModuleToolWindowButton {
+            text: "\&Spine"
+            //sequence: "Ctrl+F"
+            toolWindow: spineToolWindow
+        }
+
+        ModuleToolWindowButton {
             text: "\&Target"
             sequence: "Ctrl+T"
             toolWindow: targetToolWindow
@@ -137,6 +144,9 @@ ModuleLayout {
     }
     FrameToolWindow {
         id: frameToolWindow
+    }
+    SpineToolWindow {
+        id: spineToolWindow
     }
     TargetToolWindow {
         id: targetToolWindow
