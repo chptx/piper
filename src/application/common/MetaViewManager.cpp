@@ -1,9 +1,10 @@
-#include "MetaDisplay.h"
-#include "common/Context.h"
+#include "MetaViewManager.h"
+#include "Context.h"
 #include <QQmlContext>
 #include <iostream>
 
 #include "lib/hbm/VtkSelectionTools.h"
+#include "lib/contours/main_repositioning.h"
 
 #include <vtkPlane.h>
 #include <vtkCutter.h>
@@ -18,20 +19,20 @@
 
 namespace piper {
 
-	QQmlApplicationEngine* MetaDisplay::qmlEngine = nullptr;
+	QQmlApplicationEngine* MetaViewManager::qmlEngine = nullptr;
 
-	MetaDisplay::MetaDisplay(){}
+	MetaViewManager::MetaViewManager(){}
 
-	MetaDisplay::MetaDisplay(std::string displayNameInQML)
+	MetaViewManager::MetaViewManager(std::string displayNameInQML)
 	{
 		this->RegisterToQmlContextAs(displayNameInQML);
 	}
 
-	MetaDisplay::~MetaDisplay()
+	MetaViewManager::~MetaViewManager()
 	{
 	}
 
-	void MetaDisplay::RegisterToQmlContextAs(std::string name)
+	void MetaViewManager::RegisterToQmlContextAs(std::string name)
 	{
 		qmlEngine->rootContext()->setContextProperty(name.c_str(), this);
 	}
@@ -42,7 +43,7 @@ namespace piper {
 	/// Fill Entites QML List
 	/// </summary>
 	/// <returns>QList of QStings containing Entity Names</returns>
-	QList<QString> MetaDisplay::getEntityList(){
+	QList<QString> MetaViewManager::getEntityList(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
 			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
@@ -59,7 +60,7 @@ namespace piper {
 	/// Fill Landmarks QML List
 	/// </summary>
 	/// <returns>QList of QStings containing Landmark Names</returns>
-	QList<QString> MetaDisplay::getLandmarkList(){
+	QList<QString> MetaViewManager::getLandmarkList(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
 			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
@@ -84,7 +85,7 @@ namespace piper {
 	/// Fill Frames QML List
 	/// </summary>
 	/// <returns>QList of QStings containing Frame Names</returns>
-	QList<int> MetaDisplay::getFrameList(){
+	QList<int> MetaViewManager::getFrameList(){
 		QList<int> dataList;
 		if (!Context::instance().project().model().empty()) {
 			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
@@ -103,7 +104,7 @@ namespace piper {
 	/// Fill Contours QML List
 	/// </summary>
 	/// <returns>QList of QStings containing Contour Nubmers</returns>
-	QList<int> MetaDisplay::getContourList(int bodyRegionNo, int contourNo){
+	QList<int> MetaViewManager::getContourList(int bodyRegionNo, int contourNo){
 		QList<int> dataList;
 		Metadata& m_meta = Context::instance().project().model().metadata();
 		std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, bodyRegionNo);
@@ -128,7 +129,7 @@ namespace piper {
 	/// Fill GenericMetadata QML List
 	/// </summary>
 	/// <returns>QList of QStings containing GenericMetadatas Names</returns>
-	QList<QString> MetaDisplay::getGenericMetadataList(){
+	QList<QString> MetaViewManager::getGenericMetadataList(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
 			hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
@@ -150,7 +151,7 @@ namespace piper {
 	/// </summary>
 	/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
 	/// <param name="name">QSting value indicating the name of Entity</param>
-	void MetaDisplay::entityDisplay(int visible, QString name){
+	void MetaViewManager::entityDisplay(int visible, QString name){
         Context::instance().display().SetActorVisible(name.toStdString(), visible);
         Context::instance().display().GetRenderWindow()->Render();
 	}
@@ -158,11 +159,11 @@ namespace piper {
     /// <summary>
     /// Show/hide Specific Landmark
     /// </summary>
-    /// <param name="visible">Integer value indicating the visibility of Landmark, 0: Hide, 1: Show</param>
+    /// <param name="visible">Bool value indicating the visibility of Landmark.</param>
     /// <param name="name">QSting value indicating the name of Landmark</param>
     /// <param name="visualizeAsPoints">If set to <c>true</c>, landmarks will be visualized as sets of points that define the landmark.
     /// If set to <c>false</c>, they will be visualized as a single sphere around the point defined by Landmark::position().</param>
-    void MetaDisplay::landmarkDisplay(int visible, QString name, bool visualizeAsPoints){
+    void MetaViewManager::landmarkDisplay(bool visible, QString name, bool visualizeAsPoints){
         if (!Context::instance().project().model().empty()) {
             hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
             piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
@@ -203,7 +204,7 @@ namespace piper {
 	/// </summary>
 	/// <param name="visible">Integer value indicating the visibility of Frame, 0: Hide, 1: Show</param>
 	/// <param name="name">QSting value indicating the name of Frame</param>
-	void MetaDisplay::frameDisplay(int visible, int frameNo){
+	void MetaViewManager::frameDisplay(int visible, int frameNo){
         std::stringstream name;
         name << "frame_" << frameNo;
 		hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
@@ -257,7 +258,7 @@ namespace piper {
 	/// </summary>
 	/// <param name="visible">Integer value indicating the visibility of GenericMetadata, 0: Hide, 1: Show</param>
 	/// <param name="name">QSting value indicating the name of GenericMetadata</param>
-	void MetaDisplay::genericMetadataDisplay(int visible, QString name){
+	void MetaViewManager::genericMetadataDisplay(int visible, QString name){
 		Context::instance().display().SetActorVisible(name.toStdString(), visible);
 		Context::instance().display().GetRenderWindow()->Render();
 	}
@@ -265,7 +266,7 @@ namespace piper {
 	/// <summary>
 	/// Show/hide a specific Contour Body Region
 	/// </summary>
-	void MetaDisplay::contourBodyRegionDisplay(int visible, int body_region){
+	void MetaViewManager::contourBodyRegionDisplay(int visible, int body_region){
 		int i = 0;
 		for (auto itt = contourBRSet.at(body_region).begin(); itt != contourBRSet.at(body_region).end(); ++itt)
 		{
@@ -283,7 +284,7 @@ namespace piper {
 	/// <summary>
 	/// Show/hide a specific Contour 
 	/// </summary>
-	void MetaDisplay::contourDisplay(int visible, int body_region, int contour_no){
+	void MetaViewManager::contourDisplay(int visible, int body_region, int contour_no){
 		int i = 0;
 		for (auto itt = contourBRSet.at(body_region).begin(); itt != contourBRSet.at(body_region).end(); ++itt)
 		{
@@ -303,7 +304,7 @@ namespace piper {
 	/// <summary>
 	/// Show/hide a specific Contour Point 
 	/// </summary>
-	void MetaDisplay::contourPointDisplay(int visible, int body_region, int contour_no, int point_no){
+	void MetaViewManager::contourPointDisplay(int visible, int body_region, int contour_no, int point_no){
         Metadata& m_meta = Context::instance().project().model().metadata();
         std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
         // create a unique name of the contour point
@@ -334,13 +335,13 @@ namespace piper {
 	/// </summary>
 	/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
 	/// <param name="name">QSting value indicating the name of Entity</param>
-	void MetaDisplay::openContour(std::string const& contourFile){
+	void MetaViewManager::openContour(std::string const& contourFile){
 		QUrl m_contourFile; ///< current contour file
 		//Context::log() << START << "Open contour: " << m_contourFile.path() << lendl;
 		m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
 		Metadata& m_meta = Context::instance().project().model().metadata();
 
-		m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map, &vec_spline_new);
+        m_meta.m_hbm_contours = piper::contours::MainRepositioning::readContour(contourFile, &m_meta.cont_det.contour_map, &vec_spline_new);
 
 		//Context::log() << QStringLiteral("Checking contour...read from contours lib") << endl;
 		if (!Context::instance().project().model().empty()) {
@@ -392,7 +393,7 @@ namespace piper {
 	/// <summary>
 	/// Switch case to access a specific Contour Body Region vector from a given integer
 	/// </summary>
-	std::vector<piper::hbm::Contour*> MetaDisplay::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
+	std::vector<piper::hbm::Contour*> MetaViewManager::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
 
         std::vector<piper::hbm::Contour*> bodyRegion;
         if (!Context::instance().project().model().empty()) {
@@ -436,11 +437,11 @@ namespace piper {
         return bodyRegion;
 	}
 
-	void MetaDisplay::setOpacity(float value){
+	void MetaViewManager::setOpacity(float value){
         Context::instance().display().SetObjectOpacity("full_model", value);
 	}
 
-    void MetaDisplay::setDisplayModeActive(unsigned int displayMode, bool active)
+    void MetaViewManager::setDisplayModeActive(unsigned int displayMode, bool active)
     {
         if (active)
             Context::instance().display().ActivateDisplayMode(displayMode);

@@ -27,6 +27,7 @@
 #include "logging.h"
 #include "Project.h"
 #include "VtkDisplay.h"
+#include "MetaViewManager.h"
 
 #define CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME "full_mesh_landmark_points"
 #define CONTEXT_MODEL_LANDMARKS_BY_POS_NAME "full_mesh_landmark_positions"
@@ -61,7 +62,10 @@ public:
     QUrl const& projectFile() const { return m_projectFile; }
     Project& project() { return m_project; }
     Project const& project() const { return m_project; }
+    // Use this display to show data based on the loaded HBM
     VtkDisplay& display() { return m_display; }
+    // Use this to manage which metadata of the loaded HBM are displayed in the display
+    MetaViewManager& metaManager() { return m_metaManager; }
 
     void clearProject();
 
@@ -239,7 +243,8 @@ private:
 
     void setProjectFile(QUrl const& projectFile);
 
-    VtkDisplay m_display;
+    VtkDisplay m_display; // for displaying context data
+    MetaViewManager m_metaManager; // for managing what metadata are displayed in the m_display
     bool entitiesLoadedInDisplay = false;
     bool fullModelLoadedInDisplay = false;
     bool landmarksLoadedInDisplay = false;

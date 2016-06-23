@@ -15,8 +15,6 @@
 #include <vtkRendererCollection.h>
 #include "VtkSkeleton.h"
 
-#include "module/metaEditor/MetaDisplay.h"
-
 namespace piper {
 	namespace contourdeformation {
 
@@ -71,7 +69,6 @@ namespace piper {
 			private:
                 VtkSkeleton* pskeleton = NULL;
 			protected:
-				MetaDisplay metaDisplay;
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);
 

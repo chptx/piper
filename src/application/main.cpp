@@ -178,7 +178,7 @@ int main(int argc, char *argv[])
 
 		qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
         qmlRegisterType<piper::VtkDisplay>("piper.VtkDisplay",1,0,"VtkDisplay");
-		qmlRegisterType<piper::MetaDisplay>("piper.MetaDisplay", 1, 0, "MetaDisplay");
+		qmlRegisterType<piper::MetaViewManager>("piper.MetaViewManager", 1, 0, "MetaViewManager");
 
         qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
 		qmlRegisterType<piper::iit::iitd>("piper.iitd",1,0,"Iitd");
@@ -193,7 +193,7 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::meshoptimizing::TableQualityModelMES*>("TableQualityModelMES*");
 		qRegisterMetaType<piper::meshoptimizing::TableQualityModelSurfSmooth*>("TableQualityModelSurfSmooth*");
 		qRegisterMetaType<piper::VtkDisplay*>("VtkDisplay*");
-		qRegisterMetaType<piper::MetaDisplay*>("MetaDisplay*");
+		qRegisterMetaType<piper::MetaViewManager*>("MetaViewManager*");
 
 		qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
 		qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
@@ -209,9 +209,10 @@ int main(int argc, char *argv[])
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
 
         VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
-        MetaDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
+        MetaViewManager::qmlEngine = &engine; // TODO find a better way to share the engine
         // register the context::display
         Context::instance().display().RegisterToQmlContextAs("contextVtkDisplay");
+        Context::instance().metaManager().RegisterToQmlContextAs("contextMetaManager");
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 

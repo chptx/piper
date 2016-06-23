@@ -7,7 +7,8 @@ namespace piper {
 	namespace contourdeformation {
 
 #pragma region Display
-		ContourDeformation::ContourDeformation() : metaDisplay("metaDisplay"){
+		ContourDeformation::ContourDeformation(){
+
 
         }
 

@@ -34,12 +34,12 @@ ModuleToolWindow
                     if (checked)
                     {
                         myMetaEditor.SetPickingType(6); // 6 == create points
-                        metaDisplay.setDisplayModeActive(8, true); // turn on points display
+                        contextMetaManager.setDisplayModeActive(8, true); // turn on points display
                     }
                     else
                     {
                         myMetaEditor.SetPickingType(-1);
-                        metaDisplay.setDisplayModeActive(8, false); // turn off points display
+                        contextMetaManager.setDisplayModeActive(8, false); // turn off points display
                     }
                 }
             }

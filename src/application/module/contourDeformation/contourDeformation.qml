@@ -12,7 +12,7 @@ import SofaWidgets 1.0
 import piper.ContourDeformation 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
-import piper.MetaDisplay 1.0
+import piper.MetaViewManager 1.0
 
 Item {
     objectName: "ContourDeformationModuleRoot"
