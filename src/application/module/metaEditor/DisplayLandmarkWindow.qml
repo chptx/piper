@@ -30,7 +30,7 @@ ModuleToolWindow
                 onClicked:
                 {
                     tableView.selection.clear();
-                    metaDisplay.landmarkDisplay(0, 'all', true);
+                    contextMetaManager.landmarkDisplay(false, 'all', false);
                 }
             }
             Button
@@ -40,7 +40,7 @@ ModuleToolWindow
                 onClicked:
                 {
                     tableView.selection.selectAll();
-                    metaDisplay.landmarkDisplay(1, 'all', true);
+                    contextMetaManager.landmarkDisplay(true, 'all', false);
                 }
             }
             Button
@@ -71,7 +71,7 @@ ModuleToolWindow
             property variant vals;
             function getList()
             {
-                vals = metaDisplay.getLandmarkList();
+                vals = contextMetaManager.getLandmarkList();
                 for(var i =0; i<vals.length; i++)
                 {
                     listModel.append({role: vals[i]});
@@ -83,11 +83,11 @@ ModuleToolWindow
             {
                 if(tableView.selection.contains(index))
                 {
-                    metaDisplay.landmarkDisplay(1, listModel.get(index).role);
+                    contextMetaManager.landmarkDisplay(true, listModel.get(index).role, false);
                 }
                 else
                 {
-                    metaDisplay.landmarkDisplay(0, listModel.get(index).role);
+                    contextMetaManager.landmarkDisplay(false, listModel.get(index).role, false);
                 }
             }
             TableViewColumn
@@ -110,11 +110,11 @@ ModuleToolWindow
         for(var i=0;i<nb_landmarks;i++){
             if(landmarksTableView.selection.contains(i)){
                 landmarksTableView.selection.deselect(i)
-                metaDisplay.landmarkDisplay(0, landmarksList.get(i).landmark, true);
+                contextMetaManager.landmarkDisplay(false, landmarksList.get(i).landmark, false);
                 }
             else{
                 landmarksTableView.selection.select(i)
-                metaDisplay.landmarkDisplay(1, landmarksList.get(i).landmark, true);
+                contextMetaManager.landmarkDisplay(true, landmarksList.get(i).landmark, false);
             }
         }
     }

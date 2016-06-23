@@ -7,14 +7,14 @@ namespace piper {
 	namespace contourdeformation {
 
 #pragma region Display
-		ContourDeformation::ContourDeformation() : metaDisplay("metaDisplay"){
+		ContourDeformation::ContourDeformation(){
+
 
         }
 
 		ContourDeformation::~ContourDeformation() { }
 
 		void ContourDeformation::displayModel(){
-            Context::instance().loadDataIntoDisplay(true, true, true, true);
 			modelDisplay(3);
 
 			rw = Context::instance().display().GetRenderWindow();

@@ -71,7 +71,7 @@ ModuleToolWindow
             property variant vals;
             function getList()
             {
-                vals = metaDisplay.getFrameList();
+                vals = contextMetaManager.getFrameList();
                 for(var i =0; i<vals.length; i++)
                 {
                     listModel.append({role: vals[i]});
@@ -83,11 +83,11 @@ ModuleToolWindow
             {
                 if(tableView.selection.contains(index))
                 {
-                    metaDisplay.frameDisplay(1, listModel.get(index).role);
+                    contextMetaManager.frameDisplay(1, listModel.get(index).role);
                 }
                 else
                 {
-                    metaDisplay.frameDisplay(0, listModel.get(index).role);
+                    contextMetaManager.frameDisplay(0, listModel.get(index).role);
                 }
             }
             TableViewColumn
@@ -112,12 +112,12 @@ ModuleToolWindow
             if(tableView.selection.contains(i))
             {
                 tableView.selection.deselect(i)
-                metaDisplay.frameDisplay(0, listModel.get(i).role);
+                contextMetaManager.frameDisplay(0, listModel.get(i).role);
             }
             else
             {
                 tableView.selection.select(i)
-                metaDisplay.frameDisplay(1, listModel.get(i).role);
+                contextMetaManager.frameDisplay(1, listModel.get(i).role);
             }
         }
     }
@@ -127,7 +127,7 @@ ModuleToolWindow
         tableView.selection.clear();
         for(var i=0;i<nb;i++)
         {
-            metaDisplay.frameDisplay(0, listModel.get(i).role);
+            contextMetaManager.frameDisplay(0, listModel.get(i).role);
         }
     }
 
@@ -136,7 +136,7 @@ ModuleToolWindow
         tableView.selection.selectAll();
         for(var i=0;i<nb;i++)
         {
-            metaDisplay.frameDisplay(1, listModel.get(i).role);
+            contextMetaManager.frameDisplay(1, listModel.get(i).role);
         }
     }
 }
