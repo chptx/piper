@@ -10,7 +10,6 @@
 
 %include "std_string.i"
 %include "std_vector.i"
-%include "std_list.i"
 %include "std_array.i"
 %include "std_map.i"
 %include "eigen.i"
@@ -20,6 +19,23 @@
 #include "anatomyDB/query.h"
 #include "anatomyDB/FrameFactory.h"
 %}
+
+%exception {
+  try {
+    $action
+  } catch (const std::runtime_error& e) {
+    SWIG_exception(SWIG_RuntimeError,const_cast<char*>(e.what()));
+  }
+}
+
+%exception computeFrame {
+  try {
+    $action
+  } catch (const std::runtime_error& e) {
+    std::cerr << e.what() << std::endl; // just give info to the user
+    Py_RETURN_NONE;
+  }
+}
 
 %inline {
 namespace anatomydb {
@@ -35,7 +51,6 @@ namespace anatomydb {
 %eigen_typemaps(anatomydb::Vector3);
 
 namespace std {
-%template(ListStr) std::list<std::string>;
 %template(VecStr) std::vector<std::string>;
 %template(Array3d) std::array<double,3>;
 //%template(MapStrVec3) std::map< std::string, anatomydb::Vector3 >;
@@ -60,13 +75,15 @@ std::vector<std::string> getParentClassList(std::string const& name);
 std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
 std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className);
 std::vector<std::string> getSynonymList(std::string const& name);
+std::string getSynonymFromBibliography(std::string const& name, std::string const& fromBibliography);
 std::vector<std::string> getEntityBibliographyList(std::string const& name);
 std::vector<std::string> getLandmarkBoneList(std::string const& name);
-std::list<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
+std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 
+%nodefaultctor LandmarkCont;
+%nodefaultdtor LandmarkCont;
 class LandmarkCont {
 public:
-    LandmarkCont();
 //    void add(std::string const& name, anatomydb::Vector3 const& coord); // TODO: s.t. wrong with eigen swig typemaps ?
     anatomydb::Vector3 const& get(std::string const& name) const;
     void clear();
@@ -96,6 +113,7 @@ public:
     }
 }
 
+%nodefaultctor Frame;
 class Frame {};
 
 %extend Frame {
@@ -118,10 +136,16 @@ public:
     LandmarkCont & landmark();
 
     bool isFrameRegistered(std::string const& name);
-    std::list<std::string> registeredFrameList() const;
-    void computeFrame(std::string const& name, Frame& frame);
-    bool computeFrameNoThrow(std::string const& name, Frame& frame);
+    std::vector<std::string> registeredFrameList() const;
 };
+%extend FrameFactory {
+    anatomydb::Frame computeFrame(std::string const& name)
+    {
+        anatomydb::Frame frame;
+        self->computeFrame(name, frame);
+        return frame;
+    }
+}
 
 } // anatomydb
 

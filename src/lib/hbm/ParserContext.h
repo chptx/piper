@@ -81,7 +81,7 @@ namespace piper {
 
            class ParserContext {
             public:
-                //ParserContext();
+                ParserContext() {};
                 explicit ParserContext(std::string const& formatrulesFile);
                 explicit ParserContext(std::string const& formatrulesFile, std::string const& modelrulesFile);
                 ~ParserContext();
@@ -111,6 +111,9 @@ namespace piper {
 
                 void setParsedKw(ParserFormatRule::Kw const& kw) { curkwparsed = kw; }
                 const ParserFormatRule::Kw& getParsedKw() const { return curkwparsed; }
+
+                void setModelDescriptionFile(std::string const& filename);
+                void setFormatName(std::string const& name);
 
                 std::vector<std::string> const& getIncfiles() const;
                 void addIncFiles(std::string const& file);

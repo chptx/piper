@@ -130,11 +130,9 @@ Item {
                 objectName : "myRenderWindow"
                 anchors.fill : parent
                 Component.onCompleted : {
-                    myDisplayWindow.frameBuffer = Qt.binding(function(){ return myRenderWindow })
-                    myDisplayWindow.initialize();
+                    contextVtkDisplay.frameBuffer = Qt.binding(function(){ return myRenderWindow })
+                    context.loadDataIntoDisplay(true, true, true, false); // in case it were not loaded yet (if it was, context will check it and won't do it again)
                     myBodySectionPersonalizing.init()
-//                    myDisplayWindow.loadContextData();
-//                    myDisplayWindow.Refresh();
                 }
             }
 

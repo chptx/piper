@@ -24,6 +24,7 @@ namespace piper {
 			return nid_content;
 		}
 
+		
 		SId ContoursHbmInterface::getGenericMetadataNodeids(FEModel& c_femodel, Metadata& c_meta, string c_name){
 			SId nid_content;
 			if (c_meta.hasGenericmetadata(c_name))
@@ -35,6 +36,43 @@ namespace piper {
 			return nid_content;
 		}
 
+		
+		SId ContoursHbmInterface::getGenericMetadataElementids1d(FEModel& c_femodel, Metadata& c_meta, string c_name){
+			SId nid_content;
+			if (c_meta.hasGenericmetadata(c_name))
+			{
+				VId idgroupe = c_meta.genericmetadata(c_name).get_groupElement1D();
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content.insert(c_femodel.getGroupElements1D(*it).get().begin(), c_femodel.getGroupElements1D(*it).get().end());
+			}
+			return nid_content;
+		}
+
+
+		SId ContoursHbmInterface::getGenericMetadataElementids2d(FEModel& c_femodel, Metadata& c_meta, string c_name){
+			SId nid_content;
+			if (c_meta.hasGenericmetadata(c_name))
+			{
+				VId idgroupe = c_meta.genericmetadata(c_name).get_groupElement2D();
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content.insert(c_femodel.getGroupElements2D(*it).get().begin(), c_femodel.getGroupElements2D(*it).get().end());
+			}
+			return nid_content;
+		}
+
+		
+		SId ContoursHbmInterface::getGenericMetadataElementids3D(FEModel& c_femodel, Metadata& c_meta, string c_name){
+			SId nid_content;
+			if (c_meta.hasGenericmetadata(c_name))
+			{
+				VId idgroupe = c_meta.genericmetadata(c_name).get_groupElement3D();
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content.insert(c_femodel.getGroupElements3D(*it).get().begin(), c_femodel.getGroupElements3D(*it).get().end());
+			}
+			return nid_content;
+		}
+
+		
 		SId ContoursHbmInterface::getEntityNodeids(FEModel& c_femodel, Metadata& c_meta, string c_name) {
 
 			SId sidnodes;
@@ -180,6 +218,7 @@ namespace piper {
 			return coordvec;
 		}
 
+		
 		Eigen::Vector3d ContoursHbmInterface::NodeCoordEigenVector(hbm::Node coordinate){
 			Eigen::Vector3d coordvec;
 			coordvec << coordinate.getCoordX()
@@ -188,7 +227,23 @@ namespace piper {
 			return coordvec;
 		}
 
-
+		
+		hbm::Id ContoursHbmInterface::register_new_frame(std::vector<hbm::Id> rfid, hbm::FEModel& c_femodel){
+			std::ofstream hello("hello.txt");
+			hbm::Frame* xyz = new hbm::Frame();
+//			xyz->register_frameinfo(rfid);
+			xyz->setOrigin(rfid.at(0));
+			hello << rfid.at(0) << std::endl;
+			hello << xyz->getOriginId() << std::endl;
+			xyz->setFirstDirection(rfid.at(1));
+			hello << rfid.at(1) << std::endl;
+			hello << xyz->getFirstDirectionId() << std::endl;
+			xyz->setSecondDirection(rfid.at(2));
+			c_femodel.set(xyz);
+			hbm::Id piku = xyz->getId();
+			hello << "id: " << piku << std::endl;
+			return piku;
+		}
 
 
 	}

@@ -9,15 +9,6 @@
 //#endif
 
 #include <cstdio>
-
-#include <QtDebug>
-#include <QString>
-#include <QApplication>
-#include <QCommandLineParser>
-#include <QtQml>
-#include <QQmlApplicationEngine>
-#include <QQmlContext>
-
 #include <sofa/helper/Utils.h>
 #include <sofa/helper/system/PluginManager.h>
 #include <sofa/helper/logging/MessageDispatcher.h>
@@ -25,6 +16,7 @@
 #include <sofa/gui/BaseGUI.h>
 
 #include "version.h"
+#include "UpdateMemoryUsageThread.h"
 
 #include <common/init.h>
 #include <common/batch.h>
@@ -36,8 +28,6 @@
 
 #include <module/check/Check.h>
 #include <module/kriging/Kriging.h>
-#include <module/scalingParameter/ScalingParameter.h>
-#include <module/sofaDisplay/SofaDisplay.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/iitd/iitd.h>
 #include <module/iitd/FrameDisplay.h>
@@ -48,14 +38,27 @@
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
 #include <module/contourDeformation/ContourDeformation.h>
 #include <module/metaEditor/MetaEditor.h>
+#include <module/scalingParameter/ScalingParameter.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
 #include "pathHelper.h"
+
+
+#include <QtDebug>
+#include <QString>
+#include <QApplication>
+#include <QCommandLineParser>
+#include <QtQml>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+
 
 using namespace piper;
 
 int main(int argc, char *argv[])
 {
+    UpdateMemoryUsageThread t;
+
     // TODO: this command disable the multithreaded render loop, currently we need this on Linux/OSX because our implementation of the sofa interface is not thread-safe
     qputenv("QSG_RENDER_LOOP", "basic");
     QGuiApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
@@ -67,6 +70,7 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
     QObject::connect(&app, &QCoreApplication::aboutToQuit, piper::cleanup);
+    QObject::connect(&t, SIGNAL(finished()), &app, SLOT(quit()));
 
     // command line arguments
     QCommandLineParser argumentParser;
@@ -161,7 +165,6 @@ int main(int argc, char *argv[])
         // register modules
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
-        qmlRegisterType<piper::SofaDisplay>("piper.SofaDisplay",1,0,"SofaDisplay");
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
 
@@ -175,7 +178,7 @@ int main(int argc, char *argv[])
 
 		qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
         qmlRegisterType<piper::VtkDisplay>("piper.VtkDisplay",1,0,"VtkDisplay");
-		qmlRegisterType<piper::MetaDisplay>("piper.MetaDisplay", 1, 0, "MetaDisplay");
+		qmlRegisterType<piper::MetaViewManager>("piper.MetaViewManager", 1, 0, "MetaViewManager");
 
         qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
 		qmlRegisterType<piper::iit::iitd>("piper.iitd",1,0,"Iitd");
@@ -190,7 +193,7 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::meshoptimizing::TableQualityModelMES*>("TableQualityModelMES*");
 		qRegisterMetaType<piper::meshoptimizing::TableQualityModelSurfSmooth*>("TableQualityModelSurfSmooth*");
 		qRegisterMetaType<piper::VtkDisplay*>("VtkDisplay*");
-		qRegisterMetaType<piper::MetaDisplay*>("MetaDisplay*");
+		qRegisterMetaType<piper::MetaViewManager*>("MetaViewManager*");
 
 		qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
 		qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
@@ -205,7 +208,20 @@ int main(int argc, char *argv[])
 		engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
 
+        VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
+        MetaViewManager::qmlEngine = &engine; // TODO find a better way to share the engine
+        // register the context::display
+        Context::instance().display().RegisterToQmlContextAs("contextVtkDisplay");
+        Context::instance().metaManager().RegisterToQmlContextAs("contextMetaManager");
+
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+
+        //Get a pointer on the main window
+        QObject *topLevel = engine.rootObjects().value(0);
+        QQuickWindow *main = qobject_cast<QQuickWindow *>(topLevel);
+        //Connect the memory use update thread with main application window
+        QObject::connect(&t, SIGNAL(memoryUsageUpdated(QVariant)), main, SLOT(onMemoryUsageUpdated(QVariant)));
+
 
         // once the gui is loaded, messages can be sent to the log panel
         LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
@@ -213,12 +229,13 @@ int main(int argc, char *argv[])
         pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
         if (argumentParser.isSet(logToFileOption))
             pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
-        VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
-		MetaDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
 
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));
 
+        //Launch memory use thread
+        t.start();
         return app.exec();
+
     }
 }

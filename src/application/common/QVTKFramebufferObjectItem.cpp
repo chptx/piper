@@ -92,7 +92,7 @@ QtParentRenderer(0)
     if (!this->GetContextSupportsOpenGL32())
     {
         pInfo() << piper::WARNING <<
-            "OpenGL 3.2-compatible hardware not detected, using \"legacy\" visualization code. Rendering and interaction with the models might feel slow, especially during selection operations.";
+            "OpenGL 3.2-compatible hardware not detected, using \"legacy\" visualization code. Rendering and interaction with the models might feel slow, especially during selection operations. Landmark picking by mouse will not work.";
         pInfo() << piper::WARNING <<
             "OpenGL 3.2-compatible hardware is required to correctly render transluscent objects. Transluscent objects might incorrectly appear to be \"behind\" or \"in front\" of other objects.";
     }
@@ -116,9 +116,9 @@ void vtkInternalOpenGLRenderWindow::OpenGLInitState()
         this->defaultRenderer->SetUseDepthPeeling(1);
         this->defaultRenderer->SetMaximumNumberOfPeels(10);
         this->defaultRenderer->SetOcclusionRatio(0.01);
-        this->nonPickablesRenderer->SetUseDepthPeeling(1);
-        this->nonPickablesRenderer->SetMaximumNumberOfPeels(10);
-        this->nonPickablesRenderer->SetOcclusionRatio(0.01);
+        this->pickingRender->SetUseDepthPeeling(1);
+        this->pickingRender->SetMaximumNumberOfPeels(10);
+        this->pickingRender->SetOcclusionRatio(0.01);
     }
 
     //glUseProgram(0); // Shouldn't Superclass::OpenGLInitState() handle this?
@@ -131,50 +131,46 @@ void vtkInternalOpenGLRenderWindow::InternalRender()
     if (!blockScenePicker && !scenePickerUpToDate) // if we want scene picking and the picker is not up to date, do a scenePicker render pass
     {
         pickerRenderPass = true;
-        // disable the non-pickables renderer
-        nonPickablesRenderer->DrawOff();
-        bool eraseOn = nonPickablesRenderer->GetErase();
-        if (eraseOn)
-            nonPickablesRenderer->EraseOff();
+        // switch active renderer
+        defaultRenderer->DrawOff();
+        defaultRenderer->EraseOff();
+        pickingRender->DrawOn();
+        pickingRender->EraseOn();
+
         scenePicker->SetArea(0, 0, this->GetSize()[0], this->GetSize()[1]);
         scenePicker->CaptureBuffers();
         scenePickerUpToDate = true;
-        // back enable the non-pickables
-        nonPickablesRenderer->DrawOn();
-        if (eraseOn)
-            nonPickablesRenderer->EraseOn();
+        // switch renderers back
+        defaultRenderer->DrawOn();
+        defaultRenderer->EraseOn();
+        pickingRender->DrawOff();
+        pickingRender->EraseOff();
         pickerRenderPass = false;
     }
     vtkOpenGLRenderWindow::Render();
 }
 
-void vtkInternalOpenGLRenderWindow::SetNonPickablesRenderer(vtkSmartPointer<vtkRenderer> renderer)
+void vtkInternalOpenGLRenderWindow::SetPickingRenderer(vtkSmartPointer<vtkRenderer> renderer)
 {
-    nonPickablesRenderer = renderer;
+    pickingRender = renderer;
+    scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
+    scenePicker->SetRenderer(renderer);
     vtkRenderWindow::AddRenderer(renderer);
 
     // make both renderers share the same camera of the default renderer
     if (defaultRenderer)
-        nonPickablesRenderer->SetActiveCamera(defaultRenderer->GetActiveCamera());
-
-    // turn erasing off for all but the first renderer so that the next renderer never overwrites what the previous one rendered
-    if (GetRenderers()->GetFirstRenderer() != nonPickablesRenderer)
-        nonPickablesRenderer->EraseOff();
+        pickingRender->SetActiveCamera(defaultRenderer->GetActiveCamera());
+    pickingRender->DrawOff();
+    pickingRender->EraseOff();
 }
 
 void vtkInternalOpenGLRenderWindow::SetDefaultRenderer(vtkSmartPointer<vtkRenderer> renderer)
 {
     defaultRenderer = renderer;
-    scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
-    scenePicker->SetRenderer(renderer);
     vtkRenderWindow::AddRenderer(renderer);
     // make both renderers share the same camera of the default renderer
-    if (nonPickablesRenderer)
-        nonPickablesRenderer->SetActiveCamera(defaultRenderer->GetActiveCamera());
-    
-    // turn erasing off for all but the first renderer so that the next renderer never overwrites what the previous one rendered
-    if (GetRenderers()->GetFirstRenderer() != defaultRenderer)
-        defaultRenderer->EraseOff();
+    if (pickingRender)
+        pickingRender->SetActiveCamera(defaultRenderer->GetActiveCamera());
 }
 
 void vtkInternalOpenGLRenderWindow::AddRenderer(vtkRenderer *renderer)

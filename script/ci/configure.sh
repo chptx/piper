@@ -32,7 +32,7 @@ if [ -z "$CI_BUILD_TYPE" ]; then CI_BUILD_TYPE="Release"; fi
 cmake_options='-DCMAKE_COLOR_MAKEFILE=OFF \
 -DCMAKE_BUILD_TYPE=$CI_BUILD_TYPE \
 -DQt5_DIR=/local/usr/Qt/5.5/gcc_64/lib/cmake/Qt5 \
--DVTK_DIR=/local/usr/vtk/lib/cmake/vtk-6.3 \
+-DVTK_DIR=/local/usr/vtk/lib/cmake/vtk-7.0 \
 -DMesquite_DIR=/local/usr/trilinos/lib/cmake/Mesquite \
 -DSWIG_EXECUTABLE=/local/usr/swig/bin/swig \
 -DSOFA_ROOT=/local/usr/sofa '

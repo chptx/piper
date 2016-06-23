@@ -85,38 +85,41 @@ ModuleLayout {
 
         ModuleToolWindowButton {
             text: "\&Control"
-            sequence: "Ctrl+C"
+            shortcutChar: "C"
             toolWindow: controlToolWindow
         }
         ModuleToolWindowButton {
             text: "\&Display"
-            sequence: "Ctrl+D"
+            shortcutChar: "D"
             toolWindow: visualizationToolWindow
         }
         ModuleToolWindowButton {
             text: "Fixed \&bones"
-            sequence: "Ctrl+B"
+            shortcutChar: "B"
             toolWindow: fixedBoneToolWindow
         }
         ModuleToolWindowButton {
             text: "\&Joint"
-            sequence: "Ctrl+J"
+            shortcutChar: "J"
             toolWindow: jointToolWindow
         }
         ModuleToolWindowButton {
             text: "\&Landmark"
-            sequence: "Ctrl+L"
+            shortcutChar: "L"
             toolWindow: landmarkToolWindow
         }
         ModuleToolWindowButton {
             text: "\&Frame"
-            sequence: "Ctrl+F"
+            shortcutChar: "F"
             toolWindow: frameToolWindow
         }
         ModuleToolWindowButton {
             text: "\&Target"
-            sequence: "Ctrl+T"
+            shortcutChar: "T"
             toolWindow: targetToolWindow
+        }
+        Item {
+            Layout.fillHeight: true
         }
     }
 

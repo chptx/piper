@@ -313,8 +313,6 @@ namespace piper {
 		private:
 
 			BodySectionPersonalizer& myBodySectionpersonalizer;
-            VtkDisplay display; // a display for visualizing
-            vtkSmartPointer<vtkAxesActor> sectionframe;
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT
 			ListModel* m_hbmlandmarks;
@@ -364,7 +362,6 @@ namespace piper {
 
             //display managment
             VtkDisplayHighlighters drawer;
-            vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
             vtkSmartPointer<vtkAxesActor> drawnFrames;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnContour;
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> drawnContourTarget;

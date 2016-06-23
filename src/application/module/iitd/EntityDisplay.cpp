@@ -1,6 +1,5 @@
-#include "EntityDisplay.h"
 #include "common/message.h"
-
+#include "EntityDisplay.h"
 
 
 namespace piper {

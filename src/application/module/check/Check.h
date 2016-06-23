@@ -21,13 +21,17 @@ public:
 
 public slots:
     void check();
+    void exportLandmarks(QUrl filename);
     void setDirty() {m_isDirty=true;}
+    void highlight(QString word);
 
 signals:
     void infoChanged();
 
 private:
+    QString m_rawInfo;
     QString m_info;
+    QString m_searchedWord;
     bool m_isDirty;
 
 };

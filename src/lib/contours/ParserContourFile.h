@@ -14,6 +14,7 @@
 #include "HbmSkeleton.h"
 #include "hbm/HumanBodyModel.h"
 #include "Joint.h"
+#include "tinyxml/tinyxml2.h"
 #define PI 3.1415926535897932384626433832795
 
 namespace piper {
@@ -69,6 +70,8 @@ namespace piper {
 			void parseHbmSkeleton(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
 
             HbmSkeleton skele;
+
+			void xmlparser();
 		};
 	}
 }

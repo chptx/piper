@@ -114,17 +114,18 @@ public:
     void InternalRender();
     
     /// <summary>
-    /// Stores a reference for a special renderer that will be turned off during the picking rendering pass and adds it to the active renderers collection of the renderwindow.
-    /// Actors in this renderer will therefore not be available for picking.
+    /// Stores a reference for a special renderer that will be used for the picking rendering pass and adds it to the active renderers collection of the renderwindow.
+    /// Only actors in this renderer will be available for picking.
     /// </summary>
     /// <param name="renderer">The renderer.</param>
-    void SetNonPickablesRenderer(vtkSmartPointer<vtkRenderer> renderer);
+    void SetPickingRenderer(vtkSmartPointer<vtkRenderer> renderer);
     
     /// <summary>
-    /// Gets the non pickables renderer.
+    /// Gets the picking renderer.
     /// </summary>
-    /// <returns>A renderer that the renderWindow does not use when rendering picking data - i.e. actors in this renderer are not pickable.</returns>
-    vtkSmartPointer<vtkRenderer> GetNonPickablesRenderer() { return this->nonPickablesRenderer; }
+    /// <returns>A renderer that the renderWindow does not use for visualization, but only for picking - i.e. only actors in this renderer are pickable,
+    /// but to visualize them you have to also add them to the default renderer.</returns>
+    vtkSmartPointer<vtkRenderer> GetPickingRenderer() { return this->pickingRender; }
 
     /// <summary>
     /// Stores a reference for the default renderer meant to draw every visible prop and adds it to the active renderers collection of the renderwindow.
@@ -161,7 +162,7 @@ protected:
 
     bool pickerRenderPass = false;
     vtkSmartPointer<vtkRenderer> defaultRenderer = NULL;
-    vtkSmartPointer<vtkRenderer> nonPickablesRenderer = NULL;
+    vtkSmartPointer<vtkRenderer> pickingRender = NULL;
 
     vtkInternalOpenGLRenderWindow(); 
 

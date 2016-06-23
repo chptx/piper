@@ -1,14 +1,16 @@
 import QtQuick 2.5
 import QtQuick.Controls 1.4
-import QtQuick.Layouts 1.0
+import QtQuick.Layouts 1.2
 
 Button {
     id: root
     Layout.fillWidth: true
     checkable: true
     checked: false
+    iconSource: "qrc:/icon/window.png"
     property ModuleToolWindow toolWindow
-    property alias sequence : shortcut.sequence
+    property string shortcutChar
+
     onCheckedChanged: {
         if (checked)
             toolWindow.show()
@@ -23,5 +25,6 @@ Button {
         id: shortcut
         context: Qt.ApplicationShortcut
         onActivated: {checked=!checked;}
+        sequence: "Shift+"+shortcutChar
     }
 }

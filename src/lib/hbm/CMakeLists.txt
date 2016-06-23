@@ -55,7 +55,10 @@ set(HEADER_FILES
     GenericMetadata.h
     History.h
     History.inl
-
+    contourCLbr.h
+    contourCLj.h
+    contourCL.h
+    VtkSelectionTools.h
 )
 
 set(SOURCE_FILES
@@ -91,6 +94,10 @@ set(SOURCE_FILES
     BaseMetadata.cpp
     GenericMetadata.cpp
     IdGenerator.cpp
+    contourCLbr.cpp
+    contourCLj.cpp
+    contourCL.cpp
+    VtkSelectionTools.cpp
 )
 
 set(SWIG_FILES

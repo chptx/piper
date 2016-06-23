@@ -43,6 +43,8 @@ namespace piper {
 			public:
 				ParserModelDescription() {};
 				ParserModelDescription(const std::string& file);
+                void setFile(const std::string& file);
+
                 TermDescription* Clone() const {return new ParserModelDescription(*this);}
 
             private:
