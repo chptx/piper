@@ -54,7 +54,7 @@ Item
 				        Component.onCompleted : 
 				        {
 			                        contextVtkDisplay.frameBuffer = optimizationRenderWindow
-                        			context.loadDataIntoDisplay(true, false, false); // in case it were not loaded yet (if it was, context will check it and won't do it again)	
+                        			context.loadDataIntoDisplay(true, false, false, false); // in case it were not loaded yet (if it was, context will check it and won't do it again)	
 				        }
 			        }
 		        }

@@ -2,7 +2,6 @@
 #include "common/VtkDisplayHighlighters.h"
 #include "common/VtkMouseInteract.h"
 #include <boost/container/map.hpp>
-#include "MetaDisplay.h"
 
 namespace piper {
 	namespace metaeditor {
@@ -57,8 +56,7 @@ namespace piper {
 			QList<QString> getElementSetList();
 
 		private:
-			MetaDisplay metaDisplay;
-            
+
 			struct point{
 				double cords[3];
 			};

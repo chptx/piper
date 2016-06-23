@@ -82,7 +82,7 @@ ModuleToolWindow
                         ListElement {text: "Left Thorax";bodyRegion: "34";}
                     }
                     width: 200
-                    //onCurrentIndexChanged: metaDisplay.setBodyRegion(currentIndex+1)
+                    //onCurrentIndexChanged: contextMetaManager.setBodyRegion(currentIndex+1)
                 }
                 Button
                 {
@@ -91,7 +91,7 @@ ModuleToolWindow
                     tooltip: "Add Contour"
                     onClicked:
                     {
-                        metaDisplay.displayModel();
+                        contextMetaManager.displayModel();
                     }
                 }
             }

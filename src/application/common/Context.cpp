@@ -125,6 +125,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         m_project.clear();
         setProjectFile(QUrl());
+        reloadVisualization();
         emit modelChanged();
         emit envChanged();
         emit targetChanged();
@@ -183,6 +184,9 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             = &wrapClassMethodCall<Project, void (Project::*)(std::string const&, units::Length &), std::string const&, units::Length &>;
 
         operationWatcher().setFuture(QtConcurrent::run(importGeomProjectWrapper, &m_project, &Project::importGeomModel, modelRulesFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
+
+        // model is changing, reload it after it is changed
+        reloadVisualization();
     }
 
     void Context::openProject(const QUrl& projectFile) {
@@ -423,7 +427,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         // Get the fem model and intilize the VTK Unstructured grid
         FEModel& fem = m_project.model().fem();
         FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
-
         //Create a mapper and actor
         std::string name = objectName().toStdString();
         if (name == "")
@@ -440,7 +443,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
         // Get the fem model and intilize the VTK Unstructured grid
         HumanBodyModel* m_hbm = &m_project.model();
-
         FEModel& fem = m_hbm->fem();
         FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
         if (fem.getFEModelVTK()->getVTKEntityMesh()->size() != m_hbm->metadata().entities().size()) // only reload the entities if their numbers do not add up
@@ -459,7 +461,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::createLandmarkActorsFromHBM()
     {
         pInfo() << START << QStringLiteral("Loading landmarks of the FE model to visualize...");
-
         HumanBodyModel* m_hbm = &m_project.model();
         FEModel& fem = m_hbm->fem();
         fem.getFEModelVTK()->setModelLandmarks(m_hbm->metadata().landmarks(), fem, false);
@@ -476,7 +477,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 	void Context::createGenericMetadataActorsFromHBM()
 	{
 		pInfo() << START << QStringLiteral("Loading genericMetadatas of the FE model to visualize...");
-
 		// Get the fem model and intilize the VTK Unstructured grid
 		HumanBodyModel* m_hbm = &m_project.model();
 
@@ -499,14 +499,16 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
 		if (fullModelLoadedInDisplay || entitiesLoadedInDisplay || landmarksLoadedInDisplay || genericMetadatasLoadedInDisplay)
         {
+            m_display.RemoveAllActors(); // clear the display of the previously loaded data
             bool oldFullModelFlag = fullModelLoadedInDisplay;
             bool oldEntityFlag = entitiesLoadedInDisplay;
             bool oldLandmarkFlag = landmarksLoadedInDisplay;
 			bool oldGenericMetadataFlag = genericMetadatasLoadedInDisplay;
 
             fullModelLoadedInDisplay = false;
-			genericMetadatasLoadedInDisplay = false;
+			entitiesLoadedInDisplay = false;
             landmarksLoadedInDisplay = false;
+            genericMetadatasLoadedInDisplay = false;
             m_operationWatcher.waitForFinished();
 			m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::loadDataIntoDisplay, oldFullModelFlag, oldEntityFlag, oldLandmarkFlag, oldGenericMetadataFlag, false));
         }

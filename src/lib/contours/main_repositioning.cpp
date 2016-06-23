@@ -9690,9 +9690,9 @@ namespace piper {
 				disfrac += fracAngle[i];
 			}
 			double rel_rotation = angle / disfrac;
-			for (int i = cstore.size() - 1; i>0; i--)
+			for (size_t i = cstore.size() - 1; i>0; i--)
 			{
-				for (int j = i - 1; j >= 0; j--)
+				for (size_t j = i - 1; j >= 0; j--)
 				{
 					if (j == 0)
 					{
@@ -9869,9 +9869,9 @@ namespace piper {
 			double rel_rotation = angle / disfrac;
 
 			// rotation of bones
-			for (int i = cstore.size() - 1; i>0; i--)
+			for (size_t i = cstore.size() - 1; i>0; i--)
 			{
-				for (int j = i - 1; j >= 0; j--)
+				for (size_t j = i - 1; j >= 0; j--)
 				{
 					for (int k = 0; k<all_nodes[j].size(); k++)
 					{

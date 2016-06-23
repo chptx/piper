@@ -50,7 +50,7 @@ ModuleLayout
                 Component.onCompleted : 
                 {
                     contextVtkDisplay.frameBuffer = vtkRenderWindow
-                    context.loadDataIntoDisplay(true, true, true); // in case it were not loaded yet (if it was, context will check it and won't do it again)
+                    context.loadDataIntoDisplay(true, true, true, true); // in case it were not loaded yet (if it was, context will check it and won't do it again)
                 }
             }
         }

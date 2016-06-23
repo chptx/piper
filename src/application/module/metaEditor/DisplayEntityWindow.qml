@@ -64,7 +64,7 @@ ModuleToolWindow
             property variant vals;
             function getList()
             {
-                vals = metaDisplay.getEntityList();
+                vals = contextMetaManager.getEntityList();
                 for(var i =0; i<vals.length; i++)
                 {
                     listModel.append({role: vals[i]});
@@ -76,11 +76,11 @@ ModuleToolWindow
             {
                 if(tableView.selection.contains(index))
                 {
-                    metaDisplay.entityDisplay(1, listModel.get(index).role);
+                    contextMetaManager.entityDisplay(1, listModel.get(index).role);
                 }
                 else
                 {
-                    metaDisplay.entityDisplay(0, listModel.get(index).role);
+                    contextMetaManager.entityDisplay(0, listModel.get(index).role);
                 }
             }
             TableViewColumn
@@ -105,12 +105,12 @@ ModuleToolWindow
             if(tableView.selection.contains(i))
             {
                 tableView.selection.deselect(i)
-                metaDisplay.entityDisplay(0, listModel.get(i).role);
+                contextMetaManager.entityDisplay(0, listModel.get(i).role);
             }
             else
             {
                 tableView.selection.select(i)
-                metaDisplay.entityDisplay(1, listModel.get(i).role);
+                contextMetaManager.entityDisplay(1, listModel.get(i).role);
             }
         }
     }
@@ -120,7 +120,7 @@ ModuleToolWindow
         tableView.selection.clear();
         for(var i=0;i<nb;i++)
         {
-            metaDisplay.entityDisplay(0, listModel.get(i).role);
+            contextMetaManager.entityDisplay(0, listModel.get(i).role);
         }
     }
 
@@ -129,7 +129,7 @@ ModuleToolWindow
         tableView.selection.selectAll();
         for(var i=0;i<nb;i++)
         {
-            metaDisplay.entityDisplay(1, listModel.get(i).role);
+            contextMetaManager.entityDisplay(1, listModel.get(i).role);
         }
     }
 }

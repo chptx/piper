@@ -12,7 +12,7 @@ import SofaWidgets 1.0
 import piper.MetaEditor 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
-import piper.MetaDisplay 1.0
+import piper.MetaViewManager 1.0
 import "../check"
 import Piper 1.0
 
@@ -194,11 +194,11 @@ Item
                             onClicked: {
                                 if(checked == true)
                                 {
-                                    metaDisplay.setDisplayModeActive(4, true); // turn on landmark display
+                                    contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
                                 }
                                 else
                                 {
-                                    metaDisplay.setDisplayModeActive(4, false); // turn off landmark display
+                                    contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
                                 }
                             }
                         }
@@ -213,11 +213,11 @@ Item
                             onClicked: {
                                 if(checked == true)
                                 {
-                                    metaDisplay.setDisplayModeActive(5, true); // turn on genericMetadata display
+                                    contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
                                 }
                                 else
                                 {
-                                    metaDisplay.setDisplayModeActive(5, false); // turn off genericMetadata display
+                                    contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
                                 }
                             }
                         }
@@ -229,11 +229,11 @@ Item
                             onClicked: {
                                 if(checked == true)
                                 {
-                                    metaDisplay.setDisplayModeActive(16, true); // turn on axes display
+                                    contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
                                 }
                                 else
                                 {
-                                    metaDisplay.setDisplayModeActive(16, false); // turn off axes display
+                                    contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
                                 }
                             }
                         }
