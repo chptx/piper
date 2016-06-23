@@ -55,8 +55,22 @@ namespace piper {
 					if (!temp1->childrenjts.at(i)->entityjointname.empty()){
 						std::cout << temp1->childrenjts.at(i)->entityjointname << endl;
 					}
+					if (!temp1->childrenjts.at(i)->joint_splinep0.empty()){
+						std::cout << temp1->childrenjts.at(i)->joint_splinep0 << endl;
+					}
 
-
+					if (!temp1->childrenjts.at(i)->joint_splinep1.empty()){
+						std::cout << temp1->childrenjts.at(i)->joint_splinep1 << endl;
+					}
+					if (!temp1->childrenjts.at(i)->joint_splinet1.empty()){
+						std::cout << temp1->childrenjts.at(i)->joint_splinet1 << endl;
+					}
+					if (!temp1->childrenjts.at(i)->joint_splinet2.empty()){
+						std::cout << temp1->childrenjts.at(i)->joint_splinet2 << endl;
+					}
+					if (!temp1->childrenjts.at(i)->circum.empty()){
+						std::cout << temp1->childrenjts.at(i)->circum << endl;
+					}
 
 
 //					std::cout << endl << temp1->childrenjts.at(i)->childbodyregion->name << endl;
