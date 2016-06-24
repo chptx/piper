@@ -5,7 +5,7 @@
 #include "anatomyDB/check.h"
 
 TEST(AnatomyDB_test, init) {
-    anatomydb::init("anatomyDB.sqlite");
+    anatomydb::init("./");
 }
 
 TEST(AnatomyDB_test, synonymUnicity) {
