@@ -26,10 +26,10 @@ namespace anatomydb {
  * @{
  */
 
-/** Initialize the the database.
- * @param databaseFile optionnal sqlite3 database file (used for testing)
+/** Initialize the database.
+ * @param rootDir optionnal dir where the sqlite3 database file is located (used for testing and bindings)
  */
-ANATOMYDB_EXPORT void init(std::string const& databaseFile = "");
+ANATOMYDB_EXPORT void init(std::string const& rootDir = "");
 
 /** @return the unique id of entity \a name
 * \throw runtime_error on unknown entity

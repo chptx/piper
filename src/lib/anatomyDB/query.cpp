@@ -13,18 +13,24 @@
 
 namespace anatomydb {
 
-void init(std::string const& databaseFile)
+void init(std::string const& rootDir)
 {
+	if (QCoreApplication::instance()==nullptr)
+		if (rootDir.empty())
+			throw std::runtime_error("anatomyDB: anatomyDB installation root directory is required");
+		else
+			QCoreApplication::addLibraryPath(QString::fromStdString(rootDir));
+		
     QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
 
     QString _databaseFile;
-    if (databaseFile.empty())
+    if (rootDir.empty())
         if (QCoreApplication::instance()!=nullptr)
             _databaseFile = QDir(QCoreApplication::applicationDirPath()).filePath("anatomyDB.sqlite");
         else
             _databaseFile = "anatomyDB.sqlite";
     else
-        _databaseFile = QString::fromStdString(databaseFile);
+        _databaseFile = QDir(QString::fromStdString(rootDir)).filePath("anatomyDB.sqlite");
 
     if (!QFileInfo().exists(_databaseFile))
         throw std::runtime_error("AnatomyDB: database not found - " + _databaseFile.toStdString());
