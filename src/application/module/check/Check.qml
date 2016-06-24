@@ -1,28 +1,32 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
+import QtQuick.Dialogs 1.1
 
 import Piper 1.0
 import piper.Check 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
+import "../sofaDisplay"
 
-ModuleLayout {
+ModuleLayout 
+{
     id: root
-
-    Check {
-        id: myCheck
-    }
-
-    Component.onCompleted: {
-        visible = true;
-    }
-
     anchors.fill: parent
 
-    Component {
+    Check 
+    {
+        id: myCheck
+    }
+    Component.onCompleted: 
+    {
+        visible = true;
+    }
+    Component 
+    {
         id: diagnosticContent
-        TextArea {
+        TextArea 
+        {
             id: display
             anchors.fill: parent
             textFormat: TextEdit.RichText
@@ -30,115 +34,173 @@ ModuleLayout {
             text:myCheck.info
         }
     }
-
-    Component {
+    Component 
+    {
         id: viewerContent
-
-        Rectangle {
+        Rectangle 
+        {
             anchors.fill: parent
             color : "dimgrey"
-            VtkDisplay {
-                id: vtkDisplay
-            }
-            VtkRenderWindow {
+
+            VtkRenderWindow 
+            {
                 id: vtkRenderWindow
                 objectName: "CheckRenderWindow"
                 anchors.fill: parent
-                Component.onCompleted : {
-                    vtkDisplay.frameBuffer= vtkRenderWindow
-                    vtkDisplay.initialize();
-                    vtkDisplay.loadContextData();
-                    vtkDisplay.Refresh();
+                Component.onCompleted : 
+                {
+                    contextVtkDisplay.frameBuffer = vtkRenderWindow
+                    context.loadDataIntoDisplay(true, true, true, true); // in case it were not loaded yet (if it was, context will check it and won't do it again)
                 }
             }
         }
     }
-
-    Component {
+    Component 
+    {
         id: diagnosticToolbox
-        Button {
-            action: refreshAction
-        }
-    }
-
-    Component {
-        id: viewerToolbox
-        ModuleToolWindowButton {
-            text:"\&Display"
-            toolWindow: displayToolWindow
-            sequence: "Ctrl+D"
-        }
-    }
-
-    Action {
-        id: refreshAction
-        text: qsTr("Refresh")
-        shortcut: StandardKey.Refresh
-        onTriggered: {
-            myCheck.setDirty();
-            myCheck.check();
-        }
-    }
-
-    content: diagnosticContent
-
-    toolbar:
         ColumnLayout {
-            anchors.right: parent.right
-            anchors.left: parent.left
+            Action {
+                id: refreshAction
+                text: qsTr("Refresh")
+                shortcut: StandardKey.Refresh
+                onTriggered: {
+                    myCheck.setDirty();
+                    myCheck.check();
+                }
+            }
+            TextField {
+                id: highlightText
+                Layout.fillWidth: true
+                placeholderText: "search"
+                onTextChanged: {myCheck.highlightWord=text;}
+            }
+
+            Button {
+                Layout.fillWidth: true
+                action: refreshAction
+            }
+        }
+    }
+    Component 
+    {
+        id: viewerToolbox
+        ColumnLayout 
+        {
+            ModuleToolWindowButton 
+            {
+                text:"\&Display Options"
+                toolWindow: displayToolWindow
+                shortcutChar: "D"
+            }
+            ModuleToolWindowButton 
+            {
+                text:"\&Compute Quality"
+                toolWindow: qualityColorationWindow
+                shortcutChar: "Q"
+            }
+        }
+    }
+    content: diagnosticContent
+    toolbar:
+    ColumnLayout 
+    {
+            anchors.fill: parent
+
+        GroupBox 
+        {
+            id: groupBox1
+            anchors.top: parent.top
+            Layout.fillWidth: true
+            title: qsTr("Mode")
+
+            ColumnLayout 
+            {
+                id: columnLayout1
+                anchors.top: parent.top
+
+                ExclusiveGroup 
+                { 
+                    id: displayModeGroup 
+                }
+                Button 
+                {
+                    id: buttonDiagnostic
+                    anchors.right: parent.right
+                    anchors.left: parent.left
+                    text: qsTr("Diagnostic")
+                    checkable: true
+                    checked: true
+                    exclusiveGroup: displayModeGroup
+                    onCheckedChanged: 
+                    {
+                        if (checked) 
+                        {
+                            root.content = diagnosticContent
+                            subModuleControl.sourceComponent = diagnosticToolbox
+                        }
+                    }
+                }
+                Button 
+                {
+                    id: button3dView
+                    anchors.right: parent.right
+                    anchors.left: parent.left
+                    text: qsTr("3D view")
+                    checkable: true
+                    exclusiveGroup: displayModeGroup
+                    onCheckedChanged: 
+                    {
+                        if (checked) 
+                        {
+                            root.content = viewerContent
+                            subModuleControl.sourceComponent = viewerToolbox
+                        }
+                    }
+                }
+            }
+        }
+        Loader 
+        {
+            id: subModuleControl
+            Layout.fillWidth: true
+            sourceComponent: diagnosticToolbox
+        }
+
+            Item {
+                Layout.fillHeight: true
+            }
 
             GroupBox {
-                id: groupBox1
-                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.margins: itemMargin
                 Layout.fillWidth: true
-                title: qsTr("Mode")
-
+                title: qsTr("Export")
                 ColumnLayout {
-                    id: columnLayout1
-                    anchors.top: parent.top
-
-                    ExclusiveGroup { id: displayModeGroup }
                     Button {
-                        id: buttonDiagnostic
-                        anchors.right: parent.right
-                        anchors.left: parent.left
-                        text: qsTr("Diagnostic")
-                        checkable: true
-                        checked: true
-                        exclusiveGroup: displayModeGroup
-                        onCheckedChanged: {
-                            if (checked) {
-                                root.content = diagnosticContent
-                                subModuleControl.sourceComponent = diagnosticToolbox
-                            }
-                        }
-                    }
-
-                    Button {
-                        id: button3dView
-                        anchors.right: parent.right
-                        anchors.left: parent.left
-                        text: qsTr("3D view")
-                        checkable: true
-                        exclusiveGroup: displayModeGroup
-                        onCheckedChanged: {
-                            if (checked) {
-                                root.content = viewerContent
-                                subModuleControl.sourceComponent = viewerToolbox
-                            }
-                        }
+                        text: "Landmarks..."
+                        onClicked: exportLandmarks.open()
                     }
                 }
-            }
 
-            Loader {
-                id: subModuleControl
-                Layout.fillWidth: true
-                sourceComponent: diagnosticToolbox
             }
-        }
-
-    DisplayToolWindow {
+    }
+    DisplayToolWindow 
+    {
         id: displayToolWindow
     }
+
+    FileDialog {
+        id: exportLandmarks
+        title: qsTr("Export Landmarks - Select output file")
+        selectExisting: false
+        nameFilters: ["Landmark files (*.txt)"]
+        onAccepted: {
+            myCheck.exportLandmarks(exportLandmarks.fileUrl);
+        }
+    }
+    QualityColorationWindow 
+    {
+        id: qualityColorationWindow
+    }
 }
+

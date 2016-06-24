@@ -11,8 +11,6 @@ if(CMAKE_BUILD_TYPE MATCHES "Debug")
     add_definitions(-DDEBUG)
 endif(CMAKE_BUILD_TYPE MATCHES "Debug")
 
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
-
 find_package(SWIG 3 REQUIRED)
 find_package(PythonLibs REQUIRED)
 

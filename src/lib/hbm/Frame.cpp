@@ -268,6 +268,15 @@ namespace piper {
 			return newcoord;
 		}
 
+		void Frame::register_frameinfo(std::vector<Id> rf){
+			m_origin = rf.at(0);
+			m_firstd = rf.at(1);
+			m_planedef = rf.at(2);
+			std::cout << "m_origin:  " << m_origin << std::endl;
+			std::cout << "m_firstd:  " << m_firstd << std::endl;
+			std::cout << "m_planedef:  " << m_planedef << std::endl;
+		}
+
 		Coord Frame::normSecondDirection( const Coord& org, const Coord& coord, const double& norm) {
 			Eigen::Vector3d v1= coord - org;
 			m_normSeconddirection = v1.norm();

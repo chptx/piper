@@ -9,4 +9,6 @@
 \section pamchrash Example of file for PamCrash format
 \include model_01_description_PamCrash.pmr
 
+\section geometric Example of file for geometric model (obj format)
+\include RefGeom_description.pmr
 */

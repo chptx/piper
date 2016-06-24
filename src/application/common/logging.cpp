@@ -144,12 +144,12 @@ void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, c
         break;
     case QtWarningMsg:
         stream << WARNING << msg << endl;
-        Context::instance().makeLogPanelVisible();
+        Context::instance().importantMessageReceived();
         break;
     case QtCriticalMsg:
     case QtFatalMsg:
         stream << ERRORMSG << msg << endl;
-        Context::instance().makeLogPanelVisible();
+        Context::instance().importantMessageReceived();
         break;
     }
     Context::instance().logMessageChanged();

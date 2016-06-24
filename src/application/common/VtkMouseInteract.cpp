@@ -1,5 +1,6 @@
 #include "VtkMouseInteract.h"
-#include "VtkDisplay.h"
+#include "Context.h"
+#include "message.h"
 #include <boost/container/list.hpp>
 #include <vtkPolyDataMapper2D.h>
 #include <vtkProperty2D.h>
@@ -148,7 +149,7 @@ namespace piper {
             switch (targetType)
             {
             case SELECTION_TARGET::NODES:
-                PickPoint();
+                PickNode();
                 break;
 
             case SELECTION_TARGET::FACES:
@@ -165,6 +166,9 @@ namespace piper {
                 break;
 
             case SELECTION_TARGET::FREE_POINTS:
+                PickPoint();
+                break;
+            case SELECTION_TARGET::CREATE_POINTS:
                 CreatePointWC();
                 break;
             case SELECTION_TARGET::NONE:
@@ -259,7 +263,7 @@ namespace piper {
         RBP_Actor->GetProperty()->SetLineWidth(3);
         RBP_Actor->GetProperty()->SetColor(1, 1, 0);
         // we will add it directly - not through VtkDisplay API, because it only lasts for the selection anyway and we would neet to enhance the API for 2D actors
-        parent->GetRenderWindow()->GetNonPickablesRenderer()->AddActor(RBP_Actor);
+        parent->GetRenderWindow()->GetDefaultRenderer()->AddActor(RBP_Actor);
     }
 
     void vtkMousePickStylePIPER::updateRubberBandPick(int pickPos[2])
@@ -355,14 +359,14 @@ namespace piper {
         rectangle->Modified();
         // right now this is pointles, but for point picking, new actors might be added during picking and the display will be refreshed
         // which will make the RBP_actor be removed from the renderer because it is not registered in the VtkDisplay - this makes sure it is in
-        if (!parent->GetRenderWindow()->GetNonPickablesRenderer()->HasViewProp(RBP_Actor))
-            parent->GetRenderWindow()->GetNonPickablesRenderer()->AddActor(RBP_Actor);
+        if (!parent->GetRenderWindow()->GetDefaultRenderer()->HasViewProp(RBP_Actor))
+            parent->GetRenderWindow()->GetDefaultRenderer()->AddActor(RBP_Actor);
         parent->GetRenderWindow()->Render();
     }
 
     void vtkMousePickStylePIPER::EndRubberBandPicking()
     {
-        parent->GetRenderWindow()->GetNonPickablesRenderer()->RemoveActor(RBP_Actor);
+        parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor(RBP_Actor);
         RBP_active = false;
         parent->RemoveCellPixelHitArrays();
         parent->GetRenderWindow()->Render();
@@ -449,11 +453,15 @@ namespace piper {
         }*/
     }
 
-    void vtkMousePickStylePIPER::PickPoint()
+    void vtkMousePickStylePIPER::PickNode()
     {
-        this->parent->SelectPoint(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
+        this->parent->SelectMeshNode(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
     }
 
+    void vtkMousePickStylePIPER::PickPoint()
+    {
+        this->parent->SelectGlyphedPoint(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
+    }
 
 	void vtkMousePickStylePIPER::CreatePointWC()
 	{
@@ -485,7 +493,7 @@ namespace piper {
         vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
 		actor = draw.point(worldPosition[0], worldPosition[1], worldPosition[2]);
 		actor->GetProperty()->SetColor(0, 1.0, 1.0);
-        this->parent->AddActor(actor, actor->GetName(), DISPLAY_MODE::POINTS, false); // add the point actor properly to the display
+        this->parent->AddActor(actor, actor->GetName(), false, DISPLAY_MODE::POINTS, false); // add the point actor properly to the display
         this->parent->Refresh();
 		//Add to selected Actors
 		selectedElements.push_back(picker);

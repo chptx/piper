@@ -1,6 +1,8 @@
 #include "HumanBodyModel.h"
 #include "anatomyDB/query.h"
 
+#include <boost/filesystem.hpp>
+
 namespace piper {
 namespace hbm {
 
@@ -33,6 +35,15 @@ void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string c
     m_fem.normalizedFrame(lengthUnit);
 }
 
+void HumanBodyModel::setSource(std::string const& modelrulesFile, units::Length lengthUnit)
+{
+    clear();
+    boost::filesystem::path p(modelrulesFile);
+    m_metadata.setSource("Undefined", modelrulesFile, p.parent_path().string() );
+    m_fem.readGeomMesh(m_metadata);
+    m_metadata.lengthUnit() = lengthUnit;
+}
+
 void HumanBodyModel::read(std::string const& file)
 {
     clear();
@@ -62,6 +73,20 @@ void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::
     m_fem.normalizedFrame(m_metadata.lengthUnit());
     // restore scaling to parameter 
     m_fem.restoreFEModelParameters(m_metadata.hbmParameters());
+}
+
+std::size_t HumanBodyModel::exportLandmarks(std::string const& filename)
+{
+    std::ofstream data;
+    data.open(filename);
+    std::size_t nb=0;
+    hbm::Coord coord;
+    for (auto const& landmarkPair: metadata().landmarks()) {
+        coord = landmarkPair.second.position(fem());
+        data << landmarkPair.second.name() << " " << coord[0] << " " << coord[1] << " " << coord[2] << ::endl;
+        ++nb;
+    }
+    return nb;
 }
 
 VId HumanBodyModel::findBoneElements()

@@ -85,7 +85,19 @@ ScrollView {
                             contour: "Knee"
                         }
                         ListElement {
-                            contour: "Foot"
+                            contour: "Neck Lateral"
+                        }
+                        ListElement {
+                            contour: "Neck"
+                        }
+                        ListElement {
+                            contour: "Spine"
+                        }
+                        ListElement {
+                            contour: "Spine Lateral"
+                        }
+                        ListElement {
+                            contour: "Try"
                         }
                     }
                     TableView  {
@@ -250,6 +262,19 @@ ScrollView {
                         }
                         RowLayout{
                             CheckBox {
+                                id: showContours
+                                 text: qsTr("Display Contours")
+                                 onClicked: {
+                                     if(checked == true){
+                                         myContourDeformation.ui_contourDisplay(1);
+                                     }else{
+                                         myContourDeformation.ui_contourDisplay(0);
+                                     }
+                                 }
+                              }
+                        }
+                        RowLayout{
+                            CheckBox {
                                  text: qsTr("Full Model")
                                  onClicked: {
                                      if(checked == true){
@@ -276,9 +301,57 @@ ScrollView {
                         }
                     }
                 }
+                GroupBox{
+                    id: gebod
+                    ColumnLayout{
+                        Layout.alignment: Qt.AlignTop
+                        RowLayout{
+                            Label{text:"Thigh Circumference"}
+                            SpinBox {
+                                id: thighCircum;
+                                decimals: 2
+                                minimumValue: 0.50
+                                maximumValue: 2.00
+                                stepSize: 0.10
+                                value: 1.00
+                                onValueChanged: {
+                               myContourDeformation.setScale(thighCircum.value,"THIGH_CIRCUMFERENCE");
+                                       }
+                                   }
+                               }
+                            RowLayout{
+                                Label{text:"Calf Circumference"}
+                                SpinBox {
+                                    id: calfCircum;
+                                    decimals: 2
+                                    minimumValue: 0.50
+                                    maximumValue: 2.00
+                                    stepSize: 0.10
+                                    value: 1.00
+                                    onValueChanged: {
+                                   myContourDeformation.setScale(calfCircum.value,"CALF_CIRCUMFERENCE");
+                                           }
+                                       }
+                                   }
+                            RowLayout{
+                                Label{text:"Forearm Circumference"}
+                                SpinBox {
+                                    id: forearmCircum;
+                                    decimals: 2
+                                    minimumValue: 0.50
+                                    maximumValue: 2.00
+                                    stepSize: 0.10
+                                    value: 1.00
+                                    onValueChanged: {
+                                   myContourDeformation.setScale(forearmCircum.value,"FOREARM_CIRCUMFERENCE");
+                                           }
+                                       }
+                                   }
+                    }
+                }
 
+            }
         }
     }
-  }
 	
 }

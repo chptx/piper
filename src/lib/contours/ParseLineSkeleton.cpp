@@ -1,0 +1,185 @@
+#include "ParseLineSkeleton.h"
+
+#ifndef XMLCheckResult
+#define XMLCheckResult(a_eResult) if (a_eResult != XML_SUCCESS) { printf("Error: %i\n", a_eResult); return a_eResult; }
+#endif
+using namespace tinyxml2;
+#include "ParserContourFile.h"
+
+using namespace std;
+using namespace piper::hbm;
+namespace piper {
+	namespace contours {
+
+        ParseLineSkeleton::ParseLineSkeleton() {
+		}
+
+        ParseLineSkeleton::~ParseLineSkeleton()
+		{
+		}
+
+
+		bool  ParseLineSkeleton::skeleParse(tinyxml2::XMLElement* element, Joint* temprj){
+			
+			cout << "internal func starts" << endl;
+
+			BodyRegion* tempbr = new BodyRegion;
+			
+			Joint* tempj = new  Joint;
+			string bname;
+			string jtname;
+			vector<string> landmarknames;
+			
+			bname = element->Attribute("name");
+			cout << endl << "bname  " << bname << endl;
+			tempbr->setName(bname);
+			cout << "op:   " << tempbr->name << endl;
+
+			tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpointlandmark");
+			if (element1 == nullptr){
+				return XML_ERROR_PARSING_ELEMENT;
+			}
+
+			while (element1 != nullptr){
+				cout << element1->GetText() << endl;
+				string ctrlpointlandmark = element1->GetText();
+				landmarknames.push_back(ctrlpointlandmark);
+				cout << "ctrlpointlandmark:  " << ctrlpointlandmark << endl;
+				element1 = element1->NextSiblingElement("ctrlpointlandmark");
+			}
+			tempbr->setBodyRegionLandmarks(landmarknames);
+			landmarknames.clear();
+
+			if (skele.root != NULL){
+				temprj->setChildBodyRegion(tempbr);
+			}
+
+			element1 = element->FirstChildElement("joint");
+
+
+
+
+
+			while (element1 != nullptr){
+				cout << element1->Attribute("name");
+				jtname = element1->Attribute("name");
+				cout << "jtname:  " << jtname  << endl;
+				tempj->setName(jtname);
+
+				tinyxml2::XMLElement* element2 = element1->FirstChildElement("bodyregion");
+				if (element2 == nullptr){
+					return XML_ERROR_PARSING_ELEMENT;
+				}
+
+				if (skele.root == NULL){
+					skele.root = tempbr;
+				}
+
+				bool k = skeleParse(element2, tempj);
+				tempbr->addChildJoint(tempj);
+				tempj->setParentBodyRegion(tempbr);
+				if (k != true){
+					return false;
+				}
+				element1 = element1->NextSiblingElement("joint");
+			}
+
+
+			return true;
+		}
+
+		BodyRegion* ParseLineSkeleton::parseSkeleInfo(tinyxml2::XMLElement * element){
+			std::cout << "start " << std::endl;
+			BodyRegion* tempbr = new BodyRegion;
+			Joint* tempj = new  Joint;
+			string bname;
+			string jtname;
+			vector<string> landmarknames;
+
+
+			while (element != NULL){
+				element = element->FirstChildElement("tiger");
+				bname = element->Attribute("name");
+				cout << bname << endl;
+				tempbr->setName(bname);
+				tinyxml2::XMLElement* element1 = element->FirstChildElement("tiger");
+				if (element1 == NULL){
+					cout << "fuckoff";
+				}
+				cout << "1uo" << endl;
+				cout << element1->GetText() << endl;
+/*				cout << "1";
+				tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpoint");
+				if (element1 == NULL){
+					cout << "fuckoff" << endl;
+				}
+				*/
+/*				tinyxml2::XMLElement* element2 = element1->FirstChildElement("ctrlpointlandmark");
+				if (element2 == NULL){
+					cout << "fuckoff" << endl;
+				}
+				cout << element2->GetText() << endl;
+				while (element2 != NULL){
+					string ctrlpointlandmark = element2->GetText();
+					landmarknames.push_back(ctrlpointlandmark);
+					cout << ctrlpointlandmark << endl;
+ 					element2 = element2->NextSiblingElement("ctrlpointlandmark");
+				}
+				tempbr->setBodyRegionLandmarks(landmarknames);
+				landmarknames.clear();
+				while (element != NULL){
+					element = element->FirstChildElement("joint");
+					jtname = element->Attribute("name");
+					cout << jtname;
+					tempj->setName(jtname);
+					if (skele.root == NULL){
+						skele.root = tempbr;
+					}
+					tempbr = parseSkeleInfo(element);
+					
+					tempbr->addChildJoint(tempj);
+					element = element->NextSiblingElement("joint");
+				} */
+//				element = element->NextSiblingElement("joint");
+			} 
+			return tempbr;
+		}
+
+
+		
+
+		bool ParseLineSkeleton::readSkeletonXml(FEModel& c_fem, hbm::Metadata& c_meta){
+
+			skele.root = NULL;
+			tinyxml2::XMLDocument xmldoc;
+
+			tinyxml2::XMLError eResult = xmldoc.LoadFile("testxml.xml");
+			if (eResult != tinyxml2::XML_SUCCESS){
+				return false;
+			}
+
+			XMLNode * pRoot = xmldoc.FirstChild();
+			if (pRoot == nullptr){
+				return XML_ERROR_FILE_READ_ERROR;
+			}
+
+
+			XMLElement * pElement = pRoot->FirstChildElement("bodyregion");
+			if (pElement == nullptr){
+				return XML_ERROR_PARSING_ELEMENT;
+			}
+
+			Joint* temprj = new  Joint;
+			bool k = skeleParse(pElement, temprj);
+
+			BodyRegion* breg = new BodyRegion;
+			breg = NULL;
+			skele.printSkele(breg);
+
+			cout << "fuck" << endl;
+			return k;
+		}
+
+
+	}
+}
