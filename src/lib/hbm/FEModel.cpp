@@ -195,10 +195,10 @@ namespace piper {
                 p->setFormatName("obj");
                 this->fillMetadata(p, metadata);
             }
+            vtk_representation = FEModelVTK(*this);
         }
 
         void FEModel::readOBJ(std::string const& filename) {
-
             ifstream infile;
             infile.open(filename);
             if (!infile.is_open()) {
