@@ -27,6 +27,7 @@
 #include "logging.h"
 #include "Project.h"
 #include "VtkDisplay.h"
+#include "MetaViewManager.h"
 
 #define CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME "full_mesh_landmark_points"
 #define CONTEXT_MODEL_LANDMARKS_BY_POS_NAME "full_mesh_landmark_positions"
@@ -61,7 +62,10 @@ public:
     QUrl const& projectFile() const { return m_projectFile; }
     Project& project() { return m_project; }
     Project const& project() const { return m_project; }
+    // Use this display to show data based on the loaded HBM
     VtkDisplay& display() { return m_display; }
+    // Use this to manage which metadata of the loaded HBM are displayed in the display
+    MetaViewManager& metaManager() { return m_metaManager; }
 
     void clearProject();
 
@@ -184,10 +188,12 @@ public slots:
     /// <param name="loadEntities">If set to <c>true</c>, actors for individual entites of the FE model will be created.
     /// All these actors are added to the display in the ENTITIY display mode.</param>
     /// <param name="loadLandmarks">If set to <c>true</c>, two actors representing the FE model's landmarks will be created.
+	/// <param name="loadGenericMetadatass">If set to <c>true</c>, actors for individual genericMetadatas of the FE model will be created.
+	/// All these actors are added to the display in the GENERICMETADATA display mode.</param>
     /// One represents each landmark as the group of points that it is defined by, the other by the final position of the landmark (i.e. as a single point).
     /// Both are added in the LANDMARK display mode.</param>
     /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
-    void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool forceReload = false);
+	void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
 
 signals:
     void busyChanged();
@@ -216,6 +222,8 @@ private:
     void createEntityActorsFromHBM();
     // converts the landmarks of the hbm in the context of the app into a set of meshes
     void createLandmarkActorsFromHBM();
+	// converts the hbm in the context of the app into a set of genericMetadatas, displays each in a different color
+	void createGenericMetadataActorsFromHBM();
     
     /// <summary>
     /// Checks which type of data was previously loaded with loadDataIntoDisplay and reloads them. Should be called after the data has changed.
@@ -235,10 +243,12 @@ private:
 
     void setProjectFile(QUrl const& projectFile);
 
-    VtkDisplay m_display;
+    VtkDisplay m_display; // for displaying context data
+    MetaViewManager m_metaManager; // for managing what metadata are displayed in the m_display
     bool entitiesLoadedInDisplay = false;
     bool fullModelLoadedInDisplay = false;
     bool landmarksLoadedInDisplay = false;
+	bool genericMetadatasLoadedInDisplay = false;
 
 
     /// <summary>

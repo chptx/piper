@@ -178,7 +178,7 @@ namespace piper {
         }
         
         void FEModel::readGeomMesh(Metadata& metadata) {
-            std::string const& sourceDirectory = metadata.rulePath();
+            std::string sourceDirectory = metadata.rulePath();
             std::vector<std::string> listfiles;
             getFiles(sourceDirectory, ".obj", listfiles);
             if (listfiles.size() == 0) {
@@ -209,7 +209,7 @@ namespace piper {
             else {
                 boost::filesystem::path p(filename);
                 //use of the name file as a keyword for piper ids
-                const std::string& key = p.stem().string();
+                std::string key = p.stem().string();
                 // create a group of E2D for this obj file,
                 GroupElements2D* newgrp = new GroupElements2D();
                 //counter

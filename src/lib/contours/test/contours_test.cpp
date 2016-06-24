@@ -58,7 +58,8 @@ class ContoursTest : public::testing::Test{
 		Eigen::Vector3d node_vec;
 		virtual void SetUp() {
 			contour_detail cont_map;
-			m_hbm = repo.readContour("data/contours.txt",&cont_map.contour_map);
+			std::vector<Node*> vec_spline_new;
+			m_hbm = repo.readContour("contours.txt", &cont_map.contour_map, &vec_spline_new);
 			size_RightFoot = m_hbm.Right_Foot.size();
 			size_LeftFoot = m_hbm.Left_Foot.size();
 			size_Right_Ankle_to_Calf = m_hbm.Right_Ankle_to_Calf.size();

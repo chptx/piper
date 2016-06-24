@@ -12,10 +12,10 @@
 #include <vtkGeometryFilter.h>
 #include <vtkRendererCollection.h>
 
-using namespace piper::metaeditor;
+using namespace piper::hbm;
 namespace piper {
 	namespace metaeditor {
-		MetaEditor::MetaEditor() : metaDisplay("metaDisplay")
+		MetaEditor::MetaEditor()
         {
             Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES); // show entities by default
 		}
@@ -114,6 +114,9 @@ namespace piper {
 				break;
 			case 3:
                 Context::instance().display().SetDisplayMode(DISPLAY_MODE::ALL);
+				break;
+			case 5:
+				Context::instance().display().SetDisplayMode(DISPLAY_MODE::GENERICMETADATA);
 				break;
 			default:
                 Context::instance().display().SetDisplayMode(DISPLAY_MODE::NONE);

@@ -125,6 +125,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         m_project.clear();
         setProjectFile(QUrl());
+        reloadVisualization();
         emit modelChanged();
         emit envChanged();
         emit targetChanged();
@@ -183,6 +184,9 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             = &wrapClassMethodCall<Project, void (Project::*)(std::string const&, units::Length &), std::string const&, units::Length &>;
 
         operationWatcher().setFuture(QtConcurrent::run(importGeomProjectWrapper, &m_project, &Project::importGeomModel, modelRulesFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
+
+        // model is changing, reload it after it is changed
+        reloadVisualization();
     }
 
     void Context::openProject(const QUrl& projectFile) {
@@ -369,7 +373,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
 #pragma region VtkDisplayManagement
 
-    void Context::loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool forceReload)
+	void Context::loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload)
     {
         if (loadFullMesh)
         {
@@ -401,6 +405,16 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                 m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createLandmarkActorsFromHBM));
             }
         }
+		if (loadGenericMetadatas)
+		{
+			// re-create genericMetadatas if reload is forced or the amount of genericMetadatas in the vtk-rep does not match what is in the hbm
+			if (forceReload || !genericMetadatasLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_project.model().metadata().genericmetadatas().size())
+			{
+				m_operationWatcher.waitForFinished();
+				setOperationSignals(false, false, false);
+				m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createGenericMetadataActorsFromHBM));
+			}
+		}
         
         // wait for the data to be loaded, then refresh the display
         m_operationWatcher.waitForFinished();
@@ -413,7 +427,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         // Get the fem model and intilize the VTK Unstructured grid
         FEModel& fem = m_project.model().fem();
         FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
-
         //Create a mapper and actor
         std::string name = objectName().toStdString();
         if (name == "")
@@ -430,7 +443,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
         // Get the fem model and intilize the VTK Unstructured grid
         HumanBodyModel* m_hbm = &m_project.model();
-
         FEModel& fem = m_hbm->fem();
         FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
         if (fem.getFEModelVTK()->getVTKEntityMesh()->size() != m_hbm->metadata().entities().size()) // only reload the entities if their numbers do not add up
@@ -449,7 +461,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::createLandmarkActorsFromHBM()
     {
         pInfo() << START << QStringLiteral("Loading landmarks of the FE model to visualize...");
-
         HumanBodyModel* m_hbm = &m_project.model();
         FEModel& fem = m_hbm->fem();
         fem.getFEModelVTK()->setModelLandmarks(m_hbm->metadata().landmarks(), fem, false);
@@ -463,19 +474,43 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         pInfo() << DONE;
     }
 
+	void Context::createGenericMetadataActorsFromHBM()
+	{
+		pInfo() << START << QStringLiteral("Loading genericMetadatas of the FE model to visualize...");
+		// Get the fem model and intilize the VTK Unstructured grid
+		HumanBodyModel* m_hbm = &m_project.model();
+
+		FEModel& fem = m_hbm->fem();
+		FEModelVTK* vtkUnstructuredGenericMetadataMesh = fem.getFEModelVTK();
+		if (fem.getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_hbm->metadata().genericmetadatas().size()) // only reload the genericMetadatas if their numbers do not add up
+			vtkUnstructuredGenericMetadataMesh->setMeshAsGenericMetadatas(m_hbm->metadata().genericmetadatas(), fem, false);
+		auto map = vtkUnstructuredGenericMetadataMesh->getVTKGenericMetadataMesh();
+		// for each genericMetadata, create its actor
+		for (auto it = map->begin(); it != map->end(); it++)
+		{
+			m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::GENERICMETADATA); // if at least one adding fails, stop the process
+			m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
+		}
+		genericMetadatasLoadedInDisplay = true;
+		pInfo() << DONE;
+	}
+
     void Context::reloadVisualization()
     {
-        if (fullModelLoadedInDisplay || entitiesLoadedInDisplay || landmarksLoadedInDisplay)
+		if (fullModelLoadedInDisplay || entitiesLoadedInDisplay || landmarksLoadedInDisplay || genericMetadatasLoadedInDisplay)
         {
+            m_display.RemoveAllActors(); // clear the display of the previously loaded data
             bool oldFullModelFlag = fullModelLoadedInDisplay;
             bool oldEntityFlag = entitiesLoadedInDisplay;
             bool oldLandmarkFlag = landmarksLoadedInDisplay;
+			bool oldGenericMetadataFlag = genericMetadatasLoadedInDisplay;
 
             fullModelLoadedInDisplay = false;
-            entitiesLoadedInDisplay = false;
+			entitiesLoadedInDisplay = false;
             landmarksLoadedInDisplay = false;
+            genericMetadatasLoadedInDisplay = false;
             m_operationWatcher.waitForFinished();
-            m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::loadDataIntoDisplay, oldFullModelFlag, oldEntityFlag, oldLandmarkFlag, false));
+			m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::loadDataIntoDisplay, oldFullModelFlag, oldEntityFlag, oldLandmarkFlag, oldGenericMetadataFlag, false));
         }
     }
 

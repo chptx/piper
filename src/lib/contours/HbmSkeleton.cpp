@@ -80,23 +80,25 @@ namespace piper {
 
 		void HbmSkeleton::printtreeparse(hbm::FEModel& c_fem, hbm::Metadata& c_meta){
 			Joint* temp = head;
-			cout << "list is " << endl;
+			std::ofstream piku("piku.txt");
+
+			piku << "list is " << endl;
 			std::queue<Joint*> local;
 			local.push(head);
 			while (local.size() != 0){
 				Joint* temp1 = local.front();
 				hbm::SId newnode;
-				cout << temp1->j_name << endl;
-				cout << temp1->brname << endl;
+				piku << temp1->j_name << endl;
+				piku << temp1->brname << endl;
 				if (temp1->sp){
 					
 
-					cout << endl << "ab nest" << endl;
-					cout << temp1->joint_spline.point0;
-					cout << temp1->joint_spline.point1;
-					cout << endl << "ab nest" << endl;
+					piku << endl << "ab nest" << endl;
+					piku << temp1->joint_spline.point0;
+					piku << temp1->joint_spline.point1;
+					piku << endl << "ab nest" << endl;
 
-					cout << "point0 spline" << endl;
+					piku << "point0 spline" << endl;
 					Eigen::MatrixXd p0(3,1);
 					Eigen::MatrixXd p1(3, 1);
 					Eigen::MatrixXd z1(3, 1);
@@ -104,30 +106,122 @@ namespace piper {
 					Eigen::MatrixXd tant1(3, 1);
 					Eigen::MatrixXd tant2(3, 1);
 
+					Eigen::MatrixXd cir1(3, 1);
+
+
+			
+
 					//ContoursHbmInterface conthbm;
 					hbm::SId gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->joint_spline.point0);
-					cout << endl << "sizeee" << gnode.size() << endl;
+					piku << endl << "sizeee" << gnode.size() << endl;
 					std::set<Id>::iterator it;
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
 						Node* iter = c_fem.get<Node>(*it);
-						cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						p0 << iter->getCoordX()
 							, iter->getCoordY()
 							, iter->getCoordZ();
 					}
 
-					cout << "point 1 spline" << endl;
+					piku << "point 1 spline" << endl;
+
+					/********************** special landmark *****************************/
+
+					Node* newnode1 = new Node();
+					Node* newnode2 = new Node();
+					Node* newnode3 = new Node();
 
 					//ContoursHbmInterface conthbm;
-					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->joint_spline.point1);
-					cout << endl << "sizeee" << gnode.size() << endl;
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->special_landmark1);
+					piku << endl << "special landmark1  " << temp1->special_landmark1 << "  "  << "size " << gnode.size() << endl;
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
 						Node* iter = c_fem.get<Node>(*it);
-						cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						double ax, ay, az;
+						ax = iter->getCoordX();
+						ay = iter->getCoordY();
+						az = iter->getCoordZ();
+						piku << "  " << x << "     " << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						newnode1->setCoord(ax, ay, az);
+
+					}
+
+
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->distal_landmark);
+					piku << endl << "distal landmark  " << temp1->distal_landmark << "  " << "size " << gnode.size() << endl;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						double ax, ay, az;
+						ax = iter->getCoordX();
+						ay = iter->getCoordY();
+						az = iter->getCoordZ();
+						piku << "  " << x << "     " << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						newnode3->setCoord(ax, ay, az);
+
+					}
+
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->special_landmark2);
+					piku << endl << "special landmark2  " << temp1->special_landmark2 << "  " << "size " << gnode.size() << endl;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						double ax, ay, az;
+						ax = iter->getCoordX();
+						ay = iter->getCoordY();
+						az = iter->getCoordZ();
+						piku << "  " << x <<  "     " << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						newnode2->setCoord(ax, ay, az);
+
+					}
+
+					
+
+					if (gnode.size() != 0){
+						std::vector<hbm::Id> abc;
+						abc.push_back(newnode1->getId());
+						abc.push_back(newnode2->getId());
+						abc.push_back(newnode3->getId());
+
+						hbm::Id tu = conthbm.register_new_frame(abc, c_fem);
+
+						piku << "/*************************************************/" << std::endl;
+						hbm::Frame* as = new Frame();
+						as = c_fem.get<Frame>(tu);
+						temp1->fm = *c_fem.get<Frame>(tu);
+
+						piku << "    getId : " << as->getId();
+						piku << " 1:  " << as->getFirstDirectionId();
+						piku << " 2:  " << as->getPlaneId();
+						piku << " 3:  " << as->getOriginId();
+
+
+						/*					piku << "getId : " << temp1->fm.getId();
+											gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->special_landmark1);
+											if (gnode.size() != 0){
+											piku << "1:  " << temp1->fm.getFirstDirectionId() << "  cordfirst  " << c_fem.getNode(temp1->fm.getFirstDirectionId()).getCoordX();
+											piku << "2:  " << temp1->fm.getPlaneId() << "  cordplane  " << c_fem.getNode(temp1->fm.getPlaneId()).getCoordX();
+											piku << "3:  " << temp1->fm.getOriginId() << " cordorigin " << c_fem.getNode(temp1->fm.getOriginId()).getCoordX();
+											}
+											*/
+						piku << "/*************************************************/" << std::endl;
+
+					}
+					/********************** special landmark *****************************/
+
+					//ContoursHbmInterface conthbm;
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->joint_spline.point1);
+					piku << endl << "sizeee" << gnode.size() << endl;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						p1 << iter->getCoordX()
 							, iter->getCoordY()
 							, iter->getCoordZ();
@@ -136,12 +230,12 @@ namespace piper {
 
 					//ContoursHbmInterface conthbm;
 					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->joint_spline.tangent1);
-					cout << endl << "sizeee" << gnode.size() << endl;
+					piku << endl << "sizeee" << gnode.size() << endl;
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
 						Node* iter = c_fem.get<Node>(*it);
-						cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						z1 << iter->getCoordX()
 							, iter->getCoordY()
 							, iter->getCoordZ();
@@ -151,12 +245,12 @@ namespace piper {
 
 					//ContoursHbmInterface conthbm;
 					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->joint_spline.tangent2);
-					cout << endl << "sizeee" << gnode.size() << endl;
+					piku << endl << "sizeee" << gnode.size() << endl;
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
 						Node* iter = c_fem.get<Node>(*it);
-						cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						z2 << iter->getCoordX()
 							, iter->getCoordY()
 							, iter->getCoordZ();
@@ -164,6 +258,22 @@ namespace piper {
 					}
 
 					
+					// for circumcoordiinates
+					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->circum);
+					piku << endl << "sizeee of  " << temp1->circum << "  "  << gnode.size() << endl;
+					for (it = gnode.begin(); it != gnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = c_fem.get<Node>(*it);
+						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+						cir1 << iter->getCoordX()
+							, iter->getCoordY()
+							, iter->getCoordZ();
+					}
+
+					piku << endl << endl << cir1 << endl;
+
+
 
 					tant1 << (p0(0, 0) - z1(0, 0)) / 1.5
 						, (p0(1, 0) - z1(1, 0)) / 1.5
@@ -175,25 +285,25 @@ namespace piper {
 						, (z2(2, 0) - p1(2, 0)) / 1.2;
 
 
-					cout << "/****************************************************************" << endl;
-					cout << p0 <<endl;
-					cout << p1 << endl;
-					cout << tant1 << endl;
-					cout << tant2 << endl;
-					cout << "/****************************************************************" << endl;
+					piku << "/****************************************************************" << endl;
+					piku << p0 <<endl;
+					piku << p1 << endl;
+					piku << tant1 << endl;
+					piku << tant2 << endl;
+					piku << "/****************************************************************" << endl;
 
 
-					EntityJoint as(temp1->entityjointname);
-					std::array<bool, 6> mdof = as.getDof();
+					EntityJoint as1(temp1->entityjointname);
+					std::array<bool, 6> mdof = as1.getDof();
 //					cout << mdof[0,0] << endl;
 //					cout << mdof[1] << endl;
 //					cout << mdof[2] << endl;
 //					cout << mdof[3] << endl;
-					cout << "piperid" << as.getEntity1FrameId() << endl;  
-					cout << "piperid" << as.getEntity2FrameId() << endl; //0
+					piku << "piperid" << as1.getEntity1FrameId() << endl;  
+					piku << "piperid" << as1.getEntity2FrameId() << endl; //0
 				}
 
-				cout << temp1->proximal_landmark;
+				piku << temp1->proximal_landmark;
 
 
 				//ContoursHbmInterface conthbm;
@@ -203,10 +313,10 @@ namespace piper {
 				{
 					int x = *it; 
 					Node* iter = c_fem.get<Node>(*it);
-					cout << "  " << x << iter->getCoordX() << "  "  << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+					piku << "  " << x << iter->getCoordX() << "  "  << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 
 				}
-				cout << temp1->distal_landmark;
+				piku << temp1->distal_landmark;
 
 				std::set<Id>::iterator it2;
 				newnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->distal_landmark);
@@ -214,7 +324,8 @@ namespace piper {
 				{
 					int x = *it;
 					Node* iter = c_fem.get<Node>(*it);
-					cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
+					piku << "  " << x << iter->getCoordX()
+						<< "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 				}
 
 				local.pop();

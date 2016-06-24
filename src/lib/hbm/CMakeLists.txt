@@ -56,6 +56,9 @@ set(HEADER_FILES
     History.h
     History.inl
     AnthropoMetadata.h
+    contourCLbr.h
+    contourCLj.h
+    contourCL.h
     VtkSelectionTools.h
 )
 
@@ -93,6 +96,9 @@ set(SOURCE_FILES
     GenericMetadata.cpp
     IdGenerator.cpp
     AnthropoMetadata.cpp
+    contourCLbr.cpp
+    contourCLj.cpp
+    contourCL.cpp
     VtkSelectionTools.cpp
 )
 

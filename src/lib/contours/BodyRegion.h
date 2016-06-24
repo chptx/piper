@@ -35,8 +35,18 @@ namespace piper {
 			bool flexible;
 			std::string entity_name;
 			Joint* child;
+			std::vector<hbm::Contour*> brcontours;
 
-
+//		private:
+			//new
+			std::string name;
+			std::vector<std::string> cplandmarks;
+			std::vector<Eigen::Vector3d> ctrlpts;
+			std::vector<Joint*> childrenjts;
+//		public:
+			void setName(std::string name);
+			void setBodyRegionLandmarks(std::vector<std::string>);
+			void addChildJoint(Joint*);
 		};
 
 		class CONTOURS_EXPORT Bone {

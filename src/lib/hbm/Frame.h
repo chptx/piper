@@ -161,6 +161,7 @@ namespace piper {
 
 			void serializeXml(tinyxml2::XMLElement* element) const; 
 
+			void register_frameinfo(std::vector<Id>);
 
 			// ------------- interface --------------
 			void convId( std::map<Id,Id>& map_id);
@@ -185,6 +186,8 @@ namespace piper {
 			void parseXml(tinyxml2::XMLElement* element);
 
 			explicit Frame(const Id& nid);
+
+
 
 		};
 

@@ -7,14 +7,14 @@ namespace piper {
 	namespace contourdeformation {
 
 #pragma region Display
-		ContourDeformation::ContourDeformation() : metaDisplay("metaDisplay"){
+		ContourDeformation::ContourDeformation(){
+
 
         }
 
 		ContourDeformation::~ContourDeformation() { }
 
 		void ContourDeformation::displayModel(){
-            Context::instance().loadDataIntoDisplay(true, true, true);
 			modelDisplay(3);
 
 			rw = Context::instance().display().GetRenderWindow();
@@ -239,7 +239,7 @@ namespace piper {
 			QUrl m_contourFile;
 			m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
 
-			m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map);
+			m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map, &vec_spline_new);
 
 			if (!Context::instance().project().model().empty()) {
 				m_meta.cont_det.contour_map = contour_map;
@@ -336,7 +336,7 @@ namespace piper {
 			m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
 			Metadata& m_meta = Context::instance().project().model().metadata();
 
-			m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map);
+			m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map, &vec_spline_new);
 
 			pInfo() << QStringLiteral("Checking contour...read from contours lib") << endl;
 			if (!Context::instance().project().model().empty()) {
@@ -348,7 +348,7 @@ namespace piper {
 		}
 
 		void ContourDeformation::refreshDisplay(){
-            Context::instance().loadDataIntoDisplay(true, true, true); // is that necessary?
+			Context::instance().loadDataIntoDisplay(true, true, true, true); // is that necessary?
             Context::instance().display().Refresh();
             //display.loadContextData();
 			//display.Refresh();
@@ -1009,9 +1009,8 @@ namespace piper {
 ///Parse and Display vtk based skeleton
         void ContourDeformation::DisplaySkeleton()
         {
-            pskeleton = new VtkSkeleton(renderer);
-           // VtkSkeleton skeleton(renderer);
-            pskeleton->ComputeSkeleton();
+			pskeleton = new VtkSkeleton(&Context::instance().display(), renderer, actors);
+			pskeleton->ComputeSkeleton();
 
         }
 

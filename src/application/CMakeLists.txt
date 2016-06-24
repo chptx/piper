@@ -36,7 +36,6 @@ set(HEADER_FILES
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/VtkSkeleton.h
-	module/metaEditor/MetaDisplay.h
 	module/metaEditor/MetaEditor.h
 )
 
@@ -59,7 +58,6 @@ set(SOURCE_FILES
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/VtkSkeleton.cpp
-	module/metaEditor/MetaDisplay.cpp
 	module/metaEditor/MetaEditor.cpp
 )
 
@@ -118,7 +116,16 @@ set(QML_FILES
 	module/metaEditor/metaEditor.qml
 	module/metaEditor/DisplayTab.qml
 	module/metaEditor/EditorTab.qml
-    module/metaEditor/MetaEditorToolWindow.qml
+    module/metaEditor/DisplayContourWindow.qml
+    module/metaEditor/DisplayEntityWindow.qml
+    module/metaEditor/DisplayFrameWindow.qml
+    module/metaEditor/DisplayGenericMetadataWindow.qml
+    module/metaEditor/DisplayLandmarkWindow.qml
+    module/metaEditor/EditorContourWindow.qml
+    module/metaEditor/EditorEntityWindow.qml
+    module/metaEditor/EditorFrameWindow.qml
+    module/metaEditor/EditorGenericMetadataWindow.qml
+    module/metaEditor/EditorLandmarkWindow.qml
 )
 
 set(SOFA_SCENES

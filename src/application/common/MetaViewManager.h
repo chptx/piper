@@ -1,29 +1,38 @@
-#ifndef METADISPLAY_H_
-#define METADISPLAY_H_
+#ifndef METAVIEWMANAGER_H_
+#define METAVIEWMANAGER_H_
+
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
+#include "VtkDisplay.h"
+
+#include <boost/container/map.hpp>
 
 #include <QObject>
 #include <QString>
 #include <QQmlApplicationEngine>
 
-#include "common/VtkDisplay.h"
-#include "common/VtkDisplayHighlighters.h"
-#include "contours/main_repositioning.h"
-
-#include <boost/container/map.hpp>
 
 namespace piper {
 
-	class MetaDisplay : public QObject
+    class PIPERCOMMON_EXPORT MetaViewManager : public QObject
 	{
 		Q_OBJECT
 
 		public:
-			MetaDisplay();
-			MetaDisplay(std::string displayNameInQML);
-			~MetaDisplay();		
+			MetaViewManager();
+			MetaViewManager(std::string displayNameInQML);
+			~MetaViewManager();		
 
 			static QQmlApplicationEngine* qmlEngine;
-			void RegisterToQmlContextAs(std::string name = "myMetaDisplay");
+			void RegisterToQmlContextAs(std::string name = "myMetaViewManager");
 
 		public slots:
 			void openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
@@ -33,10 +42,12 @@ namespace piper {
 			QList<QString> getLandmarkList();
 			QList<int> getFrameList();
             QList<int> getContourList(int bodyRegionNo = 0, int contourNo = 0);
+			QList<QString> getGenericMetadataList();
 
 			//DISPLAY ---
 			void entityDisplay(int visible, QString name);
-            void landmarkDisplay(int visible, QString name, bool visualizeAsPoints);
+			void genericMetadataDisplay(int visible, QString name);
+            void landmarkDisplay(bool visible, QString name, bool visualizeAsPoints);
 			void frameDisplay(int visible, int frameNo);
 			void contourBodyRegionDisplay(int visible, int bodyRegion);
 			void contourDisplay(int visible, int bodyRegion, int contourNo);
@@ -59,8 +70,6 @@ namespace piper {
 
 			std::vector<piper::hbm::Contour*> getBodyRegion(piper::hbm::Metadata& m_meta, int body_region);
 			std::string getBodyRegionName(int body_region);
-
-			piper::contours::MainRepositioning main_repo;
 
 			std::vector<piper::hbm::Node*> vec_node;
 			std::vector<piper::hbm::Node*> vec_node_new;
