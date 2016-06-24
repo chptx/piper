@@ -207,7 +207,7 @@ Item {
                                             bodysectionTableView.currentRow=-1
                                             bodysectionTableView.selection.clear()
                                             currentSectionGroup.enabled=false
-                                            controlPointGroup.false=false
+                                            controlPointGroup.enabled=false
                                         }
 
                                         TableViewColumn {
