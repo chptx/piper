@@ -1297,7 +1297,7 @@ namespace piper {
                 Context::instance().project().model().metadata().anthropometry().height.setValue(myBodySectionpersonalizer.targetHeight());
             //
             Context::instance().project().model().fem().updateVTKRepresentation();
-            Context::instance().loadDataIntoDisplay(false,true,true);
+            Context::instance().loadDataIntoDisplay(false,true,true,false,true);
             //
             std::string curmodel = Context::instance().project().model().fem().getcurrentModelId();
             pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
