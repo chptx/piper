@@ -14,7 +14,10 @@
 
 int main(int argc, char *argv[])
 {
-    anatomydb::init("/home/enavarro/projet/build/anatomyDB-release/bin/anatomyDB.sqlite");
+    QApplication app(argc, argv);                            //Create the qml environment
+    QQmlApplicationEngine engine;
+
+    anatomydb::init();
 
 /************************************ Tree Model ************************************/
     QList<QVariant> rootData;
@@ -37,8 +40,6 @@ int main(int argc, char *argv[])
 
     qmlRegisterType<AnatomicTreeModel>("AnatomicTreeModel", 1, 0, "AnatomicTreeModel");
 
-    QApplication app(argc, argv);                            //Create the qml environment
-    QQmlApplicationEngine engine;
 
 
     engine.addImportPath("qrc:/qml");

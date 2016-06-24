@@ -6,7 +6,7 @@
 #include <QVariant>
 #include <QString>
 
-#include "/home/enavarro/projet/piper/src/lib/anatomyDB/query.h"
+#include "query.h"
 
 AnatomicTreeModel::AnatomicTreeModel()
 {
