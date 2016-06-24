@@ -66,14 +66,13 @@ ModuleLayout
                 onTriggered: {
                     myCheck.setDirty();
                     myCheck.check();
-                    myCheck.highlight(highlightText.text)
                 }
             }
             TextField {
                 id: highlightText
                 Layout.fillWidth: true
                 placeholderText: "search"
-                onTextChanged: myCheck.highlight(text)
+                onTextChanged: {myCheck.highlightWord=text;}
             }
 
             Button {

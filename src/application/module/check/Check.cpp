@@ -39,6 +39,12 @@ QString Check::info() const
     return m_info;
 }
 
+void Check::setHighlightWord(QString word)
+{
+    m_highlightWord=word;
+    highlight();
+}
+
 void Check::check()
 {
     if (!m_isDirty) return;
@@ -305,14 +311,14 @@ void Check::check()
     m_isDirty = false;
     m_info = m_rawInfo;
 
-    emit infoChanged();
+    highlight();
 }
 
-void Check::highlight(QString word)
+void Check::highlight()
 {
     m_info = m_rawInfo;
-    if (word.length()>0)
-        m_info.replace(QRegularExpression(word+"(?!([^<]+)?>)"),"<font style=\"background-color: yellow\">"+word+"</font>");
+    if (m_highlightWord.length()>0)
+        m_info.replace(QRegularExpression(m_highlightWord+"(?!([^<]+)?>)"),"<font style=\"background-color: yellow\">"+m_highlightWord+"</font>");
     emit infoChanged();
 }
 
