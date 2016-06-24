@@ -60,10 +60,10 @@
 TreeModel::TreeModel(std::map<QVariant, QList<QVariant>> &relations, std::map<QVariant, QList<QVariant>> &data, QList<QVariant> roles, QObject * parent)
     : QAbstractItemModel(parent)
 {
-    std::cerr << "The model has " << roles.size() << " roles : ";
+//    std::cerr << "The model has " << roles.size() << " roles : ";
     for( int i = 0 ; i < roles.size() ; i++){
         m_roleNameMapping[i] = roles.at(i).toByteArray();
-        std::cerr << roles.at(i).toString().toStdString() << ", ";
+//        std::cerr << roles.at(i).toString().toStdString() << ", ";
     }
 
     rootItem = new TreeItem(roles);

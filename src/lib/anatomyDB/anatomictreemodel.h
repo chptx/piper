@@ -17,6 +17,12 @@ class AnatomicTreeModel : public QObject
     Q_PROPERTY(QList<QVariant> qdataList READ getQDataList WRITE setQDataList NOTIFY listChanged)
 public:
 
+    /**
+     * @brief The Role enum, that refers all the values the AnatomicTreeModel's roles can have.
+     * @todo change the name "Joints" to something more significant as "OtherPartOf", even if the results are most likely to be joint entities.
+     * @todo remove the Other category, the indication of an incorrect Role is managed in the setRoles function.
+     * @todo add a Bibliography Role
+     */
     enum Role
        {
           Name,
@@ -37,7 +43,6 @@ public:
      * className can take a value among those data : Anatomical_entity, Joint, Bone, Landmark
      * @param roles : the details about an entity to display on the tree. It must start with "Name" which is the identifier for the entity in the tree.
      * roles can take a value among those data : Name, Synonyms, Class, Joints.
-     * @todo maybe have an enum for those two parameters, especially the last one that is very specific to the AnatomicTreeModel.
      */
     AnatomicTreeModel(std::vector<std::string> valList, QString className, QList<QVariant> roles);
 
@@ -71,6 +76,13 @@ public:
      * @brief  returns the results for the search function of anatomydb from dataList and className of that class
      */
     Q_INVOKABLE QStringList searchTree(QString const& word, bool doSynonyms);
+    /**
+     * @brief getDataRole
+     * @param role
+     * @param element
+     * @return the value to set at the element's role
+     */
+    Q_INVOKABLE QVariant getDataRole(int index, QString qelement);
 
 signals:
     void classNameChanged();
@@ -92,13 +104,6 @@ private:
      * @return the element's parents that are among valList, from the closest to the further
      */
     std::vector<std::string> getParentsAmong(std::string element, std::vector<std::string> valList);
-    /**
-     * @brief getDataRole
-     * @param role
-     * @param element
-     * @return the value to set at the element's role
-     */
-    QVariant getDataRole(int index, std::string element);
 
     std::vector<std::string> getDataList();
     void setDataList(std::vector<std::string>* list);

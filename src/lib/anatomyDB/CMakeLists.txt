@@ -157,6 +157,7 @@ if(SWIG_FOUND AND OCTAVE_FOUND)
 endif()
 
 add_subdirectory(test)
+add_subdirectory(demo)
 
 if(MSVC_IDE)
     add_dependencies(test_anatomyDB copyAnatomyDb)
