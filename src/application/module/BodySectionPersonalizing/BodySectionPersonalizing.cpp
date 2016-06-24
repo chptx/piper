@@ -344,7 +344,7 @@ namespace piper {
             connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::doInit);
 
             //coonect model signals to properties changed signals
-            connect(this, &BodySectionPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
+            //connect(this, &BodySectionPersonalizing::modelChanged, &Context::instance(), &Context::modelChanged);
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
 			connect(this->m_hbmskinentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmskinentitiesChanged);
 			connect(this->m_hbmframeentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmframeentitiesChanged);
@@ -1292,8 +1292,14 @@ namespace piper {
             for (auto it = hbm_nodes.begin(); it != hbm_nodes.end(); ++it) {
                 femodel.getNode((*it)->getId()).set((*it)->get());
             }
+            // set new height of the model if necessary
+            if (myBodySectionpersonalizer.optionScaleSkeleton())
+                Context::instance().project().model().metadata().anthropometry().height.setValue(myBodySectionpersonalizer.targetHeight());
+            //
+            Context::instance().project().model().fem().updateVTKRepresentation();
+            //
             std::string curmodel = Context::instance().project().model().fem().getcurrentModelId();
-            pInfo() << DONE << "Model after Kriging deformation is saved in histoy as " << curmodel;
+            pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
             emit Context::instance().modelChanged();
         }
 
