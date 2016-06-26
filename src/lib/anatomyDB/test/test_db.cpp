@@ -5,7 +5,7 @@
 #include "anatomyDB/check.h"
 
 TEST(AnatomyDB_test, init) {
-    anatomydb::init("anatomyDB.sqlite");
+    anatomydb::init("./");
 }
 
 TEST(AnatomyDB_test, synonymUnicity) {
@@ -206,4 +206,11 @@ TEST(AnatomyDB_test, getLandmarkList) {
     std::vector<std::string> landmarkList;
     anatomydb::getLandmarkList(landmarkList);
     EXPECT_TRUE( std::find(landmarkList.begin(), landmarkList.end(), "Right_anterior_superior_iliac_spine")!=landmarkList.end() );
+}
+
+TEST(AnatomyDB_test, search) {
+    std::vector<std::string> searchList = anatomydb::search("Bo","Anatomical_entity",true);
+    EXPECT_TRUE( std::find(searchList.begin(), searchList.end(), "Body")!=searchList.end() );
+    EXPECT_TRUE( std::find(searchList.begin(), searchList.end(), "Vertebral_column")!=searchList.end() );
+    EXPECT_FALSE( std::find(searchList.begin(), searchList.end(), "Atlas")!=searchList.end() );
 }

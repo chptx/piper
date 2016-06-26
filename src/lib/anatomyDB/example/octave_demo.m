@@ -2,7 +2,7 @@
 # start with octave octave_demo.m
 
 anatomyDB
-anatomyDB.init() # filename can be skipped if anatomyDB.sqlite file is in the current directory
+anatomyDB.init(".") # anatomyDB install directory
 printf "C1 synonyms:\n"
 anatomyDB.getSynonymList("C1")
 printf "Bony parts of pelvis:\n"
