@@ -196,7 +196,6 @@ namespace piper {
                 this->fillMetadata(p, metadata);
             }
             vtk_representation = FEModelVTK(*this);
-            std::cout << "readGeomMesh" << std::endl;
         }
 
         void FEModel::readOBJ(std::string const& filename) {
