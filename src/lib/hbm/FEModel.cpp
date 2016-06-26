@@ -196,6 +196,7 @@ namespace piper {
                 this->fillMetadata(p, metadata);
             }
             vtk_representation = FEModelVTK(*this);
+            std::cout << "readGeomMesh" << std::endl;
         }
 
         void FEModel::readOBJ(std::string const& filename) {
@@ -213,7 +214,7 @@ namespace piper {
                 // create a group of E2D for this obj file,
                 GroupElements2D* newgrp = new GroupElements2D();
                 //counter
-                unsigned int countn = 0;
+                unsigned int countn = 1;
                 unsigned int counte = 0;
                 std::string line;
                 while (std::getline(infile, line)) {
@@ -248,7 +249,7 @@ namespace piper {
                                 else
                                     face = face.substr(pos + 1);
                                 if (!tmp.empty())
-                                    value[j] = atoi(tmp.c_str()) - 1; 
+                                    value[j] = atoi(tmp.c_str()); 
                             }
                             elemdef.push_back(value[0]);
                         }
