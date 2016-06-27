@@ -6,12 +6,16 @@ ENDIF(WIN32)
 
 project(Piper)
 
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+# define our DEBUG macro ## TODO this is not enougn for multi config generator as MSVC
+if(CMAKE_BUILD_TYPE MATCHES "Debug")
+    add_definitions(-DDEBUG)
+endif(CMAKE_BUILD_TYPE MATCHES "Debug")
 
 find_package(SWIG 3 REQUIRED)
 find_package(PythonLibs REQUIRED)
 
 set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR})
+set(PIPER_SHARE_DIR "${CMAKE_SOURCE_DIR}/../share")
 include(${PIPER_SOURCE_DIR}/cmake/common.cmake)
 
 # versioning
@@ -38,8 +42,8 @@ if(WIN32)
 	set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
 	set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.5/msvc2013_64/lib/cmake/Qt5")
 	set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa" CACHE PATH "Directory containing a Sofa install")
-	set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_6.3.0_msvc2013_64/lib/cmake/vtk-6.3")
-	set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_6.3.0_msvc2013_64")
+	set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64/lib/cmake/vtk-7.0")
+	set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_7.0.0_msvc2013_64")
 	set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
 	set(Mesquite_BINARY_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/bin")
 	set(Mesquite_LIBRARY_DIRS_ABS "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib")
@@ -110,6 +114,7 @@ add_subdirectory(lib/contours)
 include_directories(lib/kriging)
 add_subdirectory(lib/hbmscalingparameter)
 include_directories(lib/hbmscalingparameter)
+add_subdirectory(lib/BodySectionPersonalizer)
 add_subdirectory(application)
 
 find_package(Doxygen)
@@ -123,7 +128,7 @@ if(DOXYGEN_FOUND)
 
 # full documentation, user manual and API
     set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
-    set(DOXYGEN_FILE_PATTERNS "*.h *.dox *.md")
+    set(DOXYGEN_FILE_PATTERNS "*.h test.py *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "doc/")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
     add_custom_target(doc

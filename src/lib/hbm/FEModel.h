@@ -107,7 +107,7 @@ namespace piper {
             *
             */
             template< typename T>
-            void set(T* component) { assert(sizeof(T) == 0); };
+            void set(T* component) { assert(sizeof(T) == 0); }
             /** @brief set a model component of type T with registration using a key
             *
             */
@@ -280,6 +280,14 @@ namespace piper {
             *
             */
             void reloadFEmesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
+
+            /*!
+            *  \brief parse hbm files using information in metdata
+            *
+            *  \param metadata:
+            *
+            */
+            void readGeomMesh(Metadata& metadata);
 
             /*!
             *  \brief parse hbm files using information in metdata
@@ -466,7 +474,7 @@ namespace piper {
             static void parseIdXml(tinyxml2::XMLElement* element, IdRegistrator<T, TT>& registrator, FEModel* femodel);
 
 
-
+            void readOBJ(std::string const& filename);
         };
 
         template< > HBM_EXPORT void FEModel::set<Node>(Node* node);

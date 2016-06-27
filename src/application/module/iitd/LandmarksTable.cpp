@@ -1,6 +1,5 @@
-#include "LandmarksTable.h"
 #include "common/message.h"
-using namespace piper::hbm;
+#include "LandmarksTable.h"
 
 using namespace std;
 using namespace piper::hbm;
@@ -28,7 +27,9 @@ namespace piper {
 		QVariant TableLandmarkDisplayModel::data(const QModelIndex &index, int role) const {
 			switch (role) {
 			case NameRole: return items[index.row()]->m_frameID;
-			case ValueRole: return items[index.row()]->m_frameOriginID;
+			case ValueRole: 
+            default:
+                return items[index.row()]->m_frameOriginID;
 			}
 		}
 

@@ -6,6 +6,7 @@
 #include <QProcess>
 #include <QCoreApplication>
 #include <utility>
+#include <functional>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -18,6 +19,7 @@
 #include "kriging/CtrlPtLoader.h"
 #include "hbm/Metadata.h"
 #include "hbm/Landmark.h"
+#include "hbm/Helper.h"
 
 
 namespace piper {
@@ -492,6 +494,11 @@ void Kriging::setResultinHistory(QString const& historyName) {
     pInfo() << DONE << "Model after Kriging deformation is saved in histoy as " << curmodel;
     emit modelChanged();
 }
+
+
+
+
+
 }
 
 }

@@ -5,7 +5,6 @@
 #include "vtkPolygon.h"
 #include "vtkVector.h"
 #include "vtkDoubleArray.h"
-#include "vtkSignedCharArray.h"
 
 #include "vtkWindowedSincPolyDataFilter.h"
 
@@ -20,7 +19,7 @@
 #include "vtkTriangle.h"
 #include "vtkTriangleFilter.h"
 
-#include "lib/hbm/vtkSelectionTools.h"
+#include "lib/hbm/VtkSelectionTools.h"
 #include "vtkExtractSelectedIds.h"
 #include "vtkSelection.h"
 #include "vtkSelectionNode.h"
@@ -28,17 +27,6 @@
 
 using namespace boost::container;
 
-
-inline void normalize3DVectorInPlace(double vector[3])
-{
-	double invLength = 1.0 / sqrt(vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2]);
-	vector[0] = vector[0] * invLength; vector[1] = vector[1] * invLength; vector[2] = vector[2] * invLength;
-}
-
-inline double dotProduct(double v1[3], double v2[3])
-{
-	return v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2];
-}
 
 /// <summary>
 /// Computes the normals (and normalizes them) for a given vtkPolyData mesh and add them as cell data array "Normals" (accessible by getNormals())
@@ -323,7 +311,7 @@ namespace piper {
 		/// <summary>
 		/// Analyzes the generated clusters and selects those that are damaged based on the damagedClusterSizeDef parameter.
 		/// The IDs of damaged clusters are stored in the damagedClusters vector.
-		/// Also marks the vertices and cells that are part of the damaged clusters using the SELECTED_PRIMITIVES (defined in hbm/vtkSelectionTools.h) scalar array.
+		/// Also marks the vertices and cells that are part of the damaged clusters using the SELECTED_PRIMITIVES (defined in hbm/VtkSelectionTools.h) scalar array.
 		/// </summary>
 		void meshDamageDetector::identifyDamagedClusters()
 		{
@@ -331,7 +319,7 @@ namespace piper {
 			damagedClusters.clear();
 
 			// initialize array for marking damaged vertices and cells
-			vtkSmartPointer<vtkSignedCharArray> selectedPoints = piper::hbm::vtkSelectionTools::ObtainSelectionArrayPoints(deformed, true);
+			vtkSmartPointer<vtkBitArray> selectedPoints = piper::hbm::vtkSelectionTools::ObtainSelectionArrayPoints(deformed, true);
 
 			vtkSmartPointer<vtkIntArray> cellClusterAssociation = vtkSmartPointer<vtkIntArray>::New();
 			cellClusterAssociation->SetNumberOfValues(deformed->GetNumberOfCells());
@@ -417,7 +405,7 @@ namespace piper {
 				}
 			}
 
-			vtkSmartPointer<vtkSignedCharArray> selectedCells = piper::hbm::vtkSelectionTools::ObtainSelectionArrayCells(deformed, false);
+            vtkSmartPointer<vtkBitArray> selectedCells = piper::hbm::vtkSelectionTools::ObtainSelectionArrayCells(deformed, false);
 
 			std::cout << "no Of clusters: " << clusters.size() << ", damaged clusters: "
 				<< damagedClusters.size() << ", noOfCells: " << deformed->GetNumberOfCells() << std::endl;
@@ -541,7 +529,7 @@ namespace piper {
 			}
 
 			// SELECTIVE SMOOTHING
-			vtkSmartPointer<vtkSignedCharArray> selectedPoints = vtkSignedCharArray::SafeDownCast(input->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+			vtkSmartPointer<vtkBitArray> selectedPoints = vtkBitArray::SafeDownCast(input->GetPointData()->GetArray(SELECTED_PRIMITIVES));
 
 
 			//

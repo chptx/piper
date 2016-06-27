@@ -22,7 +22,7 @@
 namespace piper {
 	namespace contours {
 
-		class CONTOURS_EXPORT LnReg
+		class LnReg
 		 {
 		 private:
 		 long double *x;

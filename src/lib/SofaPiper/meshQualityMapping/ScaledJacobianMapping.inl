@@ -162,7 +162,7 @@ void ScaledJacobianMapping<TIn, TOut>::init()
 }
 
 template <class TIn, class TOut>
-void ScaledJacobianMapping<TIn, TOut>::apply ( const core::MechanicalParams */*mparams*/, Data<OutVecCoord>& dOut, const Data<InVecCoord>& dIn)
+void ScaledJacobianMapping<TIn, TOut>::apply ( const core::MechanicalParams* /*mparams*/, Data<OutVecCoord>& dOut, const Data<InVecCoord>& dIn)
 { 
     if(topology_from||_extPiperMeshLoaderPtr){
    switch(selectedElementType){
@@ -662,7 +662,7 @@ void ScaledJacobianMapping<TIn, TOut>::applyQuadShapeNSize ( Data<OutVecCoord>& 
 }
 
 template <class TIn, class TOut>
-void ScaledJacobianMapping<TIn, TOut>::applyJ ( const core::MechanicalParams */*mparams*/, Data<OutVecDeriv>& dOut, const Data<InVecDeriv>& dIn )
+void ScaledJacobianMapping<TIn, TOut>::applyJ ( const core::MechanicalParams* /*mparams*/, Data<OutVecDeriv>& dOut, const Data<InVecDeriv>& dIn )
 {    
     if(topology_from || _extPiperMeshLoaderPtr){
 
@@ -683,7 +683,7 @@ void ScaledJacobianMapping<TIn, TOut>::applyJ ( const core::MechanicalParams */*
 
 
 template <class TIn, class TOut>
-void ScaledJacobianMapping<TIn, TOut>::applyJT (const core::MechanicalParams */*mparams*/, Data<InVecDeriv>& dIn, const Data<OutVecDeriv>& dOut )
+void ScaledJacobianMapping<TIn, TOut>::applyJT (const core::MechanicalParams* /*mparams*/, Data<InVecDeriv>& dIn, const Data<OutVecDeriv>& dOut )
 {
         if(topology_from || _extPiperMeshLoaderPtr){
 

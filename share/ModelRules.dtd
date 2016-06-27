@@ -1,3 +1,18 @@
+<!-- ************************************* -->
+<!-- ANTHROPO METADATA-->
+<!-- ************************************* -->
+<!ELEMENT anthropometry		(units?,value)>
+<!ATTLIST anthropometry
+		  name			(gender|age|height|weight)			#REQUIRED
+>
+<!ELEMENT units EMPTY>
+<!ATTLIST units length  (m|dm|cm|mm)    #IMPLIED>
+<!ATTLIST units mass  (kg|dg|cg|mg)   #IMPLIED>
+<!ATTLIST units age     (year|month)    #IMPLIED>
+<!ELEMENT value                         (#PCDATA)>
+
+
+
 <!ELEMENT keyword				(id|name)?>
 <!ATTLIST keyword
 		  kw					CDATA			#REQUIRED
@@ -104,4 +119,4 @@
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT model_description 	(entity|contact|landmarks|joint|hbm_parameter|genericmetadata|controlPoint)*>
+<!ELEMENT model_description 	(anthropometry|entity|contact|landmarks|joint|hbm_parameter|genericmetadata|controlPoint)*>

@@ -23,13 +23,14 @@
 #include "processing_func.h"
 #define PI 3.1415926535897932384626433832795
 
+
 //#define CONTOURS_EXPORT __declspec( dllexport )
 
 
 namespace piper {
 	namespace contours {
 
-		class CONTOURS_EXPORT DelaunnayFunc
+		class DelaunnayFunc
 		{
 
 		public:
@@ -142,6 +143,39 @@ namespace piper {
 				return result;
 			}
 
+
+			/***************New Implementation***********/
+
+			inline double FindVolume(const point & p1, const point & p2, const point & p3, const point & p4)
+			{
+
+				double volume = ((p1.p_x - p4.p_x)*((p2.p_y - p4.p_y)*(p3.p_z - p4.p_z) - (p3.p_y - p4.p_y)*(p2.p_z - p4.p_z)) - (p2.p_x - p4.p_x)*((p1.p_y - p4.p_y)*(p3.p_z - p4.p_z) - (p3.p_y - p4.p_y)*(p1.p_z - p4.p_z)) + (p3.p_x - p4.p_x)*((p1.p_y - p4.p_y)*(p2.p_z - p4.p_z) - (p2.p_y - p4.p_y)*(p1.p_z - p4.p_z))) / 6;
+				return volume;
+			}
+
+			inline bool PointInTet(const point & n, const point & p0, const point& p1, const point & p2, const point & p3, std::vector<double>&ratios)
+			{
+
+				double tetvol = FindVolume(p0, p1, p2, p3);
+
+				ratios[0] = FindVolume(n, p1, p2, p3) / tetvol; //A point is in a tet if and only if the volume of the tet and the tet formed by the point 
+				ratios[1] = FindVolume(p0, n, p2, p3) / tetvol; //and the other three points have the same sign
+				ratios[2] = FindVolume(p0, p1, n, p3) / tetvol;
+				ratios[3] = FindVolume(p0, p1, p2, n) / tetvol;
+				bool result = false;
+
+				if ((ratios[0]>0.0) && (ratios[1]>0.0) && (ratios[2]>0.0) && (ratios[3]>0.0))
+				{
+					result = true;
+				}
+
+				return result;
+			}
+
+			/***************New Implementation***********/
+
+
+
 			//			HANDLE out;
 
 		public:
@@ -153,7 +187,6 @@ namespace piper {
 			std::string subDirPrefix;
 
 			void delaunayTetGen(std::string fileName);
-
 
 
 
@@ -174,27 +207,6 @@ namespace piper {
 
 
 
-		
-
-
-
-
-
-		
-
-
-
-
-
-
-
-
-
-			
-			
-
-
-
 
 			
 			void clear_all();
@@ -208,19 +220,24 @@ namespace piper {
 
 
 
-
 			bool mapping;
 
 
+			//Vtk Delaunay Related APIs
+			void readNodes(std::vector<piper::hbm::Node> node_list);
+			void readTets(std::vector<tet_element> tet_list, int calc_volume = 0);
+			std::vector<point> ProcessTetMapping(std::vector<piper::hbm::Node> initial_node_list,std::vector<piper::hbm::Node> final_node_list,
+					std::vector<piper::hbm::Node*>& mapping_nodes, std::vector<tet_element> vtk_tet_list);
+			void DebugTets();
 
 
+			/********New Implementation********/
+			void MappingNodes(std::vector<hbm::Node*>&);
+			/********New Implementation********/
 
 
 
 		};
-
-
-
 
 
 

@@ -13,7 +13,6 @@ find_package(VTK REQUIRED)
 include(${VTK_USE_FILE})
 
 set(HEADER_FILES
-
     vector_func.h 
     delaunnay_data_struct.h
     processing_func.h
@@ -21,20 +20,43 @@ set(HEADER_FILES
     repo_consts.h
     main_repositioning.h
     lsn.h
+    poly34.h
+    ContoursHbmInterface.h
+    SpaceTransform.h
+    ContoursDeformation.h
+    ParserContourFile.h
+    Joint.h
+    Spline.h
+    HbmSkeleton.h
+    BodyRegion.h
+    VtkDelaunay.h
+    LineSkeleton.h
+    ParseLineSkeleton.h
+    ParseContourCL.h
 )
 
-SET(SOURCE_FILES 
-
-                 vector_func.cpp
-                 delaunnay_data_struct.cpp
-                 delaunnay_func.cpp
-                 main_repositioning.cpp
-                 processing_func.cpp
-                 lsn.cpp
-
+SET(SOURCE_FILES
+    vector_func.cpp
+    delaunnay_data_struct.cpp
+    delaunnay_func.cpp
+    main_repositioning.cpp
+    processing_func.cpp
+    lsn.cpp
+    poly34.cpp
+    ContoursHbmInterface.cpp  
+    SpaceTransform.cpp
+    ContoursDeformation.cpp
+    ParserContourFile.cpp
+    Joint.cpp
+    Spline.cpp
+    HbmSkeleton.cpp
+    BodyRegion.cpp
+    VtkDelaunay.cpp
+    LineSkeleton.cpp
+    ParseLineSkeleton.cpp
+    ParseContourCL.cpp
 
 )
-
 
 
 
@@ -54,3 +76,5 @@ IF(MSVC)
 else(NOT MSVC)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2")
 ENDIF(MSVC)
+
+add_subdirectory(test)

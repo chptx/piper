@@ -2,6 +2,7 @@
 
 #include <QDebug>
 #include <QString>
+#include <QRegularExpression>
 #include <QTextStream>
 #include <QFileInfo>
 #include <QProcess>
@@ -11,13 +12,9 @@
 
 #include "common/message.h"
 #include "common/logging.h"
-//#include "common/Context.h"
 #include "common/Project.h"
 #include "common/XMLValidationProcess.h"
 #include "hbm/Contour.h"
-
-
-//#include "hbm/Joint.h"
 
 #include "anatomyDB/query.h"
 
@@ -32,6 +29,8 @@ Check::Check() :
     connect(&Context::instance(), &Context::targetChanged, this, &Check::setDirty);
     connect(&Context::instance(), &Context::envChanged,    this, &Check::setDirty);
     connect(&Context::instance(), &Context::operationFinished, this, &Check::check);
+    // setup default values for the vtkDisplay
+    Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 	check();
 }
 
@@ -43,8 +42,8 @@ QString Check::info() const
 void Check::check()
 {
     if (!m_isDirty) return;
-    m_info.clear();
-    QTextStream out(&m_info, QIODevice::WriteOnly);
+    m_rawInfo.clear();
+    QTextStream out(&m_rawInfo, QIODevice::WriteOnly);
     hbm::HumanBodyModel & model = Context::instance().project().model(); // TODO: should be a const reference
     if (!model.empty()) {
         QFileInfo source(QString::fromStdString(model.metadata().sourcePath()));
@@ -134,6 +133,25 @@ void Check::check()
         else
             out << INFO << "No joint";
 		out << endl;
+
+        // anatomical joints
+        if (model.metadata().anatomicalJoints().size() >0 ) {
+            out << INFO << "Anatomical Joints (" << model.metadata().anatomicalJoints().size() << "): ";
+            bool warningOccured = false; // flag to add endl char when necessary
+            for (auto const& id_joint: model.metadata().anatomicalJoints()) {
+                if (warningOccured)
+                    out << endl;
+                warningOccured = false;
+                out << QString::fromStdString( id_joint.second.name()) << ", ";
+                if (!anatomydb::exists(id_joint.second.name()) || anatomydb::isEntitySubClassOf(id_joint.second.name(),"Joint")) {
+                    out << endl << WARNING << "Unknown anatomical joint " << QString::fromStdString(id_joint.second.name()) << " ";
+                    warningOccured=true;
+                }
+            }
+        }
+        else
+            out << INFO << "No anatomical joint";
+        out << endl;
 
 		// contacts
         if (model.metadata().contacts().size() > 0) {
@@ -259,6 +277,8 @@ void Check::check()
         TargetList const& targetList = Context::instance().project().target();
         for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
             out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+        for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
+            out << QString::fromStdString(target.name()) << "(" << target.value() << " - " << QString::fromStdString(target.posture()) << "), ";
         for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
             out << QString::fromStdString(target.name()) << "(" << QString::fromStdString(target.bone) << "), ";
         for (hbm::LandmarkTarget const& target : targetList.landmark)
@@ -276,7 +296,23 @@ void Check::check()
 
     pInfo() << INFO << QStringLiteral("Project checked") ;
     m_isDirty = false;
+    m_info = m_rawInfo;
+
     emit infoChanged();
+}
+
+void Check::highlight(QString word)
+{
+    m_info = m_rawInfo;
+    if (word.length()>0)
+        m_info.replace(QRegularExpression(word+"(?!([^<]+)?>)"),"<font style=\"background-color: yellow\">"+word+"</font>");
+    emit infoChanged();
+}
+
+void Check::exportLandmarks(QUrl filename)
+{
+    std::size_t nb = Context::instance().project().model().exportLandmarks(filename.toLocalFile().toStdString());
+    pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
 }
 
 }

@@ -36,7 +36,7 @@ namespace hbm {
 class HBM_EXPORT AbstractTarget {
 public:
 
-    AbstractTarget() : activated(true) {}
+    AbstractTarget() {}
 
     void setName(std::string const& name) {m_name=name;}
     std::string const& name() const {return m_name;}
@@ -49,8 +49,6 @@ public:
 
     /// The norm of the current error
 //    virtual double errorNorm(HumanBodyModel) const = 0;
-
-    bool activated; ///< activate/deactivate a target
 
 protected:
     /// a target has a name
@@ -219,6 +217,28 @@ protected:
 	double m_value;
 };
 
+/** A class to represent an anthropometric body section dimensions target.
+*/
+class HBM_EXPORT AnthropometricBodySectiontarget : public AbstractTarget, public TargetUnit {
+public:
+    /// @return a string representation of the target type
+    static std::string type() { return "AnthropometricBodySection"; }
+
+    double value() const { return m_value; }
+    void setValue(double value);
+
+    std::string const& posture() const { return m_posture; }
+    void setPosture(std::string const& posture);
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+    double m_value;
+    std::string m_posture;
+    virtual void doConvertToUnit(units::Length targetLengthUnit);
+};
+
 /** A list of targets.
  */
 class HBM_EXPORT TargetList {
@@ -234,8 +254,17 @@ public:
     /// @return the numbe of targets in this target list
     size_t size() const;
 
+    void add(AnthropometricLengthTarget const& t) {anthropometricLength.push_back(t);}
+    void add(FixedBoneTarget const& t) {fixedBone.push_back(t);}
+    void add(LandmarkTarget const& t) {landmark.push_back(t);}
+    void add(JointTarget const& t) {joint.push_back(t);}
+    void add(FrameToFrameTarget const& t) {frameToFrame.push_back(t);}
+    void add(ScalingParameterTarget const& t) {scalingparameter.push_back(t);}
+
     /// the list of anthropometric length targets
     std::list<AnthropometricLengthTarget> anthropometricLength;
+    /// the list of anthropometric length targets
+    std::list<AnthropometricBodySectiontarget> anthropometricBodySection;
     /// the list of fixed bones
     std::list<FixedBoneTarget> fixedBone;
     /// the list of landmark targets

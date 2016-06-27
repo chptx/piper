@@ -4,7 +4,7 @@ import QtQuick.Layouts 1.0
 import QtQuick.Dialogs 1.2
 
 import piper.Kriging 1.0
-import "qrc:///qml"
+import Piper 1.0
 
 Item {
 
@@ -26,6 +26,7 @@ Item {
         readOnly: true
         text:myKriging.info
         Button {
+            id: buttonapply
             anchors.top: parent.top
             anchors.topMargin: margin
             anchors.right: parent.right

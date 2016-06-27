@@ -9,6 +9,40 @@
 //#endif
 
 #include <cstdio>
+#include <sofa/helper/Utils.h>
+#include <sofa/helper/system/PluginManager.h>
+#include <sofa/helper/logging/MessageDispatcher.h>
+#include <SofaPiper/tools.h>
+#include <sofa/gui/BaseGUI.h>
+
+#include "version.h"
+#include "UpdateMemoryUsageThread.h"
+
+#include <common/init.h>
+#include <common/batch.h>
+#include <common/logging.h>
+#include <common/Context.h>
+#include <common/helper.h>
+#include <common/QVTKFramebufferObjectItem.h>
+#include <common/VtkDisplay.h>
+
+#include <module/check/Check.h>
+#include <module/kriging/Kriging.h>
+#include <module/meshOptimizing/meshOptimizing.h>
+#include <module/iitd/iitd.h>
+#include <module/iitd/FrameDisplay.h>
+#include <module/iitd/EntityDisplay.h>
+#include <module/iitd/LandmarksTable.h>
+#include <module/bodyDimTargetGen/BodyDimTargetGen.h>
+#include <module/iitd/ContourDisplay.h>
+#include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
+#include <module/contourDeformation/ContourDeformation.h>
+#include <module/metaEditor/MetaEditor.h>
+#include <module/scalingParameter/ScalingParameter.h>
+#include "EnvManager.h"
+#include "QTargetLoader.h"
+#include "pathHelper.h"
+
 
 #include <QtDebug>
 #include <QString>
@@ -18,61 +52,13 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 
-#include <sofa/helper/Utils.h>
-#include <sofa/helper/system/FileRepository.h>
-#include <sofa/helper/system/PluginManager.h>
-#include <sofa/helper/logging/MessageDispatcher.h>
-#include <sofa/simulation/graph/init.h>
-#include <sofa/simulation/graph/DAGSimulation.h>
-#include <SofaComponentCommon/initComponentCommon.h>
-#include <SofaComponentBase/initComponentBase.h>
-#include <SofaComponentGeneral/initComponentGeneral.h>
-#include <SofaComponentAdvanced/initComponentAdvanced.h>
-#include <SofaComponentMisc/initComponentMisc.h>
-#include <SofaPython/PythonEnvironment.h>
-#include <SofaPiper/tools.h>
-#include <sofa/gui/BaseGUI.h>
-
-
-#include "version.h"
-
-#include <common/logging.h>
-#include <common/Context.h>
-#include <common/helper.h>
-
-#include <anatomyDB/query.h>
-
-#include <module/check/Check.h>
-#include <module/kriging/Kriging.h>
-#include <module/scalingParameter/ScalingParameter.h>
-#include <module/sofaDisplay/SofaDisplay.h>
-#include <module/vtkDisplay/QVTKFramebufferObjectItem.h>
-#include <module/vtkDisplay/VtkDisplay.h>
-#include <module/meshOptimizing/meshOptimizing.h>
-#include <module/iitd/iitd.h>
-#include <module/iitd/FrameDisplay.h>
-#include <module/iitd/EntityDisplay.h>
-#include <module/iitd/LandmarksTable.h>
-#include <module/bodyDimTargetGen/BodyDimTargetGen.h>
-#include <module/iitd/ContourDisplay.h>
-#include "EnvManager.h"
-#include "QTargetLoader.h"
-#include "pathHelper.h"
 
 using namespace piper;
 
-void applicationCleanUp()
-{
-    // Sofa cleanup
-    sofa::simulation::setSimulation(nullptr);
-    sofa::simulation::graph::cleanup();
-
-    // remove tmp directory
-    QDir(QString::fromStdString(piper::tempDirectoryPath())).removeRecursively();
-}
-
 int main(int argc, char *argv[])
 {
+    UpdateMemoryUsageThread t;
+
     // TODO: this command disable the multithreaded render loop, currently we need this on Linux/OSX because our implementation of the sofa interface is not thread-safe
     qputenv("QSG_RENDER_LOOP", "basic");
     QGuiApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
@@ -83,10 +69,8 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationVersion(QString("%1.%2").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR));
 
     QApplication app(argc, argv);
-    QObject::connect(&app, &QCoreApplication::aboutToQuit, applicationCleanUp);
-
-    // log initialization, until the gui is initialized, messages go to the console
-    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, piper::cleanup);
+    QObject::connect(&t, SIGNAL(finished()), &app, SLOT(quit()));
 
     // command line arguments
     QCommandLineParser argumentParser;
@@ -123,31 +107,8 @@ int main(int argc, char *argv[])
         LoggingParameter::instance().addMessageHandler(piper::logFileMessageHandler);
     }
 
-    // anatomyDB initialization
-    anatomydb::init();
-
-    // python initialization
     Py_SetProgramName(argv[0]);
-    Py_Initialize();
-    // add piper package path
-    QString pythonInit =
-            "import sys\n"
-            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python2.7/site-packages')\n"
-            "import locale\n"
-            "locale.setlocale(locale.LC_ALL, 'C')\n";
-    PyRun_SimpleString(pythonInit.toUtf8());
-    pDebug() << "Python initialised";
-
-    // Sofa ressources configuration
-    pDebug() << "Sofa prefix: " << sofa::helper::Utils::getSofaPathPrefix();
-#ifdef WIN32
-        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin"); // plugins distributed with sofa
-        sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()); // SofaPiper plugin compiled with piper
-#else
-    sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib"); // plugins distributed with sofa
-    sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()+"/../lib"); // SofaPiper plugin compiled with piper
-#endif
-    sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
+    piper::init();
 
     if (argumentParser.isSet(batchOption)) {
         /*
@@ -158,17 +119,7 @@ int main(int argc, char *argv[])
         }
 
         // Sofa initialization
-        sofa::simulation::graph::init();
-        sofa::component::initComponentBase();
-        sofa::component::initComponentCommon();
-        sofa::component::initComponentGeneral();
-        sofa::component::initComponentAdvanced();
-        sofa::component::initComponentMisc();
-
-        sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
-
-        sofa::helper::system::PluginManager::getInstance().loadPlugin("SofaPython");
-        sofa::helper::system::PluginManager::getInstance().init();
+        piper::sofaInit();
 
         pInfo() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started";
 
@@ -179,9 +130,7 @@ int main(int argc, char *argv[])
         FILE *fp = fopen(scriptFile.toUtf8(), "r");
         int errorCode = PyRun_SimpleFileExFlags(fp, scriptFile.toUtf8(), true, nullptr);
 
-        // Sofa cleanup
-        sofa::simulation::setSimulation(nullptr);
-        sofa::simulation::graph::cleanup();
+        piper::cleanup();
 
         std::exit(errorCode);
     }
@@ -211,20 +160,30 @@ int main(int argc, char *argv[])
 
         QQmlApplicationEngine engine;
 	    engine.addImportPath("qrc:/");
+        engine.addImportPath("qrc:/qml");
 
         // register modules
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
-        qmlRegisterType<piper::SofaDisplay>("piper.SofaDisplay",1,0,"SofaDisplay");
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
+
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
 
-        qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
+        qmlRegisterType<piper::BodySectionPersonalizing::BodySectionPersonalizing>("piper.BodySectionPersonalizing", 1, 0, "BodySectionPersonalizing");
+        qRegisterMetaType<piper::BodySectionPersonalizing::ModelTable*>("ModelTable*");
+		qRegisterMetaType<piper::BodySectionPersonalizing::ModelTableCombo*>("ModelTableCombo*");
+		qRegisterMetaType<piper::BodySectionPersonalizing::PersoSourceTargetTable*>("PersoSourceTargetTable*");
+		qmlRegisterType<piper::BodySectionPersonalizing::ListModel>("piper.ListModel", 1, 0, "ListModel");
+
+		qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
         qmlRegisterType<piper::VtkDisplay>("piper.VtkDisplay",1,0,"VtkDisplay");
+		qmlRegisterType<piper::MetaViewManager>("piper.MetaViewManager", 1, 0, "MetaViewManager");
 
         qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
 		qmlRegisterType<piper::iit::iitd>("piper.iitd",1,0,"Iitd");
+		qmlRegisterType<piper::contourdeformation::ContourDeformation>("piper.ContourDeformation", 1, 0, "ContourDeformation");
+		qmlRegisterType<piper::metaeditor::MetaEditor>("piper.MetaEditor", 1, 0, "MetaEditor");
 		qmlRegisterType<piper::Webbed::FrameDisplay>("piper.Webbed",1,0,"Webbed");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
 		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
@@ -234,6 +193,7 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::meshoptimizing::TableQualityModelMES*>("TableQualityModelMES*");
 		qRegisterMetaType<piper::meshoptimizing::TableQualityModelSurfSmooth*>("TableQualityModelSurfSmooth*");
 		qRegisterMetaType<piper::VtkDisplay*>("VtkDisplay*");
+		qRegisterMetaType<piper::MetaViewManager*>("MetaViewManager*");
 
 		qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
 		qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
@@ -248,7 +208,20 @@ int main(int argc, char *argv[])
 		engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
 
+        VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
+        MetaViewManager::qmlEngine = &engine; // TODO find a better way to share the engine
+        // register the context::display
+        Context::instance().display().RegisterToQmlContextAs("contextVtkDisplay");
+        Context::instance().metaManager().RegisterToQmlContextAs("contextMetaManager");
+
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+
+        //Get a pointer on the main window
+        QObject *topLevel = engine.rootObjects().value(0);
+        QQuickWindow *main = qobject_cast<QQuickWindow *>(topLevel);
+        //Connect the memory use update thread with main application window
+        QObject::connect(&t, SIGNAL(memoryUsageUpdated(QVariant)), main, SLOT(onMemoryUsageUpdated(QVariant)));
+
 
         // once the gui is loaded, messages can be sent to the log panel
         LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
@@ -257,12 +230,12 @@ int main(int argc, char *argv[])
         if (argumentParser.isSet(logToFileOption))
             pInfo() << INFO << "Logging to file " << LoggingParameter::instance().logFilePath();
 
-
-        VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
-
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));
 
+        //Launch memory use thread
+        t.start();
         return app.exec();
+
     }
 }

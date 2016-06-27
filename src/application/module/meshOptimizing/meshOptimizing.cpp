@@ -1,15 +1,5 @@
-#include "meshOptimizing.h"
 
-#include <QDebug>
-#include <QString>
-#include <QTextStream>
-#include <QFileInfo>
-#include <QProcess>
-#include <QCoreApplication>
-#include <QtQuick>
 #include <utility>
-#include <QFuture>
-#include <QtConcurrent/QtConcurrent>
 #include <QStringlist.h>
 #include <qprocess.h>
 #include <qwidget.h>
@@ -24,21 +14,31 @@
 #include <fstream>
 
 // for visualization
-#include "module/vtkDisplay/VtkDisplay.h"
 #include "vtkLookupTable.h"
 #include "vtkCellData.h"
 #include "vtkPointData.h"
 #include "vtkPolyData.h"
-#include "lib/hbm/vtkSelectionTools.h"
+#include "lib/hbm/VtkSelectionTools.h"
 #include "vtkFloatArray.h"
 #include "vtkOBBTree.h"
-#include "vtkSignedCharArray.h"
 #include "vtkCellArray.h"
 //#include <oct.h>
 //#include <octave.h>
 //#include <parse.h>
 //#include <lib/octave-4.0.2/include/octave-4.0.2/octave/oct.h>
 #include <iostream>
+
+#include "meshOptimizing.h"
+
+#include <QDebug>
+#include <QString>
+#include <QTextStream>
+#include <QFileInfo>
+#include <QProcess>
+#include <QCoreApplication>
+#include <QtQuick>
+#include <QFuture>
+#include <QtConcurrent/QtConcurrent>
 
 using namespace piper::hbm;
 using namespace piper::meshoptimizer;
@@ -282,7 +282,7 @@ namespace piper {
 
 #pragma endregion
         
-		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK), hbm_orig(), display("optimizationDisplay")
+		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK), hbm_orig()
         {
 
             m_option[QUALITY_OPT::ElementInverted] = true;
@@ -292,11 +292,14 @@ namespace piper {
             //setMetric(METRIC_TYPE::VTK);
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
 
+            isOrigModelLoaded = false;
             pInfo() << INFO << "Mesh Optimizer module initialized" ;
-			isOrigModelLoaded = false;
         }
 
-        MeshOptimizing::~MeshOptimizing() { }
+        MeshOptimizing::~MeshOptimizing() 
+        {
+            //clearCustomActors();
+        }
 
 
         void MeshOptimizing::setMetric(meshoptimizer::METRIC_TYPE metric) {
@@ -304,6 +307,8 @@ namespace piper {
             myoptimizer = m_optimizerManager.getOptimizer(m_metric);
             m_tablemodel = m_tablemanager.getTableQuality(m_metric);
             connect(this, &MeshOptimizing::modelChanged, m_tablemodel, &TableQualityModel::update);
+            resetCamera = true;
+            invalidateVisualization();
             emit metricChanged();
             emit qualityStatusChanged();
             emit modelChanged();
@@ -407,6 +412,9 @@ namespace piper {
                 historyName << "optimized " << (m_option[QUALITY_OPT::ElementInverted] ? "inv. ele. " : "" )
                     << (m_option[QUALITY_OPT::ElementMeaRation] ? (m_option[QUALITY_OPT::ElementInverted] ? " and mean ratio": "mean ratio") : "");
                 hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
+                pInfo() << INFO << "Optimization done, recomputing quality.";
+                Context::instance().modelChanged(); // signal to notify model history to be updated
+                computeQuality();
             }
             pInfo() << DONE;
         }
@@ -464,8 +472,9 @@ namespace piper {
                     }
                 }
                 m_tablemodel->construct(vid, vpartid, vpartname, vnum);
-                pInfo() << DONE;
+                pInfo() << DONE; 
                 //setupVisualization();
+                invalidateVisualization();
             }
             else
             {
@@ -488,14 +497,12 @@ namespace piper {
             pInfo() << START << "Loading mesh in the initial position...";
 			hbm_orig.read(modelFile);
 			isOrigModelLoaded = true;
+            invalidateVisualization();
 			emit origModelLoadedChanged();
             pInfo() << DONE;
 		}
 
 		void MeshOptimizing::smoothSurface(){
-            Context::instance().setOperationSignals(true, false, false);
-            setOperationSignals(true, false, false); // TODO check signals to emit
-
 			Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSmoothSurface, &Context::instance().project().model()));
 		}
 		
@@ -525,11 +532,11 @@ namespace piper {
             hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
             pInfo() << DONE;
             pInfo() << INFO << "Smoothing done, recomputing quality.";
+            Context::instance().modelChanged(); // signal to notify model history to be updated
             computeQuality();
 		}
 
         void MeshOptimizing::setupVisualization() {
-            Context::instance().setOperationSignals(false, false, false);
             // some modes of visualization need special computations -> it can be time consuming -> use operationWatcher
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSetupVisualization, &Context::instance().project().model()));
 
@@ -605,14 +612,17 @@ namespace piper {
 		void MeshOptimizing::doSetupVisualization(hbm::HumanBodyModel* hbm)
 		{
             pInfo() << START << "Setting up visualization";
+            // get the context model full mesh name
+            std::string fullModelName = Context::instance().objectName().toStdString();
+            if (fullModelName == "")
+                fullModelName = "full_model";
 
-            
-            display.RemoveAllActors(); // first clear the display
 			switch (myoptimizer->getMetric())
 			{
 				case METRIC_TYPE::SURFSMOOTH:
 				{
                     pInfo() << START << "SURFACE SMOOTHING";
+                    Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
                     std::cout << " SURFACE SMOOTHING" << std::endl;
                     /*
                     meshDamageDetector *mdd = (meshDamageDetector *)myoptimizer->getMeshQualityComputer();
@@ -622,11 +632,11 @@ namespace piper {
 					vtkSmartPointer<vtkPolyData> polyModel = mdd->GetDeformedModelPolys();
 
 					// Create a lookup table to map cell data to colors
-					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
-					vtkSmartPointer<vtkSignedCharArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, false);
+					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();                    
+					vtkSmartPointer<vtkBitArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, true);
 
 					vtkSmartPointer<vtkLookupTable> lut;
-					lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
+                    lut = Context::instance().display().highlights.CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
 
 					// debug visualization - visualize each cluster with different color instead of damaged elements
 #if 0
@@ -658,13 +668,31 @@ namespace piper {
 #endif
 
                     // visualize bounding boxes of the damaged clusters
-                    if (visualizeBoxes || visualizeBoxSelection)
+                    int k = 0;
+                    std::stringstream name;
+                    if (boxesUpToDate)
                     {
+                        name << "bounding box" << k++;
+                        while (Context::instance().display().HasActor(name.str()))
+                        {
+                            Context::instance().display().SetActorVisible(name.str(), visualizeBoxes);
+                            name.clear();
+                            name.str("");
+                            name << "bounding box" << k++;
+                        }
+                    }
+                    bool needNewBoxes = visualizeBoxes && !boxesUpToDate;
+                    bool needNewSelection = visualizeBoxSelection && !boxSelectionUpToDate;
+                    if (needNewBoxes || needNewSelection) // if visualization is not up to date and the user wants to see boxes or box selection, compute them
+                    {
+                        k = 0;
+                        name.clear();
+                        name.str("");
+                        if (needNewBoxes)
+                            clearCustomActors();
                         vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
                         // for each damaged mesh, compute the bounding box and visualize it in the display
-                        int k = 0;
-                        std::stringstream name;
-                        if (visualizeBoxSelection) // setup the selection
+                        if (needNewSelection) // setup the selection
                         {
                             st->AddInputData(contextModel); // set the data on which to perform the selection
                             st->SetSelectionTargetType(SELECTION_TARGET::NODES);
@@ -677,44 +705,49 @@ namespace piper {
 
                         for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++, k++)
                         {
-                            if (visualizeBoxSelection)
+                            if (needNewSelection)
                             {
                                 // select all vertices inside the bounding boxes
-                                boost::container::vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> limits;
-                                st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
-                                vtkSmartPointer<vtkIntArray> nodeIndices = vtkSmartPointer<vtkIntArray>::New();
-                                nodeIndices->SetNumberOfComponents(1);
-                                for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
-                                {
-                                    if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED)
-                                        nodeIndices->InsertNextValue(i);
-                                }
+                                st->UseSelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
+                                st->Update();
                             }
 
-                            if (visualizeBoxes)
+                            if (needNewBoxes)
                             {
                                 vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
                                 OBB->Allocate();
                                 vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
                                 pts->Initialize();
                                 OBB->SetPoints(pts);
-                                vtkSelectionTools::GeneratePolygonOBBRepresentation((*it)->Corner, (*it)->Axes, OBB);
-                                name << "bounding box" << k++;
-                                display.AddVtkPointSet(OBB, name.str());
-                                display.SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5); // green, half transparent
+                                piper::hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation((*it)->Corner, (*it)->Axes, OBB);
+                                name << "bounding box" << k;
+                                Context::instance().display().AddVtkPointSet(OBB, name.str(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, resetCamera);
+                                Context::instance().display().SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5); // green, half transparent
                                 name.clear();
+                                name.str("");
                             }
                             delete *it;
                         }
+                        if (needNewSelection)
+                            boxSelectionUpToDate = true;
+                        if (needNewBoxes)
+                            boxesUpToDate = true;
                     }
                     if (visualizeSkinOnly)
                     {
-                        display.AddVtkPointSet(polyModel, lut, VIS_MESH_NAME);
-                        display.ColorElementsBySelection(VIS_MESH_NAME);
+                        if (!Context::instance().display().HasActor(VIS_MESH_NAME))
+                            Context::instance().display().AddVtkPointSet(polyModel, lut, VIS_MESH_NAME, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                        Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME, SELECTED_PRIMITIVES, lut);
+                        Context::instance().display().SetActorVisible(fullModelName, false);
+                        Context::instance().display().SetActorVisible(VIS_MESH_NAME, true);
                     }
                     else
                     {
-                        display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME);
+                        if (!Context::instance().display().HasActor(fullModelName))
+                            Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                        Context::instance().display().HighlightElementsByScalars(fullModelName);
+                        Context::instance().display().SetActorVisible(fullModelName, true);
+                        Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
                     }
                     if (visualizeBoxSelection)
                     {
@@ -722,9 +755,12 @@ namespace piper {
                         hbm::VId vid_ignoreNodes = hbm->findBoneNodes();
                         for (auto it = vid_ignoreNodes.begin(); it != vid_ignoreNodes.end(); it++)
                             sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // remove bones from selection
-                        display.HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
+                        Context::instance().display().HighlightSelectedPoints(fullModelName, 0.5);
                     }
-                        */
+                    else
+                        Context::instance().display().HighlightSelectedPointsOff(fullModelName);
+                    if (visualizeBoxes || visualizeBoxSelection)
+                        Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
 				}
                 
 					break;
@@ -733,24 +769,28 @@ namespace piper {
 				{
                     std::cout << " VTK MESQUITE" << std::endl;
 
+                    Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+                    clearCustomActors();
                     /*
                     pInfo() << START << "Setting up VTK";
 					// color each element that is below the threshold with one color, rest with other - low quality
 					// TODO - non-binary coloring
 					vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
-					vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
-					// reset selection
-					for (int i = 0; i < contextModel->GetNumberOfCells(); i++)
-						sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
 					// Create a lookup table to map cell data to colors
-					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
+                    vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
 					vtkSmartPointer<vtkLookupTable> lut;
-					lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color low quality elements
+                    lut = Context::instance().display().highlights.CreateBinaryColorLUT(0.8, 0.1, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color low quality elements
+
+                    vtkSmartPointer<vtkBitArray> sel_prim = st->ObtainSelectionArrayCells(contextModel, true);
+                    // reset selection
+                    for (int i = 0; i < contextModel->GetNumberOfCells(); i++)
+                        sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
 					vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
 
 					auto lowQualityElements = myoptimizer->getLowQualityElements();
+                    int count = 0;
 					for (auto it = lowQualityElements->begin(); it != lowQualityElements->end(); it++) // for each group of low quality elements
 					{
 						for (auto iter = it->second.begin(); iter != it->second.end(); iter++) // for each quality metric
@@ -760,13 +800,16 @@ namespace piper {
 								if (eid)
 									sel_prim->SetValue(eid->GetTuple1(*eleIter), IS_PRIMITIVE_SELECTED);
 								else sel_prim->SetValue(*eleIter, IS_PRIMITIVE_SELECTED);
+                                count++;
 							}
 						}
 					}
-
-					display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME); // use the same name 
-					display.ColorElementsBySelection(VIS_MESH_NAME);
+                    if (!Context::instance().display().HasActor(fullModelName))
+                        Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                    Context::instance().display().HighlightElementsByScalars(fullModelName, SELECTED_PRIMITIVES, lut);
                     */
+                    Context::instance().display().SetActorVisible(fullModelName, true);
+                    Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
 				}
                 break;
 
@@ -778,10 +821,33 @@ namespace piper {
                 }
 
 			}
-			display.Refresh();
+			Context::instance().display().Refresh();
+            resetCamera = false;
             pInfo() << DONE;
             
 		}
+
+        void MeshOptimizing::clearCustomActors()
+        {
+            int k = 0;
+            std::stringstream name;
+            name << "bounding box" << k++;
+            while (Context::instance().display().HasActor(name.str()))
+            {
+                Context::instance().display().RemoveActor(name.str());
+                name.clear();
+                name.str("");
+                name << "bounding box" << k++;
+            }
+            Context::instance().display().RemoveActor(VIS_MESH_NAME);
+            invalidateVisualization();
+        }
+
+        void MeshOptimizing::invalidateVisualization()
+        {
+            boxesUpToDate = false;
+            boxSelectionUpToDate = false;
+        }
 
         void MeshOptimizing::reset() {
             //setOptionBone(true);
@@ -823,11 +889,6 @@ namespace piper {
         void MeshOptimizing::setThreshold(QString metric, const QVariant &value) {
             m_tablemodel->setThreshold(metric, value);
         }
-
-		VtkDisplay* MeshOptimizing::getDisplay()
-		{
-			return &display;
-		}
 
         void MeshOptimizing::setOptionBone(const QVariant &value) {
             m_option[QUALITY_OPT::evaluatedBone] = value.toBool();
@@ -896,7 +957,7 @@ namespace piper {
         void MeshOptimizing::exportQualityfile(std::string const& file) const {
             myoptimizer->exportQuality(file);
         }
-
+        
 
         void MeshOptimizing::exportQuality(const QUrl& file) {
             pInfo() << START << "Save Quality in file: " << file.path() ;

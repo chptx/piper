@@ -90,9 +90,14 @@ namespace piper {
 
 
 		void Contour::get_points_for_plane(){
-			for (int i = 0; i < 3; i++){
-				plane_points.push_back(contour_points.at(i));
-			}
+			int size = contour_points.size();
+			int b, c;
+			b = size / 3;
+			c = size * 2 / 3;
+			plane_points.push_back(contour_points.at(0));
+			plane_points.push_back(contour_points.at(b));
+			plane_points.push_back(contour_points.at(c));
+
 
 		}
 

@@ -51,12 +51,14 @@ set(HEADER_FILES
 	HbmParameter.h
 	FEModelVTK.h
 	ModCoord.h
-	vtkSelectionTools.h
 	BaseMetadata.h
     GenericMetadata.h
     History.h
     History.inl
-
+    contourCLbr.h
+    contourCLj.h
+    contourCL.h
+    VtkSelectionTools.h
 )
 
 set(SOURCE_FILES
@@ -89,17 +91,20 @@ set(SOURCE_FILES
 	HbmParameter.cpp
 	FEModelVTK.cpp
     ModCoord.cpp
-	vtkSelectionTools.cpp
     BaseMetadata.cpp
     GenericMetadata.cpp
     IdGenerator.cpp
+    contourCLbr.cpp
+    contourCLj.cpp
+    contourCL.cpp
+    VtkSelectionTools.cpp
 )
 
 set(SWIG_FILES
     hbm.i
 )
 
-find_package(VTK 6.2 REQUIRED)
+find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})
 
 add_library(hbm SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})

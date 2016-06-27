@@ -1,0 +1,340 @@
+#include "VtkDisplayHighlighters.h"
+
+#include "message.h"
+#include "Context.h"
+
+#include <vtkObjectFactory.h>
+#include <vtkRenderer.h>
+#include <vtkDataSetMapper.h>
+#include <vtkInteractorStyleTrackballCamera.h>
+#include <vtkIdTypeArray.h>
+#include <vtkFloatArray.h>
+#include <vtkPropPicker.h>
+#include <vtkCellPicker.h>
+#include <vtkSelectionNode.h>
+#include <vtkSelection.h>
+#include <vtkExtractSelection.h>
+
+#include <vtkSphereSource.h>
+
+#include <vtkMath.h>
+#include <vtkActor.h>
+#include <vtkProperty.h>
+#include <vtkRendererCollection.h>
+#include <vtkLookupTable.h>
+#include <vtkCellData.h>
+#include <vtkPointData.h>
+
+#include <vtkCellArray.h>
+#include <vtkPoints.h>
+#include <vtkPolyLine.h>
+#include <vtkPolyData.h>
+
+//Area picking
+#include <vtkExtractGeometry.h>
+#include <vtkVertexGlyphFilter.h>
+#include <vtkPlanes.h>
+#include <vtkGeometryFilter.h>
+#include <vtkAppendFilter.h>
+#include <vtkTransform.h>
+#include <vtkPlaneSource.h>
+#include <vtkPlane.h>
+#include <vtkCutter.h>
+#include <vtkCubeSource.h>
+#include <vtkPolygon.h>
+
+namespace piper {
+
+    vtkStandardNewMacro(VtkDisplayActor)
+
+    VtkDisplayHighlighters::VtkDisplayHighlighters()
+    {
+    }
+
+    void VtkDisplayHighlighters::plane(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
+
+		// Create a plane
+		vtkSmartPointer<vtkPlaneSource> planeSource = vtkSmartPointer<vtkPlaneSource>::New();
+		planeSource->SetCenter(nodeorigin.getCoordX(), nodeorigin.getCoordY(), nodeorigin.getCoordZ());
+		planeSource->SetPoint1(nodefirstdir.getCoordX(), nodefirstdir.getCoordY(), nodefirstdir.getCoordZ());
+		planeSource->SetPoint2(nodeseconddir.getCoordX(), nodeseconddir.getCoordY(), nodeseconddir.getCoordZ());
+
+		planeSource->SetXResolution(1000);
+		planeSource->SetYResolution(1000);
+
+		planeSource->Update();
+
+		vtkPolyData* plane = planeSource->GetOutput();
+
+		// Create a mapper and actor
+		vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+#if VTK_MAJOR_VERSION <= 5
+		mapper->SetInput(plane);
+#else
+		mapper->SetInputData(plane);
+#endif
+
+		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+		actor->SetMapper(mapper);
+		actor->GetProperty()->SetOpacity(0.5);
+		// Add the actors to the scene
+		rw->GetDefaultRenderer()->AddActor(actor);
+
+		// Render and interact
+		rw->Render();
+	}
+
+    vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(double const* tmp, double const& size) {
+        vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+        transform->SetMatrix(tmp);
+        vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
+
+        // The axes are positioned with a user transform
+        axes->SetUserTransform(transform);
+
+        // axis label		
+        axes->SetXAxisLabelText("");
+        axes->SetYAxisLabelText("");
+        axes->SetZAxisLabelText("");
+
+        double v[3] = { size, size, size };
+        axes->SetTotalLength(v);
+        
+        return axes;
+    }
+
+    vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
+		double v1[3] = { (nodefirstdir.getCoordX() - nodeorigin.getCoordX()), (nodefirstdir.getCoordY() - nodeorigin.getCoordY()), (nodefirstdir.getCoordZ() - nodeorigin.getCoordZ()) };
+		double v2[3] = { 1,0,0 };
+		double dot = vtkMath::Dot(v1, v2);
+		double lenSq1 = v1[0] * v1[0] + v1[1] * v1[1] + v1[2] * v1[2];
+		double lenSq2 = v2[0] * v2[0] + v2[1] * v2[1] + v2[2] * v2[2];
+		double angleX = vtkMath::DegreesFromRadians(acos(dot / sqrt(lenSq1 * lenSq2)));
+
+		double vy1[3] = { (nodeseconddir.getCoordX() - nodeorigin.getCoordX()), (nodeseconddir.getCoordY() - nodeorigin.getCoordY()), (nodeseconddir.getCoordZ() - nodeorigin.getCoordZ()) };
+		double vy2[3] = { 0, 1, 0 };
+		double doty = vtkMath::Dot(vy1, vy2);
+		double ylenSq1 = vy1[0] * vy1[0] + vy1[1] * vy1[1] + vy1[2] * vy1[2];
+		double ylenSq2 = vy2[0] * vy2[0] + vy2[1] * vy2[1] + vy2[2] * vy2[2];
+		double angleY = vtkMath::DegreesFromRadians(acos(doty / sqrt(ylenSq1 * ylenSq2)));
+
+		double thirddir[3];
+		vtkMath::Cross(vy1, vy2, thirddir);
+
+		double vz1[3] = { (thirddir[0] - 0), (thirddir[1] - 0), (thirddir[2] - 0) };
+		double vz2[3] = { 0, 0, 1 };
+		double dotz = vtkMath::Dot(vz1, vz2);
+		double zlenSq1 = vz1[0] * vz1[0] + vz1[1] * vz1[1] + vz1[2] * vz1[2];
+		double zlenSq2 = vz2[0] * vz2[0] + vz2[1] * vz2[1] + vz2[2] * vz2[2];
+		double angleZ = vtkMath::DegreesFromRadians(acos(dotz / sqrt(zlenSq1 * zlenSq2)));
+
+		vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+		transform->Translate(nodeorigin.getCoordX(), nodeorigin.getCoordY(), nodeorigin.getCoordZ());
+		transform->RotateX(angleX);
+		transform->RotateX(angleY);
+		transform->RotateX(angleZ);
+
+		vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
+
+		// The axes are positioned with a user transform
+		axes->SetUserTransform(transform);
+
+		// axis label		
+		axes->SetXAxisLabelText("");
+		axes->SetYAxisLabelText("");
+		axes->SetZAxisLabelText("");
+
+		double v[3] = { 100.0, 100.0, 100.0 };
+		axes->SetTotalLength(v);
+
+		return axes;
+	}
+
+    void VtkDisplayHighlighters::cube(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double center[3]){
+
+		// Create a cube.
+		vtkSmartPointer<vtkCubeSource> cubeSource =
+			vtkSmartPointer<vtkCubeSource>::New();
+
+		cubeSource->SetCenter(center);
+
+		cubeSource->SetXLength(100);
+		cubeSource->SetYLength(100);
+		cubeSource->SetZLength(100);
+		cubeSource->Update();
+		cout << "Cells: " << cubeSource->GetOutput()->GetNumberOfCells() << "\n";
+		cout << "Points: " << cubeSource->GetOutput()->GetNumberOfPoints() << "\n";
+		for (int i = 0; i < 24; i++){
+			cout << "Point " << i + 1 << " :: " << cubeSource->GetOutput()->GetPoint(i)[0] << ", " << cubeSource->GetOutput()->GetPoint(i)[1] << ", " << cubeSource->GetOutput()->GetPoint(i)[2] << "\n";
+		}
+		// Create a mapper and actor.
+		vtkSmartPointer<vtkPolyDataMapper> mapper =
+			vtkSmartPointer<vtkPolyDataMapper>::New();
+		mapper->SetInputConnection(cubeSource->GetOutputPort());
+
+		vtkSmartPointer<vtkActor> actor =
+			vtkSmartPointer<vtkActor>::New();
+		actor->SetMapper(mapper);
+		actor->GetProperty()->SetOpacity(0.5);
+		rw->GetDefaultRenderer()->AddActor(actor);
+		rw->Render();
+	}
+
+
+
+    vtkSmartPointer<vtkGlyph3DMapper> VtkDisplayHighlighters::AllPoints(vtkSmartPointer<vtkDataSet> sourceData, double radius)
+    {
+
+        // initialize mapper for point highlighting
+        vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+        sphereSource->SetCenter(0, 0, 0);
+        sphereSource->SetRadius(POINTHIGHLIGHT_DEF_RADIUS);
+        vtkSmartPointer<vtkGlyph3DMapper> pointHighlight = vtkSmartPointer<vtkGlyph3DMapper>::New();
+        pointHighlight->OrientOff();
+
+        pointHighlight->SetSourceConnection(sphereSource->GetOutputPort());
+        pointHighlight->SetInputData(sourceData);
+
+        return pointHighlight;
+	}
+
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::point(double x, double y, double z, double radius, float r, float g, float b)
+    {
+        std::stringstream name;
+        name << "point_" << x << "_" << y << "_" << z;
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
+        vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+        sphereSource->SetCenter(x, y, z);
+        sphereSource->SetRadius(radius);
+        vtkSmartPointer<vtkPolyDataMapper> pointHighlight = vtkSmartPointer<vtkPolyDataMapper>::New();
+        pointHighlight->SetInputConnection(sphereSource->GetOutputPort());
+        actor->SetMapper(pointHighlight);
+        actor->GetProperty()->SetDiffuseColor(r, g, b);
+        actor->SetName(name.str());
+        return actor;
+    }
+
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::polyLine(vtkSmartPointer<vtkPoints> points){
+
+		vtkSmartPointer<vtkPolyLine> polyLine = vtkSmartPointer<vtkPolyLine>::New();
+		polyLine->GetPointIds()->SetNumberOfIds(points->GetNumberOfPoints());
+		for (unsigned int k = 0; k < points->GetNumberOfPoints(); k++)
+		{
+			polyLine->GetPointIds()->SetId(k, k);
+		}
+
+		// Create a cell array to store the lines in and add the lines to it
+		vtkSmartPointer<vtkCellArray> cells = vtkSmartPointer<vtkCellArray>::New();
+		cells->InsertNextCell(polyLine);
+
+		// Create a polydata to store everything in
+		vtkSmartPointer<vtkPolyData> polyData = vtkSmartPointer<vtkPolyData>::New();
+
+		// Add the points to the dataset
+		polyData->SetPoints(points);
+
+		// Add the lines to the dataset
+		polyData->SetLines(cells);
+
+		// Setup actor and mapper
+		vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+#if VTK_MAJOR_VERSION <= 5
+		mapper->SetInput(polyData);
+#else
+		mapper->SetInputData(polyData);
+#endif
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
+		actor->SetMapper(mapper);
+        
+		return actor;
+	}
+
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::polygon(vtkSmartPointer<vtkPoints> pts){
+		// Create a polygon
+		vtkSmartPointer<vtkPolygon> polygon = vtkSmartPointer<vtkPolygon>::New();
+		int nbPoints = pts->GetNumberOfPoints();
+		polygon->GetPointIds()->SetNumberOfIds(nbPoints);
+		for (int i = 0; i < nbPoints; i++){
+			polygon->GetPointIds()->SetId(i, i);
+		}
+
+		// Add the polygon to a list of polygons
+		vtkSmartPointer<vtkCellArray> polygons = vtkSmartPointer<vtkCellArray>::New();
+		polygons->InsertNextCell(polygon);
+
+		// Create a PolyData
+		vtkSmartPointer<vtkPolyData> polyData = vtkSmartPointer<vtkPolyData>::New();
+		polyData->SetPoints(pts);
+		polyData->SetPolys(polygons);
+
+		// Create a mapper and actor
+		vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+#if VTK_MAJOR_VERSION <= 5
+		mapper->SetInput(polyData);
+#else
+		mapper->SetInputData(polyData);
+#endif
+
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
+		actor->SetMapper(mapper);
+		actor->GetProperty()->SetColor(1.0, 0, 0);
+
+		return actor;
+	}
+
+
+    /// <summary>
+    /// Creates a color look-up table for only two colors - useful for color-coding boolean scalar data.
+    /// Colors are floats in the 0 (dark) - 1 (light) range.
+    /// </summary>
+    /// <param name="r1">Red channel for the first value.</param>
+    /// <param name="g1">Green channel for the first value.</param>
+    /// <param name="b1">Blue channel for the first value.</param>
+    /// <param name="a1">Alpha channel for the first value (1=opaque, 0=transparent).</param>
+    /// <param name="r2">Red channel for the second value.</param>
+    /// <param name="g2">Green channel for the second value.</param>
+    /// <param name="b2">Blue channel for the second value.</param>
+    /// <param name="a2">Alpha channel for the second value (1=opaque, 0=transparent).</param>
+    /// <param name="value1">The "key" value associated with the first color. Default 0 ("false").</param>
+    /// <param name="value1">The "key" value associated with the second color. Default 1 ("true").</param>
+    /// <returns>The created look-up table.</returns>
+    vtkSmartPointer<vtkLookupTable> VtkDisplayHighlighters::CreateBinaryColorLUT(float r1, float g1, float b1, float a1,
+        float r2, float g2, float b2, float a2, int value1, int value2)
+    {
+        vtkSmartPointer<vtkLookupTable> lut = vtkLookupTable::New();
+        lut->SetNumberOfTableValues(2);
+        lut->Build();
+
+        lut->SetTableValue(value1, r1, g1, b1, a1);
+        lut->SetTableValue(value2, r2, g2, b2, a2);
+        return lut;
+    }
+
+    /// <summary>
+    /// Creates a color look-up table for color coding scalar data.
+    /// Colors are floats in the 0 (dark) - 1 (light) range.
+    /// </summary>
+    /// <param name="colors">The colors, each item must be a quadruple of r,g,b,a for the particular color
+    /// (use setNumberOfComponents(4) and then fill the array with 4-tuples.).</param>
+    /// <param name="values">The "key" values to map the colors. It is assumed that its size is equal to colors->GetNumberOfTuples().</param>
+    /// <returns>The created look-up table.</returns>
+    vtkSmartPointer<vtkLookupTable> VtkDisplayHighlighters::CreateColorLUT(vtkFloatArray *colors, vtkIntArray *values)
+    {
+        vtkSmartPointer<vtkLookupTable> lut = vtkSmartPointer<vtkLookupTable>::New();
+        if (!colors || !values || colors->GetNumberOfComponents() != 4)
+        {
+            // wrong parameters
+            std::cerr << "Wrong parameters in CreateColorLUT, returning empty LUT!" << std::endl;
+            return lut;
+        }
+        int size = colors->GetNumberOfTuples();
+        lut->SetNumberOfTableValues(size);
+        lut->Build();
+
+        for (int i = 0; i < size; i++)
+            lut->SetTableValue(i, colors->GetTuple4(i));
+
+        return lut;
+    }
+
+}

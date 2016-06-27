@@ -830,6 +830,15 @@ namespace piper {
                 resultcondition = false;
             }
 
+            void ParserContext::setModelDescriptionFile(std::string const& filename) {
+                this->contextReset();
+                m_modeldescription.setFile(filename);
+            }
+
+            void ParserContext::setFormatName(std::string const& name) {
+                m_formatrules.m_format.format = name;
+            }
+
 
 
 

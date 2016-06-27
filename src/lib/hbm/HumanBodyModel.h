@@ -30,7 +30,7 @@ public:
 
     HumanBodyModel();
     HumanBodyModel(std::string const& file);
-	~HumanBodyModel() { clear(); };
+    ~HumanBodyModel() { clear(); }
 
     /// clear the model, metadata and fem
     void clear();
@@ -41,6 +41,14 @@ public:
 
     /// clear the model and set it from the new source
     void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit);
+
+    /*!
+    *  \brief Clear the model and set new source for a Geometruc model
+    *
+    * \param modelrulesFile: pmr file that describes the model metadata
+    * \param lengthUnit: Unit length for the model
+    */
+    void setSource(std::string const& modelrulesFile, units::Length lengthUnit);
 
     /// read model from @param file
     void read(std::string const& file);
@@ -59,6 +67,11 @@ public:
 
     /// export the current model to @param directory
     void exportModel(std::string const& directory, std::vector<std::string> const& msg = std::vector<std::string>());
+
+    /** Export landmarks position to a plain text file \a filename
+     * \returns the number of exported landmarks
+     */
+    std::size_t exportLandmarks(std::string const& filename);
 	
 	/// <summary>
 	/// Finds all elements that belong to any bone.

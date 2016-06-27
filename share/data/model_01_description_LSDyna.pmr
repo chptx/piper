@@ -21,6 +21,11 @@
 				<id>10002</id>
 			</keyword>
 	</genericmetadata>
+	<genericmetadata name="Gen_2_node">
+			<keyword kw="*NODE">
+				<id>7048431 7048432</id>
+			</keyword>
+	</genericmetadata>
 	<!-- ENTITY -->
 	<entity name="Entity_1">
 		<keyword kw="*SET_BEAM_TITLE">
