@@ -119,6 +119,9 @@ set(QML_FILES
     module/metaEditor/DisplayContourWindow.qml
     module/metaEditor/DisplayEntityWindow.qml
     module/metaEditor/DisplayFrameWindow.qml
+	module/meshOptimizing/VtkOptionWindow.qml
+    module/meshOptimizing/MesquiteOptionWindow.qml
+    module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
     module/metaEditor/DisplayGenericMetadataWindow.qml
     module/metaEditor/DisplayLandmarkWindow.qml
     module/metaEditor/EditorContourWindow.qml
@@ -149,6 +152,10 @@ find_package(SofaPython REQUIRED)
 get_filename_component(SOFA_INSTALL_PREFIX "${SofaSimulation_DIR}/../../.." ABSOLUTE)
 message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 
+include_directories(${OCTAVE_INCLUDE_DIR})
+link_directories(${OCTAVE_OCTAVE_DIR})
+
+
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
@@ -163,7 +170,6 @@ get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
 file(GLOB FORMAT_RULES_PATH
         "${CMAKE_SOURCE_DIR}/../share/formatrules/*.pfr") 
 get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
-
 
 CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
 LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
