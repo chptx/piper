@@ -8,8 +8,20 @@ TEST(AnatomyDB_test, init) {
     anatomydb::init("./");
 }
 
+TEST(AnatomyDB_test, synonym) {
+    EXPECT_TRUE( anatomydb::checkSynonym() );
+}
+
 TEST(AnatomyDB_test, synonymUnicity) {
     EXPECT_TRUE( anatomydb::checkSynonymUnicity() );
+}
+
+TEST(AnatomyDB_test, bibliography) {
+    EXPECT_TRUE( anatomydb::checkBibliography() );
+}
+
+TEST(AnatomyDB_test, TreePartOf) {
+    EXPECT_TRUE( anatomydb::checkTreePartOf() );
 }
 
 TEST(AnatomyDB_test, getEntityId) {
