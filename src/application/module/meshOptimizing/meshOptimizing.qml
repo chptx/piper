@@ -275,9 +275,9 @@ Item {
 			id: computeQuality
 				anchors.top : optionbones.bottom
 				anchors.topMargin : 10
-				anchors.right : optimGUI.right
+				    anchors.right : diagnosticToolbox.right
 				anchors.rightMargin : 10
-				anchors.left : optimGUI.left
+				    anchors.left : diagnosticToolbox.left
 				anchors.leftMargin : 10
 				action : computeQualityAction
 				visible: ((myMeshoptimizing.metric === "Surface smoothing") ? false : true)
