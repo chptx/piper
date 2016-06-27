@@ -40,8 +40,8 @@ ModuleLayout
             Layout.minimumWidth: 400
             Layout.fillHeight: true
             Layout.fillWidth: true
-			anchors.fill: parent
-			id:rect
+		    anchors.fill: parent
+		    id:rect
             TableView 
             {
                 id: tablevtk
@@ -149,34 +149,34 @@ ModuleLayout
                     visible: false
                 } // TableViewColumn
             } // TableView Mesquite
-			TableView 
+		    TableView 
             {
-				id: tablesurfsmooth
-				Layout.minimumWidth : rect.width
-				Layout.fillHeight : true
-				Layout.fillWidth : true
-				anchors.fill : rect
-				selectionMode : SelectionMode.NoSelection
-				model : myMeshoptimizing.getModel()
-				visible : false
+			    id: tablesurfsmooth
+			    Layout.minimumWidth : rect.width
+			    Layout.fillHeight : true
+			    Layout.fillWidth : true
+			    anchors.fill : rect
+			    selectionMode : SelectionMode.NoSelection
+			    model : myMeshoptimizing.getModel()
+			    visible : false
 				    //itemDelegate: editableDelegate
-				TableViewColumn
+			    TableViewColumn
                 {
-					id: partidsurfsmooth
-					role: "Part Id"
-					title: "Part Id"
-					movable: false
-					resizable: true
-				} // TableViewColumn
-				TableViewColumn
+				    id: partidsurfsmooth
+				    role: "Part Id"
+				    title: "Part Id"
+				    movable: false
+				    resizable: true
+			    } // TableViewColumn
+			    TableViewColumn
                 {
-					id: partnamesurfsmooth
-					role : "Part Name"
-					title : "Part Name"
-					movable : false
-					resizable : true
-				} // TableViewColumn
-			} // TableView surfsmooth
+				    id: partnamesurfsmooth
+				    role : "Part Name"
+				    title : "Part Name"
+				    movable : false
+				    resizable : true
+			    } // TableViewColumn
+		    } // TableView surfsmooth
         }//Rectangle                
     }
     Component 
@@ -207,75 +207,7 @@ ModuleLayout
         id: diagnosticToolbox
         ColumnLayout 
         {
-            ComboBox 
-                {
-                    id: selectMetric
-                    model: [ "VTK", "Mesquite", "Surface smoothing" ]
-				    anchors.top : switchVisPanel.bottom
-                    anchors.topMargin: 10
-                    anchors.right: optimGUI.right
-                    anchors.rightMargin: 10
-                    anchors.left: optimGUI.left
-                    anchors.leftMargin: 10
-                    Component.onCompleted: 
-                    {
-                        //console.info(myMeshoptimizing.metric)
-                        if(myMeshoptimizing.metric==="VTK")
-                            selectMetric.currentIndex=0
-                        else if (myMeshoptimizing.metric==="Mesquite")
-						    selectMetric.currentIndex=1
-					    else if (myMeshoptimizing.metric==="Surface smoothing")
-						    selectMetric.currentIndex=2
-                    }
 
-                    Connections
-                    {
-                        target: myMeshoptimizing
-                        onMetricChanged: 
-                        {
-                            if(myMeshoptimizing.metric==="VTK")
-                                selectMetric.currentIndex=0
-                            else if (myMeshoptimizing.metric==="Mesquite")
-                                selectMetric.currentIndex=1
-						    else if (myMeshoptimizing.metric==="Surface smoothing")
-							    selectMetric.currentIndex=2
-                        }
-                    }
-                    onCurrentIndexChanged: 
-                    {
-                        myMeshoptimizing.metric = model[currentIndex]
-                        if (currentIndex===0) 
-                        {
-                            tablevtk.model=myMeshoptimizing.getModel()
-                            tablemesquite.visible=false
-						    tablesurfsmooth.visible = false
-                            tablevtk.visible=true
-						    rectSurfDmgDet.visible = false
-                            rectVisOptions.visible = false
-                            tablevtk.width=tablemesquite.width
-                        }
-                        else if (currentIndex===1) 
-                        {
-                            tablemesquite.model=myMeshoptimizing.getModel()
-                            tablemesquite.visible=true
-                            tablevtk.visible=false
-						    tablesurfsmooth.visible=false
-						    rectSurfDmgDet.visible = false
-                            rectVisOptions.visible = false
-                            tablemesquite.width=tablevtk.width
-                        }
-					    else if (currentIndex===2) 
-                        {
-						    tablesurfsmooth.model=myMeshoptimizing.getModel()
-						    tablesurfsmooth.visible=true
-						    rectSurfDmgDet.visible = true
-                            rectVisOptions.visible = true
-						    tablemesquite.visible=false
-						    tablevtk.visible=false
-						    tablemesquite.width=tablevtk.width
-					    }
-                    }
-                } // Combo
                 Button 
                 {
 			        id: computeQuality
@@ -293,18 +225,40 @@ ModuleLayout
                         {
 						    if (myMeshoptimizing.metric === qsTr("Surface smoothing"))
                             {
-                                 computeQuality.visible = myMeshoptimizing.origModelLoaded // why does not the same thing work for "enabled" instead of "visible"? TJ
+                                    computeQuality.visible = myMeshoptimizing.origModelLoaded // why does not the same thing work for "enabled" instead of "visible"? TJ
                             }
 						
 					    }
 				    }
                 }// Button
-                ModuleToolWindowButton 
-                {
-                    text:"\&VTK"
-                    toolWindow: vtkOptionWindow
-                    shortcutChar: "V"
-                }
+                    ModuleToolWindowButton 
+                    {
+                        text:"\&VTK"
+                        toolWindow: vtkOptionWindow
+                        shortcutChar: "V"
+                        checkable: true
+                        exclusiveGroup: exclusiveButtonGroup
+                    }
+                    ModuleToolWindowButton 
+                    {
+                        text:"\&Mesquite"
+                        toolWindow: mesquiteOptionWindow
+                        shortcutChar: "M"
+                        checkable: true
+                        exclusiveGroup: exclusiveButtonGroup
+                    }
+                    ModuleToolWindowButton 
+                    {
+                        text:"\&Surface Smoothing"
+                        toolWindow: surfaceSmoothingOptionWindow
+                        shortcutChar: "S"
+                        checkable: true
+                        exclusiveGroup: exclusiveButtonGroup
+                    }
+                    ExclusiveGroup 
+                    {
+                        id: exclusiveButtonGroup
+                    }
             }
         }
         Component 
@@ -324,9 +278,6 @@ ModuleLayout
                     toolWindow: qualityColorationWindow
                     shortcutChar: "Q"
                 }
-                
-
-           
             }
         }
         content: diagnosticContent
@@ -395,15 +346,15 @@ ModuleLayout
 
             Item
             {
-                 Layout.fillHeight: true
+                    Layout.fillHeight: true
             }
         }
         DisplayToolWindow 
         {
             id: displayToolWindow
         }
-       Action 
-       {
+        Action 
+        {
             id: computeQualityAction
             text: qsTr("Compute Quality")
             shortcut: StandardKey.Refresh
@@ -417,6 +368,14 @@ ModuleLayout
         VtkOptionWindow 
         {
             id: vtkOptionWindow
+        }
+        MesquiteOptionWindow 
+        {
+            id: mesquiteOptionWindow
+        }
+        SurfaceSmoothingOptionWindow 
+        {
+            id: surfaceSmoothingOptionWindow
         }
 }
 

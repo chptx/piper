@@ -152,9 +152,7 @@ ModuleToolWindow
                                             range1colorB.currentIndex=index
                                         }
                                     }
-                         
-
-                                  /*  CheckBox 
+                                    /*CheckBox 
                                     {
                                         id: range1LegendChkbx; 
                                         text: "Show Legend"; 

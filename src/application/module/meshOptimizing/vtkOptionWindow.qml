@@ -14,75 +14,86 @@ ModuleToolWindow
     Layout.fillWidth: true
 
 
-        Rectangle 
+    Rectangle 
+    {
+        id: rectVTK
+        border.color: "black"
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Component.onCompleted: myMeshoptimizing.metric=qsTr("VTK") 
+        // Component.onCompleted: visible = myMeshoptimizing.qualityStatus
+        implicitWidth:220
+        implicitHeight:100
+
+        Connections 
         {
-            id: rectVTK
-            border.color: "black"
-            anchors.top: computeQuality.bottom
-            anchors.topMargin: 10
-            anchors.bottomMargin: 80
-            anchors.rightMargin: 5
-            anchors.leftMargin: 5
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            //Component.onCompleted: visible = myMeshoptimizing.qualityStatus
-        
-            Connections 
+            target: myMeshoptimizing
+            onQualityStatusChanged: 
             {
-                target: myMeshoptimizing
-                onQualityStatusChanged: 
+                //console.log(" qualityStatus : " + myMeshoptimizing.qualityStatus)
+                if (myMeshoptimizing.metric===qsTr("VTK")) 
                 {
-                    //console.log(" qualityStatus : " + myMeshoptimizing.qualityStatus)
-                    if (myMeshoptimizing.metric===qsTr("VTK")) 
+                    rectVTK.visible = myMeshoptimizing.qualityStatus
+                    if (myMeshoptimizing.qualityStatus) 
                     {
-                        rectVTK.visible = myMeshoptimizing.qualityStatus
-                        if (myMeshoptimizing.qualityStatus) 
-                        {
-                            vtkjacobian.maximumValue=myMeshoptimizing.getMaxMetricValue(qsTr("scaledjacobian"))
-                            vtkjacobian.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("scaledjacobian"))
-                            vtkjacobian.value=myMeshoptimizing.getThreshold(qsTr("scaledjacobian"))
-                        }
-                    }
-                    else
-                        rectVTK.visible = false
-                }
-            }
-            Text 
-            {
-                id: thresholdmetric
-                text:"Scaled Jacobian Threshold: "
-                font.pointSize: 9
-                horizontalAlignment: Text.AlignLeft
-
-            }
-
-            TextInput 
-            {
-                id: thresholdjaco
-                text:vtkjacobian.value.toPrecision(5)
-                font.pointSize: 9
-                //width: parent.width/3
-                horizontalAlignment: Text.AlignLeft
-            }
-            Slider 
-            {
-                id: vtkjacobian
-                stepSize: 0
-                maximumValue: 1.0
-                minimumValue: 0.0
-                //value: 0.15
-                updateValueWhileDragging: true
-                onPressedChanged: 
-                {
-                    if (pressed==false) 
-                    {
-                        myMeshoptimizing.setThreshold(qsTr("scaledjacobian"),value)
-                        myMeshoptimizing.computeQuality()
+                        vtkjacobian.maximumValue=myMeshoptimizing.getMaxMetricValue(qsTr("scaledjacobian"))
+                        vtkjacobian.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("scaledjacobian"))
+                        vtkjacobian.value=myMeshoptimizing.getThreshold(qsTr("scaledjacobian"))
                     }
                 }
+                else
+                    rectVTK.visible = false
             }
+        }
+            
+        Text 
+        {
+            id: thresholdmetric
+            text:"Scaled Jacobian Threshold: "
+            font.pointSize: 9
+            anchors.top: rectVTK.top
+            anchors.topMargin: 20
+            anchors.left: rectVTK.left
+            anchors.leftMargin: 10
+            horizontalAlignment: Text.AlignLeft
+
+        }
+
+        TextInput 
+        {
+            id: thresholdjaco
+            text:vtkjacobian.value.toPrecision(5)
+            font.pointSize: 9
+            width: parent.width/3
+            anchors.top: thresholdmetric.top
+            anchors.topMargin: 20
+            anchors.left: rectVTK.left
+            anchors.leftMargin: 40
+            horizontalAlignment: Text.AlignLeft
+        }
+        Slider 
+        {
+            id: vtkjacobian
+            stepSize: 0
+            anchors.top: thresholdjaco.top
+            anchors.topMargin: 20
+            anchors.left: rectVTK.left
+            anchors.leftMargin: 10
+            maximumValue: 1.0
+            minimumValue: 0.0
+            //value: 0.15
+            updateValueWhileDragging: true
+            onPressedChanged: 
+            {
+                if (pressed==false) 
+                {
+                    myMeshoptimizing.setThreshold(qsTr("scaledjacobian"),value)
+                    myMeshoptimizing.computeQuality()
+                }
+            }
+        }
         
-        }//rectVTK
+    }//rectVTK
     
     MeshOptimizing 
     {
