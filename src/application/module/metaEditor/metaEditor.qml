@@ -170,138 +170,140 @@ Item
                                 }
                             }
                         }
-            CollapsibleGroupBox
-            {
-                Layout.fillWidth: true
-                title: "Display"
-                ColumnLayout
+                    }
+                }
+                CollapsibleGroupBox
                 {
-                    anchors.centerIn: parent
-                    RowLayout
+                    Layout.fillWidth: true
+                    title: "Display"
+                    ColumnLayout
                     {
-                        ModuleToolWindowButton
+                        anchors.centerIn: parent
+                        RowLayout
                         {
-                            iconSource: "qrc:///module/metaEditor/icon/display-entity.png"
-                            tooltip: "Entity Display"
-                            toolWindow: displayEntityWindow
-                    }
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/display-landmark.png"
-                            tooltip: "Landmark Display"
-                            toolWindow: displayLandmarkWindow
-                            onClicked: {
-                                if(checked == true)
-                                {
-                                    contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
-                                }
-                                else
-                                {
-                                    contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
+                            ModuleToolWindowButton
+                            {
+                                iconSource: "qrc:///module/metaEditor/icon/display-entity.png"
+                                tooltip: "Entity Display"
+                                toolWindow: displayEntityWindow
+                        }
+                            ModuleToolWindowButton
+                            {
+                                iconSource: "qrc:///module/metaEditor/icon/display-landmark.png"
+                                tooltip: "Landmark Display"
+                                toolWindow: displayLandmarkWindow
+                                onClicked: {
+                                    if(checked == true)
+                                    {
+                                        contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
+                                    }
+                                    else
+                                    {
+                                        contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
+                                    }
                                 }
                             }
                         }
-                    }
-                    RowLayout
-                    {
-                        ModuleToolWindowButton
+                        RowLayout
                         {
-                            iconSource: "qrc:///module/metaEditor/icon/display-genericmetadata.png"
-                            tooltip: "GenericMetadata Display"
-                            toolWindow: displayGenericMetadataWindow
-                            onClicked: {
-                                if(checked == true)
-                                {
-                                    contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
+                            ModuleToolWindowButton
+                            {
+                                iconSource: "qrc:///module/metaEditor/icon/display-genericmetadata.png"
+                                tooltip: "GenericMetadata Display"
+                                toolWindow: displayGenericMetadataWindow
+                                onClicked: {
+                                    if(checked == true)
+                                    {
+                                        contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
+                                    }
+                                    else
+                                    {
+                                        contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
+                                    }
                                 }
-                                else
-                                {
-                                    contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
+                            }
+                            ModuleToolWindowButton
+                            {
+                                iconSource: "qrc:///module/metaEditor/icon/display-frame.png"
+                                tooltip: "Frame Display"
+                                toolWindow: displayFrameWindow
+                                onClicked: {
+                                    if(checked == true)
+                                    {
+                                        contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
+                                    }
+                                    else
+                                    {
+                                        contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
+                                    }
                                 }
                             }
                         }
-                        ModuleToolWindowButton
+                        RowLayout
                         {
-                            iconSource: "qrc:///module/metaEditor/icon/display-frame.png"
-                            tooltip: "Frame Display"
-                            toolWindow: displayFrameWindow
-                            onClicked: {
-                                if(checked == true)
-                                {
-                                    contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
-                                }
-                                else
-                                {
-                                    contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
-                                }
+                            ModuleToolWindowButton
+                            {
+                                iconSource: "qrc:///module/metaEditor/icon/display-contour.png"
+                                tooltip: "Contour Display"
+                                toolWindow: displayContourWindow
                             }
-                        }
-                    }
-                    RowLayout
-                    {
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/display-contour.png"
-                            tooltip: "Contour Display"
-                            toolWindow: displayContourWindow
                         }
                     }
                 }
-            }
-            CollapsibleGroupBox
-            {
-                Layout.fillWidth: true
-                title: "Editor"
-                ColumnLayout
+                CollapsibleGroupBox
                 {
-                    anchors.centerIn: parent
-                    RowLayout
+                    Layout.fillWidth: true
+                    title: "Editor"
+                    ColumnLayout
                     {
-                        ModuleToolWindowButton
+                        anchors.centerIn: parent
+                        RowLayout
                         {
-                            iconSource: "qrc:///module/metaEditor/icon/editor-entity.png"
-                            tooltip: "Entity Editor"
-                            toolWindow: editorEntityWindow
+                            ModuleToolWindowButton
+                            {
+                                iconSource: "qrc:///module/metaEditor/icon/editor-entity.png"
+                                tooltip: "Entity Editor"
+                                toolWindow: editorEntityWindow
+                            }
+                            ModuleToolWindowButton
+                            {
+                                iconSource: "qrc:///module/metaEditor/icon/editor-landmark.png"
+                                tooltip: "Landmark Editor"
+                                toolWindow: editorLandmarkWindow
+                            }
                         }
-                        ModuleToolWindowButton
+                        RowLayout
                         {
-                            iconSource: "qrc:///module/metaEditor/icon/editor-landmark.png"
-                            tooltip: "Landmark Editor"
-                            toolWindow: editorLandmarkWindow
+                            ModuleToolWindowButton
+                            {
+                                iconSource: "qrc:///module/metaEditor/icon/editor-genericmetadata.png"
+                                tooltip: "GenericMetadata Editor"
+                                toolWindow: editorGenericMetadataWindow
+                            }
+                            ModuleToolWindowButton
+                            {
+                                iconSource: "qrc:///module/metaEditor/icon/editor-frame.png"
+                                tooltip: "Frame Editor"
+                                toolWindow: editorFrameWindow
+                            }
                         }
-                    }
-                    RowLayout
-                    {
-                        ModuleToolWindowButton
+                        RowLayout
                         {
-                            iconSource: "qrc:///module/metaEditor/icon/editor-genericmetadata.png"
-                            tooltip: "GenericMetadata Editor"
-                            toolWindow: editorGenericMetadataWindow
-                        }
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/editor-frame.png"
-                            tooltip: "Frame Editor"
-                            toolWindow: editorFrameWindow
-                        }
-                    }
-                    RowLayout
-                    {
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/editor-contour.png"
-                            tooltip: "Contour Editor"
-                            toolWindow: editorContourWindow
+                            ModuleToolWindowButton
+                            {
+                                iconSource: "qrc:///module/metaEditor/icon/editor-contour.png"
+                                tooltip: "Contour Editor"
+                                toolWindow: editorContourWindow
+                            }
                         }
                     }
                 }
-            }
-            ModuleToolWindowButton
-            {
-                text:"\&Compute Quality"
-                toolWindow: qualityColorationWindow
-                shortcutChar: "Q"
-            }
+                ModuleToolWindowButton
+                {
+                    text:"\&Compute Quality"
+                    toolWindow: qualityColorationWindow
+                    shortcutChar: "Q"
+                }
             }
         }
     }
