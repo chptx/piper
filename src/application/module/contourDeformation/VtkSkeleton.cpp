@@ -59,6 +59,7 @@ namespace piper {
         //concatenate _splineelem to the bodyregion
         std::stringstream jname;
         jname << name << "_splineelem";
+        std::cout << "Spline Names " << jname.str() << std::endl;
         gebod_display->AddVtkPointSet( functionSource->GetOutput(),jname.str(),true,DISPLAY_MODE::GEBOD);
         gebod_display->SetObjectColor(jname.str(), 1.0 , 1.0 ,0 ,0.8);
         gebod_display->SetObjectWidth(jname.str(),5);
@@ -74,12 +75,12 @@ namespace piper {
 		Metadata& m_meta = Context::instance().project().model().metadata();
 
 
-        bool z = parsecontcl.readContourCLxml(m_fem, m_meta);
-        cout << z;
+        bool status = parsecontcl.readContourCLxml(m_fem, m_meta);
+        cout << "Parsing status "  << status;
         m_meta.ctrl_line.printSkele();
 
 
-        parser.parseHbmSkeleton(m_fem, m_meta);
+        //parser.parseHbmSkeleton(m_fem, m_meta);
         
         //Populate the VTK DS from the intitalized hierarchy
         PopulateVTKConstructs(m_fem,m_meta);
@@ -194,7 +195,7 @@ namespace piper {
     }
 
 
-    MatrixXd VtkSkeleton::GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
+    MatrixXd VtkSkeleton::GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br, int iter)
     {
 		Eigen::MatrixXd p0(3,1);
 		Eigen::MatrixXd p1(3, 1);
@@ -203,8 +204,9 @@ namespace piper {
 		Eigen::MatrixXd tant1(3, 1);
 		Eigen::MatrixXd tant2(3, 1);
 
+        std::cout << __LINE__ << std::endl;
 		//Get First Extrimity
-		hbm::SId gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->joint_spline.point0);
+        hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinep0);
 		std::set<Id>::iterator it;
 		for (it = gnode.begin(); it != gnode.end(); ++it)
 		{
@@ -217,11 +219,11 @@ namespace piper {
 
 
         //Get and Display the Gebod Frames - Had to call between two spline points, this is not good !!
-        GebodFrames(m_fem, m_meta, temp1);
+        GebodFrames(m_fem, m_meta, current_br, iter);
 
 
 		//Get Second Extrimity
-		gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->joint_spline.point1);
+        gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinep1);
 		for (it = gnode.begin(); it != gnode.end(); ++it)
 		{
 			int x = *it;
@@ -232,7 +234,7 @@ namespace piper {
 		}
 		
         //Get Tangent 1
-		gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->joint_spline.tangent1);
+        gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinet1);
         for (it = gnode.begin(); it != gnode.end(); ++it)
         {
 			int x = *it;
@@ -244,7 +246,7 @@ namespace piper {
 		}
 
 		//Get Tangent 2
-		gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->joint_spline.tangent2);
+        gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinet2);
 		for (it = gnode.begin(); it != gnode.end(); ++it)
 		{
 			int x = *it;
@@ -270,7 +272,7 @@ namespace piper {
             p1(0,0),p1(1,0),p1(2,0),
             tant1(0,0),tant1(1,0),tant1(2,0),
             tant2(0,0),tant2(1,0),tant2(2,0);
-
+std::cout << __LINE__ << std::endl;
 
         return(spline_matrix);
     }
@@ -368,17 +370,17 @@ namespace piper {
 
 
     //Computes the Gebod Frames and Displays them.
-    void VtkSkeleton::GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
+    void VtkSkeleton::GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br, int iter)
     {
 
         Node* newnode1 = new Node();
         Node* newnode2 = new Node();
         Node* newnode3 = new Node();
-
+        std::cout << __LINE__ << std::endl;
         std::ofstream piku("piku2.txt");
         //ContoursHbmInterface conthbm;
-        hbm::SId gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->special_landmark1);
-        std::cout << "special landmark1  " << temp1->special_landmark1 << "  "  << "size " << gnode.size() << std::endl;
+        hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->special_landmark1);
+        std::cout << "special landmark1  " <<  current_br->childrenjts.at(iter)->special_landmark1 << "  "  << "size " << gnode.size() << std::endl;
 
         if(gnode.size() > 0)
         {
@@ -396,8 +398,8 @@ namespace piper {
 
             }
 
-            gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->special_landmark2);
-            piku << std::endl << "special landmark2  " << temp1->special_landmark2 << "  " << "size " << gnode.size() << std::endl;
+            gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->special_landmark2);
+    //        piku << std::endl << "special landmark2  " << temp1->special_landmark2 << "  " << "size " << gnode.size() << std::endl;
             for (it = gnode.begin(); it != gnode.end(); ++it)
             {
                 int x = *it;
@@ -411,8 +413,8 @@ namespace piper {
 
             }
 
-            gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->distal_landmark);
-            piku << std::endl << "distal landmark  " << temp1->distal_landmark << "  " << "size " << gnode.size() << std::endl;
+            gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
+            //piku << std::endl << "distal landmark  " << temp1->distal_landmark << "  " << "size " << gnode.size() << std::endl;
             for (it = gnode.begin(); it != gnode.end(); ++it)
             {
                 int x = *it;
@@ -761,88 +763,82 @@ namespace piper {
     }
 
 
-    void VtkSkeleton::GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
+    void VtkSkeleton::GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br,int curr_el)
     {
         double Origin[3], Normal[3];
         int number_of_contours = 1;
 
-
-        hbm::SId gnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->circum);
+std::cout << __LINE__ << std::endl;
+        hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(curr_el)->circum);
         std::set<Id>::iterator it;
         cout << std::endl << "size " << gnode.size() << std::endl;
         if(gnode.size() > 0)
         {
             for (it = gnode.begin(); it != gnode.end(); ++it)
             {
-                int x = *it;
                 Node* iter = m_fem.get<Node>(*it);
                 Origin[0] = iter->getCoordX();
                 Origin[1] = iter->getCoordY();
                 Origin[2] = iter->getCoordZ();
             }
-
+std::cout << __LINE__ << std::endl;
+std::cout << "Size of cp landmark "<< current_br->cplandmarks.size() << std::endl;
             //Get Proximal Landmark
-            hbm::SId newnode = parser.skele.conthbm.getLandmarkNodeids(m_fem,m_meta, temp1->proximal_landmark);
+            hbm::SId newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta, current_br->cplandmarks.at(0));
+            std::cout << __LINE__ << std::endl;
             std::set<Id>::iterator it;
             for (it = newnode.begin(); it != newnode.end(); ++it)
             {
-                int x = *it;
                 Node* iter = m_fem.get<Node>(*it);
                 Normal[0] = iter->getCoordX();
                 Normal[1] = iter->getCoordY();
                 Normal[2] = iter->getCoordZ();
 			}
-
+std::cout << __LINE__ << std::endl;
             //Get Distal Landmark
-            std::set<Id>::iterator it2;
-            newnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->distal_landmark);
+            newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
             for (it = newnode.begin(); it != newnode.end(); ++it)
             {
-                int x = *it;
                 Node* iter = m_fem.get<Node>(*it);
 
                 Normal[0] = Normal[0] - iter->getCoordX();
                 Normal[1] = Normal[1] - iter->getCoordY();
                 Normal[2] = Normal[2] - iter->getCoordZ();
 			}
-
+std::cout << __LINE__ << std::endl;
             //Get the Model Actor
             std::string BodyRegion;
-            if(temp1->brname == "thighl" || temp1->brname =="ankletocalfl" || temp1->brname =="footl")
+            if(current_br->name == "thighl" || current_br->name =="ankletocalfl" || current_br->name =="footl")
                 BodyRegion = "Skin_left_leg";
-            else if(temp1->brname == "thighr" || temp1->brname == "ankletocalfr" || temp1->brname == "footr")
+            else if(current_br->name == "thighr" || current_br->name == "ankletocalfr" || current_br->name == "footr")
                 BodyRegion = "Skin_right_leg";
-            else if(temp1->brname == "forearml" || temp1->brname == "handl" || temp1->brname == "upperarml")
+            else if(current_br->name == "forearml" || current_br->name == "handl" || current_br->name == "upperarml")
                 BodyRegion = "Skin_left_arm";
-            else if(temp1->brname == "forearmr" || temp1->brname == "handr" || temp1->brname == "upperarmr")
+            else if(current_br->name == "forearmr" || current_br->name == "handr" || current_br->name == "upperarmr")
                 BodyRegion = "Skin_right_arm";
-            else if(temp1->brname == "neck")
+            else if(current_br->name == "neck")
                 BodyRegion = "Skin_neck";
-            else if(temp1->brname == "pelvis")
+            else if(current_br->name == "pelvis")
                 BodyRegion = "Skin_pelvis";
-            else if(temp1->brname == "upperarml" || temp1->brname == "upperarmr") //Does upperarm corresponds to shoulder ?
+            else if(current_br->name == "upperarml" || current_br->name == "upperarmr") //Does upperarm corresponds to shoulder ?
                 BodyRegion = "Skin_shoulder";
-            else if(temp1->brname == "torso")
+            else if(current_br->name == "torso")
                 BodyRegion = "Skin_thorax";
             else //Not found, intersect with full model
                 BodyRegion = "Skin";
 
 
-
-             BodyRegion = "Skin";
             std::cout << BodyRegion << std::endl;
             m_actors = gebod_display->GetDisplayActors();
 
             vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
-            std::cout << __LINE__ << std::endl;
-
 #ifdef DUMP_GRID
-            if(temp1->brname == "thighr"){
+            if(current_br->name == "thighr"){
 
                 vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
                     vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
-                  writer->SetFileName("temp1->brname.vtu");
+                  writer->SetFileName("current_br->name.vtu");
                   writer->SetInputData(inputPolyData);
 
                   writer->Write();
@@ -895,7 +891,7 @@ namespace piper {
 
             //concatenate _circumelem to the bodyregion
             std::stringstream name;
-            name << temp1->brname << "_circumelem";
+            name << current_br->name << "_circumelem";
 			gebod_display->AddVtkPointSet(cutteroutput, name.str(), true, DISPLAY_MODE::GEBOD);
             gebod_display->SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
             gebod_display->SetObjectWidth(name.str(),4);
@@ -907,44 +903,42 @@ namespace piper {
 
     void VtkSkeleton::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
     {
-            Joint* temp = parser.skele.head; //Not an elegatn way, skele was already made a global variable.
-			std::queue<Joint*> local;
-			local.push(parser.skele.head);
+            std::cout << __LINE__ << std::endl;
+            std::queue<ContourCLbr*> local;
+            local.push(m_meta.ctrl_line.root);
 			while (local.size() != 0){
-				Joint* temp1 = local.front();
+                ContourCLbr* current_br = local.front();
+                local.pop();
 				hbm::SId newnode;
-				cout << temp1->j_name << std::endl;
-				cout << temp1->brname << std::endl;
-				if (temp1->sp){
+                cout << "Body Region: " << current_br->name << std::endl;
+                for (int i = 0; i < current_br->childrenjts.size(); i++){
 
-
-                    MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, temp1);
+                    MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
 
                     //Init the Bezier Curve
                     ComputeBezierCurve(spline_matrix);
                     
                     //Get the spline type joint skeleton
-                    std::string name(temp1->j_name);
+                    std::string name(current_br->childrenjts.at(i)->name);
                     ComputeJointSkeleton(name);
 
                     //Get and Display the Gebod Circumelements
-                    GebodCircumElements(m_fem, m_meta, temp1);
-
-                    //Get and Display get contour
-                    //CreateContoursListForBR(m_fem, m_meta, temp1);
-
-				}
+                    GebodCircumElements(m_fem, m_meta, current_br,i);
 
 
+
+std::cout << __LINE__ << std::endl;
                 double proximal[3],distal[3];
+                std::cout << "Size of cp landmark "<< current_br->cplandmarks.size() << std::endl;
 
+                if(current_br->cplandmarks.size() > 0){
+                std::cout << "Proximal" << current_br->cplandmarks.at(0) << std::endl;
                 
                 //Get Proximal Landmark
-				newnode = parser.skele.conthbm.getLandmarkNodeids(m_fem,m_meta, temp1->proximal_landmark);
+                newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta, current_br->cplandmarks.at(0));
 				std::set<Id>::iterator it;
 				for (it = newnode.begin(); it != newnode.end(); ++it)
 				{
-					int x = *it; 
 					Node* iter = m_fem.get<Node>(*it);
                     proximal[0] = iter->getCoordX();
                     proximal[1] = iter->getCoordY();
@@ -952,11 +946,10 @@ namespace piper {
 				}
 
                 //Get Distal Landmark
-				std::set<Id>::iterator it2;
-				newnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->distal_landmark);
+                std::cout << "Distal" << current_br->cplandmarks.at(1) << std::endl;
+                newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
 				for (it = newnode.begin(); it != newnode.end(); ++it)
 				{
-					int x = *it;
 					Node* iter = m_fem.get<Node>(*it);
                     
                     distal[0] = iter->getCoordX();
@@ -964,24 +957,20 @@ namespace piper {
                     distal[2] = iter->getCoordZ();
 
 				}
-
+std::cout << __LINE__ << std::endl;
                 std::stringstream endname;
-                endname << temp1->brname << "_proximal";
+                endname << current_br->name << "_proximal";
                 AddEndPointSphere(proximal,endname.str());
                 endname.clear();
-                endname << temp1->brname << "_distal";
+                endname << current_br->name << "_distal";
                 AddEndPointSphere(distal,endname.str());
+std::cout << __LINE__ << std::endl;
 
+                AddLinearSkeletonElement(proximal,distal,current_br->name);
+                }
+                local.push(current_br->childrenjts.at(i)->childbodyregion);
+            }
 
-                AddLinearSkeletonElement(proximal,distal,temp1->brname);
-
-				local.pop();
-				if (temp1->left != NULL)
-					local.push(temp1->left);
-				if (temp1->middle != NULL)
-					local.push(temp1->middle);
-				if (temp1->right != NULL)
-					local.push(temp1->right);
 			}
 
     }
@@ -996,7 +985,7 @@ namespace piper {
                 cout << temp1->brname << std::endl;
                 if (temp1->sp){
 
-                    MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, temp1);
+                    MatrixXd spline_matrix ;//= GetHermiteSpline(m_fem, m_meta, temp1);
 
                     //Init the Bezier Curve
                     ComputeBezierCurve(spline_matrix);

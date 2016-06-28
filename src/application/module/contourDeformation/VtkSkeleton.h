@@ -116,15 +116,15 @@ class VtkSkeleton {
             void ComputeJointSkeleton(std::string name);
 	        void ComputeBezierCurve(MatrixXd spline_matrix);
             std::vector<double> ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u);
-            MatrixXd GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
+            MatrixXd GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br,int iter);
 			vtkSmartPointer<vtkRenderer> skeleton_renderer;
             VtkDisplay* gebod_display;
             void AddLinearSkeletonElement(double* p0,double* p1, std::string name);
             void AddEndPointSphere(double* p,std::string lin_endname );
             void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
             void CreateContoursFromSkeleton(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
-            void GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
-            void GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
+            void GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br,int curr_el);
+            void GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr *current_br, int iter);
             void CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
             vtkSmartPointer<vtkPoints> ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                           double scaling_factor,double Origin[3]);
@@ -135,6 +135,7 @@ class VtkSkeleton {
             void PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,Joint* temp1);
 
             contours::ParserContourFile parser;
+            ContoursHbmInterface m_conthbm;
 
             //Contour Parser
             contours::ParseContourCL parsecontcl;
