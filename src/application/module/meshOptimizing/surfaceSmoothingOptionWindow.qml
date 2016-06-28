@@ -15,7 +15,7 @@ ModuleToolWindow
 {
     title: "Surface smoothing Options"
     Layout.fillWidth: true
-    id: surfaceSmoothWin
+    property MeshOptimizing myMeshoptimizingSurfSmooth
     minimumWidth: 500
     minimumHeight: 330
 

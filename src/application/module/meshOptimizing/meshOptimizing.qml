@@ -15,10 +15,6 @@ ModuleLayout
     id: root
     anchors.fill: parent
     
-    Check 
-    {
-        id: myCheck
-    }
     Component 
     {
         id: diagnosticContent
@@ -28,52 +24,7 @@ ModuleLayout
             Layout.fillHeight: true
             Layout.fillWidth: true
 		    anchors.fill: parent
-		    id:rect
-            TableView 
-            {
-                id: tablevtk
-                Layout.minimumWidth: rect.width
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-                anchors.fill: parent
-                selectionMode:SelectionMode.NoSelection
-                model: myMeshoptimizing.getModel()
-                visible: true
-                //itemDelegate: editableDelegate
-                TableViewColumn 
-                {
-                    id: partid
-                    role: "Part Id"
-                    title: "Part Id"
-                    movable: false
-                    resizable: true
-                } // TableViewColumn
-                TableViewColumn 
-                {
-                    id: partname
-                    role: "Part Name"
-                    title: "Part Name"
-                    movable: false
-                    resizable: true
-                } // TableViewColumn
-                TableViewColumn 
-                {
-                    id: numbefore
-                    role: "Nb Elements before Optimization"
-                    title: "Nb Elements before"
-                    movable: false
-                    resizable: false
-                } // TableViewColumn
-                TableViewColumn 
-                {
-                    id: numafter
-                    role: "Nb Elements after Optimization"
-                    title: "Nb Elements after"
-                    movable: false
-                    resizable: false
-                    visible: false
-                } // TableViewColumn
-            } // TableView VTK
+		    id:rect            
             TableView 
             {
                 id: tablemesquite
@@ -83,7 +34,7 @@ ModuleLayout
                 anchors.fill: rect
                 selectionMode:SelectionMode.NoSelection
                 model: myMeshoptimizing.getModel()
-                visible: false
+                visible: true
                 //itemDelegate: editableDelegate
                 TableViewColumn 
                 {
@@ -192,7 +143,6 @@ ModuleLayout
         id: diagnosticToolbox
         ColumnLayout 
         {
-
                 Button 
                 {
 			        id: computeQuality
@@ -210,7 +160,7 @@ ModuleLayout
                         {
 						    if (myMeshoptimizing.metric === qsTr("Surface smoothing"))
                             {
-                                    computeQuality.visible = myMeshoptimizing.origModelLoaded // why does not the same thing work for "enabled" instead of "visible"? TJ
+                                computeQuality.visible = myMeshoptimizing.origModelLoaded // why does not the same thing work for "enabled" instead of "visible"? TJ
                             }
 						
 					    }
@@ -218,19 +168,15 @@ ModuleLayout
                 }// Button
                 ModuleToolWindowButton 
                 {
-                    text:"\&VTK"
-                    toolWindow: vtkOptionWindow
-                    shortcutChar: "V"
-                    checkable: true
-                    exclusiveGroup: exclusiveButtonGroup
-                }
-                ModuleToolWindowButton 
-                {
                     text:"\&Mesquite"
                     toolWindow: mesquiteOptionWindow
                     shortcutChar: "M"
                     checkable: true
                     exclusiveGroup: exclusiveButtonGroup
+                    onCheckedChanged : {
+                        tablesurfsmooth.visible = true
+                        tablemesquite.visible = false
+                    }
                 }
                 ModuleToolWindowButton 
                 {
@@ -239,29 +185,40 @@ ModuleLayout
                     shortcutChar: "S"
                     checkable: true
                     exclusiveGroup: exclusiveButtonGroup
+                    onCheckedChanged : {
+                        tablesurfsmooth.visible = false
+                        tablemesquite.visible = true
+                    }
+                }                
+                ModuleToolWindowButton 
+                {
+                    id: dispOptButton
+                    text:"\&Display Options"
+                    toolWindow: displayToolWindow
+                    shortcutChar: "D"
+                    visible: false
+                    Connections
+                    {
+                         target: myMeshoptimizing
+                         onOptionVisualizationOnChanged: { dispOptButton.visible = myMeshoptimizing.optionVisualizationOn }
+                    }
+                }
+                ModuleToolWindowButton 
+                {
+                    id: qualButton
+                    text:"\&Compute Quality"
+                    toolWindow: qualityColorationWindow
+                    shortcutChar: "Q"
+                    visible: false
+                    Connections
+                    {
+                         target: myMeshoptimizing
+                         onOptionVisualizationOnChanged: { qualButton.visible = myMeshoptimizing.optionVisualizationOn }
+                    }
                 }
                 ExclusiveGroup 
                 {
                     id: exclusiveButtonGroup
-                }
-            }
-        }
-        Component 
-        {
-            id: viewerToolbox
-            ColumnLayout 
-            {
-                ModuleToolWindowButton 
-                {
-                    text:"\&Display Options"
-                    toolWindow: displayToolWindow
-                    shortcutChar: "D"
-                }
-                ModuleToolWindowButton 
-                {
-                    text:"\&Compute Quality"
-                    toolWindow: qualityColorationWindow
-                    shortcutChar: "Q"
                 }
             }
         }
@@ -300,6 +257,7 @@ ModuleLayout
                             {
                                 root.content = diagnosticContent
                                 subModuleControl.sourceComponent = diagnosticToolbox
+                                myMeshoptimizing.optionVisualizationOn = false
                             }
                         }
                     }
@@ -316,7 +274,8 @@ ModuleLayout
                             if (checked) 
                             {
                                 root.content = viewerContent
-                                subModuleControl.sourceComponent = viewerToolbox
+                                subModuleControl.sourceComponent = diagnosticToolbox // viewerToolbox has the same things as diagnostic toolbox + some extras
+                                myMeshoptimizing.optionVisualizationOn = true
                             }
                         }
                     }
@@ -331,7 +290,7 @@ ModuleLayout
 
             Item
             {
-                    Layout.fillHeight: true
+                Layout.fillHeight: true
             }
         }
         DisplayToolWindow 
@@ -349,23 +308,26 @@ ModuleLayout
         {
             id: qualityColorationWindow
         }
-        VtkOptionWindow 
+        Item
         {
-            id: vtkOptionWindow
-        }
-        MeshOptimizing 
-        {
-            id: myMeshoptimizing
-            Component.onCompleted: mesquiteOptionWindow.myMeshoptimizingMes = myMeshOptimizing
-        }
-        MesquiteOptionWindow 
-        {
-            id: mesquiteOptionWindow
+            MeshOptimizing 
+            {
+                id: myMeshoptimizing
+            }
+            MesquiteOptionWindow 
+            {
+                id: mesquiteOptionWindow
             
-        }
-        SurfaceSmoothingOptionWindow 
-        {
-            id: surfaceSmoothingOptionWindow
+            }
+            SurfaceSmoothingOptionWindow 
+            {
+                id: surfaceSmoothingOptionWindow
+            }
+
+            Component.onCompleted: {
+                mesquiteOptionWindow.myMeshoptimizingMes = myMeshoptimizing
+                surfaceSmoothingOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
+            }
         }
 }
 

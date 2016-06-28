@@ -204,6 +204,7 @@ class MeshOptimizing : public QObject
 	Q_PROPERTY(bool optionTaubinFIR READ optionTaubinFIR WRITE setOptionTaubinFIR NOTIFY optionTaubinFIRChanged)
 	Q_PROPERTY(bool optionKrigBox READ optionKrigBox WRITE setOptionKrigBox NOTIFY optionKrigBoxChanged)
 	Q_PROPERTY(bool optionElementInvertedKriging READ optionElementInvertedKriging WRITE setOptionElementInvertedKriging NOTIFY optionElementInvertedKrigingChanged)
+    Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
     Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
     Q_PROPERTY(bool optionVisualizeBoxSelection READ optionVisualizeBoxSelection WRITE setOptionVisualizeBoxSelection NOTIFY optionVisualizeBoxSelectionChanged)
     Q_PROPERTY(bool optionVisualizeSkinOnly READ optionVisualizeSkinOnly WRITE setOptionVisualizeSkinOnly NOTIFY optionVisualizeSkinOnlyChanged)
@@ -243,6 +244,7 @@ public:
     void setOptionVisualizeBoxes(const QVariant &value);
     void setOptionVisualizeBoxSelection(const QVariant &value);
     void setOptionVisualizeSkinOnly(const QVariant &value);
+    void setOptionVisualizationOn(const QVariant &value);
 
 	/// <summary>
 	/// Loads the version of the mesh before deformation.
@@ -285,6 +287,7 @@ public slots:
     bool optionVisualizeBoxes() const;
     bool optionVisualizeBoxSelection() const;
     bool optionVisualizeSkinOnly() const;
+    bool optionVisualizationOn() const;
     QString metric() const;
     bool qualityStatus() const;
     bool optimStatus() const;
@@ -300,6 +303,7 @@ signals:
     bool optionVisualizeBoxesChanged();
     bool optionVisualizeBoxSelectionChanged();
     bool optionVisualizeSkinOnlyChanged();
+    bool optionVisualizationOnChanged();
 	bool optionTaubinFIRChanged();
 	bool optionKrigBoxChanged();
     void qualityStatusChanged();
@@ -331,6 +335,7 @@ private:
     bool visualizeBoxes = false;
     bool visualizeBoxSelection = false;
     bool visualizeSkinOnly = true;
+    bool visualizationOn = false;
     bool resetCamera = true; // flag to turn off or on if a certain action should cause resetting of camera
     bool boxesUpToDate = false;
     bool boxSelectionUpToDate = false;

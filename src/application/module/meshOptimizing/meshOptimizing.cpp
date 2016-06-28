@@ -538,7 +538,8 @@ namespace piper {
 
         void MeshOptimizing::setupVisualization() {
             // some modes of visualization need special computations -> it can be time consuming -> use operationWatcher
-            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSetupVisualization, &Context::instance().project().model()));
+            if (visualizationOn)
+                Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSetupVisualization, &Context::instance().project().model()));
 
 
             
@@ -955,6 +956,14 @@ namespace piper {
                 setupVisualization(); // assumes the quality is based on the context model - might not be always true in the future?
         }
 
+        void MeshOptimizing::setOptionVisualizationOn(const QVariant &value) {
+            visualizationOn = value.toBool();
+            emit optionVisualizationOnChanged();
+            // if there is already something to visualize, re-setup it based on the new visualization option
+            if (myoptimizer->isQualityComputed())
+                setupVisualization(); // assumes the quality is based on the context model - might not be always true in the future?
+        }
+
         void MeshOptimizing::exportQualityfile(std::string const& file) const {
             myoptimizer->exportQuality(file);
         }
@@ -1003,6 +1012,10 @@ namespace piper {
 
         bool MeshOptimizing::optionVisualizeSkinOnly() const {
             return visualizeSkinOnly;
+        }
+
+        bool MeshOptimizing::optionVisualizationOn() const {
+            return visualizationOn;
         }
 
         QString MeshOptimizing::metric() const {

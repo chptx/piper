@@ -119,7 +119,6 @@ set(QML_FILES
     module/metaEditor/DisplayContourWindow.qml
     module/metaEditor/DisplayEntityWindow.qml
     module/metaEditor/DisplayFrameWindow.qml
-	module/meshOptimizing/VtkOptionWindow.qml
     module/meshOptimizing/MesquiteOptionWindow.qml
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
     module/metaEditor/DisplayGenericMetadataWindow.qml
@@ -152,8 +151,8 @@ find_package(SofaPython REQUIRED)
 get_filename_component(SOFA_INSTALL_PREFIX "${SofaSimulation_DIR}/../../.." ABSOLUTE)
 message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 
-include_directories(${OCTAVE_INCLUDE_DIR})
-link_directories(${OCTAVE_OCTAVE_DIR})
+#include_directories(${OCTAVE_INCLUDE_DIR})
+#link_directories(${OCTAVE_OCTAVE_DIR})
 
 
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})

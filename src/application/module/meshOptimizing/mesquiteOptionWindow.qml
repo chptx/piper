@@ -14,8 +14,7 @@ ModuleToolWindow
 {
     title: "Mesquite Options"
     Layout.fillWidth: true
-    id: mesquiteWindow
-    
+    property MeshOptimizing myMeshoptimizingMes
     Rectangle
     {
         id: rectMES
@@ -24,9 +23,8 @@ ModuleToolWindow
         Layout.fillWidth: true
         implicitWidth:220
         implicitHeight:150
-        
-        Component.onCompleted: myMeshoptimizingMes.metric=qsTr("Mesquite") 
-     
+
+                 
         Connections 
         {
             target: myMeshoptimizingMes
@@ -140,10 +138,7 @@ ModuleToolWindow
             }
         }
     }//rectMES
-    MeshOptimizing 
-    {
-        id: myMeshoptimizingMes
-    }
+    Component.onCompleted: myMeshoptimizingMes.metric = qsTr("Mesquite")
 }
 
 

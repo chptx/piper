@@ -16,7 +16,6 @@
         <file>module/sofaPositioning/FrameController.qml</file>
         <file>module/sofaPositioning/JointController.qml</file>
         <file>module/meshOptimizing/meshOptimizing.qml</file>
-        <file>module/meshOptimizing/VtkOptionWindow.qml</file>
         <file>module/meshOptimizing/MesquiteOptionWindow.qml</file>
         <file>module/meshOptimizing/SurfaceSmoothingOptionWindow.qml</file>
         <file>module/bodyDimTargetGen/BodyDimTargetGenDialog.qml</file>
