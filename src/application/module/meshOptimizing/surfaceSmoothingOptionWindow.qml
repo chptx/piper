@@ -21,7 +21,7 @@ ModuleToolWindow
     {
 		id: rectSurfDmgDet
 		border.color : "black"
-		anchors.top : loadOriginalMesh.bottom
+		//anchors.top : parent.bottom
 		anchors.topMargin : 10
 		anchors.right : parent.right
 		anchors.rightMargin : 5

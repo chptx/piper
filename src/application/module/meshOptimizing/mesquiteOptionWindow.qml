@@ -41,8 +41,8 @@ ModuleToolWindow
                         mesmeanratio.minimumValue=myMeshoptimizingMes.getMinMetricValue(qsTr("meanratio"))
                         mesmeanratio.value=myMeshoptimizingMes.getThreshold(qsTr("meanratio"))
                     }
-                    myMeshoptimizingMes.meanrationafter.visible = myMeshoptimizingMes.optimStatus
-                    invafter.visible = myMeshoptimizingMes.optimStatus
+                    //meanrationafter.visible = myMeshoptimizingMes.optimStatus
+                    //invafter.visible = myMeshoptimizingMes.optimStatus
                 }
                 else 
                 {
@@ -55,8 +55,8 @@ ModuleToolWindow
             target: myMeshoptimizingMes
             onOptimStatusChanged: 
             {
-                myMeshoptimizingMes.meanrationafter.visible = myMeshoptimizingMes.optimStatus
-                invafter.visible = myMeshoptimizingMes.optimStatus
+                //meanrationafter.visible = myMeshoptimizingMes.optimStatus
+                //invafter.visible = myMeshoptimizingMes.optimStatus
             }
         }
                  

@@ -15,25 +15,9 @@ ModuleLayout
     id: root
     anchors.fill: parent
     
-    MeshOptimizing 
-    {
-        id: myMeshoptimizing
-    }
-    VtkDisplay 
-    {
-        id: vtkDisplay
-    }
-
     Check 
-			        color : "black"
     {
         id: myCheck
-    }
-                                {
-    Component.onCompleted: 
-				        {
-			                        contextVtkDisplay.frameBuffer = optimizationRenderWindow
-                        			context.loadDataIntoDisplay(true, false, false, false); // in case it were not loaded yet (if it was, context will check it and won't do it again)	
     }
     Component 
     {
@@ -180,7 +164,7 @@ ModuleLayout
 				    resizable : true
 			    } // TableViewColumn
 		    } // TableView surfsmooth
-        }//Rectangle                
+        }//Rectangle                 
     }
     Component 
     {
@@ -193,14 +177,12 @@ ModuleLayout
             VtkRenderWindow 
             {
                 id: vtkRenderWindow
-                objectName: "CheckRenderWindow"
+                objectName: "MeshOptimizingRenderWindow"
                 anchors.fill: parent
-                Component.onCompleted : 
-                {
-                    vtkDisplay.frameBuffer= vtkRenderWindow
-                    vtkDisplay.initialize();
-                    vtkDisplay.loadContextData();
-                    vtkDisplay.Refresh();
+                Component.onCompleted: 
+	            {
+		            contextVtkDisplay.frameBuffer = vtkRenderWindow
+                    context.loadDataIntoDisplay(true, false, false, false); // in case it were not loaded yet (if it was, context will check it and won't do it again)	
                 }
             }
         }
@@ -215,9 +197,9 @@ ModuleLayout
                 {
 			        id: computeQuality
 				    anchors.topMargin : 10
-				    anchors.right : optimGUI.right
+				    anchors.right : parent.right
 				    anchors.rightMargin : 10
-				    anchors.left : optimGUI.left
+				    anchors.left : parent.left
 				    anchors.leftMargin : 10
 				    action : computeQualityAction
 
@@ -234,34 +216,34 @@ ModuleLayout
 					    }
 				    }
                 }// Button
-                    ModuleToolWindowButton 
-                    {
-                        text:"\&VTK"
-                        toolWindow: vtkOptionWindow
-                        shortcutChar: "V"
-                        checkable: true
-                        exclusiveGroup: exclusiveButtonGroup
-                    }
-                    ModuleToolWindowButton 
-                    {
-                        text:"\&Mesquite"
-                        toolWindow: mesquiteOptionWindow
-                        shortcutChar: "M"
-                        checkable: true
-                        exclusiveGroup: exclusiveButtonGroup
-                    }
-                    ModuleToolWindowButton 
-                    {
-                        text:"\&Surface Smoothing"
-                        toolWindow: surfaceSmoothingOptionWindow
-                        shortcutChar: "S"
-                        checkable: true
-                        exclusiveGroup: exclusiveButtonGroup
-                    }
-                    ExclusiveGroup 
-                    {
-                        id: exclusiveButtonGroup
-                    }
+                ModuleToolWindowButton 
+                {
+                    text:"\&VTK"
+                    toolWindow: vtkOptionWindow
+                    shortcutChar: "V"
+                    checkable: true
+                    exclusiveGroup: exclusiveButtonGroup
+                }
+                ModuleToolWindowButton 
+                {
+                    text:"\&Mesquite"
+                    toolWindow: mesquiteOptionWindow
+                    shortcutChar: "M"
+                    checkable: true
+                    exclusiveGroup: exclusiveButtonGroup
+                }
+                ModuleToolWindowButton 
+                {
+                    text:"\&Surface Smoothing"
+                    toolWindow: surfaceSmoothingOptionWindow
+                    shortcutChar: "S"
+                    checkable: true
+                    exclusiveGroup: exclusiveButtonGroup
+                }
+                ExclusiveGroup 
+                {
+                    id: exclusiveButtonGroup
+                }
             }
         }
         Component 
@@ -367,14 +349,19 @@ ModuleLayout
         {
             id: qualityColorationWindow
         }
-        
         VtkOptionWindow 
         {
             id: vtkOptionWindow
         }
+        MeshOptimizing 
+        {
+            id: myMeshoptimizing
+            Component.onCompleted: mesquiteOptionWindow.myMeshoptimizingMes = myMeshOptimizing
+        }
         MesquiteOptionWindow 
         {
             id: mesquiteOptionWindow
+            
         }
         SurfaceSmoothingOptionWindow 
         {

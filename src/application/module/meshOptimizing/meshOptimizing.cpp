@@ -473,7 +473,7 @@ namespace piper {
                 }
                 m_tablemodel->construct(vid, vpartid, vpartname, vnum);
                 pInfo() << DONE; 
-                //setupVisualization();
+                setupVisualization();
                 invalidateVisualization();
             }
             else
@@ -570,31 +570,32 @@ namespace piper {
                 //processWrite(command);
 
             }
-            if (octave->state() == QProcess::Running) 
+            if (octave->state() == QProcess::Running)
             {
                 std::cout << "OCTAVE LAUNCHED" << std::endl;
 
-               
+
                 QString gnuplot_path(tr("C:/Lib/octave-4.0.2/bin/gnuplot.exe"));
                 QString gnuplot_cmd(tr("gnuplot_binary(%1)\n").arg(gnuplot_path));
                 octave->write(gnuplot_cmd.toUtf8());
-              
+
 
                 //octave->waitForReadyRead(1000);//wait until Standard output ready
-                QString command("125000+6565aaaaa2");
-                std::cout << "nb Bytes writen: "<< octave->write(command.toUtf8()) << std::endl;
-                
-               // octave->read();
-               // octave->
-                
+                QString command("1+1");
+                std::cout << "nb Bytes writen: " << octave->write(command.toUtf8()) << std::endl;
+
+                // octave->read();
+                // octave->
+
                 //command-
                 if (command.isEmpty()){
                     return;
                 }
                 else{
-                    
+
                 }
-                
+            }
+                /*
         QString command = widget.txtInput->toPlainText();
                 if (command.isEmpty()) {
                     return;
