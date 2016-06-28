@@ -16,7 +16,9 @@ ModuleToolWindow
     title: "Surface smoothing Options"
     Layout.fillWidth: true
     id: surfaceSmoothWin
-    
+    minimumWidth: 500
+    minimumHeight: 330
+
     Rectangle
     {
 		id: rectSurfDmgDet
@@ -27,7 +29,7 @@ ModuleToolWindow
 		anchors.rightMargin : 5
 		anchors.left : parent.left
 		anchors.leftMargin : 5
-		implicitWidth:500
+        implicitWidth:500
         implicitHeight:160
         Component.onCompleted: myMeshoptimizing.metric=qsTr("Surface smoothing") 
         
@@ -154,6 +156,112 @@ ModuleToolWindow
     		}
     	}
 	}
+    Rectangle
+    {
+        id: rectVisOptions
+        border.color : "black"
+        anchors.top: rectSurfDmgDet.bottom
+		anchors.topMargin : 10
+		anchors.right : parent.right
+		anchors.rightMargin : 5
+		anchors.left : parent.left
+		anchors.leftMargin : 5
+        implicitWidth:500
+        implicitHeight:160
+        Connections
+        {
+            target: myMeshoptimizing
+            onQualityStatusChanged : 
+            {
+                if (myMeshoptimizing.metric === qsTr("Surface smoothing")) 
+                {
+                    rectVisOptions.visible = true
+                    optionVisualizeBoxes.checked = myMeshoptimizing.optionVisualizeBoxes
+                    optionVisualizeBoxSelection.checked = myMeshoptimizing.optionVisualizeBoxSelection
+                    optionVisualizeSkinOnly.checked = myMeshoptimizing.optionVisualizeSkinOnly
+                }
+                else 
+                {
+                    rectVisOptions.visible = false
+                }
+            }
+        }
+        Text
+        {
+            id: visualizationOptions
+            text : qsTr("Visualization options")
+            font.pointSize : 12
+            width : rectVisOptions.width
+            horizontalAlignment : Text.AlignHCenter
+            anchors.top : rectVisOptions.top
+            anchors.topMargin : 10
+            //anchors.leftMargin : 20
+        }
+        CheckBox
+        {
+            id: optionVisualizeBoxes
+            anchors.top : visualizationOptions.bottom
+            anchors.topMargin : 10
+            anchors.right : rectVisOptions.right
+            anchors.rightMargin : 10
+            anchors.left : rectVisOptions.left
+            anchors.leftMargin : 10
+            text : qsTr("See bounding boxes of damaged areas")
+            onClicked : myMeshoptimizing.optionVisualizeBoxes = checked
+            Component.onCompleted : checked = myMeshoptimizing.optionVisualizeBoxes
+            Connections
+            {
+                target: myMeshoptimizing
+                onOptionVisualizeBoxesChanged : optionVisualizeBoxes.checked = myMeshoptimizing.optionVisualizeBoxes
+            }
+        }
+        CheckBox
+        {
+            id: optionVisualizeBoxSelection
+            anchors.top : optionVisualizeBoxes.bottom
+            anchors.topMargin : 10
+            anchors.right : rectVisOptions.right
+            anchors.rightMargin : 10
+            anchors.left : rectVisOptions.left
+            anchors.leftMargin : 10
+            text : qsTr("See selection by boxes instead of by damage detector")
+            //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
+            //tooltip : qsTr("Warning - ~10s might be needed to setup the visualization if you want to see the selection by bounding boxes. This option visualizes all nodes selected in the mesh by bounding boxes. If it is turned off, elements of the skin evaluated as damaged are instead visualized.")
+            onClicked :  myMeshoptimizing.optionVisualizeBoxSelection = checked
+            Component.onCompleted : checked = myMeshoptimizing.optionVisualizeBoxSelection
+            Connections
+            {
+                target: myMeshoptimizing
+                onOptionVisualizeBoxSelectionChanged : 
+                {
+                    optionVisualizeBoxSelection.checked = myMeshoptimizing.optionVisualizeBoxSelection
+                }
+            }
+        }
+        CheckBox
+        {
+            id: optionVisualizeSkinOnly
+            anchors.top : optionVisualizeBoxSelection.bottom
+            anchors.topMargin : 10
+            anchors.right : rectVisOptions.right
+            anchors.rightMargin : 10
+            anchors.left : rectVisOptions.left
+            anchors.leftMargin : 10
+            text : qsTr("See skin only instead of whole mesh")
+            // apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
+            // tooltip : qsTr("Only skin will be visualized, with the damaged elements colored in red. Note that if you want to visualize the vertices selected by bounding boxes of the damage, the whole model (and not only the skin) must be visualized. And on the other hand, skin damaged is not visualized on the whole model - only on the simplified skin model.")
+            onClicked : myMeshoptimizing.optionVisualizeSkinOnly = checked
+            Component.onCompleted : checked = myMeshoptimizing.optionVisualizeSkinOnly
+            Connections
+            {
+                target: myMeshoptimizing
+                onOptionVisualizeSkinOnlyChanged : 
+                {
+                    optionVisualizeSkinOnly.checked = myMeshoptimizing.optionVisualizeSkinOnly
+                }
+            }
+        }
+    }
     MeshOptimizing 
     {
         id: myMeshoptimizing
