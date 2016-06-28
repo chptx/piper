@@ -233,6 +233,19 @@ namespace piper {
 			}
 		}
 
+
+
+        void ContourDeformation::ui_contourDisplay(int visible){
+            if (visible == 1){
+                pInfo() << INFO << QStringLiteral("Show Contours") << endl;
+               // if(skeleton_created)
+                    pskeleton->ComputeContours();
+            }
+            else{
+                    pInfo() << INFO << QStringLiteral("Hide Contours") << endl;
+            }
+        }
+
 #pragma endregion
 
 		void ContourDeformation::openContour(std::string const& contourFile){

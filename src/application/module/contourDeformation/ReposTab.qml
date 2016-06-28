@@ -128,7 +128,7 @@ ScrollView {
                     GroupBox{
 						id:typeBox
                         title:"Type"
-						enabled:false
+                        enabled:false
                         ColumnLayout{
                             RowLayout {
                                 ExclusiveGroup { id: radioType }
@@ -250,8 +250,8 @@ ScrollView {
                         RowLayout{
                             CheckBox {
                                 id: showSkeleton
-                                 text: qsTr("HBM Skeleton")
-                                 onClicked: {
+                                text: qsTr("HBM Skeleton")
+                                onClicked: {
                                      if(checked == true){
                                          myContourDeformation.ui_skeletonDisplay(1);
                                      }else{

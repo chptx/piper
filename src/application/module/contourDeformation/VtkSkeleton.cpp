@@ -72,7 +72,14 @@ namespace piper {
         //Init hierarchy
         FEModel& m_fem = Context::instance().project().model().fem();
 		Metadata& m_meta = Context::instance().project().model().metadata();
-		parser.parseHbmSkeleton(m_fem, m_meta);
+
+
+        bool z = parsecontcl.readContourCLxml(m_fem, m_meta);
+        cout << z;
+        m_meta.ctrl_line.printSkele();
+
+
+        parser.parseHbmSkeleton(m_fem, m_meta);
         
         //Populate the VTK DS from the intitalized hierarchy
         PopulateVTKConstructs(m_fem,m_meta);

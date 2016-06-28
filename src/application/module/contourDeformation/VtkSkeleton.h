@@ -77,6 +77,20 @@
 
 
 
+
+
+
+#include "contours/ParseContourCL.h"
+
+
+
+
+
+
+
+
+
+
 using namespace piper::hbm;
 using namespace piper::contours;
 using Eigen::MatrixXd;
@@ -121,6 +135,10 @@ class VtkSkeleton {
             void PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,Joint* temp1);
 
             contours::ParserContourFile parser;
+
+            //Contour Parser
+            contours::ParseContourCL parsecontcl;
+
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *m_actors;
             double ScalingValue = 1.0;
             std::string scalingregion;
