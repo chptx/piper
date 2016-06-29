@@ -21,17 +21,21 @@ ModuleToolWindow
 
     Button{
         id: loadOriginalMesh
+        anchors.top : parent.top
         anchors.topMargin : 10
+        anchors.left : parent.left
+		anchors.leftMargin : 10
         action : loadOriginalMeshAction
     } // Button
 
     Button 
     {
 		id: computeQuality
+        anchors.top : parent.top
 		anchors.topMargin : 10
 		anchors.right : parent.right
 		anchors.rightMargin : 10
-        anchors.left : loadOriginalMesh.left
+        anchors.left : loadOriginalMesh.right
 		anchors.leftMargin : 10
 		action : computeQualityAction
     }// Button
@@ -273,16 +277,16 @@ ModuleToolWindow
             target: myMeshoptimizingSurfSmooth
             onQualityStatusChanged :
             {
-                diAngleThresholdSlider.value = myMeshoptimizingSurfSmooth.getThreshold(qsTr("diAngleThreshold"))
-                clusterSizePercSlider.value = myMeshoptimizingSurfSmooth.getThreshold(qsTr("clusterSizePerc"))
+                diAngleThresholdSlider.value = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.getThreshold(qsTr("diAngleThreshold")) })
+                clusterSizePercSlider.value = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.getThreshold(qsTr("clusterSizePerc")) })
             }
         }
-         Connections
+        Connections
         {
             target: myMeshoptimizingSurfSmooth
             onOrigModelLoadedChanged : 
             {
-                computeQuality.visible = myMeshoptimizingSurfSmooth.origModelLoaded // why does not the same thing work for "enabled" instead of "visible"? TJ
+                computeQuality.visible = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.origModelLoaded }) // why does not the same thing work for "enabled" instead of "visible"? TJ
 			}
         }
     }
