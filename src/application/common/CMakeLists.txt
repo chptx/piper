@@ -22,6 +22,7 @@ set(HEADER_FILES
     VtkDisplayHighlighters.h
     QVTKFramebufferObjectItem.h
     VtkDisplay.h
+    OctaveProcessAndScriptLauncher.h
 )
 
 set(SOURCE_FILES
@@ -39,6 +40,7 @@ set(SOURCE_FILES
     VtkDisplay.cpp
     VtkMouseInteract.cpp
     VtkDisplayHighlighters.cpp
+    OctaveProcessAndScriptLauncher.cpp
 )
 
 set(SWIG_FILE app.i)
