@@ -44,8 +44,8 @@ def createSceneAndController(rootNode):
     sceneCommon.scene.param.coarseningFactor = 2
     sceneCommon.scene.param.nodeDensity = piper.sofa.project().moduleParameter().getUInt("PhysPosiInter","affineDensity") # m^-3
 
-#    sceneCommon.scene.param.GPDensity = 1
-#    sceneCommon.scene.param.GPType = "332"
+    sceneCommon.scene.param.GPDensity = 1
+    sceneCommon.scene.param.GPType = "332"
 
     sceneCommon.scene.param.samplingMethod='local'
 
