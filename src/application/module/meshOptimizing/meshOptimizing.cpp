@@ -282,7 +282,7 @@ namespace piper {
 
 #pragma endregion
         
-		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), hbm_orig()
+		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::MESQUITE), hbm_orig()
         {
 
             m_option[QUALITY_OPT::ElementInverted] = true;
