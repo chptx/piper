@@ -125,14 +125,14 @@ class VtkSkeleton {
             void CreateContoursFromSkeleton(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
             void GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br,int curr_el);
             void GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr *current_br, int iter);
-            void CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1);
+            void CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr *current_br);
             vtkSmartPointer<vtkPoints> ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                           double scaling_factor,double Origin[3]);
             vtkSmartPointer<vtkPoints> ScaleLinearElement(vtkSmartPointer<vtkPoints> points);
             vtkSmartPointer<vtkPolyData> CreateContourForBr(vtkUnstructuredGrid* PolyDataBR,double Origin[],
                                                             double Normal[],int ContourCount ,double range[]);
-            void ComputeContourForJoint(Joint* temp1);
-            void PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,Joint* temp1);
+            void ComputeContourForJoint(ContourCLbr *current_br, int index);
+            void PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points, ContourCLbr *temp1);
 
             contours::ParserContourFile parser;
             ContoursHbmInterface m_conthbm;

@@ -1,5 +1,9 @@
 #include "VtkSkeleton.h"
+#define JOINT_CONTOUR_COUNT 10
+
 using namespace std;
+
+
 
 namespace piper {
     namespace contourdeformation {
@@ -493,21 +497,23 @@ std::cout << __LINE__ << std::endl;
     }
 
     ///Compute contours for a joint
-        void VtkSkeleton::ComputeContourForJoint(Joint* temp1)
+        void VtkSkeleton::ComputeContourForJoint(ContourCLbr* current_br,int index)
         {
             //TODO: Find necessary contours required for a joint
-            double no_of_contours = 10;
+            double no_of_contours = JOINT_CONTOUR_COUNT;
 
             std::cout << std::endl;
             std::cout << __FUNCTION__ <<std::endl;
-            std::cout << temp1->brname <<std::endl;
-            std::cout << temp1->j_name <<std::endl;
+            //std::cout << temp1->brname <<std::endl;
+            std::cout << current_br->childrenjts.at(index)->name <<std::endl;
 
             //Get the Model Actor
             std::string BodyRegion;
-            if((temp1->brname == "thighl" && temp1->j_name != "hipl")|| temp1->brname =="ankletocalfl" || temp1->brname =="footl")
+            if((current_br->name == "thighl" && current_br->childrenjts.at(index)->name != "hipl")
+                    || current_br->name =="ankletocalfl" || current_br->name =="footl")
                 BodyRegion = "Skin_left_leg";
-            else if((temp1->brname == "thighr" && temp1->j_name != "hipr") || temp1->brname == "ankletocalfr"|| temp1->brname =="footr")
+            else if((current_br->name == "thighr" && current_br->childrenjts.at(index)->name != "hipr")
+                    || current_br->name == "ankletocalfr"|| current_br->name =="footr")
                 BodyRegion = "Skin_right_leg";
             else
                 BodyRegion = "NA";
@@ -519,10 +525,10 @@ std::cout << __LINE__ << std::endl;
                 vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
 #ifdef DUMP_GRID
-            if(temp1->brname == "thighr"){
+            if(current_br->name == "thighr"){
                 vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
                     vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
-                  writer->SetFileName("temp1->brname.vtu");
+                  writer->SetFileName(current_br->name);
                   writer->SetInputData(inputPolyData);
 
                   writer->Write();
@@ -578,7 +584,7 @@ std::cout << __LINE__ << std::endl;
                     cutter_points = polyDataOut->GetPoints();
 
 
-                    //Scale circumference elements
+                    //Scale circumference elements, as of now 5%.
                     double scaling_factor = 1.05;
                     vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
                        scaled_cutter_points = ScaleCircumference(cutter_points,scaling_factor,curr_p);
@@ -588,11 +594,11 @@ std::cout << __LINE__ << std::endl;
 
                      //Push the contour to skeleton Data structure
                      cutter_points = polyDataOut->GetPoints();
-                     PushGeneratedContours(cutter_points,temp1);
+                     PushGeneratedContours(cutter_points,current_br);
 
                     //concatenate _contourelem and its no. to the jointname
                     std::stringstream jname;
-                    jname << temp1->j_name << "_contourelem" << contour_count;
+                    jname << current_br->childrenjts.at(index)->name << "_contourelem" << contour_count;
 					gebod_display->AddVtkPointSet(polyDataOut, jname.str(), true, DISPLAY_MODE::GEBOD);
                     gebod_display->SetObjectColor(jname.str(), 1.0 , 0.5 ,0 ,0.8);
                     gebod_display->SetObjectWidth(jname.str(),5);
@@ -605,8 +611,9 @@ std::cout << __LINE__ << std::endl;
         }
 
 
-    void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
+    void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
+#if 0
         double Origin[3], Normal[3];
         double Proximal[3], Distal[3];
         double number_of_contours = 1;
@@ -739,11 +746,14 @@ std::cout << __LINE__ << std::endl;
 
                     }
             }
+
+
+ #endif
     }
 
 
     /// Push the points got from thr VTK cutter to the contour data structures.
-    void VtkSkeleton::PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,Joint* temp1)
+    void VtkSkeleton::PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br)
     {
         double p[3];
         Contour* contour = new Contour();
@@ -759,7 +769,7 @@ std::cout << __LINE__ << std::endl;
             contour->contour_points.push_back(node);
         }
 
-        temp1->jcontour.push_back(contour);
+        current_br->brcont.push_back(contour);
     }
 
 
@@ -977,37 +987,32 @@ std::cout << __LINE__ << std::endl;
 
     void VtkSkeleton::CreateContoursFromSkeleton(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
     {
-           std::queue<Joint*> local;
-            local.push(parser.skele.head);
-            while (local.size() != 0){
-                Joint* temp1 = local.front();
-                cout << temp1->j_name << std::endl;
-                cout << temp1->brname << std::endl;
-                if (temp1->sp){
+        std::queue<ContourCLbr*> local;
+        local.push(m_meta.ctrl_line.root);
 
-                    MatrixXd spline_matrix ;//= GetHermiteSpline(m_fem, m_meta, temp1);
+        while (local.size() != 0)
+        {
+            ContourCLbr* current_br = local.front();
+            local.pop();
+            for (int i = 0; i < current_br->childrenjts.size(); i++)
+            {
 
-                    //Init the Bezier Curve
-                    ComputeBezierCurve(spline_matrix);
+                MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
 
-                    ComputeContourForJoint(temp1);
+                //Init the Bezier Curve
+                ComputeBezierCurve(spline_matrix);
 
-                    //Get and Display get contour
-                    CreateContoursListForBR(m_fem, m_meta, temp1);
+                ComputeContourForJoint(current_br,i);
 
-                }
-                local.pop();
-                if (temp1->left != NULL)
-                    local.push(temp1->left);
-                if (temp1->middle != NULL)
-                    local.push(temp1->middle);
-                if (temp1->right != NULL)
-                    local.push(temp1->right);
+                //Get and Display get contour
+                //CreateContoursListForBR(m_fem, m_meta, current_br);
+
+
+                local.push(current_br->childrenjts.at(i)->childbodyregion);
             }
+        }
 
     }
-
-
 
     //TODO:
     void VtkSkeleton::RemoveSkeletonActors()
