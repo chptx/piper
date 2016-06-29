@@ -13,115 +13,112 @@ import piper.VtkDisplay 1.0
 ModuleToolWindow
 {
     title: "Mesquite Options"
-    Layout.fillWidth: true
     property MeshOptimizing myMeshoptimizingMes
-    minimumWidth: 230
-    minimumHeight: 200
 
-    Button 
-    {
-		id: computeQuality
-		anchors.topMargin : 10
-		action : computeQualityAction
-    }// Button
+    ColumnLayout {
+        id: mainLayout
+        anchors.fill: parent
+        anchors.margins : 10
 
-    Rectangle
-    {
-        id: rectMES
-        border.color: "black"
-        anchors.top : computeQuality.bottom
-        anchors.topMargin : 10
-        anchors.right : parent.right
-        anchors.rightMargin : 10
-        anchors.left : parent.left
-        anchors.leftMargin : 10
-        implicitWidth:220
-        implicitHeight:150
-                                        
-        Text 
+        Button 
         {
-            id: thresholdmetricMes
-            text: qsTr("Mean Ratio Threshold: ")
-            font.pointSize: 9
-            horizontalAlignment: Text.AlignLeft
-            anchors.top: rectMES.top
-            anchors.topMargin: 20
-            anchors.left: rectMES.left
-            anchors.leftMargin: 20
-        }
-       
-        TextInput 
+            id: computeQuality
+		    action : computeQualityAction
+            Layout.fillWidth: true
+            Layout.fillHeight : true
+        }// Button
+
+        Rectangle
         {
-            id: thresholdmeanratio
-            text:mesmeanratio.value.toPrecision(5)
-            font.pointSize: 9
-            width: rectMES.width
-            anchors.top: thresholdmetricMes.bottom
-            anchors.topMargin: 10
-            anchors.left: rectMES.left
-            anchors.leftMargin: 40
-            //horizontalAlignment: Text.AlignHCenter
-        }
-        Slider 
-        {
-            id: mesmeanratio
-            stepSize: 0
-            //tickmarksEnabled: true
-            anchors.top: thresholdmeanratio.bottom
-            anchors.topMargin: 10
-            anchors.left: rectMES.left
-            anchors.leftMargin: 10
-            anchors.right : rectMES.right
-            anchors.rightMargin : 10
-            maximumValue: 1.0
-            minimumValue: 0.0
-            //value: 0.15
-            updateValueWhileDragging: true
-            onPressedChanged: 
+            id: rectMES
+            border.color: "black"
+            implicitWidth : childrenRect.width + 20
+            implicitHeight : childrenRect.height + 20
+            Layout.fillWidth: true
+            Layout.fillHeight : true
+                    
+            ColumnLayout
             {
-                if (pressed==false) 
+                anchors.left : parent.left
+                anchors.margins: 10
+                anchors.right : parent.right
+                Layout.fillWidth : true
+                Layout.fillHeight : true
+                RowLayout
                 {
-                    myMeshoptimizingMes.setThreshold(qsTr("meanratio"),value)
-                    myMeshoptimizingMes.computeQuality()
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    Text
+                    {
+                        Layout.fillWidth: true
+                        Layout.fillHeight : true
+                        id: thresholdmetricMes
+                        text : qsTr("Mean Ratio Threshold: ")
+                        minimumPixelSize: 9;
+                        horizontalAlignment: Text.AlignLeft
+                    }
+                    TextInput
+                    {
+                        Layout.fillWidth: true
+                        Layout.fillHeight : true
+                        id: thresholdmeanratio
+                        text : mesmeanratio.value.toPrecision(5)
+                        font.pointSize : 9
+                        horizontalAlignment : Text.AlignRight
+                    }
+                }
+                Slider 
+                {
+                    id: mesmeanratio
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    stepSize: 0
+                    //value: 0.15
+                    updateValueWhileDragging: true
+                    onPressedChanged: 
+                    {
+                        if (pressed==false) 
+                        {
+                            myMeshoptimizingMes.setThreshold(qsTr("meanratio"),value)
+                            myMeshoptimizingMes.computeQuality()
+                        }
+                    }
+                }
+                CheckBox
+                {
+                    id: optioninverted
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    text: qsTr("Remove inverted elements")
+                    onClicked: myMeshoptimizingMes.optionElementInv=checked
+                    Component.onCompleted: checked = myMeshoptimizingMes.optionElementInv
+                    Connections 
+                    {
+                        target: myMeshoptimizingMes
+                        onOptionElementInvChanged: optioninverted.checked = myMeshoptimizingMes.optionElementInv
+                    }
+                }
+
+                CheckBox 
+                {
+                    id: optionmeanratio
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    text: qsTr("Improve mean ratio")
+                    onClicked: myMeshoptimizingMes.optionElementMeanRatio=checked
+                    Component.onCompleted: checked = myMeshoptimizingMes.optionElementMeanRatio
+                    Connections 
+                    {
+                        target: myMeshoptimizingMes
+                        onOptionElementMeanRatioChanged: optionmeanratio.checked = myMeshoptimizingMes.optionElementMeanRatio
+                    }
                 }
             }
-        }
-        Column 
-        {
-            anchors.top: mesmeanratio.bottom
-            anchors.topMargin: 10
-            anchors.left: rectMES.left
-            anchors.leftMargin: 20
-            id: mesoptionoptim
-            CheckBox
-            {
-                id: optioninverted
-                text: qsTr("Remove inverted elements")
-                onClicked: myMeshoptimizingMes.optionElementInv=checked
-                Component.onCompleted: checked = myMeshoptimizingMes.optionElementInv
-                Connections 
-                {
-                    target: myMeshoptimizingMes
-                    onOptionElementInvChanged: optioninverted.checked = myMeshoptimizingMes.optionElementInv
-                }
-            }
-
-            CheckBox 
-            {
-                id: optionmeanratio
-                text: qsTr("Improve mean ratio")
-                onClicked: myMeshoptimizingMes.optionElementMeanRatio=checked
-                Component.onCompleted: checked = myMeshoptimizingMes.optionElementMeanRatio
-                Connections 
-                {
-                    target: myMeshoptimizingMes
-                    onOptionElementMeanRatioChanged: optionmeanratio.checked = myMeshoptimizingMes.optionElementMeanRatio
-                }
-            }
-        }
-    }//rectMES
+        }//rectMES
+    }
     Component.onCompleted: {
         myMeshoptimizingMes.metric = qsTr("Mesquite")
+        width = thresholdmetricMes.contentWidth + 100
         Connections 
         {
             target: myMeshoptimizingMes
