@@ -3,9 +3,19 @@
 
 #include "treemodel.h"
 
+#ifdef WIN32
+#	ifdef anatomyDB_EXPORTS
+#		define ANATOMYDB_EXPORT __declspec( dllexport )
+#	else
+#		define ANATOMYDB_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define ANATOMYDB_EXPORT
+#endif
+
 class TreeModel;
 
-class AnatomicTreeModel : public QObject
+class ANATOMYDB_EXPORT AnatomicTreeModel : public QObject
 {
     Q_OBJECT
     //If it changes, the model must change
