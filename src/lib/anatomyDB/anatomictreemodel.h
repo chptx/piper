@@ -88,11 +88,19 @@ public:
     Q_INVOKABLE QStringList searchTree(QString const& word, bool doSynonyms);
     /**
      * @brief getDataRole
+     * @param index
+     * @param qelement
+     * @return the value to set at the element's role
+     * @todo remove this function
+     */
+//    Q_INVOKABLE QVariant getDataRole(int index, QString qelement);
+    /**
+     * @brief getDataRole
      * @param role
-     * @param element
+     * @param qelement
      * @return the value to set at the element's role
      */
-    Q_INVOKABLE QVariant getDataRole(int index, QString qelement);
+    Q_INVOKABLE QVariant getDataRole(QVariant role, QString qelement);
 
 signals:
     void classNameChanged();

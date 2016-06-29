@@ -21,13 +21,16 @@ ApplicationWindow {
 
          var list_size = list.length;
          for( var i=0; i < list_size ; ++i ) {
-             model.append({"name" : list[i]});
+             if(model === modelSearch){
+                 model.append({"name" : list[i],"synonym" : anatomicTree.getDataRole("Synonyms",list[i])});
+             }else{
+                 model.append({"name" : list[i]});
 
-             for(var j = 0; j < roles.length; j++){
-                 var data = anatomicTree.getDataRole(j,list[i]);
-//                   var data = anatomicTree.getDataRole(j,"Blablabla"); // throws an instance of 'std::runtime_error'
-//                 console.log(list[i], " has ", roles[j], " : ", data);
-                 model.setProperty(i,roles[j],data);
+                 for(var j = 0; j < roles.length; j++){
+                     var data = anatomicTree.getDataRole(roles[j],list[i]);
+                     model.setProperty(i,roles[j],data);
+    //                 console.log(list[i], " has ", roles[j], " : ", model.get(i).roles[j]);
+                 }
              }
          }
          return list_size;
@@ -53,7 +56,7 @@ ApplicationWindow {
         }
     }
 
-    AnatomicTreeModel{
+    AnatomicTreeModel {
         id: anatomicTree
         model: initAnatomicTree.model
         className: initAnatomicTree.className
@@ -76,34 +79,7 @@ ApplicationWindow {
         }
     }
 
-
-    //Dynamic roles option -- intend to be used next (for now cannot be linked to checkboxes above)
-//    Component
-//    {
-//        id: columnComponent
-//        TableViewColumn{width: 300
-//                    resizable: true
-// //                    visible: eval("check" + this.role + ".checked")
-// //                    visible: checks.getChecked(this.role)
-//                    visible: {
-//                        if(role === "Name") return true; //the name is empty
-//                        if(role === "") return false; //the name is empty
-
-// //                        console.log(" there are ", checks.children.length, " checkboxes ");
-
-//                        for (var i = 0; i < checks.children.length; i++)
-//                        {
-//                            var item = checks.children[i];
-//                            if(item.text === role)
-//                                return item.visible;
-// //                            console.log(" the item ", item.text, " is visible : ", item.visible);
-//                        }
-//                        return false;
-//                    }
-//        }
-//    }
-
-    TabView{
+    TabView {
         id: tabs
 
         anchors.top: searchBar.bottom
@@ -113,24 +89,6 @@ ApplicationWindow {
         anchors.margins: 3
 
         property var modelTab : anatomicTree.model  // This is used by the SearchComponent
-
-        // Dynamic roles option -- the function to set the roles, linked to columnComponent, not used for the same reason
-        function setResources(view){    //Create as many table view columns as there are roles in the anatomicTree
-            var roleList = anatomicTree.roles
-            var temp = []
-            for(var i=0; i<roleList.length; i++)
-            {
-                var role  = roleList[i]
-                temp.push(columnComponent.createObject(view, {"id": role, "role": role, "title": role}))
-//                console.log("role number ",i," : ", role) //, " is visible : ", tools.isChecked(role))
-            }
-            return temp
-        }
-
-//        function setVisible(role,val){
-////            eval(role + ".visible = val")
-//            if(treeView) treeView.role.visible = val
-//        }
 
         Tab {
             id: tree
@@ -142,10 +100,7 @@ ApplicationWindow {
 
                 anchors.right: parent.right
                 anchors.left: parent.left
-//                anchors.top: searchBar.top
                 anchors.bottom: parent.bottom
-
-//                resources: tabs.setResources(this.id); //Dynamic roles option
 
                 //To remove if use of Dynamic roles option
                 TableViewColumn {
@@ -170,14 +125,9 @@ ApplicationWindow {
                      title: "Joints"
                      visible: jointCheck.checked
                  }
-//                TableViewColumn {
-//                     role: "Test"
-//                     title: "Test"
-//                     visible: testCheck.checked
-//                 }
-
                 model: anatomicTree.model
 
+                //replace with a list of indexes that match the search component
                 itemDelegate: Component {
                                  Text{
                                       id: delText
@@ -199,6 +149,11 @@ ApplicationWindow {
         Tab {
             title: "List"
             id: list
+
+            function gotoIndex(index){
+                this.positionViewAtRow(index,ListView.Contain );
+            }
+
             TableView { //Same behavior that treeView
                      id:listView
 
@@ -251,52 +206,9 @@ ApplicationWindow {
                 }
             }
         }
-        Tab {
-            id: search
-            title: "Search Results"
-
-            TableView {
-                id: searchView
-                anchors.fill: parent
-                model: modelSearch
-
-                TableViewColumn {
-                    role: "Name"
-                    title: "Name"
-                    width: 300
-                }
-
-                TableViewColumn {
-                    role: "Synonyms"
-                    title: "Synonyms"
-                    visible: synSearch.checked
-                }
-
-//                resources: tabs.setResources(this.id);
-
-                itemDelegate: Item{//searchComponent.searchDelegate
-                   Text{
-                        text: styleData.value
-                        verticalAlignment: Text.AlignVCenter
-                        font.pointSize: 10
-//                        font.bold: searchComponent.matchIndex(styleData.row)
-                       }
-               }
-            }
-
-            onVisibleChanged: {
-                if(visible){
-                    tabs.modelTab = modelSearch
-                    checks.visible = false
-                }
-                else{
-                    checks.visible = true
-                }
-            }
-        }
     }
 
-    Rectangle{
+    Rectangle {
         id: searchBar
         objectName: "searchBar"
 
@@ -308,52 +220,323 @@ ApplicationWindow {
         height: 30
         radius: 5
         color: "lightgrey"
-        SearchComponent {
-            id: searchComponent
 
-            anchors.margins: 4
-            anchors.left: parent.left
-//            anchors.right: synSearch.visible ? synSearch.left : parent.right
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
 
-            refListModel: tabs.modelTab
-            defaultText: qsTr("Search for an entity")
+        Keys.onPressed: {
+//            console.log("Results focus is ", results.focus, ", and search's is ", searchField.focus)
 
-            onTextChanged: {    //Fills modelSearch with the results of searchTree
-                insertList(modelSearch,anatomicTree.searchTree(text,synSearch.checked),anatomicTree.roles)
-//                    modelSearch.insertResultList(anatomicTree.roles);
+
+
+            if(results.focus){
+//                console.log("current index is : ", listSuggest.currentIndex)
+
+                if(event.key == Qt.Key_Down){
+                    if(listSuggest.currentIndex !== listSuggest.model.rowCount()-1){
+                        listSuggest.incrementCurrentIndex()
+//                        console.log("New index is : ", listSuggest.currentIndex)
+                    }else{
+                        searchComponent.forceActiveFocus()
+                        listSuggest.currentIndex = -1
+//                        console.log("New index is : ", listSuggest.currentIndex)
+                    }
+                }
+
+                if(event.key == Qt.Key_Up){
+                    if(listSuggest.currentIndex !== 0){
+                        listSuggest.decrementCurrentIndex()
+//                        console.log("New index is : ", listSuggest.currentIndex)
+                    }else{
+                        searchComponent.forceActiveFocus()
+                        listSuggest.currentIndex = -1
+//                        console.log("New index is : ", listSuggest.currentIndex)
+                    }
+                }
+
+                if((event.key == Qt.Key_Left)||(event.key == Qt.Key_Right)){
+                        searchComponent.forceActiveFocus()
+                        listSuggest.currentIndex = -1
+//                        console.log("New index is : ", listSuggest.currentIndex)
+                }
+
+
+                if(event.key == Qt.Key_Return){
+//                    console.log("Return key pressed on results! ")
+                    searchComponent.text = listSuggest.model.get(listSuggest.currentIndex).name
+                    listSuggest.currentIndex = -1
+                    searchComponent.forceActiveFocus()
+                }
+
+            }
+            else{
+                if(event.key == Qt.Key_Down){
+                    results.forceActiveFocus()
+                    listSuggest.currentIndex = 0;
+//                    console.log("Down key pressed on searchField! current index is", listSuggest.currentIndex)
+                }
+
+                if(event.key == Qt.Key_Up){
+                    results.forceActiveFocus()
+                    listSuggest.positionViewAtEnd()
+                    listSuggest.currentIndex = listSuggest.model.rowCount() -1
+//                    console.log("Down key pressed on searchField! current index is", listSuggest.currentIndex)
+                }
+
+                if(event.key == Qt.Key_Return){
+//                    console.log("Return key pressed ! ")
+                    results.visible = false
+                    listSuggest.currentIndex = -1
+                    tabs.forceActiveFocus()
+//                    position the treeview to the first matching item (knowing index thanks to indexList :
+//                     treeView.positionViewAtRow(searchComponent.indexList[0])
+                }
             }
         }
-    }
 
-   //This checkbox is available for the searchTab only, allows the user to indicate if he wants to include the synonyms in its research
-    CheckBox {
-        id: synSearch
 
-        anchors.top: searchBar.bottom
-        anchors.right: parent.right
-        anchors.margins: 5
-//        width: 100
-        text: qsTr("Include synonyms")
-        checked: true
-        visible: search.visible
-        onCheckedChanged: {
-            insertList(modelSearch,anatomicTree.searchTree(searchComponent.text,this.checked),anatomicTree.roles)
+        Rectangle {
+            id: searchField
+            color: "white"
+//            opacity: 0.9
+
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.bottom: parent.bottom
+            anchors.margins: 3
+            radius: 4
+//            height : searchComponent.height + listSuggest.height
+            width: parent.width - 20 - navigation.width - searchOptions.width
+
+            Component.onCompleted: searchComponent.forceActiveFocus()
+
+            SearchComponent {
+                id: searchComponent
+
+//                anchors.top: parent.top
+//                anchors.left: parent.left
+//                anchors.verticalCenter: parent.verticalCenter
+//                width: searchBar.width - 10
+
+                anchors.fill : parent
+
+                property var indexList: []
+                property var currentIndex: 0
+
+
+                refListModel: tabs.modelTab
+                defaultText: qsTr("Search for an entity")
+
+                onTextChanged: {
+                    insertList(modelSearch,anatomicTree.searchTree(text,synSearch.checked),anatomicTree.roles)
+                    results.visible = (text !== "")
+                    listSuggest.positionViewAtBeginning()
+                }
+    //            onFocusChanged: {
+    //                if(!listSuggest.visible)
+    //                    listSuggest.visible=true;
+    //            }
+                onFocusChanged: {
+                    insertList(modelSearch,anatomicTree.searchTree(text,synSearch.checked),anatomicTree.roles)
+                    listSuggest.positionViewAtBeginning()
+                    results.visible = this.focus || results.focus
+//                    if(focus)
+//                        listSuggest.currentItem = listSuggest.
+                }
+                onEditingFinished: {
+                    results.visible = false
+                    // Goto first index of the indexlist of reflistmodel
+//                    var item = listSuggest.currentItem
+//                    console.log("edit finished - current item : ", listSuggest.currentItem, "index : ", listSuggest.currentIndex)
+                }
+//                onIndexListChanged: {
+//                    for(var i = 0; i < indexList.length; i++)
+//                    console.log("index ", i, " : ", indexList[i])
+//                }
+
+//                onDownPressed: {
+//                    listSuggest.forceActiveFocus()
+//                }
+
+//                function setVisibleList(){ //Fills modelSearch with the results of searchTree
+//                    results.visible = (text !== "")
+//                }
+
+            }
         }
-    }
 
-    //Dynamic roles option --component used for the checkboxes creation
-    Component
-    {
-        id: checkComponent
-        CheckBox {
-            text: qsTr("")
-            checked: true
+        Rectangle {
+            id: results
+
+            anchors.top : searchField.bottom
+            anchors.left: searchField.left
+//            anchors.verticalCenter: searchField.verticalCenter
+//            anchors.horizontalCenter: parent.horizontalCenter
+            width: searchField.width
+
+            visible: false
+
+            height: {
+                var nbRow = 0;
+                var nbMax = 5;
+                if(searchComponent.text !== ""){
+                    nbRow = listSuggest.model.rowCount();
+                    if(nbRow < 1) return 0;
+                    if(nbRow>nbMax) nbRow = nbMax;
+                    var child;
+                    for(child in listSuggest.contentItem.children) {
+                        break;
+                    }
+                    nbRow = nbRow*listSuggest.contentItem.children[child].height;
+//                    console.log("height : ", listSuggest.contentItem.children[child].height, ", ", listSuggest.height, " rows : ", nbRow)
+                }
+                return nbRow;
+            }
+            //listSuggest.height
+
+            border.width: 1
+            border.color: "lightgrey"
+            color: "white"
+            opacity: 0.9
+//            visible: listSuggest.visible
+
+            Component {
+                id: suggestDelegate
+                Rectangle {
+                    id: rectDelegate
+                    height: 20
+//                    color: "#f2f6f9"
+                    //                    color: transparent
+                    width: listSuggest.width
+                    focus: false
+                    color: ((index === listSuggest.currentIndex)&&this.focus) ? "#f2f6f9" : "transparent"
+
+                    Row{
+        //                id: rowEntity
+                        spacing: 10
+                        Text{
+                            text: name
+                            verticalAlignment: Text.AlignVCenter
+                            font.pointSize: 10
+                           }
+                        Text{
+                            text: synonym
+                            verticalAlignment: Text.AlignVCenter
+                            font.pointSize: 10
+                            font.italic: true
+                           }
+    //                    Text{
+    //                        text: index
+    //                        verticalAlignment: Text.AlignVCenter
+    //                        font.pointSize: 10
+    //                        font.bold: true
+    //                       }
+
+                        }
+                    MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                results.focus = true
+                                if(listSuggest) listSuggest.currentIndex = index
+                                console.log("Current index : ", listSuggest.currentIndex)
+                            }
+                        }
+                }
+
+
+            }
+
+            ListView {
+                id: listSuggest
+
+//                anchors.top: parent.top
+//                anchors.left: parent.left
+//                anchors.right: parent.right
+                anchors.fill: parent
+                anchors.margins: 1
+
+                currentIndex: -1
+
+                model: modelSearch
+
+                delegate: suggestDelegate
+
+                clip : true
+            }
         }
+
+        Rectangle {
+            id: navigation
+
+            anchors.left: searchField.right
+//            anchors.top: parent.top
+//            anchors.bottom: parent.bottom
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.margins: 5
+            width: previousArrow.width + nextArrow.width
+
+            height: parent.height
+            color: "transparent"
+    //       radius: 5
+
+            Button{
+                id: previousArrow
+
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                height: parent.height
+
+                text: "previous match"
+                onClicked:  {
+                    console.log("Previous activated !")
+                }
+            }
+
+            Button{
+                id: nextArrow
+
+                anchors.left: previousArrow.right
+                anchors.verticalCenter: parent.verticalCenter
+                height: parent.height
+
+                text: "next match"
+                onClicked: {
+                    console.log("Next activated !")
+                }
+            }
+        }
+
+        Rectangle {
+            id: searchOptions
+
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.margins: 5
+
+            height: parent.height
+            width: synSearch.width
+            color: "transparent"
+            //This checkbox is available for the searchTab only, allows the user to indicate if he wants to include the synonyms in its research
+            CheckBox {
+                id: synSearch
+
+//                anchors.horizontalCenter: searchBar.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
+//                         anchors.right: searchBar.right
+//                anchors.fill: parent
+//                anchors.margins: 5
+        //        width: 100
+                text: qsTr("Check syn.")
+                checked: true
+                visible: true
+                onCheckedChanged: {
+                    insertList(modelSearch,anatomicTree.searchTree(searchComponent.text,this.checked),anatomicTree.roles)
+                }
+            }
+        }
+
     }
 
-    Rectangle{
+
+    Rectangle {
         id: tools
         objectName: "tools"
 
@@ -401,13 +584,10 @@ ApplicationWindow {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
 
-
-//            resources: this.setResources()
-
             CheckBox {
                 id: synCheck
                 text: qsTr("Syn")
-                checked: false
+                checked: true
             }
             CheckBox {
                 id: classCheck
@@ -419,44 +599,7 @@ ApplicationWindow {
                 text: qsTr("Joints")
                 checked: false
             }
-//            CheckBox {
-//                id: testCheck
-//                text: qsTr("Test")
-//                checked: false
-//                visible: tree.visible
-//            }
 
-
-            function getChecked(checkName){
-                if(checkName === "Name") return true; //the name is empty
-                if(checkName === "") return false; //the name is empty
-
-//                console.log(" there are ", checks.children.length, " checkboxes ");
-
-                for (var i = 0; i < checks.children.length; i++)
-                {
-                    var item = checks.children[i];
-                    if(item.text === checkName)
-                        return item.visible;
-                    console.log(" the item ", item.text, " is visible : ", item.visible);
-                }
-                return false;
-            }
-
-            function setResources(){    //Create as many table view columns as there are roles in the anatomicTree
-                var roleList = anatomicTree.roles
-                var temp = []
-                for(var i=1; i<roleList.length; i++) //the first role is not an option
-                {
-                    var role  = roleList[i]
-                    if(role !== ""){
-                        var id = "check" + role
-                        temp.push(checkComponent.createObject(checks, {"text": role, "id": id }))
-                        console.log("check number ",i," : ", checks.childAt(0,i).text , " ", id," is checked ")
-                    }
-                }
-                return temp
-            }
         }
 
     }
