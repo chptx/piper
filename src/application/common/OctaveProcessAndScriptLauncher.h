@@ -24,8 +24,8 @@ public:
     OctaveProcessAndScriptLauncher();
     /// @return the name of the validation program, in case one day we want to choose it from the application
     QString validationProgram() const {return "octave.exe";}
-    void setInput(QString const& path, QString const& fileDTD);
-    void setOutput(QString const& path, QString const& fileName);
+    void setInput(QString const& inputScript);
+    void setOutput(QString const& outputResultFile);
     bool canBeStarted();
     bool isValid();
 };

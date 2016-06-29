@@ -5,6 +5,7 @@
 #include <QRegularExpression>
 #include <QTextStream>
 #include <QFileInfo>
+#include <QFile>
 #include <QProcess>
 #include <QCoreApplication>
 
@@ -15,6 +16,7 @@
 #include "common/Project.h"
 #include "common/XMLValidationProcess.h"
 #include "hbm/Contour.h"
+#include "common/OctaveProcessAndScriptLauncher.h"
 
 #include "anatomyDB/query.h"
 
@@ -310,6 +312,24 @@ void Check::exportLandmarks(QUrl filename)
 {
     std::size_t nb = Context::instance().project().model().exportLandmarks(filename.toLocalFile().toStdString());
     pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
+}
+
+void Check::executeOctaveScript(QUrl inputScriptPath, QUrl outputFilePath){
+
+   pInfo() << INFO << " In Script " << inputScriptPath.toLocalFile() << " executed";
+   pInfo() << INFO << " Out File " << outputFilePath.toLocalFile().toStdString() << " executed";
+   /*
+    OctaveProcessAndScriptLauncher * oct = new OctaveProcessAndScriptLauncher();
+    
+    oct->setInput(inputScriptPath.toLocalFile());
+    // oct->setStandardOutputFile("D:/mear/build/bin/Release/prout2.ptt");
+    oct->setOutput(outputFilePath.toLocalFile());
+    //oct->setProgram("");
+    oct->canBeStarted();
+    */
+
+    //oct->close();
+
 }
 
 }

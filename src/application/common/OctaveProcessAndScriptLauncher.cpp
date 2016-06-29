@@ -23,19 +23,21 @@ namespace piper {
     }
 }
 
- void OctaveProcessAndScriptLauncher::setInput(QString const& path, QString const& fileDTD)
+ void OctaveProcessAndScriptLauncher::setInput(QString const& inputScript)
 {
     QStringList args;
-    args << "--silent";
+    args << "--silent";                 
     args << "--interactive"; 
-    args << path + "/" + fileDTD;
+    args << inputScript;
     args << "file";
     setArguments(args);
 }
  
- void OctaveProcessAndScriptLauncher::setOutput(QString const& path, QString const& fileName)
+ void OctaveProcessAndScriptLauncher::setOutput(QString const& outputResultFile)
  {
-     setStandardOutputFile(path + "/" + fileName);
+     //QFile file("D:/mear/build/bin/Release/prout.m");
+     
+     setStandardOutputFile(outputResultFile);
  }
  
 

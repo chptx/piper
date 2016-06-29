@@ -187,6 +187,12 @@ ModuleLayout
                         text: "Landmarks..."
                         onClicked: exportLandmarks.open()
                     }
+                    ModuleToolWindowButton 
+                    {
+                        text:"\&Execute Octave Script"
+                        toolWindow: setOctaveFilesWindow
+                        shortcutChar: "E"
+                    }
                 }
 
             }
@@ -208,6 +214,10 @@ ModuleLayout
     QualityColorationWindow 
     {
         id: qualityColorationWindow
+    }
+    SetOctaveFilesWindow
+    {
+        id: setOctaveFilesWindow
     }
 }
 

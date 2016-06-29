@@ -24,6 +24,7 @@ public slots:
     void exportLandmarks(QUrl filename);
     void setDirty() {m_isDirty=true;}
     void highlight(QString word);
+    void executeOctaveScript(QUrl inputScriptPath, QUrl outputFilePath);
 
 signals:
     void infoChanged();
