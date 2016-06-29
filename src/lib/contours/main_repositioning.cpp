@@ -2243,6 +2243,189 @@ namespace piper {
 
 
 
+
+
+
+
+		void MainRepositioning::srrrLeft_Leg_Repositioning(double flexion_angle, FEModel& fem, Metadata& meta_ent){
+
+			/**
+			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
+			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
+			*/
+			flexion_angle = 58.328 - flexion_angle;
+			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
+			Coord coord;	/*!< To store the coordinates of a Node */
+
+			std::vector<Node> flexion_lknee_nodes;
+			std::vector<Node> flexion_lknee_nodes_final;
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+			size_t size;
+
+			/**
+			* Get the flexion and twist axis corresponding to a landmark.
+			*/
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_twist_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_twist_axis_b(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors calf_contours_twist_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors calf_contours_twist_axis_b(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
+
+			static vectors patella_flexion_axis_a = femur_flexion_axis_a;
+			static vectors patella_flexion_axis_b = femur_flexion_axis_b;
+
+
+			/**
+			* Step 2
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Thigh Region )
+			*/
+			size = meta_ent.m_hbm_contours.Left_Thigh.size();		/*!< Size of Thigh Contours */
+			for (int j = 0; j<size; j++){
+				std::vector<Node*> cur_contour, rotated_contour;
+				cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					meta_ent.m_hbm_contours.Left_Thigh.at(j)->initial_contour_points.push_back(**it);
+				}
+			}
+
+
+			/// New Femur Anatomical Axis
+			vectors new_femur_anatomical_axis_a;
+			vectors new_femur_anatomical_axis_b;
+
+			/// Contour Flexion Axis
+			vectors contours_flexion_axis_a;
+			vectors contours_flexion_axis_b;
+
+			/// Thigh Contour Twist Axis
+			vectors thigh_contours_twist_axis_a;
+			vectors thigh_contours_twist_axis_b;
+
+			/**
+			* Step 6
+			* New Femur Anatomical axis defined here
+			*/
+			double s, f, h;
+			Node* tempp = new Node();
+			/// Node a
+			s = femur_anatomical_axis_a.a[0];
+			f = femur_anatomical_axis_a.a[1];
+			h = femur_anatomical_axis_a.a[2];
+			tempp->setCoord(s, f, h);
+			tempp = repo.perform_rotation(tempp, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+			tempp = repo.perform_rotation(tempp,
+				repo.lagrangeInterpolatingPolynomial(interp_flexion_twist[0], interp_flexion_twist[1], interp_flexion_twist_SIZE, flexion_angle),
+				femur_twist_axis_a, femur_twist_axis_b);
+			new_femur_anatomical_axis_a = vectors(tempp);
+			/// Node b
+			s = femur_anatomical_axis_b.a[0];
+			f = femur_anatomical_axis_b.a[1];
+			h = femur_anatomical_axis_b.a[2];
+			tempp->setCoord(s, f, h);
+			tempp = repo.perform_rotation(tempp, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+			tempp = repo.perform_rotation(tempp,
+				repo.lagrangeInterpolatingPolynomial(interp_flexion_twist[0], interp_flexion_twist[1], interp_flexion_twist_SIZE, flexion_angle),
+				femur_twist_axis_a, femur_twist_axis_b);
+			new_femur_anatomical_axis_b = vectors(tempp);
+
+			/**
+			* Step 7
+			* Femur contours parallelization (back rotation) to remove penetrations
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Thigh  )
+			*/
+			double num_femur_cont_parallel = 12.0;	/*!< Number of Femur contours involved in contour parallelization */
+			double angle;	/*!< parallelization angle of contours */
+			size = meta_ent.m_hbm_contours.Left_Thigh.size();	/*!< Size of Left Thigh Contours */
+			for (size_t iterContour = size - 1; iterContour>size - 1 - num_femur_cont_parallel + 2; iterContour--){
+				if (flexion_angle < -16.67){ // for flexion 75degrees
+					angle = -(flexion_angle) / 3.0*(1.0 - (size - 1 + 2 - iterContour) / num_femur_cont_parallel);
+				}
+				else{
+					angle = -(flexion_angle) / 5.0*(1.0 - (size - 1 + 2 - iterContour) / num_femur_cont_parallel);
+				}
+				vector<Node*> plane_temp;
+				meta_ent.m_hbm_contours.Left_Thigh.at(iterContour)->get_points_for_plane();
+				plane_temp = meta_ent.m_hbm_contours.Left_Thigh.at(iterContour)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+				vectors CC = repo.line_plane_intersect(plane_temp, femur_anatomical_axis_a, femur_anatomical_axis_b);
+				contours_parallel_axis_a = CC;
+				contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(iterContour)->contour_points;  //  "current: " << cur_contour.at(1)->getCoordX() : -315.171
+				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
+				meta_ent.m_hbm_contours.Left_Thigh.at(iterContour)->contour_points = rotated_contour;
+			}
+
+			/// All contours in final state are saved in final_contour_points member variable of contour class ( Left Thigh  )
+			for (int j = 0; j<size; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					meta_ent.m_hbm_contours.Left_Thigh.at(j)->final_contour_points.push_back(**it);
+				}
+			}
+
+
+
+			/**
+			* Step 9
+			* Write Delaunnay Input File in .node format for initial and final contour points
+			* all_bones_initial and all_bones_final contains nodes of bone if present
+			*/
+#ifdef VTK_DELAUNAY
+			//Process the Node Lists and Compute VTK Based Delaunay
+			ProcessDelaunay(false, &meta_ent.m_hbm_contours, all_bones_initial);
+			ProcessDelaunay(true, &meta_ent.m_hbm_contours, all_bones_final);
+#endif
+			contHbm.writeDelaunayInput("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
+			contHbm.writeDelaunayInput("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
+			//			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
+			//			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
+			/// clearing of all vectors
+			flexion_lknee_nodes.clear();
+			flexion_lknee_nodes_final.clear();
+			all_bones_initial.clear();
+			all_bones_final.clear();
+		}
+
+
+
+
+
+
+
+
+
+
+
 		void MainRepositioning::Left_Knee_Spline_Repositioning(double flexion_angle, FEModel& fem, Metadata& meta_ent){
 
 			/**
