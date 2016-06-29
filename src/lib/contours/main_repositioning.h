@@ -50,6 +50,9 @@ namespace piper {
 
 			void Delaunay_Left_Leg_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
+
+			void srrrDelaunay_Left_Leg_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
+
 			/**
 			* Repositioning of the contours in Left Leg.
 			* @param flexion_angle double argument. Input angle by the user by which the Knee Joint is rotated.
