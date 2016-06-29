@@ -125,7 +125,7 @@ class VtkSkeleton {
             void CreateContoursFromSkeleton(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
             void GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br,int curr_el);
             void GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr *current_br, int iter);
-            void CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr *current_br);
+            void CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr *current_br, int index);
             vtkSmartPointer<vtkPoints> ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                           double scaling_factor,double Origin[3]);
             vtkSmartPointer<vtkPoints> ScaleLinearElement(vtkSmartPointer<vtkPoints> points);

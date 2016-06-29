@@ -611,16 +611,19 @@ std::cout << __LINE__ << std::endl;
         }
 
 
-    void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
+    void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br, int index)
     {
-#if 0
+
         double Origin[3], Normal[3];
         double Proximal[3], Distal[3];
         double number_of_contours = 1;
 
             std::set<Id>::iterator it;
-            //Get Proximal Landmark
-            hbm::SId newnode = parser.skele.conthbm.getLandmarkNodeids(m_fem,m_meta, temp1->proximal_landmark);
+
+            if(current_br->cplandmarks.size() > 0)
+            {
+                //Get Proximal Landmark
+            hbm::SId newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta, current_br->cplandmarks.at(0));
             if(newnode.size() > 0)
                 {
                     std::set<Id>::iterator it;
@@ -635,7 +638,7 @@ std::cout << __LINE__ << std::endl;
 
                     //Get Distal Landmark
                     std::set<Id>::iterator it2;
-                    newnode = parser.skele.conthbm.getLandmarkNodeids(m_fem, m_meta, temp1->distal_landmark);
+                    newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
                     for (it = newnode.begin(); it != newnode.end(); ++it)
                     {
                         int x = *it;
@@ -655,20 +658,20 @@ std::cout << __LINE__ << std::endl;
 
                     //Get the Model Actor
                     std::string BodyRegion;
-                    if(temp1->brname == "thighl" || temp1->brname =="ankletocalfl" || temp1->brname =="footl")
+                    if(current_br->name == "thighl" || current_br->name =="ankletocalfl" || current_br->name =="footl")
                         BodyRegion = "Skin_left_leg";
-                    else if(temp1->brname == "thighr" || temp1->brname == "ankletocalfr" || temp1->brname =="footr" )
+                    else if(current_br->name == "thighr" || current_br->name == "ankletocalfr" || current_br->name =="footr" )
                         BodyRegion = "Skin_right_leg";
                     else //Not found, intersect with full model
                         BodyRegion = "NA";
 
                     std::cout << BodyRegion << std::endl;
 
-                    if(temp1->brname == "thighl" || temp1->brname == "thighr")
+                    if(current_br->name == "thighl" || current_br->name == "thighr")
                         number_of_contours = 40;
-                    else if( temp1->brname == "ankletocalfr" || temp1->brname == "ankletocalfl")
+                    else if( current_br->name == "ankletocalfr" || current_br->name == "ankletocalfl")
                         number_of_contours = 60;
-                    else if( temp1->brname == "footr" || temp1->brname == "footl")
+                    else if( current_br->name == "footr" || current_br->name == "footl")
                         number_of_contours = 20;
 
                     if(BodyRegion != "NA")
@@ -678,10 +681,10 @@ std::cout << __LINE__ << std::endl;
 
 
         #ifdef DUMP_GRID
-                    if(temp1->brname == "thighr"){
+                    if(current_br->name == "thighr"){
                         vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
                             vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
-                          writer->SetFileName("temp1->brname.vtu");
+                          writer->SetFileName(current_br->name);
                           writer->SetInputData(inputPolyData);
 
                           writer->Write();
@@ -729,12 +732,12 @@ std::cout << __LINE__ << std::endl;
 
                             //concatenate _circumelem to the bodyregion
                             std::stringstream name;
-                            name << temp1->brname << "_contourelem" << contour_no ;
+                            name << current_br->name << "_contourelem" << contour_no ;
 
 
                             //Push the contour to skeleton Data structure
                             cutter_points = cutteroutput->GetPoints();
-                            PushGeneratedContours(cutter_points,temp1);
+                            PushGeneratedContours(cutter_points,current_br);
 
 							gebod_display->AddVtkPointSet(cutteroutput, name.str(), true, DISPLAY_MODE::GEBOD);
                             gebod_display->SetObjectColor(name.str(), 1.0 , 0.2 ,0 ,0.8);
@@ -746,9 +749,9 @@ std::cout << __LINE__ << std::endl;
 
                     }
             }
+}
 
 
- #endif
     }
 
 
@@ -1005,7 +1008,7 @@ std::cout << __LINE__ << std::endl;
                 ComputeContourForJoint(current_br,i);
 
                 //Get and Display get contour
-                //CreateContoursListForBR(m_fem, m_meta, current_br);
+                CreateContoursListForBR(m_fem, m_meta, current_br,i);
 
 
                 local.push(current_br->childrenjts.at(i)->childbodyregion);
