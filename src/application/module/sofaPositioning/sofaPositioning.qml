@@ -116,7 +116,7 @@ ModuleLayout {
         }
         ModuleToolWindowButton {
             text: "\&Spine"
-            //sequence: "Ctrl+F"
+            shortcutChar: "S"
             toolWindow: spineToolWindow
         }
 
