@@ -15,49 +15,29 @@ ModuleToolWindow
     title: "Mesquite Options"
     Layout.fillWidth: true
     property MeshOptimizing myMeshoptimizingMes
+    minimumWidth: 230
+    minimumHeight: 200
+
+    Button 
+    {
+		id: computeQuality
+		anchors.topMargin : 10
+		action : computeQualityAction
+    }// Button
+
     Rectangle
     {
         id: rectMES
         border.color: "black"
-        Layout.fillHeight: true
-        Layout.fillWidth: true
+        anchors.top : computeQuality.bottom
+        anchors.topMargin : 10
+        anchors.right : parent.right
+        anchors.rightMargin : 10
+        anchors.left : parent.left
+        anchors.leftMargin : 10
         implicitWidth:220
         implicitHeight:150
-
-                 
-        Connections 
-        {
-            target: myMeshoptimizingMes
-            onQualityStatusChanged: 
-            {
-                if (myMeshoptimizingMes.metric===qsTr("Mesquite")) 
-                {
-                    //rectMES.visible = myMeshoptimizingMes.qualityStatus
-                    if (myMeshoptimizingMes.qualityStatus) 
-                    {
-                        mesmeanratio.maximumValue=myMeshoptimizingMes.getMaxMetricValue(qsTr("meanratio"))
-                        mesmeanratio.minimumValue=myMeshoptimizingMes.getMinMetricValue(qsTr("meanratio"))
-                        mesmeanratio.value=myMeshoptimizingMes.getThreshold(qsTr("meanratio"))
-                    }
-                    //meanrationafter.visible = myMeshoptimizingMes.optimStatus
-                    //invafter.visible = myMeshoptimizingMes.optimStatus
-                }
-                else 
-                {
-                    rectMES.visible = false
-                }
-            }
-        }
-        Connections 
-        {
-            target: myMeshoptimizingMes
-            onOptimStatusChanged: 
-            {
-                //meanrationafter.visible = myMeshoptimizingMes.optimStatus
-                //invafter.visible = myMeshoptimizingMes.optimStatus
-            }
-        }
-                 
+                                        
         Text 
         {
             id: thresholdmetricMes
@@ -91,6 +71,8 @@ ModuleToolWindow
             anchors.topMargin: 10
             anchors.left: rectMES.left
             anchors.leftMargin: 10
+            anchors.right : rectMES.right
+            anchors.rightMargin : 10
             maximumValue: 1.0
             minimumValue: 0.0
             //value: 0.15
@@ -138,7 +120,38 @@ ModuleToolWindow
             }
         }
     }//rectMES
-    Component.onCompleted: myMeshoptimizingMes.metric = qsTr("Mesquite")
+    Component.onCompleted: {
+        myMeshoptimizingMes.metric = qsTr("Mesquite")
+        Connections 
+        {
+            target: myMeshoptimizingMes
+            onQualityStatusChanged: 
+            {
+                if (myMeshoptimizingMes.qualityStatus) 
+                {
+                    mesmeanratio.maximumValue=myMeshoptimizingMes.getMaxMetricValue(qsTr("meanratio"))
+                    mesmeanratio.minimumValue=myMeshoptimizingMes.getMinMetricValue(qsTr("meanratio"))
+                    mesmeanratio.value=myMeshoptimizingMes.getThreshold(qsTr("meanratio"))
+                }
+                //meanrationafter.visible = myMeshoptimizingMes.optimStatus
+                //invafter.visible = myMeshoptimizingMes.optimStatus
+            }
+            onOptimStatusChanged:
+            {
+                //meanrationafter.visible = myMeshoptimizingMes.optimStatus
+                //invafter.visible = myMeshoptimizingMes.optimStatus
+            }
+        }
+    }
+
+    
+    Action 
+    {
+        id: computeQualityAction
+        text: qsTr("Compute Quality")
+        shortcut: StandardKey.Refresh
+        onTriggered: myMeshoptimizingMes.computeQuality()
+    }
 }
 
 

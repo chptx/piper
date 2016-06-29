@@ -19,33 +19,36 @@ ModuleToolWindow
     minimumWidth: 500
     minimumHeight: 330
 
+    Button{
+        id: loadOriginalMesh
+        anchors.topMargin : 10
+        action : loadOriginalMeshAction
+    } // Button
+
+    Button 
+    {
+		id: computeQuality
+		anchors.topMargin : 10
+		anchors.right : parent.right
+		anchors.rightMargin : 10
+        anchors.left : loadOriginalMesh.left
+		anchors.leftMargin : 10
+		action : computeQualityAction
+    }// Button
+
     Rectangle
     {
 		id: rectSurfDmgDet
 		border.color : "black"
-		//anchors.top : parent.bottom
+        anchors.top : loadOriginalMesh.bottom
 		anchors.topMargin : 10
 		anchors.right : parent.right
-		anchors.rightMargin : 5
+		anchors.rightMargin : 10
 		anchors.left : parent.left
-		anchors.leftMargin : 5
+		anchors.leftMargin : 10
         implicitWidth:500
         implicitHeight:160
-        Component.onCompleted: myMeshoptimizing.metric=qsTr("Surface smoothing") 
-        
-		Connections
-        {
-			target: myMeshoptimizing
-			onQualityStatusChanged : 
-            {
-				if (myMeshoptimizing.metric===qsTr("Surface smoothing")) 
-                {
-					diAngleThresholdSlider.value = myMeshoptimizing.getThreshold(qsTr("diAngleThreshold"))
-					clusterSizePercSlider.value = myMeshoptimizing.getThreshold(qsTr("clusterSizePerc"))
-				}
-			}
-		}
-        
+
         Text
         {
             id: damageDetectorOptions
@@ -126,9 +129,9 @@ ModuleToolWindow
             {
     			if (pressed == false) 
                 {
-    				myMeshoptimizing.setThreshold(qsTr("diAngleThreshold"), value)
-    				//myMeshoptimizing.resetQualityStatus()
-                   myMeshoptimizing.computeQuality()
+    				myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), value)
+    				//myMeshoptimizingSurfSmooth.resetQualityStatus()
+                   myMeshoptimizingSurfSmooth.computeQuality()
     			}
     		}
     	}
@@ -150,8 +153,8 @@ ModuleToolWindow
             {
     			if (pressed == false)
                 {
-    				myMeshoptimizing.setThreshold(qsTr("clusterSizePerc"), value)
-    				myMeshoptimizing.resetQualityStatus()
+    				myMeshoptimizingSurfSmooth.setThreshold(qsTr("clusterSizePerc"), value)
+    				myMeshoptimizingSurfSmooth.resetQualityStatus()
     			}
     		}
     	}
@@ -170,15 +173,15 @@ ModuleToolWindow
         implicitHeight:160
         Connections
         {
-            target: myMeshoptimizing
+            target: myMeshoptimizingSurfSmooth
             onQualityStatusChanged : 
             {
-                if (myMeshoptimizing.metric === qsTr("Surface smoothing")) 
+                if (myMeshoptimizingSurfSmooth.qualityStatus)
                 {
                     rectVisOptions.visible = true
-                    optionVisualizeBoxes.checked = myMeshoptimizing.optionVisualizeBoxes
-                    optionVisualizeBoxSelection.checked = myMeshoptimizing.optionVisualizeBoxSelection
-                    optionVisualizeSkinOnly.checked = myMeshoptimizing.optionVisualizeSkinOnly
+                    optionVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
+                    optionVisualizeBoxSelection.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxSelection
+                    optionVisualizeSkinOnly.checked = myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly
                 }
                 else 
                 {
@@ -207,12 +210,12 @@ ModuleToolWindow
             anchors.left : rectVisOptions.left
             anchors.leftMargin : 10
             text : qsTr("See bounding boxes of damaged areas")
-            onClicked : myMeshoptimizing.optionVisualizeBoxes = checked
-            Component.onCompleted : checked = myMeshoptimizing.optionVisualizeBoxes
+            onClicked : myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checked
+            Component.onCompleted : checked = false
             Connections
             {
-                target: myMeshoptimizing
-                onOptionVisualizeBoxesChanged : optionVisualizeBoxes.checked = myMeshoptimizing.optionVisualizeBoxes
+                target: myMeshoptimizingSurfSmooth
+                onOptionVisualizeBoxesChanged : optionVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
             }
         }
         CheckBox
@@ -227,14 +230,14 @@ ModuleToolWindow
             text : qsTr("See selection by boxes instead of by damage detector")
             //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
             //tooltip : qsTr("Warning - ~10s might be needed to setup the visualization if you want to see the selection by bounding boxes. This option visualizes all nodes selected in the mesh by bounding boxes. If it is turned off, elements of the skin evaluated as damaged are instead visualized.")
-            onClicked :  myMeshoptimizing.optionVisualizeBoxSelection = checked
-            Component.onCompleted : checked = myMeshoptimizing.optionVisualizeBoxSelection
+            onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxSelection = checked
+            Component.onCompleted : checked = false
             Connections
             {
-                target: myMeshoptimizing
+                target: myMeshoptimizingSurfSmooth
                 onOptionVisualizeBoxSelectionChanged : 
                 {
-                    optionVisualizeBoxSelection.checked = myMeshoptimizing.optionVisualizeBoxSelection
+                    optionVisualizeBoxSelection.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxSelection
                 }
             }
         }
@@ -250,21 +253,61 @@ ModuleToolWindow
             text : qsTr("See skin only instead of whole mesh")
             // apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
             // tooltip : qsTr("Only skin will be visualized, with the damaged elements colored in red. Note that if you want to visualize the vertices selected by bounding boxes of the damage, the whole model (and not only the skin) must be visualized. And on the other hand, skin damaged is not visualized on the whole model - only on the simplified skin model.")
-            onClicked : myMeshoptimizing.optionVisualizeSkinOnly = checked
-            Component.onCompleted : checked = myMeshoptimizing.optionVisualizeSkinOnly
+            onClicked : myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly = checked
+            Component.onCompleted : checked = true
             Connections
             {
-                target: myMeshoptimizing
+                target: myMeshoptimizingSurfSmooth
                 onOptionVisualizeSkinOnlyChanged : 
                 {
-                    optionVisualizeSkinOnly.checked = myMeshoptimizing.optionVisualizeSkinOnly
+                    optionVisualizeSkinOnly.checked = myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly
                 }
             }
         }
     }
-    MeshOptimizing 
+
+    Component.onCompleted: {
+        myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
+        Connections
+        {
+            target: myMeshoptimizingSurfSmooth
+            onQualityStatusChanged :
+            {
+                diAngleThresholdSlider.value = myMeshoptimizingSurfSmooth.getThreshold(qsTr("diAngleThreshold"))
+                clusterSizePercSlider.value = myMeshoptimizingSurfSmooth.getThreshold(qsTr("clusterSizePerc"))
+            }
+        }
+         Connections
+        {
+            target: myMeshoptimizingSurfSmooth
+            onOrigModelLoadedChanged : 
+            {
+                computeQuality.visible = myMeshoptimizingSurfSmooth.origModelLoaded // why does not the same thing work for "enabled" instead of "visible"? TJ
+			}
+        }
+    }
+
+    Action{
+        id: loadOriginalMeshAction
+        text : qsTr("Load the model before deformation")
+        shortcut : StandardKey.Refresh
+        onTriggered : openDialog.open()
+    }
+    FileDialog{
+        id: openDialog
+        title : qsTr("Load the model before deformation")
+        nameFilters : ["Piper model files (*.pmd)"]
+        onAccepted : {
+            myMeshoptimizingSurfSmooth.loadOriginalMesh(openDialog.fileUrl)
+        }
+    }
+
+    Action 
     {
-        id: myMeshoptimizing
+        id: computeQualityAction
+        text: qsTr("Compute Quality")
+        shortcut: StandardKey.Refresh
+        onTriggered: myMeshoptimizingSurfSmooth.computeQuality()
     }
 }
 
