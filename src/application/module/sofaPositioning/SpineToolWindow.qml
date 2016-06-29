@@ -24,14 +24,14 @@ ModuleToolWindow {
             moveCamera_init();
 
             addMousePressedMapping(Qt.LeftButton, function(mouse, sofaViewer) {
-                var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["ctrlp"]);
+                var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["spine_ctrlp"]);
                 if(selectableParticle && selectableParticle.sofaComponent) {
-                    console.log("selectSplineCtrlp MousePressed ctrlp", selectableParticle.sofaComponent.name(), selectableParticle.particleIndex);
+                    console.log("selectSplineCtrlp MousePressed ", selectableParticle.sofaComponent.name(), "tags ", selectableParticle.sofaComponent.tags(), selectableParticle.particleIndex);
                     sofaScene.selectedComponent = selectableParticle.sofaComponent;
                     root.currentSplineCtrlpIndex = selectableParticle.particleIndex;
                 }
                 else {
-                    var selectable = sofaViewer.pickObject(Qt.point(mouse.x + 0.5, mouse.y + 0.5));
+                    var selectable = sofaViewer.pickObjectWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["manipulator"]);
                     if(selectable && selectable.manipulator) {
                         console.log("selectSplineCtrlp MousePressed manipulator");
                         sofaScene.selectedManipulator = selectable.manipulator;
@@ -50,7 +50,7 @@ ModuleToolWindow {
 
             addMouseReleasedMapping(Qt.LeftButton, function(mouse, sofaViewer) {
                 console.log("selectSplineCtrlp MouseReleased");
-                if(sofaScene.selectedManipulator && selectedManipulator.mouseReleased)
+                if(sofaScene.selectedManipulator && sofaScene.selectedManipulator.mouseReleased)
                     selectedManipulator.mouseReleased(mouse, sofaViewer);
                 sofaScene.selectedManipulator = null;
                 setMouseMovedMapping(null);
@@ -101,6 +101,10 @@ ModuleToolWindow {
 
             Component.onCompleted: getPosition()
 
+            onVisibleChanged: {
+                if (visible) getPosition();
+            }
+
             onPositionChanged: setPosition()
         }
     }
@@ -127,8 +131,8 @@ ModuleToolWindow {
                         // TODO remove manipulators
                     }
                 }
-                Label {text: "Spine controller"}
             }
+            Label {text: "Spine controller"}
         }
 
     }

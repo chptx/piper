@@ -1,5 +1,7 @@
 import math
 import sys
+import numpy as np
+import numpy.linalg as la
 
 import Sofa
 import SofaPython.units
@@ -227,15 +229,21 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 
 class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
     def onLoaded(self,node):
-        self.ctrlpDof = None # MechanicalObject which contains spline control points
-        self.spline = ContactMapping.StructuralAPI.ContactObject()
+        self.splineEngine = None # the engine which compute the spline
+        self.spline = None # contact object for the spline
         self.spine = sceneCommon.spine # shortcut
         self.spineReferencePoints = sceneCommon.spineReferencePoints # shortcut
         self.contact = None # The contact to constrain the spine on the spline
+        self.curvatureCtrlp = dict() # the control points which control the curvature, to ensure C1 continuity of the spline
+        self.referenceCtrlp = dict() # bezier segments end points, to ensure C1 continuity and intuitive interactive manipulation
 
     def addController(self):
+        self.spline = ContactMapping.StructuralAPI.ContactObject()
+        self.curvatureCtrlp.clear()
+        self.referenceCtrlp.clear()
+
         self.spline.node = sceneCommon.scene.node.createChild("spineSpline")
-        initPoints = ["L5", "L1", "T12", "T1", "C7", "C1"]
+        initPoints = ["L5", "T6", "C1"]
         ctrlp = list()
         for pt in initPoints:
             refName = piper.anatomyDB.getReferenceName(pt)
@@ -244,30 +252,59 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
                 continue
             ctrlp.append(self.spineReferencePoints[refName].dofs.position[0])
 
-        ctrlpDofNode = sceneCommon.scene.node.createChild("spineSplineCtrlp")
-        self.ctrlpDof =ctrlpDofNode.createObject("MechanicalObject", template="Vec3", name="ctrlp", tags="ctrlp", position=SofaPython.Tools.listListToStr(ctrlp), showObject=True, drawMode=1, showObjectScale=SofaPython.units.length_from_SI(0.01), showColor="0 1 0 1")
-
-        self.spline.node.createObject("SplineEngine", template="Vec3", name="spline", controlPoints="@../spineSplineCtrlp/ctrlp.position", ds=0.01)
+        self.splineEngine = self.spline.node.createObject("SplineEngine", template="Vec3", name="spline", useBezier=True, initSpline=SofaPython.Tools.listListToStr(ctrlp), ds=0.01)
         self.spline.dofs = self.spline.node.createObject("MechanicalObject", template="Vec3", name="dofs", position="@spline.position")
         self.spline.topology = self.spline.node.createObject("MeshTopology", name="topology", position="@dofs.position", edges="@spline.edges", drawEdges=True)
         self.spline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
         self.spline.node.createObject("FixedConstraint", fixAll=True)
+        # initialize curvatureCtrlp, spline is a sequence of degree 3 Bezier curves
+        self.referenceCtrlp[0]=[1]
+        for i in range(2,(len(initPoints)-2)*3,3):
+            self.curvatureCtrlp[i]=i+2
+            self.curvatureCtrlp[i+2]=i
+            self.referenceCtrlp[i+1]=[i,i+2]
+        self.referenceCtrlp[2+(len(initPoints)-2)*3+1]=[2+(len(initPoints)-2)*3]
+
+        # MechanicalObject to pick the spline control points
+        ctrlpDofNode = self.spline.node.createChild("spineSplineCtrlp")
+        ctrlpDofNode.createObject("MechanicalObject", template="Vec3", name="ctrlp", tags="spine_ctrlp", position="@../spline.controlPoints", showObject=True, drawMode=1, showObjectScale=SofaPython.units.length_from_SI(0.01), showColor="0 1 0 1")
 
         # create the constraint between the vertebra centers and the spline
-        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", self.spine, self.spline, compliance=1e-4, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
+        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", self.spine, self.spline, compliance=1e-2, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
         self.contact.closestPoints.drawMode=1
 
     def removeController(self):
-        pass
+        # TODO remove node
+        self.splineEngine = None
+        self.spline = None
+        self.contact = None
+        self.curvatureCtrlp.clear()
+        self.referenceCtrlp.clear()
 
     def getNbCtrlp(self):
-        return len(self.ctrlpDof.position)
+        return len(self.splineEngine.controlPoints)
 
     def setCtrlpPosition(self, index, position):
-        allPosition = self.ctrlpDof.position
-        allPosition[index]=position
-        self.ctrlpDof.position=SofaPython.Tools.listListToStr(allPosition)
+        allCtrlp = self.splineEngine.controlPoints
+        if index in self.curvatureCtrlp:
+            # align the curvature ctrlp keeping his distance to the mid point
+            # so that the curve stays C1
+            iRefCtrlp = (index+self.curvatureCtrlp[index])/2
+            refCtrlp = np.asarray(allCtrlp[iRefCtrlp])
+            modifiedCtrlp = np.asarray(position)
+            curvatureCtrlp = np.asarray(allCtrlp[self.curvatureCtrlp[index]])
+            u = refCtrlp-modifiedCtrlp
+            u/= la.norm(u)
+            allCtrlp[self.curvatureCtrlp[index]] = (refCtrlp + la.norm(curvatureCtrlp-refCtrlp)*u).tolist()
+        if index in self.referenceCtrlp:
+            # move curvature ctrlp accordingly
+            # so that the curve stays C1
+            u = np.asarray(position) - np.asarray(allCtrlp[index])
+            for iCtrlp in self.referenceCtrlp[index]:
+                allCtrlp[iCtrlp] = (np.asarray(allCtrlp[iCtrlp])+u).tolist()
+        allCtrlp[index]=position
+        self.splineEngine.controlPoints=SofaPython.Tools.listListToStr(allCtrlp)
 
     def getCtrlpPosition(self, index):
-        return self.ctrlpDof.position[index]
+        return self.splineEngine.controlPoints[index]
 
