@@ -123,5 +123,7 @@
         <file>module/sofaPositioning/UpdateModel.qml</file>
         <file>module/sofaPositioning/SpineToolWindow.qml</file>
         <file>icon/window.png</file>
+        <file>icon/cursor.png</file>
+        <file>qml/Piper/MouseInteractorToolButton.qml</file>
     </qresource>
 </RCC>
