@@ -441,6 +441,7 @@ namespace piper {
                     myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
                     myoptimizer->updateThresholds(m_tablemodel->getThreshold());
                     myoptimizer->computeMeshQuality();
+                    invalidateVisualization();
                     emit qualityStatusChanged();
                 }
                 if (myoptimizer->isOptimized())
@@ -472,9 +473,8 @@ namespace piper {
                     }
                 }
                 m_tablemodel->construct(vid, vpartid, vpartname, vnum);
-                pInfo() << DONE; 
+                pInfo() << DONE;
                 setupVisualization();
-                invalidateVisualization();
             }
             else
             {
@@ -666,8 +666,7 @@ namespace piper {
                     }
                     if (visualizeSkinOnly)
                     {
-                        if (!Context::instance().display().HasActor(VIS_MESH_NAME))
-                            Context::instance().display().AddVtkPointSet(polyModel, lut, VIS_MESH_NAME, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                        Context::instance().display().AddVtkPointSet(polyModel, lut, VIS_MESH_NAME, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                         Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME, SELECTED_PRIMITIVES, lut);
                         Context::instance().display().SetActorVisible(fullModelName, false);
                         Context::instance().display().SetActorVisible(VIS_MESH_NAME, true);

@@ -104,7 +104,6 @@ ModuleToolWindow
                         {
     				        myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), value)
     				        myMeshoptimizingSurfSmooth.resetQualityStatus()
-                            myMeshoptimizingSurfSmooth.computeQuality()
     			        }
     		        }
     	        }
