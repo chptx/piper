@@ -1,5 +1,5 @@
 #include "VtkSkeleton.h"
-#define JOINT_CONTOUR_COUNT 5
+#define JOINT_CONTOUR_COUNT 6
 
 using namespace std;
 
@@ -64,7 +64,7 @@ namespace piper {
         std::stringstream jname;
         jname << name << "_splineelem";
         std::cout << "Spline Names " << jname.str() << std::endl;
-        gebod_display->AddVtkPointSet( functionSource->GetOutput(),jname.str(),true,DISPLAY_MODE::GEBOD);
+        gebod_display->AddVtkPointSet( functionSource->GetOutput(),jname.str(),false,DISPLAY_MODE::GEBOD);
         gebod_display->SetObjectColor(jname.str(), 1.0 , 1.0 ,0 ,0.8);
         gebod_display->SetObjectWidth(jname.str(),5);
         jname.clear();
@@ -162,7 +162,7 @@ namespace piper {
         sphereSource->SetCenter(p);
         sphereSource->SetRadius(3.0);
 
-		gebod_display->AddVtkPointSet(sphereSource->GetOutput(), lin_endname, true, DISPLAY_MODE::GEBOD);
+        gebod_display->AddVtkPointSet(sphereSource->GetOutput(), lin_endname, false, DISPLAY_MODE::GEBOD);
         gebod_display->SetObjectColor(lin_endname, 1.0 ,0.0,0.0,0.8);
 
  #if 0
@@ -191,7 +191,7 @@ namespace piper {
         std::stringstream liname;
         //concatenate _linelem to the bodyregion
         liname << name << "_linelem";
-		gebod_display->AddVtkPointSet(lineSource->GetOutput(), liname.str(), true, DISPLAY_MODE::GEBOD);
+        gebod_display->AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
         gebod_display->SetObjectColor(liname.str(), 1.0 , 1.0 ,0 ,0.8);
         gebod_display->SetObjectWidth(liname.str(),5);
         liname.clear();
@@ -646,7 +646,7 @@ std::cout << __LINE__ << std::endl;
                     //concatenate _contourelem and its no. to the jointname
                     std::stringstream jname;
                     jname << current_br->childrenjts.at(index)->name << "_contourelem" << contour_count;
-					gebod_display->AddVtkPointSet(polyDataOut, jname.str(), true, DISPLAY_MODE::GEBOD);
+                    gebod_display->AddVtkPointSet(polyDataOut, jname.str(), false, DISPLAY_MODE::GEBOD);
                     gebod_display->SetObjectColor(jname.str(), 1.0 , 0.5 ,0 ,0.8);
                     gebod_display->SetObjectWidth(jname.str(),5);
                     jname.clear();
@@ -786,7 +786,7 @@ std::cout << __LINE__ << std::endl;
                             cutter_points = cutteroutput->GetPoints();
                             PushGeneratedContours(cutter_points,current_br);
 
-                            gebod_display->AddVtkPointSet(cutteroutput, name.str(), true, DISPLAY_MODE::GEBOD);
+                            gebod_display->AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
                             gebod_display->SetObjectColor(name.str(), 1.0 , 0.2 ,0 ,0.8);
                             gebod_display->SetObjectWidth(name.str(),4);
                             name.clear();
@@ -947,7 +947,7 @@ std::cout << __LINE__ << std::endl;
             //concatenate _circumelem to the bodyregion
             std::stringstream name;
             name << current_br->name << "_circumelem";
-			gebod_display->AddVtkPointSet(cutteroutput, name.str(), true, DISPLAY_MODE::GEBOD);
+            gebod_display->AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
             gebod_display->SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
             gebod_display->SetObjectWidth(name.str(),4);
             name.clear();
