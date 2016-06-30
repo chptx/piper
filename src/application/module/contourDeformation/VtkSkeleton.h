@@ -134,6 +134,8 @@ class VtkSkeleton {
             void ComputeContourForJoint(ContourCLbr *current_br, int index);
             void PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points, ContourCLbr *temp1);
 
+             vtkSmartPointer<vtkAxesActor> CreateLocalFrame(double axes_first[], double axes_second[], double axes_center[]);
+
             contours::ParserContourFile parser;
             ContoursHbmInterface m_conthbm;
 

@@ -377,11 +377,9 @@ std::cout << __LINE__ << std::endl;
     void VtkSkeleton::GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br, int iter)
     {
 
-        Node* newnode1 = new Node();
-        Node* newnode2 = new Node();
-        Node* newnode3 = new Node();
-        std::cout << __LINE__ << std::endl;
-        std::ofstream piku("piku2.txt");
+       double axes_first[3],axes_second[3],axes_center[3];
+
+
         //ContoursHbmInterface conthbm;
         hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->special_landmark1);
         std::cout << "special landmark1  " <<  current_br->childrenjts.at(iter)->special_landmark1 << "  "  << "size " << gnode.size() << std::endl;
@@ -391,78 +389,128 @@ std::cout << __LINE__ << std::endl;
             std::set<Id>::iterator it;
             for (it = gnode.begin(); it != gnode.end(); ++it)
             {
-                int x = *it;
                 Node* iter = m_fem.get<Node>(*it);
-                double ax, ay, az;
-                ax = iter->getCoordX();
-                ay = iter->getCoordY();
-                az = iter->getCoordZ();
-                std::cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
-                newnode1->setCoord(ax, ay, az);
+                axes_first[0] = iter->getCoordX();
+                axes_first[1] = iter->getCoordY();
+                axes_first[2] = iter->getCoordZ();
 
             }
 
             gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->special_landmark2);
-    //        piku << std::endl << "special landmark2  " << temp1->special_landmark2 << "  " << "size " << gnode.size() << std::endl;
+
             for (it = gnode.begin(); it != gnode.end(); ++it)
             {
-                int x = *it;
                 Node* iter = m_fem.get<Node>(*it);
-                double ax, ay, az;
-                ax = iter->getCoordX();
-                ay = iter->getCoordY();
-                az = iter->getCoordZ();
-                std::cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
-                newnode2->setCoord(ax, ay, az);
+                axes_second[0] = iter->getCoordX();
+                axes_second[1] = iter->getCoordY();
+                axes_second[2] = iter->getCoordZ();
 
             }
 
             gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
-            //piku << std::endl << "distal landmark  " << temp1->distal_landmark << "  " << "size " << gnode.size() << std::endl;
+
             for (it = gnode.begin(); it != gnode.end(); ++it)
             {
-                int x = *it;
                 Node* iter = m_fem.get<Node>(*it);
-                double ax, ay, az;
-                ax = iter->getCoordX();
-                ay = iter->getCoordY();
-                az = iter->getCoordZ();
-                std::cout << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << std::endl;
-                newnode3->setCoord(ax, ay, az);
+                axes_center[0] = iter->getCoordX();
+                axes_center[1] = iter->getCoordY();
+                axes_center[2] = iter->getCoordZ();
 
             }
 
 
+            vtkSmartPointer<vtkAxesActor> JointFrame = CreateLocalFrame(axes_first,axes_second,axes_center);
+
+            Context::instance().display().AddAxesActor(JointFrame, current_br->childrenjts.at(iter)->entityjointname, false);
+            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
+
         }
 
-
-        //TODO: Call VTK Axes Actors from here.
 
 
  //Joint Frame info is coming wrong
  #if 0
-                     //Get the joint info
-                     EntityJoint ent_joint(temp1->entityjointname);
-                     cout << "piperid 1" << ent_joint.getEntity1FrameId() << std::endl;
-                     cout << "piperid 2" << ent_joint.getEntity2FrameId() << std::endl; //0
+         //Get the joint info
+         EntityJoint ent_joint(temp1->entityjointname);
+         cout << "piperid 1" << ent_joint.getEntity1FrameId() << std::endl;
+         cout << "piperid 2" << ent_joint.getEntity2FrameId() << std::endl; //0
 
 
-                     //Get Origin for the frame
-                     const Id& originId = m_fem.getFrame(ent_joint.getEntity1FrameId()).getOriginId();
-                     Node const& nodeorigin = m_fem.getNode(originId);
+         //Get Origin for the frame
+         const Id& originId = m_fem.getFrame(ent_joint.getEntity1FrameId()).getOriginId();
+         Node const& nodeorigin = m_fem.getNode(originId);
 
-                     //Get First dir for the frame
-                     const Id& firstdirid = m_fem.getFrame(ent_joint.getEntity1FrameId()).getFirstDirectionId();
-                     Node const& nodefirstdir = m_fem.getNode(firstdirid);
+         //Get First dir for the frame
+         const Id& firstdirid = m_fem.getFrame(ent_joint.getEntity1FrameId()).getFirstDirectionId();
+         Node const& nodefirstdir = m_fem.getNode(firstdirid);
 
-                     //Get Second point in plane
-                     const Id& seconddirid = m_fem.getFrame(ent_joint.getEntity1FrameId()).getPlaneId();
-                     Node const& nodeseconddir = m_fem.getNode(seconddirid);
+         //Get Second point in plane
+         const Id& seconddirid = m_fem.getFrame(ent_joint.getEntity1FrameId()).getPlaneId();
+         Node const& nodeseconddir = m_fem.getNode(seconddirid);
 
  #endif
 
 
     }
+
+
+
+    vtkSmartPointer<vtkAxesActor> VtkSkeleton::CreateLocalFrame(double axes_first[],double axes_second[], double axes_center[])
+    {
+
+        std::cout << "  " << axes_first[0] << "  " << axes_first[1] << "  " << axes_first[2] << std::endl;
+        std::cout << "  " << axes_second[0] << "  " << axes_second[1] << "  " << axes_second[2] << std::endl;
+        std::cout << "  " << axes_center[0] << "  " << axes_center[1] << "  " << axes_center[2] << std::endl;
+
+
+
+        double v1[3] = { (axes_first[0] - axes_center[0]), (axes_first[1] - axes_center[1]), (axes_first[2] - axes_center[2]) };
+        double v2[3] = { 1,0,0 };
+        double dot = vtkMath::Dot(v1, v2);
+        double lenSq1 = v1[0] * v1[0] + v1[1] * v1[1] + v1[2] * v1[2];
+        double lenSq2 = v2[0] * v2[0] + v2[1] * v2[1] + v2[2] * v2[2];
+        double angleX = vtkMath::DegreesFromRadians(acos(dot / sqrt(lenSq1 * lenSq2)));
+
+        double vy1[3] = { (axes_second[0] - axes_center[0]), (axes_second[1] - axes_center[1]), (axes_second[2] - axes_center[2]) };
+        double vy2[3] = { 0, 1, 0 };
+        double doty = vtkMath::Dot(vy1, vy2);
+        double ylenSq1 = vy1[0] * vy1[0] + vy1[1] * vy1[1] + vy1[2] * vy1[2];
+        double ylenSq2 = vy2[0] * vy2[0] + vy2[1] * vy2[1] + vy2[2] * vy2[2];
+        double angleY = vtkMath::DegreesFromRadians(acos(doty / sqrt(ylenSq1 * ylenSq2)));
+
+        double thirddir[3];
+        vtkMath::Cross(vy1, vy2, thirddir);
+
+        double vz1[3] = { (thirddir[0] - 0), (thirddir[1] - 0), (thirddir[2] - 0) };
+        double vz2[3] = { 0, 0, 1 };
+        double dotz = vtkMath::Dot(vz1, vz2);
+        double zlenSq1 = vz1[0] * vz1[0] + vz1[1] * vz1[1] + vz1[2] * vz1[2];
+        double zlenSq2 = vz2[0] * vz2[0] + vz2[1] * vz2[1] + vz2[2] * vz2[2];
+        double angleZ = vtkMath::DegreesFromRadians(acos(dotz / sqrt(zlenSq1 * zlenSq2)));
+
+
+        vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+        transform->Translate(axes_center[0], axes_center[1], axes_center[2]);
+        transform->RotateX(angleX);
+        transform->RotateX(angleY);
+        transform->RotateX(angleZ);
+
+        vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
+
+        // The axes are positioned with a user transform
+        axes->SetUserTransform(transform);
+
+        // axis label
+        axes->SetXAxisLabelText("");
+        axes->SetYAxisLabelText("");
+        axes->SetZAxisLabelText("");
+
+        double v[3] = { 200.0, 200.0, 200.0 };
+        axes->SetTotalLength(v);
+
+        return axes;
+
+     }
 
 
 
