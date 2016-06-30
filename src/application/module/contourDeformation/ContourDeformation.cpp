@@ -243,6 +243,7 @@ namespace piper {
             }
             else{
                     pInfo() << INFO << QStringLiteral("Hide Contours") << endl;
+                    pskeleton->HideContoursListForBR();
             }
         }
 
