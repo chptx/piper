@@ -382,7 +382,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                 fullMeshName = "full_model";
             if (forceReload || !fullModelLoadedInDisplay)
             {
-                setOperationSignals(false, false, false);
                 m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createActorFullHBM));
             }
         }
@@ -392,7 +391,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             if (forceReload || !entitiesLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKEntityMesh()->size() != m_project.model().metadata().entities().size())
             {
                 m_operationWatcher.waitForFinished();
-                setOperationSignals(false, false, false);
                 m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createEntityActorsFromHBM));
             }
         }
@@ -401,7 +399,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             if (forceReload || !landmarksLoadedInDisplay)
             {
                 m_operationWatcher.waitForFinished();
-                setOperationSignals(false, false, false);
                 m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createLandmarkActorsFromHBM));
             }
         }
@@ -411,7 +408,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 			if (forceReload || !genericMetadatasLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_project.model().metadata().genericmetadatas().size())
 			{
 				m_operationWatcher.waitForFinished();
-				setOperationSignals(false, false, false);
 				m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createGenericMetadataActorsFromHBM));
 			}
 		}

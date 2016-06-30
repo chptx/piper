@@ -36,7 +36,7 @@ namespace hbm {
 class HBM_EXPORT AbstractTarget {
 public:
 
-    AbstractTarget() : activated(true) {}
+    AbstractTarget() {}
 
     void setName(std::string const& name) {m_name=name;}
     std::string const& name() const {return m_name;}
@@ -49,8 +49,6 @@ public:
 
     /// The norm of the current error
 //    virtual double errorNorm(HumanBodyModel) const = 0;
-
-    bool activated; ///< activate/deactivate a target
 
 protected:
     /// a target has a name

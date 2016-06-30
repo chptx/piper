@@ -17,13 +17,11 @@ static std::map<unsigned int, std::string> indexToframeDof = {{0,"x"},{1,"y"},{2
 
 void AbstractTarget::parseXml(const tinyxml2::XMLElement* element)
 {
-    element->QueryBoolAttribute("activated", &activated);
     m_name = element->FirstChildElement("name")->GetText();
 }
 
 void AbstractTarget::serializeXml(tinyxml2::XMLElement* element) const
 {
-    element->SetAttribute("activated", activated);
     tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
     xmlName->SetText(name().c_str());
     element->InsertEndChild(xmlName);
