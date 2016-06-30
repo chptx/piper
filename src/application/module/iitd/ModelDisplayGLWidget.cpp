@@ -3084,7 +3084,7 @@ void ModelDisplayGLWidget::repositioning(){
 					high_resolution_clock::time_point t1 = high_resolution_clock::now();
 #endif
 
-					main_repo.Left_Leg_Repositioning(flexion_angle, fem1,  m_meta);
+					main_repo.srrrLeft_Leg_Repositioning(flexion_angle, fem1,  m_meta);
 #ifdef TIMING_ANALYSIS
 					high_resolution_clock::time_point t2 = high_resolution_clock::now();
 					auto duration = duration_cast<microseconds>( t2 - t1 ).count();
@@ -3097,7 +3097,7 @@ void ModelDisplayGLWidget::repositioning(){
              t1 = high_resolution_clock::now();
 #endif
 
-					main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,  MAPPING_REPOSITIONING);
+					main_repo.srrrDelaunay_Left_Leg_Repositioning(fem1, m_meta,  MAPPING_REPOSITIONING);
 #ifdef TIMING_ANALYSIS
 					t2 = high_resolution_clock::now();
                duration = duration_cast<microseconds>( t2 - t1 ).count();

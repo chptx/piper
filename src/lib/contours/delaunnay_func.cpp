@@ -941,6 +941,13 @@ namespace piper {
 
 		void DelaunnayFunc::MappingNodes(vector<Node*> &nodes_for_mapping)
 		{
+
+			std::ofstream nodes_for_map("nodes_for_mapping.txt");
+			for (int i = 0; i < nodes_for_mapping.size(); i++){
+			nodes_for_map << nodes_for_mapping.at(i)->getId() << "     " << nodes_for_mapping.at(i)->getCoordX() << "     " << nodes_for_mapping.at(i)->getCoordY() << "     " << nodes_for_mapping.at(i)->getCoordZ() << std::endl;
+			}
+			
+
 			vector<int> SkippedNodes;
 			std::vector<point> nodes;
 
