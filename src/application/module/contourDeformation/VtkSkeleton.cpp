@@ -1,5 +1,5 @@
 #include "VtkSkeleton.h"
-#define JOINT_CONTOUR_COUNT 10
+#define JOINT_CONTOUR_COUNT 5
 
 using namespace std;
 
