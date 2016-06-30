@@ -8,6 +8,8 @@
 #include <QFile>
 #include <QProcess>
 #include <QCoreApplication>
+#include <QFuture>
+#include <QtConcurrent/QtConcurrent>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -314,21 +316,30 @@ void Check::exportLandmarks(QUrl filename)
     pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
 }
 
-void Check::executeOctaveScript(QUrl inputScriptPath, QUrl outputFilePath){
+void Check::executeOctaveScript(QUrl inputScriptPath, QUrl outputFilePath)
+{
+    Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &Check::doExecuteOctaveScript, inputScriptPath, outputFilePath));
+}
 
-   pInfo() << INFO << " In Script " << inputScriptPath.toLocalFile() << " executed";
-   pInfo() << INFO << " Out File " << outputFilePath.toLocalFile().toStdString() << " executed";
-   /*
-    OctaveProcessAndScriptLauncher * oct = new OctaveProcessAndScriptLauncher();
-    
-    oct->setInput(inputScriptPath.toLocalFile());
-    // oct->setStandardOutputFile("D:/mear/build/bin/Release/prout2.ptt");
-    oct->setOutput(outputFilePath.toLocalFile());
-    //oct->setProgram("");
-    oct->canBeStarted();
-    */
+void Check::doExecuteOctaveScript(QUrl inputScriptPath, QUrl outputFilePath)
+{
+    QFile input(inputScriptPath.toLocalFile());
+    QFile output(outputFilePath.toLocalFile());
 
-    //oct->close();
+    if (!inputScriptPath.isEmpty() && !outputFilePath.isEmpty())
+    {
+        OctaveProcessAndScriptLauncher * oct = new OctaveProcessAndScriptLauncher();
+        oct->setInput((QString const&)input.fileName());
+        oct->setOutput((QString const&)output.fileName());
+        oct->canBeStarted();
+        oct->waitForFinished();
+        oct->close();
+        pInfo() << INFO << "The script located in :" << input.fileName()<< " has been executed";
+    }
+    else if(inputScriptPath.isEmpty() && outputFilePath.isEmpty())
+    {
+        pInfo() << WARNING << " Be sure to select a valid .m script file as an input, and set the output result file !";
+    }
 
 }
 

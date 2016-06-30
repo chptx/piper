@@ -176,17 +176,14 @@ ModuleLayout
             Item {
                 Layout.fillHeight: true
             }
-
-            GroupBox {
-                anchors.bottom: parent.bottom
+            GroupBox 
+            {
+                anchors.bottom: exportLandmarksGroupBox.top
                 anchors.margins: itemMargin
                 Layout.fillWidth: true
-                title: qsTr("Export")
-                ColumnLayout {
-                    Button {
-                        text: "Landmarks..."
-                        onClicked: exportLandmarks.open()
-                    }
+                title: qsTr("Execute")
+                ColumnLayout 
+                {
                     ModuleToolWindowButton 
                     {
                         text:"\&Execute Octave Script"
@@ -194,7 +191,23 @@ ModuleLayout
                         shortcutChar: "E"
                     }
                 }
+            }
 
+            GroupBox 
+            {
+                anchors.bottom: parent.bottom
+                anchors.margins: itemMargin
+                Layout.fillWidth: true
+                title: qsTr("Export")
+                id: exportLandmarksGroupBox
+                ColumnLayout 
+                {
+                    Button 
+                    {
+                        text: "Landmarks..."
+                        onClicked: exportLandmarks.open()
+                    }
+                }
             }
     }
     DisplayToolWindow 

@@ -34,10 +34,8 @@ namespace piper {
 }
  
  void OctaveProcessAndScriptLauncher::setOutput(QString const& outputResultFile)
- {
-     //QFile file("D:/mear/build/bin/Release/prout.m");
-     
-     setStandardOutputFile(outputResultFile);
+ {     
+     setStandardOutputFile(outputResultFile, QIODevice::ReadWrite);
  }
  
 

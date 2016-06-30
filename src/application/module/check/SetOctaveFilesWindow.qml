@@ -11,16 +11,19 @@ ModuleToolWindow
 {
     title: "Execute Octave script"
     Layout.fillWidth: true
-
+    Component.onCompleted: setCurrentWindowSizeFixed()
+    id: window
     GridLayout 
     {
         anchors.left: parent.left
         anchors.right: parent.right
         columns: 3
+        implicitWidth:500
+        implicitHeight:200
         Label 
         {
             Layout.alignment: Qt.AlignRight
-            text: "Select Octave script file:"
+            text: "Octave script file:"
         }
 
         TextField 
@@ -28,6 +31,7 @@ ModuleToolWindow
             id: octaveScriptFileText
             Layout.fillWidth: true
             placeholderText: qsTr("Select Octave script file")
+            readOnly: true
         }
         Button 
         {
@@ -38,13 +42,14 @@ ModuleToolWindow
         Label 
         {
             Layout.alignment: Qt.AlignRight
-            text: "Select script output file"
+            text: "Define output file"
         }
         TextField 
         {
             id: outputFileText
             Layout.fillWidth: true
-            placeholderText: qsTr("Select script output file")
+            placeholderText: qsTr("Define output file")
+            readOnly: true
         }
         Button 
         {
@@ -56,31 +61,38 @@ ModuleToolWindow
         {
             tooltip: qsTr("Execute Script")
             iconSource: "qrc:///icon/arrow-right.png"
-            onClicked: check.executeOctaveScript(octaveScriptFileText.fileUrl, outputFileText.fileUrl)
-        }
-
-        FileDialog 
-        {
-            id: selectOctaveScriptFile
-            title: qsTr("Select model description...")
-            nameFilters: ["m (*.m)"]
-            onAccepted: 
-            {
-                octaveScriptFileText.text = selectOctaveScriptFile.fileUrl
-            }
-        }
-        FileDialog 
-        {
-            id: defineScriptOutputFile
-            title: qsTr("Set output file as...")
-            selectExisting: false
-            nameFilters: ["Project files (*.ptt)"]
-            onAccepted: 
-            {
-                outputFileText.text = defineScriptOutputFile.fileUrl
-            }
+           /* anchors.top : outputFileText.bottom
+            anchors.bottom : window.bottom
+            anchors.left : window.left
+            anchors.topMargin: 5
+            anchors.leftMargin: 50
+            anchors.bottomMargin: 5*/
+            onClicked: check.executeOctaveScript(selectOctaveScriptFile.fileUrl, defineScriptOutputFile.fileUrl)
         }
     }
+
+
+    FileDialog 
+    {
+        id: selectOctaveScriptFile
+        title: qsTr("Select Octave script...")
+        nameFilters: ["m (*.m)"]
+        onAccepted: 
+        {
+            octaveScriptFileText.text = selectOctaveScriptFile.fileUrl
+        }
+    }
+    FileDialog 
+    {
+        id: defineScriptOutputFile
+        title: qsTr("Set output file as...")
+        selectExisting: false
+        nameFilters: ["Project files (*.ptt)"]
+        onAccepted: 
+        {
+            outputFileText.text = defineScriptOutputFile.fileUrl
+        }
+    }   
     
     Check
     {

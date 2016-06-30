@@ -25,6 +25,7 @@ public slots:
     void setDirty() {m_isDirty=true;}
     void highlight(QString word);
     void executeOctaveScript(QUrl inputScriptPath, QUrl outputFilePath);
+    void doExecuteOctaveScript(QUrl inputScriptPath, QUrl outputFilePath);
 
 signals:
     void infoChanged();
