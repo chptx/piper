@@ -230,6 +230,7 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
     def onLoaded(self,node):
         self.splineEngine = None # the engine which compute the spline
+        self.ctrlpNode = None # Node which contains ctrlp dof and topology to pick and display them
         self.spline = None # contact object for the spline
         self.spine = sceneCommon.spine # shortcut
         self.spineReferencePoints = sceneCommon.spineReferencePoints # shortcut
@@ -237,18 +238,17 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.curvatureCtrlp = dict() # the control points which control the curvature, to ensure C1 continuity of the spline
         self.referenceCtrlp = dict() # bezier segments end points, to ensure C1 continuity and intuitive interactive manipulation
 
-    def addController(self):
+    def addController(self, initPoints):
         self.spline = ContactMapping.StructuralAPI.ContactObject()
         self.curvatureCtrlp.clear()
         self.referenceCtrlp.clear()
 
         self.spline.node = sceneCommon.scene.node.createChild("spineSpline")
-        initPoints = ["L5", "T6", "C1"]
         ctrlp = list()
         for pt in initPoints:
             refName = piper.anatomyDB.getReferenceName(pt)
             if not refName in self.spineReferencePoints:
-                piper.app.logWarning("Missing vertebra {0}".format(refName))
+                piper.app.logWarning("Missing vertebra {0}".format(pt))
                 continue
             ctrlp.append(self.spineReferencePoints[refName].dofs.position[0])
 
@@ -258,16 +258,22 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.spline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
         self.spline.node.createObject("FixedConstraint", fixAll=True)
         # initialize curvatureCtrlp, spline is a sequence of degree 3 Bezier curves
+        ctrlpDisplayEdges=list()
         self.referenceCtrlp[0]=[1]
-        for i in range(2,(len(initPoints)-2)*3,3):
+        ctrlpDisplayEdges+=[0,1]
+        for i in range(2,(len(ctrlp)-2)*3,3):
             self.curvatureCtrlp[i]=i+2
             self.curvatureCtrlp[i+2]=i
+            ctrlpDisplayEdges+=[i,i+1]
+            ctrlpDisplayEdges+=[i+1,i+2]
             self.referenceCtrlp[i+1]=[i,i+2]
-        self.referenceCtrlp[2+(len(initPoints)-2)*3+1]=[2+(len(initPoints)-2)*3]
+        self.referenceCtrlp[2+(len(ctrlp)-2)*3+1]=[2+(len(ctrlp)-2)*3]
+        ctrlpDisplayEdges+=[2+(len(ctrlp)-2)*3,2+(len(ctrlp)-2)*3+1]
 
         # MechanicalObject to pick the spline control points
-        ctrlpDofNode = self.spline.node.createChild("spineSplineCtrlp")
-        ctrlpDofNode.createObject("MechanicalObject", template="Vec3", name="ctrlp", tags="spine_ctrlp", position="@../spline.controlPoints", showObject=True, drawMode=1, showObjectScale=SofaPython.units.length_from_SI(0.01), showColor="0 1 0 1")
+        self.ctrlpNode = self.spline.node.createChild("spineSplineCtrlp")
+        self.ctrlpNode.createObject("MechanicalObject", template="Vec3", name="ctrlp", tags="spine_ctrlp", position="@../spline.controlPoints", drawMode=1, showObjectScale=SofaPython.units.length_from_SI(0.01), showColor="0 1 0 1")
+        self.ctrlpNode.createObject("MeshTopology", name="topology", position="@ctrlp.position", edges=SofaPython.Tools.listToStr(ctrlpDisplayEdges)) # just to display bezier curve controls
 
         # create the constraint between the vertebra centers and the spline
         self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", self.spine, self.spline, compliance=1e-2, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
@@ -275,6 +281,11 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
 
     def removeController(self):
         # TODO remove node
+#        self.contact.detachFromFraph()
+        self.contact.node.detachFromGraph()
+        self.contact = None
+        self.spline.node.detachFromGraph()
+        self.spline = None
         self.splineEngine = None
         self.spline = None
         self.contact = None
@@ -283,6 +294,10 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
 
     def getNbCtrlp(self):
         return len(self.splineEngine.controlPoints)
+
+    def setShowCtrlp(self, show):
+        self.ctrlpNode.getObject("ctrlp").showObject=show
+        self.ctrlpNode.getObject("topology").drawEdges=show
 
     def setCtrlpPosition(self, index, position):
         allCtrlp = self.splineEngine.controlPoints

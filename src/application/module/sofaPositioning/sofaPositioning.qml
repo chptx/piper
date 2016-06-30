@@ -1,7 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
-import QtQuick.Controls 1.2
+import QtQuick.Controls 1.4
 
 import SofaBasics 1.0
 import SofaWidgets 1.0
@@ -16,6 +16,21 @@ ModuleLayout {
     id: sofaPositioning
 
     property bool scenePreparation: true
+
+    ExclusiveGroup {
+        id: interactorExclusiveGroup
+    }
+
+    Action {
+        id: cameraInteractor
+        checkable: true
+        checked: true
+        tooltip: "Camera only"
+        exclusiveGroup: interactorExclusiveGroup
+        onTriggered: {
+            SofaApplication.interactorComponent = SofaApplication.interactorComponentMap[SofaApplication.defaultInteractorName];
+        }
+    }
 
     Component.onCompleted: {
         if (!context.hasModel)
@@ -81,8 +96,27 @@ ModuleLayout {
             Layout.fillWidth: true
             action: controlToolWindow.sofaSceneAnimateAction
         }
+        GroupBox {
+            title: "Mouse manipulator"
+            GridLayout {
+                columns: 3
+                MouseInteractorToolButton {
+                    action: cameraInteractor
+                }
+                MouseInteractorToolButton {
+                    text: "L"
+                    tooltip: "Landmark manipulator"
+                    exclusiveGroup: interactorExclusiveGroup
+                }
+                MouseInteractorToolButton {
+                    action: spineToolWindow.interactor
+                }
+            }
+        }
 
-        UpdateModel { }
+        UpdateModel {
+            Layout.fillWidth: true
+        }
 
         ModuleToolWindowButton {
             text: "\&Control"

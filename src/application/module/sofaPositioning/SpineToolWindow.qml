@@ -15,25 +15,37 @@ ModuleToolWindow {
     // current selected spline control point
     property int currentSplineCtrlpIndex: -1
 
+    property Action interactor: Action {
+        checkable: true
+        checked: false
+        enabled: false
+        iconSource: "qrc:/icon/cursor.png"
+        text: "S"
+        tooltip: "Spine interactor"
+        exclusiveGroup: interactorExclusiveGroup
+        onToggled: {
+            sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "setShowCtrlp", checked);
+            currentSplineCtrlpIndex=-1;
+            if (checked)
+                SofaApplication.interactorComponent = selectSplineCtrlp;
+        }
+    }
+
     property Component selectSplineCtrlp: UserInteractor_MoveCamera {
         hoverEnabled: true
 
         function init() {
-            console.log("selectSplineCtrlp init");
-
             moveCamera_init();
 
             addMousePressedMapping(Qt.LeftButton, function(mouse, sofaViewer) {
                 var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["spine_ctrlp"]);
                 if(selectableParticle && selectableParticle.sofaComponent) {
-                    console.log("selectSplineCtrlp MousePressed ", selectableParticle.sofaComponent.name(), "tags ", selectableParticle.sofaComponent.tags(), selectableParticle.particleIndex);
                     sofaScene.selectedComponent = selectableParticle.sofaComponent;
                     root.currentSplineCtrlpIndex = selectableParticle.particleIndex;
                 }
                 else {
                     var selectable = sofaViewer.pickObjectWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["manipulator"]);
                     if(selectable && selectable.manipulator) {
-                        console.log("selectSplineCtrlp MousePressed manipulator");
                         sofaScene.selectedManipulator = selectable.manipulator;
                         if(sofaScene.selectedManipulator.mousePressed)
                             sofaScene.selectedManipulator.mousePressed(mouse, sofaViewer);
@@ -49,7 +61,6 @@ ModuleToolWindow {
             });
 
             addMouseReleasedMapping(Qt.LeftButton, function(mouse, sofaViewer) {
-                console.log("selectSplineCtrlp MouseReleased");
                 if(sofaScene.selectedManipulator && sofaScene.selectedManipulator.mouseReleased)
                     selectedManipulator.mouseReleased(mouse, sofaViewer);
                 sofaScene.selectedManipulator = null;
@@ -111,29 +122,59 @@ ModuleToolWindow {
 
     function init() {
         SofaApplication.addInteractor("Select spline knot", selectSplineCtrlp);
-        SofaApplication.interactorComponent = selectSplineCtrlp
     }
 
-    ColumnLayout {
-        RowLayout {
-            Switch {
-                checked: false
-                onCheckedChanged: {
-                    if (checked) {
-                        sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "addController")
-                        for(var i = 0; i < sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "getNbCtrlp"); ++i) {
-                            sofaScene.addManipulator(manipulatorComponent.createObject(root, {sofaScene: sofaScene, index: i, visible: Qt.binding(function () {return this.index === root.currentSplineCtrlpIndex;})}));
-                            console.log("Manipulator added",i)
-                        }
-                    }
-                    else {
-                        sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "removeController")
-                        // TODO remove manipulators
-                    }
+    SpineToolWindowForm {
+        anchors.fill: parent
+
+        vertebraTableView.model: vertebraList
+        interactorButton.action: root.interactor
+        addButton.enabled: true
+        removeButton.enabled: false
+
+        ListModel {
+            id: vertebraList
+            Component.onCompleted: {
+                var vertebra = ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "L1", "L2", "L3", "L4", "L5"];
+                for(var i = 0; i<vertebra.length; ++i) {
+                    vertebraList.append({"vertebra": vertebra[i]})
                 }
             }
-            Label {text: "Spine controller"}
         }
 
+        function setDefaultVertebraSelection() {
+            console.log("setDefaultVertebraSelection",vertebraList.count)
+            vertebraTableView.selection.clear();
+            vertebraTableView.selection.select(0);
+            vertebraTableView.selection.select(13);
+            vertebraTableView.selection.select(23);
+        }
+
+        addButton.onClicked: {
+            var initPoints = [];
+            vertebraTableView.selection.forEach( function(rowIndex) {initPoints.push(vertebraList.get(rowIndex)["vertebra"]);} );
+            sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "addController", initPoints);
+            for(var i = 0; i < sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "getNbCtrlp"); ++i) {
+                sofaScene.addManipulator(manipulatorComponent.createObject(root, {objectName:"spineCtrlp", sofaScene: sofaScene, index: i, visible: Qt.binding(function () {return this.index === root.currentSplineCtrlpIndex;})}));
+            }
+            addButton.enabled=false;
+            removeButton.enabled=true;
+            interactor.enabled=true;
+        }
+
+        removeButton.onClicked: {
+            sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "removeController");
+            currentSplineCtrlpIndex=-1;
+            sofaScene.removeManipulatorByName("spineCtrlp");
+            addButton.enabled=true;
+            removeButton.enabled=false;
+            if (interactor.checked)
+                cameraInteractor.trigger()
+            interactor.enabled=false
+        }
+
+        defaultButton.onClicked: setDefaultVertebraSelection()
     }
+
+
 }
