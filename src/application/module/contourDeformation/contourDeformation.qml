@@ -6,9 +6,6 @@ import QtQuick.Dialogs 1.1
 import QtQuick.Controls.Styles 1.2
 import QtGraphicalEffects 1.0
 
-import SofaBasics 1.0
-import SofaWidgets 1.0
-
 import piper.ContourDeformation 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0

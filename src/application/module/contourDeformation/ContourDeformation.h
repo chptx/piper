@@ -12,14 +12,16 @@
 #include "VtkSkeleton.h"
 
 namespace piper {
-	namespace contourdeformation {
-
-		class ContourDeformation : public QObject
-		{
+    namespace contourdeformation {
+        class ContourDeformation : public QObject
+        {
+            Q_OBJECT
 			public:
 				ContourDeformation();
 				~ContourDeformation();
 				Q_INVOKABLE void displayModel();
+                Q_INVOKABLE void ui_skeletonDisplay(int visible);
+                Q_INVOKABLE void ui_contourDisplay(int visible);
 
                 void DisplaySkeleton();
                 void HideSkeleton();
@@ -51,7 +53,7 @@ namespace piper {
 					b7, double b8, double b9, double b10, double b11, double b12, double
 					b13, double b14, double b15, double b16, double b17);
 
-				void ui_skeletonDisplay(int visible);
+
 
 				void displayModel(int value);
 				void setOpacity(float value);
