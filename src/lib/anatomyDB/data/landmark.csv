@@ -30,7 +30,7 @@ Tip_lateral_malleolus_of_right_fibula,,,,,Tip_lateral_malleolus_of_fibula_R,,,,L
 Medial_point_medial_condyle_of_left_tibia,,most medial point on medial tibial plateau,LTIMEDPLAT,Kepple1997,Medial_point_medial_condyle_of_tibia_L,,,,MC_L,Wu2002,Left_tibia,muscle connector,Semitendinosus,,
 Lateral_point_lateral_condyle_of_left_tibia,,,,,Lateral_point_lateral_condyle_of_tibia_L,,,,LC_L,Wu2002,Left_tibia,,,,
 Tip_medial_malleolus_of_left_tibia,,,,,Tip_medial_malleolus_of_tibia_L,,,,MM_L,Wu2002,Left_tibia,,,,
-Tip_lateral_malleolus_of_left_fibula,,,,,Tip_lateral_malleolus_of_fibula_L,,,,LM_L,Wu2002,Left_tibia,,,,
+Tip_lateral_malleolus_of_left_fibula,,,,,Tip_lateral_malleolus_of_fibula_L,,,,LM_L,Wu2002,Left_fibula,,,,
 Styloid_process_of_right_ulna,FMA,Most caudal-medial point on the ulnar styloid,,,Styloid_process_of_ulnar_R,,Ulna_USP_R,VanSint2007,US_R,Wu2002,Right_ulna,,,,
 Styloid_process_of_right_radius,FMA,Most caudal-lateral point on the radial styloid,,,Styloid_process_of_radius_R,,Radius_RSP_R,VanSint2011,RS_R,Wu2002,Right_radius,,,,
 Styloid_process_of_left_ulna,FMA,Most caudal-medialoint on the ulnar styloid,,,Styloid_process_of_ulnar_L,,Ulna_USP_L,VanSint2007,US_L,Wu2002,Left_ulna,,,,
