@@ -102,6 +102,13 @@ ModuleToolWindow
                 getList();
                 tableView.selection.selectAll();
             }
+            Connections{
+                target: context
+                onModelChanged : {
+                    tableView.getList();
+                    tableView.selection.selectAll();
+                }
+            }
         }
     }
 

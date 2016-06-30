@@ -83,6 +83,22 @@ INSERT INTO fromBibliography(entity, fromBibliography) SELECT entity.id,(SELECT 
     FROM entity_mycf, entity WHERE entity_mycf.name=entity.name;
 DROP TABLE entity_mycf;
 
+-- populate database - regions.csv  -- Addition of the anatomical regions
+.import regions.csv regions
+INSERT INTO entity(name,description) SELECT name,description FROM regions;
+INSERT INTO subClassOf(entity,subClassOf)
+    SELECT entity.id,subClassOf.id FROM regions, entity, entity AS subClassOf
+    WHERE NOT regions.subClassOf_01=""
+        AND regions.name=entity.name AND regions.subClassOf_01=subClassOf.name;
+INSERT INTO subClassOf(entity,subClassOf)
+    SELECT entity.id,subClassOf.id FROM regions, entity, entity AS subClassOf
+    WHERE NOT regions.subClassOf_02=""
+        AND regions.name=entity.name AND regions.subClassOf_02=subClassOf.name;
+INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM regions, entity, entity AS partOf
+    WHERE NOT partOf=""
+        AND regions.name=entity.name AND regions.partOf=partOf.name;
+DROP TABLE regions;
+
 -- populate database - synonym.csv
 .import synonym.csv synonym_tmp
 
@@ -229,6 +245,13 @@ INSERT INTO fromBibliography(entity, fromBibliography) SELECT frame.id, bibliogr
 -- Need for frame synonyms ?
 
 DROP TABLE joint_extra_info_tmp;
+
+-- populate database - regional_part.csv -- add the region relations
+.import regional_part.csv regional_part
+INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM regional_part, entity, entity AS partOf
+    WHERE regional_part.entity = entity.name AND regional_part.partOf = partOf.name;
+DROP TABLE regional_part;
+
 
 .tables
 .schema
