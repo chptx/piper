@@ -33,7 +33,6 @@ ModuleLayout
                 Layout.fillWidth: true
                 anchors.fill: rect
                 selectionMode:SelectionMode.NoSelection
-                model: myMeshoptimizing.getModel()
                 visible: true
                 //itemDelegate: editableDelegate
                 TableViewColumn 
@@ -86,6 +85,7 @@ ModuleLayout
                     resizable: false
                     visible: false
                 } // TableViewColumn
+                Component.onCompleted : model = Qt.binding(function(){ return myMeshoptimizing.getModel() });
             } // TableView Mesquite
         }//Rectangle                 
     }

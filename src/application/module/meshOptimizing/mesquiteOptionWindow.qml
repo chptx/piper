@@ -116,29 +116,25 @@ ModuleToolWindow
             }
         }//rectMES
     }
+    Connections 
+    {
+        target: myMeshoptimizingMes
+        onQualityStatusChanged:
+        {
+            if (myMeshoptimizing.metric===qsTr("Mesquite") && myMeshoptimizingMes.qualityStatus) 
+            {
+                mesmeanratio.maximumValue = myMeshoptimizingMes.getMaxMetricValue(qsTr("meanratio"))
+                mesmeanratio.minimumValue = myMeshoptimizingMes.getMinMetricValue(qsTr("meanratio"))
+                mesmeanratio.value =myMeshoptimizingMes.getThreshold(qsTr("meanratio")) 
+            }
+            //meanrationafter.visible = myMeshoptimizingMes.optimStatus
+            //invafter.visible = myMeshoptimizingMes.optimStatus
+        }
+    }
     Component.onCompleted: {
         myMeshoptimizingMes.metric = qsTr("Mesquite")
         width = thresholdmetricMes.contentWidth + 100
-        Connections 
-        {
-            target: myMeshoptimizingMes
-            onQualityStatusChanged: 
-            {
-                if (myMeshoptimizingMes.qualityStatus) 
-                {
-                    mesmeanratio.maximumValue = Qt.binding(function(){ return   myMeshoptimizingMes.getMaxMetricValue(qsTr("meanratio")) } )
-                    mesmeanratio.minimumValue = Qt.binding(function(){ return  myMeshoptimizingMes.getMinMetricValue(qsTr("meanratio")) } )
-                    mesmeanratio.value = Qt.binding(function(){ return  myMeshoptimizingMes.getThreshold(qsTr("meanratio")) } )
-                }
-                //meanrationafter.visible = myMeshoptimizingMes.optimStatus
-                //invafter.visible = myMeshoptimizingMes.optimStatus
-            }
-            onOptimStatusChanged:
-            {
-                //meanrationafter.visible = myMeshoptimizingMes.optimStatus
-                //invafter.visible = myMeshoptimizingMes.optimStatus
-            }
-        }
+        
     }
 
     
@@ -150,27 +146,3 @@ ModuleToolWindow
         onTriggered: myMeshoptimizingMes.computeQuality()
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

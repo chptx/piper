@@ -805,6 +805,7 @@ namespace piper {
 
         void MeshOptimizing::setThreshold(QString metric, const QVariant &value) {
             m_tablemodel->setThreshold(metric, value);
+            myoptimizer->setIsQualityComputed(false);
         }
 
         void MeshOptimizing::setOptionBone(const QVariant &value) {

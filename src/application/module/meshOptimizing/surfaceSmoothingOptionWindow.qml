@@ -175,7 +175,7 @@ ModuleToolWindow
                     }
                     else 
                     {
-                    //      rectVisOptions.visible = false
+                        rectVisOptions.visible = false
                     }
                 }
             }
