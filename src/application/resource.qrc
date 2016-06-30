@@ -118,5 +118,7 @@
         <file>qml/Piper/ModuleToolWindowButton.qml</file>
         <file>qml/Piper/ModelHistoryNameDialog.qml</file>
         <file>icon/window.png</file>
+        <file>icon/cursor.png</file>
+        <file>qml/Piper/MouseInteractorToolButton.qml</file>
     </qresource>
 </RCC>
