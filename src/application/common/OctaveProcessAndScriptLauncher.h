@@ -23,7 +23,7 @@ namespace piper {
 public:
     OctaveProcessAndScriptLauncher();
     /// @return the name of the validation program, in case one day we want to choose it from the application
-    QString validationProgram() const {return "octave.exe";}
+    QString validationProgram() const {return "/octave-gui.exe";}
     void setInput(QString const& inputScript);
     void setOutput(QString const& outputResultFile);
     bool canBeStarted();

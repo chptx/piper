@@ -61,13 +61,17 @@ ModuleToolWindow
         {
             tooltip: qsTr("Execute Script")
             iconSource: "qrc:///icon/arrow-right.png"
-           /* anchors.top : outputFileText.bottom
+            /*anchors.top : outputFileText.bottom
             anchors.bottom : window.bottom
             anchors.left : window.left
             anchors.topMargin: 5
             anchors.leftMargin: 50
             anchors.bottomMargin: 5*/
-            onClicked: check.executeOctaveScript(selectOctaveScriptFile.fileUrl, defineScriptOutputFile.fileUrl)
+            onClicked:
+            {
+                check.executeOctaveScript(selectOctaveScriptFile.fileUrl, defineScriptOutputFile.fileUrl)
+                window.close()
+            }
         }
     }
 
