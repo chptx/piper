@@ -210,11 +210,24 @@ namespace piper {
 				cout << "ctrlpointlandmark:  " << ctrlpointlandmark << endl;
 				element1 = element1->NextSiblingElement("ctrlpointlandmark");
 			}
+//			landmarknames.clear();
+
+//			tempbr->setBodyRegionLandmarks(landmarknames);
+
+
+
+
+			tempbr->cplandmarks = landmarknames;
+
 			landmarknames.clear();
 
-			tempbr->setBodyRegionLandmarks(landmarknames);
+			std::cout << "starts " << std::endl;
 
+			for (int i = 0; i < tempbr->cplandmarks.size(); i++){
+				std::cout << tempbr->cplandmarks.at(i) << std::endl;
+			}
 
+			std::cout << "ends " << std::endl;
 
 
 			element1 = element->FirstChildElement("joint");

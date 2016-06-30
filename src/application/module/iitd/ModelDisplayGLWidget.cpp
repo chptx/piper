@@ -3769,7 +3769,62 @@ void ModelDisplayGLWidget::repositioning(){
 		
 		cout << z;
 
-		m_meta.ctrl_line.printSkele();
+//		m_meta.ctrl_line.printSkele();
+
+
+		std::ofstream abc("abc.txt");
+		ContourCLbr* temp = m_meta.ctrl_line.root;
+
+		std::queue<ContourCLbr*> local;
+		local.push(m_meta.ctrl_line.root);
+		while (local.size() != 0){
+			ContourCLbr* temp1 = local.front();
+			std::cout << std::endl << temp1->name;
+			for (int i = 0; i < temp1->cplandmarks.size(); i++){
+				std::cout << temp1->cplandmarks.at(i) << std::endl;
+				abc << temp1->cplandmarks.at(i) << std::endl;
+			}
+			local.pop();
+
+			for (int i = 0; i < temp1->childrenjts.size(); i++){
+				std::cout << temp1->childrenjts.size() << std::endl;
+				std::cout << std::endl << temp1->childrenjts.at(i)->name << std::endl;
+				abc << temp1->childrenjts.size() << std::endl;
+				abc << std::endl << temp1->childrenjts.at(i)->name << std::endl;
+
+				if (!temp1->childrenjts.at(i)->special_landmark1.empty()){
+					std::cout << temp1->childrenjts.at(i)->special_landmark1 << std::endl;
+				}
+				if (!temp1->childrenjts.at(i)->special_landmark2.empty()){
+					std::cout << temp1->childrenjts.at(i)->special_landmark2 << std::endl;
+				}
+				if (!temp1->childrenjts.at(i)->entityjointname.empty()){
+					std::cout << temp1->childrenjts.at(i)->entityjointname << std::endl;
+				}
+				if (!temp1->childrenjts.at(i)->joint_splinep0.empty()){
+					std::cout << temp1->childrenjts.at(i)->joint_splinep0 << std::endl;
+				}
+
+				if (!temp1->childrenjts.at(i)->joint_splinep1.empty()){
+					std::cout << temp1->childrenjts.at(i)->joint_splinep1 << std::endl;
+				}
+				if (!temp1->childrenjts.at(i)->joint_splinet1.empty()){
+					std::cout << temp1->childrenjts.at(i)->joint_splinet1 << std::endl;
+				}
+				if (!temp1->childrenjts.at(i)->joint_splinet2.empty()){
+					std::cout << temp1->childrenjts.at(i)->joint_splinet2 << std::endl;
+				}
+				if (!temp1->childrenjts.at(i)->circum.empty()){
+					std::cout << temp1->childrenjts.at(i)->circum << std::endl;
+				}
+
+
+				//					std::cout << std::endl << temp1->childrenjts.at(i)->childbodyregion->name << std::endl;
+				local.push(temp1->childrenjts.at(i)->childbodyregion);
+				//					std::cout << temp1->childrenjts.size() << "i" << i <<std::endl;
+			}
+		}
+
 
 
 		std::ofstream display_points("disp.k");

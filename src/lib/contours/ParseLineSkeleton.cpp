@@ -47,7 +47,7 @@ namespace piper {
 				cout << "ctrlpointlandmark:  " << ctrlpointlandmark << endl;
 				element1 = element1->NextSiblingElement("ctrlpointlandmark");
 			}
-			tempbr->setBodyRegionLandmarks(landmarknames);
+//			tempbr->setBodyRegionLandmarks(landmarknames);
 			landmarknames.clear();
 
 			if (skele.root != NULL){
