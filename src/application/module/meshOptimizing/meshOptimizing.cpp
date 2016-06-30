@@ -540,75 +540,6 @@ namespace piper {
             // some modes of visualization need special computations -> it can be time consuming -> use operationWatcher
             if (visualizationOn)
                 Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSetupVisualization, &Context::instance().project().model()));
-
-
-            
-           /*
-            std::cout << "PRESENT DANS QPROCESS 0" << std::endl;
-            int n = 2;
-            Matrix a_matrix = Matrix(n, n);
-
-            for (octave_idx_type i = 0; i < n; i++)
-                for (octave_idx_type j = 0; j < n; j++)
-                    a_matrix(i, j) = (i + 1) * 10 + (j + 1);
-
-            std::cout << a_matrix;
-
-            return 0;
-            */
-            /*
-            QStringList arguments;
-            arguments << "--interactive";
-            QProcess *octave=  new QProcess(this);
-           
-            QWidget widget;
-            octave->setProcessChannelMode(QProcess::MergedChannels);
-            octave->start("C:/Lib/octave-4.0.2/bin/octave", arguments);
-            if (octave->state() == QProcess::Starting){
-                octave->waitForStarted();
-                //TODO:should set a timeout and if timeout happens set a error report.
-                std::cout << "OCTAVE STARTING" << std::endl;
-                //processWrite(command);
-
-            }
-            if (octave->state() == QProcess::Running)
-            {
-                std::cout << "OCTAVE LAUNCHED" << std::endl;
-
-
-                QString gnuplot_path(tr("C:/Lib/octave-4.0.2/bin/gnuplot.exe"));
-                QString gnuplot_cmd(tr("gnuplot_binary(%1)\n").arg(gnuplot_path));
-                octave->write(gnuplot_cmd.toUtf8());
-
-
-                //octave->waitForReadyRead(1000);//wait until Standard output ready
-                QString command("1+1");
-                std::cout << "nb Bytes writen: " << octave->write(command.toUtf8()) << std::endl;
-
-                // octave->read();
-                // octave->
-
-                //command-
-                if (command.isEmpty()){
-                    return;
-                }
-                else{
-
-                }
-            }
-                /*
-        QString command = widget.txtInput->toPlainText();
-                if (command.isEmpty()) {
-                    return;
-                }
-                command += "\n";
-                octave->write(command.toAscii());
-                
-            }
-             if (octave->state() == QProcess::NotRunning){
-                std::cout << "OCTAVE NOT RUNNING" << std::endl;
-            }
-            */
         }
 
 		void MeshOptimizing::doSetupVisualization(hbm::HumanBodyModel* hbm)
@@ -623,10 +554,8 @@ namespace piper {
 			{
 				case METRIC_TYPE::SURFSMOOTH:
 				{
-                    pInfo() << START << "SURFACE SMOOTHING";
                     Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
-                    std::cout << " SURFACE SMOOTHING" << std::endl;
-                    /*
+
                     meshDamageDetector *mdd = (meshDamageDetector *)myoptimizer->getMeshQualityComputer();
 					vector<int> damagedIDs = mdd->GetDamagedClustersIDs();
 					vector<vector<int>> clusters = mdd->GetClusters();
@@ -769,12 +698,8 @@ namespace piper {
 				case METRIC_TYPE::MESQUITE:
 				case METRIC_TYPE::VTK: // the same visualization can be used for both
 				{
-                    std::cout << " VTK MESQUITE" << std::endl;
-
                     Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
                     clearCustomActors();
-                    /*
-                    pInfo() << START << "Setting up VTK";
 					// color each element that is below the threshold with one color, rest with other - low quality
 					// TODO - non-binary coloring
 					vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
@@ -809,19 +734,10 @@ namespace piper {
                     if (!Context::instance().display().HasActor(fullModelName))
                         Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                     Context::instance().display().HighlightElementsByScalars(fullModelName, SELECTED_PRIMITIVES, lut);
-                    */
                     Context::instance().display().SetActorVisible(fullModelName, true);
                     Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
 				}
                 break;
-
-                default:
-                {
-                    pInfo() << START << "DEFAULT";
-                    break;
-
-                }
-
 			}
 			Context::instance().display().Refresh();
             resetCamera = false;
