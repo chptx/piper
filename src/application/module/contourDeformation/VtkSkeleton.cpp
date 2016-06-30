@@ -504,7 +504,6 @@ std::cout << __LINE__ << std::endl;
 
             std::cout << std::endl;
             std::cout << __FUNCTION__ <<std::endl;
-            //std::cout << temp1->brname <<std::endl;
             std::cout << current_br->childrenjts.at(index)->name <<std::endl;
 
             //Get the Model Actor
@@ -614,7 +613,7 @@ std::cout << __LINE__ << std::endl;
     void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br, int index)
     {
 
-        double Origin[3], Normal[3];
+        double Normal[3];
         double Proximal[3], Distal[3];
         double number_of_contours = 1;
 
@@ -739,19 +738,14 @@ std::cout << __LINE__ << std::endl;
                             cutter_points = cutteroutput->GetPoints();
                             PushGeneratedContours(cutter_points,current_br);
 
-							gebod_display->AddVtkPointSet(cutteroutput, name.str(), true, DISPLAY_MODE::GEBOD);
+                            gebod_display->AddVtkPointSet(cutteroutput, name.str(), true, DISPLAY_MODE::GEBOD);
                             gebod_display->SetObjectColor(name.str(), 1.0 , 0.2 ,0 ,0.8);
                             gebod_display->SetObjectWidth(name.str(),4);
                             name.clear();
-
                         }
-
-
                     }
+                }
             }
-}
-
-
     }
 
 
