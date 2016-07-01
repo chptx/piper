@@ -3,11 +3,15 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import QtQuick.Dialogs 1.1
 
+import SofaBasics 1.0
+
 import Piper 1.0
 import piper.Check 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
+
 import "../sofaDisplay"
+import "../metaEditor"
 
 ModuleLayout 
 {
@@ -82,17 +86,98 @@ ModuleLayout
             }
         }
     }
+              
     Component 
     {
         id: viewerToolbox
+        
         ColumnLayout 
-        {
-            ModuleToolWindowButton 
+        {   
+            CollapsibleGroupBox
             {
-                text:"\&Display Options"
-                toolWindow: displayToolWindow
-                shortcutChar: "D"
-            }
+                Layout.fillWidth: true
+                title: "Display"
+                ColumnLayout
+                {
+                    anchors.centerIn: parent
+                    RowLayout
+                    {
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-entity.png"
+                            tooltip: "Entity Display"
+                            toolWindow: displayEntityWindow
+                        }
+              
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-landmark.png"
+                            tooltip: "Landmark Display"
+                            toolWindow: displayLandmarkWindow
+                            
+                            onClicked: 
+                            {
+                                if(checked == true)
+                                {
+                                    contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
+                                }
+                                else
+                                {
+                                    contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
+                                }
+                            }
+                            
+                        }
+                    }
+                    RowLayout
+                    {
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-genericmetadata.png"
+                            tooltip: "GenericMetadata Display"
+                            toolWindow: displayGenericMetadataWindow
+                            
+                            onClicked: 
+                            {
+                                if(checked == true)
+                                {
+                                    contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
+                                }
+                                else
+                                {
+                                    contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
+                                }
+                            }
+                        }
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-frame.png"
+                            tooltip: "Frame Display"
+                            toolWindow: displayFrameWindow
+                            onClicked: 
+                            {
+                                if(checked == true)
+                                {
+                                    contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
+                                }
+                                else
+                                {
+                                    contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
+                                }
+                            }
+                        }
+                    }
+                    RowLayout
+                    {
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-contour.png"
+                            tooltip: "Contour Display"
+                            toolWindow: displayContourWindow
+                        }
+                    }
+                }
+            }                  
             ModuleToolWindowButton 
             {
                 text:"\&Compute Quality"
@@ -100,7 +185,10 @@ ModuleLayout
                 shortcutChar: "Q"
             }
         }
+        
     }
+    
+
     content: diagnosticContent
     toolbar:
     ColumnLayout 
@@ -199,9 +287,33 @@ ModuleLayout
             myCheck.exportLandmarks(exportLandmarks.fileUrl);
         }
     }
+
     QualityColorationWindow 
     {
         id: qualityColorationWindow
     }
+    
+    //DISPLAY OPTIONS
+    DisplayEntityWindow
+    {
+        id: displayEntityWindow
+    }
+    DisplayLandmarkWindow
+    {
+        id: displayLandmarkWindow
+    }
+    DisplayGenericMetadataWindow
+    {
+        id: displayGenericMetadataWindow
+    }
+    DisplayFrameWindow
+    {
+        id: displayFrameWindow
+    }
+    DisplayContourWindow
+    {
+        id: displayContourWindow
+    }
+    
 }
 
