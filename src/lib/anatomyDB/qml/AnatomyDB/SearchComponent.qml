@@ -9,9 +9,9 @@ TextField{
     id: searchComponent
     objectName: "searchComponent"
 
-    anchors.fill: parent
+//    anchors.fill: parent
     //default values :
-    height: 30
+//    height: 30
 //        radius: 5
 //        color: "lightgrey"
 
@@ -19,6 +19,8 @@ TextField{
     property var refListModel
     //text to display at the beggining, default value "Search..."
     property string defaultText : "Search ..."
+
+    property var indexList : []
 
 //        objectName: "searchfield"
     cursorPosition: 4
@@ -32,6 +34,7 @@ TextField{
             radius: 2
         }
     }
+    onRefListModelChanged: indexList = []
 
     //Function to use to check if an item of the model list matches the value of the text field
     function matchIndex(i){
@@ -41,6 +44,7 @@ TextField{
         var itemword = refListModel.getListValue(i);
         var match = itemword.toLowerCase().indexOf(keyword.toLowerCase());
         if(match>=0) {
+            indexList.push(i);
             return true;
         }
         else return false;

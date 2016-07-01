@@ -3,9 +3,19 @@
 
 #include "treemodel.h"
 
+#ifdef WIN32
+#	ifdef anatomyDB_EXPORTS
+#		define ANATOMYDB_EXPORT __declspec( dllexport )
+#	else
+#		define ANATOMYDB_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define ANATOMYDB_EXPORT
+#endif
+
 class TreeModel;
 
-class AnatomicTreeModel : public QObject
+class ANATOMYDB_EXPORT AnatomicTreeModel : public QObject
 {
     Q_OBJECT
     //If it changes, the model must change
@@ -78,11 +88,19 @@ public:
     Q_INVOKABLE QStringList searchTree(QString const& word, bool doSynonyms);
     /**
      * @brief getDataRole
+     * @param index
+     * @param qelement
+     * @return the value to set at the element's role
+     * @todo remove this function
+     */
+//    Q_INVOKABLE QVariant getDataRole(int index, QString qelement);
+    /**
+     * @brief getDataRole
      * @param role
-     * @param element
+     * @param qelement
      * @return the value to set at the element's role
      */
-    Q_INVOKABLE QVariant getDataRole(int index, QString qelement);
+    Q_INVOKABLE QVariant getDataRole(QVariant role, QString qelement);
 
 signals:
     void classNameChanged();

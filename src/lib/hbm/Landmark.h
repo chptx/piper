@@ -56,12 +56,12 @@ public :
 
     const VId& get_groupNode() const { return groupNode; }
     VId& get_groupNode() { return groupNode; }
+    void gatherNodesCoord(const FEModel &fem, VCoord& coords) const;
 
 private :
     void parseXml(tinyxml2::XMLElement* element);
     void setLandmarkType(const char* type);
     bool getLandmarkTypeString(std::string& iLandmarkType) const;
-    void gatherNodesCoord(const FEModel &fem, VCoord& coords) const;
 
     virtual bool has_groupNode() const { return true; }
     virtual bool has_groupElement1D() const { return false; }
