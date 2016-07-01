@@ -104,12 +104,11 @@
         <file>icon/module_bodysection.png</file>
         <file>icon/module_contour_deformation.png</file>
         <file>module/contourDeformation/contourDeformation.qml</file>
-        <file>module/contourDeformation/PersonalizeTab.qml</file>
-        <file>module/contourDeformation/ReposTab.qml</file>
+		<file>module/contourDeformation/RepositioningWindow.qml</file>
+		<file>module/contourDeformation/PersonalizationWindow.qml</file>
         <file>icon/module_metadata_editor.png</file>
         <file>module/metaEditor/metaEditor.qml</file>
-        <file>module/metaEditor/DisplayTab.qml</file>
-        <file>module/metaEditor/EditorTab.qml</file>
+		<file>module/metaEditor/displayButtons.qml</file>
         <file>module/check/DisplayToolWindow.qml</file>
         <file>module/check/QualityColorationWindow.qml</file>
         <file>qml/Piper/ModuleLayout.qml</file>
@@ -118,5 +117,7 @@
         <file>qml/Piper/ModuleToolWindowButton.qml</file>
         <file>qml/Piper/ModelHistoryNameDialog.qml</file>
         <file>icon/window.png</file>
+        <file>icon/cursor.png</file>
+        <file>qml/Piper/MouseInteractorToolButton.qml</file>
     </qresource>
 </RCC>
