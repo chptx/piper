@@ -3777,13 +3777,27 @@ void ModelDisplayGLWidget::repositioning(){
 
 		std::queue<ContourCLbr*> local;
 		local.push(m_meta.ctrl_line.root);
+
 		while (local.size() != 0){
 			ContourCLbr* temp1 = local.front();
 			std::cout << std::endl << temp1->name;
 			for (int i = 0; i < temp1->cplandmarks.size(); i++){
 				std::cout << temp1->cplandmarks.at(i) << std::endl;
 				abc << temp1->cplandmarks.at(i) << std::endl;
+				SId nx = conthbmint.getLandmarkNodeids(fem1,m_meta,temp1->cplandmarks.at(i));
+
+				
+
+				for (auto it = nx.begin(); it != nx.end(); it++)
+				{
+					Node* ns = new Node;
+					ns = fem1.get<Node>(*it);
+					abc << temp1->cplandmarks.at(i) << " :  " << ns->getId() << "  : " << ns->getCoordX() << "  :  " << ns->getCoordY() << std::endl;
+
+				}
 			}
+
+			abc << "circum: " <<  temp1->circumf << std::endl;
 			local.pop();
 
 			for (int i = 0; i < temp1->childrenjts.size(); i++){
@@ -3816,6 +3830,7 @@ void ModelDisplayGLWidget::repositioning(){
 				}
 				if (!temp1->childrenjts.at(i)->circum.empty()){
 					std::cout << temp1->childrenjts.at(i)->circum << std::endl;
+					abc << temp1->childrenjts.at(i)->circum << std::endl;
 				}
 
 
