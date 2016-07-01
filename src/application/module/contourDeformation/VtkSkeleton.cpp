@@ -174,7 +174,7 @@ namespace piper {
         sphereSource->SetRadius(3.0);
 
         gebod_display->AddVtkPointSet(sphereSource->GetOutput(), lin_endname, false, DISPLAY_MODE::GEBOD);
-        gebod_display->SetObjectColor(lin_endname, 1.0 ,0.0,0.0,0.8);
+        gebod_display->SetObjectColor(lin_endname, 1.0 ,1.0,0.0,0.8);
 
  #if 0
         //Create a mapper and actor
@@ -673,14 +673,13 @@ std::cout << __LINE__ << std::endl;
         }
 
 
-    void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br, int index)
+    void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
 
         double Normal[3];
         double Proximal[3], Distal[3];
         double number_of_contours = 1;
 
-            std::set<Id>::iterator it;
 
             if(current_br->cplandmarks.size() > 0)
             {
@@ -720,9 +719,13 @@ std::cout << __LINE__ << std::endl;
 
                     //Get the Model Actor
                     std::string BodyRegion;
-                    if(current_br->name == "thighl" || current_br->name =="ankletocalfl" || current_br->name =="footl")
+                    if(current_br->name == "thighl" )
+                        BodyRegion = "thighlskin";
+                    else if(current_br->name == "thighr" )
+                        BodyRegion = "thighrskin";
+                    else if(current_br->name =="ankletocalfl" || current_br->name =="footl")
                         BodyRegion = "Skin_left_leg";
-                    else if(current_br->name == "thighr" || current_br->name == "ankletocalfr" || current_br->name =="footr" )
+                    else if(current_br->name == "ankletocalfr" || current_br->name =="footr" )
                         BodyRegion = "Skin_right_leg";
                     else //Not found, intersect with full model
                         BodyRegion = "NA";
@@ -753,6 +756,12 @@ std::cout << __LINE__ << std::endl;
                     }
         #endif
 
+                        if( current_br->name == "footr" || current_br->name == "footl")
+                        {
+                                Distal[0] = Distal[0] + (Distal[0] - Proximal[0]);
+                                Distal[1] = Distal[1] + (Distal[1] - Proximal[1]);
+                                Distal[2] = Distal[2] + (Distal[2] - Proximal[2]);
+                        }
 
                         double distance = sqrt(vtkMath::Distance2BetweenPoints(Proximal, Distal));
 
@@ -841,7 +850,7 @@ std::cout << __LINE__ << std::endl;
         int number_of_contours = 1;
 
 std::cout << __LINE__ << std::endl;
-        hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(curr_el)->circum);
+        hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->circumf);
         std::set<Id>::iterator it;
         cout << std::endl << "size " << gnode.size() << std::endl;
         if(gnode.size() > 0)
@@ -974,6 +983,52 @@ std::cout << __LINE__ << std::endl;
     }
 
 
+
+    void VtkSkeleton::ComputeLinearElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
+    {
+        double proximal[3],distal[3];
+        std::cout << "Size of cp landmark "<< current_br->cplandmarks.size() << std::endl;
+
+        if(current_br->cplandmarks.size() > 0){
+           std::cout << "Proximal " << current_br->cplandmarks.at(0) << std::endl;
+
+           //Get Proximal Landmark
+           SId newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta,current_br->cplandmarks.at(0));
+           std::set<Id>::iterator it;
+           for (it = newnode.begin(); it != newnode.end(); ++it)
+           {
+               Node* iter = m_fem.get<Node>(*it);
+               proximal[0] = iter->getCoordX();
+               proximal[1] = iter->getCoordY();
+               proximal[2] = iter->getCoordZ();
+           }
+
+           //Get Distal Landmark
+           std::cout << "Distal " << current_br->cplandmarks.at(1) << std::endl;
+           newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
+           for (it = newnode.begin(); it != newnode.end(); ++it)
+           {
+               Node* iter = m_fem.get<Node>(*it);
+               distal[0] = iter->getCoordX();
+               distal[1] = iter->getCoordY();
+               distal[2] = iter->getCoordZ();
+           }
+
+           std::stringstream endname;
+           endname << current_br->name << "_proximal";
+           AddEndPointSphere(proximal,endname.str());
+           endname.str( std::string() );
+           endname.clear();
+           endname << current_br->name << "_distal";
+           AddEndPointSphere(distal,endname.str());
+
+           AddLinearSkeletonElement(proximal,distal,current_br->name);
+
+        }
+    }
+
+
+
     void VtkSkeleton::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
     {
             std::cout << __LINE__ << std::endl;
@@ -984,6 +1039,7 @@ std::cout << __LINE__ << std::endl;
                 local.pop();
 				hbm::SId newnode;
                 cout << "Body Region: " << current_br->name << std::endl;
+                ComputeLinearElement(m_fem, m_meta, current_br);
                 for (int i = 0; i < current_br->childrenjts.size(); i++){
 
                     MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
@@ -998,54 +1054,9 @@ std::cout << __LINE__ << std::endl;
                     //Get and Display the Gebod Circumelements
                     GebodCircumElements(m_fem, m_meta, current_br,i);
 
-
-
-std::cout << __LINE__ << std::endl;
-                double proximal[3],distal[3];
-                std::cout << "Size of cp landmark "<< current_br->cplandmarks.size() << std::endl;
-
-                if(current_br->cplandmarks.size() > 0){
-                std::cout << "Proximal" << current_br->cplandmarks.at(0) << std::endl;
-                
-                //Get Proximal Landmark
-                newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta, current_br->cplandmarks.at(0));
-				std::set<Id>::iterator it;
-				for (it = newnode.begin(); it != newnode.end(); ++it)
-				{
-					Node* iter = m_fem.get<Node>(*it);
-                    proximal[0] = iter->getCoordX();
-                    proximal[1] = iter->getCoordY();
-                    proximal[2] = iter->getCoordZ();
-				}
-
-                //Get Distal Landmark
-                std::cout << "Distal" << current_br->cplandmarks.at(1) << std::endl;
-                newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
-				for (it = newnode.begin(); it != newnode.end(); ++it)
-				{
-					Node* iter = m_fem.get<Node>(*it);
-                    
-                    distal[0] = iter->getCoordX();
-                    distal[1] = iter->getCoordY();
-                    distal[2] = iter->getCoordZ();
-
-				}
-std::cout << __LINE__ << std::endl;
-                std::stringstream endname;
-                endname << current_br->name << "_proximal";
-                AddEndPointSphere(proximal,endname.str());
-                endname.str( std::string() );
-                endname.clear();
-                endname << current_br->name << "_distal";
-                AddEndPointSphere(distal,endname.str());
-std::cout << __LINE__ << std::endl;
-
-                AddLinearSkeletonElement(proximal,distal,current_br->name);
+                    local.push(current_br->childrenjts.at(i)->childbodyregion);
                 }
-                local.push(current_br->childrenjts.at(i)->childbodyregion);
             }
-
-			}
 
     }
 
@@ -1058,6 +1069,8 @@ std::cout << __LINE__ << std::endl;
         {
             ContourCLbr* current_br = local.front();
             local.pop();
+            //Get and Display get contour
+            CreateContoursListForBR(m_fem, m_meta, current_br);
             for (int i = 0; i < current_br->childrenjts.size(); i++)
             {
 
@@ -1067,10 +1080,6 @@ std::cout << __LINE__ << std::endl;
                 ComputeBezierCurve(spline_matrix);
 
                 ComputeContourForJoint(current_br,i);
-
-                //Get and Display get contour
-                CreateContoursListForBR(m_fem, m_meta, current_br,i);
-
 
                 local.push(current_br->childrenjts.at(i)->childbodyregion);
             }
