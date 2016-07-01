@@ -719,9 +719,13 @@ std::cout << __LINE__ << std::endl;
 
                     //Get the Model Actor
                     std::string BodyRegion;
-                    if(current_br->name == "thighl" || current_br->name =="ankletocalfl" || current_br->name =="footl")
+                    if(current_br->name == "thighl" )
+                        BodyRegion = "thighlskin";
+                    else if(current_br->name == "thighr" )
+                        BodyRegion = "thighrskin";
+                    else if(current_br->name =="ankletocalfl" || current_br->name =="footl")
                         BodyRegion = "Skin_left_leg";
-                    else if(current_br->name == "thighr" || current_br->name == "ankletocalfr" || current_br->name =="footr" )
+                    else if(current_br->name == "ankletocalfr" || current_br->name =="footr" )
                         BodyRegion = "Skin_right_leg";
                     else //Not found, intersect with full model
                         BodyRegion = "NA";
