@@ -167,8 +167,10 @@ ModuleLayout
                             }
                         }
                     }
+                    /* //Not functionnal yet
                     RowLayout
                     {
+                    
                         ModuleToolWindowButton
                         {
                             iconSource: "qrc:///module/metaEditor/icon/display-contour.png"
@@ -176,6 +178,7 @@ ModuleLayout
                             toolWindow: displayContourWindow
                         }
                     }
+                    */
                 }
             }                  
             ModuleToolWindowButton 
