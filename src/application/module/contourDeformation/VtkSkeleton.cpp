@@ -756,6 +756,12 @@ std::cout << __LINE__ << std::endl;
                     }
         #endif
 
+                        if( current_br->name == "footr" || current_br->name == "footl")
+                        {
+                                Distal[0] = Distal[0] + (Distal[0] - Proximal[0]);
+                                Distal[1] = Distal[1] + (Distal[1] - Proximal[1]);
+                                Distal[2] = Distal[2] + (Distal[2] - Proximal[2]);
+                        }
 
                         double distance = sqrt(vtkMath::Distance2BetweenPoints(Proximal, Distal));
 
