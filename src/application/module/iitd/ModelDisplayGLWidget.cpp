@@ -3798,6 +3798,7 @@ void ModelDisplayGLWidget::repositioning(){
 			}
 
 			abc << "circum: " <<  temp1->circumf << std::endl;
+			abc << "genericmetada(entity): " << temp1->skingenericmetadata << std::endl;
 			local.pop();
 
 			for (int i = 0; i < temp1->childrenjts.size(); i++){

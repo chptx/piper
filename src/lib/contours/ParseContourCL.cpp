@@ -231,11 +231,16 @@ namespace piper {
 			std::cout << "ends " << std::endl;
 
 
+			element1 = element->FirstChildElement("skingm");
+			if (element1 != NULL){
+				tempbr->skingenericmetadata = element1->GetText();
+			}
+
+
 			element1 = element->FirstChildElement("circumference");
 			if (element1 != NULL){
 				tempbr->circumf = element1->GetText();
 			}
-
 
 			element1 = element->FirstChildElement("joint");
 
