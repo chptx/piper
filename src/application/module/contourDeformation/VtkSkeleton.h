@@ -107,6 +107,7 @@ class VtkSkeleton {
         void RemoveSkeletonActors();
         void SetScalingValue(double scale_value, std::string circum_element);
         void ComputeContours();
+        void HideContoursListForBR(float opacity = 0);
         private:
             VtkDisplayHighlighters draw;
 	       // MatrixXd spline_matrix(4,3);
@@ -134,6 +135,8 @@ class VtkSkeleton {
             void ComputeContourForJoint(ContourCLbr *current_br, int index);
             void PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points, ContourCLbr *temp1);
 
+             vtkSmartPointer<vtkAxesActor> CreateLocalFrame(double axes_first[], double axes_second[], double axes_center[]);
+
             contours::ParserContourFile parser;
             ContoursHbmInterface m_conthbm;
 
@@ -141,6 +144,8 @@ class VtkSkeleton {
             contours::ParseContourCL parsecontcl;
 
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *m_actors;
+            std::vector< std::string > ContourActors;
+            bool IsContourCreated ;
             double ScalingValue = 1.0;
             std::string scalingregion;
     };
