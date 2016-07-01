@@ -123,8 +123,9 @@ namespace piper {
         }
 	}
 
-	void VtkDisplay::Refresh()
+	void VtkDisplay::Refresh(bool resetCam)
 	{
+        this->resetCamera = resetCam;
         setupScene(); // make sure that the correct actors are loaded
         rw->scenePickerUpToDate = false;
 		rw->Render();

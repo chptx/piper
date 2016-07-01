@@ -709,14 +709,10 @@ namespace piper {
                     lut = Context::instance().display().highlights.CreateBinaryColorLUT(0.8, 0.1, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color low quality elements
 
                     vtkSmartPointer<vtkBitArray> sel_prim = st->ObtainSelectionArrayCells(contextModel, true);
-                    // reset selection
-                    for (int i = 0; i < contextModel->GetNumberOfCells(); i++)
-                        sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
 					vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
 
 					auto lowQualityElements = myoptimizer->getLowQualityElements();
-                    int count = 0;
 					for (auto it = lowQualityElements->begin(); it != lowQualityElements->end(); it++) // for each group of low quality elements
 					{
 						for (auto iter = it->second.begin(); iter != it->second.end(); iter++) // for each quality metric
@@ -725,8 +721,8 @@ namespace piper {
 							{
 								if (eid)
 									sel_prim->SetValue(eid->GetTuple1(*eleIter), IS_PRIMITIVE_SELECTED);
-								else sel_prim->SetValue(*eleIter, IS_PRIMITIVE_SELECTED);
-                                count++;
+								else
+                                    sel_prim->SetValue(*eleIter, IS_PRIMITIVE_SELECTED);
 							}
 						}
 					}
@@ -734,11 +730,11 @@ namespace piper {
                         Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                     Context::instance().display().HighlightElementsByScalars(fullModelName, SELECTED_PRIMITIVES, lut);
                     Context::instance().display().SetActorVisible(fullModelName, true);
-                    Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
+                    Context::instance().display().UpdateActor(fullModelName);
 				}
                 break;
 			}
-			Context::instance().display().Refresh();
+			Context::instance().display().Refresh(resetCamera);
             resetCamera = false;
             pInfo() << DONE;
             

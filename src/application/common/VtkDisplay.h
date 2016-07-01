@@ -616,7 +616,8 @@ namespace piper {
         /// <summary>
         /// Forces the display to render its content.
         /// </summary>
-        void Refresh();
+        /// <param name="resetCam">You may specify <c>true</c> to ensure that the camera will be reset after the refresh.</param>
+        void Refresh(bool resetCam = false);
     
 		/// <summary>
 		/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor
