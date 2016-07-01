@@ -130,6 +130,7 @@ public:
 	piper::contours::ContoursDeformation contdeform;
 	piper::contours::ParseLineSkeleton skeleparse;
 	piper::contours::ParseContourCL parsecontcl;
+	piper::contours::ContoursHbmInterface conthbmint;
 
 	void displayPoints();
 

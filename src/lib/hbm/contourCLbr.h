@@ -35,6 +35,7 @@ namespace piper {
 			std::vector<std::string> cplandmarks;
 			std::vector<Eigen::Vector3d> ctrlpts;
 			std::vector<ContourCLj*> childrenjts;
+			std::string circumf;
             std::vector<Contour*> brcont;
             bool flexible;
             std::string skingenericmetadata;
