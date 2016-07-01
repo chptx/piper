@@ -77,6 +77,7 @@ set(QML_FILES
     qml/Piper/ModuleLayout.qml
     qml/Piper/ModuleToolWindow.qml
     qml/Piper/ModuleToolWindowButton.qml
+    qml/Piper/MouseInteractorToolButton.qml
     qml/Piper/qmldir
     module/check/Check.qml
     module/check/DisplayToolWindow.qml
@@ -111,11 +112,9 @@ set(QML_FILES
     module/BodySectionPersonalizing/SpinSliderComponent.qml
     module/BodySectionPersonalizing/Listmodeldimensiontype.qml
 	module/contourDeformation/contourDeformation.qml
-	module/contourDeformation/PersonalizeTab.qml
-	module/contourDeformation/ReposTab.qml
+	module/contourDeformation/PersonalizationWindow.qml
+	module/contourDeformation/RepositioningWindow.qml
 	module/metaEditor/metaEditor.qml
-	module/metaEditor/DisplayTab.qml
-	module/metaEditor/EditorTab.qml
     module/metaEditor/DisplayContourWindow.qml
     module/metaEditor/DisplayEntityWindow.qml
     module/metaEditor/DisplayFrameWindow.qml
