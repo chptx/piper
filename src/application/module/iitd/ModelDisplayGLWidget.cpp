@@ -3099,7 +3099,7 @@ void ModelDisplayGLWidget::repositioning(){
 #endif
 
 //					main_repo.srrrDelaunay_Left_Leg_Repositioning(fem1, m_meta,  MAPPING_REPOSITIONING);
-			 main_repo.srrrDelaunay_Left_Leg_Repositioning(fem1, m_meta,  MAPPING_REPOSITIONING);
+			 main_repo.srrrfootDelaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 #ifdef TIMING_ANALYSIS
 					t2 = high_resolution_clock::now();
                duration = duration_cast<microseconds>( t2 - t1 ).count();

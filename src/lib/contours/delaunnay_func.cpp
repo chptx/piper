@@ -948,6 +948,17 @@ namespace piper {
 			}
 			
 
+			std::ofstream testnodes("testnodes.k");
+			testnodes << "*NODE" ;
+
+			int knum = 0;
+			for (int j = 0; j<nodes_for_mapping.size(); j++)
+			{
+				testnodes << endl << setw(8) << knum++ << setw(16) << nodes_for_mapping.at(j)->getCoordX() << setw(16) << nodes_for_mapping.at(j)->getCoordY() << setw(16) << nodes_for_mapping.at(j)->getCoordZ();
+			}
+
+			testnodes << "*END";
+
 			vector<int> SkippedNodes;
 			std::vector<point> nodes;
 

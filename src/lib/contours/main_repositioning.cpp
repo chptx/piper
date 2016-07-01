@@ -1935,6 +1935,7 @@ namespace piper {
 			std::set<Id> Left_dev_lower_leg_ids;
 			std::map<Id, ModCoord> modcordin;
 			Entity const& entity2 = meta_ent.entity("footleftfull");    // Flesh Nodes
+
 			std::map<Id, ModCoord> modify_cord;
 
 			std::set<Id> sidnodes_Left_dev_lower_leg; //stores node ids in a set
@@ -1959,6 +1960,8 @@ namespace piper {
 			std::vector<point> vec_point;
 			vec_point.clear();
 
+			
+			
 			/*!< Asking for preprocessing */
 
 			if (del_map == true){
