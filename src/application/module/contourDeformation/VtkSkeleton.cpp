@@ -841,7 +841,7 @@ std::cout << __LINE__ << std::endl;
         int number_of_contours = 1;
 
 std::cout << __LINE__ << std::endl;
-        hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(curr_el)->circum);
+        hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->circumf);
         std::set<Id>::iterator it;
         cout << std::endl << "size " << gnode.size() << std::endl;
         if(gnode.size() > 0)
