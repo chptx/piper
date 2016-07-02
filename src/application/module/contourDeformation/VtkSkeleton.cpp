@@ -565,7 +565,6 @@ std::cout << __LINE__ << std::endl;
             std::cout << std::endl;
             std::cout << __FUNCTION__ <<std::endl;
             std::cout << current_br->childrenjts.at(index)->name <<std::endl;
-
             //Get the Model Actor
             std::string BodyRegion;
             if((current_br->name == "thighl" && current_br->childrenjts.at(index)->name != "hipl")
@@ -675,6 +674,7 @@ std::cout << __LINE__ << std::endl;
 
     void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
+		std::cout << __LINE__ << std::endl;
 
         double Normal[3];
         double Proximal[3], Distal[3];
@@ -717,6 +717,10 @@ std::cout << __LINE__ << std::endl;
                     Normal[1] = Proximal[1] - Distal[1];
                     Normal[2] = Proximal[2] - Distal[2];
 
+					std::cout << __LINE__ << std::endl;
+
+
+
                     //Get the Model Actor
                     std::string BodyRegion;
                     if(current_br->name == "thighl" )
@@ -732,6 +736,8 @@ std::cout << __LINE__ << std::endl;
 
                     std::cout << BodyRegion << std::endl;
 
+
+
                     if(current_br->name == "thighl" || current_br->name == "thighr")
                         number_of_contours = 40;
                     else if( current_br->name == "ankletocalfr" || current_br->name == "ankletocalfl")
@@ -741,9 +747,12 @@ std::cout << __LINE__ << std::endl;
 
                     if(BodyRegion != "NA")
                     {
+						std::cout << __LINE__ << std::endl;
+
                         m_actors = gebod_display->GetDisplayActors();
                         vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
+						std::cout << __LINE__ << std::endl;
 
         #ifdef DUMP_GRID
                     if(current_br->name == "thighr"){
@@ -820,6 +829,9 @@ std::cout << __LINE__ << std::endl;
                     }
                 }
             }
+
+			std::cout << __LINE__ << std::endl;
+
     }
 
 
@@ -1078,11 +1090,15 @@ std::cout << __LINE__ << std::endl;
 
                 //Init the Bezier Curve
                 ComputeBezierCurve(spline_matrix);
+				std::cout << __LINE__ << std::endl;
 
                 ComputeContourForJoint(current_br,i);
+				std::cout << __LINE__ << std::endl;
 
                 local.push(current_br->childrenjts.at(i)->childbodyregion);
-            }
+				std::cout << __LINE__ << std::endl;
+
+			}
         }
 
     }
