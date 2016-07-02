@@ -3360,13 +3360,85 @@ namespace piper {
 
 			thighleft.insert(thighleft.end(), leftanklecont.begin(), leftanklecont.end());
 
+
+
+			/**
+			* Step 7
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Knee Lower Contours  )
+			* Transform (rotate) Knee Lower region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Knee Lower Contours  )
+			*/
+			std::vector<hbm::Contour*> kneecont;
+			kneecont = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
+			size_t = kneecont.size();		/*!< Size of Left Foot Contours */
+			std::cout << "kneecontsize " << size_t;
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = kneecont.at(j)->contour_points;
+				kneecont.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					kneecont.at(j)->initial_contour_points.push_back(**it);
+				}
+				std::cout << std::endl << "ini size pts" << cur_contour.size();
+				abcd_contplane = repo.getAbcdOfContourPlane(*kneecont.at(j));
+				std::cout << std::endl << "abcd" << abcd_contplane.at(0);
+				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				uparam << "Knee : " << endl;
+				uparam << j << "  " << tvalue << endl;
+				if (tvalue >= 0 && tvalue < 1){
+					double centx = kneecont.at(j)->centroid.getCoordX();
+					double centy = kneecont.at(j)->centroid.getCoordY();
+					double centz = kneecont.at(j)->centroid.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
+					if (j > 3){
+						Eigen::MatrixXd tvaluemat(1, 4);
+						tvaluemat << tvalue*tvalue*tvalue, tvalue*tvalue, tvalue, 1;
+						pointx = tvaluemat*bezier_mat*Bezier_pts_mat;
+						double ax = pointx(0, 0);
+						double ay = pointx(0, 1);
+						double az = pointx(0, 2);
+						vectors CC(ax, ay, az);
+						contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
+						cur_contour = kneecont.at(j)->contour_points;
+						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						//						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						angles_knee << "knee_upper:" << j << "   " << tvalue*flexion_angle << endl;
+
+					}
+					else{
+
+						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+						double angle_corr = flexion_angle - tvalue*flexion_angle;
+						rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						angles_knee << "knee_lower:" << j << "   " << tvalue*flexion_angle << endl;
+
+					}
+				}
+				else{
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
+
+				}
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					kneecont.at(j)->final_contour_points.push_back(**it);
+				}
+				kneecont.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			kneecont.insert(kneecont.end(), thighleft.begin(), thighleft.end());
+
 			/**
 			* Step 9
 			* Write Delaunnay Input File in .node format for initial and final contour points
 			* all_bones_initial and all_bones_final contains nodes of bone if present
 			*/
-			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, thighleft, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, thighleft, all_bones_final);
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, kneecont, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, kneecont, all_bones_final);
 			/// clearing of all vectors
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();

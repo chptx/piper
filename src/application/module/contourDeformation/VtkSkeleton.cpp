@@ -603,7 +603,7 @@ std::cout << __LINE__ << std::endl;
                 double old_p[3] = { curve_point[0],curve_point[1],curve_point[2]};
 
 
-                for(double contour_count = 0 ; contour_count < no_of_contours; contour_count++)
+                for(double contour_count = 1 ; contour_count < no_of_contours; contour_count++)
                 {
 
                     curve_point = ComputePointsFromBezier(bezier_ctrl_pts,contour_count/no_of_contours);
@@ -888,6 +888,21 @@ std::cout << __LINE__ << std::endl;
             contour->contour_points.push_back(node);
         }
         current_br->childrenjts.at(index)->jointcont.push_back(contour);
+		if (current_br->childrenjts.at(index)->name == "kneel"){
+			std::ofstream finallyj("finallyj.k");
+			std::ofstream f2("f2.txt");
+			f2 << "tot size: " << current_br->childrenjts.at(index)->jointcont.size() << std::endl;
+			finallyj << "*NODE";
+			int knum = 0;
+			for (int k = 0; k < 1; k++){
+				for (int j = 0; j < current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.size(); j++){
+//					finallyj << std::endl << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordX() << "  " << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordY() << "  " << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordZ() << std::endl;
+					finallyj << std::endl << setw(8) << knum++ << setw(16) << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordX() << setw(16) << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordY() << setw(16) << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordZ();
+
+				}
+			}
+			finallyj << std::endl << "*END";
+		}
     }
 
 
