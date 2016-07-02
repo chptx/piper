@@ -3214,9 +3214,9 @@ namespace piper {
 
 			leftanklecont = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
 			leftfoot = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			leftanklecont.insert(leftanklecont.end(), leftfoot.begin(), leftfoot.end());
+//			leftanklecont.insert(leftanklecont.end(), leftfoot.begin(), leftfoot.end());
 //			vector1.insert(vector1.end(), vector2.begin(), vector2.end());
-
+			conttest << "left_foot_size" <<  leftfoot.size();
 			size_t = leftanklecont.size();  /*!< Size of Left Foot Contours */
 			
 			conttest << endl << leftanklecont.size();
