@@ -1013,6 +1013,8 @@ std::cout << __LINE__ << std::endl;
 
 
 
+
+
     void VtkSkeleton::ComputeLinearElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
         double proximal[3],distal[3];
@@ -1071,7 +1073,9 @@ std::cout << __LINE__ << std::endl;
                 ComputeLinearElement(m_fem, m_meta, current_br);
                 for (int i = 0; i < current_br->childrenjts.size(); i++){
 
-                    MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
+					ContourCLj* current_j = current_br->childrenjts.at(i);
+                    
+					MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
 
                     //Init the Bezier Curve
                     ComputeBezierCurve(spline_matrix);
