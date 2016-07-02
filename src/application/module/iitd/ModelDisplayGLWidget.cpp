@@ -3843,6 +3843,7 @@ void ModelDisplayGLWidget::repositioning(){
 			}
 		}
 
+		abc << m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont.size();
 
 
 		std::ofstream display_points("disp.k");

@@ -420,6 +420,108 @@ namespace piper {
 
 
 
+		void ProcessingFunc::write_delaunay_input_file_contourCL(string filename, bool k_file, bool modify, std::vector<hbm::Contour*> vectcont, vector<Node> all_bones)
+		{
+			char fname[512];
+			strcpy(fname, filename.c_str());
+			char *pch;
+			pch = strtok(fname, ".");
+			string delaunay_file = string(pch) + ".node";
+			string key_file = string(pch) + ".k";
+			VtkDelaunay vtkdelaunay;
+
+			int num = 0;
+			vector<Node> c_point;
+			vector<piper::hbm::Contour*> cont_vec;
+			if (modify){
+				for (int j = 0; j < vectcont.size(); j++){
+					for (int k = 0; k < vectcont.at(j)->final_contour_points.size(); k++){
+						c_point.push_back(vectcont.at(j)->final_contour_points.at(k));
+						}
+					}
+				}
+			else{
+				for (int j = 0; j < vectcont.size(); j++){
+					for (int k = 0; k < vectcont.at(j)->initial_contour_points.size(); k++){
+						c_point.push_back(vectcont.at(j)->initial_contour_points.at(k));
+						}
+					}
+				}
+
+			for (vector<Node>::iterator it = all_bones.begin(); it != all_bones.end(); ++it) {
+				c_point.push_back(*it);
+			}
+
+
+
+			if (c_point.size() != 0)
+			{
+
+				ofstream output_file(delaunay_file);
+				output_file.precision(12);
+				ofstream keyword_file;
+				int knum = 1;;
+				if (k_file)
+				{
+					keyword_file.open(key_file);
+					keyword_file << "*NODE";
+				}
+
+				output_file << c_point.size();
+				for (int j = 0; j<c_point.size(); j++)
+				{
+					output_file << endl << num++ << " " << c_point.at(j).getCoordX() << " " << c_point.at(j).getCoordY() << " " << c_point.at(j).getCoordZ();
+					keyword_file << endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
+				}
+				output_file.close();
+				if (k_file)
+				{
+					keyword_file << endl << "*END";
+					keyword_file.close();
+				}
+
+				ifstream data(delaunay_file);
+				const int MAXLEN = 512;
+				char line[MAXLEN];
+				data.getline(line, MAXLEN, '\n');
+				int nid;
+				double x, y, z;
+
+				for (int i = 0; i<c_point.size(); i++)
+				{
+					for (int j = i + 1; j<c_point.size(); j++)
+					{
+						if (c_point[i].getCoordX() == c_point[j].getCoordX())
+						{
+							if (c_point[i].getCoordY() == c_point[j].getCoordY())
+							{
+								if (c_point[i].getCoordZ() == c_point[j].getCoordZ())
+								{
+									c_point.erase(c_point.begin() + i);
+									i--;
+									j--;
+									break;
+								}
+							}
+						}
+					}
+				}
+				num = 0;
+				ofstream data1(delaunay_file);
+				data1.precision(12);
+				data1 << c_point.size();
+				for (int i = 0; i<c_point.size(); i++)
+				{
+					Node a = c_point.at(i);
+					data1 << endl << num++ << " " << a.getCoordX() << " " << a.getCoordY() << " " << a.getCoordZ();
+				}
+				data1.close();
+				output_file.close();
+				keyword_file.close();
+			}
+			cont_vec.clear();
+			c_point.clear();
+		}
 
 		/// Write Delaunnay For left Knee Contours
 		void ProcessingFunc::write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, vector<Node> all_bones)

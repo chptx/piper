@@ -565,7 +565,6 @@ std::cout << __LINE__ << std::endl;
             std::cout << std::endl;
             std::cout << __FUNCTION__ <<std::endl;
             std::cout << current_br->childrenjts.at(index)->name <<std::endl;
-
             //Get the Model Actor
             std::string BodyRegion;
             if((current_br->name == "thighl" && current_br->childrenjts.at(index)->name != "hipl")
@@ -604,7 +603,7 @@ std::cout << __LINE__ << std::endl;
                 double old_p[3] = { curve_point[0],curve_point[1],curve_point[2]};
 
 
-                for(double contour_count = 1 ; contour_count < no_of_contours; contour_count++)
+                for(double contour_count = 0 ; contour_count < no_of_contours; contour_count++)
                 {
 
                     curve_point = ComputePointsFromBezier(bezier_ctrl_pts,contour_count/no_of_contours);
@@ -675,6 +674,7 @@ std::cout << __LINE__ << std::endl;
 
     void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
+		std::cout << __LINE__ << std::endl;
 
         double Normal[3];
         double Proximal[3], Distal[3];
@@ -717,6 +717,10 @@ std::cout << __LINE__ << std::endl;
                     Normal[1] = Proximal[1] - Distal[1];
                     Normal[2] = Proximal[2] - Distal[2];
 
+					std::cout << __LINE__ << std::endl;
+
+
+
                     //Get the Model Actor
                     std::string BodyRegion;
                     if(current_br->name == "thighl" )
@@ -732,6 +736,8 @@ std::cout << __LINE__ << std::endl;
 
                     std::cout << BodyRegion << std::endl;
 
+
+
                     if(current_br->name == "thighl" || current_br->name == "thighr")
                         number_of_contours = 40;
                     else if( current_br->name == "ankletocalfr" || current_br->name == "ankletocalfl")
@@ -741,9 +747,12 @@ std::cout << __LINE__ << std::endl;
 
                     if(BodyRegion != "NA")
                     {
+						std::cout << __LINE__ << std::endl;
+
                         m_actors = gebod_display->GetDisplayActors();
                         vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
+						std::cout << __LINE__ << std::endl;
 
         #ifdef DUMP_GRID
                     if(current_br->name == "thighr"){
@@ -808,7 +817,8 @@ std::cout << __LINE__ << std::endl;
 
                             //Push the contour to skeleton Data structure
                             cutter_points = cutteroutput->GetPoints();
-                            PushGeneratedContours(cutter_points,current_br);
+							PushGeneratedContours(cutter_points, current_br, contour_no);
+
 
                             gebod_display->AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
                             gebod_display->SetObjectColor(name.str(), 1.0 , 0.2 ,0 ,0.8);
@@ -817,31 +827,50 @@ std::cout << __LINE__ << std::endl;
                             name.str( std::string() );
                             name.clear();
                         }
+
                     }
                 }
             }
+
+			std::cout << __LINE__ << std::endl;
+
     }
 
 
     /// Push the points got from thr VTK cutter to the contour data structures.
-    void VtkSkeleton::PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br)
+    void VtkSkeleton::PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br, double contourcnt)
     {
         double p[3];
         Contour* contour = new Contour();
-        Node* node = new Node;
 
         int NumPts = cutter_points->GetNumberOfPoints();
 
+//		current_br->brcont.push_back(contour);
 
         for(int i = 0 ; i < NumPts; i++)
         {
-            cutter_points->GetPoint(i,p);
+			Node* node = new Node;
+			cutter_points->GetPoint(i, p);
             node->setCoord(p[0],p[1],p[2]);
-            contour->contour_points.push_back(node);
+			
+			contour->contour_points.push_back(node);
         }
 
-        current_br->brcont.push_back(contour);
-    }
+
+
+		current_br->brcont.push_back(contour);
+
+		if (current_br->name == "footl"){
+			std::ofstream finally("finally.txt");
+			for (int k = 0; k < current_br->brcont.size(); k++){
+				for (int j = 0; j < current_br->brcont.at(k)->contour_points.size(); j++){
+					finally << current_br->brcont.at(k)->contour_points.at(j)->getCoordX() << "  " << current_br->brcont.at(k)->contour_points.at(j)->getCoordY() << "  " << current_br->brcont.at(k)->contour_points.at(j)->getCoordZ() << std::endl;
+				}
+			}
+		}
+
+	
+	}
 
     /// Push the points got from thr VTK cutter to the joint contour data structures.
     void VtkSkeleton::PushGeneratedJointContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br,int index)
@@ -1097,11 +1126,15 @@ std::cout << __LINE__ << std::endl;
 
                 //Init the Bezier Curve
                 ComputeBezierCurve(spline_matrix);
+				std::cout << __LINE__ << std::endl;
 
                 ComputeContourForJoint(current_br,i);
+				std::cout << __LINE__ << std::endl;
 
                 local.push(current_br->childrenjts.at(i)->childbodyregion);
-            }
+				std::cout << __LINE__ << std::endl;
+
+			}
         }
 
     }
