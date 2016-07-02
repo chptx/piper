@@ -653,7 +653,7 @@ std::cout << __LINE__ << std::endl;
 
                      //Push the contour to skeleton Data structure
                      cutter_points = polyDataOut->GetPoints();
-                     PushGeneratedContours(cutter_points,current_br);
+                     PushGeneratedJointContours(cutter_points,current_br,index);
 
                     //concatenate _contourelem and its no. to the jointname
                     std::stringstream jname;
@@ -842,6 +842,25 @@ std::cout << __LINE__ << std::endl;
 
         current_br->brcont.push_back(contour);
     }
+
+    /// Push the points got from thr VTK cutter to the joint contour data structures.
+    void VtkSkeleton::PushGeneratedJointContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br,int index)
+    {
+        double p[3];
+        Contour* contour = new Contour();
+
+        int NumPts = cutter_points->GetNumberOfPoints();
+
+        for(int i = 0 ; i < NumPts; i++)
+        {
+            Node* node = new Node;
+            cutter_points->GetPoint(i,p);
+            node->setCoord(p[0],p[1],p[2]);
+            contour->contour_points.push_back(node);
+        }
+        current_br->childrenjts.at(index)->jointcont.push_back(contour);
+    }
+
 
 
     void VtkSkeleton::GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br,int curr_el)
