@@ -603,7 +603,7 @@ std::cout << __LINE__ << std::endl;
                 double old_p[3] = { curve_point[0],curve_point[1],curve_point[2]};
 
 
-                for(double contour_count = 1 ; contour_count < no_of_contours; contour_count++)
+                for(double contour_count = 0 ; contour_count < no_of_contours; contour_count++)
                 {
 
                     curve_point = ComputePointsFromBezier(bezier_ctrl_pts,contour_count/no_of_contours);
@@ -652,7 +652,7 @@ std::cout << __LINE__ << std::endl;
 
                      //Push the contour to skeleton Data structure
                      cutter_points = polyDataOut->GetPoints();
-                     PushGeneratedContours(cutter_points,current_br);
+					 PushGeneratedContours(cutter_points, current_br, contour_count);
 
                     //concatenate _contourelem and its no. to the jointname
                     std::stringstream jname;
@@ -817,7 +817,8 @@ std::cout << __LINE__ << std::endl;
 
                             //Push the contour to skeleton Data structure
                             cutter_points = cutteroutput->GetPoints();
-                            PushGeneratedContours(cutter_points,current_br);
+							PushGeneratedContours(cutter_points, current_br, contour_no);
+
 
                             gebod_display->AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
                             gebod_display->SetObjectColor(name.str(), 1.0 , 0.2 ,0 ,0.8);
@@ -826,6 +827,7 @@ std::cout << __LINE__ << std::endl;
                             name.str( std::string() );
                             name.clear();
                         }
+
                     }
                 }
             }
@@ -836,24 +838,39 @@ std::cout << __LINE__ << std::endl;
 
 
     /// Push the points got from thr VTK cutter to the contour data structures.
-    void VtkSkeleton::PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br)
+    void VtkSkeleton::PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br, double contourcnt)
     {
         double p[3];
         Contour* contour = new Contour();
-        Node* node = new Node;
 
         int NumPts = cutter_points->GetNumberOfPoints();
 
+//		current_br->brcont.push_back(contour);
 
         for(int i = 0 ; i < NumPts; i++)
         {
-            cutter_points->GetPoint(i,p);
+			Node* node = new Node;
+			cutter_points->GetPoint(i, p);
             node->setCoord(p[0],p[1],p[2]);
-            contour->contour_points.push_back(node);
+			
+			contour->contour_points.push_back(node);
         }
 
-        current_br->brcont.push_back(contour);
-    }
+
+
+		current_br->brcont.push_back(contour);
+
+		if (current_br->name == "footl"){
+			std::ofstream finally("finally.txt");
+			for (int k = 0; k < current_br->brcont.size(); k++){
+				for (int j = 0; j < current_br->brcont.at(k)->contour_points.size(); j++){
+					finally << current_br->brcont.at(k)->contour_points.at(j)->getCoordX() << "  " << current_br->brcont.at(k)->contour_points.at(j)->getCoordY() << "  " << current_br->brcont.at(k)->contour_points.at(j)->getCoordZ() << std::endl;
+				}
+			}
+		}
+
+	
+	}
 
 
     void VtkSkeleton::GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br,int curr_el)

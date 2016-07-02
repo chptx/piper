@@ -3211,6 +3211,7 @@ namespace piper {
 
 			std::vector<hbm::Contour*> leftanklecont;
 			std::vector<hbm::Contour*> leftfoot;
+
 			leftanklecont = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
 			leftfoot = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
 			leftanklecont.insert(leftanklecont.end(), leftfoot.begin(), leftfoot.end());
@@ -3218,7 +3219,35 @@ namespace piper {
 
 			size_t = leftanklecont.size();  /*!< Size of Left Foot Contours */
 			
+			conttest << endl << leftanklecont.size();
+			conttest << endl << leftanklecont.at(0)->contour_points.size();
+			for (int i = 0; i < leftanklecont.at(0)->contour_points.size(); i++){
+				conttest << endl << leftanklecont.at(0)->contour_points.at(i)->getCoordX() << "  " << leftanklecont.at(0)->contour_points.at(i)->getCoordY() << "  " << leftanklecont.at(0)->contour_points.at(i)->getCoordZ();
+			}
+			conttest << endl << leftanklecont.at(1)->contour_points.size();
+			conttest << endl << leftanklecont.at(2)->contour_points.size();
+			conttest << endl << leftanklecont.at(3)->contour_points.size();
+			conttest << endl << leftanklecont.at(4)->contour_points.size();
+			conttest << endl << leftanklecont.at(5)->contour_points.size();
+			conttest << endl << leftanklecont.at(6)->contour_points.size();
+			conttest << endl << leftanklecont.at(7)->contour_points.size();
 
+			std::vector<Node*> allpointsini;
+
+			for (int i = 0; i < leftanklecont.size(); i++){
+				for (int j = 0; j < leftanklecont.at(i)->contour_points.size(); j++){
+					allpointsini.push_back(leftanklecont.at(i)->contour_points.at(j));
+				}
+			}
+
+			std::ofstream testingcontini("testingcontini.k");
+			testingcontini << "*NODE";
+			int knum = 0;
+			for (int j = 0; j<allpointsini.size(); j++)
+			{
+				testingcontini << endl << setw(8) << knum++ << setw(16) << allpointsini.at(j)->getCoordX() << setw(16) << allpointsini.at(j)->getCoordY() << setw(16) << allpointsini.at(j)->getCoordZ();
+			}
+			testingcontini << endl << "*END";
 
 			for (int j = 0; j<size_t; j++){
 				vector<Node*> cur_contour, rotated_contour;
@@ -3236,14 +3265,30 @@ namespace piper {
 				leftanklecont.at(j)->modified_contour_points = rotated_contour;
 			}
 
+			std::vector<Node*> allpoints;
+
+			for (int i = 0; i < leftanklecont.size(); i++){
+				for (int j = 0; j < leftanklecont.at(i)->contour_points.size(); j++){
+					allpoints.push_back(leftanklecont.at(i)->contour_points.at(j));
+				}
+			}
+
+			std::ofstream testingcont("testingcont.k");
+			testingcont << "*NODE";
+			knum = 0;
+			for (int j = 0; j<allpoints.size(); j++)
+			{
+				testingcont << endl << setw(8) << knum++ << setw(16) << allpoints.at(j)->getCoordX() << setw(16) << allpoints.at(j)->getCoordY() << setw(16) << allpoints.at(j)->getCoordZ();
+			}
+			testingcont << endl << "*END";
 
 			/**
 			* Step 9
 			* Write Delaunnay Input File in .node format for initial and final contour points
 			* all_bones_initial and all_bones_final contains nodes of bone if present
 			*/
-			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
-			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, leftanklecont, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, leftanklecont, all_bones_final);
 			/// clearing of all vectors
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();
