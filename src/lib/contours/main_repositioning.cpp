@@ -3372,6 +3372,18 @@ namespace piper {
 			kneecont = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
 			size_t = kneecont.size();		/*!< Size of Left Foot Contours */
 			std::cout << "kneecontsize " << size_t;
+
+			std::ofstream finallyj12("finallyj12.k");
+			finallyj12 << "*NODE";
+			knum = 0;
+			for (int k = 0; k < 1; k++){
+				for (int j = 0; j < kneecont.at(k)->contour_points.size(); j++){
+					//					finallyj << std::endl << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordX() << "  " << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordY() << "  " << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordZ() << std::endl;
+					finallyj12 << std::endl << setw(8) << knum++ << setw(16) << kneecont.at(k)->contour_points.at(j)->getCoordX() << setw(16) << kneecont.at(k)->contour_points.at(j)->getCoordY() << setw(16) << kneecont.at(k)->contour_points.at(j)->getCoordZ();
+				}
+			}
+			finallyj12 << std::endl << "*END";
+
 			for (int j = 0; j<size_t; j++){
 				vector<Node*> cur_contour, rotated_contour;
 				cur_contour = kneecont.at(j)->contour_points;
@@ -3388,13 +3400,15 @@ namespace piper {
 				uparam << "Knee : " << endl;
 				uparam << j << "  " << tvalue << endl;
 				if (tvalue >= 0 && tvalue < 1){
-					double centx = kneecont.at(j)->centroid.getCoordX();
-					double centy = kneecont.at(j)->centroid.getCoordY();
-					double centz = kneecont.at(j)->centroid.getCoordZ();
+					Node cent = kneecont.at(j)->centroid_calculation();
+					double centx = cent.getCoordX();
+					double centy = cent.getCoordY();
+					double centz = cent.getCoordZ();
+					angles_knee << centx << "  " << centy << "  " << centz << std::endl;
 					vectors contours_parallel_axis_a1(centx, centy, centz);
 					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
 
-					if (j > 3){
+					if (j < 2){
 						Eigen::MatrixXd tvaluemat(1, 4);
 						tvaluemat << tvalue*tvalue*tvalue, tvalue*tvalue, tvalue, 1;
 						pointx = tvaluemat*bezier_mat*Bezier_pts_mat;

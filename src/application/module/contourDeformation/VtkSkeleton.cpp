@@ -898,7 +898,6 @@ std::cout << __LINE__ << std::endl;
 				for (int j = 0; j < current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.size(); j++){
 //					finallyj << std::endl << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordX() << "  " << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordY() << "  " << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordZ() << std::endl;
 					finallyj << std::endl << setw(8) << knum++ << setw(16) << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordX() << setw(16) << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordY() << setw(16) << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordZ();
-
 				}
 			}
 			finallyj << std::endl << "*END";
