@@ -3446,13 +3446,71 @@ namespace piper {
 
 			kneecont.insert(kneecont.end(), thighleft.begin(), thighleft.end());
 
+
+
+
+
+
+
+
+			/**
+			* Step 7
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Ankle To Calf Contours  )
+			* Transform (rotate) Ankle To Calf region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Ankle To Calf Contours  )
+			*/
+			std::vector<hbm::Contour*> ankletocalf;
+			ankletocalf = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			size_t = ankletocalf.size();		/*!< Size of Left Foot Contours */
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = ankletocalf.at(j)->contour_points;
+				ankletocalf.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					ankletocalf.at(j)->initial_contour_points.push_back(**it);
+				}
+				abcd_contplane = repo.getAbcdOfContourPlane(*ankletocalf.at(j));
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				uparam << "aNKLE_TO_CALF : " << endl;
+				uparam << j << "  " << tvalue << endl;
+				if (tvalue > 0 && tvalue < 1){
+					Node cent = ankletocalf.at(j)->centroid_calculation();
+					double centx = cent.getCoordX();
+					double centy = cent.getCoordY();
+					double centz = cent.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					double angle_corr = flexion_angle - tvalue*flexion_angle;
+					rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
+					//					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					angles_knee << "tibia:" << j << "   " << tvalue*flexion_angle << endl;
+
+				}
+				else{
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				}
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					ankletocalf.at(j)->final_contour_points.push_back(**it);
+				}
+				ankletocalf.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			ankletocalf.insert(ankletocalf.end(), kneecont.begin(), kneecont.end());
+
+
+
 			/**
 			* Step 9
 			* Write Delaunnay Input File in .node format for initial and final contour points
 			* all_bones_initial and all_bones_final contains nodes of bone if present
 			*/
-			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, kneecont, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, kneecont, all_bones_final);
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, ankletocalf, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, ankletocalf, all_bones_final);
 			/// clearing of all vectors
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();
