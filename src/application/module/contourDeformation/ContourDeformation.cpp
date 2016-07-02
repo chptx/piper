@@ -883,10 +883,16 @@ namespace piper {
 				logger << "head " << head.size() << std::endl;
 
 				std::set<hbm::Id> neck_fleshID;
-				neck_fleshID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "neck_flesh_gm");
+				neck_fleshID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "neck_flesh");
 				logger << "head " << neck_fleshID.size() << std::endl;
 
-				main_repo.neck_lateral4(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
+				std::set<hbm::Id> neck_skinID;
+				neck_skinID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "skin_thorax");
+				logger << "head " << neck_fleshID.size() << std::endl;
+
+				main_repo.neck_lateral5(angle, neck_skinID, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
+
+//				main_repo.neck_lateral4(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
 
 				/*
 				if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
