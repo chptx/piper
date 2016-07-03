@@ -3871,32 +3871,75 @@ void ModelDisplayGLWidget::repositioning(){
 		std::cout << fem1.getNbFrames() << std::endl;
 //		p->setId(c_point.at(5).getId());
 //		p->setOrigin(0.00);
-
+		std::cout << std::endl << "1";
 		SId flexa;
 		flexa = repo.getLandmarks(fem1, m_meta, "femur_flexion_axis_a");
 		Coord coord = fem1.get<Node>(*flexa.begin())->get();
 		Node* flexnode = new Node();
+		std::cout << std::endl << "2";
 		flexnode->setCoord(coord[0], coord[1], coord[2]);
 //		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
 		Id flexid = flexnode->getId();
 		p->setOrigin(flexid);
-		flexa;
+		std::cout << std::endl << "3";
+
 		flexa = repo.getLandmarks(fem1, m_meta, "femur_flexion_axis_b");
 		coord = fem1.get<Node>(*flexa.begin())->get();
 		Node* flexnode2 = new Node();
 		flexnode2->setCoord(coord[0], coord[1], coord[2]);
+		std::cout << std::endl << "4";
 		//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
 		flexid = flexnode2->getId();
 		p->setFirstDirection(flexid);
 //		p->setSecondDirection(c_point.at(1).getId());
+
+		flexa = repo.getLandmarks(fem1, m_meta, "thighl_proximal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		std::cout << std::endl << "5";
+		Node* thighlp = new Node();
+		thighlp->setCoord(coord[0], coord[1], coord[2]);
+
+		flexa = repo.getLandmarks(fem1, m_meta, "thighl_distal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		Node* thighld = new Node();
+		thighld->setCoord(coord[0], coord[1], coord[2]);
+		std::cout << std::endl << "6";
+
+		double x1, y1, z1;
+
+		x1 = thighlp->getCoordX() - thighld->getCoordX();
+		y1 = thighlp->getCoordY() - thighld->getCoordY();
+		z1 = thighlp->getCoordZ() - thighld->getCoordZ();
+//		Id orgid = p->getOriginId();
+//		Node* asd = fem1.get<Node>(orgid);
+		std::cout << std::endl << "7";
+		x1 = x1 + flexnode->getCoordX();
+		y1 = y1 + flexnode->getCoordY();
+		z1 = z1 + flexnode->getCoordZ();
+
+		std::cout << std::endl << "8";
+		Node* dir3 = new Node();
+		coord[0] = x1;
+		coord[1] = y1;
+		coord[2] = z1;
+		dir3->setCoord(coord[0],coord[1],coord[2]);
+
+		Id dir3id = dir3->getId();
+		p->setSecondDirection(dir3id);
+
+
+		std::cout << std::endl << "9";
 		fem1.set<Frame>(p);
 		std::cout << fem1.getNbFrames();
+
 //		frames_vec.push_back(axis_id);
 //		parser.xmlparser();
 		Id ij = p->getId();
 		Frame* x = new Frame();
 		x = fem1.get<Frame>(ij);
-		std::cout << std::endl << "origin :" << x->getOriginId() << "  first dir " << x->getFirstDirectionId();
+		std::cout << std::endl << "origin :" << x->getOriginId() << "  first dir " << x->getFirstDirectionId() << "  second dir" << p->getPlaneId();
+
+
 
 		break;
 	}
