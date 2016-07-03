@@ -476,7 +476,7 @@ namespace piper {
 					//		parser.xmlparser();
 					ij = q->getId();
 
-					tempj->c_entity1FrameId = ij;
+					tempj->c_entity2FrameId = ij;
 
 					Frame* x2b = new Frame();
 					x2b = c_fem.get<Frame>(ij);
