@@ -3866,7 +3866,37 @@ void ModelDisplayGLWidget::repositioning(){
 			display_points << endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
 		}
 
+		
+		Frame* p = new Frame();
+		std::cout << fem1.getNbFrames() << std::endl;
+//		p->setId(c_point.at(5).getId());
+//		p->setOrigin(0.00);
+
+		SId flexa;
+		flexa = repo.getLandmarks(fem1, m_meta, "femur_flexion_axis_a");
+		Coord coord = fem1.get<Node>(*flexa.begin())->get();
+		Node* flexnode = new Node();
+		flexnode->setCoord(coord[0], coord[1], coord[2]);
+//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
+		Id flexid = flexnode->getId();
+		p->setOrigin(flexid);
+		flexa;
+		flexa = repo.getLandmarks(fem1, m_meta, "femur_flexion_axis_b");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		Node* flexnode2 = new Node();
+		flexnode2->setCoord(coord[0], coord[1], coord[2]);
+		//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
+		flexid = flexnode2->getId();
+		p->setFirstDirection(flexid);
+//		p->setSecondDirection(c_point.at(1).getId());
+		fem1.set<Frame>(p);
+		std::cout << fem1.getNbFrames();
+//		frames_vec.push_back(axis_id);
 //		parser.xmlparser();
+		Id ij = p->getId();
+		Frame* x = new Frame();
+		x = fem1.get<Frame>(ij);
+		std::cout << std::endl << "origin :" << x->getOriginId() << "  first dir " << x->getFirstDirectionId();
 
 		break;
 	}
