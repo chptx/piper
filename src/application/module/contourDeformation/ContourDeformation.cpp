@@ -887,10 +887,12 @@ namespace piper {
 				logger << "head " << neck_fleshID.size() << std::endl;
 
 				std::set<hbm::Id> neck_skinID;
-				neck_skinID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "skin_thorax");
-				logger << "head " << neck_fleshID.size() << std::endl;
+				Entity const& entity = Context::instance().project().model().metadata().entity("Skin_Thorax");
+				
+				neck_skinID = repo.getnodesbypart(entity, neck_skinID, fem);
+				logger << "head " << neck_skinID.size() << std::endl;
 
-				main_repo.neck_lateral5(angle, neck_skinID, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
+				main_repo.neck_lateral4(angle,  skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
 
 //				main_repo.neck_lateral4(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
 
