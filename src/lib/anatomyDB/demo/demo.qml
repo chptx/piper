@@ -3,6 +3,7 @@ import QtQuick.Controls 1.4
 import QtQuick.Controls.Styles 1.4
 import QtQml.Models 2.2
 import QtQuick.Window 2.2
+//import QtQuick.Layouts 1.3
 
 import AnatomyDB 1.0
 import AnatomicTreeModel 1.0
@@ -12,6 +13,16 @@ ApplicationWindow {
     width: 800
     height: 700
     title: qsTr("Anatomy DB Navigation")
+    property color mainColor : "#d8dbdb"
+    property color darkColor : "#b2b8be"
+    property color pastelColor : "#f4f9fd"
+    property color flashColor : "#63dce0"
+
+//    Rectangle{
+//        color: "#f4f9fd"
+//    }
+
+
 
     /** Function used to insert the list of values in the model with the provided roles.
             This function is based on AnatomicTreeModel getDataRole function. The list must be an anatomydb entity.**/
@@ -26,10 +37,12 @@ ApplicationWindow {
              }else{
                  model.append({"name" : list[i]});
 
-                 for(var j = 0; j < roles.length; j++){
-                     var data = anatomicTree.getDataRole(roles[j],list[i]);
-                     model.setProperty(i,roles[j],data);
-    //                 console.log(list[i], " has ", roles[j], " : ", model.get(i).roles[j]);
+                 if(model !== modelClass){
+                     for(var j = 0; j < roles.length; j++){
+                         var data = anatomicTree.getDataRole(roles[j],list[i]);
+                         model.setProperty(i,roles[j],data);
+//                         console.log(list[i], " has ", roles[j], " : ", model.get(i).roles[j]);
+                     }
                  }
              }
          }
@@ -56,51 +69,76 @@ ApplicationWindow {
         }
     }
 
+    ListModel {
+        id: modelClass
+        objectName: "modelClass"
+
+//        ListElement { name: "Anatomical_entity"}
+//        ListElement { name: "Region"}
+//        ListElement { name: "Bone"}
+//        ListElement { name: "Joint"}
+//        ListElement { name: "Landmark"}
+//        ListElement { name: "All"}
+    }
+
     AnatomicTreeModel {
         id: anatomicTree
+        objectName: "modelTree"
+
         model: initAnatomicTree.model
-        className: initAnatomicTree.className
+        classToShow: []
         roles: initAnatomicTree.roles
         qdataList: initAnatomicTree.qdataList
 
         // Model is reloaded with every change
         onRolesChanged: {
-//            console.log(anatomicTree.roles);
-            anatomicTree.reloadModelTree();
+//            console.log(anatomicTree.roles)
+            anatomicTree.reloadModelTree()
         }
-        onClassNameChanged: anatomicTree.reloadModelTree()
+        onClassesChanged: {
+            anatomicTree.reloadModelTree()
+            insertList(modelSearch,anatomicTree.searchTree(searchComponent.text,synSearch.checked),anatomicTree.roles)
+        }
         onListChanged: {
             anatomicTree.reloadModelTree()
             insertList(modelList,this.qdataList,this.roles) //reloads the modelList according to anatomicTree list changes
         }
 
         function getListValue(index){
-            return model.data(index,0) ? model.data(index,0) : "";
+            return model.data(index,0) ? model.data(index,0) : ""
         }
     }
 
-    TabView {
-        id: tabs
 
+    SplitView{
+        id: splitTabsTool
         anchors.top: searchBar.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: tools.top
-        anchors.margins: 3
+        anchors.bottom: parent.bottom
+        anchors.margins: 5
 
-        property var modelTab : anatomicTree.model  // This is used by the SearchComponent
+        width: parent.width
+//        height: 100
 
-        Tab {
-            id: tree
-            title: "Tree"
+        Rectangle {
+            id: views
+            width: 600
+            color: "transparent"
+            anchors.margins: 3
+            property var modelTab : anatomicTree  // This is used by the SearchComponent
+            property var currentView : treeView
+
+            onCurrentViewChanged: {
+                var listVisible = (currentView === listView)
+                listView.visible = listVisible
+                treeView.visible = !listVisible
+                modelTab = listVisible ? listView.model : anatomicTree
+            }
 
             TreeView {
                 id: treeView
-//                title: "treeView"
+    //                title: "treeView"
 
-                anchors.right: parent.right
-                anchors.left: parent.left
-                anchors.bottom: parent.bottom
+                anchors.fill : parent
 
                 //To remove if use of Dynamic roles option
                 TableViewColumn {
@@ -122,9 +160,15 @@ ApplicationWindow {
                  }
                 TableViewColumn {
                      role: "Joints"
-                     title: "Joints"
+                     title: "Other parents"
                      visible: jointCheck.checked
                  }
+                TableViewColumn {
+                     role: "Bibliography"
+                     title: "From Bibliography"
+                     visible: bibliCheck.checked
+                 }
+
                 model: anatomicTree.model
 
                 //replace with a list of indexes that match the search component
@@ -140,22 +184,10 @@ ApplicationWindow {
                              }
             }
 
-            onVisibleChanged: { // ModelTab is updated
-                if(visible){
-                    tabs.modelTab = anatomicTree
-                }
-            }
-        }
-        Tab {
-            title: "List"
-            id: list
-
-            function gotoIndex(index){
-                this.positionViewAtRow(index,ListView.Contain );
-            }
-
-            TableView { //Same behavior that treeView
+            TableView { //Same behavior than treeView
                      id:listView
+
+                     anchors.fill : parent
 
                      TableViewColumn {
                           role: "Name"
@@ -176,18 +208,21 @@ ApplicationWindow {
                       }
                      TableViewColumn {
                           role: "Joints"
-                          title: "Joints"
+                          title: "Other parents"
                           visible: jointCheck.checked
                       }
-
-//                     resources: tabs.setResources(this.id);
+                     TableViewColumn {
+                          role: "Bibliography"
+                          title: "From Bibliography"
+                          visible: bibliCheck.checked
+                      }
 
                      anchors.bottomMargin: -2
                      clip: true
 
-                     anchors.fill: parent
-
                      model: modelList
+
+                     visible: false
 
                      itemDelegate: Item{//searchComponent.searchDelegate
                         Text{
@@ -198,15 +233,343 @@ ApplicationWindow {
                              font.bold: searchComponent.matchIndex(styleData.row)
                             }
                     }
-            }
 
-            onVisibleChanged: {
-                if(visible){
-                    tabs.modelTab = modelList
-                }
+//                     function gotoIndex(index){
+//                         this.positionViewAtRow(index,ListView.Contain );
+//                     }
             }
         }
+        Rectangle {
+            id: tools
+            objectName: "tools"
+
+//            visible: false
+//            anchors.right: parent.right
+//    //        anchors.left: parent.left
+//            anchors.top: searchBar.bottom
+//    //        anchors.margins: 5
+//            anchors.bottom: parent.bottom
+            anchors.margins: 5
+
+            width: 150
+            radius: 5
+            color: mainColor
+
+            Rectangle {
+                id: switchItem
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: 5
+
+                height: 30
+                color: "transparent"
+                border.color: darkColor
+                border.width: 1
+    //            opacity: 0.8
+                radius: parent.radius
+
+                ExclusiveGroup { id: tabPositionGroup }
+
+                Button {
+                    id: treeButton
+                    anchors.right: listButton.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.left: parent.left
+                    anchors.margins: parent.border.width
+
+                    text: "Tree"
+                    checked: true
+                    checkable: true
+                    exclusiveGroup: tabPositionGroup
+                    onCheckedChanged: {
+                        if(this.checked){
+                            views.currentView = treeView
+                        }
+                    }
+                    style: ButtonStyle {
+                        background: Rectangle{
+                            height: parent.height
+                            width: parent.width
+                            color: "transparent"
+                            Rectangle{
+                                id: roundedRect
+                                anchors.fill: parent
+                                color: mainColor
+                                radius: switchItem.radius
+                                gradient: Gradient {
+                                    GradientStop { position: 0 ; color: control.checked ? darkColor : mainColor }
+                                    GradientStop { position: 1 ; color: control.checked ? pastelColor : darkColor }
+                                }
+                            }
+                            Rectangle{
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                anchors.right: parent.right
+                                width: roundedRect.radius
+                                color: roundedRect.color
+                                gradient: Gradient {
+                                    GradientStop { position: 0 ; color: control.checked ? darkColor : mainColor }
+                                    GradientStop { position: 1 ; color: control.checked ? pastelColor : darkColor }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Button {
+                    id: listButton
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.margins: parent.border.width
+                            width: parent.width / 2.0
+
+                    text: "List"
+                    checked: false
+                    checkable: true
+                    exclusiveGroup: tabPositionGroup
+                    onCheckedChanged: {
+                        if(this.checked){
+                            views.currentView = listView
+                        }
+                    }
+                    style: ButtonStyle {
+                        background: Rectangle{
+                            height: parent.height
+                            width: parent.width
+                            color: "transparent"
+                            Rectangle{
+                                id: roundedRectList
+                                anchors.fill: parent
+                                color: mainColor
+                                radius: switchItem.radius
+                                gradient: Gradient {
+                                    GradientStop { position: 0 ; color: control.checked ? darkColor : mainColor }
+                                    GradientStop { position: 1 ; color: control.checked ? pastelColor : darkColor }
+                                }
+                            }
+                            Rectangle{
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                anchors.left: parent.left
+                                width: roundedRectList.radius
+                                color: roundedRectList.color
+                                gradient: Gradient {
+                                    GradientStop { position: 0 ; color: control.checked ? darkColor : mainColor }
+                                    GradientStop { position: 1 ; color: control.checked ? pastelColor : darkColor }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+
+            SplitView{
+                anchors.top: switchItem.bottom
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: 5
+
+                orientation: Qt.Vertical
+                width: parent.width
+
+                handleDelegate: Component {
+                    Rectangle {
+                        height: 2
+                        width: parent.width
+                        color: darkColor
+                        radius: 3
+                    }
+                }
+
+                Rectangle {
+                    id: classItem
+
+//                    anchors.top: parent.top
+//                    anchors.left: parent.left
+//                    anchors.right: parent.right
+//                    anchors.bottom: columnsItem.top
+                    anchors.margins: 5
+
+                    height: classTitle.height + classesChoice.height //+ allClasses.height
+//                    color: "transparent"
+                    opacity: 0.7
+                    radius: 5
+                    visible: (views.currentView !== listView)
+
+                    Label {
+                        id: classTitle
+
+                        anchors.top: parent.top
+//                        height: parent.height - 130
+
+                        text: "Classes selection"
+                        font.pixelSize: 16
+                        font.italic: true
+                    }
+
+                    TableView {
+                        id: classesChoice
+
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: classTitle.bottom
+//                        anchors.bottom: allClasses.top
+
+                        headerVisible: false
+
+                        TableViewColumn{
+                            role: "name"
+                        }
+
+//                        onSelectionChanged: {
+//                            console.log("selection changed, ", model.rowCount(), " rows")
+//                            for(var row = 0; row < model.rowCount(); row ++){
+//                                if(selection.contains(row)){
+//                                    anatomicTree.addClass(model.get(row).name)
+//                                    console.log("add class :", model.get(row).name)
+//                                }else{
+//                                    anatomicTree.removeClass(model.get(row).name)
+//                                    console.log("remove class :", model.get(row).name)
+//                                }
+//                            }
+//                        }
+
+                        onClicked: {
+                            if(selection.contains(row)){
+                                anatomicTree.addClass(model.get(row).name)
+                                console.log("add class :", model.get(row).name)
+                            }else{
+                                anatomicTree.removeClass(model.get(row).name)
+                                console.log("remove class :", model.get(row).name)
+                            }
+                        }
+
+//                        itemDelegate: Item{//searchComponent.searchDelegate
+//                           Text{
+//                                text: styleData.value
+//                                verticalAlignment: Text.AlignVCenter
+//                                font.pointSize: 10
+//                                font.bold: styleData.selected
+//                               }
+//                        }
+
+                        selectionMode: SelectionMode.MultiSelection
+
+                        model: modelClass
+
+                        Component.onCompleted:{
+                            insertList(modelClass,initAnatomicTree.classToShow,anatomicTree.roles)
+//                            selection.select(0)
+//                            selection.selectAll()
+                        }
+
+                    }
+//                    CheckBox {
+//                        id: allClasses
+////                        anchors.top: classesChoice.bottom
+//                        anchors.bottom: parent.bottom
+//                        height: 20
+
+//                        text: qsTr("Select all classes")
+//                        checked: false
+//                        property var oldSelection : []
+//                        onCheckedChanged: {
+//                            if(checked){
+//                                classesChoice.selection.forEach( function(rowIndex) {
+//                                    oldSelection.push(rowIndex)
+//                                    console.log(rowIndex)
+//                                })
+////                                oldSelection = classesChoice.selection;
+//                                console.log("old selection : ",oldSelection)
+//                                classesChoice.selection.selectAll()
+//                            }else{
+//                                classesChoice.selection.clear()
+//                                for (var i = 0; i < oldSelection.length; i++) {
+//                                    classesChoice.selection.select(oldSelection[i])
+//                                    console.log(i)
+//                                }
+//                                oldSelection = []
+//                            }
+//                        }
+//                    }
+
+                }
+
+                Rectangle {
+                    id: columnsItem
+
+//                    anchors.left: parent.left
+//                    anchors.right: parent.right
+//                    anchors.top: classItem.bottom
+                    anchors.margins: 5
+
+                    height: 120
+        //            color: parent.color
+                    opacity: 0.7
+                    radius: 5
+
+                    Label {
+                        id: columnsTitle
+
+                        anchors.top: parent.top
+                        height: 20
+
+                        text: "Columns selection"
+                        font.pixelSize: 16
+                        font.italic: true
+                    }
+
+
+                    // Selection tools for the roles to display on the views - not available for the search Tab
+                    Column {
+                        id: checks
+
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: columnsTitle.bottom
+            //            anchors.verticalCenter: parent.verticalCenter
+
+                        CheckBox {
+                            id: synCheck
+                            text: qsTr("Syn")
+                            checked: true
+                        }
+                        CheckBox {
+                            id: classCheck
+                            text: qsTr("Class")
+                            checked: false
+                        }
+                        CheckBox {
+                            id: jointCheck
+                            text: qsTr("Other parents")
+                            checked: false
+                        }
+                        CheckBox {
+                            id: bibliCheck
+                            text: qsTr("From Bibliography")
+                            checked: false
+                        }
+                    }
+                }
+
+                Rectangle {
+                    id: otherTool
+
+                    color: "transparent"
+                }
+            }
+
+        }
+
     }
+
+
 
     Rectangle {
         id: searchBar
@@ -219,8 +582,7 @@ ApplicationWindow {
 
         height: 30
         radius: 5
-        color: "lightgrey"
-
+        color: mainColor
 
         Keys.onPressed: {
 //            console.log("Results focus is ", results.focus, ", and search's is ", searchField.focus)
@@ -285,18 +647,17 @@ ApplicationWindow {
 //                    console.log("Return key pressed ! ")
                     results.visible = false
                     listSuggest.currentIndex = -1
-                    tabs.forceActiveFocus()
+                    views.forceActiveFocus()
 //                    position the treeview to the first matching item (knowing index thanks to indexList :
 //                     treeView.positionViewAtRow(searchComponent.indexList[0])
                 }
             }
         }
 
-
         Rectangle {
             id: searchField
             color: "white"
-//            opacity: 0.9
+            opacity: 0.9
 
             anchors.top: parent.top
             anchors.left: parent.left
@@ -319,10 +680,10 @@ ApplicationWindow {
                 anchors.fill : parent
 
                 property var indexList: []
-                property var currentIndex: 0
+//                property var currentIndex: 0
 
 
-                refListModel: tabs.modelTab
+                refListModel: views.modelTab
                 defaultText: qsTr("Search for an entity")
 
                 onTextChanged: {
@@ -368,9 +729,8 @@ ApplicationWindow {
 
             anchors.top : searchField.bottom
             anchors.left: searchField.left
-//            anchors.verticalCenter: searchField.verticalCenter
-//            anchors.horizontalCenter: parent.horizontalCenter
             width: searchField.width
+            z: splitTabsTool.z + 100
 
             visible: false
 
@@ -386,31 +746,25 @@ ApplicationWindow {
                         break;
                     }
                     nbRow = nbRow*listSuggest.contentItem.children[child].height;
-//                    console.log("height : ", listSuggest.contentItem.children[child].height, ", ", listSuggest.height, " rows : ", nbRow)
                 }
                 return nbRow;
             }
-            //listSuggest.height
 
             border.width: 1
-            border.color: "lightgrey"
+            border.color: mainColor
             color: "white"
             opacity: 0.9
-//            visible: listSuggest.visible
 
             Component {
                 id: suggestDelegate
                 Rectangle {
                     id: rectDelegate
                     height: 20
-//                    color: "#f2f6f9"
-                    //                    color: transparent
                     width: listSuggest.width
                     focus: false
-                    color: ((index === listSuggest.currentIndex)&&this.focus) ? "#f2f6f9" : "transparent"
+                    color: ((index === listSuggest.currentIndex)&&this.focus) ? pastelColor : "transparent"
 
                     Row{
-        //                id: rowEntity
                         spacing: 10
                         Text{
                             text: name
@@ -421,35 +775,24 @@ ApplicationWindow {
                             text: synonym
                             verticalAlignment: Text.AlignVCenter
                             font.pointSize: 10
+                            visible: synSearch.checked
                             font.italic: true
                            }
-    //                    Text{
-    //                        text: index
-    //                        verticalAlignment: Text.AlignVCenter
-    //                        font.pointSize: 10
-    //                        font.bold: true
-    //                       }
-
-                        }
                     MouseArea {
-                            anchors.fill: parent
+//                            anchors.fill: parent
                             onClicked: {
                                 results.focus = true
                                 if(listSuggest) listSuggest.currentIndex = index
                                 console.log("Current index : ", listSuggest.currentIndex)
                             }
                         }
+                    }
                 }
-
-
             }
 
             ListView {
                 id: listSuggest
 
-//                anchors.top: parent.top
-//                anchors.left: parent.left
-//                anchors.right: parent.right
                 anchors.fill: parent
                 anchors.margins: 1
 
@@ -467,39 +810,94 @@ ApplicationWindow {
             id: navigation
 
             anchors.left: searchField.right
-//            anchors.top: parent.top
-//            anchors.bottom: parent.bottom
             anchors.verticalCenter: parent.verticalCenter
             anchors.margins: 5
-            width: previousArrow.width + nextArrow.width
+            width: 50
 
             height: parent.height
-            color: "transparent"
-    //       radius: 5
+            color: darkColor
+            border.color: darkColor
+            border.width: 1
+            radius: 5
 
-            Button{
+            Button {
                 id: previousArrow
 
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                height: parent.height
+                anchors.margins: parent.border.width
+                width: (parent.width / 2.0) - parent.border.width - 1
 
-                text: "previous match"
-                onClicked:  {
-                    console.log("Previous activated !")
+                text: "<"
+
+                style: ButtonStyle {
+                    background: Rectangle{
+                        height: parent.height
+                        width: parent.width
+                        color: "transparent"
+                        Rectangle{
+                            id: roundedRectPrev
+                            anchors.fill: parent
+                            color: mainColor
+                            radius: navigation.radius
+                            gradient: Gradient {
+                                GradientStop { position: 0 ; color: control.pressed ? darkColor : mainColor }
+                                GradientStop { position: 1 ; color: control.pressed ? pastelColor : darkColor }
+                            }
+                        }
+                        Rectangle{
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            anchors.right: parent.right
+                            width: roundedRectPrev.radius
+                            color: roundedRectPrev.color
+                            gradient: Gradient {
+                                GradientStop { position: 0 ; color: control.pressed ? darkColor : mainColor }
+                                GradientStop { position: 1 ; color: control.pressed ? pastelColor : darkColor }
+                            }
+                        }
+                    }
                 }
             }
 
-            Button{
+            Button {
                 id: nextArrow
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.margins: parent.border.width
+                width: (parent.width / 2.0) - parent.border.width - 1
 
-                anchors.left: previousArrow.right
-                anchors.verticalCenter: parent.verticalCenter
-                height: parent.height
+                text: ">"
 
-                text: "next match"
-                onClicked: {
-                    console.log("Next activated !")
+                style: ButtonStyle {
+                    background: Rectangle{
+                        height: parent.height
+                        width: parent.width
+                        color: "transparent"
+                        Rectangle{
+                            id: roundedRectNext
+                            anchors.fill: parent
+                            color: mainColor
+                            radius: navigation.radius
+                            gradient: Gradient {
+                                GradientStop { position: 0 ; color: control.pressed ? darkColor : mainColor }
+                                GradientStop { position: 1 ; color: control.pressed ? pastelColor : darkColor }
+                            }
+                        }
+                        Rectangle{
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            anchors.left: parent.left
+                            width: roundedRectNext.radius
+                            color: roundedRectNext.color
+                            gradient: Gradient {
+                                GradientStop { position: 0 ; color: control.pressed ? darkColor : mainColor }
+                                GradientStop { position: 1 ; color: control.pressed ? pastelColor : darkColor }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -514,16 +912,11 @@ ApplicationWindow {
             height: parent.height
             width: synSearch.width
             color: "transparent"
-            //This checkbox is available for the searchTab only, allows the user to indicate if he wants to include the synonyms in its research
+
             CheckBox {
                 id: synSearch
 
-//                anchors.horizontalCenter: searchBar.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
-//                         anchors.right: searchBar.right
-//                anchors.fill: parent
-//                anchors.margins: 5
-        //        width: 100
                 text: qsTr("Check syn.")
                 checked: true
                 visible: true
@@ -533,76 +926,7 @@ ApplicationWindow {
             }
         }
 
-    }
-
-
-    Rectangle {
-        id: tools
-        objectName: "tools"
-
-        anchors.right: parent.right
-        anchors.left: parent.left
-//        anchors.margins: 5
-        anchors.bottom: parent.bottom
-
-        height: 30
-        radius: 5
-        color: "lightgrey"
-
-
-        // Selection tool to narrow the class of the entities to display on the views - not available for the list Tab, this tab displays qdataList of anatomicTree
-        ComboBox {
-            id: classSelection
-            currentIndex: 0
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.margins: 5
-
-            visible: !list.visible
-
-            model: ListModel {
-                id: classes
-                ListElement { text: "Anatomical_entity"}
-                ListElement { text: "Region"}
-                ListElement { text: "Bone"}
-                ListElement { text: "Joint"}
-            }
-            width: 300
-            height: 20
-            onCurrentIndexChanged: {
-                anatomicTree.className = classes.get(currentIndex).text
-                insertList(modelSearch,anatomicTree.searchTree(searchComponent.text,synSearch.checked),anatomicTree.roles)
-            }
-        }
-
-
-// Selection tools for the roles to display on the views - not available for the search Tab
-        Row {
-            id: checks
-
-            anchors.left: classSelection.right
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-
-            CheckBox {
-                id: synCheck
-                text: qsTr("Syn")
-                checked: true
-            }
-            CheckBox {
-                id: classCheck
-                text: qsTr("Class")
-                checked: false
-            }
-            CheckBox {
-                id: jointCheck
-                text: qsTr("Joints")
-                checked: false
-            }
-
-        }
-
-    }
+     }
 
 
 }

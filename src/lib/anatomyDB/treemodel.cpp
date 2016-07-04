@@ -65,6 +65,8 @@ TreeModel::TreeModel(std::map<QVariant, QList<QVariant>> &relations, std::map<QV
         m_roleNameMapping[i] = roles.at(i).toByteArray();
 //        std::cerr << roles.at(i).toString().toStdString() << ", ";
     }
+    if(roles.empty())
+        roles << "";
 
     rootItem = new TreeItem(roles);
     rootItem = buildData(relations,data,roles.at(0),0);
