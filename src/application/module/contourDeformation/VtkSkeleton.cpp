@@ -167,27 +167,9 @@ namespace piper {
 
     void VtkSkeleton::AddEndPointSphere(double* p,std::string lin_endname )
     {
-        vtkSmartPointer<vtkSphereSource> sphereSource =
-            vtkSmartPointer<vtkSphereSource>::New();
 
-        sphereSource->SetCenter(p);
-        sphereSource->SetRadius(3.0);
-
-        gebod_display->AddVtkPointSet(sphereSource->GetOutput(), lin_endname, false, DISPLAY_MODE::GEBOD);
-        gebod_display->SetObjectColor(lin_endname, 1.0 ,1.0,0.0,0.8);
-
- #if 0
-        //Create a mapper and actor
-        vtkSmartPointer<vtkPolyDataMapper> mapper =
-            vtkSmartPointer<vtkPolyDataMapper>::New();
-
-        vtkSmartPointer<vtkActor> actor =
-            vtkSmartPointer<vtkActor>::New();
-
-        mapper->SetInputConnection(sphereSource->GetOutputPort());
-        actor->SetMapper(mapper);
-        skeleton_renderer->AddActor(actor);
-#endif
+        vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(p[0], p[1], p[2], 5);
+        gebod_display->AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
     }
 
     void VtkSkeleton::AddLinearSkeletonElement(double* p0,double* p1, std::string name)
@@ -234,7 +216,7 @@ namespace piper {
 		}
 
 
-        //Get and Display the Gebod Frames - Had to call between two spline points, this is not good !!
+
         GebodFrames(m_fem, m_meta, current_br, iter);
 
 
