@@ -326,13 +326,16 @@ void Check::doExecuteOctaveScript(QUrl inputScriptPath, QUrl outputFilePath)
     QFile input(inputScriptPath.toLocalFile());
     QFile output(outputFilePath.toLocalFile());
 
-    if (!inputScriptPath.isEmpty() && !outputFilePath.isEmpty())
+    if (!inputScriptPath.isEmpty() /*&& !outputFilePath.isEmpty()*/)
     {
         OctaveProcessAndScriptLauncher * oct = new OctaveProcessAndScriptLauncher();
         oct->setInput((QString const&)input.fileName());
-        oct->setOutput((QString const&)output.fileName());
+        if (!outputFilePath.isEmpty()){
+            oct->setOutput((QString const&)output.fileName());
+        }
         oct->canBeStarted();
         oct->waitForFinished();
+        //oct->write("q");
         oct->close();
         pInfo() << INFO << "The script located in :" << input.fileName()<< " has been executed";
     }
