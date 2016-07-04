@@ -673,9 +673,7 @@ namespace piper {
                     }
                     else
                     {
-                        if (!Context::instance().display().HasActor(fullModelName))
-                            Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
-                        Context::instance().display().HighlightElementsByScalars(fullModelName);
+                        Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                         Context::instance().display().SetActorVisible(fullModelName, true);
                         Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
                     }
@@ -726,8 +724,7 @@ namespace piper {
 							}
 						}
 					}
-                    if (!Context::instance().display().HasActor(fullModelName))
-                       Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                    Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                     Context::instance().display().UpdateActor(fullModelName);
                     Context::instance().display().HighlightElementsByScalars(fullModelName, SELECTED_PRIMITIVES, lut);
                     Context::instance().display().SetActorVisible(fullModelName, true);
