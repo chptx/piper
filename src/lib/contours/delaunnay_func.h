@@ -25,7 +25,7 @@
 
 
 //#define CONTOURS_EXPORT __declspec( dllexport )
-
+using namespace std;
 
 namespace piper {
 	namespace contours {
