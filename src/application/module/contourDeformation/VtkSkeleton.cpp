@@ -413,6 +413,8 @@ std::cout << __LINE__ << std::endl;
             }
 
 
+
+
             vtkSmartPointer<vtkAxesActor> JointFrame = CreateLocalFrame(axes_first,axes_second,axes_center);
 
             Context::instance().display().AddAxesActor(JointFrame, current_br->childrenjts.at(iter)->entityjointname, false);
@@ -1164,110 +1166,13 @@ std::cout << __LINE__ << std::endl;
 
      void VtkSkeleton::HideContoursListForBR(float opacity)
      {
-         std::stringstream name;
 
-         //Not a right thing to use double for counts, to check otherwise
-         double number_of_contours = 40;
-         for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
+         for(auto it = ContourActors.begin(); it !=  ContourActors.end(); ++it)
          {
-             name << "thighl" << "_contourelem" << contour_no ;
-             std::cout << name.str() << std::endl;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-                ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
+             std::string name = *it;
+            ((*m_actors)[name])->GetProperty()->SetOpacity(opacity);
 
          }
-
-
-         for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "thighr" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-
-         number_of_contours = 60;
-         for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "ankletocalfl" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-         for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "ankletocalfr" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-
-         number_of_contours = 20;
-         for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "footr" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-         std::cout << "Hiding for footl" << std::endl;
-         for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "footl" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-         number_of_contours = JOINT_CONTOUR_COUNT;
-         for(double contour_no = 1 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "kneer" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-         for(double contour_no = 1 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "kneel" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-
-         number_of_contours = JOINT_CONTOUR_COUNT;
-         for(double contour_no = 1 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "anklel" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-            ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-         for(double contour_no = 1 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "ankler" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
 
          gebod_display->Refresh();
 
