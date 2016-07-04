@@ -54,12 +54,8 @@
 #include <vtkTransform.h>
 
 
-
-
 //for dump
 #include <vtkXMLUnstructuredGridWriter.h>
-
-
 
 
 
@@ -75,21 +71,7 @@
 #include "contours/ContoursHbmInterface.h"
 #include "common/VtkDisplay.h"
 
-
-
-
-
-
 #include "contours/ParseContourCL.h"
-
-
-
-
-
-
-
-
-
 
 using namespace piper::hbm;
 using namespace piper::contours;

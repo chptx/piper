@@ -1,5 +1,8 @@
 #include "VtkSkeleton.h"
 #define JOINT_CONTOUR_COUNT 6
+#define THIGH_CONTOUR_COUNT 20
+#define CALF_CONTOUR_COUNT 30
+#define FOOT_CONTOUR_COUNT 20
 
 using namespace std;
 
@@ -13,7 +16,7 @@ namespace piper {
         skeleton_renderer = renderer; 
         m_actors = actors;
         gebod_display = display;
-        gebod_display->SetDisplayMode(DISPLAY_MODE::ENTITIES & DISPLAY_MODE::GEBOD);
+        gebod_display->SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
         IsContourCreated = false;
     }
 
@@ -167,27 +170,9 @@ namespace piper {
 
     void VtkSkeleton::AddEndPointSphere(double* p,std::string lin_endname )
     {
-        vtkSmartPointer<vtkSphereSource> sphereSource =
-            vtkSmartPointer<vtkSphereSource>::New();
 
-        sphereSource->SetCenter(p);
-        sphereSource->SetRadius(3.0);
-
-        gebod_display->AddVtkPointSet(sphereSource->GetOutput(), lin_endname, false, DISPLAY_MODE::GEBOD);
-        gebod_display->SetObjectColor(lin_endname, 1.0 ,1.0,0.0,0.8);
-
- #if 0
-        //Create a mapper and actor
-        vtkSmartPointer<vtkPolyDataMapper> mapper =
-            vtkSmartPointer<vtkPolyDataMapper>::New();
-
-        vtkSmartPointer<vtkActor> actor =
-            vtkSmartPointer<vtkActor>::New();
-
-        mapper->SetInputConnection(sphereSource->GetOutputPort());
-        actor->SetMapper(mapper);
-        skeleton_renderer->AddActor(actor);
-#endif
+        vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(p[0], p[1], p[2], 3);
+        gebod_display->AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
     }
 
     void VtkSkeleton::AddLinearSkeletonElement(double* p0,double* p1, std::string name)
@@ -234,7 +219,7 @@ namespace piper {
 		}
 
 
-        //Get and Display the Gebod Frames - Had to call between two spline points, this is not good !!
+
         GebodFrames(m_fem, m_meta, current_br, iter);
 
 
@@ -391,54 +376,94 @@ std::cout << __LINE__ << std::endl;
 
        double axes_first[3],axes_second[3],axes_center[3];
 
+       std::cout << " c_entity1FrameId " << current_br->childrenjts.at(iter)->c_entity1FrameId << std::endl;
+       std::cout << " c_entity2FrameId " << current_br->childrenjts.at(iter)->c_entity2FrameId << std::endl;
+       std::cout << " entityjointname " << current_br->childrenjts.at(iter)->entityjointname << std::endl;
+       std::cout << " name " << current_br->childrenjts.at(iter)->name << std::endl;
 
-        //ContoursHbmInterface conthbm;
-        hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->special_landmark1);
-        std::cout << "special landmark1  " <<  current_br->childrenjts.at(iter)->special_landmark1 << "  "  << "size " << gnode.size() << std::endl;
-
-        if(gnode.size() > 0)
+        Frame* entityFrame = new Frame();
+        if (current_br->childrenjts.at(iter)->name ==  "kneel")
         {
-            std::set<Id>::iterator it;
-            for (it = gnode.begin(); it != gnode.end(); ++it)
+            entityFrame = m_fem.get<Frame>(current_br->childrenjts.at(iter)->c_entity1FrameId);
+            if(entityFrame->hasOrigin())
             {
-                Node* iter = m_fem.get<Node>(*it);
-                axes_first[0] = iter->getCoordX();
-                axes_first[1] = iter->getCoordY();
-                axes_first[2] = iter->getCoordZ();
+                std::cout << "origin :" << entityFrame->getOriginId() << "  first dir " << entityFrame->getFirstDirectionId() << "  second dir" << entityFrame->getPlaneId();
+                std::cout << std::endl;
+std::cout << __LINE__ << std::endl;
+                Coord node_origin = m_fem.get<Node>(entityFrame->getOriginId())->get();
+                axes_center[0] = node_origin[0];
+                axes_center[1] = node_origin[1];
+                axes_center[2] = node_origin[2];
 
+std::cout << __LINE__ << std::endl;
+                Coord node_firstdir = m_fem.get<Node>(entityFrame->getFirstDirectionId())->get();
+                axes_first[0] = node_firstdir[0];
+                axes_first[1] = node_firstdir[1];
+                axes_first[2] = node_firstdir[2];
+
+
+std::cout << __LINE__ << std::endl;
+                Coord node_seconddir = m_fem.get<Node>(entityFrame->getPlaneId())->get();
+                axes_second[0] = node_seconddir[0];
+                axes_second[1] = node_seconddir[1];
+                axes_second[2] = node_seconddir[2];
+
+std::cout << __LINE__ << std::endl;
+
+                vtkSmartPointer<vtkAxesActor> JointFrame = CreateLocalFrame(axes_first,axes_second,axes_center);
+
+                stringstream name;
+                name << current_br->childrenjts.at(iter)->entityjointname << 0;
+                Context::instance().display().AddAxesActor(JointFrame,name.str(), false);
+                Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
+
+                name.str( std::string() );
+                name.clear();
+std::cout << __LINE__ << std::endl;
             }
 
-            gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->special_landmark2);
-
-            for (it = gnode.begin(); it != gnode.end(); ++it)
+            Frame* entityFrame2 = new Frame();
+            std::cout << __LINE__ << std::endl;
+            entityFrame2 = m_fem.get<Frame>(current_br->childrenjts.at(iter)->c_entity2FrameId);
+            if(entityFrame2->hasOrigin())
             {
-                Node* iter = m_fem.get<Node>(*it);
-                axes_second[0] = iter->getCoordX();
-                axes_second[1] = iter->getCoordY();
-                axes_second[2] = iter->getCoordZ();
+                std::cout << __LINE__ << std::endl;
+                std::cout << "origin :" << entityFrame2->getOriginId() << "  first dir " << entityFrame2->getFirstDirectionId() << "  second dir" << entityFrame2->getPlaneId();
+                std::cout << std::endl;
+
+                std::cout << __LINE__ << std::endl;
+                Coord node_origin = m_fem.get<Node>(entityFrame2->getOriginId())->get();
+                axes_center[0] = node_origin[0];
+                axes_center[1] = node_origin[1];
+                axes_center[2] = node_origin[2];
+
+                std::cout << __LINE__ << std::endl;
+                Coord node_firstdir = m_fem.get<Node>(entityFrame2->getFirstDirectionId())->get();
+                axes_first[0] = node_firstdir[0];
+                axes_first[1] = node_firstdir[1];
+                axes_first[2] = node_firstdir[2];
+
+
+                std::cout << __LINE__ << std::endl;
+                Coord node_seconddir = m_fem.get<Node>(entityFrame2->getPlaneId())->get();
+                axes_second[0] = node_seconddir[0];
+                axes_second[1] = node_seconddir[1];
+                axes_second[2] = node_seconddir[2];
+
+
+                std::cout << __LINE__ << std::endl;
+                vtkSmartPointer<vtkAxesActor> JointFrame = CreateLocalFrame(axes_first,axes_second,axes_center);
+
+                stringstream name;
+                name << current_br->childrenjts.at(iter)->entityjointname << 1;
+                Context::instance().display().AddAxesActor(JointFrame,name.str(), false);
+                Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
+
+                name.str( std::string() );
+                name.clear();
 
             }
-
-            gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
-
-            for (it = gnode.begin(); it != gnode.end(); ++it)
-            {
-                Node* iter = m_fem.get<Node>(*it);
-                axes_center[0] = iter->getCoordX();
-                axes_center[1] = iter->getCoordY();
-                axes_center[2] = iter->getCoordZ();
-
-            }
-
-
-            vtkSmartPointer<vtkAxesActor> JointFrame = CreateLocalFrame(axes_first,axes_second,axes_center);
-
-            Context::instance().display().AddAxesActor(JointFrame, current_br->childrenjts.at(iter)->entityjointname, false);
-            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
-
         }
-
-
 
  //Joint Frame info is coming wrong
  #if 0
@@ -739,11 +764,11 @@ std::cout << __LINE__ << std::endl;
 
 
                     if(current_br->name == "thighl" || current_br->name == "thighr")
-                        number_of_contours = 40;
+                        number_of_contours = THIGH_CONTOUR_COUNT;
                     else if( current_br->name == "ankletocalfr" || current_br->name == "ankletocalfl")
-                        number_of_contours = 60;
+                        number_of_contours = CALF_CONTOUR_COUNT;
                     else if( current_br->name == "footr" || current_br->name == "footl")
-                        number_of_contours = 20;
+                        number_of_contours = FOOT_CONTOUR_COUNT;
 
                     if(BodyRegion != "NA")
                     {
@@ -1182,110 +1207,13 @@ std::cout << __LINE__ << std::endl;
 
      void VtkSkeleton::HideContoursListForBR(float opacity)
      {
-         std::stringstream name;
 
-         //Not a right thing to use double for counts, to check otherwise
-         double number_of_contours = 40;
-         for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
+         for(auto it = ContourActors.begin(); it !=  ContourActors.end(); ++it)
          {
-             name << "thighl" << "_contourelem" << contour_no ;
-             std::cout << name.str() << std::endl;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-                ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
+             std::string name = *it;
+            ((*m_actors)[name])->GetProperty()->SetOpacity(opacity);
 
          }
-
-
-         for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "thighr" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-
-         number_of_contours = 60;
-         for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "ankletocalfl" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-         for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "ankletocalfr" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-
-         number_of_contours = 20;
-         for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "footr" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-         std::cout << "Hiding for footl" << std::endl;
-         for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "footl" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-         number_of_contours = JOINT_CONTOUR_COUNT;
-         for(double contour_no = 1 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "kneer" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-         for(double contour_no = 1 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "kneel" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-
-         number_of_contours = JOINT_CONTOUR_COUNT;
-         for(double contour_no = 1 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "anklel" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-            ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
-         for(double contour_no = 1 ; contour_no < number_of_contours ; contour_no++)
-         {
-             name << "ankler" << "_contourelem" << contour_no ;
-             if (std::find(ContourActors.begin(), ContourActors.end(),  name.str()) != ContourActors.end())
-             ((*m_actors)[name.str()])->GetProperty()->SetOpacity(opacity);
-             name.str( std::string() );
-             name.clear();
-         }
-
 
          gebod_display->Refresh();
 
