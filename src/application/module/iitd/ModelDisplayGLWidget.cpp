@@ -3085,7 +3085,9 @@ void ModelDisplayGLWidget::repositioning(){
 #endif
 
 //					main_repo.srrrLeft_Leg_Repositioning(flexion_angle, fem1,  m_meta);
-					main_repo.srrfootLeft_Leg_Repositioning(flexion_angle, fem1,  m_meta);
+//					main_repo.srrfootLeft_Leg_Repositioning(flexion_angle, fem1,  m_meta);
+					main_repo.srrankle2calfLeft_Leg_Repositioning(flexion_angle, fem1,  m_meta);
+					
 #ifdef TIMING_ANALYSIS
 					high_resolution_clock::time_point t2 = high_resolution_clock::now();
 					auto duration = duration_cast<microseconds>( t2 - t1 ).count();
