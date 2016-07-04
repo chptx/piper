@@ -177,7 +177,7 @@ namespace piper {
 			return k;
 		}
 
-		bool ParseContourCL::populateInfo(tinyxml2::XMLElement* element, hbm::Metadata& c_meta, ContourCLj* tj ){
+		bool ParseContourCL::populateInfo(tinyxml2::XMLElement* element, hbm::Metadata& c_meta, ContourCLj* tj , hbm::FEModel& c_fem){
 
 
 			ContourCLbr* tempbr = new ContourCLbr;
@@ -231,11 +231,16 @@ namespace piper {
 			std::cout << "ends " << std::endl;
 
 
+			element1 = element->FirstChildElement("skingm");
+			if (element1 != NULL){
+				tempbr->skingenericmetadata = element1->GetText();
+			}
+
+
 			element1 = element->FirstChildElement("circumference");
 			if (element1 != NULL){
 				tempbr->circumf = element1->GetText();
 			}
-
 
 			element1 = element->FirstChildElement("joint");
 
@@ -267,14 +272,220 @@ namespace piper {
 					tempj->circum = element2->GetText();
 				}
 
+				int hjkl = 0;
 				element2 = element1->FirstChildElement("special_landmark1");
 				if (element2 != NULL){
 					tempj->special_landmark1 = element2->GetText();
+					hjkl = 1;
+		
+
+
+
+
+
+		
+
+
+
+
 				}
 
 				element2 = element1->FirstChildElement("special_landmark2");
-				if (element2 != NULL){
+				if (element2 != NULL && hjkl==1){
 					tempj->special_landmark2 = element2->GetText();
+
+
+					std::ofstream framein("femein.txt");
+					Frame* p = new Frame();
+					framein << c_fem.getNbFrames() << std::endl;
+					//		p->setId(c_point.at(5).getId());
+					//		p->setOrigin(0.00);
+					SId flexa;
+					flexa = process_func.getLandmarks(c_fem, c_meta, "femur_flexion_axis_a");
+					Coord coord1 = c_fem.get<Node>(*flexa.begin())->get();
+//					Node* flexnode = new Node();
+//					flexnode->setCoord(coord[0], coord[1], coord[2]);
+					double a1, b1, c1;
+					
+					a1 = coord1[0];
+					b1 = coord1[1];
+					c1 = coord1[2];
+					
+					//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
+//					Id flexid = flexnode->getId();
+//					p->setOrigin(flexid);
+
+					flexa = process_func.getLandmarks(c_fem, c_meta, "femur_flexion_axis_b");
+					Coord coord = c_fem.get<Node>(*flexa.begin())->get();
+					double a2, b2, c2;
+					
+					a2 = coord[0];
+					b2 = coord[1];
+					c2 = coord[2];
+
+					a1 = (a1 + a2) / 2;
+					b1 = (b1 + b2) / 2;
+					c1 = (c1 + c2) / 2;
+
+					Node* flexnode = new Node();
+					coord1[0] = a1;
+					coord1[1] = b1;
+					coord1[2] = c1;
+					flexnode->setCoord(coord1[0], coord1[1], coord1[2]);
+					Id flexid = flexnode->getId();
+					p->setOrigin(flexid);
+
+					Node* flexnode2 = new Node();
+					flexnode2->setCoord(coord[0], coord[1], coord[2]);
+					//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
+					flexid = flexnode2->getId();
+					p->setFirstDirection(flexid);
+					//		p->setSecondDirection(c_point.at(1).getId());
+
+					flexa = process_func.getLandmarks(c_fem, c_meta, "thighl_proximal");
+					coord = c_fem.get<Node>(*flexa.begin())->get();
+					Node* thighlp = new Node();
+					thighlp->setCoord(coord[0], coord[1], coord[2]);
+
+					flexa = process_func.getLandmarks(c_fem, c_meta, "thighl_distal");
+					coord = c_fem.get<Node>(*flexa.begin())->get();
+					Node* thighld = new Node();
+					thighld->setCoord(coord[0], coord[1], coord[2]);
+
+					double x1, y1, z1;
+
+					x1 = thighlp->getCoordX() - thighld->getCoordX();
+					y1 = thighlp->getCoordY() - thighld->getCoordY();
+					z1 = thighlp->getCoordZ() - thighld->getCoordZ();
+					//		Id orgid = p->getOriginId();
+					//		Node* asd = fem1.get<Node>(orgid);
+					x1 = x1 + flexnode->getCoordX();
+					y1 = y1 + flexnode->getCoordY();
+					z1 = z1 + flexnode->getCoordZ();
+
+					Node* dir3 = new Node();
+					coord[0] = x1;
+					coord[1] = y1;
+					coord[2] = z1;
+					dir3->setCoord(coord[0], coord[1], coord[2]);
+
+					Id dir3id = dir3->getId();
+					p->setSecondDirection(dir3id);
+
+
+					c_fem.set<Frame>(p);
+
+
+					framein << c_fem.getNbFrames();
+
+					//		frames_vec.push_back(axis_id);
+					//		parser.xmlparser();
+					Id ij = p->getId();
+
+					tempj->c_entity1FrameId = ij;
+					
+					Frame* x = new Frame();
+					x = c_fem.get<Frame>(ij);
+					framein << std::endl << "origin :" << x->getOriginId() << "  first dir " << x->getFirstDirectionId() << "  second dir" << p->getPlaneId();
+
+
+
+
+
+
+					Frame* q = new Frame();
+					framein << c_fem.getNbFrames() << std::endl;
+					//		p->setId(c_point.at(5).getId());
+					//		p->setOrigin(0.00);
+					flexa = process_func.getLandmarks(c_fem, c_meta, "femur_flexion_axis_a");
+					coord1 = c_fem.get<Node>(*flexa.begin())->get();
+					//					Node* flexnode = new Node();
+					//					flexnode->setCoord(coord[0], coord[1], coord[2]);
+
+					a1 = coord1[0];
+					b1 = coord1[1];
+					c1 = coord1[2];
+
+					//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
+					//					Id flexid = flexnode->getId();
+					//					p->setOrigin(flexid);
+
+					flexa = process_func.getLandmarks(c_fem, c_meta, "femur_flexion_axis_b");
+					coord = c_fem.get<Node>(*flexa.begin())->get();
+
+					a2 = coord[0];
+					b2 = coord[1];
+					c2 = coord[2];
+
+					a1 = (a1 + a2) / 2;
+					b1 = (b1 + b2) / 2;
+					c1 = (c1 + c2) / 2;
+
+					Node* flexnode2b = new Node();
+					coord1[0] = a1;
+					coord1[1] = b1;
+					coord1[2] = c1;
+					flexnode2b->setCoord(coord1[0], coord1[1], coord1[2]);
+					flexid = flexnode->getId();
+					q->setOrigin(flexid);
+
+					Node* flexnode22b = new Node();
+					flexnode22b->setCoord(coord[0], coord[1], coord[2]);
+					//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
+					flexid = flexnode22b->getId();
+					q->setFirstDirection(flexid);
+					//		p->setSecondDirection(c_point.at(1).getId());
+
+					flexa = process_func.getLandmarks(c_fem, c_meta, "thighl_proximal");
+					coord = c_fem.get<Node>(*flexa.begin())->get();
+					Node* thighlp2b = new Node();
+					thighlp2b->setCoord(coord[0], coord[1], coord[2]);
+
+					flexa = process_func.getLandmarks(c_fem, c_meta, "thighl_distal");
+					coord = c_fem.get<Node>(*flexa.begin())->get();
+					Node* thighld2b = new Node();
+					thighld2b->setCoord(coord[0], coord[1], coord[2]);
+
+					x1, y1, z1;
+
+					x1 = thighlp2b->getCoordX() - thighld2b->getCoordX();
+					y1 = thighlp2b->getCoordY() - thighld2b->getCoordY();
+					z1 = thighlp2b->getCoordZ() - thighld2b->getCoordZ();
+					//		Id orgid = p->getOriginId();
+					//		Node* asd = fem1.get<Node>(orgid);
+					x1 = x1 + flexnode2b->getCoordX();
+					y1 = y1 + flexnode2b->getCoordY();
+					z1 = z1 + flexnode2b->getCoordZ();
+
+					Node* dir32b = new Node();
+					coord[0] = x1;
+					coord[1] = y1;
+					coord[2] = z1;
+					dir32b->setCoord(coord[0], coord[1], coord[2]);
+
+					dir3id = dir32b->getId();
+					q->setSecondDirection(dir3id);
+
+
+					c_fem.set<Frame>(q);
+
+
+					framein << c_fem.getNbFrames();
+
+					//		frames_vec.push_back(axis_id);
+					//		parser.xmlparser();
+					ij = q->getId();
+
+					tempj->c_entity2FrameId = ij;
+
+					Frame* x2b = new Frame();
+					x2b = c_fem.get<Frame>(ij);
+					framein << std::endl << "origin :" << x2b->getOriginId() << "  first dir " << x2b->getFirstDirectionId() << "  second dir" << x2b->getPlaneId();
+
+
+
+
+
 				}
 
 
@@ -316,7 +527,7 @@ namespace piper {
 
 
 
-				bool k = populateInfo(element2, c_meta, tempj );
+				bool k = populateInfo(element2, c_meta, tempj , c_fem);
 				if (k != true){
 					return false;
 				}
@@ -350,7 +561,7 @@ namespace piper {
 			}
 			ContourCLj* tempj = new ContourCLj;
 			tempj = NULL;
-			bool k = populateInfo(pElement, c_meta, tempj);
+			bool k = populateInfo(pElement, c_meta, tempj, c_fem);
 
 
 

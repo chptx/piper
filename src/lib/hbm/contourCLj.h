@@ -44,6 +44,7 @@ namespace piper {
             std::string fleshgm;
 			std::string entityjointname;
 			std::string circum;
+			Id c_entity1FrameId, c_entity2FrameId;
 			std::string special_landmark1;
 			std::string special_landmark2;
 			bool sp = false;

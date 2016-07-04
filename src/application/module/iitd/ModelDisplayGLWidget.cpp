@@ -3084,7 +3084,12 @@ void ModelDisplayGLWidget::repositioning(){
 					high_resolution_clock::time_point t1 = high_resolution_clock::now();
 #endif
 
-					main_repo.srrrLeft_Leg_Repositioning(flexion_angle, fem1,  m_meta);
+//					main_repo.srrrLeft_Leg_Repositioning(flexion_angle, fem1,  m_meta);
+//					main_repo.srrfootLeft_Leg_Repositioning(flexion_angle, fem1,  m_meta);
+//					main_repo.srrankle2calfLeft_Leg_Repositioning(flexion_angle, fem1,  m_meta);
+					main_repo.srrkneeLeft_Leg_Repositioning(flexion_angle, fem1, m_meta);
+
+					
 #ifdef TIMING_ANALYSIS
 					high_resolution_clock::time_point t2 = high_resolution_clock::now();
 					auto duration = duration_cast<microseconds>( t2 - t1 ).count();
@@ -3097,7 +3102,8 @@ void ModelDisplayGLWidget::repositioning(){
              t1 = high_resolution_clock::now();
 #endif
 
-					main_repo.srrrDelaunay_Left_Leg_Repositioning(fem1, m_meta,  MAPPING_REPOSITIONING);
+//					main_repo.srrrDelaunay_Left_Leg_Repositioning(fem1, m_meta,  MAPPING_REPOSITIONING);
+			 main_repo.srrrfootDelaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 #ifdef TIMING_ANALYSIS
 					t2 = high_resolution_clock::now();
                duration = duration_cast<microseconds>( t2 - t1 ).count();
@@ -3798,6 +3804,7 @@ void ModelDisplayGLWidget::repositioning(){
 			}
 
 			abc << "circum: " <<  temp1->circumf << std::endl;
+			abc << "genericmetada(entity): " << temp1->skingenericmetadata << std::endl;
 			local.pop();
 
 			for (int i = 0; i < temp1->childrenjts.size(); i++){
@@ -3840,6 +3847,7 @@ void ModelDisplayGLWidget::repositioning(){
 			}
 		}
 
+		abc << m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont.size();
 
 
 		std::ofstream display_points("disp.k");
@@ -3862,8 +3870,100 @@ void ModelDisplayGLWidget::repositioning(){
 			display_points << endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
 		}
 
-//		parser.xmlparser();
+		
+		Frame* p = new Frame();
+		std::cout << fem1.getNbFrames() << std::endl;
+//		p->setId(c_point.at(5).getId());
+//		p->setOrigin(0.00);
+		std::cout << std::endl << "1";
+		SId flexa;
+		flexa = repo.getLandmarks(fem1, m_meta, "femur_flexion_axis_a");
+		Coord coord = fem1.get<Node>(*flexa.begin())->get();
+		Node* flexnode = new Node();
+		std::cout << std::endl << "2";
+		flexnode->setCoord(coord[0], coord[1], coord[2]);
+//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
+		Id flexid = flexnode->getId();
+		p->setOrigin(flexid);
+		std::cout << std::endl << "3";
 
+		flexa = repo.getLandmarks(fem1, m_meta, "femur_flexion_axis_b");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		Node* flexnode2 = new Node();
+		flexnode2->setCoord(coord[0], coord[1], coord[2]);
+		std::cout << std::endl << "4";
+		//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
+		flexid = flexnode2->getId();
+		p->setFirstDirection(flexid);
+//		p->setSecondDirection(c_point.at(1).getId());
+
+		flexa = repo.getLandmarks(fem1, m_meta, "thighl_proximal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		std::cout << std::endl << "5";
+		Node* thighlp = new Node();
+		thighlp->setCoord(coord[0], coord[1], coord[2]);
+
+		flexa = repo.getLandmarks(fem1, m_meta, "thighl_distal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		Node* thighld = new Node();
+		thighld->setCoord(coord[0], coord[1], coord[2]);
+		std::cout << std::endl << "6";
+
+		double x1, y1, z1;
+
+		x1 = thighlp->getCoordX() - thighld->getCoordX();
+		y1 = thighlp->getCoordY() - thighld->getCoordY();
+		z1 = thighlp->getCoordZ() - thighld->getCoordZ();
+//		Id orgid = p->getOriginId();
+//		Node* asd = fem1.get<Node>(orgid);
+		std::cout << std::endl << "7";
+		x1 = x1 + flexnode->getCoordX();
+		y1 = y1 + flexnode->getCoordY();
+		z1 = z1 + flexnode->getCoordZ();
+
+		std::cout << std::endl << "8";
+		Node* dir3 = new Node();
+		coord[0] = x1;
+		coord[1] = y1;
+		coord[2] = z1;
+		dir3->setCoord(coord[0],coord[1],coord[2]);
+
+		Id dir3id = dir3->getId();
+		p->setSecondDirection(dir3id);
+
+
+		std::cout << std::endl << "9";
+		fem1.set<Frame>(p);
+		std::cout << fem1.getNbFrames();
+
+//		frames_vec.push_back(axis_id);
+//		parser.xmlparser();
+		Id ij = p->getId();
+		Frame* x = new Frame();
+		x = fem1.get<Frame>(ij);
+		std::cout << std::endl << "origin :" << x->getOriginId() << "  first dir " << x->getFirstDirectionId() << "  second dir" << p->getPlaneId();
+
+
+
+
+		std::ofstream axes("axes.txt");
+
+		flexa = repo.getLandmarks(fem1, m_meta, "lowerleg_proximal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		axes << "ankle2calfp " << coord[0] << "  " << coord[1] << "  " << coord[2] << std::endl;
+			 
+		flexa = repo.getLandmarks(fem1, m_meta, "lowerleg_distal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		axes << "ankle2calfd " << coord[0] << "  " << coord[1] << "  " << coord[2] << std::endl;
+
+		flexa = repo.getLandmarks(fem1, m_meta, "footl_proximal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		axes << "footl_p " << coord[0] << "  " << coord[1] << "  " << coord[2] << std::endl;
+
+		flexa = repo.getLandmarks(fem1, m_meta, "footl_distal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		axes << "footld " << coord[0] << "  " << coord[1] << "  " << coord[2] << std::endl;
+		
 		break;
 	}
 	}
