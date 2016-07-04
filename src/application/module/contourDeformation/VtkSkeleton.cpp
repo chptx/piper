@@ -171,7 +171,7 @@ namespace piper {
     void VtkSkeleton::AddEndPointSphere(double* p,std::string lin_endname )
     {
 
-        vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(p[0], p[1], p[2], 5);
+        vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(p[0], p[1], p[2], 3);
         gebod_display->AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
     }
 
