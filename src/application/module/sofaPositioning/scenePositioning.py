@@ -130,6 +130,7 @@ def createSceneAndController(rootNode):
                 dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
             boneNode.createObject("PiperExporter", template="Vec3", name="exporter_"+solid.id, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
+    sceneCommon.addVisualStyle()
     sceneCommon.addAnatomicalFrames()
     sceneCommon.addLandmarks()
     sceneCommon.addControllableFrameBones()

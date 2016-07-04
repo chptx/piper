@@ -70,6 +70,11 @@ def findLandmarkRigid(landmark):
             break
     return rigid
 
+def addVisualStyle():
+    for bone in scene.rigids.values():
+        for visual in bone.visuals.values():
+            visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="")
+
 def addLandmarks():
     for (name,landmark) in piper.sofa.project().model().metadata().landmarks().iteritems():
         if not piper.anatomyDB.exists(name) or not piper.anatomyDB.isLandmark(name):

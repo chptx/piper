@@ -69,6 +69,12 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
 
 class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
+    # Qt GUI enum constant
+    Qt_UnChecked=0
+    Qt_PartiallyChecked=1
+    Qt_Checked=2
+
+
     def setShowBonesRigids(self, show):
         for bone in sceneCommon.scene.rigids.values():
             bone.dofs.showObject = show
@@ -103,7 +109,8 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     def setShowBones(self, show):
         for bone in sceneCommon.scene.rigids.values():
             for visual in bone.visuals.values():
-                visual.node.activated = show
+                visual.node.activated = (show != DisplayQmlInteractor.Qt_UnChecked)
+                visual.node.getObject("visualStyle").displayFlags = "hideWireframe" if (show != DisplayQmlInteractor.Qt_PartiallyChecked) else "showWireframe"
 
     def setShowSkin(self, show):
         for solid in sceneCommon.model.solidsByTag["skin"]:
