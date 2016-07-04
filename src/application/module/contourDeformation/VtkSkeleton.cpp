@@ -376,56 +376,94 @@ std::cout << __LINE__ << std::endl;
 
        double axes_first[3],axes_second[3],axes_center[3];
 
+       std::cout << " c_entity1FrameId " << current_br->childrenjts.at(iter)->c_entity1FrameId << std::endl;
+       std::cout << " c_entity2FrameId " << current_br->childrenjts.at(iter)->c_entity2FrameId << std::endl;
+       std::cout << " entityjointname " << current_br->childrenjts.at(iter)->entityjointname << std::endl;
+       std::cout << " name " << current_br->childrenjts.at(iter)->name << std::endl;
 
-        //ContoursHbmInterface conthbm;
-        hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->special_landmark1);
-        std::cout << "special landmark1  " <<  current_br->childrenjts.at(iter)->special_landmark1 << "  "  << "size " << gnode.size() << std::endl;
-
-        if(gnode.size() > 0)
+        Frame* entityFrame = new Frame();
+        if (current_br->childrenjts.at(iter)->name ==  "kneel")
         {
-            std::set<Id>::iterator it;
-            for (it = gnode.begin(); it != gnode.end(); ++it)
+            entityFrame = m_fem.get<Frame>(current_br->childrenjts.at(iter)->c_entity1FrameId);
+            if(entityFrame->hasOrigin())
             {
-                Node* iter = m_fem.get<Node>(*it);
-                axes_first[0] = iter->getCoordX();
-                axes_first[1] = iter->getCoordY();
-                axes_first[2] = iter->getCoordZ();
+                std::cout << "origin :" << entityFrame->getOriginId() << "  first dir " << entityFrame->getFirstDirectionId() << "  second dir" << entityFrame->getPlaneId();
+                std::cout << std::endl;
+std::cout << __LINE__ << std::endl;
+                Coord node_origin = m_fem.get<Node>(entityFrame->getOriginId());
+                axes_center[0] = node_origin->getCoordX();
+                axes_center[1] = node_origin->getCoordY();
+                axes_center[2] = node_origin->getCoordZ();
 
+std::cout << __LINE__ << std::endl;
+                Coord node_firstdir = m_fem.get<Node>(entityFrame->getFirstDirectionId());
+                axes_first[0] = node_firstdir->getCoordX();
+                axes_first[1] = node_firstdir->getCoordY();
+                axes_first[2] = node_firstdir->getCoordZ();
+
+
+std::cout << __LINE__ << std::endl;
+                Coord node_seconddir = m_fem.get<Node>(entityFrame->getPlaneId());
+                axes_second[0] = node_seconddir->getCoordX();
+                axes_second[1] = node_seconddir->getCoordY();
+                axes_second[2] = node_seconddir->getCoordZ();
+
+std::cout << __LINE__ << std::endl;
+
+                vtkSmartPointer<vtkAxesActor> JointFrame = CreateLocalFrame(axes_first,axes_second,axes_center);
+
+                stringstream name;
+                name << current_br->childrenjts.at(iter)->entityjointname << 0;
+                Context::instance().display().AddAxesActor(JointFrame,name.str(), false);
+                Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
+
+                name.str( std::string() );
+                name.clear();
+std::cout << __LINE__ << std::endl;
             }
 
-            gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->special_landmark2);
-
-            for (it = gnode.begin(); it != gnode.end(); ++it)
+            Frame* entityFrame2 = new Frame();
+            std::cout << __LINE__ << std::endl;
+            entityFrame2 = m_fem.get<Frame>(current_br->childrenjts.at(iter)->c_entity2FrameId);
+            if(entityFrame2->hasOrigin())
             {
-                Node* iter = m_fem.get<Node>(*it);
-                axes_second[0] = iter->getCoordX();
-                axes_second[1] = iter->getCoordY();
-                axes_second[2] = iter->getCoordZ();
+                std::cout << __LINE__ << std::endl;
+                std::cout << "origin :" << entityFrame2->getOriginId() << "  first dir " << entityFrame2->getFirstDirectionId() << "  second dir" << entityFrame2->getPlaneId();
+                std::cout << std::endl;
+
+                std::cout << __LINE__ << std::endl;
+                Coord node_origin = m_fem.get<Node>(entityFrame2->getOriginId());
+                axes_center[0] = node_origin->getCoordX();
+                axes_center[1] = node_origin->getCoordY();
+                axes_center[2] = node_origin->getCoordZ();
+
+                std::cout << __LINE__ << std::endl;
+                Coord node_firstdir = m_fem.get<Node>(entityFrame2->getFirstDirectionId());
+                axes_first[0] = node_firstdir->getCoordX();
+                axes_first[1] = node_firstdir->getCoordY();
+                axes_first[2] = node_firstdir->getCoordZ();
+
+
+                std::cout << __LINE__ << std::endl;
+                Coord node_seconddir = m_fem.get<Node>(entityFrame2->getPlaneId());
+                axes_second[0] = node_seconddir->getCoordX();
+                axes_second[1] = node_seconddir->getCoordY();
+                axes_second[2] = node_seconddir->getCoordZ();
+
+
+                std::cout << __LINE__ << std::endl;
+                vtkSmartPointer<vtkAxesActor> JointFrame = CreateLocalFrame(axes_first,axes_second,axes_center);
+
+                stringstream name;
+                name << current_br->childrenjts.at(iter)->entityjointname << 1;
+                Context::instance().display().AddAxesActor(JointFrame,name.str(), false);
+                Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
+
+                name.str( std::string() );
+                name.clear();
 
             }
-
-            gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
-
-            for (it = gnode.begin(); it != gnode.end(); ++it)
-            {
-                Node* iter = m_fem.get<Node>(*it);
-                axes_center[0] = iter->getCoordX();
-                axes_center[1] = iter->getCoordY();
-                axes_center[2] = iter->getCoordZ();
-
-            }
-
-
-
-
-            vtkSmartPointer<vtkAxesActor> JointFrame = CreateLocalFrame(axes_first,axes_second,axes_center);
-
-            Context::instance().display().AddAxesActor(JointFrame, current_br->childrenjts.at(iter)->entityjointname, false);
-            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
-
         }
-
-
 
  //Joint Frame info is coming wrong
  #if 0
