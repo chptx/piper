@@ -1,5 +1,8 @@
 #include "VtkSkeleton.h"
 #define JOINT_CONTOUR_COUNT 6
+#define THIGH_CONTOUR_COUNT 20
+#define CALF_CONTOUR_COUNT 30
+#define FOOT_CONTOUR_COUNT 20
 
 using namespace std;
 
@@ -13,7 +16,7 @@ namespace piper {
         skeleton_renderer = renderer; 
         m_actors = actors;
         gebod_display = display;
-        gebod_display->SetDisplayMode(DISPLAY_MODE::ENTITIES & DISPLAY_MODE::GEBOD);
+        gebod_display->SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
         IsContourCreated = false;
     }
 
@@ -723,11 +726,11 @@ std::cout << __LINE__ << std::endl;
 
 
                     if(current_br->name == "thighl" || current_br->name == "thighr")
-                        number_of_contours = 40;
+                        number_of_contours = THIGH_CONTOUR_COUNT;
                     else if( current_br->name == "ankletocalfr" || current_br->name == "ankletocalfl")
-                        number_of_contours = 60;
+                        number_of_contours = CALF_CONTOUR_COUNT;
                     else if( current_br->name == "footr" || current_br->name == "footl")
-                        number_of_contours = 20;
+                        number_of_contours = FOOT_CONTOUR_COUNT;
 
                     if(BodyRegion != "NA")
                     {
