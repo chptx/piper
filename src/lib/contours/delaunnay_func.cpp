@@ -978,6 +978,14 @@ namespace piper {
 				++mesh_node_count;
 			}
 
+
+//			point p1(7515847, 102.818062, -143.493729, -22.34267235);
+//			point p2(7031575, 314.295013, -146.889008, -62.36410141);   // Given 2 points which would be the new Z axis
+
+//			t1 = clock();
+//			Transform(p1, p2, nodes);
+//			t2 = clock();
+
 			vector<point>SortedNodeList = nodes;
 
 
@@ -1247,6 +1255,86 @@ namespace piper {
 
 
 
+
+		}
+
+
+
+		void DelaunnayFunc::Transform(point & p1, point & p2, vector<point>& NodesToMap)
+		{
+			double z1 = p2.p_x - p1.p_x;  // New z coordinates which is from p1 to p2 is given by (z1 , z2 , z3)
+			double z2 = p2.p_y - p1.p_y;  // Let it be denoted by Z
+			double z3 = p2.p_z - p1.p_z;
+
+
+			point n;
+
+			double x1, x2, x3, y1, y2, y3;
+
+			for (int i = 0; i<NodesToMap.size(); i++)   // From NodesToMap an arbitrary point is taken which should not be p1 or p2 or should be collinear to the line joining p1 and p2
+			{
+				n = NodesToMap[i];
+
+
+
+				if (!((n.point_id == p1.point_id) || (n.point_id == p2.point_id)))
+				{
+
+
+					double x = n.p_x - p1.p_x;     //The vector from p1 to n is given by (x,y,z).. let it be denoted by N
+					double y = n.p_y - p1.p_y;
+					double z = n.p_z - p1.p_z;
+
+
+
+					x1 = z2*z - y*z3;  // New X coordinates  
+					x2 = x*z3 - z1*z;   // This is the result of cross product of Z and N
+					x3 = z1*y - x*z2;   // Let it be denoted by X
+
+
+
+
+					//If the cross product  comes out to be 0 then it means that n, p1, p2 are collinear So we check for the next node
+					if (!((x1 == 0.0) && (x2 == 0.0) && (x3 == 0.0)))
+					{
+						y1 = z2*x3 - x2*z3;     // New Y coordinates
+						y2 = x1*z3 - z1*x3;    // This is the result of cross product of Z and X
+						y3 = z1*x2 - x1*z2;
+
+						break;
+					}
+
+
+
+				}
+
+
+			}
+
+
+			/**************************Transforming nodes to local coordinate system**********************************/
+
+
+			for (int i = 0; i<NodesToMap.size(); i++)
+			{
+				point s = NodesToMap[i];
+
+				NodesToMap[i].p_x = s.p_x*x1 + s.p_y*x2 + s.p_z*x3;
+				NodesToMap[i].p_y = s.p_x*y1 + s.p_y*y2 + s.p_z*y3;
+				NodesToMap[i].p_z = s.p_x*z1 + s.p_y*z2 + s.p_z*z3;
+			}
+
+
+			/*******************************Transforming tet_node_list to local coordinate system**********************************/
+
+			for (int i = 0; i< tet_node_list.size(); i++)
+			{
+				point s = tet_node_list[i];
+
+				tet_node_list[i].p_x = s.p_x*x1 + s.p_y*x2 + s.p_z*x3;
+				tet_node_list[i].p_y = s.p_x*y1 + s.p_y*y2 + s.p_z*y3;
+				tet_node_list[i].p_z = s.p_x*z1 + s.p_y*z2 + s.p_z*z3;
+			}
 
 		}
 

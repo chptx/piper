@@ -3945,6 +3945,25 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 
+
+		std::ofstream axes("axes.txt");
+
+		flexa = repo.getLandmarks(fem1, m_meta, "lowerleg_proximal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		axes << "ankle2calfp " << coord[0] << "  " << coord[1] << "  " << coord[2] << std::endl;
+			 
+		flexa = repo.getLandmarks(fem1, m_meta, "lowerleg_distal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		axes << "ankle2calfd " << coord[0] << "  " << coord[1] << "  " << coord[2] << std::endl;
+
+		flexa = repo.getLandmarks(fem1, m_meta, "footl_proximal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		axes << "footl_p " << coord[0] << "  " << coord[1] << "  " << coord[2] << std::endl;
+
+		flexa = repo.getLandmarks(fem1, m_meta, "footl_distal");
+		coord = fem1.get<Node>(*flexa.begin())->get();
+		axes << "footld " << coord[0] << "  " << coord[1] << "  " << coord[2] << std::endl;
+		
 		break;
 	}
 	}
