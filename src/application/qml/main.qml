@@ -485,7 +485,7 @@ ApplicationWindow {
          Action {
             id: meshoptimizingAction
             checkable: true
-            text: qsTr("Mesh")
+            text: qsTr("Smoothing")
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
             onTriggered: {

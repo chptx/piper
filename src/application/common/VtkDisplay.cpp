@@ -125,7 +125,7 @@ namespace piper {
 
 	void VtkDisplay::Refresh(bool resetCam)
 	{
-        this->resetCamera = resetCam;
+        this->resetCamera = resetCam || this->resetCamera; // if resetCamera is true because it was set somewhere else, let it be true
         setupScene(); // make sure that the correct actors are loaded
         rw->scenePickerUpToDate = false;
 		rw->Render();
@@ -381,11 +381,6 @@ namespace piper {
     {
         frameBuffer = fb;
         // invalidate initialization
-        if (rw)
-        {
-            rw->GetDefaultRenderer()->RemoveAllViewProps();
-            rw->GetPickingRenderer()->RemoveAllViewProps();
-        }
         rw = nullptr;
         isInitialized = false;
         resetCamera = true;

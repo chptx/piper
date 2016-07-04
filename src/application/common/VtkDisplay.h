@@ -616,7 +616,9 @@ namespace piper {
         /// <summary>
         /// Forces the display to render its content.
         /// </summary>
-        /// <param name="resetCam">You may specify <c>true</c> to ensure that the camera will be reset after the refresh.</param>
+        /// <param name="resetCam">You may specify <c>true</c> to ensure that the camera will be reset after the refresh. If you keep the parameter as <c>false</c>,
+        /// the camera will still be reset in case it was already set to be resetted by some other call (e.g. AddVtkPointSet). I.e. explicitly setting this
+        /// to <c>false</c> has no effect, only <c>true</c> has some meaning.</param>
         void Refresh(bool resetCam = false);
     
 		/// <summary>
