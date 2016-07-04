@@ -235,7 +235,7 @@ namespace piper {
 			void MappingNodes(std::vector<hbm::Node*>&);
 			/********New Implementation********/
 
-			void Transform(point & p1, point & p2, vector<point>& NodesToMap);
+			void Transform(point & p1, point & p2, std::vector<point>& NodesToMap);
 
 		};
 

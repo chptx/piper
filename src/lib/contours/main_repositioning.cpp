@@ -2671,6 +2671,25 @@ namespace piper {
 			double num_femur_cont_parallel = 12.0;	/*!< Number of Femur contours involved in contour parallelization */
 			double angle;	/*!< parallelization angle of contours */
 
+
+
+
+			/**
+			* Step 3
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Knee region - first two from femur side )
+			* Transform (rotate) knee region contour (first two from femur side)
+			*/
+			size = meta_ent.m_hbm_contours.Left_Knee_lower.size();		/*!< Size of Thigh Contours */
+			for (int j = 0; j<2; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->initial_contour_points.push_back(**it);
+				}
+				cur_contour = repo.rotate_points(cur_contour, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b); /*!< Transform (rotate) knee region contour (first two from femur side) by -flexion angle */
+			}
+
 			/**
 			* Step 4
 			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Knee region - Last three  )
@@ -2829,7 +2848,6 @@ namespace piper {
 
 			static vectors patella_flexion_axis_a = femur_flexion_axis_a;
 			static vectors patella_flexion_axis_b = femur_flexion_axis_b;
-
 
 			/**
 			* Step 2

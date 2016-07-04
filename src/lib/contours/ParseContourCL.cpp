@@ -436,12 +436,12 @@ namespace piper {
 					q->setFirstDirection(flexid);
 					//		p->setSecondDirection(c_point.at(1).getId());
 
-					flexa = process_func.getLandmarks(c_fem, c_meta, "thighl_proximal");
+					flexa = process_func.getLandmarks(c_fem, c_meta, "lowerleg_distal");
 					coord = c_fem.get<Node>(*flexa.begin())->get();
 					Node* thighlp2b = new Node();
 					thighlp2b->setCoord(coord[0], coord[1], coord[2]);
 
-					flexa = process_func.getLandmarks(c_fem, c_meta, "thighl_distal");
+					flexa = process_func.getLandmarks(c_fem, c_meta, "lowerleg_proximal");
 					coord = c_fem.get<Node>(*flexa.begin())->get();
 					Node* thighld2b = new Node();
 					thighld2b->setCoord(coord[0], coord[1], coord[2]);
