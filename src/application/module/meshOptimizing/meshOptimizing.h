@@ -216,7 +216,6 @@ class MeshOptimizing : public QObject
 public:
     MeshOptimizing();
     ~MeshOptimizing();
-    Q_INVOKABLE TableQualityModel* getModel();
     Q_INVOKABLE double getMaxMetricValue(QString const& metric) const;
     Q_INVOKABLE double getMinMetricValue(QString const& metric) const;
     Q_INVOKABLE double getThreshold(QString metric) const; 
@@ -292,6 +291,7 @@ public slots:
     bool qualityStatus() const;
     bool optimStatus() const;
 	bool origModelLoaded() const;
+    TableQualityModel* getModel();
 
 signals:
     void modelChanged();

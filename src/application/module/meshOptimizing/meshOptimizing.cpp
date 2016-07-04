@@ -727,10 +727,10 @@ namespace piper {
 						}
 					}
                     if (!Context::instance().display().HasActor(fullModelName))
-                        Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                       Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                    Context::instance().display().UpdateActor(fullModelName);
                     Context::instance().display().HighlightElementsByScalars(fullModelName, SELECTED_PRIMITIVES, lut);
                     Context::instance().display().SetActorVisible(fullModelName, true);
-                    Context::instance().display().UpdateActor(fullModelName);
 				}
                 break;
 			}
@@ -745,6 +745,7 @@ namespace piper {
             int k = 0;
             std::stringstream name;
             name << "bounding box" << k++;
+            Context::instance().display().RemoveActor(VIS_MESH_NAME);
             while (Context::instance().display().HasActor(name.str()))
             {
                 Context::instance().display().RemoveActor(name.str());
@@ -752,7 +753,6 @@ namespace piper {
                 name.str("");
                 name << "bounding box" << k++;
             }
-            Context::instance().display().RemoveActor(VIS_MESH_NAME);
             invalidateVisualization();
         }
 
@@ -870,6 +870,9 @@ namespace piper {
 
         void MeshOptimizing::setOptionVisualizationOn(const QVariant &value) {
             visualizationOn = value.toBool();
+            // changing to the visualization panel causes a new framebuffer to be created -> new camera -> need to reset
+            // would be nice if we instead kept the same framebuffer and just toggled it visible / invisible instead
+            resetCamera = true; 
             emit optionVisualizationOnChanged();
             // if there is already something to visualize, re-setup it based on the new visualization option
             if (myoptimizer->isQualityComputed())

@@ -85,9 +85,9 @@ ModuleLayout
                     resizable: false
                     visible: false
                 } // TableViewColumn
-                Component.onCompleted : model = Qt.binding(function(){ return myMeshoptimizing.getModel() });
             } // TableView Mesquite
-        }//Rectangle                 
+            Component.onCompleted : tablemesquite.model = myMeshoptimizing.m_tablemodel
+        }//Rectangle         
     }
     Component 
     {
@@ -107,7 +107,7 @@ ModuleLayout
 			    Layout.fillWidth : true
 			    anchors.fill : rect
 			    selectionMode : SelectionMode.NoSelection
-			    model : myMeshoptimizing.getModel()
+			    model : myMeshoptimizing.m_tablemodel
 			    visible : true
 				    //itemDelegate: editableDelegate
 			    TableViewColumn
@@ -146,6 +146,7 @@ ModuleLayout
 	            {
 		            contextVtkDisplay.frameBuffer = vtkRenderWindow
                     context.loadDataIntoDisplay(true, false, false, false); // in case it were not loaded yet (if it was, context will check it and won't do it again)	
+                    myMeshoptimizing.optionVisualizationOn = true // calling this here makes sure that visualization is on only after the framebuffer is set
                 }
             }
         }
@@ -252,14 +253,13 @@ ModuleLayout
                     {
                         if (checked) 
                         {
+                            myMeshoptimizing.optionVisualizationOn = false
                             if (myMeshoptimizing.metric === qsTr("Mesquite")) {
                                 root.content = mesquiteTableContent
                             }
                             else if (myMeshoptimizing.metric === qsTr("Surface smoothing")) {
                                 root.content = surfSmoothTableContent
                             }
-                            subModuleControl.sourceComponent = diagnosticToolbox
-                            myMeshoptimizing.optionVisualizationOn = false
                         }
                     }
                 }
@@ -276,8 +276,6 @@ ModuleLayout
                         if (checked) 
                         {
                             root.content = viewerContent
-                            subModuleControl.sourceComponent = diagnosticToolbox // viewerToolbox has the same things as diagnostic toolbox + some extras
-                            myMeshoptimizing.optionVisualizationOn = true
                         }
                     }
                 }

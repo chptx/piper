@@ -381,6 +381,11 @@ namespace piper {
     {
         frameBuffer = fb;
         // invalidate initialization
+        if (rw)
+        {
+            rw->GetDefaultRenderer()->RemoveAllViewProps();
+            rw->GetPickingRenderer()->RemoveAllViewProps();
+        }
         rw = nullptr;
         isInitialized = false;
         resetCamera = true;
