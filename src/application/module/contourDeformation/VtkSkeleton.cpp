@@ -390,23 +390,23 @@ std::cout << __LINE__ << std::endl;
                 std::cout << "origin :" << entityFrame->getOriginId() << "  first dir " << entityFrame->getFirstDirectionId() << "  second dir" << entityFrame->getPlaneId();
                 std::cout << std::endl;
 std::cout << __LINE__ << std::endl;
-                Coord node_origin = m_fem.get<Node>(entityFrame->getOriginId());
-                axes_center[0] = node_origin->getCoordX();
-                axes_center[1] = node_origin->getCoordY();
-                axes_center[2] = node_origin->getCoordZ();
+                Coord node_origin = m_fem.get<Node>(entityFrame->getOriginId())->get();
+                axes_center[0] = node_origin[0];
+                axes_center[1] = node_origin[1];
+                axes_center[2] = node_origin[2];
 
 std::cout << __LINE__ << std::endl;
-                Coord node_firstdir = m_fem.get<Node>(entityFrame->getFirstDirectionId());
-                axes_first[0] = node_firstdir->getCoordX();
-                axes_first[1] = node_firstdir->getCoordY();
-                axes_first[2] = node_firstdir->getCoordZ();
+                Coord node_firstdir = m_fem.get<Node>(entityFrame->getFirstDirectionId())->get();
+                axes_first[0] = node_firstdir[0];
+                axes_first[1] = node_firstdir[1];
+                axes_first[2] = node_firstdir[2];
 
 
 std::cout << __LINE__ << std::endl;
-                Coord node_seconddir = m_fem.get<Node>(entityFrame->getPlaneId());
-                axes_second[0] = node_seconddir->getCoordX();
-                axes_second[1] = node_seconddir->getCoordY();
-                axes_second[2] = node_seconddir->getCoordZ();
+                Coord node_seconddir = m_fem.get<Node>(entityFrame->getPlaneId())->get();
+                axes_second[0] = node_seconddir[0];
+                axes_second[1] = node_seconddir[1];
+                axes_second[2] = node_seconddir[2];
 
 std::cout << __LINE__ << std::endl;
 
@@ -432,23 +432,23 @@ std::cout << __LINE__ << std::endl;
                 std::cout << std::endl;
 
                 std::cout << __LINE__ << std::endl;
-                Coord node_origin = m_fem.get<Node>(entityFrame2->getOriginId());
-                axes_center[0] = node_origin->getCoordX();
-                axes_center[1] = node_origin->getCoordY();
-                axes_center[2] = node_origin->getCoordZ();
+                Coord node_origin = m_fem.get<Node>(entityFrame2->getOriginId())->get();
+                axes_center[0] = node_origin[0];
+                axes_center[1] = node_origin[1];
+                axes_center[2] = node_origin[2];
 
                 std::cout << __LINE__ << std::endl;
-                Coord node_firstdir = m_fem.get<Node>(entityFrame2->getFirstDirectionId());
-                axes_first[0] = node_firstdir->getCoordX();
-                axes_first[1] = node_firstdir->getCoordY();
-                axes_first[2] = node_firstdir->getCoordZ();
+                Coord node_firstdir = m_fem.get<Node>(entityFrame2->getFirstDirectionId())->get();
+                axes_first[0] = node_firstdir[0];
+                axes_first[1] = node_firstdir[1];
+                axes_first[2] = node_firstdir[2];
 
 
                 std::cout << __LINE__ << std::endl;
-                Coord node_seconddir = m_fem.get<Node>(entityFrame2->getPlaneId());
-                axes_second[0] = node_seconddir->getCoordX();
-                axes_second[1] = node_seconddir->getCoordY();
-                axes_second[2] = node_seconddir->getCoordZ();
+                Coord node_seconddir = m_fem.get<Node>(entityFrame2->getPlaneId())->get();
+                axes_second[0] = node_seconddir[0];
+                axes_second[1] = node_seconddir[1];
+                axes_second[2] = node_seconddir[2];
 
 
                 std::cout << __LINE__ << std::endl;
