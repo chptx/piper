@@ -2557,6 +2557,22 @@ namespace piper {
 			static vectors patella_flexion_axis_b = femur_flexion_axis_b;
 
 
+
+
+			/**
+			* Step 1
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Ankle_to_Calf Region )
+			*/
+			size = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.size();		/*!< Size of Ankle to Calf Contours */
+			for (int j = 0; j<size; j++){
+				vector<Node*> cur_contour;
+				cur_contour = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->initial_contour_points.push_back(**it);
+				}
+			}
+
 			/**
 			* Step 8
 			* Tibia contours parallelization (back rotation) to remove penetrations
