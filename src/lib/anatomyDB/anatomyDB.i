@@ -1,5 +1,7 @@
 %module anatomyDB
 
+// TODO share code with octave bindings
+
 //%begin %{
 //#ifdef _MSC_VER
 //#define SWIG_PYTHON_INTERPRETER_NO_DEBUG
@@ -18,8 +20,6 @@
 #include "anatomyDB/types.h"
 #include "anatomyDB/query.h"
 #include "anatomyDB/FrameFactory.h"
-#include "anatomyDB/treeitem.h"
-#include "anatomyDB/treemodel.h"
 %}
 
 %exception {
