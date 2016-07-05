@@ -993,7 +993,7 @@ namespace piper {
 //			point p2(7031575, 834.605, - 136.141,  185.004);   // Given 2 points which would be the new Z axis
 
 //			t1 = clock();
-			Transform(p1, p2, nodes);
+//			Transform(p1, p2, nodes);
 //			t2 = clock();
 
 
