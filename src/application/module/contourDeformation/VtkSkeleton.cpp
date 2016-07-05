@@ -385,7 +385,7 @@ std::cout << __LINE__ << std::endl;
         if (current_br->childrenjts.at(iter)->name ==  "kneel")
         {
             entityFrame = m_fem.get<Frame>(current_br->childrenjts.at(iter)->c_entity1FrameId);
- /*           if(entityFrame->hasOrigin())
+            if(entityFrame->hasOrigin())
             {
                 std::cout << "origin :" << entityFrame->getOriginId() << "  first dir " << entityFrame->getFirstDirectionId() << "  second dir" << entityFrame->getPlaneId();
                 std::cout << std::endl;
@@ -429,7 +429,7 @@ std::cout << __LINE__ << std::endl;
             }
 
 		
-		*/
+		
 
 
 
