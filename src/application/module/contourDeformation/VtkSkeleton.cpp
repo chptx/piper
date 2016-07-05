@@ -381,15 +381,21 @@ std::cout << __LINE__ << std::endl;
        std::cout << " entityjointname " << current_br->childrenjts.at(iter)->entityjointname << std::endl;
        std::cout << " name " << current_br->childrenjts.at(iter)->name << std::endl;
 
-        Frame* entityFrame = new Frame();
+       Frame* entityFrame = new Frame();
         if (current_br->childrenjts.at(iter)->name ==  "kneel")
         {
             entityFrame = m_fem.get<Frame>(current_br->childrenjts.at(iter)->c_entity1FrameId);
-            if(entityFrame->hasOrigin())
+ /*           if(entityFrame->hasOrigin())
             {
                 std::cout << "origin :" << entityFrame->getOriginId() << "  first dir " << entityFrame->getFirstDirectionId() << "  second dir" << entityFrame->getPlaneId();
                 std::cout << std::endl;
 std::cout << __LINE__ << std::endl;
+				Node* okm1 = new Node();
+
+				okm1 = m_fem.get<Node>(entityFrame->getOriginId());
+
+				m_fem.set<Node>(okm1);
+				std::cout << "yo" << okm1->getCoordY();
                 Coord node_origin = m_fem.get<Node>(entityFrame->getOriginId())->get();
                 axes_center[0] = node_origin[0];
                 axes_center[1] = node_origin[1];
@@ -422,36 +428,181 @@ std::cout << __LINE__ << std::endl;
 std::cout << __LINE__ << std::endl;
             }
 
-            Frame* entityFrame2 = new Frame();
-            std::cout << __LINE__ << std::endl;
-            entityFrame2 = m_fem.get<Frame>(current_br->childrenjts.at(iter)->c_entity2FrameId);
-            if(entityFrame2->hasOrigin())
-            {
-                std::cout << __LINE__ << std::endl;
-                std::cout << "origin :" << entityFrame2->getOriginId() << "  first dir " << entityFrame2->getFirstDirectionId() << "  second dir" << entityFrame2->getPlaneId();
-                std::cout << std::endl;
+		
+		*/
 
-                std::cout << __LINE__ << std::endl;
+
+
+
+
+				std::ofstream framein("framein1.txt");
+
+				Frame* entityFrame2 = new Frame();
+				framein << m_fem.getNbFrames() << std::endl;
+
+
+				//origin
+				SId flexa = process_func.getLandmarks(m_fem, m_meta, "femur_flexion_axis_a");
+				Coord coord1 = m_fem.get<Node>(*flexa.begin())->get();
+				double a1, b1, c1;
+				a1 = coord1[0];
+				b1 = coord1[1];
+				c1 = coord1[2];
+
+				flexa = process_func.getLandmarks(m_fem, m_meta, "femur_flexion_axis_b");
+				Coord coord = m_fem.get<Node>(*flexa.begin())->get();
+				double a2, b2, c2;
+				a2 = coord[0];
+				b2 = coord[1];
+				c2 = coord[2];
+
+				a1 = (a1 + a2) / 2;
+				b1 = (b1 + b2) / 2;
+				c1 = (c1 + c2) / 2;
+
+				framein << a1 << "  as " << b1 << "  as  " << "  as  " << c1 << std::endl;
+
+				Node* originnode = new Node();
+				coord1[0] = a1;
+				coord1[1] = b1;
+				coord1[2] = c1;
+				originnode->setCoord(coord1[0], coord1[1], coord1[2]);
+				Id flexid = originnode->getId();
+				m_fem.set<Node>(originnode);
+				entityFrame2->setOrigin(flexid);
+
+
+
+
+
+				//firstdir
+				Node* flexnode22b = new Node();
+				flexnode22b->setCoord(coord[0], coord[1], coord[2]);
+				flexid = flexnode22b->getId();
+				m_fem.set<Node>(flexnode22b);
+				entityFrame2->setFirstDirection(flexid);
+				framein << coord[0] << " " << coord[1] << "  " << coord[2] << std::endl;
+
+
+
+				//seconddir
+				flexa = process_func.getLandmarks(m_fem, m_meta, "lowerleg_distal");
+				coord = m_fem.get<Node>(*flexa.begin())->get();
+				Node* thighlp2b = new Node();
+
+				thighlp2b->setCoord(coord[0], coord[1], coord[2]);
+				flexa = process_func.getLandmarks(m_fem, m_meta, "lowerleg_proximal");
+				coord = m_fem.get<Node>(*flexa.begin())->get();
+				Node* thighld2b = new Node();
+				thighld2b->setCoord(coord[0], coord[1], coord[2]);
+				double x1, y1, z1;
+				x1 = thighlp2b->getCoordX() - thighld2b->getCoordX();
+				y1 = thighlp2b->getCoordY() - thighld2b->getCoordY();
+				z1 = thighlp2b->getCoordZ() - thighld2b->getCoordZ();
+				x1 = x1 - originnode->getCoordX();
+				y1 = y1 - originnode->getCoordY();
+				z1 = z1 - originnode->getCoordZ();
+
+				Node* dir32b = new Node();
+				coord[0] = x1;
+				coord[1] = y1;
+				coord[2] = z1;
+				dir32b->setCoord(coord[0], coord[1], coord[2]);
+				Id dir3id = dir32b->getId();
+				m_fem.set<Node>(dir32b);
+				entityFrame2->setSecondDirection(dir3id);
+
+
+
+				m_fem.set<Frame>(entityFrame2);
+
+
+				framein << m_fem.getNbFrames();
+
+				//		frames_vec.push_back(axis_id);
+				//		parser.xmlparser();
+				Id ij = entityFrame2->getId();
+
+
+//				Frame* entityFrame2 = new Frame();
+				std::cout << __LINE__ << std::endl;
+
+
+				current_br->childrenjts.at(iter)->c_entity2FrameId = ij;
+				framein << std::endl << current_br->childrenjts.at(iter)->c_entity2FrameId << std::endl;
+				Frame* x2b = new Frame();
+				x2b = m_fem.get<Frame>(ij);
+
+				framein << std::endl << "origin :" << x2b->getOriginId() << "  first dir " << x2b->getFirstDirectionId() << "  second dir" << x2b->getPlaneId();
+
+
+
+				Node* okm1 = new Node();
+
+				okm1 = m_fem.get<Node>(x2b->getOriginId());
+				Coord moka = m_fem.get<Node>(x2b->getOriginId())->get();
+				framein << std::endl << "mokayo  " << moka[0] << "  " << moka[1] << "  " << moka[2] << std::endl;
+
+				m_fem.set<Node>(okm1);
+				framein << "yo" << okm1->getCoordY();
+
+				framein << "id1: " << current_br->childrenjts.at(iter)->c_entity1FrameId << "  id2" << current_br->childrenjts.at(iter)->c_entity2FrameId << std::endl;
+
+
+				//					Node* klm = new Node();
+				Coord klm = m_fem.get<Node>(x2b->getOriginId())->get();
+				framein << std::endl << "klm  " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
+
+				//					framein << std::endl << klm->getCoordY();
+
+				Coord klm1 = m_fem.get<Node>(x2b->getFirstDirectionId())->get();
+				framein << std::endl << "klm1  " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
+
+				Coord klm2 = m_fem.get<Node>(x2b->getPlaneId())->get();
+				framein << std::endl << "klm2  " << klm2[0] << "  " << klm2[1] << "  " << klm2[2] << std::endl;
+				if (m_fem.hasNode(x2b->getOriginId())){
+					framein << "yeeyyyy" << std::endl;
+				}
+
+
+
+
+
+
+
+				Id x = current_br->childrenjts.at(iter)->c_entity2FrameId;
+				Id y = entityFrame2->getOriginId();
+				framein << "id" << x << std::endl;
+				framein << "xoid" << y << std::endl;
+				if (m_fem.hasNode(y)){
+					framein << "yeeyyyy" << std::endl;
+				}
+				framein << m_fem.get<Node>(entityFrame2->getFirstDirectionId())->get()[0];
+				framein << __LINE__ << std::endl;
+				framein << "origin :" << entityFrame2->getOriginId() << "  first dir " << entityFrame2->getFirstDirectionId() << "  second dir" << entityFrame2->getPlaneId();
+
+
+				framein << __LINE__ << std::endl;
                 Coord node_origin = m_fem.get<Node>(entityFrame2->getOriginId())->get();
                 axes_center[0] = node_origin[0];
                 axes_center[1] = node_origin[1];
                 axes_center[2] = node_origin[2];
 
-                std::cout << __LINE__ << std::endl;
+				framein << __LINE__ << std::endl;
                 Coord node_firstdir = m_fem.get<Node>(entityFrame2->getFirstDirectionId())->get();
                 axes_first[0] = node_firstdir[0];
                 axes_first[1] = node_firstdir[1];
                 axes_first[2] = node_firstdir[2];
+				framein << axes_first[0] << "  " << axes_first[1] << "  " << axes_first[2] << std::endl;
 
-
-                std::cout << __LINE__ << std::endl;
+				framein << __LINE__ << std::endl;
                 Coord node_seconddir = m_fem.get<Node>(entityFrame2->getPlaneId())->get();
                 axes_second[0] = node_seconddir[0];
                 axes_second[1] = node_seconddir[1];
                 axes_second[2] = node_seconddir[2];
 
 
-                std::cout << __LINE__ << std::endl;
+				framein << __LINE__ << std::endl;
                 vtkSmartPointer<vtkAxesActor> JointFrame = CreateLocalFrame(axes_first,axes_second,axes_center);
 
                 stringstream name;
@@ -462,7 +613,6 @@ std::cout << __LINE__ << std::endl;
                 name.str( std::string() );
                 name.clear();
 
-            }
         }
 
  //Joint Frame info is coming wrong

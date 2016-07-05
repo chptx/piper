@@ -293,32 +293,20 @@ namespace piper {
 				element2 = element1->FirstChildElement("special_landmark2");
 				if (element2 != NULL && hjkl==1){
 					tempj->special_landmark2 = element2->GetText();
-
-
 					std::ofstream framein("femein.txt");
 					Frame* p = new Frame();
 					framein << c_fem.getNbFrames() << std::endl;
-					//		p->setId(c_point.at(5).getId());
-					//		p->setOrigin(0.00);
 					SId flexa;
 					flexa = process_func.getLandmarks(c_fem, c_meta, "femur_flexion_axis_a");
 					Coord coord1 = c_fem.get<Node>(*flexa.begin())->get();
-//					Node* flexnode = new Node();
-//					flexnode->setCoord(coord[0], coord[1], coord[2]);
 					double a1, b1, c1;
-					
 					a1 = coord1[0];
 					b1 = coord1[1];
 					c1 = coord1[2];
 					
-					//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
-//					Id flexid = flexnode->getId();
-//					p->setOrigin(flexid);
-
 					flexa = process_func.getLandmarks(c_fem, c_meta, "femur_flexion_axis_b");
 					Coord coord = c_fem.get<Node>(*flexa.begin())->get();
 					double a2, b2, c2;
-					
 					a2 = coord[0];
 					b2 = coord[1];
 					c2 = coord[2];
@@ -326,6 +314,9 @@ namespace piper {
 					a1 = (a1 + a2) / 2;
 					b1 = (b1 + b2) / 2;
 					c1 = (c1 + c2) / 2;
+
+					framein << a1 << " as  " << b1 << " as  " << c1 <<  " as  " << std::endl;
+
 
 					Node* flexnode = new Node();
 					coord1[0] = a1;
@@ -339,28 +330,25 @@ namespace piper {
 					Node* flexnode2 = new Node();
 					flexnode2->setCoord(coord[0], coord[1], coord[2]);
 					c_fem.set<Node>(flexnode2);
-					//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
 					flexid = flexnode2->getId();
 					p->setFirstDirection(flexid);
-					//		p->setSecondDirection(c_point.at(1).getId());
+					framein << coord[0] << " " << coord[1] << "  " << coord[2] << std::endl;
+
+
 
 					flexa = process_func.getLandmarks(c_fem, c_meta, "thighl_proximal");
 					coord = c_fem.get<Node>(*flexa.begin())->get();
 					Node* thighlp = new Node();
 					thighlp->setCoord(coord[0], coord[1], coord[2]);
-					c_fem.set<Node>(thighlp);
 					flexa = process_func.getLandmarks(c_fem, c_meta, "thighl_distal");
 					coord = c_fem.get<Node>(*flexa.begin())->get();
 					Node* thighld = new Node();
 					thighld->setCoord(coord[0], coord[1], coord[2]);
-					c_fem.set<Node>(thighld);
 					double x1, y1, z1;
 
 					x1 = thighlp->getCoordX() - thighld->getCoordX();
 					y1 = thighlp->getCoordY() - thighld->getCoordY();
 					z1 = thighlp->getCoordZ() - thighld->getCoordZ();
-					//		Id orgid = p->getOriginId();
-					//		Node* asd = fem1.get<Node>(orgid);
 					x1 = x1 + flexnode->getCoordX();
 					y1 = y1 + flexnode->getCoordY();
 					z1 = z1 + flexnode->getCoordZ();
@@ -373,8 +361,6 @@ namespace piper {
 					c_fem.set<Node>(dir3);
 					Id dir3id = dir3->getId();
 					p->setSecondDirection(dir3id);
-
-
 					c_fem.set<Frame>(p);
 
 
@@ -395,29 +381,27 @@ namespace piper {
 					kl = c_fem.get<Node>(x->getOriginId());
 					framein << std::endl << kl->getCoordX();
 
+					Node* kl1 = new Node();
+					kl1 = c_fem.get<Node>(x->getFirstDirectionId());
+					framein << std::endl << kl1->getCoordX();
+
+					Node* kl2 = new Node();
+					kl2 = c_fem.get<Node>(x->getPlaneId());
+					framein << std::endl << kl2->getCoordX();
 
 
 
+					/*
 					Frame* q = new Frame();
 					framein << c_fem.getNbFrames() << std::endl;
-					//		p->setId(c_point.at(5).getId());
-					//		p->setOrigin(0.00);
 					flexa = process_func.getLandmarks(c_fem, c_meta, "femur_flexion_axis_a");
 					coord1 = c_fem.get<Node>(*flexa.begin())->get();
-					//					Node* flexnode = new Node();
-					//					flexnode->setCoord(coord[0], coord[1], coord[2]);
-
 					a1 = coord1[0];
 					b1 = coord1[1];
 					c1 = coord1[2];
 
-					//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
-					//					Id flexid = flexnode->getId();
-					//					p->setOrigin(flexid);
-
 					flexa = process_func.getLandmarks(c_fem, c_meta, "femur_flexion_axis_b");
 					coord = c_fem.get<Node>(*flexa.begin())->get();
-
 					a2 = coord[0];
 					b2 = coord[1];
 					c2 = coord[2];
@@ -426,61 +410,47 @@ namespace piper {
 					b1 = (b1 + b2) / 2;
 					c1 = (c1 + c2) / 2;
 
-					Node* flexnode2b = new Node();
+					Node* originnode = new Node();
+					c_fem.set<Node>(originnode, "originnode");
 					coord1[0] = a1;
 					coord1[1] = b1;
 					coord1[2] = c1;
-					flexnode2b->setCoord(coord1[0], coord1[1], coord1[2]);
-					c_fem.set<Node>(flexnode2b);
-					flexid = flexnode2b->getId();
+					originnode->setCoord(coord1[0], coord1[1], coord1[2]);
+					flexid = originnode->getId();
 					q->setOrigin(flexid);
 
-					Node* okm = new Node();
-
-					okm = c_fem.get<Node>(q->getOriginId());
-					c_fem.set<Node>(okm);
-					framein << "yo" << okm->getCoordY();
-
 					Node* flexnode22b = new Node();
+					c_fem.set<Node>(flexnode22b,"firstdir");
 					flexnode22b->setCoord(coord[0], coord[1], coord[2]);
-					c_fem.set<Node>(flexnode22b);
-					//		vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
 					flexid = flexnode22b->getId();
 					q->setFirstDirection(flexid);
-					//		p->setSecondDirection(c_point.at(1).getId());
 
 					flexa = process_func.getLandmarks(c_fem, c_meta, "lowerleg_distal");
 					coord = c_fem.get<Node>(*flexa.begin())->get();
 					Node* thighlp2b = new Node();
 
 					thighlp2b->setCoord(coord[0], coord[1], coord[2]);
-					c_fem.set<Node>(thighlp2b);
 					flexa = process_func.getLandmarks(c_fem, c_meta, "lowerleg_proximal");
 					coord = c_fem.get<Node>(*flexa.begin())->get();
 					Node* thighld2b = new Node();
 					thighld2b->setCoord(coord[0], coord[1], coord[2]);
-					c_fem.set<Node>(thighld2b);
 					x1, y1, z1;
-
 					x1 = thighlp2b->getCoordX() - thighld2b->getCoordX();
 					y1 = thighlp2b->getCoordY() - thighld2b->getCoordY();
 					z1 = thighlp2b->getCoordZ() - thighld2b->getCoordZ();
-					//		Id orgid = p->getOriginId();
-					//		Node* asd = fem1.get<Node>(orgid);
-					x1 = x1 + flexnode2b->getCoordX();
-					y1 = y1 + flexnode2b->getCoordY();
-					z1 = z1 + flexnode2b->getCoordZ();
+					x1 = x1 + originnode->getCoordX();
+					y1 = y1 + originnode->getCoordY();
+					z1 = z1 + originnode->getCoordZ();
 
 					Node* dir32b = new Node();
+					c_fem.set<Node>(dir32b,"seconddir");
+					
 					coord[0] = x1;
 					coord[1] = y1;
 					coord[2] = z1;
 					dir32b->setCoord(coord[0], coord[1], coord[2]);
-
 					dir3id = dir32b->getId();
 					q->setSecondDirection(dir3id);
-
-
 					c_fem.set<Frame>(q);
 
 
@@ -491,13 +461,40 @@ namespace piper {
 					ij = q->getId();
 
 					tempj->c_entity2FrameId = ij;
-
+					framein << std::endl << tempj->c_entity2FrameId << std::endl;
 					Frame* x2b = new Frame();
 					x2b = c_fem.get<Frame>(ij);
 					framein << std::endl << "origin :" << x2b->getOriginId() << "  first dir " << x2b->getFirstDirectionId() << "  second dir" << x2b->getPlaneId();
+					
 
 
+					Node* okm1 = new Node();
 
+					okm1 = c_fem.get<Node>(x2b->getOriginId());
+					Coord moka = c_fem.get<Node>(x2b->getOriginId())->get();
+					framein << std::endl << "mokayo  " << moka[0] << "  " << moka[1] << "  " << moka[2] << std::endl;
+
+					c_fem.set<Node>(okm1);
+					framein << "yo" << okm1->getCoordY();
+
+					framein << "id1: " << tempj->c_entity1FrameId << "  id2" << tempj->c_entity2FrameId << std::endl;
+					
+
+//					Node* klm = new Node();
+					Coord klm = c_fem.get<Node>(x2b->getOriginId())->get();
+					framein << std::endl << "klm  " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
+
+//					framein << std::endl << klm->getCoordY();
+
+					Coord klm1 = c_fem.get<Node>(x2b->getFirstDirectionId())->get();
+					framein << std::endl << "klm1  " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
+
+					Coord klm2 = c_fem.get<Node>(x2b->getPlaneId())->get();
+					framein << std::endl << "klm2  " << klm2[0] << "  " << klm2[1] << "  " << klm2[2] << std::endl;
+					if (c_fem.hasNode(x2b->getOriginId())){
+						framein << "yeeyyyy" << std::endl;
+					}
+					*/
 				}
 
 
