@@ -99,6 +99,12 @@ namespace piper {
 			/// E.g. if set to 0.6, clusters that have 60% or more of elements on their boundaries will be considered
 			/// as damage (this should localize small and narrow clusters of elements).</param>
 			void SetDamageSizeDef(double damagedClusterSizeDef);
+            
+            /// <summary>
+            /// Sets the name of the target entity that will be processed by this detector.
+            /// </summary>
+            /// <param name="entityName">Name of the entity.</param>
+            void SetTargetEntityName(std::string entityName);
 
 			/// <summary>
 			/// Gets the clusters.
@@ -154,7 +160,7 @@ namespace piper {
 			double damagedClusterSizeDef; // definition of what should be considered a damaged cluster in percentage of elements on its boundary
 			boost::container::vector<boost::container::vector<int>> clusters; // vector containing individual clusters (clusters = lists of element IDs)
 			boost::container::vector<int> damagedClusters; // IDs into the "clusters" vector of clusters that are damaged
-
+            std::string targetEntityName; // name of the entity that shall be processed
 
 			void generateClusters();
 			void identifyDamagedClusters();

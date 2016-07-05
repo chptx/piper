@@ -142,21 +142,26 @@ namespace piper {
             return m_2DElementMesh;
         }
 
-        vtkSmartPointer<vtkPolyData> FEModelVTK::getSkin2DElements() {
-            vtkSmartPointer<vtkPolyData> ret = vtkSmartPointer<vtkPolyData>::New();
-            ret->Allocate();
-            // copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
-            ret->SetPoints(m_mesh->GetPoints());
-            ret->GetPointData()->SetScalars(m_mesh->GetPointData()->GetArray("nid"));
-
-            // copy connectivity - extract only 2D elements from the cell data
-            for (int i = 0; i < m_entitymesh["Skin"]->GetNumberOfCells(); i++)
+        vtkSmartPointer<vtkPolyData> FEModelVTK::getEntity2DElements(std::string entityName) 
+        {
+            if (m_entitymesh.find(entityName) != m_entitymesh.end())
             {
-                vtkCell *curCell = m_entitymesh["Skin"]->GetCell(i);
-                if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
-                    ret->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
+                vtkSmartPointer<vtkPolyData> ret = vtkSmartPointer<vtkPolyData>::New();
+                ret->Allocate();
+                // copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
+                ret->SetPoints(m_mesh->GetPoints());
+                ret->GetPointData()->SetScalars(m_mesh->GetPointData()->GetArray("nid"));
+
+                // copy connectivity - extract only 2D elements from the cell data
+                for (int i = 0; i < m_entitymesh[entityName]->GetNumberOfCells(); i++)
+                {
+                    vtkCell *curCell = m_entitymesh[entityName]->GetCell(i);
+                    if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
+                        ret->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
+                }
+                return ret;
             }
-            return ret;
+            return NULL;
         }
 
         vtkPolyData *FEModelVTK::getPolyDataRep(bool rebuild) {

@@ -64,6 +64,7 @@ namespace piper {
 			deformed = nullptr;
 			this->dihedralAngleDifThreshold = dihedralAngleDifThreshold;
 			this->damagedClusterSizeDef = damagedClusterSizeDef;
+            this->targetEntityName = "Skin";
 		}
 
 		meshDamageDetector::meshDamageDetector(vtkPolyData *original, vtkPolyData *deformed, double dihedralAngleDifThreshold, double damagedClusterSizeDef)
@@ -96,6 +97,7 @@ namespace piper {
 
 		void meshDamageDetector::SetDihedralAngleDifThreshold(double threshold) { this->dihedralAngleDifThreshold = threshold; }
 		void meshDamageDetector::SetDamageSizeDef(double damagedClusterSizeDef) { this->damagedClusterSizeDef = damagedClusterSizeDef; }
+        void meshDamageDetector::SetTargetEntityName(std::string entityName){ this->targetEntityName = entityName; }
 
 		vector<vector<int>> meshDamageDetector::GetClusters() { return this->clusters; }
 		vector<int> meshDamageDetector::GetDamagedClustersIDs() { return this->damagedClusters; }
@@ -153,11 +155,14 @@ namespace piper {
 				//original = m_modelOrig->get2DElements(false);
 				//deformed = m_model->get2DElements(false);
 
-				original = m_modelOrig->getSkin2DElements();
-				deformed = m_model->getSkin2DElements();
+				original = m_modelOrig->getEntity2DElements(targetEntityName);
+                deformed = m_model->getEntity2DElements(targetEntityName);
 			}
-			generateClusters();
-			identifyDamagedClusters();
+            if (original && deformed) // process only if the target entity exists
+            {
+                generateClusters();
+                identifyDamagedClusters();
+            }
 		}
 
 		/// <summary>

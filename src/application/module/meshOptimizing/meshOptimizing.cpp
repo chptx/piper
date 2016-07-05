@@ -559,7 +559,7 @@ namespace piper {
                     meshDamageDetector *mdd = (meshDamageDetector *)myoptimizer->getMeshQualityComputer();
 					vector<int> damagedIDs = mdd->GetDamagedClustersIDs();
 					vector<vector<int>> clusters = mdd->GetClusters();
-					vtkUnstructuredGrid *contextModel = mdd->GetDeformedModel()->getVTKMesh();
+					vtkSmartPointer<vtkUnstructuredGrid> contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
 					vtkSmartPointer<vtkPolyData> polyModel = mdd->GetDeformedModelPolys();
 
 					// Create a lookup table to map cell data to colors
@@ -673,7 +673,8 @@ namespace piper {
                     }
                     else
                     {
-                        Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                        if (!Context::instance().display().HasActor(fullModelName))
+                            Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                         Context::instance().display().SetActorVisible(fullModelName, true);
                         Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
                     }

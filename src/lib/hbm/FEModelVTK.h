@@ -161,11 +161,12 @@ namespace piper
 			vtkSmartPointer<vtkPolyData> get2DElements(bool rebuild);
 			
 			/// <summary>
-			/// Returns a new instance of vtkPolydata containing only 2D elements beloging to the sking of the specified fem model.
+			/// Returns a new instance of vtkPolydata containing only 2D elements beloging to the specified entity of the fem model.
 			/// setMeshAsEntities must be called before this!
 			/// </summary>
-			/// <returns>A new polydata. Its points array is shared with this FEModelVTK!</returns>
-			vtkSmartPointer<vtkPolyData> getSkin2DElements();
+            /// <param name="entityName">Name of the entity from which to extract the elements.</param>
+			/// <returns>A new polydata. NULL if there is no entity with the specified name. Its points array is shared with this FEModelVTK!</returns>
+            vtkSmartPointer<vtkPolyData> getEntity2DElements(std::string entityName);
 			
 			/// <summary>
 			/// Converts ALL elements of this model into 2D cells (triangles and quads).
