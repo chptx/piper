@@ -24,7 +24,6 @@ ModuleToolWindow {
                     partiallyCheckedEnabled: true
                     checkedState: Qt.Checked
                     onClicked: {
-                        console.log("Bones", checked, checkedState);
                         sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBones", checkedState)
                         if (!sofaScene.playing)
                             sofaScene.step(); // needed to update bone mesh positions
@@ -32,9 +31,10 @@ ModuleToolWindow {
                 }
                 CheckBox {
                     text: "Skin"
-                    checked: true
+                    partiallyCheckedEnabled: true
+                    checkedState: Qt.Checked
                     onClicked: {
-                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkin", checked);
+                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkin", checkedState);
                         if (!sofaScene.playing)
                             sofaScene.step(); // needed to update skin mesh positions
                     }

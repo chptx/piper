@@ -115,7 +115,8 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     def setShowSkin(self, show):
         for solid in sceneCommon.model.solidsByTag["skin"]:
             for visual in sceneCommon.scene.visuals[solid.id].values():
-                visual.node.activated = show
+                visual.node.activated = (show != DisplayQmlInteractor.Qt_UnChecked)
+                visual.node.getObject("visualStyle").displayFlags = "hideWireframe" if (show != DisplayQmlInteractor.Qt_PartiallyChecked) else "showWireframe"
 
     def setShowSlidingContact(self, show):
         for slidingContact in sceneCommon.scene.slidingContacts.values():

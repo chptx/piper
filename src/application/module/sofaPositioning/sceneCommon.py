@@ -73,7 +73,10 @@ def findLandmarkRigid(landmark):
 def addVisualStyle():
     for bone in scene.rigids.values():
         for visual in bone.visuals.values():
-            visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="")
+            visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
+    for solid in model.solidsByTag["skin"]:
+        for visual in scene.visuals[solid.id].values():
+            visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
 
 def addLandmarks():
     for (name,landmark) in piper.sofa.project().model().metadata().landmarks().iteritems():
