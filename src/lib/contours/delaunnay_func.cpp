@@ -978,9 +978,9 @@ namespace piper {
 				++mesh_node_count;
 			}
 
-
-//			point p1(7515847, 102.818062, -143.493729, -22.34267235);
-//			point p2(7031575, 314.295013, -146.889008, -62.36410141);   // Given 2 points which would be the new Z axis
+//thigh
+			point p1(7515847, 102.818062, -143.493729, -22.34267235);
+			point p2(7031575, 314.295013, -146.889008, -62.36410141);   // Given 2 points which would be the new Z axis
 
 
 //ankle2calf points
@@ -989,12 +989,14 @@ namespace piper {
 
 
 //foot
-			point p1(7515847, 769.059, - 135.548,  207.588);
-			point p2(7031575, 834.605, - 136.141,  185.004);   // Given 2 points which would be the new Z axis
+//			point p1(7515847, 769.059, - 135.548,  207.588);
+//			point p2(7031575, 834.605, - 136.141,  185.004);   // Given 2 points which would be the new Z axis
 
 //			t1 = clock();
 			Transform(p1, p2, nodes);
 //			t2 = clock();
+
+
 
 			vector<point>SortedNodeList = nodes;
 
