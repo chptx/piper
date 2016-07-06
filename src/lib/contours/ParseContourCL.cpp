@@ -379,19 +379,19 @@ namespace piper {
 
 					Node* kl = new Node();
 					kl = c_fem.get<Node>(x->getOriginId());
-					framein << std::endl << kl->getCoordX();
+					framein << std::endl << "frame1 origin "<< kl->getCoordX() << kl->getCoordY() << kl->getCoordZ();
 
 					Node* kl1 = new Node();
 					kl1 = c_fem.get<Node>(x->getFirstDirectionId());
-					framein << std::endl << kl1->getCoordX();
+					framein << std::endl << "frame1 1st  dir " << kl1->getCoordX() << kl1->getCoordY() << kl1->getCoordZ();
 
 					Node* kl2 = new Node();
 					kl2 = c_fem.get<Node>(x->getPlaneId());
-					framein << std::endl << kl2->getCoordX();
+					framein << std::endl << "frame3 2nd dir " << kl2->getCoordX() << "  " << kl2->getCoordY() << "  " << kl2->getCoordZ();
 
 
 
-					/*
+					
 					Frame* q = new Frame();
 					framein << c_fem.getNbFrames() << std::endl;
 					flexa = process_func.getLandmarks(c_fem, c_meta, "femur_flexion_axis_a");
@@ -482,19 +482,19 @@ namespace piper {
 
 //					Node* klm = new Node();
 					Coord klm = c_fem.get<Node>(x2b->getOriginId())->get();
-					framein << std::endl << "klm  " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
+					framein << std::endl << "frame2 origin  " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
 
 //					framein << std::endl << klm->getCoordY();
 
 					Coord klm1 = c_fem.get<Node>(x2b->getFirstDirectionId())->get();
-					framein << std::endl << "klm1  " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
+					framein << std::endl << "frame2 1st dir " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
 
 					Coord klm2 = c_fem.get<Node>(x2b->getPlaneId())->get();
-					framein << std::endl << "klm2  " << klm2[0] << "  " << klm2[1] << "  " << klm2[2] << std::endl;
+					framein << std::endl << "frame2 2nd dir " << klm2[0] << "  " << klm2[1] << "  " << klm2[2] << std::endl;
 					if (c_fem.hasNode(x2b->getOriginId())){
 						framein << "yeeyyyy" << std::endl;
 					}
-					*/
+					
 				}
 
 
