@@ -219,10 +219,6 @@ namespace piper {
 		}
 
 
-
-        GebodFrames(m_fem, m_meta, current_br, iter);
-
-
 		//Get Second Extrimity
         gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinep1);
 		for (it = gnode.begin(); it != gnode.end(); ++it)
@@ -1289,6 +1285,9 @@ std::cout << __LINE__ << std::endl;
                     //Get the spline type joint skeleton
                     std::string name(current_br->childrenjts.at(i)->name);
                     ComputeJointSkeleton(name);
+
+
+                    GebodFrames(m_fem, m_meta, current_br, i);
 
                     //Get and Display the Gebod Circumelements
                     GebodCircumElements(m_fem, m_meta, current_br,i);
