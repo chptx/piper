@@ -388,6 +388,7 @@ std::vector<std::string> search(std::string const& word, const std::string &clas
     std::vector<std::string> results = {};
 
     std::string wordLower = word;
+    // TODO better alternative for changing case - QString ?
     for (int i=0; i<wordLower.size(); i++) wordLower[i] = tolower(wordLower[i]);
 
     if(names.empty()) std::cerr << "No elements in class " << className << "\n";
@@ -395,6 +396,7 @@ std::vector<std::string> search(std::string const& word, const std::string &clas
     for(int i = 0; i < names.size(); i++){
         std::string currentName = names.at(i);
         std::string currentNameLower = currentName;
+        // TODO better alternative for changing case - QString ?
         for (int i=0; i<currentNameLower.size(); i++) currentNameLower[i] = tolower(currentNameLower[i]);
         std::string::size_type fit = currentNameLower.find(wordLower);
         if(fit != std::string::npos){
