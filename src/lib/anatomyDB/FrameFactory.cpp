@@ -27,6 +27,11 @@ Vector3 const& LandmarkCont::get(std::string const& name) const
     return it->second;
 }
 
+bool LandmarkCont::contains(const std::string &name) const
+{
+    return find(name)!=end();
+}
+
 FrameFactory::FrameFactory()
 {}
 
