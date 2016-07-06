@@ -43,13 +43,19 @@ void init(std::string const& rootDir)
 unsigned int getEntityId(std::string const& name)
 {
     QSqlQuery query;
+
     // look if name exists
     query.prepare("SELECT id FROM entity WHERE entity.name=:name");
     query.bindValue(":name", QString::fromStdString(name));
     query.exec();
     if (!query.next())
         throw std::runtime_error("anatomyDB: unknown name "+name);
+
     unsigned int id = query.value(0).toUInt();
+
+    if (query.next())
+        throw std::runtime_error("anatomyDB: several entities named "+name);
+
     // is it a synonym ?
     query.prepare("SELECT * FROM subClassOf WHERE entity=:id AND subClassOf=(SELECT id FROM entity WHERE name=\"Synonym\")");
     query.bindValue(":id", id);
@@ -62,8 +68,12 @@ unsigned int getEntityId(std::string const& name)
     query.bindValue(":id", id);
     query.exec();
     if (query.next())
-        return query.value(0).toUInt();
-    throw std::runtime_error("anatomyDB: internal error looking for "+name);
+        id = query.value(0).toUInt();
+    else
+        throw std::runtime_error("anatomyDB: internal error looking for "+name);
+    if (query.next())
+        throw std::runtime_error("anatomyDB: several entities named "+name);
+    return id;
 }
 
 bool exists(std::string const& name)
@@ -84,15 +94,22 @@ std::string getReferenceName(std::string const& name)
                       "WHERE entity.id=hasSynonym.entity AND synonym.id=hasSynonym.synonym AND synonym.name=:name");
         query.bindValue(":name", QString::fromStdString(name));
         query.exec();
-        if (query.next())
-            return query.value(0).toString().toStdString();
+        if (query.next()) {
+            std::string res = query.value(0).toString().toStdString();
+            if (query.next())
+                throw std::runtime_error("anatomyDB: several entities named "+name);
+            return res;
+        }
     }
     else {
         query.prepare("SELECT name FROM entity WHERE entity.name=:name");
         query.bindValue(":name", QString::fromStdString(name));
         query.exec();
-        if (query.next())
+        if (query.next()) {
+            if (query.next())
+                throw std::runtime_error("anatomyDB: several entities named "+name);
             return name;
+        }
     }
     throw std::runtime_error("anatomyDB: unknown name "+name);
 }
