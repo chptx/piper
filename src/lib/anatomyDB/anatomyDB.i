@@ -1,5 +1,7 @@
 %module anatomyDB
 
+// TODO share code with octave bindings
+
 //%begin %{
 //#ifdef _MSC_VER
 //#define SWIG_PYTHON_INTERPRETER_NO_DEBUG

@@ -43,7 +43,7 @@ TEST(HumanBodyModel_test, setSource) {
 	EXPECT_EQ(5, hbm.metadata().landmarks().size());
     EXPECT_EQ(3, hbm.metadata().joints().size());
     EXPECT_EQ(4, hbm.metadata().hbmParameters().size());
-    EXPECT_EQ(3, hbm.metadata().genericmetadatas().size());
+    EXPECT_EQ(4, hbm.metadata().genericmetadatas().size());
 }
 
 TEST(HumanBodyModel_test, new_model_parse) {
@@ -109,7 +109,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	EXPECT_FALSE( hbm.metadata().contact("contact_2").keepThickness());
     EXPECT_DOUBLE_EQ(0.5, hbm.metadata().contact("contact_2").thickness());
     // generic metadata
-    EXPECT_EQ(3, hbm.metadata().genericmetadatas().size());
+    EXPECT_EQ(4, hbm.metadata().genericmetadatas().size());
     EXPECT_EQ(1, hbm.metadata().genericmetadata("Gen_1").get_groupNode().size());
     EXPECT_EQ(1, hbm.metadata().genericmetadata("Gen_1").get_groupElement1D().size());
     EXPECT_EQ(1, hbm.metadata().genericmetadata("Gen_1").get_groupElement2D().size());
@@ -122,7 +122,10 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_EQ(0, hbm.metadata().genericmetadata("LandMark_2_barycenter").get_groupElement1D().size());
     EXPECT_EQ(0, hbm.metadata().genericmetadata("LandMark_2_barycenter").get_groupElement2D().size());
     EXPECT_EQ(0, hbm.metadata().genericmetadata("LandMark_2_barycenter").get_groupElement3D().size());
-
+    EXPECT_EQ(1, hbm.metadata().genericmetadata("Gen_2_node").get_groupNode().size());
+    EXPECT_EQ(0, hbm.metadata().genericmetadata("Gen_2_node").get_groupElement1D().size());
+    EXPECT_EQ(0, hbm.metadata().genericmetadata("Gen_2_node").get_groupElement2D().size());
+    EXPECT_EQ(0, hbm.metadata().genericmetadata("Gen_2_node").get_groupElement3D().size());
 }
 
 

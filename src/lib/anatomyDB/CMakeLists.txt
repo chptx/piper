@@ -12,12 +12,16 @@ if (NOT PIPER_SOURCE_DIR)
 endif()
 
 find_package(Qt5 COMPONENTS Core Qml Sql)
+set(CMAKE_AUTOMOC ON)
 
 set(HEADER_FILES
     types.h
     query.h
     check.h
     FrameFactory.h
+    treeitem.h
+    treemodel.h
+    anatomictreemodel.h
 )
 
 set(SOURCE_FILES
@@ -25,6 +29,9 @@ set(SOURCE_FILES
     check.cpp
     FrameFactory.cpp
     computeFrameISB.cpp
+    treeitem.cpp
+    treemodel.cpp
+    anatomictreemodel.cpp
 )
 
 set(QML_FILES
@@ -150,6 +157,7 @@ if(SWIG_FOUND AND OCTAVE_FOUND)
 endif()
 
 add_subdirectory(test)
+add_subdirectory(demo)
 
 if(MSVC_IDE)
     add_dependencies(test_anatomyDB copyAnatomyDb)

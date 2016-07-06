@@ -26,10 +26,10 @@ namespace anatomydb {
  * @{
  */
 
-/** Initialize the the database.
- * @param databaseFile optionnal sqlite3 database file (used for testing)
+/** Initialize the database.
+ * @param rootDir optionnal dir where the sqlite3 database file is located (used for testing and bindings)
  */
-ANATOMYDB_EXPORT void init(std::string const& databaseFile = "");
+ANATOMYDB_EXPORT void init(std::string const& rootDir = "");
 
 /** @return the unique id of entity \a name
 * \throw runtime_error on unknown entity
@@ -110,6 +110,15 @@ ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
  * \todo subClassOf relation could be defined between classes, either update subClass queries or implement a database "saturation" to add implicit relations
  */
 ANATOMYDB_EXPORT std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
+
+/** get all the ancestors of an element of class \a className
+ * @return all the element's parents/ancestors, ordering them by distance, from closer to farther
+ */
+ANATOMYDB_EXPORT std::vector<std::string> getAllParents(std::string const& element, std::string const& className);
+
+/** get all the names that matches the \a word, with an option to take into account the synonyms
+ */
+ANATOMYDB_EXPORT std::vector<std::string> search(std::string const& word, const std::string &className, bool doSynonyms = false);
 
 /*! @} */
 

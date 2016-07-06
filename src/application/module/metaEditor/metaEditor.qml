@@ -213,11 +213,12 @@ Item
                             onClicked: {
                                 if(checked == true)
                                 {
-                                    contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
+                                    // display mode 5 is Full_mesh + landmarks...is that really what should be turned on/off when clicking this button?
+                           //         contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
                                 }
                                 else
                                 {
-                                    contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
+                             //       contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
                                 }
                             }
                         }

@@ -83,7 +83,13 @@ std::size_t HumanBodyModel::exportLandmarks(std::string const& filename)
     hbm::Coord coord;
     for (auto const& landmarkPair: metadata().landmarks()) {
         coord = landmarkPair.second.position(fem());
-        data << landmarkPair.second.name() << " " << coord[0] << " " << coord[1] << " " << coord[2] << ::endl;
+        data << landmarkPair.second.name() << " " << coord[0] << " " << coord[1] << " " << coord[2] << " ";
+        VCoord vcoord;
+        landmarkPair.second.gatherNodesCoord(fem(), vcoord);
+        data << vcoord.size() << " ";
+        for (Coord const& c: vcoord)
+            data << c[0] << " " << c[1] << " " << c[2] << " ";
+        data << ::endl;
         ++nb;
     }
     return nb;
