@@ -146,6 +146,9 @@ TEST(AnatomyDB_test, getPartOfList) {
     partOfList = anatomydb::getPartOfList("Left_tibia_knee", "Bone");
     EXPECT_EQ(1, partOfList.size());
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Left_tibia")!=partOfList.end() );
+    partOfList = anatomydb::getPartOfList("C4_frame", "Bone");
+    EXPECT_EQ(1, partOfList.size());
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Fourth_cervical_vertebra")!=partOfList.end() );
 }
 
 TEST(AnatomyDB_test, getSubPartOfList) {
@@ -173,7 +176,14 @@ TEST(AnatomyDB_test, getSynonymList) {
 
     synonymList = anatomydb::getSynonymList("T1");
     EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "T1")!=synonymList.end() );
+    EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "T01")!=synonymList.end() );
     EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "First_thoracic_vertebra")!=synonymList.end() );
+
+    synonymList = anatomydb::getSynonymList("T1_frame");
+    EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "T1_frame")!=synonymList.end() );
+    EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "T01_frame")!=synonymList.end() );
+    EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "First_thoracic_vertebra_frame")!=synonymList.end() );
+
 }
 
 TEST(AnatomyDB_test, getSynonymFromBibliography) {
