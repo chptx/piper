@@ -390,6 +390,24 @@ std::cout << __LINE__ << std::endl;
                 std::cout << "origin :" << entityFrame->getOriginId() << "  first dir " << entityFrame->getFirstDirectionId() << "  second dir" << entityFrame->getPlaneId();
                 std::cout << std::endl;
 std::cout << __LINE__ << std::endl;
+
+
+Frame* x2b = new Frame();
+
+Id ij1 = entityFrame->getId();
+x2b = m_fem.get<Frame>(ij1);
+std::ofstream flog("flog1.txt");
+Coord klm = m_fem.get<Node>(x2b->getOriginId())->get();
+flog << std::endl << "frame2 origin " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
+
+
+Coord klm1 = m_fem.get<Node>(x2b->getFirstDirectionId())->get();
+flog << std::endl << "frame2 1st dir " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
+
+Coord klm2 = m_fem.get<Node>(x2b->getPlaneId())->get();
+flog << std::endl << "frame2 2nd dir  " << klm2[0] << "  " << klm2[1] << "  " << klm2[2] << std::endl;
+
+
 				Node* okm1 = new Node();
 
 				okm1 = m_fem.get<Node>(entityFrame->getOriginId());

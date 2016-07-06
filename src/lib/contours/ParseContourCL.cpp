@@ -315,9 +315,6 @@ namespace piper {
 					b1 = (b1 + b2) / 2;
 					c1 = (c1 + c2) / 2;
 
-					framein << a1 << " as  " << b1 << " as  " << c1 <<  " as  " << std::endl;
-
-
 					Node* flexnode = new Node();
 					coord1[0] = a1;
 					coord1[1] = b1;
@@ -366,14 +363,13 @@ namespace piper {
 
 					framein << c_fem.getNbFrames();
 
-					//		frames_vec.push_back(axis_id);
-					//		parser.xmlparser();
 					Id ij = p->getId();
 
 					tempj->c_entity1FrameId = ij;
 					
 					Frame* x = new Frame();
 					x = c_fem.get<Frame>(ij);
+
 					framein << std::endl << "origin :" << x->getOriginId() << "  first dir " << x->getFirstDirectionId() << "  second dir" << p->getPlaneId();
 
 
@@ -387,7 +383,7 @@ namespace piper {
 
 					Node* kl2 = new Node();
 					kl2 = c_fem.get<Node>(x->getPlaneId());
-					framein << std::endl << "frame3 2nd dir " << kl2->getCoordX() << "  " << kl2->getCoordY() << "  " << kl2->getCoordZ();
+					framein << std::endl << "frame1 2nd dir " << kl2->getCoordX() << "  " << kl2->getCoordY() << "  " << kl2->getCoordZ();
 
 
 
@@ -468,32 +464,18 @@ namespace piper {
 					
 
 
-					Node* okm1 = new Node();
 
-					okm1 = c_fem.get<Node>(x2b->getOriginId());
-					Coord moka = c_fem.get<Node>(x2b->getOriginId())->get();
-					framein << std::endl << "mokayo  " << moka[0] << "  " << moka[1] << "  " << moka[2] << std::endl;
-
-					c_fem.set<Node>(okm1);
-					framein << "yo" << okm1->getCoordY();
-
-					framein << "id1: " << tempj->c_entity1FrameId << "  id2" << tempj->c_entity2FrameId << std::endl;
 					
 
-//					Node* klm = new Node();
 					Coord klm = c_fem.get<Node>(x2b->getOriginId())->get();
 					framein << std::endl << "frame2 origin  " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
 
-//					framein << std::endl << klm->getCoordY();
 
 					Coord klm1 = c_fem.get<Node>(x2b->getFirstDirectionId())->get();
 					framein << std::endl << "frame2 1st dir " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
 
 					Coord klm2 = c_fem.get<Node>(x2b->getPlaneId())->get();
 					framein << std::endl << "frame2 2nd dir " << klm2[0] << "  " << klm2[1] << "  " << klm2[2] << std::endl;
-					if (c_fem.hasNode(x2b->getOriginId())){
-						framein << "yeeyyyy" << std::endl;
-					}
 					
 				}
 
