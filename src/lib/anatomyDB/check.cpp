@@ -75,14 +75,14 @@ bool checkTreePartOf()
         if(queryClass.value(0).toString().toStdString() != "Anatomical_entity")     //Fails the test (contains classes)
             classesToTest.push_back(queryClass.value(0).toString().toStdString());
 
-    for(int i = 0; i < classesToTest.size(); i++){
+    for(std::size_t i = 0; i < classesToTest.size(); i++){
 
         //get all the elements of current class to test
         std::string currentClass = classesToTest.at(i);
         std::vector<std::string> entityList = getSubClassOfList(currentClass);
 
         //test if each element has no more than 1 parent(it can be 0)
-        for(int j = 0; j < entityList.size(); j++){
+        for(std::size_t j = 0; j < entityList.size(); j++){
             //Get the current id parents of class currentClass
             std::string currentEntity = entityList.at(j);
             std::vector<std::string> parentList = getPartOfList(currentEntity,currentClass);
