@@ -24,10 +24,16 @@ TEST(AnatomyDB_test, TreePartOf) {
     EXPECT_TRUE( anatomydb::checkTreePartOf() );
 }
 
+TEST(AnatomyDB_test, sameReferenceName) {
+    EXPECT_NO_THROW( anatomydb::getEntityId("Skull") );
+    EXPECT_NO_THROW( anatomydb::getEntityId("C5") );
+    EXPECT_NO_THROW( anatomydb::getEntityId("C5_frame") );
+    EXPECT_NO_THROW( anatomydb::getEntityId("T1") );
+}
+
 TEST(AnatomyDB_test, getEntityId) {
     EXPECT_NO_THROW( anatomydb::getEntityId("Bone") );
     EXPECT_NO_THROW( anatomydb::getEntityId("Left_femur") );
-    EXPECT_NO_THROW( anatomydb::getEntityId("C5") );
     EXPECT_THROW( anatomydb::getEntityId("blablabla"), std::runtime_error );
 }
 
@@ -226,3 +232,6 @@ TEST(AnatomyDB_test, search) {
     EXPECT_TRUE( std::find(searchList.begin(), searchList.end(), "Vertebral_column")!=searchList.end() );
     EXPECT_FALSE( std::find(searchList.begin(), searchList.end(), "Atlas")!=searchList.end() );
 }
+
+
+
