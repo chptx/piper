@@ -21,9 +21,18 @@ int main(int argc, char *argv[])
 
 /************************************ Tree Model ************************************/
     QList<QVariant> rootData;
-    QString cName = "Anatomical_entity";
+    QStringList classes = {};
+//    classes << QString::fromStdString("Anatomical_entity");
     std::vector<std::string> listData ;//= anatomydb::getSubClassOfList("Landmark");
     anatomydb::getAnatomicalEntityList(listData);
+
+    std::vector<std::string> otherData = anatomydb::getSubClassOfList("Landmark");
+    listData.insert( listData.end(), otherData.begin(), otherData.end() );
+
+    otherData.clear();
+    otherData = anatomydb::getSubClassOfList("Bibliography");
+    listData.insert( listData.end(), otherData.begin(), otherData.end() );
+
     std::cerr << "List data has " << listData.size() << " elements.";//, + landmarks = ";
 
     //    listData= {"Body","Right_forearm","Right_arm",
@@ -31,10 +40,10 @@ int main(int argc, char *argv[])
     //                "Right_proximal_radio-ulnar_joint","Right_radius","Right_ulna","Skull","Center_lower_plate_of_C1"};
 
     //This data has to match with the qml views' roles that we want to display
-    rootData << "Name" << "Synonyms" << "Class" << "Joints";
+    rootData << "Name" << "Synonyms" << "Class" << "Joints" << "Bibliography";
 
 
-    AnatomicTreeModel* tree = new AnatomicTreeModel(listData,cName,rootData);
+    AnatomicTreeModel* tree = new AnatomicTreeModel(listData,classes,rootData);
 
 /************************************ settle QML environment ************************************/
 
