@@ -178,17 +178,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         reloadVisualization();
     }
 
-    void Context::importModel(const QUrl& modelRulesFile, QString lengthUnit) {
-        setOperationSignals(true, false, false);
-        void(*importGeomProjectWrapper)(piper::Project*, void (Project::*)(std::string const&, units::Length &), std::string const&, units::Length &)
-            = &wrapClassMethodCall<Project, void (Project::*)(std::string const&, units::Length &), std::string const&, units::Length &>;
-
-        operationWatcher().setFuture(QtConcurrent::run(importGeomProjectWrapper, &m_project, &Project::importGeomModel, modelRulesFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
-
-        // model is changing, reload it after it is changed
-        reloadVisualization();
-    }
-
     void Context::openProject(const QUrl& projectFile) {
         setProjectFile(projectFile);
 
