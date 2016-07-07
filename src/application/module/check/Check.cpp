@@ -326,23 +326,57 @@ void Check::doExecuteOctaveScript(QUrl inputScriptPath, QUrl outputFilePath)
     QFile input(inputScriptPath.toLocalFile());
     QFile output(outputFilePath.toLocalFile());
 
-    if (!inputScriptPath.isEmpty() /*&& !outputFilePath.isEmpty()*/)
+//SETTING UP PARAMETERS
+
+    //Script one and params
+    QString filename1 = "D:/mear/Music/test1.m";
+    QList<QVariant> list1;
+    list1.append(filename1);
+    list1.append(1);
+    list1.append(2);
+    list1.append(3);
+    list1.append(4);
+    list1.append(5);
+    list1.append(6);
+
+    //Script two
+    QString filename2 = "D:/mear/Music/test/test2.m";
+    QList<QVariant> list2;
+    list2.append(filename2);
+
+    //Script three
+    QString filename3 = "D:/mear/SCRIPTOCTAVE/matthieu/mlab/CreatePiperXmlFiles.m";
+    QList<QVariant> list3;
+    list3.append(filename3);
+
+//SETTING UP THE OCTAVE QPROCESS
+
+    //INIT and DECLARE octave QProcess
+    OctaveProcessAndScriptLauncher * oct = new OctaveProcessAndScriptLauncher();
+
+    //Set List of parameters to the octave process argsArray
+    oct->setArgsArray(list1);
+    oct->setArgsArray(list2);
+    oct->setArgsArray(list3);
+
+    //The input script called, will be the generated "motherScript" who call all scripts given in parameters
+    oct->setInput(oct->generateMotherScript()); 
+
+    if (!outputFilePath.isEmpty())
     {
-        OctaveProcessAndScriptLauncher * oct = new OctaveProcessAndScriptLauncher();
-        oct->setInput((QString const&)input.fileName());
-        if (!outputFilePath.isEmpty()){
-            oct->setOutput((QString const&)output.fileName());
-        }
-        oct->canBeStarted();
-        oct->waitForFinished();
-        //oct->write("q");
-        oct->close();
-        pInfo() << INFO << "The script located in :" << input.fileName()<< " has been executed";
+        oct->setOutput((QString const&)output.fileName());
     }
-    else if(inputScriptPath.isEmpty() && outputFilePath.isEmpty())
-    {
-        pInfo() << WARNING << " Be sure to select a valid .m script file as an input, and set the output result file !";
-    }
+     
+    oct->canBeStarted();       //Start Octave QProcess
+    oct->waitForFinished();    //Wait for him to finish task
+    oct->close();              //Close Octave QProcess
+
+    pInfo() << INFO << "The script located in :" << input.fileName()<< " has been executed";
+//}
+//else if(inputScriptPath.isEmpty() && outputFilePath.isEmpty())
+//{
+    //pInfo() << WARNING << " Be sure to select a valid .m script file as an input, and set the output result file !";
+//}
 
 }
 
