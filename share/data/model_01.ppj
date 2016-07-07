@@ -8,6 +8,7 @@
 		<units length="cm"/>
 	</EnvironmentModel>
     <targetList>
+        <name>test_target_list_1</name>
         <target type="FrameToFrame">
             <name>W_Origin_to_B_Skull_x</name>
             <units length="m"/>

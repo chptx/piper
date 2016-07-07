@@ -94,7 +94,7 @@ void Project::read(std::string const& projectFile)
     }
 
     // target
-    m_target.parseXml(project.RootElement());
+    m_target.parseXml(project.RootElement()->FirstChildElement("targetList"));
     m_target.convertToUnit(model().metadata().lengthUnit());
 
     // BodySectionDimension

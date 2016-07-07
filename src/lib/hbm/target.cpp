@@ -428,10 +428,10 @@ AbstractTarget& TargetList::addTarget(std::string type)
 
 void TargetList::parseXml(const tinyxml2::XMLElement *parentElement)
 {
-    if (parentElement->FirstChildElement("targetList")==nullptr)
+    if (parentElement==nullptr)
         return;
-    m_name = parentElement->FirstChildElement("targetList")->FirstChildElement("name")->GetText();
-    const tinyxml2::XMLElement* xmlTarget = parentElement->FirstChildElement("targetList")->FirstChildElement("target");
+    m_name = parentElement->FirstChildElement("name")->GetText();
+    const tinyxml2::XMLElement* xmlTarget = parentElement->FirstChildElement("target");
 
     while(xmlTarget!=nullptr) {
         std::string type = xmlTarget->Attribute("type");
@@ -456,7 +456,7 @@ void TargetList::read(std::string const& filename)
         throw std::runtime_error(str.str().c_str());
     }
 
-    parseXml(xmlTarget.RootElement());
+    parseXml(xmlTarget.RootElement()->FirstChildElement("targetList"));
 }
 
 void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const

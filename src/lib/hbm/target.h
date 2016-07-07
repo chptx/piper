@@ -281,7 +281,9 @@ public:
 
     /// Parse targetList from \a xmlElement
     void parseXml(const tinyxml2::XMLElement* parentElement);
-    /// Read targetList from file \a filename
+    /** Read targetList from file \a filename
+     * \warning read only the first targetList
+     */
     void read(std::string const& filename);
     /// Serialize targetList to \a xmlElement
     void serializeXml(tinyxml2::XMLElement* parentElement) const;
