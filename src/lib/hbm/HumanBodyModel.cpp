@@ -21,7 +21,7 @@ void HumanBodyModel::clear()
 
 bool HumanBodyModel::empty() const
 {
-    return m_metadata.sourceFormat().empty();
+    return m_metadata.sourcePath().empty();
 }
 
 
