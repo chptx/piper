@@ -21,7 +21,7 @@ Item
     objectName: "MetaEditorModuleRoot"
     id: root
     anchors.fill: parent
-    MetaEditor 
+    MetaEditor
     {
         id: myMetaEditor
     }
@@ -63,247 +63,247 @@ Item
                 }
             }
         }
-        Rectangle 
+    Rectangle
+    {
+        clip: true
+        color: "lightgray"
+        Layout.minimumWidth: 60
+        Layout.fillHeight: true
+        ColumnLayout
         {
-            clip: true
-            color: "lightgray"
-            Layout.minimumWidth: 150
-            Layout.fillHeight: true
-            ColumnLayout 
+            width: parent.width
+            CollapsibleGroupBox
             {
-                width: parent.width
-                CollapsibleGroupBox 
+                Layout.fillWidth: true
+                title: "Pickers"
+                ColumnLayout
                 {
-                    Layout.fillWidth: true
-                    title: "Pickers"
-                    ColumnLayout
+                    anchors.centerIn: parent
+                    RowLayout
                     {
-                        RowLayout
+                        id: pickerButtons
+                        Button
                         {
-                            ColumnLayout 
+                            iconSource: "qrc:///module/metaEditor/icon/picker-entity.png"
+                            tooltip: "Entity Picker"
+                            checkable: true
+                            onClicked:
                             {
-                                anchors.centerIn: parent
-                                RowLayout
+                                if (checked)
                                 {
-                                    anchors.centerIn: parent;
-                                    id: pickerButtons
-                                    Button
-                                    {
-                                        iconSource: "qrc:///module/iitd/icon/cursor.png"
-                                        tooltip: "Entity Picker"
-                                        checkable: true
-                                        onClicked:
-                                        {
-                                            if (checked)
-                                            {
-                                                uncheckPickerButtons();
-                                                checked = true;
-                                                myMetaEditor.SetPickingType(3)
-                                            }
-                                            else myMetaEditor.SetPickingType(-1)
-                                        }
-                                    }
-                                    Button
-                                    {
-                                        tooltip: "Node Picker"
-                                        checkable: true
-                                        iconSource: "qrc:///module/iitd/icon/cursor.png"
-                                        onClicked:
-                                        {
-                                            if (checked)
-                                            {
-                                                uncheckPickerButtons();
-                                                checked = true;
-                                                myMetaEditor.SetPickingType(0);
-                                            }
-                                            else myMetaEditor.SetPickingType(-1);
-                                        }
-                                    }
-                                    Button
-                                    {
-                                        tooltip: "Rubberband Element Picker"
-                                        checkable: true
-                                        iconSource: "qrc:///module/iitd/icon/cursor.png"
-                                        onClicked:
-                                        {
-                                            if (checked)
-                                            {
-                                                uncheckPickerButtons();
-                                                checked = true;
-                                                myMetaEditor.SetPickingType(5);
-                                            }
-                                            else myMetaEditor.SetPickingType(-1);
-                                        }
-                                    }
-                                    Button
-                                    {
-                                        tooltip: "Element Picker"
-                                        checkable: true
-                                        iconSource: "qrc:///module/iitd/icon/cursor.png"
-                                        onClicked:
-                                        {
-                                            if (checked)
-                                            {
-                                                uncheckPickerButtons();
-                                                checked = true;
-                                                myMetaEditor.SetPickingType(2);
-                                            }
-                                            else myMetaEditor.SetPickingType(-1);
-                                        }
-                                    }   
-                                    Button
-                                    {
-                                        iconSource: "qrc:///module/iitd/icon/cursor.png"
-                                        tooltip : "Landmark picker"
-                                        checkable : true
-                                        onClicked : 
-                                        {
-                                            if (checked)
-                                            {
-                                                uncheckPickerButtons();
-                                                checked = true;
-                                                myMetaEditor.SetPickingType(7)
-                                            }
-                                            else myMetaEditor.SetPickingType(-1)
-                                        }
-                                    }
+                                    uncheckPickerButtons();
+                                    checked = true;
+                                    myMetaEditor.SetPickingType(3)
                                 }
+                                else myMetaEditor.SetPickingType(-1)
+                            }
+                        }
+                        Button
+                        {
+                            tooltip: "Node Picker"
+                            checkable: true
+                            iconSource: "qrc:///module/metaEditor/icon/picker-node.png"
+                            onClicked:
+                            {
+                                if (checked)
+                                {
+                                    uncheckPickerButtons();
+                                    checked = true;
+                                    myMetaEditor.SetPickingType(0);
+                                }
+                                else myMetaEditor.SetPickingType(-1);
                             }
                         }
                     }
-                }
-                CollapsibleGroupBox
-                {
-                    Layout.fillWidth: true
-                    title: "Display"
-                    ColumnLayout
+                    RowLayout
                     {
-                        anchors.centerIn: parent
-                        RowLayout
+                        Button
                         {
-                            ModuleToolWindowButton
+                            tooltip: "Rubberband Element Picker"
+                            checkable: true
+                            iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                            onClicked:
                             {
-                                iconSource: "qrc:///module/metaEditor/icon/display-entity.png"
-                                tooltip: "Entity Display"
-                                toolWindow: displayEntityWindow
-                        }
-                            ModuleToolWindowButton
-                            {
-                                iconSource: "qrc:///module/metaEditor/icon/display-landmark.png"
-                                tooltip: "Landmark Display"
-                                toolWindow: displayLandmarkWindow
-                                onClicked: {
-                                    if(checked == true)
-                                    {
-                                        contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
-                                    }
-                                    else
-                                    {
-                                        contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
-                                    }
+                                if (checked)
+                                {
+                                    uncheckPickerButtons();
+                                    checked = true;
+                                    myMetaEditor.SetPickingType(5);
                                 }
+                                else myMetaEditor.SetPickingType(-1);
                             }
                         }
-                        RowLayout
+                        Button
                         {
-                            ModuleToolWindowButton
+                            tooltip: "Element Picker"
+                            checkable: true
+                            iconSource: "qrc:///module/metaEditor/icon/picker-element.png"
+                            onClicked:
                             {
-                                iconSource: "qrc:///module/metaEditor/icon/display-genericmetadata.png"
-                                tooltip: "GenericMetadata Display"
-                                toolWindow: displayGenericMetadataWindow
-                                onClicked: {
-                                    if(checked == true)
-                                    {
-                                        contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
-                                    }
-                                    else
-                                    {
-                                        contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
-                                    }
+                                if (checked)
+                                {
+                                    uncheckPickerButtons();
+                                    checked = true;
+                                    myMetaEditor.SetPickingType(2);
                                 }
-                            }
-                            ModuleToolWindowButton
-                            {
-                                iconSource: "qrc:///module/metaEditor/icon/display-frame.png"
-                                tooltip: "Frame Display"
-                                toolWindow: displayFrameWindow
-                                onClicked: {
-                                    if(checked == true)
-                                    {
-                                        contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
-                                    }
-                                    else
-                                    {
-                                        contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
-                                    }
-                                }
-                            }
-                        }
-                        RowLayout
-                        {
-                            ModuleToolWindowButton
-                            {
-                                iconSource: "qrc:///module/metaEditor/icon/display-contour.png"
-                                tooltip: "Contour Display"
-                                toolWindow: displayContourWindow
+                                else myMetaEditor.SetPickingType(-1);
                             }
                         }
                     }
-                }
-                CollapsibleGroupBox
-                {
-                    Layout.fillWidth: true
-                    title: "Editor"
-                    ColumnLayout
+                    RowLayout
                     {
-                        anchors.centerIn: parent
-                        RowLayout
+                        Button
                         {
-                            ModuleToolWindowButton
+                            iconSource: "qrc:///module/metaEditor/icon/picker-landmark.png"
+                            tooltip : "Landmark picker"
+                            checkable : true
+                            onClicked :
                             {
-                                iconSource: "qrc:///module/metaEditor/icon/editor-entity.png"
-                                tooltip: "Entity Editor"
-                                toolWindow: editorEntityWindow
-                            }
-                            ModuleToolWindowButton
-                            {
-                                iconSource: "qrc:///module/metaEditor/icon/editor-landmark.png"
-                                tooltip: "Landmark Editor"
-                                toolWindow: editorLandmarkWindow
-                            }
-                        }
-                        RowLayout
-                        {
-                            ModuleToolWindowButton
-                            {
-                                iconSource: "qrc:///module/metaEditor/icon/editor-genericmetadata.png"
-                                tooltip: "GenericMetadata Editor"
-                                toolWindow: editorGenericMetadataWindow
-                            }
-                            ModuleToolWindowButton
-                            {
-                                iconSource: "qrc:///module/metaEditor/icon/editor-frame.png"
-                                tooltip: "Frame Editor"
-                                toolWindow: editorFrameWindow
-                            }
-                        }
-                        RowLayout
-                        {
-                            ModuleToolWindowButton
-                            {
-                                iconSource: "qrc:///module/metaEditor/icon/editor-contour.png"
-                                tooltip: "Contour Editor"
-                                toolWindow: editorContourWindow
+                                if (checked)
+                                {
+                                    uncheckPickerButtons();
+                                    checked = true;
+                                    myMetaEditor.SetPickingType(7)
+                                }
+                                else myMetaEditor.SetPickingType(-1)
                             }
                         }
                     }
                 }
-                ModuleToolWindowButton
+            }
+            CollapsibleGroupBox
+            {
+                Layout.fillWidth: true
+                title: "Display"
+                ColumnLayout
                 {
-                    text:"\&Compute Quality"
-                    toolWindow: qualityColorationWindow
-                    shortcutChar: "Q"
+                    anchors.centerIn: parent
+                    RowLayout
+                    {
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-entity.png"
+                            tooltip: "Entity Display"
+                            toolWindow: displayEntityWindow
+                        }
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-landmark.png"
+                            tooltip: "Landmark Display"
+                            toolWindow: displayLandmarkWindow
+                            onClicked: {
+                                if(checked == true)
+                                {
+                                    contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
+                                }
+                                else
+                                {
+                                    contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
+                                }
+                            }
+                        }
+                    }
+                    RowLayout
+                    {
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-genericmetadata.png"
+                            tooltip: "GenericMetadata Display"
+                            toolWindow: displayGenericMetadataWindow
+                            onClicked: {
+                                if(checked == true)
+                                {
+                                    // display mode 5 is Full_mesh + landmarks...is that really what should be turned on/off when clicking this button?
+                           //         contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
+                                }
+                                else
+                                {
+                             //       contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
+                                }
+                            }
+                        }
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-frame.png"
+                            tooltip: "Frame Display"
+                            toolWindow: displayFrameWindow
+                            onClicked: {
+                                if(checked == true)
+                                {
+                                    contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
+                                }
+                                else
+                                {
+                                    contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
+                                }
+                            }
+                        }
+                    }
+                    RowLayout
+                    {
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-contour.png"
+                            tooltip: "Contour Display"
+                            toolWindow: displayContourWindow
+                        }
+                    }
                 }
+            }
+            CollapsibleGroupBox
+            {
+                Layout.fillWidth: true
+                title: "Editor"
+                ColumnLayout
+                {
+                    anchors.centerIn: parent
+                    RowLayout
+                    {
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/editor-entity.png"
+                            tooltip: "Entity Editor"
+                            toolWindow: editorEntityWindow
+                        }
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/editor-landmark.png"
+                            tooltip: "Landmark Editor"
+                            toolWindow: editorLandmarkWindow
+                        }
+                    }
+                    RowLayout
+                    {
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/editor-genericmetadata.png"
+                            tooltip: "GenericMetadata Editor"
+                            toolWindow: editorGenericMetadataWindow
+                        }
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/editor-frame.png"
+                            tooltip: "Frame Editor"
+                            toolWindow: editorFrameWindow
+                        }
+                    }
+                    RowLayout
+                    {
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/editor-contour.png"
+                            tooltip: "Contour Editor"
+                            toolWindow: editorContourWindow
+                        }
+                    }
+                }
+            }
+            ModuleToolWindowButton
+            {
+                text:"\&Compute Quality"
+                toolWindow: qualityColorationWindow
+                shortcutChar: "Q"
+            }
             }
         }
     }
