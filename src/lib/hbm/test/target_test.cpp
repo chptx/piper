@@ -22,6 +22,11 @@ protected:
         EXPECT_EQ(8,targetList.size());
     }
 
+    void checkName()
+    {
+        EXPECT_EQ("test_target_list", targetList.name());
+    }
+
     void checkAnthropometricLengthTarget()
     {
         EXPECT_EQ(1, targetList.anthropometricLength.size());
@@ -122,6 +127,10 @@ TEST_F(target_test, clear) {
     checkSize();
     targetList.clear();
     EXPECT_EQ(0,targetList.size());
+}
+
+TEST_F(target_test, targetList) {
+    checkName();
 }
 
 TEST_F(target_test, AnthropometricLengthTarget) {

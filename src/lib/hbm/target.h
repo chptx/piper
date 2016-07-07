@@ -245,6 +245,9 @@ class HBM_EXPORT TargetList {
 public:
     TargetList() {}
 
+    void setName(std::string const& name) {m_name=name;}
+    std::string const& name() const {return m_name;}
+
     /// @return true if all target lists are empty
     bool empty() const;
 
@@ -300,6 +303,8 @@ private:
         target.serializeXml(xmlTarget);
         xmlTargetList->InsertEndChild(xmlTarget);
     }
+
+    std::string m_name;
 };
 
 } // namespace hbm

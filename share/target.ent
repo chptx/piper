@@ -1,4 +1,4 @@
-<!ELEMENT targetList (target*)>
+<!ELEMENT targetList (name,target*)>
 
 <!ELEMENT target (name,units?,value*,
        ((bone) |

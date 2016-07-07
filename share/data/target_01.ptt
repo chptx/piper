@@ -2,6 +2,7 @@
 <!--<!DOCTYPE piper SYSTEM "piper-target.dtd">-->
 <piper-target version="0.5">
 <targetList>
+    <name>test_target_list</name>
     <target type="AnthropometricLength">
         <name>Left_femur_length</name>
         <units length="m" />

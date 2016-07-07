@@ -430,7 +430,9 @@ void TargetList::parseXml(const tinyxml2::XMLElement *parentElement)
 {
     if (parentElement->FirstChildElement("targetList")==nullptr)
         return;
+    m_name = parentElement->FirstChildElement("targetList")->FirstChildElement("name")->GetText();
     const tinyxml2::XMLElement* xmlTarget = parentElement->FirstChildElement("targetList")->FirstChildElement("target");
+
     while(xmlTarget!=nullptr) {
         std::string type = xmlTarget->Attribute("type");
         AbstractTarget& target = addTarget(type);
@@ -461,6 +463,11 @@ void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const
 {
     tinyxml2::XMLElement* xmlTargetList = parentElement->GetDocument()->NewElement("targetList");
     parentElement->InsertEndChild(xmlTargetList);
+
+    // name
+    tinyxml2::XMLElement* xmlName = xmlTargetList->GetDocument()->NewElement("name");
+    xmlName->SetText(m_name.c_str());
+    xmlTargetList->InsertEndChild(xmlName);
 
     // anthropometricLength
     for (AnthropometricLengthTarget const& target : anthropometricLength)
