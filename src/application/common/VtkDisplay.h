@@ -602,8 +602,8 @@ namespace piper {
         VtkDisplayHighlighters highlights;
         // name of the scalar arrays that vtkDataSetSurfaceFilter creates to map the original input mesh (which has 3D elements) to the output surface mesh
         // that is used for rendering and contains only 2D elements. these arrays contain for each output cell an ID of the original cell that created it (and the same for points)
-        std::string OriginalCellIdsArrayName = "vtkOriginalCellIds";
-        std::string OriginalPointIdsArrayName = "vtkOriginalPointIds";
+        std::string OriginalCellIdsArrayName = ORIGINAL_CELL_IDS;
+        std::string OriginalPointIdsArrayName = ORIGINAL_POINT_IDS;
 
         // visualization parameters
         unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00

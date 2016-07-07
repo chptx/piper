@@ -567,7 +567,8 @@ namespace piper {
 					vtkSmartPointer<vtkBitArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, true);
 
 					vtkSmartPointer<vtkLookupTable> lut;
-                    lut = Context::instance().display().highlights.CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
+                    lut = Context::instance().display().highlights.CreateBinaryColorLUT(0.9, 0.9, 0.9, 0.5, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
+                    lut->SetAlpha(0.5);
 
 					// debug visualization - visualize each cluster with different color instead of damaged elements
 #if 0

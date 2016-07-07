@@ -162,6 +162,19 @@ namespace piper {
             {
                 generateClusters();
                 identifyDamagedClusters();
+
+                // if the mapping to the original mesh exists, mark the selected cells also in the original mesh
+                vtkSmartPointer<vtkIntArray> origCells = vtkIntArray::SafeDownCast(deformed->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                if (origCells)
+                {
+                    vtkSmartPointer<vtkBitArray> origMeshselection = hbm::vtkSelectionTools::ObtainSelectionArrayCells(m_model->getVTKMesh(), true);
+                    vtkSmartPointer<vtkBitArray> detected_cells = hbm::vtkSelectionTools::ObtainSelectionArrayCells(deformed, false);
+                    for (int i = 0; i < detected_cells->GetNumberOfTuples(); i++)
+                    {
+                        if (detected_cells->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                            origMeshselection->SetValue(origCells->GetValue(i), IS_PRIMITIVE_SELECTED);
+                    }
+                }
             }
 		}
 

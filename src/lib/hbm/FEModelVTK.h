@@ -25,6 +25,10 @@
 #define QUALITY_SCALAR_ARRAY "Quality"
 // the name of the scalar bit array that contains 1 for landmark points that should be visualized and 0 for the rest
 #define ACTIVE_LANDMARK_POINTS "ActiveLandmarks"
+// names of the scalar arrays for mapping piper element IDs to VTK cell IDs of the main full mesh (FEModelVTK::getVTKMesh)
+#define MAP_1D_ELEMENTS "reid1D"
+#define MAP_2D_ELEMENTS "reid2D"
+#define MAP_3D_ELEMENTS "reid3D"
 
 namespace piper 
 {
@@ -106,10 +110,7 @@ namespace piper
 			/// Converts the FEModel into a vtk representation.
 			/// </summary>
 			/// <param name="femodel">The femodel to convert.</param>
-			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
-			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
-			/// If set to true, nodes will be extracted.</param>
-			void setMesh(FEModel& femodel, bool resetNodes);
+			void setMesh(FEModel& femodel);
 
 			/// <summary>
 			/// Converts each entity of the HumanBodyModel into a vtk representation and stores it. Unlike setMesh,
@@ -125,6 +126,8 @@ namespace piper
 
 			/// <summary>
 			/// Converts a single selected entity of one FEModel to a vtk representation.
+            /// The ORIGINAL_CELL_IDS (macro defined in VtkSelectionTools.h) of each entity mesh cellData array
+            /// contains the original indices of the full mesh cells for each cell of the entity mesh.
 			/// </summary>
 			/// <param name="entity">The entity to be convert.</param>
 			/// <param name="m_fem">The model that has all the entities.</param>
@@ -163,6 +166,7 @@ namespace piper
 			/// <summary>
 			/// Returns a new instance of vtkPolydata containing only 2D elements beloging to the specified entity of the fem model.
 			/// setMeshAsEntities must be called before this!
+            /// The ORIGINAL_CELL_IDS (macro defined in VtkSelectionTools.h) cellData array contains the original indices of the full mesh cells for each cell of the returned mesh.
 			/// </summary>
             /// <param name="entityName">Name of the entity from which to extract the elements.</param>
 			/// <returns>A new polydata. NULL if there is no entity with the specified name. Its points array is shared with this FEModelVTK!</returns>
