@@ -919,7 +919,7 @@ ApplicationWindow {
     ImportGeomModelDialog {
         id: importGeomModelDialog
         onAccepted: {
-            context.importModel( importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelLengthUnit)
+            context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderPath, importGeomModelDialog.modelLengthUnit)
         }
     }
 

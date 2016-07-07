@@ -8,6 +8,7 @@ Dialog {
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
 
+    property url modelFolderPath
     property url modelRulesFilePath
     property alias modelLengthUnit : lengthUnitChooser.currentText
 
@@ -35,6 +36,20 @@ Dialog {
 
         Label {
             Layout.alignment: Qt.AlignRight
+            text: "Model Folder:"
+        }
+        TextField {
+            id: modelFolderText
+            Layout.fillWidth: true
+            placeholderText: qsTr("Select model folder")
+        }
+        Button {
+            tooltip: qsTr("Select model folder")
+            iconSource: "qrc:///icon/document-open.png"
+            onClicked: selectModelDialog.open()
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
             text: "Model units:"
         }
 		LengthUnitChooser {
@@ -49,6 +64,16 @@ Dialog {
         onAccepted: {
             modelRulesFilePath = selectModelRulesDialog.fileUrl
             modelRulesFileText.text = selectModelRulesDialog.fileUrl
+        }
+    }
+
+    FileDialog {
+        id: selectModelDialog
+        title: qsTr("Select model folder...")
+        selectFolder: true
+        onAccepted: {
+            modelFolderPath = selectModelDialog.folder
+            modelFolderText.text = selectModelDialog.folder
         }
     }
 
