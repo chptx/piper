@@ -7,7 +7,6 @@ import Compliant.StructuralAPI
 import ContactMapping.StructuralAPI
 import Anatomy.Tools
 import Anatomy.Constraint
-import Anatomy.boneFrameISB
 
 import SofaPiper.sml
 import SofaPiper.tools
@@ -59,16 +58,21 @@ def init() :
     global allNodes
     allNodes = None
 
-def findLandmarkRigid(landmark):
-    """ @return the bone rigid to which the landmark belongs
+def findBoneRigid(boneList):
+    """ @return the bone rigid which exists in the model
     """
     rigid=None
-    dbEntityList = piper.anatomyDB.getLandmarkBoneList(landmark)
-    for dbEntity in dbEntityList:
-        if dbEntity in scene.rigids:
-            rigid = scene.rigids[dbEntity]
+    for bone in boneList:
+        if bone in scene.rigids:
+            rigid = scene.rigids[bone]
             break
     return rigid
+
+def findLandmarkRigid(landmark):
+    """ @return the bone rigid to which the landmark belongs
+    DEPRECATED
+    """
+    return findBoneRigid(piper.anatomyDB.getLandmarkBoneList(landmark))
 
 def addVisualStyle():
     for bone in scene.rigids.values():
@@ -109,32 +113,35 @@ def addControllableFrameWorld():
 
 def addAnatomicalFrames():
     """add anatomical frames to the scene"""
-    # get landmarks
-    landmarks=dict() # landmarkName -> position as a numpy vector (1D array)
+    # we do not want all possible frames
+    frameList = ["C2_frame", "C3_frame", "C4_frame", "C5_frame", "C6_frame", "C7_frame", "T1_frame", "T2_frame", "T3_frame", "T4_frame", "T5_frame", "T6_frame", "T7_frame", "T8_frame", "T9_frame", "T10_frame", "T11_frame", "T12_frame", "L1_frame", "L2_frame", "L3_frame", "L4_frame", "L5_frame"]
+
+    # fill landmarks
+    ff = piper.anatomyDB.FrameFactory.instance()
     for landmark in piper.sofa.project().model().metadata().landmarks().values():
-        landmarks[landmark.name()] = np.array(landmark.position(piper.sofa.project().model().fem())).reshape(3)
+        ff.landmark().add(landmark.name(), landmark.position(piper.sofa.project().model().fem()))
 
     # create anatomical bone frames
     addedFrames = list()
-    for frame in Anatomy.boneFrameISB.list():
-        missingLandmarks=list()
-        framePosition = Anatomy.boneFrameISB.compute(frame, landmarks, missingLandmarks)
-#        if framePosition is None:
-#            piper.app.logWarning("Missing landmarks {0} - Anatomical frame ignored: {1}".format(str(missingLandmarks),frame))
-        if not framePosition is None:
-            # to which bone belongs this landmark ?
-            if not piper.anatomyDB.exists(Anatomy.boneFrameISB.frameLandmarks(frame)[0]) or not piper.anatomyDB.isLandmark(Anatomy.boneFrameISB.frameLandmarks(frame)[0]):
-                print "ERROR: unknown landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
+    for frameName in ff.registeredFrameList() :
+        try:
+            framePosition = ff.computeFrame(frameName)
+        except:
+            continue
+        else:
+            # to which bone belongs this frame ?
+            partOfList = piper.anatomyDB.getPartOfList(frameName, "Bone");
+            if not len(partOfList):
+                piper.app.logWarning("Unknown frame {0} - ignored".format(frameName))
                 continue
-            # look for the correct bone to attach the anatomical frame to
-            rigid = findLandmarkRigid(Anatomy.boneFrameISB.frameLandmarks(frame)[0])
+            rigid = findBoneRigid(partOfList)
             if rigid is None:
-                print "ERROR: no entity for landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
+                piper.app.logWarning("No entity found for frame {0} - ignored".format(frameName))
                 continue
-            frameUIName = "A_"+frame
-            controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frame, framePosition)
+            frameUIName = frameName
+            controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frameName, framePosition.flatten().tovec())
             controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
-            addedFrames.append(frame)
+            addedFrames.append(frameName)
     piper.app.logInfo("{0} anatomical frames added".format(len(addedFrames)))
     if len(addedFrames): piper.app.logDebug(", ".join(addedFrames))
 
