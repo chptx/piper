@@ -5,7 +5,7 @@ PRAGMA foreign_keys = ON;
 -- create all tables
 CREATE TABLE entity (
 id INTEGER PRIMARY KEY,
-name TEXT NOT NULL,
+name TEXT NOT NULL UNIQUE,
 description TEXT
 );
 
