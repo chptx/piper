@@ -30,15 +30,6 @@
   }
 }
 
-%exception computeFrame {
-  try {
-    $action
-  } catch (const std::runtime_error& e) {
-    std::cerr << e.what() << std::endl; // just give info to the user
-    Py_RETURN_NONE;
-  }
-}
-
 %inline {
 namespace anatomydb {
     typedef Eigen::Matrix<double,7,1> Vector7;
