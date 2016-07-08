@@ -145,7 +145,6 @@ public slots:
     void loadModel(const QUrl& modelFile);
     void saveModel(const QUrl& modelFile);
     void exportModel(const QUrl& modelDirectory);
-    void setModelProperties(QString const& lengthUnit);
     void setCurrentModel(QString const& historyname);
 	void reloadFEMesh();
 
