@@ -11,8 +11,8 @@
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
 
+#include "common/helper.h"
 #include <tinyxml/tinyxml2.h>
-
 #include "common/message.h"
 #include "common/logging.h"
 #include "common/Project.h"
@@ -316,68 +316,59 @@ void Check::exportLandmarks(QUrl filename)
     pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
 }
 
-void Check::executeOctaveScript(QUrl inputScriptPath, QUrl outputFilePath)
+void Check::executeOctaveScript()
 {
-    Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &Check::doExecuteOctaveScript, inputScriptPath, outputFilePath));
+    Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &Check::doExecuteOctaveScript));
 }
 
-void Check::doExecuteOctaveScript(QUrl inputScriptPath, QUrl outputFilePath)
+void Check::doExecuteOctaveScript()
 {
-    QFile input(inputScriptPath.toLocalFile());
-    QFile output(outputFilePath.toLocalFile());
+    //Define name of output file
+      QString output = QString::fromStdString(piper::tempDirectoryPath() + "/octaveOutputFile.xml");
 
-//SETTING UP PARAMETERS
+    //SETTING UP PARAMETERS
 
-    //Script one and params
-    QString filename1 = "D:/mear/Music/test1.m";
-    QList<QVariant> list1;
-    list1.append(filename1);
-    list1.append(1);
-    list1.append(2);
-    list1.append(3);
-    list1.append(4);
-    list1.append(5);
-    list1.append(6);
+        //Script one and params
+        QString script1Name = "D:/mear/Music/test1.m";
+        QList<QVariant> script1Params;
+        script1Params.append(script1Name);
+        script1Params.append(1);
+        script1Params.append(2);
+        script1Params.append(3);
+        script1Params.append(4);
+        script1Params.append(5);
+        script1Params.append(6.5);
+        script1Params.append("'helloWorld'");
 
-    //Script two
-    QString filename2 = "D:/mear/Music/test/test2.m";
-    QList<QVariant> list2;
-    list2.append(filename2);
+        //Script two
+        QString script2Name = "D:/mear/Music/test/test2.m";
+        QList<QVariant> script2Params;
+        script2Params.append(script2Name);
 
-    //Script three
-    QString filename3 = "D:/mear/SCRIPTOCTAVE/matthieu/mlab/CreatePiperXmlFiles.m";
-    QList<QVariant> list3;
-    list3.append(filename3);
+        //Script three
+        QString script3Name = "D:/mear/SCRIPTOCTAVE/matthieu/mlab/CreatePiperXmlFiles.m";
+        QList<QVariant> script3Params;
+        script3Params.append(script3Name);
 
-//SETTING UP THE OCTAVE QPROCESS
+    //SETTING UP THE OCTAVE QPROCESS
 
-    //INIT and DECLARE octave QProcess
-    OctaveProcessAndScriptLauncher * oct = new OctaveProcessAndScriptLauncher();
+        //INIT and DECLARE octave QProcess
+        OctaveProcessAndScriptLauncher * oct = new OctaveProcessAndScriptLauncher();
 
-    //Set List of parameters to the octave process argsArray
-    oct->setArgsArray(list1);
-    oct->setArgsArray(list2);
-    oct->setArgsArray(list3);
+        //Give the list(s) of parameters of each script to the octave process argArray
+        oct->setArgsArray(script1Params);
+        oct->setArgsArray(script2Params);
+        oct->setArgsArray(script3Params);
 
-    //The input script called, will be the generated "motherScript" who call all scripts given in parameters
-    oct->setInput(oct->generateMotherScript()); 
+        //The input script called, will be the generated "motherScript" who call all scripts given in parameters
+        oct->setInput(oct->generateMotherScript());
 
-    if (!outputFilePath.isEmpty())
-    {
-        oct->setOutput((QString const&)output.fileName());
+        oct->setOutput(output);    //Set output file
+        oct->canBeStarted();       //Start Octave QProcess
+        oct->waitForFinished();    //Wait for him to finish task
+        oct->isOutputFileCreated();
+
+        oct->close();   //Close Octave QProcess
     }
-     
-    oct->canBeStarted();       //Start Octave QProcess
-    oct->waitForFinished();    //Wait for him to finish task
-    oct->close();              //Close Octave QProcess
-
-    pInfo() << INFO << "The script located in :" << input.fileName()<< " has been executed";
-//}
-//else if(inputScriptPath.isEmpty() && outputFilePath.isEmpty())
-//{
-    //pInfo() << WARNING << " Be sure to select a valid .m script file as an input, and set the output result file !";
-//}
-
-}
 
 }

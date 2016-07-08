@@ -23,40 +23,10 @@ ModuleToolWindow
         Label 
         {
             Layout.alignment: Qt.AlignRight
-            text: "Octave script file:"
+            text: "Execute octave script file:"
         }
 
-        TextField 
-        {
-            id: octaveScriptFileText
-            Layout.fillWidth: true
-            placeholderText: qsTr("Select Octave script file")
-            readOnly: true
-        }
-        Button 
-        {
-            tooltip: qsTr("Select Octave script file")
-            iconSource: "qrc:///icon/document-open.png"
-            onClicked: selectOctaveScriptFile.open()
-        }
-        Label 
-        {
-            Layout.alignment: Qt.AlignRight
-            text: "Define output file"
-        }
-        TextField 
-        {
-            id: outputFileText
-            Layout.fillWidth: true
-            placeholderText: qsTr("Define output file")
-            readOnly: true
-        }
-        Button 
-        {
-            tooltip: qsTr("Select script output file")
-            iconSource: "qrc:///icon/document-save.png"
-            onClicked: defineScriptOutputFile.open()
-        }
+
         Button 
         {
             tooltip: qsTr("Execute Script")
@@ -69,7 +39,7 @@ ModuleToolWindow
             anchors.bottomMargin: 5*/
             onClicked:
             {
-                check.executeOctaveScript(selectOctaveScriptFile.fileUrl, defineScriptOutputFile.fileUrl)
+                check.executeOctaveScript()
                 window.close()
             }
         }
