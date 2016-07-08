@@ -17,6 +17,11 @@ namespace piper {
         m_actors = actors;
         gebod_display = display;
         gebod_display->SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
+        gebod_display->SetPickableDisplayMode(DISPLAY_MODE::GEBOD);
+
+        vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(
+            Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
+        style->SetPickingType(SELECTION_TARGET::ENTITIES, false);
         IsContourCreated = false;
     }
 
