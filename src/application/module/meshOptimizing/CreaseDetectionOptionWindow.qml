@@ -210,7 +210,21 @@ ModuleToolWindow
     				        myMeshoptimizingSurfSmooth.resetQualityStatus()
     			        }
     		        }
-    	        }
+    	        }                
+                CheckBox
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    id: optionGenerateBoxes
+                    text : qsTr("See bounding boxes of damaged areas")
+                    onClicked : myMeshoptimizingSurfSmooth.optionGenerateBoxes = checked
+                    Component.onCompleted : checked = false
+                    Connections
+                    {
+                        target: myMeshoptimizingSurfSmooth
+                        onOptionGenerateBoxesChanged : optionGenerateBoxes.checked = myMeshoptimizingSurfSmooth.optionGenerateBoxes
+                    }
+                }
             }
          } //rectSurfDmg
         Rectangle
@@ -234,7 +248,6 @@ ModuleToolWindow
                     if (myMeshoptimizingSurfSmooth.qualityStatus)
                     {
                         rectVisOptions.visible = true
-                        optionVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
                         optionVisualizeBoxSelection.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxSelection
                         optionVisualizeSkinOnly.checked = myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly
                     }
@@ -263,20 +276,6 @@ ModuleToolWindow
                     font.weight: Font.Bold
                     minimumPixelSize: 11
                     horizontalAlignment : Text.AlignHCenter
-                }
-                CheckBox
-                {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    id: optionVisualizeBoxes
-                    text : qsTr("See bounding boxes of damaged areas")
-                    onClicked : myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checked
-                    Component.onCompleted : checked = false
-                    Connections
-                    {
-                        target: myMeshoptimizingSurfSmooth
-                        onOptionVisualizeBoxesChanged : optionVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
-                    }
                 }
                 CheckBox
                 {

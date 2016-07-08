@@ -440,6 +440,7 @@ namespace piper {
                     myoptimizer->initialize(hbm->fem());
                     myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
                     myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
+                    myoptimizer->setGenerateBoxesFromQuality(generateBoxes);
                     myoptimizer->updateThresholds(m_tablemodel->getThreshold());
                     myoptimizer->computeMeshQuality();
                     invalidateVisualization();
@@ -608,13 +609,13 @@ namespace piper {
                         name << "bounding box" << k++;
                         while (Context::instance().display().HasActor(name.str()))
                         {
-                            Context::instance().display().SetActorVisible(name.str(), visualizeBoxes);
+                            Context::instance().display().SetActorVisible(name.str(), generateBoxes);
                             name.clear();
                             name.str("");
                             name << "bounding box" << k++;
                         }
                     }
-                    bool needNewBoxes = visualizeBoxes && !boxesUpToDate;
+                    bool needNewBoxes = generateBoxes && !boxesUpToDate;
                     bool needNewSelection = visualizeBoxSelection && !boxSelectionUpToDate;
                     if (needNewBoxes || needNewSelection) // if visualization is not up to date and the user wants to see boxes or box selection, compute them
                     {
@@ -623,7 +624,6 @@ namespace piper {
                         name.str("");
                         if (needNewBoxes)
                             clearCustomActors();
-                        vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
                         // for each damaged mesh, compute the bounding box and visualize it in the display
                         if (needNewSelection) // setup the selection
                         {
@@ -634,9 +634,9 @@ namespace piper {
                                 sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
                         }
 
-                        boost::container::vector<vtkOBBNode *> OBBNodes = st->GenerateOBBs(damagedClusterMeshes, true);
+                        boost::container::vector<vtkOBBNode *> *OBBNodes = myoptimizer->getSelectionBoxes();
 
-                        for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++, k++)
+                        for (auto it = OBBNodes->begin(); it != OBBNodes->end(); it++, k++)
                         {
                             if (needNewSelection)
                             {
@@ -659,7 +659,6 @@ namespace piper {
                                 name.clear();
                                 name.str("");
                             }
-                            delete *it;
                         }
                         if (needNewSelection)
                             boxSelectionUpToDate = true;
@@ -691,7 +690,7 @@ namespace piper {
                     }
                     else
                         Context::instance().display().HighlightSelectedPointsOff(fullModelName);
-                    if (visualizeBoxes || visualizeBoxSelection)
+                    if (generateBoxes || visualizeBoxSelection)
                         Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
 				}
                 
@@ -835,12 +834,16 @@ namespace piper {
 			emit optionElementInvertedKrigingChanged();
 		}
 
-        void MeshOptimizing::setOptionVisualizeBoxes(const QVariant &value) {
-            visualizeBoxes = value.toBool();
-            emit optionVisualizeBoxesChanged();
+        void MeshOptimizing::setOptionGenerateBoxes(const QVariant &value) {
+            generateBoxes = value.toBool();
+            emit optionGenerateBoxesChanged();
             // if there is already something to visualize, re-setup it based on the new visualization option
             if (myoptimizer->isQualityComputed())
+            {
+                if (generateBoxes)
+                    myoptimizer->generateSelectionBoxes();
                 setupVisualization(); // assumes the quality is based on the context model - might not be always true in the future?
+            }
         }
 
         void MeshOptimizing::setOptionVisualizeBoxSelection(const QVariant &value) {
@@ -926,8 +929,8 @@ namespace piper {
 			return m_option.at(QUALITY_OPT::ElementInvertedKriging);
 		}
 
-        bool MeshOptimizing::optionVisualizeBoxes() const {
-            return visualizeBoxes;
+        bool MeshOptimizing::optionGenerateBoxes() const {
+            return generateBoxes;
         }
 
         bool MeshOptimizing::optionVisualizeBoxSelection() const {

@@ -127,6 +127,7 @@ namespace piper {
 			/// Note that each has separate and unique points and cells arrays, so their indices do not match the indices of the parent mesh.</returns>
 			boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> CreateDamagedClustersAsUnstrGrids();
 
+            virtual boost::container::vector<vtkOBBNode *> generateSelectionBoxes();
 
 			/// <summary>
 			/// Executes the damage detection.

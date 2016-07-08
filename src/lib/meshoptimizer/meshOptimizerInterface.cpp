@@ -40,6 +40,8 @@ namespace piper {
         meshOptimizerInterface::~meshOptimizerInterface() {
             if (m_quality != nullptr)
                 delete m_quality;
+            for (int i = 0; i < m_selectionBoxes.size(); i++)
+                delete m_selectionBoxes[i];
         }
 
         void meshOptimizerInterface::reset() {
@@ -109,6 +111,21 @@ namespace piper {
         void meshOptimizerInterface::computeMeshQuality() {
             m_quality->computeQuality();
             m_isQualityComputed = true;
+
+            if (generateBoxesFromQuality)
+                generateSelectionBoxes();
+        }
+
+        void meshOptimizerInterface::generateSelectionBoxes()
+        {
+            if (m_isQualityComputed)
+            {
+                // for each damaged cluster, compute its bounding box
+                for (int i = 0; i < m_selectionBoxes.size(); i++)
+                    delete m_selectionBoxes[i];
+                m_selectionBoxes = m_quality->generateSelectionBoxes();
+                std::cout << "number of non-overlapping BBoxes:" << m_selectionBoxes.size() << std::endl;
+            }
         }
 
 		std::map<Id, std::map<meshoptimizer::QualityMetrics, VId>> *meshOptimizerInterface::getLowQualityElements() {
@@ -410,11 +427,10 @@ namespace piper {
 		/// <param name="hbm">The HBM that is being smoothed.</param>
 		void meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm) {
 			meshOptimizer myoptimizer;
-			meshDamageDetector *mdd = ((meshDamageDetector*)m_quality);
-			
-			vtkPolyData *surfaceMesh = mdd->GetDeformedModelPolys();
-			vtkUnstructuredGrid *wholeMesh = mdd->GetDeformedModel()->getVTKMesh();
-			vtkUnstructuredGrid *originalWholeMesh = mdd->GetOriginalModel()->getVTKMesh();
+            
+            vtkSmartPointer<vtkPolyData> surfaceMesh = m_fem->getFEModelVTK()->getEntity2DElements(m_quality->getEntityToProcess());
+            vtkSmartPointer<vtkUnstructuredGrid> wholeMesh = m_fem->getFEModelVTK()->getVTKMesh();
+            vtkSmartPointer<vtkUnstructuredGrid> originalWholeMesh = m_quality->getOriginalMesh()->getFEModelVTK()->getVTKMesh();
 
 			switch (alg)
 			{
@@ -430,13 +446,8 @@ namespace piper {
 			}
 			case SURFSMOOTH_ALG::KRIG_BOX:
 			{
-				// for each damaged cluster, compute its bounding box
-				vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
-				std::cout << "number of damaged clusters: " << damagedClusterMeshes.size() << std::endl;
-				if (damagedClusterMeshes.empty()) return;
-				vector<vtkOBBNode *> OBBNodes = vtkSelectionTools::GenerateOBBs(damagedClusterMeshes, true);
-				std::cout << "number of damaged clusters: " << damagedClusterMeshes.size()
-					<< ", number of non-overlapping BBoxes:" << OBBNodes.size() << std::endl;
+                if (m_selectionBoxes.empty()) return;
+
 
                 // ==== set up control nodes and nuggets ====
 
@@ -445,7 +456,7 @@ namespace piper {
 				// get nodes on skin and bone surface - use only those as control points
 				VId surfaceBoneNodes = hbm->findBoneNodes(true, false, true);
 				VId controlNodesCandidates;
-				hbm->metadata().entity("Skin").getEntityNodesIds(*m_fem, controlNodesCandidates);
+				hbm->metadata().entity(m_quality->getEntityToProcess()).getEntityNodesIds(*m_fem, controlNodesCandidates);
 				// nuggets
 				vector<double> ctrlPtWeight;
 				ctrlPtWeight.resize(wholeMesh->GetNumberOfPoints());
@@ -477,7 +488,7 @@ namespace piper {
 				controlNodesCandidates.resize(std::distance(controlNodesCandidates.begin(), it));
 				
                 // ==== perform the actual kriging ====
-                doKrigingInABox(wholeMesh, originalWholeMesh, controlNodesCandidates, ctrlPtWeight, OBBNodes, boneNodes, true);
+                doKrigingInABox(wholeMesh, originalWholeMesh, controlNodesCandidates, ctrlPtWeight, m_selectionBoxes, boneNodes, true);
 
 				break;
 			}
@@ -570,7 +581,7 @@ namespace piper {
 			}
 
 			// propagate the changes back to the FE model
-			mdd->GetDeformedModel()->updateFEmodelNodes(m_fem);
+			m_fem->getFEModelVTK()->updateFEmodelNodes(m_fem);
             m_isQualityComputed = false; // invalidate quality
 		}
 

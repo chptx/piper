@@ -101,7 +101,12 @@ namespace piper {
 		vector<vector<int>> meshDamageDetector::GetClusters() { return this->clusters; }
 		vector<int> meshDamageDetector::GetDamagedClustersIDs() { return this->damagedClusters; }
 
-
+        boost::container::vector<vtkOBBNode *> meshDamageDetector::generateSelectionBoxes()
+        {
+            // for each damaged cluster, compute its bounding box
+            vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = CreateDamagedClustersAsUnstrGrids();
+            return hbm::vtkSelectionTools::GenerateOBBs(damagedClusterMeshes, true);
+        }
 
 		/// <summary>
 		/// Creates a new vtkUnstructuredGrid instance for each of the damaged clusters that contains only points and cells of the damaged elements.

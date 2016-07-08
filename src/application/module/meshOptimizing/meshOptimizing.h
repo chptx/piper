@@ -205,7 +205,7 @@ class MeshOptimizing : public QObject
 	Q_PROPERTY(bool optionKrigBox READ optionKrigBox WRITE setOptionKrigBox NOTIFY optionKrigBoxChanged)
 	Q_PROPERTY(bool optionElementInvertedKriging READ optionElementInvertedKriging WRITE setOptionElementInvertedKriging NOTIFY optionElementInvertedKrigingChanged)
     Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
-    Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
+    Q_PROPERTY(bool optionGenerateBoxes READ optionGenerateBoxes WRITE setOptionGenerateBoxes NOTIFY optionGenerateBoxesChanged)
     Q_PROPERTY(bool optionVisualizeBoxSelection READ optionVisualizeBoxSelection WRITE setOptionVisualizeBoxSelection NOTIFY optionVisualizeBoxSelectionChanged)
     Q_PROPERTY(bool optionVisualizeSkinOnly READ optionVisualizeSkinOnly WRITE setOptionVisualizeSkinOnly NOTIFY optionVisualizeSkinOnlyChanged)
     Q_PROPERTY(QString metric READ metric WRITE setMetric NOTIFY metricChanged)
@@ -241,7 +241,7 @@ public:
 	void setOptionTaubinFIR(const QVariant &value);
 	void setOptionKrigBox(const QVariant &value);
     void setOptionElementInvertedKriging(const QVariant &value);
-    void setOptionVisualizeBoxes(const QVariant &value);
+    void setOptionGenerateBoxes(const QVariant &value);
     void setOptionVisualizeBoxSelection(const QVariant &value);
     void setOptionVisualizeSkinOnly(const QVariant &value);
     void setOptionVisualizationOn(const QVariant &value);
@@ -285,7 +285,7 @@ public slots:
 	bool optionTaubinFIR() const;
 	bool optionKrigBox() const;
     bool optionElementInvertedKriging() const;
-    bool optionVisualizeBoxes() const;
+    bool optionGenerateBoxes() const;
     bool optionVisualizeBoxSelection() const;
     bool optionVisualizeSkinOnly() const;
     bool optionVisualizationOn() const;
@@ -303,7 +303,7 @@ signals:
     void optionElementInvChanged();
 	void optionElementMeanRatioChanged();
     bool optionElementInvertedKrigingChanged();
-    bool optionVisualizeBoxesChanged();
+    bool optionGenerateBoxesChanged();
     bool optionVisualizeBoxSelectionChanged();
     bool optionVisualizeSkinOnlyChanged();
     bool optionVisualizationOnChanged();
@@ -337,7 +337,7 @@ private:
     QString entityToProcessName; // used by meshDamageDetector
 
     // visualization options accesible from the GUI
-    bool visualizeBoxes = false;
+    bool generateBoxes = false;
     bool visualizeBoxSelection = false;
     bool visualizeSkinOnly = true;
     bool visualizationOn = false;
