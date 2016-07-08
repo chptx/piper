@@ -72,11 +72,11 @@ set(QML_FILES
     qml/ImportFEModelDialog.qml
     qml/FormatRulesChooser.qml
     qml/LengthUnitChooser.qml
-    qml/ModelPropertiesDialog.qml
     qml/Piper/ModelHistoryNameDialog.qml
     qml/Piper/ModuleLayout.qml
     qml/Piper/ModuleToolWindow.qml
     qml/Piper/ModuleToolWindowButton.qml
+    qml/Piper/MouseInteractorToolButton.qml
     qml/Piper/qmldir
     module/check/Check.qml
     module/check/DisplayToolWindow.qml

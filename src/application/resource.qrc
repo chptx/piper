@@ -7,7 +7,6 @@
         <file>module/kriging/Kriging.qml</file>
         <file>module/testSofa/testSofa.qml</file>
         <file>module/sofaPositioning/sofaPositioning.qml</file>
-        <file>qml/ModelPropertiesDialog.qml</file>
         <file>module/sofaDisplay/DisplayOptionsTab.qml</file>
         <file>module/sofaDisplay/DisplayToolsTab.qml</file>
         <file>module/sofaDisplay/QualityOptionsTab.qml</file>
@@ -54,21 +53,21 @@
         <file>module/metaEditor/icon/plot_plane.png</file>
         <file>module/metaEditor/icon/plot_point.png</file>
         <file>module/metaEditor/icon/slice.png</file>
-		<file>module/metaEditor/icon/picker-entity.png</file>
-		<file>module/metaEditor/icon/picker-node.png</file>
-		<file>module/metaEditor/icon/picker-landmark.png</file>
-		<file>module/metaEditor/icon/picker-element.png</file>
-		<file>module/metaEditor/icon/rubberband-element.png</file>
-		<file>module/metaEditor/icon/display-entity.png</file>
-		<file>module/metaEditor/icon/display-landmark.png</file>
-		<file>module/metaEditor/icon/display-frame.png</file>
-		<file>module/metaEditor/icon/display-contour.png</file>
-		<file>module/metaEditor/icon/display-genericmetadata.png</file>
-		<file>module/metaEditor/icon/editor-entity.png</file>
-		<file>module/metaEditor/icon/editor-landmark.png</file>
-		<file>module/metaEditor/icon/editor-frame.png</file>
-		<file>module/metaEditor/icon/editor-contour.png</file>
-		<file>module/metaEditor/icon/editor-genericmetadata.png</file>
+        <file>module/metaEditor/icon/picker-entity.png</file>
+        <file>module/metaEditor/icon/picker-node.png</file>
+        <file>module/metaEditor/icon/picker-landmark.png</file>
+        <file>module/metaEditor/icon/picker-element.png</file>
+        <file>module/metaEditor/icon/rubberband-element.png</file>
+        <file>module/metaEditor/icon/display-entity.png</file>
+        <file>module/metaEditor/icon/display-landmark.png</file>
+        <file>module/metaEditor/icon/display-frame.png</file>
+        <file>module/metaEditor/icon/display-contour.png</file>
+        <file>module/metaEditor/icon/display-genericmetadata.png</file>
+        <file>module/metaEditor/icon/editor-entity.png</file>
+        <file>module/metaEditor/icon/editor-landmark.png</file>
+        <file>module/metaEditor/icon/editor-frame.png</file>
+        <file>module/metaEditor/icon/editor-contour.png</file>
+        <file>module/metaEditor/icon/editor-genericmetadata.png</file>
         <file>icon/configure.png</file>
         <file>module/sofaPositioning/sofaDeforming.qml</file>
         <file>icon/module_personalizing_kriging_clicked.png</file>
@@ -87,16 +86,16 @@
         <file>icon/module_VTKdisplay_clicked.png</file>
         <file>module/sofaPositioning/FixedBoneController.qml</file>
         <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
-		<file>module/metaEditor/DisplayEntityWindow.qml</file>
-		<file>module/metaEditor/DisplayLandmarkWindow.qml</file>
-		<file>module/metaEditor/DisplayGenericMetadataWindow.qml</file>
-		<file>module/metaEditor/DisplayFrameWindow.qml</file>
-		<file>module/metaEditor/DisplayContourWindow.qml</file>
-		<file>module/metaEditor/EditorEntityWindow.qml</file>
-		<file>module/metaEditor/EditorLandmarkWindow.qml</file>
-		<file>module/metaEditor/EditorGenericMetadataWindow.qml</file>
-		<file>module/metaEditor/EditorFrameWindow.qml</file>
-		<file>module/metaEditor/EditorContourWindow.qml</file>
+        <file>module/metaEditor/DisplayEntityWindow.qml</file>
+        <file>module/metaEditor/DisplayLandmarkWindow.qml</file>
+        <file>module/metaEditor/DisplayGenericMetadataWindow.qml</file>
+        <file>module/metaEditor/DisplayFrameWindow.qml</file>
+        <file>module/metaEditor/DisplayContourWindow.qml</file>
+        <file>module/metaEditor/EditorEntityWindow.qml</file>
+        <file>module/metaEditor/EditorLandmarkWindow.qml</file>
+        <file>module/metaEditor/EditorGenericMetadataWindow.qml</file>
+        <file>module/metaEditor/EditorFrameWindow.qml</file>
+        <file>module/metaEditor/EditorContourWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
         <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>
         <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
@@ -118,5 +117,7 @@
         <file>qml/Piper/ModuleToolWindowButton.qml</file>
         <file>qml/Piper/ModelHistoryNameDialog.qml</file>
         <file>icon/window.png</file>
+        <file>icon/cursor.png</file>
+        <file>qml/Piper/MouseInteractorToolButton.qml</file>
     </qresource>
 </RCC>

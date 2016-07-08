@@ -350,7 +350,7 @@ TEST(HumanBodyModel_test, readmodel_andreloadbaseline) {
 
 TEST(HumanBodyModel_test, geometric_model) {
     HumanBodyModel hbm;
-    hbm.setSource( "./RefGeom_description.pmr", piper::units::Length::mm);
+    hbm.setSource( "", "./RefGeom_description.pmr", ".", piper::units::Length::mm);
     // FEM
     EXPECT_EQ((301+1010+773), hbm.fem().getNodes().size());
     EXPECT_EQ((572 + 1976 + 1497), hbm.fem().getElements2D().size());

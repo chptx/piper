@@ -3,13 +3,23 @@
 
 #include "treemodel.h"
 
+#ifdef WIN32
+#	ifdef anatomyDB_EXPORTS
+#		define ANATOMYDB_EXPORT __declspec( dllexport )
+#	else
+#		define ANATOMYDB_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define ANATOMYDB_EXPORT
+#endif
+
 class TreeModel;
 
-class AnatomicTreeModel : public QObject
+class ANATOMYDB_EXPORT AnatomicTreeModel : public QObject
 {
     Q_OBJECT
     //If it changes, the model must change
-    Q_PROPERTY(QString className READ className WRITE setClassName NOTIFY classNameChanged)
+    Q_PROPERTY(QStringList classToShow READ getClasses WRITE setClasses NOTIFY classesChanged)
     //is build from className, rolesList and with buildModelTree
     Q_PROPERTY(TreeModel* model READ getModel WRITE setModel NOTIFY modelChanged)
     //There must be at least one role, to display the name of the data in the tree
@@ -29,6 +39,8 @@ public:
           Synonyms,
           Class,
           Joints,
+          Landmark,
+          Bibliography,
           Other
        };
 
@@ -44,10 +56,10 @@ public:
      * @param roles : the details about an entity to display on the tree. It must start with "Name" which is the identifier for the entity in the tree.
      * roles can take a value among those data : Name, Synonyms, Class, Joints.
      */
-    AnatomicTreeModel(std::vector<std::string> valList, QString className, QList<QVariant> roles);
+    AnatomicTreeModel(std::vector<std::string> valList, QStringList classes, QList<QVariant> roles);
 
-    QString className();
-    void setClassName(QString name);
+    QStringList getClasses();
+    void setClasses(QStringList names = {}); //if names are empty, the classes list is filled with the classes of the elements in the dataList
 
     TreeModel* getModel();
     void setModel(TreeModel* model);
@@ -73,19 +85,30 @@ public:
     Q_INVOKABLE void reloadModelTree();
 
     /**
-     * @brief  returns the results for the search function of anatomydb from dataList and className of that class
+     * @brief  returns the results for the search function of anatomydb from dataList and classes
      */
     Q_INVOKABLE QStringList searchTree(QString const& word, bool doSynonyms);
     /**
      * @brief getDataRole
+     * @param index
+     * @param qelement
+     * @return the value to set at the element's role
+     * @todo remove this function
+     */
+//    Q_INVOKABLE QVariant getDataRole(int index, QString qelement);
+    /**
+     * @brief getDataRole
      * @param role
-     * @param element
+     * @param qelement
      * @return the value to set at the element's role
      */
-    Q_INVOKABLE QVariant getDataRole(int index, QString qelement);
+    Q_INVOKABLE QVariant getDataRole(QVariant role, QString qelement);
+
+    Q_INVOKABLE void removeClass(QString qClassName);
+    Q_INVOKABLE void addClass(QString qClassName);
 
 signals:
-    void classNameChanged();
+    void classesChanged();
     void modelChanged();
     void roleChanged();
     void listChanged();
@@ -103,7 +126,9 @@ private:
      * @param valList
      * @return the element's parents that are among valList, from the closest to the further
      */
-    std::vector<std::string> getParentsAmong(std::string element, std::vector<std::string> valList);
+    std::vector<std::string> getParentsAmong(std::string element, std::string classElement, std::vector<std::string> valList);
+
+    std::string getMatchingClass(std::string name = "");
 
     std::vector<std::string> getDataList();
     void setDataList(std::vector<std::string>* list);
@@ -111,9 +136,10 @@ private:
     QVariant roleToQVariant(Role r);
     Role roleFromQVariant(QVariant val);
     Role getRole(int i);
+//    std::vector<std::string> getPartOf(std::string const& name);
 
     TreeModel *m_model;
-    QString m_className;// = QString::fromStdString("Anatomical_entity");
+    QStringList m_classes;// = QString::fromStdString("Anatomical_entity");
     QList<Role> m_rolesList;
 //    QList<QVariant> rolesList2;
 //    QList<QVariant> m_qdataList;

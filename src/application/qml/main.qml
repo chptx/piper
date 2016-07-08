@@ -109,14 +109,6 @@ ApplicationWindow {
             context.newEmptyProject()
             }
         }
-
-    Action {
-        id: modelPropertiesAction
-        text: qsTr("Model properties")
-        tooltip: qsTr("Model properties")
-        //shortcut: StandardKey.New
-        onTriggered: modelPropertiesDialog.open()
-    }
     
     Action {
         id: openAction
@@ -566,7 +558,6 @@ ApplicationWindow {
             //MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
             MenuItem { action: importenvAction }
-            MenuItem { action: modelPropertiesAction }
             MenuItem { action: moduleParameterAction }
             MenuSeparator { }
             MenuItem { action: quitAction }
@@ -919,14 +910,7 @@ ApplicationWindow {
     ImportGeomModelDialog {
         id: importGeomModelDialog
         onAccepted: {
-            context.importModel( importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelLengthUnit)
-        }
-    }
-
-    ModelPropertiesDialog {
-        id: modelPropertiesDialog
-        onAccepted: {
-            context.setModelProperties(modelPropertiesDialog.modelLengthUnit)
+            context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderPath, importGeomModelDialog.modelLengthUnit)
         }
     }
 

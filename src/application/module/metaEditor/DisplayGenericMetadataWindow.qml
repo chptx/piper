@@ -14,7 +14,8 @@ ModuleToolWindow
     minimumWidth : 250
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
-
+    //When the window is closed make sure to set the display mode back to normal
+    onClosing: contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
     ColumnLayout
     {
         Layout.fillWidth: true
@@ -94,6 +95,13 @@ ModuleToolWindow
             {
                 getList();
                 tableView.selection.selectAll();
+            }
+            Connections{
+                target: context
+                onModelChanged : {
+                    tableView.getList();
+                    tableView.selection.selectAll();
+                }
             }
         }
     }
