@@ -191,7 +191,7 @@ private:
     std::map<meshoptimizer::METRIC_TYPE, meshoptimizer::meshOptimizerInterface*> m_mapoptimizer;
 };
 
-static const std::array<QString, 3> METRIC_TYPEName_str = { { "VTK", "Mesquite", "Surface smoothing" } };
+static const std::array<QString, 4> METRIC_TYPEName_str = { { "VTK", "Mesquite", "Crease detection", "Surface smoothing" } };
 
 
 class MeshOptimizing : public QObject
@@ -213,6 +213,8 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
 	Q_PROPERTY(bool origModelLoaded READ origModelLoaded NOTIFY origModelLoadedChanged)
     Q_PROPERTY(QString entityToProcess READ entityToProcess WRITE setEntityToProcess NOTIFY entityToProcessChanged)
+    Q_PROPERTY(bool optionSmoothSelectedOnly READ optionSmoothSelectedOnly WRITE setOptionSmoothSelectedOnly NOTIFY optionSmoothSelectedOnlyChanged)
+    Q_PROPERTY(double optionPassBandValue READ optionPassBandValue WRITE setOptionPassBandValue NOTIFY optionPassBandValueChanged)
 
 public:
     MeshOptimizing();
@@ -221,6 +223,7 @@ public:
     Q_INVOKABLE double getMinMetricValue(QString const& metric) const;
     Q_INVOKABLE double getThreshold(QString metric) const; 
     Q_INVOKABLE void setThreshold(QString metric, const QVariant &value);
+    Q_INVOKABLE void setNumberOfSmoothIterations(QString value);
 
 
     void doOptimMesh(hbm::HumanBodyModel* hbm);	
@@ -246,6 +249,8 @@ public:
     void setOptionVisualizeSkinOnly(const QVariant &value);
     void setOptionVisualizationOn(const QVariant &value);
     void setEntityToProcess(QString entityName);
+    void setOptionSmoothSelectedOnly(const QVariant &value);
+    void setOptionPassBandValue(const QVariant &value);
 
 	/// <summary>
 	/// Loads the version of the mesh before deformation.
@@ -295,6 +300,8 @@ public slots:
 	bool origModelLoaded() const;
     TableQualityModel* getModel();
     QString entityToProcess() const;
+    bool optionSmoothSelectedOnly() const;
+    double optionPassBandValue() const;
 
 signals:
     void modelChanged();
@@ -313,6 +320,8 @@ signals:
     void optimStatusChanged();
 	void origModelLoadedChanged();
     void entityToProcessChanged();
+    void optionSmoothSelectedOnlyChanged();
+    void optionPassBandValueChanged();
 
 private:
     TableQualityModel* m_tablemodel;
@@ -344,6 +353,9 @@ private:
     bool resetCamera = true; // flag to turn off or on if a certain action should cause resetting of camera
     bool boxesUpToDate = false;
     bool boxSelectionUpToDate = false;
+    bool smoothSelectedOnly = true;
+    double passBandValue = 0.1;
+    int numberOfSmoothIterations = 25;
     
     /// <summary>
     /// Removes actors related to meshoptimizing only from the context display.

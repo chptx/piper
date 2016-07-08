@@ -329,6 +329,9 @@ namespace piper {
 			else if (!metriclower.compare("surface smoothing")){
 				newmetric = METRIC_TYPE::SURFSMOOTH;
 			}
+            else if (!metriclower.compare("crease detection")){
+                newmetric = METRIC_TYPE::CREASEDET;
+            }
 			else {
 				pCritical() << "Unknown optimization type" ;
 				return;
@@ -438,8 +441,8 @@ namespace piper {
             if (hbm->fem().getNbElement3D() > 0) {
                 if (!myoptimizer->isQualityComputed()) {
                     myoptimizer->initialize(hbm->fem());
-                    myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
                     myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
+                    myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
                     myoptimizer->setGenerateBoxesFromQuality(generateBoxes);
                     myoptimizer->updateThresholds(m_tablemodel->getThreshold());
                     myoptimizer->computeMeshQuality();
@@ -515,27 +518,29 @@ namespace piper {
 		void MeshOptimizing::doSmoothSurface(hbm::HumanBodyModel* hbm) {
             pInfo() << START << "Apply mesh surface smoothing...";
             std::stringstream historyName;
+            myoptimizer->initialize(hbm->fem());
+            myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
 			if (optionTaubinFIR()) {
 				pInfo() << INFO << "Applying mesh surface smoothing by Taubin FIR filter.";
                 historyName << "Skin smooth - Taubin FIR";
-				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm);
+				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm, smoothSelectedOnly, numberOfSmoothIterations, passBandValue);
 			}
 			else if (optionKrigBox()) {
                 pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
                 historyName << "Smooth by kriging-in-box";
-				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm);
+                myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm, smoothSelectedOnly, numberOfSmoothIterations, passBandValue);
 			}
 			else if (optionElementInvertedKriging()) {
                 pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
                 historyName << "Remove inv. ele. by kriging-in-box";
-				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm);
+                myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm, smoothSelectedOnly, numberOfSmoothIterations, passBandValue);
             }
             // create a new history node
             hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
             pInfo() << DONE;
-            pInfo() << INFO << "Smoothing done, recomputing quality.";
             Context::instance().modelChanged(); // signal to notify model history to be updated
-            computeQuality();
+            invalidateVisualization();
+            setupVisualization();
 		}
 
         void MeshOptimizing::setupVisualization() {
@@ -554,14 +559,22 @@ namespace piper {
 
 			switch (myoptimizer->getMetric())
 			{
-				case METRIC_TYPE::SURFSMOOTH:
+                case METRIC_TYPE::SURFSMOOTH:
+                {
+                    Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+                    Context::instance().display().AddVtkPointSet(Context::instance().project().model().fem().getFEModelVTK()->getEntity(entityToProcessName.toStdString()),
+                        VIS_MESH_NAME, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                    Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME, SELECTED_PRIMITIVES);
+                    Context::instance().display().SetActorVisible(fullModelName, false);
+                    Context::instance().display().SetActorVisible(VIS_MESH_NAME, true);
+                    break;
+                }
+				case METRIC_TYPE::CREASEDET:
 				{
                     Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 
+                    vtkSmartPointer<vtkUnstructuredGrid> contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
                     meshDamageDetector *mdd = (meshDamageDetector *)myoptimizer->getMeshQualityComputer();
-					vector<int> damagedIDs = mdd->GetDamagedClustersIDs();
-					vector<vector<int>> clusters = mdd->GetClusters();
-					vtkSmartPointer<vtkUnstructuredGrid> contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
 					vtkSmartPointer<vtkPolyData> polyModel = mdd->GetDeformedModelPolys();
 
 					// Create a lookup table to map cell data to colors
@@ -574,6 +587,8 @@ namespace piper {
 
 					// debug visualization - visualize each cluster with different color instead of damaged elements
 #if 0
+                    vector<int> damagedIDs = mdd->GetDamagedClustersIDs();
+                    vector<vector<int>> clusters = mdd->GetClusters();
 					vtkSmartPointer<vtkIntArray> colors = vtkSmartPointer<vtkIntArray>::New();
 					colors->SetName(ELEM_COLOR_INDEX_ARRAY);
 					colors->SetNumberOfValues(contextModel->GetNumberOfCells());
@@ -804,6 +819,17 @@ namespace piper {
             myoptimizer->setIsQualityComputed(false);
         }
 
+        void MeshOptimizing::setNumberOfSmoothIterations(QString value) {
+            try
+            {
+                numberOfSmoothIterations = std::stoi(value.toStdString());
+            }
+            catch (std::exception e)
+            {
+                pInfo() << WARNING << "Number of iterations must be an integer.";
+            }
+        }
+
         void MeshOptimizing::setOptionBone(const QVariant &value) {
             m_option[QUALITY_OPT::evaluatedBone] = value.toBool();
             reset();
@@ -891,6 +917,14 @@ namespace piper {
             emit qualityStatusChanged();
         }
 
+        void MeshOptimizing::setOptionSmoothSelectedOnly(const QVariant &value) {
+            smoothSelectedOnly = value.toBool();
+        }
+
+        void MeshOptimizing::setOptionPassBandValue(const QVariant &value) {
+            passBandValue = value.toDouble();
+        }
+
         void MeshOptimizing::exportQualityfile(std::string const& file) const {
             myoptimizer->exportQuality(file);
         }
@@ -945,6 +979,10 @@ namespace piper {
             return visualizationOn;
         }
 
+        double MeshOptimizing::optionPassBandValue() const {
+            return passBandValue;
+        }
+
         QString MeshOptimizing::metric() const {
             return METRIC_TYPEName_str[(unsigned int)m_metric];
         }
@@ -963,6 +1001,10 @@ namespace piper {
 
         QString MeshOptimizing::entityToProcess() const {
             return entityToProcessName;
+        }
+
+        bool MeshOptimizing::optionSmoothSelectedOnly() const {
+            return smoothSelectedOnly;
         }
 
         tableQualityManager::tableQualityManager() : 
@@ -988,7 +1030,7 @@ namespace piper {
                     m_mes = new TableQualityModelMES();
                 return m_mes;
             }
-			else if (metric == METRIC_TYPE::SURFSMOOTH) {
+            else if (metric == METRIC_TYPE::SURFSMOOTH || metric == METRIC_TYPE::CREASEDET) {
 				if (m_surfsmooth == nullptr)
 					m_surfsmooth = new TableQualityModelSurfSmooth();
 				return m_surfsmooth;
@@ -1003,7 +1045,7 @@ namespace piper {
             else if (metric == METRIC_TYPE::MESQUITE) {
                 m_mes = table;
             }
-			else if (metric == METRIC_TYPE::SURFSMOOTH) {
+            else if (metric == METRIC_TYPE::SURFSMOOTH || metric == METRIC_TYPE::CREASEDET) {
 				m_surfsmooth = table;
 			}
         }
@@ -1029,6 +1071,8 @@ namespace piper {
             m_mapoptimizer[METRIC_TYPE::VTK]->setMetric(METRIC_TYPE::VTK);
             m_mapoptimizer[METRIC_TYPE::MESQUITE] = new meshoptimizer::meshOptimizerInterface();
 			m_mapoptimizer[METRIC_TYPE::MESQUITE]->setMetric(METRIC_TYPE::MESQUITE);
+            m_mapoptimizer[METRIC_TYPE::CREASEDET] = new meshoptimizer::meshOptimizerInterface();
+            m_mapoptimizer[METRIC_TYPE::CREASEDET]->setMetric(METRIC_TYPE::CREASEDET);
 			m_mapoptimizer[METRIC_TYPE::SURFSMOOTH] = new meshoptimizer::meshOptimizerInterface();
 			m_mapoptimizer[METRIC_TYPE::SURFSMOOTH]->setMetric(METRIC_TYPE::SURFSMOOTH);
         }

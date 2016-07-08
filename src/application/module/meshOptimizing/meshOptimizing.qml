@@ -176,9 +176,24 @@ ModuleLayout
             {
                 text:"\&Crease Detection"
                 toolWindow: creaseDetOptionWindow
-                shortcutChar: "S"
+                shortcutChar: "C"
                 checkable: true
                 exclusiveGroup: exclusiveButtonGroup
+                onCheckedChanged : {
+                    if (checked) {
+                        myMeshoptimizing.metric = qsTr("Crease detection")
+                        if (myMeshoptimizing.optionVisualizationOn === false) {
+                            root.content = surfSmoothTableContent
+                        }
+                    }
+                }
+            }                
+            ModuleToolWindowButton 
+            {
+                id: surfSmoothButton
+                text:"\&Smooth Surface"
+                toolWindow: surfSmoothOptionWindow
+                shortcutChar: "S"
                 onCheckedChanged : {
                     if (checked) {
                         myMeshoptimizing.metric = qsTr("Surface smoothing")
@@ -187,7 +202,7 @@ ModuleLayout
                         }
                     }
                 }
-            }                
+            }
             ModuleToolWindowButton 
             {
                 id: dispOptButton
@@ -257,7 +272,7 @@ ModuleLayout
                             if (myMeshoptimizing.metric === qsTr("Mesquite")) {
                                 root.content = mesquiteTableContent
                             }
-                            else if (myMeshoptimizing.metric === qsTr("Surface smoothing")) {
+                            else {
                                 root.content = surfSmoothTableContent
                             }
                         }
@@ -309,6 +324,10 @@ ModuleLayout
     {
         id: creaseDetOptionWindow
     }
+    SurfaceSmoothingOptionWindow
+    {
+        id: surfSmoothOptionWindow
+    }
 
     Item
     {
@@ -319,6 +338,7 @@ ModuleLayout
         Component.onCompleted: {
             mesquiteOptionWindow.myMeshoptimizingMes = myMeshoptimizing
             creaseDetOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
+            surfSmoothOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
         }
     }
 }

@@ -319,7 +319,7 @@ ModuleToolWindow
         }
     }
     Component.onCompleted: {
-        myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
+        myMeshoptimizingSurfSmooth.metric = qsTr("Crease detection")
         width = 400
         Connections
         {

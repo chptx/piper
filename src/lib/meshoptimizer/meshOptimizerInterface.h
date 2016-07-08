@@ -28,6 +28,7 @@ namespace piper {
         enum class METRIC_TYPE {
             VTK=0,
             MESQUITE,
+            CREASEDET,
 			SURFSMOOTH,
             SIZE,
         };
@@ -112,12 +113,15 @@ namespace piper {
                 hbm::VId &controlNodesCandidates, boost::container::vector<double> &ctrlPtWeight,
                 boost::container::vector<vtkOBBNode *> &OBBNodes, hbm::VId &fixedNodes, bool progressiveKriging = true, bool decimateControlPoints = false);
 
-			/// <summary>
-			/// Smoothes the mesh based on its surface.
-			/// </summary>
-			/// <param name="alg">The algorithm to use for the smoothing.</param>
-			/// <param name="hbm">The HBM that is being smoothed.</param>
-			void smoothMeshSurface(SURFSMOOTH_ALG alg, hbm::HumanBodyModel *hbm);
+            /// <summary>
+            /// Smoothes the mesh based on its surface.
+            /// </summary>
+            /// <param name="alg">The algorithm to use for the smoothing.</param>
+            /// <param name="hbm">The HBM that is being smoothed.</param>
+            /// <param name="smoothSelectedOnly">If set to <c>true</c>, only selected cells will be smoothed, otherwise all (of the specified entity).</param>
+            /// <param name="numberOfIterations">The number of iterations to be performed by the smoothing algorithm. If irrelevant for your algortihm, put anything.</param>
+            /// <param name="keyValue">A governing value for the algorithm. For the Taubin FIR filter, this is the passband value.</param>
+            void smoothMeshSurface(SURFSMOOTH_ALG alg, hbm::HumanBodyModel *hbm, bool smoothSelectedOnly, int numberOfIterations, double keyValue);
             void optimizeMeshQuality(hbm::Id const id);
             void optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics);
 

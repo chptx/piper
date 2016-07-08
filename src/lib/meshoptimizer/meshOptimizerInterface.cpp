@@ -55,7 +55,7 @@ namespace piper {
                 m_quality = new meshQualityMesquite();
 			else if (m_metricType == METRIC_TYPE::VTK)
                 m_quality = new meshQualityVTK();
-			else if (m_metricType == METRIC_TYPE::SURFSMOOTH)
+            else if (m_metricType == METRIC_TYPE::CREASEDET || m_metricType == METRIC_TYPE::SURFSMOOTH)
 				m_quality = new meshDamageDetector();
         }
 
@@ -63,7 +63,7 @@ namespace piper {
 		{
 			switch (m_metricType)
 			{
-				case METRIC_TYPE::SURFSMOOTH :
+				case METRIC_TYPE::CREASEDET :
 					((meshDamageDetector *)m_quality)->SetDamageSizeDef
 						(thresholds.at(meshoptimizer::QualityMetrics::MSHDMGDETECTOR_ClusterSizeBoundaryPercentage));
 					((meshDamageDetector *)m_quality)->SetDihedralAngleDifThreshold
@@ -425,12 +425,11 @@ namespace piper {
 		/// </summary>
 		/// <param name="alg">The algorithm to use for the smoothing.</param>
 		/// <param name="hbm">The HBM that is being smoothed.</param>
-		void meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm) {
+
+        void meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm, bool smoothSelectedOnly, int numberOfIterations, double keyValue) {
 			meshOptimizer myoptimizer;
-            
             vtkSmartPointer<vtkPolyData> surfaceMesh = m_fem->getFEModelVTK()->getEntity2DElements(m_quality->getEntityToProcess());
             vtkSmartPointer<vtkUnstructuredGrid> wholeMesh = m_fem->getFEModelVTK()->getVTKMesh();
-            vtkSmartPointer<vtkUnstructuredGrid> originalWholeMesh = m_quality->getOriginalMesh()->getFEModelVTK()->getVTKMesh();
 
 			switch (alg)
 			{
@@ -441,14 +440,14 @@ namespace piper {
 			}
 			case SURFSMOOTH_ALG::TAUBIN_FIR:
 			{
-				myoptimizer.optimizeMesh_SurfaceTaubinSmooth(surfaceMesh, true);
+				myoptimizer.optimizeMesh_SurfaceTaubinSmooth(surfaceMesh, smoothSelectedOnly, numberOfIterations, keyValue);
 				break;
 			}
 			case SURFSMOOTH_ALG::KRIG_BOX:
 			{
                 if (m_selectionBoxes.empty()) return;
 
-
+                vtkSmartPointer<vtkUnstructuredGrid> originalWholeMesh = m_quality->getOriginalMesh()->getFEModelVTK()->getVTKMesh();
                 // ==== set up control nodes and nuggets ====
 
 				// get all nodes on the bones - do not want to apply kriging to those
@@ -497,6 +496,7 @@ namespace piper {
 				std::cout << "removing inverted elements" << std::endl;
 				// first detect inverted elements using VTK
 
+                vtkSmartPointer<vtkUnstructuredGrid> originalWholeMesh = m_quality->getOriginalMesh()->getFEModelVTK()->getVTKMesh();
 				vtkSmartPointer<vtkCellQuality> cellQuality = vtkSmartPointer<vtkCellQuality>::New();
 				cellQuality->SetQualityMeasureToVolume();
 				cellQuality->SetInputData(wholeMesh);
