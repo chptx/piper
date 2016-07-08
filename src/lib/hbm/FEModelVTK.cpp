@@ -145,24 +145,58 @@ namespace piper {
             if (m_entitymesh.find(entityName) != m_entitymesh.end())
             {
                 vtkSmartPointer<vtkPolyData> ret = vtkSmartPointer<vtkPolyData>::New();
+                vtkSmartPointer<vtkUnstructuredGrid> entityMesh = m_entitymesh[entityName];
                 ret->Allocate();
-                // copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
                 ret->SetPoints(m_mesh->GetPoints());
-                ret->GetPointData()->SetScalars(m_mesh->GetPointData()->GetArray("nid"));
+                // copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
+                for (int i = 0; i < entityMesh->GetPointData()->GetNumberOfArrays(); i++)
+                    ret->GetPointData()->AddArray(entityMesh->GetPointData()->GetArray(i));
 
                 vtkSmartPointer<vtkIntArray> origCells = vtkSmartPointer<vtkIntArray>::New();
                 origCells->Initialize();
                 origCells->SetName(ORIGINAL_CELL_IDS);
                 ret->GetCellData()->AddArray(origCells);
+                // copy scalar data
+                for (int i = 0; i < entityMesh->GetCellData()->GetNumberOfArrays(); i++)
+                {
+                    vtkDataArray *curArray = entityMesh->GetCellData()->GetArray(i);
+                    if (std::string(curArray->GetName()) != ORIGINAL_CELL_IDS)
+                    {
+
+                        vtkSmartPointer<vtkDataArray> targetData;
+
+                        if (curArray->GetClassName() == "vtkSignedCharArray")
+                            targetData = vtkSmartPointer<vtkSignedCharArray>::New();
+                        else if (curArray->GetClassName() == "vtkIntArray")
+                            targetData = vtkSmartPointer<vtkIntArray>::New();
+                        else if (curArray->GetClassName() == "vtkFloatArray")
+                            targetData = vtkSmartPointer<vtkFloatArray>::New();
+                        else if (curArray->GetClassName() == "vtkBitArray")
+                            targetData = vtkSmartPointer<vtkBitArray>::New();
+                        else
+                            targetData = vtkSmartPointer<vtkDoubleArray>::New(); // most general, should always work
+
+                        targetData->Initialize(); // reset to empty state
+                        targetData->SetName(curArray->GetName());
+                        targetData->SetNumberOfComponents(targetData->GetNumberOfComponents());
+                        ret->GetCellData()->AddArray(targetData);
+                    }
+                }
 
                 // copy connectivity - extract only 2D elements from the cell data
-                for (int i = 0; i < m_entitymesh[entityName]->GetNumberOfCells(); i++)
+                for (int i = 0; i < entityMesh->GetNumberOfCells(); i++)
                 {
-                    vtkCell *curCell = m_entitymesh[entityName]->GetCell(i);
+                    vtkCell *curCell = entityMesh->GetCell(i);
                     if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
                     {
                         ret->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
                         origCells->InsertNextValue(i);
+                        for (int j = 0; j < entityMesh->GetCellData()->GetNumberOfArrays(); j++)
+                        {
+                            std::string curName = entityMesh->GetCellData()->GetArray(j)->GetName();
+                            if (curName != ORIGINAL_CELL_IDS) 
+                                ret->GetCellData()->GetArray(curName.c_str())->InsertNextTuple(entityMesh->GetCellData()->GetArray(j)->GetTuple(i));
+                        }
                     }
                 }
                 return ret;

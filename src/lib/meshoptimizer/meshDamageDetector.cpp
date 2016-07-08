@@ -184,6 +184,9 @@ namespace piper {
                         }
                     }
                 }
+                auto selectedPointData = hbm::vtkSelectionTools::ObtainSelectionArrayPoints(deformed, false);
+                m_model->getEntity(entityToProcess)->GetPointData()->AddArray(selectedPointData);
+                m_model->getVTKMesh()->GetPointData()->AddArray(selectedPointData);
             }
 		}
 
@@ -783,7 +786,7 @@ namespace piper {
 			//post-process edge vertices to make sure we can smooth them
 			for (i = 0; i<numPts; i++)
 			{
-				if (selectedPoints && selectedPoints->GetValue(i) == -1)
+				if (selectedPoints && selectedPoints->GetValue(i) == IS_NOT_PRIMITIVE_SELECTED)
 					Verts[i].type = VTK_FIXED_VERTEX;
 
 				if (Verts[i].type == VTK_SIMPLE_VERTEX)
