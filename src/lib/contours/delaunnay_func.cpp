@@ -558,7 +558,7 @@ namespace piper {
 			*/
 			nodes_for_map.close();
 
-			t1 = clock();
+
 
 			std::ofstream node_list_initial("node_list_initial.k");
 			std::ofstream sorted_node_list_file("sorted_node_list.k");
@@ -665,7 +665,14 @@ namespace piper {
 
 
 
+
+			t1 = clock();
 			std::sort(tet_list_ilist.begin(), tet_list_ilist.end(), zmin_comparator());
+
+
+			t2 = clock();
+
+			cout << "time: " << ((float)t2 - (float)t1) / CLOCKS_PER_SEC << endl;
 
 /*			std::ofstream tet_list_zmin("tet_list_zmin.k");
 			for (std::vector< pair<vector<int>::size_type, double> >::iterator it = tet_list_ilist.begin(); it != tet_list_ilist.end(); ++it) {
@@ -933,9 +940,6 @@ namespace piper {
 			map_file.close();
 			skipped_nodes_file.close();
 
-			t2 = clock();
-
-			cout << "time: " << ((float)t2 - (float)t1) / CLOCKS_PER_SEC << endl;
 		}
 
 
@@ -967,7 +971,7 @@ namespace piper {
 			int mesh_node_count = 0;
 
 			clock_t t1, t2;
-			t1 = clock();
+	
 			for (int i = 0; i < nodes_for_mapping.size(); i++)
 			{
 				node_list.push_back(nodes_for_mapping[i]);
@@ -979,8 +983,8 @@ namespace piper {
 			}
 
 //thigh
-			point p1(7515847, 102.818062, -143.493729, -22.34267235);
-			point p2(7031575, 314.295013, -146.889008, -62.36410141);   // Given 2 points which would be the new Z axis
+//			point p1(7515847, 102.818062, -143.493729, -22.34267235);
+//			point p2(7031575, 314.295013, -146.889008, -62.36410141);   // Given 2 points which would be the new Z axis
 
 
 //ankle2calf points
@@ -1000,9 +1004,12 @@ namespace piper {
 
 			vector<point>SortedNodeList = nodes;
 
-
+			t1 = clock();
 			sort(SortedNodeList.begin(), SortedNodeList.end(), point_z_comparator());    //node_list sorted
 
+			t2 = clock();
+
+			cout << "time: " << ((float)t2 - (float)t1) / CLOCKS_PER_SEC << endl;
 
 			//cout<<"Nodes Sorted\n";
 
@@ -1261,9 +1268,7 @@ namespace piper {
 
 			}
 
-			t2 = clock();
-
-			cout << "time: " << ((float)t2 - (float)t1)/CLOCKS_PER_SEC << endl;
+	
 
 
 
