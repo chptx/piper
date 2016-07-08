@@ -174,8 +174,8 @@ ModuleLayout
             }
             ModuleToolWindowButton 
             {
-                text:"\&Surface Smoothing"
-                toolWindow: surfaceSmoothingOptionWindow
+                text:"\&Crease Detection"
+                toolWindow: creaseDetOptionWindow
                 shortcutChar: "S"
                 checkable: true
                 exclusiveGroup: exclusiveButtonGroup
@@ -305,9 +305,9 @@ ModuleLayout
     {
         id: mesquiteOptionWindow
     }
-    SurfaceSmoothingOptionWindow
+    CreaseDetectionOptionWindow
     {
-        id: surfaceSmoothingOptionWindow
+        id: creaseDetOptionWindow
     }
 
     Item
@@ -318,7 +318,7 @@ ModuleLayout
         }
         Component.onCompleted: {
             mesquiteOptionWindow.myMeshoptimizingMes = myMeshoptimizing
-            surfaceSmoothingOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
+            creaseDetOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
         }
     }
 }

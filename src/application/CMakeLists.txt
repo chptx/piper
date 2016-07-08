@@ -120,7 +120,7 @@ set(QML_FILES
     module/metaEditor/DisplayEntityWindow.qml
     module/metaEditor/DisplayFrameWindow.qml
     module/meshOptimizing/MesquiteOptionWindow.qml
-    module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
+    module/meshOptimizing/CreaseDetectionOptionWindow.qml
     module/metaEditor/DisplayGenericMetadataWindow.qml
     module/metaEditor/DisplayLandmarkWindow.qml
     module/metaEditor/EditorContourWindow.qml
