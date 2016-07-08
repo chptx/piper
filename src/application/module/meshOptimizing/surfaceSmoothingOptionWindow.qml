@@ -13,7 +13,7 @@ import piper.VtkDisplay 1.0
 
 ModuleToolWindow 
 {
-    title: "Surface smoothing Options"
+    title: "Crease detection"
     width : childrenRect.width + 20
     height : childrenRect.height + 20
     property MeshOptimizing myMeshoptimizingSurfSmooth
@@ -52,6 +52,7 @@ ModuleToolWindow
 
             ColumnLayout
             {
+                id: creaseDetOptions
                 anchors.left : parent.left
                 anchors.leftMargin : 10
                 anchors.rightMargin : 10
@@ -62,11 +63,75 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     Layout.fillHeight : true
                     id: damageDetectorOptions
-                    text : qsTr("Skin damage detection options")
+                    text : qsTr("Crease detection options")
                     fontSizeMode : Text.Fit
                     font.weight: Font.Bold
                     minimumPixelSize: 11
                     horizontalAlignment : Text.AlignHCenter
+                }
+                ListModel
+                {
+                    id:listModel
+                }
+                TableView
+                {
+                    id: tableView
+                    Layout.minimumHeight: 100
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                    clip: true
+                    focus: false
+                    headerVisible:true
+                    selectionMode:SelectionMode.SingleSelection 
+                    model: listModel
+                    TableViewColumn
+                    {
+                        role: "role"
+                        title: "Choose entity to process"
+                    }
+                        onModelChanged : {
+                            if (tableView.rowCount > 0)
+                            {
+                                var defaultEntityIndex = 5;
+
+                    //            for (var i = 0; i < tableView.rowCount; i++)
+                   //             {
+                   //                 if (tableView.model.get(i).role === qsTr("Skin"))
+                  //                      defaultEntityIndex = i;
+                 //               }
+                                tableView.currentRow = 5
+                                tableView.selection.select(defaultEntityIndex)
+                                tableView.focus = true
+                            }
+                        }
+                    Connections{
+                        target: tableView.selection
+                        onSelectionChanged : {
+                            if (tableView.currentRow >= 0)
+                                myMeshoptimizingSurfSmooth.entityToProcess = listModel.get(tableView.currentRow).role;
+                        }
+                    }
+                }
+                function initList()
+                {
+                    listModel.clear();
+                    var vals = contextMetaManager.getEntityList();
+                    for(var i =0; i<vals.length; i++)
+                    {
+                        listModel.append({role: vals[i]});
+                    }
+                    tableView.model = listModel
+                    listModel.dataChanged(0, vals.length - 1);
+                }
+                Component.onCompleted:
+                {
+                    creaseDetOptions.initList();
+                }
+                Connections{
+                    target: context
+                    onModelChanged : {
+                        creaseDetOptions.initList();
+                    }
                 }
                 RowLayout
                 {
@@ -218,7 +283,7 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     Layout.fillHeight : true
                     id: optionVisualizeBoxSelection
-                    text : qsTr("See selection by boxes instead of by damage detector")
+                    text : qsTr("Select points by boxes around selected cells")
                     //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
                     //tooltip : qsTr("Warning - ~10s might be needed to setup the visualization if you want to see the selection by bounding boxes. This option visualizes all nodes selected in the mesh by bounding boxes. If it is turned off, elements of the skin evaluated as damaged are instead visualized.")
                     onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxSelection = checked

@@ -59,7 +59,12 @@ namespace piper {
 			/// Sets the model in the state before deformation. Use this before invoking mesh damage detection.
 			/// </summary>
 			/// <param name="fem">The FE model.</param>
-			void setModelBeforeDeformation(piper::hbm::FEModel& fem);
+			void setModelBeforeDeformation(piper::hbm::FEModel& fem);            
+            /// <summary>
+            /// Sets the name of the entity that should be processed for the cases when only one entity is being used.
+            /// </summary>
+            /// <param name="entityName">Name of the entity.</param>
+            void setEntityToProcess(std::string entityName);
             void computeMeshQuality();		
             void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore);
 

@@ -439,6 +439,7 @@ namespace piper {
                 if (!myoptimizer->isQualityComputed()) {
                     myoptimizer->initialize(hbm->fem());
                     myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
+                    myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
                     myoptimizer->updateThresholds(m_tablemodel->getThreshold());
                     myoptimizer->computeMeshQuality();
                     invalidateVisualization();
@@ -676,6 +677,7 @@ namespace piper {
                     {
                         if (!Context::instance().display().HasActor(fullModelName))
                             Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                        Context::instance().display().UpdateActor(fullModelName);
                         Context::instance().display().SetActorVisible(fullModelName, true);
                         Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
                     }
@@ -878,6 +880,12 @@ namespace piper {
                 setupVisualization(); // assumes the quality is based on the context model - might not be always true in the future?
         }
 
+        void MeshOptimizing::setEntityToProcess(QString entityName)
+        {
+            std::cout << "setting " << entityName.toStdString() << std::endl;
+            entityToProcessName = entityName;
+        }
+
         void MeshOptimizing::exportQualityfile(std::string const& file) const {
             myoptimizer->exportQuality(file);
         }
@@ -947,6 +955,10 @@ namespace piper {
 		bool MeshOptimizing::origModelLoaded() const {
 			return isOrigModelLoaded;
 		}
+
+        QString MeshOptimizing::entityToProcess() const {
+            return entityToProcessName;
+        }
 
         tableQualityManager::tableQualityManager() : 
 			m_mes(new TableQualityModelMES()), m_vtk(new TableQualityModelVTK()), m_surfsmooth(new TableQualityModelSurfSmooth()) {};

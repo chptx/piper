@@ -101,6 +101,11 @@ namespace piper {
 			m_quality->setOriginalMesh(fem);
 		}
 
+        void meshOptimizerInterface::setEntityToProcess(std::string entityName)
+        {
+            m_quality->setEntityToProcess(entityName);
+        }
+
         void meshOptimizerInterface::computeMeshQuality() {
             m_quality->computeQuality();
             m_isQualityComputed = true;

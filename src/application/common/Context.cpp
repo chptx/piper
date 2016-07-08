@@ -375,50 +375,53 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
 	void Context::loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload)
     {
-        if (loadFullMesh)
+        if (!m_project.model().empty())
         {
-            std::string fullMeshName = objectName().toStdString();
-            if (fullMeshName == "")
-                fullMeshName = "full_model";
-            if (forceReload || !fullModelLoadedInDisplay)
+            if (loadFullMesh)
             {
-                setOperationSignals(false, false, false);
-                m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createActorFullHBM));
+                std::string fullMeshName = objectName().toStdString();
+                if (fullMeshName == "")
+                    fullMeshName = "full_model";
+                if (forceReload || !fullModelLoadedInDisplay)
+                {
+                    setOperationSignals(false, false, false);
+                    m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createActorFullHBM));
+                }
             }
-        }
-        if (loadEntities)
-        {
-            // re-create entities if reload is forced or the amount of entities in the vtk-rep does not match what is in the hbm
-            if (forceReload || !entitiesLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKEntityMesh()->size() != m_project.model().metadata().entities().size())
+            if (loadEntities)
             {
-                m_operationWatcher.waitForFinished();
-                setOperationSignals(false, false, false);
-                m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createEntityActorsFromHBM));
+                // re-create entities if reload is forced or the amount of entities in the vtk-rep does not match what is in the hbm
+                if (forceReload || !entitiesLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKEntityMesh()->size() != m_project.model().metadata().entities().size())
+                {
+                    m_operationWatcher.waitForFinished();
+                    setOperationSignals(false, false, false);
+                    m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createEntityActorsFromHBM));
+                }
             }
-        }
-        if (loadLandmarks)
-        {
-            if (forceReload || !landmarksLoadedInDisplay)
+            if (loadLandmarks)
             {
-                m_operationWatcher.waitForFinished();
-                setOperationSignals(false, false, false);
-                m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createLandmarkActorsFromHBM));
+                if (forceReload || !landmarksLoadedInDisplay)
+                {
+                    m_operationWatcher.waitForFinished();
+                    setOperationSignals(false, false, false);
+                    m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createLandmarkActorsFromHBM));
+                }
             }
+            if (loadGenericMetadatas)
+            {
+                // re-create genericMetadatas if reload is forced or the amount of genericMetadatas in the vtk-rep does not match what is in the hbm
+                if (forceReload || !genericMetadatasLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_project.model().metadata().genericmetadatas().size())
+                {
+                    m_operationWatcher.waitForFinished();
+                    setOperationSignals(false, false, false);
+                    m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createGenericMetadataActorsFromHBM));
+                }
+            }
+
+            // wait for the data to be loaded, then refresh the display
+            m_operationWatcher.waitForFinished();
+            m_display.Refresh();
         }
-		if (loadGenericMetadatas)
-		{
-			// re-create genericMetadatas if reload is forced or the amount of genericMetadatas in the vtk-rep does not match what is in the hbm
-			if (forceReload || !genericMetadatasLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_project.model().metadata().genericmetadatas().size())
-			{
-				m_operationWatcher.waitForFinished();
-				setOperationSignals(false, false, false);
-				m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createGenericMetadataActorsFromHBM));
-			}
-		}
-        
-        // wait for the data to be loaded, then refresh the display
-        m_operationWatcher.waitForFinished();
-        m_display.Refresh();
     }
 
     void Context::createActorFullHBM()
