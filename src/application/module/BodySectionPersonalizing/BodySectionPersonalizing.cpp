@@ -1141,7 +1141,7 @@ namespace piper {
 			std::set<std::string> listbodydim, listtarget;
 			for (auto const& cur : listdim)
 				listbodydim.insert(cur.first);
-			for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricBodySection) {
+            for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : Context::instance().project().defaultTarget().anthropometricBodySection) {
 				if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
 					pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
 				else {

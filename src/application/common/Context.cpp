@@ -326,8 +326,8 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     void Context::clearTarget()
     {
-        size_t s = m_project.target().size();
-        m_project.target().clear();
+        size_t s = m_project.defaultTarget().size();
+        m_project.defaultTarget().clear();
         pInfo() << INFO << "Cleared " << s << " target(s)" ;
         emit targetChanged();
     }

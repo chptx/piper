@@ -19,8 +19,10 @@ protected:
     void checkProject() {
         EXPECT_TRUE(project.model().metadata().hasEntity("Entity_1"));
         EXPECT_EQ(36, project.model().fem().getNbNode());
-        EXPECT_EQ(0, project.target().anthropometricLength.size());
-        EXPECT_EQ(1, project.target().frameToFrame.size());
+        EXPECT_TRUE(project.targets().count("test_target_list_1"));
+        EXPECT_EQ(0, project.getTarget("test_target_list_1").anthropometricLength.size());
+        EXPECT_EQ(1, project.getTarget("test_target_list_1").frameToFrame.size());
+        EXPECT_TRUE(project.targets().count("test_target_list_2"));
         EXPECT_EQ(2, project.bodysectionpersonalizer().getListBodySection().size());
         EXPECT_EQ(1, project.bodysectionpersonalizer().getListBodySectionDimension().size());
     }

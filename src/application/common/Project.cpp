@@ -20,6 +20,13 @@
 
 namespace piper {
 
+Project::Project()
+{
+    // create a default target list
+    // TODO deprecated
+    m_targets.insert(std::make_pair("default", hbm::TargetList()));
+}
+
 Project::Project(std::string const& projectFile)
 {
     read(projectFile);
@@ -30,7 +37,7 @@ void Project::clear()
     m_bodyDimDBFileName.clear();
     m_model.clear();
     m_env.clear();
-    m_target.clear();
+    m_targets.clear();
     m_bodysectionpersonalizer.clear();
 }
 
@@ -94,8 +101,7 @@ void Project::read(std::string const& projectFile)
     }
 
     // target
-    m_target.parseXml(project.RootElement()->FirstChildElement("targetList"));
-    m_target.convertToUnit(model().metadata().lengthUnit());
+    parseTargetXml(project.RootElement());
 
     // BodySectionDimension
     m_bodysectionpersonalizer.clear();
@@ -135,8 +141,8 @@ void Project::write(std::string const& projectFile)
     // todo: take care of format_rules delivered with piper app
     m_env.serializeXml(xmlPiper, projectFileDirectory);
 
-    // targetList
-    m_target.serializeXml(project.RootElement());
+    // targets
+    serializeTargetXml(project.RootElement());
 
     // body dimension database
     element = project.NewElement("BodyDimDB");
@@ -249,19 +255,75 @@ void Project::reloadFEMesh() {
 
 }
 
+void Project::parseTargetXml(const tinyxml2::XMLElement* parentElement)
+{
+    const tinyxml2::XMLElement* element = parentElement->FirstChildElement("targetList");
+    while (element!=nullptr) {
+        hbm::TargetList targetList;
+        targetList.parseXml(element);
+        targetList.convertToUnit(m_model.metadata().lengthUnit());
+        if (m_targets.find(targetList.name()) != m_targets.end()) {
+            pWarning() << "Target list exists: " << targetList.name() << " - ignored";
+            continue;
+        }
+        m_targets.insert(std::make_pair(targetList.name(), targetList));
+        element = element->NextSiblingElement("targetList");
+    }
+}
+
 void Project::loadTarget(std::string const& targetFile)
 {
     pInfo() << START << "Load target: " << targetFile ;
     validateXml(targetFile, "target.dtd");
-    m_target.read(targetFile);
-    m_target.convertToUnit(m_model.metadata().lengthUnit());
+    tinyxml2::XMLDocument xmlTarget;
+    xmlTarget.LoadFile(targetFile.c_str());
+    if (xmlTarget.Error()) {
+        clear();
+        std::stringstream str;
+        str << "Error while loading target file: " << targetFile << std::endl;
+        if(xmlTarget.ErrorName())	    str << xmlTarget.ErrorName() << std::endl;
+        if(xmlTarget.GetErrorStr1())	str << xmlTarget.GetErrorStr1() << std::endl;
+        if(xmlTarget.GetErrorStr2())	str << xmlTarget.GetErrorStr2() << std::endl;
+        throw std::runtime_error(str.str().c_str());
+    }
+    parseTargetXml(xmlTarget.RootElement());
+
     pInfo() << DONE;
+}
+
+void Project::serializeTargetXml(tinyxml2::XMLElement* parentElement) const
+{
+    for (auto const& name_targetList : m_targets) {
+        name_targetList.second.serializeXml(parentElement);
+    }
 }
 
 void Project::saveTarget(std::string const& targetFile) const
 {
-    pInfo() << START << "Save target: " << targetFile;
-    m_target.write(targetFile);
+    pInfo() << START << "Save targets in file " << targetFile;
+
+    // build tinyxml document
+    tinyxml2::XMLDocument xmlDocument;
+    xmlDocument.InsertEndChild(xmlDocument.NewDeclaration());
+    tinyxml2::XMLElement* xmlTarget = xmlDocument.NewElement("piper-target");
+    std::ostringstream version;
+    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
+    xmlTarget->SetAttribute("version", version.str().c_str());
+    xmlDocument.InsertEndChild(xmlTarget);
+
+    serializeTargetXml(xmlDocument.RootElement());
+
+    // write tinyxml document
+    xmlDocument.SaveFile(targetFile.c_str());
+    if (xmlDocument.Error()) {
+        std::stringstream ss;
+        ss << "Error while saving target file: " << targetFile << std::endl;
+        if(xmlDocument.ErrorName())    ss << xmlDocument.ErrorName() << std::endl;
+        if(xmlDocument.GetErrorStr1()) ss << xmlDocument.GetErrorStr1() << std::endl;
+        if(xmlDocument.GetErrorStr2()) ss << xmlDocument.GetErrorStr2() << std::endl;
+        throw std::runtime_error(ss.str());
+    }
+
     pInfo() << DONE;
 }
 
@@ -271,7 +333,6 @@ void Project::addEnvironment(std::string const& name, std::string const& envMode
     environment().addModel(name, envModelFile, formatRulesFile, lengthUnit, model().metadata().lengthUnit());
     pInfo() << DONE;
 }
-
 
 void Project::validateXml(std::string const& file, std::string const& dtd) {
     static XMLValidationProcess xmllint;

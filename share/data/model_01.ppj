@@ -17,6 +17,16 @@
             <frameTarget>B_Skull</frameTarget>
         </target>
     </targetList>
+    <targetList>
+        <name>test_target_list_2</name>
+        <target type="FrameToFrame">
+            <name>W_Origin_to_B_Left_hand_y</name>
+            <units length="m"/>
+            <value dof="y">173.2</value>
+            <frameSource>W_Origin</frameSource>
+            <frameTarget>B_Left_hand</frameTarget>
+        </target>
+    </targetList>
 	<BodyDimDB></BodyDimDB>
     <BodySectionDimension>
         <dimension name="CALF_CIRC" type="circ">

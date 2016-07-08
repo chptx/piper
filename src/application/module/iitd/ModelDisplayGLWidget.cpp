@@ -5466,9 +5466,9 @@ QVariantMap ModelDisplayGLWidget::setGebodVals(){
 	QObject *object = component.create();
 	QVariantMap map;
 
-    cout << Context::instance().project().target().anthropometricLength.size() << "\n";
-    if (Context::instance().project().target().anthropometricLength.size() > 0){
-        for (auto it = Context::instance().project().target().anthropometricLength.begin(); it != Context::instance().project().target().anthropometricLength.end(); ++it){
+    cout << Context::instance().project().defaultTarget().anthropometricLength.size() << "\n";
+    if (Context::instance().project().defaultTarget().anthropometricLength.size() > 0){
+        for (auto it = Context::instance().project().defaultTarget().anthropometricLength.begin(); it != Context::instance().project().defaultTarget().anthropometricLength.end(); ++it){
 			
 			//replacing '-' with '_' in target names
 			std::string name = (*it).name();

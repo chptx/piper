@@ -154,6 +154,9 @@ public slots:
 	
     void loadTarget(const QUrl& targetFile);
     void saveTarget(const QUrl& targetFile);
+    /** clear the default targets list
+     * \deprecated
+     */
     void clearTarget();
 
 	void clearLog();

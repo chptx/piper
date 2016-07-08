@@ -110,7 +110,7 @@ void ScalingParameter::initscaling()
 	m_tablemodel->clear();
 
     Metadata::HbmParameterCont& hbmparam = Context::instance().project().model().metadata().hbmParameters();
-    std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().project().target().scalingparameter;
+    std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().project().defaultTarget().scalingparameter;
     for (Metadata::HbmParameterCont::iterator it = hbmparam.begin(); it != hbmparam.end(); ++it) {
         std::list<ScalingParameterTarget>::iterator itt = hbmparamtarget.begin();
         bool spy = false;
@@ -151,7 +151,7 @@ void ScalingParameter::doScaling(){
 
 void ScalingParameter::doScalingParameter(){
 
-    TargetList& target = Context::instance().project().target();
+    TargetList& target = Context::instance().project().defaultTarget();
     Metadata& metadata = Context::instance().project().model().metadata();
     for (auto it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
         std::string name = (*it)->m_name.toStdString();

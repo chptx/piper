@@ -34,14 +34,24 @@ class PIPERCOMMON_EXPORT Project
 {
 
 public:
-    Project() {}
+    Project();
     Project(std::string const& projectFile);
 
     /// @return the current hbm::HumanBodyModel
     hbm::HumanBodyModel& model() { return m_model; }
     hbm::EnvironmentModels& environment() { return m_env; }
-    /// @return the current TargetList
-    hbm::TargetList& target() { return m_target; }
+
+    /** \returns the default target
+     * \deprecated use getTarget() instead
+     */
+    hbm::TargetList & defaultTarget() {return getTarget("default");}
+    hbm::TargetList const& defaultTarget() const {return getTarget("default");}
+    std::map<std::string, hbm::TargetList> & targets() {return m_targets;}
+    std::map<std::string, hbm::TargetList> const& targets() const {return m_targets;}
+
+    /// @return TargetList \a name
+    hbm::TargetList& getTarget(std::string const& name) { return m_targets.at(name); }
+    hbm::TargetList const& getTarget(std::string const& name) const { return m_targets.at(name); }
     ModuleParameter& moduleParameter() { return m_moduleParameter; }
     BodySectionPersonalizer& bodysectionpersonalizer() { return m_bodysectionpersonalizer; }
 
@@ -50,8 +60,10 @@ public:
     void read(std::string const& projectFile);
     void write(std::string const& projectFile);
 
-    /// Replace the current target list with the one stored in \a targetFile
+    /** Load target lists from \a targetFile
+     */
     void loadTarget(std::string const& targetFile);
+    /// save all targetList in file \a targetFile
     void saveTarget(std::string const& targetFile) const;
 
     /// load the FE model from \a modelFile (piper model in .pmd), the current FE model is replaced
@@ -76,12 +88,14 @@ private:
 
     hbm::HumanBodyModel m_model;
     hbm::EnvironmentModels m_env;
-    hbm::TargetList m_target;
+    std::map<std::string, hbm::TargetList> m_targets;
     std::string m_bodyDimDBFileName;
     ModuleParameter m_moduleParameter;
 
     BodySectionPersonalizer m_bodysectionpersonalizer;
 
+    void parseTargetXml(const tinyxml2::XMLElement* parentElement);
+    void serializeTargetXml(tinyxml2::XMLElement* parentElement) const;
 
     /** xml validation of \a file against \a dtd
      * \throw std::runtime_error on failure

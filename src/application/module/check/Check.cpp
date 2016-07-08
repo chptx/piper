@@ -276,24 +276,26 @@ void Check::check()
         out << INFO << "No model" << endl;
 
     // Target
-    if (!Context::instance().project().target().empty()) {
-        out << INFO << "Targets :" << endl;
-        TargetList const& targetList = Context::instance().project().target();
-        for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
-            out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
-        for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
-            out << QString::fromStdString(target.name()) << "(" << target.value() << " - " << QString::fromStdString(target.posture()) << "), ";
-        for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
-            out << QString::fromStdString(target.name()) << "(" << QString::fromStdString(target.bone) << "), ";
-        for (hbm::LandmarkTarget const& target : targetList.landmark)
-            out << QString::fromStdString(target.name()) << ", ";
-        for (hbm::JointTarget const& target : targetList.joint)
-            out << QString::fromStdString(target.name()) << ", ";
-        for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
-            out << QString::fromStdString(target.name()) << ", ";
-        for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
-            out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
-        out << endl;
+    if (!Context::instance().project().targets().empty()) {
+        for (auto const& name_targetList: Context::instance().project().targets()) {
+            out << INFO << "Targets " << QString::fromStdString(name_targetList.first) << " :" << endl;
+            TargetList const& targetList = name_targetList.second;
+            for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
+                out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+            for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
+                out << QString::fromStdString(target.name()) << "(" << target.value() << " - " << QString::fromStdString(target.posture()) << "), ";
+            for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
+                out << QString::fromStdString(target.name()) << "(" << QString::fromStdString(target.bone) << "), ";
+            for (hbm::LandmarkTarget const& target : targetList.landmark)
+                out << QString::fromStdString(target.name()) << ", ";
+            for (hbm::JointTarget const& target : targetList.joint)
+                out << QString::fromStdString(target.name()) << ", ";
+            for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
+                out << QString::fromStdString(target.name()) << ", ";
+            for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
+                out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+            out << endl;
+        }
     }
     else
         out << INFO << "No target" << endl;

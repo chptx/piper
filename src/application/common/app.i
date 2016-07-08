@@ -72,7 +72,7 @@ public:
 
     piper::hbm::HumanBodyModel& model();
     piper::hbm::EnvironmentModels& environment();
-    piper::hbm::TargetList& target();
+    piper::hbm::TargetList& getTarget(std::string const& name);
     piper::ModuleParameter& moduleParameter();
 };
 
