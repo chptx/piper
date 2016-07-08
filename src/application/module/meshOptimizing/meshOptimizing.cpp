@@ -884,6 +884,8 @@ namespace piper {
         {
             std::cout << "setting " << entityName.toStdString() << std::endl;
             entityToProcessName = entityName;
+            myoptimizer->setIsQualityComputed(false);
+            emit qualityStatusChanged();
         }
 
         void MeshOptimizing::exportQualityfile(std::string const& file) const {

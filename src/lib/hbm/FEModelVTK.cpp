@@ -151,13 +151,9 @@ namespace piper {
                 ret->GetPointData()->SetScalars(m_mesh->GetPointData()->GetArray("nid"));
 
                 vtkSmartPointer<vtkIntArray> origCells = vtkSmartPointer<vtkIntArray>::New();
-                vtkSmartPointer<vtkIntArray> entityOrigCells = vtkIntArray::SafeDownCast(m_entitymesh[entityName]->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
-                if (entityOrigCells)
-                {
-                    origCells->Initialize();
-                    origCells->SetName(ORIGINAL_CELL_IDS);
-                    ret->GetCellData()->AddArray(origCells);
-                }
+                origCells->Initialize();
+                origCells->SetName(ORIGINAL_CELL_IDS);
+                ret->GetCellData()->AddArray(origCells);
 
                 // copy connectivity - extract only 2D elements from the cell data
                 for (int i = 0; i < m_entitymesh[entityName]->GetNumberOfCells(); i++)
@@ -166,8 +162,7 @@ namespace piper {
                     if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
                     {
                         ret->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
-                        if (entityOrigCells)
-                            origCells->InsertNextValue(entityOrigCells->GetValue(i));
+                        origCells->InsertNextValue(i);
                     }
                 }
                 return ret;

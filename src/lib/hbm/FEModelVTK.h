@@ -166,7 +166,7 @@ namespace piper
 			/// <summary>
 			/// Returns a new instance of vtkPolydata containing only 2D elements beloging to the specified entity of the fem model.
 			/// setMeshAsEntities must be called before this!
-            /// The ORIGINAL_CELL_IDS (macro defined in VtkSelectionTools.h) cellData array contains the original indices of the full mesh cells for each cell of the returned mesh.
+            /// The ORIGINAL_CELL_IDS (macro defined in VtkSelectionTools.h) cellData array contains the corresponding indices of the entity cells for each cell of the returned mesh.
 			/// </summary>
             /// <param name="entityName">Name of the entity from which to extract the elements.</param>
 			/// <returns>A new polydata. NULL if there is no entity with the specified name. Its points array is shared with this FEModelVTK!</returns>

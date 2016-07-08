@@ -64,7 +64,7 @@ namespace piper {
 			deformed = nullptr;
 			this->dihedralAngleDifThreshold = dihedralAngleDifThreshold;
 			this->damagedClusterSizeDef = damagedClusterSizeDef;
-            this->targetEntityName = "Skin";
+            this->entityToProcess = "Skin";
 		}
 
 		meshDamageDetector::meshDamageDetector(vtkPolyData *original, vtkPolyData *deformed, double dihedralAngleDifThreshold, double damagedClusterSizeDef)
@@ -97,7 +97,6 @@ namespace piper {
 
 		void meshDamageDetector::SetDihedralAngleDifThreshold(double threshold) { this->dihedralAngleDifThreshold = threshold; }
 		void meshDamageDetector::SetDamageSizeDef(double damagedClusterSizeDef) { this->damagedClusterSizeDef = damagedClusterSizeDef; }
-        void meshDamageDetector::SetTargetEntityName(std::string entityName){ this->targetEntityName = entityName; }
 
 		vector<vector<int>> meshDamageDetector::GetClusters() { return this->clusters; }
 		vector<int> meshDamageDetector::GetDamagedClustersIDs() { return this->damagedClusters; }
@@ -155,8 +154,8 @@ namespace piper {
 				//original = m_modelOrig->get2DElements(false);
 				//deformed = m_model->get2DElements(false);
 
-				original = m_modelOrig->getEntity2DElements(targetEntityName);
-                deformed = m_model->getEntity2DElements(targetEntityName);
+                original = m_modelOrig->getEntity2DElements(entityToProcess);
+                deformed = m_model->getEntity2DElements(entityToProcess);
 			}
             if (original && deformed) // process only if the target entity exists
             {
@@ -168,11 +167,16 @@ namespace piper {
                 if (origCells)
                 {
                     vtkSmartPointer<vtkBitArray> origMeshselection = hbm::vtkSelectionTools::ObtainSelectionArrayCells(m_model->getVTKMesh(), true);
+                    vtkSmartPointer<vtkBitArray> origMeshselectionEntity = hbm::vtkSelectionTools::ObtainSelectionArrayCells(m_model->getEntity(entityToProcess), true);
+                    vtkSmartPointer<vtkIntArray> origCellsEntity = vtkIntArray::SafeDownCast(m_model->getEntity(entityToProcess)->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
                     vtkSmartPointer<vtkBitArray> detected_cells = hbm::vtkSelectionTools::ObtainSelectionArrayCells(deformed, false);
                     for (int i = 0; i < detected_cells->GetNumberOfTuples(); i++)
                     {
                         if (detected_cells->GetValue(i) == IS_PRIMITIVE_SELECTED)
-                            origMeshselection->SetValue(origCells->GetValue(i), IS_PRIMITIVE_SELECTED);
+                        {
+                            origMeshselectionEntity->SetValue(origCells->GetValue(i), IS_PRIMITIVE_SELECTED); // mark it in the entity
+                            origMeshselection->SetValue(origCellsEntity->GetValue(origCells->GetValue(i)), IS_PRIMITIVE_SELECTED); // mark it in the full mesh
+                        }
                     }
                 }
             }

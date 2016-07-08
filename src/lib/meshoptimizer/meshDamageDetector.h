@@ -30,7 +30,7 @@ namespace piper {
 		/// undeformed model, the whole mesh is one cluster. After deformation, several clusters can appear, with 
 		/// small (meaning majority of elements on the boundary of the cluster) clusters marking a potential error.
 		/// The detection is processed in the ComputeQuality method, results can be obtained by getClusters and getDamagedClustersIDs methods.
-		/// Nodes and cells that are part of damaged clusters are marked in the output polydata and in the input unstructured grid in the 
+		/// Nodes and cells that are part of damaged clusters are marked in the output polydata, in the input unstructured grid and in the parent entity mesh in the 
 		/// SELECTED_PRIMITIVES (macro defined in hbm/VtkSelectionTools.h) scalar cell data array.
 		/// @author Tomas Janak
 		/// </summary>
@@ -160,7 +160,6 @@ namespace piper {
 			double damagedClusterSizeDef; // definition of what should be considered a damaged cluster in percentage of elements on its boundary
 			boost::container::vector<boost::container::vector<int>> clusters; // vector containing individual clusters (clusters = lists of element IDs)
 			boost::container::vector<int> damagedClusters; // IDs into the "clusters" vector of clusters that are damaged
-            std::string targetEntityName; // name of the entity that shall be processed
 
 			void generateClusters();
 			void identifyDamagedClusters();
