@@ -57,6 +57,7 @@ namespace piper {
 
 				void displayModel(int value);
 				void setOpacity(float value);
+                void setScale(float value,QString CircumElement);
 
 				void modelDisplay(int type);
 
