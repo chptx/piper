@@ -72,7 +72,6 @@ set(QML_FILES
     qml/ImportFEModelDialog.qml
     qml/FormatRulesChooser.qml
     qml/LengthUnitChooser.qml
-    qml/ModelPropertiesDialog.qml
     qml/Piper/ModelHistoryNameDialog.qml
     qml/Piper/ModuleLayout.qml
     qml/Piper/ModuleToolWindow.qml

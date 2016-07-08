@@ -191,23 +191,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         reloadVisualization();
     }
 
-    void Context::setModelProperties(QString const& lengthUnit)
-    {
-        try{
-            project().model().metadata().setLengthUnit(lengthUnit.toStdString());
-        }
-        catch (std::exception e){
-            pCritical() << "Cannot change length unit to " << lengthUnit <<" :  "<<e.what();
-            return;
-        }
-        emit modelChanged();
-        m_project.target().convertToUnit(units::strToLength.at(lengthUnit.toStdString()));
-        emit targetChanged();
-        m_project.environment().scaleEnvModels(units::strToLength.at(lengthUnit.toStdString()));
-        emit envChanged();
-        pInfo() << INFO << "Changed lengthunit to " << lengthUnit ;
-    }
-
     QString const Context::currentModel() {
         return QString::fromStdString(m_project.model().fem().getcurrentModelId());
     }
