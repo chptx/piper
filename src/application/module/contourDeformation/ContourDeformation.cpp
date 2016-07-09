@@ -1111,6 +1111,10 @@ namespace piper {
 
         }
 
+        void ContourDeformation::setScale(float value,QString CircumElement)
+        {
+            pskeleton->SetScalingValue(value,CircumElement.toStdString());
+        }
 
 	}
 }

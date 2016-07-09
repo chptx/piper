@@ -132,6 +132,7 @@ private:
 
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *m_actors;
             std::vector< std::string > ContourActors;
+            std::vector< std::string > CircumActors;
             bool IsContourCreated ;
             double ScalingValue = 1.0;
             std::string scalingregion;

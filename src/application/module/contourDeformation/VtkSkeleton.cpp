@@ -17,6 +17,11 @@ namespace piper {
         m_actors = actors;
         gebod_display = display;
         gebod_display->SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
+        gebod_display->SetPickableDisplayMode(DISPLAY_MODE::GEBOD);
+
+        vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(
+            Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
+        style->SetPickingType(SELECTION_TARGET::ENTITIES, false);
         IsContourCreated = false;
     }
 
@@ -321,8 +326,6 @@ std::cout << __LINE__ << std::endl;
     {
         ScalingValue = scale_value;
         scalingregion = circum_element;
-        vtkUnstructuredGrid *inputPolyData = NULL;
-
         std::string name;
         std::cout << ScalingValue << "   " << scalingregion <<std::endl;
 
@@ -335,17 +338,15 @@ std::cout << __LINE__ << std::endl;
         else if(circum_element == "FOREARM_CIRCUMFERENCE" )
             name = "forearmr_circumelem";
 
-        std::cout << name  <<std::endl;
-        m_actors = gebod_display->GetDisplayActors();
-        inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[name])->GetOriginalDataSet());
+        if (std::find(CircumActors.begin(), CircumActors.end(), name) != CircumActors.end())
+        {
+            std::cout << name << "--2" <<std::endl;
+            m_actors = gebod_display->GetDisplayActors();
+            vtkPolyData *inputPolyData  = vtkPolyData::SafeDownCast(((*m_actors)[name])->GetOriginalDataSet());
+            gebod_display->SelectActor(((*m_actors)[name]),APPEND_ALL,false);
 
-         if(inputPolyData != NULL)
-         {
 
-            //gebod_display->SelectActor(m_actors[name],true);
-            //inputPolyData->DebugOn();
-
-         //Compute the center of mass
+            //Compute the center of mass
            vtkSmartPointer<vtkCenterOfMass> centerOfMassFilter =
              vtkSmartPointer<vtkCenterOfMass>::New();
 
@@ -1207,6 +1208,7 @@ std::cout << __LINE__ << std::endl;
             gebod_display->AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
             gebod_display->SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
             gebod_display->SetObjectWidth(name.str(),4);
+            CircumActors.push_back(name.str());
             name.str( std::string() );
             name.clear();
 
