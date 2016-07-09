@@ -11513,7 +11513,7 @@ namespace piper {
 
 
 			// rigid rotation of head contours
-			for (int i = 0; i<meta_ent.m_hbm_contours.Head.size(); i++)
+			for (int i = 0; i<meta_ent.m_hbm_contours.Head.size()-3; i++)
 			{
 				vector<Node*> cur_contour = meta_ent.m_hbm_contours.Head.at(i)->contour_points;
 
@@ -11529,6 +11529,21 @@ namespace piper {
 			}
 
 			// rotation of neck contours
+			
+			// rigid rotation of head contours
+			int j = 5;
+			for (int i = meta_ent.m_hbm_contours.Head.size()-1; i>meta_ent.m_hbm_contours.Head.size()-4; i--)
+			{
+				vector<Node*> cur_contour = meta_ent.m_hbm_contours.Head.at(i)->contour_points;
+
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, angle*j/7, vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					meta_ent.m_hbm_contours.Head.at(i)->final_contour_points.push_back(**it);
+				}
+				j++;
+			}
+
 
 			for (int i = 0; i<meta_ent.m_hbm_contours.Neck.size(); i++)
 			{
@@ -11538,7 +11553,8 @@ namespace piper {
 					//head_arr.push_back(**it);
 					meta_ent.m_hbm_contours.Neck.at(i)->initial_contour_points.push_back(**it);
 				}
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, (meta_ent.m_hbm_contours.Neck.size() - i)*angle / meta_ent.m_hbm_contours.Neck.size(), vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+//				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, i*angle / meta_ent.m_hbm_contours.Neck.size(), vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, i*angle / 7, vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
 
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
