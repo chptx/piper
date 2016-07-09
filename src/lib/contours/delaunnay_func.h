@@ -261,6 +261,8 @@ namespace piper {
 
 			void Transform(point & p1, point & p2, std::vector<point>& NodesToMap);
 
+			bool SortByZmin(tet_element_new &a, tet_element_new &b);
+
 		};
 
 
