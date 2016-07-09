@@ -11513,7 +11513,7 @@ namespace piper {
 
 
 			// rigid rotation of head contours
-			for (int i = 0; i<meta_ent.m_hbm_contours.Head.size()-3; i++)
+			for (int i = 4; i<meta_ent.m_hbm_contours.Head.size(); i++)
 			{
 				vector<Node*> cur_contour = meta_ent.m_hbm_contours.Head.at(i)->contour_points;
 
@@ -11532,7 +11532,7 @@ namespace piper {
 			
 			// rigid rotation of head contours
 			int j = 5;
-			for (int i = meta_ent.m_hbm_contours.Head.size()-1; i>meta_ent.m_hbm_contours.Head.size()-4; i--)
+			for (int i = 0; i<4; i++)
 			{
 				vector<Node*> cur_contour = meta_ent.m_hbm_contours.Head.at(i)->contour_points;
 
