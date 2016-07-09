@@ -898,6 +898,11 @@ namespace piper {
 				main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
 
 
+
+
+
+				main_repo.Delaunay_neck(fem1, m_meta, MAPPING_REPOSITIONING);
+
 //				main_repo.neck_lateral4(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
 
 				/*
