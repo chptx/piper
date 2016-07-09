@@ -164,7 +164,7 @@ namespace piper {
 			int number_of_tets;
 			istringstream iss_line(line);
 			iss_line >> number_of_tets;
-			tet_list.resize(number_of_tets);   // Changed here 
+			tet_list1.resize(number_of_tets);   // Changed here 
 			int tet_id, a, b, c, d;
 			std::vector<int> vertices;
 			//				std::ofstream vol("vol.txt");
@@ -188,9 +188,9 @@ namespace piper {
 					new_tet.volume = tet_volume(new_tet);
 				}
 				//					vol << "volume" << i << " " <<  new_tet.volume << std::endl;
-				tet_list[i].t = new_tet;  //Changed here
+				tet_list1[i].t = new_tet;  //Changed here
 				//					vol << new_tet.volume << std::endl;
-				hash_tet.insert(pair<int, int>(tet_list.at(i).t.id_label, i));  //Changed here
+				hash_tet.insert(pair<int, int>(tet_list1.at(i).t.id_label, i));  //Changed here
 			}
 			input_file.close();
 
@@ -1311,6 +1311,310 @@ namespace piper {
 	
 
 
+
+
+		}
+
+
+
+		void DelaunnayFunc::MappingNodeswithnewtetstruct(vector<Node*> &nodes_for_mapping)
+		{
+			vector<int> SkippedNodes;
+			std::vector<point> nodes;
+
+			int mesh_node_count = 0;
+
+			for (int i = 0; i < nodes_for_mapping.size(); i++)
+			{
+				node_list.push_back(nodes_for_mapping[i]);
+
+				hash_node.insert((pair<int, int>(node_list[i]->getId(), mesh_node_count)));
+				point newpoint(node_list[i]->getId(), node_list[i]->getCoordX(), node_list[i]->getCoordY(), node_list[i]->getCoordZ());
+				nodes.push_back(newpoint);
+				++mesh_node_count;
+			}
+
+
+			for (int i = 0; i<tet_list1.size(); i++)
+			{
+				tet_list1[i].t.v_label[0] = hash_tet_node[tet_list1[i].t.v_label[0]];
+				tet_list1[i].t.v_label[1] = hash_tet_node[tet_list1[i].t.v_label[1]];
+				tet_list1[i].t.v_label[2] = hash_tet_node[tet_list1[i].t.v_label[2]];
+				tet_list1[i].t.v_label[3] = hash_tet_node[tet_list1[i].t.v_label[3]];
+			}
+
+
+			/***************a2c*******************/
+			point p1(7515847, 485.983, -147.913, -23.9447);
+			point p2(7031575, 672.603, -129.886, 194.193);   // Given 2 points which would be the new Z axis
+
+
+			/*********Thigh Points*********/
+			//point p1(7515847,102.818062 , -143.493729 , -22.34267235 );
+			//point p2(7031575,314.295013 ,  -146.889008 , -62.36410141);   // Given 2 points which would be the new Z axis
+
+
+
+			/********Foot Points************/
+			//point p1(7515847,769.059 , -135.548 , 207.588);
+			//point p2(7031575,834.605 , -136.141 , 185.004);   // Given 2 points which would be the new Z axi
+
+
+
+
+			//Transform(p1,p2,nodes);
+
+
+
+			vector<point>SortedNodeList = nodes;
+
+			sort(SortedNodeList.begin(), SortedNodeList.end(), point_z_comparator());
+
+
+
+			for (int i = 0; i < tet_list1.size(); ++i)
+			{
+				double zmin = tet_node_list[tet_list1[i].t.v_label[0]].p_z;
+				double zmax = tet_node_list[tet_list1[i].t.v_label[0]].p_z;
+				double ymin = tet_node_list[tet_list1[i].t.v_label[0]].p_y;
+				double ymax = tet_node_list[tet_list1[i].t.v_label[0]].p_y;
+				double xmin = tet_node_list[tet_list1[i].t.v_label[0]].p_x;
+				double xmax = tet_node_list[tet_list1[i].t.v_label[0]].p_x;
+
+				for (int j = 1; j < 4; ++j)
+				{
+					if (tet_node_list[tet_list1[i].t.v_label[j]].p_z < zmin)
+					{
+						zmin = tet_node_list[tet_list1[i].t.v_label[j]].p_z;
+					}
+					if (tet_node_list[tet_list1[i].t.v_label[j]].p_z > zmax)
+					{
+						zmax = tet_node_list[tet_list1[i].t.v_label[j]].p_z;
+					}
+					if (tet_node_list[tet_list1[i].t.v_label[j]].p_y < ymin)
+					{
+						ymin = tet_node_list[tet_list1[i].t.v_label[j]].p_y;
+					}
+					if (tet_node_list[tet_list1[i].t.v_label[j]].p_y > ymax)
+					{
+						ymax = tet_node_list[tet_list1[i].t.v_label[j]].p_y;
+					}
+					if (tet_node_list[tet_list1[i].t.v_label[j]].p_x < xmin)
+					{
+						xmin = tet_node_list[tet_list1[i].t.v_label[j]].p_x;
+					}
+					if (tet_node_list[tet_list1[i].t.v_label[j]].p_x > xmax)
+					{
+						xmax = tet_node_list[tet_list1[i].t.v_label[j]].p_x;
+					}
+
+				}
+
+				tet_list1[i].xmax = xmax;
+				tet_list1[i].xmin = xmin;
+				tet_list1[i].ymax = ymax;
+				tet_list1[i].ymin = ymin;
+				tet_list1[i].zmin = zmin;
+				tet_list1[i].zmax = zmax;
+			}
+
+
+
+			//sort(tet_list1.begin(), tet_list1.end(), SortByZmin);
+			sort(tet_list1.begin(), tet_list1.end(), zmin_comparator());
+
+			vector<tet_element>::size_type tetnext = 0;
+
+			typedef vector< tet_element_new * > atl_type;
+
+			atl_type atl;
+
+			vector<double> ratios(4);
+
+			std::ofstream map_file(mapNode2TetOutputFileName);
+			std::ofstream skipped_nodes_file(skippedNodesOutputFileName);
+
+			int index = 0;
+
+			for (int i = 0; i < SortedNodeList.size(); i++)
+			{
+				if (i % 1000 == 0)
+				{
+
+					char buffer[20];
+					char *integer = itoa(i, buffer, 10);
+
+				}
+
+
+				atl_type::iterator j = atl.begin();
+
+				const point & p = SortedNodeList[i];
+
+				bool flag;
+
+				while (j != atl.end())
+				{
+
+
+
+
+
+					flag = false;
+
+
+
+					//if zmax of tet is less than z coordinate of node p then it is deleted from atl otherwise the node is checked in atl
+
+
+
+					if ((*j)->zmax<p.p_z)
+					{
+
+
+						j = atl.erase(j);
+						flag = true;
+
+
+					}
+					else
+					{
+
+
+
+						//called pointintet if and only if y of node p lies between ymin and ymax and x of node p lies between xmin and xmax
+						if (((*j)->ymin <= p.p_y) && ((*j)->ymax >= p.p_y) && ((*j)->xmin <= p.p_x) && ((*j)->xmax >= p.p_x))
+						{
+
+							const tet_element & tet = (*j)->t;
+
+							const point p0 = tet_node_list[tet.v_label[0]];
+							const point p1 = tet_node_list[tet.v_label[1]];
+							const point p2 = tet_node_list[tet.v_label[2]];
+							const point p3 = tet_node_list[tet.v_label[3]];
+
+
+
+							if (PointInTet(p, p0, p1, p2, p3, ratios))
+							{
+								volume_cordinates v(p.point_id, tet.id_label, ratios);
+								map_file << setw(8) << p.point_id << setw(8) << tet.id_label << setw(16) << ratios[0] << setw(16) << ratios[1] << setw(16) << ratios[2] << setw(16) << ratios[3] << std::endl;
+								//map_file<<v.node_label<<"      "<<v.tet_id<<"     "<< v.v_ratio[0]<<"     "<<v.v_ratio[1]<<"     "<<v.v_ratio[2]<<"     "<<v.v_ratio[3]<<std::endl;
+								mapped_node_list.push_back(v);
+								hash_map_node[mapped_node_list[index].node_label] = index;
+
+								++index;
+
+								break;
+							}
+
+
+						}
+
+						//j++;
+					}
+
+
+
+
+
+					if (!flag) //j updated only when zmax of tet is not less than z coordinate of node
+					{
+
+						j = next(j);
+
+					}
+
+
+
+				}
+
+
+
+
+
+
+
+
+				//when the list is searched completely.. new tets are added from SortedTetList
+				if (j == atl.end())
+				{
+
+					int k = tetnext;
+
+					for (; k< tet_list1.size(); k++)
+					{
+						tet_element & tet = tet_list1[k].t;
+
+
+
+						if (tet_list1[k].zmin>p.p_z) //As the zmin of the tet is greater than z of node ...eventually all the following tets will have zmin larger than this,
+							//therefore it becomes a skipped node
+						{
+
+							SkippedNodes.push_back(p.point_id);
+							//skipped_file<< p.point_id<<endl;
+							ostringstream iss;
+							iss << "zmin [" << tet_list1[k].zmin << "] of next tet ID [" << tet.id_label << "] exceeds node z [" << p.p_z << "]";
+							skipped_nodes_file << p.point_id << "\t" << iss.str() << std::endl;
+							break;
+						}
+						else
+						{
+
+							tetnext++;         //If zmax of tet is smaller than z then we don't add it to atl
+							if (tet_list1[k].zmax<p.p_z)
+							{
+								continue;
+							}
+							else //the tet is pushed in atl and checked
+							{
+
+								atl.push_back(&tet_list1[k]);
+
+
+								if ((tet_list1[k].ymin <= p.p_y) && (tet_list1[k].ymax >= p.p_y) && (tet_list1[k].xmin <= p.p_x) && (tet_list1[k].xmax >= p.p_x))
+								{
+									const point p0 = tet_node_list[tet.v_label[0]];
+
+									const point p1 = tet_node_list[tet.v_label[1]];
+									const point p2 = tet_node_list[tet.v_label[2]];
+									const point p3 = tet_node_list[tet.v_label[3]];
+
+
+									if (PointInTet(p, p0, p1, p2, p3, ratios))
+									{
+										volume_cordinates v(p.point_id, tet.id_label, ratios);
+										//map_file<<v.node_label<<"      "<<v.tet_id<<"     "<< v.v_ratio[0]<<"     "<<v.v_ratio[1]<<"     "<<v.v_ratio[2]<<"     "<<v.v_ratio[3]<<std::endl;
+										mapped_node_list.push_back(v);
+										hash_map_node[mapped_node_list[index].node_label] = index;
+										map_file << setw(8) << p.point_id << setw(8) << tet.id_label << setw(16) << ratios[0] << setw(16) << ratios[1] << setw(16) << ratios[2] << setw(16) << ratios[3] << std::endl;
+										++index;
+										break;
+									}
+								}
+							}
+
+						}
+					}
+					if (k == tet_list1.size()) //When the pointer reaches the end of list it means the node could not be mapped to any tet
+					{
+						//Thus it is a SkippedNode
+						SkippedNodes.push_back(p.point_id);
+						//skipped_file<< p.point_id<<endl;
+						skipped_nodes_file << p.point_id << std::endl;
+						ostringstream iss;
+						iss << "cannot map node into any tet in tet list";
+						skipped_nodes_file << p.point_id << "\t" << iss.str() << std::endl;
+					}
+				}
+
+
+
+
+
+
+			}
 
 
 		}

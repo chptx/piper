@@ -53,7 +53,16 @@ namespace piper {
 
 			std::vector<piper::hbm::Node*> node_list;
 			std::vector<point> tet_node_list;
+
+// old implement
 			std::vector<tet_element> tet_list;
+
+
+			//new datastruct tet_element_new_srr implement
+			std::vector<tet_element_new> tet_list1;
+			// new_iomplement
+
+
 			std::vector<volume_cordinates> mapped_node_list;
 			//Mapping of node id's to the indices in node_list
 			std::map<hbm::Id, int> hash_node;
@@ -243,6 +252,13 @@ namespace piper {
 			/********New Implementation********/
 			void MappingNodeshashtet(std::vector<hbm::Node*>&);
 			/********New Implementation********/
+
+			/********New Implementation********/
+
+			void MappingNodeswithnewtetstruct(std::vector<hbm::Node*>&);
+				/********New Implementation********/
+
+
 			void Transform(point & p1, point & p2, std::vector<point>& NodesToMap);
 
 		};
