@@ -43,7 +43,7 @@ namespace piper {
 
 				bool readContourCLxml(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
 
-				bool populateInfo(tinyxml2::XMLElement*, hbm::Metadata& c_meta, hbm::ContourCLj*, hbm::FEModel& c_fem );
+				bool populateInfo(tinyxml2::XMLElement*, hbm::Metadata& c_meta, hbm::FEModel& c_fem, hbm::ContourCLj*);
 
 
 		};

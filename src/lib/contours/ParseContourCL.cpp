@@ -177,15 +177,11 @@ namespace piper {
 			return k;
 		}
 
-		bool ParseContourCL::populateInfo(tinyxml2::XMLElement* element, hbm::Metadata& c_meta, ContourCLj* tj , hbm::FEModel& c_fem){
-
-
+		bool ParseContourCL::populateInfo(tinyxml2::XMLElement* element, hbm::Metadata& c_meta, hbm::FEModel& c_fem, ContourCLj* tj = NULL){
 			ContourCLbr* tempbr = new ContourCLbr;
-
 			if (tj != NULL){
 				tj->childbodyregion = tempbr;
 			}
-
 			string bname;
 			string jtname;
 			vector<string> landmarknames;
@@ -429,7 +425,7 @@ namespace piper {
 
 
 
-				bool k = populateInfo(element2, c_meta, tempj , c_fem);
+				bool k = populateInfo(element2, c_meta, c_fem, tempj);
 				if (k != true){
 					return false;
 				}
@@ -461,9 +457,7 @@ namespace piper {
 			if (pElement == nullptr){
 				return XML_ERROR_PARSING_ELEMENT;
 			}
-			ContourCLj* tempj = new ContourCLj;
-			tempj = NULL;
-			bool k = populateInfo(pElement, c_meta, tempj, c_fem);
+			bool k = populateInfo(pElement, c_meta, c_fem);
 
 			return k;
 		}
