@@ -196,6 +196,10 @@ namespace piper {
 			void readTetListFile(std::string fileName, int calc_volume = 0);
 //This should be improved, added it to resolve the linux build error, because delaunay code is referring itoa.
 
+			void readtetlistFiletetnewstruct(std::string fileName, int calc_volume = 0);
+
+			
+
 			void reverse(char str[], int length);
             // Implementation of itoa()
 			char* itoa(int num, char* str, int base);
@@ -225,6 +229,7 @@ namespace piper {
 
 			//Vtk Delaunay Related APIs
 			void readNodes(std::vector<piper::hbm::Node> node_list);
+
 			void readTets(std::vector<tet_element> tet_list, int calc_volume = 0);
 			std::vector<point> ProcessTetMapping(std::vector<piper::hbm::Node> initial_node_list,std::vector<piper::hbm::Node> final_node_list,
 					std::vector<piper::hbm::Node*>& mapping_nodes, std::vector<tet_element> vtk_tet_list);
