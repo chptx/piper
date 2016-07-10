@@ -28,6 +28,8 @@ namespace piper {
 
 		void DelaunnayFunc::delaunayTetGen(string fileName){
 //			string command("TetGen.exe ");
+			std::cout << __FUNCTION__ << std::endl;
+
 			#ifdef WIN32
 			string command("TetGenv.exe ");
 			#else
@@ -367,6 +369,7 @@ namespace piper {
 			/***comments removed***/
 			//				std::cout << "Calling Delaunay...";
 			/***comments removed***/
+			std::cout << __LINE__ << std::endl;
 			delaunayTetGen(delaunayInputFileName);
 			/***comments removed***/
 			//				std::cout << "Delaunay completed.";
@@ -377,6 +380,7 @@ namespace piper {
 			/***comments removed***/
 			//				std::cout << "Reading tet node file";
 			/***comments removed***/
+			std::cout << __LINE__ << std::endl;
 			readTetNodeListFile(tetNodeListInputFileName);
 			//				std::ofstream size("size.txt");
 			//				size << hash_tet_node.size() << std::endl;
@@ -390,6 +394,7 @@ namespace piper {
 			//				std::cout << "Now reading tetListfile ";
 			//				std::cout << tetListInputFileName;
 			/***comments removed***/
+			std::cout << __LINE__ << std::endl;
 			readTetListFile(tetListInputFileName);
 			//				std::ofstream size2("size2.txt");
 			//				size2 << tet_list.size() << std::endl;
@@ -406,32 +411,36 @@ namespace piper {
 
 // version1			mappingNodesToTet4(mapping_nodes);
 			/***********New Imple*******/
-// version2			MappingNodes(mapping_nodes);
+			std::cout << __LINE__ << std::endl;
+			MappingNodes(mapping_nodes);
 			/***********New Imple*******/
 // version3
-			MappingNodeshashtet(mapping_nodes);
+//			MappingNodeshashtet(mapping_nodes);
 
 			/***comments removed***/
 			//				std::cout << "\n""Mapping Done""\n";
 			/***comments removed***/
 			//mappingNodesToTxTets(mapNode2TetOutputFileName);
 			clear_all();
-
+			std::cout << __LINE__ << std::endl;
 			txTetNodeListInputFileName = final_tet_file;
 			/***comments removed***/
 			//				std::cout << "\n""Reading tet node file""\n";
 			/***comments removed***/
+			std::cout << __LINE__ << std::endl;
 			readTetNodeListFile(txTetNodeListInputFileName);
 			/***comments removed***/
 			//				std::cout << "\n""Reading Done""\n";
 			//				std::cout << "\n""Now reading tetListfile ";
 			//				std::cout << tetListInputFileName;
 			/***comments removed***/
+			std::cout << __LINE__ << std::endl;
 			readTetListFile(tetListInputFileName, 1);
 			/***comments removed***/
 			//				std::cout << "\n\n""Reading Done""\n";
 			//				std::cout << "\n""Repositiining nodes...";
 			/***comments removed***/
+			std::cout << __LINE__ << std::endl;
 			mappingNodesToTxTets(mapNode2TetOutputFileName);
 			/***comments removed***/
 			//				std::cout << "\n""Repositiining Done";

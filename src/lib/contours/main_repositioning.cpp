@@ -1846,6 +1846,96 @@ namespace piper {
 			tibia.close();
 		}
 
+		void MainRepositioning::Delaunay_neck_Repositioning(FEModel& fem, Metadata& meta_ent, bool del_map){
+
+			/*******************************************Flesh Nodes*************************************************************************/
+
+
+			std::set<hbm::Id> head;
+			head = contHbm.getGenericMetadataNodeids(fem, meta_ent, "full_head_3d_2d");
+			std::cout << "head " << head.size() << std::endl;
+
+			std::set<hbm::Id> neck_fleshID;
+			neck_fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "neck_flesh");
+			std::cout << "neck " << neck_fleshID.size() << std::endl;
+
+			head.insert(neck_fleshID.begin(), neck_fleshID.end());
+			std::cout << "head new" << head.size() << std::endl;
+
+			std::set<hbm::Id> skin;
+			skin = contHbm.getGenericMetadataNodeids(fem, meta_ent, "skin_neck_2d");
+			std::cout << "skin " << skin.size() << std::endl;
+
+			head.insert(skin.begin(), skin.end());
+
+
+			std::vector<Node*> Left_dev_lower_leg_ini;
+			std::set<Id> Left_dev_lower_leg_ids;
+			std::map<Id, ModCoord> modcordin;
+			std::map<Id, ModCoord> modify_cord;
+
+
+			/*!< Backup Coordinates */
+			for (auto it = head.begin(); it != head.end(); it++)
+			{
+				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
+				double cordiZ = fem.get<Node>(*it)->getCoordZ();
+				double cordiX = fem.get<Node>(*it)->getCoordX();
+				double cordiY = fem.get<Node>(*it)->getCoordY();
+				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
+				modify_cord[*it] = modcord;
+			}
+			meta_ent.setids = head;
+			meta_ent.map_mod_coord = modify_cord;
+
+			/*******************************************Flesh Nodes*************************************************************************/
+
+
+			std::vector<point> vec_point;
+			vec_point.clear();
+
+			/*!< Asking for preprocessing */
+
+			if (del_map == true){
+				vec_point = dmp.call_delaunay("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			}
+			else{
+				vec_point = dmp.call_delaunay_2("Left_knee_contour.node", "Left_knee_contour.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
+
+			}
+
+#ifdef VTK_DELAUNAY
+			vec_point = dmp.ProcessTetMapping(initial_node_list, final_node_list, Left_dev_lower_leg_ini, vtk_tet_list);
+#endif
+
+			/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			for (int i = 0; i < vec_point.size(); i++){
+				Node* p = fem.get<Node>(vec_point.at(i).point_id);
+				double x = vec_point.at(i).p_x;
+				double y = vec_point.at(i).p_y;
+				double z = vec_point.at(i).p_z;
+				p->setCoord(x, y, z);
+			}
+
+
+			std::ofstream tibia("tibia.k");
+
+
+			tibia << "*NODE";
+			for (std::vector<Node*>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
+				Node* a = *it;
+				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
+			}
+			tibia << std::endl << "*END";
+			//			*sidnodes = Left_dev_lower_leg_ids;
+			Left_dev_lower_leg_ini.clear();
+			Left_dev_lower_leg_ids.clear();
+			head.clear();
+			vec_point.clear();
+			tibia.close();
+		}
 
 
 		void MainRepositioning::Delaunay_neck(FEModel& fem, Metadata& meta_ent, std::set<Id>* neckhead, bool del_map){
@@ -1881,6 +1971,7 @@ namespace piper {
 			/*!< Asking for preprocessing */
 
 			if (del_map == true){
+				std::cout << __LINE__ << std::endl;
 				vec_point = dmp.call_delaunay("neck_contour.node", "neck_contour_final_run.node", fleshnodes);  	/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			}
@@ -11584,7 +11675,11 @@ namespace piper {
 			{
 				vector<Node*> cur_contour = meta_ent.m_hbm_contours.Head.at(i)->contour_points;
 
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, angle*j/7, vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					meta_ent.m_hbm_contours.Head.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, angle*j / 7, vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
 					meta_ent.m_hbm_contours.Head.at(i)->final_contour_points.push_back(**it);
@@ -11612,8 +11707,9 @@ namespace piper {
 			std::vector<Node> all_bones_initial;
 			std::vector<Node> all_bones_final;
 
-			contHbm.writeDelaunayInput("neck_initial.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
-			contHbm.writeDelaunayInput("neck_final.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
+
+			contHbm.writeDelaunayInput("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
+			contHbm.writeDelaunayInput("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
 
 		}
 

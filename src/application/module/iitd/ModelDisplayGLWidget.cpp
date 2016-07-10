@@ -3685,6 +3685,116 @@ void ModelDisplayGLWidget::repositioning(){
 	}
 	case 5:{
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		//Right_Foot
+		//right_flesh_leg
+		std::ofstream logger("twist_elbow.txt");
+		double angle = flexion_angle;
+
+		std::set<hbm::Id> skin;
+		skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "skin_neck_2d");
+		logger << "radius " << skin.size() << std::endl;
+
+		std::set<hbm::Id> oct;
+		oct = c_interface.getGenericMetadataNodeids(fem1, m_meta, "oct_3d");
+		logger << "radius " << oct.size() << std::endl;
+
+		std::set<hbm::Id> c1;
+		c1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c1_3d");
+		logger << "radius " << c1.size() << std::endl;
+
+		std::set<hbm::Id> c2;
+		c2 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c2_3d");
+		logger << "radius " << c2.size() << std::endl;
+
+		std::set<hbm::Id> c3;
+		c3 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c3_3d");
+		logger << "radius " << c3.size() << std::endl;
+
+		std::set<hbm::Id> c4;
+		c4 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c4_3d");
+		logger << "radius " << c4.size() << std::endl;
+
+		std::set<hbm::Id> c5;
+		c5 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c5_3d");
+		logger << "radius " << c5.size() << std::endl;
+
+		std::set<hbm::Id> c6;
+		c6 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c6_3d");
+		logger << "radius " << c6.size() << std::endl;
+
+		std::set<hbm::Id> c7;
+		c7 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c7_3d");
+		logger << "radius " << c7.size() << std::endl;
+
+		std::set<hbm::Id> t1;
+		t1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "t1_3d");
+		logger << "radius " << t1.size() << std::endl;
+
+		std::set<hbm::Id> head;
+		head = c_interface.getGenericMetadataNodeids(fem1, m_meta, "full_head_3d_2d");
+		logger << "head " << head.size() << std::endl;
+
+		std::set<hbm::Id> neck_fleshID;
+		neck_fleshID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "neck_flesh");
+		logger << "neck " << neck_fleshID.size() << std::endl;
+
+		head.insert(neck_fleshID.begin(), neck_fleshID.end());
+		logger << "head new" << head.size() << std::endl;
+
+
+
+		/*				std::set<hbm::Id> neck_skinID;
+		Entity const& entity = Context::instance().project().model().metadata().entity("Skin_Thorax");
+
+		neck_skinID = repo.getnodesbypart(entity, neck_skinID, fem);
+		logger << "head " << neck_skinID.size() << std::endl;
+		*/
+		//				main_repo.neck_lateral4(angle,  skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
+
+
+		main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
+
+
+
+
+
+		main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+
+		//				main_repo.neck_lateral4(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
+
+		/*
+		if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
+		pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
+		main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
+		}
+		else{
+		pInfo() << ERRORMSG << "missing metadata name" << endl;
+
+
+		*/
+
+
+
+
+
+
+		/*************************************Left Knee Spline**********************************************/
+		/*
 		//Left Knee
 		//		main_repo.tetgenerationop();
 		FEModel const& fem = Context::instance().project().model().fem(); //shortcut
@@ -3729,8 +3839,8 @@ void ModelDisplayGLWidget::repositioning(){
 		}
 		
 
-
-
+		*/
+		/*************************************Left Knee Spline*********************************/
 
 
 /*		cout << "Starting Left Knee Repositioning\n";
