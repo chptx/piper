@@ -214,16 +214,16 @@ ModuleToolWindow
                 {
                     Layout.fillWidth: true
                     Layout.fillHeight : true
-                    id: optionVisualizeBoxSelection  
-                    text : qsTr("Select points by boxes around selected cells")    
+                    id: optionGenBoxesAndSelect
+                    text : qsTr("Generate boxes around selected elements and select points within them")
                     //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
                     //tooltip : qsTr("Will switch from skin to full mesh visualization.")
-                    onClicked : myMeshoptimizingSurfSmooth.optionVisualizeBoxSelection = checked
+                    onClicked : myMeshoptimizingSurfSmooth.optionGenerateBoxesAndSelect = checked
                     Component.onCompleted : checked = false
                     Connections
                     {
                         target: myMeshoptimizingSurfSmooth
-                        onOptionVisualizeBoxSelectionChanged : optionVisualizeBoxSelection.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxSelection
+                        onOptionGenerateBoxesAndSelectChanged : optionGenBoxesAndSelect.checked = myMeshoptimizingSurfSmooth.optionGenerateBoxesAndSelect
                     }
                 }
             }
@@ -277,14 +277,14 @@ ModuleToolWindow
                 {
                     Layout.fillWidth: true
                     Layout.fillHeight : true    
-                    id: optionGenerateBoxes
-                    text : qsTr("See bounding boxes of damaged areas")                 
-                    onClicked :  myMeshoptimizingSurfSmooth.optionGenerateBoxes = checked
+                    id: optionVisualizeBoxes
+                    text : qsTr("See bounding boxes of selected areas")                 
+                    onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checked
                     Component.onCompleted : checked = false
                     Connections
                     {
                         target: myMeshoptimizingSurfSmooth
-                        onOptionGenerateBoxesChanged : optionGenerateBoxes.checked = myMeshoptimizingSurfSmooth.optionGenerateBoxes
+                        onOptionVisualizeBoxesChanged : optionVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
                     }
                 }
                 CheckBox

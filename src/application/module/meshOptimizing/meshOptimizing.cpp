@@ -448,7 +448,7 @@ namespace piper {
                     myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
                     myoptimizer->updateThresholds(m_tablemodel->getThreshold());
                     myoptimizer->computeMeshQuality();
-                    if (generateBoxes || visualizeBoxSelection)
+                    if (generateBoxesAndSelect)
                     {
                         for (int i = 0; i < curSelectionBoxes.size(); i++)
                         {
@@ -585,6 +585,7 @@ namespace piper {
                 }
 				case METRIC_TYPE::CREASEDET:
 				{
+                    if (!myoptimizer->isQualityComputed()) return;
                     Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 
                     vtkSmartPointer<vtkUnstructuredGrid> contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
@@ -630,67 +631,26 @@ namespace piper {
 					polyModel->GetCellData()->SetScalars(colors);
 #endif
 
-                    // visualize bounding boxes of the damaged clusters
-                    int k = 0;
-                    std::stringstream name;
-                    if (boxesUpToDate)
+                    if (generateBoxesAndSelect && !boxSelectionUpToDate) // if visualization is not up to date and the user wants to see the box selection, compute them
                     {
-                        name << "bounding box" << k++;
-                        while (Context::instance().display().HasActor(name.str()))
-                        {
-                            Context::instance().display().SetActorVisible(name.str(), generateBoxes);
-                            name.clear();
-                            name.str("");
-                            name << "bounding box" << k++;
-                        }
-                    }
-                    bool needNewBoxes = generateBoxes && !boxesUpToDate;
-                    bool needNewSelection = visualizeBoxSelection && !boxSelectionUpToDate;
-                    if (needNewBoxes || needNewSelection) // if visualization is not up to date and the user wants to see boxes or box selection, compute them
-                    {
-                        k = 0;
-                        name.clear();
-                        name.str("");
-                        if (needNewBoxes)
-                            clearCustomActors();
-                        // for each damaged mesh, compute the bounding box and visualize it in the display
-                        if (needNewSelection) // setup the selection
-                        {
-                            st->AddInputData(contextModel); // set the data on which to perform the selection
-                            st->SetSelectionTargetType(SELECTION_TARGET::NODES);
+                        st->AddInputData(contextModel); // set the data on which to perform the selection
+                        st->SetSelectionTargetType(SELECTION_TARGET::NODES);
 
-                            for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
-                                sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
-                        }
+                        for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
+                            sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
-                        for (auto it = curSelectionBoxes.begin(); it != curSelectionBoxes.end(); it++, k++)
+                        for (auto it = curSelectionBoxes.begin(); it != curSelectionBoxes.end(); it++)
                         {
-                            if (needNewSelection)
-                            {
-                                // select all vertices inside the bounding boxes
-                                st->UseSelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
-                                st->Update();
-                            }
-
-                            if (needNewBoxes)
-                            {
-                                vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
-                                OBB->Allocate();
-                                vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
-                                pts->Initialize();
-                                OBB->SetPoints(pts);
-                                piper::hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation((*it)->Corner, (*it)->Axes, OBB);
-                                name << "bounding box" << k;
-                                Context::instance().display().AddVtkPointSet(OBB, name.str(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, resetCamera);
-                                Context::instance().display().SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5); // green, half transparent
-                                name.clear();
-                                name.str("");
-                            }
+                            // select all vertices inside the bounding boxes
+                            st->UseSelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
+                            st->Update();
                         }
-                        if (needNewSelection)
-                            boxSelectionUpToDate = true;
-                        if (needNewBoxes)
-                            boxesUpToDate = true;
+                        // deselect bone nodes
+                        hbm::VId vid_ignoreNodes = hbm->findBoneNodes();
+                        for (auto it = vid_ignoreNodes.begin(); it != vid_ignoreNodes.end(); it++)
+                            sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // remove bones from selection
+
+                        boxSelectionUpToDate = true;
                     }
                     if (visualizeSkinOnly)
                     {
@@ -707,18 +667,13 @@ namespace piper {
                         Context::instance().display().SetActorVisible(fullModelName, true);
                         Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
                     }
-                    if (visualizeBoxSelection)
+                    if (generateBoxesAndSelect)
                     {
-                        // deselect bone nodes
-                        hbm::VId vid_ignoreNodes = hbm->findBoneNodes();
-                        for (auto it = vid_ignoreNodes.begin(); it != vid_ignoreNodes.end(); it++)
-                            sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // remove bones from selection
                         Context::instance().display().HighlightSelectedPoints(fullModelName, 0.5);
+                        Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                     }
                     else
                         Context::instance().display().HighlightSelectedPointsOff(fullModelName);
-                    if (generateBoxes || visualizeBoxSelection)
-                        Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
 				}
                 
 					break;
@@ -726,6 +681,7 @@ namespace piper {
 				case METRIC_TYPE::VTK: // the same visualization can be used for both
 				{
                     Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+                    visualizeBoxes = false; // make sure this is turned off
                     clearCustomActors();
 					// color each element that is below the threshold with one color, rest with other - low quality
 					// TODO - non-binary coloring
@@ -761,6 +717,50 @@ namespace piper {
 				}
                 break;
 			}
+
+            // visualize bounding boxes
+            int k = 0;
+            std::stringstream name;
+            if (boxesUpToDate) // boxes are up to date, only toggle their visibility based on the visualizeBoxes parameter
+            {
+                std::cout << "boxes are up to date" << std::endl;
+                name << "bounding box" << k++;
+                while (Context::instance().display().HasActor(name.str()))
+                {
+                    Context::instance().display().SetActorVisible(name.str(), visualizeBoxes);
+                    name.clear();
+                    name.str("");
+                    name << "bounding box" << k++;
+                }
+            }
+            else if (visualizeBoxes) // if visualization is not up to date and the user wants to see boxes or box selection, compute them
+            {
+                std::cout << "boxes are not up to date and vis boxes is true" << std::endl;
+                k = 0;
+                name.clear();
+                name.str("");
+                bool curBoxselectionUpToDate = boxSelectionUpToDate; // it will be reset by clearCustomActors
+                clearCustomActors();
+                boxSelectionUpToDate = curBoxselectionUpToDate;
+                for (auto it = curSelectionBoxes.begin(); it != curSelectionBoxes.end(); it++, k++)
+                {
+                    vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
+                    OBB->Allocate();
+                    vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
+                    pts->Initialize();
+                    OBB->SetPoints(pts);
+                    piper::hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation((*it)->Corner, (*it)->Axes, OBB);
+                    name << "bounding box" << k;
+                    Context::instance().display().AddVtkPointSet(OBB, name.str(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, resetCamera);
+                    Context::instance().display().SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5); // green, half transparent
+                    name.clear();
+                    name.str("");
+                }
+                boxesUpToDate = true;
+            }
+            if (visualizeBoxes)
+                Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+
 			Context::instance().display().Refresh(resetCamera);
             resetCamera = false;
             pInfo() << DONE;
@@ -772,7 +772,6 @@ namespace piper {
             int k = 0;
             std::stringstream name;
             name << "bounding box" << k++;
-            Context::instance().display().RemoveActor(VIS_MESH_NAME);
             while (Context::instance().display().HasActor(name.str()))
             {
                 Context::instance().display().RemoveActor(name.str());
@@ -872,30 +871,18 @@ namespace piper {
 			emit optionElementInvertedKrigingChanged();
 		}
 
-        void MeshOptimizing::setOptionGenerateBoxes(const QVariant &value) {
-            generateBoxes = value.toBool();
-            emit optionGenerateBoxesChanged();
+        void MeshOptimizing::setOptionVisualizeBoxes(const QVariant &value) {
+            visualizeBoxes = value.toBool();
+            emit optionVisualizeBoxesChanged();
             // if there is already something to visualize, re-setup it based on the new visualization option
-            if (myoptimizer->isQualityComputed())
-            {
-                if (generateBoxes)
-                {
-                    for (int i = 0; i < curSelectionBoxes.size(); i++)
-                    {
-                        if (curSelectionBoxes[i])
-                            delete curSelectionBoxes[i];
-                    }
-                    curSelectionBoxes.clear();
-                    curSelectionBoxes = myoptimizer->generateSelectionBoxes();
-                }
-                setupVisualization(); // assumes the quality is based on the context model - might not be always true in the future?
-            }
+            if (visualizationOn)
+                setupVisualization();
         }
 
-        void MeshOptimizing::setOptionVisualizeBoxSelection(const QVariant &value) {
-            visualizeBoxSelection = value.toBool();
-            emit optionVisualizeBoxSelectionChanged();
-            if (visualizeBoxSelection) // if it is on, we have to visualize whole model - "skin only visualization" has to be turned off
+        void MeshOptimizing::setOptionGenerateBoxesAndSelect(const QVariant &value) {
+            generateBoxesAndSelect = value.toBool();
+            emit optionGenerateBoxesAndSelectChanged();
+            if (generateBoxesAndSelect) // if it is on, we have to visualize whole model - "skin only visualization" has to be turned off
             {
                 visualizeSkinOnly = false;
                 emit optionVisualizeSkinOnlyChanged();
@@ -903,7 +890,7 @@ namespace piper {
             // if there is already something to visualize, re-setup it based on the new visualization option
             if (myoptimizer->isQualityComputed())
             {
-                if (visualizeBoxSelection)
+                if (generateBoxesAndSelect)
                 {
                     for (int i = 0; i < curSelectionBoxes.size(); i++)
                     {
@@ -912,8 +899,10 @@ namespace piper {
                     }
                     curSelectionBoxes.clear();
                     curSelectionBoxes = myoptimizer->generateSelectionBoxes();
+                    invalidateVisualization();
                 }
-                setupVisualization(); // assumes the quality is based on the context model - might not be always true in the future?
+                if (visualizationOn)
+                    setupVisualization();
             }
         }
 
@@ -922,8 +911,8 @@ namespace piper {
             emit optionVisualizeSkinOnlyChanged();
             if (visualizeSkinOnly) // if it is on, we cannot properly visualize selection by boxes - "selection by boxes visualization" has to be turned off
             {
-                visualizeBoxSelection = false;
-                emit optionVisualizeBoxSelectionChanged();
+                generateBoxesAndSelect = false;
+                emit optionGenerateBoxesAndSelect();
             }
             // if there is already something to visualize, re-setup it based on the new visualization option
             if (myoptimizer->isQualityComputed())
@@ -995,12 +984,12 @@ namespace piper {
 			return m_option.at(QUALITY_OPT::ElementInvertedKriging);
 		}
 
-        bool MeshOptimizing::optionGenerateBoxes() const {
-            return generateBoxes;
+        bool MeshOptimizing::optionVisualizeBoxes() const {
+            return visualizeBoxes;
         }
 
-        bool MeshOptimizing::optionVisualizeBoxSelection() const {
-            return visualizeBoxSelection;
+        bool MeshOptimizing::optionGenerateBoxesAndSelect() const {
+            return generateBoxesAndSelect;
         }
 
         bool MeshOptimizing::optionVisualizeSkinOnly() const {

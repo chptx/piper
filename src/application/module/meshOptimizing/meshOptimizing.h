@@ -205,8 +205,8 @@ class MeshOptimizing : public QObject
 	Q_PROPERTY(bool optionKrigBox READ optionKrigBox WRITE setOptionKrigBox NOTIFY optionKrigBoxChanged)
 	Q_PROPERTY(bool optionElementInvertedKriging READ optionElementInvertedKriging WRITE setOptionElementInvertedKriging NOTIFY optionElementInvertedKrigingChanged)
     Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
-    Q_PROPERTY(bool optionGenerateBoxes READ optionGenerateBoxes WRITE setOptionGenerateBoxes NOTIFY optionGenerateBoxesChanged)
-    Q_PROPERTY(bool optionVisualizeBoxSelection READ optionVisualizeBoxSelection WRITE setOptionVisualizeBoxSelection NOTIFY optionVisualizeBoxSelectionChanged)
+    Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
+    Q_PROPERTY(bool optionGenerateBoxesAndSelect READ optionGenerateBoxesAndSelect WRITE setOptionGenerateBoxesAndSelect NOTIFY optionGenerateBoxesAndSelectChanged)
     Q_PROPERTY(bool optionVisualizeSkinOnly READ optionVisualizeSkinOnly WRITE setOptionVisualizeSkinOnly NOTIFY optionVisualizeSkinOnlyChanged)
     Q_PROPERTY(QString metric READ metric WRITE setMetric NOTIFY metricChanged)
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
@@ -244,8 +244,8 @@ public:
 	void setOptionTaubinFIR(const QVariant &value);
 	void setOptionKrigBox(const QVariant &value);
     void setOptionElementInvertedKriging(const QVariant &value);
-    void setOptionGenerateBoxes(const QVariant &value);
-    void setOptionVisualizeBoxSelection(const QVariant &value);
+    void setOptionVisualizeBoxes(const QVariant &value);
+    void setOptionGenerateBoxesAndSelect(const QVariant &value);
     void setOptionVisualizeSkinOnly(const QVariant &value);
     void setOptionVisualizationOn(const QVariant &value);
     void setEntityToProcess(QString entityName);
@@ -290,8 +290,8 @@ public slots:
 	bool optionTaubinFIR() const;
 	bool optionKrigBox() const;
     bool optionElementInvertedKriging() const;
-    bool optionGenerateBoxes() const;
-    bool optionVisualizeBoxSelection() const;
+    bool optionVisualizeBoxes() const;
+    bool optionGenerateBoxesAndSelect() const;
     bool optionVisualizeSkinOnly() const;
     bool optionVisualizationOn() const;
     QString metric() const;
@@ -310,8 +310,8 @@ signals:
     void optionElementInvChanged();
 	void optionElementMeanRatioChanged();
     bool optionElementInvertedKrigingChanged();
-    bool optionGenerateBoxesChanged();
-    bool optionVisualizeBoxSelectionChanged();
+    bool optionVisualizeBoxesChanged();
+    bool optionGenerateBoxesAndSelectChanged();
     bool optionVisualizeSkinOnlyChanged();
     bool optionVisualizationOnChanged();
 	bool optionTaubinFIRChanged();
@@ -346,8 +346,8 @@ private:
     QString entityToProcessName = "Skin"; // used by meshDamageDetector
 
     // visualization options accesible from the GUI
-    bool generateBoxes = false;
-    bool visualizeBoxSelection = false;
+    bool visualizeBoxes = false;
+    bool generateBoxesAndSelect = false;
     bool visualizeSkinOnly = true;
     bool visualizationOn = false;
     bool resetCamera = true; // flag to turn off or on if a certain action should cause resetting of camera

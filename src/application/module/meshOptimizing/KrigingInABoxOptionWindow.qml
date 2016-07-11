@@ -66,6 +66,20 @@ ModuleToolWindow
                     minimumPixelSize: 11
                     horizontalAlignment : Text.AlignHCenter
                 }
+                CheckBox
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true    
+                    id: optionVisualizeBoxes
+                    text : qsTr("See bounding boxes")                 
+                    onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checked
+                    Component.onCompleted : checked = false
+                    Connections
+                    {
+                        target: myMeshoptimizingSurfSmooth
+                        onOptionVisualizeBoxesChanged : optionVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
+                    }
+                }
             }
         } //rectSurfSmoothOpt
     }
