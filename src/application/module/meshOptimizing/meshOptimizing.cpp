@@ -758,6 +758,8 @@ namespace piper {
                 }
                 boxesUpToDate = true;
             }
+            else
+                clearCustomActors(); // if boxes are not up to date and are not supposed to be visualized, remove them completely
             if (visualizeBoxes)
                 Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
 
@@ -912,7 +914,7 @@ namespace piper {
             if (visualizeSkinOnly) // if it is on, we cannot properly visualize selection by boxes - "selection by boxes visualization" has to be turned off
             {
                 generateBoxesAndSelect = false;
-                emit optionGenerateBoxesAndSelect();
+                emit optionGenerateBoxesAndSelectChanged();
             }
             // if there is already something to visualize, re-setup it based on the new visualization option
             if (myoptimizer->isQualityComputed())

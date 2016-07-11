@@ -214,16 +214,16 @@ ModuleToolWindow
                 {
                     Layout.fillWidth: true
                     Layout.fillHeight : true
-                    id: optionGenBoxesAndSelect
+                    id: checkboxGenBoxesAndSelect
                     text : qsTr("Generate boxes around selected elements and select points within them")
                     //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
                     //tooltip : qsTr("Will switch from skin to full mesh visualization.")
-                    onClicked : myMeshoptimizingSurfSmooth.optionGenerateBoxesAndSelect = checked
+                    onClicked : myMeshoptimizingSurfSmooth.optionGenerateBoxesAndSelect = checkboxGenBoxesAndSelect.checked
                     Component.onCompleted : checked = false
                     Connections
                     {
                         target: myMeshoptimizingSurfSmooth
-                        onOptionGenerateBoxesAndSelectChanged : optionGenBoxesAndSelect.checked = myMeshoptimizingSurfSmooth.optionGenerateBoxesAndSelect
+                        onOptionGenerateBoxesAndSelectChanged : checkboxGenBoxesAndSelect.checked = myMeshoptimizingSurfSmooth.optionGenerateBoxesAndSelect
                     }
                 }
             }
@@ -277,33 +277,30 @@ ModuleToolWindow
                 {
                     Layout.fillWidth: true
                     Layout.fillHeight : true    
-                    id: optionVisualizeBoxes
-                    text : qsTr("See bounding boxes of selected areas")                 
-                    onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checked
+                    id: checkboxVisualizeBoxes
+                    text : qsTr("See selection boxes")                 
+                    onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
                     Component.onCompleted : checked = false
                     Connections
                     {
                         target: myMeshoptimizingSurfSmooth
-                        onOptionVisualizeBoxesChanged : optionVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
+                        onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
                     }
                 }
                 CheckBox
                 {
                     Layout.fillWidth: true
                     Layout.fillHeight : true
-                    id: optionVisualizeSkinOnly
+                    id: checkboxVisualizeSkinOnly
                     text : qsTr("See skin only instead of whole mesh")
                     // apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
                     // tooltip : qsTr("Only skin will be visualized, with the damaged elements colored in red. Note that if you want to visualize the vertices selected by bounding boxes of the damage, the whole model (and not only the skin) must be visualized. And on the other hand, skin damaged is not visualized on the whole model - only on the simplified skin model.")
-                    onClicked : myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly = checked
+                    onClicked : myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly = checkboxVisualizeSkinOnly.checked
                     Component.onCompleted : checked = true
                     Connections
                     {
                         target: myMeshoptimizingSurfSmooth
-                        onOptionVisualizeSkinOnlyChanged : 
-                        {
-                            optionVisualizeSkinOnly.checked = myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly
-                        }
+                        onOptionVisualizeSkinOnlyChanged : checkboxVisualizeSkinOnly.checked = myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly
                     }
                 }
             }

@@ -70,14 +70,14 @@ ModuleToolWindow
                 {
                     Layout.fillWidth: true
                     Layout.fillHeight : true    
-                    id: optionVisualizeBoxes
-                    text : qsTr("See bounding boxes")                 
-                    onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checked
+                    id: checkboxVisualizeBoxes
+                    text : qsTr("See selection boxes")                 
+                    onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
                     Component.onCompleted : checked = false
                     Connections
                     {
                         target: myMeshoptimizingSurfSmooth
-                        onOptionVisualizeBoxesChanged : optionVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
+                        onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
                     }
                 }
             }
