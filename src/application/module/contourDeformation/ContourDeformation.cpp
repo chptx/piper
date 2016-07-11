@@ -49,7 +49,7 @@ namespace piper {
                 Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 				break;
 			}
-            Context::instance().display().Refresh();
+			refreshDisplay();
 		}
 
 		void ContourDeformation::displayModel(int value){
@@ -59,13 +59,13 @@ namespace piper {
 			else{
                 Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 			}
-            Context::instance().display().Refresh();
+            refreshDisplay();
 		}
 
 		void ContourDeformation::setOpacity(float value){
 			for (auto it = actors->begin(); it != actors->end(); ++it)
 				it->second->GetProperty()->SetOpacity(value);
-			rw->Render();
+			refreshDisplay();
 		}
 
 		void ContourDeformation::ui_deformContours(){
@@ -109,7 +109,7 @@ namespace piper {
 						}
 						i++;
 					}
-					rw->Render();
+					refreshDisplay();
 				}
 			}
 		}
@@ -156,7 +156,7 @@ namespace piper {
 						}
 						i++;
 					}
-					rw->Render();
+					refreshDisplay();
 				}
 			}
 		}
@@ -291,7 +291,7 @@ namespace piper {
 						}
 						i++;
 					}
-					rw->Render();
+					refreshDisplay();
 				}
 			}
 		}
@@ -363,7 +363,8 @@ namespace piper {
 
 		void ContourDeformation::refreshDisplay(){
 			Context::instance().loadDataIntoDisplay(true, true, true, true); // is that necessary?
-            Context::instance().display().Refresh();
+			Context::instance().display().Refresh();
+			Context::instance().display().GetRenderWindow()->Render();
             //display.loadContextData();
 			//display.Refresh();
 		}

@@ -57,7 +57,7 @@ ModuleToolWindow
 
                     RowLayout{
                         id: myReposTabContent;
-                        enabled: false;
+                        enabled: true;
                         ListModel {
                             id: model1
                             ListElement {
