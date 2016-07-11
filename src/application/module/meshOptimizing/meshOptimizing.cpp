@@ -882,7 +882,11 @@ namespace piper {
             }
             // if there is already something to visualize, re-setup it based on the new visualization option
             if (myoptimizer->isQualityComputed())
+            {
+                if (visualizeBoxSelection)
+                    myoptimizer->generateSelectionBoxes();
                 setupVisualization(); // assumes the quality is based on the context model - might not be always true in the future?
+            }
         }
 
         void MeshOptimizing::setOptionVisualizeSkinOnly(const QVariant &value) {

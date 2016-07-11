@@ -19,7 +19,6 @@ ModuleToolWindow
     property MeshOptimizing myMeshoptimizingSurfSmooth
 
     ColumnLayout {
-        id: mainLayout
         anchors.fill: parent
         anchors.margins : 10
 
@@ -89,21 +88,21 @@ ModuleToolWindow
                         role: "role"
                         title: "Choose entity to process"
                     }
-                        onModelChanged : {
-                            if (tableView.rowCount > 0)
-                            {
-                                var defaultEntityIndex = 5;
+                    onModelChanged: {
+                        if (tableView.rowCount > 0)
+                        {
+                            var defaultEntityIndex = 0;
 
-                    //            for (var i = 0; i < tableView.rowCount; i++)
-                   //             {
-                   //                 if (tableView.model.get(i).role === qsTr("Skin"))
-                  //                      defaultEntityIndex = i;
-                 //               }
-                                tableView.currentRow = 5
+                            for (var i = 0; i < tableView.rowCount; i++)
+                            {
+                                if (tableView.model.get(i).role === qsTr("Skin"))
+                                    defaultEntityIndex = i;
+                            }
+                            tableView.currentRow = defaultEntityIndex
                                 tableView.selection.select(defaultEntityIndex)
                                 tableView.focus = true
-                            }
                         }
+                    }
                     Connections{
                         target: tableView.selection
                         onSelectionChanged : {
@@ -210,19 +209,21 @@ ModuleToolWindow
     				        myMeshoptimizingSurfSmooth.resetQualityStatus()
     			        }
     		        }
-    	        }                
+    	        }         
                 CheckBox
                 {
                     Layout.fillWidth: true
                     Layout.fillHeight : true
-                    id: optionGenerateBoxes
-                    text : qsTr("See bounding boxes of damaged areas")
-                    onClicked : myMeshoptimizingSurfSmooth.optionGenerateBoxes = checked
+                    id: optionVisualizeBoxSelection  
+                    text : qsTr("Select points by boxes around selected cells")    
+                    //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
+                    //tooltip : qsTr("Will switch from skin to full mesh visualization.")
+                    onClicked : myMeshoptimizingSurfSmooth.optionVisualizeBoxSelection = checked
                     Component.onCompleted : checked = false
                     Connections
                     {
                         target: myMeshoptimizingSurfSmooth
-                        onOptionGenerateBoxesChanged : optionGenerateBoxes.checked = myMeshoptimizingSurfSmooth.optionGenerateBoxes
+                        onOptionVisualizeBoxSelectionChanged : optionVisualizeBoxSelection.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxSelection
                     }
                 }
             }
@@ -247,13 +248,8 @@ ModuleToolWindow
                 {
                     if (myMeshoptimizingSurfSmooth.qualityStatus)
                     {
-                        rectVisOptions.visible = true
                         optionVisualizeBoxSelection.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxSelection
                         optionVisualizeSkinOnly.checked = myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly
-                    }
-                    else 
-                    {
-                        rectVisOptions.visible = false
                     }
                 }
             }
@@ -276,24 +272,19 @@ ModuleToolWindow
                     font.weight: Font.Bold
                     minimumPixelSize: 11
                     horizontalAlignment : Text.AlignHCenter
-                }
+                }       
                 CheckBox
                 {
                     Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    id: optionVisualizeBoxSelection
-                    text : qsTr("Select points by boxes around selected cells")
-                    //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
-                    //tooltip : qsTr("Warning - ~10s might be needed to setup the visualization if you want to see the selection by bounding boxes. This option visualizes all nodes selected in the mesh by bounding boxes. If it is turned off, elements of the skin evaluated as damaged are instead visualized.")
-                    onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxSelection = checked
+                    Layout.fillHeight : true    
+                    id: optionGenerateBoxes
+                    text : qsTr("See bounding boxes of damaged areas")                 
+                    onClicked :  myMeshoptimizingSurfSmooth.optionGenerateBoxes = checked
                     Component.onCompleted : checked = false
                     Connections
                     {
                         target: myMeshoptimizingSurfSmooth
-                        onOptionVisualizeBoxSelectionChanged : 
-                        {
-                            optionVisualizeBoxSelection.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxSelection
-                        }
+                        onOptionGenerateBoxesChanged : optionGenerateBoxes.checked = myMeshoptimizingSurfSmooth.optionGenerateBoxes
                     }
                 }
                 CheckBox
@@ -329,10 +320,6 @@ ModuleToolWindow
                 diAngleThresholdSlider.value = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.getThreshold(qsTr("diAngleThreshold")) })
                 clusterSizePercSlider.value = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.getThreshold(qsTr("clusterSizePerc")) })
             }
-        }
-        Connections
-        {
-            target: myMeshoptimizingSurfSmooth
             onOrigModelLoadedChanged : 
             {
                 computeQuality.visible = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.origModelLoaded }) // why does not the same thing work for "enabled" instead of "visible"? TJ

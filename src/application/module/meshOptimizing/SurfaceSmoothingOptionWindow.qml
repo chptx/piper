@@ -81,21 +81,21 @@ ModuleToolWindow
                         role: "role"
                         title: "Choose entity to process"
                     }
-                        onModelChanged : {
-                            if (tableView.rowCount > 0)
-                            {
-                                var defaultEntityIndex = 5;
+                    onModelChanged : {
+                        if (tableView.rowCount > 0)
+                        {
+                            var defaultEntityIndex = 0;
 
-                    //            for (var i = 0; i < tableView.rowCount; i++)
-                   //             {
-                   //                 if (tableView.model.get(i).role === qsTr("Skin"))
-                  //                      defaultEntityIndex = i;
-                 //               }
-                                tableView.currentRow = 5
-                                tableView.selection.select(defaultEntityIndex)
-                                tableView.focus = true
+                            for (var i = 0; i < tableView.rowCount; i++)
+                            {
+                                if (tableView.model.get(i).role === qsTr("Skin"))
+                                    defaultEntityIndex = i;
                             }
+                            tableView.currentRow = defaultEntityIndex
+                            tableView.selection.select(defaultEntityIndex)
+                            tableView.focus = true
                         }
+                    }
                     Connections{
                         target: tableView.selection
                         onSelectionChanged : {

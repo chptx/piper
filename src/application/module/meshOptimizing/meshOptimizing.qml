@@ -194,6 +194,8 @@ ModuleLayout
                 text:"\&Smooth Surface"
                 toolWindow: surfSmoothOptionWindow
                 shortcutChar: "S"
+                checkable: true
+                exclusiveGroup: exclusiveButtonGroup
                 onCheckedChanged : {
                     if (checked) {
                         myMeshoptimizing.metric = qsTr("Surface smoothing")
