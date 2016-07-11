@@ -17,6 +17,11 @@ namespace piper {
         m_actors = actors;
         gebod_display = display;
         gebod_display->SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
+        gebod_display->SetPickableDisplayMode(DISPLAY_MODE::GEBOD);
+
+        vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(
+            Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
+        style->SetPickingType(SELECTION_TARGET::ENTITIES, false);
         IsContourCreated = false;
     }
 
@@ -219,10 +224,6 @@ namespace piper {
 		}
 
 
-
-        GebodFrames(m_fem, m_meta, current_br, iter);
-
-
 		//Get Second Extrimity
         gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinep1);
 		for (it = gnode.begin(); it != gnode.end(); ++it)
@@ -325,8 +326,6 @@ std::cout << __LINE__ << std::endl;
     {
         ScalingValue = scale_value;
         scalingregion = circum_element;
-        vtkUnstructuredGrid *inputPolyData = NULL;
-
         std::string name;
         std::cout << ScalingValue << "   " << scalingregion <<std::endl;
 
@@ -339,17 +338,15 @@ std::cout << __LINE__ << std::endl;
         else if(circum_element == "FOREARM_CIRCUMFERENCE" )
             name = "forearmr_circumelem";
 
-        std::cout << name  <<std::endl;
-        m_actors = gebod_display->GetDisplayActors();
-        inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[name])->GetOriginalDataSet());
+        if (std::find(CircumActors.begin(), CircumActors.end(), name) != CircumActors.end())
+        {
+            std::cout << name << "--2" <<std::endl;
+            m_actors = gebod_display->GetDisplayActors();
+            vtkPolyData *inputPolyData  = vtkPolyData::SafeDownCast(((*m_actors)[name])->GetOriginalDataSet());
+            gebod_display->SelectActor(((*m_actors)[name]),APPEND_ALL,false);
 
-         if(inputPolyData != NULL)
-         {
 
-            //gebod_display->SelectActor(m_actors[name],true);
-            //inputPolyData->DebugOn();
-
-         //Compute the center of mass
+            //Compute the center of mass
            vtkSmartPointer<vtkCenterOfMass> centerOfMassFilter =
              vtkSmartPointer<vtkCenterOfMass>::New();
 
@@ -390,18 +387,35 @@ std::cout << __LINE__ << std::endl;
                 std::cout << "origin :" << entityFrame->getOriginId() << "  first dir " << entityFrame->getFirstDirectionId() << "  second dir" << entityFrame->getPlaneId();
                 std::cout << std::endl;
 std::cout << __LINE__ << std::endl;
+
+
+Frame* x2b = new Frame();
+
+Id ij1 = entityFrame->getId();
+x2b = m_fem.get<Frame>(ij1);
+std::ofstream flog("flog1.txt");
+Coord klm = m_fem.get<Node>(x2b->getOriginId())->get();
+flog << std::endl << "frame2 origin " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
+
+
+Coord klm1 = m_fem.get<Node>(x2b->getFirstDirectionId())->get();
+flog << std::endl << "frame2 1st dir " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
+
+Coord klm2 = m_fem.get<Node>(x2b->getPlaneId())->get();
+flog << std::endl << "frame2 2nd dir  " << klm2[0] << "  " << klm2[1] << "  " << klm2[2] << std::endl;
+
+
 				Node* okm1 = new Node();
 
 				okm1 = m_fem.get<Node>(entityFrame->getOriginId());
 
 				m_fem.set<Node>(okm1);
-				std::cout << "yo" << okm1->getCoordY();
                 Coord node_origin = m_fem.get<Node>(entityFrame->getOriginId())->get();
                 axes_center[0] = node_origin[0];
                 axes_center[1] = node_origin[1];
                 axes_center[2] = node_origin[2];
 
-std::cout << __LINE__ << std::endl;
+				std::cout << __LINE__ << std::endl;
                 Coord node_firstdir = m_fem.get<Node>(entityFrame->getFirstDirectionId())->get();
                 axes_first[0] = node_firstdir[0];
                 axes_first[1] = node_firstdir[1];
@@ -432,10 +446,10 @@ std::cout << __LINE__ << std::endl;
 		
 
 
+			std::ofstream framein("framein1.txt");
 
-
-
-				std::ofstream framein("framein1.txt");
+			Frame* entityFrame2 = new Frame();
+/*				std::ofstream framein("framein1.txt");
 
 				Frame* entityFrame2 = new Frame();
 				framein << m_fem.getNbFrames() << std::endl;
@@ -515,8 +529,11 @@ std::cout << __LINE__ << std::endl;
 
 
 				m_fem.set<Frame>(entityFrame2);
+				*/
 
 
+
+				entityFrame2 = m_fem.get<Frame>(current_br->childrenjts.at(iter)->c_entity2FrameId);
 				framein << m_fem.getNbFrames();
 
 				//		frames_vec.push_back(axis_id);
@@ -524,7 +541,6 @@ std::cout << __LINE__ << std::endl;
 				Id ij = entityFrame2->getId();
 
 
-//				Frame* entityFrame2 = new Frame();
 				std::cout << __LINE__ << std::endl;
 
 
@@ -533,50 +549,29 @@ std::cout << __LINE__ << std::endl;
 				Frame* x2b = new Frame();
 				x2b = m_fem.get<Frame>(ij);
 
-				framein << std::endl << "origin :" << x2b->getOriginId() << "  first dir " << x2b->getFirstDirectionId() << "  second dir" << x2b->getPlaneId();
+				framein << std::endl << "Frame2 :" << x2b->getOriginId() << "  first dir " << x2b->getFirstDirectionId() << "  second dir" << x2b->getPlaneId();
 
 
 
-				Node* okm1 = new Node();
 
-				okm1 = m_fem.get<Node>(x2b->getOriginId());
-				Coord moka = m_fem.get<Node>(x2b->getOriginId())->get();
-				framein << std::endl << "mokayo  " << moka[0] << "  " << moka[1] << "  " << moka[2] << std::endl;
-
-				m_fem.set<Node>(okm1);
-				framein << "yo" << okm1->getCoordY();
 
 				framein << "id1: " << current_br->childrenjts.at(iter)->c_entity1FrameId << "  id2" << current_br->childrenjts.at(iter)->c_entity2FrameId << std::endl;
 
 
-				//					Node* klm = new Node();
 				Coord klm = m_fem.get<Node>(x2b->getOriginId())->get();
-				framein << std::endl << "klm  " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
+				framein << std::endl << "frame2 origin " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
 
-				//					framein << std::endl << klm->getCoordY();
 
 				Coord klm1 = m_fem.get<Node>(x2b->getFirstDirectionId())->get();
-				framein << std::endl << "klm1  " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
+				framein << std::endl << "frame2 1st dir " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
 
 				Coord klm2 = m_fem.get<Node>(x2b->getPlaneId())->get();
-				framein << std::endl << "klm2  " << klm2[0] << "  " << klm2[1] << "  " << klm2[2] << std::endl;
-				if (m_fem.hasNode(x2b->getOriginId())){
-					framein << "yeeyyyy" << std::endl;
-				}
-
-
-
-
-
+				framein << std::endl << "frame2 2nd dir  " << klm2[0] << "  " << klm2[1] << "  " << klm2[2] << std::endl;
 
 
 				Id x = current_br->childrenjts.at(iter)->c_entity2FrameId;
 				Id y = entityFrame2->getOriginId();
-				framein << "id" << x << std::endl;
-				framein << "xoid" << y << std::endl;
-				if (m_fem.hasNode(y)){
-					framein << "yeeyyyy" << std::endl;
-				}
+
 				framein << m_fem.get<Node>(entityFrame2->getFirstDirectionId())->get()[0];
 				framein << __LINE__ << std::endl;
 				framein << "origin :" << entityFrame2->getOriginId() << "  first dir " << entityFrame2->getFirstDirectionId() << "  second dir" << entityFrame2->getPlaneId();
@@ -1213,6 +1208,7 @@ std::cout << __LINE__ << std::endl;
             gebod_display->AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
             gebod_display->SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
             gebod_display->SetObjectWidth(name.str(),4);
+            CircumActors.push_back(name.str());
             name.str( std::string() );
             name.clear();
 
@@ -1291,6 +1287,9 @@ std::cout << __LINE__ << std::endl;
                     //Get the spline type joint skeleton
                     std::string name(current_br->childrenjts.at(i)->name);
                     ComputeJointSkeleton(name);
+
+
+                    GebodFrames(m_fem, m_meta, current_br, i);
 
                     //Get and Display the Gebod Circumelements
                     GebodCircumElements(m_fem, m_meta, current_br,i);
