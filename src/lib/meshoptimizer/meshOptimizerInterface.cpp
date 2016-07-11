@@ -40,8 +40,6 @@ namespace piper {
         meshOptimizerInterface::~meshOptimizerInterface() {
             if (m_quality != nullptr)
                 delete m_quality;
-            for (int i = 0; i < m_selectionBoxes.size(); i++)
-                delete m_selectionBoxes[i];
         }
 
         void meshOptimizerInterface::reset() {
@@ -111,21 +109,16 @@ namespace piper {
         void meshOptimizerInterface::computeMeshQuality() {
             m_quality->computeQuality();
             m_isQualityComputed = true;
-
-            if (generateBoxesFromQuality)
-                generateSelectionBoxes();
         }
 
-        void meshOptimizerInterface::generateSelectionBoxes()
+
+        boost::container::vector<vtkOBBNode *> meshOptimizerInterface::generateSelectionBoxes()
         {
             if (m_isQualityComputed)
             {
-                // for each damaged cluster, compute its bounding box
-                for (int i = 0; i < m_selectionBoxes.size(); i++)
-                    delete m_selectionBoxes[i];
-                m_selectionBoxes = m_quality->generateSelectionBoxes();
-                std::cout << "number of non-overlapping BBoxes:" << m_selectionBoxes.size() << std::endl;
+                 return m_quality->generateSelectionBoxes();
             }
+            return boost::container::vector<vtkOBBNode *>();
         }
 
 		std::map<Id, std::map<meshoptimizer::QualityMetrics, VId>> *meshOptimizerInterface::getLowQualityElements() {
@@ -426,7 +419,8 @@ namespace piper {
 		/// <param name="alg">The algorithm to use for the smoothing.</param>
 		/// <param name="hbm">The HBM that is being smoothed.</param>
 
-        void meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm, bool smoothSelectedOnly, int numberOfIterations, double keyValue) {
+        void meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm, bool smoothSelectedOnly,
+            int numberOfIterations, double keyValue, boost::container::vector<vtkOBBNode *> selectionBoxes) {
 			meshOptimizer myoptimizer;
             vtkSmartPointer<vtkPolyData> surfaceMesh = m_fem->getFEModelVTK()->getEntity2DElements(m_quality->getEntityToProcess());
             vtkSmartPointer<vtkUnstructuredGrid> wholeMesh = m_fem->getFEModelVTK()->getVTKMesh();
@@ -445,7 +439,8 @@ namespace piper {
 			}
 			case SURFSMOOTH_ALG::KRIG_BOX:
 			{
-                if (m_selectionBoxes.empty()) return;
+                if (selectionBoxes.empty()) 
+                    return;
 
                 vtkSmartPointer<vtkUnstructuredGrid> originalWholeMesh = m_quality->getOriginalMesh()->getFEModelVTK()->getVTKMesh();
                 // ==== set up control nodes and nuggets ====
@@ -487,7 +482,7 @@ namespace piper {
 				controlNodesCandidates.resize(std::distance(controlNodesCandidates.begin(), it));
 				
                 // ==== perform the actual kriging ====
-                doKrigingInABox(wholeMesh, originalWholeMesh, controlNodesCandidates, ctrlPtWeight, m_selectionBoxes, boneNodes, true);
+                doKrigingInABox(wholeMesh, originalWholeMesh, controlNodesCandidates, ctrlPtWeight, selectionBoxes, boneNodes, true);
 
 				break;
 			}

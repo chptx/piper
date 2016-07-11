@@ -8,7 +8,7 @@
 #include <QtCore>
 #include <QtWidgets>
 
-
+class vtkOBBNode; // forward declaration for storing the selection boxes
 namespace piper {
 namespace meshoptimizing {
 
@@ -343,7 +343,7 @@ private:
     std::map<QUALITY_OPT, bool> m_option;
 
     meshoptimizer::METRIC_TYPE m_metric;
-    QString entityToProcessName; // used by meshDamageDetector
+    QString entityToProcessName = "Skin"; // used by meshDamageDetector
 
     // visualization options accesible from the GUI
     bool generateBoxes = false;
@@ -356,6 +356,9 @@ private:
     bool smoothSelectedOnly = true;
     double passBandValue = 0.1;
     int numberOfSmoothIterations = 25;
+    // collection of boxes to be used by methods that use boxes for optimizing
+    // meshOptimizing only concatenates collections created by other means, it is not responsible for deleteing the content of this collection
+    boost::container::vector<vtkOBBNode *> curSelectionBoxes;
     
     /// <summary>
     /// Removes actors related to meshoptimizing only from the context display.

@@ -299,6 +299,9 @@ namespace piper {
         MeshOptimizing::~MeshOptimizing() 
         {
             //clearCustomActors();
+
+            for (int i = 0; i < curSelectionBoxes.size(); i++)
+                delete curSelectionBoxes[i];
         }
 
 
@@ -443,9 +446,18 @@ namespace piper {
                     myoptimizer->initialize(hbm->fem());
                     myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
                     myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
-                    myoptimizer->setGenerateBoxesFromQuality(generateBoxes);
                     myoptimizer->updateThresholds(m_tablemodel->getThreshold());
                     myoptimizer->computeMeshQuality();
+                    if (generateBoxes || visualizeBoxSelection)
+                    {
+                        for (int i = 0; i < curSelectionBoxes.size(); i++)
+                        {
+                            if (curSelectionBoxes[i])
+                                delete curSelectionBoxes[i];
+                        }
+                        curSelectionBoxes.clear();
+                        curSelectionBoxes = myoptimizer->generateSelectionBoxes();
+                    }
                     invalidateVisualization();
                     emit qualityStatusChanged();
                 }
@@ -523,17 +535,19 @@ namespace piper {
 			if (optionTaubinFIR()) {
 				pInfo() << INFO << "Applying mesh surface smoothing by Taubin FIR filter.";
                 historyName << "Skin smooth - Taubin FIR";
-				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm, smoothSelectedOnly, numberOfSmoothIterations, passBandValue);
+				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm, smoothSelectedOnly, numberOfSmoothIterations, passBandValue, curSelectionBoxes);
 			}
 			else if (optionKrigBox()) {
                 pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
                 historyName << "Smooth by kriging-in-box";
-                myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm, smoothSelectedOnly, numberOfSmoothIterations, passBandValue);
+                std::cout << curSelectionBoxes.size() << std::endl;
+                myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
+                myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm, smoothSelectedOnly, numberOfSmoothIterations, passBandValue, curSelectionBoxes);
 			}
 			else if (optionElementInvertedKriging()) {
                 pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
                 historyName << "Remove inv. ele. by kriging-in-box";
-                myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm, smoothSelectedOnly, numberOfSmoothIterations, passBandValue);
+                myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm, smoothSelectedOnly, numberOfSmoothIterations, passBandValue, curSelectionBoxes);
             }
             // create a new history node
             hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
@@ -649,9 +663,7 @@ namespace piper {
                                 sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
                         }
 
-                        boost::container::vector<vtkOBBNode *> *OBBNodes = myoptimizer->getSelectionBoxes();
-
-                        for (auto it = OBBNodes->begin(); it != OBBNodes->end(); it++, k++)
+                        for (auto it = curSelectionBoxes.begin(); it != curSelectionBoxes.end(); it++, k++)
                         {
                             if (needNewSelection)
                             {
@@ -867,7 +879,15 @@ namespace piper {
             if (myoptimizer->isQualityComputed())
             {
                 if (generateBoxes)
-                    myoptimizer->generateSelectionBoxes();
+                {
+                    for (int i = 0; i < curSelectionBoxes.size(); i++)
+                    {
+                        if (curSelectionBoxes[i])
+                            delete curSelectionBoxes[i];
+                    }
+                    curSelectionBoxes.clear();
+                    curSelectionBoxes = myoptimizer->generateSelectionBoxes();
+                }
                 setupVisualization(); // assumes the quality is based on the context model - might not be always true in the future?
             }
         }
@@ -884,7 +904,15 @@ namespace piper {
             if (myoptimizer->isQualityComputed())
             {
                 if (visualizeBoxSelection)
-                    myoptimizer->generateSelectionBoxes();
+                {
+                    for (int i = 0; i < curSelectionBoxes.size(); i++)
+                    {
+                        if (curSelectionBoxes[i])
+                            delete curSelectionBoxes[i];
+                    }
+                    curSelectionBoxes.clear();
+                    curSelectionBoxes = myoptimizer->generateSelectionBoxes();
+                }
                 setupVisualization(); // assumes the quality is based on the context model - might not be always true in the future?
             }
         }
