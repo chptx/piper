@@ -876,9 +876,10 @@ ApplicationWindow {
                     id: projectStatus
                     text: {
                         if (context.projectFile.toString().length==0)
-                            {font.italic=true; "not yet saved";}
+                            {font.italic=true; projectStatus.text = "not yet saved";}
                         else
-                            {font.italic=false; context.projectFile;}}
+                            {font.italic=false; projectStatus.text = context.projectFile;}
+                    }
                 }
             }
             RowLayout {
