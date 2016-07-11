@@ -1,7 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
-import QtQuick.Controls 1.2
+import QtQuick.Controls 1.4
 import QtQuick.Dialogs 1.1
 
 import Piper 1.0
@@ -16,6 +16,12 @@ ModuleToolWindow
     property int nb_entities: 0;
     property int nb_landmarks: 0;
     property int nb_frames: 0;
+
+    ExclusiveGroup
+    {
+        id: group
+    }
+
     SplitView 
     {
         anchors.fill: parent
