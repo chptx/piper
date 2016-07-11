@@ -208,6 +208,26 @@ ModuleLayout
                         onCheckedChanged : {
                             if (checked) {
                                 myMeshoptimizing.metric = qsTr("Surface smoothing")
+                                myMeshoptimizing.optionTaubinFIR = true
+                                myMeshoptimizing.optionKrigBox = false
+                                if (myMeshoptimizing.optionVisualizationOn === false) {
+                                    root.content = surfSmoothTableContent
+                                }
+                            }
+                        }
+                    }  
+                    ModuleToolWindowButton 
+                    {
+                        text:"\&Kriging in a box"
+                        toolWindow: krigingBoxOptionWindow
+                        shortcutChar: "K"
+                        checkable: true
+                        exclusiveGroup: exclusiveButtonGroup
+                        onCheckedChanged : {
+                            if (checked) {
+                                myMeshoptimizing.metric = qsTr("Surface smoothing")
+                                myMeshoptimizing.optionKrigBox = true
+                                myMeshoptimizing.optionTaubinFIR = false
                                 if (myMeshoptimizing.optionVisualizationOn === false) {
                                     root.content = surfSmoothTableContent
                                 }
@@ -341,6 +361,10 @@ ModuleLayout
     {
         id: surfSmoothOptionWindow
     }
+    KrigingInABoxOptionWindow
+    {
+        id: krigingBoxOptionWindow
+    }    
 
     Item
     {
@@ -352,6 +376,7 @@ ModuleLayout
             mesquiteOptionWindow.myMeshoptimizingMes = myMeshoptimizing
             creaseDetOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
             surfSmoothOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
+            krigingBoxOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
         }
     }
 }

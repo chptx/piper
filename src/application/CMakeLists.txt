@@ -122,6 +122,7 @@ set(QML_FILES
     module/meshOptimizing/MesquiteOptionWindow.qml
     module/meshOptimizing/CreaseDetectionOptionWindow.qml
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
+    module/meshOptimizing/KrigingInABoxOptionWindow.qml
     module/metaEditor/DisplayGenericMetadataWindow.qml
     module/metaEditor/DisplayLandmarkWindow.qml
     module/metaEditor/EditorContourWindow.qml

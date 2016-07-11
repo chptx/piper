@@ -207,6 +207,7 @@ ModuleToolWindow
     Component.onCompleted: {
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = true
+        myMeshoptimizingSurfSmooth.optionKrigBox = false
         width = 400
     }
 
