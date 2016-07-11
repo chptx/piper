@@ -92,6 +92,10 @@ public:
      */
     QHash<int, QByteArray> roleNames() const override;
 
+    Q_INVOKABLE QModelIndex child(const QModelIndex &indexParent, int row) const;
+    Q_INVOKABLE int rowInParent(const QModelIndex &index) const;
+    Q_INVOKABLE QList<QVariant> getAllIndexes(const QModelIndex &parent = QModelIndex()) const;
+
 private:    
     /**
      * @brief buildData

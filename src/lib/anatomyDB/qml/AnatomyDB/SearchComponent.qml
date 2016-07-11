@@ -16,7 +16,7 @@ TextField{
 //        color: "lightgrey"
 
     //list model to refer to for the search
-    property var refListModel
+    property var refModel
     //text to display at the beggining, default value "Search..."
     property string defaultText : "Search ..."
 
@@ -34,17 +34,17 @@ TextField{
             radius: 2
         }
     }
-    onRefListModelChanged: indexList = []
+    onRefModelChanged: indexList = []
 
     //Function to use to check if an item of the model list matches the value of the text field
     function matchIndex(i){
         var keyword = text;
         if(keyword == "") return false;//If no keyword, no match
 
-        var itemword = refListModel.getListValue(i);
+        var itemword = refModel.getListValue(i);
         var match = itemword.toLowerCase().indexOf(keyword.toLowerCase());
         if(match>=0) {
-            indexList.push(i);
+//            indexList.push(i);
             return true;
         }
         else return false;
