@@ -12,7 +12,6 @@ import "../metaEditor"
 ModuleToolWindow 
 {
     title: "Quality coloration"
-    Layout.fillWidth: true
 
     Component.onCompleted: setCurrentWindowSizeFixed()
     onClosing: contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
@@ -24,27 +23,21 @@ ModuleToolWindow
     }
     ScrollView 
     {
-        Layout.fillWidth: true
         implicitWidth:555
         implicitHeight:140
         Rectangle 
         {
-            Layout.fillWidth: true
             height:childrenRect.height
             anchors.fill: parent
             ColumnLayout 
             {
-                Layout.fillWidth: true
                 height:childrenRect.height
                 RowLayout 
                 {
-                    Layout.fillWidth: true
                     height:childrenRect.height
                     GroupBox 
                     {
                         title: " "
-                        Layout.fillWidth: true
-                        //anchors.fill: parent
                         RowLayout 
                         {
                             ColumnLayout 
@@ -381,7 +374,6 @@ ModuleToolWindow
                     /*
                     GroupBox 
                     {
-                        Layout.fillWidth: true
                         title: "Quality Metric"
                         ColumnLayout 
                         {
