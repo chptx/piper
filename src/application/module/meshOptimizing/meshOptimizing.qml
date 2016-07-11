@@ -154,54 +154,69 @@ ModuleLayout
     Component
     {
         id: diagnosticToolbox
+            
         ColumnLayout 
         {
-            ModuleToolWindowButton 
+            GroupBox 
             {
-                text:"\&Mesquite"
-                toolWindow: mesquiteOptionWindow
-                shortcutChar: "M"
-                checkable: true
-                exclusiveGroup: exclusiveButtonGroup
-                onCheckedChanged : {
-                    if (checked) {
-                        myMeshoptimizing.metric = qsTr("Mesquite")
-                        if (myMeshoptimizing.optionVisualizationOn === false) {
-                            root.content = mesquiteTableContent
+                id: groupBoxMethods
+                anchors.top: parent.top
+                Layout.fillWidth: true
+                title: qsTr("Method")
+                ColumnLayout 
+                {
+                    ModuleToolWindowButton 
+                    {
+                        text:"\&Mesquite"
+                        toolWindow: mesquiteOptionWindow
+                        shortcutChar: "M"
+                        checkable: true
+                        exclusiveGroup: exclusiveButtonGroup
+                        onCheckedChanged : {
+                            if (checked) {
+                                myMeshoptimizing.metric = qsTr("Mesquite")
+                                if (myMeshoptimizing.optionVisualizationOn === false) {
+                                    root.content = mesquiteTableContent
+                                }
+                            }
                         }
                     }
-                }
-            }
-            ModuleToolWindowButton 
-            {
-                text:"\&Crease Detection"
-                toolWindow: creaseDetOptionWindow
-                shortcutChar: "C"
-                checkable: true
-                exclusiveGroup: exclusiveButtonGroup
-                onCheckedChanged : {
-                    if (checked) {
-                        myMeshoptimizing.metric = qsTr("Crease detection")
-                        if (myMeshoptimizing.optionVisualizationOn === false) {
-                            root.content = surfSmoothTableContent
+                    ModuleToolWindowButton 
+                    {
+                        text:"\&Crease Detection"
+                        toolWindow: creaseDetOptionWindow
+                        shortcutChar: "C"
+                        checkable: true
+                        exclusiveGroup: exclusiveButtonGroup
+                        onCheckedChanged : {
+                            if (checked) {
+                                myMeshoptimizing.metric = qsTr("Crease detection")
+                                if (myMeshoptimizing.optionVisualizationOn === false) {
+                                    root.content = surfSmoothTableContent
+                                }
+                            }
                         }
-                    }
-                }
-            }                
-            ModuleToolWindowButton 
-            {
-                id: surfSmoothButton
-                text:"\&Smooth Surface"
-                toolWindow: surfSmoothOptionWindow
-                shortcutChar: "S"
-                checkable: true
-                exclusiveGroup: exclusiveButtonGroup
-                onCheckedChanged : {
-                    if (checked) {
-                        myMeshoptimizing.metric = qsTr("Surface smoothing")
-                        if (myMeshoptimizing.optionVisualizationOn === false) {
-                            root.content = surfSmoothTableContent
+                    }                
+                    ModuleToolWindowButton 
+                    {
+                        id: surfSmoothButton
+                        text:"\&Smooth Surface"
+                        toolWindow: surfSmoothOptionWindow
+                        shortcutChar: "S"
+                        checkable: true
+                        exclusiveGroup: exclusiveButtonGroup
+                        onCheckedChanged : {
+                            if (checked) {
+                                myMeshoptimizing.metric = qsTr("Surface smoothing")
+                                if (myMeshoptimizing.optionVisualizationOn === false) {
+                                    root.content = surfSmoothTableContent
+                                }
+                            }
                         }
+                    }                
+                    ExclusiveGroup 
+                    {
+                        id: exclusiveButtonGroup
                     }
                 }
             }
@@ -230,10 +245,6 @@ ModuleLayout
                     target: myMeshoptimizing
                     onOptionVisualizationOnChanged: { qualButton.visible = myMeshoptimizing.optionVisualizationOn }
                 }
-            }
-            ExclusiveGroup 
-            {
-                id: exclusiveButtonGroup
             }
         }
     }
