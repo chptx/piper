@@ -23,7 +23,6 @@ ModuleToolWindow
     ColumnLayout
     {
         width: parent.width
-        anchors.top: editorHeading.bottom
         Layout.fillHeight: true
         RowLayout
         {

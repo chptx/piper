@@ -22,7 +22,6 @@ ModuleToolWindow
 
     ColumnLayout
     {
-        anchors.top: frameEditorHeading.bottom
         width: parent.width
         ColumnLayout
         {

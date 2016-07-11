@@ -9,6 +9,7 @@ import Piper 1.0
 ModuleToolWindow
 {
     title: "Entity Editor"
+    id: entityEditor
 
     minimumHeight : 200
     minimumWidth : 250
@@ -23,7 +24,6 @@ ModuleToolWindow
     ColumnLayout
     {
         width: parent.width
-        anchors.top: editorHeading.bottom
         Layout.fillHeight: true
         RowLayout
         {

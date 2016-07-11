@@ -23,7 +23,6 @@ ModuleToolWindow
     ColumnLayout
     {
         width: parent.width
-        anchors.top: landmarkEditorHeading.bottom
         Layout.fillHeight: true
         RowLayout
         {

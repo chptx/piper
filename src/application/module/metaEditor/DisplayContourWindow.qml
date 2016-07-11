@@ -1080,12 +1080,12 @@ ModuleToolWindow
 
                     function getList() 
                     {
-                        elementSetList.clear();
+                       /* elementSetList.clear();
                         vals = myMetaEditor.getElementSetList();
                         for(var i =0; i<vals.length; i++)
                         {
                             elementSetList.append({elementSets: vals[i]});
-                        }
+                        }*/
                     }
 
                     function processClickedItem(index) 
@@ -1196,12 +1196,14 @@ ModuleToolWindow
 
                     function getList() 
                     {
+                        /*
                         pointSetList.clear();
                         vals = myMetaEditor.getElementSetList();
                         for(var i =0; i<vals.length; i++)
                         {
                             pointSetList.append({landmark: vals[i]});
                         }
+                        */
                     }
 
                     function processClickedItem(index)
