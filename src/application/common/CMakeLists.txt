@@ -21,6 +21,7 @@ set(HEADER_FILES
     VtkMouseInteract.h
     VtkDisplayHighlighters.h
     QVTKFramebufferObjectItem.h
+    QTargetTableModel.h
     VtkDisplay.h
     MetaViewManager.h
 )
@@ -37,6 +38,7 @@ set(SOURCE_FILES
     batch_sofaPositioning.cpp
     batch_scalingParameter.cpp
     QVTKFramebufferObjectItem.cpp
+    QTargetTableModel.cpp
     VtkDisplay.cpp
     VtkMouseInteract.cpp
     VtkDisplayHighlighters.cpp
