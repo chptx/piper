@@ -831,17 +831,14 @@ namespace piper {
 
         void MeshOptimizing::setSmoothOptionInt(QString optionName, QVariant value) {
             m_smoothOptionInt[optionName.toStdString()] = value.toInt();
-            std::cout << optionName.toStdString() << ": " << m_smoothOptionInt[optionName.toStdString()] << std::endl;
         }
 
         void MeshOptimizing::setSmoothOptionDouble(QString optionName, QVariant value) {
             m_smoothOptionDouble[optionName.toStdString()] = value.toDouble();
-            std::cout << optionName.toStdString() << ": " << m_smoothOptionDouble[optionName.toStdString()] << std::endl;
         }
 
         void MeshOptimizing::setSmoothOptionBool(QString optionName, QVariant value) {
             m_smoothOptionBool[optionName.toStdString()] = value.toBool();
-            std::cout << optionName.toStdString() << ": " << m_smoothOptionBool[optionName.toStdString()] << std::endl;
         }
 
         void MeshOptimizing::setOptionBone(const QVariant &value) {

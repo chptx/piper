@@ -193,11 +193,6 @@ ModuleToolWindow
                     id: optionSmoothSelected
                     text : qsTr("Smooth only selected")
                     onClicked : myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("smoothSelectedOnly"), checked)
-                    Connections
-                    {
-                        target: myMeshoptimizingSurfSmooth
-                        onOptionGenerateBoxesChanged : optionSmoothSelected.checked = myMeshoptimizingSurfSmooth.optionSmoothSelectedOnly
-                    }
                 }
             }
         } //rectSurfSmoothOpt

@@ -241,18 +241,6 @@ ModuleToolWindow
         //    Layout.preferredWidth: 400
           //  Layout.preferredHeight: 100
 
-            Connections
-            {
-                target: myMeshoptimizingSurfSmooth
-                onQualityStatusChanged : 
-                {
-                    if (myMeshoptimizingSurfSmooth.qualityStatus)
-                    {
-                        optionVisualizeBoxSelection.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxSelection
-                        optionVisualizeSkinOnly.checked = myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly
-                    }
-                }
-            }
             ColumnLayout
             {
                 anchors.margins: 10
