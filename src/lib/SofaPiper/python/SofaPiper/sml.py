@@ -174,8 +174,6 @@ class Model(SofaPython.sml.Model):
             else :
                 piper.app.logInfo("No bone collision")
 
-        self.updateTag()
-
-        if not "skin" in self.solidsByTag:
-            piper.app.logWarning("The model does not have a skin")
+#        if not "skin" in self.solidsByTag:
+#            piper.app.logWarning("The model does not have a skin")
 

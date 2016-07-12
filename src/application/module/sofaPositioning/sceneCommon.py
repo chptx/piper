@@ -78,7 +78,7 @@ def addVisualStyle():
     for bone in scene.rigids.values():
         for visual in bone.visuals.values():
             visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
-    for solid in model.solidsByTag["skin"]:
+    for solid in model.getSolidsByTags({"skin"}):
         for visual in scene.visuals[solid.id].values():
             visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
 
