@@ -149,6 +149,10 @@ TEST(AnatomyDB_test, getPartOfList) {
     partOfList = anatomydb::getPartOfList("C4_frame", "Bone");
     EXPECT_EQ(1, partOfList.size());
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Fourth_cervical_vertebra")!=partOfList.end() );
+    //test with region
+    partOfList = anatomydb::getPartOfList("Right_talus", "Region");
+    EXPECT_EQ(1, partOfList.size());
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Right_foot")!=partOfList.end() );
 }
 
 TEST(AnatomyDB_test, getSubPartOfList) {
@@ -166,6 +170,11 @@ TEST(AnatomyDB_test, getSubPartOfList) {
     EXPECT_EQ(2, frameList.size());
     EXPECT_TRUE( std::find(frameList.begin(), frameList.end(), "Pelvis_left_hip")!=frameList.end() );
     EXPECT_TRUE( std::find(frameList.begin(), frameList.end(), "Left_femur_hip")!=frameList.end() );
+    std::vector<std::string> regionList = anatomydb::getSubPartOfList("Left_lower_limb","Region");
+    EXPECT_EQ(2, regionList.size());
+    EXPECT_TRUE( std::find(regionList.begin(), regionList.end(), "Left_free_lower_limb")!=regionList.end() );
+    EXPECT_TRUE( std::find(regionList.begin(), regionList.end(), "Left_pelvic_girdle")!=regionList.end() );
+    EXPECT_FALSE( std::find(regionList.begin(), regionList.end(), "Left_foot")!=regionList.end() );
 }
 
 TEST(AnatomyDB_test, getSynonymList) {

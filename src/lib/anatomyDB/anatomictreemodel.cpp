@@ -15,8 +15,8 @@ AnatomicTreeModel::AnatomicTreeModel()
 
     setClasses({QString::fromStdString("")});
 
-    QList<QVariant> roles;
-    roles << QString::fromStdString("");
+//    QList<QVariant> roles;
+//    roles << QString::fromStdString("");
     setRoles({});
 //    std::cerr << "Before set DataList \n";
     setDataList(new std::vector<std::string>());
@@ -341,18 +341,30 @@ void AnatomicTreeModel::buildModelTreeFromList(std::map<QVariant,QList<QVariant>
 //                std::cerr << "The class of " << elem << " is " << elemClass <<"\n";
 
                             //If the class is not in the database or if the element is subclass of className, add the element
-                parents = anatomydb::getPartOfList(elem,elemClass);
-                if(parents.size()>1) outOfBounds ++;
+//                parents = anatomydb::getPartOfList(elem,elemClass);
+//                if(parents.size()>1) outOfBounds ++;
                 nbDisplayedElements ++;
 //                std::cerr << "The element " << elem << " is displayed ! \n";
 
                 parents = getParentsAmong(elem, elemClass, getDataList());      //Get its parents among the list
+                std::vector<std::string>  parentsRegion = getParentsAmong(elem, "Region", getDataList());
+                parents.insert(parents.begin(),parentsRegion.begin(), parentsRegion.end());
+
+
+//                std::vector<std::string>  parents = {};
+//                for(int j = 0; j < classes.size(); j ++){
+//                    std::vector<std::string>  parentsTemp = getParentsAmong(elem, classes.at(j).toStdString(), currentDataList);
+//                    parents.insert(parents.begin(),parentsTemp.begin(), parentsTemp.end());
+//                    std::cerr << parentsTemp.size(), " parents of class ", classes.at(j).toStdString(), "\n";
+//                }
+
                 QVariant parent;
                 if(parents.empty()){  //This is a root item (ex : Body, Landmark, Skin etc.)
                     parent = getRoles().at(0);      //So its the child of the root item
                     nbRootItems ++;
                 }else{
                     parent = QString::fromStdString(parents[0]);
+                    if(parents.size()>1) outOfBounds ++;
     //                (*model_relations)[QString::fromStdString(parents[0])] << qElem;
                 }
                 (*model_relations)[parent] <<  qElem;
