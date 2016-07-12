@@ -140,12 +140,11 @@ ModuleToolWindow
                     TextField
                     {
     		            id: noOfIterationsInput
-                        text : qsTr("5")
                         inputMask : qsTr("999")
     		            font.pointSize : 9
     		            horizontalAlignment : Text.AlignRight
                         onEditingFinished: {
-                            myMeshoptimizingSurfSmooth.setNumberOfSmoothIterations(text)
+                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(sTr("numberOfIterations"), parseInt(text, 10)) // the 10 specifies it is a decadic number
                         }
     	            }
                 }
@@ -183,7 +182,7 @@ ModuleToolWindow
                     {
     			        if (pressed == false)
                         {
-                            myMeshoptimizingSurfSmooth.optionPassBandValue = value
+                            myMeshoptimizingSurfSmooth.setSmoothOptionDouble(sTr("passBandValue"), value)
     			        }
     		        }
     	        }                
@@ -193,8 +192,7 @@ ModuleToolWindow
                     Layout.fillHeight : true
                     id: optionSmoothSelected
                     text : qsTr("Smooth only selected")
-                    onClicked : myMeshoptimizingSurfSmooth.optionSmoothSelectedOnly = checked
-                    Component.onCompleted : checked = true
+                    onClicked : myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("smoothSelectedOnly"), checked)
                     Connections
                     {
                         target: myMeshoptimizingSurfSmooth
@@ -208,6 +206,13 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = true
         myMeshoptimizingSurfSmooth.optionKrigBox = false
+        // set the default parameters
+        optionSmoothSelected.checked = true
+        myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("smoothSelectedOnly"), true)
+        passBandValueSlider.value = 0.1
+        myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("passBandValue"), 0.1)
+        noOfIterationsInput.text = qsTr("20")
+        myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("numberOfIterations"), 20)
         width = 400
     }
 

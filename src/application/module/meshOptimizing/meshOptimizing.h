@@ -213,8 +213,6 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
 	Q_PROPERTY(bool origModelLoaded READ origModelLoaded NOTIFY origModelLoadedChanged)
     Q_PROPERTY(QString entityToProcess READ entityToProcess WRITE setEntityToProcess NOTIFY entityToProcessChanged)
-    Q_PROPERTY(bool optionSmoothSelectedOnly READ optionSmoothSelectedOnly WRITE setOptionSmoothSelectedOnly NOTIFY optionSmoothSelectedOnlyChanged)
-    Q_PROPERTY(double optionPassBandValue READ optionPassBandValue WRITE setOptionPassBandValue NOTIFY optionPassBandValueChanged)
 
 public:
     MeshOptimizing();
@@ -223,7 +221,9 @@ public:
     Q_INVOKABLE double getMinMetricValue(QString const& metric) const;
     Q_INVOKABLE double getThreshold(QString metric) const; 
     Q_INVOKABLE void setThreshold(QString metric, const QVariant &value);
-    Q_INVOKABLE void setNumberOfSmoothIterations(QString value);
+    Q_INVOKABLE void setSmoothOptionInt(QString optionName, QVariant value);
+    Q_INVOKABLE void setSmoothOptionDouble(QString optionName, QVariant value);
+    Q_INVOKABLE void setSmoothOptionBool(QString optionName, QVariant value);
 
 
     void doOptimMesh(hbm::HumanBodyModel* hbm);	
@@ -249,8 +249,6 @@ public:
     void setOptionVisualizeSkinOnly(const QVariant &value);
     void setOptionVisualizationOn(const QVariant &value);
     void setEntityToProcess(QString entityName);
-    void setOptionSmoothSelectedOnly(const QVariant &value);
-    void setOptionPassBandValue(const QVariant &value);
 
 	/// <summary>
 	/// Loads the version of the mesh before deformation.
@@ -300,8 +298,6 @@ public slots:
 	bool origModelLoaded() const;
     TableQualityModel* getModel();
     QString entityToProcess() const;
-    bool optionSmoothSelectedOnly() const;
-    double optionPassBandValue() const;
 
 signals:
     void modelChanged();
@@ -320,8 +316,6 @@ signals:
     void optimStatusChanged();
 	void origModelLoadedChanged();
     void entityToProcessChanged();
-    void optionSmoothSelectedOnlyChanged();
-    void optionPassBandValueChanged();
 
 private:
     TableQualityModel* m_tablemodel;
@@ -341,6 +335,9 @@ private:
 		ElementInvertedKriging
     };
     std::map<QUALITY_OPT, bool> m_option;
+    std::map<std::string, int> m_smoothOptionInt;
+    std::map<std::string, double> m_smoothOptionDouble;
+    std::map<std::string, bool> m_smoothOptionBool;
 
     meshoptimizer::METRIC_TYPE m_metric;
     QString entityToProcessName = "Skin"; // used by meshDamageDetector
@@ -353,9 +350,7 @@ private:
     bool resetCamera = true; // flag to turn off or on if a certain action should cause resetting of camera
     bool boxesUpToDate = false;
     bool boxSelectionUpToDate = false;
-    bool smoothSelectedOnly = true;
-    double passBandValue = 0.1;
-    int numberOfSmoothIterations = 25;
+
     // collection of boxes to be used by methods that use boxes for optimizing
     // meshOptimizing only concatenates collections created by other means, it is not responsible for deleteing the content of this collection
     boost::container::vector<vtkOBBNode *> curSelectionBoxes;

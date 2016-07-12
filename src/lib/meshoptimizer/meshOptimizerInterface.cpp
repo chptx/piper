@@ -413,14 +413,8 @@ namespace piper {
         }
 
 
-		/// <summary>
-		/// Smoothes the mesh based on its surface.
-		/// </summary>
-		/// <param name="alg">The algorithm to use for the smoothing.</param>
-		/// <param name="hbm">The HBM that is being smoothed.</param>
-
-        void meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm, bool smoothSelectedOnly,
-            int numberOfIterations, double keyValue, boost::container::vector<vtkOBBNode *> selectionBoxes) {
+        void meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm, std::map<std::string, int> &paramInt,
+            std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool, boost::container::vector<vtkOBBNode *> &selectionBoxes) {
 			meshOptimizer myoptimizer;
             vtkSmartPointer<vtkPolyData> surfaceMesh = m_fem->getFEModelVTK()->getEntity2DElements(m_quality->getEntityToProcess());
             vtkSmartPointer<vtkUnstructuredGrid> wholeMesh = m_fem->getFEModelVTK()->getVTKMesh();
@@ -434,7 +428,8 @@ namespace piper {
 			}
 			case SURFSMOOTH_ALG::TAUBIN_FIR:
 			{
-				myoptimizer.optimizeMesh_SurfaceTaubinSmooth(surfaceMesh, smoothSelectedOnly, numberOfIterations, keyValue);
+				myoptimizer.optimizeMesh_SurfaceTaubinSmooth(surfaceMesh, paramBool[SMOOTH_OPT_SELECTED_ONLY],
+                    paramInt[SMOOTH_OPT_NO_OF_ITERATIONS] , paramDouble[SMOOTH_OPT_TAUBIN_PASS_BAND_VALUE]);
 				break;
 			}
 			case SURFSMOOTH_ALG::KRIG_BOX:

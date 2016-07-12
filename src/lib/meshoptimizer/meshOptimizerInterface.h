@@ -18,6 +18,17 @@
 
 class vtkOBBNode; // forward declaration, defined in vtkOBBTree.h (included in meshOptimizer.cpp)
 
+// names of the smoothing parameters
+#define SMOOTH_OPT_NO_OF_ITERATIONS "numberOfIterations"
+#define SMOOTH_OPT_TAUBIN_PASS_BAND_VALUE "passBandValue"
+#define SMOOTH_OPT_SELECTED_ONLY "smoothSelectedOnly"
+#define SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP "overlapOfSplittedBoxes"
+#define SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP "controlPointsCountToSplitBox"
+#define SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP "totalPointsCountToSplitBox"
+#define SMOOTH_OPT_KRIG_NUGGET_INTERNALP "nuggetForInternalNodes"
+#define SMOOTH_OPT_KRIG_DECIMATE_CP "decimateControlPoints"
+#define SMOOTH_OPT_KRIG_PROGRESSIVE "useProgressiveBoxKriging"
+
 namespace piper {
 
 	namespace hbm {
@@ -109,12 +120,12 @@ namespace piper {
             /// </summary>
             /// <param name="alg">The algorithm to use for the smoothing.</param>
             /// <param name="hbm">The HBM that is being smoothed.</param>
-            /// <param name="smoothSelectedOnly">If set to <c>true</c>, only selected cells will be smoothed, otherwise all (of the specified entity).</param>
-            /// <param name="numberOfIterations">The number of iterations to be performed by the smoothing algorithm. If irrelevant for your algortihm, put anything.</param>
-            /// <param name="keyValue">A governing value for the algorithm. For the Taubin FIR filter, this is the passband value.</param>
+            /// <param name="paramInt">List of integer parameters mapped using the names defined by the macros SMOOTH_OPT.....</param>
+            /// <param name="paramDouble">List of double parameters mapped using the names defined by the macros SMOOTH_OPT.....</param>
+            /// <param name="paramBool">List of bool parameters mapped using the names defined by the macros SMOOTH_OPT.....</param>
             /// <param name="selectionBoxes">Collection of selection boxes to which the processing should be limited.</param>
-            void smoothMeshSurface(SURFSMOOTH_ALG alg, hbm::HumanBodyModel *hbm, bool smoothSelectedOnly, int numberOfIterations,
-                double keyValue, boost::container::vector<vtkOBBNode *> selectionBoxes);
+            void smoothMeshSurface(SURFSMOOTH_ALG alg, hbm::HumanBodyModel *hbm, std::map<std::string, int> &paramInt,
+                std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool, boost::container::vector<vtkOBBNode *> &selectionBoxes);
             void optimizeMeshQuality(hbm::Id const id);
             void optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics);
 

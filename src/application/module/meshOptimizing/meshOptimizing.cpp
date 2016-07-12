@@ -535,19 +535,19 @@ namespace piper {
 			if (optionTaubinFIR()) {
 				pInfo() << INFO << "Applying mesh surface smoothing by Taubin FIR filter.";
                 historyName << "Skin smooth - Taubin FIR";
-				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm, smoothSelectedOnly, numberOfSmoothIterations, passBandValue, curSelectionBoxes);
+				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
 			}
 			else if (optionKrigBox()) {
                 pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
                 historyName << "Smooth by kriging-in-box";
                 std::cout << curSelectionBoxes.size() << std::endl;
                 myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
-                myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm, smoothSelectedOnly, numberOfSmoothIterations, passBandValue, curSelectionBoxes);
+                myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
 			}
 			else if (optionElementInvertedKriging()) {
                 pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
                 historyName << "Remove inv. ele. by kriging-in-box";
-                myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm, smoothSelectedOnly, numberOfSmoothIterations, passBandValue, curSelectionBoxes);
+                myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
             }
             // create a new history node
             hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
@@ -829,15 +829,19 @@ namespace piper {
             myoptimizer->setIsQualityComputed(false);
         }
 
-        void MeshOptimizing::setNumberOfSmoothIterations(QString value) {
-            try
-            {
-                numberOfSmoothIterations = std::stoi(value.toStdString());
-            }
-            catch (std::exception e)
-            {
-                pInfo() << WARNING << "Number of iterations must be an integer.";
-            }
+        void MeshOptimizing::setSmoothOptionInt(QString optionName, QVariant value) {
+            m_smoothOptionInt[optionName.toStdString()] = value.toInt();
+            std::cout << optionName.toStdString() << ": " << m_smoothOptionInt[optionName.toStdString()] << std::endl;
+        }
+
+        void MeshOptimizing::setSmoothOptionDouble(QString optionName, QVariant value) {
+            m_smoothOptionDouble[optionName.toStdString()] = value.toDouble();
+            std::cout << optionName.toStdString() << ": " << m_smoothOptionDouble[optionName.toStdString()] << std::endl;
+        }
+
+        void MeshOptimizing::setSmoothOptionBool(QString optionName, QVariant value) {
+            m_smoothOptionBool[optionName.toStdString()] = value.toBool();
+            std::cout << optionName.toStdString() << ": " << m_smoothOptionBool[optionName.toStdString()] << std::endl;
         }
 
         void MeshOptimizing::setOptionBone(const QVariant &value) {
@@ -941,14 +945,6 @@ namespace piper {
             emit qualityStatusChanged();
         }
 
-        void MeshOptimizing::setOptionSmoothSelectedOnly(const QVariant &value) {
-            smoothSelectedOnly = value.toBool();
-        }
-
-        void MeshOptimizing::setOptionPassBandValue(const QVariant &value) {
-            passBandValue = value.toDouble();
-        }
-
         void MeshOptimizing::exportQualityfile(std::string const& file) const {
             myoptimizer->exportQuality(file);
         }
@@ -1003,10 +999,6 @@ namespace piper {
             return visualizationOn;
         }
 
-        double MeshOptimizing::optionPassBandValue() const {
-            return passBandValue;
-        }
-
         QString MeshOptimizing::metric() const {
             return METRIC_TYPEName_str[(unsigned int)m_metric];
         }
@@ -1025,10 +1017,6 @@ namespace piper {
 
         QString MeshOptimizing::entityToProcess() const {
             return entityToProcessName;
-        }
-
-        bool MeshOptimizing::optionSmoothSelectedOnly() const {
-            return smoothSelectedOnly;
         }
 
         tableQualityManager::tableQualityManager() : 
