@@ -107,6 +107,7 @@ ModuleLayout {
                     text: "L"
                     tooltip: "Landmark manipulator"
                     exclusiveGroup: interactorExclusiveGroup
+                    enabled: false
                 }
                 MouseInteractorToolButton {
                     action: spineToolWindow.interactor
