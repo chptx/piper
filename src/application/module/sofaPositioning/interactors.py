@@ -113,7 +113,7 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
                 visual.node.getObject("visualStyle").displayFlags = "hideWireframe" if (show != DisplayQmlInteractor.Qt_PartiallyChecked) else "showWireframe"
 
     def setShowSkin(self, show):
-        for solid in sceneCommon.model.solidsByTag["skin"]:
+        for solid in sceneCommon.model.getSolidsByTags({"skin"}):
             for visual in sceneCommon.scene.visuals[solid.id].values():
                 visual.node.activated = (show != DisplayQmlInteractor.Qt_UnChecked)
                 visual.node.getObject("visualStyle").displayFlags = "hideWireframe" if (show != DisplayQmlInteractor.Qt_PartiallyChecked) else "showWireframe"
@@ -126,7 +126,7 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
     def getBoneIds(self):
         bones=[]
-        for solid in sceneCommon.model.solidsByTag["bone"]:
+        for solid in sceneCommon.model.getSolidsByTags({"bone"}):
             bones.append(solid.id)
         return sorted(bones)
 
