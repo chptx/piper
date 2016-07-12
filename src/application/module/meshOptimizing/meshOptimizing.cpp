@@ -592,9 +592,6 @@ namespace piper {
                     meshDamageDetector *mdd = (meshDamageDetector *)myoptimizer->getMeshQualityComputer();
 					vtkSmartPointer<vtkPolyData> polyModel = mdd->GetDeformedModelPolys();
 
-					// Create a lookup table to map cell data to colors
-					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();                    
-					vtkSmartPointer<vtkBitArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, true);
 
 					vtkSmartPointer<vtkLookupTable> lut;
                     lut = Context::instance().display().highlights.CreateBinaryColorLUT(0.9, 0.9, 0.9, 0.5, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
@@ -633,12 +630,12 @@ namespace piper {
 
                     if (generateBoxesAndSelect && !boxSelectionUpToDate) // if visualization is not up to date and the user wants to see the box selection, compute them
                     {
+                        vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
+                        vtkSmartPointer<vtkBitArray> sel_nodes = st->ObtainSelectionArrayPoints(contextModel, true);
+
                         st->AddInputData(contextModel); // set the data on which to perform the selection
                         st->SetSelectionTargetType(SELECTION_TARGET::NODES);
-
-                        for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
-                            sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
-
+                        
                         for (auto it = curSelectionBoxes.begin(); it != curSelectionBoxes.end(); it++)
                         {
                             // select all vertices inside the bounding boxes
@@ -875,20 +872,18 @@ namespace piper {
 
         void MeshOptimizing::setOptionVisualizeBoxes(const QVariant &value) {
             visualizeBoxes = value.toBool();
-            emit optionVisualizeBoxesChanged();
             // if there is already something to visualize, re-setup it based on the new visualization option
             if (visualizationOn)
                 setupVisualization();
+            Context::instance().operationWatcher().waitForFinished();
+            emit optionVisualizeBoxesChanged();
         }
 
         void MeshOptimizing::setOptionGenerateBoxesAndSelect(const QVariant &value) {
             generateBoxesAndSelect = value.toBool();
-            emit optionGenerateBoxesAndSelectChanged();
             if (generateBoxesAndSelect) // if it is on, we have to visualize whole model - "skin only visualization" has to be turned off
-            {
                 visualizeSkinOnly = false;
-                emit optionVisualizeSkinOnlyChanged();
-            }
+
             // if there is already something to visualize, re-setup it based on the new visualization option
             if (myoptimizer->isQualityComputed())
             {
@@ -905,20 +900,25 @@ namespace piper {
                 }
                 if (visualizationOn)
                     setupVisualization();
+                Context::instance().operationWatcher().waitForFinished();
             }
+
+            emit optionGenerateBoxesAndSelectChanged();
+            if (generateBoxesAndSelect) // if it is on, we have to visualize whole model - "skin only visualization" has to be turned off
+                emit optionVisualizeSkinOnlyChanged();
         }
 
         void MeshOptimizing::setOptionVisualizeSkinOnly(const QVariant &value) {
             visualizeSkinOnly = value.toBool();
             emit optionVisualizeSkinOnlyChanged();
             if (visualizeSkinOnly) // if it is on, we cannot properly visualize selection by boxes - "selection by boxes visualization" has to be turned off
-            {
                 generateBoxesAndSelect = false;
-                emit optionGenerateBoxesAndSelectChanged();
-            }
             // if there is already something to visualize, re-setup it based on the new visualization option
             if (myoptimizer->isQualityComputed())
                 setupVisualization(); // assumes the quality is based on the context model - might not be always true in the future?
+
+            Context::instance().operationWatcher().waitForFinished();
+            emit optionGenerateBoxesAndSelectChanged();
         }
 
         void MeshOptimizing::setOptionVisualizationOn(const QVariant &value) {
@@ -926,10 +926,11 @@ namespace piper {
             // changing to the visualization panel causes a new framebuffer to be created -> new camera -> need to reset
             // would be nice if we instead kept the same framebuffer and just toggled it visible / invisible instead
             resetCamera = true; 
-            emit optionVisualizationOnChanged();
             // if there is already something to visualize, re-setup it based on the new visualization option
             if (myoptimizer->isQualityComputed())
                 setupVisualization(); // assumes the quality is based on the context model - might not be always true in the future?
+            Context::instance().operationWatcher().waitForFinished();
+            emit optionVisualizationOnChanged();
         }
 
         void MeshOptimizing::setEntityToProcess(QString entityName)
