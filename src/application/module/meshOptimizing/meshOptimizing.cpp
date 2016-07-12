@@ -426,78 +426,75 @@ namespace piper {
         }
 
         void MeshOptimizing::computeQuality() {
-            // clear the table and update view
-            m_tablemodel->clear();
-            modelChanged(); // TODO not sure about this signal, should it be sent *before* doComputeQuality() ?
+            if (Context::instance().project().model().empty())
+                pInfo() << INFO << "No model loaded, quality not computed.";
+            else
+            {
+                // clear the table and update view
+                m_tablemodel->clear();
+                modelChanged(); // TODO not sure about this signal, should it be sent *before* doComputeQuality() ?
+                Context::instance().setOperationSignals(false, false, false);
+                setOperationSignals(true, true, true); // TODO check signals to emit
 
-            Context::instance().setOperationSignals(false, false, false);
-            setOperationSignals(true, true, true); // TODO check signals to emit
-
-            // TODO: check if doComputeQuality can throw an exception, if yes use Context::wrapClassMethodCall
-            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().project().model()));
+                // TODO: check if doComputeQuality can throw an exception, if yes use Context::wrapClassMethodCall
+                Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().project().model()));
+            }
         }
 
 		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
             pInfo() << START << "Compute quality..." ;
 			// make sure vtk rep is up to date - it would be better if this did not have to be called here, but instead right after whatever deformation modified the nodes
 			hbm->fem().updateVTKRepresentation();
-            if (hbm->fem().getNbElement3D() > 0) {
-                if (!myoptimizer->isQualityComputed()) {
-                    myoptimizer->initialize(hbm->fem());
-                    myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
-                    myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
-                    myoptimizer->updateThresholds(m_tablemodel->getThreshold());
-                    myoptimizer->computeMeshQuality();
-                    if (generateBoxesAndSelect)
+            if (!myoptimizer->isQualityComputed()) {
+                myoptimizer->initialize(hbm->fem());
+                myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
+                myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
+                myoptimizer->updateThresholds(m_tablemodel->getThreshold());
+                myoptimizer->computeMeshQuality();
+                if (generateBoxesAndSelect)
+                {
+                    for (int i = 0; i < curSelectionBoxes.size(); i++)
                     {
-                        for (int i = 0; i < curSelectionBoxes.size(); i++)
-                        {
-                            if (curSelectionBoxes[i])
-                                delete curSelectionBoxes[i];
-                        }
-                        curSelectionBoxes.clear();
-                        curSelectionBoxes = myoptimizer->generateSelectionBoxes();
+                        if (curSelectionBoxes[i])
+                            delete curSelectionBoxes[i];
                     }
-                    invalidateVisualization();
-                    emit qualityStatusChanged();
+                    curSelectionBoxes.clear();
+                    curSelectionBoxes = myoptimizer->generateSelectionBoxes();
                 }
-                if (myoptimizer->isOptimized())
-                    myoptimizer->setOptimized(false);
-                hbm::FEModel const& fem = hbm->fem();
-
-                hbm::VId vid_ignore;
-                if (!m_option[QUALITY_OPT::evaluatedBone]) {
-                    // ignore bones entities: define ids of elements of bone entities to be ignored when part with poor quality are identified
-                    vid_ignore = hbm->findBoneElements();
-                }
-
-                std::vector<std::vector<int>> vnum;
-                hbm::VId vid;
-                myoptimizer->identifyLowQualityGroup(m_tablemodel->getThreshold(), vid, vnum, vid_ignore);
-
-                hbm::IdKey curid;
-                std::string curkeyword;
-                hbm::VId vpartid;
-                std::vector<std::string> vpartname;
-                std::vector<std::string> vpartkeywords;
-                if (vid.size() > 0) {
-                    pInfo() << INFO << "Identify parts according to threshold value...";
-                    for (hbm::VId::const_iterator it = vid.begin(); it != vid.end(); ++it) {
-                        fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid);
-                        vpartid.push_back(curid.id);
-                        vpartname.push_back(fem.get<hbm::GroupElements3D>(*it)->getName());
-                        vpartkeywords.push_back(curkeyword);
-                    }
-                }
-                m_tablemodel->construct(vid, vpartid, vpartname, vnum);
-                pInfo() << DONE;
-                setupVisualization();
+                invalidateVisualization();
+                emit qualityStatusChanged();
             }
-            else
-            {
-                pInfo() << WARNING << "No 3D elements in mesh, quality not computed.";
-                pInfo() << DONE;
+            if (myoptimizer->isOptimized())
+                myoptimizer->setOptimized(false);
+            hbm::FEModel const& fem = hbm->fem();
+
+            hbm::VId vid_ignore;
+            if (!m_option[QUALITY_OPT::evaluatedBone]) {
+                // ignore bones entities: define ids of elements of bone entities to be ignored when part with poor quality are identified
+                vid_ignore = hbm->findBoneElements();
             }
+
+            std::vector<std::vector<int>> vnum;
+            hbm::VId vid;
+            myoptimizer->identifyLowQualityGroup(m_tablemodel->getThreshold(), vid, vnum, vid_ignore);
+
+            hbm::IdKey curid;
+            std::string curkeyword;
+            hbm::VId vpartid;
+            std::vector<std::string> vpartname;
+            std::vector<std::string> vpartkeywords;
+            if (vid.size() > 0) {
+                pInfo() << INFO << "Identify parts according to threshold value...";
+                for (hbm::VId::const_iterator it = vid.begin(); it != vid.end(); ++it) {
+                    fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid);
+                    vpartid.push_back(curid.id);
+                    vpartname.push_back(fem.get<hbm::GroupElements3D>(*it)->getName());
+                    vpartkeywords.push_back(curkeyword);
+                }
+            }
+            m_tablemodel->construct(vid, vpartid, vpartname, vnum);
+            pInfo() << DONE;
+            setupVisualization();
         }
 		
 		/// <summary>
