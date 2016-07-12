@@ -25,6 +25,7 @@ class vtkOBBNode; // forward declaration, defined in vtkOBBTree.h (included in m
 #define SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP "overlapOfSplittedBoxes"
 #define SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP "controlPointsCountToSplitBox"
 #define SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP "totalPointsCountToSplitBox"
+#define SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE "computeNuggetByDistanceToBone"
 #define SMOOTH_OPT_KRIG_NUGGET_INTERNALP "nuggetForInternalNodes"
 #define SMOOTH_OPT_KRIG_DECIMATE_CP "decimateControlPoints"
 #define SMOOTH_OPT_KRIG_PROGRESSIVE "useProgressiveBoxKriging"
@@ -92,7 +93,7 @@ namespace piper {
 
             
             /// <summary>
-            /// Performs kriging in a box over the specified boxes. The result (i.e. new node positions) is written directly 
+            /// Performs kriging in a box over the specified boxes. The result (i.e. new node positions) is written directly
             /// into the "deformedMesh" - make a copy of it if you want it intact.
             /// </summary>
             /// <param name="deformedMesh">The mesh that contains the state of the mesh after the transformation that should be smoothed.</param>
@@ -105,15 +106,28 @@ namespace piper {
             /// so define them for all the points.</param>
             /// <param name="OBBNodes">A set of oriented bounding boxes inside which to smooth the transformation using kriging.</param>
             /// <param name="fixedNodes">IDs of nodes to which not to apply the kriging. Commonly this will contain IDs of bone nodes.</param>
-            /// <param name="progressiveKriging">If a node is contained in more boxes, kriging of each box will assign new position to that node. This means multiple values
+            /// <param name="paramInt">List of integer parameters mapped using the names defined by the macros SMOOTH_OPT.....
+            /// USED INT PARAMETERS
+            /// Split box thresholds
+            ///</param>
+            /// <param name="paramDouble">List of double parameters mapped using the names defined by the macros SMOOTH_OPT.....
+            /// USED DOUBLE PARAMETERS:
+            /// Nugget value
+            /// Split box overlap
+            ///</param>
+            /// <param name="paramBool">List of bool parameters mapped using the names defined by the macros SMOOTH_OPT.....
+            /// USED BOOL PARAMETERS:
+            /// Progressive kriging: If a node is contained in more boxes, kriging of each box will assign new position to that node. This means multiple values
             /// for one point. The available solution is either progressive handling - this variable set to true (default) - or cummulative (this variable set to false).
             /// Progressive handling = position computed in one box will be used as the target for the next box.
-            /// Cummulative = target is always the same, results are cummulated and in the end, after all boxes are processed, averaged.</param>
-            /// <param name="decimateControlPoints">If set to true, the number of control points will be reduces by removing those points
-            /// that have another control point as a direct neighbour, i.e. there is an edge between them. Default false.</param>
+            /// Cummulative = target is always the same, results are cummulated and in the end, after all boxes are processed, averaged.
+            /// Deciamate control points: If set to true, the number of control points will be reduces by removing those points
+            /// that have another control point as a direct neighbour, i.e. there is an edge between them. Default false.
+            ///</param>
             void doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkUnstructuredGrid *originalMesh,
                 hbm::VId &controlNodesCandidates, boost::container::vector<double> &ctrlPtWeight,
-                boost::container::vector<vtkOBBNode *> &OBBNodes, hbm::VId &fixedNodes, bool progressiveKriging = true, bool decimateControlPoints = false);
+                boost::container::vector<vtkOBBNode *> &OBBNodes, hbm::VId &fixedNodes, std::map<std::string, int> &paramInt,
+                std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool);
 
             /// <summary>
             /// Smoothes the mesh based on its surface.

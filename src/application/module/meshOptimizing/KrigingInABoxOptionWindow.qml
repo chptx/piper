@@ -66,6 +66,112 @@ ModuleToolWindow
                     minimumPixelSize: 11
                     horizontalAlignment : Text.AlignHCenter
                 }
+                RowLayout
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+    	            Text
+                    {
+    		            id: splitThresholdCP
+    		            text : qsTr("Maximum amount of control points per box (box will be splitted if it has more): ")
+    		            fontSizeMode : Text.Fit;
+                        minimumPixelSize: 9;
+    		            horizontalAlignment : Text.AlignLeft
+    	            }
+                    TextField
+                    {
+    		            id: splitThresholdCPInput
+                        inputMask : qsTr("99999")
+    		            font.pointSize : 9
+    		            horizontalAlignment : Text.AlignRight
+                        onEditingFinished: {
+                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(sTr("controlPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
+                        }
+    	            }
+                }
+                RowLayout
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+    	            Text
+                    {
+    		            id: splitThresholdAP
+    		            text : qsTr("Maximum amount of all points per box (box will be splitted if it has more): ")
+    		            fontSizeMode : Text.Fit;
+                        minimumPixelSize: 9;
+    		            horizontalAlignment : Text.AlignLeft
+    	            }
+                    TextField
+                    {
+    		            id: splitThresholdAPInput
+                        inputMask : qsTr("99999")
+    		            font.pointSize : 9
+    		            horizontalAlignment : Text.AlignRight
+                        onEditingFinished: {
+                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(sTr("totalPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
+                        }
+    	            }
+                }
+                LabeledSlider
+                {
+                    id: splitOverlapSlider
+                    sliderMaxValue: 0.49
+                    sliderMinValue: 0.0
+                    sliderStep: 0.01
+                    sliderText: "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume): "
+    		        onSliderValueModified : myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("overlapOfSplittedBoxes"), sliderValue)
+                }
+                CheckBox
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true    
+                    id: checkboxNuggetByDistance
+                    text : qsTr("Compute nuggets of internal flesh nodes based on distance to bones?")                 
+                    onClicked : 
+                    {
+                        internalNodeNuggetInput.enabled = !checked
+                        myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("computeNuggetByDistanceToBone"), checked)
+                    }
+                }
+                RowLayout
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+    	            Text
+                    {
+    		            id: internalNodeNugget
+    		            text : qsTr("Maximum amount of all points per box (box will be splitted if it has more): ")
+    		            fontSizeMode : Text.Fit;
+                        minimumPixelSize: 9;
+    		            horizontalAlignment : Text.AlignLeft
+    	            }
+                    TextField
+                    {
+    		            id: internalNodeNuggetInput
+                        inputMask : qsTr("999999.9999999")
+    		            font.pointSize : 9
+    		            horizontalAlignment : Text.AlignRight
+                        onEditingFinished: {
+                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(sTr("nuggetForInternalNodes"), parseDouble(text))
+                        }
+    	            }
+                }
+                CheckBox
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true    
+                    id: decimateControlPoints
+                    text : qsTr("Decimate control points (no neighbouring node of a control point will be a control point)?")                 
+                    onClicked :  myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("decimateControlPoints"), checked)
+                }
+                CheckBox
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true    
+                    id: useProgressiveKriging
+                    text : qsTr("Use progressive kriging?\n(if a node is affected by more than one box, its final position after kriging by one box will be used as input for the next kriging.\nIf not checked, cummulative approach will be used - the initial position will be the same for all boxes and final position will be set as an average of the computed positions)")                 
+                    onClicked :  myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("useProgressiveBoxKriging"), checked)
+                }
                 CheckBox
                 {
                     Layout.fillWidth: true
@@ -73,7 +179,6 @@ ModuleToolWindow
                     id: checkboxVisualizeBoxes
                     text : qsTr("See selection boxes")                 
                     onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
-                    Component.onCompleted : checked = false
                     Connections
                     {
                         target: myMeshoptimizingSurfSmooth
@@ -87,8 +192,10 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = false
         myMeshoptimizingSurfSmooth.optionKrigBox = true
-        width = 400
-         Connections
+        width = splitThresholdCP.contentWidth * 2
+        // set default parameters 
+        checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
+        Connections
         {
             target: myMeshoptimizingSurfSmooth
             onOrigModelLoadedChanged : 

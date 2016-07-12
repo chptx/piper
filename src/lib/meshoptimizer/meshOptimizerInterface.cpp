@@ -204,7 +204,8 @@ namespace piper {
         //}
 
         void meshOptimizerInterface::doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkUnstructuredGrid *originalMesh,
-            VId &controlNodesCandidates, vector<double> &ctrlPtWeight, vector<vtkOBBNode *> &OBBNodes, VId &fixedNodes, bool progressiveKriging, bool decimateControlPoints)
+            VId &controlNodesCandidates, vector<double> &ctrlPtWeight, vector<vtkOBBNode *> &OBBNodes, VId &fixedNodes,
+            std::map<std::string, int> &paramInt, std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool)
         {
             // selected points will be kriged - obtain the sel_prim array
             vtkSmartPointer<vtkBitArray> sel_nodes = vtkSelectionTools::ObtainSelectionArrayPoints(deformedMesh, false);
@@ -306,10 +307,10 @@ namespace piper {
                 }
 
                 vector < std::pair<vtkSmartPointer<vtkIntArray>, int>> nodesAndLimits;
-                nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(controlNodesSqueezed, 4000));
-                nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, 30000));
+                nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(controlNodesSqueezed, paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP]));
+                nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP]));
                 boost::container::vector<std::pair<vtkOBBNode *, vector<vtkSmartPointer<vtkIntArray>>>> splittedBoxes =
-                    st->SplitOBBRecursivelyByPoints((*it), deformedMesh->GetPoints(), nodesAndLimits, 0.1);
+                    st->SplitOBBRecursivelyByPoints((*it), deformedMesh->GetPoints(), nodesAndLimits, paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
 
                 for (auto iter = splittedBoxes.begin(); iter != splittedBoxes.end(); iter++)
                 {
@@ -347,7 +348,7 @@ namespace piper {
                             }
                         }
                     }
-                    if (decimateControlPoints)
+                    if (paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP])
                     {
                         // decimate control points
                         for (int i = 0; i < control_nodes->GetNumberOfTuples(); i++)
@@ -375,7 +376,7 @@ namespace piper {
                         // or write the new points to the mesh in case of progressive smoothing being active
                         for (int ctrlIter = 0; ctrlIter < (*iter).second[1]->GetNumberOfTuples(); ctrlIter++)
                         {
-                            if (progressiveKriging)
+                            if (paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE])
                             {
                                 // write the results now - progressive smoothing
                                 deformedMesh->GetPoints()->SetPoint((*iter).second[1]->GetValue(ctrlIter),
@@ -394,7 +395,7 @@ namespace piper {
                     delete (*iter).first; // we dont need the OBB anymore, so dont forget to delete it
                 }
             }
-            if (!progressiveKriging)
+            if (!paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE])
             {
                 // write the cummulative results
                 for (int i = 0; i < deformedMesh->GetNumberOfPoints(); i++)
@@ -461,8 +462,8 @@ namespace piper {
 				bonePointsLocator->BuildLocator();
 				// set the nuggets for all points as if they were internal flesh. set it equal to the squared distance to the closest surface bone node
                 for (int i = 0; i < wholeMesh->GetNumberOfPoints(); i++)
-					ctrlPtWeight[i] = -1 * sqrt(vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),
-						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(originalWholeMesh->GetPoint(i)))));
+					ctrlPtWeight[i] = paramBool[SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE] ? -1 * sqrt(vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),
+						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(originalWholeMesh->GetPoint(i))))) : paramDouble[SMOOTH_OPT_KRIG_NUGGET_INTERNALP];
 				// now rewrite nugget values for nodes that belong to bones to 0
 				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
 					ctrlPtWeight[*it] = 0;
@@ -477,7 +478,8 @@ namespace piper {
 				controlNodesCandidates.resize(std::distance(controlNodesCandidates.begin(), it));
 				
                 // ==== perform the actual kriging ====
-                doKrigingInABox(wholeMesh, originalWholeMesh, controlNodesCandidates, ctrlPtWeight, selectionBoxes, boneNodes, true);
+                doKrigingInABox(wholeMesh, originalWholeMesh, controlNodesCandidates, ctrlPtWeight, selectionBoxes, boneNodes, 
+                    paramInt, paramDouble, paramBool);
 
 				break;
 			}
@@ -565,7 +567,7 @@ namespace piper {
 				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
 					ctrlPtWeight[*it] = 0;
 
-                doKrigingInABox(wholeMesh, originalWholeMesh, boneNodes, ctrlPtWeight, OBBs, boneNodes, true, false);
+                doKrigingInABox(wholeMesh, originalWholeMesh, boneNodes, ctrlPtWeight, OBBs, boneNodes, paramInt, paramDouble, paramBool);
 				break;
 			}
 			}
