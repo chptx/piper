@@ -9,6 +9,7 @@ import AnatomyDB 1.0
 import AnatomicTreeModel 1.0
 
 ApplicationWindow {
+    id: mainWindow
     visible: true
     width: 800
     height: 700
@@ -65,8 +66,14 @@ ApplicationWindow {
                 for(var i = 0; i < this.rowCount(); i ++){
                     var data = this.getListValue(i)
                     var match = data.toLowerCase().indexOf(word.toLowerCase());
-                    var syn = modelTree.getDataRole("Synonyms",data)
-                    var matchSyn = syn.toLowerCase().indexOf(word.toLowerCase());
+                    var matchSyn = match
+                    var syn =""
+                    if(synSearch.checked){
+                        console.log("syn search activated")
+                        syn = modelTree.getDataRole("Synonyms",data)
+                        matchSyn = syn.toLowerCase().indexOf(word.toLowerCase())
+                        if(matchSyn >= 0) console.log("syn search, matchsyn is positive")
+                    }
                     if((match>=0)||(matchSyn >= 0)) {
                         var index = i
                         console.log("index ", index, "; data : ", data, "; synonym : ",syn)
@@ -133,26 +140,20 @@ ApplicationWindow {
         function searchIndexIn(value,parent){
 
             var parentValue = this.getListValue(parent)
-    //        console.log(parent, " has value ", parentValue)
             var result
             if(parentValue !== ""){
 
                 if(this.model.data(parent,0) === value){
-    //            if(searchComponent.matchIndex(parent)){
-//                    console.log(parent, "is the match for ", value)
                     return parent;
                 }
 
                 var rowCount = this.model.rowCount(parent)            //get the amount of rows in the model
 
-    //            console.log(parent, " has ", rowCount, " kids")
                 for(var i = 0; i < rowCount; i ++){
                     var index = this.model.child(parent,i)
                     result = this.searchIndexIn(value,index)
                     if(result) return result // If result is not undefined
                 }
-    //                searchComponent.matchIndex(i)
-        //            model.addIndexToList(i,searchComponent.matchingIndexList)
             }
 
     //        return result
@@ -160,9 +161,7 @@ ApplicationWindow {
         function searchIndex(value){
             var rowCount = this.model.rowCount()            //get the amount of rows in the model
 
-//            console.log("search of ", value, " in model ", model)
             var result = 0
-//            console.log("root has ", rowCount, " kids")
             for(var i = 0; i < rowCount; i ++){
                 var index = this.model.index(i,0)
                 result = this.searchIndexIn(value,index)
@@ -179,9 +178,15 @@ ApplicationWindow {
                 var index = indexes[i]
                 var data = this.getListValue(index)
 
-                var match = data.toLowerCase().indexOf(word.toLowerCase());
-                var syn = modelTree.getDataRole("Synonyms",data)
-                var matchSyn = syn.toLowerCase().indexOf(word.toLowerCase());
+                var match = data.toLowerCase().indexOf(word.toLowerCase())
+                var matchSyn = match
+                var syn =""
+                if(synSearch.checked){
+//                    console.log("syn search activated")
+                    syn = modelTree.getDataRole("Synonyms",data)
+                    matchSyn = syn.toLowerCase().indexOf(word.toLowerCase())
+                    if(matchSyn >= 0) console.log("syn search, matchsyn is positive")
+                }
                 if((match>=0)||(matchSyn >= 0)) {
                     console.log("index ", index, "; data : ", data, "; synonym : ",syn)
                     var values = {"index" : index, "name" : data, "synonym" : syn}
@@ -204,7 +209,8 @@ ApplicationWindow {
 
         Rectangle {
             id: views
-            width: 600
+//            width: 600
+            width: mainWindow.width - 150
             color: "transparent"
             anchors.margins: 3
             property var modelTab : modelTree  // This is used by the SearchComponent
@@ -718,37 +724,30 @@ ApplicationWindow {
         Keys.onPressed: {
 //            console.log("Results focus is ", results.focus, ", and search's is ", searchField.focus)
 
-
-
             if(results.focus){
 //                console.log("current index is : ", listSuggest.currentIndex)
 
                 if(event.key == Qt.Key_Down){
                     if(listSuggest.currentIndex !== listSuggest.model.rowCount()-1){
                         listSuggest.incrementCurrentIndex()
-//                        console.log("New index is : ", listSuggest.currentIndex)
                     }else{
                         searchComponent.forceActiveFocus()
                         listSuggest.currentIndex = -1
-//                        console.log("New index is : ", listSuggest.currentIndex)
                     }
                 }
 
                 if(event.key == Qt.Key_Up){
                     if(listSuggest.currentIndex !== 0){
                         listSuggest.decrementCurrentIndex()
-//                        console.log("New index is : ", listSuggest.currentIndex)
                     }else{
                         searchComponent.forceActiveFocus()
                         listSuggest.currentIndex = -1
-//                        console.log("New index is : ", listSuggest.currentIndex)
                     }
                 }
 
                 if((event.key == Qt.Key_Left)||(event.key == Qt.Key_Right)){
                         searchComponent.forceActiveFocus()
                         listSuggest.currentIndex = -1
-//                        console.log("New index is : ", listSuggest.currentIndex)
                 }
 
 
@@ -811,32 +810,22 @@ ApplicationWindow {
                 id: searchComponent
                 anchors.fill : parent
 
-//                property var indexList: []
-//                property var currentIndex: 0
-
                 refModel: views.modelTab
                 defaultText: qsTr("Search for an entity")
 
                 onTextChanged: {
-//                    insertList(modelSearch,modelTree.searchTree(text,synSearch.checked),modelTree.roles)
-//                    this.indexList = refModel.getMatches(this.text)
-//                    results.visible = (text !== "")
                     listSuggest.positionViewAtBeginning()
                 }
 
                 onIndexListChanged: {
-                    console.log("index list changed, insertList")
                     modelSearch.insertList(indexList)
+                    console.log("list inserted in modelsearch")
                 }
 
                 onFocusChanged: {
-//                    insertList(modelSearch,modelTree.searchTree(text,synSearch.checked),modelTree.roles)
-                    console.log("List suggest is visible? ", listSuggest.visible, ", results are visible? ", results.visible)
                     listSuggest.positionViewAtBeginning()
-//                    results.visible = this.focus || results.focus
                 }
                 onEditingFinished: {
-//                    results.visible = false
                     this.focus = false
                     views.forceActiveFocus()
                 }
@@ -882,7 +871,6 @@ ApplicationWindow {
                     width: listSuggest.width
                     focus: false
                     color: ((index === listSuggest.currentIndex)&&this.focus) ? pastelColor : "transparent"
-//                    this.currentView.scrollTo(searchComponent.previous())
 
                     Row{
                         spacing: 10
@@ -900,7 +888,7 @@ ApplicationWindow {
                            }
                         }
                     MouseArea {
-//                            anchors.fill: parent
+                            anchors.fill: parent
                             onClicked: {
                                 results.focus = true
                                 if(listSuggest) listSuggest.currentIndex = index
@@ -1062,6 +1050,7 @@ ApplicationWindow {
                 visible: true
                 onCheckedChanged: {
 //                    insertList(modelSearch,modelTree.searchTree(searchComponent.text,this.checked),modelTree.roles)
+                    searchComponent.indexList = searchComponent.refModel.getMatches(searchComponent.text)
                 }
             }
         }
