@@ -22,6 +22,7 @@
 #include <common/batch.h>
 #include <common/logging.h>
 #include <common/Context.h>
+#include <common/QTargetTableModel.h>
 #include <common/helper.h>
 #include <common/QVTKFramebufferObjectItem.h>
 #include <common/VtkDisplay.h>
@@ -207,6 +208,11 @@ int main(int argc, char *argv[])
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
+        static QTargetTableModel targetTableModel;
+        targetTableModel.setTargets(Context::instance().project().targets());
+        QObject::connect(&Context::instance(), &Context::targetChanged, &targetTableModel, &QTargetTableModel::updateDataIndex);
+
+        engine.rootContext()->setContextProperty("targetTableModel", &targetTableModel);
 
         VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
         MetaViewManager::qmlEngine = &engine; // TODO find a better way to share the engine
