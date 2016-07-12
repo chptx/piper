@@ -4,3 +4,4 @@ ModuleLayout            1.0 ModuleLayout.qml
 ModuleToolWindow        1.0 ModuleToolWindow.qml
 ModuleToolWindowButton  1.0 ModuleToolWindowButton.qml
 MouseInteractorToolButton 1.0 MouseInteractorToolButton.qml
+TargetChooser           1.0 TargetChooser.qml

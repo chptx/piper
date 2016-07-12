@@ -119,5 +119,6 @@
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
         <file>qml/Piper/MouseInteractorToolButton.qml</file>
+        <file>qml/Piper/TargetChooser.qml</file>
     </qresource>
 </RCC>
