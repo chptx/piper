@@ -121,6 +121,7 @@
         <file>qml/Piper/qmldir</file>
         <file>qml/Piper/ModuleToolWindowButton.qml</file>
         <file>qml/Piper/ModelHistoryNameDialog.qml</file>
+        <file>qml/Piper/LabeledSlider.qml</file>
         <file>icon/window.png</file>
     </qresource>
 </RCC>

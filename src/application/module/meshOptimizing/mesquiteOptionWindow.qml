@@ -44,46 +44,17 @@ ModuleToolWindow
                 anchors.right : parent.right
                 Layout.fillWidth : true
                 Layout.fillHeight : true
-                RowLayout
+                LabeledSlider
                 {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    Text
+                    id: meanRatioSlider
+                    sliderStep: 0
+                    sliderText : "Mean Ratio Threshold: "
+                    onSliderValueModified : 
                     {
-                        Layout.fillWidth: true
-                        Layout.fillHeight : true
-                        id: thresholdmetricMes
-                        text : qsTr("Mean Ratio Threshold: ")
-                        minimumPixelSize: 9;
-                        horizontalAlignment: Text.AlignLeft
-                    }
-                    TextInput
-                    {
-                        Layout.fillWidth: true
-                        Layout.fillHeight : true
-                        id: thresholdmeanratio
-                        text : mesmeanratio.value.toPrecision(5)
-                        font.pointSize : 9
-                        horizontalAlignment : Text.AlignRight
-                    }
-                }
-                Slider 
-                {
-                    id: mesmeanratio
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    stepSize: 0
-                    //value: 0.15
-                    updateValueWhileDragging: true
-                    onPressedChanged: 
-                    {
-                        if (pressed==false) 
-                        {
-                            myMeshoptimizingMes.setThreshold(qsTr("meanratio"),value)
+                            myMeshoptimizingMes.setThreshold(qsTr("meanratio"), sliderValue)
                             myMeshoptimizingMes.computeQuality()
-                        }
                     }
-                }
+                } 
                 CheckBox
                 {
                     id: optioninverted
@@ -123,9 +94,9 @@ ModuleToolWindow
         {
             if (myMeshoptimizing.metric===qsTr("Mesquite") && myMeshoptimizingMes.qualityStatus) 
             {
-                mesmeanratio.maximumValue = myMeshoptimizingMes.getMaxMetricValue(qsTr("meanratio"))
-                mesmeanratio.minimumValue = myMeshoptimizingMes.getMinMetricValue(qsTr("meanratio"))
-                mesmeanratio.value =myMeshoptimizingMes.getThreshold(qsTr("meanratio")) 
+                meanRatioSlider.sliderMaxValue = myMeshoptimizingMes.getMaxMetricValue(qsTr("meanratio"))
+                meanRatioSlider.sliderMinValue = myMeshoptimizingMes.getMinMetricValue(qsTr("meanratio"))
+                meanRatioSlider.sliderValue = myMeshoptimizingMes.getThreshold(qsTr("meanratio"))
             }
             //meanrationafter.visible = myMeshoptimizingMes.optimStatus
             //invafter.visible = myMeshoptimizingMes.optimStatus
@@ -133,7 +104,7 @@ ModuleToolWindow
     }
     Component.onCompleted: {
         myMeshoptimizingMes.metric = qsTr("Mesquite")
-        width = thresholdmetricMes.contentWidth + 100
+        width = 400
         
     }
 

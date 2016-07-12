@@ -132,84 +132,29 @@ ModuleToolWindow
                         creaseDetOptions.initList();
                     }
                 }
-                RowLayout
+                LabeledSlider
                 {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-    	            Text
+                    id: dihedralAngleSlider
+                    sliderMaxValue: 90
+                    sliderMinValue: 0.0
+                    sliderStep: 0.5
+                    sliderText : "Dihedral angle threshold: "
+                    onSliderValueModified : 
                     {
-    		            id: thresholdmetricDiAngle
-    		            text : qsTr("Dihedral angle threshold: ")
-    		            fontSizeMode : Text.Fit;
-                        minimumPixelSize: 9;
-    		            horizontalAlignment : Text.AlignLeft
-    	            }
-    	            TextInput
-                    {
-    		            id: thresholdmetricDiAngleInput
-    		            text : diAngleThresholdSlider.value.toPrecision(5)
-    		            font.pointSize : 9
-    		            horizontalAlignment : Text.AlignRight
-    	            }
-                }
-    	        Slider
+    				    myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), sliderValue)
+    				    myMeshoptimizingSurfSmooth.resetQualityStatus()
+                    }
+                } 
+                LabeledSlider
                 {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-    		        id: diAngleThresholdSlider
-    		        stepSize : 0.5
-    		        maximumValue : 90
-    		        minimumValue : 0.0
-    		        //value: 0.15
-    		        updateValueWhileDragging : true
-    		        onPressedChanged : 
+                    id: clusterSizeSlider
+                    sliderText : "Cluster percentage: "
+                    onSliderValueModified : 
                     {
-    			        if (pressed == false) 
-                        {
-    				        myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), value)
-    				        myMeshoptimizingSurfSmooth.resetQualityStatus()
-    			        }
-    		        }
-    	        }
-                RowLayout
-                {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-    	            Text
-                    {
-    		            id: thresholdmetricClusterSize
-                        text : qsTr("Cluster Percentage: ")
-                        fontSizeMode : Text.Fit;
-    		            font.pointSize : 9
-    		            horizontalAlignment : Text.AlignLeft
-    	            }
-    	            TextInput
-                    {
-    		            id: thresholdmetricClusterSizeInput
-    		            text : clusterSizePercSlider.value.toPrecision(5)
-    		            font.pointSize : 9
-    		            horizontalAlignment : Text.AlignRight
-    	            }
-                }
-    	        Slider
-                {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-    		        id: clusterSizePercSlider
-    		        stepSize : 0.01
-    		        maximumValue : 1.0
-    		        minimumValue : 0.0
-    		        //value: 0.15
-    		        updateValueWhileDragging : true
-    		        onPressedChanged : 
-                    {
-    			        if (pressed == false)
-                        {
-    				        myMeshoptimizingSurfSmooth.setThreshold(qsTr("clusterSizePerc"), value)
-    				        myMeshoptimizingSurfSmooth.resetQualityStatus()
-    			        }
-    		        }
-    	        }         
+                        myMeshoptimizingSurfSmooth.setThreshold(qsTr("clusterSizePerc"), sliderValue)
+                        myMeshoptimizingSurfSmooth.resetQualityStatus()
+                    }
+                } 
                 CheckBox
                 {
                     Layout.fillWidth: true
@@ -302,8 +247,8 @@ ModuleToolWindow
             target: myMeshoptimizingSurfSmooth
             onQualityStatusChanged :
             {
-                diAngleThresholdSlider.value = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.getThreshold(qsTr("diAngleThreshold")) })
-                clusterSizePercSlider.value = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.getThreshold(qsTr("clusterSizePerc")) })
+                dihedralAngleSlider.sliderValue = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.getThreshold(qsTr("diAngleThreshold")) })
+                clusterSizeSlider.sliderValue = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.getThreshold(qsTr("clusterSizePerc")) })
             }
             onOrigModelLoadedChanged : 
             {

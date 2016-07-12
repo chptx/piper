@@ -148,44 +148,15 @@ ModuleToolWindow
                         }
     	            }
                 }
-                RowLayout
+                LabeledSlider
                 {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-    	            Text
-                    {
-    		            id: passBandValue
-                        text : qsTr("Pass band value: ")
-                        fontSizeMode : Text.Fit;
-    		            font.pointSize : 9
-    		            horizontalAlignment : Text.AlignLeft
-    	            }
-    	            TextInput
-                    {
-    		            id: passBandValueInput
-    		            text : passBandValueSlider.value.toPrecision(5)
-    		            font.pointSize : 9
-    		            horizontalAlignment : Text.AlignRight
-    	            }
-                }
-    	        Slider
-                {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-    		        id: passBandValueSlider
-    		        stepSize : 0.01
-    		        maximumValue : 2.0
-    		        minimumValue : 0.0
-    		        //value: 0.15
-    		        updateValueWhileDragging : true
-    		        onPressedChanged : 
-                    {
-    			        if (pressed == false)
-                        {
-                            myMeshoptimizingSurfSmooth.setSmoothOptionDouble(sTr("passBandValue"), value)
-    			        }
-    		        }
-    	        }                
+                    id: passBand
+                    sliderMaxValue: 2.0
+                    sliderMinValue: 0.0
+                    sliderStep: 0.01
+                    sliderText: "Pass band value: "
+    		        onSliderValueModified : myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("passBandValue"), sliderValue)
+                } 
                 CheckBox
                 {
                     Layout.fillWidth: true
@@ -204,7 +175,7 @@ ModuleToolWindow
         // set the default parameters
         optionSmoothSelected.checked = true
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("smoothSelectedOnly"), true)
-        passBandValueSlider.value = 0.1
+        passBand.sliderValue = 0.1
         myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("passBandValue"), 0.1)
         noOfIterationsInput.text = qsTr("20")
         myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("numberOfIterations"), 20)
