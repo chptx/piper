@@ -36,7 +36,10 @@ TextField{
             radius: 2
         }
     }
-    onRefModelChanged: indexList = []
+    onRefModelChanged: {
+        console.log("Ref model changed, RAZ index list")
+        indexList = []
+    }
     onTextChanged: if(focus) indexList = refModel.getMatches(this.text)
     onFocusChanged:{
         currentIndex = 0
@@ -65,9 +68,11 @@ TextField{
     }
 
     function current(){
+        console.log(" current is ", currentIndex)
         if((indexList.length > currentIndex)&&(0 <= currentIndex)){
 //            if(textTemp === "")           //if textTemp used
 //                textTemp = this.text
+            console.log(" current is OK, indexList is  ", indexList.length, indexList[currentIndex], indexList[currentIndex].index)
             return indexList[currentIndex]
         }
         console.log("IndexList access out of bounds !")
