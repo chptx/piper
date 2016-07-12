@@ -85,12 +85,12 @@ ModuleLayout {
 
         ModuleToolWindowButton {
             text: "\&Control"
-            sequence: "Ctrl+C"
+            shortcutChar: "Ctrl+C"
             toolWindow: controlToolWindow
         }
         ModuleToolWindowButton {
             text: "\&Display"
-            sequence: "Ctrl+D"
+            shortcutChar: "Ctrl+D"
             toolWindow: visualizationToolWindow
         }
         TargetLoad {
