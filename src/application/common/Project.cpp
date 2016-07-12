@@ -201,20 +201,26 @@ void Project::setCurrentModel(std::string const& historyname) {
 
 
 void Project::importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit)
-{
+{   
+    std::string formatrulesFileinfo(formatrulesFile);
+    QString _formatrulesFile = QString::fromStdString(formatrulesFile);
+    if (formatrulesFileinfo.size() == 0)
+        formatrulesFileinfo = "none";
+    else {
+        QFileInfo formatrulesFileInfo(_formatrulesFile);
+        if (formatrulesFileInfo.dir() == QDir()) { // if formatrulesFile contains just a file name, this is maybe a standard formatrules profided along with the application
+            if (!formatrulesFileInfo.exists()) // if formatrulesFile does not exist, append to it the application path
+                _formatrulesFile = QCoreApplication::applicationDirPath() + "/" + _formatrulesFile;
+        }
+    }
     pInfo() << START
-            << "New model | format rules: " << formatrulesFile
+            << "New model | format rules: " << formatrulesFileinfo
             << " | model description: " << modelrulesFile
             << " | source: " << sourceModelFile;
-    QString _formatrulesFile = QString::fromStdString(formatrulesFile);
-    QFileInfo formatrulesFileInfo(_formatrulesFile);
-    if (formatrulesFileInfo.dir() == QDir()) { // if formatrulesFile contains just a file name, this is maybe a standard formatrules profided along with the application
-        if (!formatrulesFileInfo.exists()) // if formatrulesFile does not exist, append to it the application path
-            _formatrulesFile = QCoreApplication::applicationDirPath() + "/" + _formatrulesFile;
-    }
 
-    // validity check of the format rules file
-    validateXml(_formatrulesFile.toStdString(), "FormatRules.dtd");
+    // validity check of the format rules file is necessary
+    if (_formatrulesFile.toStdString().size()>0)
+        validateXml(_formatrulesFile.toStdString(), "FormatRules.dtd");
 
     // validity check of the model rules file
     validateXml(modelrulesFile, "ModelRules.dtd");
@@ -223,15 +229,6 @@ void Project::importModel(std::string const& formatrulesFile, std::string const&
     pInfo() << DONE;
 }
 
-void Project::importGeomModel(std::string const& modelrulesFile, units::Length& lengthUnit) {
-    pInfo() << START << "New model | model description: " << modelrulesFile;
-
-    // validity check of the model rules file
-    validateXml(modelrulesFile, "ModelRules.dtd");
-
-    model().setSource( modelrulesFile, lengthUnit);
-    pInfo() << DONE;
-}
 
 void Project::exportModel(std::string const& directory)
 {

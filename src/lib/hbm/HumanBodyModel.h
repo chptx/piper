@@ -42,14 +42,6 @@ public:
     /// clear the model and set it from the new source
     void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit);
 
-    /*!
-    *  \brief Clear the model and set new source for a Geometruc model
-    *
-    * \param modelrulesFile: pmr file that describes the model metadata
-    * \param lengthUnit: Unit length for the model
-    */
-    void setSource(std::string const& modelrulesFile, units::Length lengthUnit);
-
     /// read model from @param file
     void read(std::string const& file);
 

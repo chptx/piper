@@ -1,7 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
-import QtQuick.Controls 1.2
+import QtQuick.Controls 1.4
 import QtQuick.Dialogs 1.1
 
 import Piper 1.0
@@ -15,10 +15,14 @@ ModuleToolWindow
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
 
+    ExclusiveGroup
+    {
+        id: group
+    }
+
     ColumnLayout
     {
         width: parent.width
-        anchors.top: landmarkEditorHeading.bottom
         Layout.fillHeight: true
         RowLayout
         {
