@@ -55,11 +55,11 @@ namespace piper {
 
 
 
-			ParserModelDescription::ParserModelDescription( const string& file) {
+            void ParserModelDescription::setFile(const std::string& file) {
                 initFactory();
-				tinyxml2::XMLDocument model;
-				model.LoadFile(file.c_str());
-				if (model.Error()) {
+                tinyxml2::XMLDocument model;
+                model.LoadFile(file.c_str());
+                if (model.Error()) {
                     std::stringstream str;
                     str << "[FAILED] Load description file: " << file << endl;
                     if (model.ErrorName())    str << model.ErrorName() << endl;
@@ -67,11 +67,16 @@ namespace piper {
                     if (model.GetErrorStr2()) str << model.GetErrorStr2() << endl;
                     throw std::runtime_error(str.str().c_str());
                     return;
-				}
-				tinyxml2::XMLElement* element;
-				//
-				element = model.FirstChildElement("model_description");
-				TermDescription::parseXml( element);
+                }
+                tinyxml2::XMLElement* element;
+                //
+                element = model.FirstChildElement("model_description");
+                TermDescription::parseXml(element);
+
+            }
+            
+            ParserModelDescription::ParserModelDescription(const string& file) {
+                setFile(file);
 			}
 
             void ParserModelDescription::initFactory() {
@@ -103,99 +108,170 @@ namespace piper {
                     auto itt = vidkey.begin();
                     // based on keyword, get type of mesh component
                     for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+                        bool spyNode = false;
+                        bool spyE1D = false;
+                        bool spyE2D = false;
+                        bool spyE3D = false;
+                        VId vid;
                         for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
-                            GroupNode* gn = femodel->get<GroupNode>(*it, *itid);
-                            GroupGroups* gg = femodel->get<GroupGroups>(*it, *itid);
-                            GroupElements1D* g1d = femodel->get<GroupElements1D>(*it, *itid);
-                            GroupElements2D* g2d = femodel->get<GroupElements2D>(*it, *itid);
-                            GroupElements3D* g3d = femodel->get<GroupElements3D>(*it, *itid);
-                            if (gn == nullptr &&
-                                gg == nullptr &&
-                                g1d == nullptr &&
-                                g2d == nullptr &&
-                                g3d == nullptr) {
+                            //check if it is a node or element insead of a group
+                            if (femodel->get<Node>(*it, *itid) != nullptr) {
+                                spyNode = true;
+                                vid.push_back(femodel->get<Node>(*it, *itid)->getId());
+                            }
+                            else if (femodel->get<Element1D>(*it, *itid) != nullptr) {
+                                spyE1D = true;
+                                vid.push_back(femodel->get<Element1D>(*it, *itid)->getId());
+                            }
+                            else  if (femodel->get<Element2D>(*it, *itid) != nullptr) {
+                                spyE2D = true;
+                                vid.push_back(femodel->get<Element2D>(*it, *itid)->getId());
+                            }
+                            else if (femodel->get<Element3D>(*it, *itid) != nullptr) {
+                                spyE3D = true;
+                                vid.push_back(femodel->get<Element3D>(*it, *itid)->getId());
+                            }
+                            else {
+                                spyNode = false;
+                                spyE1D = false;
+                                spyE2D = false;
+                                spyE3D = false;
+                            }
+                        }
+                        if (spyNode || spyE1D || spyE2D || spyE3D) {
+                            if (isAuto())  {
                                 stringstream str;
-                                str << "For entity: " << name << endl;
-                                str << " Group (" << itid->infoId() << ") is not defined in model" << endl;
+                                str << "For Generic Metadata: " << name << endl;
+                                str << " Can not used Auto mode when it is defined by node  or eleemnts ids instead of groups" << endl;
                                 throw std::runtime_error(str.str().c_str());
                             }
-                            if (g1d != nullptr) {
-                                if (!isAuto()) {
-                                    newgen.setName(name);
-                                    newgen.get_groupElement1D().push_back(g1d->getId());
-                                }
-                                else {
-                                    newgen.setName(g1d->getName());
-                                    newgen.get_groupElement1D().push_back(g1d->getId());
-                                }
+                            Id newGroupId;
+                            newgen.setName(name);
+                            // greade a group
+                            if (spyNode) {
+                                GroupNode* newgroup = new GroupNode();
+                                newgroup->set(vid);
+                                femodel->set(newgroup);
+                                newGroupId = newgroup->getId();
+                                newgen.get_groupNode().push_back(newGroupId);
                             }
-                            else if (g2d != nullptr) {
-                                if (!isAuto()) {
-                                    newgen.setName(name);
-                                    newgen.get_groupElement2D().push_back(g2d->getId());
-                                }
-                                else {
-                                    newgen.setName(g2d->getName());
-                                    newgen.get_groupElement2D().push_back(g2d->getId());
-                                }
+                            else if (spyE1D) {
+                                GroupElements1D* newgroup = new GroupElements1D();
+                                newgroup->set(vid);
+                                femodel->set(newgroup);
+                                newGroupId = newgroup->getId();
+                                newgen.get_groupElement1D().push_back(newGroupId);
                             }
-                            else if (g3d != nullptr) {
-                                if (!isAuto()) {
-                                    newgen.setName(name);
-                                    newgen.get_groupElement3D().push_back(g3d->getId());
-                                }
-                                else {
-                                    newgen.setName(g3d->getName());
-                                    newgen.get_groupElement3D().push_back(g3d->getId());
-                                }
+                            else if (spyE2D) {
+                                GroupElements2D* newgroup = new GroupElements2D();
+                                newgroup->set(vid);
+                                newGroupId = newgroup->getId();
+                                femodel->set(newgroup);
+                                newgen.get_groupElement2D().push_back(newGroupId);
                             }
-                            else if (gn != nullptr) {
-                                if (!isAuto()) {
-                                    newgen.setName(name);
-                                    newgen.get_groupNode().push_back(gn->getId());
-                                }
-                                else {
-                                    newgen.setName(gn->getName());
-                                    newgen.get_groupNode().push_back(gn->getId());
-                                }
+                            else if (spyE3D) {
+                                GroupElements3D* newgroup = new GroupElements3D();
+                                newgroup->set(vid);
+                                femodel->set(newgroup);
+                                newGroupId = newgroup->getId();
+                                newgen.get_groupElement3D().push_back(newGroupId);
                             }
-                            else if (gg != nullptr) {
-                                if (!isAuto()) {
-                                    newgen.setName(name);
-                                    VId& vgid = gg->get();
-                                    for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
-                                        if (femodel->get<GroupNode>(*itg) != nullptr)
-                                            newgen.get_groupNode().push_back(*itg);
-                                        else if (femodel->get<GroupElements1D>(*itg) != nullptr)
-                                            newgen.get_groupElement1D().push_back(*itg);
-                                        else if (femodel->get<GroupElements2D>(*itg) != nullptr)
-                                            newgen.get_groupElement2D().push_back(*itg);
-                                        else if (femodel->get<GroupElements3D>(*itg) != nullptr)
-                                            newgen.get_groupElement3D().push_back(*itg);
+                        }
+                        else if (!spyNode && !spyE1D && !spyE2D && !spyE3D) {
+                            for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
+                                GroupNode* gn = femodel->get<GroupNode>(*it, *itid);
+                                GroupGroups* gg = femodel->get<GroupGroups>(*it, *itid);
+                                GroupElements1D* g1d = femodel->get<GroupElements1D>(*it, *itid);
+                                GroupElements2D* g2d = femodel->get<GroupElements2D>(*it, *itid);
+                                GroupElements3D* g3d = femodel->get<GroupElements3D>(*it, *itid);
+                                if (gn == nullptr &&
+                                    gg == nullptr &&
+                                    g1d == nullptr &&
+                                    g2d == nullptr &&
+                                    g3d == nullptr) {
+                                    stringstream str;
+                                    str << "For Generic Metadata: " << name << endl;
+                                    str << " Group (" << itid->infoId() << ") is not defined in model" << endl;
+                                    throw std::runtime_error(str.str().c_str());
+                                }
+                                if (g1d != nullptr) {
+                                    if (!isAuto()) {
+                                        newgen.setName(name);
+                                        newgen.get_groupElement1D().push_back(g1d->getId());
+                                    }
+                                    else {
+                                        newgen.setName(g1d->getName());
+                                        newgen.get_groupElement1D().push_back(g1d->getId());
                                     }
                                 }
-                                else {
+                                else if (g2d != nullptr) {
+                                    if (!isAuto()) {
+                                        newgen.setName(name);
+                                        newgen.get_groupElement2D().push_back(g2d->getId());
+                                    }
+                                    else {
+                                        newgen.setName(g2d->getName());
+                                        newgen.get_groupElement2D().push_back(g2d->getId());
+                                    }
+                                }
+                                else if (g3d != nullptr) {
+                                    if (!isAuto()) {
+                                        newgen.setName(name);
+                                        newgen.get_groupElement3D().push_back(g3d->getId());
+                                    }
+                                    else {
+                                        newgen.setName(g3d->getName());
+                                        newgen.get_groupElement3D().push_back(g3d->getId());
+                                    }
+                                }
+                                else if (gn != nullptr) {
+                                    if (!isAuto()) {
+                                        newgen.setName(name);
+                                        newgen.get_groupNode().push_back(gn->getId());
+                                    }
+                                    else {
+                                        newgen.setName(gn->getName());
+                                        newgen.get_groupNode().push_back(gn->getId());
+                                    }
+                                }
+                                else if (gg != nullptr) {
+                                    if (!isAuto()) {
+                                        newgen.setName(name);
+                                        VId& vgid = gg->get();
+                                        for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
+                                            if (femodel->get<GroupNode>(*itg) != nullptr)
+                                                newgen.get_groupNode().push_back(*itg);
+                                            else if (femodel->get<GroupElements1D>(*itg) != nullptr)
+                                                newgen.get_groupElement1D().push_back(*itg);
+                                            else if (femodel->get<GroupElements2D>(*itg) != nullptr)
+                                                newgen.get_groupElement2D().push_back(*itg);
+                                            else if (femodel->get<GroupElements3D>(*itg) != nullptr)
+                                                newgen.get_groupElement3D().push_back(*itg);
+                                        }
+                                    }
+                                    else {
 
-                                    newgen.setName(gg->getName());
-                                    VId& vgid = gg->get();
-                                    for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
-                                        if (femodel->get<GroupNode>(*itg) != nullptr)
-                                            newgen.get_groupNode().push_back(*itg);
-                                        else if (femodel->get<GroupElements1D>(*itg) != nullptr)
-                                            newgen.get_groupElement1D().push_back(*itg);
-                                        else if (femodel->get<GroupElements2D>(*itg) != nullptr)
-                                            newgen.get_groupElement2D().push_back(*itg);
-                                        else if (femodel->get<GroupElements3D>(*itg) != nullptr)
-                                            newgen.get_groupElement3D().push_back(*itg);
+                                        newgen.setName(gg->getName());
+                                        VId& vgid = gg->get();
+                                        for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
+                                            if (femodel->get<GroupNode>(*itg) != nullptr)
+                                                newgen.get_groupNode().push_back(*itg);
+                                            else if (femodel->get<GroupElements1D>(*itg) != nullptr)
+                                                newgen.get_groupElement1D().push_back(*itg);
+                                            else if (femodel->get<GroupElements2D>(*itg) != nullptr)
+                                                newgen.get_groupElement2D().push_back(*itg);
+                                            else if (femodel->get<GroupElements3D>(*itg) != nullptr)
+                                                newgen.get_groupElement3D().push_back(*itg);
+                                        }
                                     }
                                 }
-                            }
-                            if (isAuto()) {
-                                metadata.addGenericmetadata(newgen);
-                                newgen.get_groupNode().clear();
-                                newgen.get_groupElement1D().clear();
-                                newgen.get_groupElement2D().clear();
-                                newgen.get_groupElement3D().clear();
+                                if (isAuto()) {
+                                    metadata.addGenericmetadata(newgen);
+                                    newgen.get_groupNode().clear();
+                                    newgen.get_groupElement1D().clear();
+                                    newgen.get_groupElement2D().clear();
+                                    newgen.get_groupElement3D().clear();
+                                }
                             }
                         }
                         itt++;
@@ -219,7 +295,7 @@ namespace piper {
 				return true;
 			}
 
-			void AssociationEntity::fillmetadata( FEModel* femodel, Metadata& metadata) const{
+			void AssociationEntity::fillmetadata( FEModel* femodel, Metadata& metadata) const {
                 if (key.size()>0) {
 					Entity newentity;
                     auto itt = vidkey.begin();

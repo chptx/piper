@@ -8,7 +8,7 @@
 		<units length="cm"/>
 	</EnvironmentModel>
     <targetList>
-        <target type="FrameToFrame" activated="1">
+        <target type="FrameToFrame">
             <name>W_Origin_to_B_Skull_x</name>
             <units length="m"/>
             <value dof="x">73.2</value>

@@ -26,6 +26,11 @@
 #include "message.h"
 #include "logging.h"
 #include "Project.h"
+#include "VtkDisplay.h"
+#include "MetaViewManager.h"
+
+#define CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME "full_mesh_landmark_points"
+#define CONTEXT_MODEL_LANDMARKS_BY_POS_NAME "full_mesh_landmark_positions"
 
 namespace piper {
 
@@ -57,6 +62,11 @@ public:
     QUrl const& projectFile() const { return m_projectFile; }
     Project& project() { return m_project; }
     Project const& project() const { return m_project; }
+    // Use this display to show data based on the loaded HBM
+    VtkDisplay& display() { return m_display; }
+    // Use this to manage which metadata of the loaded HBM are displayed in the display
+    MetaViewManager& metaManager() { return m_metaManager; }
+
     void clearProject();
 
     bool hasModel() { return !project().model().empty(); }
@@ -121,7 +131,7 @@ public:
     Q_INVOKABLE QString getValidHistoryName(QString const& historyName);
     Q_INVOKABLE void addNewHistory(QString const& historyName);
 	Q_INVOKABLE void renameCurrentModel(QString const& proposal);
-
+    
 public slots:
 
     void setBusy();
@@ -135,7 +145,6 @@ public slots:
     void loadModel(const QUrl& modelFile);
     void saveModel(const QUrl& modelFile);
     void exportModel(const QUrl& modelDirectory);
-    void setModelProperties(QString const& lengthUnit);
     void setCurrentModel(QString const& historyname);
 	void reloadFEMesh();
 
@@ -159,6 +168,32 @@ public slots:
     void logError(QString const& message);
     void logFailed(QString const& message);
 
+
+    /// <summary>
+    /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
+    /// </summary>
+    /// <param name="file">The file we want to export quality values in. </param>
+    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+    void exportQualityFile(const QUrl& file, int indexMetricUsed);
+    
+    //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+    void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
+
+    /// <summary>
+    /// Loads data from the current hbm into the context's VtkDisplay.
+    /// </summary>
+    /// <param name="loadFullMesh">If set to <c>true</c>, an actor representing the whole FE mesh will be created.
+    /// The actor is added to the display in the FULL_MESH display mode.</param>
+    /// <param name="loadEntities">If set to <c>true</c>, actors for individual entites of the FE model will be created.
+    /// All these actors are added to the display in the ENTITIY display mode.</param>
+    /// <param name="loadLandmarks">If set to <c>true</c>, two actors representing the FE model's landmarks will be created.
+	/// <param name="loadGenericMetadatass">If set to <c>true</c>, actors for individual genericMetadatas of the FE model will be created.
+	/// All these actors are added to the display in the GENERICMETADATA display mode.</param>
+    /// One represents each landmark as the group of points that it is defined by, the other by the final position of the landmark (i.e. as a single point).
+    /// Both are added in the LANDMARK display mode.</param>
+    /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
+	void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
+
 signals:
     void busyChanged();
     void projectFileChanged();
@@ -170,7 +205,7 @@ signals:
      */
     void operationFinished();
     void logMessageChanged();
-    void makeLogPanelVisible();
+    void importantMessageReceived();
 
 private:
 //    FRIEND_TEST(common_test, read);
@@ -178,6 +213,21 @@ private:
     // singleton design pattern
     Context();
     Context(Context const&) { }
+
+    // VtkDisplay-related methods
+    // converts the whole context HBM into a single mesh
+    void createActorFullHBM();
+    // converts the hbm in the context of the app into a set of entities, displays each in a different color
+    void createEntityActorsFromHBM();
+    // converts the landmarks of the hbm in the context of the app into a set of meshes
+    void createLandmarkActorsFromHBM();
+	// converts the hbm in the context of the app into a set of genericMetadatas, displays each in a different color
+	void createGenericMetadataActorsFromHBM();
+    
+    /// <summary>
+    /// Checks which type of data was previously loaded with loadDataIntoDisplay and reloads them. Should be called after the data has changed.
+    /// </summary>
+    void reloadVisualization();
 
 //    Context& operator=(Context const&) { } //must return a value
 
@@ -191,6 +241,24 @@ private:
     QString m_logMessage;
 
     void setProjectFile(QUrl const& projectFile);
+
+    VtkDisplay m_display; // for displaying context data
+    MetaViewManager m_metaManager; // for managing what metadata are displayed in the m_display
+    bool entitiesLoadedInDisplay = false;
+    bool fullModelLoadedInDisplay = false;
+    bool landmarksLoadedInDisplay = false;
+	bool genericMetadatasLoadedInDisplay = false;
+
+
+    /// <summary>
+    /// Checks if a quality array exists, then call writeQualityFile on a FEModelVTK object
+    /// </summary>
+    /// <param name="file">The file we want to export quality values in. </param>
+    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+    void doExportQualityFile(std::string const& filePath, int indexMetricUsed);
+
+    // compute mesh quality and displays it whith the color code choosed by the user
+    void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
 private slots:
     void onOperationWatcherFinished();

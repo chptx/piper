@@ -1,28 +1,36 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
+import QtQuick.Dialogs 1.1
+
+import SofaBasics 1.0
 
 import Piper 1.0
 import piper.Check 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
 
-ModuleLayout {
+import "../sofaDisplay"
+import "../metaEditor"
+
+ModuleLayout 
+{
     id: root
-
-    Check {
-        id: myCheck
-    }
-
-    Component.onCompleted: {
-        visible = true;
-    }
-
     anchors.fill: parent
 
-    Component {
+    Check 
+    {
+        id: myCheck
+    }
+    Component.onCompleted: 
+    {
+        visible = true;
+    }
+    Component 
+    {
         id: diagnosticContent
-        TextArea {
+        TextArea 
+        {
             id: display
             anchors.fill: parent
             textFormat: TextEdit.RichText
@@ -30,115 +38,284 @@ ModuleLayout {
             text:myCheck.info
         }
     }
-
-    Component {
+    Component 
+    {
         id: viewerContent
-
-        Rectangle {
+        Rectangle 
+        {
             anchors.fill: parent
             color : "dimgrey"
-            VtkDisplay {
-                id: vtkDisplay
-            }
-            VtkRenderWindow {
+
+            VtkRenderWindow 
+            {
                 id: vtkRenderWindow
                 objectName: "CheckRenderWindow"
                 anchors.fill: parent
-                Component.onCompleted : {
-                    vtkDisplay.frameBuffer= vtkRenderWindow
-                    vtkDisplay.initialize();
-                    vtkDisplay.loadContextData();
-                    vtkDisplay.Refresh();
+                Component.onCompleted : 
+                {
+                    contextVtkDisplay.frameBuffer = vtkRenderWindow
+                    context.loadDataIntoDisplay(true, true, true, true); // in case it were not loaded yet (if it was, context will check it and won't do it again)
                 }
             }
         }
     }
-
-    Component {
+    Component 
+    {
         id: diagnosticToolbox
-        Button {
-            action: refreshAction
+        ColumnLayout {
+            Action {
+                id: refreshAction
+                text: qsTr("Refresh")
+                shortcut: StandardKey.Refresh
+                onTriggered: {
+                    myCheck.setDirty();
+                    myCheck.check();
+                }
+            }
+            TextField {
+                id: highlightText
+                Layout.fillWidth: true
+                placeholderText: "search"
+                onTextChanged: {myCheck.highlightWord=text;}
+            }
+
+            Button {
+                Layout.fillWidth: true
+                action: refreshAction
+            }
         }
     }
-
-    Component {
+              
+    Component 
+    {
         id: viewerToolbox
-        ModuleToolWindowButton {
-            text:"\&Display"
-            toolWindow: displayToolWindow
-            sequence: "Ctrl+D"
+        
+        ColumnLayout 
+        {   
+            CollapsibleGroupBox
+            {
+                Layout.fillWidth: true
+                title: "Display"
+                ColumnLayout
+                {
+                    anchors.centerIn: parent
+                    RowLayout
+                    {
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-entity.png"
+                            tooltip: "Entity Display"
+                            toolWindow: displayEntityWindow
+                        }
+              
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-landmark.png"
+                            tooltip: "Landmark Display"
+                            toolWindow: displayLandmarkWindow
+                            
+                            onClicked: 
+                            {
+                                if(checked == true)
+                                {
+                                    contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
+                                }
+                                else
+                                {
+                                    contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
+                                }
+                            }
+                            
+                        }
+                    }
+                    RowLayout
+                    {
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-genericmetadata.png"
+                            tooltip: "GenericMetadata Display"
+                            toolWindow: displayGenericMetadataWindow
+                            
+                            onClicked: 
+                            {
+                                if(checked == true)
+                                {
+                                    contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
+                                }
+                                else
+                                {
+                                    contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
+                                }
+                            }
+                        }
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-frame.png"
+                            tooltip: "Frame Display"
+                            toolWindow: displayFrameWindow
+                            onClicked: 
+                            {
+                                if(checked == true)
+                                {
+                                    contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
+                                }
+                                else
+                                {
+                                    contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
+                                }
+                            }
+                        }
+                    }
+                    /* //Not functionnal yet
+                    RowLayout
+                    {
+                    
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///module/metaEditor/icon/display-contour.png"
+                            tooltip: "Contour Display"
+                            toolWindow: displayContourWindow
+                        }
+                    }
+                    */
+                }
+            }                  
+            ModuleToolWindowButton 
+            {
+                text:"\&Compute Quality"
+                toolWindow: qualityColorationWindow
+                shortcutChar: "Q"
+            }
         }
+        
     }
-
-    Action {
-        id: refreshAction
-        text: qsTr("Refresh")
-        shortcut: StandardKey.Refresh
-        onTriggered: {
-            myCheck.setDirty();
-            myCheck.check();
-        }
-    }
+    
 
     content: diagnosticContent
-
     toolbar:
-        ColumnLayout {
-            anchors.right: parent.right
-            anchors.left: parent.left
+    ColumnLayout 
+    {
+            anchors.fill: parent
 
-            GroupBox {
-                id: groupBox1
+        GroupBox 
+        {
+            id: groupBox1
+            anchors.top: parent.top
+            Layout.fillWidth: true
+            title: qsTr("Mode")
+
+            ColumnLayout 
+            {
+                id: columnLayout1
                 anchors.top: parent.top
-                Layout.fillWidth: true
-                title: qsTr("Mode")
 
-                ColumnLayout {
-                    id: columnLayout1
-                    anchors.top: parent.top
-
-                    ExclusiveGroup { id: displayModeGroup }
-                    Button {
-                        id: buttonDiagnostic
-                        anchors.right: parent.right
-                        anchors.left: parent.left
-                        text: qsTr("Diagnostic")
-                        checkable: true
-                        checked: true
-                        exclusiveGroup: displayModeGroup
-                        onCheckedChanged: {
-                            if (checked) {
-                                root.content = diagnosticContent
-                                subModuleControl.sourceComponent = diagnosticToolbox
-                            }
+                ExclusiveGroup 
+                { 
+                    id: displayModeGroup 
+                }
+                Button 
+                {
+                    id: buttonDiagnostic
+                    anchors.right: parent.right
+                    anchors.left: parent.left
+                    text: qsTr("Diagnostic")
+                    checkable: true
+                    checked: true
+                    exclusiveGroup: displayModeGroup
+                    onCheckedChanged: 
+                    {
+                        if (checked) 
+                        {
+                            root.content = diagnosticContent
+                            subModuleControl.sourceComponent = diagnosticToolbox
                         }
                     }
-
-                    Button {
-                        id: button3dView
-                        anchors.right: parent.right
-                        anchors.left: parent.left
-                        text: qsTr("3D view")
-                        checkable: true
-                        exclusiveGroup: displayModeGroup
-                        onCheckedChanged: {
-                            if (checked) {
-                                root.content = viewerContent
-                                subModuleControl.sourceComponent = viewerToolbox
-                            }
+                }
+                Button 
+                {
+                    id: button3dView
+                    anchors.right: parent.right
+                    anchors.left: parent.left
+                    text: qsTr("3D view")
+                    checkable: true
+                    exclusiveGroup: displayModeGroup
+                    onCheckedChanged: 
+                    {
+                        if (checked) 
+                        {
+                            root.content = viewerContent
+                            subModuleControl.sourceComponent = viewerToolbox
                         }
                     }
                 }
             }
-
-            Loader {
-                id: subModuleControl
-                Layout.fillWidth: true
-                sourceComponent: diagnosticToolbox
-            }
+        }
+        Loader 
+        {
+            id: subModuleControl
+            Layout.fillWidth: true
+            sourceComponent: diagnosticToolbox
         }
 
-    DisplayToolWindow {
+            Item {
+                Layout.fillHeight: true
+            }
+
+            GroupBox {
+                anchors.bottom: parent.bottom
+                anchors.margins: itemMargin
+                Layout.fillWidth: true
+                title: qsTr("Export")
+                ColumnLayout {
+                    Button {
+                        text: "Landmarks..."
+                        onClicked: exportLandmarks.open()
+                    }
+                }
+
+            }
+    }
+    DisplayToolWindow 
+    {
         id: displayToolWindow
     }
+
+    FileDialog {
+        id: exportLandmarks
+        title: qsTr("Export Landmarks - Select output file")
+        selectExisting: false
+        nameFilters: ["Landmark files (*.txt)"]
+        onAccepted: {
+            myCheck.exportLandmarks(exportLandmarks.fileUrl);
+        }
+    }
+
+    QualityColorationWindow 
+    {
+        id: qualityColorationWindow
+    }
+    
+    //DISPLAY OPTIONS
+    DisplayEntityWindow
+    {
+        id: displayEntityWindow
+    }
+    DisplayLandmarkWindow
+    {
+        id: displayLandmarkWindow
+    }
+    DisplayGenericMetadataWindow
+    {
+        id: displayGenericMetadataWindow
+    }
+    DisplayFrameWindow
+    {
+        id: displayFrameWindow
+    }
+    DisplayContourWindow
+    {
+        id: displayContourWindow
+    }
+    
 }
+

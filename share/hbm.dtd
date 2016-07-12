@@ -1,5 +1,5 @@
 <!ELEMENT piper (
-    source,mesh,model_rules,format_rules,units,model_name,
+    source,mesh,model_rules,format_rules,units,model_name,anthropometry*,
     entity*,joint*, anatomicalJoint*,contact*,landmark*,controlPoint*,hbmParameter*,genericmetadata*,
     GroupNode*,GroupElements3D*,GroupElements2D*,
     GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,
@@ -18,8 +18,13 @@
 
 <!ELEMENT units EMPTY>
 <!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
+<!ATTLIST units mass   (kg|dg|cg|mg)   #IMPLIED>
+<!ATTLIST units age    (year|month)    #IMPLIED>
 
 <!ELEMENT model_name (#PCDATA)>
+
+<!ELEMENT anthropometry (name,value)>
+<!ELEMENT value (#PCDATA)>
 
 <!ELEMENT genericmetadata (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
 

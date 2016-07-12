@@ -403,6 +403,20 @@ namespace piper {
 				if (element2 != NULL){
 					temp->entityjointname = element2->GetText();
 				}
+				element2 = element1->FirstChildElement("circumference");
+				if (element2 != NULL){
+					temp->circum = element2->GetText();
+				}
+
+				element2 = element1->FirstChildElement("special_landmark1");
+				if (element2 != NULL){
+					temp->special_landmark1 = element2->GetText();
+				}
+
+				element2 = element1->FirstChildElement("special_landmark2");
+				if (element2 != NULL){
+					temp->special_landmark2 = element2->GetText();
+				}
 
 			}
 
@@ -566,6 +580,37 @@ namespace piper {
 			*/
 		}
 
+
+
+		void ParserContourFile::xmlparser(){
+
+			XMLDocument xmlDoc;
+			XMLError eResult = xmlDoc.LoadFile("testxml.xml");
+			XMLCheckResult(eResult);
+
+			XMLNode * pRoot = xmlDoc.FirstChild();
+			if (pRoot == nullptr)
+				cout << "error no root element" << endl;
+
+			XMLElement * pElement = pRoot->FirstChildElement("IntValue");
+			if (pElement == nullptr)
+				cout << "no int value element" << endl;
+
+			int iOutInt;
+			eResult = pElement->QueryIntText(&iOutInt);
+			XMLCheckResult(eResult);
+			cout << iOutInt << endl;
+
+			pElement = pRoot->FirstChildElement("FloatValue");
+			if (pElement == nullptr)
+				cout << "error" << endl;
+
+			float fOutFloat;
+			eResult = pElement->QueryFloatText(&fOutFloat);
+			XMLCheckResult(eResult);
+			cout << fOutFloat;
+
+		}
 
 	}
 }

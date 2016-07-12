@@ -182,7 +182,7 @@ namespace piper {
 
 
 
-    vtkSmartPointer<vtkGlyph3DMapper> VtkDisplayHighlighters::AllPoints(vtkSmartPointer<VtkDisplayActor> parentActor, double radius)
+    vtkSmartPointer<vtkGlyph3DMapper> VtkDisplayHighlighters::AllPoints(vtkSmartPointer<vtkDataSet> sourceData, double radius)
     {
 
         // initialize mapper for point highlighting
@@ -193,7 +193,7 @@ namespace piper {
         pointHighlight->OrientOff();
 
         pointHighlight->SetSourceConnection(sphereSource->GetOutputPort());
-        pointHighlight->SetInputData(parentActor->GetMapper()->GetInput());
+        pointHighlight->SetInputData(sourceData);
 
         return pointHighlight;
 	}

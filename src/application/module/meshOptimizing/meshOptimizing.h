@@ -1,12 +1,12 @@
+#include "common/Context.h"
+#include "meshoptimizer/meshOptimizerInterface.h"
+#include "common/VtkDisplay.h"
+
 #include <QObject>
 #include <QString>
 #include <QUrl>
 #include <QtCore>
 #include <QtWidgets>
-
-#include "common/Context.h"
-#include "meshoptimizer/meshOptimizerInterface.h"
-#include "common/VtkDisplay.h"
 
 
 namespace piper {
@@ -211,7 +211,6 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
 	Q_PROPERTY(bool origModelLoaded READ origModelLoaded NOTIFY origModelLoadedChanged)
-	Q_PROPERTY(VtkDisplay *display READ getDisplay NOTIFY displayChanged)
 
 public:
     MeshOptimizing();
@@ -221,7 +220,6 @@ public:
     Q_INVOKABLE double getMinMetricValue(QString const& metric) const;
     Q_INVOKABLE double getThreshold(QString metric) const; 
     Q_INVOKABLE void setThreshold(QString metric, const QVariant &value);
-	Q_INVOKABLE VtkDisplay *getDisplay();
 
 
     void doOptimMesh(hbm::HumanBodyModel* hbm);	
@@ -307,7 +305,6 @@ signals:
     void qualityStatusChanged();
     void optimStatusChanged();
 	void origModelLoadedChanged();
-	void displayChanged();
 
 private:
     TableQualityModel* m_tablemodel;
@@ -330,11 +327,23 @@ private:
 
     meshoptimizer::METRIC_TYPE m_metric;
 
-	VtkDisplay display; // a display for visualizing the quality metrics
     // visualization options accesible from the GUI
     bool visualizeBoxes = false;
     bool visualizeBoxSelection = false;
     bool visualizeSkinOnly = true;
+    bool resetCamera = true; // flag to turn off or on if a certain action should cause resetting of camera
+    bool boxesUpToDate = false;
+    bool boxSelectionUpToDate = false;
+    
+    /// <summary>
+    /// Removes actors related to meshoptimizing only from the context display.
+    /// </summary>
+    void clearCustomActors();
+    
+    /// <summary>
+    /// Turns off all "upToDate" flags of objects that are being visualized. Should be called whenever the output data changes.
+    /// </summary>
+    void invalidateVisualization();
 };
 
 }

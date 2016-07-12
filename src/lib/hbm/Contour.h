@@ -185,7 +185,7 @@ namespace piper {
 				std::vector<Contour*> left_hand_arm, left_elbow_front, left_hand_forearm, left_thorax_lower, left_hand_arm_upper, left_thorax_upper;
 				std::vector<Contour*> left_leg_femur, left_leg_knee, left_leg_tibia, right_leg_femur, right_leg_knee, right_leg_tibia;
 				std::vector<Contour*> joint_contours, joint_contours_a, joint_contours_b, joint_contours_j1, joint_contours_j2;
-
+				std::vector<Contour*> left_thigh, left_ankle_to_calf, left_foot, left_ankle, left_foot_for, knee_left1;
 
 				std::vector<Contour*>	Right_Foot;                   /// body_region = 1
 				std::vector<Contour*>	Left_Foot;					  /// body_region = 2
@@ -221,7 +221,6 @@ namespace piper {
 				std::vector<Contour*>	Left_Abdomen;   			  /// body_region = 32
 				std::vector<Contour*>	Right_Thorax;   			  /// body_region = 33
 				std::vector<Contour*>	Left_Thorax;   				  /// body_region = 34
-
 				std::vector<std::vector<Contour*>> full_body;         /*!< Vector of all contour points in the Full Body */  
 
 				// For doing the sequencing of the contours in a body region

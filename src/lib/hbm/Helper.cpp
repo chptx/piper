@@ -152,8 +152,26 @@ unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsi
             break;
     }
     return ++iteration;
+
+
 }
 
+void getFiles(const std::string& p, const std::string& ext, std::vector<std::string>& ret)
+{
+    boost::filesystem::path root(p);
+    //root = root.parent_path();
+    if (!fs::exists(root) || !fs::is_directory(root)) return;
+
+    fs::directory_iterator end_itr;
+
+    // cycle through the directory
+    for (fs::directory_iterator itr(p); itr != end_itr; ++itr)
+    {
+        // If it's not a directory, list it. If you want to list directories too, just remove this check.
+        if (is_regular_file(itr->path()) && itr->path().extension() == ext) 
+            ret.push_back(itr->path().string());
+    }
+}
 
 
 }

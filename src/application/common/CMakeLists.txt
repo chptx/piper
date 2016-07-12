@@ -20,9 +20,9 @@ set(HEADER_FILES
     batch.h
     VtkMouseInteract.h
     VtkDisplayHighlighters.h
-    VtkSelectionTools.h
     QVTKFramebufferObjectItem.h
     VtkDisplay.h
+    MetaViewManager.h
 )
 
 set(SOURCE_FILES
@@ -40,7 +40,7 @@ set(SOURCE_FILES
     VtkDisplay.cpp
     VtkMouseInteract.cpp
     VtkDisplayHighlighters.cpp
-    VtkSelectionTools.cpp
+    MetaViewManager.cpp
 )
 
 set(SWIG_FILE app.i)
@@ -50,7 +50,7 @@ find_package(SofaPython REQUIRED)
 
 
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE})
-target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::OpenGL Qt5::Concurrent Qt5::Gui Qt5::Qml Qt5::Quick SofaSimulationCommon SofaSimulationGraph tinyxml2 anatomyDB hbm SofaPiper SofaPython HbmScalingParameter BodySectionPersonalizer)
+target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::OpenGL Qt5::Concurrent Qt5::Gui Qt5::Qml Qt5::Quick SofaSimulationCommon SofaSimulationGraph tinyxml2 anatomyDB hbm SofaPiper SofaPython HbmScalingParameter BodySectionPersonalizer contours)
 
 if(WIN32)
     install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)

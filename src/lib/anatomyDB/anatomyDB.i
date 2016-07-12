@@ -1,5 +1,7 @@
 %module anatomyDB
 
+// TODO share code with octave bindings
+
 //%begin %{
 //#ifdef _MSC_VER
 //#define SWIG_PYTHON_INTERPRETER_NO_DEBUG
@@ -10,7 +12,6 @@
 
 %include "std_string.i"
 %include "std_vector.i"
-%include "std_list.i"
 %include "std_array.i"
 %include "std_map.i"
 %include "eigen.i"
@@ -21,10 +22,17 @@
 #include "anatomyDB/FrameFactory.h"
 %}
 
+%exception {
+  try {
+    $action
+  } catch (const std::runtime_error& e) {
+    SWIG_exception(SWIG_RuntimeError,const_cast<char*>(e.what()));
+  }
+}
+
 %inline {
 namespace anatomydb {
     typedef Eigen::Matrix<double,7,1> Vector7;
-    typedef std::array<double,3> Array3d;
 }
 }
 %eigen_typemaps(anatomydb::Vector7);
@@ -35,11 +43,8 @@ namespace anatomydb {
 %eigen_typemaps(anatomydb::Vector3);
 
 namespace std {
-%template(ListStr) std::list<std::string>;
 %template(VecStr) std::vector<std::string>;
-%template(Array3d) std::array<double,3>;
-//%template(MapStrVec3) std::map< std::string, anatomydb::Vector3 >;
-%template(MapStrVec3) std::map< std::string, std::array<double,3> >;
+//%template(MapStrVec3) std::map< std::string, anatomydb::Vector3 >; // eigen types in container are not wrapped automagically
 }
 
 namespace anatomydb {
@@ -54,52 +59,56 @@ bool exists(std::string const& name);
 bool isBone(std::string const& name);
 bool isLandmark(std::string const& name);
 bool isEntitySubClassOf(std::string const& name, std::string const& className);
+bool isEntityPartOf(std::string const& entity, std::string const& parent, bool recursive=false);
 
 std::vector<std::string> getSubClassOfList(std::string const& className);
 std::vector<std::string> getParentClassList(std::string const& name);
 std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
 std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className);
 std::vector<std::string> getSynonymList(std::string const& name);
+std::string getSynonymFromBibliography(std::string const& name, std::string const& fromBibliography);
 std::vector<std::string> getEntityBibliographyList(std::string const& name);
 std::vector<std::string> getLandmarkBoneList(std::string const& name);
-std::list<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
+std::vector<std::string> getSubClassOfFromBibliographyList(std::string const& className, std::string const& bibliography);
 
-class LandmarkCont {
+%nodefaultctor LandmarkCont;
+%nodefaultdtor LandmarkCont;
+class LandmarkCont { // : public std::map<std::string, anatomydb::Vector3> // eigen types in container are not wrapped automagically
 public:
-    LandmarkCont();
-//    void add(std::string const& name, anatomydb::Vector3 const& coord); // TODO: s.t. wrong with eigen swig typemaps ?
+    void add(std::string const& name, anatomydb::Vector3 const& coord);
     anatomydb::Vector3 const& get(std::string const& name) const;
+    bool contains(std::string const& name) const;
     void clear();
+
 };
 %extend LandmarkCont {
-    void add(std::string const& name, Array3d const& coord)
-    {
-        self->add(name, anatomydb::Vector3(coord.data()));
+
+    std::vector<std::string> keys() const {
+        std::vector<std::string> keys;
+        for (auto const& name_vec: *self)
+            keys.push_back(name_vec.first);
+        return keys;
     }
 
-// problem with eigen::Vector3d wrapping inside a std::map
-//    std::map< std::string, anatomydb::Vector3 > toMap()
+
+//    std::map< std::string, std::array<double,3> > toMap()
 //    {
-//        return *self;
+//        std::map< std::string, std::array<double,3> > map;
+//        for (auto const& name_vec: *self) {
+//            std::array<double,3> array;
+//            array[0]=name_vec.second[0];array[1]=name_vec.second[1];array[2]=name_vec.second[2]; // more elegant ?
+//            map.insert(std::make_pair(name_vec.first, array));
+//        }
+
+//        return map;
 //    }
-
-    std::map< std::string, std::array<double,3> > toMap()
-    {
-        std::map< std::string, std::array<double,3> > map;
-        for (auto const& name_vec: *self) {
-            std::array<double,3> array;
-            array[0]=name_vec.second[0];array[1]=name_vec.second[1];array[2]=name_vec.second[2]; // more elegant ?
-            map.insert(std::make_pair(name_vec.first, array));
-        }
-
-        return map;
-    }
 }
 
+%nodefaultctor Frame;
 class Frame {};
 
 %extend Frame {
-    anatomydb::Vector7 toVec() const
+    anatomydb::Vector7 toVec() const // TODO change for a better name: toSofaRigid() ? toTransQuat() ?
     {
         anatomydb::Vector7 vec;
         vec.head<3>() = self->translation();
@@ -118,10 +127,16 @@ public:
     LandmarkCont & landmark();
 
     bool isFrameRegistered(std::string const& name);
-    std::list<std::string> registeredFrameList() const;
-    void computeFrame(std::string const& name, Frame& frame);
-    bool computeFrameNoThrow(std::string const& name, Frame& frame);
+    std::vector<std::string> registeredFrameList() const;
 };
+%extend FrameFactory {
+    anatomydb::Frame computeFrame(std::string const& name)
+    {
+        anatomydb::Frame frame;
+        self->computeFrame(name, frame);
+        return frame;
+    }
+}
 
 } // anatomydb
 

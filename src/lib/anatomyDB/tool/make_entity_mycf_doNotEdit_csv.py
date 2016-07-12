@@ -73,8 +73,8 @@ def writeCsvLine(csvWriter, e):
 print "Write data/entity_mycf_doNotEdit.csv..."
 with open('../data/entity_mycf_doNotEdit.csv', 'wb') as csvfile:
     csvWriter = csv.writer(csvfile, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
-    csvWriter.writerow(["name", "description", "synonym", "subClassOf_01", "subClassOf_02", "partOf"])
-    
+    csvWriter.writerow(["name", "description", "subClassOf_01", "subClassOf_02", "partOf"])
+    writeCsvLine(csvWriter, entityDict["Skin"])
     entityList = entityDict.keys()
     entityList.sort()
     for name in entityList:

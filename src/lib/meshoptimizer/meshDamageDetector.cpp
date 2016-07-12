@@ -19,7 +19,7 @@
 #include "vtkTriangle.h"
 #include "vtkTriangleFilter.h"
 
-#include "application/common/VtkSelectionTools.h"
+#include "lib/hbm/VtkSelectionTools.h"
 #include "vtkExtractSelectedIds.h"
 #include "vtkSelection.h"
 #include "vtkSelectionNode.h"
@@ -311,7 +311,7 @@ namespace piper {
 		/// <summary>
 		/// Analyzes the generated clusters and selects those that are damaged based on the damagedClusterSizeDef parameter.
 		/// The IDs of damaged clusters are stored in the damagedClusters vector.
-		/// Also marks the vertices and cells that are part of the damaged clusters using the SELECTED_PRIMITIVES (defined in hbm/vtkSelectionTools.h) scalar array.
+		/// Also marks the vertices and cells that are part of the damaged clusters using the SELECTED_PRIMITIVES (defined in hbm/VtkSelectionTools.h) scalar array.
 		/// </summary>
 		void meshDamageDetector::identifyDamagedClusters()
 		{
@@ -319,7 +319,7 @@ namespace piper {
 			damagedClusters.clear();
 
 			// initialize array for marking damaged vertices and cells
-			vtkSmartPointer<vtkBitArray> selectedPoints = vtkSelectionTools::ObtainSelectionArrayPoints(deformed, true);
+			vtkSmartPointer<vtkBitArray> selectedPoints = piper::hbm::vtkSelectionTools::ObtainSelectionArrayPoints(deformed, true);
 
 			vtkSmartPointer<vtkIntArray> cellClusterAssociation = vtkSmartPointer<vtkIntArray>::New();
 			cellClusterAssociation->SetNumberOfValues(deformed->GetNumberOfCells());
@@ -405,7 +405,7 @@ namespace piper {
 				}
 			}
 
-			vtkSmartPointer<vtkBitArray> selectedCells = vtkSelectionTools::ObtainSelectionArrayCells(deformed, false);
+            vtkSmartPointer<vtkBitArray> selectedCells = piper::hbm::vtkSelectionTools::ObtainSelectionArrayCells(deformed, false);
 
 			std::cout << "no Of clusters: " << clusters.size() << ", damaged clusters: "
 				<< damagedClusters.size() << ", noOfCells: " << deformed->GetNumberOfCells() << std::endl;

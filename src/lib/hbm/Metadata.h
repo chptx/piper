@@ -27,6 +27,7 @@
 #include "HbmParameter.h"
 #include "Plane.h"
 #include "Contour.h"
+#include "contourCL.h"
 
 namespace piper {
 namespace hbm {
@@ -142,6 +143,7 @@ public:
 	Frames m_frames;
 	HBM_contours m_hbm_contours;
 	contour_detail cont_det;
+	ContourCL ctrl_line;
 	std::map<Id, ModCoord> map_mod_coord;
 	std::set<Id> setids;
 	bool m_state;  // True => modified coordinates in fem and original coordinates in modcoord

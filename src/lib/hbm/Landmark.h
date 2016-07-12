@@ -26,6 +26,8 @@ class FEModel;
  * A Landmark defines a named point, its coordinate can be computed. There are several types of landmarks :
  * Type::POINT, Type::SPHERE and Type::BARYCENTER.
  *
+ * \todo currently BARYCENTER computes the isobarycenter, extend it to barycentric coordinates
+ *
  * @author Thomas Lemaire @date 2015
  */
 class HBM_EXPORT Landmark: public BaseMetadataGroup {
@@ -54,12 +56,12 @@ public :
 
     const VId& get_groupNode() const { return groupNode; }
     VId& get_groupNode() { return groupNode; }
+    void gatherNodesCoord(const FEModel &fem, VCoord& coords) const;
 
 private :
     void parseXml(tinyxml2::XMLElement* element);
     void setLandmarkType(const char* type);
     bool getLandmarkTypeString(std::string& iLandmarkType) const;
-    void gatherNodesCoord(const FEModel &fem, VCoord& coords) const;
 
     virtual bool has_groupNode() const { return true; }
     virtual bool has_groupElement1D() const { return false; }

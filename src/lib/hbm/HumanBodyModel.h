@@ -30,7 +30,7 @@ public:
 
     HumanBodyModel();
     HumanBodyModel(std::string const& file);
-	~HumanBodyModel() { clear(); };
+    ~HumanBodyModel() { clear(); }
 
     /// clear the model, metadata and fem
     void clear();
@@ -59,6 +59,11 @@ public:
 
     /// export the current model to @param directory
     void exportModel(std::string const& directory, std::vector<std::string> const& msg = std::vector<std::string>());
+
+    /** Export landmarks position to a plain text file \a filename
+     * \returns the number of exported landmarks
+     */
+    std::size_t exportLandmarks(std::string const& filename);
 	
 	/// <summary>
 	/// Finds all elements that belong to any bone.

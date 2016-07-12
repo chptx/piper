@@ -294,8 +294,7 @@ namespace piper {
 
 
 		BodySectionPersonalizing::BodySectionPersonalizing()
-			: display("myDisplayWindow")
-            , myBodySectionpersonalizer(Context::instance().project().bodysectionpersonalizer())
+			: myBodySectionpersonalizer(Context::instance().project().bodysectionpersonalizer())
 			, m_hbmlandmarks(new ListModel())
 			, m_hbmskinentities(new ListModel())
 			, m_hbmframeentities(new ListModel())
@@ -430,7 +429,7 @@ namespace piper {
 			std::vector<std::string> listbones;
 			listbones.push_back("global");
 			anatomydb::FrameFactory & ff = anatomydb::FrameFactory::instance();
-			std::list<std::string> list = ff.registeredFrameList();
+            std::vector<std::string> list = ff.registeredFrameList();
 			listbones.insert(listbones.end(), list.begin(), list.end());
 			m_hbmframeentities->init(listbones);
 			//
@@ -440,28 +439,25 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::initDisplay() {
-            display.initialize();
-            display.loadContextData();
             // if there isn't anything we DON'T want to see, we can also just set DISPLAY_MODE::ALL...
-            display.SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
-            display.Refresh();
-            rw = display.GetRenderWindow();
-            display.Refresh();
-            sectionframe = vtkSmartPointer<vtkAxesActor>::New();
-            vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
-            transform->Translate(1.0, 0.0, 0.0);
-            sectionframe->SetUserTransform(transform);
-            // axis label		
-            sectionframe->SetXAxisLabelText("");
-            sectionframe->SetYAxisLabelText("");
-            sectionframe->SetZAxisLabelText("");
+            Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
+            Context::instance().display().Refresh();
+            //Context::instance().display().Refresh();
+            //sectionframe = vtkSmartPointer<vtkAxesActor>::New();
+            //vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+            //transform->Translate(1.0, 0.0, 0.0);
+            //sectionframe->SetUserTransform(transform);
+            //// axis label		
+            //sectionframe->SetXAxisLabelText("");
+            //sectionframe->SetYAxisLabelText("");
+            //sectionframe->SetZAxisLabelText("");
 
-            sectionframe->GetXAxisTipProperty()->SetOpacity(1);
-            sectionframe->GetYAxisTipProperty()->SetOpacity(1);
-            sectionframe->GetZAxisTipProperty()->SetOpacity(1);
+            //sectionframe->GetXAxisTipProperty()->SetOpacity(1);
+            //sectionframe->GetYAxisTipProperty()->SetOpacity(1);
+            //sectionframe->GetZAxisTipProperty()->SetOpacity(1);
 
-            double v[3] = { 50, 50, 50 };
-            sectionframe->SetTotalLength(v);
+            //double v[3] = { 50, 50, 50 };
+            //sectionframe->SetTotalLength(v);
         }
         
         void BodySectionPersonalizing::initpersonalizer() {
@@ -533,8 +529,8 @@ namespace piper {
                 for (auto const& cur : listBodysections) {
                     vtkSmartPointer<vtkCutter>& cutter = myBodySectionpersonalizer.getBodySection(cur).getBodySectionCutters();
                     if (myBodySectionpersonalizer.getBodySection(cur).getContourCoord().cols() > 0) {
-                        display.AddVtkPointSet(cutter->GetOutput(), "contour" + cur);
-                        drawnContour["contour" + cur] = (*(display.GetDisplayActors()))["contour" + cur];
+                        Context::instance().display().AddVtkPointSet(cutter->GetOutput(), "contour" + cur, false);
+                        drawnContour["contour" + cur] = (*(Context::instance().display().GetDisplayActors()))["contour" + cur]; // store the pointer to the contour
                     }
                 }
             }
@@ -565,7 +561,7 @@ namespace piper {
 
                                 drawnContourTarget[cur] = drawer.polyLine(vtkcontour->GetPoints());
                                 drawnContourTarget[cur]->GetProperty()->SetDiffuseColor(0, 0, 1);
-                                display.AddActor(drawnContourTarget[cur], cur, DISPLAY_MODE::ENTITIES); // maybe need a different display mode for contours
+                                Context::instance().display().AddActor(drawnContourTarget[cur], cur, false, DISPLAY_MODE::ENTITIES); // maybe need a different display mode for contours
                             }
                         }
                     }
@@ -581,40 +577,39 @@ namespace piper {
                             for (auto const& curpoint : points) {
                                 vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], 5);
                                 drawnControlPointsTarget[cur].push_back(pointActor);
-                                display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
+                                Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
                             }
                         }
                     }
                 }
             }
-            // display.Refresh() will be done in the end of updateCurrentBodysectionDisplay, no need to call it yet
+            // Context::instance().display().Refresh() will be done in the end of updateCurrentBodysectionDisplay, no need to call it yet
             // update current bodysection display
             updateCurrentBodysectionDisplay();
         }
 
         void BodySectionPersonalizing::deleteModuleActors() {
             for (auto const& cur : drawnContour)
-                display.RemoveActor(cur.first);
-
+                Context::instance().display().RemoveActor(cur.first);
             drawnContour.clear();
             for (auto const& cur : drawnContourTarget)
-                rw->GetRenderers()->GetFirstRenderer()->RemoveActor(cur.second);
+                Context::instance().display().RemoveActor(cur.second->GetName());
             drawnContourTarget.clear();
             for (auto const& cur : drawnControlPoints)
-                rw->GetRenderers()->GetFirstRenderer()->RemoveActor(cur);
+                Context::instance().display().RemoveActor(cur->GetName());
             drawnControlPoints.clear();
             for (auto const& cur : drawnControlPointsTarget) {
                 for (auto const& curpoint : cur.second)
-                    rw->GetRenderers()->GetFirstRenderer()->RemoveActor(curpoint);
+                    Context::instance().display().RemoveActor(curpoint->GetName());
             }
             drawnControlPointsTarget.clear();
             for (auto const& cur : drawnProxLand)
-                rw->GetRenderers()->GetFirstRenderer()->RemoveActor(cur.second);
+                Context::instance().display().RemoveActor(cur.second->GetName());
             drawnProxLand.clear();
             for (auto const& cur : drawnDistLand)
-                rw->GetRenderers()->GetFirstRenderer()->RemoveActor(cur.second);
+                Context::instance().display().RemoveActor(cur.second->GetName());
             drawnDistLand.clear();
-            rw->GetRenderers()->GetFirstRenderer()->RemoveActor(drawnFrames);
+            Context::instance().display().RemoveActor("bodysectionframe");
         }
 
 		void BodySectionPersonalizing::updateCurrentBodysectionDisplay() {			
@@ -627,7 +622,6 @@ namespace piper {
             if (m_currentBodysection.size()) {
                 // display section frame
                 BodySection& current = myBodySectionpersonalizer.getBodySection(m_currentBodysection);
-                vtkSmartPointer<vtkTransform> transformSection = vtkSmartPointer<vtkTransform>::New();
                 double const* tmp = current.getMatrix();
                 double tmp_transpose[16];
                 for (int i = 0; i < 4; ++i) {
@@ -637,15 +631,14 @@ namespace piper {
                     }
                 }
                 drawnFrames = drawer.frame(tmp_transpose, 50.0);
-                sectionframe->SetUserTransform(transformSection);
-                display.AddAxesActor(sectionframe, "bodysectionframe");
+                Context::instance().display().AddAxesActor(drawnFrames, "bodysectionframe", false);
                 // display control points
                 std::vector<hbm::Coord> const& points = current.getControlPoints();
                 if (points.size() > 0) {
                     for (auto const& cur : points){
                         vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(cur[0], cur[1], cur[2], 5);
                         drawnControlPoints.push_back(pointActor);
-                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
+                        Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
                     }
                 }
                 // display prox/Dist landmarks
@@ -655,21 +648,21 @@ namespace piper {
                 if (proxL.size() > 0) {
                     for (auto const& cur : proxL) {
                         Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
-                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(cur[0], cur[1], cur[2], 5);
+                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], 5);
                         drawnProxLand[cur] = pointActor;
-                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
+                        Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
                     }
                 }
                 if (distL.size() > 0) {
                     for (auto const& cur : distL) {
                         Coord curcoord = Context::instance().project().model().metadata().landmark(cur).position(Context::instance().project().model().fem());
-                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(cur[0], cur[1], cur[2], 5);
+                        vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], 5);
                         drawnDistLand[cur] = pointActor;
-                        display.AddActor(pointActor, pointActor->GetName(), DISPLAY_MODE::POINTS, true, true);
+                        Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::POINTS, true, true);
                     }
                 }
             }
-            display.Refresh();
+            Context::instance().display().Refresh();
         }
 		
 
@@ -918,7 +911,7 @@ namespace piper {
                 connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::modelChanged);
             if (personalizer)
                 // need to re init the personalizer
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::initpersonalizer);
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &BodySectionPersonalizing::doInitpersonalizer);
 
 		}
 

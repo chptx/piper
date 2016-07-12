@@ -1,7 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
-import QtQuick.Controls 1.2
+import QtQuick.Controls 1.4
 
 import SofaBasics 1.0
 import SofaWidgets 1.0
@@ -16,6 +16,21 @@ ModuleLayout {
     id: sofaPositioning
 
     property bool scenePreparation: true
+
+    ExclusiveGroup {
+        id: interactorExclusiveGroup
+    }
+
+    Action {
+        id: cameraInteractor
+        checkable: true
+        checked: true
+        tooltip: "Camera only"
+        exclusiveGroup: interactorExclusiveGroup
+        onTriggered: {
+            SofaApplication.interactorComponent = SofaApplication.interactorComponentMap[SofaApplication.defaultInteractorName];
+        }
+    }
 
     Component.onCompleted: {
         if (!context.hasModel)
@@ -51,6 +66,7 @@ ModuleLayout {
                 landmarkToolWindow.init()
                 jointToolWindow.init();
                 frameToolWindow.init();
+                spineToolWindow.init();
                 // back to the default value
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
@@ -80,43 +96,72 @@ ModuleLayout {
             Layout.fillWidth: true
             action: controlToolWindow.sofaSceneAnimateAction
         }
+        GroupBox {
+            title: "Mouse manipulator"
+            GridLayout {
+                columns: 3
+                MouseInteractorToolButton {
+                    action: cameraInteractor
+                }
+                MouseInteractorToolButton {
+                    text: "L"
+                    tooltip: "Landmark manipulator"
+                    exclusiveGroup: interactorExclusiveGroup
+                    enabled: false
+                }
+                MouseInteractorToolButton {
+                    action: spineToolWindow.interactor
+                }
+            }
+        }
 
-        UpdateModel { }
+        UpdateModel {
+            Layout.fillWidth: true
+        }
 
         ModuleToolWindowButton {
             text: "\&Control"
-            sequence: "Ctrl+C"
+            shortcutChar: "C"
             toolWindow: controlToolWindow
         }
         ModuleToolWindowButton {
             text: "\&Display"
-            sequence: "Ctrl+D"
+            shortcutChar: "D"
             toolWindow: visualizationToolWindow
         }
         ModuleToolWindowButton {
             text: "Fixed \&bones"
-            sequence: "Ctrl+B"
+            shortcutChar: "B"
             toolWindow: fixedBoneToolWindow
         }
         ModuleToolWindowButton {
             text: "\&Joint"
-            sequence: "Ctrl+J"
+            shortcutChar: "J"
             toolWindow: jointToolWindow
         }
         ModuleToolWindowButton {
             text: "\&Landmark"
-            sequence: "Ctrl+L"
+            shortcutChar: "L"
             toolWindow: landmarkToolWindow
         }
         ModuleToolWindowButton {
             text: "\&Frame"
-            sequence: "Ctrl+F"
+            shortcutChar: "F"
             toolWindow: frameToolWindow
         }
         ModuleToolWindowButton {
+            text: "\&Spine"
+            shortcutChar: "S"
+            toolWindow: spineToolWindow
+        }
+
+        ModuleToolWindowButton {
             text: "\&Target"
-            sequence: "Ctrl+T"
+            shortcutChar: "T"
             toolWindow: targetToolWindow
+        }
+        Item {
+            Layout.fillHeight: true
         }
     }
 
@@ -137,6 +182,9 @@ ModuleLayout {
     }
     FrameToolWindow {
         id: frameToolWindow
+    }
+    SpineToolWindow {
+        id: spineToolWindow
     }
     TargetToolWindow {
         id: targetToolWindow

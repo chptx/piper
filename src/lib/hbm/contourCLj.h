@@ -1,0 +1,89 @@
+#ifndef PIPER_CONTOURS_CONTOURCLJ_H
+#define PIPER_CONTOURS_CONTOURCLJ_H
+
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+#include "Contour.h"
+namespace piper {
+	namespace hbm {
+
+		/**
+		* @brief A class which involves the data structure of Joint.
+		* It is intended for defining the joints and edges(bones). Object of HbmSkeleton should be prepopulated from the landmark information provided externally. 
+		* it currently contains the datastructure for HingeJoint type which has 1 DOF.
+		*
+		* @author Aditya Chhabra @date 2016 
+		*/
+		class ContourCLbr;
+		class Bone;
+
+		class HBM_EXPORT ContourCLj {
+		public:
+
+			ContourCLj();
+			~ContourCLj();
+            
+      
+            std::string name;
+            std::vector<Contour*> jointcont;
+            ContourCLbr* childbodyregion;
+            ContourCLbr* parentbodyregion;
+            std::vector<std::string> childbrlandmarks;
+            std::vector<std::string> parentbrlandmarks;
+            std::vector<Eigen::Vector3d> ctrlpointschild;
+            std::vector<Eigen::Vector3d> ctrlpointsparent;
+            std::string skingm;
+            std::string fleshgm;
+            std::vector<std::string> flexionaxeslandmarks;
+            std::vector<Eigen::Vector3d> flexionaxes;
+            std::array<bool, 6> c_dof;
+            std::array<double, 3> c_max_angle;
+            std::array<double, 3> c_min_angle;
+            Frame jointframeparent;
+            Frame jointframechild;
+            // Spline jointspline
+            double jointangle;
+            double jointcenter;
+            std::string circumlandmark;
+            Eigen::Vector3d circumele;
+            
+        public:
+            void setName(std::string jtname);
+            void setJointContours(std::vector<Contour*>);
+            void setChildBodyRegion(ContourCLbr*);
+            void setParentBodyRegion(ContourCLbr*);
+            void setCtrlPointsChild(std::vector<std::string>);
+            void setCtrlPointsParent(std::vector<std::string>);
+            void setChilBrLandmarks(ContourCLbr*);
+            void setParentBrLandmarks(ContourCLbr*);
+            void setSkinGM(std::string name);
+            void setFleshGM(std::string name);
+            void setFlexionAxesLandmarks(std::vector<std::string>);
+            void setFlexionAxes(std::vector<std::string>);
+            void computeJointFrame(ContourCLbr*, std::vector<Eigen::Vector3d>);
+            void computeJointSpline(std::vector<Eigen::Vector3d>, std::vector<Eigen::Vector3d>);
+            void setCircumLandmark(std::string);
+            void computeCircumEle(std::string);
+            
+            
+            
+                
+                
+            
+
+
+		};
+
+
+
+	}
+}
+#endif
+

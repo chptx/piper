@@ -1,6 +1,5 @@
-#include "LandmarksTable.h"
 #include "common/message.h"
-using namespace piper::hbm;
+#include "LandmarksTable.h"
 
 using namespace std;
 using namespace piper::hbm;

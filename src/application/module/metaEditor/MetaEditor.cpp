@@ -1,5 +1,6 @@
 #include "MetaEditor.h"
-#include "application/common/VtkSelectionTools.h"
+#include "application/common/Context.h"
+#include "lib/hbm/VtkSelectionTools.h"
 
 #include <vtkPlane.h>
 #include <vtkCutter.h>
@@ -11,74 +12,65 @@
 #include <vtkGeometryFilter.h>
 #include <vtkRendererCollection.h>
 
-using namespace piper::metaeditor;
+using namespace piper::hbm;
 namespace piper {
 	namespace metaeditor {
-		MetaEditor::MetaEditor() : display("metaEditor"), metaDisplay("metaDisplay")
+		MetaEditor::MetaEditor()
         {
-            style = vtkSmartPointer<vtkMousePickStylePIPER>::New();
-            style->SetPickingType(SELECTION_TARGET::NONE, false);
-            style->SetParentDisplay(&display);
+            Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES); // show entities by default
 		}
 
 		MetaEditor::~MetaEditor() { }
 
-		void MetaEditor::displayModel(){
-			display.loadContextData();
-			modelDisplay(3);		
 
-			rw = display.GetRenderWindow();
-			renderer = rw->GetDefaultRenderer();
-
-			actors = display.GetDisplayActors();
-			(*actors)["full_model"]->GetProperty()->SetOpacity(0.0);
-
-			style->SetDefaultRenderer(renderer);
-
-			rw->GetInteractor()->SetInteractorStyle(style);
-			
-			metaDisplay.initialize(&display);
-		}
-
-		void MetaEditor::SetPickingType(int type){
-
+		void MetaEditor::SetPickingType(int type)
+        {
+            vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(
+                Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
             switch (type){
-            case -1:
-                style->SetPickingType(SELECTION_TARGET::NONE, false);
-                break;
 			case 0:
+                Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                 style->SetPickingType(SELECTION_TARGET::NODES, false);
 				break;
 			case 1:
+                Context::instance().display().DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
                 style->SetPickingType(SELECTION_TARGET::FACES, false);
 				break;
 			case 2:
+                Context::instance().display().DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
                 style->SetPickingType(SELECTION_TARGET::ELEMENTS, false);
 				break;
 			case 3:
+                Context::instance().display().DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                 style->SetPickingType(SELECTION_TARGET::ENTITIES, false);
 				break;
             case 4:
+                Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                 style->SetPickingType(SELECTION_TARGET::FREE_POINTS, false);
                 break;
             case 5:
+                Context::instance().display().DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
                 style->SetPickingType(SELECTION_TARGET::ELEMENTS, true); // RUBBERBAND PICKING OF ELEMENTS
                 break;
+            case 6:
+                Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+                style->SetPickingType(SELECTION_TARGET::CREATE_POINTS, false);
+                break;
+            case -1:
 			default:
+                Context::instance().display().DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
                 style->SetPickingType(SELECTION_TARGET::NONE, false);
 				break;
 			}
 
-			style->SetDefaultRenderer(renderer);
-			rw->GetInteractor()->SetInteractorStyle(style);
 		}
 
         void MetaEditor::FramesActive(bool activateFrames)
         {
             if (activateFrames)
-                display.ActivateDisplayMode(DISPLAY_MODE::AXES);
-            else display.DeactivateDisplayMode(DISPLAY_MODE::AXES);
-            display.Refresh();
+                Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
+            else Context::instance().display().DeactivateDisplayMode(DISPLAY_MODE::AXES);
+            Context::instance().display().Refresh();
         }
 
 #pragma region Tables
@@ -112,22 +104,25 @@ namespace piper {
 		void MetaEditor::modelDisplay(int type){
 			switch (type){
 			case 0:
-				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 				break;
 			case 1:
-				display.SetDisplayMode(DISPLAY_MODE::ENTITIES);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 				break;
 			case 2:
-				display.SetDisplayMode(DISPLAY_MODE::LANDMARKS);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::LANDMARKS);
 				break;
 			case 3:
-				display.SetDisplayMode(DISPLAY_MODE::ALL);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::ALL);
+				break;
+			case 5:
+				Context::instance().display().SetDisplayMode(DISPLAY_MODE::GENERICMETADATA);
 				break;
 			default:
-				display.SetDisplayMode(DISPLAY_MODE::FULL_MESH);
+                Context::instance().display().SetDisplayMode(DISPLAY_MODE::NONE);
 				break;
 			}
-			display.Refresh();
+            Context::instance().display().Refresh();
 		}
 		
 		/// <summary>
@@ -151,122 +146,13 @@ namespace piper {
 				actor->GetProperty()->SetColor(0.0, 0.0, 1.0);
                 std::stringstream name;
                 name << "element_set_" << index << "_element_" << i;
-                display.AddActor(actor, name.str(), DISPLAY_MODE::ENTITIES); 
+                Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES);
 				i++;
 			}
-			rw->Render();
+			Context::instance().display().GetRenderWindow()->Render();
 		}
 
-/*<<<<<<< HEAD
-#pragma endregion
-
-		/// <summary>
-		/// Open Contour from an external .txt/.xml file and create respective actors
-		/// </summary>
-		/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
-		/// <param name="name">QSting value indicating the name of Entity</param>
-		void MetaEditor::openContour(std::string const& contourFile){
-			QUrl m_contourFile; ///< current contour file
-			//Context::log() << START << "Open contour: " << m_contourFile.path() << lendl;
-			m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
-			Metadata& m_meta = Context::instance().project().model().metadata();
-
-			m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map);
-
-			//Context::log() << QStringLiteral("Checking contour...read from contours lib") << endl;
-			if (!Context::instance().project().model().empty()) {
-				m_meta.cont_det.contour_map = contour_map;
-				m_meta.m_hbm_contours.sort_all();
-				//Context::log() << DONE << lendl;
-				//Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
-
-				//Draw All Contours		
-				m_meta.m_hbm_contours.sort_all();
-				for (int body_region = 0; body_region < maxBodyRegions; body_region++){
-					int i = 0;
-					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
-					std::vector<vtkSmartPointer<vtkActor>> contourSet;
-					for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); ++it){
-						int j = 0;
-						int contouroriginstr = bodyRegion.at(i)->contid;
-						if (bodyRegion.at(i)->contour_points.size()){
-
-							// Create a vtkPoints object and store the points in it
-							vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-
-							for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
-								double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
-								points->InsertNextPoint(pt);
-								j++;
-							}
-
-							//Join Last Point to First to close the Contour
-							double pt[3] = { bodyRegion.at(i)->contour_points.at(0)->getCoordX(), bodyRegion.at(i)->contour_points.at(0)->getCoordY(), bodyRegion.at(i)->contour_points.at(0)->getCoordZ() };
-							points->InsertNextPoint(pt);
-
-							vtkSmartPointer<vtkActor> actor = draw.polyLine(rw, points);
-							contourSet.push_back(actor);
-						}
-						else{
-							//Context::log() << INFO << "Empty Contour Body Region No : " << i << endl;
-						}
-						i++;
-					}
-					contourBRSet.push_back(contourSet);
-					rw->Render();
-				}
-			}
-		}
-
-		/// <summary>
-		/// Switch case to access a specific Contour Body Region vector from a given integer
-		/// </summary>
-		std::vector<piper::hbm::Contour*> MetaEditor::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
-			if (!Context::instance().project().model().empty()) {
-				std::vector<piper::hbm::Contour*> bodyRegion;
-				switch (body_region){
-				case 0:		bodyRegion = m_meta.m_hbm_contours.Right_Foot;	break;
-				case 1:		bodyRegion = m_meta.m_hbm_contours.Left_Foot;	break;
-				case 2:		bodyRegion = m_meta.m_hbm_contours.Right_Ankle_to_Calf;	break;
-				case 3:		bodyRegion = m_meta.m_hbm_contours.Left_Ankle_to_Calf;	break;
-				case 4:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_lower;	break;
-				case 5:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_lower;	break;
-				case 6:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_upper;	break;
-				case 7:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_upper;	break;
-				case 8:		bodyRegion = m_meta.m_hbm_contours.Right_Thigh;	break;
-				case 9:		bodyRegion = m_meta.m_hbm_contours.Left_Thigh;	break;
-				case 10:	bodyRegion = m_meta.m_hbm_contours.Hip;	break;
-				case 11:	bodyRegion = m_meta.m_hbm_contours.Abdomen;	break;
-				case 12:	bodyRegion = m_meta.m_hbm_contours.Thorax;	break;
-				case 13:	bodyRegion = m_meta.m_hbm_contours.Neck;	break;
-				case 14:	bodyRegion = m_meta.m_hbm_contours.Head;	break;
-				case 15:	bodyRegion = m_meta.m_hbm_contours.Right_Palm;	break;
-				case 16:	bodyRegion = m_meta.m_hbm_contours.Left_Palm;	break;
-				case 17:	bodyRegion = m_meta.m_hbm_contours.Right_Forearm;	break;
-				case 18:	bodyRegion = m_meta.m_hbm_contours.Left_Forearm;	break;
-				case 19:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_lower;	break;
-				case 20:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_lower;	break;
-				case 21:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_upper;	break;
-				case 22:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_upper;	break;
-				case 23:	bodyRegion = m_meta.m_hbm_contours.Right_Biceps;	break;
-				case 24:	bodyRegion = m_meta.m_hbm_contours.Left_Biceps;	break;
-				case 25:	bodyRegion = m_meta.m_hbm_contours.Right_biceps_to_shoulder;	break;
-				case 26:	bodyRegion = m_meta.m_hbm_contours.Left_biceps_to_shoulder;	break;
-				case 27:	bodyRegion = m_meta.m_hbm_contours.Hip_right;	break;
-				case 28:	bodyRegion = m_meta.m_hbm_contours.Hip_left;	break;
-				case 29:	bodyRegion = m_meta.m_hbm_contours.Keypoints;	break;
-				case 30:	bodyRegion = m_meta.m_hbm_contours.Right_Abdomen;	break;
-				case 31:	bodyRegion = m_meta.m_hbm_contours.Left_Abdomen;	break;
-				case 32:	bodyRegion = m_meta.m_hbm_contours.Right_Thorax;	break;
-				case 33:	bodyRegion = m_meta.m_hbm_contours.Left_Thorax;	break;
-				}
-				return bodyRegion;
-			}
-		}
-=======
-*/
 #pragma endregion	
-//>>>>>>> 2ddba07f414808d97760efc5bc82b863eaf3735f
 
 		/// <summary>
 		/// Add newly created Element Set to local vectors
@@ -276,7 +162,7 @@ namespace piper {
 			eleSet.Name = name.toStdString();
             vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
 
-            auto actors = display.GetDisplayActors();
+            auto actors = Context::instance().display().GetDisplayActors();
             for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
             {
                 if (it->second->HasSelectedCells())
@@ -303,13 +189,12 @@ namespace piper {
                     }
                 }
 			}
-            std::cout << eleSet.Elements.size() << std::endl;
 			activeElementSets.push_back(eleSet);
 		}		
 
         void MetaEditor::addElementSet_LegacyForLandmarkEditor(QString name){
             int j = 0;
-            std::vector<vtkSmartPointer<vtkCellPicker>> selectedElements = style->getSelectedElements();
+            std::vector<vtkSmartPointer<vtkCellPicker>> selectedElements;
             elementSet eleSet;
             eleSet.Name = name.toStdString();
             for (auto it = selectedElements.begin(); it != selectedElements.end(); ++it){
@@ -369,7 +254,7 @@ namespace piper {
 
 			//CLIPPING ================================
 
-			renderer->RemoveAllViewProps();
+            Context::instance().display().RemoveAllActors();
 
 			//Convert UnstructuredMesh to Polydata
 			vtkSmartPointer<vtkGeometryFilter> geometryFilter =
@@ -412,8 +297,8 @@ namespace piper {
 			clippedMapper->SetInputConnection(clipper->GetOutputPort());
 			clippedMapper->ScalarVisibilityOff();
 
-			vtkSmartPointer<vtkActor> clippedActor =
-				vtkSmartPointer<vtkActor>::New();
+			vtkSmartPointer<VtkDisplayActor> clippedActor =
+                vtkSmartPointer<VtkDisplayActor>::New();
 			clippedActor->SetMapper(clippedMapper);
 
 			// Create a mapper and actor for cube
@@ -421,15 +306,15 @@ namespace piper {
 				vtkSmartPointer<vtkPolyDataMapper>::New();
 			cubeMapper->SetInputConnection(cubeSource->GetOutputPort());
 
-			vtkSmartPointer<vtkActor> cubeActor =
-				vtkSmartPointer<vtkActor>::New();
+            vtkSmartPointer<VtkDisplayActor> cubeActor =
+                vtkSmartPointer<VtkDisplayActor>::New();
 			cubeActor->SetMapper(cubeMapper);
 			cubeActor->GetProperty()->SetRepresentationToWireframe();
 			cubeActor->GetProperty()->SetOpacity(0.5);
 
-			renderer->AddActor(clippedActor);
-			renderer->AddActor(cubeActor);
-			rw->Render();
+            Context::instance().display().AddActor(clippedActor, "metaEditorClippedActor", false, DISPLAY_MODE::ENTITIES, true, false);
+            Context::instance().display().AddActor(cubeActor, "metaEditorCubeActor", false, DISPLAY_MODE::ENTITIES, true, false);
+            Context::instance().display().GetRenderWindow()->Render();
 		}
 
 		void MetaEditor::boundSelector(){
@@ -437,7 +322,7 @@ namespace piper {
 			FEModel& fem = Context::instance().project().model().fem();
 			FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
 
-			draw.cube(rw, vtkUnstructuredMesh->getVTKMesh()->GetCenter());
+            draw.cube(Context::instance().display().GetRenderWindow(), vtkUnstructuredMesh->getVTKMesh()->GetCenter());
 		}
 
 		void MetaEditor::makeContour(){
@@ -489,19 +374,19 @@ namespace piper {
 			cutterMapper->ScalarVisibilityOff();
 
 			// Create plane actor
-			vtkSmartPointer<vtkActor> planeActor =
-				vtkSmartPointer<vtkActor>::New();
+			vtkSmartPointer<VtkDisplayActor> planeActor =
+                vtkSmartPointer<VtkDisplayActor>::New();
 			planeActor->GetProperty()->SetOpacity(0.5);
 			planeActor->GetProperty()->SetEdgeColor(1.0, 0, 0);
 			planeActor->GetProperty()->SetLineWidth(3);
 			planeActor->SetMapper(cutterMapper);
 
-			renderer->AddActor(planeActor);
-			rw->Render();
+            Context::instance().display().AddActor(planeActor, "metaEditorplaneActor", false, DISPLAY_MODE::ENTITIES, true, false);
+            Context::instance().display().GetRenderWindow()->Render();
 		}
 
 		void MetaEditor::makeFrame(){
-            auto actors = display.GetDisplayActors();
+            auto actors = Context::instance().display().GetDisplayActors();
             vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
             for (auto it = actors->begin(); it != actors->end(); it++)
             {
@@ -589,16 +474,16 @@ namespace piper {
                     axes->SetTotalLength(v);
                     std::stringstream name;
                     name << "axes_at_" << origin[0] << "_" << origin[1] << "_" << origin[2];
-                    display.AddAxesActor(axes, name.str());
-                    display.ActivateDisplayMode(DISPLAY_MODE::AXES);
+                    Context::instance().display().AddAxesActor(axes, name.str(), false);
+                    Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::AXES);
                 }
             }
 
-            display.Refresh();
+            Context::instance().display().Refresh();
 		}
 
 		void MetaEditor::selectBoxWidget(QString state){
-			if (state == "true"){
+		/*	if (state == "true"){
 				if (style->selectedActor != NULL){
 					//BOX WIDGET ================================
 					vtkSmartPointer<vtkActor> actor = style->selectedActor;
@@ -621,12 +506,8 @@ namespace piper {
 				boxWidget->RemoveAllObservers();
 				boxWidget->EnabledOff();
 				rw->Render();
-			}
+			}*/
 		}		
-
-		void MetaEditor::testr(){
-			cout << "Testr\n";
-		}
 	}
 }
 

@@ -67,7 +67,7 @@ void verboseCategoryFilter(QLoggingCategory * category)
 
 void veryVerboseCategoryFilter(QLoggingCategory * category)
 {
-    if (strcmp(category->categoryName(),"piper.app") == 0 || strcmp(category->categoryName(),"qml") == 0)
+    if (strcmp(category->categoryName(),"piper.app") == 0 || strcmp(category->categoryName(),"qml") == 0 || strcmp(category->categoryName(),"default") == 0)
         // enable piper.app and qml debug messages
         category->setEnabled(QtDebugMsg, true);
     else
@@ -144,12 +144,12 @@ void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, c
         break;
     case QtWarningMsg:
         stream << WARNING << msg << endl;
-        Context::instance().makeLogPanelVisible();
+        Context::instance().importantMessageReceived();
         break;
     case QtCriticalMsg:
     case QtFatalMsg:
         stream << ERRORMSG << msg << endl;
-        Context::instance().makeLogPanelVisible();
+        Context::instance().importantMessageReceived();
         break;
     }
     Context::instance().logMessageChanged();

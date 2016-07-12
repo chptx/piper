@@ -10,13 +10,13 @@ import Anatomy.sml.rigidAffine
 import Anatomy.Constraint
 import Flexible.API
 import Compliant.StructuralAPI
+import ContactMapping.StructuralAPI
 
 import piper.app
 import piper.hbm
 import piper.sofa
 
 import sceneCommon
-
 
 Compliant.StructuralAPI.geometric_stiffness = 2
 
@@ -28,6 +28,7 @@ def createSceneAndController(rootNode):
         print "[sofaPositionning] ERROR: run prepare first"
         return
 
+    rootNode.createObject("RequiredPlugin", name="ContactMapping")
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
 
@@ -73,6 +74,7 @@ def createSceneAndController(rootNode):
     rootNode.createObject('PythonScriptController', name="jointControllerInteractor", filename="interactors.py", classname="JointControllersQmlInteractor")
     rootNode.createObject('PythonScriptController', name="landmarkControllerInteractor", filename="interactors.py", classname="LandmarkControllersQmlInteractor")
     rootNode.createObject('PythonScriptController', name="frameControllerInteractor", filename="interactors.py", classname="FrameControllersQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="spineControllerInteractor", filename="interactors.py", classname="SpineControllerQmlInteractor")
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename="interactors.py", classname="DisplayQmlInteractor")
 
     rootNode.createObject('PythonScriptController', name="targetInteractor", filename=__file__, classname="TargetQmlInteractor")
@@ -128,10 +130,12 @@ def createSceneAndController(rootNode):
                 dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
             boneNode.createObject("PiperExporter", template="Vec3", name="exporter_"+solid.id, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
+    sceneCommon.addVisualStyle()
     sceneCommon.addAnatomicalFrames()
     sceneCommon.addLandmarks()
     sceneCommon.addControllableFrameBones()
     sceneCommon.addControllableFrameWorld()
+    sceneCommon.addSpineReferencePoints()
 
     # display environment
     envNode = rootNode.createChild("environment")

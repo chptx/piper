@@ -1,6 +1,8 @@
 #include "HumanBodyModel.h"
 #include "anatomyDB/query.h"
 
+#include <boost/filesystem.hpp>
+
 namespace piper {
 namespace hbm {
 
@@ -19,7 +21,7 @@ void HumanBodyModel::clear()
 
 bool HumanBodyModel::empty() const
 {
-    return m_metadata.sourceFormat().empty();
+    return m_metadata.sourcePath().empty();
 }
 
 
@@ -28,7 +30,10 @@ void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string c
 {
     clear();
     m_metadata.setSource(formatrulesFile, modelrulesFile, sourceModelFile);
-    m_fem.parseMesh(m_metadata);
+    if (formatrulesFile.size()>0) //use of parsing rule to import model
+        m_fem.parseMesh(m_metadata);
+    else // no use of parsing rules
+        m_fem.readGeomMesh(m_metadata);
     m_metadata.lengthUnit() = lengthUnit;
     m_fem.normalizedFrame(lengthUnit);
 }
@@ -62,6 +67,26 @@ void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::
     m_fem.normalizedFrame(m_metadata.lengthUnit());
     // restore scaling to parameter 
     m_fem.restoreFEModelParameters(m_metadata.hbmParameters());
+}
+
+std::size_t HumanBodyModel::exportLandmarks(std::string const& filename)
+{
+    std::ofstream data;
+    data.open(filename);
+    std::size_t nb=0;
+    hbm::Coord coord;
+    for (auto const& landmarkPair: metadata().landmarks()) {
+        coord = landmarkPair.second.position(fem());
+        data << landmarkPair.second.name() << " " << coord[0] << " " << coord[1] << " " << coord[2] << " ";
+        VCoord vcoord;
+        landmarkPair.second.gatherNodesCoord(fem(), vcoord);
+        data << vcoord.size() << " ";
+        for (Coord const& c: vcoord)
+            data << c[0] << " " << c[1] << " " << c[2] << " ";
+        data << ::endl;
+        ++nb;
+    }
+    return nb;
 }
 
 VId HumanBodyModel::findBoneElements()

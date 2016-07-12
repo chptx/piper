@@ -20,7 +20,6 @@ add_subdirectory(test)
 
 set(HEADER_FILES
     module/check/Check.h
-    module/sofaDisplay/SofaDisplay.h
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
@@ -32,18 +31,17 @@ set(HEADER_FILES
 	module/iitd/FrameDisplay.h
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
-	module/iitd/LandmarksTable.h
+    module/iitd/LandmarksTable.h
+    UpdateMemoryUsageThread.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/VtkSkeleton.h
-	module/metaEditor/MetaDisplay.h
 	module/metaEditor/MetaEditor.h
 )
 
 set(SOURCE_FILES
     main.cpp
     module/check/Check.cpp
-    module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
@@ -55,31 +53,34 @@ set(SOURCE_FILES
 	module/iitd/FrameDisplay.cpp
 	module/iitd/EntityDisplay.cpp
 	module/iitd/ContourDisplay.cpp
+    module/iitd/LandmarksTable.cpp
 	module/iitd/LandmarksTable.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/VtkSkeleton.cpp
-	module/metaEditor/MetaDisplay.cpp
 	module/metaEditor/MetaEditor.cpp
 )
+
+if(WIN32)
+    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_win32.cpp)
+else()
+    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_linux.cpp)
+endif()
 
 set(QML_FILES
     qml/main.qml
     qml/ImportFEModelDialog.qml
     qml/FormatRulesChooser.qml
     qml/LengthUnitChooser.qml
-    qml/ModelPropertiesDialog.qml
     qml/Piper/ModelHistoryNameDialog.qml
     qml/Piper/ModuleLayout.qml
     qml/Piper/ModuleToolWindow.qml
     qml/Piper/ModuleToolWindowButton.qml
+    qml/Piper/MouseInteractorToolButton.qml
     qml/Piper/qmldir
     module/check/Check.qml
     module/check/DisplayToolWindow.qml
-    module/sofaDisplay/sofaDisplay.qml
-    module/sofaDisplay/DisplayOptionsTab.qml
-    module/sofaDisplay/DisplayToolsTab.qml
-    module/sofaDisplay/QualityOptionsTab.qml
+    module/check/QualityColorationWindow.qml
     module/vtkDisplay/vtkDisplay.qml
 #
 # physics positioning
@@ -94,6 +95,8 @@ set(QML_FILES
     module/sofaPositioning/JointToolWindow.qml
     module/sofaPositioning/LandmarkToolWindow.qml
     module/sofaPositioning/FrameToolWindow.qml
+    module/sofaPositioning/SpineToolWindow.qml
+    module/sofaPositioning/SpineToolWindowForm.ui.qml
     module/sofaPositioning/ControlToolWindow.qml
     module/sofaPositioning/VisualizationToolWindow.qml
     module/sofaPositioning/TargetToolWindow.qml
@@ -124,10 +127,19 @@ set(QML_FILES
 	module/metaEditor/metaEditor.qml
 	module/metaEditor/DisplayTab.qml
 	module/metaEditor/EditorTab.qml
+    module/metaEditor/DisplayContourWindow.qml
+    module/metaEditor/DisplayEntityWindow.qml
+    module/metaEditor/DisplayFrameWindow.qml
+    module/metaEditor/DisplayGenericMetadataWindow.qml
+    module/metaEditor/DisplayLandmarkWindow.qml
+    module/metaEditor/EditorContourWindow.qml
+    module/metaEditor/EditorEntityWindow.qml
+    module/metaEditor/EditorFrameWindow.qml
+    module/metaEditor/EditorGenericMetadataWindow.qml
+    module/metaEditor/EditorLandmarkWindow.qml
 )
 
 set(SOFA_SCENES
-    module/sofaDisplay/sceneDisplay.py
     module/sofaPositioning/scenePreparePositioning.py
     module/sofaPositioning/scenePrepareDeforming.py
     module/sofaPositioning/scenePositioning.py

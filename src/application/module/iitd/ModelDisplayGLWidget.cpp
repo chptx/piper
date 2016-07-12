@@ -3264,6 +3264,9 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 			//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			std::ofstream size("size.txt");
+
+			size << vec_spline_new.size();
 
 			main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
@@ -3301,8 +3304,79 @@ void ModelDisplayGLWidget::repositioning(){
 //		parser.ReadHbmSkeletonHierarchy();
 //		std::cout << std::endl << "hey" << std::endl;
 
+		std::vector<hbm::Id> abc;
+		abc.push_back(m_meta.m_hbm_contours.Left_Thigh.at(2)->contour_points.at(1)->getId());
+		abc.push_back(m_meta.m_hbm_contours.Left_Thigh.at(3)->contour_points.at(12)->getId());
+		abc.push_back(m_meta.m_hbm_contours.Left_Thigh.at(4)->contour_points.at(20)->getId());
 
 
+
+
+
+		hbm::Id tu = c_interface.register_new_frame(abc, fem1);
+		
+		std::cout << "Id22:  " << tu << std::endl;
+
+
+
+		hbm::Frame* as = new Frame();
+		as = fem1.get<Frame>(tu);
+		std::cout << "getId : " << as->getId();
+//		std::cout << "1:  " <<  as->getFirstDirectionId();
+		std::cout << "2:  " << as->getPlaneId();
+		std::cout << "3:  " << as->getOriginId();
+		std::ofstream generic("generic_metadata.txt");
+
+		Metadata::GenericMetadataCont const& genericmetadatas = Context::instance().project().model().metadata().genericmetadatas();
+		for (Metadata::GenericMetadataCont::const_iterator it = genericmetadatas.begin(); it != genericmetadatas.end(); ++it) {
+			SId nid_contentnode;
+			SId nid_contentele2d;
+			SId nid_contentele1d;
+			SId nid_contentele3d; 
+			if (m_meta.hasGenericmetadata(it->first))
+			{
+
+				VId idgroupe3d = m_meta.genericmetadata(it->first).get_groupElement3D();
+				VId idgroupenod = m_meta.genericmetadata(it->first).get_groupNode();
+				generic << std::endl << "name: ";
+				generic << it->first << std::endl;
+
+				VId idgroupe = m_meta.genericmetadata(it->first).get_groupElement2D();
+				generic << "idgroupe2d size: " << idgroupe.size() << std::endl;
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_contentele2d.insert(fem1.getGroupElements2D(*it).get().begin(), fem1.getGroupElements2D(*it).get().end());
+				generic << "size nidcontent2d: " << nid_contentele2d.size() << std::endl;
+				
+
+				VId idgroupe1d = m_meta.genericmetadata(it->first).get_groupElement1D();
+				generic << "idgroupe2d size: " << idgroupe1d.size() << std::endl;
+				for (auto it = idgroupe1d.begin(); it != idgroupe1d.end(); ++it)
+					nid_contentele1d.insert(fem1.getGroupElements1D(*it).get().begin(), fem1.getGroupElements1D(*it).get().end());
+				generic << "size nidcontent1d " << nid_contentele1d.size() << std::endl;
+				
+
+
+				generic << "sizeee 3d is: " << idgroupe3d.size() << std::endl;
+				for (auto it = idgroupe3d.begin(); it != idgroupe3d.end(); ++it)
+					nid_contentele3d.insert(fem1.getGroupElements3D(*it).get().begin(), fem1.getGroupElements3D(*it).get().end());
+				generic << "size nidcontent3d " << nid_contentele3d.size() << std::endl;
+				
+
+				generic << "sizeee nodes is: " << idgroupenod.size() << std::endl;
+				for (auto it = idgroupenod.begin(); it != idgroupenod.end(); ++it)
+					nid_contentnode.insert(fem1.getGroupNode(*it).get().begin(), fem1.getGroupNode(*it).get().end());
+				generic << "size nidcontentnode " << nid_contentnode.size() << std::endl;
+			    
+
+				generic << std::endl << std::endl;
+				
+
+			}
+		}
+
+
+
+		/*
 
 		Entity const& entity2 = Context::instance().project().model().metadata().entity("Right_tibia");
 
@@ -3316,7 +3390,7 @@ void ModelDisplayGLWidget::repositioning(){
 		std::cout << a.size() << std::endl;
 		std::cout << b.size() << std::endl;
 		std::cout << c.size() << std::endl;
-
+		*/
 
 
 		/*
@@ -3687,46 +3761,38 @@ void ModelDisplayGLWidget::repositioning(){
 	case 6:{
 		//Right_Foot
 		//right_flesh_leg
-		if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
-
-			pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
-
-			//			Context::log() << time << lendl;
-
-			FEModel const& fem = Context::instance().project().model().fem(); //shortcut
-			FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
-
-			Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
-
-			//@		main_repo.CubicBezier(fem1,m_meta);
-
-			//@		main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
 
 
-			SId nid_content_right_foot;
-			if (m_meta.hasGenericmetadata("Right_Foot"))
-			{
+//		bool z = parsecontcl.readSkeletonXml(fem1, m_meta);
+
+		bool z = parsecontcl.readContourCLxml(fem1, m_meta);
+		
+		cout << z;
+
+		m_meta.ctrl_line.printSkele();
 
 
-
-
-
-
-				VId idgroupe = m_meta.genericmetadata("Right_Foot").get_groupNode();
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-			}
-
-
-
-			main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
-			main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
-
-
-		}else{
-			pInfo() << ERRORMSG << "missing metadata name" << endl;
+		std::ofstream display_points("disp.k");
+		std::vector<Node> c_point;
+		for (int i = 0; i < vec_spline_new.size(); i++){
+			c_point.push_back(*vec_spline_new.at(i));
 		}
+		
+		for (int i = 0; i < m_meta.m_hbm_contours.full_body.size(); i++){
+			for (int j = 0; j < m_meta.m_hbm_contours.full_body.at(i).size(); j++){
+				for (int k = 0; k < m_meta.m_hbm_contours.full_body.at(i).at(j)->final_contour_points.size(); k++){
+					c_point.push_back(m_meta.m_hbm_contours.full_body.at(i).at(j)->final_contour_points.at(k));
+				}
+			}
+		}
+		
+		int knum = 0;
+		for (int j = 0; j<c_point.size(); j++)
+		{
+			display_points << endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
+		}
+
+//		parser.xmlparser();
 
 		break;
 	}
@@ -3845,8 +3911,8 @@ void ModelDisplayGLWidget::renderContours(){
 }
 
 vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
+    vector<piper::hbm::Contour*> bodyRegion;
     if (!Context::instance().project().model().empty()) {
-		vector<piper::hbm::Contour*> bodyRegion;
 		switch (body_region){
 		case 1:		bodyRegion = m_meta.m_hbm_contours.Right_Foot;	break;
 		case 2:		bodyRegion = m_meta.m_hbm_contours.Left_Foot;	break;
@@ -3883,8 +3949,8 @@ vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Met
 		case 33:	bodyRegion = m_meta.m_hbm_contours.Right_Thorax;	break;
 		case 34:	bodyRegion = m_meta.m_hbm_contours.Left_Thorax;	break;
 		}
-		return bodyRegion;
-	}
+    }
+    return bodyRegion;
 }
 
 void ModelDisplayGLWidget::contourDisplay(int body_region , int* contour_no){
@@ -4421,7 +4487,7 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 
 //	m_meta.read_contour(contourFile, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont, &frames);
 	
-	m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map);
+	m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map, &vec_spline_new);
 	std::cout << "mapsize" << m_meta.cont_det.contour_map.size() << std::endl;
 	/*
 	if (fileType == ".xml"){
@@ -5411,10 +5477,10 @@ QVariantMap ModelDisplayGLWidget::setGebodVals(){
 			map.insert(QString::fromUtf8(name.c_str()), QString::number((*it).value()));
 			cout << (*it).name().c_str() << " :: " << (*it).value() << "\n";
 		}
-		return map;
 	}
 	else
-		pInfo() << INFO << "Target dimensions not generated" ;
+        pInfo() << INFO << "Target dimensions not generated";
+    return map;
 }
 
 void ModelDisplayGLWidget::addLandmark(const QString& m_name){

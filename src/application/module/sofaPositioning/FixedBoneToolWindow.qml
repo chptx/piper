@@ -56,11 +56,9 @@ ModuleToolWindow {
             Layout.fillWidth: true
 
             height: 30
-            radius: 5
-            color: "lightblue"
 
             refListModel: fixedBonesListModel
-            roleToTest: "id"
+//            roleToTest: "id"
             defaultText: qsTr("Search for an entity")
         }
         TableView {

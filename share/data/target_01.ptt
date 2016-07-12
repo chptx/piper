@@ -2,14 +2,14 @@
 <!--<!DOCTYPE piper SYSTEM "piper-target.dtd">-->
 <piper-target version="0.5">
 <targetList>
-    <target type="AnthropometricLength" activated="true">
+    <target type="AnthropometricLength">
         <name>Left_femur_length</name>
         <units length="m" />
         <value>300</value>
         <landmarkSource>Left_femur_head</landmarkSource>
         <landmarkTarget>Left_femur_medial_epicondyle</landmarkTarget>
     </target>
-    <target type="FixedBone" activated="true">
+    <target type="FixedBone">
         <name>Fixed_pelvis</name>
         <bone>Pelvic_bone</bone>
     </target>
@@ -26,7 +26,7 @@
         <value dof="rz">0</value>
         <joint>Left_hip_joint</joint>
     </target>
-    <target type="FrameToFrame" activated="true">
+    <target type="FrameToFrame">
         <name>Head_position</name>
         <units length="mm" />
         <value dof="x">0.15</value>
@@ -38,13 +38,13 @@
         <name>YoungModulusMaterialtarget</name>
         <value>0.52</value>
     </target>
-    <target type="AnthropometricBodySection" activated="true">
+    <target type="AnthropometricBodySection">
         <name>CHEST_DEPTH</name>
         <units length="m" />
         <value>276.2486</value>
         <posture type="standingANSUR88"/>
     </target>
-    <target type="AnthropometricBodySection" activated="true">
+    <target type="AnthropometricBodySection">
         <name>WAIST_BRTH_OMPHALION</name>
         <units length="mm" />
         <value>331.49</value>

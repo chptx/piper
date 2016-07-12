@@ -12,7 +12,6 @@
 #include <algorithm>
 
 
-
 using namespace std;
 namespace piper { 
 	namespace hbm {
@@ -154,6 +153,8 @@ namespace piper {
 			m_registorGroupE2D.clear();
 			m_registorGroupE3D.clear();
 			m_registorGroupGroup.clear();
+
+            vtk_representation.clear();
 		}
 
         void FEModel::reloadFEmesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile) {
@@ -176,7 +177,95 @@ namespace piper {
             setCurrentModel(modelname);
         }
         
-        
+        void FEModel::readGeomMesh(Metadata& metadata) {
+            std::vector<std::string> listfiles;
+            getFiles(metadata.sourcePath(), ".obj", listfiles);
+            if (listfiles.size() == 0) {
+                std::stringstream str;
+                str << "Failed to import geometric mesh file: " << std::endl;
+                str << "No obj files are present in the directory : " << metadata.sourcePath() << std::endl;
+                throw std::runtime_error(str.str().c_str());
+            }
+            else {
+                for (auto const& cur : listfiles)
+                    this->readOBJ(cur);
+                parser::ParserModelFile* p = new parser::ParserModelFile();
+                p->setMetadataRulePath(metadata.rulePath());
+                p->setFormatName("obj");
+                this->fillMetadata(p, metadata);
+            }
+            vtk_representation = FEModelVTK(*this);
+        }
+
+        void FEModel::readOBJ(std::string const& filename) {
+            ifstream infile;
+            infile.open(filename);
+            if (!infile.is_open()) {
+                std::stringstream ss;
+                ss << "Can not open the file: " << filename << std::endl;
+                throw std::runtime_error(ss.str());
+            }
+            else {
+                boost::filesystem::path p(filename);
+                //use of the name file as a keyword for piper ids
+                std::string key = p.stem().string();
+                // create a group of E2D for this obj file,
+                GroupElements2D* newgrp = new GroupElements2D();
+                //counter
+                unsigned int countn = 1;
+                unsigned int counte = 0;
+                std::string line;
+                while (std::getline(infile, line)) {
+                    if (line.empty()) continue;
+                    std::istringstream streamline(line);
+                    std::string token;
+                    //get first token
+                    streamline >> token;
+                    if (token == "v") {/* this is a new node */
+                        double x, y, z;
+                        streamline >> x >> y >> z;
+                        Node* nd = new Node();
+                        nd->setCoord(x, y, z);
+                        this->set(nd, key, countn);
+                        countn++;
+                    }
+
+                    else if (token == "f") { /* new triangle */
+                        ElemDef elemdef;
+                        while (!streamline.eof()) {
+                            std::vector<int> v, vt, vn;
+                            std::string face;
+                            int value[3];
+                            streamline >> face;
+                            if (face.empty()) continue;
+                            for (int j = 0; j < 3; ++j) {
+                                value[j] = 0; //init
+                                std::string::size_type pos = face.find('/');
+                                std::string tmp = face.substr(0, pos);
+                                if (pos == std::string::npos)
+                                    face = "";
+                                else
+                                    face = face.substr(pos + 1);
+                                if (!tmp.empty())
+                                    value[j] = atoi(tmp.c_str()); 
+                            }
+                            elemdef.push_back(value[0]);
+                        }
+                        // convert elemdef with piper node id
+                        for (auto & cur : elemdef)
+                            cur = this->get<Node>(key, cur)->getId();
+                        Element2D* e2d = new Element2D();
+                        e2d->setElemDef(elemdef);
+                        this->set(e2d, key, counte);
+                        counte++;
+                        newgrp->addInGroup(e2d->getId());
+                    }
+                }
+                //add newgrp
+                this->set(newgrp, "obj", IdKey(key));
+            }
+        }
+
         void FEModel::parseMesh(Metadata& metadata) {
 			// parse mesh file
             parser::ParserModelFile* p = new parser::ParserModelFile( metadata.sourceFormat(), metadata.rulePath());
@@ -1277,8 +1366,8 @@ namespace piper {
                 return get<Node>(idpiper);
             else return nullptr;
 		}
-
-		template< >
+        
+        template< >
 		Element1D* FEModel::get<Element1D>(const std::string& key, const IdKey& id) {
             Id idpiper;
             if (m_registorElement1D.getIdfromIdFormat(idpiper, key, id))
@@ -1294,7 +1383,7 @@ namespace piper {
             else return nullptr;
         }
 
-		template< >
+        template< >
 		Element2D* FEModel::get<Element2D>(const std::string& key, const IdKey& id) {
             Id idpiper;
             if (m_registorElement2D.getIdfromIdFormat(idpiper, key, id))
@@ -1310,8 +1399,8 @@ namespace piper {
                 return get<Element2D>(idpiper);
             else return nullptr;
         }
-
-		template< >
+        
+        template< >
 		Element3D* FEModel::get<Element3D>(const std::string& key, const IdKey& id) {
             Id idpiper;
             if (m_registorElement3D.getIdfromIdFormat(idpiper, key, id))
@@ -1326,8 +1415,6 @@ namespace piper {
                 return get<Element3D>(idpiper);
             else return nullptr;
         }
-
-
 
 		template< >
 		Frame* FEModel::get<Frame>(const std::string& key, const IdKey& id) {
@@ -1345,7 +1432,6 @@ namespace piper {
                 return get<Frame>(idpiper);
             else return nullptr;
         }
-
 
         template< >
         Group* FEModel::get<Group>(const std::string& key, const IdKey& id) {
@@ -1376,7 +1462,6 @@ namespace piper {
             else return nullptr;
         }
 
-
         template< >
 		GroupNode* FEModel::get<GroupNode>(const std::string& key, const IdKey& id) {
             Id idpiper;
@@ -1394,7 +1479,6 @@ namespace piper {
             else return nullptr;
         }
 
-
 		template< >
 		GroupElements1D* FEModel::get<GroupElements1D>(const std::string& key, const IdKey& id) {
             Id idpiper;
@@ -1410,8 +1494,8 @@ namespace piper {
                 return get<GroupElements1D>(idpiper);
             else return nullptr;
         }
-
-		template< >
+        
+        template< >
 		GroupElements2D* FEModel::get<GroupElements2D>(const std::string& key, const IdKey& id) {
             Id idpiper;
             if (m_registorGroupE2D.getIdfromIdFormat(idpiper, key, id))
@@ -1427,7 +1511,6 @@ namespace piper {
             else return nullptr;
         }
 
-
 		template< >
 		GroupElements3D* FEModel::get<GroupElements3D>(const std::string& key, const IdKey& id) {
             Id idpiper;
@@ -1436,15 +1519,16 @@ namespace piper {
             else return nullptr;
         }
 
-		template< >
+      
+        template< >
 		const GroupElements3D* FEModel::get<GroupElements3D>(const std::string& key, const IdKey& id) const {
             Id idpiper;
             if (m_registorGroupE3D.getIdfromIdFormat(idpiper, key, id))
                 return get<GroupElements3D>(idpiper);
             else return nullptr;
         }
-
-		template< >
+        
+        template< >
 		GroupGroups* FEModel::get<GroupGroups>(const std::string& key, const IdKey& id) {
             Id idpiper;
             if (m_registorGroupGroup.getIdfromIdFormat(idpiper, key, id))
@@ -1460,8 +1544,8 @@ namespace piper {
                 return get<GroupGroups>(idpiper);
             else return nullptr;
         }
-
-		template< >
+        
+        template< >
 		FEModelParameter* FEModel::get<FEModelParameter>(const std::string& key, const IdKey& id) {
             Id idpiper;
             if (m_registorModelparameter.getIdfromIdFormat(idpiper, key, id))

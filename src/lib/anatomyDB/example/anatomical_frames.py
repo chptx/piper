@@ -19,13 +19,12 @@ ff.landmark().add("LPSIS",[-0.6, 0.4, 0.1])
 
 print "RASIS", ff.landmark().get("RASIS")
 
-frame = piper.anatomyDB.Frame()
+frame = ff.computeFrame("Pelvis_right_hip")
+frameUnknown = ff.computeFrame("lksjhdfjsdf")
+print "Pelvis_right_hip:", frame, " - unknown frame: ", frameUnknown
+print "Pelvis_right_hip", frame.toVec().flatten().tolist()
 
-ff.computeFrame("Pelvis_right_hip", frame)
-print "Pelvis_Right_hip:", ff.computeFrameNoThrow("Pelvis_Right_hip", frame), " - unknown frame: ", ff.computeFrameNoThrow("lksjhdfjsdf", frame)
-print "Pelvis_Right_hip", frame.toVec().flatten().tolist()
-
-print "Available anatomical frames (db):",piper.anatomyDB.getSubClassOfList("Anatomical_frame")
+print "Available anatomical frames (db):",piper.anatomyDB.getSubClassOfList("Frame")
 print "Available anatomical frames (factory):",ff.registeredFrameList()
 for (l,pos) in ff.landmark().toMap().iteritems():
     print l, pos

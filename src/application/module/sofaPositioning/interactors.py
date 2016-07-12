@@ -1,5 +1,7 @@
 import math
 import sys
+import numpy as np
+import numpy.linalg as la
 
 import Sofa
 import SofaPython.units
@@ -67,6 +69,12 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
 
 class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
+    # Qt GUI enum constant
+    Qt_UnChecked=0
+    Qt_PartiallyChecked=1
+    Qt_Checked=2
+
+
     def setShowBonesRigids(self, show):
         for bone in sceneCommon.scene.rigids.values():
             bone.dofs.showObject = show
@@ -101,12 +109,19 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     def setShowBones(self, show):
         for bone in sceneCommon.scene.rigids.values():
             for visual in bone.visuals.values():
-                visual.node.activated = show
+                visual.node.activated = (show != DisplayQmlInteractor.Qt_UnChecked)
+                if (show != DisplayQmlInteractor.Qt_UnChecked):
+                    visual.node.propagatePositionAndVelocity()
+
+                visual.node.getObject("visualStyle").displayFlags = "hideWireframe" if (show != DisplayQmlInteractor.Qt_PartiallyChecked) else "showWireframe"
 
     def setShowSkin(self, show):
-        for solid in sceneCommon.model.solidsByTag["skin"]:
+        for solid in sceneCommon.model.getSolidsByTags({"skin"}):
             for visual in sceneCommon.scene.visuals[solid.id].values():
-                visual.node.activated = show
+                visual.node.activated = (show != DisplayQmlInteractor.Qt_UnChecked)
+                if (show != DisplayQmlInteractor.Qt_UnChecked):
+                    visual.node.propagatePositionAndVelocity()
+                visual.node.getObject("visualStyle").displayFlags = "hideWireframe" if (show != DisplayQmlInteractor.Qt_PartiallyChecked) else "showWireframe"
 
     def setShowSlidingContact(self, show):
         for slidingContact in sceneCommon.scene.slidingContacts.values():
@@ -116,7 +131,7 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
     def getBoneIds(self):
         bones=[]
-        for solid in sceneCommon.model.solidsByTag["bone"]:
+        for solid in sceneCommon.model.getSolidsByTags({"bone"}):
             bones.append(solid.id)
         return sorted(bones)
 
@@ -227,3 +242,100 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         target=list(sceneCommon.frameControllers[name].getTarget())
         target[sceneCommon.dofToTargetIndex(int(dofIndex), sceneCommon.frameControllers[name].mask)]=value # int(dofIndex) workaround for dof beeing a float
         sceneCommon.frameControllers[name].setTarget(target)
+
+class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
+    def onLoaded(self,node):
+        self.splineEngine = None # the engine which compute the spline
+        self.ctrlpNode = None # Node which contains ctrlp dof and topology to pick and display them
+        self.spline = None # contact object for the spline
+        self.spine = sceneCommon.spine # shortcut
+        self.spineReferencePoints = sceneCommon.spineReferencePoints # shortcut
+        self.contact = None # The contact to constrain the spine on the spline
+        self.curvatureCtrlp = dict() # the control points which control the curvature, to ensure C1 continuity of the spline
+        self.referenceCtrlp = dict() # bezier segments end points, to ensure C1 continuity and intuitive interactive manipulation
+
+    def addController(self, initPoints):
+        self.spline = ContactMapping.StructuralAPI.ContactObject()
+        self.curvatureCtrlp.clear()
+        self.referenceCtrlp.clear()
+
+        self.spline.node = sceneCommon.scene.node.createChild("spineSpline")
+        ctrlp = list()
+        for pt in initPoints:
+            refName = piper.anatomyDB.getReferenceName(pt)
+            if not refName in self.spineReferencePoints:
+                piper.app.logWarning("Missing vertebra {0}".format(pt))
+                continue
+            ctrlp.append(self.spineReferencePoints[refName].dofs.position[0])
+
+        self.splineEngine = self.spline.node.createObject("SplineEngine", template="Vec3", name="spline", useBezier=True, initSpline=SofaPython.Tools.listListToStr(ctrlp), ds=0.01)
+        self.spline.dofs = self.spline.node.createObject("MechanicalObject", template="Vec3", name="dofs", position="@spline.position")
+        self.spline.topology = self.spline.node.createObject("MeshTopology", name="topology", position="@dofs.position", edges="@spline.edges", drawEdges=True)
+        self.spline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
+        self.spline.node.createObject("FixedConstraint", fixAll=True)
+        # initialize curvatureCtrlp, spline is a sequence of degree 3 Bezier curves
+        ctrlpDisplayEdges=list()
+        self.referenceCtrlp[0]=[1]
+        ctrlpDisplayEdges+=[0,1]
+        for i in range(2,(len(ctrlp)-2)*3,3):
+            self.curvatureCtrlp[i]=i+2
+            self.curvatureCtrlp[i+2]=i
+            ctrlpDisplayEdges+=[i,i+1]
+            ctrlpDisplayEdges+=[i+1,i+2]
+            self.referenceCtrlp[i+1]=[i,i+2]
+        self.referenceCtrlp[2+(len(ctrlp)-2)*3+1]=[2+(len(ctrlp)-2)*3]
+        ctrlpDisplayEdges+=[2+(len(ctrlp)-2)*3,2+(len(ctrlp)-2)*3+1]
+
+        # MechanicalObject to pick the spline control points
+        self.ctrlpNode = self.spline.node.createChild("spineSplineCtrlp")
+        self.ctrlpNode.createObject("MechanicalObject", template="Vec3", name="ctrlp", tags="spine_ctrlp", position="@../spline.controlPoints", drawMode=1, showObjectScale=SofaPython.units.length_from_SI(0.01), showColor="0 1 0 1")
+        self.ctrlpNode.createObject("MeshTopology", name="topology", position="@ctrlp.position", edges=SofaPython.Tools.listToStr(ctrlpDisplayEdges)) # just to display bezier curve controls
+
+        # create the constraint between the vertebra centers and the spline
+        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", self.spine, self.spline, compliance=1e-2, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
+        self.contact.closestPoints.drawMode=1
+
+    def removeController(self):
+        # TODO remove node
+#        self.contact.detachFromFraph()
+        self.contact.node.detachFromGraph()
+        self.contact = None
+        self.spline.node.detachFromGraph()
+        self.spline = None
+        self.splineEngine = None
+        self.spline = None
+        self.contact = None
+        self.curvatureCtrlp.clear()
+        self.referenceCtrlp.clear()
+
+    def getNbCtrlp(self):
+        return len(self.splineEngine.controlPoints)
+
+    def setShowCtrlp(self, show):
+        self.ctrlpNode.getObject("ctrlp").showObject=show
+        self.ctrlpNode.getObject("topology").drawEdges=show
+
+    def setCtrlpPosition(self, index, position):
+        allCtrlp = self.splineEngine.controlPoints
+        if index in self.curvatureCtrlp:
+            # align the curvature ctrlp keeping his distance to the mid point
+            # so that the curve stays C1
+            iRefCtrlp = (index+self.curvatureCtrlp[index])/2
+            refCtrlp = np.asarray(allCtrlp[iRefCtrlp])
+            modifiedCtrlp = np.asarray(position)
+            curvatureCtrlp = np.asarray(allCtrlp[self.curvatureCtrlp[index]])
+            u = refCtrlp-modifiedCtrlp
+            u/= la.norm(u)
+            allCtrlp[self.curvatureCtrlp[index]] = (refCtrlp + la.norm(curvatureCtrlp-refCtrlp)*u).tolist()
+        if index in self.referenceCtrlp:
+            # move curvature ctrlp accordingly
+            # so that the curve stays C1
+            u = np.asarray(position) - np.asarray(allCtrlp[index])
+            for iCtrlp in self.referenceCtrlp[index]:
+                allCtrlp[iCtrlp] = (np.asarray(allCtrlp[iCtrlp])+u).tolist()
+        allCtrlp[index]=position
+        self.splineEngine.controlPoints=SofaPython.Tools.listListToStr(allCtrlp)
+
+    def getCtrlpPosition(self, index):
+        return self.splineEngine.controlPoints[index]
+

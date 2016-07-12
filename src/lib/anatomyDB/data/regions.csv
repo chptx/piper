@@ -1,0 +1,7 @@
+"name","description","synonym","subClassOf_01","subClassOf_02","partOf"
+"Body","","","Region","Anatomical_entity",""
+"Free_upper_limb","","","Region","Anatomical_entity","Body"
+"Right_free_upper_limb","","","Region","Anatomical_entity","Free_upper_limb"
+"Right_forearm","","","Region","Anatomical_entity","Right_free_upper_limb"
+"Right_arm","","","Region","Anatomical_entity","Right_free_upper_limb"
+"Right_hand","","","Region","Anatomical_entity","Right_free_upper_limb"

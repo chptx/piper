@@ -47,7 +47,11 @@ namespace piper {
 			bool sp = false;
 
 			std::string brname;
+			std::string circum;
+			std::string special_landmark1;
+			std::string special_landmark2;
 
+			hbm::Frame fm;
 
 			Eigen::MatrixXd proximalbr;
 			Eigen::MatrixXd distalbr;
@@ -61,7 +65,7 @@ namespace piper {
 			int depth;
 			/// \todo Define a function to compute the initial Joint Angle 
 			double joint_angle;
-			std::vector<hbm::Contour*> contour;
+			std::vector<hbm::Contour*> jcontour;
 			std::string parent_entity_name, child_entity_name;
 			std::array<bool, 6> c_dof;
 			std::array<double, 3> c_max_angle;
@@ -72,6 +76,16 @@ namespace piper {
 			std::vector<Bone*> associated_parent_bone;
 			std::vector<Bone*> associated_child_bone;
 			std::vector<Bone*> associated_bone;
+
+//		private:
+			std::string name;
+			BodyRegion* parentbodyregion;
+			BodyRegion* childbodyregion;
+//		public:
+			void setName(std::string jtname);
+			void setChildBodyRegion(BodyRegion*);
+			void setParentBodyRegion(BodyRegion*);
+
 		};
 
 

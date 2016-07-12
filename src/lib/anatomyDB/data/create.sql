@@ -5,28 +5,29 @@ PRAGMA foreign_keys = ON;
 -- create all tables
 CREATE TABLE entity (
 id INTEGER PRIMARY KEY,
-name TEXT NOT NULL,
+name TEXT NOT NULL UNIQUE,
 description TEXT
 );
 
 CREATE TABLE partOf (
-entity TEXT NOT NULL,
-partOf TEXT NOT NULL,
+entity INTEGER NOT NULL,
+partOf INTEGER NOT NULL,
 FOREIGN KEY(entity) REFERENCES entity(id),
 FOREIGN KEY(partOf) REFERENCES entity(id),
 PRIMARY KEY(entity, partOf)
 );
 
-CREATE TABLE synonym (
-entity TEXT NOT NULL,
-synonym TEXT NOT NULL UNIQUE,
+CREATE TABLE hasSynonym (
+entity INTEGER NOT NULL,
+synonym INTEGER NOT NULL,
 FOREIGN KEY(entity) REFERENCES entity(id),
+FOREIGN KEY(synonym) REFERENCES entity(id),
 PRIMARY KEY(entity, synonym)
 );
 
 CREATE TABLE subClassOf (
-entity TEXT NOT NULL,
-subClassOf TEXT NOT NULL,
+entity INTEGER NOT NULL,
+subClassOf INTEGER NOT NULL,
 FOREIGN KEY(entity) REFERENCES entity(id),
 FOREIGN KEY(subClassOf) REFERENCES entity(id),
 PRIMARY KEY(entity, subClassOf)
@@ -41,8 +42,8 @@ PRIMARY KEY(entity, subClassOf)
 --);
 
 CREATE TABLE fromBibliography (
-entity TEXT NOT NULL,
-fromBibliography TEXT NOT NULL,
+entity INTEGER NOT NULL,
+fromBibliography INTEGER NOT NULL,
 FOREIGN KEY(entity) REFERENCES entity(id),
 FOREIGN KEY(fromBibliography) REFERENCES entity(id),
 PRIMARY KEY(entity, fromBibliography)
@@ -67,8 +68,6 @@ DROP TABLE bibliography_tmp;
 -- populate database - entity_mycf_doNotEdit.csv
 .import entity_mycf_doNotEdit.csv entity_mycf
 INSERT INTO entity(name,description) SELECT name,description FROM entity_mycf;
-INSERT INTO synonym(entity,synonym) SELECT id,synonym
-    FROM entity_mycf, entity WHERE NOT synonym="" AND entity_mycf.name=entity.name;
 INSERT INTO subClassOf(entity,subClassOf)
     SELECT entity.id,subClassOf.id FROM entity_mycf, entity, entity AS subClassOf
     WHERE NOT entity_mycf.subClassOf_01=""
@@ -80,13 +79,18 @@ INSERT INTO subClassOf(entity,subClassOf)
 INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM entity_mycf, entity, entity AS partOf
     WHERE NOT partOf=""
         AND entity_mycf.name=entity.name AND entity_mycf.partOf=partOf.name;
+INSERT INTO fromBibliography(entity, fromBibliography) SELECT entity.id,(SELECT id FROM entity WHERE name='FMA')
+    FROM entity_mycf, entity WHERE entity_mycf.name=entity.name;
 DROP TABLE entity_mycf;
 
 -- populate database - entity.csv
 .import entity_user.csv entity_user
 INSERT INTO entity(name,description) SELECT name,description FROM entity_user;
-INSERT INTO synonym(entity,synonym) SELECT id,synonym
-    FROM entity_user, entity WHERE NOT synonym="" AND entity_user.name=entity.name;
+INSERT INTO entity(name) SELECT synonym FROM entity_user
+    WHERE NOT entity_user.synonym="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM entity_user,entity
+    WHERE NOT entity_user.synonym="" AND entity_user.synonym=entity.name;
 INSERT INTO subClassOf(entity,subClassOf)
     SELECT entity.id,subClassOf.id FROM entity_user, entity, entity AS subClassOf
     WHERE NOT entity_user.subClassOf_01=""
@@ -100,51 +104,117 @@ INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM entity_user, e
         AND entity_user.name=entity.name AND entity_user.partOf=partOf.name;
 DROP TABLE entity_user;
 
+-- populate database - regions.csv  -- Addition of the anatomical regions
+.import regions.csv regions
+INSERT INTO entity(name,description) SELECT name,description FROM regions;
+INSERT INTO subClassOf(entity,subClassOf)
+    SELECT entity.id,subClassOf.id FROM regions, entity, entity AS subClassOf
+    WHERE NOT regions.subClassOf_01=""
+        AND regions.name=entity.name AND regions.subClassOf_01=subClassOf.name;
+INSERT INTO subClassOf(entity,subClassOf)
+    SELECT entity.id,subClassOf.id FROM regions, entity, entity AS subClassOf
+    WHERE NOT regions.subClassOf_02=""
+        AND regions.name=entity.name AND regions.subClassOf_02=subClassOf.name;
+INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM regions, entity, entity AS partOf
+    WHERE NOT partOf=""
+        AND regions.name=entity.name AND regions.partOf=partOf.name;
+DROP TABLE regions;
+
 -- populate database - synonym.csv
 .import synonym.csv synonym_tmp
-INSERT INTO synonym(entity,synonym) SELECT id,synonym FROM synonym_tmp,entity
-    WHERE NOT synonym=""
-        AND synonym_tmp.entity=entity.name;
+INSERT INTO entity(name) SELECT synonym FROM synonym_tmp
+    WHERE NOT synonym_tmp.synonym="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM synonym_tmp,entity
+    WHERE NOT synonym_tmp.synonym="" AND synonym_tmp.synonym=entity.name;
+INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM synonym_tmp, entity, entity AS synonym
+    WHERE NOT synonym_tmp.synonym="" AND synonym_tmp.entity=entity.name AND synonym_tmp.synonym=synonym.name;
 DROP TABLE synonym_tmp;
 
 -- populate database - landmark.csv
 .import landmark.csv landmark_tmp
+-- landmark
 INSERT INTO entity(name,description) SELECT name,description FROM landmark_tmp WHERE NOT name="";
-INSERT INTO synonym(entity,synonym) SELECT id,synonym_01 AS synonym FROM landmark_tmp,entity
-    WHERE NOT landmark_tmp.name="" AND NOT synonym=""
-        AND landmark_tmp.name=entity.name;
-INSERT INTO synonym(entity,synonym) SELECT id,synonym_02 AS synonym FROM landmark_tmp,entity
-    WHERE NOT landmark_tmp.name="" AND NOT synonym=""
-        AND landmark_tmp.name=entity.name;
-INSERT INTO synonym(entity,synonym) SELECT id,synonym_03 AS synonym FROM landmark_tmp,entity
-    WHERE NOT landmark_tmp.name="" AND NOT synonym=""
-        AND landmark_tmp.name=entity.name;
-INSERT INTO synonym(entity,synonym) SELECT id,synonym_04 AS synonym FROM landmark_tmp,entity
-    WHERE NOT landmark_tmp.name="" AND NOT synonym=""
-        AND landmark_tmp.name=entity.name;
 INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Landmark')
     FROM landmark_tmp,entity
     WHERE NOT landmark_tmp.name="" AND landmark_tmp.name=entity.name;
+INSERT INTO fromBibliography(entity,fromBibliography) SELECT entity.id, bibliography.id
+    FROM landmark_tmp, entity, entity AS bibliography
+    WHERE NOT landmark_tmp.name="" AND NOT landmark_tmp.bibliography_00=""
+        AND entity.name=landmark_tmp.name AND bibliography.name=landmark_tmp.bibliography_00;
+-- synonym_01
+INSERT INTO entity(name) SELECT synonym_01 FROM landmark_tmp
+    WHERE NOT landmark_tmp.name="" AND NOT synonym_01="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM landmark_tmp,entity
+    WHERE NOT landmark_tmp.name="" AND NOT synonym_01="" AND synonym_01=entity.name;
+INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM landmark_tmp, entity, entity AS synonym
+    WHERE NOT synonym_01="" AND landmark_tmp.name=entity.name AND synonym_01=synonym.name;
+INSERT INTO fromBibliography(entity,fromBibliography) SELECT entity.id, bibliography.id
+    FROM landmark_tmp, entity, entity AS bibliography
+    WHERE NOT landmark_tmp.name="" AND NOT landmark_tmp.synonym_01="" AND NOT landmark_tmp.bibliography_01=""
+        AND entity.name=landmark_tmp.synonym_01 AND bibliography.name=landmark_tmp.bibliography_01;
+-- synonym_02
+INSERT INTO entity(name) SELECT synonym_02 FROM landmark_tmp
+    WHERE NOT landmark_tmp.name="" AND NOT synonym_02="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM landmark_tmp,entity
+    WHERE NOT landmark_tmp.name="" AND NOT synonym_02="" AND synonym_02=entity.name;
+INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM landmark_tmp, entity, entity AS synonym
+    WHERE NOT landmark_tmp.name="" AND NOT synonym_02="" AND landmark_tmp.name=entity.name AND synonym_02=synonym.name;
+-- todo: biblio
+-- synonym_03
+INSERT INTO entity(name) SELECT synonym_03 FROM landmark_tmp
+    WHERE NOT landmark_tmp.name="" AND NOT synonym_03="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM landmark_tmp,entity
+    WHERE NOT landmark_tmp.name="" AND NOT synonym_03="" AND synonym_03=entity.name;
+INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM landmark_tmp, entity, entity AS synonym
+    WHERE NOT landmark_tmp.name="" AND NOT synonym_03="" AND landmark_tmp.name=entity.name AND synonym_03=synonym.name;
+-- todo: biblio
+-- synonym_04
+INSERT INTO entity(name) SELECT synonym_04 FROM landmark_tmp
+    WHERE NOT landmark_tmp.name="" AND NOT synonym_04="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM landmark_tmp,entity
+    WHERE NOT landmark_tmp.name="" AND NOT synonym_04="" AND synonym_04=entity.name;
+INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM landmark_tmp, entity, entity AS synonym
+    WHERE NOT landmark_tmp.name="" AND NOT synonym_04="" AND landmark_tmp.name=entity.name AND synonym_04=synonym.name;
+-- todo: biblio
+-- partOf
 INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM landmark_tmp,entity,entity AS partOf
     WHERE NOT landmark_tmp.name="" AND NOT landmark_tmp.partOf=""
         AND landmark_tmp.name=entity.name
         AND landmark_tmp.partOf=partOf.name;
-INSERT INTO fromBibliography(entity,fromBibliography) SELECT entity.id, bibliography.id
-    FROM landmark_tmp, entity, entity AS bibliography
-    WHERE NOT landmark_tmp.name="" AND NOT landmark_tmp.bibliography_00=""
-        AND entity.name=landmark_tmp.name AND landmark_tmp.bibliography_00=bibliography.name;
-INSERT INTO fromBibliography(entity,fromBibliography) SELECT entity.id, bibliography.id
-    FROM landmark_tmp, entity, entity AS bibliography
-    WHERE NOT landmark_tmp.name="" AND NOT landmark_tmp.bibliography_01=""
-        AND entity.name=landmark_tmp.name AND landmark_tmp.bibliography_01=bibliography.name;
 DROP TABLE landmark_tmp;
 
 -- populate database - frames.csv
---.import frames.csv frames_tmp
---INSERT INTO entity(name,description) SELECT name,description FROM frames_tmp WHERE NOT name="";
---INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM frames_tmp WHERE NOT name="" AND NOT synonym_01="";
---INSERT INTO subClassOf(entity,subClassOf) SELECT name,'Frame' FROM frames_tmp WHERE NOT name="" AND NOT subClassOf="";
---INSERT INTO partOf(entity,partOf)  SELECT name,partOf FROM frames_tmp WHERE NOT name="" AND NOT partOf="";
+.import frames.csv frames_tmp
+INSERT INTO entity(name,description) SELECT name,description FROM frames_tmp WHERE NOT name="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Frame')
+    FROM frames_tmp,entity
+    WHERE NOT frames_tmp.name="" AND frames_tmp.name=entity.name;
+INSERT INTO partOf(entity,partOf)  SELECT entity.id,partOf.id FROM frames_tmp,entity,entity AS partOf
+WHERE NOT frames_tmp.name="" AND NOT frames_tmp.partOf=""
+    AND frames_tmp.name=entity.name
+    AND frames_tmp.partOf=partOf.name;
+-- synonym_01
+INSERT INTO entity(name) SELECT synonym_01 FROM frames_tmp
+    WHERE NOT frames_tmp.name="" AND NOT synonym_01="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM frames_tmp,entity
+    WHERE NOT frames_tmp.name="" AND NOT synonym_01="" AND synonym_01=entity.name;
+INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM frames_tmp, entity, entity AS synonym
+    WHERE NOT frames_tmp.name="" AND NOT synonym_01="" AND frames_tmp.name=entity.name AND synonym_01=synonym.name;
+-- synonym_02
+INSERT INTO entity(name) SELECT synonym_02 FROM frames_tmp
+    WHERE NOT frames_tmp.name="" AND NOT synonym_02="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE name='Synonym')
+    FROM frames_tmp,entity
+    WHERE NOT frames_tmp.name="" AND NOT synonym_02="" AND synonym_02=entity.name;
+INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM frames_tmp, entity, entity AS synonym
+    WHERE NOT frames_tmp.name="" AND NOT synonym_02="" AND frames_tmp.name=entity.name AND synonym_02=synonym.name;
+
 --INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_00 FROM frames_tmp WHERE NOT name="" AND NOT bibliography_00="";
 --INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_01 FROM frames_tmp WHERE NOT name="" AND NOT bibliography_01="";
 --INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_01 FROM frames_tmp WHERE NOT name="" AND NOT definedBy_01="";
@@ -152,7 +222,7 @@ DROP TABLE landmark_tmp;
 --INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_03 FROM frames_tmp WHERE NOT name="" AND NOT definedBy_03="";
 --INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_04 FROM frames_tmp WHERE NOT name="" AND NOT definedBy_04="";
 --INSERT INTO definedBy(entity,definedBy) SELECT name, definedBy_05 FROM frames_tmp WHERE NOT name="" AND NOT definedBy_05="";
---DROP TABLE frames_tmp;
+DROP TABLE frames_tmp;
 
 -- populate database - joint_extra_info.csv
 .import joint_extra_info.csv joint_extra_info_tmp
@@ -185,8 +255,12 @@ INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE
         AND framePartOfJoint_01=entity.name;
 INSERT INTO partOf(entity,partOf)  SELECT frame.id,joint.id
     FROM joint_extra_info_tmp, entity AS frame, entity AS joint
-    WHERE NOT framePartOfJoint_01="" AND NOT entityPartOfJoint_01=""
+    WHERE NOT framePartOfJoint_01=""
         AND frame.name=framePartOfJoint_01 AND joint.name=joint_extra_info_tmp.joint;
+INSERT INTO partOf(entity,partOf)  SELECT frame.id,bone.id
+    FROM joint_extra_info_tmp, entity AS frame, entity AS bone
+    WHERE NOT framePartOfJoint_01="" AND NOT entityPartOfJoint_01=""
+        AND frame.name=framePartOfJoint_01 AND bone.name=entityPartOfJoint_01;
 INSERT INTO fromBibliography(entity, fromBibliography) SELECT frame.id, bibliography.id
     FROM joint_extra_info_tmp, entity AS frame, entity AS bibliography
     WHERE NOT framePartOfJoint_01="" AND NOT bibliography_00=""
@@ -199,8 +273,12 @@ INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE
         AND framePartOfJoint_02=entity.name;
 INSERT INTO partOf(entity,partOf)  SELECT frame.id,joint.id
     FROM joint_extra_info_tmp, entity AS frame, entity AS joint
-    WHERE NOT framePartOfJoint_02="" AND NOT entityPartOfJoint_02=""
+    WHERE NOT framePartOfJoint_02=""
         AND frame.name=framePartOfJoint_02 AND joint.name=joint_extra_info_tmp.joint;
+INSERT INTO partOf(entity,partOf)  SELECT frame.id,bone.id
+    FROM joint_extra_info_tmp, entity AS frame, entity AS bone
+    WHERE NOT framePartOfJoint_02="" AND NOT entityPartOfJoint_02=""
+        AND frame.name=framePartOfJoint_02 AND bone.name=entityPartOfJoint_02;
 INSERT INTO fromBibliography(entity, fromBibliography) SELECT frame.id, bibliography.id
     FROM joint_extra_info_tmp, entity AS frame, entity AS bibliography
     WHERE NOT framePartOfJoint_02="" AND NOT bibliography_00=""
@@ -208,6 +286,13 @@ INSERT INTO fromBibliography(entity, fromBibliography) SELECT frame.id, bibliogr
 -- Need for frame synonyms ?
 
 DROP TABLE joint_extra_info_tmp;
+
+-- populate database - regional_part.csv -- add the region relations
+.import regional_part.csv regional_part
+INSERT INTO partOf(entity,partOf) SELECT entity.id,partOf.id FROM regional_part, entity, entity AS partOf
+    WHERE regional_part.entity = entity.name AND regional_part.partOf = partOf.name;
+DROP TABLE regional_part;
+
 
 .tables
 .schema

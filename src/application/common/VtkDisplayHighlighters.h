@@ -23,8 +23,9 @@
 #include <string>
 #include <boost/container/map.hpp>
 #include <boost/container/list.hpp>
-#include "application/common/VtkSelectionTools.h"
+#include "lib/hbm/VtkSelectionTools.h"
 #include "QVTKFramebufferObjectItem.h"
+#include "lib/hbm/FEModelVTK.h"
 #include <vtkSmartPointer.h>
 #include <vtkAssembly.h>
 #include <vtkPropAssembly.h>
@@ -35,9 +36,10 @@
 #include <vtkColor.h>
 #include <lib/hbm/Node.h>
 
+
 namespace piper {
 
-#define POINTHIGHLIGHT_DEF_RADIUS 0.5
+#define POINTHIGHLIGHT_DEF_RADIUS 1
     
 
     /// <summary>
@@ -85,6 +87,9 @@ namespace piper {
         void SetIsSelected(bool isSelected) { this->IsSelected = isSelected; }
         bool GetIsSelected() { return this->IsSelected; }
 
+        void SetIsPersistent(bool persistent) { this->IsPersistent = persistent; }
+        bool GetIsPersistent() { return this->IsPersistent; }
+
         int GetNoSelectedCells() { return noOfSelectedCells; }
         void CellsSelected(int noOfCells) { this->noOfSelectedCells += noOfCells; }
         void CellsDeselected(int noOfCells) { this->noOfSelectedCells -= noOfCells; }
@@ -102,8 +107,33 @@ namespace piper {
         void SetDisplayMode(unsigned int displayMode) { this->DisplayMode = displayMode; }
         unsigned int GetDisplayMode() { return this->DisplayMode; }
 
-        void SetBaseColor(vtkColor3d baseColor) { this->BaseColor = baseColor; }
-        vtkColor3d *GetBaseColor() { return &this->BaseColor; }
+        void SetBaseColor(vtkColor4d baseColor) { this->BaseColor = baseColor; }
+        vtkColor4d *GetBaseColor() { return &this->BaseColor; }
+        
+        /// <summary>
+        /// Gets the list of other actors that together with this one create one object. 
+        /// </summary>
+        /// <returns>Usually this will be empty, but e.g. for axes, this will contain the
+        /// different parts of the frame - shafts and tips.</returns>
+        boost::container::list<vtkSmartPointer<VtkDisplayActor>> *GetOtherParts() { return &this->otherParts; }
+        
+        /// <summary>
+        /// Add a specified actor to the list of parts that together with this actor create one object.
+        /// Call this if this actor is created to represent some part of a frame (an axis shaft or tip).
+        /// </summary>
+        void AddPart(vtkSmartPointer<VtkDisplayActor> otherPart) { this->otherParts.push_back(otherPart); }
+        
+        /// <summary>
+        /// If this actor represents a part of an axis, this will be pointing to the original axes actor that was used to create it
+        /// </summary>
+        /// <returns>Axes actor that of which one part was used to create this actor. NULL if this actor does not belong to a frame.</returns>
+        vtkSmartPointer<vtkAxesActor> GetParentAxesActor() { return this->parentAxesActor; }
+        
+        /// <summary>
+        /// Sets the parent axes actor - call this if this actor is a part of a frame and the parent is the vtkAxesActor representation of that frame.
+        /// </summary>
+        /// <param name="parent">The parent axes actor.</param>
+        void SetParentAxesActor(vtkSmartPointer<vtkAxesActor> parent) { this->parentAxesActor = parent; }
         
         /// <summary>
         /// Sets the original data set, which is not necessarily the input of this actor - it is what the input to this actor is based on.
@@ -117,50 +147,45 @@ namespace piper {
         /// </summary>
         /// <returns>The original dataset.</returns>
         vtkSmartPointer<vtkPointSet> GetOriginalDataSet() { return this->originalDataSet; }
-
-        /// <summary>
-        /// Adds a given actor to the list of children of this actor.
-        /// </summary>
-        /// <param name="child">The child to add.</param>
-        void AddChildren(vtkSmartPointer<VtkDisplayActor> child) { Children.push_back(child); }
-
-        /// <summary>
-        /// Removes all children from the children list, but otherwise does not do anything with them - e.g. does not remove them from the renderer's list etc.
-        /// </summary>
-        void RemoveAllChildren(){ Children.clear(); }
-
-        /// <summary>
-        /// Gets the list of all children of this actor.
-        /// </summary>
-        /// <returns>A pointer to the list of children.</returns>
-        boost::container::list<vtkSmartPointer<VtkDisplayActor>> *GetAllChildren(){ return &Children; }
-
+        
         vtkSmartPointer<VtkDisplayActor> GetPointHighlights() { return this->pointHighlights; }
         void SetPointHighlights(vtkSmartPointer<VtkDisplayActor> actor) { this->pointHighlights = actor; }
 
         vtkSmartPointer<VtkDisplayActor> GetSelectedPointHighlights() { return this->selectedPointHighlights; }
         void SetSelectedPointHighlights(vtkSmartPointer<VtkDisplayActor> actor) { this->selectedPointHighlights = actor; }
+        
+        /// <summary>
+        /// If it is not NULL, this model has been used to create this actor.
+        /// </summary>
+        /// <returns>The FE model that was used to create this actor.</returns>
+        hbm::FEModelVTK *GetFEModelWithLandmarkInfo() { return this->modelContainingLandmarkInfo; }
+        
+        /// <summary>
+        /// Sets the FE model that (among other things) contains the landmark information. Use this only if you want this actor to be treated as
+        /// a set of groups of points that define landmarks, otherwise leave it blank even if the FEModelVTK's mesh is used to create this actor!
+        /// </summary>
+        /// <returns>The FE model that was used to create this actor.</returns>
+        void SetFEModelWithLandmarkInfo(hbm::FEModelVTK *model) { this->modelContainingLandmarkInfo = model; }
 
     protected:
 
-        VtkDisplayActor() { pointHighlights = NULL; selectedPointHighlights = NULL; originalDataSet == NULL; }
+        VtkDisplayActor() { pointHighlights = NULL; selectedPointHighlights = NULL; originalDataSet == NULL; parentAxesActor = NULL; modelContainingLandmarkInfo = NULL; }
         ~VtkDisplayActor(){}
 
         std::string Name;
         bool IsSelected;
+        bool IsPersistent;
         unsigned int noOfSelectedCells = 0;
         unsigned int noOfSelectedPoints = 0;
         unsigned int DisplayMode;
         // holds its original color - used with selection to roll back from the "selection highlight color" to the original color after the actor is de-selected
-        vtkColor3d BaseColor;
-        // a list of all actors that were created based on this model - e.g. spheres representing points of a mesh
-        // This list can be used to quickly find all actors dependent on this actor so that they can e.g. be removed when the parent (this) actor is removed
-        // - but note that it is not done automatically!!
-        boost::container::list<vtkSmartPointer<VtkDisplayActor>> Children;
-
+        vtkColor4d BaseColor;
+        boost::container::list<vtkSmartPointer<VtkDisplayActor>> otherParts; // list containing other actors that belong to this one if it is an object made of more parts - used e.g. for axes
+        vtkSmartPointer<vtkAxesActor> parentAxesActor; // if this actor represents a part of an axis, this will be pointing to the original axes actor that was used to create it
         // this is a link to the very original data set before any vtk processing is done to it. 
         // most commonly, this will be a vtkUnstructuredGrid containing a FE model BEFORE it was processed by vtkDataSetSurfaceFilter and used for this actor
         vtkSmartPointer<vtkPointSet> originalDataSet;
+        hbm::FEModelVTK *modelContainingLandmarkInfo;
 
         vtkSmartPointer<VtkDisplayActor> pointHighlights;
         vtkSmartPointer<VtkDisplayActor> selectedPointHighlights;
@@ -184,13 +209,12 @@ namespace piper {
             /// <summary>
             /// Creates a new mapper for sphere glyphs to represent all points of the parent data set.
             /// Note - you can use this to visualize only a set of points not tied to any other dataset - simply create a "dummy" vtkPolyData with
-            /// no cells, only points, give it the set of points you want to visualize, create a VtkDisplayActor for this dummy set and then call AllPoints on it!
+            /// no cells, only points, give it the set of points you want to visualize and then call AllPoints on it!
             /// </summary>
-            /// <param name="parentActor">The parent actor to which to associate the new points mapper. No scalars are assigned to the mapper,
-            /// so ALL points of the dataset will be highlighted by default. Use the Mask array to get only a subset of points (by default, masking is off).</param>
+            /// <param name="sourceData">The data containing the points on which to render the glyphs. Use the Mask array to get only a subset of points (by default, masking is off).</param>
             /// <param name="radius">The radius of the sphere representing a point.</param>
             /// <returns>The mapper that represents all points of the parent dataset.</returns>
-            vtkSmartPointer<vtkGlyph3DMapper> AllPoints(vtkSmartPointer<VtkDisplayActor> parentActor, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+            vtkSmartPointer<vtkGlyph3DMapper> AllPoints(vtkSmartPointer<vtkDataSet> sourceData, double radius = POINTHIGHLIGHT_DEF_RADIUS);
             
             /// <summary>
             /// Creates a sphere at a specified location as a highlighter for a point. A unique name in the form of "point_x_y_z" is generated

@@ -35,7 +35,8 @@ namespace piper {
 			*/
 			class HBM_EXPORT ParserModelFile {
 			public:
-				/*!
+                ParserModelFile() {};
+                /*!
 				*  \brief Construct ParserModelFile with formatrules file (xml file) and model description file (xml)
 				*
 				*  \param formatrulesFile: xml file with general format information and rules to parse keyword FE format
@@ -74,6 +75,10 @@ namespace piper {
 				void doUpdating( FEModel* femodel, const std::string& filename, const std::string& targetdirectory, std::vector<std::string> const& msg);
 
 				void fillMetadata( FEModel* femodel, Metadata& metadata);
+
+                void setMetadataRulePath(std::string const& filename);
+
+                void setFormatName(std::string const& name);
 
 			private:
 

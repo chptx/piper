@@ -1,8 +1,12 @@
 
+set(CMAKE_AUTOMOC ON)
+
 set(SOURCE_FILES
     Project_test.cpp
     ModuleParameter_test.cpp
+    VtkDisplay_test.cpp
 )
+
 
 add_executable(test_common ${SOURCE_FILES})
 target_link_libraries(test_common Qt5::Core pipercommon gtest)

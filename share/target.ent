@@ -11,7 +11,6 @@
         )>
 
 <!ATTLIST target type (AnthropometricLength|FixedBone|Landmark|Joint|FrameToFrame|ScalingParameter|AnthropometricBodySection) #REQUIRED>
-<!ATTLIST target activated (true|1|false|0) #IMPLIED>
 
 <!-- common to all target types -->
 <!ELEMENT name (#PCDATA)>

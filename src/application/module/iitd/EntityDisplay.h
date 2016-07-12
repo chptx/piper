@@ -1,9 +1,9 @@
+#include "common/Context.h"
 #include <QObject>
 #include <QString>
 #include <QUrl>
 #include <QtCore>
 #include <QtWidgets>
-#include "common/Context.h"
 
 
 #define FEATURE_DISPLAY_FRAME

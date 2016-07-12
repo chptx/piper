@@ -171,6 +171,15 @@ namespace piper {
                 m_context.freeRessources();
             }
 
+            void ParserModelFile::setMetadataRulePath(std::string const& filename){
+                m_context.setModelDescriptionFile(filename);
+            }
+
+            void ParserModelFile::setFormatName(std::string const& name) {
+                m_context.setFormatName(name);
+            }
+
+
 		}//parser
 	}//hbm
 }//piper

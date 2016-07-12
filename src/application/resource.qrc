@@ -7,7 +7,6 @@
         <file>module/kriging/Kriging.qml</file>
         <file>module/testSofa/testSofa.qml</file>
         <file>module/sofaPositioning/sofaPositioning.qml</file>
-        <file>qml/ModelPropertiesDialog.qml</file>
         <file>module/sofaDisplay/DisplayOptionsTab.qml</file>
         <file>module/sofaDisplay/DisplayToolsTab.qml</file>
         <file>module/sofaDisplay/QualityOptionsTab.qml</file>
@@ -20,7 +19,9 @@
         <file>icon/module_parameter.png</file>
         <file>icon/module_check.png</file>
         <file>icon/module_smoothing.png</file>
+        <file>icon/module_smoothing_clicked.png</file>
         <file>qml/ImportFEModelDialog.qml</file>
+        <file>qml/ImportGeomModelDialog.qml</file>
         <file>module/iitd/iitd.qml</file>
         <file>module/iitd/ToolsTab.qml</file>
         <file>module/iitd/DisplayTab.qml</file>
@@ -35,28 +36,60 @@
         <file>module/iitd/PersonalizeTab.qml</file>
         <file>module/iitd/LandmarksTab.qml</file>
         <file>icon/module_iitd.png</file>
-        <file>module/iitd/icon/contour_make.png</file>
-        <file>module/iitd/icon/contour_pt_add.png</file>
-        <file>module/iitd/icon/contour_pt_delete.png</file>
-        <file>module/iitd/icon/contour_pt_edit.png</file>
-        <file>module/iitd/icon/cursor.png</file>
-        <file>module/iitd/icon/disect.png</file>
-        <file>module/iitd/icon/frame_make.png</file>
-        <file>module/iitd/icon/plot_line.png</file>
-        <file>module/iitd/icon/plot_plane.png</file>
-        <file>module/iitd/icon/plot_point.png</file>
-        <file>module/iitd/icon/slice.png</file>
+        <file>icon/module_check_clicked.png</file>
+        <file>icon/module_display_clicked.png</file>
+        <file>icon/module_parameter_clicked.png</file>
+        <file>module/metaEditor/icon/contour_make.png</file>
+        <file>module/metaEditor/icon/contour_pt_add.png</file>
+        <file>module/metaEditor/icon/contour_pt_delete.png</file>
+        <file>module/metaEditor/icon/contour_pt_edit.png</file>
+        <file>module/metaEditor/icon/cursor.png</file>
+        <file>module/metaEditor/icon/disect.png</file>
+        <file>module/metaEditor/icon/frame_make.png</file>
+        <file>module/metaEditor/icon/plot_line.png</file>
+        <file>module/metaEditor/icon/plot_plane.png</file>
+        <file>module/metaEditor/icon/plot_point.png</file>
+        <file>module/metaEditor/icon/slice.png</file>
+        <file>module/metaEditor/icon/picker-entity.png</file>
+        <file>module/metaEditor/icon/picker-node.png</file>
+        <file>module/metaEditor/icon/picker-landmark.png</file>
+        <file>module/metaEditor/icon/picker-element.png</file>
+        <file>module/metaEditor/icon/rubberband-element.png</file>
+        <file>module/metaEditor/icon/display-entity.png</file>
+        <file>module/metaEditor/icon/display-landmark.png</file>
+        <file>module/metaEditor/icon/display-frame.png</file>
+        <file>module/metaEditor/icon/display-contour.png</file>
+        <file>module/metaEditor/icon/display-genericmetadata.png</file>
+        <file>module/metaEditor/icon/editor-entity.png</file>
+        <file>module/metaEditor/icon/editor-landmark.png</file>
+        <file>module/metaEditor/icon/editor-frame.png</file>
+        <file>module/metaEditor/icon/editor-contour.png</file>
+        <file>module/metaEditor/icon/editor-genericmetadata.png</file>
         <file>icon/configure.png</file>
         <file>module/sofaPositioning/sofaDeforming.qml</file>
+        <file>icon/module_personalizing_kriging_clicked.png</file>
         <file>icon/arrow-right.png</file>
         <file>icon/arrow-left.png</file>
         <file>icon/module_physics_positioning_deformation.png</file>
+        <file>icon/module_physics_positioning_deformation_clicked.png</file>
         <file>icon/module_physics_positioning_interactive.png</file>
+        <file>icon/module_physics_positioning_interactive_clicked.png</file>
         <file>module/sofaPositioning/DofController.qml</file>
         <file>module/sofaPositioning/TargetLoad.qml</file>
         <file>module/vtkDisplay/vtkDisplay.qml</file>
         <file>icon/module_VTKdisplay.png</file>
+        <file>icon/module_VTKdisplay_clicked.png</file>
         <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
+        <file>module/metaEditor/DisplayEntityWindow.qml</file>
+        <file>module/metaEditor/DisplayLandmarkWindow.qml</file>
+        <file>module/metaEditor/DisplayGenericMetadataWindow.qml</file>
+        <file>module/metaEditor/DisplayFrameWindow.qml</file>
+        <file>module/metaEditor/DisplayContourWindow.qml</file>
+        <file>module/metaEditor/EditorEntityWindow.qml</file>
+        <file>module/metaEditor/EditorLandmarkWindow.qml</file>
+        <file>module/metaEditor/EditorGenericMetadataWindow.qml</file>
+        <file>module/metaEditor/EditorFrameWindow.qml</file>
+        <file>module/metaEditor/EditorContourWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
         <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>
         <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
@@ -71,6 +104,7 @@
         <file>module/metaEditor/DisplayTab.qml</file>
         <file>module/metaEditor/EditorTab.qml</file>
         <file>module/check/DisplayToolWindow.qml</file>
+        <file>module/check/QualityColorationWindow.qml</file>
         <file>qml/Piper/ModuleLayout.qml</file>
         <file>qml/Piper/ModuleToolWindow.qml</file>
         <file>qml/Piper/qmldir</file>
@@ -86,5 +120,10 @@
         <file>module/sofaPositioning/LandmarkToolWindow.qml</file>
         <file>module/sofaPositioning/sofaDeformingFEM.qml</file>
         <file>module/sofaPositioning/UpdateModel.qml</file>
+        <file>module/sofaPositioning/SpineToolWindow.qml</file>
+        <file>icon/window.png</file>
+        <file>icon/cursor.png</file>
+        <file>module/sofaPositioning/SpineToolWindowForm.ui.qml</file>
+        <file>qml/Piper/MouseInteractorToolButton.qml</file>
     </qresource>
 </RCC>

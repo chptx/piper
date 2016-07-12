@@ -1,8 +1,3 @@
-#include <QObject>
-#include <QString>
-#include <QUrl>
-#include <QtCore>
-#include <QtWidgets>
 #include "common/Context.h"
 
 #include "hbm/Metadata.h"
@@ -10,6 +5,12 @@
 //#include "hbm/PlanePoint.h"
 #include "hbm/Node.h"
 //#include "hbm/NodeCoord.h"
+
+#include <QObject>
+#include <QString>
+#include <QUrl>
+#include <QtCore>
+#include <QtWidgets>
 #define PI 3.1415926535897932384626433832795
 
 

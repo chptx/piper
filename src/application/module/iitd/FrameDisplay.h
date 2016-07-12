@@ -1,14 +1,15 @@
 #ifndef _FRAMEDISPLAY_H_
 #define _FRAMEDISPLAY_H_
 
+#include "common/Context.h"
+#include "iitd.h"
+//#include "ModelDisplayGLWidget.h"
+
 #include <QObject>
 #include <QString>
 #include <QUrl>
 #include <QtCore>
 #include <QtWidgets>
-#include "common/Context.h"
-#include "iitd.h"
-//#include "ModelDisplayGLWidget.h"
 
 #define FEATURE_DISPLAY_FRAME
 

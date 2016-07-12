@@ -12,12 +12,16 @@ if (NOT PIPER_SOURCE_DIR)
 endif()
 
 find_package(Qt5 COMPONENTS Core Qml Sql)
+set(CMAKE_AUTOMOC ON)
 
 set(HEADER_FILES
     types.h
     query.h
     check.h
     FrameFactory.h
+    treeitem.h
+    treemodel.h
+    anatomictreemodel.h
 )
 
 set(SOURCE_FILES
@@ -25,15 +29,14 @@ set(SOURCE_FILES
     check.cpp
     FrameFactory.cpp
     computeFrameISB.cpp
+    treeitem.cpp
+    treemodel.cpp
+    anatomictreemodel.cpp
 )
 
 set(QML_FILES
     qml/AnatomyDB/SearchComponent.qml
     qml/AnatomyDB/qmldir
-)
-
-set(SWIG_FILE
-     anatomyDB.i
 )
 
 set(DATA_CSV_FILES
@@ -54,7 +57,7 @@ qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 set(ANATOMYDB_FILE "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/anatomyDB.sqlite")
 
-add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES} ${SWIG_FILE} ${ANATOMYDB_FILE} data/create.sql)
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES} ${ANATOMYDB_FILE} data/create.sql)
 target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Qml Qt5::Sql)
 
 ## generate the database sqlite file at compile time
@@ -117,6 +120,7 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
     include(${SWIG_USE_FILE})
 
+    set(SWIG_FILE anatomyDB.i)
     set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
     set_source_files_properties(${SWIG_FILE} PROPERTIES SWIG_FLAGS "-includeall")
     swig_add_module(${PROJECT_NAME} python ${SWIG_FILE})
@@ -130,19 +134,30 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     endif()
 endif()
 
-# find_package(Octave)
-# if(SWIG_FOUND AND OCTAVE_FOUND)
-#     message(STATUS "Add anatomyDB octave package generation using SWIG")
-#     include_directories(${OCTAVE_INCLUDE_DIRS})
-#     include(${SWIG_USE_FILE})
-# 
-# # TODO
-# #    install(TARGETS ${SWIG_MODULE_anatomyDB_octave_REAL_NAME} DESTINATION lib/octave/package)
-# #    install(FILES ${CMAKE_SWIG_OUTDIR}/anatomyDB.py DESTINATION lib/octave/package)
-# 
-# endif()
+find_package(Octave)
+if(SWIG_FOUND AND OCTAVE_FOUND)
+    message(STATUS "Add anatomyDB octave package generation using SWIG")
+    include_directories(${OCTAVE_INCLUDE_DIRS})
+    include_directories("${OCTAVE_INCLUDE_DIRS}/../")
+    include(${SWIG_USE_FILE})
+
+    set(SWIG_FILE anatomyDB_octave.i)
+    set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
+
+    swig_add_module("${PROJECT_NAME}_octave" octave ${SWIG_FILE})
+    set_target_properties("${PROJECT_NAME}_octave" PROPERTIES OUTPUT_NAME ${PROJECT_NAME}) # output file is anatomyDB.oct
+    swig_link_libraries("${PROJECT_NAME}_octave" ${OCTAVE_LIBRARIES} ${PROJECT_NAME})
+
+    install(TARGETS "${PROJECT_NAME}_octave" DESTINATION "lib/octave/${OCTAVE_MAJOR_VERSION}.${OCTAVE_MINOR_VERSION}.${OCTAVE_PATCH_VERSION}/oct")
+    if(UNIX)
+        set_target_properties("${PROJECT_NAME}_octave" PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
+        set_target_properties("${PROJECT_NAME}_octave" PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
+    endif()
+
+endif()
 
 add_subdirectory(test)
+add_subdirectory(demo)
 
 if(MSVC_IDE)
     add_dependencies(test_anatomyDB copyAnatomyDb)

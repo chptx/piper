@@ -2,6 +2,7 @@
 
 #include <QDebug>
 #include <QString>
+#include <QRegularExpression>
 #include <QTextStream>
 #include <QFileInfo>
 #include <QProcess>
@@ -28,6 +29,8 @@ Check::Check() :
     connect(&Context::instance(), &Context::targetChanged, this, &Check::setDirty);
     connect(&Context::instance(), &Context::envChanged,    this, &Check::setDirty);
     connect(&Context::instance(), &Context::operationFinished, this, &Check::check);
+    // setup default values for the vtkDisplay
+    Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 	check();
 }
 
@@ -36,11 +39,17 @@ QString Check::info() const
     return m_info;
 }
 
+void Check::setHighlightWord(QString word)
+{
+    m_highlightWord=word;
+    highlight();
+}
+
 void Check::check()
 {
     if (!m_isDirty) return;
-    m_info.clear();
-    QTextStream out(&m_info, QIODevice::WriteOnly);
+    m_rawInfo.clear();
+    QTextStream out(&m_rawInfo, QIODevice::WriteOnly);
     hbm::HumanBodyModel & model = Context::instance().project().model(); // TODO: should be a const reference
     if (!model.empty()) {
         QFileInfo source(QString::fromStdString(model.metadata().sourcePath()));
@@ -84,9 +93,13 @@ void Check::check()
                 std::vector<std::string> entityVec = anatomydb::getLandmarkBoneList(it->second.name());
                 bool hasEntity = false;
                 for (std::string entity : entityVec) {
-                    if (model.metadata().hasEntity(entity)) {
-                        hasEntity=true;
-                        break;
+                    // get synonyms
+                    std::vector<std::string> entitySynVec = anatomydb::getSynonymList(entity);
+                    for (std::string entitySyn : entitySynVec) {
+                        if (model.metadata().hasEntity(entitySyn)) {
+                            hasEntity = true;
+                            break;
+                        }
                     }
                 }
                 if (!hasEntity)
@@ -300,7 +313,23 @@ void Check::check()
 
     pInfo() << INFO << QStringLiteral("Project checked") ;
     m_isDirty = false;
+    m_info = m_rawInfo;
+
+    highlight();
+}
+
+void Check::highlight()
+{
+    m_info = m_rawInfo;
+    if (m_highlightWord.length()>0)
+        m_info.replace(QRegularExpression(m_highlightWord+"(?!([^<]+)?>)"),"<font style=\"background-color: yellow\">"+m_highlightWord+"</font>");
     emit infoChanged();
+}
+
+void Check::exportLandmarks(QUrl filename)
+{
+    std::size_t nb = Context::instance().project().model().exportLandmarks(filename.toLocalFile().toStdString());
+    pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
 }
 
 }

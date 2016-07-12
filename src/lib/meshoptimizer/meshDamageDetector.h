@@ -31,7 +31,7 @@ namespace piper {
 		/// small (meaning majority of elements on the boundary of the cluster) clusters marking a potential error.
 		/// The detection is processed in the ComputeQuality method, results can be obtained by getClusters and getDamagedClustersIDs methods.
 		/// Nodes and cells that are part of damaged clusters are marked in the output polydata (but not in the input unstructured grid!) in the 
-		/// SELECTED_PRIMITIVES (macro defined in hbm/vtkSelectionTools.h) scalar point data array.
+		/// SELECTED_PRIMITIVES (macro defined in hbm/VtkSelectionTools.h) scalar point data array.
 		/// @author Tomas Janak
 		/// </summary>
 		class MESHOPTIMIZER_EXPORT meshDamageDetector : public meshQualityAbstract
@@ -163,7 +163,7 @@ namespace piper {
 		
 		/// <summary>
 		/// Enhances vtkWindowedSincPolyDataFilter with the ability to exclude selected vertices from the smoothing process.
-		/// This is done by setting the scalar array SELECTED_PRIMITIVES (macro defined in hbm/vtkSelectionTools.h) 
+		/// This is done by setting the scalar array SELECTED_PRIMITIVES (macro defined in hbm/VtkSelectionTools.h) 
 		/// as the point data of the input mesh - -1 to fix the vertex, 1 to not fix it.
 		/// @author Tomas Janak
 		/// </summary>
