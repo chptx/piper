@@ -16,11 +16,13 @@ TextField{
 //        color: "lightgrey"
 
     //list model to refer to for the search
-    property var refModel
+    property var refModel // must have a function getMatches(text) that returns a list of indexList form
     //text to display at the beggining, default value "Search..."
     property string defaultText : "Search ..."
 
-    property var indexList : []
+    property var indexList : [] //indexList[i] has attributes index, data and synonym
+    property int currentIndex : 0
+//    property var textTemp : ""
 
 //        objectName: "searchfield"
     cursorPosition: 4
@@ -35,18 +37,53 @@ TextField{
         }
     }
     onRefModelChanged: indexList = []
+    onTextChanged: if(focus) indexList = refModel.getMatches(this.text)
+    onFocusChanged:{
+        currentIndex = 0
+//        if(focus && (textTemp !== "")) text = textTemp //if textTemp used
+    }
 
     //Function to use to check if an item of the model list matches the value of the text field
-    function matchIndex(i){
-        var keyword = text;
-        if(keyword == "") return false;//If no keyword, no match
+    function matchIndex(index){
+//        var keyword = text;
+//        if((keyword == "")||(!this.focus)) return false;//If no keyword or no current search, no match
 
-        var itemword = refModel.getListValue(i);
-        var match = itemword.toLowerCase().indexOf(keyword.toLowerCase());
-        if(match>=0) {
-//            indexList.push(i);
-            return true;
+//        console.log("Get list value from matchindex searchComponent")
+        for(var i = 0; i < this.indexList.length; i++){
+//            console.log(i, " is not index no ", index, ", list = ", indexList.length, ", refIndex = ", indexList[index].index)
+            if(index === indexList[i].index) return true
         }
-        else return false;
+        return false
+
+//        var itemword = refModel.getListValue(i);
+//        var match = itemword.toLowerCase().indexOf(keyword.toLowerCase());
+//        if(match>=0) {
+////            indexList.push(i);
+//            return true;
+//        }
+//        else return false;
+    }
+
+    function current(){
+        if((indexList.length > currentIndex)&&(0 <= currentIndex)){
+//            if(textTemp === "")           //if textTemp used
+//                textTemp = this.text
+            return indexList[currentIndex]
+        }
+        console.log("IndexList access out of bounds !")
+        return 0
+    }
+
+    function next(){
+        currentIndex ++
+        if(currentIndex === indexList.length)
+            currentIndex = 0
+        return current()
+    }
+    function previous(){
+        currentIndex --
+        if(currentIndex === -1)
+            currentIndex = indexList.length -1
+        return current()
     }
 }

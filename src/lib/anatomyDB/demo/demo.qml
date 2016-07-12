@@ -91,17 +91,9 @@ ApplicationWindow {
             this.clear()
             for( var i=0; i < list.length ; ++i ) {
                 this.append({"name" : list[i].name,"synonym" : list[i].synonym, "refIndex" : list[i].index})
-//                            console.log("item ", i, " to insert : ", list[i].name, list[i].synonym, list[i].index)
+                            console.log("item ", i, " to insert : ", list[i].name, list[i].synonym, list[i].index)
 //                this.indexList.push(list[i].index)
                 console.log("item ", i, " inserted : ", this.get(i).name, this.get(i).synonym, this.get(i).refIndex)
-
-            //                    if(model !== modelClass){
-            //                        for(var j = 0; j < roles.length; j++){
-            //                            var data = modelTree.getDataRole(roles[j],list[i]);
-            //                            model.setProperty(i,roles[j],data);
-            //   //                         console.log(list[i], " has ", roles[j], " : ", model.get(i).roles[j]);
-            //                        }
-            //                    }
                         }
         }
     }
@@ -121,16 +113,16 @@ ApplicationWindow {
         qdataList: initAnatomicTree.qdataList
 
         // Model is reloaded with every change
-        onRolesChanged: {
-//            console.log(modelTree.roles)
-            this.reloadModelTree()
-        }
+//        onRolesChanged: {
+////            console.log(modelTree.roles)
+//            this.reloadModelTree()
+//        }
         onClassesChanged: {
             this.reloadModelTree()
 //            insertList(modelSearch,this.searchTree(searchComponent.text,synSearch.checked),this.roles)
         }
         onListChanged: {
-            modelTree.reloadModelTree()
+            this.reloadModelTree()
             insertList(modelList,this.qdataList,this.roles) //reloads the modelList according to modelTree list changes
         }
 
@@ -180,7 +172,7 @@ ApplicationWindow {
         }
 
         function getMatches(word){
-//            var list = this.searchTree(text,synSearch.checked)
+            if(word === "") return []
             var indexes = this.model.getAllIndexes()
             var returnList = []
             for(var i = 0; i < indexes.length; i ++){
@@ -195,7 +187,6 @@ ApplicationWindow {
                     var values = {"index" : index, "name" : data, "synonym" : syn}
                     returnList.push(values);
                 }
-
             }
             return returnList;
         }
@@ -218,6 +209,7 @@ ApplicationWindow {
             anchors.margins: 3
             property var modelTab : modelTree  // This is used by the SearchComponent
             property var currentView : treeView
+            property int currentIndex : -1
 
             onCurrentViewChanged: {
                 var listVisible = (currentView === listView)
@@ -232,7 +224,6 @@ ApplicationWindow {
 
                 anchors.fill : parent
 
-                //To remove if use of Dynamic roles option
                 TableViewColumn {
                      role: "Name"
                      title: "Name"
@@ -284,7 +275,7 @@ ApplicationWindow {
                     }
                 }
 
-                function scrollToParent(index){
+                function scrollTo(index){
                     expandAncestors(index)
 
                     var child = index
@@ -358,10 +349,55 @@ ApplicationWindow {
                             }
                     }
 
-//                     function gotoIndex(index){
-//                         this.positionViewAtRow(index,ListView.Contain );
-//                     }
+                     function scrollTo(index){
+                         this.positionViewAtRow(index,ListView.Contain );
+                     }
             }
+
+            Keys.onPressed: {
+
+//                if(event.key == Qt.Key_Down){
+//                        //Go to next index (current ++)
+//                    console.log("Down key !")
+//                }
+
+//                if(event.key == Qt.Key_Up){
+//                    //Go to previous
+//                    console.log("Up key !")
+//                }
+
+                if(event.key == Qt.Key_Left){
+                        //Go to previous matching index
+                    console.log("Left key !")
+//                    this.currentView.scrollTo(searchComponent.previous())
+//                    searchComponent.focus = false
+//                    views.forceActiveFocus()
+                    var item = searchComponent.previous()
+                    if(item !== 0){
+                        views.currentView.scrollTo(item.index)
+                        searchComponent.text = item.name
+                    }
+                }
+
+                if(event.key == Qt.Key_Right){
+                        //Go to next matching index
+                    console.log("Right key !")
+//                    this.currentView.scrollTo(searchComponent.next())
+//                    searchComponent.focus = false
+//                    views.forceActiveFocus()
+                    var item = searchComponent.next()
+                    if(item !== 0){
+                        views.currentView.scrollTo(item.index)
+                        searchComponent.text = item.name
+                    }
+                }
+
+//                if(event.key == Qt.Key_Return){
+//                    //Select current index
+//                    console.log("Return key !")
+//                }
+            }
+
         }
         Rectangle {
             id: tools
@@ -740,19 +776,17 @@ ApplicationWindow {
 
                 if(event.key == Qt.Key_Return){
 //                    console.log("Return key pressed ! ")
-                    results.visible = false
-                    listSuggest.currentIndex = -1
+//                    results.visible = false
+//                    listSuggest.currentIndex = -1
                     views.forceActiveFocus()
 //                    position the treeview to the first matching item (knowing index thanks to indexList :
 //                     treeView.positionViewAtRow(searchComponent.indexList[0])
-                    if(searchComponent.indexList.length > 0){
-                        console.log(" index 0 : ", searchComponent.indexList[0].index)
-                        var index = searchComponent.indexList[0].index
-                        if(views.currentView === treeView)
-                            treeView.scrollToParent(index)
-                        else
-                            views.currentView.positionViewAtRow(index,ListView.Beginning)
-                    }
+//                    if(searchComponent.indexList.length > 0){
+                        console.log(" index 0 : ", searchComponent.current().index)
+//                        var index = searchComponent.indexList[0].index
+//                        views.currentView.scrollTo(index)
+                        views.currentView.scrollTo(searchComponent.current().index)
+//                    }
 
                 }
             }
@@ -775,25 +809,18 @@ ApplicationWindow {
 
             SearchComponent {
                 id: searchComponent
-
-//                anchors.top: parent.top
-//                anchors.left: parent.left
-//                anchors.verticalCenter: parent.verticalCenter
-//                width: searchBar.width - 10
-
                 anchors.fill : parent
 
-                property var indexList: []
+//                property var indexList: []
 //                property var currentIndex: 0
-
 
                 refModel: views.modelTab
                 defaultText: qsTr("Search for an entity")
 
                 onTextChanged: {
 //                    insertList(modelSearch,modelTree.searchTree(text,synSearch.checked),modelTree.roles)
-                    this.indexList = refModel.getMatches(this.text)
-                    results.visible = (text !== "")
+//                    this.indexList = refModel.getMatches(this.text)
+//                    results.visible = (text !== "")
                     listSuggest.positionViewAtBeginning()
                 }
 
@@ -802,36 +829,17 @@ ApplicationWindow {
                     modelSearch.insertList(indexList)
                 }
 
-    //            onFocusChanged: {
-    //                if(!listSuggest.visible)
-    //                    listSuggest.visible=true;
-    //            }
                 onFocusChanged: {
 //                    insertList(modelSearch,modelTree.searchTree(text,synSearch.checked),modelTree.roles)
+                    console.log("List suggest is visible? ", listSuggest.visible, ", results are visible? ", results.visible)
                     listSuggest.positionViewAtBeginning()
-                    results.visible = this.focus || results.focus
-//                    if(focus)
-//                        listSuggest.currentItem = listSuggest.
+//                    results.visible = this.focus || results.focus
                 }
                 onEditingFinished: {
-                    results.visible = false
-                    // Goto first index of the indexlist of refModel
-//                    var item = listSuggest.currentItem
-//                    console.log("edit finished - current item : ", listSuggest.currentItem, "index : ", listSuggest.currentIndex)
+//                    results.visible = false
+                    this.focus = false
+                    views.forceActiveFocus()
                 }
-//                onIndexListChanged: {
-//                    for(var i = 0; i < indexList.length; i++)
-//                    console.log("index ", i, " : ", indexList[i])
-//                }
-
-//                onDownPressed: {
-//                    listSuggest.forceActiveFocus()
-//                }
-
-//                function setVisibleList(){ //Fills modelSearch with the results of searchTree
-//                    results.visible = (text !== "")
-//                }
-
             }
         }
 
@@ -843,7 +851,7 @@ ApplicationWindow {
             width: searchField.width
             z: splitTabsTool.z + 100
 
-            visible: false
+            visible: (this.focus || searchComponent.focus || searchField.focus) && (searchComponent.text !== "")
 
             height: {
                 var nbRow = 0;
@@ -874,6 +882,7 @@ ApplicationWindow {
                     width: listSuggest.width
                     focus: false
                     color: ((index === listSuggest.currentIndex)&&this.focus) ? pastelColor : "transparent"
+//                    this.currentView.scrollTo(searchComponent.previous())
 
                     Row{
                         spacing: 10
@@ -889,6 +898,7 @@ ApplicationWindow {
                             visible: synSearch.checked
                             font.italic: true
                            }
+                        }
                     MouseArea {
 //                            anchors.fill: parent
                             onClicked: {
@@ -897,7 +907,6 @@ ApplicationWindow {
                                 console.log("Current index : ", listSuggest.currentIndex)
                             }
                         }
-                    }
                 }
             }
 
@@ -942,6 +951,16 @@ ApplicationWindow {
 
                 text: "<"
 
+                onClicked: {
+                    searchComponent.focus = false
+                    views.forceActiveFocus()
+                    var item = searchComponent.previous()
+                    if(item !== 0){
+                        views.currentView.scrollTo(item.index)
+                        searchComponent.text = item.name
+                    }
+                }
+
                 style: ButtonStyle {
                     background: Rectangle{
                         height: parent.height
@@ -981,6 +1000,16 @@ ApplicationWindow {
                 width: (parent.width / 2.0) - parent.border.width - 1
 
                 text: ">"
+
+                onClicked: {
+                    searchComponent.focus = false
+                    views.forceActiveFocus()
+                    var item = searchComponent.next()
+                    if(item !== 0){
+                        views.currentView.scrollTo(item.index)
+                        searchComponent.text = item.name
+                    }
+                }
 
                 style: ButtonStyle {
                     background: Rectangle{
