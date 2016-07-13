@@ -40,10 +40,11 @@ int main(int argc, char *argv[])
     //                "Right_proximal_radio-ulnar_joint","Right_radius","Right_ulna","Skull","Center_lower_plate_of_C1"};
 
     //This data has to match with the qml views' roles that we want to display
-    rootData << "Name" << "Synonyms" << "Class" << "Joints" << "Bibliography";
-
+    rootData << "Name" << "Synonyms" << "Class" << "PartOf" << "Bibliography";
+    classes << "Landmark" << "Region" << "Bibliography" << "Bone" << "Joint";
 
     AnatomicTreeModel* tree = new AnatomicTreeModel(listData,classes,rootData);
+//    AnatomicTreeModel* tree = new AnatomicTreeModel(listData);
 
 /************************************ settle QML environment ************************************/
 

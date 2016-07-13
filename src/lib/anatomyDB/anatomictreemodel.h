@@ -15,11 +15,27 @@
 
 class TreeModel;
 
+namespace Roles
+{
+  enum Role
+  {
+      Name,
+      Synonyms,
+      Class,
+      PartOf,
+      Landmark,
+      Bibliography,
+      Other
+  };
+
+  static const Role All[] = { Name, Synonyms, Class, PartOf, Landmark, Bibliography, Other};
+}
+
 class ANATOMYDB_EXPORT AnatomicTreeModel : public QObject
 {
     Q_OBJECT
     //If it changes, the model must change
-    Q_PROPERTY(QStringList classToShow READ getClasses WRITE setClasses NOTIFY classesChanged)
+    Q_PROPERTY(QStringList classes READ getClasses WRITE setClasses NOTIFY classesChanged)
     //is build from className, rolesList and with buildModelTree
     Q_PROPERTY(TreeModel* model READ getModel WRITE setModel NOTIFY modelChanged)
     //There must be at least one role, to display the name of the data in the tree
@@ -29,20 +45,19 @@ public:
 
     /**
      * @brief The Role enum, that refers all the values the AnatomicTreeModel's roles can have.
-     * @todo change the name "Joints" to something more significant as "OtherPartOf", even if the results are most likely to be joint entities.
      * @todo remove the Other category, the indication of an incorrect Role is managed in the setRoles function.
-     * @todo add a Bibliography Role
      */
-    enum Role
-       {
-          Name,
-          Synonyms,
-          Class,
-          Joints,
-          Landmark,
-          Bibliography,
-          Other
-       };
+//    enum Role
+//       {
+//          Name,
+//          Synonyms,
+//          Class,
+//          PartOf,
+//          Landmark,
+//          Bibliography,
+//          Other
+//       };
+
 
     /**
      * @brief AnatomicTreeModel : basic constructor so we can use qmlRegisterType. This builds an empty tree.
@@ -54,18 +69,20 @@ public:
      * @param className : the class to display in the list. Ex : We can have a list of entities that have different classes, and we want to have a tree with just the Bones.
      * className can take a value among those data : Anatomical_entity, Joint, Bone, Landmark
      * @param roles : the details about an entity to display on the tree. It must start with "Name" which is the identifier for the entity in the tree.
-     * roles can take a value among those data : Name, Synonyms, Class, Joints.
+     * roles can take a value among those data : Name, Synonyms, Class, PartOf, Landmark, Bibliography.
      */
     AnatomicTreeModel(std::vector<std::string> valList, QStringList classes, QList<QVariant> roles);
 
-    QStringList getClasses();
+    AnatomicTreeModel(std::vector<std::string> valList);
+
+    QStringList getClasses(bool all = false);
     void setClasses(QStringList names = {}); //if names are empty, the classes list is filled with the classes of the elements in the dataList
 
     TreeModel* getModel();
     void setModel(TreeModel* model);
 
     QList<QVariant> getRoles();
-    void setRoles(QList<QVariant> roles);
+    void setRoles(QList<QVariant> roles = {});
 
     QList<QVariant> getQDataList();
     void setQDataList(QList<QVariant> list);
@@ -129,18 +146,20 @@ private:
     std::vector<std::string> getParentsAmong(std::string element, std::string classElement, std::vector<std::string> valList);
 
     std::string getMatchingClass(std::string name = "");
+    QStringList getElemClasses(std::string element);
 
     std::vector<std::string> getDataList();
     void setDataList(std::vector<std::string>* list);
 
-    QVariant roleToQVariant(Role r);
-    Role roleFromQVariant(QVariant val);
-    Role getRole(int i);
-//    std::vector<std::string> getPartOf(std::string const& name);
+    QVariant roleToQVariant(Roles::Role r);
+    Roles::Role roleFromQVariant(QVariant val);
+    Roles::Role getRole(int i);
+    std::vector<std::string> getPartOf(std::string const& element, bool allAncestors);
 
     TreeModel *m_model;
-    QStringList m_classes;// = QString::fromStdString("Anatomical_entity");
-    QList<Role> m_rolesList;
+    std::map<QString,bool> m_classes;
+//    QStringList m_classes;// = QString::fromStdString("Anatomical_entity");
+    QList<Roles::Role> m_rolesList;
 //    QList<QVariant> rolesList2;
 //    QList<QVariant> m_qdataList;
     std::vector<std::string> dataList;

@@ -35,14 +35,16 @@ ApplicationWindow {
              if(model === modelSearch){
                  model.append({"name" : list[i],"synonym" : modelTree.getDataRole("Synonyms",list[i])});
              }else{
-                 model.append({"name" : list[i]});
 
                  if(model !== modelClass){
+                     model.append({"name" : list[i]});
                      for(var j = 0; j < roles.length; j++){
                          var data = modelTree.getDataRole(roles[j],list[i]);
                          model.setProperty(i,roles[j],data);
 //                         console.log(list[i], " has ", roles[j], " : ", model.get(i).roles[j]);
                      }
+                 }else{
+                     model.append({"name" : list[i]});
                  }
              }
          }
@@ -68,14 +70,14 @@ ApplicationWindow {
                     var matchSyn = match
                     var syn =""
                     if(synSearch.checked){
-                        console.log("syn search activated")
+//                        console.log("syn search activated")
                         syn = modelTree.getDataRole("Synonyms",data)
                         matchSyn = syn.toLowerCase().indexOf(word.toLowerCase())
-                        if(matchSyn >= 0) console.log("syn search, matchsyn is positive")
+//                        if(matchSyn >= 0) console.log("syn search, matchsyn is positive")
                     }
                     if((match>=0)||(matchSyn >= 0)) {
                         var index = i
-                        console.log("index ", index, "; data : ", data, "; synonym : ",syn)
+//                        console.log("index ", index, "; data : ", data, "; synonym : ",syn)
                         var pair = {"index" : index, "name" : data, "synonym" : syn}
                         returnList.push(pair);
                     }
@@ -97,9 +99,9 @@ ApplicationWindow {
             this.clear()
             for( var i=0; i < list.length ; ++i ) {
                 this.append({"name" : list[i].name,"synonym" : list[i].synonym, "refIndex" : list[i].index})
-                            console.log("item ", i, " to insert : ", list[i].name, list[i].synonym, list[i].index)
+//                            console.log("item ", i, " to insert : ", list[i].name, list[i].synonym, list[i].index)
 //                this.indexList.push(list[i].index)
-                console.log("item ", i, " inserted : ", this.get(i).name, this.get(i).synonym, this.get(i).refIndex)
+//                console.log("item ", i, " inserted : ", this.get(i).name, this.get(i).synonym, this.get(i).refIndex)
                         }
             results.setHeight()
         }
@@ -115,7 +117,7 @@ ApplicationWindow {
         objectName: "modelTree"
 
         model: initAnatomicTree.model
-        classToShow: []
+        classes: initAnatomicTree.classes
         roles: initAnatomicTree.roles
         qdataList: initAnatomicTree.qdataList
 
@@ -181,10 +183,10 @@ ApplicationWindow {
 //                    console.log("syn search activated")
                     syn = modelTree.getDataRole("Synonyms",data)
                     matchSyn = syn.toLowerCase().indexOf(word.toLowerCase())
-                    if(matchSyn >= 0) console.log("syn search, matchsyn is positive")
+//                    if(matchSyn >= 0) console.log("syn search, matchsyn is positive")
                 }
                 if((match>=0)||(matchSyn >= 0)) {
-                    console.log("index ", index, "; data : ", data, "; synonym : ",syn)
+//                    console.log("index ", index, "; data : ", data, "; synonym : ",syn)
                     var values = {"index" : index, "name" : data, "synonym" : syn}
                     returnList.push(values);
                 }
@@ -252,7 +254,7 @@ ApplicationWindow {
                      visible: classCheck.checked
                  }
                 TableViewColumn {
-                     role: "Joints"
+                     role: "PartOf"
                      title: "Other parents"
                      visible: jointCheck.checked
                  }
@@ -329,7 +331,7 @@ ApplicationWindow {
                           visible: classCheck.checked
                       }
                      TableViewColumn {
-                          role: "Joints"
+                          role: "PartOf"
                           title: "Other parents"
                           visible: jointCheck.checked
                       }
@@ -365,7 +367,7 @@ ApplicationWindow {
 
                 if(event.key == Qt.Key_Left){
                         //Go to previous matching index
-                    console.log("Left key !")
+//                    console.log("Left key !")
                     var item = searchComponent.previous()
                     if(item !== 0){
                         views.currentView.scrollTo(item.index)
@@ -375,7 +377,7 @@ ApplicationWindow {
 
                 if(event.key == Qt.Key_Right){
                         //Go to next matching index
-                    console.log("Right key !")
+//                    console.log("Right key !")
                     var item = searchComponent.next()
                     if(item !== 0){
                         views.currentView.scrollTo(item.index)
@@ -531,7 +533,7 @@ ApplicationWindow {
 
                     anchors.margins: 5
 
-                    height: childrenRect.height//classTitle.height + classesChoice.height //+ allClasses.height
+                    height: childrenRect.height//classTitle.height + classesChoice.height
 //                    color: "transparent"
                     opacity: 0.7
                     radius: 5
@@ -561,7 +563,7 @@ ApplicationWindow {
                             role: "name"
                         }
 
-                        height: model.childrenRect.height
+//                        height: childrenRect.height
 
                         onClicked: {
                             if(selection.contains(row)){
@@ -571,6 +573,7 @@ ApplicationWindow {
                                 modelTree.removeClass(model.get(row).name)
                                 console.log("remove class :", model.get(row).name)
                             }
+//                            console.log("number of rows : ", this.rowCount)
                         }
 
                         itemDelegate: Item{//searchComponent.searchDelegate
@@ -588,8 +591,13 @@ ApplicationWindow {
                         model: modelClass
 
                         Component.onCompleted:{
-                            insertList(modelClass,initAnatomicTree.classToShow,[])
+                            insertList(modelClass,modelTree.classes,[])
+//                            if(model.rowCount()>0) selection.selectAll()
+//                            console.log(this.selection,", ", modelClass.rowCount())
+//                            classesChoice.selection.select(0)
+//                            this.selection.clear()
                         }
+                        onRowCountChanged: this.selection.selectAll()
 
                     }
                 }
@@ -757,7 +765,7 @@ ApplicationWindow {
                 }
                 onIndexListChanged: {
                     modelSearch.insertList(indexList)
-                    console.log("list inserted in modelsearch, size :", this.indexList.length, modelSearch.rowCount(), results.visible, results.height)
+//                    console.log("list inserted in modelsearch, size :", this.indexList.length, modelSearch.rowCount(), results.visible, results.height)
                 }
                 onFocusChanged: {
                     listSuggest.positionViewAtBeginning()
