@@ -198,6 +198,10 @@ INSERT INTO partOf(entity,partOf)  SELECT entity.id,partOf.id FROM frames_tmp,en
 WHERE NOT frames_tmp.name="" AND NOT frames_tmp.partOf=""
     AND frames_tmp.name=entity.name
     AND frames_tmp.partOf=partOf.name;
+INSERT INTO fromBibliography(entity,fromBibliography) SELECT entity.id, bibliography.id
+    FROM frames_tmp, entity, entity AS bibliography
+    WHERE NOT frames_tmp.name="" AND NOT frames_tmp.bibliography_00=""
+        AND entity.name=frames_tmp.name AND bibliography.name=frames_tmp.bibliography_00;
 -- synonym_01
 INSERT INTO entity(name) SELECT synonym_01 FROM frames_tmp
     WHERE NOT frames_tmp.name="" AND NOT synonym_01="";
@@ -206,6 +210,10 @@ INSERT INTO subClassOf(entity,subClassOf) SELECT id,(SELECT id FROM entity WHERE
     WHERE NOT frames_tmp.name="" AND NOT synonym_01="" AND synonym_01=entity.name;
 INSERT INTO hasSynonym(entity,synonym) SELECT entity.id,synonym.id FROM frames_tmp, entity, entity AS synonym
     WHERE NOT frames_tmp.name="" AND NOT synonym_01="" AND frames_tmp.name=entity.name AND synonym_01=synonym.name;
+INSERT INTO fromBibliography(entity,fromBibliography) SELECT entity.id, bibliography.id
+    FROM frames_tmp, entity, entity AS bibliography
+    WHERE NOT frames_tmp.name="" AND NOT frames_tmp.synonym_01="" AND NOT frames_tmp.bibliography_01=""
+        AND entity.name=frames_tmp.synonym_01 AND bibliography.name=frames_tmp.bibliography_01;
 -- synonym_02
 INSERT INTO entity(name) SELECT synonym_02 FROM frames_tmp
     WHERE NOT frames_tmp.name="" AND NOT synonym_02="";
