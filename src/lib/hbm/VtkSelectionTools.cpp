@@ -365,7 +365,6 @@ namespace piper {
             ret.insert(ret.end(), firstHalfResult.begin(), firstHalfResult.end());
             auto secondHalfResult = SplitOBBRecursivelyByPoints(secondHalf, data, secondHalfPointsIndc, overlap);
             ret.insert(ret.end(), secondHalfResult.begin(), secondHalfResult.end());
-            delete OBB; // delete the original box - it is now replaced by two new ones
             return ret;
         }
 
