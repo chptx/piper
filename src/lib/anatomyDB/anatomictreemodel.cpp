@@ -13,7 +13,7 @@ AnatomicTreeModel::AnatomicTreeModel()
 
     std::cerr << "\n***************Default anatomic tree model****************\n";
 
-    setClasses({QString::fromStdString("")});
+    setClasses(QStringList{QString::fromStdString("")});
 
 //    QList<QVariant> roles;
 //    roles << QString::fromStdString("");
