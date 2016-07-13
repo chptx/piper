@@ -34,3 +34,9 @@ TEST(FrameFactory_test, frame)
     EXPECT_TRUE(I.rotation().isIdentity());
     EXPECT_THROW(ff.computeFrame("Center_of_CD", I), std::runtime_error);
 }
+
+TEST(FrameFactory_test, unregister)
+{
+    FrameFactory & ff = FrameFactory::instance();
+    EXPECT_TRUE(ff.unregisterFrame("Center_of_AB"));
+}
