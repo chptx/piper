@@ -130,6 +130,21 @@ void Check::check()
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
 
+        // anatomical frames
+        out << INFO << "Available anatomical frames: ";
+        anatomydb::LandmarkCont & landmark = anatomydb::FrameFactory::instance().landmark();
+        landmark.clear();
+        for (auto const& name_landmark: model.metadata().landmarks()) {
+            landmark.add(name_landmark.second.name(), name_landmark.second.position(model.fem()));
+        }
+        std::string message;
+        for(std::string const& frameName : anatomydb::getSubClassOfFromBibliographyList("Frame","ISB_BCS")) {
+            if (anatomydb::FrameFactory::instance().canComputeFrame(frameName, message))
+                out << QString::fromStdString(frameName) << ", ";
+        }
+        out << endl;
+        landmark.clear();
+
 		// joints
         if (model.metadata().joints().size() >0 ) {
             out << INFO << "Joints (" << model.metadata().joints().size() << "): ";
