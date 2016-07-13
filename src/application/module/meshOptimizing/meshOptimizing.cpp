@@ -922,9 +922,11 @@ namespace piper {
                 generateBoxesAndSelect = false;
             // if there is already something to visualize, re-setup it based on the new visualization option
             if (myoptimizer->isQualityComputed())
+            {
                 setupVisualization(); // assumes the quality is based on the context model - might not be always true in the future?
+                Context::instance().operationWatcher().waitForFinished();
+            }
 
-            Context::instance().operationWatcher().waitForFinished();
             emit optionGenerateBoxesAndSelectChanged();
         }
 
@@ -933,9 +935,7 @@ namespace piper {
             // changing to the visualization panel causes a new framebuffer to be created -> new camera -> need to reset
             // would be nice if we instead kept the same framebuffer and just toggled it visible / invisible instead
             resetCamera = true; 
-            // if there is already something to visualize, re-setup it based on the new visualization option
-            if (myoptimizer->isQualityComputed())
-                setupVisualization(); // assumes the quality is based on the context model - might not be always true in the future?
+            setupVisualization();
             Context::instance().operationWatcher().waitForFinished();
             emit optionVisualizationOnChanged();
         }

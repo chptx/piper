@@ -81,7 +81,7 @@ namespace piper {
         }
 
 		void meshOptimizerInterface::setIsQualityComputed(bool truefalse) {
-			m_isQualityComputed = false;
+            m_isQualityComputed = truefalse;
 		}
         
         
