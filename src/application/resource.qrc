@@ -15,6 +15,10 @@
         <file>module/sofaPositioning/FrameController.qml</file>
         <file>module/sofaPositioning/JointController.qml</file>
         <file>module/meshOptimizing/meshOptimizing.qml</file>
+        <file>module/meshOptimizing/MesquiteOptionWindow.qml</file>
+        <file>module/meshOptimizing/CreaseDetectionOptionWindow.qml</file>
+        <file>module/meshOptimizing/SurfaceSmoothingOptionWindow.qml</file>
+        <file>module/meshOptimizing/KrigingInABoxOptionWindow.qml</file>
         <file>module/bodyDimTargetGen/BodyDimTargetGenDialog.qml</file>
         <file>icon/module_personalizing_kriging.png</file>
         <file>icon/module_display.png</file>
@@ -116,6 +120,7 @@
         <file>qml/Piper/qmldir</file>
         <file>qml/Piper/ModuleToolWindowButton.qml</file>
         <file>qml/Piper/ModelHistoryNameDialog.qml</file>
+        <file>qml/Piper/LabeledSlider.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
         <file>qml/Piper/MouseInteractorToolButton.qml</file>

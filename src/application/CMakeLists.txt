@@ -77,6 +77,7 @@ set(QML_FILES
     qml/Piper/ModuleToolWindow.qml
     qml/Piper/ModuleToolWindowButton.qml
     qml/Piper/MouseInteractorToolButton.qml
+    qml/Piper/LabeledSlider.qml
     qml/Piper/qmldir
     module/check/Check.qml
     module/check/DisplayToolWindow.qml
@@ -119,6 +120,10 @@ set(QML_FILES
     module/metaEditor/DisplayContourWindow.qml
     module/metaEditor/DisplayEntityWindow.qml
     module/metaEditor/DisplayFrameWindow.qml
+    module/meshOptimizing/MesquiteOptionWindow.qml
+    module/meshOptimizing/CreaseDetectionOptionWindow.qml
+    module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
+    module/meshOptimizing/KrigingInABoxOptionWindow.qml
     module/metaEditor/DisplayGenericMetadataWindow.qml
     module/metaEditor/DisplayLandmarkWindow.qml
     module/metaEditor/EditorContourWindow.qml
@@ -163,7 +168,6 @@ get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
 file(GLOB FORMAT_RULES_PATH
         "${CMAKE_SOURCE_DIR}/../share/formatrules/*.pfr") 
 get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
-
 
 CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
 LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
