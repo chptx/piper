@@ -1,8 +1,5 @@
 
 #include <utility>
-#include <QStringlist.h>
-#include <qprocess.h>
-#include <qwidget.h>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -22,10 +19,6 @@
 #include "vtkFloatArray.h"
 #include "vtkOBBTree.h"
 #include "vtkCellArray.h"
-//#include <oct.h>
-//#include <octave.h>
-//#include <parse.h>
-//#include <lib/octave-4.0.2/include/octave-4.0.2/octave/oct.h>
 #include <iostream>
 
 #include "meshOptimizing.h"
@@ -39,6 +32,9 @@
 #include <QtQuick>
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
+#include <QStringlist>
+#include <qprocess.h>
+#include <qwidget.h>
 
 using namespace piper::hbm;
 using namespace piper::meshoptimizer;
