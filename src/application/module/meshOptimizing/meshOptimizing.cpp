@@ -32,9 +32,6 @@
 #include <QtQuick>
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
-#include <QStringlist>
-#include <qprocess.h>
-#include <qwidget.h>
 
 using namespace piper::hbm;
 using namespace piper::meshoptimizer;
