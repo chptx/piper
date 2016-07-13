@@ -58,15 +58,30 @@ void Check::check()
         out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
 
         // entities
-        out << INFO << "Entities (" << model.metadata().entities().size() << "): ";
-        Metadata::EntityCont const& entities = model.metadata().entities();
+        out << INFO << "Entities (" << model.metadata().entities().size() << ")" << endl;
+        std::list<std::string> boneList;
+        std::list<std::string> otherEntityList;
         std::list<std::string> unknownEntityList;
-        for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
-            out << QString::fromStdString(it->second.name()) << ", ";
-            if (!anatomydb::exists(it->second.name()) || !anatomydb::isAnatomicalEntity(it->second.name()))
-                unknownEntityList.push_back(it->second.name());
+        for(auto const& name_entity : model.metadata().entities()) {
+            if (!anatomydb::exists(name_entity.first) || !anatomydb::isAnatomicalEntity(name_entity.first))
+                unknownEntityList.push_back(name_entity.first);
+            else if (anatomydb::isEntitySubClassOf(name_entity.first, "Bone"))
+                boneList.push_back(name_entity.first);
+            else
+                otherEntityList.push_back(name_entity.first);
         }
-        out << endl;
+        if (!boneList.empty()) {
+            out << INFO << "Bones (" << boneList.size() << "): ";
+            for (std::string const& name: boneList)
+                out << QString::fromStdString(name) << ", ";
+            out << endl;
+        }
+        if (!otherEntityList.empty()) {
+            out << INFO << "Others (" << otherEntityList.size() << "): ";
+            for (std::string const& name: otherEntityList)
+                out << QString::fromStdString(name) << ", ";
+            out << endl;
+        }
         if (!unknownEntityList.empty()) {
             out << WARNING << "Unknown anatomical entities: ";
             for (std::string entity : unknownEntityList )
