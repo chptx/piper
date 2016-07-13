@@ -31,6 +31,7 @@ TextField{
     onRefModelChanged: {
         console.log("Ref model changed, RAZ index list")
         indexList = []
+        indexList = refModel.getMatches(this.text)
     }
     onTextChanged: if(focus) indexList = refModel.getMatches(this.text)
     onFocusChanged:{
