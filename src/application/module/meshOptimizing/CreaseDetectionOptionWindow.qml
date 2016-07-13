@@ -88,7 +88,7 @@ ModuleToolWindow
                         role: "role"
                         title: "Choose entity to process"
                     }
-                    onModelChanged: {
+                    onRowCountChanged: {
                         if (tableView.rowCount > 0)
                         {
                             var defaultEntityIndex = 0;
