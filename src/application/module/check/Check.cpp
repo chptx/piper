@@ -28,10 +28,8 @@ Check::Check() :
     connect(&Context::instance(), &Context::modelChanged,  this, &Check::setDirty);
     connect(&Context::instance(), &Context::targetChanged, this, &Check::setDirty);
     connect(&Context::instance(), &Context::envChanged,    this, &Check::setDirty);
-    connect(&Context::instance(), &Context::operationFinished, this, &Check::check);
     // setup default values for the vtkDisplay
     Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
-	check();
 }
 
 QString Check::info() const
@@ -39,7 +37,7 @@ QString Check::info() const
     return m_info;
 }
 
-void Check::check()
+void Check::check(bool anatomicalFrameOption, bool verbose)
 {
     if (!m_isDirty) return;
     m_rawInfo.clear();
@@ -130,20 +128,31 @@ void Check::check()
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
 
-        // anatomical frames
-        out << INFO << "Available anatomical frames: ";
-        anatomydb::LandmarkCont & landmark = anatomydb::FrameFactory::instance().landmark();
-        landmark.clear();
-        for (auto const& name_landmark: model.metadata().landmarks()) {
-            landmark.add(name_landmark.second.name(), name_landmark.second.position(model.fem()));
+        if (anatomicalFrameOption) {
+            // anatomical frames
+            out << INFO << "Available anatomical frames: ";
+            int warningOccured = false; // flag to add endl char when necessary
+            anatomydb::LandmarkCont & landmark = anatomydb::FrameFactory::instance().landmark();
+            landmark.clear();
+            for (auto const& name_landmark: model.metadata().landmarks()) {
+                landmark.add(name_landmark.second.name(), name_landmark.second.position(model.fem()));
+            }
+            std::string message;
+            for(std::string const& frameName : anatomydb::getSubClassOfFromBibliographyList("Frame","ISB_BCS")) {
+                if (anatomydb::FrameFactory::instance().canComputeFrame(frameName, message)) {
+                    if (warningOccured)
+                        out << endl;
+                    warningOccured = false;
+                    out << QString::fromStdString(frameName) << ", ";
+                }
+                else if (verbose) {
+                    out << endl << WARNING << QString::fromStdString(message);
+                    warningOccured = true;
+                }
+            }
+            out << endl;
+            landmark.clear();
         }
-        std::string message;
-        for(std::string const& frameName : anatomydb::getSubClassOfFromBibliographyList("Frame","ISB_BCS")) {
-            if (anatomydb::FrameFactory::instance().canComputeFrame(frameName, message))
-                out << QString::fromStdString(frameName) << ", ";
-        }
-        out << endl;
-        landmark.clear();
 
 		// joints
         if (model.metadata().joints().size() >0 ) {
