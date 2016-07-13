@@ -14,27 +14,25 @@ class Check : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QString info READ info NOTIFY infoChanged)
-    Q_PROPERTY(QString highlightWord WRITE setHighlightWord)
 
 public:
     Check();
     QString info() const;
-    void setHighlightWord(QString word);
 
 public slots:
-    void check();
+    void check(bool anatomicalFrameOption, bool verbose);
     void exportLandmarks(QUrl filename);
     void setDirty() {m_isDirty=true;}
+    void highlight(QString word);
 
 signals:
     void infoChanged();
 
 private:
-    void highlight();
 
     QString m_rawInfo;
     QString m_info;
-    QString m_highlightWord;
+    QString m_searchedWord;
     bool m_isDirty;
 
 };

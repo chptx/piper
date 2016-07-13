@@ -69,16 +69,34 @@ ModuleLayout
                 shortcut: StandardKey.Refresh
                 onTriggered: {
                     myCheck.setDirty();
-                    myCheck.check();
+                    myCheck.check(anatomicalFrameOption.checked, verboseOption.checked);
+                    myCheck.highlight(highlightText.text);
                 }
             }
+            Connections {
+                target: context
+                onOperationFinished: {
+                    myCheck.check(anatomicalFrameOption.checked, verboseOption.checked);
+                    myCheck.highlight(highlightText.text);
+                }
+            }
+
             TextField {
                 id: highlightText
                 Layout.fillWidth: true
                 placeholderText: "search"
                 onTextChanged: {myCheck.highlightWord=text;}
             }
-
+            CheckBox {
+                id: anatomicalFrameOption
+                text: "Anatomical frame"
+                onCheckedChanged: refreshAction.trigger()
+            }
+            CheckBox {
+                id: verboseOption
+                text: "Verbose"
+                onCheckedChanged: refreshAction.trigger()
+            }
             Button {
                 Layout.fillWidth: true
                 action: refreshAction
@@ -208,6 +226,7 @@ ModuleLayout
             {
                 id: columnLayout1
                 anchors.top: parent.top
+                Layout.fillWidth: true
 
                 ExclusiveGroup 
                 { 
@@ -216,8 +235,7 @@ ModuleLayout
                 Button 
                 {
                     id: buttonDiagnostic
-                    anchors.right: parent.right
-                    anchors.left: parent.left
+                    Layout.fillWidth: true
                     text: qsTr("Diagnostic")
                     checkable: true
                     checked: true
@@ -234,8 +252,7 @@ ModuleLayout
                 Button 
                 {
                     id: button3dView
-                    anchors.right: parent.right
-                    anchors.left: parent.left
+                    Layout.fillWidth: true
                     text: qsTr("3D view")
                     checkable: true
                     exclusiveGroup: displayModeGroup
