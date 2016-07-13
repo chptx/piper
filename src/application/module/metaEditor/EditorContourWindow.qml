@@ -18,7 +18,6 @@ ModuleToolWindow
     ColumnLayout
     {
         width: parent.width
-        anchors.top: contourEditorHeading.bottom
         Layout.fillHeight: true
         RowLayout
         {

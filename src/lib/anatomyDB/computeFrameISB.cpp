@@ -1,3 +1,5 @@
+#include <stdexcept>
+
 #include "anatomyDB/types.h"
 #include "anatomyDB/FrameFactory.h"
 
@@ -235,6 +237,52 @@ REGISTER_FRAME(Right_carpal_radiocarpal, [](Frame& frame, LandmarkCont const& l)
 
 //}
 
+// based on the available landmarks, choose the lateral landmarks for medio/lateral vertebra axis
+Vector3 const& _VertebraLateralLandmark(LandmarkCont const& l, std::string const& vertebra, Side side)
+{
+    if (l.contains("Lower_articular_facet_of_"+vertebra+"_L")
+            && l.contains("Lower_articular_facet_of_"+vertebra+"_R"))
+            if (side==Side::LEFT)
+                return l.get("Lower_articular_facet_of_"+vertebra+"_L");
+            else
+                return l.get("Lower_articular_facet_of_"+vertebra+"_R");
+    else if (l.contains("Left_point_of_the_inferior_plate_of_"+vertebra)
+                && l.contains("Right_point_of_the_inferior_plate_of_"+vertebra))
+            if (side==Side::LEFT)
+                return l.get("Left_point_of_the_inferior_plate_of_"+vertebra);
+            else
+                return l.get("Right_point_of_the_inferior_plate_of_"+vertebra);
+    else if (l.contains("Left_point_of_the_superior_plate_of_"+vertebra)
+            && l.contains("Right_point_of_the_superior_plate_of_"+vertebra))
+        if (side==Side::LEFT)
+            return l.get("Left_point_of_the_superior_plate_of_"+vertebra);
+        else
+            return l.get("Right_point_of_the_superior_plate_of_"+vertebra);
+    else
+        throw std::runtime_error("No lateral landmarks for vertebra "+vertebra);
+}
+
+// only set the orientation of the frame
+// CLP/CUP center of lower/upper plate
+// LL/RL left/right landmark
+void _VertebraOrientation(Frame &frame, Vector3 const& CLP, Vector3 const& CUP, Vector3 const& LL, Vector3 const& RL)
+{
+    // v
+    frame.linear().col(1)=CUP-CLP; frame.linear().col(1).normalize();
+    // w
+    frame.linear().col(2)=RL-LL; frame.linear().col(2).normalize();
+    // u
+    frame.linear().col(0) = frame.linear().col(1).cross(frame.linear().col(2));
+
+    frame.linear().transpose();
+}
+
+void _Vertebra(Frame &frame, Vector3 const& CLP, Vector3 const& CUP, Vector3 const& LL, Vector3 const& RL)
+{
+    frame.translation() = (CLP+CUP)*0.5;
+    _VertebraOrientation(frame, CLP, CUP, LL, RL);
+}
+
 //compute vertebra coordinate system (not based on ISB)
 //landmarks: Center Lower/Upper Plate
 //L_ upper vertebra
@@ -285,6 +333,10 @@ void _VertebraUpper(Frame &frame, Vector3 const& CUP, Vector3 const& U_CLP)
 //    frame.linear().transpose();
 //}
 
+/*
+ * register JCS for the spine
+ */
+
 // let's be lazy and define a few macros macros
 #define REGISTER_FRAME_VERTEBRA_LOWER(V1,V2) REGISTER_FRAME(V1 ## _ ## V2 ## _arch, [](Frame& frame, LandmarkCont const& l){_VertebraLower(frame, l.get("Center_lower_plate_of_"#V1), l.get("Center_upper_plate_of_"#V2)); })
 #define REGISTER_FRAME_VERTEBRA_UPPER(V1,V2) REGISTER_FRAME(V1 ## _ ## V2 ## _arch, [](Frame& frame, LandmarkCont const& l){_VertebraUpper(frame, l.get("Center_upper_plate_of_"#V1), l.get("Center_lower_plate_of_"#V2)); })
@@ -322,6 +374,40 @@ REGISTER_FRAME_VERTEBRA_BOTH(L4,L5);
 
 REGISTER_FRAME(L5_S1_arch, [](Frame& frame, LandmarkCont const& l){_VertebraLower(frame, l.get("Center_lower_plate_of_L5"), l.get("Center_Sacral_Plate")); });
 REGISTER_FRAME(S1_L5_arch, [](Frame& frame, LandmarkCont const& l){_VertebraUpper(frame, l.get("Center_Sacral_Plate"), l.get("Center_lower_plate_of_L5")); });
+
+/*
+ * register the reference frames for the vertebrae
+ */
+
+// let's be lazy and define a few macros macros
+#define REGISTER_FRAME_VERTEBRA(V) REGISTER_FRAME(V, [](Frame& frame, LandmarkCont const& l){_Vertebra(frame, l.get("Center_lower_plate_of_"#V), l.get("Center_upper_plate_of_"#V), _VertebraLateralLandmark(l, #V, Side::LEFT), _VertebraLateralLandmark(l, #V, Side::RIGHT) ); })
+
+//REGISTER_FRAME(C1, [](Frame& frame, LandmarkCont const& l){_Vertebra(frame, l.get("Center_lower_plate_of_C1"), TODO, _VertebraLateralLandmark(l, C1, Side::LEFT), _VertebraLateralLandmark(l, C1, Side::RIGHT); });
+
+REGISTER_FRAME_VERTEBRA(C2);
+REGISTER_FRAME_VERTEBRA(C3);
+REGISTER_FRAME_VERTEBRA(C4);
+REGISTER_FRAME_VERTEBRA(C5);
+REGISTER_FRAME_VERTEBRA(C6);
+REGISTER_FRAME_VERTEBRA(C7);
+REGISTER_FRAME_VERTEBRA(T1);
+REGISTER_FRAME_VERTEBRA(T2);
+REGISTER_FRAME_VERTEBRA(T3);
+REGISTER_FRAME_VERTEBRA(T4);
+REGISTER_FRAME_VERTEBRA(T5);
+REGISTER_FRAME_VERTEBRA(T6);
+REGISTER_FRAME_VERTEBRA(T7);
+REGISTER_FRAME_VERTEBRA(T8);
+REGISTER_FRAME_VERTEBRA(T9);
+REGISTER_FRAME_VERTEBRA(T10);
+REGISTER_FRAME_VERTEBRA(T11);
+REGISTER_FRAME_VERTEBRA(T12);
+REGISTER_FRAME_VERTEBRA(L1);
+REGISTER_FRAME_VERTEBRA(L2);
+REGISTER_FRAME_VERTEBRA(L3);
+REGISTER_FRAME_VERTEBRA(L4);
+REGISTER_FRAME_VERTEBRA(L5);
+
 
 // returns the Pelvis JCS for Hip based on ISB recommendations
 // inputs: hip joint center (HJC), left/right anterior superior iliac spine, left/right posterior superior iliac spine

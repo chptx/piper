@@ -178,13 +178,12 @@ namespace piper {
         }
         
         void FEModel::readGeomMesh(Metadata& metadata) {
-            std::string sourceDirectory = metadata.rulePath();
             std::vector<std::string> listfiles;
-            getFiles(sourceDirectory, ".obj", listfiles);
+            getFiles(metadata.sourcePath(), ".obj", listfiles);
             if (listfiles.size() == 0) {
                 std::stringstream str;
                 str << "Failed to import geometric mesh file: " << std::endl;
-                str << "No obj files are pensent in the directory of file : " << metadata.rulePath() << std::endl;
+                str << "No obj files are present in the directory : " << metadata.sourcePath() << std::endl;
                 throw std::runtime_error(str.str().c_str());
             }
             else {

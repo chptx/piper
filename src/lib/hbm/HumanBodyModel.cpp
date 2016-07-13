@@ -21,7 +21,7 @@ void HumanBodyModel::clear()
 
 bool HumanBodyModel::empty() const
 {
-    return m_metadata.sourceFormat().empty();
+    return m_metadata.sourcePath().empty();
 }
 
 
@@ -30,18 +30,12 @@ void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string c
 {
     clear();
     m_metadata.setSource(formatrulesFile, modelrulesFile, sourceModelFile);
-    m_fem.parseMesh(m_metadata);
+    if (formatrulesFile.size()>0) //use of parsing rule to import model
+        m_fem.parseMesh(m_metadata);
+    else // no use of parsing rules
+        m_fem.readGeomMesh(m_metadata);
     m_metadata.lengthUnit() = lengthUnit;
     m_fem.normalizedFrame(lengthUnit);
-}
-
-void HumanBodyModel::setSource(std::string const& modelrulesFile, units::Length lengthUnit)
-{
-    clear();
-    boost::filesystem::path p(modelrulesFile);
-    m_metadata.setSource("Undefined", modelrulesFile, p.parent_path().string() );
-    m_fem.readGeomMesh(m_metadata);
-    m_metadata.lengthUnit() = lengthUnit;
 }
 
 void HumanBodyModel::read(std::string const& file)
