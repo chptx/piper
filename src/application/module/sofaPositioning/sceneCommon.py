@@ -114,8 +114,6 @@ def addControllableFrameWorld():
 
 def addAnatomicalFrames():
     """add anatomical frames to the scene"""
-    # we do not want all possible frames
-    frameList = ["C2_frame", "C3_frame", "C4_frame", "C5_frame", "C6_frame", "C7_frame", "T1_frame", "T2_frame", "T3_frame", "T4_frame", "T5_frame", "T6_frame", "T7_frame", "T8_frame", "T9_frame", "T10_frame", "T11_frame", "T12_frame", "L1_frame", "L2_frame", "L3_frame", "L4_frame", "L5_frame"]
 
     # fill landmarks
     ff = piper.anatomyDB.FrameFactory.instance()
@@ -123,11 +121,14 @@ def addAnatomicalFrames():
         ff.landmark().add(landmark.name(), landmark.position(piper.sofa.project().model().fem()))
 
     # create anatomical bone frames
+    # get ISB Bone Coordinate System frames only
+    frameList = piper.anatomyDB.getSubClassOfFromBibliographyList("Frame", "ISB_BCS")
     addedFrames = list()
-    for frameName in ff.registeredFrameList() :
+    for frameName in frameList :
         try:
             framePosition = ff.computeFrame(frameName)
-        except:
+        except Exception as e:
+            piper.app.logDebug("Skipped {0} - {1}".format(frameName, str(e)))
             continue
         else:
             # to which bone belongs this frame ?
@@ -140,7 +141,8 @@ def addAnatomicalFrames():
                 piper.app.logWarning("No entity found for frame {0} - ignored".format(frameName))
                 continue
             frameUIName = frameName
-            controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frameName, framePosition.flatten().tovec())
+            print "DEBUG", framePosition.toVec()
+            controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frameName, framePosition.toVec().flatten().tolist())
             controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
             addedFrames.append(frameName)
     piper.app.logInfo("{0} anatomical frames added".format(len(addedFrames)))
