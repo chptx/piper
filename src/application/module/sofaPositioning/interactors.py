@@ -89,7 +89,7 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
     def setShowAnatomicalFrames(self, show):
         for name,frame in sceneCommon.controllableFrames.items():
-            if "A_" in name:
+            if not "W_" in name and not "B_" in name:
                 frame.dofs.showObject = show
 
     def setShowWorldFrames(self, show):
