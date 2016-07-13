@@ -82,18 +82,18 @@ ModuleToolWindow
                         title: "Choose entity to process"
                     }
                     onRowCountChanged : {
-                        if (tableView.rowCount > 0)
+                        if (rowCount > 0)
                         {
                             var defaultEntityIndex = 0;
 
-                            for (var i = 0; i < tableView.rowCount; i++)
+                            for (var i = 0; i < rowCount; i++)
                             {
-                                if (tableView.model.get(i).role === qsTr("Skin"))
+                                if (model.get(i).role === qsTr("Skin"))
                                     defaultEntityIndex = i;
                             }
-                            tableView.currentRow = defaultEntityIndex
-                            tableView.selection.select(defaultEntityIndex)
-                            tableView.focus = true
+                            currentRow = defaultEntityIndex
+                            selection.select(defaultEntityIndex)
+                            focus = true
                         }
                     }
                     Connections{
@@ -112,8 +112,6 @@ ModuleToolWindow
                     {
                         listModel.append({role: vals[i]});
                     }
-                    tableView.model = listModel
-                    listModel.dataChanged(0, vals.length - 1);
                 }
                 Component.onCompleted:
                 {
