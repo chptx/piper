@@ -205,7 +205,7 @@ namespace piper {
 
         void meshOptimizerInterface::doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkUnstructuredGrid *originalMesh,
             VId &controlNodesCandidates, vector<double> &ctrlPtWeight, vector<vtkOBBNode *> &OBBNodes, VId &fixedNodes,
-            std::map<std::string, int> &paramInt, std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool)
+            bool useProgressiveKriging, bool decimateControlPoints, int splitBoxThresholdCP, int splitBoxThresholdTP, double splitBoxOverlap)
         {
             // selected points will be kriged - obtain the sel_prim array
             vtkSmartPointer<vtkBitArray> sel_nodes = vtkSelectionTools::ObtainSelectionArrayPoints(deformedMesh, false);
@@ -307,10 +307,10 @@ namespace piper {
                 }
 
                 vector < std::pair<vtkSmartPointer<vtkIntArray>, int>> nodesAndLimits;
-                nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(controlNodesSqueezed, paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP]));
-                nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP]));
+                nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(controlNodesSqueezed, splitBoxThresholdCP));
+                nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, splitBoxThresholdTP));
                 boost::container::vector<std::pair<vtkOBBNode *, vector<vtkSmartPointer<vtkIntArray>>>> splittedBoxes =
-                    st->SplitOBBRecursivelyByPoints((*it), deformedMesh->GetPoints(), nodesAndLimits, paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
+                    st->SplitOBBRecursivelyByPoints((*it), deformedMesh->GetPoints(), nodesAndLimits, splitBoxOverlap);
 
                 for (auto iter = splittedBoxes.begin(); iter != splittedBoxes.end(); iter++)
                 {
@@ -348,7 +348,7 @@ namespace piper {
                             }
                         }
                     }
-                    if (paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP])
+                    if (decimateControlPoints)
                     {
                         // decimate control points
                         for (int i = 0; i < control_nodes->GetNumberOfTuples(); i++)
@@ -376,7 +376,7 @@ namespace piper {
                         // or write the new points to the mesh in case of progressive smoothing being active
                         for (int ctrlIter = 0; ctrlIter < (*iter).second[1]->GetNumberOfTuples(); ctrlIter++)
                         {
-                            if (paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE])
+                            if (useProgressiveKriging)
                             {
                                 // write the results now - progressive smoothing
                                 deformedMesh->GetPoints()->SetPoint((*iter).second[1]->GetValue(ctrlIter),
@@ -395,7 +395,7 @@ namespace piper {
                     delete (*iter).first; // we dont need the OBB anymore, so dont forget to delete it
                 }
             }
-            if (!paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE])
+            if (!useProgressiveKriging)
             {
                 // write the cummulative results
                 for (int i = 0; i < deformedMesh->GetNumberOfPoints(); i++)
@@ -414,7 +414,8 @@ namespace piper {
         }
 
 
-        void meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm, std::map<std::string, int> &paramInt,
+
+        bool meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm, std::map<std::string, int> &paramInt,
             std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool, boost::container::vector<vtkOBBNode *> &selectionBoxes) {
 			meshOptimizer myoptimizer;
             vtkSmartPointer<vtkPolyData> surfaceMesh = m_fem->getFEModelVTK()->getEntity2DElements(m_quality->getEntityToProcess());
@@ -429,14 +430,25 @@ namespace piper {
 			}
 			case SURFSMOOTH_ALG::TAUBIN_FIR:
 			{
+                if (paramBool.find(SMOOTH_OPT_SELECTED_ONLY) == paramBool.end() ||
+                    paramInt.find(SMOOTH_OPT_NO_OF_ITERATIONS) == paramInt.end() ||
+                    paramDouble.find(SMOOTH_OPT_TAUBIN_PASS_BAND_VALUE) == paramDouble.end())
+                    return false;
 				myoptimizer.optimizeMesh_SurfaceTaubinSmooth(surfaceMesh, paramBool[SMOOTH_OPT_SELECTED_ONLY],
                     paramInt[SMOOTH_OPT_NO_OF_ITERATIONS] , paramDouble[SMOOTH_OPT_TAUBIN_PASS_BAND_VALUE]);
 				break;
 			}
 			case SURFSMOOTH_ALG::KRIG_BOX:
 			{
-                if (selectionBoxes.empty()) 
-                    return;
+                if (paramBool.find(SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
+                    paramBool.find(SMOOTH_OPT_KRIG_PROGRESSIVE) == paramBool.end() ||
+                    paramBool.find(SMOOTH_OPT_KRIG_DECIMATE_CP) == paramBool.end() ||
+                    paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP) == paramInt.end() ||
+                    paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP) == paramInt.end() ||
+                    paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_INTERNALP) == paramDouble.end() ||
+                    paramDouble.find(SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP) == paramDouble.end() ||
+                    selectionBoxes.empty()) 
+                    return false;
 
                 vtkSmartPointer<vtkUnstructuredGrid> originalWholeMesh = m_quality->getOriginalMesh()->getFEModelVTK()->getVTKMesh();
                 // ==== set up control nodes and nuggets ====
@@ -479,13 +491,22 @@ namespace piper {
 				
                 // ==== perform the actual kriging ====
                 doKrigingInABox(wholeMesh, originalWholeMesh, controlNodesCandidates, ctrlPtWeight, selectionBoxes, boneNodes, 
-                    paramInt, paramDouble, paramBool);
+                    paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
+                    paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
 
 				break;
 			}
 			case SURFSMOOTH_ALG::ELE_INV_KRIG:
 			{
-				std::cout << "removing inverted elements" << std::endl;
+                if (paramBool.find(SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
+                    paramBool.find(SMOOTH_OPT_KRIG_PROGRESSIVE) == paramBool.end() ||
+                    paramBool.find(SMOOTH_OPT_KRIG_DECIMATE_CP) == paramBool.end() ||
+                    paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP) == paramInt.end() ||
+                    paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP) == paramInt.end() ||
+                    paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_INTERNALP) == paramDouble.end() ||
+                    paramDouble.find(SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP) == paramDouble.end() ||
+                    selectionBoxes.empty())
+                    return false;
 				// first detect inverted elements using VTK
 
                 vtkSmartPointer<vtkUnstructuredGrid> originalWholeMesh = m_quality->getOriginalMesh()->getFEModelVTK()->getVTKMesh();
@@ -567,7 +588,9 @@ namespace piper {
 				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
 					ctrlPtWeight[*it] = 0;
 
-                doKrigingInABox(wholeMesh, originalWholeMesh, boneNodes, ctrlPtWeight, OBBs, boneNodes, paramInt, paramDouble, paramBool);
+                doKrigingInABox(wholeMesh, originalWholeMesh, boneNodes, ctrlPtWeight, OBBs, boneNodes, 
+                    paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
+                    paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
 				break;
 			}
 			}
@@ -575,6 +598,7 @@ namespace piper {
 			// propagate the changes back to the FE model
 			m_fem->getFEModelVTK()->updateFEmodelNodes(m_fem);
             m_isQualityComputed = false; // invalidate quality
+            return true;
 		}
 
         void meshOptimizerInterface::optimizeMeshQuality(Id const id) {

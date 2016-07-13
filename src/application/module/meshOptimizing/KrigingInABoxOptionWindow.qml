@@ -140,7 +140,7 @@ ModuleToolWindow
     	            Text
                     {
     		            id: internalNodeNugget
-    		            text : qsTr("Nugget to assign to internal flesh nodes on the boundary of the box (should be a negative number): ")
+    		            text : qsTr("Nugget to assign to internal flesh nodes on the boundary of the box: ")
     		            fontSizeMode : Text.Fit;
                         minimumPixelSize: 9;
     		            horizontalAlignment : Text.AlignLeft
@@ -148,11 +148,11 @@ ModuleToolWindow
                     TextField
                     {
     		            id: internalNodeNuggetInput
-                        inputMask : qsTr("999999.9999999")
+                        inputMask : qsTr("-99999.99")
     		            font.pointSize : 9
     		            horizontalAlignment : Text.AlignRight
                         onEditingFinished: {
-                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("nuggetForInternalNodes"), parseDouble(text))
+                            myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForInternalNodes"), parseFloat(text))
                         }
     	            }
                 }
@@ -192,7 +192,7 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = false
         myMeshoptimizingSurfSmooth.optionKrigBox = true
-        width = internalNodeNugget.contentWidth * 2
+        width = internalNodeNugget.contentWidth * 3
         // set default parameters 
         checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
         splitThresholdCPInput.text = qsTr("4000")
@@ -205,6 +205,7 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("computeNuggetByDistanceToBone"), true)
         internalNodeNuggetInput.enabled = false
         internalNodeNuggetInput.text = qsTr("-100")
+        myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForInternalNodes"), -100)
         decimateControlPoints.checked = false
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("decimateControlPoints"), false)
         useProgressiveKriging.checked = true

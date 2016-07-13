@@ -106,28 +106,21 @@ namespace piper {
             /// so define them for all the points.</param>
             /// <param name="OBBNodes">A set of oriented bounding boxes inside which to smooth the transformation using kriging.</param>
             /// <param name="fixedNodes">IDs of nodes to which not to apply the kriging. Commonly this will contain IDs of bone nodes.</param>
-            /// <param name="paramInt">List of integer parameters mapped using the names defined by the macros SMOOTH_OPT.....
-            /// USED INT PARAMETERS
-            /// Split box thresholds
-            ///</param>
-            /// <param name="paramDouble">List of double parameters mapped using the names defined by the macros SMOOTH_OPT.....
-            /// USED DOUBLE PARAMETERS:
-            /// Nugget value
-            /// Split box overlap
-            ///</param>
-            /// <param name="paramBool">List of bool parameters mapped using the names defined by the macros SMOOTH_OPT.....
-            /// USED BOOL PARAMETERS:
-            /// Progressive kriging: If a node is contained in more boxes, kriging of each box will assign new position to that node. This means multiple values
-            /// for one point. The available solution is either progressive handling - this variable set to true (default) - or cummulative (this variable set to false).
+            /// <param name="useProgressiveKriging">If a node is contained in more boxes, kriging of each box will assign new position to that node. This means multiple values
+            /// for one point. The available solution is either progressive handling - this variable set to <c>true</c> - or cummulative (this variable set to <c>false</c>).
             /// Progressive handling = position computed in one box will be used as the target for the next box.
             /// Cummulative = target is always the same, results are cummulated and in the end, after all boxes are processed, averaged.
-            /// Deciamate control points: If set to true, the number of control points will be reduces by removing those points
-            /// that have another control point as a direct neighbour, i.e. there is an edge between them. Default false.
-            ///</param>
+            /// <param name="decimateControlPoints"> If set to <c>true</c>, the number of control points will be reduces by removing those points
+            /// that have another control point as a direct neighbour, i.e. there is an edge between them.</param>
+            /// <param name="splitBoxThresholdCP">Maximum amount of control points per box (box will be splitted if it has more).</param>
+            /// <param name="splitBoxThresholdTP">Maximum amount of all points per box (box will be splitted if it has more).</param>
+            /// <param name="splitBoxOverlap">Percentage of the box that will be moved towards the other box when the box are splitted,
+            /// making them overlap. This is done for both boxes, so e.g. overlap = 0.1 will cause box A to shift 10% of its size towards box B,
+            /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
             void doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkUnstructuredGrid *originalMesh,
                 hbm::VId &controlNodesCandidates, boost::container::vector<double> &ctrlPtWeight,
-                boost::container::vector<vtkOBBNode *> &OBBNodes, hbm::VId &fixedNodes, std::map<std::string, int> &paramInt,
-                std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool);
+                boost::container::vector<vtkOBBNode *> &OBBNodes, hbm::VId &fixedNodes,
+                bool useProgressiveKriging, bool decimateControlPoints, int splitBoxThresholdCP, int splitBoxThresholdTP, double splitBoxOverlap);
 
             /// <summary>
             /// Smoothes the mesh based on its surface.
@@ -138,7 +131,8 @@ namespace piper {
             /// <param name="paramDouble">List of double parameters mapped using the names defined by the macros SMOOTH_OPT.....</param>
             /// <param name="paramBool">List of bool parameters mapped using the names defined by the macros SMOOTH_OPT.....</param>
             /// <param name="selectionBoxes">Collection of selection boxes to which the processing should be limited.</param>
-            void smoothMeshSurface(SURFSMOOTH_ALG alg, hbm::HumanBodyModel *hbm, std::map<std::string, int> &paramInt,
+            /// <returns><c>True</c> in case of success, <c>false</c> in case smoothing was not performed (usually because the needed parameters are not set).</returns>
+            bool smoothMeshSurface(SURFSMOOTH_ALG alg, hbm::HumanBodyModel *hbm, std::map<std::string, int> &paramInt,
                 std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool, boost::container::vector<vtkOBBNode *> &selectionBoxes);
             void optimizeMeshQuality(hbm::Id const id);
             void optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics);

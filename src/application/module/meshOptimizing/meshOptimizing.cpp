@@ -529,29 +529,38 @@ namespace piper {
             std::stringstream historyName;
             myoptimizer->initialize(hbm->fem());
             myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
+            bool success = false;
 			if (optionTaubinFIR()) {
 				pInfo() << INFO << "Applying mesh surface smoothing by Taubin FIR filter.";
                 historyName << "Skin smooth - Taubin FIR";
-				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
+                success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
 			}
 			else if (optionKrigBox()) {
                 pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
                 historyName << "Smooth by kriging-in-box";
                 std::cout << curSelectionBoxes.size() << std::endl;
                 myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
-                myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
+                success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
 			}
 			else if (optionElementInvertedKriging()) {
                 pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
                 historyName << "Remove inv. ele. by kriging-in-box";
-                myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
+                success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
             }
-            // create a new history node
-            hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
-            pInfo() << DONE;
-            Context::instance().modelChanged(); // signal to notify model history to be updated
-            invalidateVisualization();
-            setupVisualization();
+            if (success)
+            {
+                // create a new history node
+                hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
+                pInfo() << DONE;
+                Context::instance().modelChanged(); // signal to notify model history to be updated
+                invalidateVisualization();
+                setupVisualization();
+            }
+            else
+            {
+                pInfo() << WARNING << "Smoothing not processed, check if all required parameters are set";
+                pInfo() << DONE;
+            }
 		}
 
         void MeshOptimizing::setupVisualization() {
