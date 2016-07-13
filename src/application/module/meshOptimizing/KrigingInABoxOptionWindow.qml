@@ -85,7 +85,7 @@ ModuleToolWindow
     		            font.pointSize : 9
     		            horizontalAlignment : Text.AlignRight
                         onEditingFinished: {
-                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(sTr("controlPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
+                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("controlPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
                         }
     	            }
                 }
@@ -108,7 +108,7 @@ ModuleToolWindow
     		            font.pointSize : 9
     		            horizontalAlignment : Text.AlignRight
                         onEditingFinished: {
-                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(sTr("totalPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
+                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("totalPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
                         }
     	            }
                 }
@@ -140,7 +140,7 @@ ModuleToolWindow
     	            Text
                     {
     		            id: internalNodeNugget
-    		            text : qsTr("Maximum amount of all points per box (box will be splitted if it has more): ")
+    		            text : qsTr("Nugget to assign to internal flesh nodes on the boundary of the box (should be a negative number): ")
     		            fontSizeMode : Text.Fit;
                         minimumPixelSize: 9;
     		            horizontalAlignment : Text.AlignLeft
@@ -152,7 +152,7 @@ ModuleToolWindow
     		            font.pointSize : 9
     		            horizontalAlignment : Text.AlignRight
                         onEditingFinished: {
-                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(sTr("nuggetForInternalNodes"), parseDouble(text))
+                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("nuggetForInternalNodes"), parseDouble(text))
                         }
     	            }
                 }
@@ -192,9 +192,23 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = false
         myMeshoptimizingSurfSmooth.optionKrigBox = true
-        width = splitThresholdCP.contentWidth * 2
+        width = internalNodeNugget.contentWidth * 2
         // set default parameters 
         checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
+        splitThresholdCPInput.text = qsTr("4000")
+        myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("controlPointsCountToSplitBox"), 4000)
+        splitThresholdAPInput.text = qsTr("30000")
+        myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("totalPointsCountToSplitBox"), 30000)
+        splitOverlapSlider.sliderValue = 0.1
+        myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("overlapOfSplittedBoxes"), 0.1)
+        checkboxNuggetByDistance.checked = true
+        myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("computeNuggetByDistanceToBone"), true)
+        internalNodeNuggetInput.enabled = false
+        internalNodeNuggetInput.text = qsTr("-100")
+        decimateControlPoints.checked = false
+        myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("decimateControlPoints"), false)
+        useProgressiveKriging.checked = true
+        myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("useProgressiveBoxKriging"), true)
         Connections
         {
             target: myMeshoptimizingSurfSmooth
