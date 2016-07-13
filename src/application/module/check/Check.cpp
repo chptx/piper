@@ -18,7 +18,7 @@
 #include "common/Project.h"
 #include "common/XMLValidationProcess.h"
 #include "hbm/Contour.h"
-#include "common/OctaveProcessAndScriptLauncher.h"
+#include "common/OctaveProcess.h"
 
 #include "anatomyDB/query.h"
 
@@ -323,52 +323,27 @@ void Check::executeOctaveScript()
 
 void Check::doExecuteOctaveScript()
 {
-    //Define name of output file
-      QString output = QString::fromStdString(piper::tempDirectoryPath() + "/octaveOutputFile.xml");
+    //SETTING UP PARAMETERS (1st: script full path + name, followed by parameters between spaces, and be sure tu put strings between ' ' )
+    QString inputScriptParams = "D:/mear/SCRIPTOCTAVE/matthieu/mlab/CreatePiperXmlFiles.m";
+       
+    //INIT and DECLARE octave QProcess
+    OctaveProcess * oct = new OctaveProcess();
 
-    //SETTING UP PARAMETERS
-
-        //Script one and params
-        QString script1Name = "D:/mear/Music/test1.m";
-        QList<QVariant> script1Params;
-        script1Params.append(script1Name);
-        script1Params.append(1);
-        script1Params.append(2);
-        script1Params.append(3);
-        script1Params.append(4);
-        script1Params.append(5);
-        script1Params.append(6.5);
-        script1Params.append("'helloWorld'");
-
-        //Script two
-        QString script2Name = "D:/mear/Music/test/test2.m";
-        QList<QVariant> script2Params;
-        script2Params.append(script2Name);
-
-        //Script three
-        QString script3Name = "D:/mear/SCRIPTOCTAVE/matthieu/mlab/CreatePiperXmlFiles.m";
-        QList<QVariant> script3Params;
-        script3Params.append(script3Name);
-
-    //SETTING UP THE OCTAVE QPROCESS
-
-        //INIT and DECLARE octave QProcess
-        OctaveProcessAndScriptLauncher * oct = new OctaveProcessAndScriptLauncher();
-
-        //Give the list(s) of parameters of each script to the octave process argArray
-        oct->setArgsArray(script1Params);
-        oct->setArgsArray(script2Params);
-        oct->setArgsArray(script3Params);
-
-        //The input script called, will be the generated "motherScript" who call all scripts given in parameters
-        oct->setInput(oct->generateMotherScript());
-
-        oct->setOutput(output);    //Set output file
-        oct->canBeStarted();       //Start Octave QProcess
-        oct->waitForFinished();    //Wait for him to finish task
-        oct->isOutputFileCreated();
-
-        oct->close();   //Close Octave QProcess
+    //The input String will be automatically processed to call the script with evntual parameters
+    //If the input string is not empty, the inputScript exists, the inputScript is an actual .m octave/matlab script
+    if (oct->setInput(inputScriptParams))
+    {
+        oct->setOutput();           //Set octave standard console output in a file
+        oct->canBeStarted();        //Start Octave QProcess
+        oct->waitForFinished();     //Wait for him to finish task
+        oct->isOutputFileCreated(); //Make sure the output file is created
+        oct->close();               //Close Octave QProcess
     }
+    else
+    {
+        pInfo() << ERRORMSG << "OctaveQProcess: Operation aborted, the input string given to the OctaveProcess is not valid !";
+        return;
+    }
+}
 
 }
