@@ -67,6 +67,19 @@ std::vector<std::string> FrameFactory::registeredFrameList() const
     return list;
 }
 
+bool FrameFactory::canComputeFrame(std::string const& name, std::string & message)
+{
+    Frame frame;
+    try {
+        computeFrame(name, frame);
+    }
+    catch(std::exception const& e) {
+        message = e.what();
+        return false;
+    }
+    return true;
+}
+
 void FrameFactory::computeFrame(std::string const& name, Frame& frame)
 {
     ComputeFrameCont::const_iterator it = m_computeFrame.find(name);
