@@ -30,6 +30,8 @@ signals:
 
 private:
 
+    void doCheck(bool anatomicalFrameOption, bool verbose);
+
     QString m_rawInfo;
     QString m_info;
     QString m_searchedWord;

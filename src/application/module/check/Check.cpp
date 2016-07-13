@@ -40,15 +40,19 @@ QString Check::info() const
     return m_info;
 }
 
-void Check::setHighlightWord(QString word)
-{
-    m_highlightWord=word;
-    highlight();
-}
-
-void Check::check()
+void Check::check(bool anatomicalFrameOption, bool verbose)
 {
     if (!m_isDirty) return;
+    Context & context = Context::instance();
+    context.setOperationSignals(false, false, false);
+    void (*doCheckWrapper)(piper::Check*, void (Check::*)(bool, bool), bool, bool)
+            = &Context::wrapClassMethodCall<piper::Check, void (piper::Check::*)(bool, bool), bool, bool>;
+
+    context.operationWatcher().setFuture(QtConcurrent::run(doCheckWrapper, this, &Check::doCheck, anatomicalFrameOption, verbose));
+}
+
+void Check::doCheck(bool anatomicalFrameOption, bool verbose)
+{
     m_rawInfo.clear();
     QTextStream out(&m_rawInfo, QIODevice::WriteOnly);
     hbm::HumanBodyModel & model = Context::instance().project().model(); // TODO: should be a const reference
