@@ -45,7 +45,7 @@ set(DATA_CSV_FILES
     data/entity_user.csv
     data/synonym.csv
     data/landmark.csv
-#    data/frames.csv
+    data/frames.csv
     data/joint_extra_info.csv
 )
 
