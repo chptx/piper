@@ -11613,13 +11613,23 @@ namespace piper {
 			all_nodes.push_back(t1);
 
 			vector<double> fracAngle;
-			fracAngle.push_back(2 / 16);
-			fracAngle.push_back(1);
-			fracAngle.push_back(1 / 3.2);
-			fracAngle.push_back(1 / 3.1);
-			fracAngle.push_back(1 / 2.9);
-			fracAngle.push_back(1 / 3.1);
-			fracAngle.push_back(1 / 3);
+			fracAngle.push_back(2 / 16);  //c1-c2
+			fracAngle.push_back(1);  // c2-c3
+			fracAngle.push_back(1 / 3.2);  // c3-c4
+			fracAngle.push_back(1 / 3.1);  // c4-c5
+			fracAngle.push_back(1 / 2.9);  // c5-c6
+			fracAngle.push_back(1 / 3.1);  // c6-c7
+			fracAngle.push_back(1 / 3);  // c7-t1
+			
+
+/*			fracAngle.push_back(1/61);
+			fracAngle.push_back(10/61);
+			fracAngle.push_back(11/61);
+			fracAngle.push_back(11/61);
+			fracAngle.push_back(8/61);
+			fracAngle.push_back(7/61);
+			fracAngle.push_back(5/61);
+			*/
 
 			//setting the y coordinate as zero
 			for (int i = 0; i < cstore.size(); i++)
@@ -11646,6 +11656,7 @@ namespace piper {
 					for (int k = 0; k<all_nodes[j].size(); k++)
 					{
 						all_nodes[j][k] = repo.perform_rotation(all_nodes[j][k], rel_rotation*fracAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0))); // comment here
+						std::cout << j << "   " << i << std::endl;
 					}
 				}
 			}
@@ -11712,6 +11723,189 @@ namespace piper {
 			contHbm.writeDelaunayInput("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
 
 		}
+
+
+		void MainRepositioning::neck_lateralContoursspinepredictor(double angle, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent)
+		{
+			vector<Node* > cstore;
+			// contains centroids of vertebrae
+			vector<Node* > neck_flesh;
+			vector<vector<Node*> > all_nodes;
+			// all vertebrae nodes
+			vector<Node* > cubicPart;
+			//cubicPart not used here
+
+			vector<Node*> oct;
+			vector<Node*> c1;
+			vector<Node*> c2;
+			vector<Node*> c3;
+			vector<Node*> c4;
+			vector<Node*> c5;
+			vector<Node*> c6;
+			vector<Node*> c7;
+			vector<Node*> t1;
+			// we load all the vertebrae
+			for (auto it = c1ID.begin(); it != c1ID.end(); it++)
+			{
+				c1.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c1));
+			all_nodes.push_back(c1);
+			for (auto it = c2ID.begin(); it != c2ID.end(); it++)
+			{
+				c2.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c2));
+			all_nodes.push_back(c2);
+			for (auto it = c3ID.begin(); it != c3ID.end(); it++)
+			{
+				c3.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c3));
+			all_nodes.push_back(c3);
+			for (auto it = c4ID.begin(); it != c4ID.end(); it++)
+			{
+				c4.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c4));
+			all_nodes.push_back(c4);
+			for (auto it = c5ID.begin(); it != c5ID.end(); it++)
+			{
+				c5.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c5));
+			all_nodes.push_back(c5);
+			for (auto it = c6ID.begin(); it != c6ID.end(); it++)
+			{
+				c6.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c6));
+			all_nodes.push_back(c6);
+			for (auto it = c7ID.begin(); it != c7ID.end(); it++)
+			{
+				c7.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c7));
+			all_nodes.push_back(c7);
+			for (auto it = t1ID.begin(); it != t1ID.end(); it++)
+			{
+				t1.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(t1));
+			all_nodes.push_back(t1);
+
+			vector<double> fracAngle;
+			fracAngle.push_back(2 / 16);  //c1-c2
+			fracAngle.push_back(1);  // c2-c3
+			fracAngle.push_back(1 / 3.2);  // c3-c4
+			fracAngle.push_back(1 / 3.1);  // c4-c5
+			fracAngle.push_back(1 / 2.9);  // c5-c6
+			fracAngle.push_back(1 / 3.1);  // c6-c7
+			fracAngle.push_back(1 / 3);  // c7-t1
+
+
+			/*			fracAngle.push_back(1/61);
+			fracAngle.push_back(10/61);
+			fracAngle.push_back(11/61);
+			fracAngle.push_back(11/61);
+			fracAngle.push_back(8/61);
+			fracAngle.push_back(7/61);
+			fracAngle.push_back(5/61);
+			*/
+
+			//setting the y coordinate as zero
+			for (int i = 0; i < cstore.size(); i++)
+			{
+				double y = 0;
+				cstore[i]->setCoord(cstore[i]->getCoordX(), y, cstore[i]->getCoordZ());
+			}
+
+			// disfrac was just used for testing purposes
+			double disfrac = 0;
+
+			for (int i = 0; i<fracAngle.size(); i++)
+			{
+				disfrac += fracAngle[i];
+			}
+			// rel_rot is fraction of angle to be distributed to different rotation
+			double rel_rotation = angle / disfrac;
+
+			// rotation of bones
+			for (int i = cstore.size() - 1; i>0; i--)
+			{
+				for (int j = i - 1; j >= 0; j--)
+				{
+					for (int k = 0; k<all_nodes[j].size(); k++)
+					{
+						all_nodes[j][k] = repo.perform_rotation(all_nodes[j][k], rel_rotation*fracAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0))); // comment here
+						std::cout << j << "   " << i << std::endl;
+					}
+				}
+			}
+
+
+			// rigid rotation of head contours
+			for (int i = 0; i<meta_ent.m_hbm_contours.Head.size(); i++)
+			{
+				vector<Node*> cur_contour = meta_ent.m_hbm_contours.Head.at(i)->contour_points;
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					meta_ent.m_hbm_contours.Head.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					meta_ent.m_hbm_contours.Head.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+			// rotation of neck contours
+
+			// rigid rotation of head contours
+			/*			int j = 5;
+			for (int i = 0; i<4; i++)
+			{
+			vector<Node*> cur_contour = meta_ent.m_hbm_contours.Head.at(i)->contour_points;
+
+			for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+			meta_ent.m_hbm_contours.Head.at(i)->initial_contour_points.push_back(**it);
+			}
+
+			vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, angle*j / 7, vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+			for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+			//head_arr.push_back(**it);
+			meta_ent.m_hbm_contours.Head.at(i)->final_contour_points.push_back(**it);
+			}
+			j++;
+			}
+			*/
+
+			for (int i = 0; i<meta_ent.m_hbm_contours.Neck.size(); i++)
+			{
+				vector<Node*> cur_contour = meta_ent.m_hbm_contours.Neck.at(i)->contour_points;
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					meta_ent.m_hbm_contours.Neck.at(i)->initial_contour_points.push_back(**it);
+				}
+				//				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, i*angle / meta_ent.m_hbm_contours.Neck.size(), vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, i*angle / 7, vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					meta_ent.m_hbm_contours.Neck.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+
+
+			contHbm.writeDelaunayInput("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
+			contHbm.writeDelaunayInput("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
+
+		}
+
 
 }
 }

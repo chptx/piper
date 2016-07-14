@@ -11,6 +11,11 @@
 #	define CONTOURS_EXPORT
 #endif
 #include "hbm/HumanBodyModel.h"
+#include "vector_func.h"
+#include "processing_func.h"
+
+
+
 namespace piper {
 	namespace contours {
 
@@ -24,14 +29,14 @@ namespace piper {
 
                 class CONTOURS_EXPORT SpinePredictor {
 		public:
-
+			ProcessingFunc repo;
                         SpinePredictor();
                         ~SpinePredictor();
 
 //		private:
 			//new
 //		public:
-                        void cervicalLateralFlexion(std::string name);
+						void cervicalLateralFlexion(std::vector<hbm::Node* > cstore, std::vector<std::vector<hbm::Node*> > all_nodes, double angle, std::vector<double> fracAngle);
 		};
 
 
