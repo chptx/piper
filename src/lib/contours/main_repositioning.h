@@ -24,7 +24,7 @@
 #include "poly34.h"
 #include "VtkDelaunay.h"
 #include "ContoursHbmInterface.h"
-
+#include "SpinePredictor.h"
 namespace piper {
 	namespace contours {
 		class CONTOURS_EXPORT MainRepositioning
@@ -34,7 +34,7 @@ namespace piper {
 			ProcessingFunc repo;
 			LnReg StLn(int);
 			ContoursHbmInterface contHbm;
-			
+			SpinePredictor spinep;
 			//VTK Delaunay Related API's
 			std::vector<hbm::Node> initial_node_list;
 			std::vector<hbm::Node> final_node_list;
@@ -163,6 +163,7 @@ namespace piper {
 
 			void neck_lateralContoursspinepredictor(double angle, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent);
 
+			void neck_lateralContours(double angle, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent);
 
 		};
 

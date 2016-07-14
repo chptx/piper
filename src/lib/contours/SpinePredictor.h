@@ -36,7 +36,7 @@ namespace piper {
 //		private:
 			//new
 //		public:
-						void cervicalLateralFlexion(std::vector<hbm::Node* > cstore, std::vector<std::vector<hbm::Node*> > all_nodes, double angle, std::vector<double> fracAngle);
+						void cervicalLateralFlexion(std::vector<hbm::Node* > centroids, std::vector<std::vector<hbm::Node*> > all_nodes, double angle, std::vector<double> fracAngle);
 		};
 
 

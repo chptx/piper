@@ -15,7 +15,6 @@ namespace piper {
 				void SpinePredictor::cervicalLateralFlexion(std::vector<hbm::Node*> cstore, std::vector<std::vector<hbm::Node*> > all_nodes, double angle, vector<double> fracAngle){
 					
 
-					vector<vector<Node*> > all_nodes;
 					
 					//setting the y coordinate as zero
 					for (int i = 0; i < cstore.size(); i++)
@@ -34,7 +33,6 @@ namespace piper {
 					// rel_rot is fraction of angle to be distributed to different rotation
 					double rel_rotation = angle / disfrac;
 
-					double rel_rotation = angle / disfrac;
 					// rotation of bones
 					for (int i = cstore.size() - 1; i>0; i--)
 					{

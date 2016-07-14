@@ -11813,35 +11813,7 @@ namespace piper {
 			fracAngle.push_back(5/61);
 			*/
 
-			//setting the y coordinate as zero
-			for (int i = 0; i < cstore.size(); i++)
-			{
-				double y = 0;
-				cstore[i]->setCoord(cstore[i]->getCoordX(), y, cstore[i]->getCoordZ());
-			}
-
-			// disfrac was just used for testing purposes
-			double disfrac = 0;
-
-			for (int i = 0; i<fracAngle.size(); i++)
-			{
-				disfrac += fracAngle[i];
-			}
-			// rel_rot is fraction of angle to be distributed to different rotation
-			double rel_rotation = angle / disfrac;
-
-			// rotation of bones
-			for (int i = cstore.size() - 1; i>0; i--)
-			{
-				for (int j = i - 1; j >= 0; j--)
-				{
-					for (int k = 0; k<all_nodes[j].size(); k++)
-					{
-						all_nodes[j][k] = repo.perform_rotation(all_nodes[j][k], rel_rotation*fracAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0))); // comment here
-						std::cout << j << "   " << i << std::endl;
-					}
-				}
-			}
+				spinep.cervicalLateralFlexion(cstore, all_nodes, angle, fracAngle);
 
 
 			// rigid rotation of head contours
