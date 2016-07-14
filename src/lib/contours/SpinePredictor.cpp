@@ -12,6 +12,8 @@ namespace piper {
 		{
 		}
 
+
+				
 				void SpinePredictor::cervicalLateralFlexion(std::vector<hbm::Node*> cstore, std::vector<std::vector<hbm::Node*> > all_nodes, double angle, vector<double> fracAngle){
 					
 

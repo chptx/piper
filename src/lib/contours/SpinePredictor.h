@@ -36,6 +36,19 @@ namespace piper {
 //		private:
 			//new
 //		public:
+
+
+						/**
+						* Cervical Region Lateral Rotation.  For spinal movement in the lateral plane, cervical flexion angle is defined as the angle between the line of T1-C1 and the superior direction.
+						* @param centoids. C1-C7 centroids.
+						* @param all_nodes. Vector of Vector of vertebral Nodes (C1 to C7)
+						* @param angle double argument. Input angle by the user by which the Knee Joint is rotated.
+						* @param fracAngle. Fraction of the angles for re
+						* @return void
+						*/
+
+
+						
 						void cervicalLateralFlexion(std::vector<hbm::Node* > centroids, std::vector<std::vector<hbm::Node*> > all_nodes, double angle, std::vector<double> fracAngle);
 		};
 
