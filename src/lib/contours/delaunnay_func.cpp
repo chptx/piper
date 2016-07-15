@@ -412,10 +412,10 @@ namespace piper {
 // version1			mappingNodesToTet4(mapping_nodes);
 			/***********New Imple*******/
 			std::cout << __LINE__ << std::endl;
-			MappingNodes(mapping_nodes);
+//			MappingNodes(mapping_nodes);
 			/***********New Imple*******/
 // version3
-//			MappingNodeshashtet(mapping_nodes);
+			MappingNodeshashtet(mapping_nodes);
 
 			/***comments removed***/
 			//				std::cout << "\n""Mapping Done""\n";
@@ -1016,7 +1016,7 @@ namespace piper {
 			}
 
 			testnodes << "*END";
-
+			
 			vector<int> SkippedNodes;
 			std::vector<point> nodes;
 
@@ -1025,7 +1025,7 @@ namespace piper {
 			int mesh_node_count = 0;
 
 			clock_t t1, t2;
-	
+			t1 = clock();
 			for (int i = 0; i < nodes_for_mapping.size(); i++)
 			{
 				node_list.push_back(nodes_for_mapping[i]);
@@ -1058,12 +1058,12 @@ namespace piper {
 
 			vector<point>SortedNodeList = nodes;
 
-			t1 = clock();
+		
 			sort(SortedNodeList.begin(), SortedNodeList.end(), point_z_comparator());    //node_list sorted
 
-			t2 = clock();
+		
 
-			cout << "time: " << ((float)t2 - (float)t1) / CLOCKS_PER_SEC << endl;
+		
 
 			//cout<<"Nodes Sorted\n";
 
@@ -1323,8 +1323,8 @@ namespace piper {
 			}
 
 	
-
-
+			t2 = clock();
+			cout << "time: " << ((float)t2 - (float)t1) / CLOCKS_PER_SEC << endl;
 
 
 		}
@@ -1523,7 +1523,7 @@ namespace piper {
 
 			vector<tet_element>::size_type tetnext = 0;
 
-			typedef list< typename vector<tet_element>::size_type > atl_type;
+			typedef vector< typename vector<tet_element>::size_type > atl_type;
 
 			atl_type atl;
 
@@ -1591,6 +1591,11 @@ namespace piper {
 						j++;
 					}
 				}
+				
+
+
+			
+
 
 				//when the list is searched completely.. new tets are added from Sortedtet_list
 				if (j == atl.end())

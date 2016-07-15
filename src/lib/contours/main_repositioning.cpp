@@ -12015,9 +12015,9 @@ namespace piper {
 			double rel_rotation = angle / disfrac;
 			std::cout << "5";
 
-			for (size_t i = cstore.size() - 1; i>0; i--)
+			for (int i = cstore.size() - 1; i>0; i--)
 			{
-				for (size_t j = i - 1; j > 0; j--)
+				for (int j = i - 1; j >= 0; j--)
 				{
 					if (j == 0)
 					{

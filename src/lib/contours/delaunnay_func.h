@@ -167,13 +167,13 @@ namespace piper {
 
 				double tetvol = FindVolume(p0, p1, p2, p3);
 
-				ratios[0] = FindVolume(n, p1, p2, p3) / tetvol; //A point is in a tet if and only if the volume of the tet and the tet formed by the point 
-				ratios[1] = FindVolume(p0, n, p2, p3) / tetvol; //and the other three points have the same sign
-				ratios[2] = FindVolume(p0, p1, n, p3) / tetvol;
-				ratios[3] = FindVolume(p0, p1, p2, n) / tetvol;
+//				ratios[0] = FindVolume(n, p1, p2, p3) / tetvol; //A point is in a tet if and only if the volume of the tet and the tet formed by the point 
+//				ratios[1] = FindVolume(p0, n, p2, p3) / tetvol; //and the other three points have the same sign
+//				ratios[2] = FindVolume(p0, p1, n, p3) / tetvol;
+//				ratios[3] = FindVolume(p0, p1, p2, n) / tetvol;
 				bool result = false;
 
-				if ((ratios[0]>0.0) && (ratios[1]>0.0) && (ratios[2]>0.0) && (ratios[3]>0.0))
+				if ((ratios[0] = (FindVolume(n, p1, p2, p3) / tetvol))>0.0 && (ratios[1] = (FindVolume(p0, n, p2, p3) / tetvol))>0.0 && (ratios[2] = FindVolume(p0, p1, n, p3) / tetvol)>0.0 && (ratios[3]=FindVolume(p0, p1, p2, n) / tetvol)>0.0)
 				{
 					result = true;
 				}
