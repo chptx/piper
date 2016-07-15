@@ -10639,6 +10639,8 @@ namespace piper {
 
 		void MainRepositioning::neck_twist(double angle, std::set<hbm::Id> skin, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, std::set<hbm::Id> headID, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent)
 		{
+
+			std::cout << "hey";
 			vector<Node* > cstore;
 			vector<vector<Node*> > all_nodes;
 			vector<Node* > cubicPart;
@@ -10652,10 +10654,12 @@ namespace piper {
 			vector<Node*> c7;
 			vector<Node*> t1;
 			vector<Node*> head;
+			std::cout << "1";
 			for (auto it = octID.begin(); it != octID.end(); it++)
 			{
 				oct.push_back(fem1.get<Node>(*it));
 			}
+			std::cout << "2";
 			cstore.push_back(cent(oct));
 			all_nodes.push_back(oct);
 			for (auto it = c1ID.begin(); it != c1ID.end(); it++)
@@ -10704,6 +10708,8 @@ namespace piper {
 			{
 				t1.push_back(fem1.get<Node>(*it));
 			}
+			std::cout << "3";
+
 			cstore.push_back(cent(t1));
 			all_nodes.push_back(t1);
 			vector<double> fracAngle;
@@ -10714,6 +10720,8 @@ namespace piper {
 			fracAngle.push_back(0.8);
 			fracAngle.push_back(1.1);
 			fracAngle.push_back(1);
+
+			std::cout << "4";
 
 			for (int i = 0; i < cstore.size(); i++)
 			{
@@ -10727,22 +10735,48 @@ namespace piper {
 				disfrac += fracAngle[i];
 			}
 			double rel_rotation = angle / disfrac;
-			for (size_t i = cstore.size() - 1; i>0; i--)
-			{
-				for (size_t j = i - 1; j >= 0; j--)
-				{
-					if (j == 0)
-					{
-						for (int k = 0; k<head.size(); k++)
-							head[k] = repo.perform_rotation(head[k], rel_rotation*fracAngle[i], vectors(cstore[i]), vectors(cstore[i]).operator+(vectors(2, 0, 0)));
+			std::cout << "5";
 
-					}
+/*			for (size_t i = cstore.size() - 1; i>0; i--)
+			{
+				for (size_t j = i - 1; j > 0; j--)
+				{
+//					if (j == 0)
+//					{
+//						for (int k = 0; k<head.size(); k++)
+//							head[k] = repo.perform_rotation(head[k], rel_rotation*fracAngle[i], vectors(cstore[i]), vectors(cstore[i]).operator+(vectors(2, 0, 0)));
+//
+//					}
 					for (int k = 0; k<all_nodes[j].size(); k++)
 					{
+						std::cout << i << "  " << j << "  " << k << std::endl;
 						all_nodes[j][k] = repo.perform_rotation(all_nodes[j][k], rel_rotation*fracAngle[i], vectors(cstore[i]), vectors(cstore[i]).operator+(vectors(2, 0, 0)));
 					}
 				}
 			}
+			}
+			*/
+
+			for (int i = cstore.size() - 1; i>0; i--)
+			{
+				for (int j = i - 1; j >= 0; j--)
+				{
+										if (j == 0)
+										{
+											for (int k = 0; k<head.size(); k++)
+												head[k] = repo.perform_rotation(head[k], rel_rotation*fracAngle[i], vectors(cstore[i]), vectors(cstore[i]).operator+(vectors(2, 0, 0)));
+					
+										}
+					for (int k = 0; k<all_nodes[j].size(); k++)
+					{
+						all_nodes[j][k] = repo.perform_rotation(all_nodes[j][k], rel_rotation*fracAngle[i], vectors(cstore[i]), vectors(cstore[i]).operator+(vectors(2, 0, 0))); // comment here
+						std::cout << j << "   " << i << std::endl;
+					}
+				}
+			}
+
+			
+			std::cout << "6";
 
 			vector<Node*> init_pts;
 			init_pts.push_back(cstore[1]);
@@ -10756,6 +10790,8 @@ namespace piper {
 			init_pts.push_back(cent(all_nodes[5]));
 			init_pts.push_back(cent(all_nodes[7]));
 			vector<double> new_mcoeff = curve_fitCoeff(init_pts);
+
+			std::cout << "7";
 
 			for (auto it = skin.begin(); it != skin.end(); it++)
 			{
