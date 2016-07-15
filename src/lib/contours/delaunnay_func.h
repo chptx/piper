@@ -258,6 +258,8 @@ namespace piper {
 			void MappingNodeswithnewtetstruct(std::vector<hbm::Node*>&);
 				/********New Implementation********/
 
+			void MappingNodeshashtetserr(std::vector<hbm::Node*> &nodes_for_mapping);
+
 
 			void Transform(point & p1, point & p2, std::vector<point>& NodesToMap);
 
