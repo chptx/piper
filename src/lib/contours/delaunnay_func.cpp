@@ -1672,9 +1672,9 @@ namespace piper {
 
 		void DelaunnayFunc::MappingNodeshashtetserr(vector<Node*> &nodes_for_mapping)
 		{
-			clock_t t1, t2;
+			clock_t t1, t2, t3, t4, t5, t6;
 
-
+			float c1 = 0, c2 = 0;
 			t1 = clock();
 
 			vector<int> SkippedNodes;
@@ -1920,10 +1920,13 @@ namespace piper {
 						}
 
 					}
+					t3 = clock();
 					if (flag != true) //j updated only when zmax of tet is not less than z coordinate of node
 					{
 						j++;
 					}
+					t4 = clock();
+					c1 = c1 + (float)t2 - (float)t1;
 
 				}
 
@@ -1999,8 +2002,8 @@ namespace piper {
 
 			}
 			t2 = clock();
-			std::cout << ((float)t2 - (float)t1) / CLOCKS_PER_SEC;
-
+			std::cout << ((float)t2 - (float)t1) / CLOCKS_PER_SEC << std::endl;
+			std::cout << c1 / CLOCKS_PER_SEC << std::endl;
 		}
 
 

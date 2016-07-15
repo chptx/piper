@@ -62,7 +62,7 @@ namespace piper {
 			std::vector<tet_element_new> tet_list1;
 			// new_iomplement
 
-
+			//float c2 = 0;
 			std::vector<volume_cordinates> mapped_node_list;
 			//Mapping of node id's to the indices in node_list
 			std::map<hbm::Id, int> hash_node;
@@ -164,7 +164,8 @@ namespace piper {
 
 			inline bool PointInTet(const point & n, const point & p0, const point& p1, const point & p2, const point & p3, std::vector<double>&ratios)
 			{
-
+			//	clock_t t1, t2;
+		//		t1 = clock();
 				double tetvol = FindVolume(p0, p1, p2, p3);
 
 //				ratios[0] = FindVolume(n, p1, p2, p3) / tetvol; //A point is in a tet if and only if the volume of the tet and the tet formed by the point 
@@ -177,7 +178,7 @@ namespace piper {
 				{
 					result = true;
 				}
-
+			//	t2 = clock();
 				return result;
 			}
 
