@@ -11763,13 +11763,11 @@ namespace piper {
 
 		void MainRepositioning::neck_lateralContoursspinepredictor(double angle, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent)
 		{
-			vector<Node* > cstore;
-			// contains centroids of vertebrae
+
+			vector<Node*> cstore; 			/// contains centroids of vertebrae
 			vector<Node* > neck_flesh;
-			vector<vector<Node*> > all_nodes;
-			// all vertebrae nodes
-			vector<Node* > cubicPart;
-			//cubicPart not used here
+			vector<vector<Node*> > all_nodes;			/// all vertebrae nodes
+			vector<Node* > cubicPart;           //cubicPart not used here
 
 			vector<Node*> oct;
 			vector<Node*> c1;
@@ -11780,6 +11778,7 @@ namespace piper {
 			vector<Node*> c6;
 			vector<Node*> c7;
 			vector<Node*> t1;
+
 			// we load all the vertebrae
 			for (auto it = c1ID.begin(); it != c1ID.end(); it++)
 			{

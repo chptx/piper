@@ -180,7 +180,18 @@ namespace piper {
         gebod_display->AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
     }
 
-    void VtkSkeleton::AddLinearSkeletonElement(double* p0,double* p1, std::string name)
+	void VtkSkeleton::AddLctrlptSphere(Node* p, std::string lin_endname)
+	{
+		double ptcord[3];
+		ptcord[0] = p->getCoordX();
+		ptcord[1] = p->getCoordY();
+		ptcord[2] = p->getCoordZ();
+		vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(ptcord[0], ptcord[1], ptcord[2], 3);
+		gebod_display->AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
+	}
+
+	
+	void VtkSkeleton::AddLinearSkeletonElement(double* p0,double* p1, std::string name)
     {
         vtkSmartPointer<vtkLineSource> lineSource = 
             vtkSmartPointer<vtkLineSource>::New();
@@ -199,6 +210,75 @@ namespace piper {
         liname.clear();
 
     }
+
+
+	void VtkSkeleton::AddCLbrElement(vector<Node*> lctrlpts, std::string name)
+	{
+
+		// Create a vtkPoints object and store the points in it
+		vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+		if (lctrlpts.size() > 1){
+			if (lctrlpts.size() > 2){
+				for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
+					double p[3];
+					Node* newnode = new Node();
+					newnode = *it;
+					p[0] = newnode->getCoordX();
+					p[1] = newnode->getCoordY();
+					p[2] = newnode->getCoordZ();
+					points->InsertNextPoint(p);
+					delete newnode;
+				}
+
+				vtkSmartPointer<vtkParametricSpline> spline =
+					vtkSmartPointer<vtkParametricSpline>::New();
+				spline->SetPoints(points);
+
+				vtkSmartPointer<vtkParametricFunctionSource> functionSource =
+					vtkSmartPointer<vtkParametricFunctionSource>::New();
+				functionSource->SetParametricFunction(spline);
+				functionSource->Update();
+
+				//concatenate _splineelem to the bodyregion
+				std::stringstream brname;
+				brname << name << "_splineelem";
+				std::cout << "Spline Names " << brname.str() << std::endl;
+				gebod_display->AddVtkPointSet(functionSource->GetOutput(), brname.str(), false, DISPLAY_MODE::GEBOD);
+				gebod_display->SetObjectColor(brname.str(), 1.0, 1.0, 0, 0.8);
+				gebod_display->SetObjectWidth(brname.str(), 5);
+				brname.str(std::string());
+				brname.clear();
+			}
+			else{
+				vtkSmartPointer<vtkLineSource> lineSource =
+					vtkSmartPointer<vtkLineSource>::New();
+
+				for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
+					double p[3];
+					Node* newnode = new Node();
+					newnode = *it;
+					p[0] = newnode->getCoordX();
+					p[1] = newnode->getCoordY();
+					p[2] = newnode->getCoordZ();
+					points->InsertNextPoint(p);
+					delete newnode;
+				}
+
+				lineSource->SetPoints(points);
+//				lineSource->SetPoint2(p1);
+				lineSource->Update();
+
+				std::stringstream liname;
+				//concatenate _linelem to the bodyregion
+				liname << name << "_linelem";
+				gebod_display->AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
+				gebod_display->SetObjectColor(liname.str(), 1.0, 1.0, 0, 0.8);
+				gebod_display->SetObjectWidth(liname.str(), 5);
+				liname.str(std::string());
+				liname.clear();
+			}
+		}
+	}
 
 
     MatrixXd VtkSkeleton::GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br, int iter)
@@ -1264,6 +1344,32 @@ std::cout << __LINE__ << std::endl;
 
 
 
+	void VtkSkeleton::ComputeBodyRegionElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr* current_br)
+	{
+		double proximal[3], distal[3];
+		std::cout << "Size of cp landmark " << current_br->cplandmarks.size() << std::endl;
+
+		std::vector<Node*> lctrlpts;
+
+		for (auto it = current_br->cplandmarks.begin(); it != current_br->cplandmarks.end(); ++it){
+			SId nodeset = m_conthbm.getLandmarkNodeids(m_fem, m_meta, *it);
+			std::stringstream endname;
+			endname << *it << "_pt";
+			AddLctrlptSphere(m_fem.get<Node>(*nodeset.begin()), endname.str());
+			endname.str(std::string());
+			endname.clear();
+			lctrlpts.push_back(m_fem.get<Node>(*nodeset.begin()));
+		}
+		for (auto it = lctrlpts.begin(); it != lctrlpts.end(); ++it){
+			Node* newnode = new Node();
+			newnode = *it;
+			std::cout << "l1 " << newnode->getCoordX() << std::endl;
+		}
+		AddCLbrElement(lctrlpts, current_br->name);
+
+	}
+
+
     void VtkSkeleton::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
     {
             std::cout << __LINE__ << std::endl;
@@ -1274,10 +1380,11 @@ std::cout << __LINE__ << std::endl;
                 local.pop();
 				hbm::SId newnode;
                 cout << "Body Region: " << current_br->name << std::endl;
-                ComputeLinearElement(m_fem, m_meta, current_br);
-                for (int i = 0; i < current_br->childrenjts.size(); i++){
+//                ComputeLinearElement(m_fem, m_meta, current_br);
+				ComputeBodyRegionElement(m_fem, m_meta, current_br);
+				for (int i = 0; i < current_br->childrenjts.size(); i++){
 
-					ContourCLj* current_j = current_br->childrenjts.at(i);
+/*					ContourCLj* current_j = current_br->childrenjts.at(i);
                     
 					MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
 
@@ -1293,6 +1400,7 @@ std::cout << __LINE__ << std::endl;
 
                     //Get and Display the Gebod Circumelements
                     GebodCircumElements(m_fem, m_meta, current_br,i);
+					*/
 
                     local.push(current_br->childrenjts.at(i)->childbodyregion);
                 }
