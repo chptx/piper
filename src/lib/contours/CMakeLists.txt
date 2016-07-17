@@ -33,6 +33,7 @@ set(HEADER_FILES
     LineSkeleton.h
     ParseLineSkeleton.h
     ParseContourCL.h
+    SpinePredictor.h
 )
 
 SET(SOURCE_FILES
@@ -55,6 +56,7 @@ SET(SOURCE_FILES
     LineSkeleton.cpp
     ParseLineSkeleton.cpp
     ParseContourCL.cpp
+    SpinePredictor.cpp
 
 )
 

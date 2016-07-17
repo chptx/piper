@@ -104,8 +104,16 @@ private:
 			vtkSmartPointer<vtkRenderer> skeleton_renderer;
             VtkDisplay* gebod_display;
             void AddLinearSkeletonElement(double* p0,double* p1, std::string name);
-            void AddEndPointSphere(double* p,std::string lin_endname );
-            void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
+			
+			//@Aditya
+			void AddCLbrElement(std::vector<hbm::Node*>, std::string name);
+
+			void AddEndPointSphere(double* p,std::string lin_endname );
+			
+			//@Aditya
+			void AddLctrlptSphere(hbm::Node* p, std::string lin_endname);
+			
+			void PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
             void CreateContoursFromSkeleton(hbm::FEModel& m_fem, hbm::Metadata& m_meta);
             void GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br,int curr_el);
 			void GebodCircumElementsjoints(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLj* currentj, int curr_el);
@@ -123,6 +131,9 @@ private:
 
              vtkSmartPointer<vtkAxesActor> CreateLocalFrame(double axes_first[], double axes_second[], double axes_center[]);
             void ComputeLinearElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
+			
+			//@Aditya
+			void ComputeBodyRegionElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr* current_br);
 
             contours::ParserContourFile parser;
             ContoursHbmInterface m_conthbm;

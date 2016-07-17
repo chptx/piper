@@ -8,8 +8,8 @@ import Piper 1.0
 
 ModuleToolWindow 
 {
+    id:main
     title: "Repositioning"
-    
     minimumHeight : 200
     minimumWidth : 250
 
@@ -34,7 +34,7 @@ ModuleToolWindow
                             nameFilters: ["Contour files (*.txt *.xml)"]
                             onAccepted: {
                                 myContourDeformation.ui_openContour(openContourDialog.fileUrl);
-                                myReposTabContent.enabled = true;
+                                //myReposTabContent.enabled = true;
                             }
                         }
                         Action {
@@ -57,43 +57,30 @@ ModuleToolWindow
 
                     RowLayout{
                         id: myReposTabContent;
-                        enabled: false;
+                        //enabled: false;
                         ListModel {
                             id: model1
                             ListElement {
-                                contour: "Knee Spline"
+                                contour: "Knee"
+                            }
+                            ListElement {
+                                contour: "Ankle"
                             }
                             ListElement {
                                 contour: "Hip"
                             }
                             ListElement {
-                                contour: "Elbow Twist"
+                                contour: "Neck"
                             }
-                            ListElement {
+                           ListElement {
                                 contour: "Elbow"
                             }
                            ListElement {
-                                contour: "Knee"
-                            }
-                            ListElement {
-                                contour: "Neck Lateral"
-                            }
-                            ListElement {
-                                contour: "Neck"
-                            }
-                            ListElement {
-                                contour: "Spine"
-                            }
-                            ListElement {
-                                contour: "Spine Lateral"
-                            }
-                            ListElement {
-                                contour: "Try"
+                                contour: "Wrist"
                             }
                         }
                         TableView  {
                             id : listView
-
                             Layout.minimumHeight: 100
                             Layout.fillHeight: true
                             Layout.fillWidth: true
@@ -104,6 +91,49 @@ ModuleToolWindow
                             function processClickedItem(index) {
                                 myContourDeformation.ui_setReposFunc(index);
                                 typeBox.enabled = true
+                                if(index == 1){
+                                    clipAbd.visible = false
+                                    clipTwist.visible = false
+                                    clipLatFlex.visible = false
+                                    clipLatRot.visible = false
+
+                                }
+                                if(index == 2){
+                                    clipAbd.visible = false
+                                    clipTwist.visible = true
+                                    clipLatFlex.visible = false
+                                    clipLatRot.visible = false
+
+                                }
+                                if(index == 3){
+                                    clipAbd.visible = true
+                                    clipTwist.visible = true
+                                    clipLatFlex.visible = false
+                                    clipLatRot.visible = false
+
+                                }
+                                if(index == 4){
+                                    clipAbd.visible = false
+                                    clipTwist.visible = false
+                                    clipLatFlex.visible = true
+                                    clipLatRot.visible = true
+                                    sides.visible = false
+
+                                }
+                                if(index == 5){
+                                    clipAbd.visible = false
+                                    clipTwist.visible = true
+                                    clipLatFlex.visible = false
+                                    clipLatRot.visible = false
+
+                                }
+                                if(index == 6){
+                                    clipAbd.visible = false
+                                    clipTwist.visible = false
+                                    clipLatFlex.visible = false
+                                    clipLatRot.visible = false
+
+                                }
                             }
 
                             TableViewColumn {
@@ -113,7 +143,10 @@ ModuleToolWindow
                             model: model1
                             headerVisible:true
                             selectionMode:SelectionMode.SingleSelection
-                            onClicked:processClickedItem(row+1)
+                            onClicked:{
+                                processClickedItem(row+1)
+
+                            }
                         }
 
                         GroupBox{
@@ -122,13 +155,16 @@ ModuleToolWindow
                             enabled:false
                             ColumnLayout{
                                 RowLayout {
-                                    ExclusiveGroup { id: radioType }
+                                    ExclusiveGroup {
+                                        id: radioType
+
+                                    }
                                     RadioButton {id: clipFlex; text: "Flexion"; exclusiveGroup: radioType ; checked: true ;property int a: 0;
                                         onClicked:{
                                             myContourDeformation.ui_setReposType(a)
                                         }
                                     }
-                                    /*RadioButton {id: clipAbd; text: "Abduction"; exclusiveGroup: radioType;property int a: 1;
+                                    RadioButton {id: clipAbd; text: "Abduction"; exclusiveGroup: radioType;property int a: 1;
                                         onClicked:{
                                             myContourDeformation.ui_setReposType(a)
                                         }
@@ -137,9 +173,21 @@ ModuleToolWindow
                                         onClicked:{
                                             myContourDeformation.ui_setReposType(a)
                                         }
-                                    }*/
+                                    }
+                                    // These are needed to be updated in counterDeformation.cpp
+                                    RadioButton {id: clipLatRot; text: "Lateral Rotation"; exclusiveGroup: radioType;property int a: 4;
+                                        onClicked:{
+                                            myContourDeformation.ui_setReposType(a)
+                                        }
+                                    }
+                                    RadioButton {id: clipLatFlex; text: "Lateral Flexion"; exclusiveGroup: radioType;property int a: 5;
+                                        onClicked:{
+                                            myContourDeformation.ui_setReposType(a)
+                                        }
+                                    }
                                 }
                                 RowLayout {
+                                    id:sides
                                     ExclusiveGroup { id: radioSides }
                                     RadioButton {id: reposLeft; text: "Left"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
                                         onClicked:{
@@ -253,8 +301,17 @@ ModuleToolWindow
                             }
                             RowLayout{
                                 CheckBox {
+                                    id: createContours
+                                     text: qsTr("Create Contours")
+                                     onClicked: {
+                                         if(checked == true){
+
+                                         }
+                                     }
+                                  }
+                                CheckBox {
                                     id: showContours
-                                     text: qsTr("Display Contours")
+                                     text: qsTr("Show Contours")
                                      onClicked: {
                                          if(checked == true){
                                              myContourDeformation.ui_contourDisplay(1);
@@ -337,7 +394,7 @@ ModuleToolWindow
                                        myContourDeformation.setScale(forearmCircum.value,"FOREARM_CIRCUMFERENCE");
                                                }
                                            }
-                                       }
+                                }
                         }
                     }
             }

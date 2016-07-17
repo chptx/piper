@@ -49,7 +49,7 @@ namespace piper {
                 Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 				break;
 			}
-            Context::instance().display().Refresh();
+			refreshDisplay();
 		}
 
 		void ContourDeformation::displayModel(int value){
@@ -59,13 +59,13 @@ namespace piper {
 			else{
                 Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 			}
-            Context::instance().display().Refresh();
+            refreshDisplay();
 		}
 
 		void ContourDeformation::setOpacity(float value){
 			for (auto it = actors->begin(); it != actors->end(); ++it)
 				it->second->GetProperty()->SetOpacity(value);
-			rw->Render();
+			refreshDisplay();
 		}
 
 		void ContourDeformation::ui_deformContours(){
@@ -109,7 +109,7 @@ namespace piper {
 						}
 						i++;
 					}
-					rw->Render();
+					refreshDisplay();
 				}
 			}
 		}
@@ -156,7 +156,7 @@ namespace piper {
 						}
 						i++;
 					}
-					rw->Render();
+					refreshDisplay();
 				}
 			}
 		}
@@ -291,7 +291,7 @@ namespace piper {
 						}
 						i++;
 					}
-					rw->Render();
+					refreshDisplay();
 				}
 			}
 		}
@@ -363,7 +363,8 @@ namespace piper {
 
 		void ContourDeformation::refreshDisplay(){
 			Context::instance().loadDataIntoDisplay(true, true, true, true); // is that necessary?
-            Context::instance().display().Refresh();
+			Context::instance().display().Refresh();
+			Context::instance().display().GetRenderWindow()->Render();
             //display.loadContextData();
 			//display.Refresh();
 		}
@@ -884,7 +885,10 @@ namespace piper {
 
 				std::set<hbm::Id> neck_fleshID;
 				neck_fleshID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "neck_flesh");
-				logger << "head " << neck_fleshID.size() << std::endl;
+				logger << "neck " << neck_fleshID.size() << std::endl;
+
+				head.insert(neck_fleshID.begin(), neck_fleshID.end());
+				logger << "head new" << head.size() << std::endl;
 
 /*				std::set<hbm::Id> neck_skinID;
 				Entity const& entity = Context::instance().project().model().metadata().entity("Skin_Thorax");
@@ -897,6 +901,11 @@ namespace piper {
 
 				main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
 
+
+				
+
+
+				main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 
 //				main_repo.neck_lateral4(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
 

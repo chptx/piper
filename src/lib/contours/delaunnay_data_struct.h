@@ -68,7 +68,22 @@ namespace piper {
 				};
 
 
+		class CONTOURS_EXPORT tet_element_new
+		{
+		public:
+			tet_element t;
+			double zmin;
+			double zmax;
+			double ymin;
+			double ymax;
+			double xmin;
+			double xmax;
 
+			tet_element_new()
+			{
+			}
+
+		};
 
 
 
