@@ -11,6 +11,7 @@
 #	define CONTOURS_EXPORT
 #endif
 #include "hbm/HumanBodyModel.h"
+#include "delaunnay_data_struct.h"
 namespace piper {
 	namespace contours {
 
@@ -23,9 +24,8 @@ namespace piper {
 
 		class CONTOURS_EXPORT Spline {
 		public:
-
-			Spline();
-			~Spline();
+			Spline(void);
+			~Spline(void);
 
 
 			std::string point0;
@@ -33,6 +33,27 @@ namespace piper {
 			std::string tangent1;
 			std::string tangent2;
 
+
+/*			vector <point> IPs;		//input// 4 Interpolation points (points through with the curve should pass
+			vector <double> ui;		//input// Assumed or computed Uis of the 4 interpolation points
+
+			vector <point> CPs;		// Controls points in case of bezier curve // should be computed
+			//Matrix b_mat(int, int);	 // B the control points matrix
+
+			vector <point> Upd_CPs;		// Updated controls points in case of bezier curve // modify CPs according to the requirement and store in Upd_CPs
+
+
+			vector <point> ini_points;
+			vector <point> trans_points;
+
+
+			Spline(vector <point> & points, vector <double> & u);
+
+			//void compute_points_on_spline(spline s, int num);
+			void compute_points_on_spline(int num);
+			void compute_points_on_Upd_spline(int num);
+
+			*/
 		};
 
 

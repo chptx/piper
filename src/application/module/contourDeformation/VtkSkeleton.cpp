@@ -252,7 +252,9 @@ namespace piper {
 			else{
 				vtkSmartPointer<vtkLineSource> lineSource =
 					vtkSmartPointer<vtkLineSource>::New();
-
+				if (name == "neck"){
+					std::cout << "entered clbrelement func" << std::endl;
+				}
 				for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
 					double p[3];
 					Node* newnode = new Node();
@@ -263,6 +265,9 @@ namespace piper {
 					points->InsertNextPoint(p);
 					delete newnode;
 				}
+				if (name == "neck"){
+					std::cout << "pushed the coordinates into points" << std::endl;
+				}
 
 				lineSource->SetPoints(points);
 //				lineSource->SetPoint2(p1);
@@ -271,11 +276,18 @@ namespace piper {
 				std::stringstream liname;
 				//concatenate _linelem to the bodyregion
 				liname << name << "_linelem";
+				if (name == "neck"){
+					std::cout << "cancatinating lineem" << std::endl;
+				}
 				gebod_display->AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
 				gebod_display->SetObjectColor(liname.str(), 1.0, 1.0, 0, 0.8);
 				gebod_display->SetObjectWidth(liname.str(), 5);
 				liname.str(std::string());
 				liname.clear();
+				if (name == "neck"){
+					std::cout << "end of add cl br element function" << std::endl;
+				}
+
 			}
 		}
 	}
@@ -931,156 +943,270 @@ std::cout << __LINE__ << std::endl;
         double number_of_contours = 1;
 
 
-            if(current_br->cplandmarks.size() > 0)
-            {
-                //Get Proximal Landmark
-            hbm::SId newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta, current_br->cplandmarks.at(0));
-            if(newnode.size() > 0)
-                {
-                    std::set<Id>::iterator it;
-                    for (it = newnode.begin(); it != newnode.end(); ++it)
-                    {
-                        int x = *it;
-                        Node* iter = m_fem.get<Node>(*it);
-                        Proximal[0] = iter->getCoordX();
-                        Proximal[1] = iter->getCoordY();
-                        Proximal[2] = iter->getCoordZ();
-                    }
+		if (current_br->cplandmarks.size() > 0)
+		{
+			if (current_br->cplandmarks.size() == 2){
+				//Get Proximal Landmark
+				hbm::SId newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(0));
+				if (newnode.size() > 0)
+				{
+					std::set<Id>::iterator it;
+					for (it = newnode.begin(); it != newnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = m_fem.get<Node>(*it);
+						Proximal[0] = iter->getCoordX();
+						Proximal[1] = iter->getCoordY();
+						Proximal[2] = iter->getCoordZ();
+					}
 
-                    //Get Distal Landmark
-                    std::set<Id>::iterator it2;
-                    newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
-                    for (it = newnode.begin(); it != newnode.end(); ++it)
-                    {
-                        int x = *it;
-                        Node* iter = m_fem.get<Node>(*it);
+					//Get Distal Landmark
+					std::set<Id>::iterator it2;
+					newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
+					for (it = newnode.begin(); it != newnode.end(); ++it)
+					{
+						int x = *it;
+						Node* iter = m_fem.get<Node>(*it);
 
-                        Distal[0] = iter->getCoordX();
-                        Distal[1] = iter->getCoordY();
-                        Distal[2] = iter->getCoordZ();
-
-
-                    }
+						Distal[0] = iter->getCoordX();
+						Distal[1] = iter->getCoordY();
+						Distal[2] = iter->getCoordZ();
 
 
-                    Normal[0] = Proximal[0] - Distal[0];
-                    Normal[1] = Proximal[1] - Distal[1];
-                    Normal[2] = Proximal[2] - Distal[2];
+					}
+
+
+					Normal[0] = Proximal[0] - Distal[0];
+					Normal[1] = Proximal[1] - Distal[1];
+					Normal[2] = Proximal[2] - Distal[2];
 
 					std::cout << __LINE__ << std::endl;
 
 
 
-                    //Get the Model Actor
-                    std::string BodyRegion;
-                    if(current_br->name == "thighl" )
-                        BodyRegion = "thighlskin";
-                    else if(current_br->name == "thighr" )
-                        BodyRegion = "thighrskin";
-                    else if(current_br->name =="ankletocalfl" || current_br->name =="footl")
-                        BodyRegion = "Skin_left_leg";
-                    else if(current_br->name == "ankletocalfr" || current_br->name =="footr" )
-                        BodyRegion = "Skin_right_leg";
-                    else //Not found, intersect with full model
-                        BodyRegion = "NA";
+					//Get the Model Actor
+					std::string BodyRegion;
+					if (current_br->name == "thighl")
+						BodyRegion = "thighlskin";
+					else if (current_br->name == "thighr")
+						BodyRegion = "thighrskin";
+					else if (current_br->name == "ankletocalfl" || current_br->name == "footl")
+						BodyRegion = "Skin_left_leg";
+					else if (current_br->name == "ankletocalfr" || current_br->name == "footr")
+						BodyRegion = "Skin_right_leg";
+					else if (current_br->name == "neck" || current_br->name == "head")
+						BodyRegion = "Skin_Neck";
+					else //Not found, intersect with full model
+						BodyRegion = "NA";
 
-                    std::cout << BodyRegion << std::endl;
+					std::cout << BodyRegion << std::endl;
 
 
 
-                    if(current_br->name == "thighl" || current_br->name == "thighr")
-                        number_of_contours = THIGH_CONTOUR_COUNT;
-                    else if( current_br->name == "ankletocalfr" || current_br->name == "ankletocalfl")
-                        number_of_contours = CALF_CONTOUR_COUNT;
-                    else if( current_br->name == "footr" || current_br->name == "footl")
-                        number_of_contours = FOOT_CONTOUR_COUNT;
+					if (current_br->name == "thighl" || current_br->name == "thighr")
+						number_of_contours = THIGH_CONTOUR_COUNT;
+					else if (current_br->name == "ankletocalfr" || current_br->name == "ankletocalfl")
+						number_of_contours = CALF_CONTOUR_COUNT;
+					else if (current_br->name == "footr" || current_br->name == "footl")
+						number_of_contours = FOOT_CONTOUR_COUNT;
 
-                    if(BodyRegion != "NA")
-                    {
+					if (BodyRegion != "NA")
+					{
 						std::cout << __LINE__ << std::endl;
 
-                        m_actors = gebod_display->GetDisplayActors();
-                        vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
+						m_actors = gebod_display->GetDisplayActors();
+						vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
 						std::cout << __LINE__ << std::endl;
 
-        #ifdef DUMP_GRID
-                    if(current_br->name == "thighr"){
-                        vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
-                            vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
-                          writer->SetFileName(current_br->name);
-                          writer->SetInputData(inputPolyData);
+#ifdef DUMP_GRID
+						if(current_br->name == "thighr"){
+							vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
+								vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
+							writer->SetFileName(current_br->name);
+							writer->SetInputData(inputPolyData);
 
-                          writer->Write();
-                    }
-        #endif
+							writer->Write();
+						}
+#endif
 
-                        if( current_br->name == "footr" || current_br->name == "footl")
-                        {
-                                Distal[0] = Distal[0] + (Distal[0] - Proximal[0]);
-                                Distal[1] = Distal[1] + (Distal[1] - Proximal[1]);
-                                Distal[2] = Distal[2] + (Distal[2] - Proximal[2]);
-                        }
+						if (current_br->name == "footr" || current_br->name == "footl")
+						{
+							Distal[0] = Distal[0] + (Distal[0] - Proximal[0]);
+							Distal[1] = Distal[1] + (Distal[1] - Proximal[1]);
+							Distal[2] = Distal[2] + (Distal[2] - Proximal[2]);
+						}
 
-                        double distance = sqrt(vtkMath::Distance2BetweenPoints(Proximal, Distal));
-
-
-                        double range[2];
-                        range[0] = - distance/2 ;
-                        range[1] = distance/2 ;
-
-                        double Location[3];
-
-                        for(double contour_no = 0 ; contour_no < number_of_contours ; contour_no++)
-                        {
-
-                            //Linear interpolation of contour location between proximal and distal landmark
-                            Location[0] = Proximal[0]*(contour_no / number_of_contours ) + Distal[0]*((number_of_contours - contour_no) / number_of_contours);
-                            Location[1] = Proximal[1]*(contour_no / number_of_contours ) + Distal[1]*((number_of_contours - contour_no) / number_of_contours);
-                            Location[2] = Proximal[2]*(contour_no / number_of_contours ) + Distal[2]*((number_of_contours - contour_no) / number_of_contours);
-
-                            vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData,Location,Normal,1 ,range);
-
-                            // Lets get the cutter points
-                            vtkSmartPointer<vtkPoints> cutter_points =
-                                    vtkSmartPointer<vtkPoints>::New();
-                            cutter_points = cutteroutput->GetPoints();
+						double distance = sqrt(vtkMath::Distance2BetweenPoints(Proximal, Distal));
 
 
-                            //Scale circumference elements
-                            //double scaling_factor = ScalingValue;
-                            double scaling_factor = 1.05;
-                            double center[3];
-                            center[0] = cutteroutput->GetCenter()[0];
-                            center[1] = cutteroutput->GetCenter()[1];
-                            center[2] = cutteroutput->GetCenter()[2];
-                            vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
-                               scaled_cutter_points = ScaleCircumference(cutter_points,scaling_factor,center);
+						double range[2];
+						range[0] = -distance / 2;
+						range[1] = distance / 2;
 
-                             //Update the cutter points
-                             cutteroutput->SetPoints(scaled_cutter_points);
+						double Location[3];
 
-                            //concatenate _circumelem to the bodyregion
-                            std::stringstream name;
-                            name << current_br->name << "_contourelem" << contour_no ;
+						for (double contour_no = 0; contour_no < number_of_contours; contour_no++)
+						{
+
+							//Linear interpolation of contour location between proximal and distal landmark
+							Location[0] = Proximal[0] * (contour_no / number_of_contours) + Distal[0] * ((number_of_contours - contour_no) / number_of_contours);
+							Location[1] = Proximal[1] * (contour_no / number_of_contours) + Distal[1] * ((number_of_contours - contour_no) / number_of_contours);
+							Location[2] = Proximal[2] * (contour_no / number_of_contours) + Distal[2] * ((number_of_contours - contour_no) / number_of_contours);
+
+							vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData, Location, Normal, 1, range);
+
+							// Lets get the cutter points
+							vtkSmartPointer<vtkPoints> cutter_points =
+								vtkSmartPointer<vtkPoints>::New();
+							cutter_points = cutteroutput->GetPoints();
 
 
-                            //Push the contour to skeleton Data structure
-                            cutter_points = cutteroutput->GetPoints();
+							//Scale circumference elements
+							//double scaling_factor = ScalingValue;
+							double scaling_factor = 1.05;
+							double center[3];
+							center[0] = cutteroutput->GetCenter()[0];
+							center[1] = cutteroutput->GetCenter()[1];
+							center[2] = cutteroutput->GetCenter()[2];
+							vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
+							scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, center);
+
+							//Update the cutter points
+							cutteroutput->SetPoints(scaled_cutter_points);
+
+							//concatenate _circumelem to the bodyregion
+							std::stringstream name;
+							name << current_br->name << "_contourelem" << contour_no;
+
+
+							//Push the contour to skeleton Data structure
+							cutter_points = cutteroutput->GetPoints();
 							PushGeneratedContours(cutter_points, current_br, contour_no);
 
 
-                            gebod_display->AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
-                            gebod_display->SetObjectColor(name.str(), 1.0 , 0.2 ,0 ,0.8);
-                            gebod_display->SetObjectWidth(name.str(),4);
-                            ContourActors.push_back(name.str());
-                            name.str( std::string() );
-                            name.clear();
-                        }
+							gebod_display->AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
+							gebod_display->SetObjectColor(name.str(), 1.0, 0.2, 0, 0.8);
+							gebod_display->SetObjectWidth(name.str(), 4);
+							ContourActors.push_back(name.str());
+							name.str(std::string());
+							name.clear();
+						}
 
-                    }
-                }
-            }
+					}
+				}
+			}/*
+			else if (current_br->cplandmarks.size() > 2){
+				//TODO: Find necessary contours required for a joint
+				double no_of_contours = JOINT_CONTOUR_COUNT;
+
+				std::cout << std::endl;
+				std::cout << __FUNCTION__ << std::endl;
+				std::cout << current_br->name << std::endl;
+				
+				//Get the Model Actor
+				std::string BodyRegion;
+				if (current_br->name == "neck" || current_br->name != "head")
+					BodyRegion = "Skin_neck";
+				else
+					BodyRegion = "NA";
+
+				if (BodyRegion != "NA")
+				{
+
+					m_actors = gebod_display->GetDisplayActors();
+					vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
+
+#ifdef DUMP_GRID
+					if (current_br->name == "thighr"){
+						vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
+							vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
+						writer->SetFileName(current_br->name);
+						writer->SetInputData(inputPolyData);
+
+						writer->Write();
+					}
+#endif
+
+
+					double range[2], Normal[3];
+					vector<double> curve_point;
+					range[0] = -1.0;
+					range[1] = 1.0;
+
+					curve_point = ComputePointsFromBezier(bezier_ctrl_pts, 0.0);
+					double old_p[3] = { curve_point[0], curve_point[1], curve_point[2] };
+
+
+					for (double contour_count = 1; contour_count < no_of_contours; contour_count++)
+					{
+
+						curve_point = ComputePointsFromBezier(bezier_ctrl_pts, contour_count / no_of_contours);
+						double curr_p[3] = { curve_point[0], curve_point[1], curve_point[2] };
+
+						Normal[0] = curr_p[0] - old_p[0];
+						Normal[1] = curr_p[1] - old_p[1];
+						Normal[2] = curr_p[2] - old_p[2];
+
+						// Create a plane to cut
+						vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
+						plane->SetOrigin(curr_p);
+						plane->SetNormal(Normal);
+
+
+						// Create cutter
+						vtkSmartPointer<vtkCutter> cutter = vtkSmartPointer<vtkCutter>::New();
+
+						//Set cutting function- Here a plane
+						cutter->SetCutFunction(plane);
+
+						//Set Cutter Input data
+						cutter->SetInputData(inputPolyData);
+
+						//Set Cutter bounds
+						cutter->GenerateValues(1, range);
+						cutter->Update();
+
+						vtkSmartPointer<vtkPolyData> polyDataOut = vtkSmartPointer<vtkPolyData>::New();
+						polyDataOut->DeepCopy(cutter->GetOutput());
+
+
+						// Lets get the cutter points
+						vtkSmartPointer<vtkPoints> cutter_points =
+							vtkSmartPointer<vtkPoints>::New();
+						cutter_points = polyDataOut->GetPoints();
+
+
+						//Scale circumference elements, as of now 5%.
+						double scaling_factor = 1.05;
+						vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
+						scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, curr_p);
+
+						//Update the cutter points
+						polyDataOut->SetPoints(scaled_cutter_points);
+
+						//Push the contour to skeleton Data structure
+						cutter_points = polyDataOut->GetPoints();
+						PushGeneratedJointContours(cutter_points, current_br, index);
+
+						//concatenate _contourelem and its no. to the jointname
+						std::stringstream jname;
+						jname << current_br->childrenjts.at(index)->name << "_contourelem" << contour_count;
+						gebod_display->AddVtkPointSet(polyDataOut, jname.str(), false, DISPLAY_MODE::GEBOD);
+						gebod_display->SetObjectColor(jname.str(), 1.0, 0.5, 0, 0.8);
+						gebod_display->SetObjectWidth(jname.str(), 5);
+
+						ContourActors.push_back(jname.str());
+						jname.str(std::string());
+						jname.clear();
+
+
+						memcpy(old_p, curr_p, 3 * sizeof(double));
+					}
+				}
+			}*/
+
+		}
 
 			std::cout << __LINE__ << std::endl;
 
@@ -1365,7 +1491,7 @@ std::cout << __LINE__ << std::endl;
 			newnode = *it;
 			std::cout << "l1 " << newnode->getCoordX() << std::endl;
 		}
-//		AddCLbrElement(lctrlpts, current_br->name);
+		AddCLbrElement(lctrlpts, current_br->name);
 
 	}
 
