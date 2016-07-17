@@ -448,5 +448,44 @@ namespace piper {
         else Context::instance().display().DeactivateDisplayMode(displayMode);
         Context::instance().display().Refresh();
     }
+
+	void MetaViewManager::changeColor(QString color, QString name, float alpha)
+	{
+		Context::instance().display().SetObjectColor(name.toStdString(), HexadecimalToRGB(color.toStdString()).at(0), HexadecimalToRGB(color.toStdString()).at(1), HexadecimalToRGB(color.toStdString()).at(2), alpha);
+		Context::instance().display().GetRenderWindow()->Render();
+	}
+
+	float MetaViewManager::HexadecimalToDecimal(string hex) {
+		float hexLength = hex.length();
+		float dec = 0;
+
+		for (int i = 0; i < hexLength; ++i)
+		{
+			char b = hex[i];
+
+			if (b >= 48 && b <= 57)
+				b -= 48;
+			else if (b >= 65 && b <= 70)
+				b -= 55;
+
+			dec += b * pow(16, ((hexLength - i) - 1));
+		}
+
+		return (float)dec / 255;
+	}
+
+	std::vector<float> MetaViewManager::HexadecimalToRGB(std::string hex) {
+		if (hex[0] == '#')
+			hex = hex.erase(0, 1);
+
+		std::vector<float> rgb;
+
+		rgb.push_back((float)HexadecimalToDecimal(hex.substr(0, 2)));
+		rgb.push_back((float)HexadecimalToDecimal(hex.substr(2, 2)));
+		rgb.push_back((float)HexadecimalToDecimal(hex.substr(4, 2)));
+
+		return rgb;
+	}
+
 }
 

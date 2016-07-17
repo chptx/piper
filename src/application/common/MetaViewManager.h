@@ -59,6 +59,9 @@ namespace piper {
             // DISPLAY_MODE: { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
             void setDisplayModeActive(unsigned int displayMode, bool active = true);
 
+			//DISPLAY CONFIGS ---
+			void changeColor(QString color, QString name, float alpha = 0.8);
+
 		protected:
 			void openContour(std::string const& modelFile);
 			int maxBodyRegions = 34;
@@ -80,6 +83,11 @@ namespace piper {
 			std::vector<piper::hbm::Contour*> vec_circle_cont;
 			std::vector<piper::hbm::Contour*> vec_spline_cont;
 			std::vector<piper::hbm::Contour*> vec_poly_cont;
+
+			//HEX to RGB colorConverter
+			float HexadecimalToDecimal(std::string hex);
+			std::vector<float> HexadecimalToRGB(std::string hex);
+
 	};
 
 

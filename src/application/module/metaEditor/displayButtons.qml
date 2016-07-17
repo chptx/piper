@@ -17,6 +17,8 @@ import Piper 1.0
 
 ColumnLayout
 {
+    id:columnlayout
+    property Item renderWindow: parent.renderWindow
     anchors.centerIn: parent
     RowLayout
     {
@@ -87,6 +89,21 @@ ColumnLayout
             tooltip: "Contour Display"
             toolWindow: displayContourWindow
         }
+        ModuleToolWindowButton
+        {
+            iconSource: "qrc:///module/metaEditor/icon/display-config.png"
+            tooltip: "Display Targets"
+            toolWindow: displayTargetWindow
+        }
+    }
+    RowLayout
+    {
+        ModuleToolWindowButton
+        {
+            iconSource: "qrc:///module/metaEditor/icon/display-config.png"
+            tooltip: "Display Configurations"
+            toolWindow: displayConfigurationsWindow
+        }
     }
 
     //DISPLAY OPTIONS
@@ -109,5 +126,13 @@ ColumnLayout
     DisplayContourWindow
     {
         id: displayContourWindow
+    }
+    DisplayTargetWindow
+    {
+        id: displayTargetWindow
+    }
+    DisplayConfigurationsWindow{
+        id: displayConfigurationsWindow
+        renderWindow: columnlayout.renderWindow
     }
 }

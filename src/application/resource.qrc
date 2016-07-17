@@ -69,6 +69,7 @@
 		<file>module/metaEditor/icon/editor-frame.png</file>
 		<file>module/metaEditor/icon/editor-contour.png</file>
 		<file>module/metaEditor/icon/editor-genericmetadata.png</file>
+		<file>module/metaEditor/icon/display-config.png</file>
         <file>icon/configure.png</file>
         <file>module/sofaPositioning/sofaDeforming.qml</file>
         <file>icon/module_personalizing_kriging_clicked.png</file>
@@ -92,6 +93,9 @@
 		<file>module/metaEditor/DisplayGenericMetadataWindow.qml</file>
 		<file>module/metaEditor/DisplayFrameWindow.qml</file>
 		<file>module/metaEditor/DisplayContourWindow.qml</file>
+		<file>module/metaEditor/DisplayTargetWindow.qml</file>
+		<file>module/metaEditor/DisplayConfigurationsWindow.qml</file>
+		<file>module/metaEditor/ColorPicker.qml</file>
 		<file>module/metaEditor/EditorEntityWindow.qml</file>
 		<file>module/metaEditor/EditorLandmarkWindow.qml</file>
 		<file>module/metaEditor/EditorGenericMetadataWindow.qml</file>

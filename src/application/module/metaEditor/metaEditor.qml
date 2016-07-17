@@ -40,13 +40,16 @@ Item
             orientation: Qt.Vertical
             Item
             {
+                id:metaEditorWindow
+                property color gradcolor1 : "#2980b9"
+                property color gradcolor2 : "#2c3e50"
                 RadialGradient
                 {
                     anchors.fill: parent
                     gradient: Gradient
                     {
-                        GradientStop { position: 0.0; color: "#2980b9" }
-                        GradientStop { position: 0.5; color: "#2c3e50" }
+                        GradientStop { position: 0.0; color: metaEditorWindow.gradcolor1 }
+                        GradientStop { position: 0.5; color: metaEditorWindow.gradcolor2 }
                     }
                     verticalRadius: horizontalRadius
                 }
@@ -173,10 +176,15 @@ Item
             }
             CollapsibleGroupBox
             {
+                property Item rednerWindow: metaEditorWindow
                 Layout.fillWidth: true
                 title: "Display"
                 Loader {
+                    id: myLoader
                     source:"displayButtons.qml";
+                }
+                Connections {
+                        target: myLoader.item
                 }
             }
             CollapsibleGroupBox
@@ -232,6 +240,30 @@ Item
                 text:"\&Compute Quality"
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
+            }
+            ModuleToolWindowButton
+            {
+                text:"Change Background"
+                Item{
+                RowLayout{
+                    ColorDialog{
+                    id: cd1
+                    title: "Select the outer gradient color"
+                    onAccepted: metaEditorWindow.gradcolor1 = cd1.color
+                    Component.onCompleted: visible = false
+                }
+                ColorDialog{
+                    id: cd2
+                    title: "Select the inner gradient color"
+                    onAccepted: metaEditorWindow.gradcolor2 = cd2.color
+                    Component.onCompleted: visible = false
+                }
+                }
+                }
+                onClicked: {
+                    cd1.open()
+                    cd2.open()
+                }
             }
             }
         }
