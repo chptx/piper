@@ -1365,7 +1365,7 @@ std::cout << __LINE__ << std::endl;
 			newnode = *it;
 			std::cout << "l1 " << newnode->getCoordX() << std::endl;
 		}
-		AddCLbrElement(lctrlpts, current_br->name);
+//		AddCLbrElement(lctrlpts, current_br->name);
 
 	}
 
