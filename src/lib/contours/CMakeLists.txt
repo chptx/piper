@@ -34,6 +34,7 @@ set(HEADER_FILES
     ParseLineSkeleton.h
     ParseContourCL.h
     SpinePredictor.h
+    stdafx.h	
 )
 
 SET(SOURCE_FILES

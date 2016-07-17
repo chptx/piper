@@ -36,7 +36,6 @@ namespace piper {
 			std::string entity_name;
 			Joint* child;
 			std::vector<hbm::Contour*> brcontours;
-
 //		private:
 			//new
 			std::string name;
