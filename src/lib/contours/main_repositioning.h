@@ -21,6 +21,7 @@
 #include "repo_consts.h"
 #include "processing_func.h"
 #include "lsn.h"
+#include "SpaceTransform.h"
 #include "poly34.h"
 #include "VtkDelaunay.h"
 #include "ContoursHbmInterface.h"
@@ -35,6 +36,7 @@ namespace piper {
 			LnReg StLn(int);
 			ContoursHbmInterface contHbm;
 			SpinePredictor spinep;
+			SpaceTransform trans;
 			//VTK Delaunay Related API's
 			std::vector<hbm::Node> initial_node_list;
 			std::vector<hbm::Node> final_node_list;

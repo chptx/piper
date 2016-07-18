@@ -13,6 +13,7 @@
 
 #include "hbm/HumanBodyModel.h"
 #include "poly34.h"
+#include "vector_func.h"
 #define PI 3.1415926535897932384626433832795
 
 namespace piper {
@@ -73,7 +74,8 @@ namespace piper {
 			/// <returns>u value of the perametric bezier curve at a point where plane equation is AX+BY+CZ+D=0.</returns>
 			double uValueOfPlane(Eigen::MatrixXd bezier_points, std::vector<double> abcd);
 
-
+			hbm::Node perform_rotation(hbm::Node p, double theta, vectors A, vectors B);
+			hbm::Node perform_translation(hbm::Node p, double amt, vectors n);
 
 		};
 	}

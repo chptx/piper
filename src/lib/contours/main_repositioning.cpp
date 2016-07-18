@@ -11848,7 +11848,85 @@ namespace piper {
 			fracAngle.push_back(5/61);
 			*/
 
-				spinep.cervicalLateralFlexion(cstore, all_nodes, angle, fracAngle);
+
+			Frame* p = new Frame();
+			SId flexa;
+			Node* orgnode = new Node();
+			double orgx = 0.0;
+			double orgy = 0.0;
+			double orgz = 0.0;
+			orgnode->setCoord(orgx,orgy,orgz);
+			fem1.set<Node>(orgnode);
+			Id orgid = orgnode->getId();
+
+			Node* frstdnode = new Node();
+			orgx = 0.0;
+			orgy = 1.0;
+			orgz = 0.0;
+			frstdnode->setCoord(orgx,orgy,orgz);
+			fem1.set<Node>(frstdnode);
+			orgid = frstdnode->getId();
+			p->setFirstDirection(orgid);
+
+			Node* dir3 = new Node();
+			orgx = 0.0;
+			orgy = 0.0;
+			orgz = 1.0;
+			dir3->setCoord(orgx,orgy,orgz);
+			fem1.set<Node>(dir3);
+			Id dir3id = dir3->getId();
+			p->setSecondDirection(dir3id);
+			
+			fem1.set<Frame>(p);
+
+
+
+			std::vector<Node> ini_cstore;
+			for (int i = 0; i < cstore.size(); i++){
+				Node newnode;
+				newnode.setCoord(cstore.at(i)->getCoordX(), cstore.at(i)->getCoordY(), cstore.at(i)->getCoordZ());
+				ini_cstore.push_back(newnode);
+			}
+
+//			spinep.cervicalLateralFlexion(cstore,angle, fracAngle, );
+
+			std::vector<vectors> translatedv;
+			std::vector<double> amttranslate;
+			for (int i = 0; i < cstore.size(); i++){
+				double inix, iniy, iniz, fx,fy,fz;
+				inix = ini_cstore.at(i).getCoordX();
+				inix = ini_cstore.at(i).getCoordX();
+				inix = ini_cstore.at(i).getCoordX();
+				Node newnode;
+				fx = cstore.at(i)->getCoordX();
+				fy = cstore.at(i)->getCoordY();
+				fz = cstore.at(i)->getCoordZ();
+				fx = fx - inix;
+				fy = fy - iniy;
+				fz = fz - iniz;
+				newnode.setCoord(fx,fy,fz);
+				double sqtval = sqrt(fx*fx + fy*fy + fz*fz);
+				vectors newvec(newnode);
+				amttranslate.push_back(sqtval);
+				translatedv.push_back(newvec);
+			}
+
+
+			for (int i = cstore.size() - 1; i>0; i--)
+			{
+				for (int j = i - 1; j >= 0; j--)
+				{
+					for (int k = 0; k<all_nodes[j].size(); k++)
+					{
+						Node newnode;
+						newnode = trans.perform_translation(*all_nodes[j][k], amttranslate.at(j), translatedv.at(j)); // comment here
+						all_nodes[j][k] = &newnode;
+						std::cout << j << "   " << i << std::endl;
+					}
+				}
+			}
+			
+
 
 
 			// rigid rotation of head contours

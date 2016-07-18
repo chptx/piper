@@ -11,9 +11,7 @@
 #	define CONTOURS_EXPORT
 #endif
 #include "hbm/HumanBodyModel.h"
-#include "delaunnay_data_struct.h"
-#include <math.h>
-#include "matrix.h"
+
 namespace piper {
 	namespace contours {
 
@@ -28,7 +26,7 @@ namespace piper {
 		public:
 			Spline(void);
 			~Spline(void);
-
+			Spline(std::vector <hbm::Node> & points, std::vector <double> & u);
 
 			std::string point0;
 			std::string point1;

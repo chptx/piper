@@ -226,5 +226,34 @@ namespace piper {
 
 		}
 
+		Node SpaceTransform::perform_rotation(Node p, double theta, vectors A, vectors B)
+		{
+			Node newp;
+			double x = p.getCoordX(), y = p.getCoordY(), z = p.getCoordZ();
+			double newx, newy, newz;
+			//////////////////////
+			double x1 = A.a[0], y1 = A.a[1], z1 = A.a[2];
+			double x2 = B.a[0], y2 = B.a[1], z2 = B.a[2];
+
+			double u = x2 - x1, v = y2 - y1, w = z2 - z1;
+			double t = double(theta)*PI / 180;
+			newx = (x1*(v*v + w*w) + u*(-y1*v - z1*w + u*x + v*y + w*z) + (-x1*(v*v + w*w) + u*(y1*v + z1*w - v*y - w*z) + (v*v + w*w)*x)*cos(t) + sqrt(u*u + v*v + w*w)*(-z1*v + y1*w - w*y + v*z)*sin(t)) / (u*u + v*v + w*w);
+			newy = (y1*(u*u + w*w) + v*(-x1*u - z1*w + u*x + v*y + w*z) + (-y1*(u*u + w*w) + v*(x1*u + z1*w - u*x - w*z) + (u*u + w*w)*y)*cos(t) + sqrt(u*u + v*v + w*w)*(z1*u - x1*w + w*x - u*z)*sin(t)) / (u*u + v*v + w*w);
+			newz = (z1*(u*u + v*v) + w*(-x1*u - y1*v + u*x + v*y + w*z) + (-z1*(u*u + v*v) + w*(x1*u + y1*v - u*x - v*y) + (u*u + v*v)*z)*cos(t) + sqrt(u*u + v*v + w*w)*(-y1*u + x1*v - v*x + u*y)*sin(t)) / (u*u + v*v + w*w);
+			newp.setCoord(newx, newy, newz);
+			return newp;
+		}
+
+		Node SpaceTransform::perform_translation(Node p, double amt, vectors n)
+		{
+			Node newp;
+			double newx, newy, newz;
+			newx = p.getCoordX() + amt*n.a[0];
+			newy = p.getCoordY() + amt*n.a[1];
+			newz = p.getCoordZ() + amt*n.a[2];
+			return newp;
+		}
+
+
 	}
 }

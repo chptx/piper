@@ -14,10 +14,22 @@ namespace piper {
 
 
 				
-				void SpinePredictor::cervicalLateralFlexion(std::vector<hbm::Node*> cstore, std::vector<std::vector<hbm::Node*> > all_nodes, double angle, vector<double> fracAngle){
+				void SpinePredictor::cervicalLateralFlexion(std::vector<hbm::Node*> cstore, double angle, vector<double> fracAngle, Id FrameId, Metadata& c_meta, hbm::FEModel& c_fem){
 					
 
 					
+					Frame* axis = new Frame();
+					axis = c_fem.get<Frame>(FrameId);
+
+					Coord axisa = c_fem.get<Node>(axis->getOriginId())->get();
+//					framein << std::endl << "frame2 origin " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
+					vectors rotaxis(axisa[0], axisa[1], axisa[2]);
+
+					Coord axisb = c_fem.get<Node>(axis->getFirstDirectionId())->get();
+//					framein << std::endl << "frame2 1st dir " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
+
+	
+
 					//setting the y coordinate as zero
 					for (int i = 0; i < cstore.size(); i++)
 					{
@@ -34,20 +46,25 @@ namespace piper {
 					}
 					// rel_rot is fraction of angle to be distributed to different rotation
 					double rel_rotation = angle / disfrac;
+					
+					std::ofstream spinepredict("spinepredict.k");
 
-					// rotation of bones
+					spinepredict << "*NODE";
+				
+
+					int knum = 0;
+					//original
 					for (int i = cstore.size() - 1; i>0; i--)
 					{
-						for (int j = i - 1; j >= 0; j--)
-						{
-							for (int k = 0; k<all_nodes[j].size(); k++)
-							{
-								all_nodes[j][k] = repo.perform_rotation(all_nodes[j][k], rel_rotation*fracAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0))); // comment here
-								std::cout << j << "   " << i << std::endl;
-							}
-						}
+						spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)->getCoordX() << setw(16) << cstore.at(i)->getCoordY() << setw(16) << cstore.at(i)->getCoordZ();
 					}
-
+					// rotation of centroids
+					for (int i = cstore.size() - 1; i>0; i--)
+					{
+								cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*fracAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(rotaxis)); // comment here
+								spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)->getCoordX() << setw(16) << cstore.at(i)->getCoordY() << setw(16) << cstore.at(i)->getCoordZ();
+					}
+					spinepredict << std::endl << "*End";
 			}
 
 

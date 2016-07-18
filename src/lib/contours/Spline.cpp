@@ -14,11 +14,11 @@ namespace piper {
 
 
 
-/*		spline::spline(vector <point> & points, vector <double> & u) : IPs(points), ui(u)
+		Spline::Spline(vector <Node> & points, vector <double> & u) : IPs(points), ui(u)
 		{
 			//IPs = points;
 			//ui = u;
-*?
+
 			/*
 			if (IPs.size() == 4){
 			AfxMessageBox(_T("Input 4 points and corresponding Uis: correct"),0,0);
@@ -27,9 +27,9 @@ namespace piper {
 			AfxMessageBox(_T("Input only 4 points and corresponding u values:wrong "),0,0);
 
 			*/
-/*			CPs.resize(0);
+			CPs.resize(0);
 			// matrix M inverse for Bezier spline
-			Matrix m_inv(4, 4);	// M inverse for bezier spline
+			Eigen::MatrixXd m_inv(4, 4);	// M inverse for bezier spline
 			// Row 1
 			m_inv(0, 0) = 0.0;
 			m_inv(0, 1) = 0.0;
@@ -51,8 +51,8 @@ namespace piper {
 			m_inv(3, 2) = 1.0;
 			m_inv(3, 3) = 1.0;
 
-			Matrix u_mat(4, 4);	// U matrix using the input u values
-			Matrix u_mat_inv(4, 4);	// inverse U matrix above
+			Eigen::MatrixXd	u_mat(4, 4);	// U matrix using the input u values
+			Eigen::MatrixXd u_mat_inv(4, 4);	// inverse U matrix above
 
 			// Row 1
 			u_mat(0, 0) = ui[0] * ui[0] * ui[0];
@@ -75,18 +75,18 @@ namespace piper {
 			u_mat(3, 2) = ui[3];
 			u_mat(3, 3) = 1.0;
 
-			u_mat_inv = u_mat.Inv();
-			*/
-			/*
+	/*		u_mat_inv = u_mat.Inv();
+			
+			
 			ofstream writefile_temp;
 			writefile_temp.open("temp_data.txt");
 
 			for(int i=0; i<4; i++) writefile_temp<<u_mat_inv(i,0)<<" "<<u_mat_inv(i,1)<<" "<<u_mat_inv(i,2)<<" "<<u_mat_inv(i,3)<<endl;
 
 			writefile_temp.close();
-			*/
+			
 
-		/*
+		
 			Matrix mat_inter(4, 4);	// m_inv * u_mat_inv   // u_mat_inv is the N matrix
 
 			Matrix b_mat(4, 3);	// B the control points matrix
@@ -124,9 +124,9 @@ namespace piper {
 
 			p = point(b_mat(3, 0), b_mat(3, 1), b_mat(3, 2));
 			CPs.push_back(p);
-
+			*/
 		}
-		*/
+		
 /*		void spline::compute_points_on_spline(int num)
 		{
 
