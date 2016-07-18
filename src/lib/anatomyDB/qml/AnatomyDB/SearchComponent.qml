@@ -3,6 +3,14 @@ import QtQuick.Controls 1.2
 import QtQuick.Controls.Styles 1.4
 import QtQml.Models 2.2
 
+/** SearchComponent
+  *  refModel : a model of type QAbstractItemModel or ListModel
+  *     -> must contain a getMatches(text) function, that returns the list of indexes of the ros that matches the text
+  *  indexList : the list of indexes that are filled with the function mentionned above
+  *  matchIndex(index) : the index has the same type as the refModel indexes.
+  *     This function returns true if the index is in indexList (ie : the index matches the text)
+  */
+
 
 TextField{
     id: searchComponent
