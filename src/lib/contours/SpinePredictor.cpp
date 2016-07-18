@@ -14,7 +14,7 @@ namespace piper {
 
 
 				
-				void SpinePredictor::cervicalLateralFlexion(std::vector<hbm::Node*> cstore, double angle, vector<double> fracAngle, Id FrameId, Metadata& c_meta, hbm::FEModel& c_fem){
+				void SpinePredictor::cervicalLateralFlexion(std::vector<hbm::Node*> cstore, double angle,  Id FrameId, Metadata& c_meta, hbm::FEModel& c_fem){
 					
 
 					
@@ -40,9 +40,9 @@ namespace piper {
 					// disfrac was just used for testing purposes
 					double disfrac = 0;
 
-					for (int i = 0; i<fracAngle.size(); i++)
+					for (int i = 0; i<c_meta.apriorinfo.neckLateralAngle.size(); i++)
 					{
-						disfrac += fracAngle[i];
+						disfrac += c_meta.apriorinfo.neckLateralAngle[i];
 					}
 					// rel_rot is fraction of angle to be distributed to different rotation
 					double rel_rotation = angle / disfrac;

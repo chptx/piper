@@ -51,7 +51,7 @@ namespace piper {
 
 
 						
-						void cervicalLateralFlexion(std::vector<hbm::Node* > centroids, double angle, std::vector<double> fracAngle, hbm::Id frameId, hbm::Metadata& c_meta, hbm::FEModel& c_fem);
+						void cervicalLateralFlexion(std::vector<hbm::Node* > centroids, double angle, hbm::Id frameId, hbm::Metadata& c_meta, hbm::FEModel& c_fem);
 
 						void cervicalLateralFlexionBasic(std::vector<Eigen::MatrixXd> centroids, double angle, std::vector<double> fracAngle, Eigen::MatrixXd axis);
 
