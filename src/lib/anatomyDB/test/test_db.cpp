@@ -111,8 +111,11 @@ TEST(AnatomyDB_test, getSubClassOfFromBibliographyList) {
     std::vector<std::string> entityList;
 
     entityList = anatomydb::getSubClassOfFromBibliographyList("Frame","ISB_JCS");
-    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Pelvis_right_hip")!=entityList.end() );
-    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Right_femur_hip")!=entityList.end() );
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Pelvis_right_hip_frame")!=entityList.end() );
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Right_femur_hip_frame")!=entityList.end() );
+
+    entityList = anatomydb::getSubClassOfFromBibliographyList("Frame","ISB_BCS");
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "T6_frame")!=entityList.end() );
 
     entityList = anatomydb::getSubClassOfFromBibliographyList("Bone","FMA");
     EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Left_femur")!=entityList.end() );
@@ -140,10 +143,10 @@ TEST(AnatomyDB_test, getPartOfList) {
     EXPECT_EQ(1, partOfList.size());
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Pelvic_skeleton")!=partOfList.end() );
     // test with joint
-    partOfList = anatomydb::getPartOfList("Left_femur_knee", "Bone");
+    partOfList = anatomydb::getPartOfList("Left_femur_knee_frame", "Bone");
     EXPECT_EQ(1, partOfList.size());
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Left_femur")!=partOfList.end() );
-    partOfList = anatomydb::getPartOfList("Left_tibia_knee", "Bone");
+    partOfList = anatomydb::getPartOfList("Left_tibia_knee_frame", "Bone");
     EXPECT_EQ(1, partOfList.size());
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Left_tibia")!=partOfList.end() );
     partOfList = anatomydb::getPartOfList("C4_frame", "Bone");
@@ -168,8 +171,8 @@ TEST(AnatomyDB_test, getSubPartOfList) {
     EXPECT_TRUE( std::find(boneList.begin(), boneList.end(), "Left_femur")!=boneList.end() );
     std::vector<std::string> frameList = anatomydb::getSubPartOfList("Left_hip_joint","Frame");
     EXPECT_EQ(2, frameList.size());
-    EXPECT_TRUE( std::find(frameList.begin(), frameList.end(), "Pelvis_left_hip")!=frameList.end() );
-    EXPECT_TRUE( std::find(frameList.begin(), frameList.end(), "Left_femur_hip")!=frameList.end() );
+    EXPECT_TRUE( std::find(frameList.begin(), frameList.end(), "Pelvis_left_hip_frame")!=frameList.end() );
+    EXPECT_TRUE( std::find(frameList.begin(), frameList.end(), "Left_femur_hip_frame")!=frameList.end() );
     std::vector<std::string> regionList = anatomydb::getSubPartOfList("Left_lower_limb","Region");
     EXPECT_EQ(2, regionList.size());
     EXPECT_TRUE( std::find(regionList.begin(), regionList.end(), "Left_free_lower_limb")!=regionList.end() );

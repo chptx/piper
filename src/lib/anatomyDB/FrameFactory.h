@@ -58,6 +58,9 @@ public:
 
     /// register the function \a computeFrame to compute frame \a name
     bool registerFrame(std::string const& name, ComputeFrame computeFrame);
+    /// unregister the frame \a name
+    /// @return true if succesfully removed
+    bool unregisterFrame(std::string const& name);
     ///@return true if the frame \a name has been registered
     bool isFrameRegistered(std::string const& name);
     ///@return the list of registered frames name

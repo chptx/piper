@@ -49,6 +49,11 @@ bool FrameFactory::registerFrame(std::string const& name, ComputeFrame computeFr
     return true;
 }
 
+bool FrameFactory::unregisterFrame(std::string const& name)
+{
+    return (m_computeFrame.erase(name)>0);
+}
+
 bool FrameFactory::isFrameRegistered(std::string const& name)
 {
     return m_computeFrame.find(name) != m_computeFrame.end();
