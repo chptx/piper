@@ -336,32 +336,34 @@ namespace piper {
 
         double meshQualityMesquite::getMaxValueMetric3D(QualityMetrics const& metric) const {
             std::vector<double> values;
-            getQualityMetrics_3D(metric, values);
-            //
-            Mesquite2::MsqError err;
-            // get all element handle
-            std::vector<Mesquite2::Mesh::ElementHandle> elementH;
-            m_mesh->get_all_elements(elementH, err);
-            // get eid tag data
-            VId eid;
-            eid.resize(m_mesh->getNumberElements());
-            Mesquite2::TagHandle tag_eid = m_mesh->tag_get("eid", err);
-            //std::vector<double>::const_iterator itt=std::max_element(values.begin(), values.end());
-            //size_t index = itt - values.begin();
-            //std::string key, idstr;
-            //hbm::Id id;
-            //m_fem->getInfoId<hbm::Element3D>(eid[index], key, id, idstr);
-            //std::cout << index << " - " << eid[index] << " - " << key << " - " << id << " - " << *std::max_element(values.begin(), values.end()) << std::endl;
-            //
-            return *std::max_element(values.begin(), values.end());
+            if (getQualityMetrics_3D(metric, values))
+            {
+                //
+                Mesquite2::MsqError err;
+                // get all element handle
+                std::vector<Mesquite2::Mesh::ElementHandle> elementH;
+                m_mesh->get_all_elements(elementH, err);
+                // get eid tag data
+                VId eid;
+                eid.resize(m_mesh->getNumberElements());
+                Mesquite2::TagHandle tag_eid = m_mesh->tag_get("eid", err);
+                //std::vector<double>::const_iterator itt=std::max_element(values.begin(), values.end());
+                //size_t index = itt - values.begin();
+                //std::string key, idstr;
+                //hbm::Id id;
+                //m_fem->getInfoId<hbm::Element3D>(eid[index], key, id, idstr);
+                //std::cout << index << " - " << eid[index] << " - " << key << " - " << id << " - " << *std::max_element(values.begin(), values.end()) << std::endl;
+                //
+                return *std::max_element(values.begin(), values.end());
+            }
+            return 0;
         }
 
         double meshQualityMesquite::getMinValueMetric3D(QualityMetrics const& metric) const {
             std::vector<double> values;
-            getQualityMetrics_3D(metric, values);
-            //
-            return *std::min_element(values.begin(), values.end());
-
+            if (getQualityMetrics_3D(metric, values))
+                return *std::min_element(values.begin(), values.end());
+            return 0;
         }
 
 

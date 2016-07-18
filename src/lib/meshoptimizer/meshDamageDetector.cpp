@@ -64,6 +64,7 @@ namespace piper {
 			deformed = nullptr;
 			this->dihedralAngleDifThreshold = dihedralAngleDifThreshold;
 			this->damagedClusterSizeDef = damagedClusterSizeDef;
+            this->entityToProcess = "Skin";
 		}
 
 		meshDamageDetector::meshDamageDetector(vtkPolyData *original, vtkPolyData *deformed, double dihedralAngleDifThreshold, double damagedClusterSizeDef)
@@ -100,7 +101,12 @@ namespace piper {
 		vector<vector<int>> meshDamageDetector::GetClusters() { return this->clusters; }
 		vector<int> meshDamageDetector::GetDamagedClustersIDs() { return this->damagedClusters; }
 
-
+        boost::container::vector<vtkOBBNode *> meshDamageDetector::generateSelectionBoxes()
+        {
+            // for each damaged cluster, compute its bounding box
+            vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = CreateDamagedClustersAsUnstrGrids();
+            return hbm::vtkSelectionTools::GenerateOBBs(damagedClusterMeshes, true);
+        }
 
 		/// <summary>
 		/// Creates a new vtkUnstructuredGrid instance for each of the damaged clusters that contains only points and cells of the damaged elements.
@@ -153,11 +159,35 @@ namespace piper {
 				//original = m_modelOrig->get2DElements(false);
 				//deformed = m_model->get2DElements(false);
 
-				original = m_modelOrig->getSkin2DElements();
-				deformed = m_model->getSkin2DElements();
+                original = m_modelOrig->getEntity2DElements(entityToProcess);
+                deformed = m_model->getEntity2DElements(entityToProcess);
 			}
-			generateClusters();
-			identifyDamagedClusters();
+            if (original && deformed) // process only if the target entity exists
+            {
+                generateClusters();
+                identifyDamagedClusters();
+
+                // if the mapping to the original mesh exists, mark the selected cells also in the original mesh
+                vtkSmartPointer<vtkIntArray> origCells = vtkIntArray::SafeDownCast(deformed->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                if (origCells)
+                {
+                    vtkSmartPointer<vtkBitArray> origMeshselection = hbm::vtkSelectionTools::ObtainSelectionArrayCells(m_model->getVTKMesh(), true);
+                    vtkSmartPointer<vtkBitArray> origMeshselectionEntity = hbm::vtkSelectionTools::ObtainSelectionArrayCells(m_model->getEntity(entityToProcess), true);
+                    vtkSmartPointer<vtkIntArray> origCellsEntity = vtkIntArray::SafeDownCast(m_model->getEntity(entityToProcess)->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                    vtkSmartPointer<vtkBitArray> detected_cells = hbm::vtkSelectionTools::ObtainSelectionArrayCells(deformed, false);
+                    for (int i = 0; i < detected_cells->GetNumberOfTuples(); i++)
+                    {
+                        if (detected_cells->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                        {
+                            origMeshselectionEntity->SetValue(origCells->GetValue(i), IS_PRIMITIVE_SELECTED); // mark it in the entity
+                            origMeshselection->SetValue(origCellsEntity->GetValue(origCells->GetValue(i)), IS_PRIMITIVE_SELECTED); // mark it in the full mesh
+                        }
+                    }
+                }
+                auto selectedPointData = hbm::vtkSelectionTools::ObtainSelectionArrayPoints(deformed, false);
+                m_model->getEntity(entityToProcess)->GetPointData()->AddArray(selectedPointData);
+                m_model->getVTKMesh()->GetPointData()->AddArray(selectedPointData);
+            }
 		}
 
 		/// <summary>
@@ -756,7 +786,7 @@ namespace piper {
 			//post-process edge vertices to make sure we can smooth them
 			for (i = 0; i<numPts; i++)
 			{
-				if (selectedPoints && selectedPoints->GetValue(i) == -1)
+				if (selectedPoints && selectedPoints->GetValue(i) == IS_NOT_PRIMITIVE_SELECTED)
 					Verts[i].type = VTK_FIXED_VERTEX;
 
 				if (Verts[i].type == VTK_SIMPLE_VERTEX)

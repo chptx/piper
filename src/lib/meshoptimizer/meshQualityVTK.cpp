@@ -47,7 +47,7 @@ namespace piper {
             meshQualityAbstract::setMesh(fem);
             // piper id elements
             VId vid2D, vid3D;
-            m_mesh->setMesh(fem, true);
+            m_mesh->setMesh(fem);
             //std::cout << "VTK mesh :" << m_mesh->getVTKMesh()->GetNumberOfPoints() << " - " << m_mesh->getVTKMesh()->GetNumberOfCells() << std::endl;
             //cell iterator
             vtkCellIterator *iter = m_mesh->getVTKMesh()->vtkDataSet::NewCellIterator();

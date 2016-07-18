@@ -35,15 +35,17 @@ namespace piper {
 			/// Smoothes the mesh surface using Laplace smoothing (see http://www.vtk.org/doc/nightly/html/classvtkSmoothPolyDataFilter.html).
 			/// </summary>
 			/// <param name="mesh">The mesh to smooth.</param>
-			void optimizeMesh_SurfaceLaplaceSmooth(vtkPolyData *mesh);
+            void optimizeMesh_SurfaceLaplaceSmooth(vtkSmartPointer<vtkPolyData> mesh);
 
-			/// <summary>
-			/// Smoothes the mesh surface using vtkWindowedSincPolyDataFilter (see http://www.vtk.org/doc/nightly/html/classvtkWindowedSincPolyDataFilter.html).
-			/// </summary>
-			/// <param name="mesh">The mesh to smooth.</param>
-			/// <param name="useSelectiveSmoothing">If set to <c>true</c>, only vertices marked by 1 in the point data scalar array 
-			/// SELECTED_PRIMITIVES (macro defined in hbm/VtkSelectionTools.h) will be smoothed.</param>
-			void optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh, bool useSelectiveSmoothing);			
+            /// <summary>
+            /// Smoothes the mesh surface using vtkWindowedSincPolyDataFilter (see http://www.vtk.org/doc/nightly/html/classvtkWindowedSincPolyDataFilter.html).
+            /// </summary>
+            /// <param name="mesh">The mesh to smooth.</param>
+            /// <param name="useSelectiveSmoothing">If set to <c>true</c>, only vertices marked by 1 in the point data scalar array
+            /// SELECTED_PRIMITIVES (macro defined in hbm/VtkSelectionTools.h) will be smoothed.</param>
+            /// <param name="numberOfIterations">The number of iterations.</param>
+            /// <param name="passBandValue">The pass band value - should be between 0 - 2, the lower the smoother the result.</param>
+            void optimizeMesh_SurfaceTaubinSmooth(vtkSmartPointer<vtkPolyData> mesh, bool useSelectiveSmoothing, int numberOfIterations, double passBandValue);
 
 			/// <summary>
 			/// Performs kriging on selected vertices of the targetMesh based on selected primitives.
