@@ -99,9 +99,6 @@ ApplicationWindow {
             this.clear()
             for( var i=0; i < list.length ; ++i ) {
                 this.append({"name" : list[i].name,"synonym" : list[i].synonym, "refIndex" : list[i].index})
-//                            console.log("item ", i, " to insert : ", list[i].name, list[i].synonym, list[i].index)
-//                this.indexList.push(list[i].index)
-//                console.log("item ", i, " inserted : ", this.get(i).name, this.get(i).synonym, this.get(i).refIndex)
                         }
             results.setHeight()
         }
@@ -110,24 +107,29 @@ ApplicationWindow {
     ListModel {
         id: modelClass
         objectName: "modelClass"
+
+        ListElement{
+            name: "Region"
+        }
+        ListElement{
+            name: "Bone"
+        }
+        ListElement{
+            name: "Joint"
+        }
+        ListElement{
+            name: "Landmark"
+        }
+        ListElement{
+            name: "Bibliography"
+        }
     }
 
     AnatomicTreeModel {
         id: modelTree
         objectName: "modelTree"
 
-        model: initAnatomicTree.model
-        classes: initAnatomicTree.classes
-        roles: initAnatomicTree.roles
-        qdataList: initAnatomicTree.qdataList
-
-        // Model is reloaded with every change - not every change
-        onClassesChanged: {
-            this.reloadModelTree()
-//            insertList(modelSearch,this.searchTree(searchComponent.text,synSearch.checked),this.roles)
-        }
         onListChanged: {
-            this.reloadModelTree()
             insertList(modelList,this.qdataList,this.roles) //reloads the modelList according to modelTree list changes
         }
 
@@ -348,7 +350,7 @@ ApplicationWindow {
 
                      visible: false
 
-                     itemDelegate: Item{//searchComponent.searchDelegate
+                     itemDelegate: Item{
                         Text{
                              id: delText
                              text: styleData.value
@@ -533,11 +535,11 @@ ApplicationWindow {
 
                     anchors.margins: 5
 
-                    height: childrenRect.height//classTitle.height + classesChoice.height
+                    height: childrenRect.height
 //                    color: "transparent"
                     opacity: 0.7
                     radius: 5
-                    visible: (views.currentView !== listView)
+//                    visible: (views.currentView !== listView)
 
                     Label {
                         id: classTitle
@@ -563,20 +565,18 @@ ApplicationWindow {
                             role: "name"
                         }
 
-//                        height: childrenRect.height
+                        height: 100
 
                         onClicked: {
-                            if(selection.contains(row)){
-                                modelTree.addClass(model.get(row).name)
-                                console.log("add class :", model.get(row).name)
-                            }else{
-                                modelTree.removeClass(model.get(row).name)
-                                console.log("remove class :", model.get(row).name)
-                            }
-//                            console.log("number of rows : ", this.rowCount)
+                            var selectedClasses = []
+                            selection.forEach( function(rowIndex) {
+                                console.log(rowIndex)
+                                selectedClasses.push(model.get(rowIndex).name)
+                            } )
+                            modelTree.dataListFromClasses(selectedClasses)
                         }
 
-                        itemDelegate: Item{//searchComponent.searchDelegate
+                        itemDelegate: Item{
                             height: 20
                            Text{
                                 text: styleData.value
@@ -589,16 +589,6 @@ ApplicationWindow {
                         selectionMode: SelectionMode.MultiSelection
 
                         model: modelClass
-
-                        Component.onCompleted:{
-                            insertList(modelClass,modelTree.classes,[])
-//                            if(model.rowCount()>0) selection.selectAll()
-//                            console.log(this.selection,", ", modelClass.rowCount())
-//                            classesChoice.selection.select(0)
-//                            this.selection.clear()
-                        }
-                        onRowCountChanged: this.selection.selectAll()
-
                     }
                 }
 
@@ -732,7 +722,7 @@ ApplicationWindow {
 
                 if(event.key == Qt.Key_Return){
                     views.forceActiveFocus()
-                    console.log(" index 0 : ", searchComponent.current().index)
+//                    console.log(" index 0 : ", searchComponent.current().index)
                     views.currentView.scrollTo(searchComponent.current().index)
 
                 }
@@ -775,15 +765,6 @@ ApplicationWindow {
                     views.forceActiveFocus()
                 }
             }
-
-
-//            MouseArea {
-//                    anchors.fill: parent
-//                    onClicked: {
-//                        searchComponent.focus = true
-//                        results.setHeight()
-//                    }
-//                }
         }
 
         Rectangle {
@@ -797,25 +778,6 @@ ApplicationWindow {
             visible: (this.focus || searchComponent.focus || searchField.focus) && (searchComponent.text !== "")
 
             height: 0
-//            {
-//                setHeight()
-//                var nbRow = 0;
-//                var nbMax = 5;
-//                if(searchComponent.text !== ""){
-//                    nbRow = listSuggest.model.rowCount();
-//                    console.log("nb rows :", nbRow)
-//                    if(nbRow < 1) return 0;
-//                    if(nbRow>nbMax) nbRow = nbMax;
-////                    var child;
-////                    for(child in listSuggest.contentItem.children) {
-////                        break;
-////                    }
-
-//                    nbRow = nbRow*listSuggest.contentItem.children[0].height;
-//                }
-//                console.log("nb rows returned:", nbRow)
-//                return nbRow;
-//            }
             onVisibleChanged: this.setHeight()
 
             function setHeight(){
@@ -867,7 +829,6 @@ ApplicationWindow {
                             onClicked: {
                                 results.focus = true
                                 if(listSuggest) listSuggest.currentIndex = index
-                                console.log("Current index : ", listSuggest.currentIndex)
                             }
                         }
                 }
@@ -887,9 +848,7 @@ ApplicationWindow {
 
                 clip : true
 
-
                 onModelChanged: {
-                    console.log("Model changed")
                     parent.setHeight()
                 }
             }

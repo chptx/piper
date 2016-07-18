@@ -29,7 +29,6 @@ TextField{
         }
     }
     onRefModelChanged: {
-        console.log("Ref model changed, RAZ index list")
         indexList = []
         indexList = refModel.getMatches(this.text)
     }
@@ -50,7 +49,7 @@ TextField{
     }
 
     function current(){
-        console.log(" current is ", currentIndex)
+//        console.log(" current is ", currentIndex)
         if((indexList.length > currentIndex)&&(0 <= currentIndex)){
 //            if(textTemp === "")           //if textTemp used
 //                textTemp = this.text
