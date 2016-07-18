@@ -25,10 +25,6 @@
 #define QUALITY_SCALAR_ARRAY "Quality"
 // the name of the scalar bit array that contains 1 for landmark points that should be visualized and 0 for the rest
 #define ACTIVE_LANDMARK_POINTS "ActiveLandmarks"
-// names of the scalar arrays for mapping piper element IDs to VTK cell IDs of the main full mesh (FEModelVTK::getVTKMesh)
-#define MAP_1D_ELEMENTS "reid1D"
-#define MAP_2D_ELEMENTS "reid2D"
-#define MAP_3D_ELEMENTS "reid3D"
 
 namespace piper 
 {
@@ -364,6 +360,12 @@ namespace piper
 
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh; // only 2D elements of the mesh
 			vtkSmartPointer<vtkPolyData> m_mesh2Drep; // all elements converted to 2D elements
+
+            // maps the original FE id of elements to cell ids of the m_mesh cells
+            // we have to use actual maps instead of CellData scalar arrays because the FE IDs can be various, maxID can be much higher than number of IDs etc.
+            boost::container::map<Id, int> m_mapFEIdToVtkId1D;
+            boost::container::map<Id, int> m_mapFEIdToVtkId2D;
+            boost::container::map<Id, int> m_mapFEIdToVtkId3D;
 
 			/// <summary>
 			/// Converts a single selected entity of one FEModel to a vtk representation. 

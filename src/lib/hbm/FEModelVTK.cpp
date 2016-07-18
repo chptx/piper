@@ -55,6 +55,7 @@ namespace piper {
             m_landmarkMap.clear();
             m_landmarkIndexMap.clear();
 			m_genericmetadatamesh.clear();
+
             m_2DElementMesh = NULL;
             m_mesh2Drep = NULL;
         }
@@ -452,43 +453,29 @@ namespace piper {
             eid->SetNumberOfValues(m_mesh->GetNumberOfCells());
             eid->SetName("eid");
 
-            vtkSmartPointer<vtkIntArray> reid1D = vtkSmartPointer<vtkIntArray>::New();
-            reid1D->SetNumberOfComponents(1);
-            reid1D->SetName(MAP_1D_ELEMENTS); // reverse eid
-            reid1D->SetNumberOfValues(m_mesh->GetNumberOfCells());
-
-            vtkSmartPointer<vtkIntArray> reid2D = vtkSmartPointer<vtkIntArray>::New();
-            reid2D->SetNumberOfComponents(1);
-            reid2D->SetName(MAP_2D_ELEMENTS); // reverse eid
-            reid2D->SetNumberOfValues(m_mesh->GetNumberOfCells());
-
-            vtkSmartPointer<vtkIntArray> reid3D = vtkSmartPointer<vtkIntArray>::New();
-            reid3D->SetNumberOfComponents(1);
-            reid3D->SetName(MAP_3D_ELEMENTS); // reverse eid
-            reid3D->SetNumberOfValues(m_mesh->GetNumberOfCells());
+            m_mapFEIdToVtkId1D.clear();
+            m_mapFEIdToVtkId2D.clear();
+            m_mapFEIdToVtkId3D.clear();
 
             int *ptreid;
             ptreid = eid->GetPointer(0);
             int i = 0;
             for (VId::const_iterator it = veid1D.begin(); it != veid1D.end(); ++it, i++)
             {
-                reid1D->SetValue(*it, i);
+                m_mapFEIdToVtkId1D[*it] = i;
                 *ptreid++ = *it;
             }
             for (VId::const_iterator it = veid2D.begin(); it != veid2D.end(); ++it, i++)
             {
-                reid2D->SetValue(*it, i);
+                m_mapFEIdToVtkId2D[*it] = i;
                 *ptreid++ = *it;
             }
             for (VId::const_iterator it = veid3D.begin(); it != veid3D.end(); ++it, i++)
             {
-                reid3D->SetValue(*it, i);
+                m_mapFEIdToVtkId3D[*it] = i;
                 *ptreid++ = *it;
             }
             m_mesh->GetCellData()->AddArray(eid);
-            m_mesh->GetCellData()->AddArray(reid1D);
-            m_mesh->GetCellData()->AddArray(reid2D);
-            m_mesh->GetCellData()->AddArray(reid3D);
             if (spy)
             {
                 m_2DElementMesh = NULL;
@@ -508,8 +495,9 @@ namespace piper {
             bool spy = fem.setMeshDef_INDEX();
 
             m_entitymesh.clear(); // remove references to all possible previous entites
+            // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
             for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) 
-                addEntityMeshInternal(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
+                addEntityMeshInternal(it->second, fem, false);
             if (spy)
                 fem.setMeshDef_NID();
         }
@@ -572,11 +560,10 @@ namespace piper {
             vtkSmartPointer<vtkIntArray> origCellIds = vtkSmartPointer<vtkIntArray>::New();
             origCellIds->SetName(ORIGINAL_CELL_IDS);
             origCellIds->Initialize();
-            if (!m_mesh->GetCellData()->HasArray(MAP_1D_ELEMENTS) || !m_mesh->GetCellData()->HasArray(MAP_2D_ELEMENTS) || !m_mesh->GetCellData()->HasArray(MAP_3D_ELEMENTS))
+            if (m_mapFEIdToVtkId1D.empty() && m_mapFEIdToVtkId2D.empty() && m_mapFEIdToVtkId3D.empty()) // if at least one of them is not empty it means it has been set
             {
                 setMesh(m_fem);
             }
-            vtkSmartPointer<vtkIntArray> FEMIdMap = vtkIntArray::SafeDownCast(m_mesh->GetCellData()->GetArray(MAP_1D_ELEMENTS));
 
             vtkIdType list[8];
             //Push 1D elements for a particular entity
@@ -593,13 +580,12 @@ namespace piper {
                     }
 
                     entityMesh->InsertNextCell(VTK_LINE, 2, list);
-                    origCellIds->InsertNextValue(FEMIdMap->GetValue(elem.getId()));
+                    origCellIds->InsertNextValue(m_mapFEIdToVtkId1D[elem.getId()]);
                 }
             }
             
 
             //Push 2D elements for a particular entity
-            FEMIdMap = vtkIntArray::SafeDownCast(m_mesh->GetCellData()->GetArray(MAP_2D_ELEMENTS));
             for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
                 VId sid = m_fem.getGroupElements2D(*it).get();
                 for (auto iter = sid.begin(); iter != sid.end(); ++iter) {
@@ -616,11 +602,10 @@ namespace piper {
                         entityMesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
                     else
                         entityMesh->InsertNextCell(VTK_QUAD, elemDef.size(), list);
-                    origCellIds->InsertNextValue(FEMIdMap->GetValue(elem.getId()));
+                    origCellIds->InsertNextValue(m_mapFEIdToVtkId2D[elem.getId()]);
                 }
             }
             //Push 3D elements for a particular entity
-            FEMIdMap = vtkIntArray::SafeDownCast(m_mesh->GetCellData()->GetArray(MAP_3D_ELEMENTS));
             for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
                 VId sid = m_fem.getGroupElements3D(*it).get();
                 for (auto iter = sid.begin(); iter != sid.end(); ++iter) {
@@ -640,7 +625,7 @@ namespace piper {
                     else if (elem.getType() == ELT_PYRA)
                         entityMesh->InsertNextCell(VTK_PYRAMID, elemDef.size(), list);
                     else continue;
-                    origCellIds->InsertNextValue(FEMIdMap->GetValue(elem.getId()));
+                    origCellIds->InsertNextValue(m_mapFEIdToVtkId3D[elem.getId()]);
                 }
             }
             entityMesh->GetCellData()->AddArray(origCellIds);
