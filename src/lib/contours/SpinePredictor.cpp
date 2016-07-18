@@ -69,5 +69,49 @@ namespace piper {
 
 
 
+				void SpinePredictor::cervicalLateralFlexionBasic(std::vector<Eigen::MatrixXd> cstore, double angle, std::vector<double> fracAngle, Eigen::MatrixXd axis){
+
+					//setting the y coordinate as zero
+					for (int i = 0; i < cstore.size(); i++)
+					{
+						double y = 0;
+						cstore.at(i)(1,0) = 0.0;
+					}
+
+					double disfrac = 0;
+
+					for (int i = 0; i<fracAngle.size(); i++)
+					{
+						disfrac += fracAngle[i];
+					}
+
+
+					double rel_rotation = angle / disfrac;
+
+					std::ofstream spinepredict("spinepredict.k");
+
+					spinepredict << "*NODE";
+
+
+					int knum = 0;
+					//original
+					for (int i = cstore.size() - 1; i>0; i--)
+					{
+						spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)(0,0) << setw(16) << cstore.at(i)(1,0) << setw(16) << cstore.at(i)(2,0);
+					}
+					// rotation of centroids
+					for (int i = cstore.size() - 1; i>0; i--)
+					{
+						Eigen::Vector3d ApplyRotation3d(Eigen::Vector3d coordinate, double angle, Eigen::MatrixXd axis);
+						Eigen::Vector3d centcord = cstore.at(i);
+
+						cstore.at(i) = trans.ApplyRotation3d(cstore.at(i),rel_rotation, axis);
+						spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)(0, 0) << setw(16) << cstore.at(i)(1, 0) << setw(16) << cstore.at(i)(2, 0);
+					}
+					spinepredict << std::endl << "*End";
+
+				}
+
+
 	}
 }

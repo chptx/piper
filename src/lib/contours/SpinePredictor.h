@@ -13,6 +13,7 @@
 #include "hbm/HumanBodyModel.h"
 #include "vector_func.h"
 #include "processing_func.h"
+#include "SpaceTransform.h"
 
 
 
@@ -33,6 +34,7 @@ namespace piper {
                         SpinePredictor();
                         ~SpinePredictor();
 
+						SpaceTransform trans;
 //		private:
 			//new
 //		public:
@@ -50,7 +52,10 @@ namespace piper {
 
 						
 						void cervicalLateralFlexion(std::vector<hbm::Node* > centroids, double angle, std::vector<double> fracAngle, hbm::Id frameId, hbm::Metadata& c_meta, hbm::FEModel& c_fem);
-		};
+
+						void cervicalLateralFlexionBasic(std::vector<Eigen::MatrixXd> centroids, double angle, std::vector<double> fracAngle, Eigen::MatrixXd axis);
+
+				};
 
 
 
