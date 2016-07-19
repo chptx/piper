@@ -558,7 +558,7 @@ namespace piper {
 
         void MeshOptimizing::setupVisualization() {
             // some modes of visualization need special computations -> it can be time consuming -> use operationWatcher
-            if (visualizationOn)
+            if (visualizationOn && !Context::instance().project().model().empty())
                 Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSetupVisualization, &Context::instance().project().model()));
         }
 
