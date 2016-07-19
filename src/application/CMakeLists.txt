@@ -78,6 +78,7 @@ set(QML_FILES
     qml/Piper/ModuleToolWindowButton.qml
     qml/Piper/MouseInteractorToolButton.qml
     qml/Piper/LabeledSlider.qml
+    qml/Piper/PickersGroupBox.qml
     qml/Piper/qmldir
     module/check/Check.qml
     module/check/DisplayToolWindow.qml

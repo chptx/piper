@@ -121,8 +121,9 @@
         <file>qml/Piper/ModuleToolWindowButton.qml</file>
         <file>qml/Piper/ModelHistoryNameDialog.qml</file>
         <file>qml/Piper/LabeledSlider.qml</file>
+        <file>qml/Piper/MouseInteractorToolButton.qml</file>
+        <file>qml/Piper/PickersGroupBox.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
-        <file>qml/Piper/MouseInteractorToolButton.qml</file>
     </qresource>
 </RCC>

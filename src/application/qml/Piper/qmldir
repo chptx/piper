@@ -5,3 +5,4 @@ ModuleToolWindow        1.0 ModuleToolWindow.qml
 ModuleToolWindowButton  1.0 ModuleToolWindowButton.qml
 MouseInteractorToolButton 1.0 MouseInteractorToolButton.qml
 LabeledSlider           1.0 LabeledSlider.qml
+PickersGroupBox           1.0 PickersGroupBox.qml
