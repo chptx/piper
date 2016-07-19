@@ -646,6 +646,21 @@ namespace piper {
         /// Removes all actors that were not marked as persistent from the display.
         /// </summary>
         void RemoveNonpersistentActors();
+        
+        /// <summary>
+        /// Sets the type of the picking.
+        /// </summary>
+        /// <param name="pickType">
+        /// -1 = nothing (picking turned off)
+        /// 0 = nodes picking
+        /// 1 = faces picking
+        /// 2 = elements picking
+        /// 3 = entities picking
+        /// 4 = free points (landmarks) picking
+        /// 5 = rubberband element picking
+        /// 6 = create points on intersection with picked element
+        ///</param>
+        void SetPickingType(int pickType = 0);
 
 	signals:
 		void onFrameBufferChanged();

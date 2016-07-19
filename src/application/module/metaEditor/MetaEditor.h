@@ -18,9 +18,7 @@ namespace piper {
 			~MetaEditor();					
 
 		public slots:
-
-			void SetPickingType(int = 0);
-            
+                    
             /// <summary>
             /// Turns on or off rendering of frames.
             /// </summary>

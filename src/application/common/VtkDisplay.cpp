@@ -1222,5 +1222,44 @@ namespace piper {
 		return &actors;
 	}    
 
+    void VtkDisplay::SetPickingType(int type)
+    {
+        vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle());
+        switch (type){
+        case 0:
+            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+            style->SetPickingType(SELECTION_TARGET::NODES, false);
+            break;
+        case 1:
+            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
+            style->SetPickingType(SELECTION_TARGET::FACES, false);
+            break;
+        case 2:
+            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
+            style->SetPickingType(SELECTION_TARGET::ELEMENTS, false);
+            break;
+        case 3:
+            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+            style->SetPickingType(SELECTION_TARGET::ENTITIES, false);
+            break;
+        case 4:
+            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+            style->SetPickingType(SELECTION_TARGET::FREE_POINTS, false);
+            break;
+        case 5:
+            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
+            style->SetPickingType(SELECTION_TARGET::ELEMENTS, true); // RUBBERBAND PICKING OF ELEMENTS
+            break;
+        case 6:
+            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+            style->SetPickingType(SELECTION_TARGET::CREATE_POINTS, false);
+            break;
+        case -1:
+        default:
+            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
+            style->SetPickingType(SELECTION_TARGET::NONE, false);
+            break;
+        }
+    }
 }
 

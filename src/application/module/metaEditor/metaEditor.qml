@@ -93,9 +93,9 @@ Item
                                 {
                                     uncheckPickerButtons();
                                     checked = true;
-                                    myMetaEditor.SetPickingType(3)
+                                    contextVtkDisplay.SetPickingType(3)
                                 }
-                                else myMetaEditor.SetPickingType(-1)
+                                else contextVtkDisplay.SetPickingType(-1)
                             }
                         }
                         Button
@@ -109,9 +109,9 @@ Item
                                 {
                                     uncheckPickerButtons();
                                     checked = true;
-                                    myMetaEditor.SetPickingType(0);
+                                    contextVtkDisplay.SetPickingType(0);
                                 }
-                                else myMetaEditor.SetPickingType(-1);
+                                else contextVtkDisplay.SetPickingType(-1);
                             }
                         }
                     }
@@ -128,9 +128,9 @@ Item
                                 {
                                     uncheckPickerButtons();
                                     checked = true;
-                                    myMetaEditor.SetPickingType(5);
+                                    contextVtkDisplay.SetPickingType(5);
                                 }
-                                else myMetaEditor.SetPickingType(-1);
+                                else contextVtkDisplay.SetPickingType(-1);
                             }
                         }
                         Button
@@ -144,9 +144,9 @@ Item
                                 {
                                     uncheckPickerButtons();
                                     checked = true;
-                                    myMetaEditor.SetPickingType(2);
+                                    contextVtkDisplay.SetPickingType(2);
                                 }
-                                else myMetaEditor.SetPickingType(-1);
+                                else contextVtkDisplay.SetPickingType(-1);
                             }
                         }
                     }
@@ -163,9 +163,9 @@ Item
                                 {
                                     uncheckPickerButtons();
                                     checked = true;
-                                    myMetaEditor.SetPickingType(7)
+                                    contextVtkDisplay.SetPickingType(4)
                                 }
-                                else myMetaEditor.SetPickingType(-1)
+                                else contextVtkDisplay.SetPickingType(-1)
                             }
                         }
                     }
