@@ -86,13 +86,14 @@ ModuleLayout
             }
         }
     }
-              
+             
     Component 
     {
         id: viewerToolbox
         
         ColumnLayout 
         {   
+            
             CollapsibleGroupBox
             {
                 Layout.fillWidth: true
@@ -101,14 +102,14 @@ ModuleLayout
                 {
                     anchors.centerIn: parent
                     RowLayout
-                    {
+                    {   
                         ModuleToolWindowButton
                         {
                             iconSource: "qrc:///module/metaEditor/icon/display-entity.png"
                             tooltip: "Entity Display"
                             toolWindow: displayEntityWindow
                         }
-              
+           
                         ModuleToolWindowButton
                         {
                             iconSource: "qrc:///module/metaEditor/icon/display-landmark.png"
@@ -126,7 +127,6 @@ ModuleLayout
                                     contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
                                 }
                             }
-                            
                         }
                     }
                     RowLayout
@@ -149,6 +149,7 @@ ModuleLayout
                                 }
                             }
                         }
+
                         ModuleToolWindowButton
                         {
                             iconSource: "qrc:///module/metaEditor/icon/display-frame.png"
@@ -167,7 +168,8 @@ ModuleLayout
                             }
                         }
                     }
-                    /* //Not functionnal yet
+                                       
+                     //Not functionnal yet
                     RowLayout
                     {
                     
@@ -178,19 +180,19 @@ ModuleLayout
                             toolWindow: displayContourWindow
                         }
                     }
-                    */
                 }
-            }                  
+            } 
             ModuleToolWindowButton 
             {
                 text:"\&Compute Quality"
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
             }
+         
         }
         
     }
-    
+     
 
     content: diagnosticContent
     toolbar:
@@ -209,11 +211,12 @@ ModuleLayout
             {
                 id: columnLayout1
                 anchors.top: parent.top
-
+                
                 ExclusiveGroup 
                 { 
                     id: displayModeGroup 
                 }
+              
                 Button 
                 {
                     id: buttonDiagnostic
@@ -276,11 +279,7 @@ ModuleLayout
 
             }
     }
-    DisplayToolWindow 
-    {
-        id: displayToolWindow
-    }
-
+  
     FileDialog {
         id: exportLandmarks
         title: qsTr("Export Landmarks - Select output file")
@@ -295,28 +294,31 @@ ModuleLayout
     {
         id: qualityColorationWindow
     }
-    
-    //DISPLAY OPTIONS
+   
+  //DISPLAY OPTIONS
     DisplayEntityWindow
     {
         id: displayEntityWindow
     }
+     
     DisplayLandmarkWindow
     {
         id: displayLandmarkWindow
     }
+      
     DisplayGenericMetadataWindow
     {
         id: displayGenericMetadataWindow
     }
+    
     DisplayFrameWindow
     {
         id: displayFrameWindow
     }
+
     DisplayContourWindow
     {
         id: displayContourWindow
     }
-    
 }
 

@@ -39,8 +39,7 @@ ModuleToolWindow
                 tooltip: "select all"
                 onClicked:
                 {
-                    tableView.selection.selectAll();
-                    contextMetaManager.landmarkDisplay(true, 'all', false);
+                    allSelection();
                 }
             }
             Button
@@ -49,7 +48,7 @@ ModuleToolWindow
                 tooltip: "invert selection"
                 onClicked:
                 {
-                    invertLandmarksSelection()
+                    invertSelection()
                 }
             }
         }
@@ -69,6 +68,10 @@ ModuleToolWindow
             selectionMode:SelectionMode.MultiSelection
             model: listModel
             property variant vals;
+            onRowCountChanged:          //Every time the nb of elements in the list change
+            {
+                allSelection()
+            }
             function getList()
             {
                 vals = contextMetaManager.getLandmarkList();
@@ -77,7 +80,6 @@ ModuleToolWindow
                     listModel.append({role: vals[i]});
                     nb++;
                 }
-                tableView.selection.selectAll();
             }
             function toggleDisplay(index)
             {
@@ -100,13 +102,13 @@ ModuleToolWindow
             Component.onCompleted:
             {
                 getList();
-                tableView.selection.selectAll();
             }
-            Connections{
+            Connections
+            {
                 target: context
-                onModelChanged : {
+                onModelChanged : 
+                {
                     tableView.getList();
-                    tableView.selection.selectAll();
                 }
             }
         }
@@ -114,15 +116,29 @@ ModuleToolWindow
 
     function invertSelection()
     {
-        for(var i=0;i<nb_landmarks;i++){
-            if(landmarksTableView.selection.contains(i)){
-                landmarksTableView.selection.deselect(i)
-                contextMetaManager.landmarkDisplay(false, landmarksList.get(i).landmark, false);
-                }
-            else{
-                landmarksTableView.selection.select(i)
-                contextMetaManager.landmarkDisplay(true, landmarksList.get(i).landmark, false);
+        for(var i=0;i<nb;i++)
+        {
+            if(tableView.selection.contains(i))
+            {
+                tableView.selection.deselect(i)
+                contextMetaManager.landmarkDisplay(false, listModel.get(i).role, false);
             }
+            else
+            {
+                tableView.selection.select(i)
+                contextMetaManager.landmarkDisplay(true, listModel.get(i).role, false);
+            }
+        }
+    }
+
+    function allSelection()
+    {
+        tableView.selection.selectAll();
+        tableView.focus = true;
+        
+        for(var i=0;i<nb;i++)
+        {
+             contextMetaManager.landmarkDisplay(true, 'all', false);
         }
     }
 }

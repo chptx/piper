@@ -63,6 +63,10 @@ ModuleToolWindow
             selectionMode:SelectionMode.MultiSelection
             model: listModel
             property variant vals;
+            onRowCountChanged:
+            {
+                allSelection()
+            }
             function getList()
             {
                 vals = contextMetaManager.getGenericMetadataList();
@@ -71,7 +75,6 @@ ModuleToolWindow
                     listModel.append({role: vals[i]});
                     nb++;
                 }
-                tableView.selection.selectAll();
             }
             function toggleDisplay(index)
             {
@@ -94,13 +97,11 @@ ModuleToolWindow
             Component.onCompleted:
             {
                 getList();
-                tableView.selection.selectAll();
             }
             Connections{
                 target: context
                 onModelChanged : {
                     tableView.getList();
-                    tableView.selection.selectAll();
                 }
             }
         }
@@ -135,6 +136,8 @@ ModuleToolWindow
     function allSelection()
     {
         tableView.selection.selectAll();
+        tableView.focus = true;
+
         for(var i=0;i<nb;i++)
         {
             contextMetaManager.gerenicMetadataDisplay(1, listModel.get(i).role);
