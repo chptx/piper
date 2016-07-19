@@ -187,6 +187,11 @@ namespace piper {
         currentDisplayMode = currentDisplayMode & (0xFFFFFFFF ^ mode); // mask current mode by inverse of the mode that is supposed to be deactivated 
     }
 
+    bool VtkDisplay::IsDisplayModeActive(unsigned int mode)
+    {
+        return (currentDisplayMode & mode) != 0;
+    }
+
 
     void VtkDisplay::SetPickableDisplayMode(DISPLAY_MODE type)
     {

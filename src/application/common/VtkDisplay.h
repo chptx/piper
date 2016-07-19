@@ -464,6 +464,20 @@ namespace piper {
         /// </summary>
         /// <param name="mode">The mode to deactivate.</param>
         void DeactivateDisplayMode(DISPLAY_MODE mode) { DeactivateDisplayMode((unsigned int)mode); }
+        
+        /// <summary>
+        /// Determines whether the specified display mode is active.
+        /// </summary>
+        /// <param name="mode">The display mode.</param>
+        /// <returns><c>True</c> if it is currently active, <c>false</c> otherwise.</returns>
+        bool IsDisplayModeActive(DISPLAY_MODE mode) { return IsDisplayModeActive((unsigned int)mode); }
+
+        /// <summary>
+        /// Determines whether the specified display mode is active.
+        /// </summary>
+        /// <param name="mode">The display mode, or their combination (use bitwise operators to combine modes).</param>
+        /// <returns><c>True</c> if it is currently active, <c>false</c> otherwise.</returns>
+        bool IsDisplayModeActive(unsigned int mode);
 
         /// <summary>
         /// Deactivates the specified display mode. If it is not active, nothing will change.

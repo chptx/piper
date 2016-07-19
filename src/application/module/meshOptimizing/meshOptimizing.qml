@@ -145,7 +145,7 @@ ModuleLayout
                 Component.onCompleted: 
 	            {
 		            contextVtkDisplay.frameBuffer = vtkRenderWindow
-                    context.loadDataIntoDisplay(true, false, false, false); // in case it were not loaded yet (if it was, context will check it and won't do it again)	
+                    context.loadDataIntoDisplay(true, true, true, true); // in case it were not loaded yet (if it was, context will check it and won't do it again)	
                     myMeshoptimizing.optionVisualizationOn = true // calling this here makes sure that visualization is on only after the framebuffer is set
                 }
             }
@@ -240,17 +240,26 @@ ModuleLayout
                     }
                 }
             }
-            ModuleToolWindowButton 
+            PickersGroupBox
             {
-                id: dispOptButton
-                text:"\&Display Options"
-                toolWindow: displayToolWindow
-                shortcutChar: "D"
+                id: pickersButtons
+                Layout.fillWidth: true
                 visible: false
                 Connections
                 {
                     target: myMeshoptimizing
-                    onOptionVisualizationOnChanged: { dispOptButton.visible = myMeshoptimizing.optionVisualizationOn }
+                    onOptionVisualizationOnChanged : { pickersButtons.visible = myMeshoptimizing.optionVisualizationOn }
+                }
+            }
+            DisplayGroupBox
+            {
+                id: displayButtons
+                Layout.fillWidth: true
+                visible: false
+                Connections
+                {
+                    target: myMeshoptimizing
+                    onOptionVisualizationOnChanged: { displayButtons.visible = myMeshoptimizing.optionVisualizationOn }
                 }
             }
             ModuleToolWindowButton 
@@ -340,10 +349,6 @@ ModuleLayout
         {
             Layout.fillHeight: true
         }
-    }
-    DisplayToolWindow 
-    {
-        id: displayToolWindow
     }
     QualityColorationWindow 
     {
