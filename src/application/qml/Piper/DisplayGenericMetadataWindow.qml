@@ -80,11 +80,11 @@ ModuleToolWindow
             {
                 if(tableView.selection.contains(index))
                 {
-                    contextMetaManager.gerenicMetadataDisplay(1, listModel.get(index).role);
+                    contextMetaManager.genericMetadataDisplay(1, listModel.get(index).role);
                 }
                 else
                 {
-                    contextMetaManager.gerenicMetadataDisplay(0, listModel.get(index).role);
+                    contextMetaManager.genericMetadataDisplay(0, listModel.get(index).role);
                 }
             }
             TableViewColumn
@@ -114,12 +114,12 @@ ModuleToolWindow
             if(tableView.selection.contains(i))
             {
                 tableView.selection.deselect(i)
-                contextMetaManager.gerenicMetadataDisplay(0, listModel.get(i).role);
+                contextMetaManager.genericMetadataDisplay(0, listModel.get(i).role);
             }
             else
             {
                 tableView.selection.select(i)
-                contextMetaManager.gerenicMetadataDisplay(1, listModel.get(i).role);
+                contextMetaManager.genericMetadataDisplay(1, listModel.get(i).role);
             }
         }
     }
@@ -129,7 +129,7 @@ ModuleToolWindow
         tableView.selection.clear();
         for(var i=0;i<nb;i++)
         {
-            contextMetaManager.gerenicMetadataDisplay(0, listModel.get(i).role);
+            contextMetaManager.genericMetadataDisplay(0, listModel.get(i).role);
         }
     }
 
@@ -140,7 +140,7 @@ ModuleToolWindow
 
         for(var i=0;i<nb;i++)
         {
-            contextMetaManager.gerenicMetadataDisplay(1, listModel.get(i).role);
+            contextMetaManager.genericMetadataDisplay(1, listModel.get(i).role);
         }
     }
 }
