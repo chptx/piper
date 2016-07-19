@@ -602,8 +602,8 @@ namespace piper {
         VtkDisplayHighlighters highlights;
         // name of the scalar arrays that vtkDataSetSurfaceFilter creates to map the original input mesh (which has 3D elements) to the output surface mesh
         // that is used for rendering and contains only 2D elements. these arrays contain for each output cell an ID of the original cell that created it (and the same for points)
-        std::string OriginalCellIdsArrayName = "vtkOriginalCellIds";
-        std::string OriginalPointIdsArrayName = "vtkOriginalPointIds";
+        std::string OriginalCellIdsArrayName = ORIGINAL_CELL_IDS;
+        std::string OriginalPointIdsArrayName = ORIGINAL_POINT_IDS;
 
         // visualization parameters
         unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
@@ -616,7 +616,10 @@ namespace piper {
         /// <summary>
         /// Forces the display to render its content.
         /// </summary>
-        void Refresh();
+        /// <param name="resetCam">You may specify <c>true</c> to ensure that the camera will be reset after the refresh. If you keep the parameter as <c>false</c>,
+        /// the camera will still be reset in case it was already set to be resetted by some other call (e.g. AddVtkPointSet). I.e. explicitly setting this
+        /// to <c>false</c> has no effect, only <c>true</c> has some meaning.</param>
+        void Refresh(bool resetCam = false);
     
 		/// <summary>
 		/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor

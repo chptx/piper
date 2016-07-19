@@ -112,8 +112,9 @@ namespace piper {
 		}
         for (auto it = highlightersToRemove.begin(); it != highlightersToRemove.end(); it++)
         {
-            rw->GetDefaultRenderer()->RemoveActor(*it);
-            if (it->Get()->GetPickable())
+            if (rw->GetDefaultRenderer()->HasViewProp(*it))
+                rw->GetDefaultRenderer()->RemoveActor(*it);
+            if (rw->GetPickingRenderer()->HasViewProp(*it))
                 rw->GetPickingRenderer()->RemoveActor(*it);
         }
         if (resetCamera)
@@ -123,8 +124,9 @@ namespace piper {
         }
 	}
 
-	void VtkDisplay::Refresh()
+	void VtkDisplay::Refresh(bool resetCam)
 	{
+        this->resetCamera = resetCam || this->resetCamera; // if resetCamera is true because it was set somewhere else, let it be true
         setupScene(); // make sure that the correct actors are loaded
         rw->scenePickerUpToDate = false;
 		rw->Render();
@@ -134,8 +136,11 @@ namespace piper {
     {
         if (actors.find(name) != actors.end()) // if there is such object
         {
-            rw->GetDefaultRenderer()->RemoveActor(actors[name]);
-            rw->GetPickingRenderer()->RemoveActor(actors[name]);
+            vtkSmartPointer<VtkDisplayActor> actor = actors[name];
+            if (rw->GetDefaultRenderer()->HasViewProp(actor))
+                rw->GetDefaultRenderer()->RemoveActor(actor);
+            if (rw->GetPickingRenderer()->HasViewProp(actor))
+                rw->GetPickingRenderer()->RemoveActor(actor);
             actors.erase(actors.find(name));
         }
         else if (actors.find(name + axisPartsNameSuffix[0]) != actors.end()) // if there is an axes with this name
