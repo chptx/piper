@@ -79,6 +79,12 @@ set(QML_FILES
     qml/Piper/MouseInteractorToolButton.qml
     qml/Piper/LabeledSlider.qml
     qml/Piper/PickersGroupBox.qml
+    qml/Piper/DisplayGroupBox.qml
+    qml/Piper/DisplayContourWindow.qml
+    qml/Piper/DisplayEntityWindow.qml
+    qml/Piper/DisplayFrameWindow.qml
+    qml/Piper/DisplayGenericMetadataWindow.qml
+    qml/Piper/DisplayLandmarkWindow.qml
     qml/Piper/qmldir
     module/check/Check.qml
     module/check/DisplayToolWindow.qml
@@ -118,15 +124,10 @@ set(QML_FILES
 	module/metaEditor/metaEditor.qml
 	module/metaEditor/DisplayTab.qml
 	module/metaEditor/EditorTab.qml
-    module/metaEditor/DisplayContourWindow.qml
-    module/metaEditor/DisplayEntityWindow.qml
-    module/metaEditor/DisplayFrameWindow.qml
     module/meshOptimizing/MesquiteOptionWindow.qml
     module/meshOptimizing/CreaseDetectionOptionWindow.qml
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
     module/meshOptimizing/KrigingInABoxOptionWindow.qml
-    module/metaEditor/DisplayGenericMetadataWindow.qml
-    module/metaEditor/DisplayLandmarkWindow.qml
     module/metaEditor/EditorContourWindow.qml
     module/metaEditor/EditorEntityWindow.qml
     module/metaEditor/EditorFrameWindow.qml

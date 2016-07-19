@@ -90,11 +90,6 @@
         <file>icon/module_VTKdisplay_clicked.png</file>
         <file>module/sofaPositioning/FixedBoneController.qml</file>
         <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
-        <file>module/metaEditor/DisplayEntityWindow.qml</file>
-        <file>module/metaEditor/DisplayLandmarkWindow.qml</file>
-        <file>module/metaEditor/DisplayGenericMetadataWindow.qml</file>
-        <file>module/metaEditor/DisplayFrameWindow.qml</file>
-        <file>module/metaEditor/DisplayContourWindow.qml</file>
         <file>module/metaEditor/EditorEntityWindow.qml</file>
         <file>module/metaEditor/EditorLandmarkWindow.qml</file>
         <file>module/metaEditor/EditorGenericMetadataWindow.qml</file>
@@ -123,6 +118,12 @@
         <file>qml/Piper/LabeledSlider.qml</file>
         <file>qml/Piper/MouseInteractorToolButton.qml</file>
         <file>qml/Piper/PickersGroupBox.qml</file>
+        <file>qml/Piper/DisplayGroupBox.qml</file>
+        <file>qml/Piper/DisplayEntityWindow.qml</file>
+        <file>qml/Piper/DisplayLandmarkWindow.qml</file>
+        <file>qml/Piper/DisplayGenericMetadataWindow.qml</file>
+        <file>qml/Piper/DisplayFrameWindow.qml</file>
+        <file>qml/Piper/DisplayContourWindow.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
     </qresource>

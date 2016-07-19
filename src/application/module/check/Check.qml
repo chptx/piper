@@ -11,7 +11,6 @@ import VtkQuick 1.0
 import piper.VtkDisplay 1.0
 
 import "../sofaDisplay"
-import "../metaEditor"
 
 ModuleLayout 
 {
@@ -94,101 +93,16 @@ ModuleLayout
         ColumnLayout 
         {   
             
-            CollapsibleGroupBox
+            DisplayGroupBox
             {
                 Layout.fillWidth: true
-                title: "Display"
-                ColumnLayout
-                {
-                    anchors.centerIn: parent
-                    RowLayout
-                    {   
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/display-entity.png"
-                            tooltip: "Entity Display"
-                            toolWindow: displayEntityWindow
-                        }
-           
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/display-landmark.png"
-                            tooltip: "Landmark Display"
-                            toolWindow: displayLandmarkWindow
-                            
-                            onClicked: 
-                            {
-                                if(checked == true)
-                                {
-                                    contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
-                                }
-                                else
-                                {
-                                    contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
-                                }
-                            }
-                        }
-                    }
-                    RowLayout
-                    {
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/display-genericmetadata.png"
-                            tooltip: "GenericMetadata Display"
-                            toolWindow: displayGenericMetadataWindow
-                            
-                            onClicked: 
-                            {
-                                if(checked == true)
-                                {
-                                    contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
-                                }
-                                else
-                                {
-                                    contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
-                                }
-                            }
-                        }
-
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/display-frame.png"
-                            tooltip: "Frame Display"
-                            toolWindow: displayFrameWindow
-                            onClicked: 
-                            {
-                                if(checked == true)
-                                {
-                                    contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
-                                }
-                                else
-                                {
-                                    contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
-                                }
-                            }
-                        }
-                    }
-                                       
-                     //Not functionnal yet
-                    RowLayout
-                    {
-                    
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/display-contour.png"
-                            tooltip: "Contour Display"
-                            toolWindow: displayContourWindow
-                        }
-                    }
-                }
             } 
             ModuleToolWindowButton 
             {
                 text:"\&Compute Quality"
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
-            }
-         
+            }         
         }
         
     }
@@ -293,32 +207,6 @@ ModuleLayout
     QualityColorationWindow 
     {
         id: qualityColorationWindow
-    }
-   
-  //DISPLAY OPTIONS
-    DisplayEntityWindow
-    {
-        id: displayEntityWindow
-    }
-     
-    DisplayLandmarkWindow
-    {
-        id: displayLandmarkWindow
-    }
-      
-    DisplayGenericMetadataWindow
-    {
-        id: displayGenericMetadataWindow
-    }
-    
-    DisplayFrameWindow
-    {
-        id: displayFrameWindow
-    }
-
-    DisplayContourWindow
-    {
-        id: displayContourWindow
     }
 }
 
