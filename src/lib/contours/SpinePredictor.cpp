@@ -61,7 +61,7 @@ namespace piper {
 					// rotation of centroids
 					for (int i = cstore.size() - 1; i>0; i--)
 					{
-								cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*fracAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(rotaxis)); // comment here
+						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*c_meta.apriorinfo.neckLateralAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(rotaxis)); // comment here
 								spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)->getCoordX() << setw(16) << cstore.at(i)->getCoordY() << setw(16) << cstore.at(i)->getCoordZ();
 					}
 					spinepredict << std::endl << "*End";
