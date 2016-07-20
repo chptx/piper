@@ -134,9 +134,40 @@ Item
                     toolWindow: qualityColorationWindow
                     shortcutChar: "Q"
                 }
+                Button
+                {
+                    id: exportSelection
+                    text: "\&Export selection"
+                    onClicked:
+                    {
+                        if(contextVtkDisplay.isSomethingSelected()== true)
+                        {
+                            msgExportSuccess.visible = true;
+                        }
+                        else
+                        {
+                            msgExportError.visible = true;
+                        }
+                    }
+                }
             }
         }
     }
+
+        MessageDialog 
+        {
+            id: msgExportError
+            title: "Export error"
+            text: "No element selected"
+            onAccepted: visible = false
+        }
+        MessageDialog 
+        {
+            id: msgExportSuccess
+            title: "Export selection to ..."
+            text: "Choose a program in the list :"
+            onAccepted: visible = false
+        }
 
     QualityColorationWindow
     {
