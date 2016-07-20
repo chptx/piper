@@ -61,7 +61,7 @@ namespace piper {
 					// rotation of centroids
 					for (int i = cstore.size() - 1; i>0; i--)
 					{
-						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*c_meta.apriorinfo.neckLateralAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(rotaxis)); // comment here
+						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*c_meta.apriorinfo.neckLat eralAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(rotaxis)); // comment here
 								spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)->getCoordX() << setw(16) << cstore.at(i)->getCoordY() << setw(16) << cstore.at(i)->getCoordZ();
 					}
 					spinepredict << std::endl << "*End";
@@ -109,6 +109,32 @@ namespace piper {
 						spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)(0, 0) << setw(16) << cstore.at(i)(1, 0) << setw(16) << cstore.at(i)(2, 0);
 					}
 					spinepredict << std::endl << "*End";
+
+				}
+
+
+				std::vector<double> SpinePredictor::cervicalTwist(std::vector<double> fracAngle, double angle){
+
+					//setting the y coordinate as zero
+				
+					double disfrac = 0;
+
+					for (int i = 0; i<fracAngle.size(); i++)
+					{
+						disfrac += fracAngle[i];
+					}
+
+
+					double rel_rotation = angle / disfrac;
+
+					std::vector<double> twistAngle;
+
+					for (int i = 0; i < fracAngle.size(); i++){
+						twistAngle.push_back(rel_rotation*fracAngle.at(i));
+					}
+
+					return twistAngle;
+
 
 				}
 

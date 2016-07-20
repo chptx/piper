@@ -55,6 +55,8 @@ namespace piper {
 
 						void cervicalLateralFlexionBasic(std::vector<Eigen::MatrixXd> centroids, double angle, std::vector<double> fracAngle, Eigen::MatrixXd axis);
 
+						std::vector<double> cervicalTwist(std::vector<double>, double);
+
 				};
 
 
