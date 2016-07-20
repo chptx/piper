@@ -428,6 +428,10 @@ namespace piper {
 		}
 
         actor->SetOriginalDataSet(model);
+        // set default colors
+        float a, r, g, b;
+        colorFormatTransferUINTtoFLOAT(_p_defaultColor, &a, &r, &g, &b);
+        actor->SetBaseColor(vtkColor4d(r, g, b, a));
         AddActor(actor, name, persistent, activeIn, isPickable, resetCamera);
 	}
 

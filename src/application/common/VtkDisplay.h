@@ -624,6 +624,7 @@ namespace piper {
         // color by which to color highlighters (non-selected), e.g. spheres highlighting mesh points etc. in the ARGB 32-bit format
         unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
         unsigned int _p_secondHighlighterColor = 0xFF00DDDD;
+        unsigned int _p_defaultColor = 0xFFDDDDDD;
 
 	public slots:
 
