@@ -6,14 +6,39 @@ namespace piper {
 	namespace contours {
 
                 SpinePredictor::SpinePredictor() {
-		}
+				}
 
                 SpinePredictor::~SpinePredictor()
-		{
-		}
+				{
+				}
 
 
 				
+				std::vector<double> SpinePredictor::cervicalTwist(std::vector<double> fracAngle, double angle){
+
+					//setting the y coordinate as zero
+
+					double disfrac = 0;
+
+					for (int i = 0; i<fracAngle.size(); i++)
+					{
+						disfrac += fracAngle[i];
+					}
+
+
+					double rel_rotation = angle / disfrac;
+
+					std::vector<double> twistAngle;
+
+					for (int i = 0; i < fracAngle.size(); i++){
+						twistAngle.push_back(rel_rotation*fracAngle.at(i));
+					}
+
+					return twistAngle;
+
+
+				}
+
 				void SpinePredictor::cervicalLateralFlexion(std::vector<hbm::Node*> cstore, double angle,  Id FrameId, Metadata& c_meta, hbm::FEModel& c_fem){
 					
 
@@ -61,7 +86,7 @@ namespace piper {
 					// rotation of centroids
 					for (int i = cstore.size() - 1; i>0; i--)
 					{
-						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*c_meta.apriorinfo.neckLat eralAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(rotaxis)); // comment here
+						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*c_meta.apriorinfo.neckLateralAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(rotaxis)); // comment here
 								spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)->getCoordX() << setw(16) << cstore.at(i)->getCoordY() << setw(16) << cstore.at(i)->getCoordZ();
 					}
 					spinepredict << std::endl << "*End";
@@ -69,7 +94,7 @@ namespace piper {
 
 
 
-				void SpinePredictor::cervicalLateralFlexionBasic(std::vector<Eigen::MatrixXd> cstore, double angle, std::vector<double> fracAngle, Eigen::MatrixXd axis){
+				std::pair<std::vector<Eigen::MatrixXd>, std::vector<double>> SpinePredictor::cervicalLateralFlexionBasic(std::vector<Eigen::MatrixXd> cstore, double angle, std::vector<double> fracAngle[3], Eigen::MatrixXd axis){
 
 					//setting the y coordinate as zero
 					for (int i = 0; i < cstore.size(); i++)
@@ -78,11 +103,15 @@ namespace piper {
 						cstore.at(i)(1,0) = 0.0;
 					}
 
+
+					std::vector<Eigen::MatrixXd> modcstore;
+					modcstore = cstore;
+
 					double disfrac = 0;
 
-					for (int i = 0; i<fracAngle.size(); i++)
+					for (int i = 0; i<fracAngle[0].size(); i++)
 					{
-						disfrac += fracAngle[i];
+						disfrac += fracAngle[0][i];
 					}
 
 
@@ -105,38 +134,24 @@ namespace piper {
 						Eigen::Vector3d ApplyRotation3d(Eigen::Vector3d coordinate, double angle, Eigen::MatrixXd axis);
 						Eigen::Vector3d centcord = cstore.at(i);
 
-						cstore.at(i) = trans.ApplyRotation3d(cstore.at(i),rel_rotation, axis);
+						modcstore.at(i) = trans.ApplyRotation3d(cstore.at(i),rel_rotation, axis);
 						spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)(0, 0) << setw(16) << cstore.at(i)(1, 0) << setw(16) << cstore.at(i)(2, 0);
 					}
 					spinepredict << std::endl << "*End";
 
-				}
-
-
-				std::vector<double> SpinePredictor::cervicalTwist(std::vector<double> fracAngle, double angle){
-
-					//setting the y coordinate as zero
-				
-					double disfrac = 0;
-
-					for (int i = 0; i<fracAngle.size(); i++)
-					{
-						disfrac += fracAngle[i];
-					}
-
-
-					double rel_rotation = angle / disfrac;
 
 					std::vector<double> twistAngle;
+					twistAngle = cervicalTwist(fracAngle[2], angle);
 
-					for (int i = 0; i < fracAngle.size(); i++){
-						twistAngle.push_back(rel_rotation*fracAngle.at(i));
-					}
+					std::pair<std::vector<Eigen::MatrixXd>, std::vector<double>> spineop;
+					spineop = make_pair(modcstore, twistAngle);
 
-					return twistAngle;
-
-
+					return spineop;
+					
 				}
+
+
+				
 
 
 	}
