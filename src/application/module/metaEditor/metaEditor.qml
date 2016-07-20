@@ -1,22 +1,16 @@
 import QtQuick 2.0
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
-import Qt.labs.settings 1.0
-import QtQuick.Dialogs 1.1
-import QtQuick.Controls.Styles 1.2
-import QtGraphicalEffects 1.0
 
 import SofaBasics 1.0
 import SofaWidgets 1.0
 
 import piper.MetaEditor 1.0
-import VtkQuick 1.0
-import piper.VtkDisplay 1.0
 import piper.MetaViewManager 1.0
 import "../check"
 import Piper 1.0
 
-Item
+ModuleLayout
 {
     objectName: "MetaEditorModuleRoot"
     id: root
@@ -25,114 +19,67 @@ Item
     {
         id: myMetaEditor
     }
-    SplitView
+    Component.onCompleted: 
     {
-        anchors.fill: parent
-        orientation: Qt.Horizontal
-        layer.enabled: true
-
-        SplitView
+        visible = true;
+    }
+    content: defaultViewerContent
+    toolbar:
+    ColumnLayout
+    {
+        PickersGroupBox
         {
-            id: splitViewDisplayTools
-            Layout.minimumWidth: 400
+            anchors.top: parent.top
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            orientation: Qt.Vertical
-            Item
-            {
-                RadialGradient
-                {
-                    anchors.fill: parent
-                    gradient: Gradient
-                    {
-                        GradientStop { position: 0.0; color: "#2980b9" }
-                        GradientStop { position: 0.5; color: "#2c3e50" }
-                    }
-                    verticalRadius: horizontalRadius
-                }
-                VtkRenderWindow
-                {
-                    id: metaEditorRenderWindow
-                    objectName : "metadataEditorRenderWindow"
-                    anchors.fill : parent
-                    Component.onCompleted :
-                    {
-                        contextVtkDisplay.frameBuffer = metaEditorRenderWindow
-                        context.loadDataIntoDisplay(true, true, true, true); // in case it were not loaded yet (if it was, context will check it and won't do it again)
-                    }
-                }
-            }
-        }
-        Rectangle
+        }            
+        DisplayGroupBox
         {
-            clip: true
-            color: "lightgray"
-            Layout.minimumWidth: 60
-            Layout.fillHeight: true
+            Layout.fillWidth: true
+        }
+        CollapsibleGroupBox
+        {
+            Layout.fillWidth: true
+            title: "Editor"
             ColumnLayout
             {
-                width: parent.width
-                PickersGroupBox
+                RowLayout
                 {
-                    Layout.fillWidth: true
-                }            
-                DisplayGroupBox
-                {
-                    Layout.fillWidth: true
-                }
-                CollapsibleGroupBox
-                {
-                    Layout.fillWidth: true
-                    title: "Editor"
-                    ColumnLayout
+                    ModuleToolWindowButton
                     {
-                        anchors.centerIn: parent
-                        RowLayout
-                        {
-                            ModuleToolWindowButton
-                            {
-                                iconSource: "qrc:///module/metaEditor/icon/editor-entity.png"
-                                tooltip: "Entity Editor"
-                                toolWindow: editorEntityWindow
-                            }
-                            ModuleToolWindowButton
-                            {
-                                iconSource: "qrc:///module/metaEditor/icon/editor-landmark.png"
-                                tooltip: "Landmark Editor"
-                                toolWindow: editorLandmarkWindow
-                            }
-                        }
-                        RowLayout
-                        {
-                            ModuleToolWindowButton
-                            {
-                                iconSource: "qrc:///module/metaEditor/icon/editor-genericmetadata.png"
-                                tooltip: "GenericMetadata Editor"
-                                toolWindow: editorGenericMetadataWindow
-                            }
-                            ModuleToolWindowButton
-                            {
-                                iconSource: "qrc:///module/metaEditor/icon/editor-frame.png"
-                                tooltip: "Frame Editor"
-                                toolWindow: editorFrameWindow
-                            }
-                        }
-                        RowLayout
-                        {
-                            ModuleToolWindowButton
-                            {
-                                iconSource: "qrc:///module/metaEditor/icon/editor-contour.png"
-                                tooltip: "Contour Editor"
-                                toolWindow: editorContourWindow
-                            }
-                        }
+                        iconSource: "qrc:///module/metaEditor/icon/editor-entity.png"
+                        tooltip: "Entity Editor"
+                        toolWindow: editorEntityWindow
+                    }
+                    ModuleToolWindowButton
+                    {
+                        iconSource: "qrc:///module/metaEditor/icon/editor-landmark.png"
+                        tooltip: "Landmark Editor"
+                        toolWindow: editorLandmarkWindow
                     }
                 }
-                ModuleToolWindowButton
+                RowLayout
                 {
-                    text:"\&Compute Quality"
-                    toolWindow: qualityColorationWindow
-                    shortcutChar: "Q"
+                    ModuleToolWindowButton
+                    {
+                        iconSource: "qrc:///module/metaEditor/icon/editor-genericmetadata.png"
+                        tooltip: "GenericMetadata Editor"
+                        toolWindow: editorGenericMetadataWindow
+                    }
+                    ModuleToolWindowButton
+                    {
+                        iconSource: "qrc:///module/metaEditor/icon/editor-frame.png"
+                        tooltip: "Frame Editor"
+                        toolWindow: editorFrameWindow
+                    }
+                }
+                RowLayout
+                {
+                    ModuleToolWindowButton
+                    {
+                        iconSource: "qrc:///module/metaEditor/icon/editor-contour.png"
+                        tooltip: "Contour Editor"
+                        toolWindow: editorContourWindow
+                    }
                 }
                 
                 Button
@@ -155,6 +102,12 @@ Item
                     readOnly: true
                 }
             }
+        }
+        ModuleToolWindowButton
+        {
+            text:"\&Compute Quality"
+            toolWindow: qualityColorationWindow
+            shortcutChar: "Q"
         }
     }
 

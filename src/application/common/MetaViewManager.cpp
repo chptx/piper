@@ -19,22 +19,10 @@
 
 namespace piper {
 
-	QQmlApplicationEngine* MetaViewManager::qmlEngine = nullptr;
-
 	MetaViewManager::MetaViewManager(){}
-
-	MetaViewManager::MetaViewManager(std::string displayNameInQML)
-	{
-		this->RegisterToQmlContextAs(displayNameInQML);
-	}
 
 	MetaViewManager::~MetaViewManager()
 	{
-	}
-
-	void MetaViewManager::RegisterToQmlContextAs(std::string name)
-	{
-		qmlEngine->rootContext()->setContextProperty(name.c_str(), this);
 	}
 
 #pragma region Tables
@@ -153,7 +141,13 @@ namespace piper {
 	/// <param name="name">QSting value indicating the name of Entity</param>
 	void MetaViewManager::entityDisplay(int visible, QString name){
         Context::instance().display().SetActorVisible(name.toStdString(), visible);
-        Context::instance().display().GetRenderWindow()->Render();
+        if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::ENTITIES))
+            Context::instance().display().GetRenderWindow()->Render();
+        else // if entities are not active, activate them and refresh the display
+        {
+            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::ENTITIES);
+            Context::instance().display().Refresh();
+        }
 	}
 
     /// <summary>

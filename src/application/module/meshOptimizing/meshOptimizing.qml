@@ -6,7 +6,6 @@ import "../check"
 import Piper 1.0
 import piper.meshOptimizing 1.0
 
-import piper.Check 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
 
@@ -129,28 +128,6 @@ ModuleLayout
 		    } // TableView surfsmooth
         }//Rectangle                 
     }
-    Component 
-    {
-        id: viewerContent
-        Rectangle 
-        {
-            anchors.fill: parent
-            color : "dimgrey"
-
-            VtkRenderWindow 
-            {
-                id: vtkRenderWindow
-                objectName: "MeshOptimizingRenderWindow"
-                anchors.fill: parent
-                Component.onCompleted: 
-	            {
-		            contextVtkDisplay.frameBuffer = vtkRenderWindow
-                    context.loadDataIntoDisplay(true, false, false, false); // in case it were not loaded yet (if it was, context will check it and won't do it again)	
-                    myMeshoptimizing.optionVisualizationOn = true // calling this here makes sure that visualization is on only after the framebuffer is set
-                }
-            }
-        }
-    }
     Component
     {
         id: diagnosticToolbox
@@ -240,17 +217,26 @@ ModuleLayout
                     }
                 }
             }
-            ModuleToolWindowButton 
+            PickersGroupBox
             {
-                id: dispOptButton
-                text:"\&Display Options"
-                toolWindow: displayToolWindow
-                shortcutChar: "D"
+                id: pickersButtons
+                Layout.fillWidth: true
                 visible: false
                 Connections
                 {
                     target: myMeshoptimizing
-                    onOptionVisualizationOnChanged: { dispOptButton.visible = myMeshoptimizing.optionVisualizationOn }
+                    onOptionVisualizationOnChanged : { pickersButtons.visible = myMeshoptimizing.optionVisualizationOn }
+                }
+            }
+            DisplayGroupBox
+            {
+                id: displayButtons
+                Layout.fillWidth: true
+                visible: false
+                Connections
+                {
+                    target: myMeshoptimizing
+                    onOptionVisualizationOnChanged: { displayButtons.visible = myMeshoptimizing.optionVisualizationOn }
                 }
             }
             ModuleToolWindowButton 
@@ -323,7 +309,8 @@ ModuleLayout
                     {
                         if (checked) 
                         {
-                            root.content = viewerContent
+                            root.content = defaultViewerContent
+                            myMeshoptimizing.optionVisualizationOn = true
                         }
                     }
                 }
@@ -340,10 +327,6 @@ ModuleLayout
         {
             Layout.fillHeight: true
         }
-    }
-    DisplayToolWindow 
-    {
-        id: displayToolWindow
     }
     QualityColorationWindow 
     {

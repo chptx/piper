@@ -69,19 +69,29 @@ namespace piper {
             CREATE_POINTS = 64 // used to create points on the selected coordinates
         };
 
-        HBM_EXPORT inline SELECTION_TARGET operator|(SELECTION_TARGET a, SELECTION_TARGET b)
+        HBM_EXPORT inline unsigned int operator|(SELECTION_TARGET a, SELECTION_TARGET b)
         {
-            return static_cast<SELECTION_TARGET>(static_cast<int>(a) | static_cast<int>(b));
+            return static_cast<unsigned int>(static_cast<unsigned int>(a) | static_cast<unsigned int>(b));
         }
 
-        HBM_EXPORT inline SELECTION_TARGET operator&(SELECTION_TARGET a, SELECTION_TARGET b)
+        HBM_EXPORT inline unsigned int operator&(SELECTION_TARGET a, SELECTION_TARGET b)
         {
-            return static_cast<SELECTION_TARGET>(static_cast<int>(a)& static_cast<int>(b));
+            return static_cast<unsigned int>(static_cast<unsigned int>(a)& static_cast<unsigned int>(b));
+        }
+
+        HBM_EXPORT inline unsigned int operator&(unsigned int a, SELECTION_TARGET b)
+        {
+            return static_cast<unsigned int>(static_cast<unsigned int>(a)& static_cast<unsigned int>(b));
         }
 
         HBM_EXPORT inline bool operator==(unsigned int a, SELECTION_TARGET b)
         {
             return static_cast<int>(a) == static_cast<int>(b);
+        }
+
+        HBM_EXPORT inline bool operator!=(unsigned int a, SELECTION_TARGET b)
+        {
+            return static_cast<int>(a) != static_cast<int>(b);
         }
 
         /*
@@ -111,19 +121,7 @@ namespace piper {
             /// all the previous selection querries will be have their "selected" flags reset,
             /// i.e. all nodes and elements will be marked as not selected. False by default.</param>
             void ResetResults(bool alsoResetData = false);
-
-            /// <summary>
-            /// Selects what is inside a given rectangle on a screen in the data and marks it in the SELECTED_PRIMITIVES scalar array.
-            /// NOT IMPLEMENTED YET.
-            /// </summary>
-            /// <param name="data">The data which to search.</param>
-            /// <param name="ren">The renderer that was used to render the data and the selection rectangle.</param>
-            /// <param name="topLeftCorner">The top left corner of the search rectangle in screen coordinates of the renderer.</param>
-            /// <param name="width">The width of the rectangle.</param>
-            /// <param name="height">The height of the rectangle.</param>		
-            static void SelectByRectangle(vtkPointSet *data, vtkRenderer *ren, double topLeftCorner[2], double width, double height) {} //TODO - implement
-
-
+            
             /// <summary>
             /// Sets the selection mode of the selection tool to selects everything of the input data that is inside of a given box. 
             /// Results will be written to the SELECTED_PRIMITIVES scalar arrays. DOES NOT PUT ANYTHING TO THE OUTPUT PORT!
@@ -149,7 +147,7 @@ namespace piper {
             /// <param name="pointInPlane">An arbitrary point in the section plane.</param>
             /// <param name="planeNormal">The plane normal.</param>
             void UseSelectBySection(double pointInPlane[3], double planeNormal[3]);
-
+            
             /// <summary>
             /// Creates a visualizable representation of a bounding box.
             /// </summary>
@@ -267,10 +265,12 @@ namespace piper {
             /// </summary>
             /// <param name="selectionX">The X-coordinate of the selected point on the screen.</param>
             /// <param name="selectionY">The Y-coordinate of the selected point on the screen.</param>
+            /// <param name="useParallelProjection">Specify whether parallel (<c>true</c>) or perspective (<c>false</c>) projection should be used.</param>
             /// <param name="renderer">The renderer.</param>
             /// <param name="ray1World">After the computation is done this will contain the world coordinates of the ray endpoint that is on the near clipping plane.</param>
             /// <param name="ray2World">After the computation is done this will contain the world coordinates of the ray endpoint that is on the far clipping plane.</param>
-            void ComputePointInScreenRay(double selectionX, double selectionY, vtkRenderer *renderer, double ray1World[3], double ray2World[3]);
+            /// <returns><c>False</c> in case of some failure - renderer being NULL or numerical failure.</returns>
+            static bool ComputePointInScreenRay(double selectionX, double selectionY, bool useParallelProjection, vtkRenderer *renderer, double ray1World[3], double ray2World[3]);
 
             /// <summary>
             /// For a given cell in a specified dataset, finds the closest of its points to a given ray.

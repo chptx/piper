@@ -110,6 +110,7 @@
         <file>module/metaEditor/EditorTab.qml</file>
         <file>module/check/DisplayToolWindow.qml</file>
         <file>module/check/QualityColorationWindow.qml</file>
+        <file>module/check/SetOctaveFilesWindow.qml</file>
         <file>qml/Piper/ModuleLayout.qml</file>
         <file>qml/Piper/ModuleToolWindow.qml</file>
         <file>qml/Piper/qmldir</file>

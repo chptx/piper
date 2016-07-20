@@ -212,6 +212,12 @@ signals:
     void logMessageChanged();
     void importantMessageReceived();
 
+    // signals for visualization
+    void fullModelVisLoaded();
+    void entityVisLoaded();
+    void landmarkVisLoaded();
+    void genericMetaVisLoaded();
+
 private:
 //    FRIEND_TEST(common_test, read);
     friend void piper::logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
@@ -219,6 +225,8 @@ private:
     Context();
     Context(Context const&) { }
 
+    // does the actual loading of data - called using the operation watcher from loadDataIntoDisplay
+    void doLoadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas);
     // VtkDisplay-related methods
     // converts the whole context HBM into a single mesh
     void createActorFullHBM();
