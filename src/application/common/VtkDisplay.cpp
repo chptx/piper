@@ -26,7 +26,6 @@
 #include <vtkPointData.h>
 #include <vtkAppendPolyData.h>
 
-//Area picking
 #include <vtkExtractGeometry.h>
 #include <vtkVertexGlyphFilter.h>
 #include <vtkGeometryFilter.h>
@@ -34,6 +33,7 @@
 
 #include <vtkCell.h>
 #include <vtkCamera.h>
+#include <vtkOBBTree.h>
 
 #include <vtkDataSetSurfaceFilter.h>
 
@@ -81,6 +81,12 @@ namespace piper {
 
 	VtkDisplay::~VtkDisplay()
 	{
+        for (int i = 0; i < selectionBoxes.size(); i++)
+        {
+            if (selectionBoxes[i])
+                delete selectionBoxes[i];
+        }
+        selectionBoxes.clear();
 	}
     
     void VtkDisplay::setupScene()
@@ -792,17 +798,6 @@ namespace piper {
         bool selectPoints = (target & SELECTION_TARGET::NODES) != 0;
         if (append != APPEND_ALL) // deselect if needed
         {
-            std::stringstream boxName;
-            int boxID = 0;
-            boxName << SELECTION_BOX_ACTOR << boxID++;
-            // clear all the box visualizations
-            while (HasActor(boxName.str()))
-            {
-                RemoveActor(boxName.str());
-                boxName.clear();
-                boxName.str("");
-                boxName << SELECTION_BOX_ACTOR << boxID++;
-            }
             for (auto it = actors.begin(); it != actors.end(); it++)
             {
                 if (((it->second->GetDisplayMode() & currentDisplayMode) != 0) && it->second->GetPickable())
@@ -830,6 +825,17 @@ namespace piper {
                     HighlightSelectedPoints(actor->GetName(), POINTHIGHLIGHT_DEF_RADIUS, true);
             }
         }
+        // add the highlighter for the box to the scene
+        AddSelectionBox(boxOrigin, boxAxes, append);
+
+        Refresh();
+    }
+
+    void VtkDisplay::AddSelectionBox(double boxOrigin[3], double boxAxes[3][3], PICK_APPENDING_STYLE append)
+    {
+        if (append != APPEND_ALL)
+            ClearSelectionBoxes();
+
         // create a visualization of the box and it to the scene
         vtkSmartPointer<vtkPolyData> Box_ActorData = vtkSmartPointer<vtkPolyData>::New();
         Box_ActorData->Allocate(6);
@@ -837,6 +843,7 @@ namespace piper {
         Box_ActorData->SetPoints(points);
 
         vtkSelectionTools::GeneratePolygonOBBRepresentation(boxOrigin, boxAxes, Box_ActorData);
+
         // create a unique name of the box
         std::stringstream boxName;
         int boxID = 0;
@@ -847,12 +854,45 @@ namespace piper {
             boxName.str("");
             boxName << SELECTION_BOX_ACTOR << boxID++;
         }
+        // store the box so that it is later avaiable to be edited etc.
+        vtkOBBNode *obb = new vtkOBBNode();
+        for (int i = 0; i < 3; i++)
+        {
+            obb->Axes[i][0] = boxAxes[i][0];
+            obb->Axes[i][1] = boxAxes[i][1];
+            obb->Axes[i][2] = boxAxes[i][2];
+            obb->Corner[i] = boxOrigin[i];
+        }
+        selectionBoxes.push_back(obb);
 
         AddVtkPointSet(Box_ActorData, boxName.str(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
         SetObjectColor(boxName.str(), _p_colorOfSelection);
         SetObjectOpacity(boxName.str(), 0.5);
+    }
 
-        Refresh();
+    void VtkDisplay::ClearSelectionBoxes()
+    {
+        int k = 0;
+        std::stringstream name;
+        name << SELECTION_BOX_ACTOR << k++;
+        while (HasActor(name.str()))
+        {
+            RemoveActor(name.str());
+            name.clear();
+            name.str("");
+            name << SELECTION_BOX_ACTOR << k++;
+        }
+        for (int i = 0; i < selectionBoxes.size(); i++)
+        {
+            if (selectionBoxes[i])
+                delete selectionBoxes[i];
+        }
+        selectionBoxes.clear();
+    }
+
+    boost::container::vector<vtkOBBNode *> VtkDisplay::GetSelectionBoxes()
+    {
+        return selectionBoxes;
     }
 
     void VtkDisplay::DeselectAllCells()

@@ -15,7 +15,6 @@ RowLayout {
         Rectangle
         {
             anchors.fill: parent
-            id: splitViewDisplayTools
             RadialGradient
             {
                 anchors.fill: parent
@@ -28,12 +27,12 @@ RowLayout {
             }
             VtkRenderWindow
             {
-                id: metaEditorRenderWindow
+                id: renderWindow
                 objectName : "metadataEditorRenderWindow"
                 anchors.fill : parent
                 Component.onCompleted :
                 {
-                    contextVtkDisplay.frameBuffer = metaEditorRenderWindow
+                    contextVtkDisplay.frameBuffer = renderWindow
                     context.loadDataIntoDisplay(true, true, true, true); // in case it were not loaded yet (if it was, context will check it and won't do it again)
                 }
             }

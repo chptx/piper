@@ -310,6 +310,7 @@ ModuleLayout
                         if (checked) 
                         {
                             root.content = defaultViewerContent
+                            myMeshoptimizing.optionVisualizationOn = true
                         }
                     }
                 }

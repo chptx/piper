@@ -354,12 +354,7 @@ private:
     // collection of boxes to be used by methods that use boxes for optimizing
     // meshOptimizing only concatenates collections created by other means, it is not responsible for deleteing the content of this collection
     boost::container::vector<vtkOBBNode *> curSelectionBoxes;
-    
-    /// <summary>
-    /// Removes actors related to meshoptimizing only from the context display.
-    /// </summary>
-    void clearCustomActors();
-    
+        
     /// <summary>
     /// Turns off all "upToDate" flags of objects that are being visualized. Should be called whenever the output data changes.
     /// </summary>
