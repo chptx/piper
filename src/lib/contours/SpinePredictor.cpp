@@ -20,9 +20,12 @@ namespace piper {
 
 					double disfrac = 0;
 
+					std::ofstream twist("twist.txt");
+
 					for (int i = 0; i<fracAngle.size(); i++)
 					{
 						disfrac += fracAngle[i];
+						
 					}
 
 
@@ -39,35 +42,63 @@ namespace piper {
 
 				}
 
-				void SpinePredictor::cervicalLateralFlexion(std::vector<hbm::Node*> cstore, double angle,  Id FrameId, Metadata& c_meta, hbm::FEModel& c_fem){
+				std::pair<std::vector<Node*>, std::vector<double>> SpinePredictor::cervicalLateralFlexion(std::vector<hbm::Node*> cstore, double angle, Id FrameId, std::vector<double> fracAngle[3], hbm::FEModel& c_fem){
 					
-
+					std::ofstream predictSpine("predictSpine.txt");
 					
+					predictSpine << "fetching frame from fem using frameid information" << std::endl;
 					Frame* axis = new Frame();
+
+					predictSpine << "frameid: " << FrameId << std::endl;
 					axis = c_fem.get<Frame>(FrameId);
+					predictSpine << "frame fetched from fem" << std::endl;
+					
+					predictSpine << "origin id :  " << axis->getOriginId() << std::endl;
+					predictSpine << "1std id :  " << axis->getFirstDirectionId() << std::endl;
+					predictSpine << "2ndd id :  " << axis->getPlaneId() << std::endl;
+
+					Node* a = c_fem.get<Node>(axis->getOriginId());
+					predictSpine << "x: " << a->getCoordX();
 
 					Coord axisa = c_fem.get<Node>(axis->getOriginId())->get();
-//					framein << std::endl << "frame2 origin " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
-					vectors rotaxis(axisa[0], axisa[1], axisa[2]);
+					predictSpine << "axisa fetched from fem" << std::endl;
+					//					framein << std::endl << "frame2 origin " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
 
 					Coord axisb = c_fem.get<Node>(axis->getFirstDirectionId())->get();
-//					framein << std::endl << "frame2 1st dir " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
+					predictSpine << "axis b fetched from fem" << std::endl;
+					//					framein << std::endl << "frame2 1st dir " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
 
+					Coord axisc = c_fem.get<Node>(axis->getPlaneId())->get();
+					predictSpine << "axisc fetched from fem" << std::endl;
+
+					double vecx, vecy, vecz;
+					vecx = axisa[0] - axisb[0];
+					vecy = axisa[1] - axisb[1];
+					vecz = axisa[2] - axisb[2];
 	
+					vectors a1(vecx, vecy, vecz);
+					vecx = axisa[0] - axisc[0];
+					vecy = axisa[1] - axisc[1];
+					vecz = axisa[2] - axisc[2];
+
+					vectors a2(vecx, vecy, vecz);
+
+					vectors a3 = a1.cross(a2);
+
 
 					//setting the y coordinate as zero
-					for (int i = 0; i < cstore.size(); i++)
+/*					for (int i = 0; i < cstore.size(); i++)
 					{
 						double y = 0;
 						cstore[i]->setCoord(cstore[i]->getCoordX(), y, cstore[i]->getCoordZ());
 					}
-
+					*/
 					// disfrac was just used for testing purposes
 					double disfrac = 0;
 
-					for (int i = 0; i<c_meta.apriorinfo.neckLateralAngle.size(); i++)
+					for (int i = 0; i<fracAngle[0].size(); i++)
 					{
-						disfrac += c_meta.apriorinfo.neckLateralAngle[i];
+						disfrac += fracAngle[0][i];
 					}
 					// rel_rot is fraction of angle to be distributed to different rotation
 					double rel_rotation = angle / disfrac;
@@ -86,10 +117,20 @@ namespace piper {
 					// rotation of centroids
 					for (int i = cstore.size() - 1; i>0; i--)
 					{
-						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*c_meta.apriorinfo.neckLateralAngle[i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(rotaxis)); // comment here
+						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*fracAngle[0][i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0))); // comment here
+//						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*fracAngle[0][cstore.size() - i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(a3)); // comment here
 								spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)->getCoordX() << setw(16) << cstore.at(i)->getCoordY() << setw(16) << cstore.at(i)->getCoordZ();
 					}
 					spinepredict << std::endl << "*End";
+
+
+					std::vector<double> twistAngle;
+					twistAngle = cervicalTwist(fracAngle[2], angle);
+
+					std::pair<std::vector<Node*>, std::vector<double>> spineop;
+					spineop = make_pair(cstore, twistAngle);
+
+					return spineop;
 			}
 
 

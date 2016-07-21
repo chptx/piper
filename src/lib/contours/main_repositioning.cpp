@@ -12109,7 +12109,7 @@ namespace piper {
 					}
 				}
 			}
-
+			 
 
 
 			for (int i = cstore.size() - 1; i>0; i--)
@@ -12179,6 +12179,180 @@ namespace piper {
 			}
 		};
 
+
+		void MainRepositioning::cervicalSpinePredict(double angle, std::set<hbm::Id> skin, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, std::set<hbm::Id> headID, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent){
+
+
+			std::ofstream spineResult("sp.txt");
+			vector<Node* > cstore;
+			vector<vector<Node*> > all_nodes;
+			vector<Node* > cubicPart;
+			vector<Node*> oct;
+			vector<Node*> c1;
+			vector<Node*> c2;
+			vector<Node*> c3;
+			vector<Node*> c4;
+			vector<Node*> c5;
+			vector<Node*> c6;
+			vector<Node*> c7;
+			vector<Node*> t1;
+			vector<Node*> head;
+
+			spineResult << "pushing centroid of c1" << std::endl;
+			for (auto it = c1ID.begin(); it != c1ID.end(); it++)
+			{
+				c1.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c1));
+			spineResult << "pushing centroid of c2" << std::endl;
+			for (auto it = c2ID.begin(); it != c2ID.end(); it++)
+			{
+				c2.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c2));
+			spineResult << "pushing centroid of c3" << std::endl;
+			for (auto it = c3ID.begin(); it != c3ID.end(); it++)
+			{
+				c3.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c3));
+			spineResult << "pushing centroid of c4" << std::endl;
+			for (auto it = c4ID.begin(); it != c4ID.end(); it++)
+			{
+				c4.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c4));
+			spineResult << "pushing centroid of c5" << std::endl;
+			for (auto it = c5ID.begin(); it != c5ID.end(); it++)
+			{
+				c5.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c5));
+			spineResult << "pushing centroid of c6" << std::endl;
+			for (auto it = c6ID.begin(); it != c6ID.end(); it++)
+			{
+				c6.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c6));
+			spineResult << "pushing centroid of c7" << std::endl;
+			for (auto it = c7ID.begin(); it != c7ID.end(); it++)
+			{
+				c7.push_back(fem1.get<Node>(*it));
+			}
+			cstore.push_back(cent(c7));
+			spineResult << "pushing centroid of t1" << std::endl;
+			for (auto it = t1ID.begin(); it != t1ID.end(); it++)
+			{
+				t1.push_back(fem1.get<Node>(*it));
+			}
+
+			cstore.push_back(cent(t1));
+			all_nodes.push_back(t1);
+
+			std::vector<double> fracAngle[3];
+			spineResult << "pushing twist motion frac info" << std::endl;
+			fracAngle[2].push_back(1);
+			fracAngle[2].push_back(3.2 / 4);
+			fracAngle[2].push_back(0.5);
+			fracAngle[2].push_back(0.9);
+			fracAngle[2].push_back(0.8);
+			fracAngle[2].push_back(1.1);
+			fracAngle[2].push_back(1);
+
+			spineResult << "pushing lateral motion frac info" << std::endl;
+
+			fracAngle[0].push_back(2 / 16);  //c1-c2
+			fracAngle[0].push_back(1);  // c2-c3
+			fracAngle[0].push_back(1 / 3.2);  // c3-c4
+			fracAngle[0].push_back(1 / 3.1);  // c4-c5
+			fracAngle[0].push_back(1 / 2.9);  // c5-c6
+			fracAngle[0].push_back(1 / 3.1);  // c6-c7
+			fracAngle[0].push_back(1 / 3);  // c7-t1
+
+			spineResult << "pushing flexion/extension motion frac info" << std::endl;
+
+			fracAngle[1].push_back(3 / 2);
+			fracAngle[1].push_back(1);
+			fracAngle[1].push_back(3.2 / 4);
+			fracAngle[1].push_back(0.5);
+			fracAngle[1].push_back(0.9);
+			fracAngle[1].push_back(0.8);
+			fracAngle[1].push_back(1.1);
+			fracAngle[1].push_back(1);
+
+			spineResult << "creating vectors a1(c7-t1) and a2(c6-c7)" << std::endl;
+			vectors a1(cstore.at(6), cstore.at(7));
+			vectors a2(cstore.at(5), cstore.at(6));
+			a1 = a1.unit();
+			a2 = a2.unit();
+			spineResult << "taking cross of a1 and a2 to calculate a3" << std::endl;
+			vectors a3 = a1.cross(a2);
+			a3 = a3.unit();
+
+			spineResult << "making t1 center as tha oeigin of frame" << std::endl;
+			Frame* p = new Frame();
+			Node* nodeorigin = new Node();
+			double orgx = cstore.at(7)->getCoordX();
+			double orgy = cstore.at(7)->getCoordY();
+			double orgz = cstore.at(7)->getCoordZ();
+			
+			nodeorigin->setCoord(orgx, orgy, orgz);
+			fem1.set<Node>(nodeorigin);
+
+			
+			Id orgid = nodeorigin->getId();
+			p->setOrigin(orgid);
+			spineResult << "piper id of origin :  " << orgid << std::endl;
+			spineResult << "piper id of origin :  " << fem.get<Node>(orgid)->getCoordX() << std::endl;
+
+			double orgx1, orgy1, orgz1;
+			Node* frstdnode = new Node();
+			orgx1 = (orgx + a3.a[0]);
+			orgy1 = (orgy+a3.a[1]);
+			orgz1 = (orgz+a3.a[2]);
+			frstdnode->setCoord(orgx1, orgy1, orgz1);
+			fem1.set<Node>(frstdnode);
+
+			orgid = frstdnode->getId();
+			p->setFirstDirection(orgid);
+			spineResult << "piper id of first dir :  " << orgid << std::endl;
+			spineResult << "setting first dir as a3 and origin as t1 cent " << std::endl;
+
+
+			a1 = a1.unit();
+			a2 = a2.unit();
+
+			vectors a5 = a1 + a2;
+			a5 = a5.unit();
+			spineResult << "setting second dir as angle bisector of a1 and a2" << std::endl;
+
+
+			Node* dir3 = new Node();
+ double orgx2, orgy2, orgz2;
+			orgx2 = orgx+a5.a[0];
+			orgy2 = orgy+a5.a[1];
+			orgz2 = orgz+a5.a[2];
+			dir3->setCoord(orgx2, orgy2, orgz2);
+			fem1.set<Node>(dir3);
+
+			Id dir3id = dir3->getId();
+			p->setSecondDirection(dir3id);
+			fem1.set<Frame>(p);
+			spineResult << "piper id of 2nd dir :  " << dir3id << std::endl;
+
+			spineResult << "frameid :  " << p->getId() << std::endl;
+			Id frameidd = p->getId();
+			std::vector<double> twistAngle;
+			std::pair<std::vector<Node*>, std::vector<double>> spineop;
+			spineop = make_pair(cstore, twistAngle);
+
+			spineop = spinep.cervicalLateralFlexion(cstore, angle, frameidd, fracAngle, fem1);
+
+			for (int i = 0; i < spineop.second.size(); i++){
+				spineResult << "angle C" << i << "  " << spineop.second.at(i) << std::endl;
+			}
+
+		}
 
 }
 }
