@@ -129,28 +129,6 @@ ModuleLayout
 		    } // TableView surfsmooth
         }//Rectangle                 
     }
-    Component 
-    {
-        id: viewerContent
-        Rectangle 
-        {
-            anchors.fill: parent
-            color : "dimgrey"
-
-            VtkRenderWindow 
-            {
-                id: vtkRenderWindow
-                objectName: "MeshOptimizingRenderWindow"
-                anchors.fill: parent
-                Component.onCompleted: 
-	            {
-		            contextVtkDisplay.frameBuffer = vtkRenderWindow
-                    context.loadDataIntoDisplay(true, true, true, true); // in case it were not loaded yet (if it was, context will check it and won't do it again)	
-                    myMeshoptimizing.optionVisualizationOn = true // calling this here makes sure that visualization is on only after the framebuffer is set
-                }
-            }
-        }
-    }
     Component
     {
         id: diagnosticToolbox
@@ -332,7 +310,7 @@ ModuleLayout
                     {
                         if (checked) 
                         {
-                            root.content = viewerContent
+                            root.content = defaultViewerContent
                         }
                     }
                 }

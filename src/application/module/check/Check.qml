@@ -39,27 +39,6 @@ ModuleLayout
     }
     Component 
     {
-        id: viewerContent
-        Rectangle 
-        {
-            anchors.fill: parent
-            color : "dimgrey"
-
-            VtkRenderWindow 
-            {
-                id: vtkRenderWindow
-                objectName: "CheckRenderWindow"
-                anchors.fill: parent
-                Component.onCompleted : 
-                {
-                    contextVtkDisplay.frameBuffer = vtkRenderWindow
-                    context.loadDataIntoDisplay(true, true, true, true); // in case it were not loaded yet (if it was, context will check it and won't do it again)
-                }
-            }
-        }
-    }
-    Component 
-    {
         id: diagnosticToolbox
         ColumnLayout {
             Action {
@@ -161,7 +140,7 @@ ModuleLayout
                     {
                         if (checked) 
                         {
-                            root.content = viewerContent
+                            root.content = defaultViewerContent
                             subModuleControl.sourceComponent = viewerToolbox
                         }
                     }
@@ -175,23 +154,22 @@ ModuleLayout
             sourceComponent: diagnosticToolbox
         }
 
-            Item {
-                Layout.fillHeight: true
-            }
+        Item {
+            Layout.fillHeight: true
+        }
 
-            GroupBox {
-                anchors.bottom: parent.bottom
-                anchors.margins: itemMargin
-                Layout.fillWidth: true
-                title: qsTr("Export")
-                ColumnLayout {
-                    Button {
-                        text: "Landmarks..."
-                        onClicked: exportLandmarks.open()
-                    }
+        GroupBox {
+            anchors.bottom: parent.bottom
+            anchors.margins: itemMargin
+            Layout.fillWidth: true
+            title: qsTr("Export")
+            ColumnLayout {
+                Button {
+                    text: "Landmarks..."
+                    onClicked: exportLandmarks.open()
                 }
-
             }
+        }
     }
   
     FileDialog {
