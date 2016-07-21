@@ -12261,6 +12261,21 @@ namespace piper {
 
 			spineResult << "pushing lateral motion frac info" << std::endl;
 
+
+
+
+			/*			fracAngle.push_back(1/61);
+			fracAngle.push_back(10/61);
+			fracAngle.push_back(11/61);
+			fracAngle.push_back(11/61);
+			fracAngle.push_back(8/61);
+			fracAngle.push_back(7/61);
+			fracAngle.push_back(5/61);
+			*/
+
+
+
+
 			fracAngle[0].push_back(2 / 16);  //c1-c2
 			fracAngle[0].push_back(1);  // c2-c3
 			fracAngle[0].push_back(1 / 3.2);  // c3-c4

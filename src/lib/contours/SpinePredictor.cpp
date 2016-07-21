@@ -72,14 +72,15 @@ namespace piper {
 					predictSpine << "axisc fetched from fem" << std::endl;
 
 					double vecx, vecy, vecz;
-					vecx = axisa[0] - axisb[0];
-					vecy = axisa[1] - axisb[1];
-					vecz = axisa[2] - axisb[2];
+					vecx = axisa[0] + axisb[0];
+					vecy = axisa[1] + axisb[1];
+					vecz = axisa[2] + axisb[2];
 	
 					vectors a1(vecx, vecy, vecz);
-					vecx = axisa[0] - axisc[0];
-					vecy = axisa[1] - axisc[1];
-					vecz = axisa[2] - axisc[2];
+					
+					vecx = axisa[0] + axisc[0];
+					vecy = axisa[1] + axisc[1];
+					vecz = axisa[2] + axisc[2];
 
 					vectors a2(vecx, vecy, vecz);
 
@@ -117,8 +118,8 @@ namespace piper {
 					// rotation of centroids
 					for (int i = cstore.size() - 1; i>0; i--)
 					{
-						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*fracAngle[0][i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0))); // comment here
-//						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*fracAngle[0][cstore.size() - i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(a3)); // comment here
+//						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*fracAngle[0][i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0))); // comment here
+						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*fracAngle[0][i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(a3)); // comment here
 								spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)->getCoordX() << setw(16) << cstore.at(i)->getCoordY() << setw(16) << cstore.at(i)->getCoordZ();
 					}
 					spinepredict << std::endl << "*End";
