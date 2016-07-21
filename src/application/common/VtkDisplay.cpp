@@ -33,6 +33,7 @@
 #include <vtkAppendFilter.h>
 
 #include <vtkCell.h>
+#include <vtkCamera.h>
 
 #include <vtkDataSetSurfaceFilter.h>
 
@@ -370,7 +371,7 @@ namespace piper {
             rw->SetPickingRenderer(pickingRenderer);
 
             vtkSmartPointer<vtkMousePickStylePIPER> style = vtkSmartPointer<vtkMousePickStylePIPER>::New(); // picking demo
-			style->SetPickingType(SELECTION_TARGET::NONE, false); // turn off selection by default
+			style->SetPickingType(SELECTION_TARGET::NONE, false, false); // turn off selection by default
             style->SetParentDisplay(this);
 			style->SetDefaultRenderer(renderer);
 
@@ -782,6 +783,78 @@ namespace piper {
         }
     }
 
+
+    void VtkDisplay::SelectByBox(double boxOrigin[3], double boxAxes[3][3], PICK_APPENDING_STYLE append, SELECTION_TARGET target)
+    {
+        st->UseSelectByOrientedBox(boxOrigin, boxAxes);
+        st->SetSelectionTargetType(target);
+        bool selectCells = (target & SELECTION_TARGET::ELEMENTS) != 0 || (target & SELECTION_TARGET::FACES) != 0;
+        bool selectPoints = (target & SELECTION_TARGET::NODES) != 0;
+        if (append != APPEND_ALL) // deselect if needed
+        {
+            std::stringstream boxName;
+            int boxID = 0;
+            boxName << SELECTION_BOX_ACTOR << boxID++;
+            // clear all the box visualizations
+            while (HasActor(boxName.str()))
+            {
+                RemoveActor(boxName.str());
+                boxName.clear();
+                boxName.str("");
+                boxName << SELECTION_BOX_ACTOR << boxID++;
+            }
+            for (auto it = actors.begin(); it != actors.end(); it++)
+            {
+                if (((it->second->GetDisplayMode() & currentDisplayMode) != 0) && it->second->GetPickable())
+                {
+                    if (selectCells)
+                        deselectCells(it->second);
+                    if (selectPoints)
+                        deselectPoints(it->second);
+                }
+            }
+
+        }
+        for (auto it = actors.begin(); it != actors.end(); it++)
+        {
+            vtkSmartPointer<VtkDisplayActor> actor = it->second;
+            if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable()) // if it is active and pickable, perform the selection on it
+            {
+                st->SetInputData(actor->GetOriginalDataSet());
+                st->Update();
+                actor->GetOriginalDataSet()->Modified();
+                actor->GetMapper()->Update();
+                if (selectCells)
+                    highlightElementsByScalars(actor, SELECTED_PRIMITIVES);
+                if (selectPoints)
+                    HighlightSelectedPoints(actor->GetName(), POINTHIGHLIGHT_DEF_RADIUS, true);
+            }
+        }
+        // create a visualization of the box and it to the scene
+        vtkSmartPointer<vtkPolyData> Box_ActorData = vtkSmartPointer<vtkPolyData>::New();
+        Box_ActorData->Allocate(6);
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+        Box_ActorData->SetPoints(points);
+
+        vtkSelectionTools::GeneratePolygonOBBRepresentation(boxOrigin, boxAxes, Box_ActorData);
+        // create a unique name of the box
+        std::stringstream boxName;
+        int boxID = 0;
+        boxName << SELECTION_BOX_ACTOR << boxID++;
+        while (HasActor(boxName.str()))
+        {
+            boxName.clear();
+            boxName.str("");
+            boxName << SELECTION_BOX_ACTOR << boxID++;
+        }
+
+        AddVtkPointSet(Box_ActorData, boxName.str(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
+        SetObjectColor(boxName.str(), _p_colorOfSelection);
+        SetObjectOpacity(boxName.str(), 0.5);
+
+        Refresh();
+    }
+
     void VtkDisplay::DeselectAllCells()
     {
         for (auto it = actors.begin(); it != actors.end(); it++)
@@ -814,7 +887,8 @@ namespace piper {
             // find the ray intersection with the cell that was hit, then find which of those cells points is closest
             double ray1World[3];
             double ray2World[3];
-            st->ComputePointInScreenRay(pickPosition[0], pickPosition[1], rw->GetDefaultRenderer(), ray1World, ray2World);
+            st->ComputePointInScreenRay(pickPosition[0], pickPosition[1], rw->GetDefaultRenderer()->GetActiveCamera()->GetParallelProjection(),
+                rw->GetDefaultRenderer(), ray1World, ray2World);
             vtkIdType pickedPointID = st->FindClosestCellPointToRay(renderedData, pickedCellID, ray1World, ray2World);
             if (pickedPointID == -1) return; // in case of some float precision error causes no hit, should not happen often
 
@@ -1139,13 +1213,7 @@ namespace piper {
         }
     }
 
-	/// <summary>
-	/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and et it for rendering.
-	/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
-	/// </summary>
-	/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
-	/// <param name="radius">The size of the sphere for each point.</param>
-	void VtkDisplay::HighlightSelectedPoints(std::string name, double radius)
+	void VtkDisplay::HighlightSelectedPoints(std::string name, double radius, bool blockRefresh)
 	{
         auto backup = actors[name]->GetPointHighlights(); // HighlightPoints will write to the PointHighlights property - back it up
         actors[name]->SetPointHighlights(actors[name]->GetSelectedPointHighlights());
@@ -1156,7 +1224,8 @@ namespace piper {
         actors[name]->SetPointHighlights(backup);
 
         resetCamera = false; // we don't want to reset the camera after adding the highlighters
-        Refresh(); // we have added a new actor - need to re-setup the scene and re-render
+        if (!blockRefresh)
+            Refresh(); // we have added a new actor - need to re-setup the scene and re-render
 	}
 
     void VtkDisplay::HighlightSelectedPointsOff(std::string name)
@@ -1234,39 +1303,50 @@ namespace piper {
     void VtkDisplay::SetPickingType(int type)
     {
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle());
+        rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(currentProjection); // reset the projection type - might have been changed  by some picking modes
         switch (type){
         case 0:
             ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
-            style->SetPickingType(SELECTION_TARGET::NODES, false);
+            style->SetPickingType(SELECTION_TARGET::NODES, false, false);
             break;
         case 1:
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
-            style->SetPickingType(SELECTION_TARGET::FACES, false);
+            style->SetPickingType(SELECTION_TARGET::FACES, false, false);
             break;
         case 2:
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
-            style->SetPickingType(SELECTION_TARGET::ELEMENTS, false);
+            style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, false);
             break;
         case 3:
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
-            style->SetPickingType(SELECTION_TARGET::ENTITIES, false);
+            style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false);
             break;
         case 4:
             ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
-            style->SetPickingType(SELECTION_TARGET::FREE_POINTS, false);
+            style->SetPickingType(SELECTION_TARGET::FREE_POINTS, false, false);
             break;
         case 5:
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
-            style->SetPickingType(SELECTION_TARGET::ELEMENTS, true); // RUBBERBAND PICKING OF ELEMENTS
+            style->SetPickingType(SELECTION_TARGET::ELEMENTS, true, false); // RUBBERBAND PICKING OF ELEMENTS
             break;
         case 6:
             ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
-            style->SetPickingType(SELECTION_TARGET::CREATE_POINTS, false);
+            style->SetPickingType(SELECTION_TARGET::CREATE_POINTS, false, false);
+            break;
+        case 7:
+            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+            rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(true);
+            style->SetPickingType(SELECTION_TARGET::NODES, false, true);
+            break;
+        case 8:
+            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+            rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(true);
+            style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, true);
             break;
         case -1:
         default:
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
-            style->SetPickingType(SELECTION_TARGET::NONE, false);
+            style->SetPickingType(SELECTION_TARGET::NONE, false, false);
             break;
         }
     }

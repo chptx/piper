@@ -65,13 +65,13 @@ Item
         }
         Rectangle
         {
+            Layout.minimumWidth: 110
             clip: true
             color: "lightgray"
-            Layout.minimumWidth: 60
             Layout.fillHeight: true
             ColumnLayout
             {
-                width: parent.width
+                Layout.fillWidth: true
                 PickersGroupBox
                 {
                     Layout.fillWidth: true

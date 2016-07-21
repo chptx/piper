@@ -90,16 +90,16 @@ namespace piper {
             // based on the selected tool, run the appropriate algorithm
             switch (currentTool)
             {
-            case SELECTION_TOOL::OBB:
-            {
-                                        selectByOrientedBox();
-                                        break;
-            }
-            case SELECTION_TOOL::SECTION:
-            {
-                                            selectBySection(output);
-                                            break;
-            }
+                case SELECTION_TOOL::OBB:
+                {
+                    selectByOrientedBox();
+                    break;
+                }
+                case SELECTION_TOOL::SECTION:
+                {
+                    selectBySection(output);
+                    break;
+                }
             }
             return 1;
         }
@@ -653,12 +653,13 @@ namespace piper {
             return selected;
         }
 
-        void vtkSelectionTools::ComputePointInScreenRay(double selectionX, double selectionY, vtkRenderer *renderer, double ray1World[3], double ray2World[3])
+        bool vtkSelectionTools::ComputePointInScreenRay(double selectionX, double selectionY, bool useParallelProjection,
+            vtkRenderer *renderer, double ray1World[3], double ray2World[3])
         {
             int i;
             vtkCamera *camera;
             double cameraPos[4], cameraFP[4];
-            double *worldCoords;
+            double worldCoords[4];
             double *clipRange;
             double ray[3], rayLength;
             double tF, tB;
@@ -666,10 +667,7 @@ namespace piper {
             double PickPosition[3];
 
             if (renderer == NULL)
-            {
-                vtkErrorMacro(<< "Must specify renderer!");
-                return;
-            }
+                return false;
 
             // Get camera focal point and position. Convert to display (screen)
             // coordinates. We need a depth value for z-buffer.
@@ -685,15 +683,13 @@ namespace piper {
 
 
             // Convert the selection point into world coordinates.
-            //
             renderer->SetDisplayPoint(selectionX, selectionY, selectionZ);
             renderer->DisplayToWorld();
-            worldCoords = renderer->GetWorldPoint();
+            renderer->GetWorldPoint(worldCoords);
+
             if (worldCoords[3] == 0.0)
-            {
-                vtkErrorMacro(<< "Bad homogeneous coordinates");
-                return;
-            }
+                return false;
+
             for (i = 0; i < 3; i++)
             {
                 PickPosition[i] = worldCoords[i] / worldCoords[3];
@@ -715,17 +711,14 @@ namespace piper {
             vtkMath::Normalize(cameraDOP);
 
             if ((rayLength = vtkMath::Dot(cameraDOP, ray)) == 0.0)
-            {
-                vtkWarningMacro("Cannot process points");
-                return;
-            }
+                return false;
 
             clipRange = camera->GetClippingRange();
 
-            if (camera->GetParallelProjection())
+            if (useParallelProjection)
             {
-                tF = clipRange[0] - rayLength;
-                tB = clipRange[1] - rayLength;
+                tF = clipRange[0] + renderer->GetNearClippingPlaneTolerance() - rayLength;
+                tB = clipRange[1] - renderer->GetNearClippingPlaneTolerance() - rayLength;
                 for (i = 0; i < 3; i++)
                 {
                     ray1World[i] = PickPosition[i] + tF*cameraDOP[i];
@@ -742,6 +735,7 @@ namespace piper {
                     ray2World[i] = cameraPos[i] + tB*ray[i];
                 }
             }
+            return true;
         }
 
 

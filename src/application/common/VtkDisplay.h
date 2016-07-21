@@ -28,6 +28,7 @@ namespace piper {
 
 
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
+#define SELECTION_BOX_ACTOR "piper_cur_selection_box"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
 	enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, GENERICMETADATA = 5, GEBOD = 6, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
@@ -312,6 +313,15 @@ namespace piper {
         void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append);
         
         /// <summary>
+        /// Selects all that is within a specified box.
+        /// </summary>
+        /// <param name="boxOrigin">The box origin.</param>
+        /// <param name="boxAxes">The box axes (vectors originating in the origin and defining the three box axes).</param>
+        /// <param name="append">Controls the way previously selected cells are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        /// <param name="target">What should be selected - currently supports only elements and nodes.</param>
+        void SelectByBox(double boxOrigin[3], double boxAxes[3][3], PICK_APPENDING_STYLE append, piper::hbm::SELECTION_TARGET target);
+        
+        /// <summary>
         /// Deselects all cells in all actors.
         /// </summary>
         void DeselectAllCells();
@@ -385,13 +395,16 @@ namespace piper {
         /// <param name="name">The name of the parent model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
         void HighlightPointsOff(std::string name);
 
-		/// <summary>
-		/// Creates a small sphere around each selected point of the actor's mapper's input data, according to the SELECTED_PRIMITIVES array, and set it for rendering.
-		/// </summary>
-		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
-		/// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
+        /// <summary>
+        /// Creates a small sphere around each selected point of the actor's mapper's input data, according to the SELECTED_PRIMITIVES array, and set it for rendering.
+        /// </summary>
+        /// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+        /// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
         /// (i.e. all point highlighters must have the same size).</param>
-		void HighlightSelectedPoints(std::string name, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+        /// <param name="blockRefreshing">If set to <c>true</c>, the display will not be refreshed after adding the point highlighters.
+        /// This significantly improves performance if you are turning highlighting on for more than one actor,
+        /// but do not forget to call Refresh explicitly once you are done, otherwise the point highlighters will not be added to the scene.</param>
+        void HighlightSelectedPoints(std::string name, double radius = POINTHIGHLIGHT_DEF_RADIUS, bool blockRefreshing = false);
         
         /// <summary>
         /// Turns off highlighting of points for a given actor off (invisible).
@@ -690,6 +703,7 @@ namespace piper {
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
         // Name appended to the specified axes name for each of its parts.
         static const std::string axisPartsNameSuffix[];
+        bool currentProjection = false; // type of projection currently used by the default renderer, false for perspective, true for parallel
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering

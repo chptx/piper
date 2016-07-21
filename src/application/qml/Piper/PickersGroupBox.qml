@@ -46,25 +46,25 @@ CollapsibleGroupBox
                 }
                 else contextVtkDisplay.SetPickingType(-1);
             }
-        }            
+        }      
         Button
         {
             Layout.row: 1
             Layout.column : 1
-            iconSource: "qrc:///module/metaEditor/icon/picker-landmark.png"
-            tooltip : "Landmark picker"
-            checkable : true
-            onClicked :
+            tooltip: "Box Node Picker"
+            checkable: true
+            iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+            onClicked:
             {
                 if (checked)
                 {
                     uncheckPickerButtons();
                     checked = true;
-                    contextVtkDisplay.SetPickingType(4)
+                    contextVtkDisplay.SetPickingType(7);
                 }
-                else contextVtkDisplay.SetPickingType(-1)
+                else contextVtkDisplay.SetPickingType(-1);
             }
-        }
+        }      
         Button
         {
             Layout.row: 2
@@ -99,6 +99,42 @@ CollapsibleGroupBox
                     contextVtkDisplay.SetPickingType(5);
                 }
                 else contextVtkDisplay.SetPickingType(-1);
+            }
+        }
+        Button
+        {
+            Layout.row: 2
+            Layout.column : 2
+            tooltip: "Box Element Picker"
+            checkable: true
+            iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+            onClicked:
+            {
+                if (checked)
+                {
+                    uncheckPickerButtons();
+                    checked = true;
+                    contextVtkDisplay.SetPickingType(8);
+                }
+                else contextVtkDisplay.SetPickingType(-1);
+            }
+        }
+        Button
+        {
+            Layout.row: 3
+            Layout.column : 0
+            iconSource: "qrc:///module/metaEditor/icon/picker-landmark.png"
+            tooltip : "Landmark picker"
+            checkable : true
+            onClicked :
+            {
+                if (checked)
+                {
+                    uncheckPickerButtons();
+                    checked = true;
+                    contextVtkDisplay.SetPickingType(4)
+                }
+                else contextVtkDisplay.SetPickingType(-1)
             }
         }
     }

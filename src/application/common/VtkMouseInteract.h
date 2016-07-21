@@ -104,13 +104,14 @@ namespace piper {
         void SetParentDisplay(VtkDisplay *parent);
 
 
-		//Functions for Picking        
         /// <summary>
         /// Sets the type of the picking.
         /// </summary>
         /// <param name="target">The target to pick (points, elements etc.).</param>
         /// <param name="activateRubberBand">If set to <c>true</c>, picking will be done using the rubberband, otherwise a simple one-click picking will be used.</param>
-        void SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand);
+        /// <param name="activateBox">If set to <c>true</c> picking will be done using a box - user draws a rectangle, a box is created from near plane to far
+        /// plane of the camera and everything inside it is selected.</param>
+        void SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand, bool activateBox);
 		void PickEntity();
         void CreatePointWC();
 		void PickElement();        
@@ -132,8 +133,6 @@ namespace piper {
 		void EndRotation();
         void ZoomIn();
         void ZoomOut();
-        void InitRubberBandPicking(int startPosition[2]);
-        void EndRubberBandPicking();
 
 		//metaEditor
 		std::vector<vtkSmartPointer<vtkCellPicker>> getSelectedElements();
@@ -161,9 +160,28 @@ namespace piper {
         /// <returns>The pick appending style - it controls what to do with primitives that were selected previously.</returns>
         /// <seealso cref="PICK_APPENDING_STYLE" />
         PICK_APPENDING_STYLE getPickAppendingStyle();
-
+        
+        /// <summary>
+        /// Initializes drawing of the rubber band - a yellow rectangle based on the mouse position
+        /// </summary>
+        void initDrawRubberBand();
+        
+        /// <summary>
+        /// Redraws the rubber band rectangle based on the current mouse position - must be stored in the RBP_currPosition.
+        /// </summary>
+        void redrawRubberBandRectangle();
+      
+        void initRubberBandPicking(int startPosition[2]);
+        void endRubberBandPicking();
         // called during mouse move when rubberband picking is going on
         void updateRubberBandPick(int pickPos[2]);
+
+        void initBoxPicking(int startPosition[2]);
+        void endBoxPicking();
+        // called during mouse move when box picking is going on
+        void updateBoxPick(int pickPos[2]);
+
+        void doSelectByBox();
 
 
 		vtkActor    *LastPickedActor;
@@ -194,6 +212,7 @@ namespace piper {
         vtkSmartPointer<vtkActor2D> RBP_Actor;
         bool RBP_active = false; // is true only when the mouse is down and the rubberband picking is being done
         bool useRBP = false; // set to true to activate RBP
+        bool useBox = false; // set to true to activate box
 
 		struct point{
 			double cords[3];

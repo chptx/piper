@@ -5,6 +5,8 @@
 #include <vtkPolyDataMapper2D.h>
 #include <vtkProperty2D.h>
 
+#include <QtConcurrent/QtConcurrent>
+
 using namespace piper::hbm;
 
 namespace piper {
@@ -76,8 +78,13 @@ namespace piper {
     {
         Superclass::OnMouseMove();
         // if the rubberbandpickign is active, update the picks
-        if (RBP_active)
-            updateRubberBandPick(GetInteractor()->GetEventPosition());
+        if (RBP_active) // both box and rubberband picking use the same flag - they cant both be active at the same time anyway
+        {
+            if (useRBP)
+                updateRubberBandPick(GetInteractor()->GetEventPosition());
+            else if (useBox)
+                updateBoxPick(GetInteractor()->GetEventPosition());
+        }
     }
 
 
@@ -111,11 +118,16 @@ namespace piper {
 		{
             if (buttonDown)
             {
-                if (useRBP) InitRubberBandPicking(GetInteractor()->GetEventPosition());
+                if (useRBP) 
+                    initRubberBandPicking(GetInteractor()->GetEventPosition());
+                else if (useBox)
+                    initBoxPicking(GetInteractor()->GetEventPosition());
                 else Picking();
             }
             else if (useRBP) // on mouse button up and when using RBP, end RBP
-                EndRubberBandPicking();
+                endRubberBandPicking();
+            else if (useBox)
+                endBoxPicking();
 		}
         else if (actionBinding[buttonName] == "zoom")
         {
@@ -220,7 +232,7 @@ namespace piper {
         vtkInteractorStyleTrackballCamera::OnMouseWheelBackward();
     }
 
-    void vtkMousePickStylePIPER::InitRubberBandPicking(int startPosition[2])
+    void vtkMousePickStylePIPER::initRubberBandPicking(int startPosition[2])
     {
         RBP_startPosition[0] = startPosition[0];
         RBP_startPosition[1] = startPosition[1];
@@ -232,6 +244,11 @@ namespace piper {
             parent->GetRenderWindow()->Render();
         }
         RBP_active = true;
+        initDrawRubberBand();
+    }
+
+    void vtkMousePickStylePIPER::initDrawRubberBand()
+    {
         vtkSmartPointer<vtkPolyDataMapper2D> mapper = vtkSmartPointer<vtkPolyDataMapper2D>::New();
         vtkSmartPointer<vtkPolyData> data = vtkSmartPointer<vtkPolyData>::New();
         data->Allocate(4);
@@ -276,8 +293,8 @@ namespace piper {
             // if the new direction is different from the current one, all that is currently selected will surely get deselected, so reset the selection and start anew
             if ((((pickPos[axis] - RBP_startPosition[axis] < 0) && direction > 0) || ((pickPos[axis] - RBP_startPosition[axis] > 0) && direction < 0)))
             {
-                EndRubberBandPicking();
-                InitRubberBandPicking(RBP_startPosition);
+                endRubberBandPicking();
+                initRubberBandPicking(RBP_startPosition);
                 updateRubberBandPick(pickPos);
                 return;
             }
@@ -348,10 +365,15 @@ namespace piper {
 
             newlyDeselectedPixels.clear();
             newlySelectedPixels.clear();
-        }
-     
+        }    
+
+        redrawRubberBandRectangle();
+    }
+
+    void vtkMousePickStylePIPER::redrawRubberBandRectangle()
+    {
         // update and re-draw the picking rectangle
-              vtkSmartPointer<vtkPolyData> rectangle = vtkPolyData::SafeDownCast(RBP_Actor->GetMapper()->GetInputDataObject(0, 0));
+        vtkSmartPointer<vtkPolyData> rectangle = vtkPolyData::SafeDownCast(RBP_Actor->GetMapper()->GetInputDataObject(0, 0));
         rectangle->GetPoints()->SetPoint(0, RBP_startPosition[0], RBP_startPosition[1], 0);
         rectangle->GetPoints()->SetPoint(1, RBP_startPosition[0], RBP_currPosition[1], 0);
         rectangle->GetPoints()->SetPoint(2, RBP_currPosition[0], RBP_currPosition[1], 0);
@@ -364,12 +386,112 @@ namespace piper {
         parent->GetRenderWindow()->Render();
     }
 
-    void vtkMousePickStylePIPER::EndRubberBandPicking()
+    void vtkMousePickStylePIPER::endRubberBandPicking()
     {
         parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor(RBP_Actor);
         RBP_active = false;
         parent->RemoveCellPixelHitArrays();
         parent->GetRenderWindow()->Render();
+    }
+
+    void vtkMousePickStylePIPER::initBoxPicking(int startPosition[2])
+    {
+        RBP_startPosition[0] = startPosition[0];
+        RBP_startPosition[1] = startPosition[1];
+        RBP_currPosition[0] = startPosition[0];
+        RBP_currPosition[1] = startPosition[1];
+
+        RBP_active = true;
+
+        initDrawRubberBand();
+    }
+
+    void vtkMousePickStylePIPER::updateBoxPick(int pickPos[2])
+    {   
+        RBP_currPosition[0] = pickPos[0];
+        RBP_currPosition[1] = pickPos[1];
+
+        redrawRubberBandRectangle();
+    }
+
+    void vtkMousePickStylePIPER::endBoxPicking()
+    {
+        RBP_active = false;
+
+        parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor(RBP_Actor);
+        
+        Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &vtkMousePickStylePIPER::doSelectByBox));
+       // Context::instance().operationWatcher().waitForFinished();
+    }
+
+    void vtkMousePickStylePIPER::doSelectByBox()
+    {
+        pInfo() << START << "Selecting by box...";
+        double edgeA1[3];
+        double edgeA2[3];
+        double edgeB1[3];
+        double edgeB2[3];
+        double edgeC1[3];
+        double edgeC2[3];
+
+        // get the endpoints of three edges of the box as rays casted from the picked screen coordinates towards the far clipping plane
+        if (vtkSelectionTools::ComputePointInScreenRay(RBP_startPosition[0], RBP_startPosition[1], true, parent->GetRenderWindow()->GetDefaultRenderer(), edgeA1, edgeA2) &&
+            vtkSelectionTools::ComputePointInScreenRay(RBP_currPosition[0], RBP_startPosition[1], true, parent->GetRenderWindow()->GetDefaultRenderer(), edgeB1, edgeB2) &&
+            vtkSelectionTools::ComputePointInScreenRay(RBP_startPosition[0], RBP_currPosition[1], true, parent->GetRenderWindow()->GetDefaultRenderer(), edgeC1, edgeC2))
+        {
+            // create the origin + 3 axes representation of the box
+            double origin[3];
+            double axes[3][3];
+            for (int i = 0; i < 3; i++)
+            {
+                origin[i] = edgeA1[i];
+                axes[0][i] = edgeB1[i] - origin[i];
+                axes[1][i] = edgeC1[i] - origin[i];
+                axes[2][i] = edgeA2[i] - origin[i];
+            }
+
+            // clip the computed rays by the visible data
+            double *boundsOfData = parent->GetRenderWindow()->GetDefaultRenderer()->ComputeVisiblePropBounds();
+            double boundingBoxVerts[8][3];
+            for (int i = 0; i < 8; i++)
+            {
+                boundingBoxVerts[i][0] = boundsOfData[i % 2];
+                boundingBoxVerts[i][1] = boundsOfData[i % 4 < 2 ? 2 : 3];
+                boundingBoxVerts[i][2] = boundsOfData[i < 4 ? 4 : 5];
+            }
+
+            // calculate the shortest and longest distance from the bound rectangle to the front face of the box
+            double dirVector[3];
+            double maxDistance = VTK_DOUBLE_MIN;
+            double minDistance = VTK_DOUBLE_MAX;
+            // plane normal of the fron face is equal to the third axes, but we must normalize it
+            double normal[3];
+            double norm = vtkMath::Norm(axes[2]);
+            for (int i = 0; i < 3; i++)
+                normal[i] = axes[2][i] / norm;
+            for (int i = 0; i < 8; i++) // for each vertex of the data bounding box
+            {
+                // vector between the tested vertex and arbitrary point in the front face (origin will do)
+                dirVector[0] = boundingBoxVerts[i][0] - origin[0];
+                dirVector[1] = boundingBoxVerts[i][1] - origin[1];
+                dirVector[2] = boundingBoxVerts[i][2] - origin[2];
+                double dist = vtkMath::Dot(dirVector, normal); // distance between the plane of the drawn box' front face and the bounding box vertex
+                if (dist > maxDistance)
+                    maxDistance = dist;
+                if (dist < minDistance)
+                    minDistance = dist;
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                // move the "deep" endpoint of the box to a new location based on the max distance - endpoint = (originalOrigin[i] + normal[i] * maxDistance), axes = endpoint - Neworigin[i]
+                axes[2][i] = origin[i] + normal[i] * maxDistance;
+                origin[i] += normal[i] * minDistance;  // move the origin closer to the dataset, based on the minDistance
+                axes[2][i] = axes[2][i] - origin[i];
+            }
+
+            parent->SelectByBox(origin, axes, getPickAppendingStyle(), targetType);
+        }
+        pInfo() << DONE;
     }
 
 	void vtkMousePickStylePIPER::PickEntity()
@@ -507,10 +629,12 @@ namespace piper {
     }
 
 
-	void vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target, bool activateRubberBand)
+
+    void vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target, bool activateRubberBand, bool activateBox)
 	{
 		targetType = target;
         this->useRBP = activateRubberBand;
+        this->useBox = activateBox;
         if (this->parent)
             this->parent->SelectionTargetChanged(target);
 	}

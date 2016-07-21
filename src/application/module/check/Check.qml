@@ -112,7 +112,7 @@ ModuleLayout
     toolbar:
     ColumnLayout 
     {
-            anchors.fill: parent
+        anchors.fill: parent
 
         GroupBox 
         {
