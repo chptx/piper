@@ -6,7 +6,6 @@ import "../check"
 import Piper 1.0
 import piper.meshOptimizing 1.0
 
-import piper.Check 1.0
 import VtkQuick 1.0
 import piper.VtkDisplay 1.0
 

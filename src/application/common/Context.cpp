@@ -494,6 +494,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             landmarksLoadedInDisplay = false;
             genericMetadatasLoadedInDisplay = false;
             m_operationWatcher.waitForFinished();
+            m_operationWatcher.finished(); // without this, the signals bound to onOperationFinished are not send on Windows...which is quite strange
 			m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::loadDataIntoDisplay, oldFullModelFlag, oldEntityFlag, oldLandmarkFlag, oldGenericMetadataFlag, false));
         }
     }
