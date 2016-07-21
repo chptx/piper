@@ -394,6 +394,15 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             m_operationWatcher.waitForFinished();
             m_display.Refresh();
         }
+        else
+        {
+            // if the model is empty, mark these flags as if something was loaded - after all, all of the loaded data (none) is visualized as requested
+            // without this, data won't be visualized if user loads something AFTER this function was called - the reloadVisualization needs to know what type of data is requested
+            fullModelLoadedInDisplay = loadFullMesh;
+            entitiesLoadedInDisplay = loadEntities;
+            landmarksLoadedInDisplay = loadLandmarks;
+            genericMetadatasLoadedInDisplay = loadGenericMetadatas;
+        }
     }
 
     void Context::createActorFullHBM()
