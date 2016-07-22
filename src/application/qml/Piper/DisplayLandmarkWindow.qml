@@ -106,7 +106,7 @@ ModuleToolWindow
             Connections
             {
                 target: context
-                onModelChanged : 
+                onLandmarkVisLoaded: 
                 {
                     tableView.getList();
                 }
@@ -135,10 +135,6 @@ ModuleToolWindow
     {
         tableView.selection.selectAll();
         tableView.focus = true;
-        
-        for(var i=0;i<nb;i++)
-        {
-             contextMetaManager.landmarkDisplay(true, 'all', false);
-        }
+        contextMetaManager.landmarkDisplay(true, 'all', false);
     }
 }

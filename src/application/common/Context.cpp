@@ -373,6 +373,15 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             createGenericMetadataActorsFromHBM();
 
         m_display.Refresh();
+
+        if (loadFullMesh)
+            emit fullModelVisLoaded();
+        if (loadEntities)
+            emit entityVisLoaded();
+        if (loadLandmarks)
+            emit landmarkVisLoaded();
+        if (loadGenericMetadatas)
+            emit genericMetaVisLoaded();
     }
 
     void Context::createActorFullHBM()

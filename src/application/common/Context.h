@@ -206,6 +206,12 @@ signals:
     void logMessageChanged();
     void importantMessageReceived();
 
+    // signals for visualization
+    void fullModelVisLoaded();
+    void entityVisLoaded();
+    void landmarkVisLoaded();
+    void genericMetaVisLoaded();
+
 private:
 //    FRIEND_TEST(common_test, read);
     friend void piper::logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
