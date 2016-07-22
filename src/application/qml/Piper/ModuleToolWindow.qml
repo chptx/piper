@@ -11,10 +11,9 @@ Window {
      * \todo find a smarter way to position tool window ?
      * \todo save tool window position using QSettings to have it persistent
      */
-
+    contentItem.enabled: !context.isBusy
     x: settings.x
     y: settings.y
-
     Settings {
         id: settings
         property int x: applicationWindow.x+0.5*applicationWindow.width-root.width
