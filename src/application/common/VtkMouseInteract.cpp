@@ -450,8 +450,8 @@ namespace piper {
                 axes[2][i] = edgeA2[i] - origin[i];
             }
 
-            // clip the computed rays by the visible data
-            double *boundsOfData = parent->GetRenderWindow()->GetDefaultRenderer()->ComputeVisiblePropBounds();
+            // clip the computed rays by the visible pickable data (non-pickable data are not interesting for the user anyway)
+            double *boundsOfData = parent->GetRenderWindow()->GetPickingRenderer()->ComputeVisiblePropBounds();
             double boundingBoxVerts[8][3];
             for (int i = 0; i < 8; i++)
             {

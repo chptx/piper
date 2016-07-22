@@ -213,6 +213,8 @@ private:
     Context();
     Context(Context const&) { }
 
+    // does the actual loading of data - called using the operation watcher from loadDataIntoDisplay
+    void doLoadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas);
     // VtkDisplay-related methods
     // converts the whole context HBM into a single mesh
     void createActorFullHBM();
