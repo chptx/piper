@@ -142,6 +142,12 @@ namespace piper {
 			*/
 			double uOfContour(Eigen::MatrixXd bezier_points, std::vector<double> abcd);
 
+
+			hbm::Node* perform_translation(hbm::Node* p, double amt, vectors n);
+
+			//part translation
+			std::vector<hbm::Node*> translate_points(std::vector<hbm::Node*> v, vectors direction, double dist);
+
 		};
 	}
 }

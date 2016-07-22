@@ -111,18 +111,26 @@ namespace piper {
 
 					int knum = 0;
 					//original
-					for (int i = cstore.size() - 1; i>0; i--)
+					for (int i = 0; i < cstore.size(); i++)
 					{
 						spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)->getCoordX() << setw(16) << cstore.at(i)->getCoordY() << setw(16) << cstore.at(i)->getCoordZ();
 					}
 					// rotation of centroids
-					for (int i = cstore.size() - 1; i>0; i--)
+					for (int i = 0; i < cstore.size(); i++)
 					{
 //						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*fracAngle[0][i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0))); // comment here
 						cstore.at(i) = repo.perform_rotation(cstore.at(i), rel_rotation*fracAngle[0][i], vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(a3)); // comment here
 								spinepredict << endl << setw(8) << knum++ << setw(16) << cstore.at(i)->getCoordX() << setw(16) << cstore.at(i)->getCoordY() << setw(16) << cstore.at(i)->getCoordZ();
 					}
 					spinepredict << std::endl << "*End";
+
+					std::ofstream spinepredict23("spinepredict23.k");
+					spinepredict23 << "*NODE";
+					knum = 0;
+					for (int i = 0; i < cstore.size(); i++){
+						spinepredict23 << endl << setw(8) << knum++ << setw(16) << cstore.at(i)->getCoordX() << setw(16) << cstore.at(i)->getCoordY() << setw(16) << cstore.at(i)->getCoordZ();
+					}
+					spinepredict23 << endl << "*END";
 
 
 					std::vector<double> twistAngle;

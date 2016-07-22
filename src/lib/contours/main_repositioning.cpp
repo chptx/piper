@@ -11649,7 +11649,7 @@ namespace piper {
 			all_nodes.push_back(t1);
 
 			vector<double> fracAngle;
-			fracAngle.push_back(2 / 16);  //c1-c2
+	/*		fracAngle.push_back(2 / 16);  //c1-c2
 			fracAngle.push_back(1);  // c2-c3
 			fracAngle.push_back(1 / 3.2);  // c3-c4
 			fracAngle.push_back(1 / 3.1);  // c4-c5
@@ -11658,14 +11658,23 @@ namespace piper {
 			fracAngle.push_back(1 / 3);  // c7-t1
 			
 
-/*			fracAngle.push_back(1/61);
+			fracAngle.push_back(1/61);
 			fracAngle.push_back(10/61);
 			fracAngle.push_back(11/61);
 			fracAngle.push_back(11/61);
 			fracAngle.push_back(8/61);
 			fracAngle.push_back(7/61);
-			fracAngle.push_back(5/61);
-			*/
+			fracAngle.push_back(5/61);//4
+		*/
+
+
+			fracAngle.push_back(0.016);
+			fracAngle.push_back(0.164);
+			fracAngle.push_back(0.18);
+			fracAngle.push_back(0.18);
+			fracAngle.push_back(0.13114);
+			fracAngle.push_back(0.1147);
+			fracAngle.push_back(0.065);
 
 			//setting the y coordinate as zero
 			for (int i = 0; i < cstore.size(); i++)
@@ -11684,6 +11693,16 @@ namespace piper {
 			// rel_rot is fraction of angle to be distributed to different rotation
 			double rel_rotation = angle / disfrac;
 
+			std::ofstream spinemovement1("spinemovement1.k");
+			spinemovement1 << "*Node";
+			int knum = 0;
+			for (int i = 0; i < all_nodes.size(); i++){
+				for (int j = 0; j < all_nodes.at(i).size(); j++){
+					spinemovement1 << endl << setw(8) << knum++ << setw(16) << all_nodes.at(i).at(j)->getCoordX() << setw(16) << all_nodes.at(i).at(j)->getCoordY() << setw(16) << all_nodes.at(i).at(j)->getCoordZ();
+				}
+			}
+			spinemovement1 << endl << "*END";
+
 			// rotation of bones
 			for (int i = cstore.size() - 1; i>0; i--)
 			{
@@ -11697,7 +11716,15 @@ namespace piper {
 				}
 			}
 
-
+			std::ofstream spinemovement("spinemovement.k");
+			spinemovement << "*Node";
+			knum = 0;
+			for (int i = 0; i < all_nodes.size(); i++){
+				for (int j = 0; j < all_nodes.at(i).size(); j++){
+					spinemovement << endl << setw(8) << knum++ << setw(16) << all_nodes.at(i).at(j)->getCoordX() << setw(16) << all_nodes.at(i).at(j)->getCoordY() << setw(16) << all_nodes.at(i).at(j)->getCoordZ();
+				}
+			}
+			spinemovement << endl << "*END";
 			// rigid rotation of head contours
 			for (int i = 0; i<meta_ent.m_hbm_contours.Head.size(); i++)
 			{
@@ -12203,51 +12230,120 @@ namespace piper {
 			{
 				c1.push_back(fem1.get<Node>(*it));
 			}
+
 			cstore.push_back(cent(c1));
+			all_nodes.push_back(c1);
+
 			spineResult << "pushing centroid of c2" << std::endl;
 			for (auto it = c2ID.begin(); it != c2ID.end(); it++)
 			{
 				c2.push_back(fem1.get<Node>(*it));
 			}
 			cstore.push_back(cent(c2));
+			all_nodes.push_back(c2);
+
 			spineResult << "pushing centroid of c3" << std::endl;
 			for (auto it = c3ID.begin(); it != c3ID.end(); it++)
 			{
 				c3.push_back(fem1.get<Node>(*it));
 			}
 			cstore.push_back(cent(c3));
+			all_nodes.push_back(c3);
+
 			spineResult << "pushing centroid of c4" << std::endl;
 			for (auto it = c4ID.begin(); it != c4ID.end(); it++)
 			{
 				c4.push_back(fem1.get<Node>(*it));
 			}
 			cstore.push_back(cent(c4));
+			all_nodes.push_back(c4);
+
 			spineResult << "pushing centroid of c5" << std::endl;
 			for (auto it = c5ID.begin(); it != c5ID.end(); it++)
 			{
 				c5.push_back(fem1.get<Node>(*it));
 			}
 			cstore.push_back(cent(c5));
+			all_nodes.push_back(c5);
+
 			spineResult << "pushing centroid of c6" << std::endl;
 			for (auto it = c6ID.begin(); it != c6ID.end(); it++)
 			{
 				c6.push_back(fem1.get<Node>(*it));
 			}
 			cstore.push_back(cent(c6));
+			all_nodes.push_back(c6);
+
 			spineResult << "pushing centroid of c7" << std::endl;
 			for (auto it = c7ID.begin(); it != c7ID.end(); it++)
 			{
 				c7.push_back(fem1.get<Node>(*it));
+
 			}
 			cstore.push_back(cent(c7));
+			spineResult << "centroid " << cent(c7)->getCoordX() << "   " << cent(c7)->getCoordY() << "  " << cent(c7)->getCoordZ() << std::endl;
+			all_nodes.push_back(c7);
+
+
 			spineResult << "pushing centroid of t1" << std::endl;
 			for (auto it = t1ID.begin(); it != t1ID.end(); it++)
 			{
 				t1.push_back(fem1.get<Node>(*it));
 			}
-
 			cstore.push_back(cent(t1));
 			all_nodes.push_back(t1);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			
+
+			spineResult << "cstore size: " << cstore.size() << std::endl;
+
+			std::ofstream vertebraepos("vertebraepos.k");
+			vertebraepos << "*Node";
+			int knum = 0;
+			for (int i = 0; i < all_nodes.size(); i++){
+				for (int j = 0; j < all_nodes.at(i).size(); j++){
+					vertebraepos << endl << setw(8) << knum++ << setw(16) << all_nodes.at(i).at(j)->getCoordX() << setw(16) << all_nodes.at(i).at(j)->getCoordY() << setw(16) << all_nodes.at(i).at(j)->getCoordZ();
+				}
+			}
+			vertebraepos << endl << "*END";
+
+			std::vector<Node> ini_cstore;
+			for (int i = 0; i < cstore.size(); i++){
+				Node xnode;
+				xnode.setCoord(cstore.at(i)->getCoordX(), cstore.at(i)->getCoordY(), cstore.at(i)->getCoordZ());
+				ini_cstore.push_back(xnode);
+			}
+
+			std::ofstream inicentroid("inicentroid.k");
+			inicentroid << "*NODE";
+			knum = 0;
+			for (int i = 0; i < ini_cstore.size(); i++){
+				inicentroid << endl << setw(8) << knum++ << setw(16) << ini_cstore.at(i).getCoordX() << setw(16) << ini_cstore.at(i).getCoordY() << setw(16) << ini_cstore.at(i).getCoordZ();
+			}
+			inicentroid << endl << "*END";
+
+
+			std::ofstream inicentroid2("inicentroid2.k");
+			inicentroid2 << "*NODE";
+			knum = 0;
+			for (int i = 0; i < cstore.size(); i++){
+				inicentroid2 << endl << setw(8) << knum++ << setw(16) << cstore.at(i)->getCoordX() << setw(16) << cstore.at(i)->getCoordY() << setw(16) << cstore.at(i)->getCoordZ();
+			}
+			inicentroid2 << endl << "*END";
+
 
 			std::vector<double> fracAngle[3];
 			spineResult << "pushing twist motion frac info" << std::endl;
@@ -12262,20 +12358,20 @@ namespace piper {
 			spineResult << "pushing lateral motion frac info" << std::endl;
 
 
+			fracAngle[0].push_back(0.082);
+			fracAngle[0].push_back(0.114);
+			fracAngle[0].push_back(0.13114);
+			fracAngle[0].push_back(.2);
+			fracAngle[0].push_back(.2);
+			fracAngle[0].push_back(.164);
+			fracAngle[0].push_back(0.0164);
 
 
-			/*			fracAngle.push_back(1/61);
-			fracAngle.push_back(10/61);
-			fracAngle.push_back(11/61);
-			fracAngle.push_back(11/61);
-			fracAngle.push_back(8/61);
-			fracAngle.push_back(7/61);
-			fracAngle.push_back(5/61);
-			*/
+			
 
 
 
-
+			/*
 			fracAngle[0].push_back(2 / 16);  //c1-c2
 			fracAngle[0].push_back(1);  // c2-c3
 			fracAngle[0].push_back(1 / 3.2);  // c3-c4
@@ -12283,7 +12379,7 @@ namespace piper {
 			fracAngle[0].push_back(1 / 2.9);  // c5-c6
 			fracAngle[0].push_back(1 / 3.1);  // c6-c7
 			fracAngle[0].push_back(1 / 3);  // c7-t1
-
+			*/
 			spineResult << "pushing flexion/extension motion frac info" << std::endl;
 
 			fracAngle[1].push_back(3 / 2);
@@ -12366,6 +12462,33 @@ namespace piper {
 			for (int i = 0; i < spineop.second.size(); i++){
 				spineResult << "angle C" << i << "  " << spineop.second.at(i) << std::endl;
 			}
+
+			for (int i = 0; i < all_nodes.size(); i++)
+			{
+						double distx, disty, distz;
+						distx = cstore.at(i)->getCoordX() - ini_cstore.at(i).getCoordX();
+						disty = cstore.at(i)->getCoordY() - ini_cstore.at(i).getCoordY();
+						distz = cstore.at(i)->getCoordZ() - ini_cstore.at(i).getCoordZ();
+						spineResult << "ini : " << " " << ini_cstore.at(i).getCoordX() << " " << ini_cstore.at(i).getCoordY() << " " << ini_cstore.at(i).getCoordZ() << std::endl;
+						spineResult << "final : " << " " << cstore.at(i)->getCoordX() << " " << cstore.at(i)->getCoordY() << " " << cstore.at(i)->getCoordZ() << std::endl;
+
+						spineResult << i << " " << distx << " " << disty << " " << distz << std::endl;
+						vectors distance(distx, disty, distz);
+						double dist = sqrt((distx*distx) + (disty*disty) + (distz*distz));
+						all_nodes.at(i) = repo.translate_points(all_nodes.at(i), distance, dist); // comment here
+			}
+
+			std::ofstream vertebraepos2("vertebraepos2.txt");
+			vertebraepos2 << "*NODE";
+			knum = 0;
+			for (int i = 0; i < all_nodes.size(); i++){
+				for (int j = 0; j < all_nodes.at(i).size(); j++){
+					vertebraepos2 << endl << setw(8) << knum++ << setw(16) << all_nodes.at(i).at(j)->getCoordX() << setw(16) << all_nodes.at(i).at(j)->getCoordY() << setw(16) << all_nodes.at(i).at(j)->getCoordZ();
+				}
+			}
+
+			vertebraepos2 << endl << "*END";
+
 
 		}
 
