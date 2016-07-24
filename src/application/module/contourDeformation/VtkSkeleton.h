@@ -135,6 +135,9 @@ private:
 			//@Aditya
 			void ComputeBodyRegionElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr* current_br);
 
+            void GetContourforBR(std::string br_name);
+            void GetContourforJoint(std::string j_name);
+
             contours::ParserContourFile parser;
             ContoursHbmInterface m_conthbm;
 
