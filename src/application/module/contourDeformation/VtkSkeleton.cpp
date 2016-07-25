@@ -945,6 +945,7 @@ std::cout << __LINE__ << std::endl;
 
 		if (current_br->cplandmarks.size() > 0)
 		{
+            //Contours for linear BR
             if (current_br->cplandmarks.size() == 2){
 				//Get Proximal Landmark
 				hbm::SId newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(0));
@@ -994,8 +995,8 @@ std::cout << __LINE__ << std::endl;
 						BodyRegion = "Skin_left_leg";
 					else if (current_br->name == "ankletocalfr" || current_br->name == "footr")
 						BodyRegion = "Skin_right_leg";
-					else if (current_br->name == "neck" || current_br->name == "head")
-						BodyRegion = "Skin_Neck";
+                    //else if (current_br->name == "neck" || current_br->name == "head")
+                        //BodyRegion = "Skin_Neck";
 					else //Not found, intersect with full model
 						BodyRegion = "NA";
 
@@ -1009,6 +1010,8 @@ std::cout << __LINE__ << std::endl;
 						number_of_contours = CALF_CONTOUR_COUNT;
 					else if (current_br->name == "footr" || current_br->name == "footl")
 						number_of_contours = FOOT_CONTOUR_COUNT;
+                    else
+                        BodyRegion = "NA";
 
 					if (BodyRegion != "NA")
 					{
@@ -1095,120 +1098,14 @@ std::cout << __LINE__ << std::endl;
 
 					}
 				}
-            }/*
-            else if (current_br->cplandmarks.size() > 2){
-                //TODO: Find necessary contours required for a joint
-                double no_of_contours = JOINT_CONTOUR_COUNT;
+            } // Contours for spline type BR
+            if (current_br->cplandmarks.size() >= 4)
+            {
+                CreateContourForSplineBR(m_fem, m_meta,current_br);
 
-                std::cout << std::endl;
-                std::cout << __FUNCTION__ << std::endl;
-                std::cout << current_br->name << std::endl;
-
-                //Get the Model Actor
-                std::string BodyRegion;
-                if (current_br->name == "neck" || current_br->name != "head")
-                    BodyRegion = "Skin_neck";
-                else
-                    BodyRegion = "NA";
-
-                if (BodyRegion != "NA")
-                {
-
-                    m_actors = gebod_display->GetDisplayActors();
-                    vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
-
-#ifdef DUMP_GRID
-                    if (current_br->name == "thighr"){
-                        vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
-                            vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
-                        writer->SetFileName(current_br->name);
-                        writer->SetInputData(inputPolyData);
-
-                        writer->Write();
-                    }
-#endif
-
-
-                    double range[2], Normal[3];
-                    vector<double> curve_point;
-                    range[0] = -1.0;
-                    range[1] = 1.0;
-
-                    curve_point = ComputePointsFromBezier(bezier_ctrl_pts, 0.0);
-                    double old_p[3] = { curve_point[0], curve_point[1], curve_point[2] };
-
-
-                    for (double contour_count = 1; contour_count < no_of_contours; contour_count++)
-                    {
-
-                        curve_point = ComputePointsFromBezier(bezier_ctrl_pts, contour_count / no_of_contours);
-                        double curr_p[3] = { curve_point[0], curve_point[1], curve_point[2] };
-
-                        Normal[0] = curr_p[0] - old_p[0];
-                        Normal[1] = curr_p[1] - old_p[1];
-                        Normal[2] = curr_p[2] - old_p[2];
-
-                        // Create a plane to cut
-                        vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
-                        plane->SetOrigin(curr_p);
-                        plane->SetNormal(Normal);
-
-
-                        // Create cutter
-                        vtkSmartPointer<vtkCutter> cutter = vtkSmartPointer<vtkCutter>::New();
-
-                        //Set cutting function- Here a plane
-                        cutter->SetCutFunction(plane);
-
-                        //Set Cutter Input data
-                        cutter->SetInputData(inputPolyData);
-
-                        //Set Cutter bounds
-                        cutter->GenerateValues(1, range);
-                        cutter->Update();
-
-                        vtkSmartPointer<vtkPolyData> polyDataOut = vtkSmartPointer<vtkPolyData>::New();
-                        polyDataOut->DeepCopy(cutter->GetOutput());
-
-
-                        // Lets get the cutter points
-                        vtkSmartPointer<vtkPoints> cutter_points =
-                            vtkSmartPointer<vtkPoints>::New();
-                        cutter_points = polyDataOut->GetPoints();
-
-
-                        //Scale circumference elements, as of now 5%.
-                        double scaling_factor = 1.05;
-                        vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
-                        scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, curr_p);
-
-                        //Update the cutter points
-                        polyDataOut->SetPoints(scaled_cutter_points);
-
-                        //Push the contour to skeleton Data structure
-                        cutter_points = polyDataOut->GetPoints();
-                        PushGeneratedJointContours(cutter_points, current_br, index);
-
-                        //concatenate _contourelem and its no. to the jointname
-                        std::stringstream jname;
-                        jname << current_br->childrenjts.at(index)->name << "_contourelem" << contour_count;
-                        gebod_display->AddVtkPointSet(polyDataOut, jname.str(), false, DISPLAY_MODE::GEBOD);
-                        gebod_display->SetObjectColor(jname.str(), 1.0, 0.5, 0, 0.8);
-                        gebod_display->SetObjectWidth(jname.str(), 5);
-
-                        ContourActors.push_back(jname.str());
-                        jname.str(std::string());
-                        jname.clear();
-
-
-                        memcpy(old_p, curr_p, 3 * sizeof(double));
-                    }
-                }
-            }*/
+            }
 
 		}
-
-            std::cout << __LINE__ << std::endl;
 
     }
 
@@ -1485,7 +1382,152 @@ std::cout << __LINE__ << std::endl;
         }
     }
 
-    void VtkSkeleton::CreateSplineForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
+
+
+
+    void VtkSkeleton::CreateContourForSplineBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
+    {
+        std::vector<Node*> lctrlpts;
+        // Create a vtkPoints object and store the points in it
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+
+        for (auto it = current_br->cplandmarks.begin(); it != current_br->cplandmarks.end(); ++it){
+            SId nodeset = m_conthbm.getLandmarkNodeids(m_fem, m_meta, *it);
+            lctrlpts.push_back(m_fem.get<Node>(*nodeset.begin()));
+        }
+
+        for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
+            double p[3];
+            Node* newnode = new Node();
+            newnode = *it;
+            p[0] = newnode->getCoordX();
+            p[1] = newnode->getCoordY();
+            p[2] = newnode->getCoordZ();
+            points->InsertNextPoint(p);
+            delete newnode;
+        }
+
+        vtkSmartPointer<vtkParametricSpline> spline =
+        vtkSmartPointer<vtkParametricSpline>::New();
+        spline->SetPoints(points);
+
+
+/*
+        vtkSmartPointer<vtkParametricFunctionSource> functionSource =
+        vtkSmartPointer<vtkParametricFunctionSource>::New();
+        functionSource->SetParametricFunction(spline);
+        functionSource->Update();
+
+  */
+
+
+        //TODO: Find necessary contours required for a joint
+        double no_of_contours = JOINT_CONTOUR_COUNT;
+
+        std::cout << std::endl;
+        std::cout << __FUNCTION__ << std::endl;
+        std::cout << current_br->name << std::endl;
+
+        //Get the Model Actor
+        std::string BodyRegion;
+        if (current_br->name == "neck" || current_br->name != "head")
+            BodyRegion = "Skin_neck";
+        else
+            BodyRegion = "NA";
+
+        if (BodyRegion != "NA")
+        {
+            m_actors = gebod_display->GetDisplayActors();
+            vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
+
+
+            double range[2], Normal[3];
+
+            range[0] = -1.0;
+            range[1] = 1.0;
+
+            std::cout << "Dimension of spline " << spline->GetDimension() <<std::endl;
+
+            double u[3];
+            u[0] = 0.0;
+            double old_p[3];
+            double Du[9];
+            spline->Evaluate(u,old_p,Du);
+
+            for (double contour_count = 1; contour_count < no_of_contours; contour_count++)
+            {
+
+                //curve_point = ComputePointsFromBezier(bezier_ctrl_pts, contour_count / no_of_contours);
+                u[0] = contour_count/no_of_contours;
+                double curr_p[3];
+                spline->Evaluate(u,curr_p,Du);
+
+                Normal[0] = curr_p[0] - old_p[0];
+                Normal[1] = curr_p[1] - old_p[1];
+                Normal[2] = curr_p[2] - old_p[2];
+
+                // Create a plane to cut
+                vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
+                plane->SetOrigin(curr_p);
+                plane->SetNormal(Normal);
+
+
+                // Create cutter
+                vtkSmartPointer<vtkCutter> cutter = vtkSmartPointer<vtkCutter>::New();
+
+                //Set cutting function- Here a plane
+                cutter->SetCutFunction(plane);
+
+                //Set Cutter Input data
+                cutter->SetInputData(inputPolyData);
+
+                //Set Cutter bounds
+                cutter->GenerateValues(1, range);
+                cutter->Update();
+
+                vtkSmartPointer<vtkPolyData> polyDataOut = vtkSmartPointer<vtkPolyData>::New();
+                polyDataOut->DeepCopy(cutter->GetOutput());
+
+
+                // Lets get the cutter points
+                vtkSmartPointer<vtkPoints> cutter_points =
+                vtkSmartPointer<vtkPoints>::New();
+                cutter_points = polyDataOut->GetPoints();
+
+
+                //Scale circumference elements, as of now 5%.
+                double scaling_factor = 1.05;
+                vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
+                scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, curr_p);
+
+                //Update the cutter points
+                polyDataOut->SetPoints(scaled_cutter_points);
+
+                //Push the contour to skeleton Data structure
+                cutter_points = polyDataOut->GetPoints();
+                //PushGeneratedJointContours(cutter_points, current_br, index);
+
+                std::stringstream name;
+                name << current_br->name << "_contourelem" << contour_count;
+                gebod_display->AddVtkPointSet(polyDataOut, name.str(), false, DISPLAY_MODE::GEBOD);
+                gebod_display->SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
+                gebod_display->SetObjectWidth(name.str(), 5);
+
+                ContourActors.push_back(name.str());
+                name.str(std::string());
+                name.clear();
+
+                memcpy(old_p, curr_p, 3 * sizeof(double));
+            }
+        }
+
+    }
+
+
+
+
+
+   void VtkSkeleton::CreateSplineForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
         std::vector<Node*> lctrlpts;
         // Create a vtkPoints object and store the points in it
@@ -1638,16 +1680,15 @@ std::cout << __LINE__ << std::endl;
                 local.pop();
                 cout << "Body Region: " << current_br->name << std::endl;
 
-                if(current_br->cplandmarks.size() == 2)
-                    ComputeLinearElement(m_fem, m_meta, current_br);
                 if(current_br->cplandmarks.size() == 1)
                     CreateSphereForBR(m_fem, m_meta, current_br);
+                if(current_br->cplandmarks.size() == 2)
+                    ComputeLinearElement(m_fem, m_meta, current_br);
                 if(current_br->cplandmarks.size() == 3)
                     std::cout << "Unsupported Landmark size ! " << std::endl ;
                 if(current_br->cplandmarks.size() >= 4)
                     CreateSplineForBR(m_fem, m_meta, current_br);
 
-//				ComputeBodyRegionElement(m_fem, m_meta, current_br);
 				for (int i = 0; i < current_br->childrenjts.size(); i++){
                     
 					MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
