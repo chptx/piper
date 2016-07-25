@@ -1485,9 +1485,77 @@ std::cout << __LINE__ << std::endl;
         }
     }
 
+    void VtkSkeleton::CreateSplineForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
+    {
+        std::vector<Node*> lctrlpts;
+        // Create a vtkPoints object and store the points in it
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
+        for (auto it = current_br->cplandmarks.begin(); it != current_br->cplandmarks.end(); ++it){
+            SId nodeset = m_conthbm.getLandmarkNodeids(m_fem, m_meta, *it);
+            std::stringstream endname;
+            endname << *it << "_pt";
+            AddLctrlptSphere(m_fem.get<Node>(*nodeset.begin()), endname.str());
+            endname.str(std::string());
+            endname.clear();
+            lctrlpts.push_back(m_fem.get<Node>(*nodeset.begin()));
+        }
 
+        for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
+            double p[3];
+            Node* newnode = new Node();
+            newnode = *it;
+            p[0] = newnode->getCoordX();
+            p[1] = newnode->getCoordY();
+            p[2] = newnode->getCoordZ();
+            points->InsertNextPoint(p);
+            delete newnode;
+        }
 
+        vtkSmartPointer<vtkParametricSpline> spline =
+        vtkSmartPointer<vtkParametricSpline>::New();
+        spline->SetPoints(points);
+
+        vtkSmartPointer<vtkParametricFunctionSource> functionSource =
+        vtkSmartPointer<vtkParametricFunctionSource>::New();
+        functionSource->SetParametricFunction(spline);
+        functionSource->Update();
+
+        //concatenate _splineelem to the bodyregion
+        std::stringstream brname;
+        brname << current_br->name << "_splineelem";
+        std::cout << "Spline Names " << brname.str() << std::endl;
+        gebod_display->AddVtkPointSet(functionSource->GetOutput(), brname.str(), false, DISPLAY_MODE::GEBOD);
+        gebod_display->SetObjectColor(brname.str(), 1.0, 1.0, 0, 0.8);
+        gebod_display->SetObjectWidth(brname.str(), 5);
+        brname.str(std::string());
+        brname.clear();
+
+    }
+
+    void VtkSkeleton::CreateSphereForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
+    {
+        double landmark[3];
+
+        std::cout << "Proximal " << current_br->cplandmarks.at(0) << std::endl;
+
+        //Get Proximal Landmark
+        SId newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta,current_br->cplandmarks.at(0));
+        std::set<Id>::iterator it;
+        for (it = newnode.begin(); it != newnode.end(); ++it)
+        {
+            Node* iter = m_fem.get<Node>(*it);
+            landmark[0] = iter->getCoordX();
+            landmark[1] = iter->getCoordY();
+            landmark[2] = iter->getCoordZ();
+        }
+
+        std::stringstream endname;
+        endname << current_br->name;
+        AddEndPointSphere(landmark,endname.str());
+        endname.str( std::string() );
+        endname.clear();
+    }
 
     void VtkSkeleton::ComputeLinearElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
@@ -1568,13 +1636,19 @@ std::cout << __LINE__ << std::endl;
 			while (local.size() != 0){
                 ContourCLbr* current_br = local.front();
                 local.pop();
-				hbm::SId newnode;
                 cout << "Body Region: " << current_br->name << std::endl;
-//                ComputeLinearElement(m_fem, m_meta, current_br);
-				ComputeBodyRegionElement(m_fem, m_meta, current_br);
-				for (int i = 0; i < current_br->childrenjts.size(); i++){
 
-/*					ContourCLj* current_j = current_br->childrenjts.at(i);
+                if(current_br->cplandmarks.size() == 2)
+                    ComputeLinearElement(m_fem, m_meta, current_br);
+                if(current_br->cplandmarks.size() == 1)
+                    CreateSphereForBR(m_fem, m_meta, current_br);
+                if(current_br->cplandmarks.size() == 3)
+                    std::cout << "Unsupported Landmark size ! " << std::endl ;
+                if(current_br->cplandmarks.size() >= 4)
+                    CreateSplineForBR(m_fem, m_meta, current_br);
+
+//				ComputeBodyRegionElement(m_fem, m_meta, current_br);
+				for (int i = 0; i < current_br->childrenjts.size(); i++){
                     
 					MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
 
@@ -1590,7 +1664,6 @@ std::cout << __LINE__ << std::endl;
 
                     //Get and Display the Gebod Circumelements
                     GebodCircumElements(m_fem, m_meta, current_br,i);
-					*/
 
                     local.push(current_br->childrenjts.at(i)->childbodyregion);
                 }
