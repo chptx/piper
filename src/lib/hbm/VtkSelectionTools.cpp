@@ -474,7 +474,7 @@ namespace piper {
                 vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, currConn));
                 if (data)
                 {
-                    if ((targetType & 1) == SELECTION_TARGET::NODES) // if we wanted to select nodes, we just need to mark them, they are already found
+                    if ((targetType & SELECTION_TARGET::NODES) != 0) // if we wanted to select nodes, we just need to mark them, they are already found
                     {
                         vtkPoints *dataPoints = data->GetPoints();
                         vtkSmartPointer<vtkIntArray>ret = 0;
@@ -483,7 +483,7 @@ namespace piper {
                             ret = CullPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
                         markPointsAsSelected(data, ret);
                     }
-                    if ((targetType & 4) == SELECTION_TARGET::ELEMENTS || (targetType & 2) == SELECTION_TARGET::FACES)
+                    if ((targetType & SELECTION_TARGET::ELEMENTS) != 0 || (targetType & SELECTION_TARGET::FACES) != 0)
                     {
                         // first cull only cells that have all vertices outside any of the plane
                         // that leaves us only with cells that are inside or in a close vicinity of the box

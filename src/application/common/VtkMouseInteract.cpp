@@ -279,8 +279,8 @@ namespace piper {
         RBP_Actor->SetMapper(mapper);
         RBP_Actor->GetProperty()->SetLineWidth(3);
         RBP_Actor->GetProperty()->SetColor(1, 1, 0);
-        // we will add it directly - not through VtkDisplay API, because it only lasts for the selection anyway and we would neet to enhance the API for 2D actors
-        parent->GetRenderWindow()->GetDefaultRenderer()->AddActor(RBP_Actor);
+        // we will add it directly - not through VtkDisplay API, because it only lasts for the selection anyway and we would need to enhance the API for 2D actors
+        parent->GetRenderWindow()->GetDefaultRenderer()->AddActor2D(RBP_Actor);
     }
 
     void vtkMousePickStylePIPER::updateRubberBandPick(int pickPos[2])
@@ -379,10 +379,7 @@ namespace piper {
         rectangle->GetPoints()->SetPoint(2, RBP_currPosition[0], RBP_currPosition[1], 0);
         rectangle->GetPoints()->SetPoint(3, RBP_currPosition[0], RBP_startPosition[1], 0);
         rectangle->Modified();
-        // right now this is pointles, but for point picking, new actors might be added during picking and the display will be refreshed
-        // which will make the RBP_actor be removed from the renderer because it is not registered in the VtkDisplay - this makes sure it is in
-        if (!parent->GetRenderWindow()->GetDefaultRenderer()->HasViewProp(RBP_Actor))
-            parent->GetRenderWindow()->GetDefaultRenderer()->AddActor(RBP_Actor);
+
         parent->GetRenderWindow()->Render();
     }
 
@@ -418,8 +415,8 @@ namespace piper {
     {
         RBP_active = false;
 
-        parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor(RBP_Actor);
         
+        parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor2D(RBP_Actor);
         Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &vtkMousePickStylePIPER::doSelectByBox));
        // Context::instance().operationWatcher().waitForFinished();
     }
@@ -514,6 +511,7 @@ namespace piper {
     void vtkMousePickStylePIPER::PickElement()
     {
             this->parent->SelectCell(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
+            parent->GetRenderWindow()->Render();
         /* OLD CODE using vtkCellPicker instead of vtkHardwareSelector + highlighting of primitives by drawing additional polygons instead of using scalar arrays
         - might be useful if we want to include "legacy code"
         vtkSmartPointer<vtkCellPicker> picker = vtkSmartPointer<vtkCellPicker>::New();

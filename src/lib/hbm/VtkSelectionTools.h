@@ -79,9 +79,19 @@ namespace piper {
             return static_cast<unsigned int>(static_cast<unsigned int>(a)& static_cast<unsigned int>(b));
         }
 
+        HBM_EXPORT inline unsigned int operator&(unsigned int a, SELECTION_TARGET b)
+        {
+            return static_cast<unsigned int>(static_cast<unsigned int>(a)& static_cast<unsigned int>(b));
+        }
+
         HBM_EXPORT inline bool operator==(unsigned int a, SELECTION_TARGET b)
         {
             return static_cast<int>(a) == static_cast<int>(b);
+        }
+
+        HBM_EXPORT inline bool operator!=(unsigned int a, SELECTION_TARGET b)
+        {
+            return static_cast<int>(a) != static_cast<int>(b);
         }
 
         /*
@@ -111,19 +121,7 @@ namespace piper {
             /// all the previous selection querries will be have their "selected" flags reset,
             /// i.e. all nodes and elements will be marked as not selected. False by default.</param>
             void ResetResults(bool alsoResetData = false);
-
-            /// <summary>
-            /// Selects what is inside a given rectangle on a screen in the data and marks it in the SELECTED_PRIMITIVES scalar array.
-            /// NOT IMPLEMENTED YET.
-            /// </summary>
-            /// <param name="data">The data which to search.</param>
-            /// <param name="ren">The renderer that was used to render the data and the selection rectangle.</param>
-            /// <param name="topLeftCorner">The top left corner of the search rectangle in screen coordinates of the renderer.</param>
-            /// <param name="width">The width of the rectangle.</param>
-            /// <param name="height">The height of the rectangle.</param>		
-            static void SelectByRectangle(vtkPointSet *data, vtkRenderer *ren, double topLeftCorner[2], double width, double height) {} //TODO - implement
-
-
+            
             /// <summary>
             /// Sets the selection mode of the selection tool to selects everything of the input data that is inside of a given box. 
             /// Results will be written to the SELECTED_PRIMITIVES scalar arrays. DOES NOT PUT ANYTHING TO THE OUTPUT PORT!
