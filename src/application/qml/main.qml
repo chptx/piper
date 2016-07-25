@@ -875,10 +875,12 @@ ApplicationWindow {
                 Label {
                     id: projectStatus
                     text: {
-                        if (context.projectFile.toString().length==0)
-                            {font.italic = true; "not yet saved";}
-                        else
-                            {font.italic = false;context.projectFile;}
+                        if (context.projectFile.toString().length==0) "not yet saved";
+                        else context.projectFile
+                    }
+                    onTextChanged: {
+                        if (context.projectFile.toString().length == 0) projectStatus.font.italic = true;
+                        else projectStatus.font.italic = false;
                     }
                 }
             }
