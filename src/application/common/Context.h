@@ -193,6 +193,12 @@ public slots:
     /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
 	void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
 
+    /// <summary>
+    /// Tells us if the user have selected something with a picker in the scene
+    /// </summary>
+    /// <returns>Return true if something has been selected by the user </returns>
+    bool isSomethingSelected();
+
 signals:
     void busyChanged();
     void projectFileChanged();

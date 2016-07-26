@@ -1261,19 +1261,5 @@ namespace piper {
             break;
         }
     }
-
-    bool VtkDisplay::isSomethingSelected()
-    {
-        bool result = false;
-        for (auto it = VtkDisplay::actors.begin(); it != actors.end(); it++)
-        {
-            //if (it->second->GetOriginalDataSet()->GetCellData()->HasArray(SELECTED_PRIMITIVES))
-            if (it->second->GetNoSelectedCells()>0)
-            {
-                result=  true;
-            }
-        }
-        return result;
-    }
 }
 

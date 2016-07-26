@@ -662,12 +662,6 @@ namespace piper {
         ///</param>
         void SetPickingType(int pickType = 0);
 
-        /// <summary>
-        /// Tells us if the user have selected something with a picker in the scene
-        /// </summary>
-        /// <returns>True if something has been selected by the user< / returns>
-        bool isSomethingSelected();
-
 	signals:
 		void onFrameBufferChanged();
 

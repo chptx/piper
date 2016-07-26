@@ -165,6 +165,8 @@ public:
      */
     std::string absolutePath(std::string const& path) const;
 
+    void removeEntity(std::string);
+
 private:
 
     void updateModelPath(std::string const& file);

@@ -299,8 +299,7 @@ namespace piper {
 		void FEModel::update(const Metadata& metadata, const std::string& targetdirectory, vector<string> const& msg) {
 			// read rule file to get info for updating model files
 			parser::ParserModelFile* p = new parser::ParserModelFile( metadata.sourceFormat(), metadata.rulePath());
-			// update model files
-			update( p, metadata.sourcePath(), targetdirectory, msg);
+            update(p, metadata.sourcePath(), targetdirectory, msg);
 			delete p;
 		}
 
@@ -312,7 +311,6 @@ namespace piper {
 		void FEModel::update( parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory, vector<string> const& msg) {
 			p->doUpdating( this, filename, targetdirectory, msg);
 		}
-
 
 
 		void FEModel::fillMetadata( parser::ParserModelFile* p, Metadata& metadata) {

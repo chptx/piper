@@ -630,6 +630,58 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         pInfo() << DONE;
     }
 
+    bool Context::isSomethingSelected()
+    {
+        bool result = false;
+        auto map = m_display.GetDisplayActors();
+
+        //Create a copy of the humanbodymodel displayed in the scene
+        piper::hbm::HumanBodyModel tempModelSelection = m_project.model();
+
+        //For every entity composing this copy of the model
+        for (auto it = map->begin(); it != map->end(); it++)
+        {
+            //If current entity have some cells selected, do things + return true.
+            if (it->second->GetNoSelectedCells() > 0)    
+            {
+                std::cout << "actors ID = " << it->second->GetName() << std::endl;
+                std::cout << "nbSelectedCells = " << it->second->GetNoSelectedCells() << std::endl;
+                result = true;
+            }
+            //If the current entity is fully selected, do things + return true
+            else if (it->second->GetIsSelected())   
+            {
+                std::cout << "actors ID = " << it->second->GetName() << std::endl;
+                result = true;
+            }
+            //else remove this entity from the copy of the model.
+            else
+            {
+                tempModelSelection.metadata().removeEntity(it->second->GetName());
+            }
+        }
+
+        /*
+        const piper::hbm::Metadata::EntityCont entityList = tempModelSelection.metadata().entities();
+        for (auto it2 = entityList.begin(); it2 != entityList.end(); it2++)
+        {
+            std::cout << "actors IDFINAL = " << it2->second.name() << std::endl;
+        }
+        */
+
+        //If some scene elements have been selected
+        if (result == true)
+        {
+            std::string dirPath = "D:/mear/Music/exportTest2/";
+            const std::vector<std::string>  vs;
+            tempModelSelection.exportModel(dirPath, vs);
+            //tempModelSelection.exportModelCustom(dirPath, vs, tempModelSelection.fem(),tempModelSelection.metadata());
+        }
+        else
+            pInfo() << WARNING << QStringLiteral("No element displayed");
+        return result;
+    }
+
 #pragma endregion
 
 }
