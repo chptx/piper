@@ -1430,7 +1430,7 @@ std::cout << __LINE__ << std::endl;
 
         //Get the Model Actor
         std::string BodyRegion;
-        if (current_br->name == "neck" || current_br->name != "head")
+        if (current_br->name == "neck" || current_br->name == "head")
             BodyRegion = "Skin_neck";
         else
             BodyRegion = "NA";
@@ -1439,7 +1439,6 @@ std::cout << __LINE__ << std::endl;
         {
             m_actors = gebod_display->GetDisplayActors();
             vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
-
 
             double range[2], Normal[3];
 
