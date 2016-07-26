@@ -25,6 +25,7 @@ ModuleLayout
     Component.onCompleted: 
     {
         visible = true;
+        refreshAction.trigger();
     }
     Component 
     {
