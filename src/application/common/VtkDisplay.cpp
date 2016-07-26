@@ -785,7 +785,6 @@ namespace piper {
             }
             
             highlightElementsByScalars(pickedActor, SELECTED_PRIMITIVES);
-            rw->Render();
         }
     }
 
