@@ -1,5 +1,7 @@
 #include "Check.h"
 
+#include <set>
+
 #include <QDebug>
 #include <QString>
 #include <QRegularExpression>
@@ -68,6 +70,9 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         // units
         out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
 
+        // build a set of entities ids to ease subsequent checks
+        std::set<unsigned int> entitiesId;
+
         // entities
         out << INFO << "Entities (" << model.metadata().entities().size() << ")" << endl;
         std::list<std::string> boneList;
@@ -76,10 +81,13 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         for(auto const& name_entity : model.metadata().entities()) {
             if (!anatomydb::exists(name_entity.first) || !anatomydb::isAnatomicalEntity(name_entity.first))
                 unknownEntityList.push_back(name_entity.first);
-            else if (anatomydb::isEntitySubClassOf(name_entity.first, "Bone"))
-                boneList.push_back(name_entity.first);
-            else
-                otherEntityList.push_back(name_entity.first);
+            else {
+                entitiesId.insert(anatomydb::getEntityId(name_entity.first));
+                if (anatomydb::isEntitySubClassOf(name_entity.first, "Bone"))
+                    boneList.push_back(name_entity.first);
+                else
+                    otherEntityList.push_back(name_entity.first);
+            }
         }
         if (!boneList.empty()) {
             out << INFO << "Bones (" << boneList.size() << "): ";
@@ -113,13 +121,9 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                 std::vector<std::string> entityVec = anatomydb::getLandmarkBoneList(it->second.name());
                 bool hasEntity = false;
                 for (std::string entity : entityVec) {
-                    // get synonyms
-                    std::vector<std::string> entitySynVec = anatomydb::getSynonymList(entity);
-                    for (std::string entitySyn : entitySynVec) {
-                        if (model.metadata().hasEntity(entitySyn)) {
-                            hasEntity = true;
-                            break;
-                        }
+                    if (entitiesId.count(anatomydb::getEntityId(entity))>0) {
+                        hasEntity = true;
+                        break;
                     }
                 }
                 if (!hasEntity)
@@ -165,6 +169,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             }
             out << endl;
             landmark.clear();
+            // TODO check that frame can be attached to an entity
         }
 
         // joints
@@ -202,6 +207,25 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                 if (!anatomydb::exists(id_joint.second.name()) || anatomydb::isEntitySubClassOf(id_joint.second.name(),"Joint")) {
                     out << endl << WARNING << "Unknown anatomical joint " << QString::fromStdString(id_joint.second.name()) << " ";
                     warningOccured=true;
+                }
+                else {
+                    for (std::string const& entity: anatomydb::getSubPartOfList(id_joint.second.name(), "Bone"))
+                        if (entitiesId.count(anatomydb::getEntityId(entity))==0) {
+                            out << endl << WARNING
+                                << "Anatomical joint: " << QString::fromStdString(id_joint.second.name())
+                                << " missing entity " << QString::fromStdString(entity) ;
+                            warningOccured=true;
+                        }
+                    if (anatomicalFrameOption) {
+                        std::string message;
+                        for(std::string const& frame : anatomydb::getSubPartOfList(id_joint.second.name(), "Frame"))
+                            if (!anatomydb::FrameFactory::instance().canComputeFrame(frame, message)) {
+                                out << endl << WARNING
+                                    << "Anatomical joint: " << QString::fromStdString(id_joint.second.name())
+                                    << QString::fromStdString(message);
+                                warningOccured=true;
+                            }
+                    }
                 }
             }
         }
