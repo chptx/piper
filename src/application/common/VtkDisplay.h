@@ -102,9 +102,7 @@ namespace piper {
 		/// this display will be added as a context property to the root Qt context so that you can access it in your qml file using this name.
 		/// </summary>
 		/// <param name="displayNameInQML">The display name to be used in qml files.</param>
-		VtkDisplay(std::string displayNameInQML);
 		~VtkDisplay();
-		static QQmlApplicationEngine* qmlEngine;
 
         /// <summary>
         /// Creates an actor for the model and add it to the current render window.
@@ -621,12 +619,6 @@ namespace piper {
         /// </summary>
         /// <param name="currentSelectionTarget">The current selection target.</param>
         void SelectionTargetChanged(piper::hbm::SELECTION_TARGET currentSelectionTarget);
-	
-		/// <summary>
-		/// Registers this vtk display as a context property of the current qml context (pointed to by VtkDisplay::qmlEngine)
-		/// </summary>
-		/// <param name="name">The name by which to register this display. This name can be then used in the qml to refer to this display.</param>
-		void RegisterToQmlContextAs(std::string name = "myVtkDisplay");
         
         /// <summary>
         /// Forces the VTK pipeline connected to this actor to update (specifically, the actor's mapper will be updated).

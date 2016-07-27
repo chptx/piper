@@ -52,7 +52,6 @@ using namespace piper::hbm;
 namespace piper {
 
 
-    QQmlApplicationEngine* VtkDisplay::qmlEngine = nullptr;
     // the ordering is based on the implementation of vtkAxesActor in VTK 7.0.0, in theory this does not work universally
     const std::string VtkDisplay::axisPartsNameSuffix[] = { "_XShaft", "_YShaft", "_ZShaft", "_XTip", "_YTip", "_ZTip" };
 
@@ -61,18 +60,6 @@ namespace piper {
 		st = vtkSmartPointer<vtkSelectionTools>::New();
 		SetDisplayMode(DISPLAY_MODE::ENTITIES);
         SetPickableDisplayMode(DISPLAY_MODE::ALL);
-        // read the array names directly from the vtkDataSetSurfaceClass in case somebody for some reason decides to change it in future releases
-        vtkSmartPointer<vtkDataSetSurfaceFilter> temp = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
-        this->OriginalCellIdsArrayName = temp->GetOriginalCellIdsName();
-        this->OriginalPointIdsArrayName = temp->GetOriginalPointIdsName();
-	}
-
-	VtkDisplay::VtkDisplay(std::string displayNameInQML) : frameBuffer(nullptr)
-	{
-		st = vtkSmartPointer<vtkSelectionTools>::New();
-		SetDisplayMode(DISPLAY_MODE::ENTITIES);
-        SetPickableDisplayMode(DISPLAY_MODE::ALL);
-		this->RegisterToQmlContextAs(displayNameInQML);
         // read the array names directly from the vtkDataSetSurfaceClass in case somebody for some reason decides to change it in future releases
         vtkSmartPointer<vtkDataSetSurfaceFilter> temp = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
         this->OriginalCellIdsArrayName = temp->GetOriginalCellIdsName();
@@ -334,11 +321,6 @@ namespace piper {
         }
         Refresh();
     }
-
-	void VtkDisplay::RegisterToQmlContextAs(std::string name)
-	{
-		qmlEngine->rootContext()->setContextProperty(name.c_str(), this);
-	}
 
     void VtkDisplay::UpdateActor(std::string name)
     {

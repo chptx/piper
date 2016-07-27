@@ -205,14 +205,11 @@ int main(int argc, char *argv[])
 		qmlRegisterType<piper::iit::LandmarksTable>("piper.LandmarksTable", 1, 0, "LandmarksTable");
 		qRegisterMetaType<piper::iit::LandmarksTable*>("TableLandmarkDisplayModel*");
 
+        // register singleton into qml context
 		engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
-
-        VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
-        MetaViewManager::qmlEngine = &engine; // TODO find a better way to share the engine
-        // register the context::display
-        Context::instance().display().RegisterToQmlContextAs("contextVtkDisplay");
-        Context::instance().metaManager().RegisterToQmlContextAs("contextMetaManager");
+        engine.rootContext()->setContextProperty("contextVtkDisplay", &Context::instance().display());
+        engine.rootContext()->setContextProperty("contextMetaManager", &Context::instance().metaManager());
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
