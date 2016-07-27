@@ -7,6 +7,7 @@
 #include "contours/main_repositioning.h"
 #include "contours/ContoursHbmInterface.h"
 #include "contours/ParserContourFile.h"
+#include "contours/SpinePredictor.h"
 #include <vtkRenderer.h>
 #include <vtkRendererCollection.h>
 #include "VtkSkeleton.h"
@@ -105,7 +106,7 @@ namespace piper {
 				piper::contours::MainRepositioning main_repo;
 				piper::contours::ContoursHbmInterface c_interface;
 				piper::contours::ParserContourFile parser;
-
+				piper::contours::SpinePredictor sprdict;
 				FEModel const& fem = Context::instance().project().model().fem();
 				FEModel& fem1 = Context::instance().project().model().fem();
 				Metadata& m_meta = Context::instance().project().model().metadata();

@@ -13,6 +13,7 @@
 #include "hbm/HumanBodyModel.h"
 #include "vector_func.h"
 #include "processing_func.h"
+#include "SpaceTransform.h"
 
 
 
@@ -33,11 +34,16 @@ namespace piper {
                         SpinePredictor();
                         ~SpinePredictor();
 
+						SpaceTransform trans;
 //		private:
 			//new
 //		public:
 
 
+					
+
+						std::vector<double> cervicalTwist(std::vector<double>, double);
+						
 						/**
 						* Cervical Region Lateral Rotation.  For spinal movement in the lateral plane, cervical flexion angle is defined as the angle between the line of T1-C1 and the superior direction.
 						* @param centoids. C1-C7 centroids.
@@ -46,11 +52,13 @@ namespace piper {
 						* @param fracAngle. Fraction of the angles for re
 						* @return void
 						*/
+						std::pair<std::vector<hbm::Node*>, std::vector<double>> cervicalLateralFlexion(std::vector<hbm::Node* > centroids, double angle, hbm::Id frameId, std::vector<double>[3], hbm::FEModel& c_fem);
 
+						std::pair<std::vector<Eigen::MatrixXd>, std::vector<double>> cervicalLateralFlexionBasic(std::vector<Eigen::MatrixXd> centroids, double angle, std::vector<double>[3], Eigen::MatrixXd axis);
 
 						
-						void cervicalLateralFlexion(std::vector<hbm::Node* > centroids, std::vector<std::vector<hbm::Node*> > all_nodes, double angle, std::vector<double> fracAngle);
-		};
+
+				};
 
 
 

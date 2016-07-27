@@ -29,6 +29,7 @@
 #include "Contour.h"
 #include "contourCL.h"
 #include "Group.h"
+#include "apriorKnowledge.h"
 
 namespace piper {
 namespace hbm {
@@ -145,9 +146,13 @@ public:
 	HBM_contours m_hbm_contours;
 	contour_detail cont_det;
 	ContourCL ctrl_line;
+<<<<<<< HEAD
 	GroupElements1D group_elements_1d;
 	GroupElements2D group_elements_2d;
 	GroupElements3D group_elements_3d;
+=======
+	ApriorKnowledge apriorinfo;
+>>>>>>> 271d5aa1bc65f6ea5a6fe9dddf501bc6a0795527
 	std::map<Id, ModCoord> map_mod_coord;
 	std::set<Id> setids;
 	bool m_state;  // True => modified coordinates in fem and original coordinates in modcoord

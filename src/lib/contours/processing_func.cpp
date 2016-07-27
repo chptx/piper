@@ -1617,6 +1617,28 @@ namespace piper {
 
 		}
 
+
+		Node* ProcessingFunc::perform_translation(Node* p, double amt, vectors n)
+		{
+			Node* newp = new Node();
+			double x, y, z;
+			x = p->getCoordX() + amt*n.a[0];
+			y = p->getCoordY() + amt*n.a[1];
+			z = p->getCoordZ() + amt*n.a[2];
+			newp->setCoord(x, y, z);
+			return newp;
+		}
+
+		vector<Node*> ProcessingFunc::translate_points(vector<Node*> v, vectors direction, double dist)
+		{
+			vector<Node*> result;
+			result.clear();
+
+			for (unsigned int i = 0; i<v.size(); i++)
+				result.push_back(perform_translation(v[i], dist, direction.unit()));
+
+			return result;
+		}
 	
 	}
 }
