@@ -129,6 +129,7 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
 
         if (anatomicalFrameOption) {
+            bool haveAnatomicalFrame=false;
             // anatomical frames
             out << INFO << "Available anatomical frames: ";
             int warningOccured = false; // flag to add endl char when necessary
@@ -144,11 +145,17 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
                         out << endl;
                     warningOccured = false;
                     out << QString::fromStdString(frameName) << ", ";
+                    haveAnatomicalFrame=true;
                 }
                 else if (verbose) {
                     out << endl << WARNING << QString::fromStdString(message);
                     warningOccured = true;
                 }
+            }
+            if (!haveAnatomicalFrame) {
+                if (warningOccured)
+                    out << endl;
+                out << "None";
             }
             out << endl;
             landmark.clear();
