@@ -810,11 +810,30 @@ namespace piper {
             }
 
         }
+        boost::container::vector<vtkSmartPointer<vtkBitArray>> processedPointScalarArrays;
         for (auto it = actors.begin(); it != actors.end(); it++)
         {
             vtkSmartPointer<VtkDisplayActor>  actor = it->second;
             if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable()) // if it is active and pickable, perform the selection on it
             {
+                
+                if (selectPoints) // if only points are to be selected, we can avoid doing the selection if the points array is shared with some other dataset that has already been processed
+                {
+                    bool pointsAlreadyProcessed = false;
+                    vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);
+                    for (auto it = processedPointScalarArrays.begin(); it != processedPointScalarArrays.end(); it++)
+                    {
+                        if (sel_prim == *it) // this array has already been processed
+                        {
+                            pointsAlreadyProcessed = true;
+                            break;
+                        }
+                    }
+                    if (pointsAlreadyProcessed)
+                        st->SetSelectionTargetType((0xFFFFFFFF ^ SELECTION_TARGET::NODES) & target); // turn off node selection
+                    else
+                        processedPointScalarArrays.push_back(sel_prim);
+                }
                 st->SetInputData(actor->GetOriginalDataSet());
                 st->Update();
                 actor->GetOriginalDataSet()->Modified();
@@ -822,7 +841,10 @@ namespace piper {
                 if (selectCells)
                     highlightElementsByScalars(actor, SELECTED_PRIMITIVES);
                 if (selectPoints)
+                {
                     HighlightSelectedPoints(actor->GetName(), POINTHIGHLIGHT_DEF_RADIUS, true);
+                    st->SetSelectionTargetType(target); // this might have been changed due to the shared-points handling above, so reset it
+                }
             }
         }
         // add the highlighter for the box to the scene
