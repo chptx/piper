@@ -3,8 +3,6 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import QtQuick.Dialogs 1.1
 
-import SofaBasics 1.0
-
 import Piper 1.0
 import piper.Check 1.0
 import VtkQuick 1.0
