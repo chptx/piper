@@ -110,6 +110,9 @@ ModuleLayout {
                     enabled: false
                 }
                 MouseInteractorToolButton {
+                    action: frameToolWindow.interactor
+                }
+                MouseInteractorToolButton {
                     action: spineToolWindow.interactor
                 }
             }
