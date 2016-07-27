@@ -165,6 +165,7 @@ namespace piper {
         actors.clear();
         rw->GetDefaultRenderer()->RemoveAllViewProps();
         rw->GetPickingRenderer()->RemoveAllViewProps();
+        selectionBoxes.clear();
     }
 
     void VtkDisplay::SetIsCameraInMotion(bool isInMotion)
@@ -811,7 +812,7 @@ namespace piper {
         }
         for (auto it = actors.begin(); it != actors.end(); it++)
         {
-            vtkSmartPointer<VtkDisplayActor> actor = it->second;
+            vtkSmartPointer<VtkDisplayActor>  actor = it->second;
             if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable()) // if it is active and pickable, perform the selection on it
             {
                 st->SetInputData(actor->GetOriginalDataSet());

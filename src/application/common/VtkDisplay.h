@@ -92,7 +92,7 @@ namespace piper {
     class PIPERCOMMON_EXPORT VtkDisplay : public QObject
 	{
 		Q_OBJECT
-		Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY onFrameBufferChanged)
+		Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY frameBufferChanged)
 
 	public:
 		VtkDisplay();	
@@ -713,8 +713,7 @@ namespace piper {
         void SetPickingType(int pickType = 0);
 
 	signals:
-		void onFrameBufferChanged();
-
+		void frameBufferChanged();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;

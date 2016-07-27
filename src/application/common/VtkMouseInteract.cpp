@@ -415,10 +415,9 @@ namespace piper {
     {
         RBP_active = false;
 
-        
         parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor2D(RBP_Actor);
-        Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &vtkMousePickStylePIPER::doSelectByBox));
-       // Context::instance().operationWatcher().waitForFinished();
+        doSelectByBox();
+      //  Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &vtkMousePickStylePIPER::doSelectByBox));
     }
 
     void vtkMousePickStylePIPER::doSelectByBox()
