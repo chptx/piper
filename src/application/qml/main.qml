@@ -415,18 +415,6 @@ ApplicationWindow {
             }
         }
         Action {
-            id: vtkDisplayAction
-            checkable: true
-            text: qsTr("3D Display")
-            iconSource : "qrc:///icon/module_VTKdisplay.png"
-            tooltip : qsTr("Vtk 3D Display")
-            onToggled: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml");
-            }
-        }
-        Action {
             id: metaEditorAction
             checkable: true
             text: qsTr("MetaEditor")
@@ -688,12 +676,6 @@ ApplicationWindow {
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
-//                    Button {
-//                        id: vtkDisplayButton
-//                        action: vtkDisplayAction
-//                        activeFocusOnPress: true
-//                        style: moduleButtonStyle
-//                    }
                     Button {
                         id: metaEditorButton
                         action: metaEditorAction
