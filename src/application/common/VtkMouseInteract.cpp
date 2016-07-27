@@ -238,7 +238,7 @@ namespace piper {
         RBP_startPosition[1] = startPosition[1];
         RBP_currPosition[0] = RBP_startPosition[0];
         RBP_currPosition[1] = RBP_startPosition[1];
-        if (!GetInteractor()->GetShiftKey()) // if shift is not held, deselect everything
+        if (!GetInteractor()->GetShiftKey() && !GetInteractor()->GetControlKey()) // if shift is or ctrl is not held, deselect everything
         {
             parent->DeselectAllCells();
             parent->GetRenderWindow()->Render();
@@ -289,6 +289,8 @@ namespace piper {
         boost::container::list<std::tuple<int, int>> newlyDeselectedPixels;
         for (int axis = 0, otherAxis = 1; axis < 2; axis++, otherAxis--)
         {
+            newlyDeselectedPixels.clear();
+            newlySelectedPixels.clear();
             int direction = RBP_currPosition[axis] - RBP_startPosition[axis]; // if the rectangle spans in the positive direction of the axis
             // if the new direction is different from the current one, all that is currently selected will surely get deselected, so reset the selection and start anew
             if ((((pickPos[axis] - RBP_startPosition[axis] < 0) && direction > 0) || ((pickPos[axis] - RBP_startPosition[axis] > 0) && direction < 0)))
@@ -353,18 +355,15 @@ namespace piper {
             {
                 pixel[axis] = std::get<0>(*it); // the pixel coordinate order is switched for the two axes - switch it here
                 pixel[otherAxis] = std::get<1>(*it);
-                parent->SelectCellPixel(pixel, true);
+                parent->SelectCellPixel(pixel, true, GetInteractor()->GetControlKey() ? DESELECT_ALL : APPEND_ALL);// if control is held, invert the selection - deselect what is inside the box
             }
 
             for (auto it = newlyDeselectedPixels.begin(); it != newlyDeselectedPixels.end(); it++)
             {
                 pixel[axis] = std::get<0>(*it);
                 pixel[otherAxis] = std::get<1>(*it);
-                parent->SelectCellPixel(pixel, false);
+                parent->SelectCellPixel(pixel, false, GetInteractor()->GetControlKey() ? DESELECT_ALL : APPEND_ALL);// if control is held, invert the selection - deselect what is inside the box
             }
-
-            newlyDeselectedPixels.clear();
-            newlySelectedPixels.clear();
         }    
 
         redrawRubberBandRectangle();

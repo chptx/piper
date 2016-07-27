@@ -663,7 +663,8 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::SelectCellPixel(int pickPosition[2], bool select)
+
+    void VtkDisplay::SelectCellPixel(int pickPosition[2], bool hitOrLeft, PICK_APPENDING_STYLE append)
     {
         vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
         if (pickedCellID != -1) // is -1 in case of nothing being picked
@@ -686,17 +687,19 @@ namespace piper {
             
             auto cellPixelHits = st->ObtainCellPixelHitArray(data, false);
             int value = cellPixelHits->GetValue(pickedCellID);
-            if (select)
+            if (hitOrLeft)
             {
                 cellPixelHits->SetValue(pickedCellID, value + 1);
                 if (value == 0) // if the original value is zero, the cell is now selected - select it
-                    SelectCell(pickPosition, APPEND_ALL, true, true); // with area picking, only append all kind of makes sense
+                    SelectCell(pickPosition, APPEND_ALL, true,  // with area picking, only append all kind of makes sense
+                    append == APPEND_ALL ? true : false); // if we are appending, select the cell if it is hit, if we are deselecting, deselect it if it is hit
             }
             else if (value > 0) // if it is zero, do not decrease it
             {
                 cellPixelHits->SetValue(pickedCellID, value - 1);
                 if (value == 1) // if it is one, now it will be zero - need to de-select
-                    SelectCell(pickPosition, APPEND_ALL, true, false);
+                    SelectCell(pickPosition, APPEND_ALL, true, 
+                    append == APPEND_ALL ? false : true);// if we are appending, deselect the cell if it is left, if we are deselecting, select it
             }
             data->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES); // updating the cellPixelHits will cause switch of active scalars. then if SelectCell is not called, it will stay as active
         }

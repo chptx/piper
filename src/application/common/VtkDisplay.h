@@ -355,8 +355,11 @@ namespace piper {
         /// The counter is stored in the dataset's celldata array HIT_PIXEL_COUNT. If the pixel count changes to/from 0, the cell is deselected / selected.
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of a point on the cell.</param>
-        /// <param name="select">True if the counter should be increased (pixel was selected), false if decreased (pixel was deselected).</param>
-        void SelectCellPixel(int pickPosition[2], bool select);
+        /// <param name="hitOrLeft">If set to <c>true</c>, it marks that the pixel was picked, if set to <c>false</c> it marks that the mouse / selection rectangle has left the pixel.</param>
+        /// <param name="append">Controls the way previously selected points are handled. Only two values have meaning here - APPEND_ALL and DESELECT_ALL.
+        /// If APPEND_ALL is specified, the hit cell will be selected once it's hit pixel count is above zero, if DESELECT_ALL, cell will be deselected once hit pixel count is above zero.
+        /// If something else is specified, it will be treated as DESELECT_ALL.</param>
+        void SelectCellPixel(int pickPosition[2], bool hitOrLeft, PICK_APPENDING_STYLE append);
         
         /// <summary>
         /// Removes the cell pixel hit arrays for each actor (see SelectCellPixel).
