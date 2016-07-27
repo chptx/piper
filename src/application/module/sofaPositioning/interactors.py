@@ -219,7 +219,12 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         return sorted(sceneCommon.controllableFrames.keys())
 
     def addController(self, name, frame1, frame2, mask):
-        # TODO check if the requested controller already exists !
+        if not frame1 in sceneCommon.controllableFrames:
+            return False
+        if not frame2 in sceneCommon.controllableFrames:
+            return False
+        if name in sceneCommon.frameControllers:
+            return False
         sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidRigidTransformation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-9, isCompliance=False)
         sceneCommon.frameControllers[name].frame1Name = frame1
         sceneCommon.frameControllers[name].frame2Name = frame2
