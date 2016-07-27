@@ -8,7 +8,6 @@ import SofaBasics 1.0
 import Piper 1.0
 import piper.Check 1.0
 import VtkQuick 1.0
-import piper.VtkDisplay 1.0
 
 import "../sofaDisplay"
 
