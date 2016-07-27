@@ -89,6 +89,7 @@ set(QML_FILES
     module/check/Check.qml
     module/check/DisplayToolWindow.qml
     module/check/QualityColorationWindow.qml
+    module/check/SetOctaveFilesWindow.qml
     module/vtkDisplay/vtkDisplay.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml

@@ -5,16 +5,20 @@
 #include <QRegularExpression>
 #include <QTextStream>
 #include <QFileInfo>
+#include <QFile>
 #include <QProcess>
 #include <QCoreApplication>
+#include <QFuture>
+#include <QtConcurrent/QtConcurrent>
 
+#include "common/helper.h"
 #include <tinyxml/tinyxml2.h>
-
 #include "common/message.h"
 #include "common/logging.h"
 #include "common/Project.h"
 #include "common/XMLValidationProcess.h"
 #include "hbm/Contour.h"
+#include "common/OctaveProcess.h"
 
 #include "anatomyDB/query.h"
 
@@ -317,6 +321,36 @@ void Check::exportLandmarks(QUrl filename)
 {
     std::size_t nb = Context::instance().project().model().exportLandmarks(filename.toLocalFile().toStdString());
     pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
+}
+
+void Check::executeOctaveScript()
+{
+    Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &Check::doExecuteOctaveScript));
+}
+
+void Check::doExecuteOctaveScript()
+{
+    //SETTING UP PARAMETERS (1st: script full path + name, followed by parameters between spaces, and be sure tu put strings between ' ' )
+    QString inputScriptParams = "D:/mear/SCRIPTOCTAVE/matthieu/mlab/CreatePiperXmlFiles.m";
+       
+    //INIT and DECLARE octave QProcess
+    OctaveProcess * oct = new OctaveProcess();
+
+    //The input String will be automatically processed to call the script with evntual parameters
+    //If the input string is not empty, the inputScript exists, the inputScript is an actual .m octave/matlab script
+    if (oct->setInput(inputScriptParams))
+    {
+        oct->setOutput();           //Set octave standard console output in a file
+        oct->canBeStarted();        //Start Octave QProcess
+        oct->waitForFinished();     //Wait for him to finish task
+        oct->isOutputFileCreated(); //Make sure the output file is created
+        oct->close();               //Close Octave QProcess
+    }
+    else
+    {
+        pInfo() << ERRORMSG << "OctaveQProcess: Operation aborted, the input string given to the OctaveProcess is not valid !";
+        return;
+    }
 }
 
 }

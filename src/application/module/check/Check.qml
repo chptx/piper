@@ -178,19 +178,38 @@ ModuleLayout
             Item {
                 Layout.fillHeight: true
             }
+            GroupBox 
+            {
+                anchors.bottom: exportLandmarksGroupBox.top
+                anchors.margins: itemMargin
+                Layout.fillWidth: true
+                title: qsTr("Execute")
+                ColumnLayout 
+                {
+                    ModuleToolWindowButton 
+                    {
+                        text:"\&Execute Octave Script"
+                        toolWindow: setOctaveFilesWindow
+                        shortcutChar: "E"
+                    }
+                }
+            }
 
-            GroupBox {
+            GroupBox 
+            {
                 anchors.bottom: parent.bottom
                 anchors.margins: itemMargin
                 Layout.fillWidth: true
                 title: qsTr("Export")
-                ColumnLayout {
-                    Button {
+                id: exportLandmarksGroupBox
+                ColumnLayout 
+                {
+                    Button 
+                    {
                         text: "Landmarks..."
                         onClicked: exportLandmarks.open()
                     }
                 }
-
             }
     }
   
@@ -207,6 +226,10 @@ ModuleLayout
     QualityColorationWindow 
     {
         id: qualityColorationWindow
+    }
+    SetOctaveFilesWindow
+    {
+        id: setOctaveFilesWindow
     }
 }
 
