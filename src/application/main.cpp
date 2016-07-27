@@ -205,7 +205,7 @@ int main(int argc, char *argv[])
 		qmlRegisterType<piper::iit::LandmarksTable>("piper.LandmarksTable", 1, 0, "LandmarksTable");
 		qRegisterMetaType<piper::iit::LandmarksTable*>("TableLandmarkDisplayModel*");
 
-        // register singleton into qml context
+        // register singletons into qml context
 		engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
         engine.rootContext()->setContextProperty("contextVtkDisplay", &Context::instance().display());
