@@ -34,6 +34,9 @@ namespace Roles
   static const Role All[] = { Name, Synonyms, Class, PartOf, Landmark, Bibliography};
 }
 
+/**
+ * \todo make the type available in a qt plugin http://doc.qt.io/qt-5/qqmlextensionplugin.html
+ */
 class ANATOMYDB_EXPORT AnatomicTreeModel : public QObject
 {
     Q_OBJECT
