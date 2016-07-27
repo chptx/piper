@@ -1,7 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
-import QtQuick.Controls 1.2
+import QtQuick.Controls 1.4
 import QtQuick.Dialogs 1.1
 
 import Piper 1.0
@@ -101,7 +101,75 @@ ModuleToolWindow
                 }
             }
         }
+
+        /*
+         * START anatomical tree
+         */
+
+        AnatomicTreeModel {
+            id: entityTreeModel
+        }
+        TreeView {
+            id: treeView
+//                title: "treeView"
+
+            anchors.fill : parent
+
+            TableViewColumn {
+                 role: "Name"
+                 title: "Name"
+                 width: 300
+             }
+
+
+            model: entityTreeModel.model
+
+            //replace with a list of indexes that match the search component
+            itemDelegate: Component {
+                             Text{
+                                  id: delText
+                                  text: styleData.value
+                                  verticalAlignment: Text.AlignVCenter
+                                  font.pointSize: 10
+                                  //We choosed to bolden the words matching the searchComponent text
+                                  font.bold: searchComponent.matchIndex(styleData.index)
+                                 }
+                         }
+
+            function expandAncestors(index) {
+                var parent = this.model.parent(index)
+//                    console.log("item ", anatomicTree.getListValue(index), " has parent ", anatomicTree.getListValue(parent) )
+                if((parent) && (modelTree.getListValue(parent) !== "")){ //if index has a parent
+                    this.expandAncestors(parent) //expansion of the parent
+                    this.expand(parent) //expansion of the parent
+                }
+            }
+
+            function scrollTo(index){
+                expandAncestors(index)
+
+                var child = index
+                var parent = model.parent(child)
+                var i = 0
+
+                while((parent) && (modelTree.getListValue(parent) !== "")){
+                    child = parent
+                    parent = model.parent(child)
+                    i ++
+                }
+                var row = model.rowInParent(child)
+                this.positionViewAtRow(row,ListView.Beginning)
+            }
+
+            function positionViewAtRow(row, mode) {
+                __listView.positionViewAtIndex(row, mode)
+            }
+        }
     }
+
+    /*
+     * END anatomical tree
+     */
 
     function invertSelection()
     {
