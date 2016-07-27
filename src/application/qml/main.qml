@@ -477,7 +477,7 @@ ApplicationWindow {
          Action {
             id: meshoptimizingAction
             checkable: true
-            text: qsTr("Mesh")
+            text: qsTr("Smoothing")
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
             onTriggered: {
@@ -875,10 +875,12 @@ ApplicationWindow {
                 Label {
                     id: projectStatus
                     text: {
-                        if (context.projectFile.toString().length==0)
-                            {font.italic=true; projectStatus.text = "not yet saved";}
-                        else
-                            {font.italic=false; projectStatus.text = context.projectFile;}
+                        if (context.projectFile.toString().length==0) "not yet saved";
+                        else context.projectFile
+                    }
+                    onTextChanged: {
+                        if (context.projectFile.toString().length == 0) projectStatus.font.italic = true;
+                        else projectStatus.font.italic = false;
                     }
                 }
             }

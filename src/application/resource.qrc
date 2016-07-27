@@ -15,6 +15,10 @@
         <file>module/sofaPositioning/FrameController.qml</file>
         <file>module/sofaPositioning/JointController.qml</file>
         <file>module/meshOptimizing/meshOptimizing.qml</file>
+        <file>module/meshOptimizing/MesquiteOptionWindow.qml</file>
+        <file>module/meshOptimizing/CreaseDetectionOptionWindow.qml</file>
+        <file>module/meshOptimizing/SurfaceSmoothingOptionWindow.qml</file>
+        <file>module/meshOptimizing/KrigingInABoxOptionWindow.qml</file>
         <file>module/bodyDimTargetGen/BodyDimTargetGenDialog.qml</file>
         <file>icon/module_personalizing_kriging.png</file>
         <file>icon/module_display.png</file>
@@ -87,11 +91,6 @@
         <file>icon/module_VTKdisplay_clicked.png</file>
         <file>module/sofaPositioning/FixedBoneController.qml</file>
         <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
-		<file>module/metaEditor/DisplayEntityWindow.qml</file>
-		<file>module/metaEditor/DisplayLandmarkWindow.qml</file>
-		<file>module/metaEditor/DisplayGenericMetadataWindow.qml</file>
-		<file>module/metaEditor/DisplayFrameWindow.qml</file>
-		<file>module/metaEditor/DisplayContourWindow.qml</file>
 		<file>module/metaEditor/DisplayTargetWindow.qml</file>
 		<file>module/metaEditor/DisplayConfigurationsWindow.qml</file>
 		<file>module/metaEditor/ColorPicker.qml</file>
@@ -119,8 +118,16 @@
         <file>qml/Piper/qmldir</file>
         <file>qml/Piper/ModuleToolWindowButton.qml</file>
         <file>qml/Piper/ModelHistoryNameDialog.qml</file>
+        <file>qml/Piper/LabeledSlider.qml</file>
+        <file>qml/Piper/MouseInteractorToolButton.qml</file>
+        <file>qml/Piper/PickersGroupBox.qml</file>
+        <file>qml/Piper/DisplayGroupBox.qml</file>
+        <file>qml/Piper/DisplayEntityWindow.qml</file>
+        <file>qml/Piper/DisplayLandmarkWindow.qml</file>
+        <file>qml/Piper/DisplayGenericMetadataWindow.qml</file>
+        <file>qml/Piper/DisplayFrameWindow.qml</file>
+        <file>qml/Piper/DisplayContourWindow.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
-        <file>qml/Piper/MouseInteractorToolButton.qml</file>
     </qresource>
 </RCC>

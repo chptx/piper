@@ -30,8 +30,8 @@ namespace piper {
 		/// undeformed model, the whole mesh is one cluster. After deformation, several clusters can appear, with 
 		/// small (meaning majority of elements on the boundary of the cluster) clusters marking a potential error.
 		/// The detection is processed in the ComputeQuality method, results can be obtained by getClusters and getDamagedClustersIDs methods.
-		/// Nodes and cells that are part of damaged clusters are marked in the output polydata (but not in the input unstructured grid!) in the 
-		/// SELECTED_PRIMITIVES (macro defined in hbm/VtkSelectionTools.h) scalar point data array.
+		/// Nodes and cells that are part of damaged clusters are marked in the output polydata, in the input unstructured grid and in the parent entity mesh in the 
+		/// SELECTED_PRIMITIVES (macro defined in hbm/VtkSelectionTools.h) scalar cell data array.
 		/// @author Tomas Janak
 		/// </summary>
 		class MESHOPTIMIZER_EXPORT meshDamageDetector : public meshQualityAbstract
@@ -73,7 +73,7 @@ namespace piper {
 			/// <returns>2D elements of the original model</returns>
 			vtkSmartPointer<vtkPolyData> GetOriginalModelPolys();
 			/// <summary>
-			/// Gets the deformed model polygons. After the detection, this (and only this) mesh will contain
+			/// Gets the deformed model polygons. After the detection, this mesh will contain
 			/// the scalar arrays SELECTED_PRIMITIVES (macro defined in hbm/vtkSelectionTool.h) for both cells and points
 			/// marking the primitives that are part of damaged clusters.
 			/// </summary>
@@ -99,6 +99,12 @@ namespace piper {
 			/// E.g. if set to 0.6, clusters that have 60% or more of elements on their boundaries will be considered
 			/// as damage (this should localize small and narrow clusters of elements).</param>
 			void SetDamageSizeDef(double damagedClusterSizeDef);
+            
+            /// <summary>
+            /// Sets the name of the target entity that will be processed by this detector.
+            /// </summary>
+            /// <param name="entityName">Name of the entity.</param>
+            void SetTargetEntityName(std::string entityName);
 
 			/// <summary>
 			/// Gets the clusters.
@@ -121,6 +127,7 @@ namespace piper {
 			/// Note that each has separate and unique points and cells arrays, so their indices do not match the indices of the parent mesh.</returns>
 			boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> CreateDamagedClustersAsUnstrGrids();
 
+            virtual boost::container::vector<vtkOBBNode *> generateSelectionBoxes();
 
 			/// <summary>
 			/// Executes the damage detection.
@@ -154,7 +161,6 @@ namespace piper {
 			double damagedClusterSizeDef; // definition of what should be considered a damaged cluster in percentage of elements on its boundary
 			boost::container::vector<boost::container::vector<int>> clusters; // vector containing individual clusters (clusters = lists of element IDs)
 			boost::container::vector<int> damagedClusters; // IDs into the "clusters" vector of clusters that are damaged
-
 
 			void generateClusters();
 			void identifyDamagedClusters();

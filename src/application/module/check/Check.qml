@@ -11,7 +11,6 @@ import VtkQuick 1.0
 import piper.VtkDisplay 1.0
 
 import "../sofaDisplay"
-import "../metaEditor"
 
 ModuleLayout 
 {
@@ -36,27 +35,6 @@ ModuleLayout
             textFormat: TextEdit.RichText
             readOnly: true
             text:myCheck.info
-        }
-    }
-    Component 
-    {
-        id: viewerContent
-        Rectangle 
-        {
-            anchors.fill: parent
-            color : "dimgrey"
-
-            VtkRenderWindow 
-            {
-                id: vtkRenderWindow
-                objectName: "CheckRenderWindow"
-                anchors.fill: parent
-                Component.onCompleted : 
-                {
-                    contextVtkDisplay.frameBuffer = vtkRenderWindow
-                    context.loadDataIntoDisplay(true, true, true, true); // in case it were not loaded yet (if it was, context will check it and won't do it again)
-                }
-            }
         }
     }
     Component 
@@ -86,117 +64,34 @@ ModuleLayout
             }
         }
     }
-              
+             
     Component 
     {
         id: viewerToolbox
         
         ColumnLayout 
         {   
-            CollapsibleGroupBox
+            
+            DisplayGroupBox
             {
                 Layout.fillWidth: true
-                title: "Display"
-                ColumnLayout
-                {
-                    anchors.centerIn: parent
-                    RowLayout
-                    {
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/display-entity.png"
-                            tooltip: "Entity Display"
-                            toolWindow: displayEntityWindow
-                        }
-              
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/display-landmark.png"
-                            tooltip: "Landmark Display"
-                            toolWindow: displayLandmarkWindow
-                            
-                            onClicked: 
-                            {
-                                if(checked == true)
-                                {
-                                    contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
-                                }
-                                else
-                                {
-                                    contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
-                                }
-                            }
-                            
-                        }
-                    }
-                    RowLayout
-                    {
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/display-genericmetadata.png"
-                            tooltip: "GenericMetadata Display"
-                            toolWindow: displayGenericMetadataWindow
-                            
-                            onClicked: 
-                            {
-                                if(checked == true)
-                                {
-                                    contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
-                                }
-                                else
-                                {
-                                    contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
-                                }
-                            }
-                        }
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/display-frame.png"
-                            tooltip: "Frame Display"
-                            toolWindow: displayFrameWindow
-                            onClicked: 
-                            {
-                                if(checked == true)
-                                {
-                                    contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
-                                }
-                                else
-                                {
-                                    contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
-                                }
-                            }
-                        }
-                    }
-                    /* //Not functionnal yet
-                    RowLayout
-                    {
-                    
-                        ModuleToolWindowButton
-                        {
-                            iconSource: "qrc:///module/metaEditor/icon/display-contour.png"
-                            tooltip: "Contour Display"
-                            toolWindow: displayContourWindow
-                        }
-                    }
-                    */
-                }
-            }                  
+            } 
             ModuleToolWindowButton 
             {
                 text:"\&Compute Quality"
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
-            }
+            }         
         }
         
     }
-    
+     
 
     content: diagnosticContent
     toolbar:
     ColumnLayout 
     {
-            anchors.fill: parent
+        anchors.fill: parent
 
         GroupBox 
         {
@@ -209,11 +104,12 @@ ModuleLayout
             {
                 id: columnLayout1
                 anchors.top: parent.top
-
+                
                 ExclusiveGroup 
                 { 
                     id: displayModeGroup 
                 }
+              
                 Button 
                 {
                     id: buttonDiagnostic
@@ -244,7 +140,7 @@ ModuleLayout
                     {
                         if (checked) 
                         {
-                            root.content = viewerContent
+                            root.content = defaultViewerContent
                             subModuleControl.sourceComponent = viewerToolbox
                         }
                     }
@@ -258,29 +154,24 @@ ModuleLayout
             sourceComponent: diagnosticToolbox
         }
 
-            Item {
-                Layout.fillHeight: true
-            }
+        Item {
+            Layout.fillHeight: true
+        }
 
-            GroupBox {
-                anchors.bottom: parent.bottom
-                anchors.margins: itemMargin
-                Layout.fillWidth: true
-                title: qsTr("Export")
-                ColumnLayout {
-                    Button {
-                        text: "Landmarks..."
-                        onClicked: exportLandmarks.open()
-                    }
+        GroupBox {
+            anchors.bottom: parent.bottom
+            anchors.margins: itemMargin
+            Layout.fillWidth: true
+            title: qsTr("Export")
+            ColumnLayout {
+                Button {
+                    text: "Landmarks..."
+                    onClicked: exportLandmarks.open()
                 }
-
             }
+        }
     }
-    DisplayToolWindow 
-    {
-        id: displayToolWindow
-    }
-
+  
     FileDialog {
         id: exportLandmarks
         title: qsTr("Export Landmarks - Select output file")
@@ -295,28 +186,5 @@ ModuleLayout
     {
         id: qualityColorationWindow
     }
-    
-    //DISPLAY OPTIONS
-    DisplayEntityWindow
-    {
-        id: displayEntityWindow
-    }
-    DisplayLandmarkWindow
-    {
-        id: displayLandmarkWindow
-    }
-    DisplayGenericMetadataWindow
-    {
-        id: displayGenericMetadataWindow
-    }
-    DisplayFrameWindow
-    {
-        id: displayFrameWindow
-    }
-    DisplayContourWindow
-    {
-        id: displayContourWindow
-    }
-    
 }
 

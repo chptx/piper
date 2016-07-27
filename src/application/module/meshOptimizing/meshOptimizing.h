@@ -8,7 +8,7 @@
 #include <QtCore>
 #include <QtWidgets>
 
-
+class vtkOBBNode; // forward declaration for storing the selection boxes
 namespace piper {
 namespace meshoptimizing {
 
@@ -191,7 +191,7 @@ private:
     std::map<meshoptimizer::METRIC_TYPE, meshoptimizer::meshOptimizerInterface*> m_mapoptimizer;
 };
 
-static const std::array<QString, 3> METRIC_TYPEName_str = { { "VTK", "Mesquite", "Surface smoothing" } };
+static const std::array<QString, 4> METRIC_TYPEName_str = { { "VTK", "Mesquite", "Crease detection", "Surface smoothing" } };
 
 
 class MeshOptimizing : public QObject
@@ -204,22 +204,26 @@ class MeshOptimizing : public QObject
 	Q_PROPERTY(bool optionTaubinFIR READ optionTaubinFIR WRITE setOptionTaubinFIR NOTIFY optionTaubinFIRChanged)
 	Q_PROPERTY(bool optionKrigBox READ optionKrigBox WRITE setOptionKrigBox NOTIFY optionKrigBoxChanged)
 	Q_PROPERTY(bool optionElementInvertedKriging READ optionElementInvertedKriging WRITE setOptionElementInvertedKriging NOTIFY optionElementInvertedKrigingChanged)
+    Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
     Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
-    Q_PROPERTY(bool optionVisualizeBoxSelection READ optionVisualizeBoxSelection WRITE setOptionVisualizeBoxSelection NOTIFY optionVisualizeBoxSelectionChanged)
+    Q_PROPERTY(bool optionGenerateBoxesAndSelect READ optionGenerateBoxesAndSelect WRITE setOptionGenerateBoxesAndSelect NOTIFY optionGenerateBoxesAndSelectChanged)
     Q_PROPERTY(bool optionVisualizeSkinOnly READ optionVisualizeSkinOnly WRITE setOptionVisualizeSkinOnly NOTIFY optionVisualizeSkinOnlyChanged)
     Q_PROPERTY(QString metric READ metric WRITE setMetric NOTIFY metricChanged)
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
 	Q_PROPERTY(bool origModelLoaded READ origModelLoaded NOTIFY origModelLoadedChanged)
+    Q_PROPERTY(QString entityToProcess READ entityToProcess WRITE setEntityToProcess NOTIFY entityToProcessChanged)
 
 public:
     MeshOptimizing();
     ~MeshOptimizing();
-    Q_INVOKABLE TableQualityModel* getModel();
     Q_INVOKABLE double getMaxMetricValue(QString const& metric) const;
     Q_INVOKABLE double getMinMetricValue(QString const& metric) const;
     Q_INVOKABLE double getThreshold(QString metric) const; 
     Q_INVOKABLE void setThreshold(QString metric, const QVariant &value);
+    Q_INVOKABLE void setSmoothOptionInt(QString optionName, QVariant value);
+    Q_INVOKABLE void setSmoothOptionDouble(QString optionName, QVariant value);
+    Q_INVOKABLE void setSmoothOptionBool(QString optionName, QVariant value);
 
 
     void doOptimMesh(hbm::HumanBodyModel* hbm);	
@@ -241,8 +245,10 @@ public:
 	void setOptionKrigBox(const QVariant &value);
     void setOptionElementInvertedKriging(const QVariant &value);
     void setOptionVisualizeBoxes(const QVariant &value);
-    void setOptionVisualizeBoxSelection(const QVariant &value);
+    void setOptionGenerateBoxesAndSelect(const QVariant &value);
     void setOptionVisualizeSkinOnly(const QVariant &value);
+    void setOptionVisualizationOn(const QVariant &value);
+    void setEntityToProcess(QString entityName);
 
 	/// <summary>
 	/// Loads the version of the mesh before deformation.
@@ -283,12 +289,15 @@ public slots:
 	bool optionKrigBox() const;
     bool optionElementInvertedKriging() const;
     bool optionVisualizeBoxes() const;
-    bool optionVisualizeBoxSelection() const;
+    bool optionGenerateBoxesAndSelect() const;
     bool optionVisualizeSkinOnly() const;
+    bool optionVisualizationOn() const;
     QString metric() const;
     bool qualityStatus() const;
     bool optimStatus() const;
 	bool origModelLoaded() const;
+    TableQualityModel* getModel();
+    QString entityToProcess() const;
 
 signals:
     void modelChanged();
@@ -298,13 +307,15 @@ signals:
 	void optionElementMeanRatioChanged();
     bool optionElementInvertedKrigingChanged();
     bool optionVisualizeBoxesChanged();
-    bool optionVisualizeBoxSelectionChanged();
+    bool optionGenerateBoxesAndSelectChanged();
     bool optionVisualizeSkinOnlyChanged();
+    bool optionVisualizationOnChanged();
 	bool optionTaubinFIRChanged();
 	bool optionKrigBoxChanged();
     void qualityStatusChanged();
     void optimStatusChanged();
 	void origModelLoadedChanged();
+    void entityToProcessChanged();
 
 private:
     TableQualityModel* m_tablemodel;
@@ -324,22 +335,26 @@ private:
 		ElementInvertedKriging
     };
     std::map<QUALITY_OPT, bool> m_option;
+    std::map<std::string, int> m_smoothOptionInt;
+    std::map<std::string, double> m_smoothOptionDouble;
+    std::map<std::string, bool> m_smoothOptionBool;
 
     meshoptimizer::METRIC_TYPE m_metric;
+    QString entityToProcessName = "Skin"; // used by meshDamageDetector
 
     // visualization options accesible from the GUI
     bool visualizeBoxes = false;
-    bool visualizeBoxSelection = false;
+    bool generateBoxesAndSelect = false;
     bool visualizeSkinOnly = true;
+    bool visualizationOn = false;
     bool resetCamera = true; // flag to turn off or on if a certain action should cause resetting of camera
     bool boxesUpToDate = false;
     bool boxSelectionUpToDate = false;
-    
-    /// <summary>
-    /// Removes actors related to meshoptimizing only from the context display.
-    /// </summary>
-    void clearCustomActors();
-    
+
+    // collection of boxes to be used by methods that use boxes for optimizing
+    // meshOptimizing only concatenates collections created by other means, it is not responsible for deleteing the content of this collection
+    boost::container::vector<vtkOBBNode *> curSelectionBoxes;
+        
     /// <summary>
     /// Turns off all "upToDate" flags of objects that are being visualized. Should be called whenever the output data changes.
     /// </summary>

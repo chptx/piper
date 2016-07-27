@@ -954,6 +954,14 @@ namespace piper {
             else return false;
         }
 
+        bool BodySectionPersonalizing::optionShowTargetControlPoint() const  {
+            return m_showtargetcontrolpoint;
+        }
+
+        bool BodySectionPersonalizing::optionShowTarget() const  {
+            return m_showtarget;
+        }
+
         void BodySectionPersonalizing::setOptionMinMaxDepth(const QVariant &value) {
 			if (value == optionMinMaxDepth())
 				return;

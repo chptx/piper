@@ -8,13 +8,14 @@ import Piper 1.0
 
 ModuleToolWindow
 {
-    title: "Landmarks Display Options"
+    title: "GenericMetadata Display Options"
 
     minimumHeight : 200
     minimumWidth : 250
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
-
+    //When the window is closed make sure to set the display mode back to normal
+    onClosing: contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
     ColumnLayout
     {
         Layout.fillWidth: true
@@ -25,32 +26,25 @@ ModuleToolWindow
             width:childrenRect.width
             Button
             {
-                text: "none"
-                tooltip: "clear selection"
-                onClicked:
-                {
-                    tableView.selection.clear();
-                    contextMetaManager.landmarkDisplay(false, 'all', false);
-                }
+                id: clearSelectionBtn
+                text: "None"
+                tooltip: "Clear Selection"
+                onClicked: noneSelection();
             }
+
             Button
             {
-                text: "all"
+                id: selectAllBtn
+                text: "All"
                 tooltip: "select all"
-                onClicked:
-                {
-                    tableView.selection.selectAll();
-                    contextMetaManager.landmarkDisplay(true, 'all', false);
-                }
+                onClicked: allSelection();
             }
             Button
             {
-                text: "invert"
-                tooltip: "invert selection"
-                onClicked:
-                {
-                    invertLandmarksSelection()
-                }
+                id: invertSelectionBtn
+                text: "Invert"
+                tooltip: "Invert Selection"
+                onClicked: invertSelection();
             }
         }
         ListModel
@@ -69,44 +63,45 @@ ModuleToolWindow
             selectionMode:SelectionMode.MultiSelection
             model: listModel
             property variant vals;
+            onRowCountChanged:
+            {
+                allSelection()
+            }
             function getList()
             {
-                vals = contextMetaManager.getLandmarkList();
+                vals = contextMetaManager.getGenericMetadataList();
                 for(var i =0; i<vals.length; i++)
                 {
                     listModel.append({role: vals[i]});
                     nb++;
                 }
-                tableView.selection.selectAll();
             }
             function toggleDisplay(index)
             {
                 if(tableView.selection.contains(index))
                 {
-                    contextMetaManager.landmarkDisplay(true, listModel.get(index).role, false);
+                    contextMetaManager.genericMetadataDisplay(1, listModel.get(index).role);
                 }
                 else
                 {
-                    contextMetaManager.landmarkDisplay(false, listModel.get(index).role, false);
+                    contextMetaManager.genericMetadataDisplay(0, listModel.get(index).role);
                 }
             }
             TableViewColumn
             {
                 role: "role"
-                title: "Landmarks"
+                title: "GenericMetadatas"
             }
             onClicked:toggleDisplay(row);
 
             Component.onCompleted:
             {
                 getList();
-                tableView.selection.selectAll();
             }
             Connections{
                 target: context
-                onModelChanged : {
+                onGenericMetaVisLoaded : {
                     tableView.getList();
-                    tableView.selection.selectAll();
                 }
             }
         }
@@ -114,15 +109,38 @@ ModuleToolWindow
 
     function invertSelection()
     {
-        for(var i=0;i<nb_landmarks;i++){
-            if(landmarksTableView.selection.contains(i)){
-                landmarksTableView.selection.deselect(i)
-                contextMetaManager.landmarkDisplay(false, landmarksList.get(i).landmark, false);
-                }
-            else{
-                landmarksTableView.selection.select(i)
-                contextMetaManager.landmarkDisplay(true, landmarksList.get(i).landmark, false);
+        for(var i=0;i<nb;i++)
+        {
+            if(tableView.selection.contains(i))
+            {
+                tableView.selection.deselect(i)
+                contextMetaManager.genericMetadataDisplay(0, listModel.get(i).role);
             }
+            else
+            {
+                tableView.selection.select(i)
+                contextMetaManager.genericMetadataDisplay(1, listModel.get(i).role);
+            }
+        }
+    }
+
+    function noneSelection()
+    {
+        tableView.selection.clear();
+        for(var i=0;i<nb;i++)
+        {
+            contextMetaManager.genericMetadataDisplay(0, listModel.get(i).role);
+        }
+    }
+
+    function allSelection()
+    {
+        tableView.selection.selectAll();
+        tableView.focus = true;
+
+        for(var i=0;i<nb;i++)
+        {
+            contextMetaManager.genericMetadataDisplay(1, listModel.get(i).role);
         }
     }
 }

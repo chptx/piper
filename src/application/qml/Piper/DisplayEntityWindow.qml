@@ -72,6 +72,10 @@ ModuleToolWindow
             selectionMode:SelectionMode.MultiSelection
             model: listModel
             property variant vals;
+            onRowCountChanged:          //Every time the nb of elements in the list change
+            {
+                allSelection();
+            }
             function getList()
             {
                 vals = contextMetaManager.getEntityList();
@@ -80,7 +84,6 @@ ModuleToolWindow
                     listModel.append({role: vals[i]});
                     nb++;
                 }
-                tableView.selection.selectAll();
             }
             function toggleDisplay(index)
             {
@@ -103,13 +106,13 @@ ModuleToolWindow
             Component.onCompleted:
             {
                 getList();
-                tableView.selection.selectAll();
             }
-            Connections{
+            Connections
+            {
                 target: context
-                onModelChanged : {
+                onEntityVisLoaded: 
+                {
                     tableView.getList();
-                    tableView.selection.selectAll();
                 }
             }
         }
@@ -144,6 +147,7 @@ ModuleToolWindow
     function allSelection()
     {
         tableView.selection.selectAll();
+        tableView.focus = true;
         for(var i=0;i<nb;i++)
         {
             contextMetaManager.entityDisplay(1, listModel.get(i).role);

@@ -21,7 +21,7 @@ namespace piper {
 
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(
             Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
-        style->SetPickingType(SELECTION_TARGET::ENTITIES, false);
+        style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false);
         IsContourCreated = false;
     }
 

@@ -16,7 +16,8 @@ import Piper 1.0
 
 import "qrc:///qml"
 
-Item {
+ModuleLayout 
+{
     property int curStep: 0
     property int maxStep: 2
 
@@ -73,579 +74,101 @@ Item {
         id: mylistetype
     }
 
-    function updateStepButton( curstepvalue) {
-        var minstep=0;
-        var maxstep=root.maxStep;
-        if (curstepvalue === root.maxStep)
-            nextButton.enabled=false
-        else
-            nextButton.enabled=true
-        if (curstepvalue === 0)
-            previousButton.enabled=false
-        else
-            previousButton.enabled=true
-        if (curstepvalue===0) {
-            step0Rect.visible=true
-            step1Rect.visible=false
-            step2Rect.visible=false
-        }
-        else if (curstepvalue===1) {
-            step0Rect.visible=false
-            step1Rect.visible=true
-            step2Rect.visible=false
-        }
-        else if (curstepvalue===2) {
-            step0Rect.visible=false
-            step1Rect.visible=false
-            step2Rect.visible=true
-        }
-        // reset step1
-        bodydimTableView.deselectAllBodydim()
-        //reset step0
-        bodysectionTableView.deselectAllBodysection()
-        //reset display
-        myBodySectionPersonalizing.updateBodysectionDisplay()
-    }
-
-
-
-
 //    Component.onCompleted: myBodySectionPersonalizing.init()
 
-
-    SplitView {
-        anchors.fill: parent
-        orientation: Qt.Horizontal
-        Rectangle{
-            id: visDisplay
-            Layout.minimumWidth : 400
-            Layout.fillHeight : true
+    content: defaultViewerContent
+    toolbar:
+    ColumnLayout {
+        id: itemcolumn
+        Layout.minimumWidth : 320
+        Layout.fillHeight : true
+        Layout.fillWidth : true
+        ScrollView {
+            horizontalScrollBarPolicy : Qt.ScrollBarAlwaysOff
             Layout.fillWidth : true
-            color : "grey"
-            Component.onCompleted : {
-                visible = true;
-            }
-            VtkRenderWindow{
-                id: myRenderWindow
-                objectName : "myRenderWindow"
-                anchors.fill : parent
-                Component.onCompleted : {
-                    contextVtkDisplay.frameBuffer = Qt.binding(function(){ return myRenderWindow })
-                    context.loadDataIntoDisplay(true, true, true, false); // in case it were not loaded yet (if it was, context will check it and won't do it again)
-                    myBodySectionPersonalizing.init()
-                }
-            }
-
-        }
-
-
-
-        Item {
-            id: itemcolumn
-            Layout.minimumWidth : 320
             Layout.fillHeight : true
-            Layout.fillWidth : true
-            anchors.top: root.top
-            anchors.bottom: root.bottom
-            ScrollView {
-                horizontalScrollBarPolicy : Qt.ScrollBarAlwaysOff
-                Layout.fillWidth : true
-                Layout.fillHeight : true
-                anchors.fill: parent
+            anchors.fill: parent
+            ColumnLayout {
+                id: columnModule
+                width: itemcolumn.width -15
+                //height: itemcolumn.height
+                //===== STEP 0 ======
                 ColumnLayout {
-                    id: columnModule
-                    width: itemcolumn.width -15
-                    //height: itemcolumn.height
-                    //===== STEP 0 ======
+                    id: step0Rect
+                    anchors.fill : parent
                     ColumnLayout {
-                        id: step0Rect
-                        anchors.fill : parent
-                        ColumnLayout {
-                            anchors.fill: parent
-
-                            GroupBox {
-                                id: bodySectionGroup
-                                title: "Body Section"
-                                Layout.fillWidth : true
-                                Layout.fillHeight : true
-                                Layout.minimumWidth: step0Rect.Layout.minimumWidth
-                                Layout.preferredWidth: step0Rect.Layout.preferredWidth
-
-                                ColumnLayout {
-                                    anchors.fill: parent
-                                    spacing: 0
-
-                                    Button {
-                                        id: loadButton
-                                        Layout.fillWidth : true
-                                        Layout.fillHeight : true
-                                        Layout.minimumWidth: bodySectionGroup.Layout.minimumWidth
-                                        Layout.preferredWidth: bodySectionGroup.Layout.preferredWidth
-                                        action: importBodySectionAction
-                                    }
-                                    Button {
-                                        id: newBodysectionButton
-                                        Layout.fillWidth : true
-                                        Layout.fillHeight : true
-                                        Layout.minimumWidth: bodySectionGroup.Layout.minimumWidth
-                                        action: newSection
-
-                                    }
-                                    TableView {
-                                        id: bodysectionTableView
-                                        Layout.fillWidth : true
-                                        Layout.fillHeight : true
-                                        Layout.minimumWidth: bodySectionGroup.Layout.preferredWidth
-                                        Layout.preferredWidth: bodySectionGroup.Layout.preferredWidth
-                                        model: myBodySectionPersonalizing.modelBodysection
-                                        headerVisible: false
-                                        selectionMode: SelectionMode.SingleSelection
-
-                                        function deselectAllBodysection() {
-                                            console.log("deselectAllBodysection")
-                                            myBodySectionPersonalizing.setCurrentBodysection("")
-                                            bodysectionTableView.currentRow=-1
-                                            bodysectionTableView.selection.clear()
-                                            currentSectionGroup.enabled=false
-                                            controlPointGroup.false=false
-                                        }
-
-                                        TableViewColumn {
-                                            role: "NameRole"
-                                            title: "Name"
-                                            resizable: false
-                                        }
-                                        onCurrentRowChanged: {
-                                            if (currentRow > -1) {
-                                                myBodySectionPersonalizing.setCurrentBodysection(model.get(currentRow))
-                                                bodysegment1.clear()
-                                                bodysegment2.clear()
-                                                currentSectionGroup.enabled=true
-                                                controlPointGroup.enabled=true
-                                            }
-                                            else {
-                                                bodysectionTableView.deselectAllBodysection()
-                                            }
-                                        }
-                                        Menu { id: contextMenuBodySection
-                                            MenuItem {
-                                                action: renameBodysectionAction
-                                            }
-                                            MenuItem {
-                                                action: deleteBodysectionAction
-                                            }
-                                        }
-                                        rowDelegate: Item {
-                                            Rectangle {
-                                                anchors {
-                                                    left: parent.left
-                                                    right: parent.right
-                                                    verticalCenter: parent.verticalCenter
-                                                }//anchors
-                                                height: parent.height
-                                                color: styleData.selected ? 'lightblue' : 'white'
-                                                MouseArea {
-                                                    anchors.fill: parent
-                                                    acceptedButtons: Qt.RightButton
-                                                    propagateComposedEvents: true
-                                                    onReleased: {
-                                                        if (typeof styleData.row === 'number') {
-                                                            bodysectionTableView.currentRow = styleData.row
-                                                            if (mouse.button === Qt.RightButton) {
-                                                                contextMenuBodySection.popup()
-                                                            }//if
-                                                        }//if
-                                                        mouse.accepted = false
-                                                    }//onReleased
-                                                }//MouseArea
-                                            }//Rectangle
-                                        }//rowDelegate
-                                    }
-                                }
-                            }
-                            GroupBox {
-                                id: currentSectionGroup
-                                enabled: false
-                                property double value_axialrot: 0;
-                                property double value_tilt: 0;
-                                property double value_position: 0;
-                                title: "Current Body Section"
-                                Layout.fillWidth : true
-                                Layout.fillHeight : true
-                                Layout.minimumWidth: step0Rect.Layout.minimumWidth
-                                Layout.preferredWidth: step0Rect.Layout.preferredWidth
-                                ColumnLayout {
-                                    id: columnSection
-                                    anchors.fill: parent
-                                    spacing: 0
-                                    RowLayout {
-                                        id: rowSkin
-                                        Layout.fillWidth : true
-                                        Label {
-                                            id: skinregionText
-                                            Layout.fillWidth : true
-                                            Layout.fillHeight : true
-                                            text: "Skin region"
-                                            horizontalAlignment: TextInput.AlignHCenter
-                                        }
-                                        ComboTableComponent {
-                                            id: skinregionComboTable
-                                            Layout.fillWidth : true
-                                            Layout.fillHeight : true
-                                            implicitTableHeight: 60
-
-                                            internalComboList: myBodySectionPersonalizing.hbmskinentities
-                                            internalTableModel: myBodySectionPersonalizing.skinRegion
-                                            onAddInTable: {
-                                                if (bodysectionTableView.currentRow > -1)
-                                                    myBodySectionPersonalizing.setSkinRegion(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
-                                            }
-                                            onSetCurrentItem: {
-//                                                if (bodysectionTableView.currentRow > -1)
-//                                                    myBodySectionPersonalizing.updateSkinregion( tableItem)
-                                            }
-                                            onRemoveCurrentItem: {
-                                                if (bodysectionTableView.currentRow > -1)
-                                                    myBodySectionPersonalizing.removeskinregion(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
-                                            }
-                                        }
-                                    }
-                                    RowLayout {
-                                        id: rowFrame
-                                        Label {
-                                            id: reframeText
-                                            property int occupation: 5
-//                                            Layout.fillWidth : true
-                                            Layout.fillHeight : true
-                                            width: parent.width*0.4
-//                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth/3
-//                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth/3
-                                            text: "Reference Frame"
-                                            horizontalAlignment: TextInput.AlignHCenter
-                                        }
-                                        ComboBox {
-                                            id: refframeCombo
-                                            Layout.fillWidth : true
-                                            Layout.fillHeight : true
-                                            width: parent.width*0.6
-//                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth*2/3
-//                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth*2/3
-                                            model: myBodySectionPersonalizing.hbmframeentities
-                                            Connections {
-                                                target: myBodySectionPersonalizing
-                                                onRefFrameChanged: refframeCombo.currentIndex = refframeCombo.find(myBodySectionPersonalizing.refFrame)
-                                            }
-                                            onCurrentIndexChanged: {
-                                                if (refframeCombo.currentIndex>-1)
-                                                    myBodySectionPersonalizing.setRefFrame( refframeCombo.textAt(refframeCombo.currentIndex))
-                                            }
-                                        }
-                                    }
-                                    Label {
-                                        id: bodysegmentText
-                                        Layout.fillWidth : true
-                                        Layout.fillHeight : true
-                                        Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
-                                        Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
-                                        text: "Body Segment Axis"
-                                        horizontalAlignment: TextInput.AlignHCenter
-                                    }
-                                    ComboTableComponent {
-                                        id: bodysegment1
-                                        Layout.fillWidth : true
-                                        Layout.fillHeight : true
-                                        Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
-                                        Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
-                                        implicitTableHeight: 60
-
-                                        internalComboList: myBodySectionPersonalizing.hbmlandmarks
-                                        internalTableModel: myBodySectionPersonalizing.lislandmarkprox
-                                        onAddInTable: {
-                                            if (bodysectionTableView.currentRow > -1)
-                                                myBodySectionPersonalizing.setProxLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
-                                        }
-                                        onSetCurrentItem: {
-                                            if (bodysectionTableView.currentRow > -1)
-                                                myBodySectionPersonalizing.updateProxLandmarks( tableItem)
-                                        }
-                                        onRemoveCurrentItem: {
-                                            if (bodysectionTableView.currentRow > -1)
-                                                myBodySectionPersonalizing.removeProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
-                                        }
-                                    }
-                                    ComboTableComponent {
-                                        id: bodysegment2
-                                        Layout.fillWidth : true
-                                        Layout.fillHeight : true
-                                        Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
-                                        Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
-                                        implicitTableHeight: 60
-
-                                        internalComboList: myBodySectionPersonalizing.hbmlandmarks
-                                        internalTableModel: myBodySectionPersonalizing.lislandmarkdist
-                                        onAddInTable: {
-                                            if (bodysectionTableView.currentRow > -1)
-                                                myBodySectionPersonalizing.setDistLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
-                                        }
-                                        onSetCurrentItem: {
-                                            if (bodysectionTableView.currentRow > -1)
-                                                myBodySectionPersonalizing.updateDistLandmarks( tableItem)
-                                        }
-                                        onRemoveCurrentItem: {
-                                            if (bodysectionTableView.currentRow > -1)
-                                                myBodySectionPersonalizing.removeDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
-                                        }
-                                    }
-                                    SpinSliderComponent {
-                                        id: positionComp
-                                        title: "position"
-                                        Layout.fillWidth : true
-                                        Layout.fillHeight : true
-                                        Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
-                                        Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
-                                        incValue: 0.1
-                                        maxValue: 1
-                                        minValue: 0
-                                        decimals: 2
-                                        valueComponent: currentSectionGroup.value_position
-                                        onValueComponentChanged: {
-                                            currentSectionGroup.value_position = positionComp.valueComponent
-                                            myBodySectionPersonalizing.setPosition( positionComp.valueComponent)
-                                        }
-                                        Connections {
-                                            target: myBodySectionPersonalizing
-                                            onPositionChanged: currentSectionGroup.value_position = myBodySectionPersonalizing.position
-                                        }
-                                    }
-                                    SpinSliderComponent {
-                                        id: rotationComp
-                                        title: "Rotation / normal section (-180° <-> 180°)"
-                                        Layout.fillWidth : true
-                                        Layout.fillHeight : true
-                                        Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
-                                        Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
-                                        incValue: 10
-                                        maxValue: 180
-                                        minValue: -180
-                                        decimals: 1
-                                        valueComponent: currentSectionGroup.value_axialrot
-                                        onValueComponentChanged: {
-                                            currentSectionGroup.value_axialrot = valueComponent
-                                            myBodySectionPersonalizing.setAnglerotationaxe( valueComponent)
-                                        }
-                                        Connections {
-                                            target: myBodySectionPersonalizing
-                                            onAnglerotationaxeChanged: currentSectionGroup.value_axialrot = myBodySectionPersonalizing.anglerotationaxe
-                                        }
-                                    }
-                                    SpinSliderComponent {
-                                        id: tiltComp
-                                        title: "Tilt section (-90° <-> 90°)"
-                                        Layout.fillWidth : true
-                                        Layout.fillHeight : true
-                                        Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
-                                        Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
-                                        incValue: 10
-                                        maxValue: 90
-                                        minValue: -90
-                                        decimals: 1
-                                        valueComponent: currentSectionGroup.value_tilt
-                                        onValueComponentChanged: {
-                                            currentSectionGroup.value_tilt = valueComponent
-                                            myBodySectionPersonalizing.setAngletilt( valueComponent)
-                                        }
-                                        Connections {
-                                            target: myBodySectionPersonalizing
-                                            onAngletiltChanged: currentSectionGroup.value_tilt = myBodySectionPersonalizing.angletilt
-                                        }
-                                    }
-                                }
-                            }
-                            GroupBox {
-                                id: controlPointGroup
-                                enabled: false
-                                title: "Control Points"
-                                Layout.fillWidth : true
-                                Layout.fillHeight : true
-                                Layout.minimumWidth: step0Rect.Layout.minimumWidth
-                                Layout.preferredWidth: step0Rect.Layout.preferredWidth
-                                ColumnLayout {
-                                    id: cpColumn
-                                    anchors.fill: parent
-                                    Label {
-                                        id: angularpositionTitle
-                                        Layout.fillWidth : true
-                                        Layout.fillHeight : true
-                                        Layout.minimumWidth: controlPointGroup.Layout.minimumWidth
-                                        Layout.preferredWidth: controlPointGroup.Layout.preferredWidth
-                                        text: "angular Positions (°)"
-                                        horizontalAlignment: TextInput.AlignHCenter
-                                    }
-                                    TextField {
-                                        id: angularpositionText
-                                        property int occupation: 1
-                                        Layout.fillWidth : true
-                                        Layout.fillHeight : true
-                                        Layout.minimumWidth: controlPointGroup.Layout.minimumWidth
-                                        Layout.preferredWidth: controlPointGroup.Layout.preferredWidth
-                                        placeholderText:qsTr("values separated by ;")
-                                        onEditingFinished: {
-                                            myBodySectionPersonalizing.optionAngularPosition = text
-                                        }
-                                        Component.onCompleted: text = myBodySectionPersonalizing.optionAngularPosition
-                                        Connections {
-                                            target: myBodySectionPersonalizing
-                                            onOptionAngularPositionChanged: angularpositionText.text = myBodySectionPersonalizing.optionAngularPosition
-                                        }
-                                    }
-                                    RowLayout {
-                                        width: parent.width
-                                        CheckBox {
-                                            id: optionCenterCheck
-
-                                            Layout.fillWidth : true
-                                            Layout.fillHeight : true
-                                            width: parent.width/5
-                                            text: qsTr("at Center")
-                                            onClicked: myBodySectionPersonalizing.optionCenter=checked
-                                            Component.onCompleted: checked = myBodySectionPersonalizing.optionCenter
-                                            Connections {
-                                                target: myBodySectionPersonalizing
-                                                onOptionCenterChanged: optionCenterCheck.checked = myBodySectionPersonalizing.optionCenter
-                                            }
-                                        }
-                                        CheckBox {
-                                            id: optionMinMaxWidthCheck
-
-                                            Layout.fillWidth : true
-                                            Layout.fillHeight : true
-                                            width: parent.width*2/5
-                                            text: qsTr("Min. Max Width")
-                                            onClicked: myBodySectionPersonalizing.optionMinMaxWidth=checked
-                                            Component.onCompleted: checked = myBodySectionPersonalizing.optionMinMaxWidth
-                                            Connections {
-                                                target: myBodySectionPersonalizing
-                                                onOptionMinMaxWidthChanged: optionMinMaxWidthCheck.checked = myBodySectionPersonalizing.optionMinMaxWidth
-                                            }
-                                        }
-                                        CheckBox {
-                                            id: optionMinMaxDepthCheck
-
-                                            Layout.fillWidth : true
-                                            Layout.fillHeight : true
-                                            width: parent.width*2/5
-                                            text: qsTr("Min. Max Depth")
-                                            onClicked: myBodySectionPersonalizing.optionMinMaxDepth=checked
-                                            Component.onCompleted: checked = myBodySectionPersonalizing.optionMinMaxDepth
-                                            Connections {
-                                                target: myBodySectionPersonalizing
-                                                onOptionMinMaxDepthChanged: optionMinMaxDepthCheck.checked = myBodySectionPersonalizing.optionMinMaxDepth
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    //===== STEP 1 ======
-                    ColumnLayout {
-                        id: step1Rect
-                        Layout.fillWidth : true
-                        visible: false
-
+                        anchors.fill: parent
 
                         GroupBox {
-                            id: bodydimGroup
+                            id: bodySectionGroup
+                            title: "Body Section"
                             Layout.fillWidth : true
                             Layout.fillHeight : true
-                            Layout.minimumWidth: step1Rect.Layout.minimumWidth
-                            Layout.preferredWidth: step1Rect.Layout.preferredWidth
-                            title: "Body Dimensions"
+                            Layout.minimumWidth: step0Rect.Layout.minimumWidth
+                            Layout.preferredWidth: step0Rect.Layout.preferredWidth
 
                             ColumnLayout {
                                 anchors.fill: parent
                                 spacing: 0
+
                                 Button {
-                                    id: newBodyDimButton
+                                    id: loadButton
                                     Layout.fillWidth : true
                                     Layout.fillHeight : true
-                                    Layout.minimumWidth: bodydimGroup.Layout.minimumWidth
-                                    Layout.preferredWidth: bodydimGroup.Layout.preferredWidth
-                                    action: newDim
+                                    Layout.minimumWidth: bodySectionGroup.Layout.minimumWidth
+                                    Layout.preferredWidth: bodySectionGroup.Layout.preferredWidth
+                                    action: importBodySectionAction
+                                }
+                                Button {
+                                    id: newBodysectionButton
+                                    Layout.fillWidth : true
+                                    Layout.fillHeight : true
+                                    Layout.minimumWidth: bodySectionGroup.Layout.minimumWidth
+                                    action: newSection
+
                                 }
                                 TableView {
-                                    id: bodydimTableView
+                                    id: bodysectionTableView
                                     Layout.fillWidth : true
                                     Layout.fillHeight : true
-                                    Layout.minimumWidth: bodydimGroup.Layout.preferredWidth
-                                    Layout.preferredWidth: bodydimGroup.Layout.preferredWidth
-
-                                    height: 150
-                                    model: myBodySectionPersonalizing.modelBodydim
-                                    headerVisible: true
+                                    Layout.minimumWidth: bodySectionGroup.Layout.preferredWidth
+                                    Layout.preferredWidth: bodySectionGroup.Layout.preferredWidth
+                                    model: myBodySectionPersonalizing.modelBodysection
+                                    headerVisible: false
                                     selectionMode: SelectionMode.SingleSelection
 
-                                    function deselectAllBodydim() {
-                                        console.log("deselectAllBodydim")
-                                        myBodySectionPersonalizing.setCurrentBodydim("")
-                                        bodydimTableView.currentRow=-1
-                                        bodydimTableView.selection.clear()
-                                        bodydimsectionass.enabled=false
-                                        bodydimsection.clear()
+                                    function deselectAllBodysection() {
+                                        console.log("deselectAllBodysection")
+                                        myBodySectionPersonalizing.setCurrentBodysection("")
+                                        bodysectionTableView.currentRow=-1
+                                        bodysectionTableView.selection.clear()
+                                        currentSectionGroup.enabled=false
+                                        controlPointGroup.enabled=false
                                     }
 
                                     TableViewColumn {
                                         role: "NameRole"
                                         title: "Name"
-                                        movable: false
-                                        resizable: true
+                                        resizable: false
                                     }
-                                    TableViewColumn {
-                                        role:"TypeRole"
-                                        title: "Type"
-                                        resizable: true
-                                        movable: false
-                                        delegate: Item {
-                                            ComboBox {
-                                                id: typeCombo
-                                                enabled: false
-                                                anchors.fill:parent
-                                                model: mylistetype
-                                                onCurrentIndexChanged: {
-//                                                    console.log("bodydimTableView.currentIndex : " + bodydimTableView.currentRow)
-                                                    if (bodydimTableView.currentRow > -1) {
-                                                        console.log("index changed: " + bodydimTableView.model.getName(bodydimTableView.currentRow) + " - " + typeCombo.textAt(typeCombo.currentIndex))
-                                                        myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(typeCombo.currentIndex))
-                                                    }
-                                                }
-                                                Connections {
-                                                    target: bodydimTableView
-                                                    onModelChanged: {
-//                                                        console.log("modelchanged: " + typeCombo.find(styleData.value))
-                                                        typeCombo.currentIndex = typeCombo.find(styleData.value)
-                                                    }
-                                                }
-                                                Connections {
-                                                    target: bodydimTableView
-                                                    onCurrentRowChanged: {
-//                                                        console.log(bodydimTableView.currentRow + " - " + styleData.row)
-                                                        if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
-                                                            typeCombo.enabled=true
-                                                        else
-                                                            typeCombo.enabled=false
-                                                    }
-                                                }
-                                            }
+                                    onCurrentRowChanged: {
+                                        if (currentRow > -1) {
+                                            myBodySectionPersonalizing.setCurrentBodysection(model.get(currentRow))
+                                            bodysegment1.clear()
+                                            bodysegment2.clear()
+                                            currentSectionGroup.enabled=true
+                                            controlPointGroup.enabled=true
+                                        }
+                                        else {
+                                            bodysectionTableView.deselectAllBodysection()
                                         }
                                     }
-
-                                    Menu { id: contextMenuBodyDim
+                                    Menu { id: contextMenuBodySection
                                         MenuItem {
-                                            action: renameBodydimAction
+                                            action: renameBodysectionAction
                                         }
                                         MenuItem {
-                                            action: deleteBodydimAction
+                                            action: deleteBodysectionAction
                                         }
                                     }
                                     rowDelegate: Item {
@@ -663,9 +186,9 @@ Item {
                                                 propagateComposedEvents: true
                                                 onReleased: {
                                                     if (typeof styleData.row === 'number') {
-                                                        bodydimTableView.currentRow = styleData.row
+                                                        bodysectionTableView.currentRow = styleData.row
                                                         if (mouse.button === Qt.RightButton) {
-                                                            contextMenuBodyDim.popup()
+                                                            contextMenuBodySection.popup()
                                                         }//if
                                                     }//if
                                                     mouse.accepted = false
@@ -673,207 +196,653 @@ Item {
                                             }//MouseArea
                                         }//Rectangle
                                     }//rowDelegate
-                                    onCurrentRowChanged: {
-                                        if (currentRow > -1) {
-                                            myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(currentRow))
-                                            bodydimsection.clear()
-                                            bodydimsectionass.enabled=true
-                                        }
-                                        else bodydimTableView.deselectAllBodydim()
-                                    }
                                 }
                             }
                         }
-
                         GroupBox {
-                            id:bodydimsectionass
+                            id: currentSectionGroup
                             enabled: false
+                            property double value_axialrot: 0;
+                            property double value_tilt: 0;
+                            property double value_position: 0;
+                            title: "Current Body Section"
                             Layout.fillWidth : true
                             Layout.fillHeight : true
-                            Layout.minimumWidth: step1Rect.Layout.minimumWidth
-                            Layout.preferredWidth: step1Rect.Layout.preferredWidth
-
-                            title: "Current Body dimension:"
+                            Layout.minimumWidth: step0Rect.Layout.minimumWidth
+                            Layout.preferredWidth: step0Rect.Layout.preferredWidth
                             ColumnLayout {
+                                id: columnSection
                                 anchors.fill: parent
                                 spacing: 0
+                                RowLayout {
+                                    id: rowSkin
+                                    Layout.fillWidth : true
+                                    Label {
+                                        id: skinregionText
+                                        Layout.fillWidth : true
+                                        Layout.fillHeight : true
+                                        text: "Skin region"
+                                        horizontalAlignment: TextInput.AlignHCenter
+                                    }
+                                    ComboTableComponent {
+                                        id: skinregionComboTable
+                                        Layout.fillWidth : true
+                                        Layout.fillHeight : true
+                                        implicitTableHeight: 60
+
+                                        internalComboList: myBodySectionPersonalizing.hbmskinentities
+                                        internalTableModel: myBodySectionPersonalizing.skinRegion
+                                        onAddInTable: {
+                                            if (bodysectionTableView.currentRow > -1)
+                                                myBodySectionPersonalizing.setSkinRegion(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                                        }
+                                        onSetCurrentItem: {
+//                                                if (bodysectionTableView.currentRow > -1)
+//                                                    myBodySectionPersonalizing.updateSkinregion( tableItem)
+                                        }
+                                        onRemoveCurrentItem: {
+                                            if (bodysectionTableView.currentRow > -1)
+                                                myBodySectionPersonalizing.removeskinregion(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
+                                        }
+                                    }
+                                }
+                                RowLayout {
+                                    id: rowFrame
+                                    Label {
+                                        id: reframeText
+                                        property int occupation: 5
+//                                            Layout.fillWidth : true
+                                        Layout.fillHeight : true
+                                        width: parent.width*0.4
+//                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth/3
+//                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth/3
+                                        text: "Reference Frame"
+                                        horizontalAlignment: TextInput.AlignHCenter
+                                    }
+                                    ComboBox {
+                                        id: refframeCombo
+                                        Layout.fillWidth : true
+                                        Layout.fillHeight : true
+                                        width: parent.width*0.6
+//                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth*2/3
+//                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth*2/3
+                                        model: myBodySectionPersonalizing.hbmframeentities
+                                        Connections {
+                                            target: myBodySectionPersonalizing
+                                            onRefFrameChanged: refframeCombo.currentIndex = refframeCombo.find(myBodySectionPersonalizing.refFrame)
+                                        }
+                                        onCurrentIndexChanged: {
+                                            if (refframeCombo.currentIndex>-1)
+                                                myBodySectionPersonalizing.setRefFrame( refframeCombo.textAt(refframeCombo.currentIndex))
+                                        }
+                                    }
+                                }
                                 Label {
-                                    id: bodydimsectionText
+                                    id: bodysegmentText
                                     Layout.fillWidth : true
                                     Layout.fillHeight : true
-                                    Layout.minimumWidth: bodydimsectionass.Layout.minimumWidth
-                                    Layout.preferredWidth: bodydimsectionass.Layout.preferredWidth
-                                    width: 17
-                                    text: "Associated Body Sections:"
+                                    Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
+                                    Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
+                                    text: "Body Segment Axis"
                                     horizontalAlignment: TextInput.AlignHCenter
                                 }
                                 ComboTableComponent {
-                                    id: bodydimsection
+                                    id: bodysegment1
                                     Layout.fillWidth : true
                                     Layout.fillHeight : true
-                                    Layout.minimumWidth: bodydimsectionass.Layout.minimumWidth
-                                    Layout.preferredWidth: bodydimsectionass.Layout.preferredWidth
-                                    implicitTableHeight: 90
-                                    internalComboList: myBodySectionPersonalizing.listBodysection
-                                    internalTableModel: myBodySectionPersonalizing.modelBodysectiondim
+                                    Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
+                                    Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
+                                    implicitTableHeight: 60
+
+                                    internalComboList: myBodySectionPersonalizing.hbmlandmarks
+                                    internalTableModel: myBodySectionPersonalizing.lislandmarkprox
                                     onAddInTable: {
-                                        if (bodydimTableView.currentRow > -1)
-                                            myBodySectionPersonalizing.addBodySectiondim(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
+                                        if (bodysectionTableView.currentRow > -1)
+                                            myBodySectionPersonalizing.setProxLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                     }
                                     onSetCurrentItem: {
-                                        if (bodydimTableView.currentRow > -1)
-                                            myBodySectionPersonalizing.setCurrentBodysectiondim( tableItem)
+                                        if (bodysectionTableView.currentRow > -1)
+                                            myBodySectionPersonalizing.updateProxLandmarks( tableItem)
                                     }
                                     onRemoveCurrentItem: {
-                                        if (bodydimTableView.currentRow > -1)
-                                            myBodySectionPersonalizing.removeBodySectiondim(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
+                                        if (bodysectionTableView.currentRow > -1)
+                                            myBodySectionPersonalizing.removeProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
+                                    }
+                                }
+                                ComboTableComponent {
+                                    id: bodysegment2
+                                    Layout.fillWidth : true
+                                    Layout.fillHeight : true
+                                    Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
+                                    Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
+                                    implicitTableHeight: 60
+
+                                    internalComboList: myBodySectionPersonalizing.hbmlandmarks
+                                    internalTableModel: myBodySectionPersonalizing.lislandmarkdist
+                                    onAddInTable: {
+                                        if (bodysectionTableView.currentRow > -1)
+                                            myBodySectionPersonalizing.setDistLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                                    }
+                                    onSetCurrentItem: {
+                                        if (bodysectionTableView.currentRow > -1)
+                                            myBodySectionPersonalizing.updateDistLandmarks( tableItem)
+                                    }
+                                    onRemoveCurrentItem: {
+                                        if (bodysectionTableView.currentRow > -1)
+                                            myBodySectionPersonalizing.removeDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
+                                    }
+                                }
+                                SpinSliderComponent {
+                                    id: positionComp
+                                    title: "position"
+                                    Layout.fillWidth : true
+                                    Layout.fillHeight : true
+                                    Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
+                                    Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
+                                    incValue: 0.1
+                                    maxValue: 1
+                                    minValue: 0
+                                    decimals: 2
+                                    valueComponent: currentSectionGroup.value_position
+                                    onValueComponentChanged: {
+                                        currentSectionGroup.value_position = positionComp.valueComponent
+                                        myBodySectionPersonalizing.setPosition( positionComp.valueComponent)
+                                    }
+                                    Connections {
+                                        target: myBodySectionPersonalizing
+                                        onPositionChanged: currentSectionGroup.value_position = myBodySectionPersonalizing.position
+                                    }
+                                }
+                                SpinSliderComponent {
+                                    id: rotationComp
+                                    title: "Rotation / normal section (-180° <-> 180°)"
+                                    Layout.fillWidth : true
+                                    Layout.fillHeight : true
+                                    Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
+                                    Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
+                                    incValue: 10
+                                    maxValue: 180
+                                    minValue: -180
+                                    decimals: 1
+                                    valueComponent: currentSectionGroup.value_axialrot
+                                    onValueComponentChanged: {
+                                        currentSectionGroup.value_axialrot = valueComponent
+                                        myBodySectionPersonalizing.setAnglerotationaxe( valueComponent)
+                                    }
+                                    Connections {
+                                        target: myBodySectionPersonalizing
+                                        onAnglerotationaxeChanged: currentSectionGroup.value_axialrot = myBodySectionPersonalizing.anglerotationaxe
+                                    }
+                                }
+                                SpinSliderComponent {
+                                    id: tiltComp
+                                    title: "Tilt section (-90° <-> 90°)"
+                                    Layout.fillWidth : true
+                                    Layout.fillHeight : true
+                                    Layout.minimumWidth: currentSectionGroup.Layout.minimumWidth
+                                    Layout.preferredWidth: currentSectionGroup.Layout.preferredWidth
+                                    incValue: 10
+                                    maxValue: 90
+                                    minValue: -90
+                                    decimals: 1
+                                    valueComponent: currentSectionGroup.value_tilt
+                                    onValueComponentChanged: {
+                                        currentSectionGroup.value_tilt = valueComponent
+                                        myBodySectionPersonalizing.setAngletilt( valueComponent)
+                                    }
+                                    Connections {
+                                        target: myBodySectionPersonalizing
+                                        onAngletiltChanged: currentSectionGroup.value_tilt = myBodySectionPersonalizing.angletilt
                                     }
                                 }
                             }
                         }
-                        Button {
-                            id: sourcebodydimButton
-                            Layout.fillWidth : true
-                            Layout.fillHeight : true
-                            Layout.minimumWidth: step1Rect.Layout.minimumWidth
-                            action: showtablesourceDim
-                        }
-                        Button {
-                            id: exportButton
-                            Layout.fillWidth : true
-                            Layout.fillHeight : true
-                            Layout.minimumWidth: step1Rect.Layout.minimumWidth
-                            action: exportAction
-                        }
-                    }
-
-                    //===== STEP 2 ======
-                    ColumnLayout {
-                        id: step2Rect
-                        visible: false
-                        Layout.fillWidth : true
-
                         GroupBox {
-                            id: bodydeformGroup
+                            id: controlPointGroup
+                            enabled: false
+                            title: "Control Points"
                             Layout.fillWidth : true
                             Layout.fillHeight : true
-                            Layout.minimumWidth: step2Rect.Layout.minimumWidth
-                            Layout.preferredWidth: step2Rect.Layout.preferredWidth
-                            title: "Target Body Dimenions"
+                            Layout.minimumWidth: step0Rect.Layout.minimumWidth
+                            Layout.preferredWidth: step0Rect.Layout.preferredWidth
                             ColumnLayout {
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                Button {
-                                    id: loadtargetButton
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    action: loadtargetAction
-
-                                }
-                                Button {
-                                    id: targetbodydimButton
+                                id: cpColumn
+                                anchors.fill: parent
+                                Label {
+                                    id: angularpositionTitle
                                     Layout.fillWidth : true
                                     Layout.fillHeight : true
-                                    Layout.minimumWidth: step2Rect.Layout.minimumWidth
-                                    action: showtablesourcetargetDim
+                                    Layout.minimumWidth: controlPointGroup.Layout.minimumWidth
+                                    Layout.preferredWidth: controlPointGroup.Layout.preferredWidth
+                                    text: "angular Positions (°)"
+                                    horizontalAlignment: TextInput.AlignHCenter
                                 }
-                            }
-                        }
-
-                        GroupBox {
-                            id: targetvisuGroup
-                            Layout.fillWidth : true
-                            Layout.fillHeight : true
-                            Layout.minimumWidth: step2Rect.Layout.minimumWidth
-                            Layout.preferredWidth: step2Rect.Layout.preferredWidth
-                            title: "Target visualization"
-                            ColumnLayout {
-                                CheckBox {
-                                    id: optionShowTargetCheck
-
+                                TextField {
+                                    id: angularpositionText
+                                    property int occupation: 1
                                     Layout.fillWidth : true
                                     Layout.fillHeight : true
-                                    width: parent.width
-                                    text: qsTr("Show target contour")
-                                    onClicked: {
-                                        myBodySectionPersonalizing.optionShowTarget=checked
-//                                        optionShowTargetControlPointCheck.enabled=checked
+                                    Layout.minimumWidth: controlPointGroup.Layout.minimumWidth
+                                    Layout.preferredWidth: controlPointGroup.Layout.preferredWidth
+                                    placeholderText:qsTr("values separated by ;")
+                                    onEditingFinished: {
+                                        myBodySectionPersonalizing.optionAngularPosition = text
                                     }
-                                    Component.onCompleted: checked = false
+                                    Component.onCompleted: text = myBodySectionPersonalizing.optionAngularPosition
+                                    Connections {
+                                        target: myBodySectionPersonalizing
+                                        onOptionAngularPositionChanged: angularpositionText.text = myBodySectionPersonalizing.optionAngularPosition
+                                    }
                                 }
-                                CheckBox {
-                                    id: optionShowTargetControlPointCheck
-
-                                    Layout.fillWidth : true
-                                    Layout.fillHeight : true
-//                                    enabled: false
+                                RowLayout {
                                     width: parent.width
-                                    text: qsTr("Show target control points")
-                                    onClicked: myBodySectionPersonalizing.optionShowTargetControlPoint=checked
-                                    Component.onCompleted: checked = false
-                                }
-                            }
-                        }
+                                    CheckBox {
+                                        id: optionCenterCheck
 
-                        GroupBox {
-                            id: deformationGroup
-                            Layout.fillWidth : true
-                            Layout.fillHeight : true
-                            Layout.minimumWidth: step2Rect.Layout.minimumWidth
-                            Layout.preferredWidth: step2Rect.Layout.preferredWidth
-                            title: "Deformation"
-                            ColumnLayout {
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                Button {
-                                    id: applydeformationButton
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    action: krigingAction
+                                        Layout.fillWidth : true
+                                        Layout.fillHeight : true
+                                        width: parent.width/5
+                                        text: qsTr("at Center")
+                                        onClicked: myBodySectionPersonalizing.optionCenter=checked
+                                        Component.onCompleted: checked = myBodySectionPersonalizing.optionCenter
+                                        Connections {
+                                            target: myBodySectionPersonalizing
+                                            onOptionCenterChanged: optionCenterCheck.checked = myBodySectionPersonalizing.optionCenter
+                                        }
+                                    }
+                                    CheckBox {
+                                        id: optionMinMaxWidthCheck
 
-                                }
-                            }
-                        }
-                    }
+                                        Layout.fillWidth : true
+                                        Layout.fillHeight : true
+                                        width: parent.width*2/5
+                                        text: qsTr("Min. Max Width")
+                                        onClicked: myBodySectionPersonalizing.optionMinMaxWidth=checked
+                                        Component.onCompleted: checked = myBodySectionPersonalizing.optionMinMaxWidth
+                                        Connections {
+                                            target: myBodySectionPersonalizing
+                                            onOptionMinMaxWidthChanged: optionMinMaxWidthCheck.checked = myBodySectionPersonalizing.optionMinMaxWidth
+                                        }
+                                    }
+                                    CheckBox {
+                                        id: optionMinMaxDepthCheck
 
-                    // STEP
-                    GroupBox {
-                        id: stepGroup
-                        title: "STEP"
-                        Layout.fillWidth : true
-
-                        RowLayout {
-                            anchors.fill: parent
-                            spacing: 5
-                            Button {
-                                id: previousButton
-                                text: "Previous"
-                                iconSource: "qrc:///icon/arrow-left.png"
-                                enabled: false
-                                Layout.alignment: Qt.AlignHCenter
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                onClicked: {
-                                    root.curStep = root.curStep-1
-                                    updateStepButton(root.curStep)
-                                }
-                            }
-                            Button {
-                                id: nextButton
-                                text: "Next"
-                                iconSource: "qrc:///icon/arrow-right.png"
-                                Layout.alignment: Qt.AlignHCenter
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                onClicked: {
-                                    root.curStep = root.curStep+1
-                                    updateStepButton(root.curStep)
+                                        Layout.fillWidth : true
+                                        Layout.fillHeight : true
+                                        width: parent.width*2/5
+                                        text: qsTr("Min. Max Depth")
+                                        onClicked: myBodySectionPersonalizing.optionMinMaxDepth=checked
+                                        Component.onCompleted: checked = myBodySectionPersonalizing.optionMinMaxDepth
+                                        Connections {
+                                            target: myBodySectionPersonalizing
+                                            onOptionMinMaxDepthChanged: optionMinMaxDepthCheck.checked = myBodySectionPersonalizing.optionMinMaxDepth
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
+
+                //===== STEP 1 ======
+                ColumnLayout {
+                    id: step1Rect
+                    Layout.fillWidth : true
+                    visible: false
+
+
+                    GroupBox {
+                        id: bodydimGroup
+                        Layout.fillWidth : true
+                        Layout.fillHeight : true
+                        Layout.minimumWidth: step1Rect.Layout.minimumWidth
+                        Layout.preferredWidth: step1Rect.Layout.preferredWidth
+                        title: "Body Dimensions"
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            spacing: 0
+                            Button {
+                                id: newBodyDimButton
+                                Layout.fillWidth : true
+                                Layout.fillHeight : true
+                                Layout.minimumWidth: bodydimGroup.Layout.minimumWidth
+                                Layout.preferredWidth: bodydimGroup.Layout.preferredWidth
+                                action: newDim
+                            }
+                            TableView {
+                                id: bodydimTableView
+                                Layout.fillWidth : true
+                                Layout.fillHeight : true
+                                Layout.minimumWidth: bodydimGroup.Layout.preferredWidth
+                                Layout.preferredWidth: bodydimGroup.Layout.preferredWidth
+
+                                height: 150
+                                model: myBodySectionPersonalizing.modelBodydim
+                                headerVisible: true
+                                selectionMode: SelectionMode.SingleSelection
+
+                                function deselectAllBodydim() {
+                                    console.log("deselectAllBodydim")
+                                    myBodySectionPersonalizing.setCurrentBodydim("")
+                                    bodydimTableView.currentRow=-1
+                                    bodydimTableView.selection.clear()
+                                    bodydimsectionass.enabled=false
+                                    bodydimsection.clear()
+                                }
+
+                                TableViewColumn {
+                                    role: "NameRole"
+                                    title: "Name"
+                                    movable: false
+                                    resizable: true
+                                }
+                                TableViewColumn {
+                                    role:"TypeRole"
+                                    title: "Type"
+                                    resizable: true
+                                    movable: false
+                                    delegate: Item {
+                                        ComboBox {
+                                            id: typeCombo
+                                            enabled: false
+                                            anchors.fill:parent
+                                            model: mylistetype
+                                            onCurrentIndexChanged: {
+//                                                    console.log("bodydimTableView.currentIndex : " + bodydimTableView.currentRow)
+                                                if (bodydimTableView.currentRow > -1) {
+                                                    console.log("index changed: " + bodydimTableView.model.getName(bodydimTableView.currentRow) + " - " + typeCombo.textAt(typeCombo.currentIndex))
+                                                    myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(typeCombo.currentIndex))
+                                                }
+                                            }
+                                            Connections {
+                                                target: bodydimTableView
+                                                onModelChanged: {
+//                                                        console.log("modelchanged: " + typeCombo.find(styleData.value))
+                                                    typeCombo.currentIndex = typeCombo.find(styleData.value)
+                                                }
+                                            }
+                                            Connections {
+                                                target: bodydimTableView
+                                                onCurrentRowChanged: {
+//                                                        console.log(bodydimTableView.currentRow + " - " + styleData.row)
+                                                    if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
+                                                        typeCombo.enabled=true
+                                                    else
+                                                        typeCombo.enabled=false
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Menu { id: contextMenuBodyDim
+                                    MenuItem {
+                                        action: renameBodydimAction
+                                    }
+                                    MenuItem {
+                                        action: deleteBodydimAction
+                                    }
+                                }
+                                rowDelegate: Item {
+                                    Rectangle {
+                                        anchors {
+                                            left: parent.left
+                                            right: parent.right
+                                            verticalCenter: parent.verticalCenter
+                                        }//anchors
+                                        height: parent.height
+                                        color: styleData.selected ? 'lightblue' : 'white'
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            acceptedButtons: Qt.RightButton
+                                            propagateComposedEvents: true
+                                            onReleased: {
+                                                if (typeof styleData.row === 'number') {
+                                                    bodydimTableView.currentRow = styleData.row
+                                                    if (mouse.button === Qt.RightButton) {
+                                                        contextMenuBodyDim.popup()
+                                                    }//if
+                                                }//if
+                                                mouse.accepted = false
+                                            }//onReleased
+                                        }//MouseArea
+                                    }//Rectangle
+                                }//rowDelegate
+                                onCurrentRowChanged: {
+                                    if (currentRow > -1) {
+                                        myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(currentRow))
+                                        bodydimsection.clear()
+                                        bodydimsectionass.enabled=true
+                                    }
+                                    else bodydimTableView.deselectAllBodydim()
+                                }
+                            }
+                        }
+                    }
+
+                    GroupBox {
+                        id:bodydimsectionass
+                        enabled: false
+                        Layout.fillWidth : true
+                        Layout.fillHeight : true
+                        Layout.minimumWidth: step1Rect.Layout.minimumWidth
+                        Layout.preferredWidth: step1Rect.Layout.preferredWidth
+
+                        title: "Current Body dimension:"
+                        ColumnLayout {
+                            anchors.fill: parent
+                            spacing: 0
+                            Label {
+                                id: bodydimsectionText
+                                Layout.fillWidth : true
+                                Layout.fillHeight : true
+                                Layout.minimumWidth: bodydimsectionass.Layout.minimumWidth
+                                Layout.preferredWidth: bodydimsectionass.Layout.preferredWidth
+                                width: 17
+                                text: "Associated Body Sections:"
+                                horizontalAlignment: TextInput.AlignHCenter
+                            }
+                            ComboTableComponent {
+                                id: bodydimsection
+                                Layout.fillWidth : true
+                                Layout.fillHeight : true
+                                Layout.minimumWidth: bodydimsectionass.Layout.minimumWidth
+                                Layout.preferredWidth: bodydimsectionass.Layout.preferredWidth
+                                implicitTableHeight: 90
+                                internalComboList: myBodySectionPersonalizing.listBodysection
+                                internalTableModel: myBodySectionPersonalizing.modelBodysectiondim
+                                onAddInTable: {
+                                    if (bodydimTableView.currentRow > -1)
+                                        myBodySectionPersonalizing.addBodySectiondim(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
+                                }
+                                onSetCurrentItem: {
+                                    if (bodydimTableView.currentRow > -1)
+                                        myBodySectionPersonalizing.setCurrentBodysectiondim( tableItem)
+                                }
+                                onRemoveCurrentItem: {
+                                    if (bodydimTableView.currentRow > -1)
+                                        myBodySectionPersonalizing.removeBodySectiondim(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
+                                }
+                            }
+                        }
+                    }
+                    Button {
+                        id: sourcebodydimButton
+                        Layout.fillWidth : true
+                        Layout.fillHeight : true
+                        Layout.minimumWidth: step1Rect.Layout.minimumWidth
+                        action: showtablesourceDim
+                    }
+                    Button {
+                        id: exportButton
+                        Layout.fillWidth : true
+                        Layout.fillHeight : true
+                        Layout.minimumWidth: step1Rect.Layout.minimumWidth
+                        action: exportAction
+                    }
+                }
+
+                //===== STEP 2 ======
+                ColumnLayout {
+                    id: step2Rect
+                    visible: false
+                    Layout.fillWidth : true
+
+                    GroupBox {
+                        id: bodydeformGroup
+                        Layout.fillWidth : true
+                        Layout.fillHeight : true
+                        Layout.minimumWidth: step2Rect.Layout.minimumWidth
+                        Layout.preferredWidth: step2Rect.Layout.preferredWidth
+                        title: "Target Body Dimenions"
+                        ColumnLayout {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            Button {
+                                id: loadtargetButton
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                action: loadtargetAction
+
+                            }
+                            Button {
+                                id: targetbodydimButton
+                                Layout.fillWidth : true
+                                Layout.fillHeight : true
+                                Layout.minimumWidth: step2Rect.Layout.minimumWidth
+                                action: showtablesourcetargetDim
+                            }
+                        }
+                    }
+
+                    GroupBox {
+                        id: targetvisuGroup
+                        Layout.fillWidth : true
+                        Layout.fillHeight : true
+                        Layout.minimumWidth: step2Rect.Layout.minimumWidth
+                        Layout.preferredWidth: step2Rect.Layout.preferredWidth
+                        title: "Target visualization"
+                        ColumnLayout {
+                            CheckBox {
+                                id: optionShowTargetCheck
+
+                                Layout.fillWidth : true
+                                Layout.fillHeight : true
+                                width: parent.width
+                                text: qsTr("Show target contour")
+                                onClicked: {
+                                    myBodySectionPersonalizing.optionShowTarget=checked
+//                                        optionShowTargetControlPointCheck.enabled=checked
+                                }
+                                Component.onCompleted: checked = false
+                            }
+                            CheckBox {
+                                id: optionShowTargetControlPointCheck
+
+                                Layout.fillWidth : true
+                                Layout.fillHeight : true
+//                                    enabled: false
+                                width: parent.width
+                                text: qsTr("Show target control points")
+                                onClicked: myBodySectionPersonalizing.optionShowTargetControlPoint=checked
+                                Component.onCompleted: checked = false
+                            }
+                        }
+                    }
+
+                    GroupBox {
+                        id: deformationGroup
+                        Layout.fillWidth : true
+                        Layout.fillHeight : true
+                        Layout.minimumWidth: step2Rect.Layout.minimumWidth
+                        Layout.preferredWidth: step2Rect.Layout.preferredWidth
+                        title: "Deformation"
+                        ColumnLayout {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            Button {
+                                id: applydeformationButton
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                action: krigingAction
+
+                            }
+                        }
+                    }
+                }
+
+                // STEP
+                GroupBox {
+                    id: stepGroup
+                    title: "STEP"
+                    Layout.fillWidth : true
+
+                    RowLayout {
+                        anchors.fill: parent
+                        spacing: 5
+                        Button {
+                            id: previousButton
+                            text: "Previous"
+                            iconSource: "qrc:///icon/arrow-left.png"
+                            enabled: false
+                            Layout.alignment: Qt.AlignHCenter
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            onClicked: {
+                                root.curStep = root.curStep-1
+                                updateStepButton(root.curStep)
+                            }
+                        }
+                        Button {
+                            id: nextButton
+                            text: "Next"
+                            iconSource: "qrc:///icon/arrow-right.png"
+                            Layout.alignment: Qt.AlignHCenter
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            onClicked: {
+                                root.curStep = root.curStep+1
+                                updateStepButton(root.curStep)
+                            }
+                        }
+                    }
+                }
             }
+        }
+        
+        function updateStepButton( curstepvalue) {
+            var minstep=0;
+            var maxstep=root.maxStep;
+            if (curstepvalue === root.maxStep)
+                nextButton.enabled=false
+            else
+                nextButton.enabled=true
+            if (curstepvalue === 0)
+                previousButton.enabled=false
+            else
+                previousButton.enabled=true
+            if (curstepvalue===0) {
+                step0Rect.visible=true
+                step1Rect.visible=false
+                step2Rect.visible=false
+            }
+            else if (curstepvalue===1) {
+                step0Rect.visible=false
+                step1Rect.visible=true
+                step2Rect.visible=false
+            }
+            else if (curstepvalue===2) {
+                step0Rect.visible=false
+                step1Rect.visible=false
+                step2Rect.visible=true
+            }
+            // reset step1
+            bodydimTableView.deselectAllBodydim()
+            //reset step0
+            bodysectionTableView.deselectAllBodysection()
+            //reset display
+            myBodySectionPersonalizing.updateBodysectionDisplay()
         }
     }
 
@@ -1000,7 +969,7 @@ Item {
         }
         Component.onCompleted: {
             width=500;
-            modelname.test=""
+            modelname.text=""
         }
 
     }
@@ -1037,7 +1006,7 @@ Item {
         }
         Component.onCompleted: {
             width=500;
-            newname.test=""
+            newname.text=""
             newtypeCombo.currentIndex=0
         }
     }
@@ -1063,7 +1032,7 @@ Item {
         }
         Component.onCompleted: {
             width=500;
-            modelrename.test=""
+            modelrename.text=""
         }
     }
     Dialog {
@@ -1091,7 +1060,7 @@ Item {
         }
         Component.onCompleted: {
             width=500;
-            modelrenamedim.test=""
+            modelrenamedim.text=""
         }
     }
     MessageDialog {
