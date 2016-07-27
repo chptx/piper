@@ -36,7 +36,7 @@ ModuleLayout
             anchors.fill: parent
             textFormat: TextEdit.RichText
             readOnly: true
-            text:myCheck.info
+            text: myCheck.info
         }
     }
     Component 
