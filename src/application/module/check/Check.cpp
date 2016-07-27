@@ -386,11 +386,17 @@ void Check::doExecuteOctaveScript()
     //If the input string is not empty, the inputScript exists, the inputScript is an actual .m octave/matlab script
     if (oct->setInput(inputScriptParams))
     {
-        oct->setOutput();           //Set octave standard console output in a file
-        oct->canBeStarted();        //Start Octave QProcess
-        oct->waitForFinished();     //Wait for him to finish task
-        oct->isOutputFileCreated(); //Make sure the output file is created
-        oct->close();               //Close Octave QProcess
+        //Set octave standard console output in a file
+        oct->setOutput(); 
+        //If the OctaveQProcess can be started, start it
+        if (oct->canBeStarted())
+        {
+            oct->waitForFinished();     //Wait for him to finish task
+
+            oct->isOutputFileCreated();//Make sure the output file is created + print exit file location
+             
+            oct->close();               //Close Octave QProcess            
+       }
     }
     else
     {

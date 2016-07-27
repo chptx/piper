@@ -86,7 +86,6 @@ ModuleLayout
         
         ColumnLayout 
         {   
-            
             DisplayGroupBox
             {
                 Layout.fillWidth: true
@@ -96,9 +95,8 @@ ModuleLayout
                 text:"\&Compute Quality"
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
-            }         
+            }  
         }
-        
     }
      
 
@@ -178,16 +176,18 @@ ModuleLayout
                 title: qsTr("Execute")
                 ColumnLayout 
                 {
+                
                     ModuleToolWindowButton 
                     {
                         text:"\&Execute Octave Script"
                         toolWindow: setOctaveFilesWindow
                         shortcutChar: "E"
                     }
+                
                 }
             }
-
-            GroupBox {
+            
+            GroupBox 
             {
             anchors.bottom: parent.bottom
             anchors.margins: itemMargin
@@ -199,7 +199,7 @@ ModuleLayout
                     Button 
                     {
                     text: "Landmarks..."
-                    onClicked: exportLandmarks.open()
+                    //onClicked: exportLandmarks.open()
                 }
             }
         }
@@ -214,11 +214,12 @@ ModuleLayout
             myCheck.exportLandmarks(exportLandmarks.fileUrl);
         }
     }
-
+    
     QualityColorationWindow 
     {
         id: qualityColorationWindow
     }
+    
     SetOctaveFilesWindow
     {
         id: setOctaveFilesWindow

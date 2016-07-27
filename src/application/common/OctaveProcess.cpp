@@ -132,7 +132,7 @@ namespace piper
     void OctaveProcess::setOutput()
     {
         //Define name of output file
-        QString output = QString::fromStdString(piper::tempDirectoryPath() + "/result.txt");
+        QString output = QString::fromStdString(piper::tempDirectoryPath() + "/result.ptt");
         setStandardOutputFile(output, QIODevice::ReadWrite);
         //keep a track of the output file
         QFile *out = new QFile(output);
