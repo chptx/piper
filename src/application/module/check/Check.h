@@ -20,7 +20,7 @@ public:
     QString info() const;
 
 public slots:
-    void check();
+    void check(bool anatomicalFrameOption, bool verbose);
     void exportLandmarks(QUrl filename);
     void setDirty() {m_isDirty=true;}
     void highlight(QString word);

@@ -32,10 +32,8 @@ Check::Check() :
     connect(&Context::instance(), &Context::modelChanged,  this, &Check::setDirty);
     connect(&Context::instance(), &Context::targetChanged, this, &Check::setDirty);
     connect(&Context::instance(), &Context::envChanged,    this, &Check::setDirty);
-    connect(&Context::instance(), &Context::operationFinished, this, &Check::check);
     // setup default values for the vtkDisplay
     Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
-	check();
 }
 
 QString Check::info() const
@@ -43,7 +41,7 @@ QString Check::info() const
     return m_info;
 }
 
-void Check::check()
+void Check::check(bool anatomicalFrameOption, bool verbose)
 {
     if (!m_isDirty) return;
     m_rawInfo.clear();
@@ -62,15 +60,30 @@ void Check::check()
         out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
 
         // entities
-        out << INFO << "Entities (" << model.metadata().entities().size() << "): ";
-        Metadata::EntityCont const& entities = model.metadata().entities();
+        out << INFO << "Entities (" << model.metadata().entities().size() << ")" << endl;
+        std::list<std::string> boneList;
+        std::list<std::string> otherEntityList;
         std::list<std::string> unknownEntityList;
-        for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
-            out << QString::fromStdString(it->second.name()) << ", ";
-            if (!anatomydb::exists(it->second.name()) || !anatomydb::isAnatomicalEntity(it->second.name()))
-                unknownEntityList.push_back(it->second.name());
+        for(auto const& name_entity : model.metadata().entities()) {
+            if (!anatomydb::exists(name_entity.first) || !anatomydb::isAnatomicalEntity(name_entity.first))
+                unknownEntityList.push_back(name_entity.first);
+            else if (anatomydb::isEntitySubClassOf(name_entity.first, "Bone"))
+                boneList.push_back(name_entity.first);
+            else
+                otherEntityList.push_back(name_entity.first);
         }
-        out << endl;
+        if (!boneList.empty()) {
+            out << INFO << "Bones (" << boneList.size() << "): ";
+            for (std::string const& name: boneList)
+                out << QString::fromStdString(name) << ", ";
+            out << endl;
+        }
+        if (!otherEntityList.empty()) {
+            out << INFO << "Others (" << otherEntityList.size() << "): ";
+            for (std::string const& name: otherEntityList)
+                out << QString::fromStdString(name) << ", ";
+            out << endl;
+        }
         if (!unknownEntityList.empty()) {
             out << WARNING << "Unknown anatomical entities: ";
             for (std::string entity : unknownEntityList )
@@ -118,6 +131,39 @@ void Check::check()
             out << endl;
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
+
+        if (anatomicalFrameOption) {
+            bool haveAnatomicalFrame=false;
+            // anatomical frames
+            out << INFO << "Available anatomical frames: ";
+            int warningOccured = false; // flag to add endl char when necessary
+            anatomydb::LandmarkCont & landmark = anatomydb::FrameFactory::instance().landmark();
+            landmark.clear();
+            for (auto const& name_landmark: model.metadata().landmarks()) {
+                landmark.add(name_landmark.second.name(), name_landmark.second.position(model.fem()));
+            }
+            std::string message;
+            for(std::string const& frameName : anatomydb::getSubClassOfFromBibliographyList("Frame","ISB_BCS")) {
+                if (anatomydb::FrameFactory::instance().canComputeFrame(frameName, message)) {
+                    if (warningOccured)
+                        out << endl;
+                    warningOccured = false;
+                    out << QString::fromStdString(frameName) << ", ";
+                    haveAnatomicalFrame=true;
+                }
+                else if (verbose) {
+                    out << endl << WARNING << QString::fromStdString(message);
+                    warningOccured = true;
+                }
+            }
+            if (!haveAnatomicalFrame) {
+                if (warningOccured)
+                    out << endl;
+                out << "None";
+            }
+            out << endl;
+            landmark.clear();
+        }
 
 		// joints
         if (model.metadata().joints().size() >0 ) {
@@ -313,7 +359,7 @@ void Check::highlight(QString word)
 {
     m_info = m_rawInfo;
     if (word.length()>0)
-        m_info.replace(QRegularExpression(word+"(?!([^<]+)?>)"),"<font style=\"background-color: yellow\">"+word+"</font>");
+        m_info.replace(QRegularExpression(word+"(?!([^<]+)?>)"),"<font style=\"background-color: yellow\">"+word+"</font>"); // TODO escape also html entities like &nbsp; ...
     emit infoChanged();
 }
 

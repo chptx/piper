@@ -291,10 +291,11 @@ namespace piper {
 
         MeshOptimizing::~MeshOptimizing() 
         {
-            //clearCustomActors();
-
             for (int i = 0; i < curSelectionBoxes.size(); i++)
-                delete curSelectionBoxes[i];
+            {
+                if (curSelectionBoxes[i])
+                    delete curSelectionBoxes[i];
+            }
         }
 
 
@@ -531,9 +532,17 @@ namespace piper {
 			else if (optionKrigBox()) {
                 pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
                 historyName << "Smooth by kriging-in-box";
-                std::cout << curSelectionBoxes.size() << std::endl;
+                // concatenate the boxes created by the optmizer and those created in the context display by picking
+                boost::container::vector<vtkOBBNode *> concat;
+                boost::container::vector<vtkOBBNode *> displayBoxes = Context::instance().display().GetSelectionBoxes();
+                concat.insert(concat.end(), displayBoxes.begin(), displayBoxes.end());
+                // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
+                // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
+                if (boxesUpToDate)
+                    concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
+
                 myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
-                success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
+                success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, concat);
 			}
 			else if (optionElementInvertedKriging()) {
                 pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
@@ -678,7 +687,6 @@ namespace piper {
 				{
                     Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
                     visualizeBoxes = false; // make sure this is turned off
-                    clearCustomActors();
 					// color each element that is below the threshold with one color, rest with other - low quality
 					// TODO - non-binary coloring
 					vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
@@ -717,45 +725,29 @@ namespace piper {
             // visualize bounding boxes
             int k = 0;
             std::stringstream name;
-            if (boxesUpToDate) // boxes are up to date, only toggle their visibility based on the visualizeBoxes parameter
+            if (boxesUpToDate || !visualizeBoxes) // boxes are up to date, only toggle their visibility based on the visualizeBoxes parameter
             {
-                std::cout << "boxes are up to date" << std::endl;
-                name << "bounding box" << k++;
+                name << SELECTION_BOX_ACTOR << k++;
                 while (Context::instance().display().HasActor(name.str()))
                 {
                     Context::instance().display().SetActorVisible(name.str(), visualizeBoxes);
                     name.clear();
                     name.str("");
-                    name << "bounding box" << k++;
+                    name << SELECTION_BOX_ACTOR << k++;
                 }
             }
             else if (visualizeBoxes) // if visualization is not up to date and the user wants to see boxes or box selection, compute them
             {
-                std::cout << "boxes are not up to date and vis boxes is true" << std::endl;
                 k = 0;
                 name.clear();
                 name.str("");
-                bool curBoxselectionUpToDate = boxSelectionUpToDate; // it will be reset by clearCustomActors
-                clearCustomActors();
-                boxSelectionUpToDate = curBoxselectionUpToDate;
+                Context::instance().display().ClearSelectionBoxes();
                 for (auto it = curSelectionBoxes.begin(); it != curSelectionBoxes.end(); it++, k++)
-                {
-                    vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
-                    OBB->Allocate();
-                    vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
-                    pts->Initialize();
-                    OBB->SetPoints(pts);
-                    piper::hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation((*it)->Corner, (*it)->Axes, OBB);
-                    name << "bounding box" << k;
-                    Context::instance().display().AddVtkPointSet(OBB, name.str(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, resetCamera);
-                    Context::instance().display().SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5); // green, half transparent
-                    name.clear();
-                    name.str("");
-                }
+                    Context::instance().display().AddSelectionBox((*it)->Corner, (*it)->Axes, APPEND_ALL);
+
                 boxesUpToDate = true;
             }
-            else
-                clearCustomActors(); // if boxes are not up to date and are not supposed to be visualized, remove them completely
+
             if (visualizeBoxes)
                 Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
 
@@ -764,21 +756,6 @@ namespace piper {
             pInfo() << DONE;
             
 		}
-
-        void MeshOptimizing::clearCustomActors()
-        {
-            int k = 0;
-            std::stringstream name;
-            name << "bounding box" << k++;
-            while (Context::instance().display().HasActor(name.str()))
-            {
-                Context::instance().display().RemoveActor(name.str());
-                name.clear();
-                name.str("");
-                name << "bounding box" << k++;
-            }
-            invalidateVisualization();
-        }
 
         void MeshOptimizing::invalidateVisualization()
         {

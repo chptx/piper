@@ -10,19 +10,14 @@ ModuleToolWindow
 {
     title: "Entity Display Options"
     
-    minimumHeight : 200
-    minimumWidth : 250
-    //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
 
     ColumnLayout
     {
-        Layout.fillWidth: true
-        Layout.alignment: Qt.AlignTop
-        anchors.centerIn: parent
+        anchors.fill: parent
         RowLayout
         {
-            width:childrenRect.width
+            Layout.fillWidth: true
             Button
             {
                 id: clearSelectionBtn
@@ -100,7 +95,7 @@ ModuleToolWindow
             Connections
             {
                 target: context
-                onModelChanged : 
+                onEntityVisLoaded: 
                 {
                     tableView.getList();
                 }
