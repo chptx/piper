@@ -312,7 +312,9 @@ namespace piper {
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of a point on the cell.</param>
         /// <param name="append">Controls the way previously selected cells are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
-        void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append);
+        /// <param name="forceValue">If set to <c>true</c>, the value specified in the next argument will be set to a cell if it is picked no matter if it is currently selected or not.</param>
+        /// <param name="value">If set to <c>true</c>, cell will be marked as selected, otherwise as not selected. This is ignored if <c>forceValue</c> is set to <c>false</c>.</param>
+        void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append, bool forceValue = false, bool value = true);
         
         /// <summary>
         /// Selects all that is within a specified box.

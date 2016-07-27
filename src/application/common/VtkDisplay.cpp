@@ -690,13 +690,13 @@ namespace piper {
             {
                 cellPixelHits->SetValue(pickedCellID, value + 1);
                 if (value == 0) // if the original value is zero, the cell is now selected - select it
-                    SelectCell(pickPosition, APPEND_ALL); // with area picking, only append all kind of makes sense
+                    SelectCell(pickPosition, APPEND_ALL, true, true); // with area picking, only append all kind of makes sense
             }
             else if (value > 0) // if it is zero, do not decrease it
             {
                 cellPixelHits->SetValue(pickedCellID, value - 1);
                 if (value == 1) // if it is one, now it will be zero - need to de-select
-                    SelectCell(pickPosition, APPEND_ALL); //it must have been selected, calling SelectCell will deselect it
+                    SelectCell(pickPosition, APPEND_ALL, true, false);
             }
             data->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES); // updating the cellPixelHits will cause switch of active scalars. then if SelectCell is not called, it will stay as active
         }
@@ -716,7 +716,8 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append)
+
+    void VtkDisplay::SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append, bool forceValue, bool value)
     {
         vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
         if (pickedCellID != -1) // is -1 in case of nothing being picked
@@ -747,17 +748,22 @@ namespace piper {
                 sel_primitives = st->ObtainSelectionArrayCells(pickedActor->GetOriginalDataSet(), false);  // do the reset later if needed
 
             // if the cell is selected, deselect it, if it isn't, select it
-            int value = sel_primitives->GetValue(pickedCellID) == IS_PRIMITIVE_SELECTED ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED;
+            int origValue = sel_primitives->GetValue(pickedCellID);
             // reset if needed
             bool reset = pickedActor->HasSelectedCells() && (append == DESELECT_ACTOR || append == DESELECT_ALL);
             if (reset)
                 st->ObtainSelectionArrayCells(pickedActor->GetOriginalDataSet(), true);
+            int newValue;
+            if (forceValue)
+                newValue = value ? IS_PRIMITIVE_SELECTED : IS_NOT_PRIMITIVE_SELECTED;
+            else
+                newValue = (origValue == IS_PRIMITIVE_SELECTED) ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED;
 
-            sel_primitives->SetValue(pickedCellID, value);
+            sel_primitives->SetValue(pickedCellID, newValue);
 
-            if (value)
+            if (newValue && !origValue) // if it was not selected and now it is, increase selection counter
                 pickedActor->CellsSelected(1);
-            else if (!reset) pickedActor->CellsDeselected(1); // if it was not reset, decrease the counter of selected cells
+            else if (!reset && (!newValue && origValue)) pickedActor->CellsDeselected(1); // if it was not reset, and the value chagned from selected to deselected, decrease the counter of selected cells
 
             // if we need to reset all other actors, do it
             if (append == APPEND_ACTOR || append == DESELECT_ALL)
@@ -780,7 +786,7 @@ namespace piper {
                 for (int i = 0; i < originalCellsMap->GetNumberOfTuples(); i++)
                 {
                     if (originalCellsMap->GetValue(i) == pickedCellID) // pickedCellID here already contains the ID of the original parent cell
-                        sel_primitivesRendered->SetValue(i, value);
+                        sel_primitivesRendered->SetValue(i, newValue);
                 }
                 sel_primitivesRendered->Modified();
             }
