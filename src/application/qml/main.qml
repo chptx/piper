@@ -889,12 +889,9 @@ ApplicationWindow {
             }
             RowLayout {
                 spacing: 5
-                Label { text: "Current Memory Use: " }
-                Label { 
-                    id: memValue
-                    text: context.memoryUsage/1024000
-                }
-                Label { text: " Mb" }
+                Label { text: "Memory usage: " }
+                Label { text: Math.round(context.memoryUsage/1000000) }
+                Label { text: " MB" }
             }
         }
     }
