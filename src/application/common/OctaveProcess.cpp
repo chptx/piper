@@ -12,9 +12,7 @@
 namespace piper
 {
 
-    /// <summary>
-    ///     OctaveProcess constructor with no parameters
-    /// </summary>
+    //Default constructor
     OctaveProcess::OctaveProcess()
     {
         setProcessChannelMode(QProcess::MergedChannels);
@@ -46,12 +44,7 @@ namespace piper
         }
     }
 
-
-    /// <summary>
-    ///     Set the input command to launch octave, + set the input script file of the OctaveProcess
-    /// </summary>
-    /// <param name="inputScriptParams">A String containing the path and name of the file to execute + parmeters separated by spaces</param>
-    /// <returns>return true if the inputScript exists and have a ".m" extension.</returns>
+    //Set input file to execute
     bool OctaveProcess::setInput(QString inputScriptParams)
     {
         //This string will containt the command"cd path_of_script_to_execute";
@@ -133,23 +126,20 @@ namespace piper
         }
     }
 
-    /// <summary>
-    ///    Set the outputFile of the OctaveProcess (will contain results of the script execution + console output from octave)
-    /// </summary>
+  
+    //Set the file where standard console output is printed
+    //Located in the piper temporary file
     void OctaveProcess::setOutput()
     {
         //Define name of output file
-        QString output = QString::fromStdString(piper::tempDirectoryPath() + "/result.ptt");
+        QString output = QString::fromStdString(piper::tempDirectoryPath() + "/result.txt");
         setStandardOutputFile(output, QIODevice::ReadWrite);
         //keep a track of the output file
         QFile *out = new QFile(output);
         outputFileGenerated = out;
     }
 
-    /// <summary>
-    ///     Start the Octave QProcess
-    /// </summary>
-    /// <returns>return true if the OctaveProcess can be started</returns>
+    //Start the octave QProcess
     bool OctaveProcess::canBeStarted()
     {
 
@@ -158,11 +148,7 @@ namespace piper
         return waitForStarted();
     }
 
-
-    /// <summary>
-    ///     Check if the output file have been created, + print out that the input script file has been executed
-    /// </summary>
-    /// <returns>return true if the file has been generated, false esle</returns>
+    //Return true if the output file have been created
     bool OctaveProcess::isOutputFileCreated()
     {
         //Inform the user that the script file have been executed

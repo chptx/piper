@@ -27,14 +27,40 @@ namespace piper {
         QString inputScriptFileNameAndPath;  //A string of the name of the script (+path) who gets executed
 
     //Class methods
-        OctaveProcess();   //Default constructor
-        QString validationProgram() const {return "/octave-gui.exe";}   // @return the name of the validation program, in case one day we want to choose it from the application
-        bool setInput(QString inputScriptParams);  //Set input file to execute
-        void setOutput();    //Set the file where standard console output is printed
 
-        bool canBeStarted();    //Start the octave QProcess
-        //bool isValid();    //Make sure the QProcess is valid
-        void setArgsArray(QList<QVariant> inputParams);    //Add a new set of arguments to the octava QProcess (script name + params)
-        bool isOutputFileCreated();    //Check if the output file has been generated
+        /**
+        *    OctaveProcess constructor with no parameters
+        */
+        OctaveProcess();   
+        QString validationProgram() const {return "/octave-gui.exe";}   // @return the name of the validation program, in case one day we want to choose it from the application
+
+        /**
+        *    Set the input command to launch octave, + set the input script file of the OctaveProcess
+        * \param inputScriptParams, A String containing the path and name of the file to execute + parmeters separated by spaces
+        * \returns return true if the inputScript exists, is not empty and have a ".m" extension.
+        */
+        bool setInput(QString inputScriptParams);  
+
+        /**
+        *    Set the outputFile of the OctaveProcess (will contain results of the script execution + console output from octave)
+        */
+        void setOutput();    
+
+        /**
+        *    Start the Octave QProcess
+        * \returns return true if the OctaveProcess can be started.
+        */
+        bool canBeStarted();   
+
+        /**
+        *   Check if the output file have been created, + print out that the input script file has been executed
+        * \returns true if the file has been generated, false esle
+        */
+
+        /**
+        *   Check if the output file have been created, + print out that the input script file has been executed
+        * \returns true if the file has been generated, false esle
+        */
+        bool isOutputFileCreated();
     };
 }

@@ -145,10 +145,6 @@ find_package(SofaPython REQUIRED)
 get_filename_component(SOFA_INSTALL_PREFIX "${SofaSimulation_DIR}/../../.." ABSOLUTE)
 message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 
-include_directories(${OCTAVE_INCLUDE_DIR})
-link_directories(${OCTAVE_OCTAVE_DIR})
-
-
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
