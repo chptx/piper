@@ -58,7 +58,7 @@ IF(WIN32)
       foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
 		set (NEWPATH $ENV{PATH})
 	    STRING(REPLACE ";" "\\;" NEWPATH "${NEWPATH}")
-		set (NEWPATH "${tinyxml2_BINARY_DIR}/${CONFIGURATION}/\;${hbm_BINARY_DIR}/${CONFIGURATION}/\;${Boost_LIBRARY_DIR}\;${VTK_INSTALL_PREFIX}/bin\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+		set (NEWPATH "${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/\;${tinyxml2_BINARY_DIR}/${CONFIGURATION}/\;${hbm_BINARY_DIR}/${CONFIGURATION}/\;${Boost_LIBRARY_DIR}\;${VTK_INSTALL_PREFIX}/bin\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
         set_tests_properties(test_hbm_${CONFIGURATION} PROPERTIES ENVIRONMENT  "PATH=${NEWPATH}")
       endforeach()
 ENDIF(WIN32)

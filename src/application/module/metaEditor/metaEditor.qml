@@ -233,6 +233,52 @@ Item
                             toolWindow: editorContourWindow
                         }
                     }
+                    RowLayout{
+                        Action
+                        {
+                            id: openMetadataAction
+                            text: qsTr("Open Metadata file")
+                            tooltip: qsTr("Open Metadata file")
+                            iconSource: "qrc:///icon/document-open.png"
+                            onTriggered: openMetadataDialog.open()
+                        }
+                        ToolButton
+                        {
+                            action: openMetadataAction
+                        }
+                        FileDialog
+                        {
+                            id: openMetadataDialog
+                            title: qsTr("Open Metadata File...")
+                            nameFilters: ["Metadata files (*.xml)"]
+                            onAccepted:
+                            {
+                                myMetaEditor.openMetadata("test.xml");
+                            }
+                        }
+                        Action
+                        {
+                            id: saveConotourAction
+                            text: qsTr("Save Metadata as")
+                            iconSource: "qrc:///icon/document-save.png"
+                            onTriggered: saveAsDialog.open()
+                        }
+                        ToolButton
+                        {
+                            action: saveConotourAction
+                        }
+                        FileDialog
+                        {
+                            id: saveAsDialog
+                            title: qsTr("Save Metadata as...")
+                            selectExisting: false
+                            nameFilters: ["Metadata files (*.xml)"]
+                            onAccepted:
+                            {
+                                myMetaEditor.saveMetadata("test.xml")
+                            }
+                        }
+                    }
                 }
             }
             ModuleToolWindowButton

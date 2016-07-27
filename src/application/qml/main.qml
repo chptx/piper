@@ -109,14 +109,6 @@ ApplicationWindow {
             context.newEmptyProject()
             }
         }
-
-    Action {
-        id: modelPropertiesAction
-        text: qsTr("Model properties")
-        tooltip: qsTr("Model properties")
-        //shortcut: StandardKey.New
-        onTriggered: modelPropertiesDialog.open()
-    }
     
     Action {
         id: openAction
@@ -566,7 +558,6 @@ ApplicationWindow {
             //MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
             MenuItem { action: importenvAction }
-            MenuItem { action: modelPropertiesAction }
             MenuItem { action: moduleParameterAction }
             MenuSeparator { }
             MenuItem { action: quitAction }
@@ -885,9 +876,10 @@ ApplicationWindow {
                     id: projectStatus
                     text: {
                         if (context.projectFile.toString().length==0)
-                            {font.italic=true; "not yet saved";}
+                            {font.italic=true; projectStatus.text = "not yet saved";}
                         else
-                            {font.italic=false; context.projectFile;}}
+                            {font.italic=false; projectStatus.text = context.projectFile;}
+                    }
                 }
             }
             RowLayout {
@@ -919,14 +911,7 @@ ApplicationWindow {
     ImportGeomModelDialog {
         id: importGeomModelDialog
         onAccepted: {
-            context.importModel( importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelLengthUnit)
-        }
-    }
-
-    ModelPropertiesDialog {
-        id: modelPropertiesDialog
-        onAccepted: {
-            context.setModelProperties(modelPropertiesDialog.modelLengthUnit)
+            context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderPath, importGeomModelDialog.modelLengthUnit)
         }
     }
 

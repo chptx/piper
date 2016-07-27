@@ -7,7 +7,6 @@
         <file>module/kriging/Kriging.qml</file>
         <file>module/testSofa/testSofa.qml</file>
         <file>module/sofaPositioning/sofaPositioning.qml</file>
-        <file>qml/ModelPropertiesDialog.qml</file>
         <file>module/sofaDisplay/DisplayOptionsTab.qml</file>
         <file>module/sofaDisplay/DisplayToolsTab.qml</file>
         <file>module/sofaDisplay/QualityOptionsTab.qml</file>

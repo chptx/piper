@@ -45,6 +45,16 @@ ModuleToolWindow
                 tooltip: "Invert Selection"
                 onClicked: invertSelection();
             }
+            Button
+            {
+                id: refreshBtn
+                text: "Refresh"
+                tooltip: "Refresh List"
+                onClicked: {
+                    listModel.clear();
+                    tableView.getList();
+                }
+            }
         }
         ListModel
         {
