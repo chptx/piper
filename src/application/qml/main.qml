@@ -17,11 +17,6 @@ import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
-    //Update the value of memory usage in the status bar
-    function onMemoryUsageUpdated( number ){
-        memValue.text = number;
-    }
-
     function onModuleChanged( moduleNameUpdated ){
         moduleName.text = moduleNameUpdated;
     }
@@ -897,6 +892,7 @@ ApplicationWindow {
                 Label { text: "Current Memory Use: " }
                 Label { 
                     id: memValue
+                    text: context.memoryUsage/1024000
                 }
                 Label { text: " Mb" }
             }
