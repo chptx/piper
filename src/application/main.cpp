@@ -18,6 +18,8 @@
 #include "version.h"
 #include "UpdateMemoryUsageThread.h"
 
+#include <anatomyDB/anatomictreemodel.h>
+
 #include <common/init.h>
 #include <common/batch.h>
 #include <common/logging.h>
@@ -204,6 +206,8 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::Contour::ContourPointsDisplay*>("TableContourPointsDisplayModel*");
 		qmlRegisterType<piper::iit::LandmarksTable>("piper.LandmarksTable", 1, 0, "LandmarksTable");
 		qRegisterMetaType<piper::iit::LandmarksTable*>("TableLandmarkDisplayModel*");
+
+        qmlRegisterType<AnatomicTreeModel>("AnatomicTreeModel", 1, 0, "AnatomicTreeModel");
 
         // register singletons into qml context
 		engine.rootContext()->setContextProperty("context", &Context::instance());
