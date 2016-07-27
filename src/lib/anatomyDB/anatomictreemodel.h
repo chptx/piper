@@ -60,6 +60,9 @@ public:
     QList<QVariant> getRoles();
 
     QList<QVariant> getQDataList();
+
+    /** Set the list of entities to be inserted in the tree
+     */
     void setQDataList(QList<QVariant> list);
 
     /**
@@ -101,6 +104,7 @@ private:
     void setModel(TreeModel* model);
 
     std::vector<std::string> getDataList();
+    /// \todo merge with setqDataList()
     void setDataList(std::vector<std::string>* list);
 
     void setRoles(QList<QVariant> roles = {});
