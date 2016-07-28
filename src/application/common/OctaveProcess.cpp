@@ -41,15 +41,17 @@ namespace piper
 
 bool OctaveProcess::setInput(QString script, QStringList arguments)
 {
-    QString scriptPath = piper::octaveScriptDirectoryPath() + "/" + script;
-    if (!QFileInfo(scriptPath).exists())
+    QFileInfo scriptFileInfo(piper::octaveScriptDirectoryPath() + "/" + script);
+    if (!scriptFileInfo.exists())
         return false;
+
+    setWorkingDirectory(scriptFileInfo.absolutePath());
 
     QStringList args;
     args << "--silent" << "--no-window-system";
     if (m_matlabCompatibleMode)
         args << "--braindead";
-    args << script;
+    args << scriptFileInfo.fileName();
     args << arguments;
     setArguments(args);
     return true;
