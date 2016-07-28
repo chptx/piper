@@ -41,14 +41,19 @@ ApplicationWindow {
             }
 
             onSelectionChanged: {
-                console.log("***");
-                console.log("Selected:");
-                for (var i=0; i<selected.length; ++i)
-                    console.log(model.data(selected[i].topLeft));
+                for (var i=0; i<selected.length; ++i) {
+                    // select children if any
+                    var childrenIndexes = model.getChildrenIndexes(selected[i].topLeft, false);
+                    for (var j=0; j<childrenIndexes.length; ++j)
+                        select(childrenIndexes[j], ItemSelectionModel.Select);
+                }
 
-                console.log("Deselected:");
-                for (var i=0; i<deselected.length; ++i)
-                    console.log(model.data(deselected[i].topLeft));
+                for (var i=0; i<deselected.length; ++i) {
+                    // deselect children if any
+                    var childrenIndexes = model.getChildrenIndexes(deselected[i].topLeft, false);
+                    for (var j=0; j<childrenIndexes.length; ++j)
+                        select(childrenIndexes[j], ItemSelectionModel.Deselect);
+                }
             }
         }
 
