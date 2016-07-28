@@ -21,4 +21,9 @@ std::string tempDirectoryPath(std::string const& module, bool doCreateNotExistin
     return tmp.string();
 }
 
+QString octaveScriptDirectoryPath()
+{
+    return QCoreApplication::applicationDirPath()+"/../share/octave";
+}
+
 }
