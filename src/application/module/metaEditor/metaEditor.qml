@@ -2,12 +2,8 @@ import QtQuick 2.0
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 
-import SofaBasics 1.0
-import SofaWidgets 1.0
-
 import piper.MetaEditor 1.0
 import piper.MetaViewManager 1.0
-import "../check"
 import Piper 1.0
 
 ModuleLayout
@@ -36,7 +32,7 @@ ModuleLayout
         {
             Layout.fillWidth: true
         }
-        CollapsibleGroupBox
+        GroupBox
         {
             Layout.fillWidth: true
             title: "Editor"

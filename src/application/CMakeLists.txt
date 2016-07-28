@@ -85,10 +85,10 @@ set(QML_FILES
     qml/Piper/DisplayFrameWindow.qml
     qml/Piper/DisplayGenericMetadataWindow.qml
     qml/Piper/DisplayLandmarkWindow.qml
+    qml/Piper/QualityColorationWindow.qml
+    qml/Piper/DisplayToolWindow.qml
     qml/Piper/qmldir
     module/check/Check.qml
-    module/check/DisplayToolWindow.qml
-    module/check/QualityColorationWindow.qml
     module/check/SetOctaveFilesWindow.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
