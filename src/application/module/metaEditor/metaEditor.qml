@@ -23,14 +23,16 @@ ModuleLayout
     toolbar:
     ColumnLayout
     {
-        PickersGroupBox
-        {
-            anchors.top: parent.top
-            Layout.fillWidth: true
-        }            
         DisplayGroupBox
         {
             Layout.fillWidth: true
+        }
+        ModuleToolWindowButton
+        {
+            id: pickButton
+            text:"\&Picking"
+            toolWindow: pickingWindow
+            shortcutChar: "P"
         }
         GroupBox
         {
@@ -91,7 +93,10 @@ ModuleLayout
     {
         id: qualityColorationWindow
     }
-
+    PickersOptionWindow
+    {
+        id: pickingWindow
+    }
     //EDITOR OPTIONS
 
     EditorEntityWindow

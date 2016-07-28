@@ -115,7 +115,7 @@
         <file>qml/Piper/ModelHistoryNameDialog.qml</file>
         <file>qml/Piper/LabeledSlider.qml</file>
         <file>qml/Piper/MouseInteractorToolButton.qml</file>
-        <file>qml/Piper/PickersGroupBox.qml</file>
+        <file>qml/Piper/PickersOptionWindow.qml</file>
         <file>qml/Piper/DisplayGroupBox.qml</file>
         <file>qml/Piper/DisplayEntityWindow.qml</file>
         <file>qml/Piper/DisplayLandmarkWindow.qml</file>
