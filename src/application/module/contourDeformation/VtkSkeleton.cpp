@@ -1571,7 +1571,7 @@ std::cout << __LINE__ << std::endl;
 
                 //Push the contour to skeleton Data structure
                 cutter_points = polyDataOut->GetPoints();
-                PushGeneratedContours(cutter_points, current_br, contour_no);
+                PushGeneratedContours(cutter_points, current_br, contour_count);
 
                 std::stringstream name;
                 name << current_br->name << "_contourelem" << contour_count;
