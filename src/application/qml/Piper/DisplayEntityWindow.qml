@@ -65,21 +65,30 @@ ModuleToolWindow
                 function selectAll() {
                     var allIndexes=model.getAllIndexes();
                     for (var i=0; i<allIndexes.length; ++i)
-                        select(allIndexes[i], 2); // TODO: No SelectionFlags in qml ?
+                        select(allIndexes[i], ItemSelectionModel.Select);
                 }
 
                 function invertSelection() {
                     var allIndexes=model.getAllIndexes();
                     for (var i=0; i<allIndexes.length; ++i) {
-                        select(allIndexes[i], 8);  // TODO: No SelectionFlags in qml ?
+                        select(allIndexes[i], ItemSelectionModel.Toggle);
                     }
                 }
 
                 onSelectionChanged: {
-                    for (var i=0; i<selected.length; ++i)
+                    for (var i=0; i<selected.length; ++i) {
                         contextMetaManager.entityDisplay(1, model.data(selected[i].topLeft));
-                    for (var i=0; i<deselected.length; ++i)
+                        // select children if any
+                        var childrenIndexes = model.getChildrenIndexes(selected[i].topLeft, false);
+                        for (var j=0; j<childrenIndexes.length; ++j)
+                            select(childrenIndexes[j], ItemSelectionModel.Select);
+                    }
+                    for (var i=0; i<deselected.length; ++i) {
                         contextMetaManager.entityDisplay(0, model.data(deselected[i].topLeft));
+                        var childrenIndexes = model.getChildrenIndexes(deselected[i].topLeft, false);
+                        for (var j=0; j<childrenIndexes.length; ++j)
+                            select(childrenIndexes[j], ItemSelectionModel.Deselect);
+                    }
                 }
             }
 
