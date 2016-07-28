@@ -32,7 +32,6 @@ set(HEADER_FILES
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
     module/iitd/LandmarksTable.h
-    UpdateMemoryUsageThread.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/VtkSkeleton.h
@@ -61,12 +60,6 @@ set(SOURCE_FILES
 	module/metaEditor/MetaEditor.cpp
 )
 
-if(WIN32)
-    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_win32.cpp)
-else()
-    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_linux.cpp)
-endif()
-
 set(QML_FILES
     qml/main.qml
     qml/ImportFEModelDialog.qml
@@ -78,18 +71,18 @@ set(QML_FILES
     qml/Piper/ModuleToolWindowButton.qml
     qml/Piper/MouseInteractorToolButton.qml
     qml/Piper/LabeledSlider.qml
-    qml/Piper/PickersGroupBox.qml
+    qml/Piper/PickersOptionWindow.qml
     qml/Piper/DisplayGroupBox.qml
     qml/Piper/DisplayContourWindow.qml
     qml/Piper/DisplayEntityWindow.qml
     qml/Piper/DisplayFrameWindow.qml
     qml/Piper/DisplayGenericMetadataWindow.qml
     qml/Piper/DisplayLandmarkWindow.qml
+    qml/Piper/QualityColorationWindow.qml
+    qml/Piper/DisplayToolWindow.qml
     qml/Piper/qmldir
     module/check/Check.qml
-    module/check/DisplayToolWindow.qml
-    module/check/QualityColorationWindow.qml
-    module/vtkDisplay/vtkDisplay.qml
+    module/check/SetOctaveFilesWindow.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml

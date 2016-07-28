@@ -223,7 +223,6 @@ void vtkInternalOpenGLRenderWindow::SetFramebufferObject(QOpenGLFramebufferObjec
 
 void QVTKFrameBufferObjectItem::Start()
 {
-    this->window()->openglContext()->makeCurrent(this->window());
     m_win->PushState();
     m_win->OpenGLInitState();
 }
@@ -274,10 +273,6 @@ QVTKFrameBufferObjectItem::QVTKFrameBufferObjectItem(QQuickItem *parent) : QQuic
     mConnect->Connect(m_win, vtkCommand::EndEvent, this, SLOT(End()));
     mConnect->Connect(m_win, vtkCommand::WindowIsDirectEvent, this, SLOT(IsDirect(vtkObject*, unsigned long, void*, void*)));
     mConnect->Connect(m_win, vtkCommand::WindowSupportsOpenGLEvent, this, SLOT(SupportsOpenGL(vtkObject*, unsigned long, void*, void*)));
-
-
-    mConnect->Connect(m_win->scenePicker, vtkCommand::StartEvent, this, SLOT(Start()));
-    mConnect->Connect(m_win->scenePicker, vtkCommand::EndEvent, this, SLOT(End()));
 }
 
 QVTKFrameBufferObjectItem::~QVTKFrameBufferObjectItem()
