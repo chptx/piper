@@ -229,28 +229,31 @@ int TreeModel::rowInParent(const QModelIndex &index) const
     return -1;
 }
 
-QList<QVariant> TreeModel::getAllIndexes(const QModelIndex &parent) const
+QList<QVariant> TreeModel::getChildrenIndexes(const QModelIndex &parent, bool recursive) const
 {
     TreeItem* current;
-    QList<QVariant> indexes = {};
+    QList<QVariant> indexes;
 
     if(!parent.isValid())
         current = this->rootItem;
-    else{
+    else
         current = static_cast<TreeItem*>(parent.internalPointer());
-        indexes.append(parent);
-    }
 
     int count = current->childCount();
 //    std::cerr << "get index of " << current->data(0).toString().toStdString() << " has "<< count << " kids \n";
 
-    for(int i = 0; i < count; i ++){
-        QList<QVariant> temp = getAllIndexes(index(i,0,parent));
-        indexes.append(temp);
+    for(int i = 0; i < count; ++i){
+//        std::cerr << "add child " << i << std::endl;
+        indexes.append(index(i,0,parent));
+        if (recursive)
+            indexes.append(getChildrenIndexes(index(i,0,parent),true));
     }
     return indexes;
+}
 
-
+QList<QVariant> TreeModel::getAllIndexes() const
+{
+    return getChildrenIndexes();
 }
 
 
