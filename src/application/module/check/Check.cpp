@@ -369,40 +369,40 @@ void Check::exportLandmarks(QUrl filename)
     pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
 }
 
-void Check::executeOctaveScript()
-{
-    Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &Check::doExecuteOctaveScript));
-}
+//void Check::executeOctaveScript()
+//{
+//    Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &Check::doExecuteOctaveScript));
+//}
 
-void Check::doExecuteOctaveScript()
-{
-    //SETTING UP PARAMETERS (1st: script full path + name, followed by parameters between spaces, and be sure tu put strings between ' ' )
-    QString inputScriptParams = "D:/mear/SCRIPTOCTAVE/matthieu/mlab/CreatePiperXmlFiles.m";
+//void Check::doExecuteOctaveScript()
+//{
+//    //SETTING UP PARAMETERS (1st: script full path + name, followed by parameters between spaces, and be sure tu put strings between ' ' )
+//    QString inputScriptParams = "D:/mear/SCRIPTOCTAVE/matthieu/mlab/CreatePiperXmlFiles.m";
        
-    //INIT and DECLARE octave QProcess
-    OctaveProcess * oct = new OctaveProcess();
+//    //INIT and DECLARE octave QProcess
+//    OctaveProcess * oct = new OctaveProcess();
 
-    //The input String will be automatically processed to call the script with evntual parameters
-    //If the input string is not empty, the inputScript exists, the inputScript is an actual .m octave/matlab script
-    if (oct->setInput(inputScriptParams))
-    {
-        //Set octave standard console output in a file
-        oct->setOutput(); 
-        //If the OctaveQProcess can be started, start it
-        if (oct->canBeStarted())
-        {
-            oct->waitForFinished();     //Wait for him to finish task
+//    //The input String will be automatically processed to call the script with evntual parameters
+//    //If the input string is not empty, the inputScript exists, the inputScript is an actual .m octave/matlab script
+//    if (oct->setInput(inputScriptParams))
+//    {
+//        //Set octave standard console output in a file
+//        oct->setOutput();
+//        //If the OctaveQProcess can be started, start it
+//        if (oct->canBeStarted())
+//        {
+//            oct->waitForFinished();     //Wait for him to finish task
 
-            oct->isOutputFileCreated();//Make sure the output file is created + print exit file location
+//            oct->isOutputFileCreated();//Make sure the output file is created + print exit file location
              
-            oct->close();               //Close Octave QProcess            
-       }
-    }
-    else
-    {
-        pInfo() << ERRORMSG << "OctaveQProcess: Operation aborted, the input string given to the OctaveProcess is not valid !";
-        return;
-    }
-}
+//            oct->close();               //Close Octave QProcess
+//       }
+//    }
+//    else
+//    {
+//        pInfo() << ERRORMSG << "OctaveQProcess: Operation aborted, the input string given to the OctaveProcess is not valid !";
+//        return;
+//    }
+//}
 
 }
