@@ -1353,54 +1353,44 @@ namespace piper {
 		return &actors;
 	}    
 
-    void VtkDisplay::SetPickingType(int type)
+    QString VtkDisplay::SetPickingType(int type)
     {
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle());
         rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(currentProjection); // reset the projection type - might have been changed  by some picking modes
         switch (type){
         case 0:
             ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
-            style->SetPickingType(SELECTION_TARGET::NODES, false, false);
-            break;
+            return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NODES, false, false));
         case 1:
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
-            style->SetPickingType(SELECTION_TARGET::FACES, false, false);
-            break;
+            return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::FACES, false, false));
         case 2:
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
-            style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, false);
-            break;
+            return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, false));
         case 3:
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
-            style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false);
-            break;
+            return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false));
         case 4:
             ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
-            style->SetPickingType(SELECTION_TARGET::FREE_POINTS, false, false);
-            break;
+            return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::FREE_POINTS, false, false));
         case 5:
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
-            style->SetPickingType(SELECTION_TARGET::ELEMENTS, true, false); // RUBBERBAND PICKING OF ELEMENTS
-            break;
+            return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, true, false)); // RUBBERBAND PICKING OF ELEMENTS
         case 6:
             ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
-            style->SetPickingType(SELECTION_TARGET::CREATE_POINTS, false, false);
-            break;
+            return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::CREATE_POINTS, false, false));
         case 7:
             ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
             rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(true);
-            style->SetPickingType(SELECTION_TARGET::NODES, false, true);
-            break;
+            return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NODES, false, true));
         case 8:
             ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
             rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(true);
-            style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, true);
-            break;
+            return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, true));
         case -1:
         default:
             DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
-            style->SetPickingType(SELECTION_TARGET::NONE, false, false);
-            break;
+            return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NONE, false, false));
         }
     }
 }

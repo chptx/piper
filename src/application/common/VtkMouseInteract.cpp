@@ -9,6 +9,14 @@
 
 using namespace piper::hbm;
 
+#define ACTION_LMB_CLICK "LMB"
+#define ACTION_RMB_CLICK "RMB"
+#define ACTION_MMB_CLICK "MMB"
+#define ACTION_LMB_DOUBLECLICK "LBMD"
+#define ACTION_RMB_DOUBLECLICK "RBMD"
+#define ACTION_MMB_DOUBLECLICK "MBMD"
+#define ACTION_MW_SCROLL "MW"
+
 namespace piper {
 #pragma region Interactors
 
@@ -19,13 +27,13 @@ namespace piper {
 		LastPickedProperty = vtkProperty::New();
 
 		// bind actions to the default buttons - TODO - load from a configuration file?
-		actionBinding["RMB"] = "rotate";
-		actionBinding["MMB"] = "pan";
-		actionBinding["LMB"] = "pick";
-        actionBinding["MW"] = "zoom"; // mouse wheel
-        actionBinding["LMBD"] = "none"; // left mouse double click
-        actionBinding["MMBD"] = "none"; // middle mouse double click
-        actionBinding["RMBD"] = "none"; // right mouse double click
+		actionBinding[ACTION_RMB_CLICK] = INTERACT_ACTIONS::ROTATE;
+		actionBinding[ACTION_MMB_CLICK] = INTERACT_ACTIONS::PAN;
+		actionBinding[ACTION_LMB_CLICK] = INTERACT_ACTIONS::PICK;
+        actionBinding[ACTION_MW_SCROLL] = INTERACT_ACTIONS::ZOOM; // mouse wheel
+        actionBinding[ACTION_LMB_DOUBLECLICK] = INTERACT_ACTIONS::NONE; // left mouse double click
+        actionBinding[ACTION_MMB_DOUBLECLICK] = INTERACT_ACTIONS::NONE; // middle mouse double click
+        actionBinding[ACTION_RMB_DOUBLECLICK] = INTERACT_ACTIONS::NONE; // right mouse double click
 	}
 
 	vtkMousePickStylePIPER::~vtkMousePickStylePIPER()
@@ -35,42 +43,42 @@ namespace piper {
 
 	void vtkMousePickStylePIPER::OnLeftButtonDown()
 	{
-        performBoundAction("LMB", true);
+        performBoundAction(ACTION_LMB_CLICK, true);
 	}
 
 	void vtkMousePickStylePIPER::OnLeftButtonUp()
 	{
-		performBoundAction("LMB", false);
+		performBoundAction(ACTION_LMB_CLICK, false);
 	}
 
 	void vtkMousePickStylePIPER::OnRightButtonDown()
 	{
-		performBoundAction("RMB", true);
+		performBoundAction(ACTION_RMB_CLICK, true);
 	}
 
 	void vtkMousePickStylePIPER::OnRightButtonUp()
 	{
-		performBoundAction("RMB", false);
+        performBoundAction(ACTION_RMB_CLICK, false);
 	}
 
 	void vtkMousePickStylePIPER::OnMiddleButtonDown()
 	{
-		performBoundAction("MMB", true);
+        performBoundAction(ACTION_MMB_CLICK, true);
 	}
 
 	void vtkMousePickStylePIPER::OnMiddleButtonUp()
 	{
-		performBoundAction("MMB", false);
+        performBoundAction(ACTION_MMB_CLICK, false);
 	}
 
     void vtkMousePickStylePIPER::OnMouseWheelForward()
     {
-        performBoundAction("MW", false); // buttonUp false == wheel forward
+        performBoundAction(ACTION_MW_SCROLL, false); // buttonUp false == wheel forward
     }
 
     void vtkMousePickStylePIPER::OnMouseWheelBackward()
     {
-        performBoundAction("MW", true);// buttonUp true == wheel backward
+        performBoundAction(ACTION_MW_SCROLL, true);// buttonUp true == wheel backward
     }
 
 
@@ -104,17 +112,17 @@ namespace piper {
         if (doubleClick) // if it is a doubleclick, append D -> different actions can be mapped to LMBD then to LMB etc.
             buttonName.append("D");
 
-		if (actionBinding[buttonName] == "rotate")
+		if (actionBinding[buttonName] == ROTATE)
 		{
             if (buttonDown) InitRotation();
             else EndRotation();
 		}
-		else if (actionBinding[buttonName] == "pan")
+		else if (actionBinding[buttonName] == PAN)
 		{
             if (buttonDown) InitPanning();
             else EndPanning();
 		}
-		else if (actionBinding[buttonName] == "pick")
+		else if (actionBinding[buttonName] == PICK)
 		{
             if (buttonDown)
             {
@@ -129,7 +137,7 @@ namespace piper {
             else if (useBox)
                 endBoxPicking();
 		}
-        else if (actionBinding[buttonName] == "zoom")
+        else if (actionBinding[buttonName] == ZOOM)
         {
             if (buttonDown) ZoomOut();
             else ZoomIn();
@@ -626,13 +634,108 @@ namespace piper {
 
 
 
-    void vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target, bool activateRubberBand, bool activateBox)
+    std::string vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target, bool activateRubberBand, bool activateBox)
 	{
 		targetType = target;
         this->useRBP = activateRubberBand;
         this->useBox = activateBox;
         if (this->parent)
             this->parent->SelectionTargetChanged(target);
+        std::stringstream hint;
+        if (target != SELECTION_TARGET::NONE)
+        {
+            std::string pickingButtonName;
+            std::string clickOrDouble;
+            for (auto it = actionBinding.begin(); it != actionBinding.end(); it++)
+            {
+                if (it->second == PICK)
+                {
+                    if (it->first == ACTION_LMB_CLICK)
+                    {
+                        pickingButtonName = "left mouse button";
+                        clickOrDouble = "Press ";
+                    }
+                    if (it->first == ACTION_LMB_DOUBLECLICK)
+                    {
+                        pickingButtonName = "left mouse button";
+                        clickOrDouble = "Double click ";
+                    }
+                    if (it->first == ACTION_RMB_CLICK)
+                    {
+                        pickingButtonName = "right mouse button";
+                        clickOrDouble = "Press ";
+                    }
+                    if (it->first == ACTION_RMB_DOUBLECLICK)
+                    {
+                        pickingButtonName = "left mouse button";
+                        clickOrDouble = "Double click ";
+                    }
+                    if (it->first == ACTION_MMB_CLICK)
+                    {
+                        pickingButtonName = "middle mouse button";
+                        clickOrDouble = "Press ";
+                    }
+                    if (it->first == ACTION_MMB_DOUBLECLICK)
+                    {
+                        pickingButtonName = "middle mouse button";
+                        clickOrDouble = "Double click ";
+                    }
+                    if (it->first == ACTION_LMB_CLICK)
+                    {
+                        pickingButtonName = "left mouse button";
+                        clickOrDouble = "Press ";
+                    }
+                    break;
+                }
+            }
+            std::string selectTarget;
+            switch (target)
+            {
+                case SELECTION_TARGET::ENTITIES:
+                    selectTarget = "entities";
+                break;
+                case SELECTION_TARGET::ELEMENTS:
+                    selectTarget = "elements";
+                    break;
+                case SELECTION_TARGET::NODES:
+                    selectTarget = "nodes";
+                    break;
+                case SELECTION_TARGET::FREE_POINTS:
+                    selectTarget = "points";
+                    break;
+                case SELECTION_TARGET::FACES:
+                    selectTarget = "faces";
+                break;
+            }
+            if (useRBP)
+            {
+                hint << "Hold " << pickingButtonName << " and drag to select " << selectTarget << " inside the rectangle." << std::endl
+                    << "If you hold no keys, all that is currently selected will be deselected." << std::endl 
+                    << "If you hold SHIFT, your pick will be appended to the current selection." << std::endl 
+                    << "If you hold CTRL, all inside the rectangle will be DE - selected insted.";
+            }
+            else if (useBox)
+            {
+                hint << "Hold " << pickingButtonName << " and drag to select " << selectTarget << " inside the box (the box will extend from your drawn rectangle through the entire scene)." << std::endl
+                    << "If you hold no keys, all that is currently selected will be deselected." << std::endl 
+                    << "If you hold SHIFT, your pick will be appended to the current selection." << std::endl 
+                    << "If you hold CTRL, all inside the box will be DE - selected instead(not implemented yet).";
+            }
+            else
+            {
+                if (target == SELECTION_TARGET::ELEMENTS || target == SELECTION_TARGET::FACES || target == SELECTION_TARGET::NODES)
+                    hint << clickOrDouble << pickingButtonName << " to select " << selectTarget << " under your cursor. If it is already selected, it will be deselected." << std::endl
+                    << "If you hold no keys, your pick will be appended to the current selection on its entity, but all other entities will be entirely deselected." << std::endl
+                    << "If you hold SHIFT, your pick will be appended to the current selection without deselecting other entities." << std::endl
+                    << "If you hold CTRL, all but the clicked primitive will be DE-selected on the clicked entity. Other entities will be kept intact.";
+                else
+                    hint << clickOrDouble << pickingButtonName << " to select " << selectTarget << " under your cursor. If it is already selected, it will be deselected. Click on empty space to deselect all." << std::endl
+                    << "If you hold no keys, only the clicked entity will be selected, others will be deselected." << std::endl
+                    << "If you hold SHIFT, your pick will be appended to the current selection without deselecting other entities." << std::endl;
+            }
+        }
+        else hint << "No picker is active";
+        return hint.str();
 	}
 
 
