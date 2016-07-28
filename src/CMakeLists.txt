@@ -100,6 +100,8 @@ include_directories(extlibs/glm)
 include_directories(extlibs)
 
 set(PIPER_DATA_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../share/data/")
+set(PIPER_OCTAVE_SCRIPT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../share/octave/")
+
 # piper libraries
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}) # to include application/common
 
