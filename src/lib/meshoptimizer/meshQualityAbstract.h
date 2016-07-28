@@ -4,6 +4,7 @@
 #include "hbm/types.h"
 
 #include <array>
+#include <boost/container/vector.hpp>
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -14,6 +15,8 @@
 #else
 #	define MESHOPTIMIZER_EXPORT
 #endif
+
+class vtkOBBNode; // forward declaration for boxes handling
 
 namespace piper {
     namespace hbm {
@@ -55,6 +58,15 @@ namespace piper {
 			virtual void setOriginalMesh(hbm::FEModel& fem) {
 				m_fem_Orig = &fem;
 			};
+            virtual hbm::FEModel* getOriginalMesh() {
+                return m_fem_Orig;
+            };
+            virtual void setEntityToProcess(std::string entityName) {
+                entityToProcess = entityName;
+            };
+            virtual std::string getEntityToProcess() {
+                return entityToProcess;
+            };
             virtual void computeQuality()=0;
             virtual void writeQualityResults(std::string const& filename)=0;
             virtual bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue) const=0;
@@ -96,12 +108,20 @@ namespace piper {
 			bool findmetricsequal_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid)  const{
 				return findmetrics_2D(metric, threshold, vid, std::equal_to<double>());
 			};
+            
+            /// <summary>
+            /// Gets the selection boxes - these are boxes generated around low quality elements or other area of interest.
+            /// They may serve for further processing or simply as a highlighting mechanism.
+            /// </summary>
+            /// <returns>List of boxes around interesting areas of the mesh.</returns>
+            virtual boost::container::vector<vtkOBBNode *> generateSelectionBoxes() { return boost::container::vector<vtkOBBNode *>(); };
 
         protected:
             DIM m_dim;
             hbm::FEModel* m_fem; // the current mesh
 			hbm::FEModel* m_fem_Orig; // original mesh, before any deformation
             std::set<QualityMetrics> m_validmetrics;
+            std::string entityToProcess; // name of the entity to process if only one should be processed
 
             bool isValidMetrics(QualityMetrics const& metric) const;
         };

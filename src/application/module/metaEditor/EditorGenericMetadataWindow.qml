@@ -15,10 +15,14 @@ ModuleToolWindow
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
 
+    ExclusiveGroup
+    {
+        id: group
+    }
+
     ColumnLayout
     {
         width: parent.width
-        anchors.top: editorHeading.bottom
         Layout.fillHeight: true
         RowLayout
         {

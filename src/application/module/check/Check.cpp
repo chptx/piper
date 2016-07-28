@@ -87,9 +87,13 @@ void Check::check()
                 std::vector<std::string> entityVec = anatomydb::getLandmarkBoneList(it->second.name());
                 bool hasEntity = false;
                 for (std::string entity : entityVec) {
-                    if (model.metadata().hasEntity(entity)) {
-                        hasEntity=true;
-                        break;
+                    // get synonyms
+                    std::vector<std::string> entitySynVec = anatomydb::getSynonymList(entity);
+                    for (std::string entitySyn : entitySynVec) {
+                        if (model.metadata().hasEntity(entitySyn)) {
+                            hasEntity = true;
+                            break;
+                        }
                     }
                 }
                 if (!hasEntity)

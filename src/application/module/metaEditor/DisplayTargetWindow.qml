@@ -6,10 +6,10 @@ import QtQuick.Dialogs 1.1
 
 import Piper 1.0
 
-ModuleToolWindow
+ModuleToolWindow 
 {
-    title: "Landmarks Display Options"
-
+    title: "Target Display Options"
+    
     minimumHeight : 200
     minimumWidth : 250
     //Component.onCompleted: setCurrentWindowSizeFixed()
@@ -25,32 +25,25 @@ ModuleToolWindow
             width:childrenRect.width
             Button
             {
-                text: "none"
-                tooltip: "clear selection"
-                onClicked:
-                {
-                    tableView.selection.clear();
-                    contextMetaManager.landmarkDisplay(false, 'all', false);
-                }
+                id: clearSelectionBtn
+                text: "None"
+                tooltip: "Clear Selection"
+                onClicked: noneSelection();
             }
+
             Button
             {
-                text: "all"
+                id: selectAllBtn
+                text: "All"
                 tooltip: "select all"
-                onClicked:
-                {
-                    tableView.selection.selectAll();
-                    contextMetaManager.landmarkDisplay(true, 'all', false);
-                }
+                onClicked: allSelection();
             }
             Button
             {
-                text: "invert"
-                tooltip: "invert selection"
-                onClicked:
-                {
-                    invertLandmarksSelection()
-                }
+                id: invertSelectionBtn
+                text: "Invert"
+                tooltip: "Invert Selection"
+                onClicked: invertSelection();
             }
         }
         ListModel
@@ -71,7 +64,7 @@ ModuleToolWindow
             property variant vals;
             function getList()
             {
-                vals = contextMetaManager.getLandmarkList();
+                vals = contextMetaManager.getTargetList();
                 for(var i =0; i<vals.length; i++)
                 {
                     listModel.append({role: vals[i]});
@@ -83,17 +76,17 @@ ModuleToolWindow
             {
                 if(tableView.selection.contains(index))
                 {
-                    contextMetaManager.landmarkDisplay(true, listModel.get(index).role, false);
+                    contextMetaManager.targetDisplay(1, listModel.get(index).role);
                 }
                 else
                 {
-                    contextMetaManager.landmarkDisplay(false, listModel.get(index).role, false);
+                    contextMetaManager.targetDisplay(0, listModel.get(index).role);
                 }
             }
             TableViewColumn
             {
                 role: "role"
-                title: "Landmarks"
+                title: "Targets"
             }
             onClicked:toggleDisplay(row);
 
@@ -114,15 +107,36 @@ ModuleToolWindow
 
     function invertSelection()
     {
-        for(var i=0;i<nb_landmarks;i++){
-            if(landmarksTableView.selection.contains(i)){
-                landmarksTableView.selection.deselect(i)
-                contextMetaManager.landmarkDisplay(false, landmarksList.get(i).landmark, false);
-                }
-            else{
-                landmarksTableView.selection.select(i)
-                contextMetaManager.landmarkDisplay(true, landmarksList.get(i).landmark, false);
+        for(var i=0;i<nb;i++)
+        {
+            if(tableView.selection.contains(i))
+            {
+                tableView.selection.deselect(i)
+                contextMetaManager.targetDisplay(0, listModel.get(i).role);
             }
+            else
+            {
+                tableView.selection.select(i)
+                contextMetaManager.targetDisplay(1, listModel.get(i).role);
+            }
+        }
+    }
+
+    function noneSelection()
+    {
+        tableView.selection.clear();
+        for(var i=0;i<nb;i++)
+        {
+            contextMetaManager.targetDisplay(0, listModel.get(i).role);
+        }
+    }
+
+    function allSelection()
+    {
+        tableView.selection.selectAll();
+        for(var i=0;i<nb;i++)
+        {targetDisplay
+            contextMetaManager.targetDisplay(1, listModel.get(i).role);
         }
     }
 }

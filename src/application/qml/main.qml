@@ -109,14 +109,6 @@ ApplicationWindow {
             context.newEmptyProject()
             }
         }
-
-    Action {
-        id: modelPropertiesAction
-        text: qsTr("Model properties")
-        tooltip: qsTr("Model properties")
-        //shortcut: StandardKey.New
-        onTriggered: modelPropertiesDialog.open()
-    }
     
     Action {
         id: openAction
@@ -485,7 +477,7 @@ ApplicationWindow {
          Action {
             id: meshoptimizingAction
             checkable: true
-            text: qsTr("Mesh")
+            text: qsTr("Smoothing")
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
             onTriggered: {
@@ -566,7 +558,6 @@ ApplicationWindow {
             //MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
             MenuItem { action: importenvAction }
-            MenuItem { action: modelPropertiesAction }
             MenuItem { action: moduleParameterAction }
             MenuSeparator { }
             MenuItem { action: quitAction }
@@ -884,10 +875,13 @@ ApplicationWindow {
                 Label {
                     id: projectStatus
                     text: {
-                        if (context.projectFile.toString().length==0)
-                            {font.italic=true; "not yet saved";}
-                        else
-                            {font.italic=false; context.projectFile;}}
+                        if (context.projectFile.toString().length==0) "not yet saved";
+                        else context.projectFile
+                    }
+                    onTextChanged: {
+                        if (context.projectFile.toString().length == 0) projectStatus.font.italic = true;
+                        else projectStatus.font.italic = false;
+                    }
                 }
             }
             RowLayout {
@@ -919,14 +913,7 @@ ApplicationWindow {
     ImportGeomModelDialog {
         id: importGeomModelDialog
         onAccepted: {
-            context.importModel( importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelLengthUnit)
-        }
-    }
-
-    ModelPropertiesDialog {
-        id: modelPropertiesDialog
-        onAccepted: {
-            context.setModelProperties(modelPropertiesDialog.modelLengthUnit)
+            context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderPath, importGeomModelDialog.modelLengthUnit)
         }
     }
 
