@@ -10,7 +10,6 @@ import piper.Check 1.0
 ModuleToolWindow 
 {
     title: "Execute Octave script"
-    Layout.fillWidth: true
     Component.onCompleted: setCurrentWindowSizeFixed()
     id: window
     GridLayout 

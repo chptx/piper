@@ -28,7 +28,7 @@ namespace piper
                 setProgram(octaveExe.fileName());
             }
             else{
-                pInfo() << WARNING << "We cannot execute the octave script, cause Octave.exe is not accessible from the environment variable or the Realese folder";
+                pInfo() << WARNING << "We cannot execute the octave script, because Octave.exe is not accessible from the environment variable or the Realese folder";
             }
         }
         //Piper is under developpement, so go get Octave with help of environement variables
@@ -121,7 +121,7 @@ namespace piper
         }
         else
         {
-            pInfo() << WARNING << "The provided input string for the OctaveProcessAndScriptLaucher is empty !";
+            pInfo() << WARNING << "The provided input string for the OctaveProcessAndScriptLaucher is empty!";
             return false;
         }
     }
@@ -159,12 +159,12 @@ namespace piper
         
         //Inform the user that the output file have been generated  
         if (OctaveProcess::outputFileGenerated->exists()){
-            pInfo() << INFO << "The output file of the octave script has been generated at : " + OctaveProcess::outputFileGenerated->fileName().toStdString();
+            pInfo() << INFO << "The output file of the octave script has been generated at: " + OctaveProcess::outputFileGenerated->fileName().toStdString();
             return true;
         }
         else
         {
-            pInfo() << WARNING << "The output file of the octave script hasn't be generated";
+            pInfo() << WARNING << "The output file of the octave script hasn't been generated";
             return false;
         }
         

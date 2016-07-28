@@ -369,6 +369,9 @@ namespace piper {
                 m_landmarksMesh->GetPoints()->SetPoint(m_landmarkIndexMap[m_landmarkMap[i]->name()], pos[0], pos[1], pos[2]);
             }
 
+            // create the point selection array
+            vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, true);
+
             if (spy)
             {
                 m_2DElementMesh = NULL;
@@ -632,8 +635,11 @@ namespace piper {
             // extracts the nodes if needed
             if (resetNodes)
                 setPoints(m_fem);
-            // set the nodes
+            // set the nodes - use the same nodes as the "parent" full mesh to save memory
             entityMesh->SetPoints(m_mesh->GetPoints());
+            // also use the same point scalar arrays
+            for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
+                entityMesh->GetPointData()->AddArray(m_mesh->GetPointData()->GetArray(i));
             // adds the entity to the list based on its name
             m_entitymesh[entity.name()] = entityMesh;
         }

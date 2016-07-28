@@ -94,6 +94,11 @@ namespace piper {
             return static_cast<int>(a) != static_cast<int>(b);
         }
 
+        HBM_EXPORT inline unsigned int operator^(unsigned int a, SELECTION_TARGET b)
+        {
+            return static_cast<unsigned int>(static_cast<int>(a) ^ static_cast<int>(b));
+        }
+
         /*
         * A compilation of tools for selecting a subset of primitives from a vtk mesh.
         * A primitive in this context can be a point, cell, landmark, frame etc. etc. - any part of the mesh that can be visualized.
@@ -113,6 +118,12 @@ namespace piper {
             /// </summary>
             /// <param name="type">The type. You can use bitwise operations to set more types at once.</param>
             void SetSelectionTargetType(SELECTION_TARGET type) { this->targetType = (unsigned int)type; }
+
+            /// <summary>
+            /// Sets what kind of primitives should be selected.
+            /// </summary>
+            /// <param name="type">The type. You can use bitwise operations to set more types at once.</param>
+            void SetSelectionTargetType(unsigned int type) { this->targetType = type; }
 
             /// <summary>
             /// Clears all the selection results.

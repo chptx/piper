@@ -78,19 +78,18 @@ set(QML_FILES
     qml/Piper/ModuleToolWindowButton.qml
     qml/Piper/MouseInteractorToolButton.qml
     qml/Piper/LabeledSlider.qml
-    qml/Piper/PickersGroupBox.qml
+    qml/Piper/PickersOptionWindow.qml
     qml/Piper/DisplayGroupBox.qml
     qml/Piper/DisplayContourWindow.qml
     qml/Piper/DisplayEntityWindow.qml
     qml/Piper/DisplayFrameWindow.qml
     qml/Piper/DisplayGenericMetadataWindow.qml
     qml/Piper/DisplayLandmarkWindow.qml
+    qml/Piper/QualityColorationWindow.qml
+    qml/Piper/DisplayToolWindow.qml
     qml/Piper/qmldir
     module/check/Check.qml
-    module/check/DisplayToolWindow.qml
-    module/check/QualityColorationWindow.qml
     module/check/SetOctaveFilesWindow.qml
-    module/vtkDisplay/vtkDisplay.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml

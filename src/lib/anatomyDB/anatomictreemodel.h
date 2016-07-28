@@ -89,6 +89,7 @@ private:
      * @brief getElemClasses
      * @param element
      * @return All the classes, ordered by the importance for the element (first its class, then the regions, then the other classes)
+     * Empty if not an anatomydb element.
      */
     std::vector<std::string> getElemClasses(std::string element);
     std::vector<std::string> getClasses();
@@ -119,7 +120,7 @@ private:
      * @brief getPartOf
      * @param element
      * @param allAncestors : if false, only the direct parents are returned; if true, all the ancestors among the list are returned
-     * @return the list of element's parents of all classes, an empty list if element is not a anatomydb element
+     * @return the list of element's parents of all classes, an empty list if element is not an anatomydb element
      */
     std::vector<std::string> getPartOf(std::string const& element, bool allAncestors);
     /**
@@ -130,6 +131,11 @@ private:
      * an empty list if there is no parents or if the element is not an anatomydb element
      */
     std::vector<std::string> getParentsAmong(std::string element, std::string classElement, std::vector<std::string> valList);
+
+
+    std::string getFirstParentInList(std::string element, std::vector<std::string> classList);
+
+    bool isInList(std::string element);
 
     /**
      * @brief buildModelTreeFromList : fills model_relations and model_data with the right data to create the TreeModel.
