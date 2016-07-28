@@ -1,4 +1,4 @@
-printf "Hello world ! I was called wis arguments: \n"
+printf "Hello world ! I was called with these arguments: \n"
 arg_list = argv();
 for i = 1:nargin
   printf (" %s", arg_list{i});

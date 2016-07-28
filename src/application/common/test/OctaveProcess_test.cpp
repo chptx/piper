@@ -16,7 +16,7 @@ TEST(OctaveProcess_test, canBeStarted) {
 TEST(OctaveProcess_test, helloWorld) {
     OctaveProcess op;
     EXPECT_FALSE(op.setInput("script_does_not_exists.m", QStringList()));
-    ASSERT_TRUE(op.setInput("test_octave_script_01.m", QStringList()));
+    ASSERT_TRUE(op.setInput("test_octave_script_01.m", QStringList() << "dummy arg1" << "dummy arg2"));
     EXPECT_NO_THROW(op.executeScript());
 
     std::cerr << op.readAllStandardOutput().toStdString() << std::endl;
