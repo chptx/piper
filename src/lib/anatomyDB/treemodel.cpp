@@ -251,11 +251,31 @@ QList<QVariant> TreeModel::getChildrenIndexes(const QModelIndex &parent, bool re
     return indexes;
 }
 
+QList<QVariant> TreeModel::getLeafIndexes(const QModelIndex &parent) const
+{
+    TreeItem* current;
+    QList<QVariant> indexes;
+
+    if (!parent.isValid())
+        current = this->rootItem;
+    else
+        current = static_cast<TreeItem*>(parent.internalPointer());
+
+    int count = current->childCount();
+    for (int i = 0; i < count; ++i){
+        QModelIndex childIndex = index(i, 0, parent);
+        if (static_cast<TreeItem*>(childIndex.internalPointer())->childCount() == 0) // if it has no children, append it to the list
+            indexes.append(childIndex);
+        else // ...otherwise get its leafs
+            indexes.append(getLeafIndexes(childIndex));
+    }
+    return indexes;
+}
+
 QList<QVariant> TreeModel::getAllIndexes() const
 {
     return getChildrenIndexes();
 }
-
 
 TreeItem* TreeModel::buildData(std::map<QVariant, QList<QVariant>> &relations, std::map<QVariant, QList<QVariant>> &data, QVariant current, TreeItem* parent){
     TreeItem* item;

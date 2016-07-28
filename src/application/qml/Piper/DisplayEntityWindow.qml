@@ -69,7 +69,7 @@ ModuleToolWindow
                 }
 
                 function invertSelection() {
-                    var allIndexes=model.getAllIndexes();
+                    var allIndexes = model.getLeafIndexes(); // only toggle if it is a leaf - toggling parents will select/deselect all children making the button useless
                     for (var i=0; i<allIndexes.length; ++i) {
                         select(allIndexes[i], ItemSelectionModel.Toggle);
                     }
