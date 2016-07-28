@@ -91,6 +91,12 @@ Item {
                     toolWindow: personalizationWindow
                     shortcutChar: "Q"
                 }
+                ModuleToolWindowButton
+                {
+                    text:"\&ContourCL"
+                    toolWindow: contourCLWindow
+                    shortcutChar: "Q"
+                }
             }
             RepositioningWindow
             {
@@ -99,6 +105,10 @@ Item {
             PersonalizationWindow
             {
                 id: personalizationWindow
+            }
+            ContourCLWindow
+            {
+                id: contourCLWindow
             }
         }
     }
