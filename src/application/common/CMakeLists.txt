@@ -24,6 +24,7 @@ set(HEADER_FILES
     QVTKFramebufferObjectItem.h
     VtkDisplay.h
     MetaViewManager.h
+    OctaveProcess.h
 )
 
 set(SOURCE_FILES
@@ -41,6 +42,7 @@ set(SOURCE_FILES
     VtkDisplay.cpp
     VtkMouseInteract.cpp
     VtkDisplayHighlighters.cpp
+    OctaveProcess.cpp
     MetaViewManager.cpp
 )
 

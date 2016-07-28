@@ -6,7 +6,6 @@ import QtQuick.Dialogs 1.1
 import Piper 1.0
 import piper.Check 1.0
 import VtkQuick 1.0
-import piper.VtkDisplay 1.0
 
 import "../sofaDisplay"
 
@@ -86,7 +85,6 @@ ModuleLayout
         
         ColumnLayout 
         {   
-            
             DisplayGroupBox
             {
                 Layout.fillWidth: true
@@ -96,9 +94,8 @@ ModuleLayout
                 text:"\&Compute Quality"
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
-            }         
+            }  
         }
-        
     }
      
 
@@ -170,16 +167,37 @@ ModuleLayout
         Item {
             Layout.fillHeight: true
         }
-
-        GroupBox {
+        GroupBox 
+        {
+            anchors.bottom: exportLandmarksGroupBox.top
+            anchors.margins: itemMargin
+            Layout.fillWidth: true
+            title: qsTr("Execute")
+            ColumnLayout 
+            {                
+                ModuleToolWindowButton 
+                {
+                    text:"\&Execute Octave Script"
+                    toolWindow: setOctaveFilesWindow
+                    shortcutChar: "E"
+                }
+                
+            }
+        }
+            
+        GroupBox 
+        {
             anchors.bottom: parent.bottom
             anchors.margins: itemMargin
             Layout.fillWidth: true
             title: qsTr("Export")
-            ColumnLayout {
-                Button {
+            id: exportLandmarksGroupBox
+            ColumnLayout 
+            {
+                Button 
+                {
                     text: "Landmarks..."
-                    onClicked: exportLandmarks.open()
+                    //onClicked: exportLandmarks.open()
                 }
             }
         }
@@ -194,10 +212,15 @@ ModuleLayout
             myCheck.exportLandmarks(exportLandmarks.fileUrl);
         }
     }
-
+    
     QualityColorationWindow 
     {
         id: qualityColorationWindow
+    }
+    
+    SetOctaveFilesWindow
+    {
+        id: setOctaveFilesWindow
     }
 }
 

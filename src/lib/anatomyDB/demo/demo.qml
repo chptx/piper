@@ -129,6 +129,10 @@ ApplicationWindow {
         id: modelTree
         objectName: "modelTree"
 
+
+        qdataList: ["Body_proper", "Left_arm", "Atlas", "Trunk", "Right_upper_limb",
+                        "Left_upper_limb", "Right_lower_limb", "Left_lower_limb",
+                        "Left_femur", "Left_tibia","Test", "Fifth_cervical_vertebra", "Neck"]
         onListChanged: {
             insertList(modelList,this.qdataList,this.roles) //reloads the modelList according to modelTree list changes
         }
@@ -570,7 +574,7 @@ ApplicationWindow {
                         onClicked: {
                             var selectedClasses = []
                             selection.forEach( function(rowIndex) {
-                                console.log(rowIndex)
+//                                console.log(rowIndex)
                                 selectedClasses.push(model.get(rowIndex).name)
                             } )
                             modelTree.dataListFromClasses(selectedClasses)

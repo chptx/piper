@@ -8,7 +8,6 @@ import QtQuick.Dialogs 1.2
 
 
 import VtkQuick 1.0
-import piper.VtkDisplay 1.0
 
 import piper.BodySectionPersonalizing 1.0
 import Piper 1.0

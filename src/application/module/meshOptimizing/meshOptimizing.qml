@@ -2,12 +2,10 @@ import QtQuick 2.3
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import QtQuick.Dialogs 1.1
-import "../check"
 import Piper 1.0
 import piper.meshOptimizing 1.0
 
 import VtkQuick 1.0
-import piper.VtkDisplay 1.0
 
 ModuleLayout 
 {
@@ -217,17 +215,6 @@ ModuleLayout
                     }
                 }
             }
-            PickersGroupBox
-            {
-                id: pickersButtons
-                Layout.fillWidth: true
-                visible: false
-                Connections
-                {
-                    target: myMeshoptimizing
-                    onOptionVisualizationOnChanged : { pickersButtons.visible = myMeshoptimizing.optionVisualizationOn }
-                }
-            }
             DisplayGroupBox
             {
                 id: displayButtons
@@ -237,6 +224,19 @@ ModuleLayout
                 {
                     target: myMeshoptimizing
                     onOptionVisualizationOnChanged: { displayButtons.visible = myMeshoptimizing.optionVisualizationOn }
+                }
+            }
+            ModuleToolWindowButton
+            {
+                id: pickButton
+                text:"\&Picking"
+                toolWindow: pickingWindow
+                shortcutChar: "P"
+                visible: false
+                Connections
+                {
+                    target: myMeshoptimizing
+                    onOptionVisualizationOnChanged : { pickButton.visible = myMeshoptimizing.optionVisualizationOn }
                 }
             }
             ModuleToolWindowButton 
@@ -331,6 +331,10 @@ ModuleLayout
     QualityColorationWindow 
     {
         id: qualityColorationWindow
+    }
+    PickersOptionWindow
+    {
+        id: pickingWindow
     }
     MesquiteOptionWindow
     {

@@ -2,9 +2,7 @@ import QtQuick 2.0
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.0
 
-import SofaBasics 1.0
-
-CollapsibleGroupBox
+ModuleToolWindow
 {
     title: "Pickers"
     GridLayout
