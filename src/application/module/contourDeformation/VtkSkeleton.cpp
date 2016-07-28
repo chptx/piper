@@ -943,7 +943,7 @@ std::cout << __LINE__ << std::endl;
         double Proximal[3], Distal[3];
         double number_of_contours = 1;
 
-
+		std::cout << current_br->name << " " << current_br->cplandmarks.size() << std::endl;
 		if (current_br->cplandmarks.size() > 0)
 		{
             //Contours for linear BR
@@ -973,8 +973,6 @@ std::cout << __LINE__ << std::endl;
 						Distal[0] = iter->getCoordX();
 						Distal[1] = iter->getCoordY();
 						Distal[2] = iter->getCoordZ();
-
-
 					}
 
 
@@ -1456,6 +1454,7 @@ std::cout << __LINE__ << std::endl;
     {
         std::vector<Node*> lctrlpts;
         // Create a vtkPoints object and store the points in it
+		std::cout << current_br->name << std::endl;
         vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
         for (auto it = current_br->cplandmarks.begin(); it != current_br->cplandmarks.end(); ++it){
@@ -1463,16 +1462,31 @@ std::cout << __LINE__ << std::endl;
             lctrlpts.push_back(m_fem.get<Node>(*nodeset.begin()));
         }
 
-        for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
-            double p[3];
-            Node* newnode = new Node();
-            newnode = *it;
-            p[0] = newnode->getCoordX();
-            p[1] = newnode->getCoordY();
-            p[2] = newnode->getCoordZ();
-            points->InsertNextPoint(p);
-            delete newnode;
-        }
+//		for (int i = 0; i < current_br->cplandmarks.size(); i++){
+//			SId nodeset = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(i));
+//			lctrlpts.push_back(m_fem.get<Node>(*nodeset.begin()));
+//		}
+
+		std::cout << "lctrlpts :" << lctrlpts.size();
+
+		for (int i = 0; i < lctrlpts.size(); i++){
+			double p[3];
+			p[0] = lctrlpts.at(i)->getCoordX();
+			p[1] = lctrlpts.at(i)->getCoordY();
+			p[2] = lctrlpts.at(i)->getCoordZ();
+			std::cout << p[0] << "  " << p[1] << "  " << p[2] << std::endl;
+			points->InsertNextPoint(p);
+		}
+//		for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
+ //           double p[3];
+//			Node* newnode = *it;
+ //           p[0] = newnode->getCoordX();
+ //           p[1] = newnode->getCoordY();
+  //          p[2] = newnode->getCoordZ();
+//			std::cout << p[0] << "  " << p[1] << "  " << p[2] << std::endl;
+ //           points->InsertNextPoint(p);
+ //           delete newnode;
+  //      }
 
         vtkSmartPointer<vtkParametricSpline> spline =
         vtkSmartPointer<vtkParametricSpline>::New();
@@ -1571,7 +1585,7 @@ std::cout << __LINE__ << std::endl;
 
                 //Push the contour to skeleton Data structure
                 cutter_points = polyDataOut->GetPoints();
-                PushGeneratedContours(cutter_points, current_br, contour_no);
+				PushGeneratedContours(cutter_points, current_br, contour_count);
 
                 std::stringstream name;
                 name << current_br->name << "_contourelem" << contour_count;
