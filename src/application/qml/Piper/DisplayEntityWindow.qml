@@ -1,49 +1,43 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
-import QtQuick.Controls 1.2
+import QtQuick.Controls 1.4
 import QtQuick.Dialogs 1.1
+import QtQml.Models 2.2
 
+import AnatomicTreeModel 1.0
 import Piper 1.0
 
 ModuleToolWindow 
 {
     title: "Entity Display Options"
-    
-    minimumHeight : 200
-    minimumWidth : 250
-    //Component.onCompleted: setCurrentWindowSizeFixed()
-    property int nb: 0;
 
     ColumnLayout
     {
-        Layout.fillWidth: true
-        Layout.alignment: Qt.AlignTop
-        anchors.centerIn: parent
+        anchors.fill: parent
         RowLayout
         {
-            width:childrenRect.width
+            Layout.fillWidth: true
             Button
             {
                 id: clearSelectionBtn
                 text: "None"
                 tooltip: "Clear Selection"
-                onClicked: noneSelection();
+                onClicked: treeView.selection.clear()
             }
-
             Button
             {
                 id: selectAllBtn
                 text: "All"
                 tooltip: "select all"
-                onClicked: allSelection();
+                onClicked: treeView.selection.selectAll()
             }
             Button
             {
                 id: invertSelectionBtn
                 text: "Invert"
                 tooltip: "Invert Selection"
-                onClicked: invertSelection();
+                onClicked: treeView.selection.invertSelection()
             }
             Button
             {
@@ -56,101 +50,75 @@ ModuleToolWindow
                 }
             }
         }
-        ListModel
-        {
-            id:listModel
+
+        AnatomicTreeModel {
+            id: entityTreeModel
+
+            function  updateEntityList() {
+                var regions = ["Head","Body_proper", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
+                var entities = contextMetaManager.getEntityList();
+                qdataList = regions.concat(entities);
+            }       
         }
-        TableView
-        {
-            id: tableView
-            Layout.minimumHeight: 100
-            Layout.fillHeight: true
+        TreeView {
+            id: treeView
+
             Layout.fillWidth: true
-            clip: true
-            focus: false
-            headerVisible:true
-            selectionMode:SelectionMode.MultiSelection
-            model: listModel
-            property variant vals;
-            onRowCountChanged:          //Every time the nb of elements in the list change
-            {
-                allSelection();
-            }
-            function getList()
-            {
-                vals = contextMetaManager.getEntityList();
-                for(var i =0; i<vals.length; i++)
-                {
-                    listModel.append({role: vals[i]});
-                    nb++;
-                }
-            }
-            function toggleDisplay(index)
-            {
-                if(tableView.selection.contains(index))
-                {
-                    contextMetaManager.entityDisplay(1, listModel.get(index).role);
-                }
-                else
-                {
-                    contextMetaManager.entityDisplay(0, listModel.get(index).role);
-                }
-            }
-            TableViewColumn
-            {
-                role: "role"
-                title: "Entities"
-            }
-            onClicked:toggleDisplay(row);
+            Layout.fillHeight: true
 
-            Component.onCompleted:
-            {
-                getList();
-            }
-            Connections
-            {
-                target: context
-                onEntityVisLoaded: 
-                {
-                    tableView.getList();
+            model: entityTreeModel.model
+
+            selectionMode: SelectionMode.MultiSelection
+            selection: ItemSelectionModel {
+                model: entityTreeModel.model
+
+                function selectAll() {
+                    var allIndexes=model.getAllIndexes();
+                    for (var i=0; i<allIndexes.length; ++i)
+                        select(allIndexes[i], ItemSelectionModel.Select);
+                }
+
+                function invertSelection() {
+                    var allIndexes = model.getLeafIndexes(); // only toggle if it is a leaf - toggling parents will select/deselect all children making the button useless
+                    for (var i=0; i<allIndexes.length; ++i) {
+                        select(allIndexes[i], ItemSelectionModel.Toggle);
+                    }
+                }
+
+                onSelectionChanged: {
+                    for (var i=0; i<selected.length; ++i) {
+                        contextMetaManager.entityDisplay(1, model.data(selected[i].topLeft));
+                        // select children if any
+                        var childrenIndexes = model.getChildrenIndexes(selected[i].topLeft, false);
+                        for (var j=0; j<childrenIndexes.length; ++j)
+                            select(childrenIndexes[j], ItemSelectionModel.Select);
+                    }
+                    for (var i=0; i<deselected.length; ++i) {
+                        contextMetaManager.entityDisplay(0, model.data(deselected[i].topLeft));
+                        var childrenIndexes = model.getChildrenIndexes(deselected[i].topLeft, false);
+                        for (var j=0; j<childrenIndexes.length; ++j)
+                            select(childrenIndexes[j], ItemSelectionModel.Deselect);
+                    }
                 }
             }
+
+            TableViewColumn {
+                 role: "Name"
+                 title: "Name"
+            }
+
         }
     }
 
-    function invertSelection()
-    {
-        for(var i=0;i<nb;i++)
-        {
-            if(tableView.selection.contains(i))
-            {
-                tableView.selection.deselect(i)
-                contextMetaManager.entityDisplay(0, listModel.get(i).role);
-            }
-            else
-            {
-                tableView.selection.select(i)
-                contextMetaManager.entityDisplay(1, listModel.get(i).role);
-            }
-        }
+    Component.onCompleted: {
+        entityTreeModel.updateEntityList();
+        treeView.selection.selectAll();
     }
-
-    function noneSelection()
-    {
-        tableView.selection.clear();
-        for(var i=0;i<nb;i++)
-        {
-            contextMetaManager.entityDisplay(0, listModel.get(i).role);
-        }
-    }
-
-    function allSelection()
-    {
-        tableView.selection.selectAll();
-        tableView.focus = true;
-        for(var i=0;i<nb;i++)
-        {
-            contextMetaManager.entityDisplay(1, listModel.get(i).role);
+    Connections {
+        target: context
+        onEntityVisLoaded: {
+            entityTreeModel.updateEntityList();
+            treeView.selection.selectAll();
         }
     }
 }

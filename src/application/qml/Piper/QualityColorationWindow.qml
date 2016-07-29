@@ -5,9 +5,6 @@ import QtQuick.Window 2.2
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import Piper 1.0
-import piper.VtkDisplay 1.0
-import "../meshOptimizing"
-import "../metaEditor"
 
 ModuleToolWindow 
 {
@@ -368,135 +365,12 @@ ModuleToolWindow
 		                    }
                         }
                     }
-
-                    /*
-                    GroupBox 
-                    {
-                        title: "Quality Metric"
-                        ColumnLayout 
-                        {
-                            RowLayout 
-                            {
-                                TextField
-                                {
-                                    text: "1d Bars"
-                                    enabled: false
-                                }
-                                ComboBox
-                                {
-                                    id: barQualityMetric
-                                    width: 200
-                                    enabled: false
-                                    model: ["-"]
-                                    currentIndex: 0
-                                }
-                            }
-                            RowLayout 
-                            {
-                                TextField
-                                {
-                                    text: "2d Triangles"
-                                    enabled: true
-                                }
-                                ComboBox 
-                                {
-                                    id: trianglesQualityMetric
-                                    width: 200
-                                    enabled: true
-                                    model: ["ScaledJacobian","ShapeNSize","Warpage","Aspect ratio","Skew","Shape Factor","Jacobian","min angle","max angle", "side length"]
-                                    currentIndex: 0
-                                }
-                            }
-                            RowLayout 
-                            {
-                                TextField
-                                {
-                                    text: "2d Quads"
-                                    enabled: true
-                                }
-                                ComboBox
-                                {
-                                    id: quadsQualityMetric
-                                    width: 200
-                                    enabled: true
-                                    model: ["ScaledJacobian","ShapeNSize","Warpage","Aspect ratio","Skew","Jacobian","min angle","max angle", "side length"]
-                                    currentIndex: 0
-                                }
-                            }
-                            RowLayout 
-                            {
-                                TextField
-                                {
-                                    text: "3d Tetrahedra"
-                                    enabled: true
-                                }
-                                ComboBox 
-                                {
-                                    id: tetrasQualityMetric
-                                    width: 200
-                                    enabled: true
-                                    model: ["ScaledJacobian","ShapeNSize","Warpage","Aspect ratio","Skew","Tet collapse","Vol skew","Vol aspect ratio","Tri faces min angle", "Tri faces max angle", "side length"]
-                                    currentIndex: 0
-                                }
-                            }
-                            RowLayout 
-                            {
-                                TextField
-                                {
-                                    text: "3d Pentahedra"
-                                    enabled: false
-                                }
-                                ComboBox
-                                {
-                                    id: pentasQualityMetric
-                                    width: 200
-                                    enabled: false
-                                    model: ["-"]
-                                    currentIndex: 0
-                                }
-                            }
-                            RowLayout 
-                            {
-                                TextField
-                                {
-                                    text: "3d Hexahedra"
-                                    enabled: true
-                                }
-                                ComboBox 
-                                {
-                                    id: hexasQualityMetric
-                                    width: 200
-                                    enabled: true
-                                    model: ["ScaledJacobian","ShapeNSize","Warpage","Aspect ratio","Skew","Quad faces min angle", "Quad faces max angle", "Jacobian","Tri faces min angle", "Tri faces max angle", "side length"]
-                                    currentIndex: 0
-                                }
-                            }
-                            RowLayout
-                            {
-                                TextField
-                                {
-                                    text: "3d Pyramids"
-                                    enabled: false
-                                }
-                                ComboBox 
-                                {
-                                    id: pyramidsQualityMetric
-                                    width: 200
-                                    enabled: false
-                                    model: ["-"]
-                                    currentIndex: 0
-                                }
-                            }
-                        }
-                    }*/
-
                 }
             }
         }
     }
     property variant indexOfMetricUsedForComputeQuality: 100
     property variant ctfParamsArray: [[]]
-
 
     //Return an array to c++ with all the quality parameters setled in the GUI by the user
     function getLUTParametersForQuality()

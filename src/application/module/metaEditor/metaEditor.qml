@@ -2,12 +2,8 @@ import QtQuick 2.0
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 
-import SofaBasics 1.0
-import SofaWidgets 1.0
-
 import piper.MetaEditor 1.0
 import piper.MetaViewManager 1.0
-import "../check"
 import Piper 1.0
 
 ModuleLayout
@@ -27,16 +23,18 @@ ModuleLayout
     toolbar:
     ColumnLayout
     {
-        PickersGroupBox
-        {
-            anchors.top: parent.top
-            Layout.fillWidth: true
-        }
         DisplayGroupBox
         {
             Layout.fillWidth: true
         }
-        CollapsibleGroupBox
+        ModuleToolWindowButton
+        {
+            id: pickButton
+            text:"\&Picking"
+            toolWindow: pickingWindow
+            shortcutChar: "P"
+        }
+        GroupBox
         {
             Layout.fillWidth: true
             title: "Editor"
@@ -91,14 +89,14 @@ ModuleLayout
             toolWindow: qualityColorationWindow
             shortcutChar: "Q"
         }
-
         QualityColorationWindow
         {
             id: qualityColorationWindow
         }
-
-        //EDITOR OPTIONS
-
+        PickersOptionWindow
+        {
+            id: pickingWindow
+        }
         EditorEntityWindow
         {
             id: editorEntityWindow

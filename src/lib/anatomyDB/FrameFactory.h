@@ -61,10 +61,12 @@ public:
     /// unregister the frame \a name
     /// @return true if succesfully removed
     bool unregisterFrame(std::string const& name);
-    ///@return true if the frame \a name has been registered
+    /// @return true if the frame \a name has been registered
     bool isFrameRegistered(std::string const& name);
-    ///@return the list of registered frames name
+    /// @return the list of registered frames name
     std::vector<std::string> registeredFrameList() const;
+    /// Check whether frame \a name can be computed, if not the reson is given in \a message
+    bool canComputeFrame(std::string const& name, std::string & message);
     /// compute the frame \a name, store the result in \a frame
     void computeFrame(std::string const& name, Frame& frame);
     /// compute the frame \a name, store the result in \a frame

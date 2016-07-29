@@ -17,11 +17,6 @@ import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
-    //Update the value of memory usage in the status bar
-    function onMemoryUsageUpdated( number ){
-        memValue.text = number;
-    }
-
     function onModuleChanged( moduleNameUpdated ){
         moduleName.text = moduleNameUpdated;
     }
@@ -415,18 +410,6 @@ ApplicationWindow {
             }
         }
         Action {
-            id: vtkDisplayAction
-            checkable: true
-            text: qsTr("3D Display")
-            iconSource : "qrc:///icon/module_VTKdisplay.png"
-            tooltip : qsTr("Vtk 3D Display")
-            onToggled: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml");
-            }
-        }
-        Action {
             id: metaEditorAction
             checkable: true
             text: qsTr("MetaEditor")
@@ -688,12 +671,6 @@ ApplicationWindow {
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
-//                    Button {
-//                        id: vtkDisplayButton
-//                        action: vtkDisplayAction
-//                        activeFocusOnPress: true
-//                        style: moduleButtonStyle
-//                    }
                     Button {
                         id: metaEditorButton
                         action: metaEditorAction
@@ -894,11 +871,9 @@ ApplicationWindow {
             }
             RowLayout {
                 spacing: 5
-                Label { text: "Current Memory Use: " }
-                Label { 
-                    id: memValue
-                }
-                Label { text: " Mb" }
+                Label { text: "Memory usage: " }
+                Label { text: Math.round(context.memoryUsage/1000000) }
+                Label { text: " MB" }
             }
         }
     }

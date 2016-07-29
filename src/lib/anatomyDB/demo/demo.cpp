@@ -50,8 +50,8 @@ int main(int argc, char *argv[])
 //    engine.addImportPath("qrc:/");
 //    engine.rootContext()->setContextProperty("initAnatomicTree", tree);   //Set the tree as modelTree
 
-    QQmlComponent component(&engine, QUrl("qrc:/demo.qml"));
-    QObject *object = component.create();
+    engine.load(QUrl("qrc:/demo.qml"));
+
 
     return app.exec();
 

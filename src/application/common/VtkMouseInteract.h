@@ -61,6 +61,10 @@ namespace piper {
         DESELECT_ALL // all primitives in all actors will be deselected, the newly picked primitive will be the only one marked as selected in the end
     };
 
+    enum INTERACT_ACTIONS {
+        ROTATE, ZOOM, PICK, PAN, NONE
+    };
+
     /// <summary>
     /// Interactor style for basic mouse picking of elements, points and whole meshes.
     /// </summary>
@@ -111,7 +115,8 @@ namespace piper {
         /// <param name="activateRubberBand">If set to <c>true</c>, picking will be done using the rubberband, otherwise a simple one-click picking will be used.</param>
         /// <param name="activateBox">If set to <c>true</c> picking will be done using a box - user draws a rectangle, a box is created from near plane to far
         /// plane of the camera and everything inside it is selected.</param>
-        void SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand, bool activateBox);
+        /// <returns>A text with a hint for user on how to use the given picking type.</returns>
+        std::string SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand, bool activateBox);
 		void PickEntity();
         void CreatePointWC();
 		void PickElement();        
@@ -194,7 +199,7 @@ namespace piper {
 		vtkSmartPointer<vtkPolyData> Data;
 		vtkSmartPointer<vtkDataSetMapper> selectedMapper;
 
-		std::map<std::string, std::string> actionBinding; // a map that binds mouse/keyboard buttons to actions
+		std::map<std::string, INTERACT_ACTIONS> actionBinding; // a map that binds mouse/keyboard buttons to actions
 
         bool doubleClick = false;
 
