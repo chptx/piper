@@ -38,8 +38,8 @@ CollapsibleGroupBox
         }
         ModuleToolWindowButton
         {
-            Layout.row: 1
-            Layout.column : 0
+            Layout.row: 0
+            Layout.column : 2
             iconSource: "qrc:///module/metaEditor/icon/display-genericmetadata.png"
             tooltip: "GenericMetadata Display"
             toolWindow: displayGenericMetadataWindow
@@ -58,7 +58,7 @@ CollapsibleGroupBox
         ModuleToolWindowButton
         {
             Layout.row: 1
-            Layout.column : 1
+            Layout.column : 0
             iconSource: "qrc:///module/metaEditor/icon/display-frame.png"
             tooltip: "Frame Display"
             toolWindow: displayFrameWindow
@@ -75,11 +75,19 @@ CollapsibleGroupBox
         }
         ModuleToolWindowButton
         {
-            Layout.row: 2
-            Layout.column : 0
+            Layout.row: 1
+            Layout.column : 1
             iconSource: "qrc:///module/metaEditor/icon/display-contour.png"
             tooltip: "Contour Display"
             toolWindow: displayContourWindow
+        }
+        ModuleToolWindowButton
+        {
+            Layout.row: 2
+            Layout.column : 0
+            iconSource: "qrc:///module/metaEditor/icon/display-config.png"
+            tooltip: "Display Configurations"
+            toolWindow: displayConfigurationsWindow
         }
     } 
 
@@ -103,6 +111,10 @@ CollapsibleGroupBox
     DisplayContourWindow
     {
         id: displayContourWindow
+    }
+    DisplayConfigurationsWindow
+    {
+        id: displayConfigurationsWindow
     }
 }
 

@@ -31,7 +31,7 @@ ModuleLayout
         {
             anchors.top: parent.top
             Layout.fillWidth: true
-        }            
+        }
         DisplayGroupBox
         {
             Layout.fillWidth: true
@@ -40,46 +40,48 @@ ModuleLayout
         {
             Layout.fillWidth: true
             title: "Editor"
-            ColumnLayout
+            GridLayout
             {
-                RowLayout
+                anchors.centerIn: parent
+                ModuleToolWindowButton
                 {
-                    ModuleToolWindowButton
-                    {
-                        iconSource: "qrc:///module/metaEditor/icon/editor-entity.png"
-                        tooltip: "Entity Editor"
-                        toolWindow: editorEntityWindow
-                    }
-                    ModuleToolWindowButton
-                    {
-                        iconSource: "qrc:///module/metaEditor/icon/editor-landmark.png"
-                        tooltip: "Landmark Editor"
-                        toolWindow: editorLandmarkWindow
-                    }
+                    Layout.row: 0
+                    Layout.column : 0
+                    iconSource: "qrc:///module/metaEditor/icon/editor-entity.png"
+                    tooltip: "Entity Editor"
+                    toolWindow: editorEntityWindow
                 }
-                RowLayout
+                ModuleToolWindowButton
                 {
-                    ModuleToolWindowButton
-                    {
-                        iconSource: "qrc:///module/metaEditor/icon/editor-genericmetadata.png"
-                        tooltip: "GenericMetadata Editor"
-                        toolWindow: editorGenericMetadataWindow
-                    }
-                    ModuleToolWindowButton
-                    {
-                        iconSource: "qrc:///module/metaEditor/icon/editor-frame.png"
-                        tooltip: "Frame Editor"
-                        toolWindow: editorFrameWindow
-                    }
+                    Layout.row: 0
+                    Layout.column : 1
+                    iconSource: "qrc:///module/metaEditor/icon/editor-landmark.png"
+                    tooltip: "Landmark Editor"
+                    toolWindow: editorLandmarkWindow
                 }
-                RowLayout
+                ModuleToolWindowButton
                 {
-                    ModuleToolWindowButton
-                    {
-                        iconSource: "qrc:///module/metaEditor/icon/editor-contour.png"
-                        tooltip: "Contour Editor"
-                        toolWindow: editorContourWindow
-                    }
+                    Layout.row: 0
+                    Layout.column : 2
+                    iconSource: "qrc:///module/metaEditor/icon/editor-genericmetadata.png"
+                    tooltip: "GenericMetadata Editor"
+                    toolWindow: editorGenericMetadataWindow
+                }
+                ModuleToolWindowButton
+                {
+                    Layout.row: 1
+                    Layout.column : 0
+                    iconSource: "qrc:///module/metaEditor/icon/editor-frame.png"
+                    tooltip: "Frame Editor"
+                    toolWindow: editorFrameWindow
+                }
+                ModuleToolWindowButton
+                {
+                    Layout.row: 1
+                    Layout.column : 1
+                    iconSource: "qrc:///module/metaEditor/icon/editor-contour.png"
+                    tooltip: "Contour Editor"
+                    toolWindow: editorContourWindow
                 }
             }
         }
@@ -89,33 +91,33 @@ ModuleLayout
             toolWindow: qualityColorationWindow
             shortcutChar: "Q"
         }
-    }
 
-    QualityColorationWindow
-    {
-        id: qualityColorationWindow
-    }
+        QualityColorationWindow
+        {
+            id: qualityColorationWindow
+        }
 
-    //EDITOR OPTIONS
+        //EDITOR OPTIONS
 
-    EditorEntityWindow
-    {
-        id: editorEntityWindow
-    }
-    EditorLandmarkWindow
-    {
-        id: editorLandmarkWindow
-    }
-    EditorGenericMetadataWindow
-    {
-        id: editorGenericMetadataWindow
-    }
-    EditorFrameWindow
-    {
-        id: editorFrameWindow
-    }
-    EditorContourWindow
-    {
-        id: editorContourWindow
+        EditorEntityWindow
+        {
+            id: editorEntityWindow
+        }
+        EditorLandmarkWindow
+        {
+            id: editorLandmarkWindow
+        }
+        EditorGenericMetadataWindow
+        {
+            id: editorGenericMetadataWindow
+        }
+        EditorFrameWindow
+        {
+            id: editorFrameWindow
+        }
+        EditorContourWindow
+        {
+            id: editorContourWindow
+        }
     }
 }

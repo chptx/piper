@@ -85,6 +85,8 @@ set(QML_FILES
     qml/Piper/DisplayFrameWindow.qml
     qml/Piper/DisplayGenericMetadataWindow.qml
     qml/Piper/DisplayLandmarkWindow.qml
+	qml/Piper/DisplayConfigurationsWindow.qml
+	qml/Piper/ColorPicker.qml
     qml/Piper/qmldir
     module/check/Check.qml
     module/check/DisplayToolWindow.qml

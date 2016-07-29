@@ -90,10 +90,7 @@
         <file>icon/module_VTKdisplay.png</file>
         <file>icon/module_VTKdisplay_clicked.png</file>
         <file>module/sofaPositioning/FixedBoneController.qml</file>
-        <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
-		<file>module/metaEditor/DisplayTargetWindow.qml</file>
-		<file>module/metaEditor/DisplayConfigurationsWindow.qml</file>
-		<file>module/metaEditor/ColorPicker.qml</file>
+        <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>		
 		<file>module/metaEditor/EditorEntityWindow.qml</file>
 		<file>module/metaEditor/EditorLandmarkWindow.qml</file>
 		<file>module/metaEditor/EditorGenericMetadataWindow.qml</file>
@@ -110,7 +107,6 @@
 		<file>module/contourDeformation/PersonalizationWindow.qml</file>
         <file>icon/module_metadata_editor.png</file>
         <file>module/metaEditor/metaEditor.qml</file>
-		<file>module/metaEditor/displayButtons.qml</file>
         <file>module/check/DisplayToolWindow.qml</file>
         <file>module/check/QualityColorationWindow.qml</file>
         <file>qml/Piper/ModuleLayout.qml</file>
@@ -127,6 +123,8 @@
         <file>qml/Piper/DisplayGenericMetadataWindow.qml</file>
         <file>qml/Piper/DisplayFrameWindow.qml</file>
         <file>qml/Piper/DisplayContourWindow.qml</file>
+		<file>qml/Piper/DisplayConfigurationsWindow.qml</file>
+		<file>qml/Piper/ColorPicker.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
     </qresource>
