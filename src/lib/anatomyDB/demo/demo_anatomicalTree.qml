@@ -12,7 +12,7 @@ ApplicationWindow {
     width: 640
     height: 480
 
-    SearchTree{
+    SearchTree {
         id: searchTree
 
         anchors.right: parent.right
@@ -31,7 +31,6 @@ ApplicationWindow {
 
         onGotoCurrent: console.log(this.getCurrent().name , " is current index")
     }
-
 
     AnatomicTreeModel {
         id: entityTreeModel
@@ -66,7 +65,7 @@ ApplicationWindow {
             function selectAll() {
                 var allIndexes=model.getAllIndexes();
                 for (var i=0; i<allIndexes.length; ++i)
-                    select(allIndexes[i], 2); // could not find SelectionFlags enum defined in qml
+                    select(allIndexes[i], ItemSelectionModel.Select);
             }
 
             onSelectionChanged: {
@@ -85,6 +84,23 @@ ApplicationWindow {
                 }
             }
         }
+
+//        rowDelegate: Rectangle {
+// how to get row index without the parent ??
+// same pb as in https://forum.qt.io/topic/60609/get-qmodelindex-from-treeview-rowdelegate/2
+// no solution...
+//            id: highlightMatch
+//            width: parent.width
+//            height: parent.height
+//            border.width: styleData.selected && searchTree.matchIndex(styleData.row) ? 2 : 0
+//            border.color: styleData.selected && searchTree.matchIndex(styleData.row) ? "yellow" : "transparent"
+//            color: styleData.selected ? "steelblue" : (searchTree.matchIndex(styleData.row) ? "yellow" : "transparent")
+//        }
+
+         itemDelegate: Label {
+             font.bold: searchTree.matchIndex(styleData.index)
+             text: styleData.value
+         }
 
         TableViewColumn {
              role: "Name"
