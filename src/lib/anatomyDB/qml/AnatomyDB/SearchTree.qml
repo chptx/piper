@@ -84,6 +84,7 @@ Rectangle {
     Action {
         id: next
         text: ">"
+        tooltip: "Goto next matched item"
 
         onTriggered: {
             currentSearchIndex ++
@@ -95,6 +96,7 @@ Rectangle {
     Action {
         id: previous
         text: "<"
+        tooltip: "Goto previous matched item"
         onTriggered: {
             currentSearchIndex --
             if(currentSearchIndex === -1)
