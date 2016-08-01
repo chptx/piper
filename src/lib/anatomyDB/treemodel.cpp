@@ -207,24 +207,24 @@ int TreeModel::rowInParent(const QModelIndex &index) const
     if(!index.isValid())
         return -1;
 
-    std::cerr << "index is valid\n";
+//    std::cerr << "index is valid\n";
 
     QModelIndex parent = this->parent(index);
     if(!parent.isValid())   //This is a root item
         return index.row();
-    std::cerr << "parent is valid\n";
+//    std::cerr << "parent is valid\n";
 
     TreeItem * parentItem = static_cast<TreeItem*>(parent.internalPointer());
 
     int nbChild = parentItem->childCount();
-    std::cerr << "parent has " << nbChild <<" children\n";
+//    std::cerr << "parent has " << nbChild <<" children\n";
     while(nbChild > 0){
         nbChild --;
         if(parent.child(nbChild,0) == index){
-            std::cerr << "the child no " << nbChild << "is ok !";
+//            std::cerr << "the child no " << nbChild << "is ok !";
             return nbChild;
         }
-        std::cerr << "the child no " << nbChild << "is not ok !";
+//        std::cerr << "the child no " << nbChild << "is not ok !";
     }
     return -1;
 }
