@@ -19,22 +19,10 @@
 
 namespace piper {
 
-	QQmlApplicationEngine* MetaViewManager::qmlEngine = nullptr;
-
 	MetaViewManager::MetaViewManager(){}
-
-	MetaViewManager::MetaViewManager(std::string displayNameInQML)
-	{
-		this->RegisterToQmlContextAs(displayNameInQML);
-	}
 
 	MetaViewManager::~MetaViewManager()
 	{
-	}
-
-	void MetaViewManager::RegisterToQmlContextAs(std::string name)
-	{
-		qmlEngine->rootContext()->setContextProperty(name.c_str(), this);
 	}
 
 #pragma region Tables

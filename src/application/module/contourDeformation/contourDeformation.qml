@@ -6,6 +6,7 @@ import SofaBasics 1.0
 import SofaWidgets 1.0
 
 import piper.ContourDeformation 1.0
+import VtkQuick 1.0
 import piper.MetaViewManager 1.0
 import "../check"
 import Piper 1.0
@@ -27,14 +28,16 @@ ModuleLayout
     toolbar:
     ColumnLayout
     {
-        PickersGroupBox
-        {
-            anchors.top: parent.top
-            Layout.fillWidth: true
-        }            
         DisplayGroupBox
         {
             Layout.fillWidth: true
+        }
+        ModuleToolWindowButton
+        {
+            id: pickButton
+            text:"\&Picking"
+            toolWindow: pickingWindow
+            shortcutChar: "P"
         }
         ModuleToolWindowButton
         {
@@ -55,6 +58,10 @@ ModuleLayout
         PersonalizationWindow
         {
             id: personalizationWindow
+        }
+        PickersOptionWindow
+        {
+            id: pickingWindow
         }
     }
 }

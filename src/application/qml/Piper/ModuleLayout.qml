@@ -4,7 +4,6 @@ import QtQuick.Layouts 1.2
 import QtGraphicalEffects 1.0
 import Piper 1.0
 import VtkQuick 1.0
-import piper.VtkDisplay 1.0
 
 RowLayout {
     property Component content : Label {text:"No content"}

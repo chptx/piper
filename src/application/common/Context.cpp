@@ -3,6 +3,7 @@
 #include <exception>
 
 #include <QDebug>
+#include <QTimer>
 #include <QFileInfo>
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
@@ -10,6 +11,7 @@
 //#include <sofa/simulation/graph/DAGSimulation.h>
 
 #include "message.h"
+#include "memoryUsage.h"
 
 //#define BOOST_FILESYSTEM_NO_DEPRECATED
 //#include <boost/algorithm/string.hpp>
@@ -73,10 +75,15 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     Context::Context()
         : m_isBusy(false)
+        , m_memoryUsage(0)
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
         connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
         setOperationSignals(true, true, true);
+        // regular update of memory usage
+        QTimer *timer = new QTimer(this);
+        connect(timer, SIGNAL(timeout()), this, SLOT(updateMemoryUsage()));
+        timer->start(1000);
     }
 
     bool Context::isBusy() const
@@ -332,6 +339,12 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::onOperationWatcherFinished()
     {
         setNotBusy();
+    }
+
+    void Context::updateMemoryUsage()
+    {
+        m_memoryUsage = getMemoryUsage();
+        emit memoryUsageChanged();
     }
 
 #pragma region VtkDisplayManagement
