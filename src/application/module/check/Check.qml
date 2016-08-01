@@ -116,6 +116,7 @@ ModuleLayout
             {
                 id: columnLayout1
                 anchors.top: parent.top
+                width: parent.width
                 
                 ExclusiveGroup 
                 { 
@@ -167,23 +168,23 @@ ModuleLayout
         Item {
             Layout.fillHeight: true
         }
-        GroupBox 
-        {
-            anchors.bottom: exportLandmarksGroupBox.top
-            anchors.margins: itemMargin
-            Layout.fillWidth: true
-            title: qsTr("Execute")
-            ColumnLayout 
-            {                
-                ModuleToolWindowButton 
-                {
-                    text:"\&Execute Octave Script"
-                    toolWindow: setOctaveFilesWindow
-                    shortcutChar: "E"
-                }
+//        GroupBox
+//        {
+//            anchors.bottom: exportLandmarksGroupBox.top
+//            anchors.margins: itemMargin
+//            Layout.fillWidth: true
+//            title: qsTr("Execute")
+//            ColumnLayout
+//            {
+//                ModuleToolWindowButton
+//                {
+//                    text:"\&Execute Octave Script"
+//                    toolWindow: setOctaveFilesWindow
+//                    shortcutChar: "E"
+//                }
                 
-            }
-        }
+//            }
+//        }
             
         GroupBox 
         {
