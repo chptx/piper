@@ -17,6 +17,7 @@ namespace piper {
 
 		class ContourDeformation : public QObject
 		{
+            Q_OBJECT
 			public:
 				ContourDeformation();
 				~ContourDeformation();
