@@ -61,7 +61,8 @@ ColumnLayout
         model: entityTreeModel.model
 
         selectionMode: selectMode
-        selection: ItemSelectionModel {
+        selection: ItemSelectionModel
+        {
             model: entityTreeModel.model
 
             function selectAll() {
@@ -76,7 +77,6 @@ ColumnLayout
                     select(allIndexes[i], ItemSelectionModel.Toggle);
                 }
             }
-
             onSelectionChanged: {
                 for (var i=0; i<selected.length; ++i) {
                     if (visualizeSelected)
@@ -93,6 +93,15 @@ ColumnLayout
                     for (var j=0; j<childrenIndexes.length; ++j)
                         select(childrenIndexes[j], ItemSelectionModel.Deselect);
                 }
+            }
+        }
+            
+        Connections
+        {
+            target: context
+            onModelChanged : {
+                entityTreeModel.updateEntityList();
+                treeView.selection.selectAll();
             }
         }
 
