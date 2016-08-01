@@ -14,20 +14,21 @@ ModuleToolWindow
 
     EntityTreeBrowser
     {
+        anchors.fill: parent
         id: entityBrowser
         visualizeSelected : true
     }
 
     Component.onCompleted: {
         entityBrowser.treeModel.updateEntityList();
-        entityBrowser.table.selection.selectAll();
+        entityBrowser.treeView.selection.selectAll();
     }
 
     Connections {
         target: context
         onEntityVisLoaded: {
             entityBrowser.treeModel.updateEntityList();
-            entityBrowser.table.selection.selectAll();
+            entityBrowser.treeView.selection.selectAll();
         }
     }
 }

@@ -4,6 +4,7 @@ import QtQuick.Layouts 1.2
 import QtQuick.Dialogs 1.1
 import Piper 1.0
 import piper.meshOptimizing 1.0
+import QtQml.Models 2.2
 
 import VtkQuick 1.0
 
@@ -65,67 +66,35 @@ ModuleToolWindow
                     minimumPixelSize: 11
                     horizontalAlignment : Text.AlignHCenter
                 }
-                ListModel
+                EntityTreeBrowser
                 {
-                    id:listModel
-                }
-                TableView
-                {
-                    id: tableView
-                    Layout.minimumHeight: 100
-                    Layout.fillHeight: true
-                    Layout.fillWidth: true
-                    clip: true
-                    focus: false
-                    headerVisible:true
-                    selectionMode:SelectionMode.SingleSelection 
-                    model: listModel
-                    TableViewColumn
-                    {
-                        role: "role"
-                        title: "Choose entity to process"
-                    }
-                    onRowCountChanged: {
-                        if (rowCount > 0)
+                    id: entityBrowser
+                    selectMode:SelectionMode.SingleSelection 
+                    onContentLoaded: {
+                        var list = entityBrowser.treeModel.model.getLeafIndexes()
+                        for (var i = 0; i < list.length; i++)
                         {
-                            var defaultEntityIndex = 0;
-
-                            for (var i = 0; i < rowCount; i++)
+                            if (entityBrowser.treeView.selection.model.data(list[i]) == qsTr("Skin"))
                             {
-                                if (model.get(i).role == qsTr("Skin"))
-                                    defaultEntityIndex = i;
+                                entityBrowser.treeView.selection.select(list[i], ItemSelectionModel.Select)
+                                entityBrowser.treeView.focus = true
+                                break;
                             }
-                            currentRow = defaultEntityIndex
-                            selection.select(defaultEntityIndex)
-                            positionViewAtRow(defaultEntityIndex, ListView.Beginning)
-                            tableView.focus = true
                         }
                     }
                     Connections{
-                        target: tableView.selection
-                        onSelectionChanged : {
-                            if (tableView.currentRow >= 0)
-                                myMeshoptimizingSurfSmooth.entityToProcess = listModel.get(tableView.currentRow).role;
+                        target: entityBrowser.treeView.selection
+                        onCurrentChanged : 
+                        {
+                            var validEntity = current
+                            var list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
+                            while (list.length > 0) // if it is not a leaf, get the first leaf child - only that can be a single valid entity
+                            {
+                                validEntity = list[0]
+                                list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
+                            }
+                            myMeshoptimizingSurfSmooth.entityToProcess = entityBrowser.treeView.selection.model.data(validEntity);
                         }
-                    }
-                }
-                function initList()
-                {
-                    listModel.clear();
-                    var vals = contextMetaManager.getEntityList();
-                    for(var i =0; i<vals.length; i++)
-                    {
-                        listModel.append({role: vals[i]});
-                    }
-                }
-                Component.onCompleted:
-                {
-                    creaseDetOptions.initList();
-                }
-                Connections{
-                    target: context
-                    onModelChanged : {
-                        creaseDetOptions.initList();
                     }
                 }
                 LabeledSlider
@@ -238,6 +207,7 @@ ModuleToolWindow
     Component.onCompleted: {
         myMeshoptimizingSurfSmooth.metric = qsTr("Crease detection")
         width = 400
+        entityBrowser.treeModel.updateEntityList();
         Connections
         {
             target: myMeshoptimizingSurfSmooth

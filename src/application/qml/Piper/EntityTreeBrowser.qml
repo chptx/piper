@@ -11,11 +11,12 @@ import Piper 1.0
 ColumnLayout
 {
     property int selectMode : SelectionMode.MultiSelection
-    property bool visualizeSelected: false // setting this to true will make the treeview toggle visibility of selected entities in the contextMetaManager
-    property alias table : treeView
+    property bool visualizeSelected : false // setting this to true will make the treeview toggle visibility of selected entities in the contextMetaManager
+    property alias treeView : treeView
     property alias treeModel : entityTreeModel
 
-    anchors.fill: parent
+    signal contentLoaded();
+
     RowLayout
     {
         Layout.fillWidth: true
@@ -50,13 +51,14 @@ ColumnLayout
             var regions = ["Head","Body_proper", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
             var entities = contextMetaManager.getEntityList();
             qdataList = regions.concat(entities);
+            contentLoaded();
         }       
     }
     TreeView {
         id: treeView
 
         Layout.fillWidth: true
-        Layout.fillHeight: true
+        Layout.fillHeight : true
 
         model: entityTreeModel.model
 
