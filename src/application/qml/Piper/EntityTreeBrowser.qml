@@ -12,10 +12,10 @@ ColumnLayout
 {
     property int selectMode : SelectionMode.MultiSelection
     property bool visualizeSelected : false // setting this to true will make the treeview toggle visibility of selected entities in the contextMetaManager
+    property string defaultEntity : "" // entity that will be selected upon (re)loading the data if single selection is turned on (selectMode == SelectionMode.SingleSelection
+    property string treeViewTitle : "Name"
     property alias treeView : treeView
     property alias treeModel : entityTreeModel
-
-    signal contentLoaded();
 
     RowLayout
     {
@@ -51,7 +51,6 @@ ColumnLayout
             var regions = ["Head","Body_proper", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
             var entities = contextMetaManager.getEntityList();
             qdataList = regions.concat(entities);
-            contentLoaded();
         }       
     }
     TreeView {
@@ -79,6 +78,20 @@ ColumnLayout
                     select(allIndexes[i], ItemSelectionModel.Toggle);
                 }
             }
+
+            function selectSingleEntity(entityName) {
+                var list = model.getLeafIndexes()
+                for (var i = 0; i < list.length; i++)
+                {
+                    if (model.data(list[i]) == qsTr(entityName))
+                    {
+                        setCurrentIndex(list[i], ItemSelectionModel.Select);
+                        treeView.focus = true;
+                        break;
+                    }
+                }
+            }
+
             onSelectionChanged: {
                 for (var i=0; i<selected.length; ++i) {
                     if (visualizeSelected)
@@ -103,13 +116,16 @@ ColumnLayout
             target: context
             onModelChanged : {
                 entityTreeModel.updateEntityList();
-                treeView.selection.selectAll();
+                if (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection)
+                    treeView.selection.selectAll();
+                else if (selectMode == SelectionMode.SingleSelection)
+                    treeView.selection.selectSingleEntity(defaultEntity);
             }
         }
 
         TableViewColumn {
                 role: "Name"
-                title: "Name"
+                title: treeViewTitle
         }
     }
 }
