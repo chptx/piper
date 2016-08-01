@@ -80,6 +80,7 @@ set(QML_FILES
     qml/Piper/DisplayLandmarkWindow.qml
     qml/Piper/QualityColorationWindow.qml
     qml/Piper/DisplayToolWindow.qml
+    qml/Piper/EntityTreeBrowser.qml
     qml/Piper/qmldir
     module/check/Check.qml
     module/check/SetOctaveFilesWindow.qml
