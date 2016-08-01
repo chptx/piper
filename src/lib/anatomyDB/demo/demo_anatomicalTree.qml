@@ -29,7 +29,7 @@ ApplicationWindow {
 
         Component.onCompleted: this.forceActiveFocus()
 
-        onGotoCurrent: console.log(this.current().name , " is current index")
+        onGotoCurrent: console.log(this.getCurrent().name , " is current index")
     }
 
 
@@ -39,8 +39,8 @@ ApplicationWindow {
         function  updateEntityList() {
             var regions = ["Head","Body_proper", "Neck", "Trunk", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
 //            var entities = ["Left_femur", "Left_tibia", "Pelvis"] // crash on unknown entity
-            var entities = ["Skull","Left_fibula","Right_fibula", "Left_clavicle","Left_femur", "Left_tibia","Right_femur", "Right_tibia",
-                            "Pelvic_skeleton","C1","C2","C3","C4","C5","C6","T6","L3"];
+            var entities = ["Skull", "Atlas","Left_fibula","Right_fibula", "Left_clavicle","Left_femur", "Left_tibia","Right_femur", "Right_tibia",
+                            "Pelvic_skeleton","C2","C3","C4","C5","C6","T6","L3"];
             qdataList = regions.concat(entities);
         }
 
@@ -90,11 +90,6 @@ ApplicationWindow {
              role: "Name"
              title: "Name"
         }
-
-        function positionViewAtRow(row, mode) {
-            __listView.positionViewAtIndex(row, mode)
-        }
-
     }
 
     Component.onCompleted: {

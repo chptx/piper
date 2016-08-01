@@ -7,13 +7,16 @@ import QtQml.Models 2.2
   SearchTree component
   * Property to set :
             - treeModel, uses the model as the reference for the search. It is an AnatomicTreeModel.
+            - treeView, the TreeView that goes along with the model above.
   * Functions that can be used :
             - matchIndex(index) : Function to use to check if an item of the model list
                                 matches the value of the text field.
             - showResults(show) : Set wether you wants to show or not the results (show is a boolean).
-            - current() : returns currentSearchIndex if correct, 0 otherwise.
-            - next() and previous() : set the current item to the next (resp. previous) item
-                                        and returns its value, or 0 if currentSearchIndex is not correct.
+            - toCurrent() : returns currentSearchIndex if correct, 0 otherwise, and scrolls the treeView to
+                                currentSearchIndex
+            - next and previous : actions that set the current item to the next (resp. previous) item
+                                        and scroll treeView to this item
+            - getCurrent() : returns the index of the current result (or 0 if not valid). Use getCurrent().name to have its value.
   * Signals :
             - gotoCurrent : this signal is emitted when the arrows are pressed or
                             the search bar has finish editing.
@@ -60,32 +63,23 @@ Rectangle {
         results.visible = show
     }
 
+    function getCurrent(){
+        if((indexList.length > currentSearchIndex)&&(0 <= currentSearchIndex))
+            return indexList[currentSearchIndex]
+        else return 0
+    }
+
     function toCurrent(){        //scrollTo of view
         navigation.forceActiveFocus()
         if((indexList.length > currentSearchIndex)&&(0 <= currentSearchIndex)){
+            gotoCurrent()
             var item = indexList[currentSearchIndex]
-//            console.log("IndexList access , positionning view at row ", item.index, " for item ", item.name)
             scrollTo(item.index)
-//            treeView.positionViewAtRow(item.index)
-            search.text = item.name
         }else{
-//            console.log("IndexList access out of bounds : ", currentSearchIndex, " for list of size ", indexList.length)
+            console.log("IndexList access out of bounds : ", currentSearchIndex, " for list of size ", indexList.length)
             return 0
         }
     }
-
-//    function next(){
-//        currentSearchIndex ++
-//        if(currentSearchIndex === indexList.length)
-//            currentSearchIndex = 0
-//        return toCurrent()
-//    }
-//    function previous(){
-//        currentSearchIndex --
-//        if(currentSearchIndex === -1)
-//            currentSearchIndex = indexList.length -1
-//        return current()
-//    }
 
     Action {
         id: next
@@ -96,21 +90,16 @@ Rectangle {
             if(currentSearchIndex === indexList.length)
                 currentSearchIndex = 0
             toCurrent()
-//            console.log("next triggered !")
         }
     }
     Action {
         id: previous
         text: "<"
-//        shortcut: StandardKey.Left
-//        iconName: "edit-copy"
-//        enabled: (navigation.focus)
         onTriggered: {
             currentSearchIndex --
             if(currentSearchIndex === -1)
                 currentSearchIndex = indexList.length -1
             toCurrent()
-//            console.log("Previous triggered !")
         }
     }
 
@@ -172,12 +161,8 @@ Rectangle {
                 }
 
                 if(event.key == Qt.Key_Return){
-    //                gotoCurrent()
 //                    console.log("Return key pressed on searchField! current index is", listSuggest.currentIndex)
-                    //Focus arrows, current()
-//                    toCurrent()
                     navigation.forceActiveFocus()
-                    //trigger action next (or current?)
                 }
             }else{
                 if(navigation.focus){
@@ -218,7 +203,6 @@ Rectangle {
 
             placeholderText: qsTr("Search field")
 
-            property var initialText: ""
 
             onTextChanged: {
                 listSuggest.positionViewAtBeginning()
@@ -228,12 +212,9 @@ Rectangle {
 
             onFocusChanged: {
                 listSuggest.positionViewAtBeginning()
-                if(focus) text = initialText
                 currentSearchIndex = 0
             }
             onEditingFinished: {
-//                this.focus = false
-                initialText = text
                 navigation.forceActiveFocus()
                 toCurrent()
             }
@@ -246,15 +227,12 @@ Rectangle {
         anchors.top : searchField.bottom
         anchors.left: searchField.left
         width: searchField.width
-        z:1/*{
+        z:{
             treeView.z = -1
             return 1
-        }*/
+        }
 
         visible: (this.focus || search.focus || searchField.focus) && (search.text !== "")
-
-//        height: 100
-//        onVisibleChanged: this.setHeight()
 
         function setHeight(){
             var nbRow = 0;
@@ -517,15 +495,15 @@ Rectangle {
                 i ++
             }
             var row = treeView.model.rowInParent(child)
-            treeView.positionViewAtRow(row,ListView.Beginning)
+            treeView.__listView.positionViewAtIndex(row, ListView.Beginning)
     }
 
     function expandAncestors(index) {
         var parent = treeView.model.parent(index)
 //                    console.log("item ", anatomicTree.getListValue(index), " has parent ", anatomicTree.getListValue(parent) )
         if((parent) && (getModelValue(parent) !== "")){ //if index has a parent
-            expandAncestors(parent) //expansion of the parent
-            treeView.expand(parent) //expansion of the parent
+            expandAncestors(parent) //expansion of the parents
+            treeView.expand(parent) //expansion of the direct parent
         }
     }
 
