@@ -33,7 +33,7 @@ AnatomicTreeModel::AnatomicTreeModel(std::vector<std::string> valList)
  */
 QList<QVariant> AnatomicTreeModel::getRoles(){
     QList<QVariant> roles = {};
-    for (unsigned int i = 0; i< m_rolesList.size(); i++){
+    for (int i = 0; i< m_rolesList.size(); i++){
         roles << roleToQVariant(m_rolesList.at(i));
     }
     return roles;
@@ -42,7 +42,7 @@ QList<QVariant> AnatomicTreeModel::getRoles(){
 
 QList<QVariant> AnatomicTreeModel::getQDataList(){
     QList<QVariant> list = {};
-    for(unsigned int i = 0; i < getDataList().size(); i++ ){
+    for(int i = 0; i < getDataList().size(); i++ ){
         list.append(QString::fromStdString(getDataList().at(i)));
     }
     return list;
@@ -50,7 +50,7 @@ QList<QVariant> AnatomicTreeModel::getQDataList(){
 
 void AnatomicTreeModel::setQDataList(QList<QVariant> qlist){
     std::vector<std::string> list = {};
-    for(unsigned int i = 0; i < qlist.size(); i++ ){
+    for(int i = 0; i < qlist.size(); i++ ){
         list.push_back(qlist.at(i).toString().toStdString());
     }
     setDataList(&list);
@@ -232,7 +232,7 @@ void AnatomicTreeModel::setRoles(QList<QVariant> roles){
         for ( const auto r : Roles::All )
             m_rolesList << r;
     }else{
-        for (unsigned int i = 0; i< roles.size(); i++){
+        for (int i = 0; i< roles.size(); i++){
             m_rolesList << roleFromQVariant(roles.at(i));
         }
     }

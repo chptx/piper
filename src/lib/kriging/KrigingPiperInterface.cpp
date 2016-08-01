@@ -109,7 +109,7 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
             
             std::vector<std::pair<piper::hbm::SId::iterator, piper::hbm::SId::iterator> > chunkSrcCtrlPts;
             std::vector<std::pair<piper::hbm::SId::iterator, piper::hbm::SId::iterator> > chunkTargetCtrlPts;
-            std::vector<int> chunkId;
+            std::vector<size_t> chunkId;
             chunkSrcCtrlPts.reserve(max_threads); 
             chunkTargetCtrlPts.reserve(max_threads); 
 
@@ -117,7 +117,7 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
 
             auto cur_iter_srcCtrlPt = piperSrcCtrlPt.begin();
             auto cur_iter_targetCtrlPt = piperTargetCtrlPt.begin();
-            int id=0;
+            size_t id = 0;
             for(int i = 0; i < max_threads - 1; ++i)
             {
                auto last_iter_srcCtrlPt = cur_iter_srcCtrlPt;
@@ -138,7 +138,7 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
             {
                 #pragma omp for schedule(dynamic) 
                 for(int k=0; k < max_threads; ++k){
-                    int i=chunkId[k];
+                    size_t i=chunkId[k];
                     for(auto it = chunkSrcCtrlPts[k].first; it != chunkSrcCtrlPts[k].second ; ++i, ++it){
                         (*srcCtrlPt)(i,0) = model.getNode(*it).getCoordX();
                         (*srcCtrlPt)(i,1) = model.getNode(*it).getCoordY();
@@ -147,7 +147,7 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
                 }
                 #pragma omp for schedule(dynamic) 
                 for(int k=0; k < max_threads; ++k){
-                    int i=chunkId[k];
+                    size_t i = chunkId[k];
                     for(auto it = chunkTargetCtrlPts[k].first; it!=chunkTargetCtrlPts[k].second ; ++i,++it){
                         (*destCtrlPt)(i,0) = model.getNode(*it).getCoordX();
                         (*destCtrlPt)(i,1) = model.getNode(*it).getCoordY();
@@ -217,7 +217,7 @@ void KrigingPiperInterface::compute(bool autoRemoveCtrlPtDuplication, double min
         krigingDeformer->FillSystemMatrixDense(autoRemoveCtrlPtDuplication,minDuplicationDist);
         krigingDeformer->SolveSystemMatrixDense();
     }
-    catch(std::exception &e){
+    catch(std::exception){
         throw ;
     }
 }
@@ -232,7 +232,7 @@ void KrigingPiperInterface::reCompute()
             throw std::runtime_error(msg.c_str());
         }
     }
-    catch(std::exception &e){
+    catch(std::exception){
         throw ;
     }
 }
