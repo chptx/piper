@@ -20,6 +20,8 @@
 namespace piper {
 	namespace contours {
 
+
+		
 		/**
 		* @brief A class which involves functions of transformation and translation of contours.
 		* It is intended for repositioning of contours

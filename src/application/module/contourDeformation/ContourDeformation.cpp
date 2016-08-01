@@ -72,46 +72,9 @@ namespace piper {
 			cout << "ui_deformContours called\n";
 			deformContours();
 			refreshDisplay();
-			DisplaySkeleton();
-
-			if (!Context::instance().project().model().empty()) {
-				m_meta.cont_det.contour_map = contour_map;
-				m_meta.m_hbm_contours.sort_all();
-
-				//Draw All Contours		
-				m_meta.m_hbm_contours.sort_all();
-				for (int body_region = 0; body_region < maxBodyRegions; body_region++){
-					int i = 0;
-					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
-					std::vector<vtkSmartPointer<vtkActor>> contourSet;
-					for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); ++it){
-						int j = 0;
-						int contouroriginstr = bodyRegion.at(i)->contid;
-						if (bodyRegion.at(i)->contour_points.size()){
-
-							// Create a vtkPoints object and store the points in it
-							vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-
-							for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
-								double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
-								points->InsertNextPoint(pt);
-								j++;
-							}
-
-							//Join Last Point to First to close the Contour
-							double pt[3] = { bodyRegion.at(i)->contour_points.at(0)->getCoordX(), bodyRegion.at(i)->contour_points.at(0)->getCoordY(), bodyRegion.at(i)->contour_points.at(0)->getCoordZ() };
-							points->InsertNextPoint(pt);
-                            std::stringstream name;
-                            name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
-							auto actor = draw.polyLine(points);
-                            Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES); // maybe some other display mode?
-							contourSet.push_back(actor);
-						}
-						i++;
-					}
-					refreshDisplay();
-				}
-			}
+//			DisplaySkeleton();
+			std::cout << __FUNCTION__  << "  " << __LINE__ << std::endl;
+			
 		}
 
 		void ContourDeformation::ui_perfomDelaunnay(){
@@ -125,39 +88,7 @@ namespace piper {
 				m_meta.m_hbm_contours.sort_all();
 
 				//Draw All Contours		
-				m_meta.m_hbm_contours.sort_all();
-				for (int body_region = 0; body_region < maxBodyRegions; body_region++){
-					int i = 0;
-					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
-					std::vector<vtkSmartPointer<vtkActor>> contourSet;
-					for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); ++it){
-						int j = 0;
-						int contouroriginstr = bodyRegion.at(i)->contid;
-						if (bodyRegion.at(i)->contour_points.size()){
-
-							// Create a vtkPoints object and store the points in it
-							vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-
-							for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
-								double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
-								points->InsertNextPoint(pt);
-								j++;
-							}
-
-							//Join Last Point to First to close the Contour
-							double pt[3] = { bodyRegion.at(i)->contour_points.at(0)->getCoordX(), bodyRegion.at(i)->contour_points.at(0)->getCoordY(), bodyRegion.at(i)->contour_points.at(0)->getCoordZ() };
-							points->InsertNextPoint(pt);
-
-                            std::stringstream name;
-                            name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
-                            auto actor = draw.polyLine(points);
-                            Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES); // maybe some other display mode?
-							contourSet.push_back(actor);
-						}
-						i++;
-					}
-					refreshDisplay();
-				}
+			
 			}
 		}
 
@@ -176,15 +107,19 @@ namespace piper {
 		}
 
 		void ContourDeformation::ui_setReposFunc(int n){
+			std::cout << __FUNCTION__ " and n =  " << n <<"  "<< __LINE__ << std::endl;
 			reposFunc = n;
 		}
 		void ContourDeformation::ui_setReposType(int n){
+			std::cout << __FUNCTION__ " and n =  " << n << "  " << __LINE__ << std::endl;
 			reposType = n;
 		}
 		void ContourDeformation::ui_setReposSide(int n){
+			std::cout << __FUNCTION__ " and n =  " << n << "  " << __LINE__ << std::endl;;
 			reposSide = n;
 		}
 		void ContourDeformation::ui_setReposAngle(double n){
+			std::cout << __FUNCTION__ " and n =  " << n << "  " << __LINE__ << std::endl;
 			reposAngle = n;
 		}
 		void ContourDeformation::ui_setReposMap(bool mapping){
@@ -363,16 +298,14 @@ namespace piper {
 
 		void ContourDeformation::refreshDisplay(){
 
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 
-			FEModel& m_fem = Context::instance().project().model().fem();
-			m_fem.updateVTKRepresentation();
+			Context::instance().loadDataIntoDisplay(true, true, true, true); // is that necessary?
+			Context::instance().display().Refresh();
 			Context::instance().display().GetRenderWindow()->Render();
-
-///			Context::instance().loadDataIntoDisplay(true, true, true, true); // is that necessary?
-///			Context::instance().display().Refresh();
-///			Context::instance().display().GetRenderWindow()->Render();
             //display.loadContextData();
 			//display.Refresh();
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 		}
 
 		void ContourDeformation::deformContours(){
@@ -383,18 +316,90 @@ namespace piper {
 				switch (reposSide){
 				case 0:{
 
-//					m_meta.ctrl_line.printSkele();
+					m_meta.ctrl_line.printSkele();
 					cout << "Starting Left Knee Repositioning\n";
 					std::cout << "hello" << std::endl;
+					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+
+
+
+					std::ofstream logger("twist_elbow.txt");
+					double angle = flexion_angle;
+
+					std::set<hbm::Id> skin;
+					skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "skin_neck_2d");
+					logger << "radius " << skin.size() << std::endl;
+
+					std::set<hbm::Id> oct;
+					oct = c_interface.getGenericMetadataNodeids(fem1, m_meta, "oct_3d");
+					logger << "radius " << oct.size() << std::endl;
+
+					std::set<hbm::Id> c1;
+					c1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c1_3d");
+					logger << "radius " << c1.size() << std::endl;
+
+					std::set<hbm::Id> c2;
+					c2 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c2_3d");
+					logger << "radius " << c2.size() << std::endl;
+
+					std::set<hbm::Id> c3;
+					c3 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c3_3d");
+					logger << "radius " << c3.size() << std::endl;
+
+					std::set<hbm::Id> c4;
+					c4 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c4_3d");
+					logger << "radius " << c4.size() << std::endl;
+
+					std::set<hbm::Id> c5;
+					c5 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c5_3d");
+					logger << "radius " << c5.size() << std::endl;
+
+					std::set<hbm::Id> c6;
+					c6 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c6_3d");
+					logger << "radius " << c6.size() << std::endl;
+
+					std::set<hbm::Id> c7;
+					c7 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c7_3d");
+					logger << "radius " << c7.size() << std::endl;
+
+					std::set<hbm::Id> t1;
+					t1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "t1_3d");
+					logger << "radius " << t1.size() << std::endl;
+
+					std::set<hbm::Id> head;
+					head = c_interface.getGenericMetadataNodeids(fem1, m_meta, "full_head_3d_2d");
+					logger << "head " << head.size() << std::endl;
+
+					std::set<hbm::Id> neck_fleshID;
+					neck_fleshID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "neck_flesh");
+					logger << "neck " << neck_fleshID.size() << std::endl;
+
+					head.insert(neck_fleshID.begin(), neck_fleshID.end());
+					logger << "head new" << head.size() << std::endl;
+
+					vector<Node* > cstore;
+					// contains centroids of vertebrae
+				
+					vector<vector<Node*> > all_nodes;
+
+				//	main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
+					main_repo.NeckLateralContourCL(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem1, m_meta, cstore, all_nodes);
+					MAPPING_REPOSITIONING = true;
+					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+
+
+
+
 
 					//Knee Left
 					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
-						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
+//						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
 //						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
 					}
 					else{
 						pCritical() << "Missing metadata name for Left Knee Repositioning";
 					}
+					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 					break;
 				}
 				case 1:{
@@ -951,8 +956,11 @@ namespace piper {
 
 				break;
 			}
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			}
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			MODIFIED_STATE = true;
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 		}
 
 		void ContourDeformation::performDelaunnay(){
@@ -1135,9 +1143,10 @@ namespace piper {
 ///Parse and Display vtk based skeleton
         void ContourDeformation::DisplaySkeleton()
         {
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			pskeleton = new VtkSkeleton(&Context::instance().display(), renderer, actors);
 			pskeleton->ComputeSkeleton();
-
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
         }
 
 ///Hide vtk based skeleton

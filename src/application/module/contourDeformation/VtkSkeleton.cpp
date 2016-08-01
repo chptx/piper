@@ -85,9 +85,9 @@ namespace piper {
 	{
 
         
-		bool MAPPING_REPOSITIONING = true;
+//		bool MAPPING_REPOSITIONING = true;
 
-		main_repo.Delaunay_neck_Repositioning(m_fem, m_meta, MAPPING_REPOSITIONING);
+//		main_repo.Delaunay_neck_Repositioning(m_fem, m_meta, MAPPING_REPOSITIONING);
 
 
         bool status = parsecontcl.readContourCLxml(m_fem, m_meta);
@@ -1509,7 +1509,9 @@ std::cout << __LINE__ << std::endl;
 
         //TODO: Find necessary contours required for a joint
         double no_of_contours = JOINT_CONTOUR_COUNT;
-
+		if (current_br->name == "head"){
+			no_of_contours = 16;
+		}
         std::cout << std::endl;
         std::cout << __FUNCTION__ << std::endl;
         std::cout << current_br->name << std::endl;
