@@ -6,6 +6,7 @@ import QtQuick.Dialogs 1.1
 import QtQml.Models 2.2
 
 import AnatomicTreeModel 1.0
+import AnatomyDB 1.0
 import Piper 1.0
 
 ColumnLayout
@@ -53,6 +54,19 @@ ColumnLayout
             qdataList = regions.concat(entities);
         }       
     }
+    SearchTree {
+                id: searchTree
+
+                Layout.fillWidth: true
+
+                height: 30
+                radius: 5
+
+                treeModel: entityTreeModel
+                treeView: treeView
+
+                Component.onCompleted: this.forceActiveFocus()
+            }
     TreeView {
         id: treeView
 
@@ -121,6 +135,11 @@ ColumnLayout
                 else if (selectMode == SelectionMode.SingleSelection)
                     treeView.selection.selectSingleEntity(defaultEntity);
             }
+        }
+
+        itemDelegate: Label {
+            font.bold: searchTree.matchIndex(styleData.index)
+            text: styleData.value
         }
 
         TableViewColumn {
