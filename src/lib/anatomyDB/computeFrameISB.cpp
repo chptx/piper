@@ -283,6 +283,21 @@ void _Vertebra(Frame &frame, Vector3 const& CLP, Vector3 const& CUP, Vector3 con
     _VertebraOrientation(frame, CLP, CUP, LL, RL);
 }
 
+// special case for C1 for which no upper plate is defined
+// LL/RL left/right landmarks
+// PL/AL posterior/anterior landmarks
+void _VertebraC1(Frame &frame, Vector3 const& LL, Vector3 const& RL, Vector3 const& PL, Vector3 const& AL )
+{
+    frame.translation() = (PL+AL)*0.5;
+    // w
+    frame.linear().col(2)=RL-LL; frame.linear().col(2).normalize();
+    Vector3 pseudoU = AL-PL; pseudoU.normalize();
+    // v
+    frame.linear().col(1) = frame.linear().col(2).cross(pseudoU);
+    // u
+    frame.linear().col(0) = frame.linear().col(1).cross(frame.linear().col(2));
+}
+
 //compute vertebra coordinate system (not based on ISB)
 //landmarks: Center Lower/Upper Plate
 //L_ upper vertebra
@@ -382,8 +397,7 @@ REGISTER_FRAME(S1_L5_arch_frame, [](Frame& frame, LandmarkCont const& l){_Verteb
 // let's be lazy and define a few macros macros
 #define REGISTER_FRAME_VERTEBRA(V) REGISTER_FRAME(V ## _frame, [](Frame& frame, LandmarkCont const& l){_Vertebra(frame, l.get("Center_lower_plate_of_"#V), l.get("Center_upper_plate_of_"#V), _VertebraLateralLandmark(l, #V, Side::LEFT), _VertebraLateralLandmark(l, #V, Side::RIGHT) ); })
 
-//REGISTER_FRAME(C1, [](Frame& frame, LandmarkCont const& l){_Vertebra(frame, l.get("Center_lower_plate_of_C1"), TODO, _VertebraLateralLandmark(l, C1, Side::LEFT), _VertebraLateralLandmark(l, C1, Side::RIGHT); });
-
+REGISTER_FRAME(C1_frame, [](Frame& frame, LandmarkCont const& l){_VertebraC1(frame, l.get("Lower_articular_facet_of_C1_L"), l.get("Lower_articular_facet_of_C1_R"), l.get("Posterior_arch_of_C1"), l.get("Tuberosity_of_the_anterior_arch_of_C1")); });
 REGISTER_FRAME_VERTEBRA(C2);
 REGISTER_FRAME_VERTEBRA(C3);
 REGISTER_FRAME_VERTEBRA(C4);
