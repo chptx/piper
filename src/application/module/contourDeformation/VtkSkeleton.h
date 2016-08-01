@@ -151,6 +151,8 @@ private:
 
             void CreateContourForChildElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
 
+            void GetSplineTangent(MatrixXd bezier_ctrl_pts, double u, double* normal);
+
             contours::ParserContourFile parser;
             ContoursHbmInterface m_conthbm;
 

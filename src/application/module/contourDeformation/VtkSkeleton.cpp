@@ -1,5 +1,6 @@
 #include "VtkSkeleton.h"
 #define JOINT_CONTOUR_COUNT 8
+#define DEFAULT_CONTOUR_COUNT 10
 #define THIGH_CONTOUR_COUNT 20
 #define CALF_CONTOUR_COUNT 30
 #define FOOT_CONTOUR_COUNT 20
@@ -121,6 +122,7 @@ namespace piper {
         {
             //Populate the VTK DS from the intitalized hierarchy
             CreateContoursFromSkeleton(m_fem,m_meta);
+            //GetContourforBR("neck");
 
             IsContourCreated = true;
         }
@@ -141,6 +143,20 @@ namespace piper {
 	{
 		bezier_ctrl_pts = transformObj.convertSplineToBezier(spline_matrix);
 	}
+
+
+   void VtkSkeleton::GetSplineTangent(MatrixXd bezier_ctrl_pts, double u, double* normal)
+   {
+
+       vector<double> curve_point1,curve_point2;
+       curve_point1 = ComputePointsFromBezier(bezier_ctrl_pts,u + 0.01);
+       curve_point2 = ComputePointsFromBezier(bezier_ctrl_pts,u - 0.01);
+
+       normal[0] = curve_point1[0] - curve_point2[0];
+       normal[1] = curve_point1[1] - curve_point2[1];
+       normal[2] = curve_point1[2] - curve_point2[2];
+
+   }
 
 
 ///Compute the point for a bezier curve from a given u value
@@ -841,6 +857,12 @@ std::cout << __LINE__ << std::endl;
             else if((current_br->name == "thighr" && current_br->childrenjts.at(index)->name != "hipr")
                     || current_br->name == "ankletocalfr"|| current_br->name =="footr")
                 BodyRegion = "Skin_right_leg";
+            else if (current_br->name == "upperarml" || current_br->name == "forearml"
+                     || current_br->name == "handl")
+                BodyRegion = "Skin_left_arm";
+            else if (current_br->name == "upperarmr" || current_br->name == "forearmr"
+                     || current_br->name == "handr")
+                BodyRegion = "Skin_right_arm";
             else
                 BodyRegion = "NA";
 
@@ -875,11 +897,16 @@ std::cout << __LINE__ << std::endl;
                 {
 
                     curve_point = ComputePointsFromBezier(bezier_ctrl_pts,contour_count/no_of_contours);
+
+
                     double curr_p[3] = { curve_point[0],curve_point[1],curve_point[2]};
 
-                    Normal[0] = curr_p[0] - old_p[0];
-                    Normal[1] = curr_p[1] - old_p[1];
-                    Normal[2] = curr_p[2] - old_p[2];
+                    //Normal[0] = curr_p[0] - old_p[0];
+                    //Normal[1] = curr_p[1] - old_p[1];
+                    //Normal[2] = curr_p[2] - old_p[2];
+
+                    GetSplineTangent(bezier_ctrl_pts,contour_count/no_of_contours,Normal);
+
 
                     // Create a plane to cut
                     vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
@@ -946,7 +973,7 @@ std::cout << __LINE__ << std::endl;
 
         double Normal[3];
         double Proximal[3], Distal[3];
-        double number_of_contours = 1;
+        double number_of_contours = DEFAULT_CONTOUR_COUNT;
 
 		std::cout << current_br->name << " " << current_br->cplandmarks.size() << std::endl;
 		if (current_br->cplandmarks.size() > 0)
@@ -999,13 +1026,16 @@ std::cout << __LINE__ << std::endl;
 						BodyRegion = "Skin_left_leg";
 					else if (current_br->name == "ankletocalfr" || current_br->name == "footr")
 						BodyRegion = "Skin_right_leg";
-                    //else if (current_br->name == "neck" || current_br->name == "head")
-                        //BodyRegion = "Skin_Neck";
+                    else if (current_br->name == "upperarml" || current_br->name == "forearml"
+                             || current_br->name == "handl")
+                        BodyRegion = "Skin_left_arm";
+                    else if (current_br->name == "upperarmr" || current_br->name == "forearmr"
+                             || current_br->name == "handr")
+                        BodyRegion = "Skin_right_arm";
 					else //Not found, intersect with full model
 						BodyRegion = "NA";
 
 					std::cout << BodyRegion << std::endl;
-
 
 
 					if (current_br->name == "thighl" || current_br->name == "thighr")
@@ -1015,7 +1045,7 @@ std::cout << __LINE__ << std::endl;
 					else if (current_br->name == "footr" || current_br->name == "footl")
 						number_of_contours = FOOT_CONTOUR_COUNT;
                     else
-                        BodyRegion = "NA";
+                        number_of_contours = DEFAULT_CONTOUR_COUNT;
 
 					if (BodyRegion != "NA")
 					{
@@ -1037,6 +1067,7 @@ std::cout << __LINE__ << std::endl;
                         }
 #endif
 
+                        //Extend contours for foot beyond the given landmark
 						if (current_br->name == "footr" || current_br->name == "footl")
 						{
 							Distal[0] = Distal[0] + (Distal[0] - Proximal[0]);
@@ -1539,19 +1570,33 @@ std::cout << __LINE__ << std::endl;
             u[0] = 0.0;
             double old_p[3];
             double Du[9];
+            spline->DerivativesAvailableOn();
+
             spline->Evaluate(u,old_p,Du);
 
-            for (double contour_count = 1; contour_count < no_of_contours; contour_count++)
+            for (double contour_count = 1; contour_count <= no_of_contours; contour_count++)
             {
 
                 //curve_point = ComputePointsFromBezier(bezier_ctrl_pts, contour_count / no_of_contours);
                 u[0] = contour_count/no_of_contours;
-                double curr_p[3];
-                spline->Evaluate(u,curr_p,Du);
+                double curr_p[3],curr_p1[3],curr_p2[3];
 
-                Normal[0] = curr_p[0] - old_p[0];
-                Normal[1] = curr_p[1] - old_p[1];
-                Normal[2] = curr_p[2] - old_p[2];
+                spline->Evaluate(u,curr_p,Du);
+                u[0]  = u[0] + 0.01;
+                spline->Evaluate(u ,curr_p1,Du);
+                u[0]  = u[0] - 0.01;
+                spline->Evaluate(u,curr_p2,Du);
+
+
+
+                //Normal[0] = curr_p[0] - old_p[0];
+                //Normal[1] = curr_p[1] - old_p[1];
+                //Normal[2] = curr_p[2] - old_p[2];
+
+
+                Normal[0] = curr_p1[0] - curr_p2[0];
+                Normal[1] = curr_p1[1] - curr_p2[1];
+                Normal[2] = curr_p1[2] - curr_p2[2];
 
                 // Create a plane to cut
                 vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
