@@ -1,5 +1,5 @@
 #include "VtkSkeleton.h"
-#define JOINT_CONTOUR_COUNT 6
+#define JOINT_CONTOUR_COUNT 8
 #define THIGH_CONTOUR_COUNT 20
 #define CALF_CONTOUR_COUNT 30
 #define FOOT_CONTOUR_COUNT 20
@@ -84,16 +84,22 @@ namespace piper {
 	void VtkSkeleton::ComputeSkeleton()
 	{
 
-        //Init hierarchy
-        FEModel& m_fem = Context::instance().project().model().fem();
-		Metadata& m_meta = Context::instance().project().model().metadata();
+        
+		bool MAPPING_REPOSITIONING = true;
+
+		main_repo.Delaunay_neck_Repositioning(m_fem, m_meta, MAPPING_REPOSITIONING);
 
 
         bool status = parsecontcl.readContourCLxml(m_fem, m_meta);
         cout << "Parsing status "  << status;
         m_meta.ctrl_line.printSkele();
 
+		std::ofstream skeletest("skeletest.txt");
+		skeletest << m_meta.ctrl_line.root->name;
 
+		skeletest << m_meta.ctrl_line.root->childrenjts.at(0)->name;
+		m_meta.yahoo = "aditya";
+		skeletest << std::endl << m_meta.yahoo;
         //parser.parseHbmSkeleton(m_fem, m_meta);
         
         //Populate the VTK DS from the intitalized hierarchy
@@ -101,7 +107,6 @@ namespace piper {
         
         //Refresh the display
         gebod_display->Refresh();
-
 	}
 
 

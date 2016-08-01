@@ -362,9 +362,15 @@ namespace piper {
 		}
 
 		void ContourDeformation::refreshDisplay(){
-			Context::instance().loadDataIntoDisplay(true, true, true, true); // is that necessary?
-			Context::instance().display().Refresh();
+
+
+			FEModel& m_fem = Context::instance().project().model().fem();
+			m_fem.updateVTKRepresentation();
 			Context::instance().display().GetRenderWindow()->Render();
+
+///			Context::instance().loadDataIntoDisplay(true, true, true, true); // is that necessary?
+///			Context::instance().display().Refresh();
+///			Context::instance().display().GetRenderWindow()->Render();
             //display.loadContextData();
 			//display.Refresh();
 		}
@@ -376,11 +382,15 @@ namespace piper {
 			case 1:{
 				switch (reposSide){
 				case 0:{
+
+//					m_meta.ctrl_line.printSkele();
 					cout << "Starting Left Knee Repositioning\n";
+					std::cout << "hello" << std::endl;
+
 					//Knee Left
 					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
 						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
-						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
+//						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
 					}
 					else{
 						pCritical() << "Missing metadata name for Left Knee Repositioning";
@@ -812,13 +822,20 @@ namespace piper {
 				//		main_repo.tetgenerationop();
 				cout << "Starting Left Knee Repositioning\n";
 
+				std::string name;
+				std::cout << "hello" <<std::endl;
+//				main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+//				std::cout << "head: " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+//				std::cout << "neck: " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+
+
 				//Knee Left
 				m_meta.setids.clear();
 
 				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
 					pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle << endl;
 //					main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
-					main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+/////abhi					main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
 				}
 				else{
 					pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
@@ -831,7 +848,10 @@ namespace piper {
 			}
 			case 6:{
 
-		
+			
+
+
+				/*
 
 				//Right_Foot
 				//right_flesh_leg
@@ -889,7 +909,7 @@ namespace piper {
 				head.insert(neck_fleshID.begin(), neck_fleshID.end());
 				logger << "head new" << head.size() << std::endl;
 
-
+				*/
 
 /////				main_repo.cervicalSpinePredict(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, fem, fem1, m_meta);
 			
@@ -907,7 +927,7 @@ namespace piper {
 //				main_repo.neck_lateral4(angle,  skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
 
 				/*after testing add these*/
-				main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
+//				main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
 
 
 				

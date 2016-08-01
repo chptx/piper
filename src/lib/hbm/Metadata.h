@@ -145,6 +145,7 @@ public:
 	HBM_contours m_hbm_contours;
 	contour_detail cont_det;
 	ContourCL ctrl_line;
+	std::string yahoo;
 	ApriorKnowledge apriorinfo;
 	std::map<Id, ModCoord> map_mod_coord;
 	std::set<Id> setids;
@@ -187,6 +188,7 @@ private:
 	ContactCont m_contacts;
 	HbmParameterCont m_hbmparameters;
     GenericMetadataCont m_genmetadatas;
+	
 };
 
 }

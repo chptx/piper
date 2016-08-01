@@ -3757,7 +3757,136 @@ void ModelDisplayGLWidget::repositioning(){
 		logger << "head new" << head.size() << std::endl;
 
 
+		vector<Node*> octn;
+		vector<Node*> c1n;
+		vector<Node*> c2n;
+		vector<Node*> c3n;
+		vector<Node*> c4n;
+		vector<Node*> c5n;
+		vector<Node*> c6n;
+		vector<Node*> c7n;
+		vector<Node*> t1n;
 
+
+		vector<Node* > cstore;
+		// contains centroids of vertebrae
+		vector<Node* > neck_flesh;
+		vector<vector<Node*> > all_nodes;
+		// all vertebrae nodes
+		vector<Node* > cubicPart;
+
+		for (auto it = c1.begin(); it != c1.end(); it++)
+		{
+			c1n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c1n);
+//		cstore.push_back(main_repo.cent(c1n));
+//		std::cout << std::endl << "x: " << c1node->getCoordX() << "  y:" << c1node->getCoordY() << "  z:" << c1node->getCoordZ() << std::endl;
+
+
+
+		for (auto it = c2.begin(); it != c2.end(); it++)
+		{
+			c2n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c2n);
+/*		SId c2_cent = conthbmint.getLandmarkNodeids(fem1,m_meta,"c2_cent");
+		Node* c2node = new Node();
+		for (auto it = c2_cent.begin(); it != c2_cent.end(); it++)
+		{
+			c2node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(c2node);
+		std::cout << std::endl << "x: " << c2node->getCoordX() << "  y:" << c2node->getCoordY() << "  z:" << c2node->getCoordZ() << std::endl;
+		*/
+		
+		
+		for (auto it = c3.begin(); it != c3.end(); it++)
+		{
+			c3n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c3n);
+/*		SId c3_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c3_cent");
+		Node* c3node = new Node();
+		for (auto it = c3_cent.begin(); it != c3_cent.end(); it++)
+		{
+			c3node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(c3node);
+		std::cout << std::endl << "x: " << c3node->getCoordX() << "  y:" << c3node->getCoordY() << "  z:" << c3node->getCoordZ() << std::endl;
+		*/
+
+
+		for (auto it = c4.begin(); it != c4.end(); it++)
+		{
+			c4n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c4n);
+/*		SId c4_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c4_cent");
+		Node* c4node = new Node();
+		for (auto it = c4_cent.begin(); it != c4_cent.end(); it++)
+		{
+			c4node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(c4node);
+		std::cout << std::endl << "x: " << c4node->getCoordX() << "  y:" << c4node->getCoordY() << "  z:" << c4node->getCoordZ() << std::endl;
+*/
+		for (auto it = c5.begin(); it != c5.end(); it++)
+		{
+			c5n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c5n);
+/*		SId c5_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c5_cent");
+		Node* c5node = new Node();
+		for (auto it = c5_cent.begin(); it != c5_cent.end(); it++)
+		{
+			c5node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(c5node);
+		std::cout << std::endl << "x: " << c5node->getCoordX() << "  y:" << c5node->getCoordY() << "  z:" << c5node->getCoordZ() << std::endl;
+*/
+		for (auto it = c6.begin(); it != c6.end(); it++)
+		{
+			c6n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c6n);
+/*		SId c6_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c6_cent");
+		Node* c6node = new Node();
+		for (auto it = c6_cent.begin(); it != c6_cent.end(); it++)
+		{
+			c6node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(c6node);
+		std::cout << std::endl << "x: " << c6node->getCoordX() << "  y:" << c6node->getCoordY() << "  z:" << c6node->getCoordZ() << std::endl;
+*/
+		for (auto it = c7.begin(); it != c7.end(); it++)
+		{
+			c7n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(c7n);
+/*		SId c7_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "c7_cent");
+		Node* c7node = new Node();
+		for (auto it = c7_cent.begin(); it != c7_cent.end(); it++)
+		{
+			c7node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(c7node);
+		std::cout << std::endl << "x: " << c7node->getCoordX() << "  y:" << c7node->getCoordY() << "  z:" << c7node->getCoordZ() << std::endl;
+*/
+		for (auto it = t1.begin(); it != t1.end(); it++)
+		{
+			t1n.push_back(fem1.get<Node>(*it));
+		}
+		all_nodes.push_back(t1n);
+/*		SId t1_cent = conthbmint.getLandmarkNodeids(fem1, m_meta, "t1_cent");
+		Node* t1node = new Node();
+		for (auto it = t1_cent.begin(); it != t1_cent.end(); it++)
+		{
+			t1node = fem1.get<Node>(*it);
+		}
+		cstore.push_back(t1node);
+		std::cout << std::endl << "x: " << t1node->getCoordX() << "  y:" << t1node->getCoordY() << "  z:" << t1node->getCoordZ() << std::endl;
+*/
 		/*				std::set<hbm::Id> neck_skinID;
 		Entity const& entity = Context::instance().project().model().metadata().entity("Skin_Thorax");
 
@@ -3766,15 +3895,31 @@ void ModelDisplayGLWidget::repositioning(){
 		*/
 		//				main_repo.neck_lateral4(angle,  skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
 
+		std::cout << m_meta.yahoo;
+						std::cout << "head: " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+						std::cout << "neck: " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name << std::endl;
 
-		main_repo.neck_lateralContoursspinepredictor(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
+	main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
 
+
+////						main_repo.NeckLateralContourCL(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1,  fem1, m_meta,cstore,all_nodes);
+
+
+						std::vector<hbm::Contour*> heading;
+			//			m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+						heading = m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+						std::cout << heading.size();
+
+
+						std::vector<hbm::Contour*> necking;
+						necking = m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+						std::cout << std::endl << necking.size();
 //		main_repo.neck_twist(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, fem, fem1, m_meta);
 
 
 
 
-		main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+//		main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 
 		//				main_repo.neck_lateral4(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
 
