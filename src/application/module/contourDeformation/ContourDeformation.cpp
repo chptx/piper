@@ -308,6 +308,7 @@ namespace piper {
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 		}
 
+#ifdef USEDEFORM
 		void ContourDeformation::deformContours(){
 			double flexion_angle = reposAngle;
 
@@ -962,6 +963,235 @@ namespace piper {
 			MODIFIED_STATE = true;
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 		}
+#endif
+
+
+
+
+
+
+
+
+
+
+		void ContourDeformation::deformContours(){
+			pInfo() << INFO << "Angle : " << reposAngle << endl;
+			switch (reposFunc){
+
+				// Knee 
+			case 1:{
+				pInfo() << INFO << " Knee ";
+				// Flexion
+				pInfo() << "Flexion";
+				switch (reposSide){
+					// Left
+				case 0:{
+					pInfo() << "Left " << endl;
+					break;
+				}
+					   // Right
+				case 1:{
+					pInfo() << "Right " << endl;
+					break;
+
+				}
+				}
+				break;
+			}
+
+				   // Ankle 
+			case 2:{
+				pInfo() << INFO << " Ankle ";
+				switch (reposType){
+					//Flexion 
+				case 0:{
+					pInfo() << "Flexion";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left " << endl;
+						break;
+					}
+						   //Right
+					case 1:{
+						pInfo() << "Right " << endl;
+						break;
+					}
+					}
+					break;
+				}
+
+					   // twisting
+				case 2:{
+					pInfo() << " twisting ";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left " << endl;
+						break;
+					}
+						   //right
+					case 1:{
+						pInfo() << "Right " << endl;
+						break;
+					}
+					}
+					break;
+				}
+				}
+				break;
+			}
+
+				   // Hip
+			case 3:{
+				pInfo() << INFO << " Hip ";
+				switch (reposType){
+					//Flexion 
+				case 0:{
+					pInfo() << "Flexion";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left " << endl;
+						break;
+					}
+						   //Right
+					case 1:{
+						pInfo() << "Right " << endl;
+						break;
+					}
+					}
+					break;
+				}
+
+					   //Abduction
+				case 1:{
+					pInfo() << " Abduction ";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left " << endl;
+						break;
+					}
+						   //Right
+					case 1:{
+						pInfo() << "Right " << endl;
+						break;
+					}
+					}
+					break;
+				}
+
+					   // twisting
+				case 2:{
+					pInfo() << " Twisting ";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left " << endl;
+						break;
+					}
+						   //right
+					case 1:{
+						pInfo() << "Right " << endl;
+						break;
+					}
+					}
+					break;
+				}
+				}
+				break;
+			}
+
+				   // Neck 
+			case 4:{
+				pInfo() << INFO << " Neck " << endl;
+				switch (reposType){
+					//Flexion 
+				case 0:{
+					pInfo() << "Flexion";
+					break;
+				}
+
+					   //Lateral Rotation
+				case 3:{
+					pInfo() << " Lateral Rotation ";
+					break;
+				}
+
+					   // Lateral Flexion  
+				case 4:{
+					pInfo() << " Lateral Flexion ";
+					break;
+				}
+				}
+				break;
+			}
+
+				   // Elbow
+			case 5:{
+				pInfo() << INFO << " Elbow ";
+				switch (reposType){
+					//Flexion 
+				case 0:{
+					pInfo() << "Flexion";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left " << endl;
+						break;
+					}
+						   //Right
+					case 1:{
+						pInfo() << "Right " << endl;
+						break;
+					}
+					}
+					break;
+				}
+
+					   // twisting
+				case 2:{
+					pInfo() << " Twisting ";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left " << endl;
+						break;
+					}
+						   //right
+					case 1:{
+						pInfo() << "Right " << endl;
+						break;
+					}
+					}
+					break;
+				}
+				}
+				break;
+			}
+
+			case 6:	{
+				pInfo() << INFO << " Wrist ";
+				switch (reposSide){
+				case 0:{
+					pInfo() << "Left " << endl;
+					break;
+				}
+				case 1:{
+					pInfo() << "Right " << endl;
+				}
+				}
+				break;
+			}
+			}
+		}
+
+
+
+
+
+
 
 		void ContourDeformation::performDelaunnay(){
 			double flexion_angle = reposAngle;
