@@ -82,4 +82,27 @@ bool OctaveProcess::canBeStarted()
     return waitForStarted();
 }
 
+QString OctaveProcess::version()
+{
+    QStringList currentArgs = arguments();
+    QString version;
+    setArguments(QStringList() << "--version");
+    start();
+    if (waitForStarted()) {
+        waitForFinished();
+        if (exitStatus()!=QProcess::NormalExit || exitCode()!=0) {
+            QString message = "Octave script execution error \n"
+                    + readAllStandardOutput() + "\n"
+                    + readAllStandardError();
+            throw std::runtime_error(message.toStdString());
+        }
+        version = QString(readAllStandardOutput()).split("\n").at(0);
+    }
+    else {
+        throw std::runtime_error("Octave process cannot be started");
+    }
+    setArguments(currentArgs);
+    return version;
+}
+
 }

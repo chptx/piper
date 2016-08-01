@@ -37,6 +37,9 @@ namespace piper {
         /// \returns return true if the OctaveProcess can be started.
         bool canBeStarted();
 
+        /// @returns octave --version first line
+        QString version();
+
         /** execute the script
          * \throw a std::runtime_error on failure
          */
