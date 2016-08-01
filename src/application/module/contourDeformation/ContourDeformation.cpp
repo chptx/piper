@@ -979,6 +979,7 @@ namespace piper {
 			double flexion_angle = reposAngle;
 			
 			pInfo() << INFO << "Angle : " << reposAngle << endl;
+			enum  RepositioningType { flexion, abduction, twisting, lateral} reptype;
 			switch (reposFunc){
 
 				// Knee 
@@ -1116,8 +1117,8 @@ namespace piper {
 					break;
 				}
 
-					   //Lateral Rotation
-				case 3:{
+					   //Lateral Rotation(twisting)
+				case 2:{
 					pInfo() << " Lateral Rotation ";
 					break;
 				}
@@ -1125,7 +1126,9 @@ namespace piper {
 					   // Lateral Flexion  
 				case 4:{
 
+					if (reptype == lateral){
 
+					}
 
 
 					m_meta.ctrl_line.printSkele();

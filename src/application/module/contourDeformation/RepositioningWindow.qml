@@ -174,12 +174,6 @@ ModuleToolWindow
                                             myContourDeformation.ui_setReposType(a)
                                         }
                                     }
-                                    // These are needed to be updated in counterDeformation.cpp
-                                    RadioButton {id: clipLatRot; text: "Lateral Rotation"; exclusiveGroup: radioType;property int a: 4;
-                                        onClicked:{
-                                            myContourDeformation.ui_setReposType(a)
-                                        }
-                                    }
                                     RadioButton {id: clipLatFlex; text: "Lateral Flexion"; exclusiveGroup: radioType;property int a: 5;
                                         onClicked:{
                                             myContourDeformation.ui_setReposType(a)
