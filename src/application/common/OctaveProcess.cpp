@@ -39,26 +39,36 @@ namespace piper
         }
     }
 
-bool OctaveProcess::setInput(QString script, QStringList arguments)
+void OctaveProcess::setScriptPath(QString script)
 {
     QFileInfo scriptFileInfo(piper::octaveScriptDirectoryPath() + "/" + script);
     if (!scriptFileInfo.exists())
-        return false;
+        throw std::runtime_error("Octave script not found: "+script.toStdString());
+    m_scriptPath = script;
+}
 
+void OctaveProcess::setScriptArguments(QStringList scriptArguments)
+{
+    m_scriptArguments = scriptArguments;
+}
+
+void OctaveProcess::prepareOctaveProcess()
+{
+    QFileInfo scriptFileInfo(piper::octaveScriptDirectoryPath() + "/" + m_scriptPath);
     setWorkingDirectory(scriptFileInfo.absolutePath());
 
     QStringList args;
     args << "--silent" << "--no-window-system";
     if (m_matlabCompatibleMode)
-        args << "--braindead";
+        args << "--traditional";
     args << scriptFileInfo.fileName();
-    args << arguments;
+    args << m_scriptArguments;
     setArguments(args);
-    return true;
 }
 
 void OctaveProcess::executeScript()
 {
+    prepareOctaveProcess();
     if (QProcess::Running != state())
         start();
     if (waitForStarted()) {
@@ -77,9 +87,14 @@ void OctaveProcess::executeScript()
 //Start the octave QProcess
 bool OctaveProcess::canBeStarted()
 {
+    setArguments(QStringList() << "--version");
     if (QProcess::Running != state())
         start();
-    return waitForStarted();
+    if (waitForStarted()) {
+        waitForFinished();
+        return true;
+    }
+    return false;
 }
 
 QString OctaveProcess::version()
@@ -90,18 +105,11 @@ QString OctaveProcess::version()
     start();
     if (waitForStarted()) {
         waitForFinished();
-        if (exitStatus()!=QProcess::NormalExit || exitCode()!=0) {
-            QString message = "Octave script execution error \n"
-                    + readAllStandardOutput() + "\n"
-                    + readAllStandardError();
-            throw std::runtime_error(message.toStdString());
-        }
         version = QString(readAllStandardOutput()).split("\n").at(0);
     }
     else {
         throw std::runtime_error("Octave process cannot be started");
     }
-    setArguments(currentArgs);
     return version;
 }
 

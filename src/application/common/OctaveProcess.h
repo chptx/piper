@@ -27,12 +27,11 @@ namespace piper {
         */
         OctaveProcess(bool matlabCompatibleMode=true);
 
-        /**
-        *    Set the input command to launch octave, + set the input script file of the OctaveProcess
-        * \param inputScriptParams, A String containing the path and name of the file to execute + parmeters separated by spaces
-        * \returns return true if the inputScript exists, is not empty and have a ".m" extension.
-        */
-        bool setInput(QString script, QStringList arguments);
+        /// set the path to the \a script to be executed
+        void setScriptPath(QString scriptPath);
+
+        /// set the \a arguments to pass to the script
+        void setScriptArguments(QStringList scriptArguments);
 
         /// \returns return true if the OctaveProcess can be started.
         bool canBeStarted();
@@ -47,6 +46,11 @@ namespace piper {
 
     private:
         bool m_matlabCompatibleMode;
+        QString m_scriptPath;
+        QStringList m_scriptArguments;
+
+        /// internal method to setup octave process arguments
+        void prepareOctaveProcess();
 
     };
 }
