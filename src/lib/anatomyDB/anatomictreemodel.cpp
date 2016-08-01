@@ -82,7 +82,7 @@ QVariant AnatomicTreeModel::getDataRole(QVariant role, QString qelement){
         valuesList.push_back(element);
         break;
     case Roles::Synonyms :
-        start = 1;
+//        start = 1;
         if(anatomydb::exists(element))
             valuesList = anatomydb::getSynonymList(element);
         break;
