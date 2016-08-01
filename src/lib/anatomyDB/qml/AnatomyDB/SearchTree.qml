@@ -25,7 +25,7 @@ import QtQml.Models 2.2
             - indexList and currentSearchIndex can be access outside of this component but shouldn't be.
   */
 
-
+// TODO: Remove Rectangle to have the native background color and natural item size
 
 Rectangle {
     id: searchTree
