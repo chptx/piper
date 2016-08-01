@@ -51,6 +51,30 @@ Rectangle {
         modelSearch.insertList(indexList)
     }
 
+    //        Component Rectangle {
+    // how to get row index without the parent ??
+    // same pb as in https://forum.qt.io/topic/60609/get-qmodelindex-from-treeview-rowdelegate/2
+    // no solution...
+    //            id: hightlightMatchedRowDelegate
+    //            width: parent.width
+    //            height: parent.height
+    //            border.width: styleData.selected && searchTree.matchIndex(styleData.row) ? 2 : 0
+    //            border.color: styleData.selected && searchTree.matchIndex(styleData.row) ? "yellow" : "transparent"
+    //            color: styleData.selected ? "steelblue" : (searchTree.matchIndex(styleData.row) ? "yellow" : "transparent")
+    //        }
+
+    Component {
+        id: hightlightMatchedItemDelegate
+        Label {
+            font.bold: searchTree.matchIndex(styleData.index)
+            text: styleData.value
+        }
+    }
+
+//    Component.onCompleted: {
+//        treeView.itemDelegate = hightlightMatchedItemDelegate.createObject(treeView);
+//    }
+
     //Function to use to check if an item of the model list matches the value of the text field
     function matchIndex(index){
         for(var i = 0; i < this.indexList.length; i++){
