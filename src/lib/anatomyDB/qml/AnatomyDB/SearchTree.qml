@@ -469,7 +469,7 @@ Rectangle {
             id: synSearch
 
             anchors.verticalCenter: parent.verticalCenter
-            text: qsTr("Check syn.")
+            text: qsTr("Synonym")
             checked: true
             visible: true
             onCheckedChanged: {
