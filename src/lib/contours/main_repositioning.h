@@ -177,6 +177,8 @@ namespace piper {
 
 			void cervicalSpinePredict(double angle, std::set<hbm::Id> skin, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, std::set<hbm::Id> headID, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent);
 
+			void repositionSpine();
+
 		};
 
 
