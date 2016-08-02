@@ -8,7 +8,6 @@ import Piper 1.0
 
 ModuleToolWindow 
 {
-    id:main
     title: "Repositioning"
     minimumHeight : 200
     minimumWidth : 250

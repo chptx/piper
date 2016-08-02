@@ -116,6 +116,7 @@ namespace piper {
         {
             //Populate the VTK DS from the intitalized hierarchy
             CreateContoursFromSkeleton(m_fem,m_meta);
+
             IsContourCreated = true;
         }
         else
@@ -1140,8 +1141,77 @@ std::cout << __LINE__ << std::endl;
 
     }
 
+
+
     //Gets the contour for a particular joint name provided
-    void VtkSkeleton::GetContourforJoint(std::string j_name)
+     void VtkSkeleton::GetContourforJoint(std::string j_name)
+     {
+         //Init hierarchy
+         FEModel& m_fem = Context::instance().project().model().fem();
+         Metadata& m_meta = Context::instance().project().model().metadata();
+
+         std::queue<ContourCLbr*> local;
+         local.push(m_meta.ctrl_line.root);
+
+         while (local.size() != 0)
+         {
+             ContourCLbr* current_br = local.front();
+             local.pop();
+
+             for (int i = 0; i < current_br->childrenjts.size(); i++)
+             {
+                 if(j_name == current_br->childrenjts.at(i)->name)
+                 {
+                     MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
+                     //Init the Bezier Curve
+                     ComputeBezierCurve(spline_matrix);
+                     ComputeContourForJoint(current_br,i);
+                 }
+
+                 local.push(current_br->childrenjts.at(i)->childbodyregion);
+             }
+
+         }
+
+     }
+
+
+
+    void VtkSkeleton::CreateContourForChildElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
+    {
+        std::queue<ContourCLbr*> contour_iter;
+        contour_iter.push(current_br);
+
+        std::cout << "current_br = " << current_br->name <<std::endl;
+        std::cout << "contour_iter.size() = " << contour_iter.size() <<std::endl;
+
+         while (contour_iter.size() != 0)
+         {
+              ContourCLbr* br = contour_iter.front();
+              contour_iter.pop();
+
+              CreateContoursListForBR(m_fem, m_meta,br);
+              for (int j = 0; j < br->childrenjts.size(); j++)
+              {
+                  std::cout << "current_br->childrenjts.at(j)->name = " << current_br->childrenjts.at(j)->name <<std::endl;
+                  MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, br, j);
+                  //Init the Bezier Curve
+                  ComputeBezierCurve(spline_matrix);
+                  ComputeContourForJoint(current_br,j);
+
+                  contour_iter.push(br->childrenjts.at(j)->childbodyregion);
+              }
+
+
+         }
+
+
+    }
+
+
+
+    //Gets all the contours parent and childrn for a given joint
+    void VtkSkeleton::GetContoursforJoint(std::string j_name)
     {
         //Init hierarchy
         FEModel& m_fem = Context::instance().project().model().fem();
@@ -1159,10 +1229,8 @@ std::cout << __LINE__ << std::endl;
             {
                 if(j_name == current_br->childrenjts.at(i)->name)
                 {
-                    MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
-                    //Init the Bezier Curve
-                    ComputeBezierCurve(spline_matrix);
-                    ComputeContourForJoint(current_br,i);
+                    CreateContourForChildElement(m_fem,m_meta,current_br);
+
                 }
 
                 local.push(current_br->childrenjts.at(i)->childbodyregion);
@@ -1171,7 +1239,6 @@ std::cout << __LINE__ << std::endl;
         }
 
     }
-
 
 
     /// Push the points got from thr VTK cutter to the contour data structures.

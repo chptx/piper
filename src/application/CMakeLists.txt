@@ -78,6 +78,9 @@ set(QML_FILES
     qml/Piper/DisplayFrameWindow.qml
     qml/Piper/DisplayGenericMetadataWindow.qml
     qml/Piper/DisplayLandmarkWindow.qml
+	qml/Piper/DisplayConfigurationsWindow.qml
+	qml/Piper/ColorPicker.qml
+    qml/Piper/QualityColorationWindow.qml
     qml/Piper/DisplayToolWindow.qml
     qml/Piper/EntityTreeBrowser.qml
     qml/Piper/qmldir

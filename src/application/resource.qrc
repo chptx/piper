@@ -87,10 +87,7 @@
         <file>module/sofaPositioning/Visualization.qml</file>
         <file>module/sofaPositioning/TargetLoad.qml</file>
         <file>module/sofaPositioning/FixedBoneController.qml</file>
-        <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
-		<file>module/metaEditor/DisplayTargetWindow.qml</file>
-		<file>module/metaEditor/DisplayConfigurationsWindow.qml</file>
-		<file>module/metaEditor/ColorPicker.qml</file>
+        <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>		
 		<file>module/metaEditor/EditorEntityWindow.qml</file>
 		<file>module/metaEditor/EditorLandmarkWindow.qml</file>
 		<file>module/metaEditor/EditorGenericMetadataWindow.qml</file>
@@ -125,6 +122,8 @@
         <file>qml/Piper/DisplayFrameWindow.qml</file>
         <file>qml/Piper/DisplayContourWindow.qml</file>
         <file>qml/Piper/EntityTreeBrowser.qml</file>
+		<file>qml/Piper/DisplayConfigurationsWindow.qml</file>
+		<file>qml/Piper/ColorPicker.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
     </qresource>

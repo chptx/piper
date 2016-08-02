@@ -89,6 +89,11 @@ class VtkSkeleton {
         void RemoveSkeletonActors();
         void SetScalingValue(double scale_value, std::string circum_element);
         void ComputeContours();
+
+        void GetContourforBR(std::string br_name);
+        void GetContoursforJoint(std::string j_name);
+        void GetContourforJoint(std::string j_name);
+
         void HideContoursListForBR(float opacity = 0);
 		piper::contours::ProcessingFunc process_func;
 private:
@@ -138,8 +143,8 @@ private:
 			//@Aditya
 			void ComputeBodyRegionElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr* current_br);
 
-            void GetContourforBR(std::string br_name);
-            void GetContourforJoint(std::string j_name);
+
+            void CreateContourForChildElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
 
             contours::ParserContourFile parser;
             ContoursHbmInterface m_conthbm;

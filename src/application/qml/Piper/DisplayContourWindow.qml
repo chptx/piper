@@ -46,7 +46,6 @@ ModuleToolWindow
                         id: contourBox
                         title: "Contours"
                         Layout.alignment: Qt.AlignTop
-                        height:childrenRect.height
                         RowLayout 
                         {
                             Rectangle 

@@ -362,11 +362,9 @@ namespace piper {
 		}
 
 		void ContourDeformation::refreshDisplay(){
-			Context::instance().loadDataIntoDisplay(true, true, true, true); // is that necessary?
-			Context::instance().display().Refresh();
+			FEModel& m_fem = Context::instance().project().model().fem();
+			m_fem.updateVTKRepresentation();
 			Context::instance().display().GetRenderWindow()->Render();
-            //display.loadContextData();
-			//display.Refresh();
 		}
 
 		void ContourDeformation::deformContours(){
