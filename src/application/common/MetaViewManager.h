@@ -28,11 +28,7 @@ namespace piper {
 
 		public:
 			MetaViewManager();
-			MetaViewManager(std::string displayNameInQML);
-			~MetaViewManager();		
-
-			static QQmlApplicationEngine* qmlEngine;
-			void RegisterToQmlContextAs(std::string name = "myMetaViewManager");
+            ~MetaViewManager();
 
 		public slots:
 			void openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }

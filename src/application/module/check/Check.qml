@@ -3,12 +3,9 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import QtQuick.Dialogs 1.1
 
-import SofaBasics 1.0
-
 import Piper 1.0
 import piper.Check 1.0
 import VtkQuick 1.0
-import piper.VtkDisplay 1.0
 
 import "../sofaDisplay"
 
@@ -47,17 +44,34 @@ ModuleLayout
                 shortcut: StandardKey.Refresh
                 onTriggered: {
                     myCheck.setDirty();
-                    myCheck.check();
-                    myCheck.highlight(highlightText.text)
+                    myCheck.check(anatomicalFrameOption.checked, verboseOption.checked);
+                    myCheck.highlight(highlightText.text);
                 }
             }
+            Connections {
+                target: context
+                onOperationFinished: {
+                    myCheck.check(anatomicalFrameOption.checked, verboseOption.checked);
+                    myCheck.highlight(highlightText.text);
+                }
+            }
+
             TextField {
                 id: highlightText
                 Layout.fillWidth: true
                 placeholderText: "search"
                 onTextChanged: myCheck.highlight(text)
             }
-
+            CheckBox {
+                id: anatomicalFrameOption
+                text: "Anatomical frame"
+                onCheckedChanged: refreshAction.trigger()
+            }
+            CheckBox {
+                id: verboseOption
+                text: "Verbose"
+                onCheckedChanged: refreshAction.trigger()
+            }
             Button {
                 Layout.fillWidth: true
                 action: refreshAction
@@ -71,7 +85,6 @@ ModuleLayout
         
         ColumnLayout 
         {   
-            
             DisplayGroupBox
             {
                 Layout.fillWidth: true
@@ -81,9 +94,8 @@ ModuleLayout
                 text:"\&Compute Quality"
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
-            }         
+            }  
         }
-        
     }
      
 
@@ -113,8 +125,7 @@ ModuleLayout
                 Button 
                 {
                     id: buttonDiagnostic
-                    anchors.right: parent.right
-                    anchors.left: parent.left
+                    Layout.fillWidth: true
                     text: qsTr("Diagnostic")
                     checkable: true
                     checked: true
@@ -131,8 +142,7 @@ ModuleLayout
                 Button 
                 {
                     id: button3dView
-                    anchors.right: parent.right
-                    anchors.left: parent.left
+                    Layout.fillWidth: true
                     text: qsTr("3D view")
                     checkable: true
                     exclusiveGroup: displayModeGroup
@@ -157,16 +167,37 @@ ModuleLayout
         Item {
             Layout.fillHeight: true
         }
-
-        GroupBox {
+        GroupBox 
+        {
+            anchors.bottom: exportLandmarksGroupBox.top
+            anchors.margins: itemMargin
+            Layout.fillWidth: true
+            title: qsTr("Execute")
+            ColumnLayout 
+            {                
+                ModuleToolWindowButton 
+                {
+                    text:"\&Execute Octave Script"
+                    toolWindow: setOctaveFilesWindow
+                    shortcutChar: "E"
+                }
+                
+            }
+        }
+            
+        GroupBox 
+        {
             anchors.bottom: parent.bottom
             anchors.margins: itemMargin
             Layout.fillWidth: true
             title: qsTr("Export")
-            ColumnLayout {
-                Button {
+            id: exportLandmarksGroupBox
+            ColumnLayout 
+            {
+                Button 
+                {
                     text: "Landmarks..."
-                    onClicked: exportLandmarks.open()
+                    //onClicked: exportLandmarks.open()
                 }
             }
         }
@@ -181,10 +212,15 @@ ModuleLayout
             myCheck.exportLandmarks(exportLandmarks.fileUrl);
         }
     }
-
+    
     QualityColorationWindow 
     {
         id: qualityColorationWindow
+    }
+    
+    SetOctaveFilesWindow
+    {
+        id: setOctaveFilesWindow
     }
 }
 

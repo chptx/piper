@@ -30,7 +30,6 @@ namespace piper {
 
 
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
-#define SELECTION_BOX_ACTOR "piper_cur_selection_box"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
     enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, GENERICMETADATA = 8, GEBOD = 16, POINTS = 32, AXES = 64, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
@@ -92,7 +91,7 @@ namespace piper {
     class PIPERCOMMON_EXPORT VtkDisplay : public QObject
 	{
 		Q_OBJECT
-		Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY onFrameBufferChanged)
+		Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY frameBufferChanged)
 
 	public:
 		VtkDisplay();	
@@ -102,9 +101,7 @@ namespace piper {
 		/// this display will be added as a context property to the root Qt context so that you can access it in your qml file using this name.
 		/// </summary>
 		/// <param name="displayNameInQML">The display name to be used in qml files.</param>
-		VtkDisplay(std::string displayNameInQML);
 		~VtkDisplay();
-		static QQmlApplicationEngine* qmlEngine;
 
         /// <summary>
         /// Creates an actor for the model and add it to the current render window.
@@ -312,7 +309,9 @@ namespace piper {
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of a point on the cell.</param>
         /// <param name="append">Controls the way previously selected cells are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
-        void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append);
+        /// <param name="forceValue">If set to <c>true</c>, the value specified in the next argument will be set to a cell if it is picked no matter if it is currently selected or not.</param>
+        /// <param name="value">If set to <c>true</c>, cell will be marked as selected, otherwise as not selected. This is ignored if <c>forceValue</c> is set to <c>false</c>.</param>
+        void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append, bool forceValue = false, bool value = true);
         
         /// <summary>
         /// Selects all that is within a specified box.
@@ -353,8 +352,11 @@ namespace piper {
         /// The counter is stored in the dataset's celldata array HIT_PIXEL_COUNT. If the pixel count changes to/from 0, the cell is deselected / selected.
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of a point on the cell.</param>
-        /// <param name="select">True if the counter should be increased (pixel was selected), false if decreased (pixel was deselected).</param>
-        void SelectCellPixel(int pickPosition[2], bool select);
+        /// <param name="hitOrLeft">If set to <c>true</c>, it marks that the pixel was picked, if set to <c>false</c> it marks that the mouse / selection rectangle has left the pixel.</param>
+        /// <param name="append">Controls the way previously selected points are handled. Only two values have meaning here - APPEND_ALL and DESELECT_ALL.
+        /// If APPEND_ALL is specified, the hit cell will be selected once it's hit pixel count is above zero, if DESELECT_ALL, cell will be deselected once hit pixel count is above zero.
+        /// If something else is specified, it will be treated as DESELECT_ALL.</param>
+        void SelectCellPixel(int pickPosition[2], bool hitOrLeft, PICK_APPENDING_STYLE append);
         
         /// <summary>
         /// Removes the cell pixel hit arrays for each actor (see SelectCellPixel).
@@ -621,12 +623,6 @@ namespace piper {
         /// </summary>
         /// <param name="currentSelectionTarget">The current selection target.</param>
         void SelectionTargetChanged(piper::hbm::SELECTION_TARGET currentSelectionTarget);
-	
-		/// <summary>
-		/// Registers this vtk display as a context property of the current qml context (pointed to by VtkDisplay::qmlEngine)
-		/// </summary>
-		/// <param name="name">The name by which to register this display. This name can be then used in the qml to refer to this display.</param>
-		void RegisterToQmlContextAs(std::string name = "myVtkDisplay");
         
         /// <summary>
         /// Forces the VTK pipeline connected to this actor to update (specifically, the actor's mapper will be updated).
@@ -710,11 +706,11 @@ namespace piper {
         /// 5 = rubberband element picking
         /// 6 = create points on intersection with picked element
         ///</param>
-        void SetPickingType(int pickType = 0);
+        /// <returns>A text with a hint for user on how to use the given picking type.</returns>
+        QString SetPickingType(int pickType = 0);
 
 	signals:
-		void onFrameBufferChanged();
-
+		void frameBufferChanged();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;
