@@ -82,21 +82,30 @@ namespace piper {
 		}
 
 		bool FEModel::setMeshDef_INDEX() {
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			if (!m_meshdefstate->getMeshDefState()==MeshDefType::INDEX) {
+				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 				vector< Id> vnid=getListNid();
+				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 				// define map old value->new value
 				map< Id, Id> vmapnid;
+				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 				// define map new value->old value
 				m_map_restorenid.clear();
+				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 				int count=0;
 				vector< Id>::const_iterator it;
+				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 				for (it=vnid.begin(); it!=vnid.end(); ++it) {
 					vmapnid.insert( pair<Id, Id>(*it, count) );
 					m_map_restorenid.insert( pair<Id, Id>(count, *it) );
 					count++;
 				}
+				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 				convMeshDef( vmapnid);
+				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 				m_meshdefstate=&m_meshdefindex;
+				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
                 return true;
 			}
             return false;

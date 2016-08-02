@@ -290,10 +290,8 @@ namespace piper {
         void FEModelVTK::setPoints(FEModel& femodel)
         {
             bool spy = femodel.setMeshDef_INDEX();
-
             vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
             vtkSmartPointer<vtkDataArray> nid = nullptr;
-
             if (!m_mesh->GetPointData()->GetArray("nid")) // if it does not already have the nid array, create it
             {
                 vtkSmartPointer<vtkDataArray> nid_tmp = vtkIntArray::New();
@@ -301,11 +299,9 @@ namespace piper {
                 m_mesh->GetPointData()->AddArray(nid_tmp);
             }
             nid = m_mesh->GetPointData()->GetArray("nid");
-
             points->SetNumberOfPoints(femodel.getNbNode());
             nid->SetNumberOfComponents(1);
             nid->SetNumberOfTuples(femodel.getNbNode());
-
             // insert Points coordinates & nid scalardata
             std::vector< Id> vid = femodel.getListNid();
             for (auto i = 0; i < femodel.getNbNode(); i++) {
@@ -316,14 +312,12 @@ namespace piper {
                 points->SetPoint(i, coord);
                 nid->SetComponent(i, 0, vid[i]);
             }
-
             // udpate the landmark positions
             for (int i = 0; i < m_landmarkMap.size(); i++)
             {
                 Coord pos = m_landmarkMap[i]->position(femodel);
                 m_landmarksMesh->GetPoints()->SetPoint(m_landmarkIndexMap[m_landmarkMap[i]->name()], pos[0], pos[1], pos[2]);
             }
-
             if (spy)
             {
                 m_2DElementMesh = NULL;

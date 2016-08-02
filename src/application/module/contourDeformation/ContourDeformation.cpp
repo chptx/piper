@@ -299,9 +299,11 @@ namespace piper {
 		void ContourDeformation::refreshDisplay(){
 
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+			fem1.updateVTKRepresentation();
 
 			Context::instance().loadDataIntoDisplay(true, true, true, true); // is that necessary?
 			Context::instance().display().Refresh();
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			Context::instance().display().GetRenderWindow()->Render();
             //display.loadContextData();
 			//display.Refresh();
@@ -1125,6 +1127,8 @@ namespace piper {
 					vector<Node* > cstore;  /// contains centroids of vertebrae
 					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 					main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
+					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+					main_repo.NeckLateralRotation(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
 					std::cout << "cstore size: " << cstore.size() << std::endl;
 					std::cout << "all_nodes size: " << all_nodes.size() << std::endl;
 					break;
