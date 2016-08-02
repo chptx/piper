@@ -28,6 +28,10 @@ ModuleLayout
     toolbar:
     ColumnLayout
     {
+        DisplayGroupBox
+        {
+            Layout.fillWidth: true
+        }
         ModuleToolWindowButton
         {
             id: pickButton

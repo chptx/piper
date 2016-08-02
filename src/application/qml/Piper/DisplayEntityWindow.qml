@@ -11,7 +11,7 @@ import Piper 1.0
 ModuleToolWindow 
 {
     title: "Entity Display Options"
-
+    property bool isInited: false
     EntityTreeBrowser
     {
         anchors.fill: parent
@@ -19,9 +19,13 @@ ModuleToolWindow
         visualizeSelected : true
     }
 
-    Component.onCompleted: {
-        entityBrowser.treeModel.updateEntityList();
-        entityBrowser.treeView.selection.selectAll();
+    function initialize() {
+        if (!isInited)
+        {
+            entityBrowser.treeModel.updateEntityList();
+            entityBrowser.treeView.selection.selectAll();
+            isInited = true
+        }
     }
 
     Connections {
