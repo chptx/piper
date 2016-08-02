@@ -169,7 +169,7 @@ LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
 
 # copy octave scripts to the build dir
-file(COPY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION "${CMAKE_BINARY_DIR}/share/octave")
+file(COPY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/share/octave")
 # install octave scripts
 install(DIRECTORY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION share)
 
