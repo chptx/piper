@@ -35,10 +35,6 @@ ModuleLayout
             toolWindow: pickingWindow
             shortcutChar: "P"
         }
-        DisplayGroupBox
-        {
-            Layout.fillWidth: true
-        }
         ModuleToolWindowButton
         {
             text:"\&Repos"
