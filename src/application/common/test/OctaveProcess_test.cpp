@@ -17,7 +17,7 @@ TEST(OctaveProcess_test, helloWorld) {
     OctaveProcess op;
     EXPECT_THROW(op.setScriptPath("script_does_not_exists.m"), std::runtime_error);
 
-    EXPECT_NO_THROW(op.setScriptPath("test_octave_script_01.m"));
+    EXPECT_NO_THROW(op.setScriptPath("test/test_octave_script_01.m"));
     op.setScriptArguments(QStringList() << "dummy arg1" << "dummy arg2");
     EXPECT_NO_THROW(op.executeScript());
 
@@ -28,7 +28,7 @@ TEST(OctaveProcess_test, helloWorld) {
 TEST(OctaveProcess_test, sum) {
     OctaveProcess op;
     QString outputFilePath = QString::fromStdString(piper::tempDirectoryPath("test_OctaveProcess", true)) + "/res.txt";
-    EXPECT_NO_THROW(op.setScriptPath("test_octave_script_02.m"));
+    EXPECT_NO_THROW(op.setScriptPath("test/test_octave_script_02.m"));
     op.setScriptArguments(QStringList() << outputFilePath << "2" << "3");
     EXPECT_NO_THROW(op.executeScript());
 
