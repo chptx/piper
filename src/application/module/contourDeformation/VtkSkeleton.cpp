@@ -1506,7 +1506,7 @@ std::cout << __LINE__ << std::endl;
 
 		std::cout << "lctrlpts :" << lctrlpts.size();
 
-		for (int i = 0; i < lctrlpts.size(); i++){
+			for (int i = 0; i < lctrlpts.size(); i++){
 			double p[3];
 			p[0] = lctrlpts.at(i)->getCoordX();
 			p[1] = lctrlpts.at(i)->getCoordY();
@@ -1514,6 +1514,20 @@ std::cout << __LINE__ << std::endl;
 			std::cout << p[0] << "  " << p[1] << "  " << p[2] << std::endl;
 			points->InsertNextPoint(p);
 		}
+
+#ifdef OLLDD
+			for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
+            double p[3];
+			Node* newnode = *it;
+            p[0] = newnode->getCoordX();
+            p[1] = newnode->getCoordY();
+            p[2] = newnode->getCoordZ();
+			std::cout << p[0] << "  " << p[1] << "  " << p[2] << std::endl;
+            points->InsertNextPoint(p);
+            delete newnode;
+        }
+#endif
+
 
         vtkSmartPointer<vtkParametricSpline> spline =
         vtkSmartPointer<vtkParametricSpline>::New();

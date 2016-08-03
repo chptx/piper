@@ -4409,6 +4409,7 @@ namespace piper {
 		void MainRepositioning::NeckLateralRotation(double angle, vector<Node*>* cstore, vector<vector<Node*> >* all_nodes, FEModel& fem1, Metadata& meta_ent){
 
 			std::ofstream test("testingalpha.txt");
+			std::ofstream test1("testingalpha1.txt");
 
 			std::vector<hbm::Contour*> head;
 			//meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
@@ -4426,8 +4427,14 @@ namespace piper {
 						test << head.at(i)->contour_points.at(j)->getCoordX() << "  " << head.at(i)->contour_points.at(j)->getCoordY() << "  " << head.at(i)->contour_points.at(j)->getCoordZ() << std::endl;
 					}
 				}
-				
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(i)), vectors(cstore->at(i)).operator+(vectors(2, 0, 0)));
+				Node a = head.at(i)->centroid_calculation();
+				std::vector<double> abcd;
+				abcd = repo.getAbcdOfContourPlane(*head.at(i));
+				test << i << "size of points: " << cur_contour.size() << std::endl;
+				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+				test1 << i << "A:" << abcd.at(0) << "  B:" << abcd.at(1) << "  C:" << abcd.at(2) << "  D:" << abcd.at(3) << std::endl;
+				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(a), vectors(a).operator+(vectors(2, 0, 0)));
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
 					head.at(i)->final_contour_points.push_back(**it);
@@ -4447,7 +4454,8 @@ namespace piper {
 					neck.at(i)->initial_contour_points.push_back(**it);
 				}
 				//				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, i*angle / meta_ent.m_hbm_contours.Neck.size(), vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, (neck.size() - i)*angle / neck.size(), vectors(cstore->at(i)), vectors(cstore->at(i)).operator+(vectors(2, 0, 0)));
+				Node a = neck.at(i)->centroid_calculation();
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, (neck.size() - i)*angle / neck.size(), vectors(a), vectors(a).operator+(vectors(2, 0, 0)));
 
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
