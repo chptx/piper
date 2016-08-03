@@ -360,6 +360,9 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             loadGenericMetadatas = loadGenericMetadatas &&
                 (forceReload || !genericMetadatasLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_project.model().metadata().genericmetadatas().size());
 
+
+            m_operationWatcher.waitForFinished();
+            m_operationWatcher.finished(); // without this, the signals bound to onOperationFinished are not send on Windows...which is quite strange
             setOperationSignals(false, false, false);
             m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::doLoadDataIntoDisplay, loadFullMesh, loadEntities, loadLandmarks, loadGenericMetadatas));
         }
@@ -387,14 +390,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
         m_display.Refresh();
 
-        if (loadFullMesh)
-            emit fullModelVisLoaded();
-        if (loadEntities)
-            emit entityVisLoaded();
-        if (loadLandmarks)
-            emit landmarkVisLoaded();
-        if (loadGenericMetadatas)
-            emit genericMetaVisLoaded();
+        emit visDataLoaded();
     }
 
     void Context::createActorFullHBM()
@@ -485,9 +481,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 			entitiesLoadedInDisplay = false;
             landmarksLoadedInDisplay = false;
             genericMetadatasLoadedInDisplay = false;
-            m_operationWatcher.waitForFinished();
-            m_operationWatcher.finished(); // without this, the signals bound to onOperationFinished are not send on Windows...which is quite strange
-			m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::loadDataIntoDisplay, oldFullModelFlag, oldEntityFlag, oldLandmarkFlag, oldGenericMetadataFlag, false));
+			loadDataIntoDisplay(oldFullModelFlag, oldEntityFlag, oldLandmarkFlag, oldGenericMetadataFlag, false);
         }
     }
 

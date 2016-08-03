@@ -30,7 +30,7 @@ ModuleToolWindow
 
     Connections {
         target: context
-        onEntityVisLoaded: {
+        onVisDataLoaded: {
             entityBrowser.treeModel.updateEntityList();
             entityBrowser.treeView.selection.selectAll();
         }

@@ -101,7 +101,7 @@ ModuleToolWindow
             }
             Connections{
                 target: context
-                onGenericMetaVisLoaded : {
+                onVisDataLoaded : {
                     tableView.getList();
                 }
             }

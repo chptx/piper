@@ -211,10 +211,7 @@ signals:
     void memoryUsageChanged();
 
     // signals for visualization
-    void fullModelVisLoaded();
-    void entityVisLoaded();
-    void landmarkVisLoaded();
-    void genericMetaVisLoaded();
+    void visDataLoaded();
 
 private:
 //    FRIEND_TEST(common_test, read);
