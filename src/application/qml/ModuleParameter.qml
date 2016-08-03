@@ -15,6 +15,7 @@ Dialog {
         param_PhysPosiInter_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
         param_PhysPosi_boneCollision.checked = moduleParameter.PhysPosi_boneCollision;
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
+        param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
         param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
         param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
@@ -84,6 +85,18 @@ Dialog {
                     suffix: "m"
                     onValueChanged: { moduleParameter.PhysPosiInter_voxelSize=value; }
                 }
+                Label {
+                    text: "voxel coarsening:"
+                }
+                SpinBox {
+                    id: param_PhysPosiInter_voxelCoarsening
+                    minimumValue: 1
+                    maximumValue: 10
+                    decimals: 0
+                    stepSize: 1
+                    onValueChanged: { moduleParameter.PhysPosiInter_voxelCoarsening=value; }
+                }
+
                 Label {
                     text: "affine density: "
                 }
