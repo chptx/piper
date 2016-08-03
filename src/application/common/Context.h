@@ -197,7 +197,7 @@ public slots:
 	void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
 
 signals:
-    void busyChanged();
+    void busyChanged(bool isBusy);
     void projectFileChanged();
     void modelChanged();
     void targetChanged();

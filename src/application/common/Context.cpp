@@ -115,14 +115,14 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         if (m_isBusy)
             return;
         m_isBusy = true;
-        emit busyChanged();
+        emit busyChanged(m_isBusy);
     }
     void Context::setNotBusy()
     {
         if (!m_isBusy)
             return;
         m_isBusy = false;
-        emit busyChanged();
+        emit busyChanged(m_isBusy);
     }
 
     QString Context::modelLengthUnit()  {
