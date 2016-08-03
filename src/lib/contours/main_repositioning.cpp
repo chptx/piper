@@ -4426,8 +4426,8 @@ namespace piper {
 						test << head.at(i)->contour_points.at(j)->getCoordX() << "  " << head.at(i)->contour_points.at(j)->getCoordY() << "  " << head.at(i)->contour_points.at(j)->getCoordZ() << std::endl;
 					}
 				}
-				
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(i)), vectors(cstore->at(i)).operator+(vectors(2, 0, 0)));
+				Node a = head.at(i)->centroid_calculation();
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(a), vectors(a).operator+(vectors(2, 0, 0)));
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
 					head.at(i)->final_contour_points.push_back(**it);
@@ -4447,7 +4447,8 @@ namespace piper {
 					neck.at(i)->initial_contour_points.push_back(**it);
 				}
 				//				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, i*angle / meta_ent.m_hbm_contours.Neck.size(), vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, (neck.size() - i)*angle / neck.size(), vectors(cstore->at(i)), vectors(cstore->at(i)).operator+(vectors(2, 0, 0)));
+				Node a = neck.at(i)->centroid_calculation();
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, (neck.size() - i)*angle / neck.size(), vectors(a), vectors(a).operator+(vectors(2, 0, 0)));
 
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
