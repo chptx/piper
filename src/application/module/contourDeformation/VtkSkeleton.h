@@ -144,6 +144,8 @@ private:
             void CreateSphereForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
             void CreateSplineForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
             void CreateContourForSplineBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
+
+            void ExtendContour(vtkSmartPointer<vtkPolyData> polyDataOut, int count, double *curr_p, ContourCLbr *current_br);
 			
 			//@Aditya
 			void ComputeBodyRegionElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr* current_br);

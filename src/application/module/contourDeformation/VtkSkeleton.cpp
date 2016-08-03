@@ -1527,7 +1527,6 @@ std::cout << __LINE__ << std::endl;
 			no_of_contours = 16;
 		}
         std::cout << std::endl;
-        std::cout << __FUNCTION__ << std::endl;
         std::cout << current_br->name << std::endl;
 
         //Get the Model Actor
@@ -1551,16 +1550,17 @@ std::cout << __LINE__ << std::endl;
             u[0] = 0.0;
             double old_p[3];
             double Du[9];
+            double curr_p[3],curr_p1[3],curr_p2[3];
+            double translate[3];
 
 
             spline->Evaluate(u,old_p,Du);
+            vtkSmartPointer<vtkPolyData> polydataCopy = vtkSmartPointer<vtkPolyData>::New();
 
             for (double contour_count = 1; contour_count <= no_of_contours; contour_count++)
             {
                 u[0] = contour_count/no_of_contours;
-                double curr_p[3],curr_p1[3],curr_p2[3];
 
-                //Cut location
                 spline->Evaluate(u,curr_p,Du);
 
                 //Cut normal
@@ -1572,6 +1572,19 @@ std::cout << __LINE__ << std::endl;
                 Normal[0] = curr_p1[0] - curr_p2[0];
                 Normal[1] = curr_p1[1] - curr_p2[1];
                 Normal[2] = curr_p1[2] - curr_p2[2];
+
+                //for head only
+                if(contour_count == no_of_contours && current_br->name == "head")
+                {
+                    //Cut location
+                    translate[0] = 10.0*(curr_p[0] - old_p[0]) ;
+                    translate[1] = 10.0*(curr_p[1] - old_p[1]) ;
+                    translate[2] = 10.0*(curr_p[2] - old_p[2]) ;
+
+                    ExtendContour(polydataCopy,contour_count,translate,current_br);
+                    break;
+                }
+
 
                 // Create a plane to cut
                 vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
@@ -1610,15 +1623,21 @@ std::cout << __LINE__ << std::endl;
                 //Update the cutter points
                 polyDataOut->SetPoints(scaled_cutter_points);
 
+                //Take the copy of data
+                polydataCopy->DeepCopy(polyDataOut);
+
                 //Push the contour to skeleton Data structure
                 cutter_points = polyDataOut->GetPoints();
                 PushGeneratedContours(cutter_points, current_br, contour_count);
 
                 std::stringstream name;
                 name << current_br->name << "_contourelem" << contour_count;
+
+
                 gebod_display->AddVtkPointSet(polyDataOut, name.str(), false, DISPLAY_MODE::GEBOD);
                 gebod_display->SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
                 gebod_display->SetObjectWidth(name.str(), 5);
+
 
                 ContourActors.push_back(name.str());
                 name.str(std::string());
@@ -1626,12 +1645,49 @@ std::cout << __LINE__ << std::endl;
 
                 memcpy(old_p, curr_p, 3 * sizeof(double));
             }
+
+
         }
 
     }
 
+    void VtkSkeleton::ExtendContour(vtkSmartPointer<vtkPolyData> polyDataOut, int contour_count, double* curr_p,ContourCLbr* current_br)
+    {
+        std::cout << __FUNCTION__ << std::endl;
+
+        std::cout << polyDataOut->GetNumberOfPoints() << std::endl;
 
 
+        vtkSmartPointer<vtkTransform> translation =
+            vtkSmartPointer<vtkTransform>::New();
+
+        std::cout << curr_p[0] << " " << curr_p[1] <<" "<< curr_p[2] <<std::endl;
+
+          translation->Translate(curr_p[0], curr_p[1], curr_p[2]);
+
+          vtkSmartPointer<vtkTransformPolyDataFilter> transformFilter =
+            vtkSmartPointer<vtkTransformPolyDataFilter>::New();
+          transformFilter->SetInputData(polyDataOut);
+          transformFilter->SetTransform(translation);
+          transformFilter->Update();
+
+        //Push the contour to skeleton Data structure
+          vtkSmartPointer<vtkPoints> cutter_points =
+                  vtkSmartPointer<vtkPoints>::New();
+        cutter_points = transformFilter->GetOutput()->GetPoints();
+        PushGeneratedContours(cutter_points, current_br, contour_count);
+
+        std::stringstream name;
+        name << current_br->name << "_contourelem" << contour_count;
+        gebod_display->AddVtkPointSet(transformFilter->GetOutput(), name.str(), false, DISPLAY_MODE::GEBOD);
+        gebod_display->SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
+        gebod_display->SetObjectWidth(name.str(),5);
+
+        ContourActors.push_back(name.str());
+        name.str(std::string());
+        name.clear();
+
+    }
 
 
    void VtkSkeleton::CreateSplineForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
