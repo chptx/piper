@@ -260,15 +260,9 @@ public:
 	void doLoadOriginalMesh(std::string const& modelFile);
     
     /// <summary>
-    /// A wrapper for doSetupVisualization - schedules doSetupVisualization using the Qt operationWatcher and the context.instance().project.model as the data to use.
-    /// </summary>
-    void setupVisualization();
-
-    /// <summary>
     /// Sets up the display for visualization of the results of the optimization results.
     /// </summary>
-    /// <param name="hbm">The HBM mesh for which quality was computed.</param>
-    void doSetupVisualization(hbm::HumanBodyModel* hbm);
+    void setupVisualization();
 
     void setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged);
 
@@ -316,6 +310,7 @@ signals:
     void optimStatusChanged();
 	void origModelLoadedChanged();
     void entityToProcessChanged();
+    void visualizationChanged(); // to be called when visualization should be reloaded
 
 private:
     TableQualityModel* m_tablemodel;
