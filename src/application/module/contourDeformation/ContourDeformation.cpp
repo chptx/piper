@@ -297,10 +297,8 @@ namespace piper {
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 //			fem1.updateVTKRepresentation();
 
-			Context::instance().loadDataIntoDisplay(true, true, true, true); // is that necessary?
 			Context::instance().display().Refresh();
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-			Context::instance().display().GetRenderWindow()->Render();
             //display.loadContextData();
 			//display.Refresh();
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
