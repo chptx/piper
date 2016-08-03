@@ -493,36 +493,30 @@ std::cout << __LINE__ << std::endl;
        std::cout << " entityjointname " << current_br->childrenjts.at(iter)->entityjointname << std::endl;
        std::cout << " name " << current_br->childrenjts.at(iter)->name << std::endl;
 
-       Frame* entityFrame = new Frame();
         if (current_br->childrenjts.at(iter)->name ==  "kneel")
         {
-            entityFrame = m_fem.get<Frame>(current_br->childrenjts.at(iter)->c_entity1FrameId);
+            Frame* entityFrame = m_fem.get<Frame>(current_br->childrenjts.at(iter)->c_entity1FrameId);
             if(entityFrame->hasOrigin())
             {
                 std::cout << "origin :" << entityFrame->getOriginId() << "  first dir " << entityFrame->getFirstDirectionId() << "  second dir" << entityFrame->getPlaneId();
                 std::cout << std::endl;
-std::cout << __LINE__ << std::endl;
+                std::cout << __LINE__ << std::endl;
+
+                Id ij1 = entityFrame->getId();
+                Frame* x2b = m_fem.get<Frame>(ij1);
+                std::ofstream flog("flog1.txt");
+                Coord klm = m_fem.get<Node>(x2b->getOriginId())->get();
+                flog << std::endl << "frame2 origin " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
 
 
-Frame* x2b = new Frame();
+                Coord klm1 = m_fem.get<Node>(x2b->getFirstDirectionId())->get();
+                flog << std::endl << "frame2 1st dir " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
 
-Id ij1 = entityFrame->getId();
-x2b = m_fem.get<Frame>(ij1);
-std::ofstream flog("flog1.txt");
-Coord klm = m_fem.get<Node>(x2b->getOriginId())->get();
-flog << std::endl << "frame2 origin " << klm[0] << "  " << klm[1] << "  " << klm[2] << std::endl;
+                Coord klm2 = m_fem.get<Node>(x2b->getPlaneId())->get();
+                flog << std::endl << "frame2 2nd dir  " << klm2[0] << "  " << klm2[1] << "  " << klm2[2] << std::endl;
 
 
-Coord klm1 = m_fem.get<Node>(x2b->getFirstDirectionId())->get();
-flog << std::endl << "frame2 1st dir " << klm1[0] << "  " << klm1[1] << "  " << klm1[2] << std::endl;
-
-Coord klm2 = m_fem.get<Node>(x2b->getPlaneId())->get();
-flog << std::endl << "frame2 2nd dir  " << klm2[0] << "  " << klm2[1] << "  " << klm2[2] << std::endl;
-
-
-				Node* okm1 = new Node();
-
-				okm1 = m_fem.get<Node>(entityFrame->getOriginId());
+                Node* okm1 = m_fem.get<Node>(entityFrame->getOriginId());
 
 				m_fem.set<Node>(okm1);
                 Coord node_origin = m_fem.get<Node>(entityFrame->getOriginId())->get();
@@ -563,7 +557,6 @@ std::cout << __LINE__ << std::endl;
 
 			std::ofstream framein("framein1.txt");
 
-			Frame* entityFrame2 = new Frame();
 /*				std::ofstream framein("framein1.txt");
 
 				Frame* entityFrame2 = new Frame();
@@ -646,9 +639,7 @@ std::cout << __LINE__ << std::endl;
 				m_fem.set<Frame>(entityFrame2);
 				*/
 
-
-
-				entityFrame2 = m_fem.get<Frame>(current_br->childrenjts.at(iter)->c_entity2FrameId);
+                Frame* entityFrame2 = m_fem.get<Frame>(current_br->childrenjts.at(iter)->c_entity2FrameId);
 				framein << m_fem.getNbFrames();
 
 				//		frames_vec.push_back(axis_id);
@@ -661,8 +652,7 @@ std::cout << __LINE__ << std::endl;
 
 				current_br->childrenjts.at(iter)->c_entity2FrameId = ij;
 				framein << std::endl << current_br->childrenjts.at(iter)->c_entity2FrameId << std::endl;
-				Frame* x2b = new Frame();
-				x2b = m_fem.get<Frame>(ij);
+                Frame* x2b = m_fem.get<Frame>(ij);
 
 				framein << std::endl << "Frame2 :" << x2b->getOriginId() << "  first dir " << x2b->getFirstDirectionId() << "  second dir" << x2b->getPlaneId();
 
