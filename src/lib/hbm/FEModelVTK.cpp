@@ -289,6 +289,7 @@ namespace piper {
 
         void FEModelVTK::setPoints(FEModel& femodel)
         {
+            std::cout << "no of points in vtk rep: " << m_mesh->GetNumberOfPoints() << ", number of points in FEM: " << femodel.getNbNode() << std::endl;
             bool spy = femodel.setMeshDef_INDEX();
             vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
             vtkSmartPointer<vtkDataArray> nid = nullptr;
