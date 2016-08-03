@@ -4409,6 +4409,7 @@ namespace piper {
 		void MainRepositioning::NeckLateralRotation(double angle, vector<Node*>* cstore, vector<vector<Node*> >* all_nodes, FEModel& fem1, Metadata& meta_ent){
 
 			std::ofstream test("testingalpha.txt");
+			std::ofstream test1("testingalpha1.txt");
 
 			std::vector<hbm::Contour*> head;
 			//meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
@@ -4427,6 +4428,12 @@ namespace piper {
 					}
 				}
 				Node a = head.at(i)->centroid_calculation();
+				std::vector<double> abcd;
+				abcd = repo.getAbcdOfContourPlane(*head.at(i));
+				test << i << "size of points: " << cur_contour.size() << std::endl;
+				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+				test1 << i << "A:" << abcd.at(0) << "  B:" << abcd.at(1) << "  C:" << abcd.at(2) << "  D:" << abcd.at(3) << std::endl;
+				std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(a), vectors(a).operator+(vectors(2, 0, 0)));
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
