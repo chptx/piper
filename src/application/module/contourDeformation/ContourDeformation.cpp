@@ -107,19 +107,15 @@ namespace piper {
 		}
 
 		void ContourDeformation::ui_setReposFunc(int n){
-			std::cout << __FUNCTION__ " and n =  " << n <<"  "<< __LINE__ << std::endl;
 			reposFunc = n;
 		}
 		void ContourDeformation::ui_setReposType(int n){
-			std::cout << __FUNCTION__ " and n =  " << n << "  " << __LINE__ << std::endl;
 			reposType = n;
 		}
 		void ContourDeformation::ui_setReposSide(int n){
-			std::cout << __FUNCTION__ " and n =  " << n << "  " << __LINE__ << std::endl;;
 			reposSide = n;
 		}
 		void ContourDeformation::ui_setReposAngle(double n){
-			std::cout << __FUNCTION__ " and n =  " << n << "  " << __LINE__ << std::endl;
 			reposAngle = n;
 		}
 		void ContourDeformation::ui_setReposMap(bool mapping){
