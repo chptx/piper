@@ -1068,7 +1068,8 @@ std::cout << __LINE__ << std::endl;
 #endif
 
                         //Extend contours for foot beyond the given landmark
-						if (current_br->name == "footr" || current_br->name == "footl")
+                        if (current_br->name == "footr" || current_br->name == "footl"
+                            || current_br->name == "handr" || current_br->name == "handl")
 						{
 							Distal[0] = Distal[0] + (Distal[0] - Proximal[0]);
 							Distal[1] = Distal[1] + (Distal[1] - Proximal[1]);
@@ -1513,29 +1514,11 @@ std::cout << __LINE__ << std::endl;
 			std::cout << p[0] << "  " << p[1] << "  " << p[2] << std::endl;
 			points->InsertNextPoint(p);
 		}
-//		for (auto it = lctrlpts.begin(); it != lctrlpts.end(); it++){
- //           double p[3];
-//			Node* newnode = *it;
- //           p[0] = newnode->getCoordX();
- //           p[1] = newnode->getCoordY();
-  //          p[2] = newnode->getCoordZ();
-//			std::cout << p[0] << "  " << p[1] << "  " << p[2] << std::endl;
- //           points->InsertNextPoint(p);
- //           delete newnode;
-  //      }
 
         vtkSmartPointer<vtkParametricSpline> spline =
         vtkSmartPointer<vtkParametricSpline>::New();
         spline->SetPoints(points);
 
-
-/*
-        vtkSmartPointer<vtkParametricFunctionSource> functionSource =
-        vtkSmartPointer<vtkParametricFunctionSource>::New();
-        functionSource->SetParametricFunction(spline);
-        functionSource->Update();
-
-  */
 
 
         //TODO: Find necessary contours required for a joint
@@ -1564,35 +1547,27 @@ std::cout << __LINE__ << std::endl;
             range[0] = -1.0;
             range[1] = 1.0;
 
-            std::cout << "Dimension of spline " << spline->GetDimension() <<std::endl;
-
             double u[3];
             u[0] = 0.0;
             double old_p[3];
             double Du[9];
-            spline->DerivativesAvailableOn();
+
 
             spline->Evaluate(u,old_p,Du);
 
             for (double contour_count = 1; contour_count <= no_of_contours; contour_count++)
             {
-
-                //curve_point = ComputePointsFromBezier(bezier_ctrl_pts, contour_count / no_of_contours);
                 u[0] = contour_count/no_of_contours;
                 double curr_p[3],curr_p1[3],curr_p2[3];
 
+                //Cut location
                 spline->Evaluate(u,curr_p,Du);
+
+                //Cut normal
                 u[0]  = u[0] + 0.01;
                 spline->Evaluate(u ,curr_p1,Du);
                 u[0]  = u[0] - 0.01;
                 spline->Evaluate(u,curr_p2,Du);
-
-
-
-                //Normal[0] = curr_p[0] - old_p[0];
-                //Normal[1] = curr_p[1] - old_p[1];
-                //Normal[2] = curr_p[2] - old_p[2];
-
 
                 Normal[0] = curr_p1[0] - curr_p2[0];
                 Normal[1] = curr_p1[1] - curr_p2[1];
