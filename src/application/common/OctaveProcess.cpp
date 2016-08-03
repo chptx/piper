@@ -14,8 +14,8 @@ namespace piper
 {
 
     //Default constructor
-    OctaveProcess::OctaveProcess(bool matlabCompatibleMode)
-        : m_matlabCompatibleMode(matlabCompatibleMode)
+    OctaveProcess::OctaveProcess()
+        : m_matlabCompatibleMode(false)
     {
         setProcessChannelMode(QProcess::MergedChannels);
 
@@ -32,10 +32,6 @@ namespace piper
             else
                 // if not found try to use the system wide installed octave
                 setProgram("octave");
-
-//            else{
-//                pInfo() << WARNING << "We cannot execute the octave script, because Octave.exe is not accessible from the environment variable or the Realese folder";
-//            }
         }
     }
 
@@ -99,7 +95,6 @@ bool OctaveProcess::canBeStarted()
 
 QString OctaveProcess::version()
 {
-    QStringList currentArgs = arguments();
     QString version;
     setArguments(QStringList() << "--version");
     start();

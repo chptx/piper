@@ -1,3 +1,6 @@
+#ifndef PIPER_OCTAVEPROCESS_H
+#define PIPER_OCTAVEPROCESS_H
+
 #include <QString>
 #include <QProcess>
 #include <QFile>
@@ -19,17 +22,22 @@ namespace piper {
  * and that is able to lauch a .m script with the setInput() function. THe output result is writen in the file specified in setOutput() function.
  * @author Matthieu MEAR @date July 2016
  */
-    class PIPERCOMMON_EXPORT OctaveProcess : public QProcess {
-    public:
-
+class PIPERCOMMON_EXPORT OctaveProcess : public QProcess
+{
+public:
         /**
         *    OctaveProcess constructor with no parameters
         */
-        OctaveProcess(bool matlabCompatibleMode=true);
+        OctaveProcess();
 
+        bool matlabCompatibleMode() const {return m_matlabCompatibleMode;}
+        void setMatlabCompatibleMode(bool matlabCompatibleMode=true) {m_matlabCompatibleMode = matlabCompatibleMode;}
+
+        QString const& scriptPath() const {return m_scriptPath;}
         /// set the path to the \a script to be executed
         void setScriptPath(QString scriptPath);
 
+        QStringList const& scriptArguments() const {return m_scriptArguments;}
         /// set the \a arguments to pass to the script
         void setScriptArguments(QStringList scriptArguments);
 
@@ -54,3 +62,5 @@ namespace piper {
 
     };
 }
+
+#endif // PIPER_OCTAVEPROCESS_H
