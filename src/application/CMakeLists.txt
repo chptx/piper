@@ -20,6 +20,7 @@ add_subdirectory(test)
 
 set(HEADER_FILES
     module/check/Check.h
+    module/anthropometry/AnthropometryModule.h
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
@@ -41,6 +42,7 @@ set(HEADER_FILES
 set(SOURCE_FILES
     main.cpp
     module/check/Check.cpp
+    module/anthropometry/AnthropometryModule.cpp
     module/kriging/Kriging.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
@@ -82,7 +84,8 @@ set(QML_FILES
     qml/Piper/DisplayToolWindow.qml
     qml/Piper/qmldir
     module/check/Check.qml
-    module/check/SetOctaveFilesWindow.qml
+#    module/check/SetOctaveFilesWindow.qml
+    module/anthropometry/Anthropometry.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
