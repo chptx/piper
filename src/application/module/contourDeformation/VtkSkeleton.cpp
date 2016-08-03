@@ -122,6 +122,7 @@ namespace piper {
         {
             //Populate the VTK DS from the intitalized hierarchy
             CreateContoursFromSkeleton(m_fem,m_meta);
+            //GetContoursforJoint("kneel");
             //GetContourforBR("neck");
 
             IsContourCreated = true;
@@ -1232,7 +1233,7 @@ std::cout << __LINE__ << std::endl;
                   MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, br, j);
                   //Init the Bezier Curve
                   ComputeBezierCurve(spline_matrix);
-                  ComputeContourForJoint(current_br,j);
+                  ComputeContourForJoint(br,j);
 
                   contour_iter.push(br->childrenjts.at(j)->childbodyregion);
               }
