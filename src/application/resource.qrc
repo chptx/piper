@@ -134,5 +134,6 @@
         <file>qml/Piper/DisplayFrameWindow.qml</file>
         <file>qml/Piper/DisplayContourWindow.qml</file>
         <file>qml/Piper/EntityTreeBrowser.qml</file>
+        <file>module/anthropometry/Anthropometry.qml</file>
     </qresource>
 </RCC>

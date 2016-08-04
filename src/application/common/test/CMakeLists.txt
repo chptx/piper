@@ -5,6 +5,7 @@ set(SOURCE_FILES
     Project_test.cpp
     ModuleParameter_test.cpp
     VtkDisplay_test.cpp
+    OctaveProcess_test.cpp
 )
 
 

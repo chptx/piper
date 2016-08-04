@@ -79,6 +79,8 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
         connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
+        connect(&m_octaveProcess, SIGNAL(started()),  this, SLOT(setBusy()));
+        connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
         setOperationSignals(true, true, true);
         // regular update of memory usage
         QTimer *timer = new QTimer(this);
@@ -115,14 +117,14 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         if (m_isBusy)
             return;
         m_isBusy = true;
-        emit busyChanged();
+        emit busyChanged(m_isBusy);
     }
     void Context::setNotBusy()
     {
         if (!m_isBusy)
             return;
         m_isBusy = false;
-        emit busyChanged();
+        emit busyChanged(m_isBusy);
     }
 
     QString Context::modelLengthUnit()  {

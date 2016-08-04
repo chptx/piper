@@ -13,10 +13,15 @@
 
 #include <string>
 
+#include <QString>
+
 namespace piper {
 
 /// @return a safe temporary dir to be used in the piper application, append \a module as the last directory
 PIPERCOMMON_EXPORT std::string tempDirectoryPath(std::string const& module = "", bool doCreateNotExisting=false);
+
+/// @return the path to octave scripts
+PIPERCOMMON_EXPORT QString octaveScriptDirectoryPath();
 
 }
 
