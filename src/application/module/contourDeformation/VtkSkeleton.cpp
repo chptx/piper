@@ -480,7 +480,7 @@ std::cout << __LINE__ << std::endl;
              std::cout << "Element not present" << std::endl;
     }
 
-
+	/*
     //Computes the Gebod Frames and Displays them.
     void VtkSkeleton::GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br, int iter)
     {
@@ -563,7 +563,7 @@ std::cout << __LINE__ << std::endl;
 			std::ofstream framein("framein1.txt");
 
 			Frame* entityFrame2 = new Frame();
-/*				std::ofstream framein("framein1.txt");
+#ifdef FAMEIN				std::ofstream framein("framein1.txt");
 
 				Frame* entityFrame2 = new Frame();
 				framein << m_fem.getNbFrames() << std::endl;
@@ -643,7 +643,7 @@ std::cout << __LINE__ << std::endl;
 
 
 				m_fem.set<Frame>(entityFrame2);
-				*/
+#endif
 
 
 
@@ -748,9 +748,9 @@ std::cout << __LINE__ << std::endl;
 
 
     }
-
-
-
+	
+	*/
+/*
     vtkSmartPointer<vtkAxesActor> VtkSkeleton::CreateLocalFrame(double axes_first[],double axes_second[], double axes_center[])
     {
 
@@ -808,7 +808,7 @@ std::cout << __LINE__ << std::endl;
 
      }
 
-
+	*/
 
     ///Creates Contour for a provided body region
     vtkSmartPointer<vtkPolyData> VtkSkeleton::CreateContourForBr(vtkUnstructuredGrid* PolyDataBR, double Origin[],
@@ -938,7 +938,7 @@ std::cout << __LINE__ << std::endl;
 
 
                     //Scale circumference elements, as of now 5%.
-                    double scaling_factor = 1.05;
+                    double scaling_factor = 3.05;
                     vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
                        scaled_cutter_points = ScaleCircumference(cutter_points,scaling_factor,curr_p);
 
@@ -1878,7 +1878,7 @@ std::cout << __LINE__ << std::endl;
                     ComputeJointSkeleton(name);
 
 
-                    GebodFrames(m_fem, m_meta, current_br, i);
+  //                  GebodFrames(m_fem, m_meta, current_br, i);
 
                     //Get and Display the Gebod Circumelements
                     GebodCircumElements(m_fem, m_meta, current_br,i);
