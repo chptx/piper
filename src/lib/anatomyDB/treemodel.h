@@ -98,6 +98,8 @@ public:
     Q_INVOKABLE QList<QVariant> getChildrenIndexes(const QModelIndex &parent = QModelIndex(), bool recursive=true) const;
     /// \return indexes of all elements in the model
     Q_INVOKABLE QList<QVariant> getAllIndexes() const;
+    /// \return indexes of all leaf (have no children) elements of the specified parent element (specify none to get all leafs in model)
+    Q_INVOKABLE QList<QVariant> getLeafIndexes(const QModelIndex &parent = QModelIndex()) const;
 
 private:    
     /**

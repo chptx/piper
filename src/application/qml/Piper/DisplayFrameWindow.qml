@@ -14,12 +14,12 @@ ModuleToolWindow
     minimumWidth : 250
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
-
     ColumnLayout
     {
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignTop
-        anchors.centerIn: parent
+        anchors.centerIn : parent
+        anchors.fill : parent
         RowLayout
         {
             width:childrenRect.width
@@ -75,6 +75,8 @@ ModuleToolWindow
 
             function getList()
             {
+                listModel.clear();
+                nb = 0;
                 vals = contextMetaManager.getFrameList();
                 for(var i =0; i<vals.length; i++)
                 {

@@ -17,8 +17,7 @@ ModuleToolWindow
 
     ColumnLayout
     {
-        Layout.fillWidth: true
-        Layout.alignment: Qt.AlignTop
+        anchors.fill : parent
         anchors.centerIn: parent
         RowLayout
         {
@@ -74,6 +73,8 @@ ModuleToolWindow
             }
             function getList()
             {
+                listModel.clear();
+                nb = 0;
                 vals = contextMetaManager.getLandmarkList();
                 for(var i =0; i<vals.length; i++)
                 {
@@ -106,7 +107,7 @@ ModuleToolWindow
             Connections
             {
                 target: context
-                onLandmarkVisLoaded: 
+                onVisDataLoaded: 
                 {
                     tableView.getList();
                 }

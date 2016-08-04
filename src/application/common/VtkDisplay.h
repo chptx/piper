@@ -30,7 +30,6 @@ namespace piper {
 
 
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
-#define SELECTION_BOX_ACTOR "piper_cur_selection_box"
 
 	// an enum for various display modes - keep it bitwise so that more modes can be combined
 	enum class PIPERCOMMON_EXPORT DISPLAY_MODE { NONE = 0, FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, GENERICMETADATA = 5, GEBOD = 6, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };
@@ -707,7 +706,8 @@ namespace piper {
         /// 5 = rubberband element picking
         /// 6 = create points on intersection with picked element
         ///</param>
-        void SetPickingType(int pickType = 0);
+        /// <returns>A text with a hint for user on how to use the given picking type.</returns>
+        QString SetPickingType(int pickType = 0);
 
 	signals:
 		void frameBufferChanged();

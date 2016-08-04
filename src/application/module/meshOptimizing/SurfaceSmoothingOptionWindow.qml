@@ -58,66 +58,25 @@ ModuleToolWindow
                     minimumPixelSize: 11
                     horizontalAlignment : Text.AlignHCenter
                 }
-                ListModel
+                EntityTreeBrowser
                 {
-                    id:listModel
-                }
-                TableView
-                {
-                    id: tableView
-                    Layout.minimumHeight: 100
-                    Layout.fillHeight: true
-                    Layout.fillWidth: true
-                    clip: true
-                    focus: false
-                    headerVisible:true
-                    selectionMode:SelectionMode.SingleSelection 
-                    model: listModel
-                    TableViewColumn
-                    {
-                        role: "role"
-                        title: "Choose entity to process"
-                    }
-                    onRowCountChanged : {
-                        if (rowCount > 0)
-                        {
-                            var defaultEntityIndex = 0;
-
-                            for (var i = 0; i < rowCount; i++)
-                            {
-                                if (model.get(i).role === qsTr("Skin"))
-                                    defaultEntityIndex = i;
-                            }
-                            currentRow = defaultEntityIndex
-                            selection.select(defaultEntityIndex)
-                            focus = true
-                        }
-                    }
+                    id: entityBrowser
+                    selectMode:SelectionMode.SingleSelection 
+                    defaultEntity: "Skin"
+                    treeViewTitle: "Choose entity to process"
                     Connections{
-                        target: tableView.selection
-                        onSelectionChanged : {
-                            if (tableView.currentRow >= 0)
-                                myMeshoptimizingSurfSmooth.entityToProcess = listModel.get(tableView.currentRow).role;
+                        target: entityBrowser.treeView.selection
+                        onCurrentChanged : 
+                        {
+                            var validEntity = current
+                            var list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
+                            while (list.length > 0) // if it is not a leaf, get the first leaf child - only that can be a single valid entity
+                            {
+                                validEntity = list[0]
+                                list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
+                            }
+                            myMeshoptimizingSurfSmooth.entityToProcess = entityBrowser.treeView.selection.model.data(validEntity);
                         }
-                    }
-                }
-                function initList()
-                {
-                    listModel.clear();
-                    var vals = contextMetaManager.getEntityList();
-                    for(var i =0; i<vals.length; i++)
-                    {
-                        listModel.append({role: vals[i]});
-                    }
-                }
-                Component.onCompleted:
-                {
-                    smoothOptions.initList();
-                }
-                Connections{
-                    target: context
-                    onModelChanged : {
-                        smoothOptions.initList();
                     }
                 }
                 RowLayout
@@ -164,6 +123,8 @@ ModuleToolWindow
         } //rectSurfSmoothOpt
     }
     Component.onCompleted: {
+        entityBrowser.treeModel.updateEntityList();
+        entityBrowser.treeView.selection.selectSingleEntity("Skin");
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = true
         myMeshoptimizingSurfSmooth.optionKrigBox = false

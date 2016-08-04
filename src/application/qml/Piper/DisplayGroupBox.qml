@@ -15,6 +15,12 @@ GroupBox
             iconSource: "qrc:///module/metaEditor/icon/display-entity.png"
             tooltip: "Entity Display"
             toolWindow: displayEntityWindow
+            onClicked: {
+                if(checked)
+                {
+                    toolWindow.initialize();
+                }
+            }
         }
         ModuleToolWindowButton
         {
@@ -24,7 +30,7 @@ GroupBox
             tooltip: "Landmark Display"
             toolWindow: displayLandmarkWindow
             onClicked: {
-                if(checked == true)
+                if(checked)
                 {
                     contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
                 }
@@ -42,7 +48,7 @@ GroupBox
             tooltip: "GenericMetadata Display"
             toolWindow: displayGenericMetadataWindow
             onClicked: {
-                if(checked == true)
+                if(checked)
                 {
                     // display mode 5 is Full_mesh + landmarks...is that really what should be turned on/off when clicking this button?
             //         contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
@@ -61,7 +67,7 @@ GroupBox
             tooltip: "Frame Display"
             toolWindow: displayFrameWindow
             onClicked: {
-                if(checked == true)
+                if(checked)
                 {
                     contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
                 }
