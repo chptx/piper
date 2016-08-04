@@ -938,7 +938,7 @@ std::cout << __LINE__ << std::endl;
 
 
                     //Scale circumference elements, as of now 5%.
-                    double scaling_factor = 3.05;
+                    double scaling_factor = 1.10;
                     vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
                        scaled_cutter_points = ScaleCircumference(cutter_points,scaling_factor,curr_p);
 
@@ -1630,7 +1630,7 @@ std::cout << __LINE__ << std::endl;
 
 
                 //Scale circumference elements, as of now 5%.
-                double scaling_factor = 1.05;
+                double scaling_factor = 1.10;
                 vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
                 scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, curr_p);
 

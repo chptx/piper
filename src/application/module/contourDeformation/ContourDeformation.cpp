@@ -1113,6 +1113,9 @@ namespace piper {
 					//Flexion 
 				case 0:{
 					pInfo() << "Flexion";
+//					main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
+
+
 					break;
 				}
 

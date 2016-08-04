@@ -415,10 +415,10 @@ namespace piper {
 //			MappingNodes(mapping_nodes);
 			/***********New Imple*******/
 // version3
-//			MappingNodeshashtet(mapping_nodes);
+			MappingNodeshashtet(mapping_nodes);
 // version 4
 			MappingNodeshashtetserr(mapping_nodes);
-			/***comments removed***/
+//			/***comments removed***/
 			//				std::cout << "\n""Mapping Done""\n";
 			/***comments removed***/
 			//mappingNodesToTxTets(mapNode2TetOutputFileName);
