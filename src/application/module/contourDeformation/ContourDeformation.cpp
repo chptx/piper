@@ -296,13 +296,8 @@ namespace piper {
 
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 //			fem1.updateVTKRepresentation();
-
-			Context::instance().loadDataIntoDisplay(true, true, true, true); // is that necessary?
+            std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			Context::instance().display().Refresh();
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-			Context::instance().display().GetRenderWindow()->Render();
-            //display.loadContextData();
-			//display.Refresh();
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 		}
 
@@ -1144,8 +1139,8 @@ namespace piper {
 						vector<Node* > cstore;  /// contains centroids of vertebrae
 						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 						main_repo.CervicalVertebraeLateral(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
-						main_repo.NeckLateralFlexion(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
-						main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+//						main_repo.NeckLateralFlexion(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+//						main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
 						std::cout << "cstore size: " << cstore.size() << std::endl;
 						std::cout << "all_nodes size: " << all_nodes.size() << std::endl;
 						pInfo() << " Lateral Flexion Finished ";

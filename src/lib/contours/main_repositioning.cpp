@@ -12856,8 +12856,7 @@ namespace piper {
 				{
 					for (int k = 0; k<all_nodes[j].size(); k++)
 					{
-						Node newnode;
-						newnode = trans.perform_translation(*all_nodes[j][k], amttranslate.at(j), translatedv.at(j)); // comment here
+                        Node newnode = trans.perform_translation(*all_nodes[j][k], amttranslate.at(j), translatedv.at(j)); // comment here
 						all_nodes[j][k] = &newnode;
 						std::cout << j << "   " << i << std::endl;
 					}
@@ -13204,21 +13203,7 @@ namespace piper {
 			cstore.push_back(cent(t1));
 			all_nodes.push_back(t1);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-			
-
+            
 			spineResult << "cstore size: " << cstore.size() << std::endl;
 
 			std::ofstream vertebraepos("vertebraepos.k");
@@ -13403,5 +13388,5 @@ namespace piper {
 
 		}
 
-}
+    }
 }
