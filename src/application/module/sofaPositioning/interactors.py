@@ -209,7 +209,7 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
         return sceneCommon.landmarkControllers[landmarkName].getTarget()
 
     def setTarget(self, landmarkName, dofIndex, value):
-        target=list(sceneCommon.landmarkControllers[landmarkName].getTarget())
+        target=sceneCommon.landmarkControllers[landmarkName].getTarget()
         target[sceneCommon.dofToTargetIndex(int(dofIndex), sceneCommon.landmarkControllers[landmarkName].mask)]=value # int(dofIndex) workaround for dof beeing a float
         sceneCommon.landmarkControllers[landmarkName].setTarget(target)
 
