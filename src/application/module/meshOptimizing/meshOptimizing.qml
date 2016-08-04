@@ -216,8 +216,15 @@ ModuleLayout
                         if (checked) 
                         {
                             root.content = defaultViewerContent
-                            myMeshoptimizing.optionVisualizationOn = true
                             subModuleControl.sourceComponent = viewerToolbox
+                        }
+                    }
+                    Connections 
+                    {
+                        target: context
+                        onVisDataLoaded: 
+                        {
+                            myMeshoptimizing.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
                         }
                     }
                 }
