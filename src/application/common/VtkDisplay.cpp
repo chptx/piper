@@ -369,7 +369,12 @@ namespace piper {
 			iren->Initialize();
 
 			iren->SetInteractorStyle(style);
-			rw->SetInteractor(iren);
+            rw->SetInteractor(iren);
+
+            // Qt and VTK use different Y-axis coordinates - make the tranformation
+            vtkSmartPointer<vtkTransform> scale = vtkSmartPointer<vtkTransform>::New();
+            scale->Scale(1, -1, 1);
+            renderer->GetActiveCamera()->SetUserTransform(scale); // note - both renderers use the same camera, so this will switch the picking render's transform as well
 
 			isInitialized = true;
 		}
