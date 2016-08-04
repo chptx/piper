@@ -1,9 +1,11 @@
 import QtQuick 2.0
 import QtQml 2.2
-import QtQuick.Controls 1.2
+import QtQml.Models 2.2
+import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.0
 
 import Piper 1.0
+import AnatomicTreeModel 1.0
 import AnatomyDB 1.0
 
 ModuleToolWindow {
@@ -11,12 +13,7 @@ ModuleToolWindow {
     title: "Fixed bones"
 
     function init() {
-        fixedBonesView.fixedBonesArray = sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "getBoneIds");
-        fixedBonesListModel.clear();
-        for (var i=0; i<fixedBonesView.fixedBonesArray.length; i++) {
-            fixedBonesListModel.append({"id":fixedBonesView.fixedBonesArray[i]});
-        }
-        fixedBonesView.resizeColumnsToContents();
+        entityTreeModel.updateEntityList();
     }
 
     function setBoneFixed(boneName) {
@@ -46,61 +43,105 @@ ModuleToolWindow {
             Button {
                 text: "None"
                 tooltip: "Deselect all bones"
+
                 onClicked: {
                     fixedBonesView.selection.clear();
                 }
             }
-        }
-        SearchComponent {
-            id: searchComponent
-            Layout.fillWidth: true
+            Button {
+                text: "Invert"
+                tooltip: "Invert current selection"
 
-            height: 30
-
-            refListModel: fixedBonesListModel
-//            roleToTest: "id"
-            defaultText: qsTr("Search for an entity")
-        }
-        TableView {
-            id:fixedBonesView
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.minimumHeight: 200
-            alternatingRowColors: true
-            selectionMode: SelectionMode.MultiSelection
-            headerVisible: false
-
-            model: ListModel {
-                id: fixedBonesListModel
-            }
-
-            property var fixedBonesArray: [] // used to retrieve the index of a bone in the fixedBonesListModel
-
-            TableViewColumn {
-                title: "Bone"
-                role: "id"
-                width: fixedBonesView.viewport.width
-                resizable: false
-            }
-
-            rowDelegate: Rectangle {
-                id: highlightMatch
-                width: parent.width
-                height: parent.height
-                border.width: styleData.selected && searchComponent.matchIndex(styleData.row) ? 2 : 0
-                border.color: styleData.selected && searchComponent.matchIndex(styleData.row) ? "yellow" : "transparent"
-                color: styleData.selected ? "steelblue" : (searchComponent.matchIndex(styleData.row) ? "yellow" : "transparent")
-            }
-
-            Connections {
-                target: fixedBonesView.selection
-                onSelectionChanged: {
-                    for (var i=0; i<fixedBonesListModel.count; i++) {
-//                        console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesView.selection.contains(i))
-                        sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesView.selection.contains(i));
-                    }
+                onClicked: {
+                    fixedBonesView.selection.invertSelection();
                 }
             }
         }
+
+        AnatomicTreeModel {
+            id: entityTreeModel
+
+            property var bones: []
+
+            function  updateEntityList() {
+                var regions = ["Head","Body_proper", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
+                bones = sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "getBoneIds");
+                qdataList = regions.concat(bones);
+            }
+        }
+
+        SearchTree {
+            id: searchTree
+
+            Layout.fillWidth: true
+
+            height: 30
+            radius: 5
+
+            treeModel: entityTreeModel
+            treeView: fixedBonesView
+
+            Component.onCompleted: this.forceActiveFocus()
+        }
+
+        TreeView {
+            id: fixedBonesView
+
+            Layout.fillWidth: true
+            Layout.fillHeight : true
+
+            model: entityTreeModel.model
+
+            selectionMode: SelectionMode.MultiSelection
+            selection: ItemSelectionModel
+            {
+                model: entityTreeModel.model
+
+                function selectAll() {
+                    var allIndexes=model.getAllIndexes();
+                    for (var i=0; i<allIndexes.length; ++i)
+                        select(allIndexes[i], ItemSelectionModel.Select);
+                }
+
+                function invertSelection() {
+                    var allIndexes = model.getLeafIndexes(); // only toggle if it is a leaf - toggling parents will select/deselect all children making the button useless
+                    for (var i=0; i<allIndexes.length; ++i) {
+                        select(allIndexes[i], ItemSelectionModel.Toggle);
+                    }
+                }
+
+                onSelectionChanged: {
+                    for (var i=0; i<selected.length; ++i) {
+                        var bone = model.data(selected[i].topLeft);
+                        if (entityTreeModel.bones.indexOf(bone)!==-1)
+                            sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", bone, true);
+                        // select children if any
+                        var childrenIndexes = model.getChildrenIndexes(selected[i].topLeft, false);
+                        for (var j=0; j<childrenIndexes.length; ++j)
+                            select(childrenIndexes[j], ItemSelectionModel.Select);
+                    }
+                    for (var i=0; i<deselected.length; ++i) {
+                        var bone = model.data(deselected[i].topLeft);
+                        if (entityTreeModel.bones.indexOf(bone)!==-1)
+                            sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", bone, false);
+                        // deselect children if any
+                        var childrenIndexes = model.getChildrenIndexes(deselected[i].topLeft, false);
+                        for (var j=0; j<childrenIndexes.length; ++j)
+                            select(childrenIndexes[j], ItemSelectionModel.Deselect);
+                    }
+                }
+            }
+
+            itemDelegate: Label {
+                font.bold: searchTree.matchIndex(styleData.index)
+                text: styleData.value
+            }
+
+            TableViewColumn {
+                    role: "Name"
+                    title: "Bone"
+            }
+        }
+
     }
 }
