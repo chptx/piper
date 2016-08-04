@@ -1,0 +1,263 @@
+import QtQuick 2.3
+import QtQuick.Controls 1.4
+import QtQuick.Layouts 1.2
+import QtQuick.Dialogs 1.1
+import Piper 1.0
+import piper.meshOptimizing 1.0
+import QtQml.Models 2.2
+
+import VtkQuick 1.0
+
+
+ModuleToolWindow 
+{
+    title: "Crease detection"
+    width : childrenRect.width + 20
+    height : childrenRect.height + 20
+    property MeshOptimizing myMeshoptimizingSurfSmooth
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins : 10
+
+        RowLayout
+        {
+            id: buttonsLayout
+            Layout.fillWidth: true
+            Button{
+                Layout.fillWidth : true
+                id: loadOriginalMesh
+                action : loadOriginalMeshAction
+            } // Button
+
+            Button 
+            {
+                Layout.fillWidth : true
+		        id: computeQuality
+		        action : computeQualityAction
+            }// Button
+        }
+        Rectangle
+        {
+		    id: rectSurfDmgDet
+		    border.color : "black"
+            anchors.top : buttonsLayout.bottom
+            anchors.topMargin : 10
+            implicitWidth : childrenRect.width + 20
+            implicitHeight : childrenRect.height + 20
+            Layout.fillWidth: true
+
+            ColumnLayout
+            {
+                id: creaseDetOptions
+                anchors.left : parent.left
+                anchors.leftMargin : 10
+                anchors.rightMargin : 10
+                anchors.right : parent.right
+                Layout.fillWidth: true
+                Text
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    id: damageDetectorOptions
+                    text : qsTr("Crease detection options")
+                    fontSizeMode : Text.Fit
+                    font.weight: Font.Bold
+                    minimumPixelSize: 11
+                    horizontalAlignment : Text.AlignHCenter
+                }
+                EntityTreeBrowser
+                {
+                    id: entityBrowser
+                    selectMode:SelectionMode.SingleSelection 
+                    defaultEntity: "Skin"
+                    treeViewTitle: "Choose entity to process"
+                    Connections{
+                        target: entityBrowser.treeView.selection
+                        onCurrentChanged : 
+                        {
+                            var validEntity = current
+                            var list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
+                            while (list.length > 0) // if it is not a leaf, get the first leaf child - only that can be a single valid entity
+                            {
+                                validEntity = list[0]
+                                list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
+                            }
+                            myMeshoptimizingSurfSmooth.entityToProcess = entityBrowser.treeView.selection.model.data(validEntity);
+                        }
+                    }
+                }
+                LabeledSlider
+                {
+                    id: dihedralAngleSlider
+                    sliderMaxValue: 90
+                    sliderMinValue: 0.0
+                    sliderStep: 0.5
+                    sliderText : "Dihedral angle threshold: "
+                    onSliderValueModified : 
+                    {
+    				    myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), sliderValue)
+    				    myMeshoptimizingSurfSmooth.resetQualityStatus()
+                    }
+                } 
+                LabeledSlider
+                {
+                    id: clusterSizeSlider
+                    sliderText : "Cluster percentage: "
+                    onSliderValueModified : 
+                    {
+                        myMeshoptimizingSurfSmooth.setThreshold(qsTr("clusterSizePerc"), sliderValue)
+                        myMeshoptimizingSurfSmooth.resetQualityStatus()
+                    }
+                } 
+                CheckBox
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    id: checkboxGenBoxesAndSelect
+                    text : qsTr("Generate boxes around selected elements and select points within them")
+                    //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
+                    //tooltip : qsTr("Will switch from skin to full mesh visualization.")
+                    onClicked : myMeshoptimizingSurfSmooth.optionGenerateBoxesAndSelect = checkboxGenBoxesAndSelect.checked
+                    Component.onCompleted : checked = false
+                    Connections
+                    {
+                        target: myMeshoptimizingSurfSmooth
+                        onOptionGenerateBoxesAndSelectChanged : checkboxGenBoxesAndSelect.checked = myMeshoptimizingSurfSmooth.optionGenerateBoxesAndSelect
+                    }
+                }
+            }
+         } //rectSurfDmg
+        Rectangle
+        {
+            Layout.fillWidth: true
+            Layout.fillHeight : true
+            id: rectVisOptions
+            border.color : "black"
+            anchors.top : rectSurfDmgDet.bottom
+            anchors.margins : 10
+            implicitWidth: childrenRect.width + 20
+            implicitHeight : childrenRect.height + 20
+        //    Layout.preferredWidth: 400
+          //  Layout.preferredHeight: 100
+
+            ColumnLayout
+            {
+                anchors.margins: 10
+                anchors.left : parent.left
+                anchors.right : parent.right
+                
+                implicitWidth: childrenRect.width + 20
+                Layout.fillWidth: true
+                Layout.fillHeight : true
+                Text
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    id: visualizationOptions
+                    text : qsTr("Visualization options")
+                    fontSizeMode : Text.Fit
+                    font.weight: Font.Bold
+                    minimumPixelSize: 11
+                    horizontalAlignment : Text.AlignHCenter
+                }       
+                CheckBox
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true    
+                    id: checkboxVisualizeBoxes
+                    text : qsTr("See selection boxes")                 
+                    onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
+                    Component.onCompleted : checked = false
+                    Connections
+                    {
+                        target: myMeshoptimizingSurfSmooth
+                        onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
+                    }
+                }
+                CheckBox
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    id: checkboxVisualizeSkinOnly
+                    text : qsTr("See the processed entity only instead of whole mesh")
+                    // apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
+                    // tooltip : qsTr("Only skin will be visualized, with the damaged elements colored in red. Note that if you want to visualize the vertices selected by bounding boxes of the damage, the whole model (and not only the skin) must be visualized. And on the other hand, skin damaged is not visualized on the whole model - only on the simplified skin model.")
+                    onClicked : myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly = checkboxVisualizeSkinOnly.checked
+                    Component.onCompleted : checked = true
+                    Connections
+                    {
+                        target: myMeshoptimizingSurfSmooth
+                        onOptionVisualizeSkinOnlyChanged : checkboxVisualizeSkinOnly.checked = myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly
+                    }
+                }
+            }
+        }
+    }
+    Component.onCompleted: {
+        myMeshoptimizingSurfSmooth.metric = qsTr("Crease detection")
+        width = 400
+        entityBrowser.treeModel.updateEntityList();
+        entityBrowser.treeView.selection.selectSingleEntity("Skin");
+        Connections
+        {
+            target: myMeshoptimizingSurfSmooth
+            onQualityStatusChanged :
+            {
+                dihedralAngleSlider.sliderValue = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.getThreshold(qsTr("diAngleThreshold")) })
+                clusterSizeSlider.sliderValue = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.getThreshold(qsTr("clusterSizePerc")) })
+            }
+            onOrigModelLoadedChanged : 
+            {
+                computeQuality.visible = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.origModelLoaded }) // why does not the same thing work for "enabled" instead of "visible"? TJ
+			}
+        }
+    }
+
+    Action{
+        id: loadOriginalMeshAction
+        text : qsTr("Load the model before deformation")
+        shortcut : StandardKey.Refresh
+        onTriggered : openDialog.open()
+    }
+    FileDialog{
+        id: openDialog
+        title : qsTr("Load the model before deformation")
+        nameFilters : ["Piper model files (*.pmd)"]
+        onAccepted : {
+            myMeshoptimizingSurfSmooth.loadOriginalMesh(openDialog.fileUrl)
+        }
+    }
+
+    Action 
+    {
+        id: computeQualityAction
+        text: qsTr("Compute Quality")
+        shortcut: StandardKey.Refresh
+        onTriggered: myMeshoptimizingSurfSmooth.computeQuality()
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

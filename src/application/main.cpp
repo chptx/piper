@@ -16,7 +16,8 @@
 #include <sofa/gui/BaseGUI.h>
 
 #include "version.h"
-#include "UpdateMemoryUsageThread.h"
+
+#include <anatomyDB/anatomictreemodel.h>
 
 #include <common/init.h>
 #include <common/batch.h>
@@ -57,8 +58,6 @@ using namespace piper;
 
 int main(int argc, char *argv[])
 {
-    UpdateMemoryUsageThread t;
-
     // TODO: this command disable the multithreaded render loop, currently we need this on Linux/OSX because our implementation of the sofa interface is not thread-safe
     qputenv("QSG_RENDER_LOOP", "basic");
     QGuiApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
@@ -70,7 +69,6 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
     QObject::connect(&app, &QCoreApplication::aboutToQuit, piper::cleanup);
-    QObject::connect(&t, SIGNAL(finished()), &app, SLOT(quit()));
 
     // command line arguments
     QCommandLineParser argumentParser;
@@ -205,23 +203,15 @@ int main(int argc, char *argv[])
 		qmlRegisterType<piper::iit::LandmarksTable>("piper.LandmarksTable", 1, 0, "LandmarksTable");
 		qRegisterMetaType<piper::iit::LandmarksTable*>("TableLandmarkDisplayModel*");
 
+        qmlRegisterType<AnatomicTreeModel>("AnatomicTreeModel", 1, 0, "AnatomicTreeModel");
+
+        // register singletons into qml context
 		engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
-
-        VtkDisplay::qmlEngine = &engine; // TODO find a better way to share the engine
-        MetaViewManager::qmlEngine = &engine; // TODO find a better way to share the engine
-        // register the context::display
-        Context::instance().display().RegisterToQmlContextAs("contextVtkDisplay");
-        Context::instance().metaManager().RegisterToQmlContextAs("contextMetaManager");
+        engine.rootContext()->setContextProperty("contextVtkDisplay", &Context::instance().display());
+        engine.rootContext()->setContextProperty("contextMetaManager", &Context::instance().metaManager());
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
-
-        //Get a pointer on the main window
-        QObject *topLevel = engine.rootObjects().value(0);
-        QQuickWindow *main = qobject_cast<QQuickWindow *>(topLevel);
-        //Connect the memory use update thread with main application window
-        QObject::connect(&t, SIGNAL(memoryUsageUpdated(QVariant)), main, SLOT(onMemoryUsageUpdated(QVariant)));
-
 
         // once the gui is loaded, messages can be sent to the log panel
         LoggingParameter::instance().removeMessageHandler(piper::consoleMessageHandler);
@@ -235,8 +225,6 @@ int main(int argc, char *argv[])
         else
             Context::instance().operationFinished(); // "opening" empty project is finished
 
-        //Launch memory use thread
-        t.start();
         return app.exec();
 
     }

@@ -36,6 +36,7 @@ set(SOURCE_FILES
 
 set(QML_FILES
     qml/AnatomyDB/SearchComponent.qml
+    qml/AnatomyDB/SearchTree.qml
     qml/AnatomyDB/qmldir
 )
 

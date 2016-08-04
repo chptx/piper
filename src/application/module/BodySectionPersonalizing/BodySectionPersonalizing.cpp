@@ -548,7 +548,7 @@ namespace piper {
                                 vtkcontour->SetPoints(points);
                                 vtkcontour->GetPoints()->SetNumberOfPoints(curcontour.cols());
                                 vtkIdType list[2];
-                                for (size_t n = 0; n < curcontour.cols(); ++n) {
+                                for (int n = 0; n < curcontour.cols(); ++n) {
                                     vtkcontour->GetPoints()->SetPoint(n, curcontour.col(n)[0], curcontour.col(n)[1], curcontour.col(n)[2]);
                                 }
                                 // insert elements 1D
@@ -952,6 +952,14 @@ namespace piper {
 				return myBodySectionpersonalizer.getBodySection(m_currentBodysection).hasControlPointatMinMaxDepth();
             }
             else return false;
+        }
+
+        bool BodySectionPersonalizing::optionShowTargetControlPoint() const  {
+            return m_showtargetcontrolpoint;
+        }
+
+        bool BodySectionPersonalizing::optionShowTarget() const  {
+            return m_showtarget;
         }
 
         void BodySectionPersonalizing::setOptionMinMaxDepth(const QVariant &value) {

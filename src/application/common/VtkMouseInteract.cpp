@@ -5,7 +5,17 @@
 #include <vtkPolyDataMapper2D.h>
 #include <vtkProperty2D.h>
 
+#include <QtConcurrent/QtConcurrent>
+
 using namespace piper::hbm;
+
+#define ACTION_LMB_CLICK "LMB"
+#define ACTION_RMB_CLICK "RMB"
+#define ACTION_MMB_CLICK "MMB"
+#define ACTION_LMB_DOUBLECLICK "LBMD"
+#define ACTION_RMB_DOUBLECLICK "RBMD"
+#define ACTION_MMB_DOUBLECLICK "MBMD"
+#define ACTION_MW_SCROLL "MW"
 
 namespace piper {
 #pragma region Interactors
@@ -17,13 +27,13 @@ namespace piper {
 		LastPickedProperty = vtkProperty::New();
 
 		// bind actions to the default buttons - TODO - load from a configuration file?
-		actionBinding["RMB"] = "rotate";
-		actionBinding["MMB"] = "pan";
-		actionBinding["LMB"] = "pick";
-        actionBinding["MW"] = "zoom"; // mouse wheel
-        actionBinding["LMBD"] = "none"; // left mouse double click
-        actionBinding["MMBD"] = "none"; // middle mouse double click
-        actionBinding["RMBD"] = "none"; // right mouse double click
+		actionBinding[ACTION_RMB_CLICK] = INTERACT_ACTIONS::ROTATE;
+		actionBinding[ACTION_MMB_CLICK] = INTERACT_ACTIONS::PAN;
+		actionBinding[ACTION_LMB_CLICK] = INTERACT_ACTIONS::PICK;
+        actionBinding[ACTION_MW_SCROLL] = INTERACT_ACTIONS::ZOOM; // mouse wheel
+        actionBinding[ACTION_LMB_DOUBLECLICK] = INTERACT_ACTIONS::NONE; // left mouse double click
+        actionBinding[ACTION_MMB_DOUBLECLICK] = INTERACT_ACTIONS::NONE; // middle mouse double click
+        actionBinding[ACTION_RMB_DOUBLECLICK] = INTERACT_ACTIONS::NONE; // right mouse double click
 	}
 
 	vtkMousePickStylePIPER::~vtkMousePickStylePIPER()
@@ -33,42 +43,42 @@ namespace piper {
 
 	void vtkMousePickStylePIPER::OnLeftButtonDown()
 	{
-        performBoundAction("LMB", true);
+        performBoundAction(ACTION_LMB_CLICK, true);
 	}
 
 	void vtkMousePickStylePIPER::OnLeftButtonUp()
 	{
-		performBoundAction("LMB", false);
+		performBoundAction(ACTION_LMB_CLICK, false);
 	}
 
 	void vtkMousePickStylePIPER::OnRightButtonDown()
 	{
-		performBoundAction("RMB", true);
+		performBoundAction(ACTION_RMB_CLICK, true);
 	}
 
 	void vtkMousePickStylePIPER::OnRightButtonUp()
 	{
-		performBoundAction("RMB", false);
+        performBoundAction(ACTION_RMB_CLICK, false);
 	}
 
 	void vtkMousePickStylePIPER::OnMiddleButtonDown()
 	{
-		performBoundAction("MMB", true);
+        performBoundAction(ACTION_MMB_CLICK, true);
 	}
 
 	void vtkMousePickStylePIPER::OnMiddleButtonUp()
 	{
-		performBoundAction("MMB", false);
+        performBoundAction(ACTION_MMB_CLICK, false);
 	}
 
     void vtkMousePickStylePIPER::OnMouseWheelForward()
     {
-        performBoundAction("MW", false); // buttonUp false == wheel forward
+        performBoundAction(ACTION_MW_SCROLL, false); // buttonUp false == wheel forward
     }
 
     void vtkMousePickStylePIPER::OnMouseWheelBackward()
     {
-        performBoundAction("MW", true);// buttonUp true == wheel backward
+        performBoundAction(ACTION_MW_SCROLL, true);// buttonUp true == wheel backward
     }
 
 
@@ -76,8 +86,13 @@ namespace piper {
     {
         Superclass::OnMouseMove();
         // if the rubberbandpickign is active, update the picks
-        if (RBP_active)
-            updateRubberBandPick(GetInteractor()->GetEventPosition());
+        if (RBP_active) // both box and rubberband picking use the same flag - they cant both be active at the same time anyway
+        {
+            if (useRBP)
+                updateRubberBandPick(GetInteractor()->GetEventPosition());
+            else if (useBox)
+                updateBoxPick(GetInteractor()->GetEventPosition());
+        }
     }
 
 
@@ -97,27 +112,32 @@ namespace piper {
         if (doubleClick) // if it is a doubleclick, append D -> different actions can be mapped to LMBD then to LMB etc.
             buttonName.append("D");
 
-		if (actionBinding[buttonName] == "rotate")
+		if (actionBinding[buttonName] == ROTATE)
 		{
             if (buttonDown) InitRotation();
             else EndRotation();
 		}
-		else if (actionBinding[buttonName] == "pan")
+		else if (actionBinding[buttonName] == PAN)
 		{
             if (buttonDown) InitPanning();
             else EndPanning();
 		}
-		else if (actionBinding[buttonName] == "pick")
+		else if (actionBinding[buttonName] == PICK)
 		{
             if (buttonDown)
             {
-                if (useRBP) InitRubberBandPicking(GetInteractor()->GetEventPosition());
+                if (useRBP) 
+                    initRubberBandPicking(GetInteractor()->GetEventPosition());
+                else if (useBox)
+                    initBoxPicking(GetInteractor()->GetEventPosition());
                 else Picking();
             }
             else if (useRBP) // on mouse button up and when using RBP, end RBP
-                EndRubberBandPicking();
+                endRubberBandPicking();
+            else if (useBox)
+                endBoxPicking();
 		}
-        else if (actionBinding[buttonName] == "zoom")
+        else if (actionBinding[buttonName] == ZOOM)
         {
             if (buttonDown) ZoomOut();
             else ZoomIn();
@@ -220,18 +240,23 @@ namespace piper {
         vtkInteractorStyleTrackballCamera::OnMouseWheelBackward();
     }
 
-    void vtkMousePickStylePIPER::InitRubberBandPicking(int startPosition[2])
+    void vtkMousePickStylePIPER::initRubberBandPicking(int startPosition[2])
     {
         RBP_startPosition[0] = startPosition[0];
         RBP_startPosition[1] = startPosition[1];
         RBP_currPosition[0] = RBP_startPosition[0];
         RBP_currPosition[1] = RBP_startPosition[1];
-        if (!GetInteractor()->GetShiftKey()) // if shift is not held, deselect everything
+        if (!GetInteractor()->GetShiftKey() && !GetInteractor()->GetControlKey()) // if shift is or ctrl is not held, deselect everything
         {
             parent->DeselectAllCells();
             parent->GetRenderWindow()->Render();
         }
         RBP_active = true;
+        initDrawRubberBand();
+    }
+
+    void vtkMousePickStylePIPER::initDrawRubberBand()
+    {
         vtkSmartPointer<vtkPolyDataMapper2D> mapper = vtkSmartPointer<vtkPolyDataMapper2D>::New();
         vtkSmartPointer<vtkPolyData> data = vtkSmartPointer<vtkPolyData>::New();
         data->Allocate(4);
@@ -262,8 +287,8 @@ namespace piper {
         RBP_Actor->SetMapper(mapper);
         RBP_Actor->GetProperty()->SetLineWidth(3);
         RBP_Actor->GetProperty()->SetColor(1, 1, 0);
-        // we will add it directly - not through VtkDisplay API, because it only lasts for the selection anyway and we would neet to enhance the API for 2D actors
-        parent->GetRenderWindow()->GetDefaultRenderer()->AddActor(RBP_Actor);
+        // we will add it directly - not through VtkDisplay API, because it only lasts for the selection anyway and we would need to enhance the API for 2D actors
+        parent->GetRenderWindow()->GetDefaultRenderer()->AddActor2D(RBP_Actor);
     }
 
     void vtkMousePickStylePIPER::updateRubberBandPick(int pickPos[2])
@@ -272,12 +297,14 @@ namespace piper {
         boost::container::list<std::tuple<int, int>> newlyDeselectedPixels;
         for (int axis = 0, otherAxis = 1; axis < 2; axis++, otherAxis--)
         {
+            newlyDeselectedPixels.clear();
+            newlySelectedPixels.clear();
             int direction = RBP_currPosition[axis] - RBP_startPosition[axis]; // if the rectangle spans in the positive direction of the axis
             // if the new direction is different from the current one, all that is currently selected will surely get deselected, so reset the selection and start anew
             if ((((pickPos[axis] - RBP_startPosition[axis] < 0) && direction > 0) || ((pickPos[axis] - RBP_startPosition[axis] > 0) && direction < 0)))
             {
-                EndRubberBandPicking();
-                InitRubberBandPicking(RBP_startPosition);
+                endRubberBandPicking();
+                initRubberBandPicking(RBP_startPosition);
                 updateRubberBandPick(pickPos);
                 return;
             }
@@ -336,40 +363,138 @@ namespace piper {
             {
                 pixel[axis] = std::get<0>(*it); // the pixel coordinate order is switched for the two axes - switch it here
                 pixel[otherAxis] = std::get<1>(*it);
-                parent->SelectCellPixel(pixel, true);
+                parent->SelectCellPixel(pixel, true, GetInteractor()->GetControlKey() ? DESELECT_ALL : APPEND_ALL);// if control is held, invert the selection - deselect what is inside the box
             }
 
             for (auto it = newlyDeselectedPixels.begin(); it != newlyDeselectedPixels.end(); it++)
             {
                 pixel[axis] = std::get<0>(*it);
                 pixel[otherAxis] = std::get<1>(*it);
-                parent->SelectCellPixel(pixel, false);
+                parent->SelectCellPixel(pixel, false, GetInteractor()->GetControlKey() ? DESELECT_ALL : APPEND_ALL);// if control is held, invert the selection - deselect what is inside the box
             }
+        }    
 
-            newlyDeselectedPixels.clear();
-            newlySelectedPixels.clear();
-        }
-     
+        redrawRubberBandRectangle();
+    }
+
+    void vtkMousePickStylePIPER::redrawRubberBandRectangle()
+    {
         // update and re-draw the picking rectangle
-              vtkSmartPointer<vtkPolyData> rectangle = vtkPolyData::SafeDownCast(RBP_Actor->GetMapper()->GetInputDataObject(0, 0));
+        vtkSmartPointer<vtkPolyData> rectangle = vtkPolyData::SafeDownCast(RBP_Actor->GetMapper()->GetInputDataObject(0, 0));
         rectangle->GetPoints()->SetPoint(0, RBP_startPosition[0], RBP_startPosition[1], 0);
         rectangle->GetPoints()->SetPoint(1, RBP_startPosition[0], RBP_currPosition[1], 0);
         rectangle->GetPoints()->SetPoint(2, RBP_currPosition[0], RBP_currPosition[1], 0);
         rectangle->GetPoints()->SetPoint(3, RBP_currPosition[0], RBP_startPosition[1], 0);
         rectangle->Modified();
-        // right now this is pointles, but for point picking, new actors might be added during picking and the display will be refreshed
-        // which will make the RBP_actor be removed from the renderer because it is not registered in the VtkDisplay - this makes sure it is in
-        if (!parent->GetRenderWindow()->GetDefaultRenderer()->HasViewProp(RBP_Actor))
-            parent->GetRenderWindow()->GetDefaultRenderer()->AddActor(RBP_Actor);
+
         parent->GetRenderWindow()->Render();
     }
 
-    void vtkMousePickStylePIPER::EndRubberBandPicking()
+    void vtkMousePickStylePIPER::endRubberBandPicking()
     {
         parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor(RBP_Actor);
         RBP_active = false;
         parent->RemoveCellPixelHitArrays();
         parent->GetRenderWindow()->Render();
+    }
+
+    void vtkMousePickStylePIPER::initBoxPicking(int startPosition[2])
+    {
+        RBP_startPosition[0] = startPosition[0];
+        RBP_startPosition[1] = startPosition[1];
+        RBP_currPosition[0] = startPosition[0];
+        RBP_currPosition[1] = startPosition[1];
+
+        RBP_active = true;
+
+        initDrawRubberBand();
+    }
+
+    void vtkMousePickStylePIPER::updateBoxPick(int pickPos[2])
+    {   
+        RBP_currPosition[0] = pickPos[0];
+        RBP_currPosition[1] = pickPos[1];
+
+        redrawRubberBandRectangle();
+    }
+
+    void vtkMousePickStylePIPER::endBoxPicking()
+    {
+        RBP_active = false;
+
+        parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor2D(RBP_Actor);
+        doSelectByBox();
+      //  Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &vtkMousePickStylePIPER::doSelectByBox));
+    }
+
+    void vtkMousePickStylePIPER::doSelectByBox()
+    {
+        pInfo() << START << "Selecting by box...";
+        double edgeA1[3];
+        double edgeA2[3];
+        double edgeB1[3];
+        double edgeB2[3];
+        double edgeC1[3];
+        double edgeC2[3];
+
+        // get the endpoints of three edges of the box as rays casted from the picked screen coordinates towards the far clipping plane
+        if (vtkSelectionTools::ComputePointInScreenRay(RBP_startPosition[0], RBP_startPosition[1], true, parent->GetRenderWindow()->GetDefaultRenderer(), edgeA1, edgeA2) &&
+            vtkSelectionTools::ComputePointInScreenRay(RBP_currPosition[0], RBP_startPosition[1], true, parent->GetRenderWindow()->GetDefaultRenderer(), edgeB1, edgeB2) &&
+            vtkSelectionTools::ComputePointInScreenRay(RBP_startPosition[0], RBP_currPosition[1], true, parent->GetRenderWindow()->GetDefaultRenderer(), edgeC1, edgeC2))
+        {
+            // create the origin + 3 axes representation of the box
+            double origin[3];
+            double axes[3][3];
+            for (int i = 0; i < 3; i++)
+            {
+                origin[i] = edgeA1[i];
+                axes[0][i] = edgeB1[i] - origin[i];
+                axes[1][i] = edgeC1[i] - origin[i];
+                axes[2][i] = edgeA2[i] - origin[i];
+            }
+
+            // clip the computed rays by the visible pickable data (non-pickable data are not interesting for the user anyway)
+            double *boundsOfData = parent->GetRenderWindow()->GetPickingRenderer()->ComputeVisiblePropBounds();
+            double boundingBoxVerts[8][3];
+            for (int i = 0; i < 8; i++)
+            {
+                boundingBoxVerts[i][0] = boundsOfData[i % 2];
+                boundingBoxVerts[i][1] = boundsOfData[i % 4 < 2 ? 2 : 3];
+                boundingBoxVerts[i][2] = boundsOfData[i < 4 ? 4 : 5];
+            }
+
+            // calculate the shortest and longest distance from the bound rectangle to the front face of the box
+            double dirVector[3];
+            double maxDistance = VTK_DOUBLE_MIN;
+            double minDistance = VTK_DOUBLE_MAX;
+            // plane normal of the fron face is equal to the third axes, but we must normalize it
+            double normal[3];
+            double norm = vtkMath::Norm(axes[2]);
+            for (int i = 0; i < 3; i++)
+                normal[i] = axes[2][i] / norm;
+            for (int i = 0; i < 8; i++) // for each vertex of the data bounding box
+            {
+                // vector between the tested vertex and arbitrary point in the front face (origin will do)
+                dirVector[0] = boundingBoxVerts[i][0] - origin[0];
+                dirVector[1] = boundingBoxVerts[i][1] - origin[1];
+                dirVector[2] = boundingBoxVerts[i][2] - origin[2];
+                double dist = vtkMath::Dot(dirVector, normal); // distance between the plane of the drawn box' front face and the bounding box vertex
+                if (dist > maxDistance)
+                    maxDistance = dist;
+                if (dist < minDistance)
+                    minDistance = dist;
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                // move the "deep" endpoint of the box to a new location based on the max distance - endpoint = (originalOrigin[i] + normal[i] * maxDistance), axes = endpoint - Neworigin[i]
+                axes[2][i] = origin[i] + normal[i] * maxDistance;
+                origin[i] += normal[i] * minDistance;  // move the origin closer to the dataset, based on the minDistance
+                axes[2][i] = axes[2][i] - origin[i];
+            }
+
+            parent->SelectByBox(origin, axes, getPickAppendingStyle(), targetType);
+        }
+        pInfo() << DONE;
     }
 
 	void vtkMousePickStylePIPER::PickEntity()
@@ -392,6 +517,7 @@ namespace piper {
     void vtkMousePickStylePIPER::PickElement()
     {
             this->parent->SelectCell(this->GetInteractor()->GetEventPosition(), getPickAppendingStyle());
+            parent->GetRenderWindow()->Render();
         /* OLD CODE using vtkCellPicker instead of vtkHardwareSelector + highlighting of primitives by drawing additional polygons instead of using scalar arrays
         - might be useful if we want to include "legacy code"
         vtkSmartPointer<vtkCellPicker> picker = vtkSmartPointer<vtkCellPicker>::New();
@@ -507,12 +633,109 @@ namespace piper {
     }
 
 
-	void vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target, bool activateRubberBand)
+
+    std::string vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target, bool activateRubberBand, bool activateBox)
 	{
 		targetType = target;
         this->useRBP = activateRubberBand;
+        this->useBox = activateBox;
         if (this->parent)
             this->parent->SelectionTargetChanged(target);
+        std::stringstream hint;
+        if (target != SELECTION_TARGET::NONE)
+        {
+            std::string pickingButtonName;
+            std::string clickOrDouble;
+            for (auto it = actionBinding.begin(); it != actionBinding.end(); it++)
+            {
+                if (it->second == PICK)
+                {
+                    if (it->first == ACTION_LMB_CLICK)
+                    {
+                        pickingButtonName = "left mouse button";
+                        clickOrDouble = "Press ";
+                    }
+                    if (it->first == ACTION_LMB_DOUBLECLICK)
+                    {
+                        pickingButtonName = "left mouse button";
+                        clickOrDouble = "Double click ";
+                    }
+                    if (it->first == ACTION_RMB_CLICK)
+                    {
+                        pickingButtonName = "right mouse button";
+                        clickOrDouble = "Press ";
+                    }
+                    if (it->first == ACTION_RMB_DOUBLECLICK)
+                    {
+                        pickingButtonName = "left mouse button";
+                        clickOrDouble = "Double click ";
+                    }
+                    if (it->first == ACTION_MMB_CLICK)
+                    {
+                        pickingButtonName = "middle mouse button";
+                        clickOrDouble = "Press ";
+                    }
+                    if (it->first == ACTION_MMB_DOUBLECLICK)
+                    {
+                        pickingButtonName = "middle mouse button";
+                        clickOrDouble = "Double click ";
+                    }
+                    if (it->first == ACTION_LMB_CLICK)
+                    {
+                        pickingButtonName = "left mouse button";
+                        clickOrDouble = "Press ";
+                    }
+                    break;
+                }
+            }
+            std::string selectTarget;
+            switch (target)
+            {
+                case SELECTION_TARGET::ENTITIES:
+                    selectTarget = "entities";
+                break;
+                case SELECTION_TARGET::ELEMENTS:
+                    selectTarget = "elements";
+                    break;
+                case SELECTION_TARGET::NODES:
+                    selectTarget = "nodes";
+                    break;
+                case SELECTION_TARGET::FREE_POINTS:
+                    selectTarget = "points";
+                    break;
+                case SELECTION_TARGET::FACES:
+                    selectTarget = "faces";
+                break;
+            }
+            if (useRBP)
+            {
+                hint << "Hold " << pickingButtonName << " and drag to select " << selectTarget << " inside the rectangle." << std::endl
+                    << "If you hold no keys, all that is currently selected will be deselected." << std::endl 
+                    << "If you hold SHIFT, your pick will be appended to the current selection." << std::endl 
+                    << "If you hold CTRL, all inside the rectangle will be DE - selected insted.";
+            }
+            else if (useBox)
+            {
+                hint << "Hold " << pickingButtonName << " and drag to select " << selectTarget << " inside the box (the box will extend from your drawn rectangle through the entire scene)." << std::endl
+                    << "If you hold no keys, all that is currently selected will be deselected." << std::endl 
+                    << "If you hold SHIFT, your pick will be appended to the current selection." << std::endl 
+                    << "If you hold CTRL, all inside the box will be DE - selected instead(not implemented yet).";
+            }
+            else
+            {
+                if (target == SELECTION_TARGET::ELEMENTS || target == SELECTION_TARGET::FACES || target == SELECTION_TARGET::NODES)
+                    hint << clickOrDouble << pickingButtonName << " to select " << selectTarget << " under your cursor. If it is already selected, it will be deselected." << std::endl
+                    << "If you hold no keys, your pick will be appended to the current selection on its entity, but all other entities will be entirely deselected." << std::endl
+                    << "If you hold SHIFT, your pick will be appended to the current selection without deselecting other entities." << std::endl
+                    << "If you hold CTRL, all but the clicked primitive will be DE-selected on the clicked entity. Other entities will be kept intact.";
+                else
+                    hint << clickOrDouble << pickingButtonName << " to select " << selectTarget << " under your cursor. If it is already selected, it will be deselected. Click on empty space to deselect all." << std::endl
+                    << "If you hold no keys, only the clicked entity will be selected, others will be deselected." << std::endl
+                    << "If you hold SHIFT, your pick will be appended to the current selection without deselecting other entities." << std::endl;
+            }
+        }
+        else hint << "No picker is active";
+        return hint.str();
 	}
 
 

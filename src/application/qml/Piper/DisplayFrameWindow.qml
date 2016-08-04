@@ -8,43 +8,48 @@ import Piper 1.0
 
 ModuleToolWindow
 {
-    title: "GenericMetadata Display Options"
+    title: "Frame Display Options"
 
     minimumHeight : 200
     minimumWidth : 250
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
-    //When the window is closed make sure to set the display mode back to normal
-    onClosing: contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
     ColumnLayout
     {
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignTop
-        anchors.centerIn: parent
+        anchors.centerIn : parent
+        anchors.fill : parent
         RowLayout
         {
             width:childrenRect.width
             Button
             {
-                id: clearSelectionBtn
-                text: "None"
-                tooltip: "Clear Selection"
-                onClicked: noneSelection();
+                text: "none"
+                tooltip: "clear selection"
+                onClicked:
+                {
+                    tableView.selection.clear();
+                    noneSelection();
+                }
             }
-
             Button
             {
-                id: selectAllBtn
-                text: "All"
+                text: "all"
                 tooltip: "select all"
-                onClicked: allSelection();
+                onClicked:
+                {
+                    allSelection();
+                }
             }
             Button
             {
-                id: invertSelectionBtn
-                text: "Invert"
-                tooltip: "Invert Selection"
-                onClicked: invertSelection();
+                text: "invert"
+                tooltip: "invert selection"
+                onClicked:
+                {
+                    invertSelection()
+                }
             }
         }
         ListModel
@@ -63,44 +68,48 @@ ModuleToolWindow
             selectionMode:SelectionMode.MultiSelection
             model: listModel
             property variant vals;
+            onRowCountChanged:          //Every time the nb of elements in the list change
+            {
+                allSelection()
+            }
+
             function getList()
             {
-                vals = contextMetaManager.getGenericMetadataList();
+                listModel.clear();
+                nb = 0;
+                vals = contextMetaManager.getFrameList();
                 for(var i =0; i<vals.length; i++)
                 {
                     listModel.append({role: vals[i]});
                     nb++;
                 }
-                tableView.selection.selectAll();
             }
             function toggleDisplay(index)
             {
                 if(tableView.selection.contains(index))
                 {
-                    contextMetaManager.gerenicMetadataDisplay(1, listModel.get(index).role);
+                    contextMetaManager.frameDisplay(1, listModel.get(index).role);
                 }
                 else
                 {
-                    contextMetaManager.gerenicMetadataDisplay(0, listModel.get(index).role);
+                    contextMetaManager.frameDisplay(0, listModel.get(index).role);
                 }
             }
             TableViewColumn
             {
                 role: "role"
-                title: "GenericMetadatas"
+                title: "Frames"
             }
             onClicked:toggleDisplay(row);
 
             Component.onCompleted:
             {
                 getList();
-                tableView.selection.selectAll();
             }
             Connections{
                 target: context
                 onModelChanged : {
                     tableView.getList();
-                    tableView.selection.selectAll();
                 }
             }
         }
@@ -113,12 +122,12 @@ ModuleToolWindow
             if(tableView.selection.contains(i))
             {
                 tableView.selection.deselect(i)
-                contextMetaManager.gerenicMetadataDisplay(0, listModel.get(i).role);
+                contextMetaManager.frameDisplay(0, listModel.get(i).role);
             }
             else
             {
                 tableView.selection.select(i)
-                contextMetaManager.gerenicMetadataDisplay(1, listModel.get(i).role);
+                contextMetaManager.frameDisplay(1, listModel.get(i).role);
             }
         }
     }
@@ -128,16 +137,17 @@ ModuleToolWindow
         tableView.selection.clear();
         for(var i=0;i<nb;i++)
         {
-            contextMetaManager.gerenicMetadataDisplay(0, listModel.get(i).role);
+            contextMetaManager.frameDisplay(0, listModel.get(i).role);
         }
     }
 
     function allSelection()
     {
         tableView.selection.selectAll();
+        tableView.focus = true;
         for(var i=0;i<nb;i++)
         {
-            contextMetaManager.gerenicMetadataDisplay(1, listModel.get(i).role);
+            contextMetaManager.frameDisplay(1, listModel.get(i).role);
         }
     }
 }

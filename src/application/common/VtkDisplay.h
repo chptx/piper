@@ -24,6 +24,8 @@
 #include "QVTKFramebufferObjectItem.h"
 #include "VtkMouseInteract.h"
 
+class vtkOBBNode;
+
 namespace piper {
 
 
@@ -89,7 +91,7 @@ namespace piper {
     class PIPERCOMMON_EXPORT VtkDisplay : public QObject
 	{
 		Q_OBJECT
-		Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY onFrameBufferChanged)
+		Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY frameBufferChanged)
 
 	public:
 		VtkDisplay();	
@@ -99,9 +101,7 @@ namespace piper {
 		/// this display will be added as a context property to the root Qt context so that you can access it in your qml file using this name.
 		/// </summary>
 		/// <param name="displayNameInQML">The display name to be used in qml files.</param>
-		VtkDisplay(std::string displayNameInQML);
 		~VtkDisplay();
-		static QQmlApplicationEngine* qmlEngine;
 
         /// <summary>
         /// Creates an actor for the model and add it to the current render window.
@@ -309,7 +309,38 @@ namespace piper {
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of a point on the cell.</param>
         /// <param name="append">Controls the way previously selected cells are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
-        void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append);
+        /// <param name="forceValue">If set to <c>true</c>, the value specified in the next argument will be set to a cell if it is picked no matter if it is currently selected or not.</param>
+        /// <param name="value">If set to <c>true</c>, cell will be marked as selected, otherwise as not selected. This is ignored if <c>forceValue</c> is set to <c>false</c>.</param>
+        void SelectCell(int pickPosition[2], PICK_APPENDING_STYLE append, bool forceValue = false, bool value = true);
+        
+        /// <summary>
+        /// Selects all that is within a specified box.
+        /// </summary>
+        /// <param name="boxOrigin">The box origin.</param>
+        /// <param name="boxAxes">The box axes (vectors originating in the origin and defining the three box axes).</param>
+        /// <param name="append">Controls the way previously selected primitives are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        /// <param name="target">What should be selected - currently supports only elements and nodes.</param>
+        void SelectByBox(double boxOrigin[3], double boxAxes[3][3], PICK_APPENDING_STYLE append, piper::hbm::SELECTION_TARGET target);
+        
+        /// <summary>
+        /// Retrieves the list of selection boxes currently in the scene.
+        /// </summary>
+        /// <returns>Boxes currently in the scene.</returns>
+        boost::container::vector<vtkOBBNode *> GetSelectionBoxes();
+        
+        /// <summary>
+        /// Adds the specified selection box to the collection of boxes in the scene.
+        /// Note that this does not perform any actual selection, only adds the highlighter!
+        /// </summary>
+        /// <param name="boxOrigin">The box origin.</param>
+        /// <param name="boxAxes">The box axes (vectors originating in the origin and defining the three box axes).</param>
+        /// <param name="append">If anything else then <c>APPEND_ALL</c> is specified, all boxes in the scene will be deleted.</param>
+        void AddSelectionBox(double boxOrigin[3], double boxAxes[3][3], PICK_APPENDING_STYLE append);
+        
+        /// <summary>
+        /// Removes all selection boxes from the scene.
+        /// </summary>
+        void ClearSelectionBoxes();
         
         /// <summary>
         /// Deselects all cells in all actors.
@@ -321,8 +352,11 @@ namespace piper {
         /// The counter is stored in the dataset's celldata array HIT_PIXEL_COUNT. If the pixel count changes to/from 0, the cell is deselected / selected.
         /// </summary>
         /// <param name="pickPosition">The screen space coordinates of a point on the cell.</param>
-        /// <param name="select">True if the counter should be increased (pixel was selected), false if decreased (pixel was deselected).</param>
-        void SelectCellPixel(int pickPosition[2], bool select);
+        /// <param name="hitOrLeft">If set to <c>true</c>, it marks that the pixel was picked, if set to <c>false</c> it marks that the mouse / selection rectangle has left the pixel.</param>
+        /// <param name="append">Controls the way previously selected points are handled. Only two values have meaning here - APPEND_ALL and DESELECT_ALL.
+        /// If APPEND_ALL is specified, the hit cell will be selected once it's hit pixel count is above zero, if DESELECT_ALL, cell will be deselected once hit pixel count is above zero.
+        /// If something else is specified, it will be treated as DESELECT_ALL.</param>
+        void SelectCellPixel(int pickPosition[2], bool hitOrLeft, PICK_APPENDING_STYLE append);
         
         /// <summary>
         /// Removes the cell pixel hit arrays for each actor (see SelectCellPixel).
@@ -385,13 +419,16 @@ namespace piper {
         /// <param name="name">The name of the parent model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
         void HighlightPointsOff(std::string name);
 
-		/// <summary>
-		/// Creates a small sphere around each selected point of the actor's mapper's input data, according to the SELECTED_PRIMITIVES array, and set it for rendering.
-		/// </summary>
-		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
-		/// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
+        /// <summary>
+        /// Creates a small sphere around each selected point of the actor's mapper's input data, according to the SELECTED_PRIMITIVES array, and set it for rendering.
+        /// </summary>
+        /// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+        /// <param name="radius">The size of the sphere for each point. Note that if it is changed from the default value, it will be changed for ALL highlighted points
         /// (i.e. all point highlighters must have the same size).</param>
-		void HighlightSelectedPoints(std::string name, double radius = POINTHIGHLIGHT_DEF_RADIUS);
+        /// <param name="blockRefreshing">If set to <c>true</c>, the display will not be refreshed after adding the point highlighters.
+        /// This significantly improves performance if you are turning highlighting on for more than one actor,
+        /// but do not forget to call Refresh explicitly once you are done, otherwise the point highlighters will not be added to the scene.</param>
+        void HighlightSelectedPoints(std::string name, double radius = POINTHIGHLIGHT_DEF_RADIUS, bool blockRefreshing = false);
         
         /// <summary>
         /// Turns off highlighting of points for a given actor off (invisible).
@@ -464,6 +501,20 @@ namespace piper {
         /// </summary>
         /// <param name="mode">The mode to deactivate.</param>
         void DeactivateDisplayMode(DISPLAY_MODE mode) { DeactivateDisplayMode((unsigned int)mode); }
+        
+        /// <summary>
+        /// Determines whether the specified display mode is active.
+        /// </summary>
+        /// <param name="mode">The display mode.</param>
+        /// <returns><c>True</c> if it is currently active, <c>false</c> otherwise.</returns>
+        bool IsDisplayModeActive(DISPLAY_MODE mode) { return IsDisplayModeActive((unsigned int)mode); }
+
+        /// <summary>
+        /// Determines whether the specified display mode is active.
+        /// </summary>
+        /// <param name="mode">The display mode, or their combination (use bitwise operators to combine modes).</param>
+        /// <returns><c>True</c> if it is currently active, <c>false</c> otherwise.</returns>
+        bool IsDisplayModeActive(unsigned int mode);
 
         /// <summary>
         /// Deactivates the specified display mode. If it is not active, nothing will change.
@@ -572,12 +623,6 @@ namespace piper {
         /// </summary>
         /// <param name="currentSelectionTarget">The current selection target.</param>
         void SelectionTargetChanged(piper::hbm::SELECTION_TARGET currentSelectionTarget);
-	
-		/// <summary>
-		/// Registers this vtk display as a context property of the current qml context (pointed to by VtkDisplay::qmlEngine)
-		/// </summary>
-		/// <param name="name">The name by which to register this display. This name can be then used in the qml to refer to this display.</param>
-		void RegisterToQmlContextAs(std::string name = "myVtkDisplay");
         
         /// <summary>
         /// Forces the VTK pipeline connected to this actor to update (specifically, the actor's mapper will be updated).
@@ -602,21 +647,25 @@ namespace piper {
         VtkDisplayHighlighters highlights;
         // name of the scalar arrays that vtkDataSetSurfaceFilter creates to map the original input mesh (which has 3D elements) to the output surface mesh
         // that is used for rendering and contains only 2D elements. these arrays contain for each output cell an ID of the original cell that created it (and the same for points)
-        std::string OriginalCellIdsArrayName = "vtkOriginalCellIds";
-        std::string OriginalPointIdsArrayName = "vtkOriginalPointIds";
+        std::string OriginalCellIdsArrayName = ORIGINAL_CELL_IDS;
+        std::string OriginalPointIdsArrayName = ORIGINAL_POINT_IDS;
 
         // visualization parameters
         unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
         // color by which to color highlighters (non-selected), e.g. spheres highlighting mesh points etc. in the ARGB 32-bit format
         unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
         unsigned int _p_secondHighlighterColor = 0xFF00DDDD;
+        unsigned int _p_defaultColor = 0xFFDDDDDD;
 
 	public slots:
 
         /// <summary>
         /// Forces the display to render its content.
         /// </summary>
-        void Refresh();
+        /// <param name="resetCam">You may specify <c>true</c> to ensure that the camera will be reset after the refresh. If you keep the parameter as <c>false</c>,
+        /// the camera will still be reset in case it was already set to be resetted by some other call (e.g. AddVtkPointSet). I.e. explicitly setting this
+        /// to <c>false</c> has no effect, only <c>true</c> has some meaning.</param>
+        void Refresh(bool resetCam = false);
     
 		/// <summary>
 		/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor
@@ -643,10 +692,25 @@ namespace piper {
         /// Removes all actors that were not marked as persistent from the display.
         /// </summary>
         void RemoveNonpersistentActors();
+        
+        /// <summary>
+        /// Sets the type of the picking.
+        /// </summary>
+        /// <param name="pickType">
+        /// -1 = nothing (picking turned off)
+        /// 0 = nodes picking
+        /// 1 = faces picking
+        /// 2 = elements picking
+        /// 3 = entities picking
+        /// 4 = free points (landmarks) picking
+        /// 5 = rubberband element picking
+        /// 6 = create points on intersection with picked element
+        ///</param>
+        /// <returns>A text with a hint for user on how to use the given picking type.</returns>
+        QString SetPickingType(int pickType = 0);
 
 	signals:
-		void onFrameBufferChanged();
-
+		void frameBufferChanged();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;
@@ -657,6 +721,8 @@ namespace piper {
         bool resetCamera = true; // a flag taking care of whether camera should be reset during the next scene setup. after it is, the flag is turned back off
         // Name appended to the specified axes name for each of its parts.
         static const std::string axisPartsNameSuffix[];
+        bool currentProjection = false; // type of projection currently used by the default renderer, false for perspective, true for parallel
+        boost::container::vector<vtkOBBNode *> selectionBoxes;
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering

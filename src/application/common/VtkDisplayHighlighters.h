@@ -40,6 +40,8 @@
 namespace piper {
 
 #define POINTHIGHLIGHT_DEF_RADIUS 1
+
+#define SELECTION_BOX_ACTOR "piper_cur_selection_box"
     
 
     /// <summary>

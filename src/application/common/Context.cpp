@@ -3,6 +3,7 @@
 #include <exception>
 
 #include <QDebug>
+#include <QTimer>
 #include <QFileInfo>
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
@@ -10,6 +11,7 @@
 //#include <sofa/simulation/graph/DAGSimulation.h>
 
 #include "message.h"
+#include "memoryUsage.h"
 
 //#define BOOST_FILESYSTEM_NO_DEPRECATED
 //#include <boost/algorithm/string.hpp>
@@ -73,9 +75,15 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     Context::Context()
         : m_isBusy(false)
+        , m_memoryUsage(0)
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
+        connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
         setOperationSignals(true, true, true);
+        // regular update of memory usage
+        QTimer *timer = new QTimer(this);
+        connect(timer, SIGNAL(timeout()), this, SLOT(updateMemoryUsage()));
+        timer->start(1000);
     }
 
     bool Context::isBusy() const
@@ -125,7 +133,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         m_project.clear();
         setProjectFile(QUrl());
-        reloadVisualization();
         emit modelChanged();
         emit envChanged();
         emit targetChanged();
@@ -176,9 +183,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         setOperationSignals(true, false, false);
         operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
-
-        // model is changing, reload it after it is changed
-        reloadVisualization();
     }
 
     void Context::openProject(const QUrl& projectFile) {
@@ -189,9 +193,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                 = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()));
-
-        // model is changing, reload it after it is changed
-        reloadVisualization();
     }
 
     QString const Context::currentModel() {
@@ -271,9 +272,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
         setOperationSignals(true, false, false);
         m_operationWatcher.setFuture(QtConcurrent::run(loadModelWrapper, &m_project, &Project::loadModel, modelFile.toLocalFile().toStdString()));
-
-        // model is changing, reload it after it is changed
-        reloadVisualization();
     }
 
     void Context::saveModel(const QUrl& modelFile)
@@ -347,50 +345,60 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         setNotBusy();
     }
 
+    void Context::updateMemoryUsage()
+    {
+        m_memoryUsage = getMemoryUsage();
+        emit memoryUsageChanged();
+    }
+
 #pragma region VtkDisplayManagement
 
 	void Context::loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload)
     {
+        if (!m_project.model().empty())
+        {
+            loadFullMesh = loadFullMesh && (forceReload || !fullModelLoadedInDisplay);
+            loadEntities = loadEntities &&
+                (forceReload || !entitiesLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKEntityMesh()->size() != m_project.model().metadata().entities().size());
+            loadLandmarks = loadLandmarks && (forceReload || !landmarksLoadedInDisplay);
+            loadGenericMetadatas = loadGenericMetadatas &&
+                (forceReload || !genericMetadatasLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_project.model().metadata().genericmetadatas().size());
+
+            setOperationSignals(false, false, false);
+            m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::doLoadDataIntoDisplay, loadFullMesh, loadEntities, loadLandmarks, loadGenericMetadatas));
+        }
+        else
+        {
+            // if the model is empty, mark these flags as if something was loaded - after all, all of the loaded data (none) is visualized as requested
+            // without this, data won't be visualized if user loads something AFTER this function was called - the reloadVisualization needs to know what type of data is requested
+            fullModelLoadedInDisplay = loadFullMesh;
+            entitiesLoadedInDisplay = loadEntities;
+            landmarksLoadedInDisplay = loadLandmarks;
+            genericMetadatasLoadedInDisplay = loadGenericMetadatas;
+        }
+    }
+
+    void Context::doLoadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas)
+    {
         if (loadFullMesh)
-        {
-            std::string fullMeshName = objectName().toStdString();
-            if (fullMeshName == "")
-                fullMeshName = "full_model";
-            if (forceReload || !fullModelLoadedInDisplay)
-            {
-                m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createActorFullHBM));
-            }
-        }
+            createActorFullHBM();
         if (loadEntities)
-        {
-            // re-create entities if reload is forced or the amount of entities in the vtk-rep does not match what is in the hbm
-            if (forceReload || !entitiesLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKEntityMesh()->size() != m_project.model().metadata().entities().size())
-            {
-                m_operationWatcher.waitForFinished();
-                m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createEntityActorsFromHBM));
-            }
-        }
+            createEntityActorsFromHBM();
         if (loadLandmarks)
-        {
-            if (forceReload || !landmarksLoadedInDisplay)
-            {
-                m_operationWatcher.waitForFinished();
-                m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createLandmarkActorsFromHBM));
-            }
-        }
-		if (loadGenericMetadatas)
-		{
-			// re-create genericMetadatas if reload is forced or the amount of genericMetadatas in the vtk-rep does not match what is in the hbm
-			if (forceReload || !genericMetadatasLoadedInDisplay || m_project.model().fem().getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_project.model().metadata().genericmetadatas().size())
-			{
-				m_operationWatcher.waitForFinished();
-				m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::createGenericMetadataActorsFromHBM));
-			}
-		}
-        
-        // wait for the data to be loaded, then refresh the display
-        m_operationWatcher.waitForFinished();
+            createLandmarkActorsFromHBM();
+        if (loadGenericMetadatas)
+            createGenericMetadataActorsFromHBM();
+
         m_display.Refresh();
+
+        if (loadFullMesh)
+            emit fullModelVisLoaded();
+        if (loadEntities)
+            emit entityVisLoaded();
+        if (loadLandmarks)
+            emit landmarkVisLoaded();
+        if (loadGenericMetadatas)
+            emit genericMetaVisLoaded();
     }
 
     void Context::createActorFullHBM()
@@ -482,6 +490,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             landmarksLoadedInDisplay = false;
             genericMetadatasLoadedInDisplay = false;
             m_operationWatcher.waitForFinished();
+            m_operationWatcher.finished(); // without this, the signals bound to onOperationFinished are not send on Windows...which is quite strange
 			m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::loadDataIntoDisplay, oldFullModelFlag, oldEntityFlag, oldLandmarkFlag, oldGenericMetadataFlag, false));
         }
     }

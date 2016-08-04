@@ -12,6 +12,9 @@ anatomyDB.getSynonymFromBibliography("Right_anterior_superior_iliac_spine", "Kep
 printf "Landmarks defined in Kepple1997:\n"
 anatomyDB.getSubClassOfFromBibliographyList("Landmark","Kepple1997")
 
+printf "Bone frames defined in ISB:\n"
+anatomyDB.getSubClassOfFromBibliographyList("Frame","ISB_BCS")
+
 printf "Fill landmarks coordinates:\n"
 ff = anatomyDB.FrameFactory_instance()
 printf "Available frames in factory:\n"

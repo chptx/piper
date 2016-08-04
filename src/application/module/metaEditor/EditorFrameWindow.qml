@@ -47,11 +47,11 @@ ModuleToolWindow
                             {
                                 if (checked)
                                 {
-                                    myMetaEditor.SetPickingType(0);
+                                    contextVtkDisplay.SetPickingType(0);
                                     framesMake.enabled = true
                                 }
                                 else
-                                    myMetaEditor.SetPickingType(-1);
+                                    contextVtkDisplay.SetPickingType(-1);
                             }
                         }
                     }

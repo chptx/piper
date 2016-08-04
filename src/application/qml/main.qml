@@ -17,11 +17,6 @@ import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
-    //Update the value of memory usage in the status bar
-    function onMemoryUsageUpdated( number ){
-        memValue.text = number;
-    }
-
     function onModuleChanged( moduleNameUpdated ){
         moduleName.text = moduleNameUpdated;
     }
@@ -415,18 +410,6 @@ ApplicationWindow {
             }
         }
         Action {
-            id: vtkDisplayAction
-            checkable: true
-            text: qsTr("3D Display")
-            iconSource : "qrc:///icon/module_VTKdisplay.png"
-            tooltip : qsTr("Vtk 3D Display")
-            onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
-                applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml");
-            }
-        }
-        Action {
             id: metaEditorAction
             checkable: true
             text: qsTr("MetaEditor")
@@ -478,7 +461,7 @@ ApplicationWindow {
          Action {
             id: meshoptimizingAction
             checkable: true
-            text: qsTr("Mesh")
+            text: qsTr("Smoothing")
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
             onTriggered: {
@@ -689,12 +672,6 @@ ApplicationWindow {
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
-//                    Button {
-//                        id: vtkDisplayButton
-//                        action: vtkDisplayAction
-//                        activeFocusOnPress: true
-//                        style: moduleButtonStyle
-//                    }
                     Button {
                         id: metaEditorButton
                         action: metaEditorAction
@@ -876,10 +853,12 @@ ApplicationWindow {
                 Label {
                     id: projectStatus
                     text: {
-                        if (context.projectFile.toString().length==0)
-                            {font.italic=true; projectStatus.text = "not yet saved";}
-                        else
-                            {font.italic=false; projectStatus.text = context.projectFile;}
+                        if (context.projectFile.toString().length==0) "not yet saved";
+                        else context.projectFile
+                    }
+                    onTextChanged: {
+                        if (context.projectFile.toString().length == 0) projectStatus.font.italic = true;
+                        else projectStatus.font.italic = false;
                     }
                 }
             }
@@ -893,11 +872,9 @@ ApplicationWindow {
             }
             RowLayout {
                 spacing: 5
-                Label { text: "Current Memory Use: " }
-                Label { 
-                    id: memValue
-                }
-                Label { text: " Mb" }
+                Label { text: "Memory usage: " }
+                Label { text: Math.round(context.memoryUsage/1000000) }
+                Label { text: " MB" }
             }
         }
     }

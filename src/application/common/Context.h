@@ -51,6 +51,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(QStringList historylist READ getHistory NOTIFY modelChanged)
     Q_PROPERTY(QString currentModel READ currentModel NOTIFY modelChanged)
 	Q_PROPERTY(bool htmlDocFound READ htmlDocFound)
+    Q_PROPERTY(unsigned int memoryUsage READ memoryUsage NOTIFY memoryUsageChanged)
 //    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName) Where is it used ?
 
 public:
@@ -71,6 +72,8 @@ public:
 
     bool hasModel() { return !project().model().empty(); }
     QString modelLengthUnit();
+
+    unsigned int memoryUsage() const { return m_memoryUsage;}
 
     /** Select the signals which are emitted when the operation finishes.
      * the Context::operationFinished() signal is always emitted as the last signal
@@ -206,6 +209,13 @@ signals:
     void operationFinished();
     void logMessageChanged();
     void importantMessageReceived();
+    void memoryUsageChanged();
+
+    // signals for visualization
+    void fullModelVisLoaded();
+    void entityVisLoaded();
+    void landmarkVisLoaded();
+    void genericMetaVisLoaded();
 
 private:
 //    FRIEND_TEST(common_test, read);
@@ -214,6 +224,8 @@ private:
     Context();
     Context(Context const&) { }
 
+    // does the actual loading of data - called using the operation watcher from loadDataIntoDisplay
+    void doLoadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas);
     // VtkDisplay-related methods
     // converts the whole context HBM into a single mesh
     void createActorFullHBM();
@@ -237,6 +249,7 @@ private:
     // boolean: true if current operation are related to open/save project operations
     Project m_project;
     QUrl m_projectFile; ///< current project file
+    unsigned int m_memoryUsage; ///< current memory usage (in byte)
 
     QString m_logMessage;
 
@@ -262,6 +275,7 @@ private:
 
 private slots:
     void onOperationWatcherFinished();
+    void updateMemoryUsage();
 
 };
 
