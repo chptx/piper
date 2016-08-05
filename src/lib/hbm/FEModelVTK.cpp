@@ -228,11 +228,15 @@ namespace piper {
 
 
         void FEModelVTK::updateFEmodelNodes(FEModel* femodel) {
-            for (auto it = femodel->getNodes().begin(); it != femodel->getNodes().end(); it++) // for each node in the femodel
+            if (m_mesh->GetPointData()->HasArray("nid"))
             {
+                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
                 double coord[3];
-                m_mesh->GetPoint((*it)->getId(), coord); // (*it)->getId() == "global" index of that node, read the coordinates from the vtk repre
-                (*it)->setCoord(coord[0], coord[1], coord[2]); // (*it) == that node, update the coordinates in the femodel by the ones in the vtk repre
+                for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
+                {
+                    m_mesh->GetPoint(i, coord);
+                    femodel->get<Node>(nid->GetValue(i))->setCoord(coord[0], coord[1], coord[2]); // read the ID of the node from the nid array
+                }
             }
         }
 
@@ -289,17 +293,14 @@ namespace piper {
 
         void FEModelVTK::setPoints(FEModel& femodel)
         {
-            std::cout << "no of points in vtk rep: " << m_mesh->GetNumberOfPoints() << ", number of points in FEM: " << femodel.getNbNode() << std::endl;
-            bool spy = femodel.setMeshDef_INDEX();
             vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
-            vtkSmartPointer<vtkDataArray> nid = nullptr;
-            if (!m_mesh->GetPointData()->GetArray("nid")) // if it does not already have the nid array, create it
+            if (!m_mesh->GetPointData()->HasArray("nid")) // if it does not already have the nid array, create it
             {
-                vtkSmartPointer<vtkDataArray> nid_tmp = vtkIntArray::New();
+                vtkSmartPointer<vtkIntArray> nid_tmp = vtkIntArray::New();
                 nid_tmp->SetName("nid");
                 m_mesh->GetPointData()->AddArray(nid_tmp);
             }
-            nid = m_mesh->GetPointData()->GetArray("nid");
+            vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
             points->SetNumberOfPoints(femodel.getNbNode());
             nid->SetNumberOfComponents(1);
             nid->SetNumberOfTuples(femodel.getNbNode());
@@ -311,7 +312,7 @@ namespace piper {
                 coord[1] = femodel.getNode(i).getCoordY();
                 coord[2] = femodel.getNode(i).getCoordZ();
                 points->SetPoint(i, coord);
-                nid->SetComponent(i, 0, vid[i]);
+                nid->SetValue(i, vid[i]);
             }
             // udpate the landmark positions
             for (int i = 0; i < m_landmarkMap.size(); i++)
@@ -319,12 +320,9 @@ namespace piper {
                 Coord pos = m_landmarkMap[i]->position(femodel);
                 m_landmarksMesh->GetPoints()->SetPoint(m_landmarkIndexMap[m_landmarkMap[i]->name()], pos[0], pos[1], pos[2]);
             }
-            if (spy)
-            {
-                m_2DElementMesh = NULL;
-                m_mesh2Drep = NULL;
-            }
-            femodel.setMeshDef_NID();
+
+            m_2DElementMesh = NULL;
+            m_mesh2Drep = NULL;
         }
 
         void FEModelVTK::setMesh(FEModel& femodel, bool resetNodes) {

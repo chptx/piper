@@ -12833,8 +12833,8 @@ namespace piper {
 			for (int i = 0; i < cstore.size(); i++){
 				double inix, iniy, iniz, fx,fy,fz;
 				inix = ini_cstore.at(i).getCoordX();
-				inix = ini_cstore.at(i).getCoordX();
-				inix = ini_cstore.at(i).getCoordX();
+				iniy = ini_cstore.at(i).getCoordY();
+				iniz = ini_cstore.at(i).getCoordZ();
 				Node newnode;
 				fx = cstore.at(i)->getCoordX();
 				fy = cstore.at(i)->getCoordY();
