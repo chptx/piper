@@ -18,9 +18,7 @@ unsigned int getMemoryUsage() {
 
     unsigned int nbByte =0;
 
-    HANDLE hProcess;
     PROCESS_MEMORY_COUNTERS pmc;
-    TCHAR nameProc[MAX_PATH];
 
     PROCESSENTRY32 entry;
     entry.dwSize = sizeof(PROCESSENTRY32);

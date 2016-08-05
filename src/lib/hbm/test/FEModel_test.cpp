@@ -509,7 +509,7 @@ TEST(FEModel_test, defaultvalue)
     parser::ParserModelFile* p;
     p = new parser::ParserModelFile("../formatrules/Formatrules_LSDyna_Separator.pfr", "model_01_description_LSDyna.pmr");
     femodel.parse(p, "model_01_separator.dyn");
-    Id id;
+
     FEModelParameter* pp = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
     std::vector<double> cur = pp->get("Thickness");
     std::vector<double> checkvaluethick = { 0, 0, 0, 0 };
