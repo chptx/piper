@@ -19,15 +19,6 @@ namespace piper {
 
 
 		void Node::convId( std::map<Id,Id>& map_id) {
-            if (map_id.size() <= m_id)
-            {
-                std::cout << "smaller: " << m_id << "x" << map_id.size();
-                m_id = map_id.size() - 1;
-            }
-            if (map_id.find(m_id) == map_id.end())
-                std::cout << "no such id " << m_id << std::endl;
-            if (m_id < 0)
-                std::cout << "less than 0: " << m_id;
 			m_id = map_id[m_id];
 		}
 
