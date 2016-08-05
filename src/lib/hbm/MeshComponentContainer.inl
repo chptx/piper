@@ -6,11 +6,9 @@ namespace piper {
 		template< typename Tcomponent>
 		VId MeshComponentContainer< Tcomponent>::listId() const {
 			std::vector<Id> vid;
-            std::cout << "gathering list iD, count: " << size() << std::endl;
 			for(const_iterator it=begin(); it!=end(); ++it) {
 				vid.push_back((*it)->getId());
 			}
-            std::cout << "gathered list iD, count: " << vid.size() << std::endl;
 			return vid;
 		}
 
@@ -142,11 +140,9 @@ namespace piper {
 
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::convId( std::map<Id,Id>& map_id) {
-            std::cout << size() << ", map size: " << map_id.size() << std::endl;
 			for (iterator it=begin(); it!=end(); ++it) {
 				(*it)->convId( map_id);
 			}	
-            std::cout << size() << ", map size: " << map_id.size() << std::endl;
 			update();
 		}
 

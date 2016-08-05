@@ -83,7 +83,6 @@ namespace piper {
 
 		bool FEModel::setMeshDef_INDEX() {
 			if (!m_meshdefstate->getMeshDefState()==MeshDefType::INDEX) {
-                std::cout << __FUNCTION__ << "  " << __LINE__ << " " << getNbNode() << std::endl;
 				vector< Id> vnid=getListNid();
 				// define map old value->new value
 				map< Id, Id> vmapnid;
@@ -91,19 +90,13 @@ namespace piper {
 				m_map_restorenid.clear();
 				int count=0;
 				vector< Id>::const_iterator it;
-                std::cout << __FUNCTION__ << "  " << __LINE__ << " " << getNbNode() << std::endl;
 				for (it=vnid.begin(); it!=vnid.end(); ++it) {
-                    if (vmapnid.find(*it) != vmapnid.end())
-                        std::cout << "id already in: " << *it << std::endl;
 					vmapnid.insert( pair<Id, Id>(*it, count) );
 					m_map_restorenid.insert( pair<Id, Id>(count, *it) );
 					count++;
 				}
-				std::cout << __FUNCTION__ << "  " << __LINE__ << " " << getNbNode() << ", mapsize: " << vmapnid.size() << std::endl;
 				convMeshDef( vmapnid);
-                std::cout << __FUNCTION__ << "  " << __LINE__ << " " << getNbNode() << std::endl;
 				m_meshdefstate=&m_meshdefindex;
-                std::cout << __FUNCTION__ << "  " << __LINE__ << " " << getNbNode() << std::endl;
                 return true;
 			}
             return false;
@@ -125,11 +118,8 @@ namespace piper {
 
 
 		void FEModel::convMeshDef( std::map<Id,Id>& map_id) {
-            std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			m_gnodes.convId( map_id);
-            std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
             m_nodes.getActive()->convId(map_id);
-            std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			m_elem1D.convId( map_id);
 			m_elem2D.convId( map_id);
 			m_elem3D.convId( map_id);

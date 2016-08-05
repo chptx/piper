@@ -122,13 +122,15 @@ namespace piper {
                 m_mesh->GetCellData()->AddArray(*it);
         }
 
-        vtkSmartPointer<vtkPolyData> FEModelVTK::get2DElements(bool rebuild) {
+        vtkSmartPointer<vtkPolyData> FEModelVTK::get2DElements(bool rebuild) 
+        {
             if (m_2DElementMesh == nullptr || rebuild) { // if it wasnt created yet, create it
                 m_2DElementMesh = vtkSmartPointer<vtkPolyData>::New();
                 m_2DElementMesh->Allocate();
                 // copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
                 m_2DElementMesh->SetPoints(m_mesh->GetPoints());
-                m_2DElementMesh->GetPointData()->SetScalars(m_mesh->GetPointData()->GetArray("nid"));
+                for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
+                    m_2DElementMesh->GetPointData()->AddArray(m_mesh->GetPointData()->GetArray(i));
 
                 // copy connectivity - extract only 2D elements from the cell data
                 for (int i = 0; i < m_mesh->GetNumberOfCells(); i++)
@@ -147,7 +149,8 @@ namespace piper {
             ret->Allocate();
             // copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
             ret->SetPoints(m_mesh->GetPoints());
-            ret->GetPointData()->SetScalars(m_mesh->GetPointData()->GetArray("nid"));
+            for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
+                ret->GetPointData()->AddArray(m_mesh->GetPointData()->GetArray(i));
 
             // copy connectivity - extract only 2D elements from the cell data
             for (int i = 0; i < m_entitymesh["Skin"]->GetNumberOfCells(); i++)
@@ -165,7 +168,8 @@ namespace piper {
                 m_mesh2Drep->Allocate();
                 // copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
                 m_mesh2Drep->SetPoints(m_mesh->GetPoints());
-                m_mesh2Drep->GetPointData()->SetScalars(m_mesh->GetPointData()->GetArray("nid"));
+                for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
+                    m_mesh2Drep->GetPointData()->AddArray(m_mesh->GetPointData()->GetArray(i));
 
                 // an array to map the cells of the new mesh to cells of the original mesh
                 vtkSmartPointer<vtkIntArray> cell_map = vtkSmartPointer<vtkIntArray>::New();
@@ -230,25 +234,25 @@ namespace piper {
         void FEModelVTK::updateFEmodelNodes(FEModel* femodel) {
             if (m_mesh->GetPointData()->HasArray("nid"))
             {
-                bool spy = femodel->setMeshDef_INDEX();
+                bool isMeshDefIndex = femodel->getMeshDefType() == MeshDefType::INDEX;
                 vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
                 double coord[3];
                 for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
                 {
+                    int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
                     m_mesh->GetPoint(i, coord);
-                    femodel->get<Node>(nid->GetValue(i))->setCoord(coord[0], coord[1], coord[2]); // read the ID of the node from the nid array
+                    femodel->getNode(feNodeId).setCoord(coord[0], coord[1], coord[2]); // read the ID of the node from the nid array
                 }
-                if (spy)
-                    femodel->setMeshDef_NID();
             }
         }
 
-        void FEModelVTK::generateFEmodelNodes(FEModel& femodel) {
-
-            bool spy = femodel.setMeshDef_INDEX();
+        void FEModelVTK::generateFEmodelNodes(FEModel& femodel) 
+        {
+            bool spy = femodel.setMeshDef_NID(); // the nodes are added based on the "nid" array which contains the FE ids, so the mesh must be in the NID mode
             int nb = m_mesh->GetNumberOfPoints();
+            vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
             for (int i = 0; i < nb; i++) {
-                Id curid = m_mesh->GetPointData()->GetArray("nid")->GetTuple1(i);// GetComponent(i, 0);
+                Id curid = nid->GetValue(i);
                 double coord[3];
                 m_mesh->GetPoint(i, coord);
 
@@ -257,17 +261,14 @@ namespace piper {
                 femodel.set(curnode);
             }
             if (spy)
-                femodel.setMeshDef_NID();
+                femodel.setMeshDef_INDEX();
         }
 
-        void FEModelVTK::generateFEmodelElements(FEModel& femodel) {
-            bool spy = femodel.setMeshDef_INDEX();
+        void FEModelVTK::generateFEmodelElements(FEModel& femodel)
+        {
+            bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
             int nb = m_mesh->GetNumberOfPoints();
-            VId vnid;
-            for (int i = 0; i < nb; i++) {
-                Id curid = m_mesh->GetPointData()->GetArray("nid")->GetComponent(i, 0);
-                vnid.push_back(curid);
-            }
+            vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
             nb = m_mesh->GetNumberOfCells();
             vtkSmartPointer<vtkIdList> pointids = vtkSmartPointer<vtkIdList>::New();
             ElemDef elemdef;
@@ -279,7 +280,7 @@ namespace piper {
                 pointids = cell->GetPointIds();
                 //cell->Delete();
                 for (vtkIdType n = 0; n < pointids->GetNumberOfIds(); n++)
-                    elemdef.push_back(vnid[pointids->GetId(n)]);
+                    elemdef.push_back(isMeshDefIndex ? pointids->GetId(n) : nid->GetValue(pointids->GetId(n)));
                 if (type == VTK_LINE) {//1D
                     Element1D* elem = new Element1D(curid);
                     elem->setElemDef(elemdef);
@@ -295,36 +296,32 @@ namespace piper {
                     elem->setElemDef(elemdef);
                     femodel.set(elem);
                 }
-
             }
-            if (spy)
-                femodel.setMeshDef_NID();
         }
 
         void FEModelVTK::setPoints(FEModel& femodel)
         {
-            bool spy = femodel.setMeshDef_INDEX();
+            bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
             vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
-            vtkSmartPointer<vtkDataArray> nid = nullptr;
-            if (!m_mesh->GetPointData()->GetArray("nid")) // if it does not already have the nid array, create it
+            if (!m_mesh->GetPointData()->HasArray("nid")) // if it does not already have the nid array, create it
             {
                 vtkSmartPointer<vtkIntArray> nid_tmp = vtkIntArray::New();
                 nid_tmp->SetName("nid");
                 m_mesh->GetPointData()->AddArray(nid_tmp);
             }
-            nid = m_mesh->GetPointData()->GetArray("nid");
+            vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
             points->SetNumberOfPoints(femodel.getNbNode());
-            nid->SetNumberOfComponents(1);
-            nid->SetNumberOfTuples(femodel.getNbNode());
+            nid->SetNumberOfValues(femodel.getNbNode());
             // insert Points coordinates & nid scalardata
             std::vector< Id> vid = femodel.getListNid();
-            for (auto i = 0; i < vid.size(); i++) {
+            for (auto i = 0; i < femodel.getNbNode(); i++) {
                 double coord[3];
-                coord[0] = femodel.getNode(i).getCoordX();
-                coord[1] = femodel.getNode(i).getCoordY();
-                coord[2] = femodel.getNode(i).getCoordZ();
+                int feNodeId = isMeshDefIndex ? i : vid[i];
+                coord[0] = femodel.getNode(feNodeId).getCoordX();
+                coord[1] = femodel.getNode(feNodeId).getCoordY();
+                coord[2] = femodel.getNode(feNodeId).getCoordZ();
                 points->SetPoint(i, coord);
-                nid->SetComponent(i, 0, vid[i]);
+                nid->SetValue(i, vid[i]);
             }
             // udpate the landmark positions
             for (int i = 0; i < m_landmarkMap.size(); i++)
@@ -334,15 +331,26 @@ namespace piper {
             }
             m_2DElementMesh = NULL;
             m_mesh2Drep = NULL;
-            if (spy)
-                femodel.setMeshDef_NID();
         }
 
-        void FEModelVTK::setMesh(FEModel& femodel, bool resetNodes) {
-            bool spy = femodel.setMeshDef_INDEX();
-
+        void FEModelVTK::setMesh(FEModel& femodel, bool resetNodes) 
+        {
             if (resetNodes)
                 setPoints(femodel);
+
+            bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
+            
+            // insert nid as pointdata
+            vtkSmartPointer<vtkIntArray> nid = vtkSmartPointer<vtkIntArray>::New();
+            nid->SetNumberOfValues(femodel.getNbNode());
+            nid->SetName("nid");
+            std::vector< Id> vid = femodel.getListNid();
+            std::map<Id, Id> inverseNid;
+            for (VId::const_iterator it = vid.begin(); it != vid.end(); ++it)
+            {
+                inverseNid[*it] = nid->InsertNextValue(*it);
+            }
+            m_mesh->GetPointData()->AddArray(nid);
 
             vtkIdType list[8];
             VId veid;
@@ -352,7 +360,7 @@ namespace piper {
                 ElemDef curelem = elem1D.curDef(ite)->get();
                 veid.push_back(elem1D.curId(ite));
                 for (auto n = 0; n < curelem.size(); ++n)
-                    list[n] = curelem[n];
+                    list[n] = isMeshDefIndex ? inverseNid[curelem[n]] : curelem[n];
                 m_mesh->InsertNextCell(VTK_LINE, 2, list);
             }
 
@@ -362,7 +370,7 @@ namespace piper {
                 ElemDef curelem = elem2D.curDef(ite)->get();
                 veid.push_back(elem2D.curId(ite));
                 for (auto n = 0; n<curelem.size(); ++n)
-                    list[n] = curelem[n];
+                    list[n] = isMeshDefIndex ? inverseNid[curelem[n]] : curelem[n];
                 if ((elem2D.curDef(ite)->getType() == ELT_TRI) || (elem2D.curDef(ite)->getType() == ELT_TRI_THICK))
                     m_mesh->InsertNextCell(VTK_TRIANGLE, 3, list);
                 else
@@ -375,7 +383,7 @@ namespace piper {
                 ElemDef curelem = elem3D.curDef(ite)->get();
                 veid.push_back(elem3D.curId(ite));
                 for (auto n = 0; n<curelem.size(); ++n)
-                    list[n] = curelem[n];
+                    list[n] = isMeshDefIndex ? inverseNid[curelem[n]] : curelem[n];
                 if (elem3D.curDef(ite)->getType() == ELT_HEXA)
                     m_mesh->InsertNextCell(VTK_HEXAHEDRON, curelem.size(), list);
                 else if (elem3D.curDef(ite)->getType() == ELT_PENTA)
@@ -385,21 +393,7 @@ namespace piper {
                 else if (elem3D.curDef(ite)->getType() == ELT_PYRA)
                     m_mesh->InsertNextCell(VTK_PYRAMID, curelem.size(), list);
             }
-
-
-            // insert nid as pointdata
-            vtkIntArray *nid = vtkIntArray::New();
-            nid->SetNumberOfComponents(1);
-            nid->SetNumberOfTuples(femodel.getNbNode());
-            nid->SetName("nid");
-            int *ptrnid;
-            ptrnid = nid->GetPointer(0);
-            std::vector< Id> vid = femodel.getListNid();
-            for (VId::const_iterator it = vid.begin(); it != vid.end(); ++it)
-                *ptrnid++ = *it;
-            m_mesh->GetPointData()->AddArray(nid);
-            nid->Delete();
-
+            
             // insert eid as celldata
             vtkIntArray *eid = vtkIntArray::New();
             eid->SetNumberOfComponents(1);
@@ -414,9 +408,6 @@ namespace piper {
 
             m_2DElementMesh = NULL;
             m_mesh2Drep = NULL;
-
-            if (spy)
-                femodel.setMeshDef_NID();
         }
 
 #pragma region EntityHandling
@@ -474,6 +465,7 @@ namespace piper {
         /// <summary>
         /// Converts a single selected entity of one FEModel to a vtk representation. 
         /// The only difference between this and addEnitityMesh is that it already assumes that m_fem->setMeshDef_INDEX() has already been called.
+        /// meshDef_INDEX must be turned on because otherwise node IDs of cells will not match correctly the node IDs stored as the mesh points.
         /// </summary>
         void FEModelVTK::addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes)
         {
@@ -481,10 +473,6 @@ namespace piper {
             VId const& groupElement1D = entity.get_groupElement1D();
             VId const& groupElement2D = entity.get_groupElement2D();
             VId const& groupElement3D = entity.get_groupElement3D();
-
-            unsigned int nb1Delementnodes = 0;
-            unsigned int nb2Delementnodes = 0;
-            unsigned int nb3Delementnodes = 0;
 
             vtkSmartPointer<vtkUnstructuredGrid> entityMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
             entityMesh->Allocate();
@@ -498,10 +486,7 @@ namespace piper {
                     Element1D const& elem = m_fem.getElement1D(*it);
                     ElemDef const& elemDef = elem.get();
                     for (auto n = 0; n < elemDef.size(); ++n)
-                    {
                         list[n] = elemDef[n];
-                        nb1Delementnodes++;
-                    }
 
                     entityMesh->InsertNextCell(VTK_LINE, 2, list);
                 }
@@ -517,10 +502,7 @@ namespace piper {
                     Element2D const& elem = m_fem.getElement2D(*it);
                     ElemDef const& elemDef = elem.get();
                     for (auto n = 0; n < elemDef.size(); ++n)
-                    {
                         list[n] = elemDef[n];
-                        nb2Delementnodes++;
-                    }
 
                     if ((elem.getType() == ELT_TRI) || (elem.getType() == ELT_TRI_THICK))
                         entityMesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
@@ -536,10 +518,8 @@ namespace piper {
                     Element3D const& elem = *(m_fem.get<Element3D>(*it));
                     ElemDef const& elemDef = elem.get();
                     for (auto n = 0; n < elemDef.size(); ++n)
-                    {
                         list[n] = elemDef[n];
-                        nb3Delementnodes++;
-                    }
+
                     if (elem.getType() == ELT_HEXA)
                         entityMesh->InsertNextCell(VTK_HEXAHEDRON, elemDef.size(), list);
                     else if (elem.getType() == ELT_PENTA)
