@@ -37,6 +37,7 @@ set(HEADER_FILES
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/VtkSkeleton.h
 	module/metaEditor/MetaEditor.h
+    module/sofaPositioning/SpinePredictor.h
 )
 
 set(SOURCE_FILES
@@ -60,6 +61,7 @@ set(SOURCE_FILES
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/VtkSkeleton.cpp
 	module/metaEditor/MetaEditor.cpp
+    module/sofaPositioning/SpinePredictor.cpp
 )
 
 set(QML_FILES
