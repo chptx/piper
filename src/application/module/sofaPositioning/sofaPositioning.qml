@@ -157,6 +157,12 @@ ModuleLayout {
             shortcutChar: "S"
             toolWindow: spineToolWindow
         }
+        ModuleToolWindowButton {
+            text: "\&Predictors"
+            shortcutChar: "P"
+            toolWindow: predictorToolWindow
+            tooltip: "Statistical predictors for positioning"
+        }
 
         ModuleToolWindowButton {
             text: "\&Target"
@@ -188,6 +194,9 @@ ModuleLayout {
     }
     SpineToolWindow {
         id: spineToolWindow
+    }
+    PredictorToolWindow {
+        id:predictorToolWindow
     }
     TargetToolWindow {
         id: targetToolWindow

@@ -135,5 +135,6 @@
         <file>qml/Piper/DisplayContourWindow.qml</file>
         <file>qml/Piper/EntityTreeBrowser.qml</file>
         <file>module/anthropometry/Anthropometry.qml</file>
+        <file>module/sofaPositioning/PredictorToolWindow.qml</file>
     </qresource>
 </RCC>

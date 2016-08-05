@@ -1,0 +1,49 @@
+import QtQuick 2.0
+import QtQuick.Controls 1.4
+import QtQuick.Layouts 1.2
+
+import Piper 1.0
+
+ModuleToolWindow {
+    id: root
+
+    title: "Statistical predictors"
+
+    ColumnLayout {
+        width: parent.width
+        height: parent.height
+        GroupBox {
+            title: "Spine"
+            GridLayout {
+                columns: 2
+                Label {text:"Source posture:"}
+                ComboBox {
+                    id: sourcePosture
+                    model: ["standing", "seating", "forward_flexed"]
+                }
+                Label {text:"Target posture:"}
+                ComboBox {
+                    id: targetPosture
+                    model: ["standing", "seating", "forward_flexed"]
+                }
+                Label {text:"Posture value:"}
+                RowLayout {
+                    Slider {
+                        id: postureValue
+                        minimumValue: 0
+                        maximumValue: 1
+                        stepSize: 0.1
+                        value: 0.5
+                    }
+                    Label {
+                        text: postureValue.value.toFixed(1)
+                    }
+                }
+                Button {
+                    text: "Compute targets"
+                }
+
+            }
+        }
+    }
+}
