@@ -431,9 +431,15 @@ namespace piper {
         return bodyRegion;
 	}
 
-	void MetaViewManager::setOpacity(float value){
-        Context::instance().display().SetObjectOpacity("full_model", value);
+	void MetaViewManager::setFullModelOpacity(float value){
+        Context::instance().display().SetDisplayModeOpacity(DISPLAY_MODE::FULL_MESH, value);
+        Context::instance().display().GetRenderWindow()->Render();
 	}
+
+    void MetaViewManager::setEntitiesOpacity(float value) {
+        Context::instance().display().SetDisplayModeOpacity(DISPLAY_MODE::ENTITIES, value);
+        Context::instance().display().GetRenderWindow()->Render();
+    }
 
     void MetaViewManager::setDisplayModeActive(unsigned int displayMode, bool active)
     {

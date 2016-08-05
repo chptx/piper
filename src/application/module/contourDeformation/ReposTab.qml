@@ -295,7 +295,7 @@ ScrollView {
                                 stepSize: 0.10
                                 value: 1.00
                                 onValueChanged: {
-                                    myContourDeformation.setOpacity(fullModelOpacity.value);
+                                    myContourDeformation.setFullModelOpacity(fullModelOpacity.value);
                                 }
                             }
                         }

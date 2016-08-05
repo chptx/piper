@@ -261,6 +261,22 @@ namespace piper {
         /// <param name="name">The name of the object.</param>
         /// <param name="value">The value of the opacity - 1 totally opaque, 0 transparent.</param>
         void SetObjectOpacity(std::string name, float value);
+        
+        /// <summary>
+        /// Sets the same opacity to all objects that are registered under the specified display mode.
+        /// Is performed for all actors in the display mode, regardless of whether the mode is active or the actor is visible.
+        /// </summary>
+        /// <param name="mode">The display mode for which to change the opacity.</param>
+        /// <param name="value">The value between 0 and 1 - 0 = transparent, 1 = solid.</param>
+        void SetDisplayModeOpacity(unsigned int mode, float value);
+
+        /// <summary>
+        /// Sets the same opacity to all objects that are registered under the specified display mode.
+        /// Is performed for all actors in the display mode, regardless of whether the mode is active or the actor is visible.
+        /// </summary>
+        /// <param name="mode">The display mode for which to change the opacity.</param>
+        /// <param name="value">The value between 0 and 1 - 0 = transparent, 1 = solid.</param>
+        void SetDisplayModeOpacity(DISPLAY_MODE mode, float value) { SetDisplayModeOpacity((unsigned int)mode, value); }
 
         void SetObjectWidth(std::string name, float width);
         
@@ -514,7 +530,7 @@ namespace piper {
         /// </summary>
         /// <param name="mode">The display mode, or their combination (use bitwise operators to combine modes).</param>
         /// <returns><c>True</c> if it is currently active, <c>false</c> otherwise.</returns>
-        bool IsDisplayModeActive(unsigned int mode);
+        Q_INVOKABLE bool IsDisplayModeActive(unsigned int mode);
 
         /// <summary>
         /// Deactivates the specified display mode. If it is not active, nothing will change.

@@ -580,6 +580,18 @@ namespace piper {
         }
     }
 
+    void VtkDisplay::SetDisplayModeOpacity(unsigned int mode, float value)
+    {
+        for (auto it = actors.begin(); it != actors.end(); it++)
+        {
+            if ((it->second->GetDisplayMode() & mode) != 0)
+            {
+                it->second->GetProperty()->SetOpacity(value);
+                it->second->GetBaseColor()->SetAlpha(value); // store the opacity
+            }
+        }
+    }
+
 	/// <summary>
 	/// Set the width of a line,contour,frames 
 	/// Note that the default VTK width is 1.0
