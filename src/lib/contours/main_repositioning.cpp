@@ -4493,6 +4493,16 @@ namespace piper {
 			
 		}
 
+		void MainRepositioning::CervicalVertebraeEntityLateral(double angle, vector<Node*>* cstore, vector<vector<Node*> >* all_nodes, FEModel const &fem, Metadata& meta_ent){
+
+			std::ofstream logger("entty_list.txt");
+
+			VId skin;
+			meta_ent.entity("Atlas").getEntityNodesIds(fem, skin);
+
+			logger << "size " << skin.size() << std::endl;
+
+		}
 
 		//#define MODELWIDGET
 		void MainRepositioning::NeckLateralContourCL(double angle, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, FEModel& fem1, Metadata& meta_ent, std::vector<hbm::Node* > cstore1, std::vector<std::vector<hbm::Node*> > all_nodes1){
