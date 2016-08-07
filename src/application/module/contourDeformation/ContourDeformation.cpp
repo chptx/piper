@@ -1138,7 +1138,7 @@ namespace piper {
 						vector<vector<Node*> > all_nodes; ///all vertebrae nodes
 						vector<Node* > cstore;  /// contains centroids of vertebrae
 						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-						main_repo.CervicalVertebraeEntityLateral(flexion_angle, &cstore, &all_nodes, fem, m_meta);
+						main_repo.CervicalVertebraeEntityLateral(flexion_angle, &cstore, &all_nodes,fem1, fem, m_meta);
 						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 						//						main_repo.CervicalVertebraeLateral(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
 //						main_repo.NeckLateralFlexion(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation

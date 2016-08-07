@@ -185,7 +185,7 @@ namespace piper {
 
 			void NeckLateralRotation(double angle, vector<Node*>* cstore, vector<vector<Node*> >* all_nodes, FEModel& fem1, Metadata& meta_ent);
 
-			void CervicalVertebraeEntityLateral(double angle, vector<Node*>* cstore, vector<vector<Node*> >* all_nodes, FEModel const &fem, Metadata& meta_ent);
+			void CervicalVertebraeEntityLateral(double angle, vector<Node*>* cstore, vector<vector<Node*> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent);
 
 
 		};

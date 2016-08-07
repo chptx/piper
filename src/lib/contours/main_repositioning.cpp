@@ -4493,26 +4493,133 @@ namespace piper {
 			
 		}
 
-		void MainRepositioning::CervicalVertebraeEntityLateral(double angle, vector<Node*>* cstore, vector<vector<Node*> >* all_nodes, FEModel const &fem, Metadata& meta_ent){
+		void MainRepositioning::CervicalVertebraeEntityLateral(double angle, vector<Node*>* cstore, vector<vector<Node*> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent){
 
 			std::ofstream logger("entty_list.txt");
 
-			VId atlasid, axisid, c3id, c4id, c5id, c6id, c7id;
-			meta_ent.entity("Atlas").getEntityNodesIds(fem, atlasid);
-			meta_ent.entity("Axis").getEntityNodesIds(fem, axisid);
-			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3id);
-			meta_ent.entity("Fourth_cervical_vertebra").getEntityNodesIds(fem, c4id);
-			meta_ent.entity("Fifth_cervical_vertebra").getEntityNodesIds(fem, c5id);
-			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6id);
-			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7id);
+			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID;
+			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
+			meta_ent.entity("Axis").getEntityNodesIds(fem,	c2ID);
+			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3ID);
+			meta_ent.entity("Fourth_cervical_vertebra").getEntityNodesIds(fem, c4ID);
+			meta_ent.entity("Fifth_cervical_vertebra").getEntityNodesIds(fem, c5ID);
+			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6ID);
+			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7ID);
+			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem, t1ID);
 
-			logger << "size " << atlasid.size() << std::endl;
-			logger << "size " << axisid.size() << std::endl;
-			logger << "size " << c3id.size() << std::endl;
-			logger << "size " << c4id.size() << std::endl;
-			logger << "size " << c5id.size() << std::endl;
-			logger << "size " << c6id.size() << std::endl;
-			logger << "size " << c7id.size() << std::endl;
+			vector<Node*> c1;
+			vector<Node*> c2;
+			vector<Node*> c3;
+			vector<Node*> c4;
+			vector<Node*> c5;
+			vector<Node*> c6;
+			vector<Node*> c7;
+			vector<Node*> t1;
+			// we load all the vertebrae
+			for (auto it = c1ID.begin(); it != c1ID.end(); it++)
+			{
+				c1.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c1));
+			all_nodes->push_back(c1);
+			for (auto it = c2ID.begin(); it != c2ID.end(); it++)
+			{
+				c2.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c2));
+			all_nodes->push_back(c2);
+			for (auto it = c3ID.begin(); it != c3ID.end(); it++)
+			{
+				c3.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c3));
+			all_nodes->push_back(c3);
+			for (auto it = c4ID.begin(); it != c4ID.end(); it++)
+			{
+				c4.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c4));
+			all_nodes->push_back(c4);
+			for (auto it = c5ID.begin(); it != c5ID.end(); it++)
+			{
+				c5.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c5));
+			all_nodes->push_back(c5);
+			for (auto it = c6ID.begin(); it != c6ID.end(); it++)
+			{
+				c6.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c6));
+			all_nodes->push_back(c6);
+			for (auto it = c7ID.begin(); it != c7ID.end(); it++)
+			{
+				c7.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(c7));
+			all_nodes->push_back(c7);
+			for (auto it = t1ID.begin(); it != t1ID.end(); it++)
+			{
+				t1.push_back(fem1.get<Node>(*it));
+			}
+			cstore->push_back(cent(t1));
+			all_nodes->push_back(t1);
+
+/*			vector<double> fracAngle;
+			fracAngle.push_back(2 / 16);
+			fracAngle.push_back(1);
+			fracAngle.push_back(1 / 3.2);
+			fracAngle.push_back(1 / 3.1);
+			fracAngle.push_back(1 / 2.9);
+			fracAngle.push_back(1 / 3.1);
+			fracAngle.push_back(1 / 3);
+*/
+			vector<double> fracAngle;
+			//0.016
+			fracAngle.push_back(0.000);
+			fracAngle.push_back(0.164);
+			fracAngle.push_back(0.18);
+			fracAngle.push_back(0.18);
+			fracAngle.push_back(0.13114);
+			fracAngle.push_back(0.1147);
+			fracAngle.push_back(0.065);
+			
+			logger << "size " << c1ID.size() << std::endl;
+			logger << "size " << c2ID.size() << std::endl;
+			logger << "size " << c3ID.size() << std::endl;
+			logger << "size " << c4ID.size() << std::endl;
+			logger << "size " << c5ID.size() << std::endl;
+			logger << "size " << c6ID.size() << std::endl;
+			logger << "size " << c7ID.size() << std::endl;
+
+			//setting the y coordinate as zero
+			for (int i = 0; i < cstore->size(); i++)
+			{
+				double y = 0;
+				cstore->at(i)->setCoord(cstore->at(i)->getCoordX(), y, cstore->at(i)->getCoordZ());
+			}
+
+			// disfrac was just used for testing purposes
+			double disfrac = 0;
+
+			for (int i = 0; i<fracAngle.size(); i++)
+			{
+				disfrac += fracAngle[i];
+			}
+			// rel_rot is fraction of angle to be distributed to different rotation
+			double rel_rotation = angle / disfrac;
+
+			// rotation of bones
+			for (int i = cstore->size() - 1; i>0; i--)
+			{
+				for (int j = i - 1; j >= 0; j--)
+				{
+					for (int k = 0; k<all_nodes->at(j).size(); k++)
+					{
+						all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i], vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(2, 0, 0))); // comment here
+					}
+				}
+			}
 
 		}
 
