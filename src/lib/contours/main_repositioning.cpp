@@ -4497,10 +4497,22 @@ namespace piper {
 
 			std::ofstream logger("entty_list.txt");
 
-			VId skin;
-			meta_ent.entity("Atlas").getEntityNodesIds(fem, skin);
+			VId atlasid, axisid, c3id, c4id, c5id, c6id, c7id;
+			meta_ent.entity("Atlas").getEntityNodesIds(fem, atlasid);
+			meta_ent.entity("Axis").getEntityNodesIds(fem, axisid);
+			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3id);
+			meta_ent.entity("Fourth_cervical_vertebra").getEntityNodesIds(fem, c4id);
+			meta_ent.entity("Fifth_cervical_vertebra").getEntityNodesIds(fem, c5id);
+			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6id);
+			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7id);
 
-			logger << "size " << skin.size() << std::endl;
+			logger << "size " << atlasid.size() << std::endl;
+			logger << "size " << axisid.size() << std::endl;
+			logger << "size " << c3id.size() << std::endl;
+			logger << "size " << c4id.size() << std::endl;
+			logger << "size " << c5id.size() << std::endl;
+			logger << "size " << c6id.size() << std::endl;
+			logger << "size " << c7id.size() << std::endl;
 
 		}
 
