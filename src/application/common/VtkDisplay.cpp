@@ -942,6 +942,60 @@ namespace piper {
         }
     }
 
+    void VtkDisplay::SelectNodesByElements(bool deselect)
+    {
+        for (auto it = actors.begin(); it != actors.end(); it++)
+        {
+            if (it->second->HasSelectedCells())
+            {
+                vtkSelectionTools::SelectPointsByCells(it->second->GetOriginalDataSet(), deselect);
+
+                vtkPointSet *renderedData = vtkPointSet::SafeDownCast(it->second->GetMapper()->GetInput()); // get the dataset that was rendered
+                // if the dataset has "originalPointsIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
+                // in order to map 3D elements to 2D surfaces) and that means the IDs of the rendered mesh are not the same as the IDs in the orignial mesh -> need to be mapped
+                vtkIdTypeArray *originalPointsMap = vtkIdTypeArray::SafeDownCast(renderedData->GetPointData()->GetArray(OriginalPointIdsArrayName.data()));
+
+                if (originalPointsMap)
+                {
+                    auto sel_primitivesRendered = st->ObtainSelectionArrayPoints(renderedData, false);
+                    auto sel_primitives = st->ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false);
+                    for (int i = 0; i < originalPointsMap->GetNumberOfTuples(); i++)
+                        sel_primitivesRendered->SetValue(i, sel_primitives->GetValue(originalPointsMap->GetValue(i)));
+                    sel_primitivesRendered->Modified();
+                }
+
+                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_DEF_RADIUS, true);
+            }
+        }
+        Refresh();
+    }
+
+    void VtkDisplay::SelectElementsByNodes()
+    {
+        for (auto it = actors.begin(); it != actors.end(); it++)
+        {
+            if (it->second->HasSelectedPoints())
+            {
+                vtkSelectionTools::SelectCellsByPoints(it->second->GetOriginalDataSet());
+                vtkSmartPointer<vtkIdTypeArray> originalCellsMap = 
+                    vtkIdTypeArray::SafeDownCast(it->second->GetMapper()->GetInput()->GetCellData()->GetArray(OriginalCellIdsArrayName.data()));
+                if (originalCellsMap != NULL) // update also the selection array of the rendered dataset
+                {
+                    vtkSmartPointer<vtkBitArray> sel_primitivesRendered = 
+                        vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(it->second->GetMapper()->GetInput()), false);
+
+                    vtkSmartPointer<vtkBitArray> sel_primitives = vtkSelectionTools::ObtainSelectionArrayCells(it->second->GetOriginalDataSet(), false);
+                    
+                    for (int i = 0; i < originalCellsMap->GetNumberOfTuples(); i++)
+                        sel_primitivesRendered->SetValue(i, sel_primitives->GetValue(originalCellsMap->GetValue(i)));
+                    sel_primitivesRendered->Modified();
+                }
+                highlightElementsByScalars(it->second, SELECTED_PRIMITIVES);
+            }
+        }
+        rw->Render();
+    }
+
     void VtkDisplay::DeselectAllCells()
     {
         for (auto it = actors.begin(); it != actors.end(); it++)

@@ -166,6 +166,23 @@ namespace piper {
             void UseSelectBySection(double pointInPlane[3], double planeNormal[3]);
             
             /// <summary>
+            /// For each cell in the dataset that is selected (based on the SELECTED_PRIMITIVES CellData array),
+            /// selects all of it's points (marks them in SELECTED_PRIMITIVES PointData array).
+            /// </summary>
+            /// <param name="data">The dataset. Will modify the SELECTED_PRIMITIVES PointData array, but not reset it,
+            /// i.e. if something was selected there before, it will remain selected.</param>
+            /// <param name="inverse">If set to <c>true</c>, the points will be deselected instead.</param>
+            static void SelectPointsByCells(vtkSmartPointer<vtkPointSet> data, bool inverse);
+
+            /// <summary>
+            /// For each point in the dataset that is selected (based on the SELECTED_PRIMITIVES PointData array),
+            /// selects all cells that are made by this point (marks them in SELECTED_PRIMITIVES CellData array).
+            /// </summary>
+            /// <param name="data">The dataset. Will modify the SELECTED_PRIMITIVES CellData array, but not reset it,
+            /// i.e. if something was selected there before, it will remain selected.</param>
+            static void SelectCellsByPoints(vtkSmartPointer<vtkPointSet> data);
+            
+            /// <summary>
             /// Creates a visualizable representation of a bounding box.
             /// </summary>
             /// <param name="origin">An arbitrary point of the box to use as the reference point.</param>

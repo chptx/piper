@@ -376,6 +376,17 @@ namespace piper {
         /// </summary>
         /// <param name="deselect">If set to <c>true</c>, everything inside the box will be deselected instead of selected.</param>
         Q_INVOKABLE void SelectBySelectedBox(bool deselect);
+        
+        /// <summary>
+        /// For each actor in the scene, selects all elements that have at least one node selected.
+        /// </summary>
+        /// <param name="deselect">If set to <c>true</c>, the nodes will be deselected instead.</param>
+        Q_INVOKABLE void SelectNodesByElements(bool deselect);
+
+        /// <summary>
+        /// For each actor in the scene, selects all nodes that belong to at least one selected element.
+        /// </summary>
+        Q_INVOKABLE void SelectElementsByNodes();
 
         /// <summary>
         /// Deselects all cells in all actors.
