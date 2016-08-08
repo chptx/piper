@@ -2,8 +2,20 @@
 #include "Context.h"
 #include "message.h"
 #include <boost/container/list.hpp>
+
 #include <vtkPolyDataMapper2D.h>
 #include <vtkProperty2D.h>
+#include <vtkActor2D.h>
+#include <vtkDataSetMapper.h>
+#include <vtkObjectFactory.h>
+#include <vtkProperty.h>
+#include <vtkMath.h>
+
+//for the legacy rubberband picking - delete if it gets removed completely
+#include <vtkExtractGeometry.h>
+#include <vtkVertexGlyphFilter.h>
+#include <vtkPlanes.h>
+#include <vtkAreaPicker.h>
 
 #include <QtConcurrent/QtConcurrent>
 

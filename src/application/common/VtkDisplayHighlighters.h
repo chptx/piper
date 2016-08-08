@@ -16,28 +16,23 @@
 #include <QObject>
 #include <QString>
 #include <QQmlApplicationEngine>
-#include <vtkPointSet.h>
-#include <vtkSmartPointer.h>
-#include <vtkRenderWindow.h>
-#include <vtkOpenGLActor.h>
+
 #include <string>
 #include <boost/container/map.hpp>
 #include <boost/container/list.hpp>
-#include "lib/hbm/VtkSelectionTools.h"
-#include "QVTKFramebufferObjectItem.h"
+
+#include <vtkOpenGLActor.h>
 #include "lib/hbm/FEModelVTK.h"
-#include <vtkSmartPointer.h>
-#include <vtkAssembly.h>
-#include <vtkPropAssembly.h>
 #include <vtkAxesActor.h>
-#include <vtkLookupTable.h>
 #include <vtkPolyDataMapper.h>
-#include <vtkGlyph3DMapper.h>
 #include <vtkColor.h>
 #include <lib/hbm/Node.h>
 
 
 class vtkOBBNode;
+class vtkLookupTable;
+class vtkPointSet;
+class vtkGlyph3DMapper;
 
 namespace piper {
 
@@ -205,10 +200,10 @@ namespace piper {
             VtkDisplayHighlighters();
             ~VtkDisplayHighlighters();
 
-            void plane(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
+            vtkSmartPointer<VtkDisplayActor> plane(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
 			vtkSmartPointer<vtkAxesActor> frame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
             vtkSmartPointer<vtkAxesActor> frame(double const* tmp, double const& size);
-            void cube(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double center[3]);
+            vtkSmartPointer<VtkDisplayActor> cube(double center[3]);
             
             
             /// <summary>

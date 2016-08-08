@@ -10,7 +10,6 @@
 
 //#include <sofa/simulation/graph/DAGSimulation.h>
 
-#include "message.h"
 #include "memoryUsage.h"
 
 //#define BOOST_FILESYSTEM_NO_DEPRECATED
@@ -21,6 +20,7 @@
 #include "hbm/Helper.h"
 #include "hbm/FEModelVTK.h"
 
+#include <vtkMath.h>
 #include <vtkColorTransferFunction.h>
 
 

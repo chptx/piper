@@ -1,5 +1,4 @@
 #include "VtkDisplay.h"
-#include "hbm/FEModelVTK.h"
 #include "logging.h"
 
 //#include <QTextStream>
@@ -7,29 +6,21 @@
 #include <QObject>
 #include <QQmlContext>
 
-#include <vtkRenderer.h>
-#include <vtkDataSetMapper.h>
-#include <vtkPolyDataMapper.h>
 #include <vtkIdTypeArray.h>
-#include <vtkFloatArray.h>
-#include <vtkDataSet.h>
-#include <vtkColorTransferFunction.h>
+#include <vtkPointSet.h>
 
 #include <vtkSphereSource.h>
+#include <vtkAppendPolyData.h>
 
 #include <vtkMath.h>
-#include <vtkActor.h>
-#include <vtkProperty.h>
-#include <vtkRendererCollection.h>
 #include <vtkLookupTable.h>
 #include <vtkCellData.h>
 #include <vtkPointData.h>
-#include <vtkAppendPolyData.h>
+#include <vtkProperty.h>
 
-#include <vtkExtractGeometry.h>
-#include <vtkVertexGlyphFilter.h>
-#include <vtkGeometryFilter.h>
-#include <vtkAppendFilter.h>
+#include <vtkGlyph3DMapper.h>
+
+#include <vtkOBBTree.h>
 
 #include <vtkCell.h>
 #include <vtkCamera.h>

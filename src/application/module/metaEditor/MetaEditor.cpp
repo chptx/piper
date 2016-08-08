@@ -12,6 +12,9 @@
 #include <vtkGeometryFilter.h>
 #include <vtkRendererCollection.h>
 
+#include <vtkProperty.h>
+#include <vtkMath.h>
+
 using namespace piper::hbm;
 namespace piper {
 	namespace metaeditor {
@@ -279,7 +282,7 @@ namespace piper {
 			FEModel& fem = Context::instance().project().model().fem();
 			FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
 
-            draw.cube(Context::instance().display().GetRenderWindow(), vtkUnstructuredMesh->getVTKMesh()->GetCenter());
+            Context::instance().display().AddActor(draw.cube(vtkUnstructuredMesh->getVTKMesh()->GetCenter()), "bounds", false, DISPLAY_MODE::ALL, false, false);
 		}
 
 		void MetaEditor::makeContour(){

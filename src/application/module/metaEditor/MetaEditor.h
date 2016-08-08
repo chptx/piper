@@ -1,6 +1,4 @@
 #include "common/VtkDisplay.h"
-#include "common/VtkDisplayHighlighters.h"
-#include "common/VtkMouseInteract.h"
 #include <boost/container/map.hpp>
 
 namespace piper {

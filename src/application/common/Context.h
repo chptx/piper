@@ -23,7 +23,6 @@
 
 #include <sofa/simulation/common/Simulation.h>
 
-#include "message.h"
 #include "logging.h"
 #include "Project.h"
 #include "VtkDisplay.h"

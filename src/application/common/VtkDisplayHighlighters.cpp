@@ -1,50 +1,25 @@
 #include "VtkDisplayHighlighters.h"
 
-#include "message.h"
 #include "Context.h"
 
 #include "hbm/VtkSelectionTools.h"
 
-#include <vtkObjectFactory.h>
-#include <vtkRenderer.h>
-#include <vtkDataSetMapper.h>
-#include <vtkInteractorStyleTrackballCamera.h>
-#include <vtkIdTypeArray.h>
-#include <vtkFloatArray.h>
-#include <vtkPropPicker.h>
-#include <vtkCellPicker.h>
-#include <vtkSelectionNode.h>
-#include <vtkSelection.h>
-#include <vtkExtractSelection.h>
-
-#include <vtkSphereSource.h>
-
-#include <vtkMath.h>
-#include <vtkActor.h>
-#include <vtkProperty.h>
-#include <vtkRendererCollection.h>
 #include <vtkLookupTable.h>
-#include <vtkCellData.h>
-#include <vtkPointData.h>
 
-#include <vtkCellArray.h>
-#include <vtkPoints.h>
-#include <vtkPolyLine.h>
 #include <vtkPolyData.h>
+#include <vtkGlyph3DMapper.h>
 
-//Area picking
-#include <vtkExtractGeometry.h>
-#include <vtkVertexGlyphFilter.h>
-#include <vtkPlanes.h>
-#include <vtkGeometryFilter.h>
-#include <vtkAppendFilter.h>
-#include <vtkTransform.h>
 #include <vtkPlaneSource.h>
-#include <vtkPlane.h>
-#include <vtkCutter.h>
 #include <vtkCubeSource.h>
+#include <vtkSphereSource.h>
 #include <vtkPolygon.h>
+#include <vtkProperty.h>
+#include <vtkMath.h>
+#include <vtkPolyLine.h>
+
 #include <vtkOBBTree.h>
+
+#include <vtkObjectFactory.h>
 
 namespace piper {
 
@@ -64,7 +39,7 @@ namespace piper {
         selectionBoxes.clear();
     }
 
-    void VtkDisplayHighlighters::plane(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::plane(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
 
 		// Create a plane
 		vtkSmartPointer<vtkPlaneSource> planeSource = vtkSmartPointer<vtkPlaneSource>::New();
@@ -81,20 +56,15 @@ namespace piper {
 
 		// Create a mapper and actor
 		vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-#if VTK_MAJOR_VERSION <= 5
-		mapper->SetInput(plane);
-#else
+
 		mapper->SetInputData(plane);
-#endif
 
-		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
 		actor->SetMapper(mapper);
-		actor->GetProperty()->SetOpacity(0.5);
-		// Add the actors to the scene
-		rw->GetDefaultRenderer()->AddActor(actor);
+        actor->GetProperty()->SetOpacity(0.5); 
+        actor->SetOriginalDataSet(plane);
 
-		// Render and interact
-		rw->Render();
+        return actor;
 	}
 
     vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(double const* tmp, double const& size) {
@@ -163,7 +133,7 @@ namespace piper {
 		return axes;
 	}
 
-    void VtkDisplayHighlighters::cube(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double center[3]){
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::cube( double center[3]){
 
 		// Create a cube.
 		vtkSmartPointer<vtkCubeSource> cubeSource =
@@ -185,12 +155,11 @@ namespace piper {
 			vtkSmartPointer<vtkPolyDataMapper>::New();
 		mapper->SetInputConnection(cubeSource->GetOutputPort());
 
-		vtkSmartPointer<vtkActor> actor =
-			vtkSmartPointer<vtkActor>::New();
+		vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
 		actor->SetMapper(mapper);
 		actor->GetProperty()->SetOpacity(0.5);
-		rw->GetDefaultRenderer()->AddActor(actor);
-		rw->Render();
+        actor->SetOriginalDataSet(cubeSource->GetOutput());
+        return actor;
 	}
 
 

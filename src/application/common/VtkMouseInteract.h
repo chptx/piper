@@ -12,31 +12,11 @@
 #endif
 
 #include "VtkDisplayHighlighters.h"
-#include <vtkObjectFactory.h>
-#include <vtkRenderer.h>
-#include <vtkGenericOpenGLRenderWindow.h>
-#include <vtkDataSetMapper.h>
-#include <vtkPolyDataMapper.h>
-#include <vtkPropPicker.h>
+#include "hbm/VtkSelectionTools.h"
+
 #include <vtkCellPicker.h>
 
-#include <vtkSphereSource.h>
-
-#include <vtkMath.h>
-#include <vtkActor.h>
-#include <vtkProperty.h>
-
-#include <vtkCellArray.h>
-#include <vtkPoints.h>
-#include <vtkPolyLine.h>
-#include <vtkPolyData.h>
-#include <vtkMultiBlockDataSet.h>
-//Area picking
 #include <vtkInteractorStyleRubberBandPick.h>
-#include <vtkAreaPicker.h>
-#include <vtkExtractGeometry.h>
-#include <vtkVertexGlyphFilter.h>
-#include <vtkPlanes.h>
 
 #include <QVTKInteractor.h>
 
@@ -45,7 +25,9 @@
 #include <vtkBoxRepresentation.h>
 #include <vtkCommand.h>
 #include <vtkTransform.h>
-#include <vtkActor2D.h>
+
+class vtkDataSetMapper;
+class vtkActor2D;
 
 namespace piper {
 

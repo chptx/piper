@@ -11,19 +11,18 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
-#include <QObject>
-#include <QString>
-#include <QQmlApplicationEngine>
-#include <vtkPointSet.h>
-#include <vtkSmartPointer.h>
-#include <vtkRenderWindow.h>
-#include <vtkActor.h>
-#include <string>
-#include <boost/container/map.hpp>
-#include <boost/container/list.hpp>
 #include "QVTKFramebufferObjectItem.h"
 #include "VtkMouseInteract.h"
 
+#include <string>
+#include <boost/container/map.hpp>
+#include <boost/container/list.hpp>
+
+#include <QObject>
+#include <QString>
+#include <QQmlApplicationEngine>
+
+class vtkPointSet;
 
 namespace piper {
 
