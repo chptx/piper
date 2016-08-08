@@ -281,8 +281,6 @@ namespace piper {
             HighlightElementsByScalars(); // no parameters == all objects, color by selection, default lookuptable
             break;
         case SELECTION_TARGET::NODES:
-            HighlightElementsByScalarsOff(); // we dont want to color the elements
-            selectedActorHighlighting(false);
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS); // point picking is based on cell picking as well
             rw->blockScenePicker = false;
             break;
@@ -293,20 +291,14 @@ namespace piper {
             selectedActorHighlighting(true);
             break;
         case SELECTION_TARGET::FREE_POINTS:
-            selectedActorHighlighting(false);
-            HighlightElementsByScalarsOff();
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_POINTS); // assumes that all free_points are represented by vtkGlyph3DMapper!
             rw->blockScenePicker = false;
             break;
         case SELECTION_TARGET::CREATE_POINTS:
-            selectedActorHighlighting(false);
-            HighlightElementsByScalarsOff();
             rw->blockScenePicker = true;
             break;
         case SELECTION_TARGET::NONE:
         default:
-            selectedActorHighlighting(false);
-            HighlightElementsByScalarsOff();
             rw->blockScenePicker = true; // to save resource, do not do the scenePicker rendering pass if there is no need for it
             break;
         }
@@ -860,6 +852,7 @@ namespace piper {
 
             Refresh();
         }
+        st->SetInverseSelection(false); // reset st to default
     }
 
     void VtkDisplay::ClearSelectionBoxes()
@@ -994,15 +987,12 @@ namespace piper {
                 origPointID = originalPointsMap->GetValue(pickedPointID);
             
             int value = selectPointEvaluate(pickedActor, origPointID, append);
-            // if the rendered dataset is mapped from some other orignial data, mark the selected cells also in the rendered dataset
-            // NOTE that we could simply mark the original data as modified and call update, but this SHOULD be faster, as only the scalar data is updated,
-            // instead of re-creating the whole geometry and other things
+
             auto sel_primitivesRendered = st->ObtainSelectionArrayPoints(renderedData, false); // if it was supposed to be reset, it already was in deselectPoints
             sel_primitivesRendered->SetValue(pickedPointID, value);
             sel_primitivesRendered->Modified();
 
             HighlightSelectedPoints(pickedActor->GetName());
-            rw->Render();
         }
     }
 
@@ -1398,34 +1388,26 @@ namespace piper {
     {
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(rw->GetInteractor()->GetInteractorStyle());
         rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(currentProjection); // reset the projection type - might have been changed  by some picking modes
+        ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
         switch (type){
         case 0:
-            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NODES, false, false));
         case 1:
-            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::FACES, false, false));
         case 2:
-            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, false));
         case 3:
-            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false));
         case 4:
-            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::FREE_POINTS, false, false));
         case 5:
-            DeactivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS); // turn off highlights
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, true, false)); // RUBBERBAND PICKING OF ELEMENTS
         case 6:
-            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::CREATE_POINTS, false, false));
         case 7:
-            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
             rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(true);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NODES, false, true));
         case 8:
-            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
             rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(true);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, true));
         case -1:
