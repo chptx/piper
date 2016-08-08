@@ -549,7 +549,7 @@ namespace piper {
             // threshold filter for removing the cells / points that are not selected in order to create the new output unstructured grid
             vtkSmartPointer<vtkThreshold> threshold = vtkSmartPointer<vtkThreshold>::New();
             // threshold by what is not selected because the culling method finds primitives on the negative side of the plane -> we need inverse selection
-            threshold->ThresholdByLower(IS_NOT_PRIMITIVE_SELECTED);
+            threshold->ThresholdByLower(inverseSelection ? IS_PRIMITIVE_SELECTED : IS_NOT_PRIMITIVE_SELECTED);
             // select for only the first data set
             vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, 0));
             if (data)
@@ -789,7 +789,7 @@ namespace piper {
             {
                 int index = indices->GetValue(i);
                 if (index >= 0 && index < data->GetNumberOfPoints()) // only select it if it actually is actually an index of a point...maybe unnecessary to check for this?
-                    selected_primitives->SetValue(index, IS_PRIMITIVE_SELECTED);
+                    selected_primitives->SetValue(index, inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
             }
         }
 
@@ -807,7 +807,7 @@ namespace piper {
             {
                 int index = indices->GetValue(i);
                 if (index >= 0 && index < data->GetNumberOfCells()) // only select it if it actually is actually an index of a cell...maybe unnecessary to check for this?
-                    selected_primitives->SetValue(index, IS_PRIMITIVE_SELECTED);
+                    selected_primitives->SetValue(index, inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
             }
         }
 

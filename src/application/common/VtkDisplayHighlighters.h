@@ -307,7 +307,8 @@ namespace piper {
             // color by which to color highlighters (non-selected), e.g. spheres highlighting mesh points etc. in the ARGB 32-bit format
             unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
             unsigned int _p_secondHighlighterColor = 0xFF00DDDD;
-            bool boxesVisible; // all new boxes will be added visible or invisible based on this value
+            bool boxesVisible = true; // all new boxes will be added visible or invisible based on this value
+            int selectedBoxID = -1; // currently selected box that will be modified by the ModifyBox*** methods
     protected:
         // mapped by index, index is used to generate name of actor 
         // => simple vector will not do (removing element would cause re-indexing and that would make it unable to retrieve correct name)

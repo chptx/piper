@@ -118,6 +118,12 @@ namespace piper {
             /// </summary>
             /// <param name="type">The type. You can use bitwise operations to set more types at once.</param>
             void SetSelectionTargetType(SELECTION_TARGET type) { this->targetType = (unsigned int)type; }
+            
+            /// <summary>
+            /// Sets whether the selector should select (default) or deselect.
+            /// </summary>
+            /// <param name="inverse">If set to <c>true</c>, primitives inside the selection will be deselected instead of selected.</param>
+            void SetInverseSelection(bool inverse) { this->inverseSelection = inverse; }
 
             /// <summary>
             /// Sets what kind of primitives should be selected.
@@ -365,6 +371,7 @@ namespace piper {
             // input parameters
             SELECTION_TOOL currentTool;
             unsigned int targetType; // type of the primitives that the user wants to select; see SELECTION_TARGET enum for details
+            bool inverseSelection = false; // if set to true, things will be deselected instead of selected
             double planeNormal[3];
             double pointInPlane[3];
             double OBBOrigin[3];

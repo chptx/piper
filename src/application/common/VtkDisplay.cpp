@@ -788,13 +788,15 @@ namespace piper {
     }
 
 
-    void VtkDisplay::SelectByBox(double boxOrigin[3], double boxAxes[3][3], PICK_APPENDING_STYLE append, SELECTION_TARGET target)
+    void VtkDisplay::SelectByBox(double boxOrigin[3], double boxAxes[3][3],
+        PICK_APPENDING_STYLE append, SELECTION_TARGET target, bool createBoxVisualization)
     {
+        st->SetInverseSelection(append == DESELECT_ACTOR);
         st->UseSelectByOrientedBox(boxOrigin, boxAxes);
         st->SetSelectionTargetType(target);
         bool selectCells = (target & SELECTION_TARGET::ELEMENTS) != 0 || (target & SELECTION_TARGET::FACES) != 0;
         bool selectPoints = (target & SELECTION_TARGET::NODES) != 0;
-        if (append != APPEND_ALL) // deselect if needed
+        if (append != APPEND_ALL && append != DESELECT_ACTOR) // deselect if needed
         {
             for (auto it = actors.begin(); it != actors.end(); it++)
             {
@@ -846,14 +848,17 @@ namespace piper {
             }
         }
 
-        if (append != APPEND_ALL)
+        if (append != APPEND_ALL && append != DESELECT_ACTOR)
             ClearSelectionBoxes();
 
-        // add the highlighter for the box to the scene
-        vtkSmartPointer<VtkDisplayActor> boxactor = this->highlights.SelectionBox(boxOrigin, boxAxes);
-        AddActor(boxactor, boxactor->GetName(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
+        if (createBoxVisualization)
+        {
+            // add the highlighter for the box to the scene
+            vtkSmartPointer<VtkDisplayActor> boxactor = this->highlights.SelectionBox(boxOrigin, boxAxes);
+            AddActor(boxactor, boxactor->GetName(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
 
-        Refresh();
+            Refresh();
+        }
     }
 
     void VtkDisplay::ClearSelectionBoxes()
@@ -870,7 +875,7 @@ namespace piper {
             if (it->second)
                 delete it->second;
         }
-
+        highlights.selectedBoxID = -1;
         boxMap->clear();
     }
 

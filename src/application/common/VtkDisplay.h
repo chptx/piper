@@ -332,9 +332,15 @@ namespace piper {
         /// </summary>
         /// <param name="boxOrigin">The box origin.</param>
         /// <param name="boxAxes">The box axes (vectors originating in the origin and defining the three box axes).</param>
-        /// <param name="append">Controls the way previously selected primitives are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
+        /// <param name="append">Controls the way previously selected primitives are handled. If set to DESELECT_ACTOR, all inside the box will be deselected
+        /// instead of selected, but things outside this box will be left alone. If set to APPEND_ACTOR, everything will be deselected 
+        /// and all box cleared, only this box will remain. If set to APPEND_ALL, all boxes will be left intact.</param>
         /// <param name="target">What should be selected - currently supports only elements and nodes.</param>
-        void SelectByBox(double boxOrigin[3], double boxAxes[3][3], PICK_APPENDING_STYLE append, piper::hbm::SELECTION_TARGET target);
+        /// <param name="createBoxVisualization">If set to <c>true</c>, new actor for the box' geometry will be created and added to the scene, 
+        /// display will be refreshed afterwards.</param>
+        /// <param name="deselect">If set to <c>true</c>, everything inside the box will be deselected instead of selected.</param>
+        void SelectByBox(double boxOrigin[3], double boxAxes[3][3], PICK_APPENDING_STYLE append,
+            piper::hbm::SELECTION_TARGET target, bool createBoxVisualization);
 
         /// <summary>
         /// Removes all selection boxes from the scene.

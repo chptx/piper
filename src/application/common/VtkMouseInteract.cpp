@@ -449,7 +449,6 @@ namespace piper {
 
         parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor2D(RBP_Actor);
         doSelectByBox();
-      //  Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &vtkMousePickStylePIPER::doSelectByBox));
     }
 
     void vtkMousePickStylePIPER::doSelectByBox()
@@ -517,7 +516,7 @@ namespace piper {
                 axes[2][i] = axes[2][i] - origin[i];
             }
 
-            parent->SelectByBox(origin, axes, getPickAppendingStyle(), targetType);
+            parent->SelectByBox(origin, axes, getPickAppendingStyle(), targetType, true);
         }
         pInfo() << DONE;
     }
@@ -745,7 +744,7 @@ namespace piper {
                     << "Your camera will be automatically switched to parallel projection for better control." << std::endl
                     << "If you hold no keys, all that is currently selected will be deselected." << std::endl 
                     << "If you hold SHIFT, your pick will be appended to the current selection." << std::endl 
-                    << "If you hold CTRL, all inside the box will be DE - selected instead(not implemented yet).";
+                    << "If you hold CTRL, all inside the box will be DE-selected instead. Everything outside the box will be unchanged.";
             }
             else
             {
