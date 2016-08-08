@@ -654,12 +654,20 @@ namespace piper {
 	public slots:
 
         /// <summary>
-        /// Forces the display to render its content.
+        /// Re-setups the scene and then renders the content. This should be called after you have added or removed some object to the scene,
+        /// otherwise the addition/removal will not be registered by the renderers. 
+        /// If you did not add or removed anything, only changed properties of objects that are already in the scene (e.g. color), calling <c>Render</c> should be sufficient (and more efficient).
         /// </summary>
         /// <param name="resetCam">You may specify <c>true</c> to ensure that the camera will be reset after the refresh. If you keep the parameter as <c>false</c>,
         /// the camera will still be reset in case it was already set to be resetted by some other call (e.g. AddVtkPointSet). I.e. explicitly setting this
         /// to <c>false</c> has no effect, only <c>true</c> has some meaning.</param>
         void Refresh(bool resetCam = false);
+        
+        /// <summary>
+        /// Renders the content of the scene. This does not re-setup the scene, i.e. if you added or removed something from the scene,
+        /// you need to call <c>Refresh</c> instead.
+        /// </summary>
+        void Render();
     
 		/// <summary>
 		/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor

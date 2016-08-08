@@ -274,7 +274,7 @@ namespace piper {
         if (!Interactor->GetShiftKey() && !Interactor->GetControlKey()) // if shift is or ctrl is not held, deselect everything
         {
             parent->DeselectAllCells();
-            parent->GetRenderWindow()->Render();
+            parent->Render();
         }
         RBP_active = true;
         initDrawRubberBand();
@@ -412,7 +412,7 @@ namespace piper {
         rectangle->GetPoints()->SetPoint(3, RBP_currPosition[0], RBP_startPosition[1], 0);
         rectangle->Modified();
 
-        parent->GetRenderWindow()->Render();
+        parent->Render();
     }
 
     void vtkMousePickStylePIPER::endRubberBandPicking()
@@ -420,7 +420,7 @@ namespace piper {
         parent->GetRenderWindow()->GetDefaultRenderer()->RemoveActor(RBP_Actor);
         RBP_active = false;
         parent->RemoveCellPixelHitArrays();
-        parent->GetRenderWindow()->Render();
+        parent->Render();
     }
 
     void vtkMousePickStylePIPER::initBoxPicking(int startPosition[2])
@@ -542,7 +542,7 @@ namespace piper {
     void vtkMousePickStylePIPER::PickElement()
     {
             this->parent->SelectCell(this->Interactor->GetEventPosition(), getPickAppendingStyle());
-            parent->GetRenderWindow()->Render();
+            parent->Render();
         /* OLD CODE using vtkCellPicker instead of vtkHardwareSelector + highlighting of primitives by drawing additional polygons instead of using scalar arrays
         - might be useful if we want to include "legacy code"
         vtkSmartPointer<vtkCellPicker> picker = vtkSmartPointer<vtkCellPicker>::New();
@@ -599,7 +599,7 @@ namespace piper {
         actor = draw.polygon(this->GetDefaultRenderer()->GetRenderWindow(), pts);
         i++;
         }
-        this->GetDefaultRenderer()->GetRenderWindow()->Render();
+        this->GetDefaultRenderer()->Render();
         }
         }*/
     }
@@ -742,6 +742,7 @@ namespace piper {
             else if (useBox)
             {
                 hint << "Hold " << pickingButtonName << " and drag to select " << selectTarget << " inside the box (the box will extend from your drawn rectangle through the entire scene)." << std::endl
+                    << "Your camera will be automatically switched to parallel projection for better control." << std::endl
                     << "If you hold no keys, all that is currently selected will be deselected." << std::endl 
                     << "If you hold SHIFT, your pick will be appended to the current selection." << std::endl 
                     << "If you hold CTRL, all inside the box will be DE - selected instead(not implemented yet).";
@@ -822,7 +823,7 @@ namespace piper {
 		this->SelectedActor->GetProperty()->SetPointSize(3);
 
 		this->CurrentRenderer->AddActor(SelectedActor);
-		this->Interactor->GetRenderWindow()->Render();
+		this->Interactor->Render();
 		this->HighlightProp(NULL);
 	}
 

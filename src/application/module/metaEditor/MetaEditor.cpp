@@ -109,7 +109,7 @@ namespace piper {
                 Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES);
 				i++;
 			}
-			Context::instance().display().GetRenderWindow()->Render();
+			Context::instance().display().Render();
 		}
 
 #pragma endregion	
@@ -274,7 +274,7 @@ namespace piper {
 
             Context::instance().display().AddActor(clippedActor, "metaEditorClippedActor", false, DISPLAY_MODE::ENTITIES, true, false);
             Context::instance().display().AddActor(cubeActor, "metaEditorCubeActor", false, DISPLAY_MODE::ENTITIES, true, false);
-            Context::instance().display().GetRenderWindow()->Render();
+            Context::instance().display().Render();
 		}
 
 		void MetaEditor::boundSelector(){
@@ -327,7 +327,7 @@ namespace piper {
 			planeActor->SetMapper(cutterMapper);
 
             Context::instance().display().AddActor(planeActor, "metaEditorplaneActor", false, DISPLAY_MODE::ENTITIES, true, false);
-            Context::instance().display().GetRenderWindow()->Render();
+            Context::instance().display().Render();
 		}
 
 		void MetaEditor::makeFrame(){

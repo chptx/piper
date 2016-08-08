@@ -616,7 +616,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                     }
                 }
                 //Update the scene
-                m_display.GetRenderWindow()->Render();
+                m_display.Render();
             }
         }
         else

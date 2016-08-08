@@ -110,6 +110,11 @@ namespace piper {
 		rw->Render();
 	}
 
+    void VtkDisplay::Render()
+    {
+        rw->Render();
+    }
+
     void VtkDisplay::RemoveActor(std::string const& name)
     {
         if (actors.find(name) != actors.end()) // if there is such object
@@ -851,11 +856,8 @@ namespace piper {
         Refresh();
     }
 
-
-
     void VtkDisplay::ClearSelectionBoxes()
     {
-        int k = 0;
         auto boxMap = highlights.GetSelectionBoxes();
         std::stringstream name;
         for (auto it = boxMap->begin(); it != boxMap->end(); it++)
