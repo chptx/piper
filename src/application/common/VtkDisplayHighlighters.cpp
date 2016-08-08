@@ -311,6 +311,7 @@ namespace piper {
         colorFormatTransferUINTtoFLOAT(_p_colorOfSelection, &a, &r, &g, &b);
         actor->GetProperty()->SetDiffuseColor(r, g, b);
         actor->GetProperty()->SetOpacity(0.5);
+        actor->SetVisibility(boxesVisible);
         return actor;
     }
 

@@ -542,7 +542,7 @@ namespace piper {
                     concat.push_back(it->second);
                 // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
                 // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
-                if (boxesUpToDate)
+                if (!boxesUpToDate)
                     concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
 
                 myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
@@ -649,13 +649,18 @@ namespace piper {
                                 // select all vertices inside the bounding boxes
                                 st->UseSelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
                                 st->Update();
+
+                                // add the boxes to the display
+                                vtkSmartPointer<VtkDisplayActor> boxactor = Context::instance().display().highlights.SelectionBox((*it)->Corner, (*it)->Axes);
+                                Context::instance().display().AddActor(boxactor, boxactor->GetName(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
                             }
                             // deselect bone nodes
                             hbm::VId vid_ignoreNodes = hbm->findBoneNodes();
                             for (auto it = vid_ignoreNodes.begin(); it != vid_ignoreNodes.end(); it++)
                                 sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // remove bones from selection
-
+                            
                             boxSelectionUpToDate = true;
+                            boxesUpToDate = true;
                         }
                         if (visualizeSkinOnly)
                         {
@@ -723,34 +728,7 @@ namespace piper {
                 }
 
                 // visualize bounding boxes
-                int k = 0;
-                std::stringstream name;
-                if (boxesUpToDate || !visualizeBoxes) // boxes are up to date, only toggle their visibility based on the visualizeBoxes parameter
-                {
-                    name << SELECTION_BOX_ACTOR << k++;
-                    while (Context::instance().display().HasActor(name.str()))
-                    {
-                        Context::instance().display().SetActorVisible(name.str(), visualizeBoxes);
-                        name.clear();
-                        name.str("");
-                        name << SELECTION_BOX_ACTOR << k++;
-                    }
-                }
-                else if (visualizeBoxes) // if visualization is not up to date and the user wants to see boxes or box selection, compute them
-                {
-                    k = 0;
-                    name.clear();
-                    name.str("");
-                    Context::instance().display().ClearSelectionBoxes();
-                    for (auto it = curSelectionBoxes.begin(); it != curSelectionBoxes.end(); it++, k++)
-                    {
-                        vtkSmartPointer<VtkDisplayActor> boxactor = Context::instance().display().highlights.SelectionBox((*it)->Corner, (*it)->Axes);
-                        Context::instance().display().AddActor(boxactor, boxactor->GetName(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
-                    }
-
-                    boxesUpToDate = true;
-                }
-
+                Context::instance().display().SetBoxesVisible(visualizeBoxes);
                 if (visualizeBoxes)
                     Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
 

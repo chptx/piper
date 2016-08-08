@@ -874,6 +874,20 @@ namespace piper {
         boxMap->clear();
     }
 
+    void VtkDisplay::SetBoxesVisible(bool visualize)
+    {
+        auto boxMap = highlights.GetSelectionBoxes();
+        std::stringstream name;
+        for (auto it = boxMap->begin(); it != boxMap->end(); it++)
+        {
+            name.clear();
+            name.str("");
+            name << SELECTION_BOX_ACTOR << it->first;
+            SetActorVisible(name.str(), visualize);
+        }
+        highlights.boxesVisible = visualize;
+    }
+
     void VtkDisplay::DeselectAllCells()
     {
         for (auto it = actors.begin(); it != actors.end(); it++)

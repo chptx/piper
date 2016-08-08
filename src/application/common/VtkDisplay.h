@@ -340,6 +340,12 @@ namespace piper {
         /// Removes all selection boxes from the scene.
         /// </summary>
         void ClearSelectionBoxes();
+        
+        /// <summary>
+        /// Turns visualization of selection boxes on or off. Also changes the starting visibility of any boxes added in the future to the specified value.
+        /// </summary>
+        /// <param name="visualize">If set to <c>true</c>, boxes will be visualized, otherwise they will be hidden.</param>
+        Q_INVOKABLE void SetBoxesVisible(bool visualize);
 
         /// <summary>
         /// Deselects all cells in all actors.
