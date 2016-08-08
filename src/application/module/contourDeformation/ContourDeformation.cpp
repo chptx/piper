@@ -961,7 +961,7 @@ namespace piper {
 
 
 
-
+		
 
 
 
@@ -1140,9 +1140,9 @@ namespace piper {
 						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 						main_repo.CervicalVertebraeEntityLateral(flexion_angle, &cstore, &all_nodes,fem1, fem, m_meta);
 						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-						//						main_repo.CervicalVertebraeLateral(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
-//						main_repo.NeckLateralFlexion(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
-//						main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+						//main_repo.CervicalVertebraeLateral(flexion_angle, &cstore, &all_nodes, fem1, m_meta);     ///lateral flexion of spline using generic metadata
+						main_repo.NeckLateralFlexion(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+						main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
 						std::cout << "cstore size: " << cstore.size() << std::endl;
 						std::cout << "all_nodes size: " << all_nodes.size() << std::endl;
 						pInfo() << " Lateral Flexion Finished ";

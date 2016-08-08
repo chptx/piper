@@ -4575,9 +4575,11 @@ namespace piper {
 			fracAngle.push_back(1 / 3);
 */
 			vector<double> fracAngle;
-			//0.016
-			fracAngle.push_back(0.000);
+			
+			fracAngle.push_back(0.16);
+			//0.16
 			fracAngle.push_back(0.164);
+			// 0.164
 			fracAngle.push_back(0.18);
 			fracAngle.push_back(0.18);
 			fracAngle.push_back(0.13114);
