@@ -346,9 +346,11 @@ namespace piper {
             nid->SetName("nid");
             std::vector< Id> vid = femodel.getListNid();
             std::map<Id, Id> inverseNid;
+            int c = 0;
             for (VId::const_iterator it = vid.begin(); it != vid.end(); ++it)
             {
-                inverseNid[*it] = nid->InsertNextValue(*it);
+                nid->SetValue(c, *it);
+                inverseNid[*it] = c++;
             }
             m_mesh->GetPointData()->AddArray(nid);
 
