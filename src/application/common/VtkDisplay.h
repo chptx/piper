@@ -354,6 +354,30 @@ namespace piper {
         Q_INVOKABLE void SetBoxesVisible(bool visualize);
 
         /// <summary>
+        /// Selects the next selection box managed by this display's VtkDisplayHighlighters. The selected box will be rendered in the secondary picking color.
+        /// </summary>
+        /// <returns>The ID of the selected box.</returns>
+        Q_INVOKABLE int SelectNextSelectionBox();
+        
+        /// <summary>
+        /// Selects the previous selection box managed by this display's VtkDisplayHighlighters. The selected box will be rendered in the secondary picking color.
+        /// </summary>
+        /// <returns>The ID of the selected box.</returns>
+        Q_INVOKABLE int SelectPrevSelectionBox();
+
+        /// <summary>
+        /// Removes the selected box. Does not deselect what was inside. Which box is selected is handled by the VtkDisplayHighlighters belonging to this display.
+        /// </summary>
+        Q_INVOKABLE void RemoveSelectedBox();
+
+        /// <summary>
+        /// Deselects all that is inside the selected selection box. Which box is selected is handled by the VtkDisplayHighlighters belonging to this display.
+        /// The type of selection has to be set using the SetPickingType / SelectionTargetChanged.
+        /// </summary>
+        /// <param name="deselect">If set to <c>true</c>, everything inside the box will be deselected instead of selected.</param>
+        Q_INVOKABLE void SelectBySelectedBox(bool deselect);
+
+        /// <summary>
         /// Deselects all cells in all actors.
         /// </summary>
         void DeselectAllCells();
@@ -739,6 +763,8 @@ namespace piper {
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
+
+        hbm::SELECTION_TARGET activeSelectionTarget = hbm::SELECTION_TARGET::NONE;
 
         /// <summary>
         /// Initializes the scene based on the current DISPLAY_MODE, i.e. sets which actors are active and which are not.

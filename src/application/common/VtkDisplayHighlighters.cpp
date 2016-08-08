@@ -315,6 +315,52 @@ namespace piper {
         return actor;
     }
 
+    void VtkDisplayHighlighters::SelectNextSelectionBox()
+    {
+        if (selectedBoxID == -1 && selectionBoxes.size() > 0)
+            selectedBoxID = selectionBoxes.begin()->first;
+        else if (selectionBoxes.size() == 1) // if there is only one, keep it selected
+            selectedBoxID = selectionBoxes.begin()->first;
+        else if (selectionBoxes.size() > 1)
+        {
+            auto itNext = ++(selectionBoxes.find(selectedBoxID));
+            if (itNext == selectionBoxes.end())
+                selectedBoxID = selectionBoxes.begin()->first;
+            else
+                selectedBoxID = itNext->first;
+        }
+    }
+
+    void VtkDisplayHighlighters::SelectPrevSelectionBox()
+    {
+        if (selectedBoxID == -1 && selectionBoxes.size() > 0)
+            selectedBoxID = selectionBoxes.begin()->first;
+        else if (selectionBoxes.size() == 1) // if there is only one, keep it selected
+            selectedBoxID = selectionBoxes.begin()->first;
+        else if (selectionBoxes.size() > 1)
+        {
+            auto itCur = selectionBoxes.find(selectedBoxID);
+            if (itCur == selectionBoxes.begin())
+                selectedBoxID = (--(selectionBoxes.end()))->first;
+            else
+                selectedBoxID = (--(itCur))->first;
+        }
+    }
+
+    void VtkDisplayHighlighters::RemoveSelectedBox()
+    {
+        if (selectedBoxID != -1)
+        {
+            auto box = selectionBoxes.find(selectedBoxID);
+            if (box != selectionBoxes.end())
+            {
+                if (box->second)
+                    delete box->second;
+                selectionBoxes.erase(box);
+                selectedBoxID = -1;
+            }
+        }
+    }
 
     /// <summary>
     /// Creates a color look-up table for only two colors - useful for color-coding boolean scalar data.

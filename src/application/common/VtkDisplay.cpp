@@ -269,6 +269,7 @@ namespace piper {
 
     void VtkDisplay::SelectionTargetChanged(SELECTION_TARGET currentSelectionTarget)
     {
+        activeSelectionTarget = currentSelectionTarget;
         switch (currentSelectionTarget)
         {
         case SELECTION_TARGET::ELEMENTS:
@@ -891,6 +892,61 @@ namespace piper {
             SetActorVisible(name.str(), visualize);
         }
         highlights.boxesVisible = visualize;
+    }
+
+    int VtkDisplay::SelectNextSelectionBox()
+    {
+        std::stringstream boxName;
+        boxName << SELECTION_BOX_ACTOR << highlights.selectedBoxID;
+        // change the color of the box that is being deselected back to primary selection color
+        SetObjectColor(boxName.str(), highlights._p_colorOfSelection);
+        SetObjectOpacity(boxName.str(), 0.5);
+        highlights.SelectNextSelectionBox();
+
+        // change the color of the selected box
+        boxName.clear();
+        boxName.str("");
+        boxName << SELECTION_BOX_ACTOR << highlights.selectedBoxID;
+        SetObjectColor(boxName.str(), highlights._p_secondHighlighterColor);
+        SetObjectOpacity(boxName.str(), 0.5);
+        return highlights.selectedBoxID;
+    }
+
+    int VtkDisplay::SelectPrevSelectionBox()
+    {
+        std::stringstream boxName;
+        boxName << SELECTION_BOX_ACTOR << highlights.selectedBoxID;
+        // change the color of the box that is being deselected back to primary selection color
+        SetObjectColor(boxName.str(), highlights._p_colorOfSelection);
+        SetObjectOpacity(boxName.str(), 0.5);
+        highlights.SelectPrevSelectionBox();
+
+        // change the color of the selected box
+        boxName.clear();
+        boxName.str("");
+        boxName << SELECTION_BOX_ACTOR << highlights.selectedBoxID;
+        SetObjectColor(boxName.str(), highlights._p_secondHighlighterColor);
+        SetObjectOpacity(boxName.str(), 0.5);
+        return highlights.selectedBoxID;
+    }
+
+    void VtkDisplay::RemoveSelectedBox()
+    {
+        std::stringstream boxName;
+        boxName << SELECTION_BOX_ACTOR << highlights.selectedBoxID;
+        RemoveActor(boxName.str());
+        highlights.RemoveSelectedBox();
+    }
+
+    void VtkDisplay::SelectBySelectedBox(bool deselect)
+    {
+        vtkOBBNode *box = highlights.GetSelectionBoxes()->at(highlights.selectedBoxID);
+        if (box)
+        {
+            SelectByBox(box->Corner, box->Axes, deselect ? DESELECT_ACTOR : APPEND_ALL, activeSelectionTarget, false);
+            if ((activeSelectionTarget & SELECTION_TARGET::NODES) != 0 && !deselect) // if we are selecting nodes, new actors might have been added - we need to refresh
+                Refresh();
+        }
     }
 
     void VtkDisplay::DeselectAllCells()

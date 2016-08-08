@@ -301,6 +301,21 @@ namespace piper {
             /// <param name="boxAxes">The box axes (vectors originating in the origin and defining the three box axes).</param>
             /// <returns>A VtkDisplay actor of the selection box.</returns>
             vtkSmartPointer<VtkDisplayActor> SelectionBox(double boxOrigin[3], double boxAxes[3][3]);
+            
+            /// <summary>
+            /// Selects the next selection box. The ID of the selected box is stored in the selectedBoxID. -1 if there are no boxes
+            /// </summary>
+            void SelectNextSelectionBox();
+
+            /// <summary>
+            /// Selects the next selection box. The ID of the selected box is stored in the selectedBoxID. -1 if there are no boxes
+            /// </summary>
+            void SelectPrevSelectionBox();
+            
+            /// <summary>
+            /// Removes the selected box. Resets selectedBoxID to -1.
+            /// </summary>
+            void RemoveSelectedBox();
 
             // visualization parameters
             unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
@@ -308,7 +323,7 @@ namespace piper {
             unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
             unsigned int _p_secondHighlighterColor = 0xFF00DDDD;
             bool boxesVisible = true; // all new boxes will be added visible or invisible based on this value
-            int selectedBoxID = -1; // currently selected box that will be modified by the ModifyBox*** methods
+            int selectedBoxID = -1; // currently selected box that will be modified by the methods that work with "Selected box"
     protected:
         // mapped by index, index is used to generate name of actor 
         // => simple vector will not do (removing element would cause re-indexing and that would make it unable to retrieve correct name)
