@@ -1914,6 +1914,36 @@ namespace piper {
 
 			head.insert(skin.begin(), skin.end());
 
+
+			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID;
+			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
+			meta_ent.entity("Axis").getEntityNodesIds(fem, c2ID);
+			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3ID);
+			meta_ent.entity("Fourth_cervical_vertebra").getEntityNodesIds(fem, c4ID);
+			meta_ent.entity("Fifth_cervical_vertebra").getEntityNodesIds(fem, c5ID);
+			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6ID);
+			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7ID);
+			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem, t1ID);
+			c1ID.insert(c1ID.end(), c2ID.begin(), c2ID.end());
+			c1ID.insert(c1ID.end(), c3ID.begin(), c3ID.end());
+			c1ID.insert(c1ID.end(), c4ID.begin(), c4ID.end());
+			c1ID.insert(c1ID.end(), c5ID.begin(), c5ID.end());
+			c1ID.insert(c1ID.end(), c6ID.begin(), c6ID.end());
+			c1ID.insert(c1ID.end(), c7ID.begin(), c7ID.end());
+			c1ID.insert(c1ID.end(), t1ID.begin(), t1ID.end());
+
+			set<Id>::iterator it;
+			for (it = head.begin(); it != head.end(); it++) {
+				Id x = *it;
+				for (int i = 0; i < c1ID.size(); i++){
+					if (x == c1ID.at(i)){
+						head.erase(it);
+					}
+				}
+			}
+
+
+
 			std::cout << "tot size: " << head.size();
 			std::vector<Node*> Left_dev_lower_leg_ini;
 			std::set<Id> Left_dev_lower_leg_ids;
@@ -4252,6 +4282,65 @@ namespace piper {
 			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, head, all_bones_final);
 		}
 
+		void MainRepositioning::NeckFlexionExtensionContourCl(double angle, vector<Node*>* cstore, vector<vector<Node*> >* all_nodes, FEModel& fem1, Metadata& meta_ent){
+
+			std::ofstream test("testingalpha.txt");
+
+			std::vector<hbm::Contour*> head;
+			//meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			for (int i = 0; i<head.size(); i++)
+			{
+				vector<Node*> cur_contour = head.at(i)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					head.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				for (int i = 0; i < head.size(); i++){
+					for (int j = 0; j < head.at(i)->contour_points.size(); j++){
+						test << head.at(i)->contour_points.at(j)->getCoordX() << "  " << head.at(i)->contour_points.at(j)->getCoordY() << "  " << head.at(i)->contour_points.at(j)->getCoordZ() << std::endl;
+					}
+				}
+
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					head.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+
+			std::vector<hbm::Contour*> neck;
+			neck = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			for (int i = 0; i<neck.size(); i++)
+			{
+				vector<Node*> cur_contour = neck.at(i)->contour_points;
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					neck.at(i)->initial_contour_points.push_back(**it);
+				}
+				//				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, i*angle / meta_ent.m_hbm_contours.Neck.size(), vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, (neck.size() - i)*angle / neck.size(), vectors(cstore->at(cstore->size() - 1)), vectors(cstore->at(cstore->size() - 1)).operator+(vectors(0, 2, 0)));
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					neck.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+			head.insert(head.end(), neck.begin(), neck.end());
+
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+
+
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, head, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, head, all_bones_final);
+		}
+
+		
 
 		void MainRepositioning::CervicalVertebraeTwist(double angle, vector<Node*>* cstore, vector<vector<Node*> >* all_nodes, FEModel& fem1, Metadata& meta_ent){
 			
