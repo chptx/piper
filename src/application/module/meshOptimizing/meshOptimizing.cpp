@@ -33,6 +33,8 @@
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
 
+#include <boost/container/map.hpp>
+
 using namespace piper::hbm;
 using namespace piper::meshoptimizer;
 using namespace boost::container;
@@ -534,9 +536,10 @@ namespace piper {
                 pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
                 historyName << "Smooth by kriging-in-box";
                 // concatenate the boxes created by the optmizer and those created in the context display by picking
-                boost::container::vector<vtkOBBNode *> concat;
-                boost::container::vector<vtkOBBNode *> displayBoxes = Context::instance().display().GetSelectionBoxes();
-                concat.insert(concat.end(), displayBoxes.begin(), displayBoxes.end());
+                vector<vtkOBBNode *> concat;
+                map<int, vtkOBBNode *> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
+                for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
+                    concat.push_back(it->second);
                 // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
                 // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
                 if (boxesUpToDate)
@@ -740,7 +743,10 @@ namespace piper {
                     name.str("");
                     Context::instance().display().ClearSelectionBoxes();
                     for (auto it = curSelectionBoxes.begin(); it != curSelectionBoxes.end(); it++, k++)
-                        Context::instance().display().AddSelectionBox((*it)->Corner, (*it)->Axes, APPEND_ALL);
+                    {
+                        vtkSmartPointer<VtkDisplayActor> boxactor = Context::instance().display().highlights.SelectionBox((*it)->Corner, (*it)->Axes);
+                        Context::instance().display().AddActor(boxactor, boxactor->GetName(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
+                    }
 
                     boxesUpToDate = true;
                 }

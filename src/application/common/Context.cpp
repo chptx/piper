@@ -439,9 +439,9 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         // create an actor for the landmarks - all points of the full mesh
         m_display.AddGroupOfPoints(fem.getFEModelVTK()->getVTKMesh(), CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS,
             POINTHIGHLIGHT_DEF_RADIUS, true, true, fem.getFEModelVTK());
-        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, m_display._p_defaultHighlighterColor);
+        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME, m_display.highlights._p_defaultHighlighterColor);
         m_display.AddGroupOfPoints(fem.getFEModelVTK()->getLandmarkMesh(), CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, true, ACTIVE_LANDMARK_POINTS, DISPLAY_MODE::LANDMARKS);
-        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, m_display._p_defaultHighlighterColor);
+        m_display.SetObjectColor(CONTEXT_MODEL_LANDMARKS_BY_POS_NAME, m_display.highlights._p_defaultHighlighterColor);
         landmarksLoadedInDisplay = true;
         pInfo() << DONE;
     }

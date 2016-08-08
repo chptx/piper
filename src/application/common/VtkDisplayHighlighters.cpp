@@ -3,6 +3,8 @@
 #include "message.h"
 #include "Context.h"
 
+#include "hbm/VtkSelectionTools.h"
+
 #include <vtkObjectFactory.h>
 #include <vtkRenderer.h>
 #include <vtkDataSetMapper.h>
@@ -42,6 +44,7 @@
 #include <vtkCutter.h>
 #include <vtkCubeSource.h>
 #include <vtkPolygon.h>
+#include <vtkOBBTree.h>
 
 namespace piper {
 
@@ -49,6 +52,16 @@ namespace piper {
 
     VtkDisplayHighlighters::VtkDisplayHighlighters()
     {
+    }
+
+    VtkDisplayHighlighters::~VtkDisplayHighlighters()
+    {
+        for (auto it = selectionBoxes.begin(); it != selectionBoxes.end(); it++)
+        {
+            if (it->second)
+                delete it->second;
+        }
+        selectionBoxes.clear();
     }
 
     void VtkDisplayHighlighters::plane(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
@@ -281,6 +294,56 @@ namespace piper {
 
 		return actor;
 	}
+
+
+
+    boost::container::map<int, vtkOBBNode *> *VtkDisplayHighlighters::GetSelectionBoxes()
+    {
+        return &selectionBoxes;
+    }
+
+    vtkSmartPointer<VtkDisplayActor>  VtkDisplayHighlighters::SelectionBox(double boxOrigin[3], double boxAxes[3][3])
+    {
+        // create a visualization of the box and it to the scene
+        vtkSmartPointer<vtkPolyData> Box_ActorData = vtkSmartPointer<vtkPolyData>::New();
+        Box_ActorData->Allocate(6);
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+        Box_ActorData->SetPoints(points);
+
+        hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation(boxOrigin, boxAxes, Box_ActorData);
+
+        // create a unique name of the box
+        int boxID = 0;
+        for (auto it = selectionBoxes.begin(); it != selectionBoxes.end(); it++)
+        {
+            if (it->first >= boxID)
+                boxID = it->first + 1; // make it so that the newly added box will have the highest index
+        }
+        std::stringstream boxName;
+        boxName << SELECTION_BOX_ACTOR << boxID;
+        // store the box so that it is later avaiable to be edited etc.
+        vtkOBBNode *obb = new vtkOBBNode();
+        for (int i = 0; i < 3; i++)
+        {
+            obb->Axes[i][0] = boxAxes[i][0];
+            obb->Axes[i][1] = boxAxes[i][1];
+            obb->Axes[i][2] = boxAxes[i][2];
+            obb->Corner[i] = boxOrigin[i];
+        }
+        selectionBoxes[boxID] = obb;
+
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
+        vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+        mapper->SetInputDataObject((vtkPolyData *)Box_ActorData);
+        actor->SetOriginalDataSet(Box_ActorData);
+        actor->SetMapper(mapper);
+        actor->SetName(boxName.str());
+        float r, g, b, a;
+        colorFormatTransferUINTtoFLOAT(_p_colorOfSelection, &a, &r, &g, &b);
+        actor->GetProperty()->SetDiffuseColor(r, g, b);
+        actor->GetProperty()->SetOpacity(0.5);
+        return actor;
+    }
 
 
     /// <summary>

@@ -33,7 +33,6 @@
 
 #include <vtkCell.h>
 #include <vtkCamera.h>
-#include <vtkOBBTree.h>
 
 #include <vtkDataSetSurfaceFilter.h>
 
@@ -68,12 +67,6 @@ namespace piper {
 
 	VtkDisplay::~VtkDisplay()
 	{
-        for (int i = 0; i < selectionBoxes.size(); i++)
-        {
-            if (selectionBoxes[i])
-                delete selectionBoxes[i];
-        }
-        selectionBoxes.clear();
 	}
     
     void VtkDisplay::setupScene()
@@ -152,7 +145,7 @@ namespace piper {
         actors.clear();
         rw->GetDefaultRenderer()->RemoveAllViewProps();
         rw->GetPickingRenderer()->RemoveAllViewProps();
-        selectionBoxes.clear();
+        ClearSelectionBoxes();
     }
 
     void VtkDisplay::SetIsCameraInMotion(bool isInMotion)
@@ -487,6 +480,7 @@ namespace piper {
         // register the mode in which the actor is active
         actor->SetDisplayMode(activeIn);
         actor->SetIsSelected(false); // set it as not selected
+        actor->GetBaseColor()->SetAlpha(actor->GetProperty()->GetOpacity()); // store the opacity
         actor->GetProperty()->GetDiffuseColor(actor->GetBaseColor()->GetData()); // store the original color
         if (actor->GetOriginalDataSet() == NULL)
             actor->SetOriginalDataSet(vtkPointSet::SafeDownCast(actor->GetMapper()->GetInput()));
@@ -855,74 +849,36 @@ namespace piper {
                 }
             }
         }
+
+        if (append != APPEND_ALL)
+            ClearSelectionBoxes();
+
         // add the highlighter for the box to the scene
-        AddSelectionBox(boxOrigin, boxAxes, append);
+        vtkSmartPointer<VtkDisplayActor> boxactor = this->highlights.SelectionBox(boxOrigin, boxAxes);
+        AddActor(boxactor, boxactor->GetName(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
 
         Refresh();
     }
 
-    void VtkDisplay::AddSelectionBox(double boxOrigin[3], double boxAxes[3][3], PICK_APPENDING_STYLE append)
-    {
-        if (append != APPEND_ALL)
-            ClearSelectionBoxes();
 
-        // create a visualization of the box and it to the scene
-        vtkSmartPointer<vtkPolyData> Box_ActorData = vtkSmartPointer<vtkPolyData>::New();
-        Box_ActorData->Allocate(6);
-        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-        Box_ActorData->SetPoints(points);
-
-        vtkSelectionTools::GeneratePolygonOBBRepresentation(boxOrigin, boxAxes, Box_ActorData);
-
-        // create a unique name of the box
-        std::stringstream boxName;
-        int boxID = 0;
-        boxName << SELECTION_BOX_ACTOR << boxID++;
-        while (HasActor(boxName.str()))
-        {
-            boxName.clear();
-            boxName.str("");
-            boxName << SELECTION_BOX_ACTOR << boxID++;
-        }
-        // store the box so that it is later avaiable to be edited etc.
-        vtkOBBNode *obb = new vtkOBBNode();
-        for (int i = 0; i < 3; i++)
-        {
-            obb->Axes[i][0] = boxAxes[i][0];
-            obb->Axes[i][1] = boxAxes[i][1];
-            obb->Axes[i][2] = boxAxes[i][2];
-            obb->Corner[i] = boxOrigin[i];
-        }
-        selectionBoxes.push_back(obb);
-
-        AddVtkPointSet(Box_ActorData, boxName.str(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
-        SetObjectColor(boxName.str(), _p_colorOfSelection);
-        SetObjectOpacity(boxName.str(), 0.5);
-    }
 
     void VtkDisplay::ClearSelectionBoxes()
     {
         int k = 0;
+        auto boxMap = highlights.GetSelectionBoxes();
         std::stringstream name;
-        name << SELECTION_BOX_ACTOR << k++;
-        while (HasActor(name.str()))
+        for (auto it = boxMap->begin(); it != boxMap->end(); it++)
         {
-            RemoveActor(name.str());
             name.clear();
             name.str("");
-            name << SELECTION_BOX_ACTOR << k++;
-        }
-        for (int i = 0; i < selectionBoxes.size(); i++)
-        {
-            if (selectionBoxes[i])
-                delete selectionBoxes[i];
-        }
-        selectionBoxes.clear();
-    }
+            name << SELECTION_BOX_ACTOR << it->first;
+            RemoveActor(name.str());
 
-    boost::container::vector<vtkOBBNode *> VtkDisplay::GetSelectionBoxes()
-    {
-        return selectionBoxes;
+            if (it->second)
+                delete it->second;
+        }
+
+        boxMap->clear();
     }
 
     void VtkDisplay::DeselectAllCells()
@@ -1027,7 +983,7 @@ namespace piper {
                         }
                         HighlightPoints(pickedActor->GetName(), true, false,  SELECTED_POINT_GROUPS, POINTHIGHLIGHT_DEF_RADIUS, true);
                         pickedActor->GetPointHighlights()->SetPickable(false); // take the newly created actor for the highlight, set it as non-pickable
-                        SetActorPointHighlightsColor(pickedActor->GetName(), _p_secondHighlighterColor); // ..and assign a new color to it
+                        SetActorPointHighlightsColor(pickedActor->GetName(), highlights._p_secondHighlighterColor); // ..and assign a new color to it
                     }
                     HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_DEF_RADIUS + 0.1); // highlight the points by rendering slightly bigger spheres around them
                     rw->Render();
@@ -1099,7 +1055,7 @@ namespace piper {
             singleActor = true; // mark that the user wants to apply the changes to only one actor
         }
         float a, r, g, b; // prepare the selection color
-        colorFormatTransferUINTtoFLOAT(_p_colorOfSelection, &a, &r, &g, &b);
+        colorFormatTransferUINTtoFLOAT(highlights._p_colorOfSelection, &a, &r, &g, &b);
         for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if one was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
         {
             if ((actorsIterator->second->GetDisplayMode() & currentDisplayMode) != 0) // if the actor is active
@@ -1169,7 +1125,7 @@ namespace piper {
                     actor->GetProperty()->GetDiffuseColor()[0],
                     actor->GetProperty()->GetDiffuseColor()[1],
                     actor->GetProperty()->GetDiffuseColor()[2],
-                    1, _p_colorOfSelection); // set alpha of the colors as one and use the current alpha as the opacity of the whole model
+                    1, highlights._p_colorOfSelection); // set alpha of the colors as one and use the current alpha as the opacity of the whole model
                 lut->SetAlpha(actor->GetProperty()->GetOpacity());
             }
             actor->GetProperty()->SetOpacity(lut->GetAlpha());
@@ -1242,7 +1198,7 @@ namespace piper {
                     }
                     AddGroupOfPoints(data, nameOfSpheres.str(), persistent, maskArrayName,
                         DISPLAY_MODE::SELECTION_HIGHLIGHTERS, POINTHIGHLIGHT_DEF_RADIUS, true, false);
-                    SetObjectColor(nameOfSpheres.str(), _p_defaultHighlighterColor);
+                    SetObjectColor(nameOfSpheres.str(), highlights._p_defaultHighlighterColor);
                     actor->SetPointHighlights(actors[nameOfSpheres.str()]);
                 }
                 else if (maskArrayName != "") // if the actor was newly created, this was done in the AddGroupOfPoints already, so do it only if we are not creating it
@@ -1261,7 +1217,7 @@ namespace piper {
                 vtkDataSet * data = actor->GetMapper()->GetInput();
 
                 AddGroupOfPoints(data, nameOfSpheres.str(), persistent, maskArrayName, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, radius, true, false); // add as non-pickable
-                SetObjectColor(nameOfSpheres.str(), _p_defaultHighlighterColor);
+                SetObjectColor(nameOfSpheres.str(), highlights._p_defaultHighlighterColor);
                 actor->SetPointHighlights(actors[nameOfSpheres.str()]);
             }
 
@@ -1288,7 +1244,7 @@ namespace piper {
         auto backup = actors[name]->GetPointHighlights(); // HighlightPoints will write to the PointHighlights property - back it up
         actors[name]->SetPointHighlights(actors[name]->GetSelectedPointHighlights());
         HighlightPoints(name, true, false, SELECTED_PRIMITIVES, radius);
-        SetObjectColor(actors[name]->GetPointHighlights()->GetName(), _p_colorOfSelection);
+        SetObjectColor(actors[name]->GetPointHighlights()->GetName(), highlights._p_colorOfSelection);
         actors[name]->SetSelectedPointHighlights(actors[name]->GetPointHighlights());
         actors[name]->GetPointHighlights()->SetPickable(false);
         actors[name]->SetPointHighlights(backup);

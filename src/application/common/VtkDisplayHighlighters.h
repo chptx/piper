@@ -37,6 +37,8 @@
 #include <lib/hbm/Node.h>
 
 
+class vtkOBBNode;
+
 namespace piper {
 
 #define POINTHIGHLIGHT_DEF_RADIUS 1
@@ -201,6 +203,7 @@ namespace piper {
 		public:
 
             VtkDisplayHighlighters();
+            ~VtkDisplayHighlighters();
 
             void plane(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
 			vtkSmartPointer<vtkAxesActor> frame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
@@ -287,6 +290,33 @@ namespace piper {
             /// <returns>The created look-up table.</returns>
             vtkSmartPointer<vtkLookupTable> CreateColorLUT(vtkFloatArray *colors, vtkIntArray *values);
 
+
+            /// <summary>
+            /// Retrieves the list of selection boxes managed by this instance of highlighters.
+            /// </summary>
+            /// <returns>Boxes are mapped by their index which is used to create the actor name as SELECTION_BOX_ACTORin, 
+            /// where SELECTION_BOX_ACTOR is a macro defined in VtkDisplayHighlighters.h and in is the index - there are no spaces or other characters in between.</returns>
+            boost::container::map<int, vtkOBBNode *> *GetSelectionBoxes();
+
+            /// <summary>
+            /// Adds the specified selection box to the collection of boxes in the scene. The box will be managed by this instance of highlighters.
+            /// Note that this does not perform any actual selection, only adds the highlighter!
+            /// </summary>
+            /// <param name="boxOrigin">The box origin. The color will be default selection color and opacity = 0.5.</param>
+            /// <param name="boxAxes">The box axes (vectors originating in the origin and defining the three box axes).</param>
+            /// <returns>A VtkDisplay actor of the selection box.</returns>
+            vtkSmartPointer<VtkDisplayActor> SelectionBox(double boxOrigin[3], double boxAxes[3][3]);
+
+            // visualization parameters
+            unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
+            // color by which to color highlighters (non-selected), e.g. spheres highlighting mesh points etc. in the ARGB 32-bit format
+            unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
+            unsigned int _p_secondHighlighterColor = 0xFF00DDDD;
+
+    protected:
+        // mapped by index, index is used to generate name of actor 
+        // => simple vector will not do (removing element would cause re-indexing and that would make it unable to retrieve correct name)
+        boost::container::map<int, vtkOBBNode *> selectionBoxes;
 	};
 }
 

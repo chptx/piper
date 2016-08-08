@@ -24,7 +24,6 @@
 #include "QVTKFramebufferObjectItem.h"
 #include "VtkMouseInteract.h"
 
-class vtkOBBNode;
 
 namespace piper {
 
@@ -337,27 +336,12 @@ namespace piper {
         /// <param name="append">Controls the way previously selected primitives are handled - see documentation for PICK_APPENDING_STYLE for details.</param>
         /// <param name="target">What should be selected - currently supports only elements and nodes.</param>
         void SelectByBox(double boxOrigin[3], double boxAxes[3][3], PICK_APPENDING_STYLE append, piper::hbm::SELECTION_TARGET target);
-        
-        /// <summary>
-        /// Retrieves the list of selection boxes currently in the scene.
-        /// </summary>
-        /// <returns>Boxes currently in the scene.</returns>
-        boost::container::vector<vtkOBBNode *> GetSelectionBoxes();
-        
-        /// <summary>
-        /// Adds the specified selection box to the collection of boxes in the scene.
-        /// Note that this does not perform any actual selection, only adds the highlighter!
-        /// </summary>
-        /// <param name="boxOrigin">The box origin.</param>
-        /// <param name="boxAxes">The box axes (vectors originating in the origin and defining the three box axes).</param>
-        /// <param name="append">If anything else then <c>APPEND_ALL</c> is specified, all boxes in the scene will be deleted.</param>
-        void AddSelectionBox(double boxOrigin[3], double boxAxes[3][3], PICK_APPENDING_STYLE append);
-        
+
         /// <summary>
         /// Removes all selection boxes from the scene.
         /// </summary>
         void ClearSelectionBoxes();
-        
+
         /// <summary>
         /// Deselects all cells in all actors.
         /// </summary>
@@ -666,11 +650,6 @@ namespace piper {
         std::string OriginalCellIdsArrayName = ORIGINAL_CELL_IDS;
         std::string OriginalPointIdsArrayName = ORIGINAL_POINT_IDS;
 
-        // visualization parameters
-        unsigned int _p_colorOfSelection = 0xFF00DD00;// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
-        // color by which to color highlighters (non-selected), e.g. spheres highlighting mesh points etc. in the ARGB 32-bit format
-        unsigned int _p_defaultHighlighterColor = 0xFF0000DD;
-        unsigned int _p_secondHighlighterColor = 0xFF00DDDD;
         unsigned int _p_defaultColor = 0xFFDDDDDD;
 
 	public slots:
@@ -738,7 +717,6 @@ namespace piper {
         // Name appended to the specified axes name for each of its parts.
         static const std::string axisPartsNameSuffix[];
         bool currentProjection = false; // type of projection currently used by the default renderer, false for perspective, true for parallel
-        boost::container::vector<vtkOBBNode *> selectionBoxes;
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
