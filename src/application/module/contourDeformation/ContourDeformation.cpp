@@ -1109,7 +1109,15 @@ namespace piper {
 				case 0:{
 					pInfo() << "Flexion";
 //					main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
-
+					vector<vector<Node*> > all_nodes; ///all vertebrae nodes
+					vector<Node* > cstore;  /// contains centroids of vertebrae
+					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+					main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta);
+					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+//					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+					std::cout << "cstore size: " << cstore.size() << std::endl;
+					std::cout << "all_nodes size: " << all_nodes.size() << std::endl;
+					pInfo() << " Flexion Finished ";
 
 					break;
 				}
