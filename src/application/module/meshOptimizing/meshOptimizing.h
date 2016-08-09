@@ -207,6 +207,7 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
     Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
     Q_PROPERTY(bool optionGenerateBoxesAndSelect READ optionGenerateBoxesAndSelect WRITE setOptionGenerateBoxesAndSelect NOTIFY optionGenerateBoxesAndSelectChanged)
+    Q_PROPERTY(bool optionMergeBoxes READ optionMergeBoxes WRITE setOptionMergeBoxes NOTIFY optionMergeBoxesChanged)
     Q_PROPERTY(bool optionVisualizeSkinOnly READ optionVisualizeSkinOnly WRITE setOptionVisualizeSkinOnly NOTIFY optionVisualizeSkinOnlyChanged)
     Q_PROPERTY(QString metric READ metric WRITE setMetric NOTIFY metricChanged)
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
@@ -246,6 +247,7 @@ public:
     void setOptionElementInvertedKriging(const QVariant &value);
     void setOptionVisualizeBoxes(const QVariant &value);
     void setOptionGenerateBoxesAndSelect(const QVariant &value);
+    void setOptionMergeBoxes(const QVariant &value);
     void setOptionVisualizeSkinOnly(const QVariant &value);
     void setOptionVisualizationOn(const QVariant &value);
     void setEntityToProcess(QString entityName);
@@ -284,6 +286,7 @@ public slots:
     bool optionElementInvertedKriging() const;
     bool optionVisualizeBoxes() const;
     bool optionGenerateBoxesAndSelect() const;
+    bool optionMergeBoxes() const;
     bool optionVisualizeSkinOnly() const;
     bool optionVisualizationOn() const;
     QString metric() const;
@@ -302,6 +305,7 @@ signals:
     bool optionElementInvertedKrigingChanged();
     bool optionVisualizeBoxesChanged();
     bool optionGenerateBoxesAndSelectChanged();
+    bool optionMergeBoxesChanged();
     bool optionVisualizeSkinOnlyChanged();
     bool optionVisualizationOnChanged();
 	bool optionTaubinFIRChanged();
@@ -345,6 +349,7 @@ private:
     bool resetCamera = true; // flag to turn off or on if a certain action should cause resetting of camera
     bool boxesUpToDate = false;
     bool boxSelectionUpToDate = false;
+    bool mergeBoxes = false;
 
     // collection of boxes to be used by methods that use boxes for optimizing
     // meshOptimizing only concatenates collections created by other means, it is not responsible for deleteing the content of this collection

@@ -83,8 +83,9 @@ namespace piper {
             /// <summary>
             /// Generates the selection boxes based on the computed quality. If quality was not computed yet, does nothing.
             /// </summary>
+            /// <param name="mergeOverlapping">If set to <c>true</c>, overlapping boxes will be merged.</param>
             /// <returns>A collection of boxes. Receiver of this return value is responsible for deleting the objects!</returns>
-            boost::container::vector<vtkOBBNode *> generateSelectionBoxes();
+            boost::container::vector<vtkOBBNode *> generateSelectionBoxes(bool mergeOverlapping);
 
             void computeMeshQuality();		
             void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore);

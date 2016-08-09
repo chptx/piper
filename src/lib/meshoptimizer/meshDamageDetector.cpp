@@ -101,11 +101,11 @@ namespace piper {
 		vector<vector<int>> meshDamageDetector::GetClusters() { return this->clusters; }
 		vector<int> meshDamageDetector::GetDamagedClustersIDs() { return this->damagedClusters; }
 
-        boost::container::vector<vtkOBBNode *> meshDamageDetector::generateSelectionBoxes()
+        boost::container::vector<vtkOBBNode *> meshDamageDetector::generateSelectionBoxes(bool mergeOverlapping)
         {
             // for each damaged cluster, compute its bounding box
             vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = CreateDamagedClustersAsUnstrGrids();
-            return hbm::vtkSelectionTools::GenerateOBBs(damagedClusterMeshes, true);
+            return hbm::vtkSelectionTools::GenerateOBBs(damagedClusterMeshes, mergeOverlapping);
         }
 
 		/// <summary>
@@ -211,7 +211,6 @@ namespace piper {
 
 			// build adjacency information
 			deformed->BuildLinks();
-			original->BuildLinks();
 
 			vtkSmartPointer<vtkIntArray> isBoundary = vtkSmartPointer<vtkIntArray>::New(); // map of elements on the boundary of their clusters
 			isBoundary->SetNumberOfValues(noOfElem); // for each element, -1 if is not, ID of the neighbor element if it is
@@ -294,8 +293,6 @@ namespace piper {
 						for (int j = 0; j < neighborIDs->GetNumberOfIds(); j++) // the mesh does not have to be manifold - more than one neighbor is possible
 						{
 							int neiID = neighborIDs->GetId(j);
-							if (neiID > noOfElem)
-								std::cout << "big nieID = " << neiID << std::endl;
 
 							// if this element was already processed or assigned to the same cluster, no point in processing it again 
 							// (this will happen when two neighbours on the boundary of two clusters meet)

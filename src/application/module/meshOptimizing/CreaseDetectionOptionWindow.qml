@@ -105,6 +105,22 @@ ModuleToolWindow
                         onOptionGenerateBoxesAndSelectChanged : checkboxGenBoxesAndSelect.checked = myMeshoptimizingSurfSmooth.optionGenerateBoxesAndSelect
                     }
                 }
+                CheckBox
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    id: checkboxMergeBoxes
+                    text : qsTr("Merge generated boxes that are overlapping each other")
+                    //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
+                    //tooltip : qsTr("Will switch from skin to full mesh visualization.")
+                    onClicked : myMeshoptimizingSurfSmooth.optionMergeBoxes = checkboxMergeBoxes.checked
+                    Component.onCompleted : checked = false
+                    Connections
+                    {
+                        target: myMeshoptimizingSurfSmooth
+                        onOptionGenerateBoxesAndSelectChanged : checkboxMergeBoxes.checked = myMeshoptimizingSurfSmooth.optionMergeBoxes
+                    }
+                }
             }
          } //rectSurfDmg
         GroupBox

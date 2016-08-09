@@ -112,11 +112,11 @@ namespace piper {
         }
 
 
-        boost::container::vector<vtkOBBNode *> meshOptimizerInterface::generateSelectionBoxes()
+        boost::container::vector<vtkOBBNode *> meshOptimizerInterface::generateSelectionBoxes(bool mergeOverlapping)
         {
             if (m_isQualityComputed)
             {
-                 return m_quality->generateSelectionBoxes();
+                return m_quality->generateSelectionBoxes(mergeOverlapping);
             }
             return boost::container::vector<vtkOBBNode *>();
         }

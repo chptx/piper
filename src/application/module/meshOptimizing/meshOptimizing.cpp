@@ -456,7 +456,7 @@ namespace piper {
                             delete curSelectionBoxes[i];
                     }
                     curSelectionBoxes.clear();
-                    curSelectionBoxes = myoptimizer->generateSelectionBoxes();
+                    curSelectionBoxes = myoptimizer->generateSelectionBoxes(mergeBoxes);
                 }
                 invalidateVisualization();
                 emit qualityStatusChanged();
@@ -853,7 +853,7 @@ namespace piper {
                             delete curSelectionBoxes[i];
                     }
                     curSelectionBoxes.clear();
-                    curSelectionBoxes = myoptimizer->generateSelectionBoxes();
+                    curSelectionBoxes = myoptimizer->generateSelectionBoxes(mergeBoxes);
                     invalidateVisualization();
                 }
                 setupVisualization();
@@ -862,6 +862,12 @@ namespace piper {
             emit optionGenerateBoxesAndSelectChanged();
             if (generateBoxesAndSelect) // if it is on, we have to visualize whole model - "skin only visualization" has to be turned off
                 emit optionVisualizeSkinOnlyChanged();
+        }
+
+        void MeshOptimizing::setOptionMergeBoxes(const QVariant &value) {
+            mergeBoxes = value.toBool();
+            if (generateBoxesAndSelect)
+                setOptionGenerateBoxesAndSelect(true); // force rebuilding of the boxes
         }
 
         void MeshOptimizing::setOptionVisualizeSkinOnly(const QVariant &value) {
@@ -937,6 +943,10 @@ namespace piper {
 
         bool MeshOptimizing::optionGenerateBoxesAndSelect() const {
             return generateBoxesAndSelect;
+        }
+
+        bool MeshOptimizing::optionMergeBoxes() const {
+            return mergeBoxes;
         }
 
         bool MeshOptimizing::optionVisualizeSkinOnly() const {

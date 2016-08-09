@@ -113,8 +113,11 @@ namespace piper {
             /// Gets the selection boxes - these are boxes generated around low quality elements or other area of interest.
             /// They may serve for further processing or simply as a highlighting mechanism.
             /// </summary>
-            /// <returns>List of boxes around interesting areas of the mesh.</returns>
-            virtual boost::container::vector<vtkOBBNode *> generateSelectionBoxes() { return boost::container::vector<vtkOBBNode *>(); };
+            /// <param name="mergeOverlapping">If set to <c>true</c>, overlapping boxes will be merged.</param>
+            /// <returns>
+            /// List of boxes around interesting areas of the mesh.
+            /// </returns>
+            virtual boost::container::vector<vtkOBBNode *> generateSelectionBoxes(bool mergeOverlapping);
 
         protected:
             DIM m_dim;
