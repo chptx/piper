@@ -457,6 +457,9 @@ namespace piper {
                         if (curSelectionBoxes[i])
                             delete curSelectionBoxes[i];
                     }
+                    for (int i = 0; i < boxesAddedToContextDisplay.size(); i++)
+                        Context::instance().display().RemoveActor(boxesAddedToContextDisplay[i]);
+                    boxesAddedToContextDisplay.clear();
                     curSelectionBoxes.clear();
                     curSelectionBoxes = myoptimizer->generateSelectionBoxes(mergeBoxes);
                 }
@@ -662,7 +665,9 @@ namespace piper {
                                 // add the boxes to the display
                                 vtkSmartPointer<VtkDisplayActor> boxactor = Context::instance().display().highlights.SelectionBox((*it)->Corner, (*it)->Axes);
                                 Context::instance().display().AddActor(boxactor, boxactor->GetName(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
+                                boxesAddedToContextDisplay.push_back(boxactor->GetName());
                             }
+                            contextModel->GetPointData()->Modified();
                             // deselect bone nodes
                             hbm::VId vid_ignoreNodes = hbm->findBoneNodes();
                             for (auto it = vid_ignoreNodes.begin(); it != vid_ignoreNodes.end(); it++)
@@ -691,8 +696,6 @@ namespace piper {
                             Context::instance().display().HighlightSelectedPoints(fullModelName, 0.5);
                             Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                         }
-                        else
-                            Context::instance().display().HighlightSelectedPointsOff(fullModelName);
                     }
 
                         break;
@@ -858,6 +861,9 @@ namespace piper {
                         if (curSelectionBoxes[i])
                             delete curSelectionBoxes[i];
                     }
+                    for (int i = 0; i < boxesAddedToContextDisplay.size(); i++)
+                        Context::instance().display().RemoveActor(boxesAddedToContextDisplay[i]);
+                    boxesAddedToContextDisplay.clear();
                     curSelectionBoxes.clear();
                     curSelectionBoxes = myoptimizer->generateSelectionBoxes(mergeBoxes);
                     invalidateVisualization();
@@ -872,6 +878,8 @@ namespace piper {
 
         void MeshOptimizing::setOptionMergeBoxes(const QVariant &value) {
             mergeBoxes = value.toBool();
+            boxesUpToDate = false;
+            boxSelectionUpToDate = false;
             if (generateBoxesAndSelect)
                 setOptionGenerateBoxesAndSelect(true); // force rebuilding of the boxes
         }

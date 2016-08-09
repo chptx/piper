@@ -359,6 +359,8 @@ private:
     /// Turns off all "upToDate" flags of objects that are being visualized. Should be called whenever the output data changes.
     /// </summary>
     void invalidateVisualization();
+    // names of actors of boxes that were added to the display so that we know what to remove when we are removing boxes
+    boost::container::vector<std::string> boxesAddedToContextDisplay;
 };
 
 }
