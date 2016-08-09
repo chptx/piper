@@ -4574,10 +4574,10 @@ namespace piper {
 			elbow = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointcont;
 			std::cout << name << " contour count: " << elbow.size() << std::endl;
 
-			std::vector<hbm::Contour*> forehand;
+			std::vector<hbm::Contour*> forearm;
 			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-			forehand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			std::cout <<  name << " contour count: " << forehand.size() << std::endl; 
+			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout <<  name << " contour count: " << forearm.size() << std::endl; 
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -4587,7 +4587,6 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors elbow_flexion_axis_b(coord[0], coord[1], coord[2]);
 
-			std::ofstream test("elbow_log.txt");
 			for (int i = 0; i<upperhand.size(); i++)
 			{
 				vector<Node*> cur_contour = upperhand.at(i)->contour_points;
@@ -4595,11 +4594,7 @@ namespace piper {
 					upperhand.at(i)->initial_contour_points.push_back(**it);
 				}
 
-				for (int i = 0; i < upperhand.size(); i++){
-					for (int j = 0; j < upperhand.at(i)->contour_points.size(); j++){
-						test << upperhand.at(i)->contour_points.at(j)->getCoordX() << "  " << upperhand.at(i)->contour_points.at(j)->getCoordY() << "  " << upperhand.at(i)->contour_points.at(j)->getCoordZ() << std::endl;
-					}
-				}
+			
 
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
@@ -4607,12 +4602,34 @@ namespace piper {
 				}
 			}
 
+
+			for (int i = 0; i<forearm.size(); i++)
+			{
+				vector<Node*> cur_contour = forearm.at(i)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forearm.at(i)->initial_contour_points.push_back(**it);
+				}
+
+			
+
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, elbow_flexion_axis_a,elbow_flexion_axis_b);
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					forearm.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+			upperhand.insert(upperhand.end(), forearm.begin(), forearm.end());
+
+	
+
 			std::vector<Node> all_bones_initial;
 			std::vector<Node> all_bones_final;
 
 
-			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, upperhand, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, upperhand, all_bones_final);
+			repo.write_delaunay_input_file_contourCL("Right_elbow_contour.k", true, false, upperhand, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Right_elbow_final_run.k", true, true, upperhand, all_bones_final);
 
 #ifdef knee		
 			/**
