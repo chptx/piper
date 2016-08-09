@@ -21,6 +21,7 @@ ModuleToolWindow
         BaseModelSelectGroupBox
         {
             Layout.fillWidth: true
+            myMeshoptimizing: myMeshoptimizingMes
         }
         Button 
         {
@@ -102,8 +103,7 @@ ModuleToolWindow
     }
     Component.onCompleted: {
         myMeshoptimizingMes.metric = qsTr("Mesquite")
-        width = 400
-        
+        width = 400        
     }
 
     Action 

@@ -23,6 +23,7 @@ ModuleToolWindow
         BaseModelSelectGroupBox
         {
             Layout.fillWidth: true
+            myMeshoptimizing: myMeshoptimizingSurfSmooth
         }
         Button{
             Layout.fillWidth : true
