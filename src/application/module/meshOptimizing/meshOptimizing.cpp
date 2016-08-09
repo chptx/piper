@@ -423,9 +423,7 @@ namespace piper {
         }
 
         void MeshOptimizing::computeQuality() {
-            if (Context::instance().project().model().empty())
-                pInfo() << INFO << "No model loaded, quality not computed.";
-            else
+            if (Context::instance().hasModel())
             {
                 // clear the table and update view
                 m_tablemodel->clear();
@@ -436,6 +434,8 @@ namespace piper {
                 // TODO: check if doComputeQuality can throw an exception, if yes use Context::wrapClassMethodCall
                 Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().project().model()));
             }
+            else
+                pInfo() << INFO << "No model loaded, quality not computed.";
         }
 
 		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
@@ -514,7 +514,10 @@ namespace piper {
 		}
 
 		void MeshOptimizing::smoothSurface(){
-			Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSmoothSurface, &Context::instance().project().model()));
+            if (Context::instance().hasModel())
+                Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSmoothSurface, &Context::instance().project().model()));
+            else
+                pInfo() << INFO << "No model loaded, no smoothing performed.";
 		}
 		
 		/// <summary>
@@ -571,7 +574,7 @@ namespace piper {
 
         void MeshOptimizing::setupVisualization() {
             // some modes of visualization need special computations -> it can be time consuming -> use operationWatcher
-            if (visualizationOn && !Context::instance().project().model().empty())
+            if (visualizationOn && Context::instance().hasModel())
             {
                 hbm::HumanBodyModel* hbm = &Context::instance().project().model();
                 // get the context model full mesh name

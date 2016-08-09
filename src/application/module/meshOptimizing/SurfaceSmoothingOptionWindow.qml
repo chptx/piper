@@ -20,16 +20,12 @@ ModuleToolWindow
         anchors.fill: parent
         anchors.margins : 10
 
-        RowLayout
+        Button
         {
-            id: buttonsLayout
-            Layout.fillWidth: true
-            Button{
-                Layout.fillWidth : true
-                id: smoothSurface
-                action : smoothMeshAction
-            } // Button
-        }
+            id: smoothSurface
+            Layout.fillWidth : true
+            action : smoothMeshAction
+        } // Button
         GroupBox
         {
 		    id: rectSurfSmoothOpt
@@ -128,6 +124,7 @@ ModuleToolWindow
 		id: smoothMeshAction
 		text : qsTr("Smooth surface")
 	    shortcut : StandardKey.Refresh
+        enabled: context.hasModel
 		onTriggered : myMeshoptimizingSurfSmooth.smoothSurface()
 	}
 }
