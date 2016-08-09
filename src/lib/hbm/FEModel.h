@@ -70,6 +70,13 @@ namespace piper {
 
             // ------------- Destructor --------------
             ~FEModel();
+            
+            /// <summary>
+            /// Resets this FEModel as a copy of another specified model. No pointers are shared - all data is hard-copied by value (including the VTK representation).
+            /// WARNING - this method has not been thoroughly tested and probably does not work entirely correctly
+            /// </summary>
+            /// <param name="source">The source model which this model should become a copy of.</param>
+            void DeepCopy(FEModel &source);
 
             /** @brief get a pointer to a model component of type T identified its piper id
             *

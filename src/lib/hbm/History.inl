@@ -11,11 +11,42 @@ namespace piper {
         template<class T>
         History<T>::~History() {
             //clear();
+            for (auto it = m_orderhistory.begin(); it != m_orderhistory.end(); it++) {
+                m_maphistory[*it]->clear();
+                if (m_maphistory[*it])
+                    delete m_maphistory[*it];
+            }
+        }
+
+        template<class T>
+        History<T>& History<T>::operator=(const History<T>& other)
+        {
+            if (this != &other)
+            {   
+                // copy m_orderhistory and m_maphistory
+                m_orderhistory.clear();
+                for (auto it = m_orderhistory.begin(); it != m_orderhistory.end(); it++) {
+                    m_maphistory[*it]->clear();
+                    if (m_maphistory[*it])
+                        delete m_maphistory[*it];
+                }
+                m_maphistory.clear();
+                std::vector<std::string> otherOrderhistory = other.getHistoryList();
+                for (auto it = otherOrderhistory.begin(); it != otherOrderhistory.end(); it++)
+                {
+                    m_orderhistory.push_back(*it);
+                    m_maphistory[*it] = new T(*other.getHistory(*it));
+                }
+                // copy current active ID and set it as active
+                m_id = other.getActiveStringId();
+                m_active = m_maphistory[m_id];
+            }
+            return *this;
         }
 
         template<class T>
         void History<T>::init() {
-            m_maphistory["init"] = new Nodes();
+            m_maphistory["init"] = new T();
             m_orderhistory.push_back("init");
             setActive("init");
         }
@@ -24,6 +55,8 @@ namespace piper {
         void History<T>::clear() {
             for (auto it = m_orderhistory.begin(); it != m_orderhistory.end(); it++) {
                 m_maphistory[*it]->clear();
+                if (m_maphistory[*it])
+                    delete m_maphistory[*it];
             }
             m_orderhistory.clear();
             m_maphistory.clear();
@@ -34,11 +67,11 @@ namespace piper {
         void History<T>::addNewHistory(std::string const& stringID) {
             if (!isHistoryId(stringID)) {
                 if (m_orderhistory.size() > 0) {
-                    m_maphistory[stringID] = new Nodes(*m_maphistory[m_orderhistory.back()]);
+                    m_maphistory[stringID] = new T(*m_maphistory[m_orderhistory.back()]);
                     m_orderhistory.push_back(stringID);
                 }
                 else {
-					m_maphistory[stringID] = new Nodes();
+					m_maphistory[stringID] = new T();
 					m_orderhistory.push_back(stringID);
 				}
 				setActive(stringID);
@@ -75,7 +108,7 @@ namespace piper {
         //template<class T>
         //bool History<T>::moveTopHistoryTo(std::string const& stringID) {
         //    if (isHistoryId(stringID)) {
-        //        Nodes* nd = m_maphistory[m_orderhistory.back()];
+        //        T* nd = m_maphistory[m_orderhistory.back()];
         //        m_maphistory.erase(m_maphistory.find(m_orderhistory.back()));
         //        m_orderhistory.pop_back();
         //        std::vector<std::string>::reverse_iterator it = m_orderhistory.rbegin();
@@ -105,7 +138,7 @@ namespace piper {
 				else
 					stringID2 = stringID;
                 std::vector<std::string>::iterator it = std::find(m_orderhistory.begin(), m_orderhistory.end(), m_id);
-                Nodes* nd = m_maphistory[*it];
+                T* nd = m_maphistory[*it];
                 m_maphistory.erase(*it);
 				m_maphistory[stringID2] = nd;
 				*it = stringID2;
