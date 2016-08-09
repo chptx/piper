@@ -4587,9 +4587,32 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors elbow_flexion_axis_b(coord[0], coord[1], coord[2]);
 
+			std::ofstream test("elbow_log.txt");
+			for (int i = 0; i<upperhand.size(); i++)
+			{
+				vector<Node*> cur_contour = upperhand.at(i)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					upperhand.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				for (int i = 0; i < upperhand.size(); i++){
+					for (int j = 0; j < upperhand.at(i)->contour_points.size(); j++){
+						test << upperhand.at(i)->contour_points.at(j)->getCoordX() << "  " << upperhand.at(i)->contour_points.at(j)->getCoordY() << "  " << upperhand.at(i)->contour_points.at(j)->getCoordZ() << std::endl;
+					}
+				}
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					upperhand.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
 
 
-
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, upperhand, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, upperhand, all_bones_final);
 
 #ifdef knee		
 			/**
