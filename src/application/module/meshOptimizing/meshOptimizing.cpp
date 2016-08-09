@@ -499,17 +499,28 @@ namespace piper {
             emit visualizationChanged();
         }
 		
-		/// <summary>
-		/// Loads the version of the mesh before deformation. 
-		/// It is expected that the loaded mesh has the same nodes and elements as the current one (only different node coordinates), 
-		/// otherwise the behaviour is undefined.
-		/// </summary>
-		/// <param name="modelFile">The path to the model file.</param>
-		void MeshOptimizing::loadOriginalMesh(std::string const& modelFile) {
-			Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doLoadOriginalMesh, modelFile));
+        void MeshOptimizing::loadBaselineMeshFromHistory(const QString historyNodeName) {
+            if (Context::instance().hasModel())
+                Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doLoadBaselineMeshFromHistory, historyNodeName.toStdString()));
+            else
+                pInfo() << "No current model loaded, cannot load history model."; // should never happen...
+        }
+
+        void MeshOptimizing::doLoadBaselineMeshFromHistory(std::string const& historyNodeName) {
+            pInfo() << START << "Loading mesh in the initial position...";
+            hbm_orig.fem().DeepCopy(Context::instance().project().model().fem());
+            hbm_orig.fem().setCurrentModel(historyNodeName);
+            isOrigModelLoaded = true;
+            invalidateVisualization();
+            emit origModelLoadedChanged();
+            pInfo() << DONE;
+        }
+
+        void MeshOptimizing::loadBaselineMeshFromFile(const QUrl& modelFile) {
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doLoadBaselineMeshFromFile, modelFile.toLocalFile().toStdString()));
 		}
 
-		void MeshOptimizing::doLoadOriginalMesh(std::string const& modelFile) {
+        void MeshOptimizing::doLoadBaselineMeshFromFile(std::string const& modelFile) {
             pInfo() << START << "Loading mesh in the initial position...";
 			hbm_orig.read(modelFile);
 			isOrigModelLoaded = true;

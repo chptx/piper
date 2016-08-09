@@ -227,14 +227,6 @@ public:
     Q_INVOKABLE void setSmoothOptionBool(QString optionName, QVariant value);
 
 
-    void doOptimMesh(hbm::HumanBodyModel* hbm);	
-	/// <summary>
-	/// Computes quality of the mesh based on a selected metric.
-	/// An original model has to be loaded using the loadOriginalMesh.
-	/// </summary>
-	/// <param name="hbm">The HBM mesh for which to compute the quality.</param>
-	void doComputeQuality(hbm::HumanBodyModel* hbm);
-	void doSmoothSurface(hbm::HumanBodyModel* hbm);
     void exportQualityfile(std::string const& file) const;
 
     void setMetric(meshoptimizer::METRIC_TYPE metric);
@@ -251,15 +243,6 @@ public:
     void setOptionVisualizeSkinOnly(const QVariant &value);
     void setOptionVisualizationOn(const QVariant &value);
     void setEntityToProcess(QString entityName);
-
-	/// <summary>
-	/// Loads the version of the mesh before deformation.
-	/// It is expected that the loaded mesh has the same nodes and elements as the current one (only different node coordinates),
-	/// otherwise the behaviour is undefined.
-	/// </summary>
-	/// <param name="modelFile">The path to the model file.</param>
-	void loadOriginalMesh(std::string const& modelFile);
-	void doLoadOriginalMesh(std::string const& modelFile);
     
     /// <summary>
     /// Sets up the display for visualization of the results of the optimization results.
@@ -272,7 +255,21 @@ public slots:
     void reset();
     void optimMesh();
 	void computeQuality();
-	void loadOriginalMesh(const QUrl& modelFile) { loadOriginalMesh(modelFile.toLocalFile().toStdString()); }
+    /// <summary>
+    /// Loads the version of the mesh before deformation from a project file.
+    /// It is expected that the loaded mesh has the same nodes and elements as the current one (only different node coordinates),
+    /// otherwise the behaviour is undefined.
+    /// </summary>
+    /// <param name="modelFile">The path to the model file.</param>
+    void loadBaselineMeshFromFile(const QUrl& modelFile);   
+
+    /// <summary>
+    /// Loads the version of the mesh before deformation from a history node.
+    /// It is expected that the loaded mesh has the same nodes and elements as the current one (only different node coordinates),
+    /// otherwise the behaviour is undefined.
+    /// </summary>
+    /// <param name="historyNodeName">The name of the context Model History "nod" that should be used as a baseline.</param>
+    void loadBaselineMeshFromHistory(const QString historyNodeName);
 	void smoothSurface();
 	void resetQualityStatus();
 
@@ -317,21 +314,40 @@ signals:
     void visualizationChanged(); // to be called when visualization should be reloaded
 
 private:
+       
+    /// <summary>
+    /// Turns off all "upToDate" flags of objects that are being visualized. Should be called whenever the output data changes.
+    /// </summary>
+    void invalidateVisualization();
+
+
+    void doOptimMesh(hbm::HumanBodyModel* hbm);
+    /// <summary>
+    /// Computes quality of the mesh based on a selected metric.
+    /// An original model has to be loaded using the loadOriginalMesh.
+    /// </summary>
+    /// <param name="hbm">The HBM mesh for which to compute the quality.</param>
+    void doComputeQuality(hbm::HumanBodyModel* hbm);
+    void doSmoothSurface(hbm::HumanBodyModel* hbm);
+    
+    void doLoadBaselineMeshFromFile(std::string const& modelFile);
+    void doLoadBaselineMeshFromHistory(std::string const& historyNodeName);
+
     TableQualityModel* m_tablemodel;
     tableQualityManager m_tablemanager;
     meshoptimizer::meshOptimizerInterface* myoptimizer;
     OptimizerManager m_optimizerManager;
-	piper::hbm::HumanBodyModel hbm_orig; //the model before deformation - selected by the user, loaded using the "Load the model before deformation" button
-	bool isOrigModelLoaded;
+    piper::hbm::HumanBodyModel hbm_orig; //the model before deformation - selected by the user, loaded using the "Load the model before deformation" button
+    bool isOrigModelLoaded;
 
-	//options
+    //options
     enum class QUALITY_OPT {
-		ElementInverted,
-		ElementMeaRation,
-		evaluatedBone,
-		TaubinFIR,
-		KrigBox,
-		ElementInvertedKriging
+        ElementInverted,
+        ElementMeaRation,
+        evaluatedBone,
+        TaubinFIR,
+        KrigBox,
+        ElementInvertedKriging
     };
     std::map<QUALITY_OPT, bool> m_option;
     std::map<std::string, int> m_smoothOptionInt;
@@ -354,11 +370,6 @@ private:
     // collection of boxes to be used by methods that use boxes for optimizing
     // meshOptimizing only concatenates collections created by other means, it is not responsible for deleteing the content of this collection
     boost::container::vector<vtkOBBNode *> curSelectionBoxes;
-        
-    /// <summary>
-    /// Turns off all "upToDate" flags of objects that are being visualized. Should be called whenever the output data changes.
-    /// </summary>
-    void invalidateVisualization();
     // names of actors of boxes that were added to the display so that we know what to remove when we are removing boxes
     boost::container::vector<std::string> boxesAddedToContextDisplay;
 };

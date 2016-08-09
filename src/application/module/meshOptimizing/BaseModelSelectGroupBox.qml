@@ -57,7 +57,7 @@ GroupBox
         title : qsTr("Load the model before deformation")
         nameFilters : ["Piper model files (*.pmd)"]
         onAccepted : {
-            myMeshoptimizing.loadOriginalMesh(openDialog.fileUrl)
+            myMeshoptimizing.loadBaselineMeshFromFile(openDialog.fileUrl)
             baseModelName.text = openDialog.fileUrl
         }
     }
@@ -104,7 +104,7 @@ GroupBox
         onAccepted : 
         {
             tableView.selection.forEach(function(rowIndex) { baseModelName.text = listModel.get(rowIndex).role })
-            // TODO load the model from history based on the baseModelName.text name
+            myMeshoptimizing.loadBaselineMeshFromHistory(baseModelName.text)
         }
     }
 }
