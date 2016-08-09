@@ -1018,6 +1018,114 @@ namespace piper {
         rw->Render();
     }
 
+    void VtkDisplay::InvertMeshNodesSelection()
+    {
+        boost::container::vector<vtkSmartPointer<vtkBitArray>> processedPointScalarArrays;
+        for (auto it = actors.begin(); it != actors.end(); it++)
+        {
+            if ((it->second->GetDisplayMode() & currentDisplayMode) != 0 && it->second->GetPickable())
+            {
+                auto sel_primitives = st->ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false);
+
+                // check if this array wasn't already processed - points arrays are often shared among more actors
+                bool pointsAlreadyProcessed = false;
+                for (auto iter = processedPointScalarArrays.begin(); iter != processedPointScalarArrays.end(); iter++)
+                {
+                    if (sel_primitives == *iter) // this array has already been processed
+                    {
+                        pointsAlreadyProcessed = true;
+                        processedPointScalarArrays.push_back(*iter);
+                        break;
+                    }
+                }
+                int count = 0;
+                if (pointsAlreadyProcessed)
+                {
+                    // only count the number of selected points, but don't do the inversion
+                    for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                    {
+                        if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                            count++;
+                    }
+                }
+                else
+                {
+                    for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                    {
+                        if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                            sel_primitives->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+                        else
+                        {
+                            sel_primitives->SetValue(i, IS_PRIMITIVE_SELECTED);
+                            count++;
+                        }
+                    }
+                }
+                it->second->AllPointsDeselected();
+                it->second->PointsSelected(count);
+                sel_primitives->Modified();
+
+                // if the dataset has "originalPointsIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
+                // in order to map 3D elements to 2D surfaces) and that means the IDs of the rendered mesh are not the same as the IDs in the orignial mesh -> need to be mapped
+                vtkSmartPointer<vtkIdTypeArray> originalPointsMap =
+                    vtkIdTypeArray::SafeDownCast(it->second->GetMapper()->GetInput()->GetPointData()->GetArray(OriginalCellIdsArrayName.data()));
+                if (originalPointsMap)
+                {
+                    auto sel_primitivesRendered = st->ObtainSelectionArrayPoints(vtkPointSet::SafeDownCast(it->second->GetMapper()->GetInput()), false);
+                    for (int i = 0; i < originalPointsMap->GetNumberOfTuples(); i++)
+                        sel_primitivesRendered->SetValue(i, sel_primitives->GetValue(originalPointsMap->GetValue(i)) == IS_PRIMITIVE_SELECTED ?
+                            IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
+                    sel_primitivesRendered->Modified();
+                }
+
+                HighlightSelectedPoints(it->first, POINTHIGHLIGHT_DEF_RADIUS, true);
+            }
+        }
+        Refresh();
+    }
+
+    void VtkDisplay::InvertCellsSelection()
+    {
+        for (auto it = actors.begin(); it != actors.end(); it++)
+        {
+            if ((it->second->GetDisplayMode() & currentDisplayMode) != 0 && it->second->GetPickable())
+            {
+                vtkSmartPointer<vtkBitArray> sel_primitives = vtkSelectionTools::ObtainSelectionArrayCells(it->second->GetOriginalDataSet(), false);
+
+                int count = 0;
+                for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                {
+                    if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                        sel_primitives->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+                    else
+                    {
+                        sel_primitives->SetValue(i, IS_PRIMITIVE_SELECTED);
+                        count++;
+                    }
+                }
+                it->second->AllCellsDeselected();
+                it->second->CellsSelected(count);
+                sel_primitives->Modified();
+
+                vtkSmartPointer<vtkIdTypeArray> originalCellsMap =
+                    vtkIdTypeArray::SafeDownCast(it->second->GetMapper()->GetInput()->GetCellData()->GetArray(OriginalCellIdsArrayName.data()));
+                if (originalCellsMap != NULL) // update also the selection array of the rendered dataset
+                {
+                    it->second->GetOriginalDataSet()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
+                    vtkSmartPointer<vtkBitArray> sel_primitivesRendered =
+                        vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(it->second->GetMapper()->GetInput()), false);
+
+                    for (int i = 0; i < originalCellsMap->GetNumberOfTuples(); i++)
+                        sel_primitivesRendered->SetValue(i, sel_primitives->GetValue(originalCellsMap->GetValue(i)) == IS_PRIMITIVE_SELECTED ?
+                            IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
+                    sel_primitivesRendered->Modified();
+                }
+                highlightElementsByScalars(it->second, SELECTED_PRIMITIVES);
+            }
+        }
+        rw->Render();
+    }
+
     void VtkDisplay::DeselectAllCells()
     {
         for (auto it = actors.begin(); it != actors.end(); it++)

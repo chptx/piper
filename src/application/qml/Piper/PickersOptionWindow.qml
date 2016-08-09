@@ -292,6 +292,22 @@ ModuleToolWindow
                             contextVtkDisplay.SelectNodesByElements(true)
                         }
                     }
+                    Button
+                    {
+                        text: "            Invert nodes selection           "
+                        onClicked :
+                        {
+                            contextVtkDisplay.InvertMeshNodesSelection()
+                        }
+                    }
+                    Button
+                    {
+                        text: "          Invert element selection          "
+                        onClicked :
+                        {
+                            contextVtkDisplay.InvertCellsSelection()
+                        }
+                    }
                 }
             }
         }

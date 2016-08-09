@@ -381,15 +381,25 @@ namespace piper {
         Q_INVOKABLE void SelectBySelectedBox(bool deselect);
         
         /// <summary>
-        /// For each actor in the scene, selects all elements that have at least one node selected.
+        /// For each active actor in the scene, selects all elements that have at least one node selected.
         /// </summary>
         /// <param name="deselect">If set to <c>true</c>, the nodes will be deselected instead.</param>
         Q_INVOKABLE void SelectNodesByElements(bool deselect);
 
         /// <summary>
-        /// For each actor in the scene, selects all nodes that belong to at least one selected element.
+        /// For each active actor in the scene, selects all nodes that belong to at least one selected element.
         /// </summary>
         Q_INVOKABLE void SelectElementsByNodes();
+        
+        /// <summary>
+        /// For each active actor in the scene, selects all nodes that are not selected and deselect all that are.
+        /// </summary>
+        Q_INVOKABLE void InvertMeshNodesSelection();
+
+        /// <summary>
+        /// For each active actor in the scene, selects all elements that are not selected and deselect all that are.
+        /// </summary>
+        Q_INVOKABLE void InvertCellsSelection();
 
         /// <summary>
         /// Deselects all cells in all actors.
