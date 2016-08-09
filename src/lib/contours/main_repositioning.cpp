@@ -4560,7 +4560,9 @@ namespace piper {
 
 		void MainRepositioning::RightElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent){
 
-	
+			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
+			Coord coord;	/*!< To store the coordinates of a Node */
+
 			std::vector<hbm::Contour*> upperhand;
 			std::string name;
 			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->name;
@@ -4576,6 +4578,14 @@ namespace piper {
 			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
 			forehand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
 			std::cout <<  name << " contour count: " << forehand.size() << std::endl; 
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors elbow_flexion_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors elbow_flexion_axis_b(coord[0], coord[1], coord[2]);
 
 
 #ifdef knee		
