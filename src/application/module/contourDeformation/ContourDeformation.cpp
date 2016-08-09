@@ -1068,7 +1068,55 @@ namespace piper {
 					switch (reposSide){
 						//Left
 					case 0:{
-						pInfo() << "Left " << endl;
+						pInfo() << "Left Abduction starts" << endl;
+
+
+						Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");
+						std::set<Id> sidnodes; //stores node ids in a set
+						sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
+						Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");
+						//  lower_full_leg_hip
+						std::set<Id> tempselector;
+						tempselector = repo.getnodesbypart(entity2, tempselector, fem);
+						std::set<Id> hip_test;
+						hip_test.insert(tempselector.begin(), tempselector.end());
+						hip_test.insert(sidnodes.begin(), sidnodes.end());
+						/* backup_concept*/
+						std::vector<Node*> hip_node_set;
+						for (auto it = hip_test.begin(); it != hip_test.end(); it++)
+						{
+							hip_node_set.push_back(fem1.get<Node>(*it));
+							double cordiZ = fem.get<Node>(*it)->getCoordZ();
+							double cordiX = fem.get<Node>(*it)->getCoordX();
+							double cordiY = fem.get<Node>(*it)->getCoordY();
+							ModCoord modcord(cordiX, cordiY, cordiZ, *it);
+							m_meta.map_mod_coord[*it] = modcord;
+						}
+						/*backup_concept*/
+
+
+
+
+						std::cout << "hip_test.size()" << hip_test.size() << std::endl;
+						std::cout << "sidnodes.size()" << sidnodes.size() << std::endl;
+						std::cout << "tempselector.size()" << tempselector.size() << std::endl;
+
+
+						main_repo.HipAbduction(flexion_angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+
+//						main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+
+
+						//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+						//			m_meta.setids = hip_test;
+						//			pInfo() << timeEndPeriod ;
+						m_meta.setids = hip_test;
+						m_meta.m_hbm_contours.clear();
+						contour_poly.clear();
+						contour_plane_new.clear();
+
+						pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
+
 						break;
 					}
 						   //Right
