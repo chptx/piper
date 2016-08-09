@@ -4562,12 +4562,20 @@ namespace piper {
 
 	
 			std::vector<hbm::Contour*> upperhand;
+			std::string name;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->name;
 			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->brcont;
-			std::cout << upperhand.size() << std::endl; 
+			std::cout << name << " contour count: " << upperhand.size() << std::endl; 
+
+			std::vector<hbm::Contour*> elbow;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->name;
+			elbow = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointcont;
+			std::cout << name << " contour count: " << elbow.size() << std::endl;
 
 			std::vector<hbm::Contour*> forehand;
-			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->brcont;
-			std::cout << upperhand.size() << std::endl; 
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forehand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout <<  name << " contour count: " << forehand.size() << std::endl; 
 
 
 #ifdef knee		

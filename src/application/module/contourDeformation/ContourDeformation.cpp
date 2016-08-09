@@ -1276,8 +1276,8 @@ namespace piper {
 							std::vector<hbm::Node*> vec_spline_new;
 //							main_repo.Right_arm_flex(vec_spline_new, flexion_axis_1, flexion_axis_2, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
 
-							main_repo.RightElbowBoneRepos(angle, fem1,fem, m_meta, radiusID, ulnaID, handID, fleshID, humerusID);   /// Bone Repositioning
-
+//							main_repo.RightElbowBoneRepos(angle, fem1,fem, m_meta, radiusID, ulnaID, handID, fleshID, humerusID);   /// Bone Repositioning
+							main_repo.RightElbowContourCL(angle,fem1,m_meta);
 
 						}
 						else{
