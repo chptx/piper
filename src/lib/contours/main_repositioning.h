@@ -129,6 +129,11 @@ namespace piper {
 
 			void Left_Knee_Spline_RepositioningcontourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
+			void RightElbowBoneRepos(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent, std::set<hbm::Id> radiusID, std::set<hbm::Id> ulnaID, std::set<hbm::Id> handID, std::set<hbm::Id> fleshID, std::set<hbm::Id> humerusID);
+
+			void RightElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
+
 			void NeckLateralContourCL(double flexion_angle, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, hbm::FEModel& fem1, hbm::Metadata& meta_ent, std::vector<hbm::Node* > cstore, std::vector<std::vector<hbm::Node*> > all_nodes);
 
 

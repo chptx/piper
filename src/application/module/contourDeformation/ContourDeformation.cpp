@@ -1234,6 +1234,58 @@ namespace piper {
 						   //Right
 					case 1:{
 						pInfo() << "Right " << endl;
+
+
+
+
+
+
+						if (m_meta.hasGenericmetadata("right_flesh_hand") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right")){
+							std::ofstream logger("twist_elbow.txt");
+							double angle = flexion_angle;
+
+
+						
+
+							std::set<hbm::Id> radiusID;
+							radiusID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "radius_right");
+							logger << "radius " << radiusID.size() << std::endl;
+
+							std::set<hbm::Id> ulnaID;
+							ulnaID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "ulna_right");
+							logger << "ulna " << ulnaID.size() << std::endl;
+
+							std::set<hbm::Id> handID;
+							handID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_hand_skeleton");
+							logger << "hand " << handID.size() << std::endl;
+
+							std::set<hbm::Id> fleshID;
+							fleshID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_flesh_hand");
+							logger << "skin " << fleshID.size() << std::endl;
+							
+
+
+							std::set<hbm::Id> flesh;
+
+							std::set<hbm::Id> humerusID;
+							humerusID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "humerus_right");
+							
+
+							std::string flexion_axis_1;
+							std::string flexion_axis_2;
+							std::vector<hbm::Node*> vec_spline_new;
+//							main_repo.Right_arm_flex(vec_spline_new, flexion_axis_1, flexion_axis_2, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
+							main_repo.RightElbowBoneRepos(angle, fem1,fem, m_meta, radiusID, ulnaID, handID, fleshID, humerusID);
+
+						}
+						else{
+							pInfo() << ERRORMSG << "Missing metadata name for Right Elbow Repositioning" << endl;
+						}
+
+
+
+
+
 						break;
 					}
 					}
