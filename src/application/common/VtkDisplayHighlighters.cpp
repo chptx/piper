@@ -8,6 +8,7 @@
 
 #include <vtkPolyData.h>
 #include <vtkGlyph3DMapper.h>
+#include <vtkPolyDataMapper.h>
 
 #include <vtkPlaneSource.h>
 #include <vtkCubeSource.h>

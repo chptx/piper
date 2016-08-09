@@ -5,6 +5,7 @@
 #include <vtkPlane.h>
 #include <vtkCutter.h>
 #include <vtkCubeSource.h>
+#include <vtkPolyDataMapper.h>
 
 #include <vtkBox.h>
 #include <vtkClipPolyData.h>

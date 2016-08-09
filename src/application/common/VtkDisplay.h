@@ -22,7 +22,10 @@
 #include <QString>
 #include <QQmlApplicationEngine>
 
+#include <vtkSmartPointer.h>
+
 class vtkPointSet;
+class vtkScalarsToColors;
 
 namespace piper {
 

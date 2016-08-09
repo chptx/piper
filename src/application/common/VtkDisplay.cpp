@@ -17,6 +17,7 @@
 #include <vtkCellData.h>
 #include <vtkPointData.h>
 #include <vtkProperty.h>
+#include <vtkPolyDataMapper.h>
 
 #include <vtkGlyph3DMapper.h>
 
@@ -946,19 +947,28 @@ namespace piper {
     {
         for (auto it = actors.begin(); it != actors.end(); it++)
         {
-            if (it->second->HasSelectedCells())
+            if (it->second->HasSelectedCells() && ((it->second->GetDisplayMode() & currentDisplayMode) != 0))
             {
                 vtkSelectionTools::SelectPointsByCells(it->second->GetOriginalDataSet(), deselect);
+
+                auto sel_primitives = st->ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false);
+                // count the number of selected nodes and update it in the actor
+                int count = 0;
+                for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                {
+                    if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                        count++;
+                }
+                it->second->AllPointsDeselected();
+                it->second->PointsSelected(count);
 
                 vtkPointSet *renderedData = vtkPointSet::SafeDownCast(it->second->GetMapper()->GetInput()); // get the dataset that was rendered
                 // if the dataset has "originalPointsIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
                 // in order to map 3D elements to 2D surfaces) and that means the IDs of the rendered mesh are not the same as the IDs in the orignial mesh -> need to be mapped
                 vtkIdTypeArray *originalPointsMap = vtkIdTypeArray::SafeDownCast(renderedData->GetPointData()->GetArray(OriginalPointIdsArrayName.data()));
-
                 if (originalPointsMap)
                 {
                     auto sel_primitivesRendered = st->ObtainSelectionArrayPoints(renderedData, false);
-                    auto sel_primitives = st->ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false);
                     for (int i = 0; i < originalPointsMap->GetNumberOfTuples(); i++)
                         sel_primitivesRendered->SetValue(i, sel_primitives->GetValue(originalPointsMap->GetValue(i)));
                     sel_primitivesRendered->Modified();
@@ -974,17 +984,29 @@ namespace piper {
     {
         for (auto it = actors.begin(); it != actors.end(); it++)
         {
-            if (it->second->HasSelectedPoints())
+            if (it->second->HasSelectedPoints() && ((it->second->GetDisplayMode() & currentDisplayMode) != 0))
             {
                 vtkSelectionTools::SelectCellsByPoints(it->second->GetOriginalDataSet());
+
+                vtkSmartPointer<vtkBitArray> sel_primitives = vtkSelectionTools::ObtainSelectionArrayCells(it->second->GetOriginalDataSet(), false);
+
+                // count the number of selected cells and update it in the actor
+                int count = 0;
+                for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                {
+                    if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                        count++;
+                }
+                it->second->AllCellsDeselected();
+                it->second->CellsSelected(count);
+
                 vtkSmartPointer<vtkIdTypeArray> originalCellsMap = 
                     vtkIdTypeArray::SafeDownCast(it->second->GetMapper()->GetInput()->GetCellData()->GetArray(OriginalCellIdsArrayName.data()));
                 if (originalCellsMap != NULL) // update also the selection array of the rendered dataset
                 {
+                    it->second->GetOriginalDataSet()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
                     vtkSmartPointer<vtkBitArray> sel_primitivesRendered = 
                         vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(it->second->GetMapper()->GetInput()), false);
-
-                    vtkSmartPointer<vtkBitArray> sel_primitives = vtkSelectionTools::ObtainSelectionArrayCells(it->second->GetOriginalDataSet(), false);
                     
                     for (int i = 0; i < originalCellsMap->GetNumberOfTuples(); i++)
                         sel_primitivesRendered->SetValue(i, sel_primitives->GetValue(originalCellsMap->GetValue(i)));
@@ -1229,7 +1251,7 @@ namespace piper {
     {
         if (actor != NULL)
         {
-            vtkMapper *actorsMapper = actor->GetMapper(); // list->second == current actor
+            vtkMapper *actorsMapper = actor->GetMapper();
             if (lut == NULL) // if lut has not been specified create a new default one
             {
                 // ...set a lut with not-selected (0) color as the current color of the object and selected (1) as the color of selection

@@ -24,7 +24,6 @@
 #include <vtkOpenGLActor.h>
 #include "lib/hbm/FEModelVTK.h"
 #include <vtkAxesActor.h>
-#include <vtkPolyDataMapper.h>
 #include <vtkColor.h>
 #include <lib/hbm/Node.h>
 
@@ -33,6 +32,7 @@ class vtkOBBNode;
 class vtkLookupTable;
 class vtkPointSet;
 class vtkGlyph3DMapper;
+class vtkFloatArray;
 
 namespace piper {
 
@@ -94,14 +94,15 @@ namespace piper {
         void CellsDeselected(int noOfCells) { this->noOfSelectedCells -= noOfCells; }
         bool HasSelectedCells() { return this->noOfSelectedCells > 0; }
         void AllCellsDeselected() { this->noOfSelectedCells = 0; }
-        void AllCellsSelected() { this->noOfSelectedCells = this->GetMapper()->GetInput()->GetNumberOfCells(); }
+        void AllCellsSelected() { this->noOfSelectedCells = originalDataSet->GetNumberOfCells(); }
 
         int GetNoSelectedPoints() { return noOfSelectedPoints; }
         void PointsSelected(int noOfPoints) { this->noOfSelectedPoints += noOfPoints; }
         void PointsDeselected(int noOfPoints) { this->noOfSelectedPoints -= noOfPoints; }
         bool HasSelectedPoints() { return this->noOfSelectedPoints > 0; }
         void AllPointsDeselected() { this->noOfSelectedPoints = 0; }
-        void AllPointsSelected() { this->noOfSelectedPoints = this->GetMapper()->GetInput()->GetNumberOfPoints(); }
+        void AllPointsSelected() { this->noOfSelectedPoints = originalDataSet->GetNumberOfPoints(); }
+
 
         void SetDisplayMode(unsigned int displayMode) { this->DisplayMode = displayMode; }
         unsigned int GetDisplayMode() { return this->DisplayMode; }
