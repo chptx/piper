@@ -378,7 +378,8 @@ namespace piper {
         /// The type of selection has to be set using the SetPickingType / SelectionTargetChanged.
         /// </summary>
         /// <param name="deselect">If set to <c>true</c>, everything inside the box will be deselected instead of selected.</param>
-        Q_INVOKABLE void SelectBySelectedBox(bool deselect);
+        /// <returns>Returns <c>true</c> if the selection was succesful, <c>false</c> in case the selected box is no longer valid.</returns>
+        Q_INVOKABLE bool SelectBySelectedBox(bool deselect);
         
         /// <summary>
         /// For each active actor in the scene, selects all elements that have at least one node selected.

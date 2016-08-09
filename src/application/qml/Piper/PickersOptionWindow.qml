@@ -400,8 +400,13 @@ ModuleToolWindow
                                 text: "  Select inside of selected box  "
                                 onClicked:
                                 {
-                                    contextVtkDisplay.SelectBySelectedBox(false)
-                                    contextVtkDisplay.Render()
+                                    if (contextVtkDisplay.SelectBySelectedBox(false)) // is false in case the box is no longer valid
+                                        contextVtkDisplay.Render()
+                                    else
+                                    {
+                                        selectedBoxLabel.text = "No box selected"
+                                        operationOnSelectedBox.enabled = false
+                                    }
                                 }
                             }
                             Button
@@ -409,8 +414,13 @@ ModuleToolWindow
                                 text: "Deselect inside of selected box"
                                 onClicked:
                                 {
-                                    contextVtkDisplay.SelectBySelectedBox(true)
-                                    contextVtkDisplay.Render()
+                                    if (contextVtkDisplay.SelectBySelectedBox(true))
+                                        contextVtkDisplay.Render()
+                                    else
+                                    {
+                                        selectedBoxLabel.text = "No box selected"
+                                        operationOnSelectedBox.enabled = false
+                                    }
                                 }
                             }
                         }

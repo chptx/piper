@@ -932,15 +932,17 @@ namespace piper {
         highlights.RemoveSelectedBox();
     }
 
-    void VtkDisplay::SelectBySelectedBox(bool deselect)
+    bool VtkDisplay::SelectBySelectedBox(bool deselect)
     {
-        vtkOBBNode *box = highlights.GetSelectionBoxes()->at(highlights.selectedBoxID);
-        if (box)
+        auto boxIt = highlights.GetSelectionBoxes()->find(highlights.selectedBoxID);
+        if (boxIt != highlights.GetSelectionBoxes()->end() && boxIt->second)
         {
-            SelectByBox(box->Corner, box->Axes, deselect ? DESELECT_ACTOR : APPEND_ALL, activeSelectionTarget, false);
+            SelectByBox(boxIt->second->Corner, boxIt->second->Axes, deselect ? DESELECT_ACTOR : APPEND_ALL, activeSelectionTarget, false);
             if ((activeSelectionTarget & SELECTION_TARGET::NODES) != 0 && !deselect) // if we are selecting nodes, new actors might have been added - we need to refresh
                 Refresh();
+            return true;
         }
+        else return false;
     }
 
     void VtkDisplay::SelectNodesByElements(bool deselect)
