@@ -4560,8 +4560,17 @@ namespace piper {
 
 		void MainRepositioning::RightElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent){
 
-		
-			
+	
+			std::vector<hbm::Contour*> upperhand;
+			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->brcont;
+			std::cout << upperhand.size() << std::endl; 
+
+			std::vector<hbm::Contour*> forehand;
+			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->brcont;
+			std::cout << upperhand.size() << std::endl; 
+
+
+#ifdef knee		
 			/**
 			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
 			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
@@ -5021,6 +5030,11 @@ namespace piper {
 			flexion_lknee_nodes_final.clear();
 			all_bones_initial.clear();
 			all_bones_final.clear();
+
+
+
+#endif
+
 		}
 
 		void MainRepositioning::CervicalVertebraeLateral(double angle, vector<Node*>* cstore, vector<vector<Node*> >* all_nodes, FEModel& fem1, Metadata& meta_ent){
