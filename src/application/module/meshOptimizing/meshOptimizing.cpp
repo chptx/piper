@@ -371,6 +371,13 @@ namespace piper {
             hbm::IdKey curid;
             std::string curkeyword;
             if (!myoptimizer->isOptimized()) {
+
+                // create a new history node
+                std::stringstream historyName;
+                historyName << "optimized " << (m_option[QUALITY_OPT::ElementInverted] ? "inv. ele. " : "")
+                    << (m_option[QUALITY_OPT::ElementMeaRation] ? (m_option[QUALITY_OPT::ElementInverted] ? " and mean ratio" : "mean ratio") : "");
+                hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
+
                 VId vid;
                 for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
                     vid.push_back((*it)->m_id);
@@ -410,11 +417,6 @@ namespace piper {
                         (*it)->setAfter(tmpafter);
                     }
                 }
-                // create a new history node
-                std::stringstream historyName;
-                historyName << "optimized " << (m_option[QUALITY_OPT::ElementInverted] ? "inv. ele. " : "" )
-                    << (m_option[QUALITY_OPT::ElementMeaRation] ? (m_option[QUALITY_OPT::ElementInverted] ? " and mean ratio": "mean ratio") : "");
-                hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
                 pInfo() << INFO << "Optimization done, recomputing quality.";
                 Context::instance().modelChanged(); // signal to notify model history to be updated
                 computeQuality();
@@ -533,11 +535,15 @@ namespace piper {
 			if (optionTaubinFIR()) {
 				pInfo() << INFO << "Applying mesh surface smoothing by Taubin FIR filter.";
                 historyName << "Skin smooth - Taubin FIR";
+                // create a new history node
+                hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
                 success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
 			}
 			else if (optionKrigBox()) {
                 pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
                 historyName << "Smooth by kriging-in-box";
+                // create a new history node
+                hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
                 // concatenate the boxes created by the optmizer and those created in the context display by picking
                 vector<vtkOBBNode *> concat;
                 map<int, vtkOBBNode *> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
@@ -554,12 +560,12 @@ namespace piper {
 			else if (optionElementInvertedKriging()) {
                 pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
                 historyName << "Remove inv. ele. by kriging-in-box";
+                // create a new history node
+                hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
                 success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
             }
             if (success)
             {
-                // create a new history node
-                hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
                 pInfo() << DONE;
                 Context::instance().modelChanged(); // signal to notify model history to be updated
                 invalidateVisualization();
