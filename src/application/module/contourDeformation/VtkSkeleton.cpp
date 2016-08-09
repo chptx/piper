@@ -1062,8 +1062,7 @@ std::cout << __LINE__ << std::endl;
 #endif
 
                         //Extend contours for foot beyond the given landmark
-                        if (current_br->name == "footr" || current_br->name == "footl"
-                            || current_br->name == "handr" || current_br->name == "handl")
+                        if (current_br->name == "footr" || current_br->name == "footl")
 						{
 							Distal[0] = Distal[0] + (Distal[0] - Proximal[0]);
 							Distal[1] = Distal[1] + (Distal[1] - Proximal[1]);
@@ -1078,6 +1077,9 @@ std::cout << __LINE__ << std::endl;
 						range[1] = distance / 2;
 
 						double Location[3];
+                        double translate[3];
+                        double* center;
+                        vtkSmartPointer<vtkPolyData> polydataCopy = vtkSmartPointer<vtkPolyData>::New();
 
 						for (double contour_no = 0; contour_no < number_of_contours; contour_no++)
 						{
@@ -1086,6 +1088,24 @@ std::cout << __LINE__ << std::endl;
 							Location[0] = Proximal[0] * (contour_no / number_of_contours) + Distal[0] * ((number_of_contours - contour_no) / number_of_contours);
 							Location[1] = Proximal[1] * (contour_no / number_of_contours) + Distal[1] * ((number_of_contours - contour_no) / number_of_contours);
 							Location[2] = Proximal[2] * (contour_no / number_of_contours) + Distal[2] * ((number_of_contours - contour_no) / number_of_contours);
+
+                            //for hand extend the forarm contours
+                            if(contour_no == (number_of_contours -1)  &&
+                                    (current_br->name == "forearml" || current_br->name == "forearmr"))
+                            {
+
+                                for(int i = 0 ; i < 10; i++)
+                                {
+                                    //Cut location
+                                    translate[0] =  (Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
+                                    translate[1] = (Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
+                                    translate[2] =  (Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
+
+                                    contour_no = contour_no + i;
+                                    ExtendContour(polydataCopy,contour_no,translate,current_br);
+                                }
+                                break;
+                            }
 
 							vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData, Location, Normal, 1, range);
 
@@ -1107,6 +1127,9 @@ std::cout << __LINE__ << std::endl;
 
 							//Update the cutter points
 							cutteroutput->SetPoints(scaled_cutter_points);
+
+                            //Take the copy of data
+                            polydataCopy->DeepCopy(cutteroutput);
 
 							//concatenate _circumelem to the bodyregion
 							std::stringstream name;
