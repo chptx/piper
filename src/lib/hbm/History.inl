@@ -11,11 +11,6 @@ namespace piper {
         template<class T>
         History<T>::~History() {
             //clear();
-            for (auto it = m_orderhistory.begin(); it != m_orderhistory.end(); it++) {
-                m_maphistory[*it]->clear();
-                if (m_maphistory[*it])
-                    delete m_maphistory[*it];
-            }
         }
 
         template<class T>
@@ -24,13 +19,7 @@ namespace piper {
             if (this != &other)
             {   
                 // copy m_orderhistory and m_maphistory
-                m_orderhistory.clear();
-                for (auto it = m_orderhistory.begin(); it != m_orderhistory.end(); it++) {
-                    m_maphistory[*it]->clear();
-                    if (m_maphistory[*it])
-                        delete m_maphistory[*it];
-                }
-                m_maphistory.clear();
+                clear();
                 std::vector<std::string> otherOrderhistory = other.getHistoryList();
                 for (auto it = otherOrderhistory.begin(); it != otherOrderhistory.end(); it++)
                 {
@@ -55,8 +44,6 @@ namespace piper {
         void History<T>::clear() {
             for (auto it = m_orderhistory.begin(); it != m_orderhistory.end(); it++) {
                 m_maphistory[*it]->clear();
-                if (m_maphistory[*it])
-                    delete m_maphistory[*it];
             }
             m_orderhistory.clear();
             m_maphistory.clear();
