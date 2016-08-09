@@ -1,8 +1,6 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
-import QtQuick.Dialogs 1.1
-import "../check"
 import Piper 1.0
 import piper.meshOptimizing 1.0
 
@@ -22,30 +20,20 @@ ModuleToolWindow
         anchors.fill: parent
         anchors.margins : 10
 
-        RowLayout
+        BaseModelSelectGroupBox
         {
-            id: buttonsLayout
             Layout.fillWidth: true
-            Button{
-                Layout.fillWidth : true
-                id: loadOriginalMesh
-                action : loadOriginalMeshAction
-            } // Button
-            Button{
-                Layout.fillWidth : true
-                id: smoothByKriging
-                action : smoothByKrigingAction
-            } // Button
         }
-        Rectangle
+        Button{
+            Layout.fillWidth : true
+            id: smoothByKriging
+            action : smoothByKrigingAction
+        } // Button
+        GroupBox
         {
 		    id: rectKrigingOpt
-		    border.color : "black"
-            anchors.top : buttonsLayout.bottom
-            anchors.topMargin : 10
-            implicitWidth : childrenRect.width + 20
-            implicitHeight : childrenRect.height + 20
             Layout.fillWidth: true
+            title: "Kriging in a box options"
 
             ColumnLayout
             {
@@ -55,16 +43,6 @@ ModuleToolWindow
                 anchors.rightMargin : 10
                 anchors.right : parent.right
                 Layout.fillWidth: true
-                Text
-                {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    text : qsTr("Kriging in a box options")
-                    fontSizeMode : Text.Fit
-                    font.weight: Font.Bold
-                    minimumPixelSize: 11
-                    horizontalAlignment : Text.AlignHCenter
-                }
                 RowLayout
                 {
                     Layout.fillWidth: true
@@ -225,20 +203,6 @@ ModuleToolWindow
 	    shortcut : StandardKey.Refresh
 		onTriggered : myMeshoptimizingSurfSmooth.smoothSurface()
 	}
-    Action{
-        id: loadOriginalMeshAction
-        text : qsTr("Load the model before deformation")
-        shortcut : StandardKey.Refresh
-        onTriggered : openDialog.open()
-    }
-    FileDialog{
-        id: openDialog
-        title : qsTr("Load the model before deformation")
-        nameFilters : ["Piper model files (*.pmd)"]
-        onAccepted : {
-            myMeshoptimizingSurfSmooth.loadOriginalMesh(openDialog.fileUrl)
-        }
-    }
 }
 
 

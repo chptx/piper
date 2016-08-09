@@ -8,7 +8,7 @@ import Piper 1.0
 
 ModuleToolWindow 
 {
-    title: "Quality coloration"
+    title: "Color by quality"
 
     Component.onCompleted: setCurrentWindowSizeFixed()
     onClosing: contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
@@ -34,7 +34,7 @@ ModuleToolWindow
                     height:childrenRect.height
                     GroupBox 
                     {
-                        title: " "
+                        title: "Quality settings"
                         RowLayout 
                         {
                             ColumnLayout 

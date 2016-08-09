@@ -30,14 +30,10 @@ ModuleToolWindow
                 action : smoothMeshAction
             } // Button
         }
-        Rectangle
+        GroupBox
         {
 		    id: rectSurfSmoothOpt
-		    border.color : "black"
-            anchors.top : buttonsLayout.bottom
-            anchors.topMargin : 10
-            implicitWidth : childrenRect.width + 20
-            implicitHeight : childrenRect.height + 20
+		    title: "Surface smoothing options"
             Layout.fillWidth: true
 
             ColumnLayout
@@ -48,16 +44,6 @@ ModuleToolWindow
                 anchors.rightMargin : 10
                 anchors.right : parent.right
                 Layout.fillWidth: true
-                Text
-                {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    text : qsTr("Surface smoothing options")
-                    fontSizeMode : Text.Fit
-                    font.weight: Font.Bold
-                    minimumPixelSize: 11
-                    horizontalAlignment : Text.AlignHCenter
-                }
                 EntityTreeBrowser
                 {
                     id: entityBrowser

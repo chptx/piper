@@ -1,8 +1,6 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
-import QtQuick.Dialogs 1.1
-import "../check"
 import Piper 1.0
 import piper.meshOptimizing 1.0
 
@@ -19,20 +17,21 @@ ModuleToolWindow
         anchors.fill: parent
         anchors.margins : 10
 
+        
+        BaseModelSelectGroupBox
+        {
+            Layout.fillWidth: true
+        }
         Button 
         {
             id: computeQuality
 		    action : computeQualityAction
             Layout.fillWidth: true
-            Layout.fillHeight : true
         }// Button
-
-        Rectangle
+        GroupBox
         {
             id: rectMES
-            border.color: "black"
-            implicitWidth : childrenRect.width + 20
-            implicitHeight : childrenRect.height + 20
+            title: "Mesh improvement options"
             Layout.fillWidth: true
             Layout.fillHeight : true
                     
@@ -107,7 +106,6 @@ ModuleToolWindow
         
     }
 
-    
     Action 
     {
         id: computeQualityAction
