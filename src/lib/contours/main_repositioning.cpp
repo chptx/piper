@@ -14183,6 +14183,8 @@ namespace piper {
 				}
 			}
 			std::cout << "skindone\n";
+
+			
 			//system("pause");
 			vector<Node*> new_ulna, new_radius;
 			for (auto it = ulna.begin(); it != ulna.end(); it++)
