@@ -4674,10 +4674,10 @@ namespace piper {
 			Id id = ax1->getId(); //piper id attributed to the new node
 			double axx, axy, axz;
 			axx = 19.895;
-			axy = +208.383;
+			axy = +248.383;
 			axz = -224.504;
 			ax1->setCoord(axx, axy, axz);
-			axy = +248.383;
+			axy = +208.383;
 			ax2->setCoord(axx, axy, axz);
 
 
