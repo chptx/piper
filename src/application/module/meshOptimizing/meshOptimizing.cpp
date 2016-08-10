@@ -447,7 +447,22 @@ namespace piper {
             if (!myoptimizer->isQualityComputed()) {
                 myoptimizer->initialize(hbm->fem());
                 myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
-                myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
+
+                if (baselineModelFromHistory)
+                {
+                    if (hbm->fem().isHistory(originalModelName.toStdString()))
+                    {
+                        std::string currHistory = hbm->fem().getcurrentModelId();
+                        hbm->fem().setCurrentModel(originalModelName.toStdString());
+                        myoptimizer->processBaselineMesh(hbm->fem());
+                        hbm->fem().setCurrentModel(currHistory);
+                    }
+                    else
+                        myoptimizer->processBaselineMesh(hbm->fem()); // if the model history does not exist, just use current - a reasonable default for methods that don't care about the baseline mesh
+                }
+                else
+                    myoptimizer->processBaselineMesh(hbm_orig.fem());
+
                 myoptimizer->updateThresholds(m_tablemodel->getThreshold());
                 myoptimizer->computeMeshQuality();
                 if (generateBoxesAndSelect)
@@ -502,9 +517,18 @@ namespace piper {
         void MeshOptimizing::loadBaselineMeshFromHistory(const QString historyNodeName) {
             if (Context::instance().hasModel())
             {
-                originalModelName = historyNodeName;
-                emit origModelNameChanged();
-                Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doLoadBaselineMeshFromHistory, historyNodeName.toStdString()));
+                if (Context::instance().project().model().fem().isHistory(historyNodeName.toStdString()))
+                {
+                    originalModelName = historyNodeName;
+                    emit origModelNameChanged();
+                    baselineModelFromHistory = true;
+                    isOrigModelLoaded = true;
+                    myoptimizer->setIsQualityComputed(false);
+                    invalidateVisualization();
+                    emit origModelLoadedChanged();
+                }
+                else
+                    pInfo() << "The specified history name does not exist.";
             }
             else
                 pInfo() << "No current model loaded, cannot load history model."; // should never happen...
@@ -514,9 +538,6 @@ namespace piper {
             pInfo() << START << "Loading mesh in the initial position...";
             hbm_orig.fem().DeepCopy(Context::instance().project().model().fem());
             hbm_orig.fem().setCurrentModel(historyNodeName);
-            isOrigModelLoaded = true;
-            invalidateVisualization();
-            emit origModelLoadedChanged();
             pInfo() << DONE;
         }
 
@@ -528,6 +549,8 @@ namespace piper {
             pInfo() << START << "Loading mesh in the initial position...";
 			hbm_orig.read(modelFile);
 			isOrigModelLoaded = true;
+            baselineModelFromHistory = false;
+            myoptimizer->setIsQualityComputed(false);
             invalidateVisualization();
             originalModelName = QString::fromStdString(modelFile);
             emit origModelNameChanged();
@@ -559,42 +582,97 @@ namespace piper {
                 hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
                 success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
 			}
-			else if (optionKrigBox()) {
-                pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
-                historyName << "Smooth by kriging-in-box";
-                // create a new history node
-                hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
-                // concatenate the boxes created by the optmizer and those created in the context display by picking
-                vector<vtkOBBNode *> concat;
-                map<int, vtkOBBNode *> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
-                for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
-                    concat.push_back(it->second);
-                // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
-                // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
-                if (!boxesUpToDate)
-                    concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
+			else if (optionKrigBox()) 
+            {
+                // load the reference points either from hbm_orig (loaded from file) or from history of current model
+                vtkSmartPointer<vtkPoints> referencePoints;
 
-                success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm,
-                    m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, concat, hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints());
+                if (baselineModelFromHistory)
+                {
+                    if (hbm->fem().isHistory(originalModelName.toStdString()))
+                    {
+                        referencePoints = vtkSmartPointer<vtkPoints>::New();
+                        std::string currHistory = hbm->fem().getcurrentModelId();
+                        hbm->fem().setCurrentModel(originalModelName.toStdString());
+                        referencePoints->DeepCopy(hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
+                        hbm->fem().setCurrentModel(currHistory);
+                        success = true;
+                    }
+                    else
+                        pInfo() << WARNING << "The specified history name no longer exists, kriging not performed.";
+                }
+                else
+                {
+                    referencePoints = hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints();
+                    std::cout << "setting" << referencePoints->GetNumberOfPoints() << std::endl;
+                    success = true;
+                }
+
+                if (success)
+                {
+                    pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
+                    historyName << "Smooth by kriging-in-box";
+                    // create a new history node
+                    hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
+                    // concatenate the boxes created by the optmizer and those created in the context display by picking
+                    vector<vtkOBBNode *> concat;
+                    map<int, vtkOBBNode *> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
+                    for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
+                        concat.push_back(it->second);
+                    // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
+                    // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
+                    if (!boxesUpToDate)
+                        concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
+
+
+                    success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm,
+                        m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, concat, referencePoints);
+                }
 			}
-			else if (optionElementInvertedKriging()) {
-                pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
-                historyName << "Remove inv. ele. by kriging-in-box";
-                // create a new history node
-                hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
+			else if (optionElementInvertedKriging()) 
+            {
+                // load the reference points either from hbm_orig (loaded from file) or from history of current model
+                vtkSmartPointer<vtkPoints> referencePoints;
 
-                // concatenate the boxes created by the optmizer and those created in the context display by picking
-                vector<vtkOBBNode *> concat;
-                map<int, vtkOBBNode *> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
-                for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
-                    concat.push_back(it->second);
-                // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
-                // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
-                if (!boxesUpToDate)
-                    concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
+                if (baselineModelFromHistory)
+                {
+                    if (hbm->fem().isHistory(originalModelName.toStdString()))
+                    {
+                        referencePoints = vtkSmartPointer<vtkPoints>::New();
+                        std::string currHistory = hbm->fem().getcurrentModelId();
+                        hbm->fem().setCurrentModel(originalModelName.toStdString());
+                        referencePoints->DeepCopy(hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
+                        hbm->fem().setCurrentModel(currHistory);
+                        success = true;
+                    }
+                    else
+                        pInfo() << WARNING << "The specified history name no longer exists, kriging not performed.";
+                }
+                else
+                {
+                    referencePoints = hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints();
+                    success = true;
+                }
+                if (success)
+                {
+                    pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
+                    historyName << "Remove inv. ele. by kriging-in-box";
+                    // create a new history node
+                    hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
 
-                success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm, 
-                    m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes, hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints());
+                    // concatenate the boxes created by the optmizer and those created in the context display by picking
+                    vector<vtkOBBNode *> concat;
+                    map<int, vtkOBBNode *> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
+                    for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
+                        concat.push_back(it->second);
+                    // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
+                    // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
+                    if (!boxesUpToDate)
+                        concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
+
+                    success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm,
+                        m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes, referencePoints);
+                }
             }
             if (success)
             {

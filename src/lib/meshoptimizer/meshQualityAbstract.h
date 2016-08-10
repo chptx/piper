@@ -54,13 +54,15 @@ namespace piper {
             virtual void reset() = 0;
             virtual void setMesh(hbm::FEModel& fem) {
                 m_fem = &fem;
-            };
-			virtual void setOriginalMesh(hbm::FEModel& fem) {
-				m_fem_Orig = &fem;
-			};
-            virtual hbm::FEModel* getOriginalMesh() {
-                return m_fem_Orig;
-            };
+            };            
+            /// <summary>
+            /// Specifies the baseline model so that the quality computer can extract whatever information it needs from it.
+            /// The mesh is not neccessarily stored or copied though, so changing it after calling this method may not change
+            /// the information that was extracted by the quality computer. I.e. this method should be called directly before
+            /// calling the operation that uses the information.
+            /// </summary>
+            /// <param name="fem">The fem from which to extract all required data.</param>
+            virtual void processBaselineMesh(hbm::FEModel& fem) {};
             virtual void setEntityToProcess(std::string entityName) {
                 entityToProcess = entityName;
             };
@@ -122,7 +124,6 @@ namespace piper {
         protected:
             DIM m_dim;
             hbm::FEModel* m_fem; // the current mesh
-			hbm::FEModel* m_fem_Orig; // original mesh, before any deformation
             std::set<QualityMetrics> m_validmetrics;
             std::string entityToProcess; // name of the entity to process if only one should be processed
 

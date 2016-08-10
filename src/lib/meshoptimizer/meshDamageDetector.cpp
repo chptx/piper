@@ -60,16 +60,15 @@ namespace piper {
 
 		meshDamageDetector::meshDamageDetector(double dihedralAngleDifThreshold, double damagedClusterSizeDef) : meshQualityAbstract()
 		{
-			original = nullptr;
+			origNormals = nullptr;
 			deformed = nullptr;
 			this->dihedralAngleDifThreshold = dihedralAngleDifThreshold;
 			this->damagedClusterSizeDef = damagedClusterSizeDef;
             this->entityToProcess = "Skin";
 		}
 
-		meshDamageDetector::meshDamageDetector(vtkPolyData *original, vtkPolyData *deformed, double dihedralAngleDifThreshold, double damagedClusterSizeDef)
+		meshDamageDetector::meshDamageDetector(vtkPolyData *original, double dihedralAngleDifThreshold, double damagedClusterSizeDef)
 		{
-			this->original = original;
 			this->deformed = deformed;
 			this->dihedralAngleDifThreshold = dihedralAngleDifThreshold;
 			this->damagedClusterSizeDef = damagedClusterSizeDef;
@@ -82,17 +81,14 @@ namespace piper {
 
 		void meshDamageDetector::reset()
 		{
-			original = nullptr;
+            origNormals = nullptr;
 			deformed = nullptr;
 			clusters.clear();
 			damagedClusters.clear();
 		}
 
-		void meshDamageDetector::SetOriginalModel(vtkPolyData *original) { this->original = original; }
 		void meshDamageDetector::SetDeformedModel(vtkPolyData *deformed) { this->deformed = deformed; }
-		vtkSmartPointer<vtkPolyData> meshDamageDetector::GetOriginalModelPolys() { return this->original; }
 		vtkSmartPointer<vtkPolyData> meshDamageDetector::GetDeformedModelPolys() { return this->deformed; }
-		piper::hbm::FEModelVTK *meshDamageDetector::GetOriginalModel() { return this->m_modelOrig; }
 		piper::hbm::FEModelVTK *meshDamageDetector::GetDeformedModel() { return this->m_model; }
 
 		void meshDamageDetector::SetDihedralAngleDifThreshold(double threshold) { this->dihedralAngleDifThreshold = threshold; }
@@ -100,6 +96,15 @@ namespace piper {
 
 		vector<vector<int>> meshDamageDetector::GetClusters() { return this->clusters; }
 		vector<int> meshDamageDetector::GetDamagedClustersIDs() { return this->damagedClusters; }
+
+        void meshDamageDetector::processBaselineMesh(hbm::FEModel& fem)
+        {
+            bool spy = fem.setMeshDef_INDEX();
+            vtkSmartPointer<vtkPolyData> original = fem.getFEModelVTK()->getEntity2DElements(entityToProcess);
+            computeNormalizedNormalsInPlace(original);
+            origNormals = vtkDoubleArray::SafeDownCast(original->GetCellData()->GetNormals());
+            if (spy) fem.setMeshDef_NID();
+        }
 
         boost::container::vector<vtkOBBNode *> meshDamageDetector::generateSelectionBoxes(bool mergeOverlapping)
         {
@@ -150,19 +155,14 @@ namespace piper {
 
 		void meshDamageDetector::computeQuality()
 		{
-			if (m_fem == nullptr || m_fem_Orig == nullptr)	return;
-			// create geometrical representation of the fem meshes
-			if (original == nullptr || deformed == nullptr)
+            if (m_fem == nullptr || origNormals == nullptr)	return;
+			// create geometrical representation of the fem mesh
+			if (deformed == nullptr)
 			{
-				m_modelOrig = m_fem_Orig->getFEModelVTK();
 				m_model = m_fem->getFEModelVTK();
-				//original = m_modelOrig->get2DElements(false);
-				//deformed = m_model->get2DElements(false);
-
-                original = m_modelOrig->getEntity2DElements(entityToProcess);
                 deformed = m_model->getEntity2DElements(entityToProcess);
 			}
-            if (original && deformed) // process only if the target entity exists
+            if (deformed) // process only if the target entity exists
             {
                 generateClusters();
                 identifyDamagedClusters();
@@ -201,11 +201,9 @@ namespace piper {
 		{
 			// check if models have normals, if not, compute them
 			//if (original->GetCellData()->GetNormals() == nullptr)
-				computeNormalizedNormalsInPlace(original);
 			//if (deformed->GetCellData()->GetNormals() == nullptr)
 				computeNormalizedNormalsInPlace(deformed);
 
-			vtkDoubleArray *origNormals = (vtkDoubleArray *)original->GetCellData()->GetNormals();
 			vtkDoubleArray *defNormals = (vtkDoubleArray *)deformed->GetCellData()->GetNormals();
 			int noOfElem = deformed->GetNumberOfPolys();
 

@@ -360,6 +360,7 @@ private:
     meshoptimizer::METRIC_TYPE m_metric;
     QString entityToProcessName = "Skin"; // used by meshDamageDetector
     QString originalModelName = "none"; // contains either an QUrl-format string of a file or a name of a Model History
+    bool baselineModelFromHistory = false; // if set to true, will read the baseline model from history instead from the hbm_orig. the history name must be set in the originalModelName
 
     // visualization options accesible from the GUI
     bool visualizeBoxes = false;

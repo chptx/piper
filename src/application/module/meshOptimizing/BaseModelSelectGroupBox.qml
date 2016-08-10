@@ -78,10 +78,12 @@ GroupBox
         shortcut : StandardKey.Refresh
         onTriggered : loadHistoryDialog.open()
     }
-    Dialog{
+    Dialog
+    {
         id: loadHistoryDialog
         title : qsTr("Choose baseline Model History")
         standardButtons: StandardButton.Ok | StandardButton.Cancel
+        property bool listLoaded: false
         ListModel
         {
             id:listModel
@@ -95,25 +97,35 @@ GroupBox
             model: listModel
             TableViewColumn
             {
-                role: "role"
                 title: "Model History"
+                role : "role"
             }
         }
         onVisibleChanged:
         {
-            if (visible)
+            if (visible && !listLoaded)
             {
+                tableView.selection.clear()
                 listModel.clear()
-                var historyList = context.historylist;
-                for (var i = 0; i < historyList.length; i++)
+                tableView.model = listModel
+                var historyList = context.getHistoryList();
+                var len = historyList.length;
+                for (var i = 0; i < len; i++)
                 {
-                    listModel.append({ role: historyList[i] });
+                    var tablecolumn = Qt.createComponent("TableViewColumn.qml");
+                    tablecolumn.title = "Model History"
+                    tablecolumn.role = historyList[i]
+                    listModel.append(tablecolumn);
+                    console.log("" + i)
                 }
+                listLoaded = true
             }
         }
         onAccepted : 
         {
+            listLoaded = false
             tableView.selection.forEach(function(rowIndex) { myMeshoptimizing.loadBaselineMeshFromHistory(listModel.get(rowIndex).role)  }) 
         }
+        onRejected: listLoaded = false
     }
 }

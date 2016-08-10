@@ -1592,6 +1592,10 @@ namespace piper {
             return *m_nodes.getHistory(historyName);
         }
 
+        bool FEModel::isHistory(std::string historyID) {
+            return m_nodes.isHistoryId(historyID);
+        }
+
         Nodes& FEModel::getNodes(std::string const& historyName) {
             return *m_nodes.getHistory(historyName);
         }

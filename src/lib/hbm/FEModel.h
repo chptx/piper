@@ -160,6 +160,10 @@ namespace piper {
             *
             */
             const Nodes& getNodes(std::string const& historyName) const;
+            /** @brief : returns <c>true</c> if there is a history of the nodes with the specified name
+            * 
+            */
+            bool isHistory(std::string historyName);
             /** @brief : returns reference to nodes container of the \a historyName model history
             *
             */

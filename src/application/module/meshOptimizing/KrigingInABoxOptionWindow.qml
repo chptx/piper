@@ -197,7 +197,7 @@ ModuleToolWindow
             target: myMeshoptimizingSurfSmooth
             onOrigModelLoadedChanged : 
             {
-                smoothByKriging.visible = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.origModelLoaded }) // why does not the same thing work for "enabled" instead of "visible"? TJ
+                smoothByKrigingAction.enabled = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.origModelLoaded && context.hasModel })
 			}
         }
     }

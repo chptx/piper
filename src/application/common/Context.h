@@ -130,6 +130,9 @@ public:
 
     QString const currentModel();
     QStringList const getHistory();
+    // accessing list as Q_PROPERTY is ineffective and apparently can cause some bugs - when you want to only read the list
+    // without assigning it as a dataModel for some qml component, use this method instead of the historyList property
+    Q_INVOKABLE QStringList getHistoryList() { return getHistory(); }
     Q_INVOKABLE QString getValidHistoryName(QString const& historyName);
     Q_INVOKABLE void addNewHistory(QString const& historyName);
 	Q_INVOKABLE void renameCurrentModel(QString const& proposal);

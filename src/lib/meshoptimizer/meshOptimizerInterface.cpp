@@ -96,9 +96,9 @@ namespace piper {
             m_quality->setMesh(*m_fem);
         }
 
-		void meshOptimizerInterface::setModelBeforeDeformation(FEModel& fem)
+        void meshOptimizerInterface::processBaselineMesh(FEModel& fem)
 		{
-			m_quality->setOriginalMesh(fem);
+			m_quality->processBaselineMesh(fem);
 		}
 
         void meshOptimizerInterface::setEntityToProcess(std::string entityName)
@@ -466,8 +466,12 @@ namespace piper {
 				// create a point locator for bones - we will set nuggets based on distance to bones
 				vtkSmartPointer<vtkPoints> bonePoints = vtkSmartPointer<vtkPoints>::New();
 				bonePoints->Initialize();
-				for (auto it = surfaceBoneNodes.begin(); it < surfaceBoneNodes.end(); it++)
-					bonePoints->InsertNextPoint(referencePoints->GetPoint(*it));
+                for (auto it = surfaceBoneNodes.begin(); it < surfaceBoneNodes.end(); it++)
+                {
+                    double point[3];
+                    referencePoints->GetPoint(*it, point);
+                    bonePoints->InsertNextPoint(point);
+                }
 				vtkSmartPointer<vtkKdTreePointLocator> bonePointsLocator = vtkSmartPointer<vtkKdTreePointLocator>::New();
 				vtkSmartPointer<vtkPolyData> bonePointsHolder = vtkSmartPointer<vtkPolyData>::New();
 				bonePointsHolder->SetPoints(bonePoints);
@@ -576,7 +580,11 @@ namespace piper {
 				vtkSmartPointer<vtkPoints> bonePoints = vtkSmartPointer<vtkPoints>::New();
 				bonePoints->Initialize();
 				for (auto it = surfaceBoneNodes.begin(); it < surfaceBoneNodes.end(); it++)
-					bonePoints->InsertNextPoint(referencePoints->GetPoint(*it));
+                {
+                    double point[3];
+                    referencePoints->GetPoint(*it, point);
+                    bonePoints->InsertNextPoint(point);
+                }
 				vtkSmartPointer<vtkKdTreePointLocator> bonePointsLocator = vtkSmartPointer<vtkKdTreePointLocator>::New();
 				vtkSmartPointer<vtkPolyData> bonePointsHolder = vtkSmartPointer<vtkPolyData>::New();
 				bonePointsHolder->SetPoints(bonePoints);

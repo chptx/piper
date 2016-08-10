@@ -70,10 +70,13 @@ namespace piper {
 
             void initialize(piper::hbm::FEModel& hbm);			
 			/// <summary>
-			/// Sets the model in the state before deformation. Use this before invoking mesh damage detection.
+			/// Sets the model in the state before deformation. The mesh is not necessarily stored or copied, only relevant information is extracted from it,
+            /// so all changes you make to it after calling this method will likely not affect the operation of the optimizer. So call it directly before.
+            /// When relevant, don't forget to call setEntityToProcess before this call.
+            /// Use this before invoking mesh optimization for quality computers that are based on comparing the model before and after deformation.
 			/// </summary>
 			/// <param name="fem">The FE model.</param>
-			void setModelBeforeDeformation(piper::hbm::FEModel& fem);            
+            void processBaselineMesh(piper::hbm::FEModel& fem);
             /// <summary>
             /// Sets the name of the entity that should be processed for the cases when only one entity is being used.
             /// </summary>
