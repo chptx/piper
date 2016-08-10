@@ -4622,6 +4622,26 @@ namespace piper {
 
 			upperhand.insert(upperhand.end(), forearm.begin(), forearm.end());
 
+			for (int i = 0; i<elbow.size(); i++)
+			{
+				vector<Node*> cur_contour = elbow.at(i)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					elbow.at(i)->initial_contour_points.push_back(**it);
+				}
+
+
+
+//				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, elbow_flexion_axis_a, elbow_flexion_axis_b);
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					elbow.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+
+			upperhand.insert(upperhand.end(), elbow.begin(), elbow.end());
+
 	
 
 			std::vector<Node> all_bones_initial;
