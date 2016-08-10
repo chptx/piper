@@ -4142,7 +4142,7 @@ namespace piper {
 		}
 
 
-		void MainRepositioning::RightElbowBoneRepos(double angle, FEModel& fem1 , hbm::FEModel const& fem, Metadata& meta_ent, std::set<hbm::Id> radiusID, std::set<hbm::Id> ulnaID, std::set<hbm::Id> handID, std::set<hbm::Id> fleshID, std::set<hbm::Id> humerusID){
+		void MainRepositioning::RightElbowBoneRepos(double angle, FEModel& fem1 , hbm::FEModel const& fem, Metadata& meta_ent){
 
 			Node* ax1;
 			Node* ax2;
