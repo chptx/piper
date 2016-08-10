@@ -2017,11 +2017,11 @@ namespace piper {
 		}
 
 		void MainRepositioning::DelaunayRightElbow(FEModel& fem, Metadata& meta_ent, bool del_map){
-
+			std::cout << "entered delaunnay " << std::endl;
 			/*******************************************Flesh Nodes*************************************************************************/
 
 			std::set<hbm::Id> fleshID;
-			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "right_flesh_hand");
+			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "Rught_arm_Flesh");
 			std::cout << "flesh " << fleshID.size() << std::endl;
 
 			VId radius, ulna, hand, humerus;
@@ -2032,6 +2032,8 @@ namespace piper {
 			radius.insert(radius.end(), ulna.begin(), ulna.end());
 			radius.insert(radius.end(), hand.begin(), hand.end());
 			radius.insert(radius.end(), humerus.begin(), humerus.end());
+
+			std::cout << "vectoridss filled: " << std::endl;
 
 			set<Id>::iterator it;
 			for (it = fleshID.begin(); it != fleshID.end(); it++) {
@@ -2110,10 +2112,7 @@ namespace piper {
 			}
 			tibia << std::endl << "*END";
 			//			*sidnodes = Left_dev_lower_leg_ids;
-			Left_dev_lower_leg_ini.clear();
-			Left_dev_lower_leg_ids.clear();
-			fleshID.clear();
-			vec_point.clear();
+
 			tibia.close();
 		}
 
