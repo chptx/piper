@@ -2021,7 +2021,7 @@ namespace piper {
 			/*******************************************Flesh Nodes*************************************************************************/
 
 			std::set<hbm::Id> fleshID;
-			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "Rught_arm_Flesh");
+			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "Right_arm_Flesh");
 			std::cout << "flesh " << fleshID.size() << std::endl;
 
 			VId radius, ulna, hand, humerus;

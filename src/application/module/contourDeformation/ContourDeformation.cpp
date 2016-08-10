@@ -1229,19 +1229,31 @@ namespace piper {
 						//Left
 					case 0:{
 						pInfo() << "Left " << endl;
+
+
+
+						if (m_meta.hasEntity("Left_radius") && m_meta.hasEntity("Left_ulna") && m_meta.hasEntity("Left_hand_skeleton") && m_meta.hasEntity("Left_humerus") && m_meta.hasGenericmetadata("Left_arm_Flesh")){
+							double angle = flexion_angle;
+
+							main_repo.RightElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
+							main_repo.RightElbowContourCL(angle, fem1, m_meta);
+							main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+						}
+						else{
+							pInfo() << ERRORMSG << "Missing metadata name for Right Elbow Repositioning" << endl;
+						}
+
+
+
 						break;
 					}
 						   //Right
 					case 1:{
 						pInfo() << "Right " << endl;
 
-						if (m_meta.hasEntity("Right_radius") && m_meta.hasEntity("Right_ulna") && m_meta.hasEntity("Right_hand_skeleton") && m_meta.hasEntity("Right_humerus") && m_meta.hasGenericmetadata("Rught_arm_Flesh")){
+						if (m_meta.hasEntity("Right_radius") && m_meta.hasEntity("Right_ulna") && m_meta.hasEntity("Right_hand_skeleton") && m_meta.hasEntity("Right_humerus") && m_meta.hasGenericmetadata("Right_arm_Flesh")){
 							double angle = flexion_angle;							
 
-							std::string flexion_axis_1;
-							std::string flexion_axis_2;
-							std::vector<hbm::Node*> vec_spline_new;
-//							main_repo.Right_arm_flex(vec_spline_new, flexion_axis_1, flexion_axis_2, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
 							main_repo.RightElbowBoneRepos(angle, fem1,fem, m_meta);   /// Bone Repositioning
 							main_repo.RightElbowContourCL(angle,fem1,m_meta);
 							main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
