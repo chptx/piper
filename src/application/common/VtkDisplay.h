@@ -401,6 +401,12 @@ namespace piper {
         /// For each active actor in the scene, selects all elements that are not selected and deselect all that are.
         /// </summary>
         Q_INVOKABLE void InvertCellsSelection();
+        
+        /// <summary>
+        /// Selects the selection box with the specified actor name that is managed by this display's highlights. Nothing happens if it there is no box with this ID.
+        /// </summary>
+        /// <param name="boxID">TThe name of the box' actor.</param>
+        void SelectSelectionBox(std::string boxActorName);
 
         /// <summary>
         /// Deselects all cells in all actors.

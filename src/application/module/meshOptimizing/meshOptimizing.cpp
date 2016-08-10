@@ -879,7 +879,10 @@ namespace piper {
                             delete curSelectionBoxes[i];
                     }
                     for (int i = 0; i < boxesAddedToContextDisplay.size(); i++)
-                        Context::instance().display().RemoveActor(boxesAddedToContextDisplay[i]);
+                    {
+                        Context::instance().display().SelectSelectionBox(boxesAddedToContextDisplay[i]);
+                        Context::instance().display().RemoveSelectedBox();
+                    }
                     boxesAddedToContextDisplay.clear();
                     curSelectionBoxes.clear();
                     curSelectionBoxes = myoptimizer->generateSelectionBoxes(mergeBoxes);

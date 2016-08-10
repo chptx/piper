@@ -924,6 +924,17 @@ namespace piper {
         return highlights.selectedBoxID;
     }
 
+    void VtkDisplay::SelectSelectionBox(std::string boxActorName)
+    {
+        try
+        {
+            int id = stoi(boxActorName.substr(std::strlen(SELECTION_BOX_ACTOR)));
+            if (highlights.GetSelectionBoxes()->find(id) != highlights.GetSelectionBoxes()->end())
+                highlights.selectedBoxID = id;
+        }
+        catch (std::exception){} //if exception happens do nothing
+    }
+
     void VtkDisplay::RemoveSelectedBox()
     {
         std::stringstream boxName;
