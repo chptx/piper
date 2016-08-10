@@ -1261,7 +1261,7 @@ namespace piper {
 
 							std::set<hbm::Id> fleshID;
 							fleshID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_flesh_hand");
-							logger << "skin " << fleshID.size() << std::endl;
+							logger << "flesh " << fleshID.size() << std::endl;
 							
 
 
@@ -1275,10 +1275,9 @@ namespace piper {
 							std::string flexion_axis_2;
 							std::vector<hbm::Node*> vec_spline_new;
 //							main_repo.Right_arm_flex(vec_spline_new, flexion_axis_1, flexion_axis_2, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
-
-//							main_repo.RightElbowBoneRepos(angle, fem1,fem, m_meta, radiusID, ulnaID, handID, fleshID, humerusID);   /// Bone Repositioning
+							main_repo.RightElbowBoneRepos(angle, fem1,fem, m_meta, radiusID, ulnaID, handID, fleshID, humerusID);   /// Bone Repositioning
 							main_repo.RightElbowContourCL(angle,fem1,m_meta);
-
+							main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
 						}
 						else{
 							pInfo() << ERRORMSG << "Missing metadata name for Right Elbow Repositioning" << endl;

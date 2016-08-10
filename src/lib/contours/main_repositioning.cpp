@@ -2016,6 +2016,107 @@ namespace piper {
 			tibia.close();
 		}
 
+		void MainRepositioning::DelaunayRightElbow(FEModel& fem, Metadata& meta_ent, bool del_map){
+
+			/*******************************************Flesh Nodes*************************************************************************/
+
+			std::set<hbm::Id> fleshID;
+			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "right_flesh_hand");
+			std::cout << "flesh " << fleshID.size() << std::endl;
+
+			VId radius, ulna, hand, humerus;
+			meta_ent.entity("Right_radius").getEntityNodesIds(fem, radius);
+			meta_ent.entity("Right_ulna").getEntityNodesIds(fem, ulna);
+			meta_ent.entity("Right_hand_skeleton").getEntityNodesIds(fem, hand);
+			meta_ent.entity("Right_humerus").getEntityNodesIds(fem, humerus);
+			radius.insert(radius.end(), ulna.begin(), ulna.end());
+			radius.insert(radius.end(), hand.begin(), hand.end());
+			radius.insert(radius.end(), humerus.begin(), humerus.end());
+
+			set<Id>::iterator it;
+			for (it = fleshID.begin(); it != fleshID.end(); it++) {
+				Id x = *it;
+				for (int i = 0; i < radius.size(); i++){
+					if (x == radius.at(i)){
+						fleshID.erase(it);
+					}
+				}
+			}
+
+
+
+			std::cout << "tot size: " << fleshID.size();
+			std::vector<Node*> Left_dev_lower_leg_ini;
+			std::set<Id> Left_dev_lower_leg_ids;
+			std::map<Id, ModCoord> modcordin;
+			std::map<Id, ModCoord> modify_cord;
+
+
+			/*!< Backup Coordinates */
+			for (auto it = fleshID.begin(); it != fleshID.end(); it++)
+			{
+				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
+				/*	double cordiZ = fem.get<Node>(*it)->getCoordZ();
+				double cordiX = fem.get<Node>(*it)->getCoordX();
+				double cordiY = fem.get<Node>(*it)->getCoordY();
+				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
+				modify_cord[*it] = modcord; */
+			}
+
+			std::cout << "size: " << Left_dev_lower_leg_ini.size() << std::endl;
+
+			//			meta_ent.setids = head;
+			//			meta_ent.map_mod_coord = modify_cord;
+
+			/*******************************************Flesh Nodes*************************************************************************/
+			std::cout << "1 again";
+
+			std::vector<point> vec_point;
+			vec_point.clear();
+
+			/*!< Asking for preprocessing */
+			std::cout << "2 again";
+			if (del_map == true){
+				vec_point = dmp.call_delaunay("Right_elbow_contour.node", "Right_elbow_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			}
+			else{
+				vec_point = dmp.call_delaunay_2("Right_elbow_contour.node", "Right_elbow_final_run.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
+
+			}
+
+#ifdef VTK_DELAUNAY
+			vec_point = dmp.ProcessTetMapping(initial_node_list, final_node_list, Left_dev_lower_leg_ini, vtk_tet_list);
+#endif
+
+			/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			for (int i = 0; i < vec_point.size(); i++){
+				Node* p = fem.get<Node>(vec_point.at(i).point_id);
+				double x = vec_point.at(i).p_x;
+				double y = vec_point.at(i).p_y;
+				double z = vec_point.at(i).p_z;
+				p->setCoord(x, y, z);
+			}
+
+
+			std::ofstream tibia("tibia.k");
+
+
+			tibia << "*NODE";
+			for (std::vector<Node*>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
+				Node* a = *it;
+				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
+			}
+			tibia << std::endl << "*END";
+			//			*sidnodes = Left_dev_lower_leg_ids;
+			Left_dev_lower_leg_ini.clear();
+			Left_dev_lower_leg_ids.clear();
+			fleshID.clear();
+			vec_point.clear();
+			tibia.close();
+		}
+
 
 		void MainRepositioning::Delaunay_neck(FEModel& fem, Metadata& meta_ent, std::set<Id>* neckhead, bool del_map){
 
@@ -4064,10 +4165,12 @@ namespace piper {
 			ax2->setCoord(axx, axy, axz);
 
 
-			VId radius, ulna, hand;
+			VId radius, ulna, hand, humerus;
 			meta_ent.entity("Right_radius").getEntityNodesIds(fem, radius);
 			meta_ent.entity("Right_ulna").getEntityNodesIds(fem, ulna);
 			meta_ent.entity("Right_hand_skeleton").getEntityNodesIds(fem, hand);
+			meta_ent.entity("Right_humerus").getEntityNodesIds(fem, humerus);
+			
 
 
 			//mid = repo.tpointOnCubicBezier(vec_spline_new, ratio, f);
@@ -4090,7 +4193,6 @@ namespace piper {
 				Node* tin = fem1.get<Node>(*it);
 				tin = repo.perform_rotation(tin, angle, ax1, ax2);
 			}
-
 
 #if def SPLINE
 
@@ -4562,6 +4664,15 @@ namespace piper {
 
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
+			double axx, axy, axz;
+
+			axx = 19.895;
+			axy = -208.383;
+			axz = -224.504;
+
+			vectors axis1(axx, axy, axz);
+			axy = -248.383;
+			vectors axis2(axx, axy, axz);
 
 			std::vector<hbm::Contour*> upperhand;
 			std::string name;
@@ -4583,9 +4694,13 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors elbow_flexion_axis_a(coord[0], coord[1], coord[2]);
 
+			std::cout << "elbow axis a: " << coord[0] << "  " << coord[1] << "   " << coord[2] << std::endl;
+
 			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors elbow_flexion_axis_b(coord[0], coord[1], coord[2]);
+
+			std::cout << "elbow axis b: " << coord[0] << "  " << coord[1] << "   " << coord[2] << std::endl;
 
 			for (int i = 0; i<upperhand.size(); i++)
 			{
@@ -4612,7 +4727,7 @@ namespace piper {
 
 			
 
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, elbow_flexion_axis_a,elbow_flexion_axis_b);
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, axis1,axis2);
 
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
@@ -4629,10 +4744,19 @@ namespace piper {
 					elbow.at(i)->initial_contour_points.push_back(**it);
 				}
 
-
-
-//				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, elbow_flexion_axis_a, elbow_flexion_axis_b);
-
+				if (i < 3){
+					Node cent;
+					cent = elbow.at(i)->centroid_calculation();
+					double centx = elbow.at(i)->centroid.getCoordX();
+					double centy = elbow.at(i)->centroid.getCoordY();
+					double centz = elbow.at(i)->centroid.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + axis1 - axis2;
+					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*i / 6, contours_parallel_axis_a1, contours_parallel_axis_b1);
+				}
+				else{
+					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*i / 6, axis1, axis2);
+				}
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
 					elbow.at(i)->final_contour_points.push_back(**it);
