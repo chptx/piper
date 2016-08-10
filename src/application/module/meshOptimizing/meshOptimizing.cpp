@@ -574,15 +574,27 @@ namespace piper {
                 if (!boxesUpToDate)
                     concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
 
-                myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
-                success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, concat);
+                success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm,
+                    m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, concat, hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints());
 			}
 			else if (optionElementInvertedKriging()) {
                 pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
                 historyName << "Remove inv. ele. by kriging-in-box";
                 // create a new history node
                 hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
-                success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
+
+                // concatenate the boxes created by the optmizer and those created in the context display by picking
+                vector<vtkOBBNode *> concat;
+                map<int, vtkOBBNode *> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
+                for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
+                    concat.push_back(it->second);
+                // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
+                // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
+                if (!boxesUpToDate)
+                    concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
+
+                success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm, 
+                    m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes, hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints());
             }
             if (success)
             {
@@ -672,7 +684,6 @@ namespace piper {
 
                             st->AddInputData(contextModel); // set the data on which to perform the selection
                             st->SetSelectionTargetType(SELECTION_TARGET::NODES);
-
                             for (auto it = curSelectionBoxes.begin(); it != curSelectionBoxes.end(); it++)
                             {
                                 // select all vertices inside the bounding boxes

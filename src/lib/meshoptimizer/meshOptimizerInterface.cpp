@@ -203,7 +203,7 @@ namespace piper {
         //    myoptimizer.optimizeMesh_ShapeSizeImprover();
         //}
 
-        void meshOptimizerInterface::doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkUnstructuredGrid *originalMesh,
+        void meshOptimizerInterface::doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
             VId &controlNodesCandidates, vector<double> &ctrlPtWeight, vector<vtkOBBNode *> &OBBNodes, VId &fixedNodes,
             bool useProgressiveKriging, bool decimateControlPoints, int splitBoxThresholdCP, int splitBoxThresholdTP, double splitBoxOverlap)
         {
@@ -369,7 +369,7 @@ namespace piper {
                         }
                     }
                     // now perform the kriging
-                    if (myoptimizer.optimizeMesh_KrigingSelectedOnly(originalMesh->GetPoints(), deformedMesh->GetPoints(), result,
+                    if (myoptimizer.optimizeMesh_KrigingSelectedOnly(referencePoints, deformedMesh->GetPoints(), result,
                         sel_nodes, control_nodes, ctrlPtWeight))
                     {
                         // if it was performed (there were enough points/control nodes), increment the times the selected points were modified
@@ -415,8 +415,10 @@ namespace piper {
 
 
 
-        bool meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm, std::map<std::string, int> &paramInt,
-            std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool, boost::container::vector<vtkOBBNode *> &selectionBoxes) {
+        bool meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm, 
+            std::map<std::string, int> &paramInt, std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool,
+            boost::container::vector<vtkOBBNode *> &selectionBoxes, vtkSmartPointer<vtkPoints> referencePoints)
+        {
 			meshOptimizer myoptimizer;
             vtkSmartPointer<vtkPolyData> surfaceMesh = m_fem->getFEModelVTK()->getEntity2DElements(m_quality->getEntityToProcess());
             vtkSmartPointer<vtkUnstructuredGrid> wholeMesh = m_fem->getFEModelVTK()->getVTKMesh();
@@ -450,9 +452,8 @@ namespace piper {
                     selectionBoxes.empty()) 
                     return false;
 
-                vtkSmartPointer<vtkUnstructuredGrid> originalWholeMesh = m_quality->getOriginalMesh()->getFEModelVTK()->getVTKMesh();
                 // ==== set up control nodes and nuggets ====
-
+                bool spy = hbm->fem().setMeshDef_INDEX();
 				// get all nodes on the bones - do not want to apply kriging to those
 				VId boneNodes = hbm->findBoneNodes();
 				// get nodes on skin and bone surface - use only those as control points
@@ -466,7 +467,7 @@ namespace piper {
 				vtkSmartPointer<vtkPoints> bonePoints = vtkSmartPointer<vtkPoints>::New();
 				bonePoints->Initialize();
 				for (auto it = surfaceBoneNodes.begin(); it < surfaceBoneNodes.end(); it++)
-					bonePoints->InsertNextPoint(originalWholeMesh->GetPoint(*it));
+					bonePoints->InsertNextPoint(referencePoints->GetPoint(*it));
 				vtkSmartPointer<vtkKdTreePointLocator> bonePointsLocator = vtkSmartPointer<vtkKdTreePointLocator>::New();
 				vtkSmartPointer<vtkPolyData> bonePointsHolder = vtkSmartPointer<vtkPolyData>::New();
 				bonePointsHolder->SetPoints(bonePoints);
@@ -474,8 +475,8 @@ namespace piper {
 				bonePointsLocator->BuildLocator();
 				// set the nuggets for all points as if they were internal flesh. set it equal to the squared distance to the closest surface bone node
                 for (int i = 0; i < wholeMesh->GetNumberOfPoints(); i++)
-					ctrlPtWeight[i] = paramBool[SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE] ? -1 * sqrt(vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),
-						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(originalWholeMesh->GetPoint(i))))) : paramDouble[SMOOTH_OPT_KRIG_NUGGET_INTERNALP];
+                    ctrlPtWeight[i] = paramBool[SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE] ? -1 * sqrt(vtkMath::Distance2BetweenPoints(referencePoints->GetPoint(i),
+                        bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(referencePoints->GetPoint(i))))) : paramDouble[SMOOTH_OPT_KRIG_NUGGET_INTERNALP];
 				// now rewrite nugget values for nodes that belong to bones to 0
 				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
 					ctrlPtWeight[*it] = 0;
@@ -490,14 +491,16 @@ namespace piper {
 				controlNodesCandidates.resize(std::distance(controlNodesCandidates.begin(), it));
 				
                 // ==== perform the actual kriging ====
-                doKrigingInABox(wholeMesh, originalWholeMesh, controlNodesCandidates, ctrlPtWeight, selectionBoxes, boneNodes, 
+                doKrigingInABox(wholeMesh, referencePoints, controlNodesCandidates, ctrlPtWeight, selectionBoxes, boneNodes,
                     paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
                     paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
 
+                if (spy) hbm->fem().setMeshDef_NID();
 				break;
 			}
 			case SURFSMOOTH_ALG::ELE_INV_KRIG:
-			{
+            {
+                bool spy = hbm->fem().setMeshDef_INDEX();
                 if (paramBool.find(SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
                     paramBool.find(SMOOTH_OPT_KRIG_PROGRESSIVE) == paramBool.end() ||
                     paramBool.find(SMOOTH_OPT_KRIG_DECIMATE_CP) == paramBool.end() ||
@@ -509,7 +512,6 @@ namespace piper {
                     return false;
 				// first detect inverted elements using VTK
 
-                vtkSmartPointer<vtkUnstructuredGrid> originalWholeMesh = m_quality->getOriginalMesh()->getFEModelVTK()->getVTKMesh();
 				vtkSmartPointer<vtkCellQuality> cellQuality = vtkSmartPointer<vtkCellQuality>::New();
 				cellQuality->SetQualityMeasureToVolume();
 				cellQuality->SetInputData(wholeMesh);
@@ -574,7 +576,7 @@ namespace piper {
 				vtkSmartPointer<vtkPoints> bonePoints = vtkSmartPointer<vtkPoints>::New();
 				bonePoints->Initialize();
 				for (auto it = surfaceBoneNodes.begin(); it < surfaceBoneNodes.end(); it++)
-					bonePoints->InsertNextPoint(originalWholeMesh->GetPoint(*it));
+					bonePoints->InsertNextPoint(referencePoints->GetPoint(*it));
 				vtkSmartPointer<vtkKdTreePointLocator> bonePointsLocator = vtkSmartPointer<vtkKdTreePointLocator>::New();
 				vtkSmartPointer<vtkPolyData> bonePointsHolder = vtkSmartPointer<vtkPolyData>::New();
 				bonePointsHolder->SetPoints(bonePoints);
@@ -582,15 +584,17 @@ namespace piper {
 				bonePointsLocator->BuildLocator();
 				// set the nuggets for all points as if they were internal flesh. set it equal to the squared distance to the closest surface bone node
 				for (int i = 0; i < wholeMesh->GetNumberOfPoints(); i++)
-					ctrlPtWeight[i] = -1 * sqrt(vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),
-						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(originalWholeMesh->GetPoint(i)))));
+                    ctrlPtWeight[i] = -1 * sqrt(vtkMath::Distance2BetweenPoints(referencePoints->GetPoint(i),
+						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(referencePoints->GetPoint(i)))));
 				// now rewrite nugget values for nodes that belong to bones to 0 and skin nodes the right skin value
 				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
 					ctrlPtWeight[*it] = 0;
 
-                doKrigingInABox(wholeMesh, originalWholeMesh, boneNodes, ctrlPtWeight, OBBs, boneNodes, 
+                doKrigingInABox(wholeMesh, referencePoints, boneNodes, ctrlPtWeight, OBBs, boneNodes,
                     paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
                     paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
+
+                if (spy) hbm->fem().setMeshDef_NID();
 				break;
 			}
 			}
