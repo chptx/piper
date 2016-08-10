@@ -213,6 +213,7 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
 	Q_PROPERTY(bool origModelLoaded READ origModelLoaded NOTIFY origModelLoadedChanged)
+    Q_PROPERTY(QString origModelName READ origModelName NOTIFY origModelNameChanged)
     Q_PROPERTY(QString entityToProcess READ entityToProcess WRITE setEntityToProcess NOTIFY entityToProcessChanged)
 
 public:
@@ -290,6 +291,7 @@ public slots:
     bool qualityStatus() const;
     bool optimStatus() const;
 	bool origModelLoaded() const;
+    QString origModelName() const;
     TableQualityModel* getModel();
     QString entityToProcess() const;
 
@@ -310,6 +312,7 @@ signals:
     void qualityStatusChanged();
     void optimStatusChanged();
 	void origModelLoadedChanged();
+    void origModelNameChanged();
     void entityToProcessChanged();
     void visualizationChanged(); // to be called when visualization should be reloaded
 
@@ -356,6 +359,7 @@ private:
 
     meshoptimizer::METRIC_TYPE m_metric;
     QString entityToProcessName = "Skin"; // used by meshDamageDetector
+    QString originalModelName = "none"; // contains either an QUrl-format string of a file or a name of a Model History
 
     // visualization options accesible from the GUI
     bool visualizeBoxes = false;

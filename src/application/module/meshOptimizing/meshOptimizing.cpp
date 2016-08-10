@@ -501,7 +501,11 @@ namespace piper {
 		
         void MeshOptimizing::loadBaselineMeshFromHistory(const QString historyNodeName) {
             if (Context::instance().hasModel())
+            {
+                originalModelName = historyNodeName;
+                emit origModelNameChanged();
                 Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doLoadBaselineMeshFromHistory, historyNodeName.toStdString()));
+            }
             else
                 pInfo() << "No current model loaded, cannot load history model."; // should never happen...
         }
@@ -525,6 +529,8 @@ namespace piper {
 			hbm_orig.read(modelFile);
 			isOrigModelLoaded = true;
             invalidateVisualization();
+            originalModelName = QString::fromStdString(modelFile);
+            emit origModelNameChanged();
 			emit origModelLoadedChanged();
             pInfo() << DONE;
 		}
@@ -997,6 +1003,11 @@ namespace piper {
 		bool MeshOptimizing::origModelLoaded() const {
 			return isOrigModelLoaded;
 		}
+
+
+        QString MeshOptimizing::origModelName() const {
+            return originalModelName;
+        }
 
         QString MeshOptimizing::entityToProcess() const {
             return entityToProcessName;

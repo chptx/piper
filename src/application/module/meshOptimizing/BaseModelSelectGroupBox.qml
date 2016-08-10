@@ -40,8 +40,8 @@ GroupBox
         }
         Label
         {
-            id: baseModelName
-            text: "none"
+            id: baseModelNameLabel
+            text : myMeshoptimizing.origModelName
             font.bold: true
         }
     }
@@ -58,7 +58,6 @@ GroupBox
         nameFilters : ["Piper model files (*.pmd)"]
         onAccepted : {
             myMeshoptimizing.loadBaselineMeshFromFile(openDialog.fileUrl)
-            baseModelName.text = openDialog.fileUrl
         }
     }
     Action{
@@ -103,8 +102,7 @@ GroupBox
         }
         onAccepted : 
         {
-            tableView.selection.forEach(function(rowIndex) { baseModelName.text = listModel.get(rowIndex).role })
-            myMeshoptimizing.loadBaselineMeshFromHistory(baseModelName.text)
+            tableView.selection.forEach(function(rowIndex) { myMeshoptimizing.loadBaselineMeshFromHistory(listModel.get(rowIndex).role)  }) 
         }
     }
 }

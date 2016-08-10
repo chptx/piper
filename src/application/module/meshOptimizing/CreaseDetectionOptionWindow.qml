@@ -184,7 +184,7 @@ ModuleToolWindow
             }
             onOrigModelLoadedChanged : 
             {
-                computeQuality.visible = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.origModelLoaded }) // why does not the same thing work for "enabled" instead of "visible"? TJ
+                computeQualityAction.enabled = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.origModelLoaded && context.hasModel})
 			}
         }
     }
