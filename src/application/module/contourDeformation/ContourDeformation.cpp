@@ -1235,9 +1235,9 @@ namespace piper {
 						if (m_meta.hasEntity("Left_radius") && m_meta.hasEntity("Left_ulna") && m_meta.hasEntity("Left_hand_skeleton") && m_meta.hasEntity("Left_humerus") && m_meta.hasGenericmetadata("Left_arm_Flesh")){
 							double angle = flexion_angle;
 
-							main_repo.RightElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
-							main_repo.RightElbowContourCL(angle, fem1, m_meta);
-							main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
+//							main_repo.RightElbowContourCL(angle, fem1, m_meta);
+//							main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
 						}
 						else{
 							pInfo() << ERRORMSG << "Missing metadata name for Right Elbow Repositioning" << endl;
