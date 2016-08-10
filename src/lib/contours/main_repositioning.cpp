@@ -15069,8 +15069,8 @@ namespace piper {
 			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
 			{
 				for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++){
-					meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordX() = -meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordX();
-					meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ() = -meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ();
+					meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordX() = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordX();
+					meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ() = meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ();
 
 					hipn.push_back(meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j));
 
