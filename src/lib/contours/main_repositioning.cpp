@@ -5870,8 +5870,8 @@ namespace piper {
 			std::vector<Node> all_bones_final;
 
 
-			repo.write_delaunay_input_file_contourCL("Right_elbow_contour.k", true, false, upperhand, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Right_elbow_final_run.k", true, true, upperhand, all_bones_final);
+			repo.write_delaunay_input_file_contourCL("Left_elbow_contour.k", true, false, upperhand, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Left_elbow_final_run.k", true, true, upperhand, all_bones_final);
 
 #ifdef knee		
 			/**
