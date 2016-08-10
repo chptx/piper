@@ -132,7 +132,7 @@ namespace piper {
 
 			/**************Elbow Repositioning*********/
 
-			/*******Right*******/
+			/*******Right Elbow Flexion*******/
 
 			void RightElbowBoneRepos(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
 
@@ -140,13 +140,19 @@ namespace piper {
 
 			void DelaunayRightElbow(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
-			/********Left**********/
+			/********Left Elbow Flexion**********/
 
 			void LeftElbowBoneRepos(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
 
 			void LeftElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 			void DelaunayLeftElbow(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
+
+
+			/************Right Elbow twist******************/
+
+			void RightElbowTwist(std::string radius_axis_a, std::string radius_axis_b, std::string ulna_axis_a, std::string ulna_axis_b, double angle, std::set<hbm::Id> radius, std::set<hbm::Id> ulna, std::set<hbm::Id> hand, std::set<hbm::Id> skin, std::set<hbm::Id> flesh, std::set<hbm::Id> humerus, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent);
+
 
 			/**************Elbow Repositioning*********/
 
