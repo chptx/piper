@@ -36,8 +36,6 @@ ModuleToolWindow
             {
                 id: smoothOptions
                 anchors.left : parent.left
-                anchors.leftMargin : 10
-                anchors.rightMargin : 10
                 anchors.right : parent.right
                 Layout.fillWidth: true
                 EntityTreeBrowser
@@ -117,7 +115,7 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("passBandValue"), 0.1)
         noOfIterationsInput.text = qsTr("20")
         myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("numberOfIterations"), 20)
-        width = 400
+        adjustWindowSizeToContent(20, 20)
     }
 
 	Action{

@@ -11,6 +11,8 @@ ModuleToolWindow
 {
     title: "Mesquite Options"
     property MeshOptimizing myMeshoptimizingMes
+    width : childrenRect.width + 20
+    height : childrenRect.height + 20
 
     ColumnLayout {
         id: mainLayout
@@ -22,6 +24,10 @@ ModuleToolWindow
         {
             Layout.fillWidth: true
             myMeshoptimizing: myMeshoptimizingMes
+            onBaseModelChanged:
+            {
+                adjustWindowSizeToContent(20, 20)
+            }
         }
         Button 
         {
@@ -103,7 +109,7 @@ ModuleToolWindow
     }
     Component.onCompleted: {
         myMeshoptimizingMes.metric = qsTr("Mesquite")
-        width = 400        
+        adjustWindowSizeToContent(20, 20)
     }
 
     Action 

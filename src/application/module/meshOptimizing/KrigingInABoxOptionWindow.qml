@@ -24,6 +24,10 @@ ModuleToolWindow
         {
             Layout.fillWidth: true
             myMeshoptimizing: myMeshoptimizingSurfSmooth
+            onBaseModelChanged:
+            {
+                adjustWindowSizeToContent(20, 20)
+            }
         }
         Button{
             Layout.fillWidth : true
@@ -170,7 +174,6 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = false
         myMeshoptimizingSurfSmooth.optionKrigBox = true
-        width = internalNodeNugget.contentWidth * 3
         // set default parameters 
         checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
         splitThresholdCPInput.text = qsTr("4000")
@@ -188,6 +191,7 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("decimateControlPoints"), false)
         useProgressiveKriging.checked = true
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("useProgressiveBoxKriging"), true)
+        adjustWindowSizeToContent(20, 20)
         Connections
         {
             target: myMeshoptimizingSurfSmooth

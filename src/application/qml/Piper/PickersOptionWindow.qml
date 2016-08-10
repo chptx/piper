@@ -6,8 +6,11 @@ ModuleToolWindow
 {
     title: "Pickers"
     id: root
+    width : childrenRect.width + 20
+    height : childrenRect.height + 20
     GridLayout
     {
+        anchors.fill: parent
         ColumnLayout
         {
             Layout.row: 0
@@ -443,7 +446,7 @@ ModuleToolWindow
                     if (checked)
                     {
                         hintLabel.text = hintLabel.text // to refresh the label if it was invisible...don't ask me why, but this way it works
-                        root.adjustWindowSizeToContent()
+                        root.adjustWindowSizeToContent(20, 20)
                     }
                 }
             }
@@ -455,10 +458,14 @@ ModuleToolWindow
                 Layout.fillWidth: true
                 onContentWidthChanged :
                 {
-                    root.adjustWindowSizeToContent()
+                    root.adjustWindowSizeToContent(20, 20)
                 }
             }
         }
+    }
+    Component.onCompleted:
+    {
+        adjustWindowSizeToContent(20, 20)
     }
 }
 

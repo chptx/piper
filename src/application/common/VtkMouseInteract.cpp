@@ -736,11 +736,12 @@ namespace piper {
                 hint << "Hold " << pickingButtonName << " and drag to select " << selectTarget << " inside the rectangle." << std::endl
                     << "If you hold no keys, all that is currently selected will be deselected." << std::endl 
                     << "If you hold SHIFT, your pick will be appended to the current selection." << std::endl 
-                    << "If you hold CTRL, all inside the rectangle will be DE - selected insted.";
+                    << "If you hold CTRL, all inside the rectangle will be DE - selected instead.";
             }
             else if (useBox)
             {
-                hint << "Hold " << pickingButtonName << " and drag to select " << selectTarget << " inside the box (the box will extend from your drawn rectangle through the entire scene)." << std::endl
+                hint << "Hold " << pickingButtonName << " and drag to select " << selectTarget << " inside the box." << std::endl
+                    << "The box will extend from your drawn rectangle through the entire scene using parallel projection." << std::endl
                     << "Your camera will be automatically switched to parallel projection for better control." << std::endl
                     << "If you hold no keys, all that is currently selected will be deselected." << std::endl 
                     << "If you hold SHIFT, your pick will be appended to the current selection." << std::endl 
@@ -754,7 +755,8 @@ namespace piper {
                     << "If you hold SHIFT, your pick will be appended to the current selection without deselecting other entities." << std::endl
                     << "If you hold CTRL, all but the clicked primitive will be DE-selected on the clicked entity. Other entities will be kept intact.";
                 else
-                    hint << clickOrDouble << pickingButtonName << " to select " << selectTarget << " under your cursor. If it is already selected, it will be deselected. Click on empty space to deselect all." << std::endl
+                    hint << clickOrDouble << pickingButtonName << " to select " << selectTarget << " under your cursor. If it is already selected, it will be deselected. " << std::endl 
+                    << "Click on an empty space to deselect all." << std::endl
                     << "If you hold no keys, only the clicked entity will be selected, others will be deselected." << std::endl
                     << "If you hold SHIFT, your pick will be appended to the current selection without deselecting other entities." << std::endl;
             }

@@ -10,6 +10,7 @@ GroupBox
 {
     title: "Select baseline model"
     property MeshOptimizing myMeshoptimizing
+    signal baseModelChanged();
 
     ColumnLayout
     {
@@ -43,6 +44,16 @@ GroupBox
             id: baseModelNameLabel
             text : myMeshoptimizing.origModelName
             font.bold: true
+        }
+    }
+
+    Connections
+    {
+        target: myMeshoptimizing
+        onOrigModelNameChanged:
+        {
+            baseModelNameLabel.text = myMeshoptimizing.origModelName
+            baseModelChanged()
         }
     }
 

@@ -24,6 +24,10 @@ ModuleToolWindow
         {
             Layout.fillWidth: true
             myMeshoptimizing: myMeshoptimizingSurfSmooth
+            onBaseModelChanged:
+            {
+                adjustWindowSizeToContent(20, 20)
+            }
         }
         Button 
         {
@@ -171,7 +175,7 @@ ModuleToolWindow
     }
     Component.onCompleted: {
         myMeshoptimizingSurfSmooth.metric = qsTr("Crease detection")
-        width = 400
+        adjustWindowSizeToContent(20,20)
         entityBrowser.treeModel.updateEntityList();
         entityBrowser.treeView.selection.selectSingleEntity("Skin");
         Connections
