@@ -887,7 +887,7 @@ std::cout << __LINE__ << std::endl;
                 double old_p[3] = { curve_point[0],curve_point[1],curve_point[2]};
 
 
-                for(double contour_count = 1 ; contour_count < no_of_contours; contour_count++)
+                for(double contour_count = 1 ; contour_count <= no_of_contours; contour_count++)
                 {
 
                     curve_point = ComputePointsFromBezier(bezier_ctrl_pts,contour_count/no_of_contours);
@@ -1078,10 +1078,9 @@ std::cout << __LINE__ << std::endl;
 
 						double Location[3];
                         double translate[3];
-                        double* center;
                         vtkSmartPointer<vtkPolyData> polydataCopy = vtkSmartPointer<vtkPolyData>::New();
 
-						for (double contour_no = 0; contour_no < number_of_contours; contour_no++)
+                        for (double contour_no = 0; contour_no <= number_of_contours; contour_no++)
 						{
 
 							//Linear interpolation of contour location between proximal and distal landmark
@@ -1090,7 +1089,7 @@ std::cout << __LINE__ << std::endl;
 							Location[2] = Proximal[2] * (contour_no / number_of_contours) + Distal[2] * ((number_of_contours - contour_no) / number_of_contours);
 
                             //for hand extend the forarm contours
-                            if(contour_no == (number_of_contours -1)  &&
+                            if(contour_no == number_of_contours &&
                                     (current_br->name == "forearml" || current_br->name == "forearmr"))
                             {
 
