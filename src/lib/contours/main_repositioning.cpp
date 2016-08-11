@@ -5447,17 +5447,8 @@ namespace piper {
 
 			
 				if (i == 0){
-					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, -flexion_angle, axis1, axis2);
+					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, axis1, axis2);
 				}
-				else if (i == 9){
-					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, 2*flexion_angle, axis1, axis2);
-				}
-				else if (i == 10){
-					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, -2*flexion_angle, axis1, axis2);
-
-				}
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, axis1,axis2);
-				
 
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
@@ -5482,10 +5473,13 @@ namespace piper {
 					double centz = elbow.at(i)->centroid.getCoordZ();
 					vectors contours_parallel_axis_a1(centx, centy, centz);
 					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + axis1 - axis2;
-					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*i / 6, contours_parallel_axis_a1, contours_parallel_axis_b1);
+//					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*i / 6, contours_parallel_axis_a1, contours_parallel_axis_b1);
 				}
 				else{
-					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*i / 6, axis1, axis2);
+//					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*i / 6, axis1, axis2);
+				}
+				if (i == 0){
+					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, axis1, axis2);
 				}
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
