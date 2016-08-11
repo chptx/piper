@@ -5446,8 +5446,18 @@ namespace piper {
 				}
 
 			
+				if (i == 0){
+					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, -flexion_angle, axis1, axis2);
+				}
+				else if (i == 9){
+					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, 2*flexion_angle, axis1, axis2);
+				}
+				else if (i == 10){
+					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, -2*flexion_angle, axis1, axis2);
 
+				}
 				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, axis1,axis2);
+				
 
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
