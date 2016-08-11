@@ -6576,10 +6576,10 @@ namespace piper {
 
 			std::set<hbm::Id> tempselector;
 
-			std::string radius_axis_a = "radius_axis_a_left";
-			std::string radius_axis_b = "radius_axis_b_left";
-			std::string ulna_axis_a = "ulna_axis_a_left";
-			std::string ulna_axis_b = "ulna_axis_b_left";
+			std::string radius_axis_a = "radius_axis_a_right";
+			std::string radius_axis_b = "radius_axis_b_right";
+			std::string ulna_axis_a = "ulna_axis_a_right";
+			std::string ulna_axis_b = "ulna_axis_b_right";
 
 
 			Node* ul_ax1;
@@ -14661,23 +14661,28 @@ namespace piper {
 
 
 
-			Node* ul_ax1;
-			Node* ul_ax2;
-			Node* rd_ax1;
-			Node* rd_ax2;
+			Node* ul_ax1 = new Node();
+			Node* ul_ax2 = new Node();
+			Node* rd_ax1 = new Node();
+			Node* rd_ax2 = new Node();
 			SId nid_content;
 
 			nid_content = repo.getLandmarks(fem1, meta_ent, radius_axis_a);
 			rd_ax1 = fem1.get<Node>(*nid_content.begin());
+			std::wcout << "rd_ax1 coord: " << rd_ax1->getCoordX() << " " << rd_ax1->getCoordY() << "  " << rd_ax1->getCoordZ();
+
 
 			nid_content = repo.getLandmarks(fem1, meta_ent, radius_axis_b);
 			rd_ax2 = fem1.get<Node>(*nid_content.begin());
+			std::wcout << "rd_ax2 coord: " << rd_ax2->getCoordX() << " " << rd_ax2->getCoordY() << "  " << rd_ax2->getCoordZ();
 
 			nid_content = repo.getLandmarks(fem1, meta_ent, ulna_axis_a);
 			ul_ax1 = fem1.get<Node>(*nid_content.begin());
+			std::wcout << "ul_ax1 coord: " << ul_ax1->getCoordX() << " " << ul_ax1->getCoordY() << "  " << ul_ax1->getCoordZ();
 
 			nid_content = repo.getLandmarks(fem1, meta_ent, ulna_axis_b);
 			ul_ax2 = fem1.get<Node>(*nid_content.begin());
+			std::wcout << "ul_ax2 coord: " << ul_ax2->getCoordX() << " " << ul_ax2->getCoordY() << "  " << ul_ax2->getCoordZ();
 
 
 			/*			for (auto it = flesh.begin(); it != flesh.end(); it++)

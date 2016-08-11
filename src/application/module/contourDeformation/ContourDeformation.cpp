@@ -1304,8 +1304,8 @@ namespace piper {
 							logger << "hand " << hand.size() << std::endl;
 
 							std::set<hbm::Id> skin;
-							skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "Right_arm_Flesh");
-							logger << "skin " << skin.size() << std::endl;
+//							skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "Right_arm_Flesh");
+//							logger << "skin " << skin.size() << std::endl;
 
 
 
@@ -1325,9 +1325,9 @@ namespace piper {
 //							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
 							main_repo.RightElbowTwist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
 
-							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta);
+//							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta);
 
-							main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
+//							main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
 						}
 						else{
 							pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
