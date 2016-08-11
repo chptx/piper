@@ -1279,12 +1279,12 @@ namespace piper {
 						//Left
 					case 0:{
 						pInfo() << "Left " << endl;
-						if (m_meta.hasGenericmetadata("Left_arm_Flesh") && m_meta.hasEntity("Left_radius") && m_meta.hasEntity("Left_ulna") && m_meta.hasEntity("Left_hand_skeleton") && m_meta.hasEntity("ulna_right") && m_meta.hasEntity("Left_humerus")){
+						if (m_meta.hasGenericmetadata("Left_arm_Flesh") && m_meta.hasEntity("Left_radius") && m_meta.hasEntity("Left_ulna") && m_meta.hasEntity("Left_hand_skeleton")  && m_meta.hasEntity("Left_humerus")){
 
 							std::ofstream logger("twist_elbow.txt");
 							double angle = flexion_angle;
 
-							main_repo.RightElbowTwist(angle, fem, fem1, m_meta);
+							main_repo.LeftElbowTwist(angle, fem, fem1, m_meta);
 
 //							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta);
 
