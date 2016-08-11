@@ -2021,7 +2021,7 @@ namespace piper {
 			/*******************************************Flesh Nodes*************************************************************************/
 
 			std::set<hbm::Id> fleshID;
-			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "Rught_arm_Flesh");
+			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "Right_arm_Flesh");
 			std::cout << "flesh " << fleshID.size() << std::endl;
 
 			VId radius, ulna, hand, humerus;
@@ -2115,6 +2115,210 @@ namespace piper {
 
 			tibia.close();
 		}
+
+		void MainRepositioning::DelaunayRightElbowTwist(FEModel& fem, Metadata& meta_ent, bool del_map){
+			std::cout << "entered delaunnay " << std::endl;
+			/*******************************************Flesh Nodes*************************************************************************/
+
+			std::set<hbm::Id> fleshID;
+			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "Right_arm_Flesh");
+			std::cout << "flesh " << fleshID.size() << std::endl;
+
+			VId radius, ulna, hand, humerus;
+			meta_ent.entity("Right_radius").getEntityNodesIds(fem, radius);
+			meta_ent.entity("Right_ulna").getEntityNodesIds(fem, ulna);
+			meta_ent.entity("Right_hand_skeleton").getEntityNodesIds(fem, hand);
+			meta_ent.entity("Right_humerus").getEntityNodesIds(fem, humerus);
+			radius.insert(radius.end(), ulna.begin(), ulna.end());
+			radius.insert(radius.end(), hand.begin(), hand.end());
+			radius.insert(radius.end(), humerus.begin(), humerus.end());
+
+			std::cout << "vectoridss filled: " << std::endl;
+
+			set<Id>::iterator it;
+			for (it = fleshID.begin(); it != fleshID.end(); it++) {
+				Id x = *it;
+				for (int i = 0; i < radius.size(); i++){
+					if (x == radius.at(i)){
+						fleshID.erase(it);
+					}
+				}
+			}
+
+
+
+			std::cout << "tot size: " << fleshID.size();
+			std::vector<Node*> Left_dev_lower_leg_ini;
+			std::set<Id> Left_dev_lower_leg_ids;
+			std::map<Id, ModCoord> modcordin;
+			std::map<Id, ModCoord> modify_cord;
+
+
+			/*!< Backup Coordinates */
+			for (auto it = fleshID.begin(); it != fleshID.end(); it++)
+			{
+				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
+				/*	double cordiZ = fem.get<Node>(*it)->getCoordZ();
+				double cordiX = fem.get<Node>(*it)->getCoordX();
+				double cordiY = fem.get<Node>(*it)->getCoordY();
+				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
+				modify_cord[*it] = modcord; */
+			}
+
+			std::cout << "size: " << Left_dev_lower_leg_ini.size() << std::endl;
+
+			//			meta_ent.setids = head;
+			//			meta_ent.map_mod_coord = modify_cord;
+
+			/*******************************************Flesh Nodes*************************************************************************/
+			std::cout << "1 again";
+
+			std::vector<point> vec_point;
+			vec_point.clear();
+
+			/*!< Asking for preprocessing */
+			std::cout << "2 again";
+			if (del_map == true){
+			
+				vec_point = dmp.call_delaunay("Right_elbow_twist_contour.node", "Right_elbow_twist_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			}
+			else{
+				vec_point = dmp.call_delaunay_2("Right_elbow_twist_contour.node", "Right_elbow_twist_final_run.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
+
+			}
+
+#ifdef VTK_DELAUNAY
+			vec_point = dmp.ProcessTetMapping(initial_node_list, final_node_list, Left_dev_lower_leg_ini, vtk_tet_list);
+#endif
+
+			/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			for (int i = 0; i < vec_point.size(); i++){
+				Node* p = fem.get<Node>(vec_point.at(i).point_id);
+				double x = vec_point.at(i).p_x;
+				double y = vec_point.at(i).p_y;
+				double z = vec_point.at(i).p_z;
+				p->setCoord(x, y, z);
+			}
+
+
+			std::ofstream tibia("tibia.k");
+
+
+			tibia << "*NODE";
+			for (std::vector<Node*>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
+				Node* a = *it;
+				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
+			}
+			tibia << std::endl << "*END";
+			//			*sidnodes = Left_dev_lower_leg_ids;
+
+			tibia.close();
+		}
+
+
+		void MainRepositioning::DelaunayLeftElbow(FEModel& fem, Metadata& meta_ent, bool del_map){
+
+			std::cout << "entered delaunnay " << std::endl;
+			/*******************************************Flesh Nodes*************************************************************************/
+
+			std::set<hbm::Id> fleshID;
+			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "Left_arm_Flesh");
+			std::cout << "flesh " << fleshID.size() << std::endl;
+
+			VId radius, ulna, hand, humerus;
+			meta_ent.entity("Left_radius").getEntityNodesIds(fem, radius);
+			meta_ent.entity("Left_ulna").getEntityNodesIds(fem, ulna);
+			meta_ent.entity("Left_hand_skeleton").getEntityNodesIds(fem, hand);
+			meta_ent.entity("Left_humerus").getEntityNodesIds(fem, humerus);
+			radius.insert(radius.end(), ulna.begin(), ulna.end());
+			radius.insert(radius.end(), hand.begin(), hand.end());
+			radius.insert(radius.end(), humerus.begin(), humerus.end());
+
+			std::cout << "vectoridss filled: " << std::endl;
+
+			set<Id>::iterator it;
+			for (it = fleshID.begin(); it != fleshID.end(); it++) {
+				Id x = *it;
+				for (int i = 0; i < radius.size(); i++){
+					if (x == radius.at(i)){
+						fleshID.erase(it);
+					}
+				}
+			}
+
+
+
+			std::cout << "tot size: " << fleshID.size();
+			std::vector<Node*> Left_dev_lower_leg_ini;
+			std::set<Id> Left_dev_lower_leg_ids;
+			std::map<Id, ModCoord> modcordin;
+			std::map<Id, ModCoord> modify_cord;
+
+
+			/*!< Backup Coordinates */
+			for (auto it = fleshID.begin(); it != fleshID.end(); it++)
+			{
+				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
+				/*	double cordiZ = fem.get<Node>(*it)->getCoordZ();
+				double cordiX = fem.get<Node>(*it)->getCoordX();
+				double cordiY = fem.get<Node>(*it)->getCoordY();
+				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
+				modify_cord[*it] = modcord; */
+			}
+
+			std::cout << "size: " << Left_dev_lower_leg_ini.size() << std::endl;
+
+			//			meta_ent.setids = head;
+			//			meta_ent.map_mod_coord = modify_cord;
+
+			/*******************************************Flesh Nodes*************************************************************************/
+			std::cout << "1 again";
+
+			std::vector<point> vec_point;
+			vec_point.clear();
+
+			/*!< Asking for preprocessing */
+			std::cout << "2 again";
+			if (del_map == true){
+				vec_point = dmp.call_delaunay("Left_elbow_contour.node", "Left_elbow_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			}
+			else{
+				vec_point = dmp.call_delaunay_2("Left_elbow_contour.node", "Left_elbow_final_run.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
+
+			}
+
+#ifdef VTK_DELAUNAY
+			vec_point = dmp.ProcessTetMapping(initial_node_list, final_node_list, Left_dev_lower_leg_ini, vtk_tet_list);
+#endif
+
+			/*!< Do the preprocessing and generate three files usnig tetGen */
+
+			for (int i = 0; i < vec_point.size(); i++){
+				Node* p = fem.get<Node>(vec_point.at(i).point_id);
+				double x = vec_point.at(i).p_x;
+				double y = vec_point.at(i).p_y;
+				double z = vec_point.at(i).p_z;
+				p->setCoord(x, y, z);
+			}
+
+
+			std::ofstream tibia("tibia.k");
+
+
+			tibia << "*NODE";
+			for (std::vector<Node*>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
+				Node* a = *it;
+				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
+			}
+			tibia << std::endl << "*END";
+			//			*sidnodes = Left_dev_lower_leg_ids;
+
+			tibia.close();
+		}
+
 
 
 		void MainRepositioning::Delaunay_neck(FEModel& fem, Metadata& meta_ent, std::set<Id>* neckhead, bool del_map){
@@ -4142,7 +4346,7 @@ namespace piper {
 		}
 
 
-		void MainRepositioning::RightElbowBoneRepos(double angle, FEModel& fem1 , hbm::FEModel const& fem, Metadata& meta_ent, std::set<hbm::Id> radiusID, std::set<hbm::Id> ulnaID, std::set<hbm::Id> handID, std::set<hbm::Id> fleshID, std::set<hbm::Id> humerusID){
+		void MainRepositioning::RightElbowBoneRepos(double angle, FEModel& fem1 , hbm::FEModel const& fem, Metadata& meta_ent){
 
 			Node* ax1;
 			Node* ax2;
@@ -4193,12 +4397,524 @@ namespace piper {
 				tin = repo.perform_rotation(tin, angle, ax1, ax2);
 			}
 
-<<<<<<< HEAD
 #if def SPLINE
-=======
 
-#ifdef SPLINE
->>>>>>> 54cb21b0a079803b8bdc682f99609fe873b67fae
+			/**
+			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
+			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
+			*/
+			flexion_angle = 58.328 - flexion_angle;
+			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
+			Coord coord;	/*!< To store the coordinates of a Node */
+			Id id;
+			std::vector<Node> flexion_lknee_nodes;
+			std::vector<Node> flexion_lknee_nodes_final;
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+			size_t size_t;
+
+			/**
+			* Get the flexion and twist axis corresponding to a landmark.
+			*/
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_twist_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_twist_axis_b(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors calf_contours_twist_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors calf_contours_twist_axis_b(coord[0], coord[1], coord[2]);
+
+
+			double diffx, diffy, diffz;
+
+
+			///
+			/// femur_anatomical_axis : b-knee , a-hip
+			///
+
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_b_left");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
+
+			Node* femur_anatomical_axis_b_left = new Node();
+			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
+			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
+
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_a_left");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
+
+
+			diffx = femur_anatomical_axis_b.a[0] - femur_anatomical_axis_a.a[0];
+			diffx = femur_anatomical_axis_b.a[1] - femur_anatomical_axis_a.a[1];
+			diffx = femur_anatomical_axis_b.a[2] - femur_anatomical_axis_a.a[2];
+
+
+			Node* femur_anatomical_axis_a_left = new Node();
+			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
+			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
+			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
+
+
+
+			///
+			/// tibia_anatomical_axis : b-knee , a-foot
+			///
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "tibia_anatomical_axis_a_left");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors tibia_anatomical_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "tibia_anatomical_axis_b_left");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors tibia_anatomical_axis_b(coord[0], coord[1], coord[2]);
+
+
+			diffx = tibia_anatomical_axis_a.a[0] - tibia_anatomical_axis_b.a[0];
+			diffx = tibia_anatomical_axis_a.a[1] - tibia_anatomical_axis_b.a[1];
+			diffx = tibia_anatomical_axis_a.a[2] - tibia_anatomical_axis_b.a[2];
+
+			tibia_anatomical_axis_b.a[0] = tibia_anatomical_axis_b.a[0] + diffx / 4;
+			tibia_anatomical_axis_b.a[1] = tibia_anatomical_axis_b.a[1] + diffy / 4;
+			tibia_anatomical_axis_b.a[2] = tibia_anatomical_axis_b.a[2] + diffz / 4;
+
+			Node* tibia_anatomical_axis_b_left = new Node();
+			id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
+			tibia_anatomical_axis_b_left->setCoord(tibia_anatomical_axis_b.a[0], tibia_anatomical_axis_b.a[1], tibia_anatomical_axis_b.a[2]);
+
+			Node* tibia_anatomical_axis_a_left = new Node();
+			id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
+			tibia_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
+
+			static vectors patella_flexion_axis_a = femur_flexion_axis_a;
+			static vectors patella_flexion_axis_b = femur_flexion_axis_b;
+
+
+
+			std::vector<Node*> bezier_vector_pts;
+			bezier_vector_pts.push_back(femur_anatomical_axis_b_left);
+			bezier_vector_pts.push_back(tibia_anatomical_axis_b_left);
+			bezier_vector_pts.push_back(femur_anatomical_axis_a_left);
+			bezier_vector_pts.push_back(tibia_anatomical_axis_a_left);
+
+			std::ofstream Node_info("Node_info.txt");
+			Node_info << femur_anatomical_axis_b_left->getCoordX() << "  " << femur_anatomical_axis_b_left->getCoordY() << "  " << femur_anatomical_axis_b_left->getCoordZ() << endl;
+			Node_info << tibia_anatomical_axis_b_left->getCoordX() << "  " << tibia_anatomical_axis_b_left->getCoordY() << "  " << tibia_anatomical_axis_b_left->getCoordZ() << endl;
+			Node_info << femur_anatomical_axis_a_left->getCoordX() << "  " << femur_anatomical_axis_a_left->getCoordY() << "  " << femur_anatomical_axis_a_left->getCoordZ() << endl;
+			Node_info << tibia_anatomical_axis_a_left->getCoordX() << "  " << tibia_anatomical_axis_a_left->getCoordY() << "  " << tibia_anatomical_axis_a_left->getCoordZ() << endl;
+
+			Eigen::MatrixXd Bezier_pts_mat(4, 3);
+			Eigen::MatrixXd pointx(3, 1);
+			Eigen::MatrixXd pointy(3, 1);
+			Eigen::MatrixXd pointz(3, 1);
+			Bezier_pts_mat = repo.Control_pts_bezier(bezier_vector_pts);
+
+
+
+
+			Node_info << endl << "bezier pts" << Bezier_pts_mat << endl;
+
+
+			/**
+			* Step 1 :
+			* adityachhabra
+			*/
+
+
+			std::ofstream uparam("tvalue.txt");
+			std::ofstream conttest("conttest.txt");
+
+
+
+			/**
+			* Step 5
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Foot Contours  )
+			* Transform (rotate) Foot region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Foot Contours  )
+			*/
+
+			std::vector<hbm::Contour*> leftanklecont;
+			std::vector<hbm::Contour*> leftfoot;
+
+			leftanklecont = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
+			leftfoot = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			leftanklecont.insert(leftanklecont.end(), leftfoot.begin(), leftfoot.end());
+			//			vector1.insert(vector1.end(), vector2.begin(), vector2.end());
+			conttest << "left_foot_size" << leftfoot.size();
+			size_t = leftanklecont.size();  /*!< Size of Left Foot Contours */
+
+			conttest << endl << leftanklecont.size();
+			conttest << endl << leftanklecont.at(0)->contour_points.size();
+			for (int i = 0; i < leftanklecont.at(0)->contour_points.size(); i++){
+				conttest << endl << leftanklecont.at(0)->contour_points.at(i)->getCoordX() << "  " << leftanklecont.at(0)->contour_points.at(i)->getCoordY() << "  " << leftanklecont.at(0)->contour_points.at(i)->getCoordZ();
+			}
+			conttest << endl << leftanklecont.at(1)->contour_points.size();
+			conttest << endl << leftanklecont.at(2)->contour_points.size();
+
+
+			std::vector<Node*> allpointsini;
+
+			for (int i = 0; i < leftanklecont.size(); i++){
+				for (int j = 0; j < leftanklecont.at(i)->contour_points.size(); j++){
+					allpointsini.push_back(leftanklecont.at(i)->contour_points.at(j));
+				}
+			}
+
+			std::ofstream testingcontini("testingcontini.k");
+			testingcontini << "*NODE";
+			int knum = 0;
+			for (int j = 0; j<allpointsini.size(); j++)
+			{
+				testingcontini << endl << setw(8) << knum++ << setw(16) << allpointsini.at(j)->getCoordX() << setw(16) << allpointsini.at(j)->getCoordY() << setw(16) << allpointsini.at(j)->getCoordZ();
+			}
+			testingcontini << endl << "*END";
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = leftanklecont.at(j)->contour_points;
+				leftanklecont.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					leftanklecont.at(j)->initial_contour_points.push_back(**it);
+				}
+				rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					leftanklecont.at(j)->final_contour_points.push_back(**it);
+				}
+				leftanklecont.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			std::vector<Node*> allpoints;
+
+			for (int i = 0; i < leftanklecont.size(); i++){
+				for (int j = 0; j < leftanklecont.at(i)->contour_points.size(); j++){
+					allpoints.push_back(leftanklecont.at(i)->contour_points.at(j));
+				}
+			}
+
+			std::ofstream testingcont("testingcont.k");
+			testingcont << "*NODE";
+			knum = 0;
+			for (int j = 0; j<allpoints.size(); j++)
+			{
+				testingcont << endl << setw(8) << knum++ << setw(16) << allpoints.at(j)->getCoordX() << setw(16) << allpoints.at(j)->getCoordY() << setw(16) << allpoints.at(j)->getCoordZ();
+			}
+			testingcont << endl << "*END";
+
+
+
+
+			std::vector<double> abcd_contplane;
+			double tvalue;
+			std::ofstream angles_knee("angles_knee.txt");
+			/**
+			* Step 6
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Thigh Contours  )
+			* Transform (rotate) Thigh region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Thigh Contours  )
+			*/
+			std::vector<hbm::Contour*> thighleft;
+			thighleft = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->brcont;
+			size_t = thighleft.size();		/*!< Size of Left Foot Contours */
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = thighleft.at(j)->contour_points;
+				thighleft.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					thighleft.at(j)->initial_contour_points.push_back(**it);
+				}
+				abcd_contplane = repo.getAbcdOfContourPlane(*thighleft.at(j));
+
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				uparam << "femur : " << endl;
+				uparam << j << "  " << tvalue << endl;
+
+
+
+				/*			vector<Node*> plane_temp;
+				meta_ent.m_hbm_contours.Left_Thigh.at(j)->get_points_for_plane();
+				plane_temp = meta_ent.m_hbm_contours.Left_Thigh.at(j)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+				//	vectors CC = repo.line_plane_intersect(plane_temp, femur_anatomical_axis_a, femur_anatomical_axis_b);
+				//	contours_parallel_axis_a = CC;
+				//	contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
+				//	vector<Node*> cur_contour, rotated_contour;
+				//	cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;  //  "current: " << cur_contour.at(1)->getCoordX() : -315.171
+				//	rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
+
+
+
+				if (tvalue >= 0 && tvalue < 1){
+					vector<Node*> plane_temp;
+					thighleft.at(j)->get_points_for_plane();
+					plane_temp = thighleft.at(j)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+					vectors CC = repo.line_plane_intersect(plane_temp, femur_anatomical_axis_a, femur_anatomical_axis_b);
+					contours_parallel_axis_a = CC;
+					contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
+					cur_contour = thighleft.at(j)->contour_points;
+					double centx = thighleft.at(j)->centroid.getCoordX();
+					double centy = thighleft.at(j)->centroid.getCoordY();
+					double centz = thighleft.at(j)->centroid.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+					//					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					angles_knee << "femur:" << j << "   " << tvalue*flexion_angle << endl;
+				}
+
+				/*				if (tvalue >= 0 && tvalue < 1){
+				rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				}
+				*/
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					thighleft.at(j)->final_contour_points.push_back(**it);
+				}
+				thighleft.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			std::ofstream test_abcd("abcd.txt");
+			Eigen::Matrix4d bezier_mat;  // N
+			bezier_mat << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+
+			thighleft.insert(thighleft.end(), leftanklecont.begin(), leftanklecont.end());
+
+
+
+			/**
+			* Step 7
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Knee Lower Contours  )
+			* Transform (rotate) Knee Lower region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Knee Lower Contours  )
+			*/
+			std::vector<hbm::Contour*> kneecont;
+			kneecont = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
+			size_t = kneecont.size();		/*!< Size of Left Foot Contours */
+			std::cout << "kneecontsize " << size_t;
+
+			std::ofstream finallyj12("finallyj12.k");
+			finallyj12 << "*NODE";
+			knum = 0;
+			for (int k = 0; k < 1; k++){
+				for (int j = 0; j < kneecont.at(k)->contour_points.size(); j++){
+					//					finallyj << std::endl << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordX() << "  " << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordY() << "  " << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordZ() << std::endl;
+					finallyj12 << std::endl << setw(8) << knum++ << setw(16) << kneecont.at(k)->contour_points.at(j)->getCoordX() << setw(16) << kneecont.at(k)->contour_points.at(j)->getCoordY() << setw(16) << kneecont.at(k)->contour_points.at(j)->getCoordZ();
+				}
+			}
+			finallyj12 << std::endl << "*END";
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = kneecont.at(j)->contour_points;
+				kneecont.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					kneecont.at(j)->initial_contour_points.push_back(**it);
+				}
+				std::cout << std::endl << "ini size pts" << cur_contour.size();
+				abcd_contplane = repo.getAbcdOfContourPlane(*kneecont.at(j));
+				std::cout << std::endl << "abcd" << abcd_contplane.at(0);
+				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				uparam << "Knee : " << endl;
+				uparam << j << "  " << tvalue << endl;
+				if (tvalue >= 0 && tvalue < 1){
+					Node cent = kneecont.at(j)->centroid_calculation();
+					double centx = cent.getCoordX();
+					double centy = cent.getCoordY();
+					double centz = cent.getCoordZ();
+					angles_knee << centx << "  " << centy << "  " << centz << std::endl;
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
+					if (j < 2){
+						Eigen::MatrixXd tvaluemat(1, 4);
+						tvaluemat << tvalue*tvalue*tvalue, tvalue*tvalue, tvalue, 1;
+						pointx = tvaluemat*bezier_mat*Bezier_pts_mat;
+						double ax = pointx(0, 0);
+						double ay = pointx(0, 1);
+						double az = pointx(0, 2);
+						vectors CC(ax, ay, az);
+						contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
+						cur_contour = kneecont.at(j)->contour_points;
+						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						//						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						angles_knee << "knee_upper:" << j << "   " << tvalue*flexion_angle << endl;
+
+					}
+					else{
+
+						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+						double angle_corr = flexion_angle - tvalue*flexion_angle;
+						rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						angles_knee << "knee_lower:" << j << "   " << tvalue*flexion_angle << endl;
+
+					}
+				}
+				else{
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
+
+				}
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					kneecont.at(j)->final_contour_points.push_back(**it);
+				}
+				kneecont.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			kneecont.insert(kneecont.end(), thighleft.begin(), thighleft.end());
+
+
+
+
+
+
+
+
+			/**
+			* Step 7
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Ankle To Calf Contours  )
+			* Transform (rotate) Ankle To Calf region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Ankle To Calf Contours  )
+			*/
+			std::vector<hbm::Contour*> ankletocalf;
+			ankletocalf = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			size_t = ankletocalf.size();		/*!< Size of Left Foot Contours */
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = ankletocalf.at(j)->contour_points;
+				ankletocalf.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					ankletocalf.at(j)->initial_contour_points.push_back(**it);
+				}
+				abcd_contplane = repo.getAbcdOfContourPlane(*ankletocalf.at(j));
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				uparam << "aNKLE_TO_CALF : " << endl;
+				uparam << j << "  " << tvalue << endl;
+				if (tvalue > 0 && tvalue < 1){
+					Node cent = ankletocalf.at(j)->centroid_calculation();
+					double centx = cent.getCoordX();
+					double centy = cent.getCoordY();
+					double centz = cent.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					double angle_corr = flexion_angle - tvalue*flexion_angle;
+					rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
+					//					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					angles_knee << "tibia:" << j << "   " << tvalue*flexion_angle << endl;
+
+				}
+				else{
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				}
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					ankletocalf.at(j)->final_contour_points.push_back(**it);
+				}
+				ankletocalf.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			ankletocalf.insert(ankletocalf.end(), kneecont.begin(), kneecont.end());
+
+
+
+			/**
+			* Step 9
+			* Write Delaunnay Input File in .node format for initial and final contour points
+			* all_bones_initial and all_bones_final contains nodes of bone if present
+			*/
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, ankletocalf, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, ankletocalf, all_bones_final);
+			/// clearing of all vectors
+			flexion_lknee_nodes.clear();
+			flexion_lknee_nodes_final.clear();
+			all_bones_initial.clear();
+			all_bones_final.clear();
+
+#endif
+		}
+
+
+		void MainRepositioning::LeftElbowBoneRepos(double angle, FEModel& fem1, hbm::FEModel const& fem, Metadata& meta_ent){
+
+			Node* ax1;
+			Node* ax2;
+			SId nid_content;
+
+			//nid_content = repo.getLandmarks(fem1, meta_ent, flexion_axis_1);
+			//ax1 = fem1.get<Node>(*nid_content.begin());
+			//nid_content = repo.getLandmarks(fem1, meta_ent, flexion_axis_2);
+			//ax2 = fem1.get<Node>(*nid_content.begin());
+			ax1 = new Node();
+			ax2 = new Node();
+			Id id = ax1->getId(); //piper id attributed to the new node
+			double axx, axy, axz;
+			axx = 19.895;
+			axy = +248.383;
+			axz = -224.504;
+			ax1->setCoord(axx, axy, axz);
+			axy = +208.383;
+			ax2->setCoord(axx, axy, axz);
+
+
+			VId radius, ulna, hand, humerus;
+			meta_ent.entity("Left_radius").getEntityNodesIds(fem, radius);
+			meta_ent.entity("Left_ulna").getEntityNodesIds(fem, ulna);
+			meta_ent.entity("Left_hand_skeleton").getEntityNodesIds(fem, hand);
+			meta_ent.entity("Left_humerus").getEntityNodesIds(fem, humerus);
+
+
+
+			//mid = repo.tpointOnCubicBezier(vec_spline_new, ratio, f);
+			//diff_mid = repo.diff_PointOnCubicBezier(vec_spline_new, ratio, k);
+			std::cout << "radius size " << radius.size() << std::endl;
+			for (auto it = radius.begin(); it != radius.end(); it++)
+			{
+				Node* tin = fem1.get<Node>(*it);
+				tin = repo.perform_rotation(tin, angle, ax1, ax2);
+			}
+			for (auto it = hand.begin(); it != hand.end(); it++)
+			{
+				Node* tin = fem1.get<Node>(*it);
+				tin = repo.perform_rotation(tin, angle, ax1, ax2);
+			}
+
+			std::cout << "ulna size" << ulna.size() << std::endl;
+			for (auto it = ulna.begin(); it != ulna.end(); it++)
+			{
+				Node* tin = fem1.get<Node>(*it);
+				tin = repo.perform_rotation(tin, angle, ax1, ax2);
+			}
+
+#if def SPLINE
 
 			/**
 			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
@@ -5245,6 +5961,1206 @@ namespace piper {
 #endif
 
 		}
+
+		void MainRepositioning::LeftElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent){
+
+			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
+			Coord coord;	/*!< To store the coordinates of a Node */
+			double axx, axy, axz;
+
+			axx = 19.895;
+			axy = 248.383;
+			axz = -224.504;
+
+			vectors axis1(axx, axy, axz);
+			axy = 208.383;
+			vectors axis2(axx, axy, axz);
+
+			std::vector<hbm::Contour*> upperhand;
+			std::string name;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->name;
+			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
+			std::cout << name << " contour count: " << upperhand.size() << std::endl;
+
+			std::vector<hbm::Contour*> elbow;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->name;
+			elbow = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
+			std::cout << name << " contour count: " << elbow.size() << std::endl;
+
+			std::vector<hbm::Contour*> forearm;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout << name << " contour count: " << forearm.size() << std::endl;
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors elbow_flexion_axis_a(coord[0], coord[1], coord[2]);
+
+			std::cout << "elbow axis a: " << coord[0] << "  " << coord[1] << "   " << coord[2] << std::endl;
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors elbow_flexion_axis_b(coord[0], coord[1], coord[2]);
+
+			std::cout << "elbow axis b: " << coord[0] << "  " << coord[1] << "   " << coord[2] << std::endl;
+
+			for (int i = 0; i<upperhand.size(); i++)
+			{
+				vector<Node*> cur_contour = upperhand.at(i)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					upperhand.at(i)->initial_contour_points.push_back(**it);
+				}
+
+
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					upperhand.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+
+			for (int i = 0; i<forearm.size(); i++)
+			{
+				vector<Node*> cur_contour = forearm.at(i)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forearm.at(i)->initial_contour_points.push_back(**it);
+				}
+
+
+
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, axis1, axis2);
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					forearm.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+			upperhand.insert(upperhand.end(), forearm.begin(), forearm.end());
+
+			for (int i = 0; i<elbow.size(); i++)
+			{
+				vector<Node*> cur_contour = elbow.at(i)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					elbow.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				if (i < 3){
+					Node cent;
+					cent = elbow.at(i)->centroid_calculation();
+					double centx = elbow.at(i)->centroid.getCoordX();
+					double centy = elbow.at(i)->centroid.getCoordY();
+					double centz = elbow.at(i)->centroid.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + axis1 - axis2;
+					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*i / 6, contours_parallel_axis_a1, contours_parallel_axis_b1);
+				}
+				else{
+					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*i / 6, axis1, axis2);
+				}
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					elbow.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+
+			upperhand.insert(upperhand.end(), elbow.begin(), elbow.end());
+
+
+
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+
+
+<<<<<<< HEAD
+<<<<<<< HEAD
+#if def SPLINE
+=======
+
+#ifdef SPLINE
+>>>>>>> 54cb21b0a079803b8bdc682f99609fe873b67fae
+=======
+			repo.write_delaunay_input_file_contourCL("Left_elbow_contour.k", true, false, upperhand, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Left_elbow_final_run.k", true, true, upperhand, all_bones_final);
+>>>>>>> iitd_V6
+
+#ifdef knee		
+			/**
+			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
+			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
+			*/
+			flexion_angle = 58.328 - flexion_angle;
+			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
+			Coord coord;	/*!< To store the coordinates of a Node */
+			Id id;
+			std::vector<Node> flexion_lknee_nodes;
+			std::vector<Node> flexion_lknee_nodes_final;
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+			size_t size_t;
+
+			/**
+			* Get the flexion and twist axis corresponding to a landmark.
+			*/
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_twist_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_twist_axis_b(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors calf_contours_twist_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors calf_contours_twist_axis_b(coord[0], coord[1], coord[2]);
+
+
+			double diffx, diffy, diffz;
+
+
+			///
+			/// femur_anatomical_axis : b-knee , a-hip
+			///
+
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_b_left");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
+
+			Node* femur_anatomical_axis_b_left = new Node();
+			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
+			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
+
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_a_left");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
+
+
+			diffx = femur_anatomical_axis_b.a[0] - femur_anatomical_axis_a.a[0];
+			diffx = femur_anatomical_axis_b.a[1] - femur_anatomical_axis_a.a[1];
+			diffx = femur_anatomical_axis_b.a[2] - femur_anatomical_axis_a.a[2];
+
+
+			Node* femur_anatomical_axis_a_left = new Node();
+			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
+			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
+			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
+
+
+
+			///
+			/// tibia_anatomical_axis : b-knee , a-foot
+			///
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "tibia_anatomical_axis_a_left");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors tibia_anatomical_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "tibia_anatomical_axis_b_left");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors tibia_anatomical_axis_b(coord[0], coord[1], coord[2]);
+
+
+			diffx = tibia_anatomical_axis_a.a[0] - tibia_anatomical_axis_b.a[0];
+			diffx = tibia_anatomical_axis_a.a[1] - tibia_anatomical_axis_b.a[1];
+			diffx = tibia_anatomical_axis_a.a[2] - tibia_anatomical_axis_b.a[2];
+
+			tibia_anatomical_axis_b.a[0] = tibia_anatomical_axis_b.a[0] + diffx / 4;
+			tibia_anatomical_axis_b.a[1] = tibia_anatomical_axis_b.a[1] + diffy / 4;
+			tibia_anatomical_axis_b.a[2] = tibia_anatomical_axis_b.a[2] + diffz / 4;
+
+			Node* tibia_anatomical_axis_b_left = new Node();
+			id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
+			tibia_anatomical_axis_b_left->setCoord(tibia_anatomical_axis_b.a[0], tibia_anatomical_axis_b.a[1], tibia_anatomical_axis_b.a[2]);
+
+			Node* tibia_anatomical_axis_a_left = new Node();
+			id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
+			tibia_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
+
+			static vectors patella_flexion_axis_a = femur_flexion_axis_a;
+			static vectors patella_flexion_axis_b = femur_flexion_axis_b;
+
+
+
+			std::vector<Node*> bezier_vector_pts;
+			bezier_vector_pts.push_back(femur_anatomical_axis_b_left);
+			bezier_vector_pts.push_back(tibia_anatomical_axis_b_left);
+			bezier_vector_pts.push_back(femur_anatomical_axis_a_left);
+			bezier_vector_pts.push_back(tibia_anatomical_axis_a_left);
+
+			std::ofstream Node_info("Node_info.txt");
+			Node_info << femur_anatomical_axis_b_left->getCoordX() << "  " << femur_anatomical_axis_b_left->getCoordY() << "  " << femur_anatomical_axis_b_left->getCoordZ() << endl;
+			Node_info << tibia_anatomical_axis_b_left->getCoordX() << "  " << tibia_anatomical_axis_b_left->getCoordY() << "  " << tibia_anatomical_axis_b_left->getCoordZ() << endl;
+			Node_info << femur_anatomical_axis_a_left->getCoordX() << "  " << femur_anatomical_axis_a_left->getCoordY() << "  " << femur_anatomical_axis_a_left->getCoordZ() << endl;
+			Node_info << tibia_anatomical_axis_a_left->getCoordX() << "  " << tibia_anatomical_axis_a_left->getCoordY() << "  " << tibia_anatomical_axis_a_left->getCoordZ() << endl;
+
+			Eigen::MatrixXd Bezier_pts_mat(4, 3);
+			Eigen::MatrixXd pointx(3, 1);
+			Eigen::MatrixXd pointy(3, 1);
+			Eigen::MatrixXd pointz(3, 1);
+			Bezier_pts_mat = repo.Control_pts_bezier(bezier_vector_pts);
+
+
+
+
+			Node_info << endl << "bezier pts" << Bezier_pts_mat << endl;
+
+
+			/**
+			* Step 1 :
+			* adityachhabra
+			*/
+
+
+			std::ofstream uparam("tvalue.txt");
+			std::ofstream conttest("conttest.txt");
+
+
+
+			/**
+			* Step 5
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Foot Contours  )
+			* Transform (rotate) Foot region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Foot Contours  )
+			*/
+
+			std::vector<hbm::Contour*> leftanklecont;
+			std::vector<hbm::Contour*> leftfoot;
+
+			leftanklecont = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
+			leftfoot = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			leftanklecont.insert(leftanklecont.end(), leftfoot.begin(), leftfoot.end());
+			//			vector1.insert(vector1.end(), vector2.begin(), vector2.end());
+			conttest << "left_foot_size" << leftfoot.size();
+			size_t = leftanklecont.size();  /*!< Size of Left Foot Contours */
+
+			conttest << endl << leftanklecont.size();
+			conttest << endl << leftanklecont.at(0)->contour_points.size();
+			for (int i = 0; i < leftanklecont.at(0)->contour_points.size(); i++){
+				conttest << endl << leftanklecont.at(0)->contour_points.at(i)->getCoordX() << "  " << leftanklecont.at(0)->contour_points.at(i)->getCoordY() << "  " << leftanklecont.at(0)->contour_points.at(i)->getCoordZ();
+			}
+			conttest << endl << leftanklecont.at(1)->contour_points.size();
+			conttest << endl << leftanklecont.at(2)->contour_points.size();
+
+
+			std::vector<Node*> allpointsini;
+
+			for (int i = 0; i < leftanklecont.size(); i++){
+				for (int j = 0; j < leftanklecont.at(i)->contour_points.size(); j++){
+					allpointsini.push_back(leftanklecont.at(i)->contour_points.at(j));
+				}
+			}
+
+			std::ofstream testingcontini("testingcontini.k");
+			testingcontini << "*NODE";
+			int knum = 0;
+			for (int j = 0; j<allpointsini.size(); j++)
+			{
+				testingcontini << endl << setw(8) << knum++ << setw(16) << allpointsini.at(j)->getCoordX() << setw(16) << allpointsini.at(j)->getCoordY() << setw(16) << allpointsini.at(j)->getCoordZ();
+			}
+			testingcontini << endl << "*END";
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = leftanklecont.at(j)->contour_points;
+				leftanklecont.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					leftanklecont.at(j)->initial_contour_points.push_back(**it);
+				}
+				rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					leftanklecont.at(j)->final_contour_points.push_back(**it);
+				}
+				leftanklecont.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			std::vector<Node*> allpoints;
+
+			for (int i = 0; i < leftanklecont.size(); i++){
+				for (int j = 0; j < leftanklecont.at(i)->contour_points.size(); j++){
+					allpoints.push_back(leftanklecont.at(i)->contour_points.at(j));
+				}
+			}
+
+			std::ofstream testingcont("testingcont.k");
+			testingcont << "*NODE";
+			knum = 0;
+			for (int j = 0; j<allpoints.size(); j++)
+			{
+				testingcont << endl << setw(8) << knum++ << setw(16) << allpoints.at(j)->getCoordX() << setw(16) << allpoints.at(j)->getCoordY() << setw(16) << allpoints.at(j)->getCoordZ();
+			}
+			testingcont << endl << "*END";
+
+
+
+
+			std::vector<double> abcd_contplane;
+			double tvalue;
+			std::ofstream angles_knee("angles_knee.txt");
+			/**
+			* Step 6
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Thigh Contours  )
+			* Transform (rotate) Thigh region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Thigh Contours  )
+			*/
+			std::vector<hbm::Contour*> thighleft;
+			thighleft = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->brcont;
+			size_t = thighleft.size();		/*!< Size of Left Foot Contours */
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = thighleft.at(j)->contour_points;
+				thighleft.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					thighleft.at(j)->initial_contour_points.push_back(**it);
+				}
+				abcd_contplane = repo.getAbcdOfContourPlane(*thighleft.at(j));
+
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				uparam << "femur : " << endl;
+				uparam << j << "  " << tvalue << endl;
+
+
+
+				/*			vector<Node*> plane_temp;
+				meta_ent.m_hbm_contours.Left_Thigh.at(j)->get_points_for_plane();
+				plane_temp = meta_ent.m_hbm_contours.Left_Thigh.at(j)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+				//	vectors CC = repo.line_plane_intersect(plane_temp, femur_anatomical_axis_a, femur_anatomical_axis_b);
+				//	contours_parallel_axis_a = CC;
+				//	contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
+				//	vector<Node*> cur_contour, rotated_contour;
+				//	cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;  //  "current: " << cur_contour.at(1)->getCoordX() : -315.171
+				//	rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
+
+
+
+				if (tvalue >= 0 && tvalue < 1){
+					vector<Node*> plane_temp;
+					thighleft.at(j)->get_points_for_plane();
+					plane_temp = thighleft.at(j)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+					vectors CC = repo.line_plane_intersect(plane_temp, femur_anatomical_axis_a, femur_anatomical_axis_b);
+					contours_parallel_axis_a = CC;
+					contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
+					cur_contour = thighleft.at(j)->contour_points;
+					double centx = thighleft.at(j)->centroid.getCoordX();
+					double centy = thighleft.at(j)->centroid.getCoordY();
+					double centz = thighleft.at(j)->centroid.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+					//					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					angles_knee << "femur:" << j << "   " << tvalue*flexion_angle << endl;
+				}
+
+				/*				if (tvalue >= 0 && tvalue < 1){
+				rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				}
+				*/
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					thighleft.at(j)->final_contour_points.push_back(**it);
+				}
+				thighleft.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			std::ofstream test_abcd("abcd.txt");
+			Eigen::Matrix4d bezier_mat;  // N
+			bezier_mat << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+
+			thighleft.insert(thighleft.end(), leftanklecont.begin(), leftanklecont.end());
+
+
+
+			/**
+			* Step 7
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Knee Lower Contours  )
+			* Transform (rotate) Knee Lower region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Knee Lower Contours  )
+			*/
+			std::vector<hbm::Contour*> kneecont;
+			kneecont = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
+			size_t = kneecont.size();		/*!< Size of Left Foot Contours */
+			std::cout << "kneecontsize " << size_t;
+
+			std::ofstream finallyj12("finallyj12.k");
+			finallyj12 << "*NODE";
+			knum = 0;
+			for (int k = 0; k < 1; k++){
+				for (int j = 0; j < kneecont.at(k)->contour_points.size(); j++){
+					//					finallyj << std::endl << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordX() << "  " << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordY() << "  " << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordZ() << std::endl;
+					finallyj12 << std::endl << setw(8) << knum++ << setw(16) << kneecont.at(k)->contour_points.at(j)->getCoordX() << setw(16) << kneecont.at(k)->contour_points.at(j)->getCoordY() << setw(16) << kneecont.at(k)->contour_points.at(j)->getCoordZ();
+				}
+			}
+			finallyj12 << std::endl << "*END";
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = kneecont.at(j)->contour_points;
+				kneecont.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					kneecont.at(j)->initial_contour_points.push_back(**it);
+				}
+				std::cout << std::endl << "ini size pts" << cur_contour.size();
+				abcd_contplane = repo.getAbcdOfContourPlane(*kneecont.at(j));
+				std::cout << std::endl << "abcd" << abcd_contplane.at(0);
+				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				uparam << "Knee : " << endl;
+				uparam << j << "  " << tvalue << endl;
+				if (tvalue >= 0 && tvalue < 1){
+					Node cent = kneecont.at(j)->centroid_calculation();
+					double centx = cent.getCoordX();
+					double centy = cent.getCoordY();
+					double centz = cent.getCoordZ();
+					angles_knee << centx << "  " << centy << "  " << centz << std::endl;
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
+					if (j < 2){
+						Eigen::MatrixXd tvaluemat(1, 4);
+						tvaluemat << tvalue*tvalue*tvalue, tvalue*tvalue, tvalue, 1;
+						pointx = tvaluemat*bezier_mat*Bezier_pts_mat;
+						double ax = pointx(0, 0);
+						double ay = pointx(0, 1);
+						double az = pointx(0, 2);
+						vectors CC(ax, ay, az);
+						contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
+						cur_contour = kneecont.at(j)->contour_points;
+						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						//						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						angles_knee << "knee_upper:" << j << "   " << tvalue*flexion_angle << endl;
+
+					}
+					else{
+
+						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+						double angle_corr = flexion_angle - tvalue*flexion_angle;
+						rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						angles_knee << "knee_lower:" << j << "   " << tvalue*flexion_angle << endl;
+
+					}
+				}
+				else{
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
+
+				}
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					kneecont.at(j)->final_contour_points.push_back(**it);
+				}
+				kneecont.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			kneecont.insert(kneecont.end(), thighleft.begin(), thighleft.end());
+
+
+
+
+
+
+
+
+			/**
+			* Step 7
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Ankle To Calf Contours  )
+			* Transform (rotate) Ankle To Calf region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Ankle To Calf Contours  )
+			*/
+			std::vector<hbm::Contour*> ankletocalf;
+			ankletocalf = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			size_t = ankletocalf.size();		/*!< Size of Left Foot Contours */
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = ankletocalf.at(j)->contour_points;
+				ankletocalf.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					ankletocalf.at(j)->initial_contour_points.push_back(**it);
+				}
+				abcd_contplane = repo.getAbcdOfContourPlane(*ankletocalf.at(j));
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				uparam << "aNKLE_TO_CALF : " << endl;
+				uparam << j << "  " << tvalue << endl;
+				if (tvalue > 0 && tvalue < 1){
+					Node cent = ankletocalf.at(j)->centroid_calculation();
+					double centx = cent.getCoordX();
+					double centy = cent.getCoordY();
+					double centz = cent.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					double angle_corr = flexion_angle - tvalue*flexion_angle;
+					rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
+					//					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					angles_knee << "tibia:" << j << "   " << tvalue*flexion_angle << endl;
+
+				}
+				else{
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				}
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					ankletocalf.at(j)->final_contour_points.push_back(**it);
+				}
+				ankletocalf.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			ankletocalf.insert(ankletocalf.end(), kneecont.begin(), kneecont.end());
+
+
+
+			/**
+			* Step 9
+			* Write Delaunnay Input File in .node format for initial and final contour points
+			* all_bones_initial and all_bones_final contains nodes of bone if present
+			*/
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, ankletocalf, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, ankletocalf, all_bones_final);
+			/// clearing of all vectors
+			flexion_lknee_nodes.clear();
+			flexion_lknee_nodes_final.clear();
+			all_bones_initial.clear();
+			all_bones_final.clear();
+
+
+
+#endif
+
+		}
+
+		void MainRepositioning::RightElbowTwistContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent){
+			
+
+
+			std::ofstream logger("twist_elbow.txt");
+
+			std::set<hbm::Id> radius;
+			radius = contHbm.getGenericMetadataNodeids(fem, meta_ent, "radius_right");
+			logger << "radius " << radius.size() << std::endl;
+
+			std::set<hbm::Id> ulna;
+			ulna = contHbm.getGenericMetadataNodeids(fem, meta_ent, "ulna_right");
+			logger << "ulna " << ulna.size() << std::endl;
+
+			std::set<hbm::Id> hand;
+			hand = contHbm.getGenericMetadataNodeids(fem, meta_ent, "right_hand_skeleton");
+			logger << "hand " << hand.size() << std::endl;
+
+			std::set<hbm::Id> skin;
+			skin = contHbm.getGenericMetadataNodeids(fem, meta_ent, "right_flesh_hand");
+			logger << "skin " << skin.size() << std::endl;
+
+
+
+			std::set<hbm::Id> flesh;
+
+			std::set<hbm::Id> humerus;
+			humerus = contHbm.getGenericMetadataNodeids(fem, meta_ent, "humerus_right");
+			logger << "humerus " << humerus.size() << std::endl;
+
+			std::set<hbm::Id> tempselector;
+
+			std::string radius_axis_a = "radius_axis_a_right";
+			std::string radius_axis_b = "radius_axis_b_right";
+			std::string ulna_axis_a = "ulna_axis_a_right";
+			std::string ulna_axis_b = "ulna_axis_b_right";
+
+
+			Node* ul_ax1;
+			Node* ul_ax2;
+			Node* rd_ax1;
+			Node* rd_ax2;
+			SId nid_content;
+
+			nid_content = repo.getLandmarks(fem, meta_ent, radius_axis_a);
+			rd_ax1 = fem.get<Node>(*nid_content.begin());
+
+			nid_content = repo.getLandmarks(fem, meta_ent, radius_axis_b);
+			rd_ax2 = fem.get<Node>(*nid_content.begin());
+
+			nid_content = repo.getLandmarks(fem, meta_ent, ulna_axis_a);
+			ul_ax1 = fem.get<Node>(*nid_content.begin());
+
+			nid_content = repo.getLandmarks(fem, meta_ent, ulna_axis_b);
+			ul_ax2 = fem.get<Node>(*nid_content.begin());
+
+
+			std::vector<hbm::Contour*> upperhand;
+			std::string name;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->name;
+			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->brcont;
+			std::cout << name << " contour count: " << upperhand.size() << std::endl;
+
+			std::vector<hbm::Contour*> elbow;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->name;
+			elbow = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointcont;
+			std::cout << name << " contour count: " << elbow.size() << std::endl;
+
+			std::vector<hbm::Contour*> forearm;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout << name << " contour count: " << forearm.size() << std::endl;
+
+			int count = 0;
+			int totsize = forearm.size() + 3;  /// elbow.size() - 3 -1
+
+			for (int i = 3; i<elbow.size(); i++)
+			{
+				vector<Node*> cur_contour = elbow.at(i)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					elbow.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				Node cent;
+				cent = elbow.at(i)->centroid_calculation();
+				double centx = elbow.at(i)->centroid.getCoordX();
+				double centy = elbow.at(i)->centroid.getCoordY();
+				double centz = elbow.at(i)->centroid.getCoordZ();
+				vectors contours_parallel_axis_a1(centx, centy, centz);
+				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + ul_ax1 - ul_ax2;
+				
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count / totsize, ul_ax1, ul_ax2);
+				count++;
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					elbow.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+
+			for (int i = 0; i<forearm.size(); i++)
+			{
+				vector<Node*> cur_contour = forearm.at(i)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					forearm.at(i)->initial_contour_points.push_back(**it);
+				}
+
+				Node cent;
+				cent = forearm.at(i)->centroid_calculation();
+				double centx = forearm.at(i)->centroid.getCoordX();
+				double centy = forearm.at(i)->centroid.getCoordY();
+				double centz = forearm.at(i)->centroid.getCoordZ();
+				vectors contours_parallel_axis_a1(centx, centy, centz);
+				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + ul_ax1 - ul_ax2;
+
+
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count / totsize, ul_ax1, ul_ax2);
+				count++;
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					//head_arr.push_back(**it);
+					forearm.at(i)->final_contour_points.push_back(**it);
+				}
+			}
+
+			
+
+
+
+			elbow.insert(elbow.end(), forearm.begin(), forearm.end());
+
+
+
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+
+
+			repo.write_delaunay_input_file_contourCL("Right_elbow_twist_contour.k", true, false, elbow, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Right_elbow_twist_final_run.k", true, true, elbow, all_bones_final);
+
+#ifdef knee		
+			/**
+			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
+			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
+			*/
+			flexion_angle = 58.328 - flexion_angle;
+			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
+			Coord coord;	/*!< To store the coordinates of a Node */
+			Id id;
+			std::vector<Node> flexion_lknee_nodes;
+			std::vector<Node> flexion_lknee_nodes_final;
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+			size_t size_t;
+
+			/**
+			* Get the flexion and twist axis corresponding to a landmark.
+			*/
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_twist_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_twist_axis_b(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors calf_contours_twist_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors calf_contours_twist_axis_b(coord[0], coord[1], coord[2]);
+
+
+			double diffx, diffy, diffz;
+
+
+			///
+			/// femur_anatomical_axis : b-knee , a-hip
+			///
+
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_b_left");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
+
+			Node* femur_anatomical_axis_b_left = new Node();
+			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
+			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
+
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_a_left");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
+
+
+			diffx = femur_anatomical_axis_b.a[0] - femur_anatomical_axis_a.a[0];
+			diffx = femur_anatomical_axis_b.a[1] - femur_anatomical_axis_a.a[1];
+			diffx = femur_anatomical_axis_b.a[2] - femur_anatomical_axis_a.a[2];
+
+
+			Node* femur_anatomical_axis_a_left = new Node();
+			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
+			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
+			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
+
+
+
+			///
+			/// tibia_anatomical_axis : b-knee , a-foot
+			///
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "tibia_anatomical_axis_a_left");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors tibia_anatomical_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "tibia_anatomical_axis_b_left");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors tibia_anatomical_axis_b(coord[0], coord[1], coord[2]);
+
+
+			diffx = tibia_anatomical_axis_a.a[0] - tibia_anatomical_axis_b.a[0];
+			diffx = tibia_anatomical_axis_a.a[1] - tibia_anatomical_axis_b.a[1];
+			diffx = tibia_anatomical_axis_a.a[2] - tibia_anatomical_axis_b.a[2];
+
+			tibia_anatomical_axis_b.a[0] = tibia_anatomical_axis_b.a[0] + diffx / 4;
+			tibia_anatomical_axis_b.a[1] = tibia_anatomical_axis_b.a[1] + diffy / 4;
+			tibia_anatomical_axis_b.a[2] = tibia_anatomical_axis_b.a[2] + diffz / 4;
+
+			Node* tibia_anatomical_axis_b_left = new Node();
+			id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
+			tibia_anatomical_axis_b_left->setCoord(tibia_anatomical_axis_b.a[0], tibia_anatomical_axis_b.a[1], tibia_anatomical_axis_b.a[2]);
+
+			Node* tibia_anatomical_axis_a_left = new Node();
+			id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
+			tibia_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
+
+			static vectors patella_flexion_axis_a = femur_flexion_axis_a;
+			static vectors patella_flexion_axis_b = femur_flexion_axis_b;
+
+
+
+			std::vector<Node*> bezier_vector_pts;
+			bezier_vector_pts.push_back(femur_anatomical_axis_b_left);
+			bezier_vector_pts.push_back(tibia_anatomical_axis_b_left);
+			bezier_vector_pts.push_back(femur_anatomical_axis_a_left);
+			bezier_vector_pts.push_back(tibia_anatomical_axis_a_left);
+
+			std::ofstream Node_info("Node_info.txt");
+			Node_info << femur_anatomical_axis_b_left->getCoordX() << "  " << femur_anatomical_axis_b_left->getCoordY() << "  " << femur_anatomical_axis_b_left->getCoordZ() << endl;
+			Node_info << tibia_anatomical_axis_b_left->getCoordX() << "  " << tibia_anatomical_axis_b_left->getCoordY() << "  " << tibia_anatomical_axis_b_left->getCoordZ() << endl;
+			Node_info << femur_anatomical_axis_a_left->getCoordX() << "  " << femur_anatomical_axis_a_left->getCoordY() << "  " << femur_anatomical_axis_a_left->getCoordZ() << endl;
+			Node_info << tibia_anatomical_axis_a_left->getCoordX() << "  " << tibia_anatomical_axis_a_left->getCoordY() << "  " << tibia_anatomical_axis_a_left->getCoordZ() << endl;
+
+			Eigen::MatrixXd Bezier_pts_mat(4, 3);
+			Eigen::MatrixXd pointx(3, 1);
+			Eigen::MatrixXd pointy(3, 1);
+			Eigen::MatrixXd pointz(3, 1);
+			Bezier_pts_mat = repo.Control_pts_bezier(bezier_vector_pts);
+
+
+
+
+			Node_info << endl << "bezier pts" << Bezier_pts_mat << endl;
+
+
+			/**
+			* Step 1 :
+			* adityachhabra
+			*/
+
+
+			std::ofstream uparam("tvalue.txt");
+			std::ofstream conttest("conttest.txt");
+
+
+
+			/**
+			* Step 5
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Foot Contours  )
+			* Transform (rotate) Foot region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Foot Contours  )
+			*/
+
+			std::vector<hbm::Contour*> leftanklecont;
+			std::vector<hbm::Contour*> leftfoot;
+
+			leftanklecont = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
+			leftfoot = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			leftanklecont.insert(leftanklecont.end(), leftfoot.begin(), leftfoot.end());
+			//			vector1.insert(vector1.end(), vector2.begin(), vector2.end());
+			conttest << "left_foot_size" << leftfoot.size();
+			size_t = leftanklecont.size();  /*!< Size of Left Foot Contours */
+
+			conttest << endl << leftanklecont.size();
+			conttest << endl << leftanklecont.at(0)->contour_points.size();
+			for (int i = 0; i < leftanklecont.at(0)->contour_points.size(); i++){
+				conttest << endl << leftanklecont.at(0)->contour_points.at(i)->getCoordX() << "  " << leftanklecont.at(0)->contour_points.at(i)->getCoordY() << "  " << leftanklecont.at(0)->contour_points.at(i)->getCoordZ();
+			}
+			conttest << endl << leftanklecont.at(1)->contour_points.size();
+			conttest << endl << leftanklecont.at(2)->contour_points.size();
+
+
+			std::vector<Node*> allpointsini;
+
+			for (int i = 0; i < leftanklecont.size(); i++){
+				for (int j = 0; j < leftanklecont.at(i)->contour_points.size(); j++){
+					allpointsini.push_back(leftanklecont.at(i)->contour_points.at(j));
+				}
+			}
+
+			std::ofstream testingcontini("testingcontini.k");
+			testingcontini << "*NODE";
+			int knum = 0;
+			for (int j = 0; j<allpointsini.size(); j++)
+			{
+				testingcontini << endl << setw(8) << knum++ << setw(16) << allpointsini.at(j)->getCoordX() << setw(16) << allpointsini.at(j)->getCoordY() << setw(16) << allpointsini.at(j)->getCoordZ();
+			}
+			testingcontini << endl << "*END";
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = leftanklecont.at(j)->contour_points;
+				leftanklecont.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					leftanklecont.at(j)->initial_contour_points.push_back(**it);
+				}
+				rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					leftanklecont.at(j)->final_contour_points.push_back(**it);
+				}
+				leftanklecont.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			std::vector<Node*> allpoints;
+
+			for (int i = 0; i < leftanklecont.size(); i++){
+				for (int j = 0; j < leftanklecont.at(i)->contour_points.size(); j++){
+					allpoints.push_back(leftanklecont.at(i)->contour_points.at(j));
+				}
+			}
+
+			std::ofstream testingcont("testingcont.k");
+			testingcont << "*NODE";
+			knum = 0;
+			for (int j = 0; j<allpoints.size(); j++)
+			{
+				testingcont << endl << setw(8) << knum++ << setw(16) << allpoints.at(j)->getCoordX() << setw(16) << allpoints.at(j)->getCoordY() << setw(16) << allpoints.at(j)->getCoordZ();
+			}
+			testingcont << endl << "*END";
+
+
+
+
+			std::vector<double> abcd_contplane;
+			double tvalue;
+			std::ofstream angles_knee("angles_knee.txt");
+			/**
+			* Step 6
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Thigh Contours  )
+			* Transform (rotate) Thigh region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Thigh Contours  )
+			*/
+			std::vector<hbm::Contour*> thighleft;
+			thighleft = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->brcont;
+			size_t = thighleft.size();		/*!< Size of Left Foot Contours */
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = thighleft.at(j)->contour_points;
+				thighleft.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					thighleft.at(j)->initial_contour_points.push_back(**it);
+				}
+				abcd_contplane = repo.getAbcdOfContourPlane(*thighleft.at(j));
+
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				uparam << "femur : " << endl;
+				uparam << j << "  " << tvalue << endl;
+
+
+
+				/*			vector<Node*> plane_temp;
+				meta_ent.m_hbm_contours.Left_Thigh.at(j)->get_points_for_plane();
+				plane_temp = meta_ent.m_hbm_contours.Left_Thigh.at(j)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+				//	vectors CC = repo.line_plane_intersect(plane_temp, femur_anatomical_axis_a, femur_anatomical_axis_b);
+				//	contours_parallel_axis_a = CC;
+				//	contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
+				//	vector<Node*> cur_contour, rotated_contour;
+				//	cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;  //  "current: " << cur_contour.at(1)->getCoordX() : -315.171
+				//	rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
+
+
+
+				if (tvalue >= 0 && tvalue < 1){
+					vector<Node*> plane_temp;
+					thighleft.at(j)->get_points_for_plane();
+					plane_temp = thighleft.at(j)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+					vectors CC = repo.line_plane_intersect(plane_temp, femur_anatomical_axis_a, femur_anatomical_axis_b);
+					contours_parallel_axis_a = CC;
+					contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
+					cur_contour = thighleft.at(j)->contour_points;
+					double centx = thighleft.at(j)->centroid.getCoordX();
+					double centy = thighleft.at(j)->centroid.getCoordY();
+					double centz = thighleft.at(j)->centroid.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+					//					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					angles_knee << "femur:" << j << "   " << tvalue*flexion_angle << endl;
+				}
+
+				/*				if (tvalue >= 0 && tvalue < 1){
+				rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				}
+				*/
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					thighleft.at(j)->final_contour_points.push_back(**it);
+				}
+				thighleft.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			std::ofstream test_abcd("abcd.txt");
+			Eigen::Matrix4d bezier_mat;  // N
+			bezier_mat << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+
+			thighleft.insert(thighleft.end(), leftanklecont.begin(), leftanklecont.end());
+
+
+
+			/**
+			* Step 7
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Knee Lower Contours  )
+			* Transform (rotate) Knee Lower region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Knee Lower Contours  )
+			*/
+			std::vector<hbm::Contour*> kneecont;
+			kneecont = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
+			size_t = kneecont.size();		/*!< Size of Left Foot Contours */
+			std::cout << "kneecontsize " << size_t;
+
+			std::ofstream finallyj12("finallyj12.k");
+			finallyj12 << "*NODE";
+			knum = 0;
+			for (int k = 0; k < 1; k++){
+				for (int j = 0; j < kneecont.at(k)->contour_points.size(); j++){
+					//					finallyj << std::endl << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordX() << "  " << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordY() << "  " << current_br->childrenjts.at(index)->jointcont.at(k)->contour_points.at(j)->getCoordZ() << std::endl;
+					finallyj12 << std::endl << setw(8) << knum++ << setw(16) << kneecont.at(k)->contour_points.at(j)->getCoordX() << setw(16) << kneecont.at(k)->contour_points.at(j)->getCoordY() << setw(16) << kneecont.at(k)->contour_points.at(j)->getCoordZ();
+				}
+			}
+			finallyj12 << std::endl << "*END";
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = kneecont.at(j)->contour_points;
+				kneecont.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					kneecont.at(j)->initial_contour_points.push_back(**it);
+				}
+				std::cout << std::endl << "ini size pts" << cur_contour.size();
+				abcd_contplane = repo.getAbcdOfContourPlane(*kneecont.at(j));
+				std::cout << std::endl << "abcd" << abcd_contplane.at(0);
+				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				uparam << "Knee : " << endl;
+				uparam << j << "  " << tvalue << endl;
+				if (tvalue >= 0 && tvalue < 1){
+					Node cent = kneecont.at(j)->centroid_calculation();
+					double centx = cent.getCoordX();
+					double centy = cent.getCoordY();
+					double centz = cent.getCoordZ();
+					angles_knee << centx << "  " << centy << "  " << centz << std::endl;
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
+					if (j < 2){
+						Eigen::MatrixXd tvaluemat(1, 4);
+						tvaluemat << tvalue*tvalue*tvalue, tvalue*tvalue, tvalue, 1;
+						pointx = tvaluemat*bezier_mat*Bezier_pts_mat;
+						double ax = pointx(0, 0);
+						double ay = pointx(0, 1);
+						double az = pointx(0, 2);
+						vectors CC(ax, ay, az);
+						contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
+						cur_contour = kneecont.at(j)->contour_points;
+						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						//						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						angles_knee << "knee_upper:" << j << "   " << tvalue*flexion_angle << endl;
+
+					}
+					else{
+
+						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+						double angle_corr = flexion_angle - tvalue*flexion_angle;
+						rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						angles_knee << "knee_lower:" << j << "   " << tvalue*flexion_angle << endl;
+
+					}
+				}
+				else{
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
+
+				}
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					kneecont.at(j)->final_contour_points.push_back(**it);
+				}
+				kneecont.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			kneecont.insert(kneecont.end(), thighleft.begin(), thighleft.end());
+
+
+
+
+
+
+
+
+			/**
+			* Step 7
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Ankle To Calf Contours  )
+			* Transform (rotate) Ankle To Calf region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Ankle To Calf Contours  )
+			*/
+			std::vector<hbm::Contour*> ankletocalf;
+			ankletocalf = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+
+			size_t = ankletocalf.size();		/*!< Size of Left Foot Contours */
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = ankletocalf.at(j)->contour_points;
+				ankletocalf.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					ankletocalf.at(j)->initial_contour_points.push_back(**it);
+				}
+				abcd_contplane = repo.getAbcdOfContourPlane(*ankletocalf.at(j));
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				uparam << "aNKLE_TO_CALF : " << endl;
+				uparam << j << "  " << tvalue << endl;
+				if (tvalue > 0 && tvalue < 1){
+					Node cent = ankletocalf.at(j)->centroid_calculation();
+					double centx = cent.getCoordX();
+					double centy = cent.getCoordY();
+					double centz = cent.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					double angle_corr = flexion_angle - tvalue*flexion_angle;
+					rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
+					//					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					angles_knee << "tibia:" << j << "   " << tvalue*flexion_angle << endl;
+
+				}
+				else{
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				}
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					ankletocalf.at(j)->final_contour_points.push_back(**it);
+				}
+				ankletocalf.at(j)->modified_contour_points = rotated_contour;
+			}
+
+			ankletocalf.insert(ankletocalf.end(), kneecont.begin(), kneecont.end());
+
+
+
+			/**
+			* Step 9
+			* Write Delaunnay Input File in .node format for initial and final contour points
+			* all_bones_initial and all_bones_final contains nodes of bone if present
+			*/
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, ankletocalf, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, ankletocalf, all_bones_final);
+			/// clearing of all vectors
+			flexion_lknee_nodes.clear();
+			flexion_lknee_nodes_final.clear();
+			all_bones_initial.clear();
+			all_bones_final.clear();
+
+
+
+#endif
+
+		}
+
 
 		void MainRepositioning::CervicalVertebraeLateral(double angle, vector<Node*>* cstore, vector<vector<Node*> >* all_nodes, FEModel& fem1, Metadata& meta_ent){
 			
@@ -12747,7 +14663,152 @@ namespace piper {
 
 		}
 
+		void MainRepositioning::RightElbowTwist(double angle, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent)
+		{
 
+			//  std::set<hbm::Id> radio_ulnar_distal, std::set<hbm::Id> radius, std::set<hbm::Id> ulna, std::set<hbm::Id> hand, std::set<hbm::Id> skin, std::set<hbm::Id> flesh, std::set<hbm::Id> humerus, std::set<hbm::Id> tempselector,
+
+
+
+			Node* ul_ax1 = new Node();
+			Node* ul_ax2 = new Node();
+			Node* rd_ax1 = new Node();
+			Node* rd_ax2 = new Node();
+			SId nid_content;
+
+			std::string radius_axis_a = "radius_axis_a_right";
+			std::string radius_axis_b = "radius_axis_b_right"; // proximal
+			std::string ulna_axis_a = "ulna_axis_a_right";   //distla
+			std::string ulna_axis_b = "ulna_axis_b_right";  // proximal
+
+			nid_content = repo.getLandmarks(fem1, meta_ent, radius_axis_a);
+			rd_ax1 = fem1.get<Node>(*nid_content.begin());
+			std::wcout << "rd_ax1 coord: " << rd_ax1->getCoordX() << " " << rd_ax1->getCoordY() << "  " << rd_ax1->getCoordZ();
+
+
+			nid_content = repo.getLandmarks(fem1, meta_ent, radius_axis_b);
+			rd_ax2 = fem1.get<Node>(*nid_content.begin());
+			std::wcout << "rd_ax2 coord: " << rd_ax2->getCoordX() << " " << rd_ax2->getCoordY() << "  " << rd_ax2->getCoordZ();
+
+			nid_content = repo.getLandmarks(fem1, meta_ent, ulna_axis_a);
+			ul_ax1 = fem1.get<Node>(*nid_content.begin());
+			std::wcout << "ul_ax1 coord: " << ul_ax1->getCoordX() << " " << ul_ax1->getCoordY() << "  " << ul_ax1->getCoordZ();
+
+			nid_content = repo.getLandmarks(fem1, meta_ent, ulna_axis_b);
+			ul_ax2 = fem1.get<Node>(*nid_content.begin());
+			std::wcout << "ul_ax2 coord: " << ul_ax2->getCoordX() << " " << ul_ax2->getCoordY() << "  " << ul_ax2->getCoordZ();
+
+			VId radiusID, ulnaID, handID, humerusID;
+			meta_ent.entity("Right_radius").getEntityNodesIds(fem, radiusID);
+			meta_ent.entity("Right_ulna").getEntityNodesIds(fem, ulnaID);
+			meta_ent.entity("Right_hand_skeleton").getEntityNodesIds(fem, handID);
+			meta_ent.entity("Right_humerus").getEntityNodesIds(fem, humerusID);
+			/*			for (auto it = flesh.begin(); it != flesh.end(); it++)
+			{
+			//if (fem1.get<Node>(*it)->getCoordY()<0)
+			//	lselector.push_back(fem1.get<Node>(*it));
+			int idx1, idx2;
+			double dis1 = 1e6, dis2 = 1e6;
+			int mcount = 0;
+			Node* tin = fem1.get<Node>(*it);
+			for (auto itj = ulna.begin(); itj != ulna.end(); itj++)
+			{
+			if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
+			{
+			dis1 = (vectors(fem1.get<Node>(*itj)).operator-(vectors(fem1.get<Node>(*it)))).mod();
+			idx1 = mcount;
+			}
+			mcount++;
+			}
+			mcount = 0;
+			for (auto itj = humerus.begin(); itj != humerus.end(); itj++)
+			{
+			if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
+			{
+			dis1 = (vectors(fem1.get<Node>(*itj)).operator-(vectors(fem1.get<Node>(*it)))).mod();
+			idx1 = mcount;
+			}
+			mcount++;
+			}
+			if (dis1<dis2)
+			{
+			tin = repo.perform_rotation(tin, angle*std::min(1.0, abs((vectors(tin).operator-(ul_ax2)).dot((vectors(ul_ax1).operator-(ul_ax2)).unit()) / (vectors(ul_ax1).operator-(ul_ax2)).mod())), ul_ax2, ul_ax1);
+			//hipcont_node[i] = repo.perform_rotation(hipcont_node[i], (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);
+			}
+			}*/
+			std::cout << "beginning\n";
+			ofstream debugger("mydebugger.txt");
+			debugger << humerusID.size() << endl;
+			debugger << ulnaID.size() << endl;
+			//system("pause");
+/*			for (auto it = skin.begin(); it != skin.end(); it++)
+			{
+				//if (fem1.get<Node>(*it)->getCoordY()<0)
+				//	lselector.push_back(fem1.get<Node>(*it));
+				debugger << "skin\n";
+				int idx1;
+				double dis1 = 1e6, dis2 = 1e6;
+				int mcount = 0;
+				Node* tin = fem1.get<Node>(*it);
+				for (auto itj = ulna.begin(); itj != ulna.end(); itj++)
+				{
+					if (dis1>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
+					{
+						dis1 = (vectors(fem1.get<Node>(*itj)).operator-(vectors(fem1.get<Node>(*it)))).mod();
+						idx1 = mcount;
+					}
+					mcount++;
+				}
+				mcount = 0;
+				for (auto itj = humerus.begin(); itj != humerus.end(); itj++)
+				{
+					if (dis2>(vectors(fem1.get<Node>(*itj)).operator-(fem1.get<Node>(*it))).mod())
+					{
+						dis2 = (vectors(fem1.get<Node>(*itj)).operator-(vectors(fem1.get<Node>(*it)))).mod();
+						idx1 = mcount;
+					}
+					mcount++;
+				}
+				if (dis1<dis2)
+				{
+					tin = repo.perform_rotation(tin, angle*std::min(1.0, abs((vectors(tin).operator-(ul_ax2)).dot((vectors(ul_ax1).operator-(ul_ax2)).unit()) / (vectors(ul_ax1).operator-(ul_ax2)).mod())), ul_ax2, ul_ax1);
+					//std::cout << "Skin rotation \n";
+					//hipcont_node[i] = repo.perform_rotation(hipcont_node[i], (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);
+				}
+			}
+			std::cout << "skindone\n";
+			*/
+			//system("pause");
+			vector<Node*> new_ulna, new_radius;
+			for (auto it = ulnaID.begin(); it != ulnaID.end(); it++)
+			{
+				new_ulna.push_back(repo.perform_rotation(fem1.get<Node>(*it), angle, ul_ax2, ul_ax1));
+			}
+			for (auto it = handID.begin(); it != handID.end(); it++)
+			{
+				Node* tin = fem1.get<Node>(*it);
+				tin = repo.perform_rotation(tin, angle, ul_ax2, ul_ax1);
+			}
+			
+			Node* rdcopy = new Node();
+			Id id = rdcopy->getId(); //piper id attributed to the new node
+			rdcopy->setCoord(rd_ax1->getCoordX(), rd_ax1->getCoordY(), rd_ax1->getCoordZ());
+			Node* new_rd_ax1 = repo.perform_rotation(rdcopy, angle, ul_ax2, ul_ax1);
+			for (auto it = radiusID.begin(); it != radiusID.end(); it++)
+			{
+				Node* tin = fem1.get<Node>(*it);
+				tin = repo.perform_rotation(tin, angle*((vectors(tin).operator-(rd_ax2)).dot((vectors(rd_ax1).operator-(rd_ax2)).unit()) / (vectors(rd_ax1).operator-(rd_ax2)).mod()), ul_ax2, ul_ax1);
+			}
+			for (auto it = radiusID.begin(); it != radiusID.end(); it++)
+			{
+				Node* tin = fem1.get<Node>(*it);
+				tin = (repo.perform_rotation(tin, angle, rd_ax2, new_rd_ax1));
+			}
+
+		}
+
+
+		
 
 		void MainRepositioning::Right_arm_twist(std::string radius_axis_a, std::string radius_axis_b, std::string ulna_axis_a, std::string ulna_axis_b, double angle, std::set<hbm::Id> radius, std::set<hbm::Id> ulna, std::set<hbm::Id> hand, std::set<hbm::Id> skin, std::set<hbm::Id> flesh, std::set<hbm::Id> humerus, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent)
 		{
@@ -12850,6 +14911,8 @@ namespace piper {
 				}
 			}
 			std::cout << "skindone\n";
+
+			
 			//system("pause");
 			vector<Node*> new_ulna, new_radius;
 			for (auto it = ulna.begin(); it != ulna.end(); it++)

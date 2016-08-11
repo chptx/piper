@@ -55,7 +55,6 @@ namespace piper {
 
 			void Delaunay_neck_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
-			void DelaunayRightElbow(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
 			void Delaunay_neck(FEModel& fem, Metadata& meta_ent, std::set<hbm::Id>* neckhead, bool del_map);
 
@@ -131,9 +130,34 @@ namespace piper {
 
 			void Left_Knee_Spline_RepositioningcontourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
-			void RightElbowBoneRepos(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent, std::set<hbm::Id> radiusID, std::set<hbm::Id> ulnaID, std::set<hbm::Id> handID, std::set<hbm::Id> fleshID, std::set<hbm::Id> humerusID);
+			/**************Elbow Repositioning*********/
+
+			/*******Right Elbow Flexion*******/
+
+			void RightElbowBoneRepos(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
 
 			void RightElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
+			void DelaunayRightElbow(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
+
+			/********Left Elbow Flexion**********/
+
+			void LeftElbowBoneRepos(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
+
+			void LeftElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
+			void DelaunayLeftElbow(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
+
+
+			/************Right Elbow twist******************/
+
+			void RightElbowTwist(double flexion_angle, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent);
+
+			void RightElbowTwistContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
+			void DelaunayRightElbowTwist(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
+
+			/**************Elbow Repositioning*********/
 
 
 			void NeckLateralContourCL(double flexion_angle, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, hbm::FEModel& fem1, hbm::Metadata& meta_ent, std::vector<hbm::Node* > cstore, std::vector<std::vector<hbm::Node*> > all_nodes);
