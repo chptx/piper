@@ -4092,7 +4092,7 @@ namespace piper {
 			}
 
 
-#if def SPLINE
+#ifdef SPLINE
 
 			/**
 			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.

@@ -1115,8 +1115,6 @@ std::cout << __LINE__ << std::endl;
 							cutter_points = cutteroutput->GetPoints();
 
 
-							//Scale circumference elements
-							//double scaling_factor = ScalingValue;
 							double scaling_factor = 1.05;
 							double center[3];
 							center[0] = cutteroutput->GetCenter()[0];
@@ -1686,7 +1684,30 @@ std::cout << __LINE__ << std::endl;
     {
         std::cout << __FUNCTION__ << std::endl;
 
-        std::cout << polyDataOut->GetNumberOfPoints() << std::endl;
+
+        //Push the contour to skeleton Data structure
+          vtkSmartPointer<vtkPoints> cutter_points =
+                  vtkSmartPointer<vtkPoints>::New();
+
+        vtkSmartPointer<vtkPolyData> polyDataOutScaled =
+                vtkSmartPointer<vtkPolyData>::New();
+
+        polyDataOutScaled->DeepCopy(polyDataOut);
+
+        cutter_points = polyDataOutScaled->GetPoints();
+        double scaling_factor = 1.25;
+        double center[3];
+        center[0] = polyDataOutScaled->GetCenter()[0];
+        center[1] = polyDataOutScaled->GetCenter()[1];
+        center[2] = polyDataOutScaled->GetCenter()[2];
+        vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
+        scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, center);
+
+        //Update the cutter points
+        polyDataOutScaled->SetPoints(scaled_cutter_points);
+
+
+        std::cout << polyDataOutScaled->GetNumberOfPoints() << std::endl;
 
 
         vtkSmartPointer<vtkTransform> translation =
@@ -1698,13 +1719,10 @@ std::cout << __LINE__ << std::endl;
 
           vtkSmartPointer<vtkTransformPolyDataFilter> transformFilter =
             vtkSmartPointer<vtkTransformPolyDataFilter>::New();
-          transformFilter->SetInputData(polyDataOut);
+          transformFilter->SetInputData(polyDataOutScaled);
           transformFilter->SetTransform(translation);
           transformFilter->Update();
 
-        //Push the contour to skeleton Data structure
-          vtkSmartPointer<vtkPoints> cutter_points =
-                  vtkSmartPointer<vtkPoints>::New();
         cutter_points = transformFilter->GetOutput()->GetPoints();
         PushGeneratedContours(cutter_points, current_br, contour_count);
 
