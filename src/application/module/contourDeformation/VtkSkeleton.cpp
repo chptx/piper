@@ -1695,7 +1695,7 @@ std::cout << __LINE__ << std::endl;
         polyDataOutScaled->DeepCopy(polyDataOut);
 
         cutter_points = polyDataOutScaled->GetPoints();
-        double scaling_factor = 1.25;
+        double scaling_factor = 1.18;
         double center[3];
         center[0] = polyDataOutScaled->GetCenter()[0];
         center[1] = polyDataOutScaled->GetCenter()[1];

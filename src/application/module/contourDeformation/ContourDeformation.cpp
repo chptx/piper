@@ -1289,7 +1289,7 @@ namespace piper {
 
 						//Elbow
 						/*------------------------------------------Twisting ------------------------------------*/
-						if (m_meta.hasGenericmetadata("right_flesh_hand") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a_left") && m_meta.hasLandmark("ulna_axis_b_left") && m_meta.hasLandmark("radius_axis_a_left") && m_meta.hasLandmark("radius_axis_b_left")){
+						if (m_meta.hasGenericmetadata("Right_arm_Flesh") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a_left") && m_meta.hasLandmark("ulna_axis_b_left") && m_meta.hasLandmark("radius_axis_a_left") && m_meta.hasLandmark("radius_axis_b_left")){
 
 							std::ofstream logger("twist_elbow.txt");
 							double angle = flexion_angle;
@@ -1320,10 +1320,10 @@ namespace piper {
 
 							std::set<hbm::Id> tempselector;
 
-							std::string radius_axis_a = "radius_axis_a_left";
-							std::string radius_axis_b = "radius_axis_b_left";
-							std::string ulna_axis_a = "ulna_axis_a_left";
-							std::string ulna_axis_b = "ulna_axis_b_left";
+							std::string radius_axis_a = "radius_axis_a_right";
+							std::string radius_axis_b = "radius_axis_b_right";
+							std::string ulna_axis_a = "ulna_axis_a_right";
+							std::string ulna_axis_b = "ulna_axis_b_right";
 
 							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
 
