@@ -1326,6 +1326,7 @@ namespace piper {
 
 							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta);
 
+							main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
 						}
 						else{
 							pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
