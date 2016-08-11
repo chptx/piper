@@ -151,7 +151,7 @@ namespace piper {
 
 			/************Right Elbow twist******************/
 
-			void RightElbowTwist(std::string radius_axis_a, std::string radius_axis_b, std::string ulna_axis_a, std::string ulna_axis_b, double angle, std::set<hbm::Id> radius, std::set<hbm::Id> ulna, std::set<hbm::Id> hand, std::set<hbm::Id> skin, std::set<hbm::Id> flesh, std::set<hbm::Id> humerus, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent);
+			void RightElbowTwist(double flexion_angle, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent);
 
 			void RightElbowTwistContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 

@@ -14654,7 +14654,7 @@ namespace piper {
 
 		}
 
-		void MainRepositioning::RightElbowTwist(std::string radius_axis_a, std::string radius_axis_b, std::string ulna_axis_a, std::string ulna_axis_b, double angle, std::set<hbm::Id> radius, std::set<hbm::Id> ulna, std::set<hbm::Id> hand, std::set<hbm::Id> skin, std::set<hbm::Id> flesh, std::set<hbm::Id> humerus, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent)
+		void MainRepositioning::RightElbowTwist(double angle, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent)
 		{
 
 			//  std::set<hbm::Id> radio_ulnar_distal, std::set<hbm::Id> radius, std::set<hbm::Id> ulna, std::set<hbm::Id> hand, std::set<hbm::Id> skin, std::set<hbm::Id> flesh, std::set<hbm::Id> humerus, std::set<hbm::Id> tempselector,
@@ -14666,6 +14666,11 @@ namespace piper {
 			Node* rd_ax1 = new Node();
 			Node* rd_ax2 = new Node();
 			SId nid_content;
+
+			std::string radius_axis_a = "radius_axis_a_right";
+			std::string radius_axis_b = "radius_axis_b_right"; // proximal
+			std::string ulna_axis_a = "ulna_axis_a_right";   //distla
+			std::string ulna_axis_b = "ulna_axis_b_right";  // proximal
 
 			nid_content = repo.getLandmarks(fem1, meta_ent, radius_axis_a);
 			rd_ax1 = fem1.get<Node>(*nid_content.begin());
@@ -14684,7 +14689,11 @@ namespace piper {
 			ul_ax2 = fem1.get<Node>(*nid_content.begin());
 			std::wcout << "ul_ax2 coord: " << ul_ax2->getCoordX() << " " << ul_ax2->getCoordY() << "  " << ul_ax2->getCoordZ();
 
-
+			VId radiusID, ulnaID, handID, humerusID;
+			meta_ent.entity("Right_radius").getEntityNodesIds(fem, radiusID);
+			meta_ent.entity("Right_ulna").getEntityNodesIds(fem, ulnaID);
+			meta_ent.entity("Right_hand_skeleton").getEntityNodesIds(fem, handID);
+			meta_ent.entity("Right_humerus").getEntityNodesIds(fem, humerusID);
 			/*			for (auto it = flesh.begin(); it != flesh.end(); it++)
 			{
 			//if (fem1.get<Node>(*it)->getCoordY()<0)
@@ -14720,9 +14729,8 @@ namespace piper {
 			}*/
 			std::cout << "beginning\n";
 			ofstream debugger("mydebugger.txt");
-			debugger << skin.size() << endl;
-			debugger << humerus.size() << endl;
-			debugger << ulna.size() << endl;
+			debugger << humerusID.size() << endl;
+			debugger << ulnaID.size() << endl;
 			//system("pause");
 /*			for (auto it = skin.begin(); it != skin.end(); it++)
 			{
@@ -14763,33 +14771,26 @@ namespace piper {
 			*/
 			//system("pause");
 			vector<Node*> new_ulna, new_radius;
-			for (auto it = ulna.begin(); it != ulna.end(); it++)
+			for (auto it = ulnaID.begin(); it != ulnaID.end(); it++)
 			{
 				new_ulna.push_back(repo.perform_rotation(fem1.get<Node>(*it), angle, ul_ax2, ul_ax1));
 			}
-			for (auto it = hand.begin(); it != hand.end(); it++)
+			for (auto it = handID.begin(); it != handID.end(); it++)
 			{
 				Node* tin = fem1.get<Node>(*it);
-				int flag = 0;
-				for (auto itj = skin.begin(); itj != skin.end(); itj++)
-					if (fem1.get<Node>(*itj)->getId() == tin->getId())
-					{
-						flag = 1;
-						break;
-					}
-				if (flag == 0)
-					tin = repo.perform_rotation(tin, angle, ul_ax2, ul_ax1);
+				tin = repo.perform_rotation(tin, angle, ul_ax2, ul_ax1);
 			}
+			
 			Node* rdcopy = new Node();
 			Id id = rdcopy->getId(); //piper id attributed to the new node
 			rdcopy->setCoord(rd_ax1->getCoordX(), rd_ax1->getCoordY(), rd_ax1->getCoordZ());
 			Node* new_rd_ax1 = repo.perform_rotation(rdcopy, angle, ul_ax2, ul_ax1);
-			for (auto it = radius.begin(); it != radius.end(); it++)
+			for (auto it = radiusID.begin(); it != radiusID.end(); it++)
 			{
 				Node* tin = fem1.get<Node>(*it);
 				tin = repo.perform_rotation(tin, angle*((vectors(tin).operator-(rd_ax2)).dot((vectors(rd_ax1).operator-(rd_ax2)).unit()) / (vectors(rd_ax1).operator-(rd_ax2)).mod()), ul_ax2, ul_ax1);
 			}
-			for (auto it = radius.begin(); it != radius.end(); it++)
+			for (auto it = radiusID.begin(); it != radiusID.end(); it++)
 			{
 				Node* tin = fem1.get<Node>(*it);
 				tin = (repo.perform_rotation(tin, angle, rd_ax2, new_rd_ax1));
