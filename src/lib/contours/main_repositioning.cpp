@@ -6074,17 +6074,9 @@ namespace piper {
 			std::vector<Node> all_bones_final;
 
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-#if def SPLINE
-=======
 
-#ifdef SPLINE
->>>>>>> 54cb21b0a079803b8bdc682f99609fe873b67fae
-=======
 			repo.write_delaunay_input_file_contourCL("Left_elbow_contour.k", true, false, upperhand, all_bones_initial);
 			repo.write_delaunay_input_file_contourCL("Left_elbow_final_run.k", true, true, upperhand, all_bones_final);
->>>>>>> iitd_V6
 
 #ifdef knee		
 			/**
@@ -6644,7 +6636,7 @@ namespace piper {
 				vectors contours_parallel_axis_a1(centx, centy, centz);
 				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + ul_ax1 - ul_ax2;
 				
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count / totsize, ul_ax1, ul_ax2);
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count / totsize, ul_ax2, ul_ax1);
 				count++;
 
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6669,10 +6661,13 @@ namespace piper {
 				vectors contours_parallel_axis_a1(centx, centy, centz);
 				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + ul_ax1 - ul_ax2;
 
-
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count / totsize, ul_ax1, ul_ax2);
-				count++;
-
+				if (i < 10){
+					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count / 10, ul_ax2, ul_ax1);
+					count++;
+				}
+				else{
+					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, ul_ax2, ul_ax1);
+				}
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
 					forearm.at(i)->final_contour_points.push_back(**it);

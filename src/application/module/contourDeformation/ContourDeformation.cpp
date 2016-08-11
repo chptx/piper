@@ -1284,7 +1284,56 @@ namespace piper {
 						   //right
 					case 1:{
 						pInfo() << "Right " << endl;
+#define NOCONTOUR
+#ifdef NOCONTOUR
 
+						//Elbow
+						/*------------------------------------------Twisting ------------------------------------*/
+						if (m_meta.hasGenericmetadata("right_flesh_hand") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a_left") && m_meta.hasLandmark("ulna_axis_b_left") && m_meta.hasLandmark("radius_axis_a_left") && m_meta.hasLandmark("radius_axis_b_left")){
+
+							std::ofstream logger("twist_elbow.txt");
+							double angle = flexion_angle;
+
+							std::set<hbm::Id> radius;
+							radius = c_interface.getGenericMetadataNodeids(fem1, m_meta, "radius_right");
+							logger << "radius " << radius.size() << std::endl;
+
+							std::set<hbm::Id> ulna;
+							ulna = c_interface.getGenericMetadataNodeids(fem1, m_meta, "ulna_right");
+							logger << "ulna " << ulna.size() << std::endl;
+
+							std::set<hbm::Id> hand;
+							hand = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_hand_skeleton");
+							logger << "hand " << hand.size() << std::endl;
+
+							std::set<hbm::Id> skin;
+							skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "Right_arm_Flesh");
+							logger << "skin " << skin.size() << std::endl;
+
+
+
+							std::set<hbm::Id> flesh;
+
+							std::set<hbm::Id> humerus;
+							humerus = c_interface.getGenericMetadataNodeids(fem1, m_meta, "humerus_right");
+							logger << "humerus " << humerus.size() << std::endl;
+
+							std::set<hbm::Id> tempselector;
+
+							std::string radius_axis_a = "radius_axis_a_left";
+							std::string radius_axis_b = "radius_axis_b_left";
+							std::string ulna_axis_a = "ulna_axis_a_left";
+							std::string ulna_axis_b = "ulna_axis_b_left";
+
+							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
+
+
+
+						}
+						else{
+							pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
+						}
+#endif
 
 						if (m_meta.hasGenericmetadata("Right_arm_Flesh") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a_left") && m_meta.hasLandmark("ulna_axis_b_left") && m_meta.hasLandmark("radius_axis_a_left") && m_meta.hasLandmark("radius_axis_b_left")){
 
@@ -1293,11 +1342,11 @@ namespace piper {
 
 
 //							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
-							main_repo.RightElbowTwist(angle,fem,fem1,m_meta);
+//							main_repo.RightElbowTwist(angle,fem,fem1,m_meta);
 
-							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta);
+//							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta);
 
-							main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
+//							main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
 						}
 						else{
 							pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
