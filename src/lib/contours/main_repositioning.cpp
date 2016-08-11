@@ -4193,7 +4193,12 @@ namespace piper {
 				tin = repo.perform_rotation(tin, angle, ax1, ax2);
 			}
 
+<<<<<<< HEAD
 #if def SPLINE
+=======
+
+#ifdef SPLINE
+>>>>>>> 54cb21b0a079803b8bdc682f99609fe873b67fae
 
 			/**
 			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
