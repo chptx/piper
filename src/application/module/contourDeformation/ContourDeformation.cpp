@@ -1256,7 +1256,7 @@ namespace piper {
 
 							main_repo.RightElbowBoneRepos(angle, fem1,fem, m_meta);   /// Bone Repositioning
 							main_repo.RightElbowContourCL(angle,fem1,m_meta);
-//							main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+							main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
 						}
 						else{
 							pInfo() << ERRORMSG << "Missing metadata name for Right Elbow Repositioning" << endl;

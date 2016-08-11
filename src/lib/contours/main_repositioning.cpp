@@ -6646,7 +6646,7 @@ namespace piper {
 			}
 
 
-			for (int i = 0; i<forearm.size(); i++)
+			for (int i = forearm.size()-1; i>=0; i--)
 			{
 				vector<Node*> cur_contour = forearm.at(i)->contour_points;
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
