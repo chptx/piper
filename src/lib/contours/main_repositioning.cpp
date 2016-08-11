@@ -6661,7 +6661,7 @@ namespace piper {
 				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + ul_ax1 - ul_ax2;
 
 
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count / totsize, contours_parallel_axis_a1, contours_parallel_axis_b1);
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count / totsize, ul_ax1, ul_ax2);
 				count++;
 
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -14719,7 +14719,7 @@ namespace piper {
 			debugger << humerus.size() << endl;
 			debugger << ulna.size() << endl;
 			//system("pause");
-			for (auto it = skin.begin(); it != skin.end(); it++)
+/*			for (auto it = skin.begin(); it != skin.end(); it++)
 			{
 				//if (fem1.get<Node>(*it)->getCoordY()<0)
 				//	lselector.push_back(fem1.get<Node>(*it));
@@ -14755,6 +14755,7 @@ namespace piper {
 				}
 			}
 			std::cout << "skindone\n";
+			*/
 			//system("pause");
 			vector<Node*> new_ulna, new_radius;
 			for (auto it = ulna.begin(); it != ulna.end(); it++)
