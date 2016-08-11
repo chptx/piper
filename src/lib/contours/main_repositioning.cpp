@@ -2282,11 +2282,11 @@ namespace piper {
 			std::cout << "2 again";
 			if (del_map == true){
 
-				vec_point = dmp.call_delaunay("Left_elbow_twist_contour.node", "Right_elbow_twist_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+				vec_point = dmp.call_delaunay("Left_elbow_twist_contour.node", "Left_elbow_twist_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */
 
 			}
 			else{
-				vec_point = dmp.call_delaunay_2("Left_elbow_twist_contour.node", "Right_elbow_twist_final_run.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
+				vec_point = dmp.call_delaunay_2("Left_elbow_twist_contour.node", "Left_elbow_twist_final_run.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */
 
 			}
 
