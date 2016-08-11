@@ -6525,8 +6525,15 @@ namespace piper {
 					elbow.at(i)->initial_contour_points.push_back(**it);
 				}
 
+				Node cent;
+				cent = elbow.at(i)->centroid_calculation();
+				double centx = elbow.at(i)->centroid.getCoordX();
+				double centy = elbow.at(i)->centroid.getCoordY();
+				double centz = elbow.at(i)->centroid.getCoordZ();
+				vectors contours_parallel_axis_a1(centx, centy, centz);
+				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + ul_ax1 - ul_ax2;
 				
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count / totsize, ul_ax2, ul_ax1);
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count / totsize, contours_parallel_axis_a1, contours_parallel_axis_b1);
 				count++;
 
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6543,9 +6550,16 @@ namespace piper {
 					forearm.at(i)->initial_contour_points.push_back(**it);
 				}
 
+				Node cent;
+				cent = forearm.at(i)->centroid_calculation();
+				double centx = forearm.at(i)->centroid.getCoordX();
+				double centy = forearm.at(i)->centroid.getCoordY();
+				double centz = forearm.at(i)->centroid.getCoordZ();
+				vectors contours_parallel_axis_a1(centx, centy, centz);
+				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + ul_ax1 - ul_ax2;
 
 
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count/totsize, ul_ax2, ul_ax1);
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count / totsize, contours_parallel_axis_a1, contours_parallel_axis_b1);
 				count++;
 
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -6566,8 +6580,8 @@ namespace piper {
 			std::vector<Node> all_bones_final;
 
 
-			repo.write_delaunay_input_file_contourCL("Right_elbow_twist_contour.k", true, false, upperhand, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Right_elbow_twist_final_run.k", true, true, upperhand, all_bones_final);
+			repo.write_delaunay_input_file_contourCL("Right_elbow_twist_contour.k", true, false, elbow, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Right_elbow_twist_final_run.k", true, true, elbow, all_bones_final);
 
 #ifdef knee		
 			/**
