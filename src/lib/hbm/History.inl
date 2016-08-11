@@ -44,6 +44,7 @@ namespace piper {
         void History<T>::clear() {
             for (auto it = m_orderhistory.begin(); it != m_orderhistory.end(); it++) {
                 m_maphistory[*it]->clear();
+                delete m_maphistory[*it];
             }
             m_orderhistory.clear();
             m_maphistory.clear();
@@ -82,6 +83,7 @@ namespace piper {
                 std::vector<std::string>::reverse_iterator it = m_orderhistory.rbegin();
                 while (*it != stringID) {
                     m_maphistory[*it]->clear();
+                    delete m_maphistory[*it];
                     m_maphistory.erase(*it);
                     m_orderhistory.pop_back();
                     it = m_orderhistory.rbegin();
