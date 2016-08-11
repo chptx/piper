@@ -1080,7 +1080,7 @@ std::cout << __LINE__ << std::endl;
                         double translate[3];
                         vtkSmartPointer<vtkPolyData> polydataCopy = vtkSmartPointer<vtkPolyData>::New();
 
-                        for (double contour_no = 0; contour_no <= number_of_contours+1; contour_no++)
+                        for (double contour_no = 0; contour_no <= number_of_contours; contour_no++)
 						{
 
 							//Linear interpolation of contour location between proximal and distal landmark
@@ -1101,7 +1101,7 @@ std::cout << __LINE__ << std::endl;
                                     translate[2] =  (Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
 
                                     contour_no = contour_no + i;
-                                     (polydataCopy,contour_no,translate,current_br);
+                                    ExtendContour(polydataCopy,contour_no,translate,current_br);
                                 }
                                 break;
                             }
