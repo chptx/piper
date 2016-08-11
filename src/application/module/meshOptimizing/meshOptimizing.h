@@ -334,7 +334,6 @@ private:
     void doSmoothSurface(hbm::HumanBodyModel* hbm);
     
     void doLoadBaselineMeshFromFile(std::string const& modelFile);
-    void doLoadBaselineMeshFromHistory(std::string const& historyNodeName);
 
     TableQualityModel* m_tablemodel;
     tableQualityManager m_tablemanager;

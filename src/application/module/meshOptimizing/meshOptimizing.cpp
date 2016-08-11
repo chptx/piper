@@ -528,19 +528,12 @@ namespace piper {
                     emit origModelLoadedChanged();
                 }
                 else
-                    pInfo() << "The specified history name does not exist.";
+                    pInfo() << WARNING << "The specified history name does not exist.";
             }
             else
-                pInfo() << "No current model loaded, cannot load history model."; // should never happen...
+                pInfo() << WARNING << "No current model loaded, cannot load history model."; // should never happen...
         }
-
-        void MeshOptimizing::doLoadBaselineMeshFromHistory(std::string const& historyNodeName) {
-            pInfo() << START << "Loading mesh in the initial position...";
-            hbm_orig.fem().DeepCopy(Context::instance().project().model().fem());
-            hbm_orig.fem().setCurrentModel(historyNodeName);
-            pInfo() << DONE;
-        }
-
+        
         void MeshOptimizing::loadBaselineMeshFromFile(const QUrl& modelFile) {
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doLoadBaselineMeshFromFile, modelFile.toLocalFile().toStdString()));
 		}
@@ -698,11 +691,11 @@ namespace piper {
                 if (fullModelName == "")
                     fullModelName = "full_model";
 
+                Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::FULL_MESH);
                 switch (myoptimizer->getMetric())
                 {
                     case METRIC_TYPE::SURFSMOOTH:
                     {
-                        Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
                         Context::instance().display().AddVtkPointSet(Context::instance().project().model().fem().getFEModelVTK()->getEntity(entityToProcessName.toStdString()),
                             VIS_MESH_NAME, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                         Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME, SELECTED_PRIMITIVES);
@@ -713,7 +706,6 @@ namespace piper {
                     case METRIC_TYPE::CREASEDET:
                     {
                         if (!myoptimizer->isQualityComputed()) return;
-                        Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
 
                         vtkSmartPointer<vtkUnstructuredGrid> contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
                         meshDamageDetector *mdd = (meshDamageDetector *)myoptimizer->getMeshQualityComputer();
@@ -808,7 +800,6 @@ namespace piper {
                     case METRIC_TYPE::MESQUITE:
                     case METRIC_TYPE::VTK: // the same visualization can be used for both
                     {
-                        Context::instance().display().SetDisplayMode(DISPLAY_MODE::FULL_MESH);
                         visualizeBoxes = false; // make sure this is turned off
                         // color each element that is below the threshold with one color, rest with other - low quality
                         // TODO - non-binary coloring

@@ -224,6 +224,15 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         return Qhistory;
     }
 
+    QStringList Context::getHistoryList()
+    {
+        QStringList Qhistory;
+        std::vector<std::string> const history = m_project.model().fem().getHistoryList();
+        for (std::string hist : history)
+            Qhistory.push_back(QString::fromStdString(hist));
+        return Qhistory;
+    }
+
     QString Context::getValidHistoryName(QString const& historyName)
     {
         return QString::fromStdString(m_project.model().fem().getValidHistoryName(historyName.toStdString()));

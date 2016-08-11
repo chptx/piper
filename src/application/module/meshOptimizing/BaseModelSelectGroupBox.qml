@@ -60,7 +60,6 @@ GroupBox
     Action{
         id: loadOriginalMeshAction
         text : qsTr("Load the baseline model from file")
-        shortcut : StandardKey.Refresh
         onTriggered : openDialog.open()
     }
     FileDialog{
@@ -75,15 +74,17 @@ GroupBox
         id: loadHistoryMeshAction
         enabled : !context.isBusy && context.hasModel
         text : qsTr("Choose the baseline model from current Model History")
-        shortcut : StandardKey.Refresh
-        onTriggered : loadHistoryDialog.open()
+        onTriggered :
+        {
+            loadHistoryDialog.loadList()
+            loadHistoryDialog.open()
+        }
     }
     Dialog
     {
         id: loadHistoryDialog
         title : qsTr("Choose baseline Model History")
         standardButtons: StandardButton.Ok | StandardButton.Cancel
-        property bool listLoaded: false
         ListModel
         {
             id:listModel
@@ -101,31 +102,20 @@ GroupBox
                 role : "role"
             }
         }
-        onVisibleChanged:
+        function loadList()
         {
-            if (visible && !listLoaded)
+            tableView.selection.clear()
+            listModel.clear()
+            var historyList = context.getHistoryList();
+            var len = historyList.length;
+            for (var i = 0; i < len; i++)
             {
-                tableView.selection.clear()
-                listModel.clear()
-                tableView.model = listModel
-                var historyList = context.getHistoryList();
-                var len = historyList.length;
-                for (var i = 0; i < len; i++)
-                {
-                    var tablecolumn = Qt.createComponent("TableViewColumn.qml");
-                    tablecolumn.title = "Model History"
-                    tablecolumn.role = historyList[i]
-                    listModel.append(tablecolumn);
-                    console.log("" + i)
-                }
-                listLoaded = true
+                listModel.append({role: historyList[i]});
             }
         }
         onAccepted : 
         {
-            listLoaded = false
             tableView.selection.forEach(function(rowIndex) { myMeshoptimizing.loadBaselineMeshFromHistory(listModel.get(rowIndex).role)  }) 
         }
-        onRejected: listLoaded = false
     }
 }
