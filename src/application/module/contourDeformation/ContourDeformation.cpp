@@ -1294,17 +1294,18 @@ namespace piper {
 							std::ofstream logger("twist_elbow.txt");
 							double angle = flexion_angle;
 
-							std::set<hbm::Id> radius;
-							radius = c_interface.getGenericMetadataNodeids(fem1, m_meta, "radius_right");
-							logger << "radius " << radius.size() << std::endl;
+							VId radius, ulna, hand, humerus;
+							m_meta.entity("Right_radius").getEntityNodesIds(fem, radius);
+							m_meta.entity("Right_ulna").getEntityNodesIds(fem, ulna);
+							m_meta.entity("Right_hand_skeleton").getEntityNodesIds(fem, hand);
+							m_meta.entity("Right_humerus").getEntityNodesIds(fem, humerus);
 
-							std::set<hbm::Id> ulna;
-							ulna = c_interface.getGenericMetadataNodeids(fem1, m_meta, "ulna_right");
-							logger << "ulna " << ulna.size() << std::endl;
+							std::set<hbm::Id> radiusID(radius.begin(),radius.end());
+							std::set<hbm::Id> ulnaID(ulna.begin(),ulna.end());
+							std::set<hbm::Id> handID(hand.begin(),hand.end());
+							std::set<hbm::Id> humerusID(humerus.begin(),humerus.end());
 
-							std::set<hbm::Id> hand;
-							hand = c_interface.getGenericMetadataNodeids(fem1, m_meta, "right_hand_skeleton");
-							logger << "hand " << hand.size() << std::endl;
+
 
 							std::set<hbm::Id> skin;
 							skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "Right_arm_Flesh");
@@ -1314,9 +1315,7 @@ namespace piper {
 
 							std::set<hbm::Id> flesh;
 
-							std::set<hbm::Id> humerus;
-							humerus = c_interface.getGenericMetadataNodeids(fem1, m_meta, "humerus_right");
-							logger << "humerus " << humerus.size() << std::endl;
+		
 
 							std::set<hbm::Id> tempselector;
 
@@ -1325,7 +1324,7 @@ namespace piper {
 							std::string ulna_axis_a = "ulna_axis_a_right";
 							std::string ulna_axis_b = "ulna_axis_b_right";
 
-							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
+							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radiusID, ulnaID, handID, skin, flesh, humerusID, fem, fem1, m_meta);
 
 
 
@@ -1342,7 +1341,7 @@ namespace piper {
 
 
 //							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
-//							main_repo.RightElbowTwist(angle,fem,fem1,m_meta);
+							main_repo.RightElbowTwist(angle,fem,fem1,m_meta);
 
 //							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta);
 

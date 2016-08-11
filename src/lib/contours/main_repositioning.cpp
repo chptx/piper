@@ -14866,7 +14866,7 @@ namespace piper {
 			}*/
 			std::cout << "beginning\n";
 			ofstream debugger("mydebugger.txt");
-			debugger << skin.size() << endl;
+			debugger << "skin : " << skin.size() << endl;
 			debugger << humerus.size() << endl;
 			debugger << ulna.size() << endl;
 			//system("pause");
