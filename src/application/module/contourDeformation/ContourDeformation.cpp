@@ -1324,7 +1324,7 @@ namespace piper {
 
 							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
 
-
+							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta);
 
 						}
 						else{
