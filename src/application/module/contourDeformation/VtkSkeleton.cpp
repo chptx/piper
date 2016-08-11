@@ -1079,7 +1079,7 @@ std::cout << __LINE__ << std::endl;
 						double Location[3];
                         double translate[3];
                         vtkSmartPointer<vtkPolyData> polydataCopy = vtkSmartPointer<vtkPolyData>::New();
-
+						
                         for (double contour_no = 0; contour_no <= number_of_contours; contour_no++)
 						{
 
@@ -1093,7 +1093,7 @@ std::cout << __LINE__ << std::endl;
                                     (current_br->name == "forearml" || current_br->name == "forearmr"))
                             {
 
-                                for(int i = 0 ; i < 10; i++)
+                                for(int i = 0 ; i < 11; i++)
                                 {
                                     //Cut location
                                     translate[0] =  (Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
