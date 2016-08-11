@@ -6635,7 +6635,7 @@ namespace piper {
 				vectors contours_parallel_axis_a1(centx, centy, centz);
 				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + ul_ax1 - ul_ax2;
 				
-				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count / totsize, contours_parallel_axis_a1, contours_parallel_axis_b1);
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*count / totsize, ul_ax1, ul_ax2);
 				count++;
 
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
