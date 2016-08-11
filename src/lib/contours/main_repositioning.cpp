@@ -7159,40 +7159,10 @@ namespace piper {
 
 		void MainRepositioning::LeftElbowTwistContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent){
 
-
-
-			std::ofstream logger("twist_elbow.txt");
-
-			std::set<hbm::Id> radius;
-			radius = contHbm.getGenericMetadataNodeids(fem, meta_ent, "radius_right");
-			logger << "radius " << radius.size() << std::endl;
-
-			std::set<hbm::Id> ulna;
-			ulna = contHbm.getGenericMetadataNodeids(fem, meta_ent, "ulna_right");
-			logger << "ulna " << ulna.size() << std::endl;
-
-			std::set<hbm::Id> hand;
-			hand = contHbm.getGenericMetadataNodeids(fem, meta_ent, "right_hand_skeleton");
-			logger << "hand " << hand.size() << std::endl;
-
-			std::set<hbm::Id> skin;
-			skin = contHbm.getGenericMetadataNodeids(fem, meta_ent, "right_flesh_hand");
-			logger << "skin " << skin.size() << std::endl;
-
-
-
-			std::set<hbm::Id> flesh;
-
-			std::set<hbm::Id> humerus;
-			humerus = contHbm.getGenericMetadataNodeids(fem, meta_ent, "humerus_right");
-			logger << "humerus " << humerus.size() << std::endl;
-
-			std::set<hbm::Id> tempselector;
-
-			std::string radius_axis_a = "radius_axis_a_right";
-			std::string radius_axis_b = "radius_axis_b_right";
-			std::string ulna_axis_a = "ulna_axis_a_right";
-			std::string ulna_axis_b = "ulna_axis_b_right";
+			std::string radius_axis_a = "radius_axis_a_left";
+			std::string radius_axis_b = "radius_axis_b_left";
+			std::string ulna_axis_a = "ulna_axis_a_left";
+			std::string ulna_axis_b = "ulna_axis_b_left";
 
 
 			Node* ul_ax1;
@@ -7216,18 +7186,18 @@ namespace piper {
 
 			std::vector<hbm::Contour*> upperhand;
 			std::string name;
-			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->name;
-			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->brcont;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->name;
+			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
 			std::cout << name << " contour count: " << upperhand.size() << std::endl;
 
 			std::vector<hbm::Contour*> elbow;
-			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->name;
-			elbow = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointcont;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->name;
+			elbow = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
 			std::cout << name << " contour count: " << elbow.size() << std::endl;
 
 			std::vector<hbm::Contour*> forearm;
-			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
 			std::cout << name << " contour count: " << forearm.size() << std::endl;
 
 			int count = 0;
