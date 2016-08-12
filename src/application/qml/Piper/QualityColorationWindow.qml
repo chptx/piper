@@ -6,6 +6,7 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import Piper 1.0
 import piper.meshOptimizing 1.0
+import "../../module/meshOptimizing" // TJ - I don't know what is the correct way to include this without using the direct path like this, if somebody knows, please change it
 
 ModuleToolWindow 
 {
@@ -394,6 +395,26 @@ ModuleToolWindow
                         actionSelectByQuality.enabled = true;
 		            }
 		        }
+            }
+        }
+        ColumnLayout
+        {
+            CheckBox
+            {
+                id: checkboxRelative
+                checked : myMeshOptimizing.optionQualUseBase
+                onClicked : myMeshOptimizing.optionQualUseBase = checked
+                text: "Use relative quality - difference between this and baseline model"
+            }
+            BaseModelSelectGroupBox
+            {
+                enabled: checkboxRelative.checked
+                Layout.fillWidth: true
+                myMeshoptimizing: myMeshOptimizing
+                onBaseModelChanged:
+                {
+                    adjustWindowSizeToContent(20, 20)
+                }
             }
         }
     }

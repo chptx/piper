@@ -21,6 +21,7 @@
 #include <vtkCellArray.h>
 #include <vtkColorTransferFunction.h>
 #include <vtkBitArray.h>
+#include <vtkDoubleArray.h>
 #include <iostream>
 
 #include "meshOptimizing.h"
@@ -1117,17 +1118,107 @@ namespace piper {
 
                     if (Context::instance().display().IsActorVisible(name)) // if the full mesh is being rendered, color it, otherwise color the entities
                     {
+                        vtkSmartPointer<vtkDoubleArray> refQuality = NULL;
+                        if (qualityUseBaseline)
+                        {
+                            if (baselineModelFromHistory)
+                            {
+                                if (fem.isHistory(originalModelName.toStdString()))
+                                {
+                                    std::string currHistory = fem.getcurrentModelId();
+                                    fem.setCurrentModel(originalModelName.toStdString());
+                                    FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, fem.getFEModelVTK()->getVTKMesh());
+                                    refQuality = vtkSmartPointer<vtkDoubleArray>::New();
+                                    refQuality->DeepCopy(vtkDoubleArray::SafeDownCast(fem.getFEModelVTK()->getVTKMesh()->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY)));
+                                    fem.setCurrentModel(currHistory);
+                                    
+                                }
+                                else
+                                {
+                                    pInfo() << WARNING << "The specified history name no longer exists, quality not computed.";
+                                    pInfo() << DONE;
+                                    return;
+                                }
+                            }
+                            else
+                            {
+                                FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, hbm_orig.fem().getFEModelVTK()->getVTKMesh());
+                                refQuality = vtkDoubleArray::SafeDownCast(hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
+                            }
+                        }
+
                         FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, fem.getFEModelVTK()->getVTKMesh());
+                        vtkSmartPointer<vtkDoubleArray> quality = vtkDoubleArray::SafeDownCast(fem.getFEModelVTK()->getVTKMesh()->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
+                        if (qualityUseBaseline)
+                        {
+                            for (int i = 0; i < quality->GetNumberOfTuples(); i++)
+                                quality->SetValue(i, quality->GetValue(i) - refQuality->GetValue(i));
+                        }
                         Context::instance().display().UpdateActor(name);
                         Context::instance().display().HighlightElementsByScalars(name, QUALITY_SCALAR_ARRAY, ctf);
                     }
                     else
                     {
                         auto map = fem.getFEModelVTK()->getVTKEntityMesh();
+                        boost::container::map<std::string, vtkSmartPointer<vtkDoubleArray>> refQualityMap;
+                        if (qualityUseBaseline)
+                        {
+                            if (baselineModelFromHistory)
+                            {
+                                if (fem.isHistory(originalModelName.toStdString()))
+                                {
+                                    std::string currHistory = fem.getcurrentModelId();
+                                    fem.setCurrentModel(originalModelName.toStdString());
+                                    for (auto it = map->begin(); it != map->end(); it++)
+                                    {
+                                        //Compute quality for current mesh
+                                        FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, it->second);
+                                        vtkSmartPointer<vtkDoubleArray> refQuality = vtkSmartPointer<vtkDoubleArray>::New();
+                                        refQuality->DeepCopy(vtkDoubleArray::SafeDownCast(it->second->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY)));
+                                        refQualityMap[it->first] = refQuality;
+                                    }
+                                    fem.setCurrentModel(currHistory);
+                                }
+                                else
+                                {
+                                    pInfo() << WARNING << "The specified history name no longer exists, quality not computed.";
+                                    pInfo() << DONE;
+                                    return;
+                                }
+                            }
+                            else
+                            {
+                                auto refMap = hbm_orig.fem().getFEModelVTK()->getVTKEntityMesh();
+                                for (auto it = map->begin(); it != map->end(); it++)
+                                {
+                                    if (refMap->at(it->first))
+                                    {
+                                        //Compute quality for current mesh
+                                        FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, refMap->at(it->first));
+                                        vtkSmartPointer<vtkDoubleArray> refQuality = vtkSmartPointer<vtkDoubleArray>::New();
+                                        refQuality->DeepCopy(vtkDoubleArray::SafeDownCast(refMap->at(it->first)->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY)));
+                                        refQualityMap[it->first] = refQuality;
+                                    }
+                                    else
+                                    {
+                                        pInfo() << WARNING << "The entities in the baseline and current model do not match, quality not computed.";
+                                        pInfo() << DONE;
+                                        return;
+                                    }
+                                }
+                            }
+                        }
+
                         for (auto it = map->begin(); it != map->end(); it++)
                         {
                             //Compute quality for current mesh
                             FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, it->second);
+                            vtkSmartPointer<vtkDoubleArray> quality = vtkDoubleArray::SafeDownCast(it->second->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
+                            if (qualityUseBaseline)
+                            {
+                                for (int i = 0; i < quality->GetNumberOfTuples(); i++)
+                                    quality->SetValue(i, quality->GetValue(i) - refQualityMap[it->first]->GetValue(i));
+                            }
                             Context::instance().display().UpdateActor(it->first);
                             Context::instance().display().HighlightElementsByScalars(it->first, QUALITY_SCALAR_ARRAY, ctf);
                         }
