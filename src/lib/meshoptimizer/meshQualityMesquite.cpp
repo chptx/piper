@@ -17,7 +17,7 @@ namespace piper {
     namespace meshoptimizer {
         using namespace hbm;
 
-        meshQualityMesquite::meshQualityMesquite() : meshQualityAbstract(DIM::only3D), m_mesh(new meshOptimizer()) {
+        meshQualityMesquite::meshQualityMesquite() : meshQualityAbstract(DIM::only3D), m_mesh(new meshOptimizer()), m_BaselineMesh(new meshOptimizer()) {
             //m_metrics.insert(std::pair<QualityMetrics, std::string>(QualityMetrics::MESQUITE_UntangleBeta, "untangle_metric"));
             //m_metrics.insert(std::pair<QualityMetrics, std::string>(QualityMetrics::MESQUITE_InverseMeanRatio, "InverseMeanRatio_metric"));
             //m_metrics.insert(std::pair<QualityMetrics, std::string>(QualityMetrics::MESQUITE_ConditionNumber, "ConditionNumber_metric"));            
@@ -42,6 +42,20 @@ namespace piper {
         void meshQualityMesquite::setMesh(piper::hbm::FEModel& fem) {
             meshQualityAbstract::setMesh(fem);
             m_mesh->setMesh(fem, m_dim);
+        }
+
+        void meshQualityMesquite::processBaselineMesh(hbm::FEModel& fem) {
+            if (qualityCompareToBaseline)
+            {
+                // store the originally set mesh
+                meshOptimizer *cur = m_mesh;
+                // load the baseline
+                m_mesh = m_BaselineMesh;
+                setMesh(fem);
+                computeQuality();
+                // restore the originally set mesh
+                m_mesh = cur;
+            }
         }
 
         void meshQualityMesquite::computeQuality() {
@@ -76,6 +90,24 @@ namespace piper {
             //
         }
 
+        void meshQualityMesquite::makeQualityValuesRelative(std::vector<double> *curValues, std::string metricName)
+        {
+            if (m_BaselineMesh->getNumberElements() == curValues->size())
+            {
+                Mesquite2::MsqError err;
+                Mesquite2::TagHandle tag_MetricBase = m_BaselineMesh->tag_get(metricName, err);
+                std::vector<double> metric_valueBase;
+                std::vector<Mesquite2::Mesh::ElementHandle> velth;
+                m_BaselineMesh->get_all_elements(velth, err);
+                metric_valueBase.resize(m_BaselineMesh->getNumberElements());
+                m_BaselineMesh->tag_get_element_data(tag_MetricBase, m_BaselineMesh->getNumberElements(), &velth[0], &metric_valueBase[0], err);
+                for (int i = 0; i < metric_valueBase.size(); i++)
+                {
+                    (*curValues)[i] = (*curValues)[i] - metric_valueBase[i];
+                }
+            }
+        }
+
         void meshQualityMesquite::writeQualityResults(std::string const& filename) {
             // get metrics for the mesh
             Mesquite2::MsqError err;
@@ -96,6 +128,10 @@ namespace piper {
                 std::vector<double> metric_value;
                 metric_value.resize(m_mesh->getNumberElements());
                 m_mesh->tag_get_element_data(tag_Metric, m_mesh->getNumberElements(), &velth[0], &metric_value[0], err);
+
+                if (qualityCompareToBaseline)
+                    makeQualityValuesRelative(&metric_value, QualityMetrics_str[(unsigned int)*it]);
+
                 title.push_back(std::string("\"" + QualityMetrics_str[(unsigned int)*it] + "\""));
                 values.push_back(metric_value);
             }
@@ -196,7 +232,7 @@ namespace piper {
         }
 
 
-        bool meshQualityMesquite::getQualityMetrics_3D(QualityMetrics const& metric, Id& id, double& metricvalue) const {
+        bool meshQualityMesquite::getQualityMetrics_3D(QualityMetrics const& metric, Id& id, double& metricvalue) {
             // 
             if (!isValidMetrics(metric))
                 return false;
@@ -217,12 +253,20 @@ namespace piper {
             else
                 m_mesh->tag_get_element_data(tag_metric, 1, &elementH, &metricvalue, err);
 
+            if (qualityCompareToBaseline)
+            {
+                double baseValue;
+                Mesquite2::TagHandle tag_metricBase = m_BaselineMesh->tag_get(QualityMetrics_str[(unsigned int)metric], err);
+                m_BaselineMesh->tag_get_element_data(tag_metricBase, 1, &elementH, &baseValue, err);
+                metricvalue -= baseValue;
+            }
+
             if (!MSQ_CHKERR(err))
                 return true;
             else return false;
         }
 
-        bool meshQualityMesquite::getQualityMetrics_3D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) const {
+        bool meshQualityMesquite::getQualityMetrics_3D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) {
             // 
             if (!isValidMetrics(metric))
                 return false;
@@ -252,12 +296,15 @@ namespace piper {
                 m_mesh->tag_get_element_data(tag_metric, elementH.size(), &elementH[0], &metricvalue[0], err);
             }
 
+            if (qualityCompareToBaseline)
+                makeQualityValuesRelative(&metricvalue, QualityMetrics_str[(unsigned int)metric]);
+
             if (!MSQ_CHKERR(err))
                 return true;
             else return false;
         }
 
-        bool meshQualityMesquite::getQualityMetrics_3D(QualityMetrics const& metric, std::vector<double>& metricvalue) const {
+        bool meshQualityMesquite::getQualityMetrics_3D(QualityMetrics const& metric, std::vector<double>& metricvalue) {
             // 
             if (!isValidMetrics(metric))
                 return false;
@@ -282,6 +329,9 @@ namespace piper {
                 m_mesh->tag_get_element_data(tag_metric, elementH.size(), &elementH[0], &metricvalue[0], err);
             }
 
+            if (qualityCompareToBaseline)
+                makeQualityValuesRelative(&metricvalue, QualityMetrics_str[(unsigned int)metric]);
+
             if (!MSQ_CHKERR(err))
                 return true;
             else return false;
@@ -298,7 +348,7 @@ namespace piper {
 		/// <param name="compareOperation">The compare operation. See http://www.cplusplus.com/reference/functional/ for a reference list of acceptable operators.</param>
 		/// <returns>False in case of a Mesquite error or invalid metrics.</returns>
 		bool meshQualityMesquite::findmetrics_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid,
-			std::function<bool(double, double)> compareOperation)  const{
+			std::function<bool(double, double)> compareOperation)  {
             // 
             if (!isValidMetrics(metric))
                 return false;
@@ -319,6 +369,7 @@ namespace piper {
             //
             std::vector<double> metricvalues;
             getQualityMetrics_3D(metric, metricvalues);
+
             //
             int count = 0;
             VId::const_iterator iteid = eid.begin();
@@ -334,7 +385,7 @@ namespace piper {
         }
 
 
-        double meshQualityMesquite::getMaxValueMetric3D(QualityMetrics const& metric) const {
+        double meshQualityMesquite::getMaxValueMetric3D(QualityMetrics const& metric) {
             std::vector<double> values;
             if (getQualityMetrics_3D(metric, values))
             {
@@ -356,10 +407,10 @@ namespace piper {
                 //
                 return *std::max_element(values.begin(), values.end());
             }
-            return 0;
+            return 1;
         }
 
-        double meshQualityMesquite::getMinValueMetric3D(QualityMetrics const& metric) const {
+        double meshQualityMesquite::getMinValueMetric3D(QualityMetrics const& metric) {
             std::vector<double> values;
             if (getQualityMetrics_3D(metric, values))
                 return *std::min_element(values.begin(), values.end());

@@ -19,7 +19,13 @@ ModuleToolWindow
     {
         anchors.fill: parent
         anchors.margins : 10
-
+        
+        Button 
+        {
+            Layout.fillWidth : true
+		    id: computeQuality
+		    action : computeQualityAction
+        }// Button
         BaseModelSelectGroupBox
         {
             Layout.fillWidth: true
@@ -29,12 +35,6 @@ ModuleToolWindow
                 adjustWindowSizeToContent(20, 20)
             }
         }
-        Button 
-        {
-            Layout.fillWidth : true
-		    id: computeQuality
-		    action : computeQualityAction
-        }// Button
         GroupBox
         {
 		    id: rectSurfDmgDet

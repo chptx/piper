@@ -76,6 +76,15 @@ namespace piper {
 			/// </summary>
 			/// <param name="fem">The FE model.</param>
             void processBaselineMesh(piper::hbm::FEModel& fem);
+            
+            /// <summary>
+            /// Defines whether the quality should be computed relative to the baseline model.
+            /// Call this before calling processBaselineMesh, otherwise the baseline mesh will be ignored (i.e. if this is set to false,
+            /// there is no reason to waste time calling the processBaselineMesh with some optimizers so it will be skipped)
+            /// </summary>
+            /// <param name="compareToBaseline">If set to <c>true</c>, quality computed by this optimizer will be relative to the set baseline mesh.</param>
+            void setQualityUseBaselineModel(bool compareToBaseline);
+
             /// <summary>
             /// Sets the name of the entity that should be processed for the cases when only one entity is being used.
             /// </summary>

@@ -71,43 +71,51 @@ namespace piper {
             };
             virtual void computeQuality()=0;
             virtual void writeQualityResults(std::string const& filename)=0;
-            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue) const=0;
-            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue) const = 0;
-            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) const = 0;
-            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) const = 0;
-            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, std::vector<double>& metricvalue) const = 0;
-            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, std::vector<double>& metricvalue) const = 0;
-            virtual double getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) const = 0;
-            virtual double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const = 0;
+            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue) =0;
+            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue) = 0;
+            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) = 0;
+            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) = 0;
+            virtual bool getQualityMetrics_2D(QualityMetrics const& metric, std::vector<double>& metricvalue) = 0;
+            virtual bool getQualityMetrics_3D(QualityMetrics const& metric, std::vector<double>& metricvalue) = 0;
+            virtual double getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) = 0;
+            virtual double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) = 0;
 			/// Finds all 3D elements E for which [(E.metric (compareOperation) threshold) == true]. used by the user functions findmetricbelow/equal/above etc.
 			virtual bool findmetrics_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid,
-				std::function<bool(double, double)> compareOperation)  const = 0;
+				std::function<bool(double, double)> compareOperation)  = 0;
 
 			/// Finds all 2D elements E for which [(E.metric (compareOperation) threshold) == true]. used by the user functions findmetricbelow/equal/above etc.
 			virtual bool findmetrics_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid,
-				std::function<bool(double, double)> compareOperation)  const = 0;
+				std::function<bool(double, double)> compareOperation)  = 0;
+            
+            /// <summary>
+            /// Defines whether the quality should be computed relative to the baseline model.
+            /// Call this before calling processBaselineMesh, otherwise the baseline mesh will be ignored (i.e. if this is set to false,
+            /// there is no reason to waste time calling the processBaselineMesh with some optimizers so it will be skipped)
+            /// </summary>
+            /// <param name="compareToBaseline">If set to <c>true</c>, quality computed by this optimizer will be relative to the set baseline mesh.</param>
+            void setQualityUseBaselineModel(bool compareToBaseline) { this->qualityCompareToBaseline = compareToBaseline; }
 
-			bool findmetricsbelow_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid)  const{
+			bool findmetricsbelow_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) {
 				return findmetrics_3D(metric, threshold, vid, std::less_equal<double>());
 			};
 
-			bool findmetricsabove_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid)  const{
+			bool findmetricsabove_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) {
 				return findmetrics_3D(metric, threshold, vid, std::greater_equal<double>());
 			};
 
-			bool findmetricsequal_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid)  const{
+			bool findmetricsequal_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) {
 				return findmetrics_3D(metric, threshold, vid, std::equal_to<double>());
 			};
 
-			bool findmetricsbelow_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid)  const{
+			bool findmetricsbelow_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) {
 				return findmetrics_2D(metric, threshold, vid, std::less_equal<double>());
 			};
 
-			bool findmetricsabove_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid)  const{
+			bool findmetricsabove_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) {
 				return findmetrics_2D(metric, threshold, vid, std::greater_equal<double>());
 			};
 
-			bool findmetricsequal_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid)  const{
+			bool findmetricsequal_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) {
 				return findmetrics_2D(metric, threshold, vid, std::equal_to<double>());
 			};
             
@@ -126,6 +134,7 @@ namespace piper {
             hbm::FEModel* m_fem; // the current mesh
             std::set<QualityMetrics> m_validmetrics;
             std::string entityToProcess; // name of the entity to process if only one should be processed
+            bool qualityCompareToBaseline = false; // whether quality should be computed relative to the baseline model or absolute
 
             bool isValidMetrics(QualityMetrics const& metric) const;
         };

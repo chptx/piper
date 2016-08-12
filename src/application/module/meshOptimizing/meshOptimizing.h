@@ -183,6 +183,7 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
 	Q_PROPERTY(bool origModelLoaded READ origModelLoaded NOTIFY origModelLoadedChanged)
+    Q_PROPERTY(bool optionQualUseBase READ optionQualUseBase WRITE setOptionQualUseBase NOTIFY optionQualUseBaseChanged)
     Q_PROPERTY(QString origModelName READ origModelName NOTIFY origModelNameChanged)
     Q_PROPERTY(QString entityToProcess READ entityToProcess WRITE setEntityToProcess NOTIFY entityToProcessChanged)
 
@@ -214,6 +215,7 @@ public:
     void setOptionVisualizeSkinOnly(const QVariant &value);
     void setOptionVisualizationOn(const QVariant &value);
     void setEntityToProcess(QString entityName);
+    void setOptionQualUseBase(const QVariant &value);
     
     /// <summary>
     /// Sets up the display for visualization of the results of the optimization results.
@@ -261,6 +263,7 @@ public slots:
     bool qualityStatus() const;
     bool optimStatus() const;
 	bool origModelLoaded() const;
+    bool optionQualUseBase() const;
     QString origModelName() const;
     TableQualityModel* getModel();
     QString entityToProcess() const;
@@ -282,6 +285,7 @@ signals:
     void qualityStatusChanged();
     void optimStatusChanged();
 	void origModelLoadedChanged();
+    void optionQualUseBaseChanged();
     void origModelNameChanged();
     void entityToProcessChanged();
     void visualizationChanged(); // to be called when visualization should be reloaded
@@ -311,6 +315,7 @@ private:
     OptimizerManager m_optimizerManager;
     piper::hbm::HumanBodyModel hbm_orig; //the model before deformation - selected by the user, loaded using the "Load the model before deformation" button
     bool isOrigModelLoaded;
+    bool qualityUseBaseline = false; // true to relative quality - based on compating the difference between current and specified original model
 
     //options
     enum class QUALITY_OPT {

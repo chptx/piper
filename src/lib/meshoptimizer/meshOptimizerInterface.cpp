@@ -98,6 +98,11 @@ namespace piper {
 			m_quality->processBaselineMesh(fem);
 		}
 
+        void meshOptimizerInterface::setQualityUseBaselineModel(bool compareToBaseline)
+        {
+            m_quality->setQualityUseBaselineModel(compareToBaseline);
+        }
+
         void meshOptimizerInterface::setEntityToProcess(std::string entityName)
         {
             m_quality->setEntityToProcess(entityName);

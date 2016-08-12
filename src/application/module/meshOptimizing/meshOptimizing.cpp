@@ -390,6 +390,7 @@ namespace piper {
 			hbm->fem().updateVTKRepresentation();
             if (!myoptimizer->isQualityComputed()) {
                 myoptimizer->initialize(hbm->fem());
+                myoptimizer->setQualityUseBaselineModel(qualityUseBaseline);
                 myoptimizer->setEntityToProcess(entityToProcessName.toStdString());
 
                 if (baselineModelFromHistory)
@@ -955,6 +956,13 @@ namespace piper {
             emit qualityStatusChanged();
         }
 
+        void MeshOptimizing::setOptionQualUseBase(const QVariant &value) {
+            qualityUseBaseline = value.toBool();
+            myoptimizer->setIsQualityComputed(false);
+            emit qualityStatusChanged();
+            emit optionQualUseBaseChanged();
+        }
+
         void MeshOptimizing::exportQualityfile(std::string const& file) const {
             myoptimizer->exportQuality(file);
         }
@@ -1029,6 +1037,9 @@ namespace piper {
 			return isOrigModelLoaded;
 		}
 
+        bool MeshOptimizing::optionQualUseBase() const {
+            return qualityUseBaseline;
+        }
 
         QString MeshOptimizing::origModelName() const {
             return originalModelName;

@@ -20,15 +20,6 @@ ModuleToolWindow
         anchors.margins : 10
 
         
-        BaseModelSelectGroupBox
-        {
-            Layout.fillWidth: true
-            myMeshoptimizing: myMeshoptimizingMes
-            onBaseModelChanged:
-            {
-                adjustWindowSizeToContent(20, 20)
-            }
-        }
         Button 
         {
             id: computeQuality
@@ -37,11 +28,38 @@ ModuleToolWindow
         }// Button
         GroupBox
         {
+            title: "Compare with baseline model"
+            Layout.fillWidth: true
+            Layout.fillHeight : true
+            ColumnLayout
+            {
+                CheckBox
+                {
+                    id: checkboxRelative
+                    checked: myMeshoptimizingMes.optionQualUseBase
+                    onClicked : myMeshoptimizingMes.optionQualUseBase = checked
+                    text: "Use relative quality - difference between this and baseline model"
+
+                }
+                BaseModelSelectGroupBox
+                {
+                    enabled: checkboxRelative.checked
+                    Layout.fillWidth: true
+                    myMeshoptimizing: myMeshoptimizingMes
+                    onBaseModelChanged:
+                    {
+                        adjustWindowSizeToContent(20, 20)
+                    }
+                }
+            }
+        }
+        GroupBox
+        {
             id: rectMES
             title: "Mesh improvement options"
             Layout.fillWidth: true
             Layout.fillHeight : true
-                    
+            enabled: !checkboxRelative.checked || myMeshoptimizingMes.origModelLoaded
             ColumnLayout
             {
                 anchors.left : parent.left
@@ -54,10 +72,10 @@ ModuleToolWindow
                     id: meanRatioSlider
                     sliderStep: 0
                     sliderText : "Mean Ratio Threshold: "
+                    enabled: myMeshoptimizingMes.qualityStatus
                     onSliderValueModified : 
                     {
                             myMeshoptimizingMes.setThreshold(qsTr("meanratio"), sliderValue)
-                            myMeshoptimizingMes.computeQuality()
                     }
                 } 
                 CheckBox
@@ -74,7 +92,6 @@ ModuleToolWindow
                         onOptionElementInvChanged: optioninverted.checked = myMeshoptimizingMes.optionElementInv
                     }
                 }
-
                 CheckBox 
                 {
                     id: optionmeanratio
