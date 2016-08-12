@@ -31,6 +31,7 @@ class QVTKFramebufferObjectRenderer;
 class QVTKInteractorAdapter;
 class vtkInternalOpenGLRenderWindow;
 class QVTKFramebufferObjectRenderer;
+class vtkRenderer;
 
 /// <summary>
 /// This class serves as an interface between VTK and Qt for the rendering purposes. Through an instance of this class,

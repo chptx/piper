@@ -28,6 +28,7 @@
 
 class vtkDataSetMapper;
 class vtkActor2D;
+class vtkActorCollection;
 
 namespace piper {
 
