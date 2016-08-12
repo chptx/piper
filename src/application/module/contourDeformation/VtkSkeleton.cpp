@@ -1089,21 +1089,26 @@ std::cout << __LINE__ << std::endl;
 							Location[2] = Proximal[2] * (contour_no / number_of_contours) + Distal[2] * ((number_of_contours - contour_no) / number_of_contours);
 
                             //for hand extend the forarm contours
-                            if(contour_no == number_of_contours &&
-                                    (current_br->name == "forearml" || current_br->name == "forearmr"))
+                            if(contour_no == number_of_contours)
                             {
 
-                                for(int i = 0 ; i < 11; i++)
+                                if(current_br->name == "forearml" || current_br->name == "forearmr")
                                 {
-                                    //Cut location
-                                    translate[0] =  (Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
-                                    translate[1] = (Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
-                                    translate[2] =  (Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
+                                    for(int i = 0 ; i < 11; i++)
+                                    {
+                                        //Cut location
+                                        translate[0] =  (Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
+                                        translate[1] = (Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
+                                        translate[2] =  (Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
 
-                                    contour_no = contour_no + i;
-                                    ExtendContour(polydataCopy,contour_no,translate,current_br);
+                                        contour_no = contour_no + i;
+                                        ExtendContour(polydataCopy,contour_no,translate,current_br);
+                                    }
+
                                 }
+
                                 break;
+
                             }
 
 							vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData, Location, Normal, 1, range);
