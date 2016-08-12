@@ -1,7 +1,6 @@
 #include "meshOptimizerInterface.h"
 
 #include "meshQualityMesquite.h"
-#include "meshQualityVTK.h"
 #include "meshDamageDetector.h"
 #include "hbm/VtkSelectionTools.h"
 #include "vtkPolyData.h"
@@ -51,8 +50,6 @@ namespace piper {
                 delete m_quality;
             if (m_metricType == METRIC_TYPE::MESQUITE)
                 m_quality = new meshQualityMesquite();
-			else if (m_metricType == METRIC_TYPE::VTK)
-                m_quality = new meshQualityVTK();
             else if (m_metricType == METRIC_TYPE::CREASEDET || m_metricType == METRIC_TYPE::SURFSMOOTH)
 				m_quality = new meshDamageDetector();
         }

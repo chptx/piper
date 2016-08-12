@@ -38,8 +38,7 @@ namespace piper {
 
     namespace meshoptimizer {
         enum class METRIC_TYPE {
-            VTK=0,
-            MESQUITE,
+            MESQUITE = 0,
             CREASEDET,
 			SURFSMOOTH,
             SIZE,

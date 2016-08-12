@@ -36,12 +36,6 @@ struct TableQualityItem {
     }
     };
 
-struct TableQualityItemVTK : public TableQualityItem {
-    TableQualityItemVTK() : TableQualityItem(1) {}
-    TableQualityItemVTK(hbm::Id id, hbm::Id partid, QString partname, std::vector<int> critbefore) :
-        TableQualityItem(id, partid, partname, critbefore, 1) {}
-};
-
 struct TableQualityItemMES : public TableQualityItem  {
     TableQualityItemMES() : TableQualityItem(2) {}
     TableQualityItemMES(hbm::Id id, hbm::Id partid, QString partname, std::vector<int> critbefore) :
@@ -92,29 +86,6 @@ virtual void update() {
     this->beginResetModel();
     this->endResetModel();
 }
-};
-
-class TableQualityModelVTK : public TableQualityModel
-{
-    Q_OBJECT
-public:
-    TableQualityModelVTK(QObject *parent = 0);
-    ~TableQualityModelVTK() { qDeleteAll(items);}
-	//implement abstract method of QAbstractTableModel
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
-	QHash<int, QByteArray> roleNames() const;
-	// change the noOfColumns in constructor in case of adding new roles
-	enum Roles {
-        PartId = Qt::UserRole+1,
-        PartName,
-        NumBefore,
-        NumAfter
-	};
-	bool setData(const QModelIndex &index, const QVariant &value, int role);
-    void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum);
-    void resetThreshold();
-    //const for default value of threshold
-    const double defautScaledJacobian = 0.15;
 };
 
 class TableQualityModelMES : public TableQualityModel
@@ -175,7 +146,6 @@ public:
 
 private:
     TableQualityModel* m_mes;
-    TableQualityModel* m_vtk;
 	TableQualityModel* m_surfsmooth;
 };
 
@@ -191,7 +161,7 @@ private:
     std::map<meshoptimizer::METRIC_TYPE, meshoptimizer::meshOptimizerInterface*> m_mapoptimizer;
 };
 
-static const std::array<QString, 4> METRIC_TYPEName_str = { { "VTK", "Mesquite", "Crease detection", "Surface smoothing" } };
+static const std::array<QString, 3> METRIC_TYPEName_str = { { "Mesquite", "Crease detection", "Surface smoothing" } };
 
 
 class MeshOptimizing : public QObject
@@ -382,6 +352,5 @@ private:
 }
 
 Q_DECLARE_METATYPE(piper::meshoptimizing::TableQualityModel*)
-Q_DECLARE_METATYPE(piper::meshoptimizing::TableQualityModelVTK*)
 Q_DECLARE_METATYPE(piper::meshoptimizing::TableQualityModelMES*)
 Q_DECLARE_METATYPE(piper::meshoptimizing::TableQualityModelSurfSmooth*)

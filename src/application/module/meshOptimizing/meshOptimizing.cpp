@@ -125,58 +125,6 @@ namespace piper {
 			return flags;
 		}
 
-        TableQualityModelVTK::TableQualityModelVTK(QObject *parent) : TableQualityModel(parent) {
-            m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = defautScaledJacobian;
-			noOfColumns = 4; // amount of items in the Roles enum
-        }
-
-        QVariant TableQualityModelVTK::data(const QModelIndex &index, int role) const {
-            switch (role) {
-				case PartId: return items[index.row()]->m_partid;
-				case PartName: return items[index.row()]->m_partname;
-				case NumBefore: return items[index.row()]->m_critbefore[0];
-				case NumAfter: return items[index.row()]->m_critafter[0];
-            }
-			return QVariant();
-        }
-
-        QHash<int, QByteArray> TableQualityModelVTK::roleNames() const {
-            QHash<int, QByteArray> roles;
-            roles[PartId] = "Part Id";
-            roles[PartName] = "Part Name";
-            roles[NumBefore] = "Nb Elements before Optimization";
-            roles[NumAfter] = "Nb Elements after Optimization";
-
-            return roles;
-        }
-
-        bool TableQualityModelVTK::setData(const QModelIndex &index, const QVariant &value, int role) {
-            switch (role) {
-            case PartId: items[index.row()]->m_partid = value.toInt(); break;
-            case PartName: items[index.row()]->m_partname = value.toString(); break;
-            case NumBefore: items[index.row()]->m_critbefore[0] = value.toInt(); break;
-            case NumAfter: {
-                items[index.row()]->m_critafter[0] = value.toInt();
-                break;
-            }
-            }
-            emit dataChanged(index, index);
-            return true;
-        }
-
-        void TableQualityModelVTK::construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) {
-            clear();
-            for (size_t n = 0; n < vid.size(); n++) {
-                items.append(new TableQualityItemVTK(vid[n], vidpart[n], QString::fromStdString(vname[n]), vnum[n]));
-            }
-
-        }
-
-        void TableQualityModelVTK::resetThreshold() {
-            m_threshold.clear();
-            m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = defautScaledJacobian;
-        }
-
         TableQualityModelMES::TableQualityModelMES(QObject *parent) : TableQualityModel(parent) {
             m_threshold[meshoptimizer::QualityMetrics::MESQUITE_Inverted] = 1;
             m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = defautMeanRatio;
@@ -284,7 +232,6 @@ namespace piper {
             m_option[QUALITY_OPT::ElementMeaRation] = true;
             m_option[QUALITY_OPT::evaluatedBone] = true;
             reset();
-            //setMetric(METRIC_TYPE::VTK);
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
             connect(this, &MeshOptimizing::visualizationChanged, this, &MeshOptimizing::setupVisualization);
 
@@ -320,10 +267,7 @@ namespace piper {
             std::string metriclower(metric.toStdString());
             std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
             METRIC_TYPE newmetric;
-            if (!metriclower.compare("vtk")){
-                newmetric = METRIC_TYPE::VTK;
-            }
-            else if (!metriclower.compare("mesquite")){
+            if (!metriclower.compare("mesquite")){
                 newmetric = METRIC_TYPE::MESQUITE;
             }
 			else if (!metriclower.compare("surface smoothing")){
@@ -798,7 +742,6 @@ namespace piper {
 
                         break;
                     case METRIC_TYPE::MESQUITE:
-                    case METRIC_TYPE::VTK: // the same visualization can be used for both
                     {
                         visualizeBoxes = false; // make sure this is turned off
                         // color each element that is below the threshold with one color, rest with other - low quality
@@ -1007,7 +950,6 @@ namespace piper {
 
         void MeshOptimizing::setEntityToProcess(QString entityName)
         {
-            std::cout << "setting " << entityName.toStdString() << std::endl;
             entityToProcessName = entityName;
             myoptimizer->setIsQualityComputed(false);
             emit qualityStatusChanged();
@@ -1097,24 +1039,17 @@ namespace piper {
         }
 
         tableQualityManager::tableQualityManager() : 
-			m_mes(new TableQualityModelMES()), m_vtk(new TableQualityModelVTK()), m_surfsmooth(new TableQualityModelSurfSmooth()) {};
+			m_mes(new TableQualityModelMES()), m_surfsmooth(new TableQualityModelSurfSmooth()) {};
 
         tableQualityManager::~tableQualityManager() {
             if (m_mes != nullptr)
                 delete m_mes;
-            if (m_vtk != nullptr)
-				delete m_vtk;
 			if (m_surfsmooth != nullptr)
 				delete m_surfsmooth;
         }
 
         TableQualityModel* tableQualityManager::getTableQuality(METRIC_TYPE metric) {
-            if (metric == METRIC_TYPE::VTK) {
-                if (m_vtk == nullptr) 
-                    m_vtk = new TableQualityModelVTK();
-                return m_vtk;
-            }
-            else if (metric == METRIC_TYPE::MESQUITE) {
+            if (metric == METRIC_TYPE::MESQUITE) {
                 if (m_mes == nullptr)
                     m_mes = new TableQualityModelMES();
                 return m_mes;
@@ -1128,10 +1063,7 @@ namespace piper {
         }
 
         void tableQualityManager::set(meshoptimizer::METRIC_TYPE metric, TableQualityModel* table) {
-            if (metric == METRIC_TYPE::VTK) {
-                m_vtk = table;
-            }
-            else if (metric == METRIC_TYPE::MESQUITE) {
+            if (metric == METRIC_TYPE::MESQUITE) {
                 m_mes = table;
             }
             else if (metric == METRIC_TYPE::SURFSMOOTH || metric == METRIC_TYPE::CREASEDET) {
@@ -1144,10 +1076,6 @@ namespace piper {
                 m_mes->clear();
                 m_mes->resetThreshold();
             }
-            if (m_vtk != nullptr) {
-                m_vtk->clear();
-                m_vtk->resetThreshold();
-			}
 			if (m_surfsmooth != nullptr) {
 				m_surfsmooth->clear();
 				m_surfsmooth->resetThreshold();
@@ -1156,8 +1084,6 @@ namespace piper {
 
 
         OptimizerManager::OptimizerManager(){
-            m_mapoptimizer[METRIC_TYPE::VTK] = new meshoptimizer::meshOptimizerInterface();
-            m_mapoptimizer[METRIC_TYPE::VTK]->setMetric(METRIC_TYPE::VTK);
             m_mapoptimizer[METRIC_TYPE::MESQUITE] = new meshoptimizer::meshOptimizerInterface();
 			m_mapoptimizer[METRIC_TYPE::MESQUITE]->setMetric(METRIC_TYPE::MESQUITE);
             m_mapoptimizer[METRIC_TYPE::CREASEDET] = new meshoptimizer::meshOptimizerInterface();
