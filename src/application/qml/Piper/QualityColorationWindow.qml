@@ -37,7 +37,7 @@ ModuleToolWindow
                         Layout.columnSpan : 7
                         Label
                         { 
-                            text:"Choose metric function to use :"
+                            text:"Choose metric function to use: "
                         }
                         ComboBox 
                         {
@@ -348,19 +348,51 @@ ModuleToolWindow
                         text: "Show Legend";
                         checked: false; 
                     }*/
-                    Button 
-                    {
-                        Layout.rowSpan: 4
-                        Layout.column : 6
-		                text: "OK"
-		                tooltip: "Compute and visualize mesh quality"
-                        onClicked: 
+                    RowLayout 
+                    {                    
+                        Layout.row: 4
+                        Layout.columnSpan : 7
+                        Label
+                        { 
+                            text:"Select elements by quality: "
+                        }
+                        CheckBox
                         {
-                            onClicked: getLUTParametersForQuality();
-                            indexOfMetricUsedForComputeQuality = chooseMetricFunction.currentIndex;
-		                }
-		            }
+                            id: selectRange1 
+                            checked: true
+                            text: "Range 1"
+                        }
+                        CheckBox
+                        {
+                            id: selectRange2 
+                            checked: false
+                            text: "Range 2"
+                        }
+                        CheckBox
+                        {
+                            id: selectRange3
+                            checked: false
+                            text: "Range 3"
+                        }                               
+                        Button
+                        {
+                            id: buttonSelectByQuality
+                            action : actionSelectByQuality
+		                    tooltip: "Selects cells based on currently computed quality - this will not cause quality to be recomputed"
+                        }
+                    }
                 }
+                Button 
+                {
+		            text: "Compute"
+		            tooltip: "Compute and visualize mesh quality"
+                    onClicked: 
+                    {
+                        getLUTParametersForQuality();
+                        indexOfMetricUsedForComputeQuality = chooseMetricFunction.currentIndex;
+                        actionSelectByQuality.enabled = true;
+		            }
+		        }
             }
         }
     }
@@ -388,14 +420,14 @@ ModuleToolWindow
             ctfParamsArray[nbRanges] = [nbRanges, range3colorA.currentText, range3colorB.currentText, range3Lbx.value, range3Ubx.value];
             nbRanges = nbRanges + 1;
         }
-        context.QualityComputeAndVisualisation(ctfParamsArray, chooseMetricFunction.currentIndex, alphaValue.value)
+        if (nbRanges > 0)
+            context.QualityComputeAndVisualisation(ctfParamsArray, chooseMetricFunction.currentIndex, alphaValue.value)
     }  
     
     Action 
     {
         id: applySaveQualityAction
         text: qsTr("Save Quality")
-        shortcut: StandardKey.Refresh
         onTriggered: saveQualityDialog.open()
     }
 
@@ -406,6 +438,28 @@ ModuleToolWindow
         selectExisting: false
         nameFilters: ["Quality files (*.csv)"]
         onAccepted: context.exportQualityFile(saveQualityDialog.fileUrl, indexOfMetricUsedForComputeQuality)
+    }
+
+    Action 
+    {
+        id: actionSelectByQuality
+        text: qsTr("Select")
+        enabled: false
+        onTriggered: 
+        {      
+            var parArray = [[]];
+            var nbRanges = 0;
+            parArray[0] = [1, -1] // by default use a range that will cause all to deselect
+            //Count how many ranges determined by the user and send the data to c++
+            if (selectRange1.checked)
+                parArray[nbRanges++] = [range1Lbx.value, range1Ubx.value];
+            if (selectRange2.checked)
+                parArray[nbRanges++] = [range2Lbx.value, range2Ubx.value];
+            if (selectRange3.checked)
+                parArray[nbRanges] = [range3Lbx.value, range3Ubx.value];
+
+            context.SelectByQuality(parArray)
+        }
     }
  
 }

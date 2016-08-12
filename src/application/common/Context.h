@@ -136,6 +136,38 @@ public:
     Q_INVOKABLE QString getValidHistoryName(QString const& historyName);
     Q_INVOKABLE void addNewHistory(QString const& historyName);
 	Q_INVOKABLE void renameCurrentModel(QString const& proposal);
+
+
+    /// <summary>
+    /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
+    /// </summary>
+    /// <param name="file">The file we want to export quality values in. </param>
+    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+    Q_INVOKABLE void exportQualityFile(const QUrl& file, int indexMetricUsed);
+
+    //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+    Q_INVOKABLE void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
+
+    /// <summary>
+    /// Loads data from the current hbm into the context's VtkDisplay.
+    /// </summary>
+    /// <param name="loadFullMesh">If set to <c>true</c>, an actor representing the whole FE mesh will be created.
+    /// The actor is added to the display in the FULL_MESH display mode.</param>
+    /// <param name="loadEntities">If set to <c>true</c>, actors for individual entites of the FE model will be created.
+    /// All these actors are added to the display in the ENTITIY display mode.</param>
+    /// <param name="loadLandmarks">If set to <c>true</c>, two actors representing the FE model's landmarks will be created.
+    /// <param name="loadGenericMetadatass">If set to <c>true</c>, actors for individual genericMetadatas of the FE model will be created.
+    /// All these actors are added to the display in the GENERICMETADATA display mode.</param>
+    /// One represents each landmark as the group of points that it is defined by, the other by the final position of the landmark (i.e. as a single point).
+    /// Both are added in the LANDMARK display mode.</param>
+    /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
+    Q_INVOKABLE void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
+    
+    /// <summary>
+    /// Selects the elements of either the full model or the entities, based on what is currently visualized, based on the quality array and specified thresholds
+    /// </summary>
+    /// <param name="userInputArray">A list of threshold ranges. Only elements with quality values within the thresholds will be selected.</param>
+    Q_INVOKABLE void SelectByQuality(QVariantList  userInputArray);
     
 public slots:
 
@@ -173,30 +205,6 @@ public slots:
     void logFailed(QString const& message);
 
 
-    /// <summary>
-    /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
-    /// </summary>
-    /// <param name="file">The file we want to export quality values in. </param>
-    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
-    void exportQualityFile(const QUrl& file, int indexMetricUsed);
-    
-    //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
-    void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
-
-    /// <summary>
-    /// Loads data from the current hbm into the context's VtkDisplay.
-    /// </summary>
-    /// <param name="loadFullMesh">If set to <c>true</c>, an actor representing the whole FE mesh will be created.
-    /// The actor is added to the display in the FULL_MESH display mode.</param>
-    /// <param name="loadEntities">If set to <c>true</c>, actors for individual entites of the FE model will be created.
-    /// All these actors are added to the display in the ENTITIY display mode.</param>
-    /// <param name="loadLandmarks">If set to <c>true</c>, two actors representing the FE model's landmarks will be created.
-	/// <param name="loadGenericMetadatass">If set to <c>true</c>, actors for individual genericMetadatas of the FE model will be created.
-	/// All these actors are added to the display in the GENERICMETADATA display mode.</param>
-    /// One represents each landmark as the group of points that it is defined by, the other by the final position of the landmark (i.e. as a single point).
-    /// Both are added in the LANDMARK display mode.</param>
-    /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
-	void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
 
 signals:
     void busyChanged();

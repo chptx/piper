@@ -20,6 +20,8 @@
 #include "hbm/Helper.h"
 #include "hbm/FEModelVTK.h"
 
+#include <boost/container/vector.hpp>
+
 #include <vtkMath.h>
 #include <vtkColorTransferFunction.h>
 
@@ -512,6 +514,43 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         hbm::FEModelVTK* vtkUnstructuredMesh = m_project.model().fem().getFEModelVTK();
         vtkUnstructuredMesh->writeEntitiesQualityIntoFile(filePath, indexMetricUsed);
         pInfo() << DONE;
+    }
+
+    void Context::SelectByQuality(QVariantList userInputArray)
+    {
+        // transform the qml array
+        boost::container::vector<std::pair<double, double>> ranges;
+        for (int i = 0; i < userInputArray.size(); i++)
+        {
+            QList <QVariant> currentLine = userInputArray[i].toList();
+            ranges.push_back(std::pair<double, double>(currentLine[0].toDouble(), currentLine[1].toDouble()));
+        }
+
+        // Get the fem models in the scene and browse through them 
+        FEModel& fem = m_project.model().fem();
+
+        std::string name = objectName().toStdString();
+        if (name == "")
+            name = "full_model";
+
+        if (fullModelLoadedInDisplay && m_display.IsActorVisible(name)) // if the full mesh is being rendered, color it, otherwise color the entities
+        {
+            hbm::vtkSelectionTools::SelectCellsByScalars(fem.getFEModelVTK()->getVTKMesh(), QUALITY_SCALAR_ARRAY, &ranges, true);
+            m_display.UpdateActor(name);
+            m_display.HighlightElementsByScalars(name, SELECTED_PRIMITIVES);
+        }
+        else if (entitiesLoadedInDisplay)
+        {
+            auto map = fem.getFEModelVTK()->getVTKEntityMesh();
+            for (auto it = map->begin(); it != map->end(); it++)
+            {
+                hbm::vtkSelectionTools::SelectCellsByScalars(it->second, QUALITY_SCALAR_ARRAY, &ranges, true);
+                m_display.UpdateActor(it->first);
+                m_display.HighlightElementsByScalars(it->first, SELECTED_PRIMITIVES);
+            }
+        }
+        //Update the scene
+        m_display.Render();
     }
 
     //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen

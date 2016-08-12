@@ -183,6 +183,19 @@ namespace piper {
             static void SelectCellsByPoints(vtkSmartPointer<vtkPointSet> data);
             
             /// <summary>
+            /// Selects cells of a specified data set based on values of another scalar array.
+            /// </summary>
+            /// <param name="data">The data containing the scalar array. The SELECTED_PRIMITIVES CellData array of this dataset will be modified.</param>
+            /// <param name="scalarArrayName">Name of the scalar array based on which to select. The values of this array will be treated as doubles.
+            /// If it does not exist, nothing will happen.</param>
+            /// <param name="selectionRanges">Each entry is a range, first number is a minimum value, second is maximum.
+            /// Only cells that have scalar values within the ranges in this vector will be selected.</param>
+            /// <param name="reset">If set to <c>true</c>, the SELECTED_PRIMITIVES CellData array of the <c>data</c> will be reset prior to the selection,
+            /// otherwise it will be kept intact, i.e. what was selected before will remain selected.</param>
+            static void SelectCellsByScalars(vtkSmartPointer<vtkPointSet> data, std::string scalarArrayName,
+                boost::container::vector <std::pair<double, double>> *selectionRanges, bool reset);
+            
+            /// <summary>
             /// Creates a visualizable representation of a bounding box.
             /// </summary>
             /// <param name="origin">An arbitrary point of the box to use as the reference point.</param>

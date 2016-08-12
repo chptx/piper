@@ -690,6 +690,26 @@ namespace piper {
             data->Modified();
         }
 
+        void vtkSelectionTools::SelectCellsByScalars(vtkSmartPointer<vtkPointSet> data, std::string scalarArrayName,
+            boost::container::vector <std::pair<double, double>> *selectionRanges, bool reset)
+        {
+            vtkSmartPointer<vtkDataArray> scalars = data->GetCellData()->GetArray(scalarArrayName.data());
+            if (scalars)
+            {
+                vtkSmartPointer<vtkBitArray> sel_prim = ObtainSelectionArrayCells(data, reset);
+                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                {
+                    double val = scalars->GetTuple1(i);
+                    for (int j = 0; j < selectionRanges->size(); j++)
+                    {
+                        if (val >= (*selectionRanges)[j].first && val <= (*selectionRanges)[j].second)
+                            sel_prim->SetValue(i, IS_PRIMITIVE_SELECTED);
+                    }
+                }
+                sel_prim->Modified();
+            }
+        }
+
         bool vtkSelectionTools::ComputePointInScreenRay(double selectionX, double selectionY, bool useParallelProjection,
             vtkRenderer *renderer, double ray1World[3], double ray2World[3])
         {
