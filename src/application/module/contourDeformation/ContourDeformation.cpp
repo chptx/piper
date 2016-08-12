@@ -1005,6 +1005,7 @@ namespace piper {
 					pInfo() << "Right " << endl;
 					if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasGenericmetadata("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
 						pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle << endl;
+#ifdef CONTOUR_INPUT
 						main_repo.Right_Leg_Repositioning(flexion_angle, fem, m_meta, &m_meta.m_hbm_contours);
 						SId nid_content_right_leg;
 						if (m_meta.hasGenericmetadata("right_flesh_leg"))
@@ -1014,7 +1015,7 @@ namespace piper {
 								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
 						}
 						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
-
+#endif
 						pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
 					}
 					else{
