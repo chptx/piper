@@ -656,11 +656,6 @@ namespace piper {
                         meshDamageDetector *mdd = (meshDamageDetector *)myoptimizer->getMeshQualityComputer();
                         vtkSmartPointer<vtkPolyData> polyModel = mdd->GetDeformedModelPolys();
 
-
-                        vtkSmartPointer<vtkLookupTable> lut;
-                        lut = Context::instance().display().highlights.CreateBinaryColorLUT(0.9, 0.9, 0.9, 0.5, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
-                        lut->SetAlpha(0.5);
-
                         // debug visualization - visualize each cluster with different color instead of damaged elements
     #if 0
                         vector<int> damagedIDs = mdd->GetDamagedClustersIDs();
@@ -721,15 +716,15 @@ namespace piper {
                         }
                         if (visualizeSkinOnly)
                         {
-                            Context::instance().display().AddVtkPointSet(polyModel, lut, VIS_MESH_NAME, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
-                            Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME, SELECTED_PRIMITIVES, lut);
+                            Context::instance().display().AddVtkPointSet(polyModel, VIS_MESH_NAME, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                            Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME, SELECTED_PRIMITIVES);
                             Context::instance().display().SetActorVisible(fullModelName, false);
                             Context::instance().display().SetActorVisible(VIS_MESH_NAME, true);
                         }
                         else
                         {
                             if (!Context::instance().display().HasActor(fullModelName))
-                                Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                                Context::instance().display().AddVtkPointSet(contextModel, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                             Context::instance().display().UpdateActor(fullModelName);
                             Context::instance().display().SetActorVisible(fullModelName, true);
                             Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
@@ -746,36 +741,34 @@ namespace piper {
                     {
                         visualizeBoxes = false; // make sure this is turned off
                         // color each element that is below the threshold with one color, rest with other - low quality
-                        // TODO - non-binary coloring
                         vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
 
-                        // Create a lookup table to map cell data to colors
-                        vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
-                        vtkSmartPointer<vtkLookupTable> lut;
-                        lut = Context::instance().display().highlights.CreateBinaryColorLUT(0.8, 0.1, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color low quality elements
-
-                        vtkSmartPointer<vtkBitArray> sel_prim = st->ObtainSelectionArrayCells(contextModel, true);
 
                         vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
 
-                        auto lowQualityElements = myoptimizer->getLowQualityElements();
-                        for (auto it = lowQualityElements->begin(); it != lowQualityElements->end(); it++) // for each group of low quality elements
+                        Context::instance().display().AddVtkPointSet(contextModel, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                        Context::instance().display().SetActorVisible(fullModelName, true);
+                        if (mesqSelectLowQuality)
                         {
-                            for (auto iter = it->second.begin(); iter != it->second.end(); iter++) // for each quality metric
+                            vtkSmartPointer<vtkBitArray> sel_prim = hbm::vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
+                            auto lowQualityElements = myoptimizer->getLowQualityElements();
+                            for (auto it = lowQualityElements->begin(); it != lowQualityElements->end(); it++) // for each group of low quality elements
                             {
-                                for (auto eleIter = iter->second.begin(); eleIter != iter->second.end(); eleIter++) // mark each element
+                                for (auto iter = it->second.begin(); iter != it->second.end(); iter++) // for each quality metric
                                 {
-                                    if (eid)
-                                        sel_prim->SetValue(eid->GetTuple1(*eleIter), IS_PRIMITIVE_SELECTED);
-                                    else
-                                        sel_prim->SetValue(*eleIter, IS_PRIMITIVE_SELECTED);
+                                    for (auto eleIter = iter->second.begin(); eleIter != iter->second.end(); eleIter++) // mark each element
+                                    {
+                                        if (eid)
+                                            sel_prim->SetValue(eid->GetTuple1(*eleIter), IS_PRIMITIVE_SELECTED);
+                                        else
+                                            sel_prim->SetValue(*eleIter, IS_PRIMITIVE_SELECTED);
+                                    }
                                 }
                             }
+                            Context::instance().display().UpdateActor(fullModelName);
+                            Context::instance().display().HighlightElementsByScalars(fullModelName, SELECTED_PRIMITIVES);
                         }
-                        Context::instance().display().AddVtkPointSet(contextModel, lut, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
-                        Context::instance().display().UpdateActor(fullModelName);
-                        Context::instance().display().HighlightElementsByScalars(fullModelName, SELECTED_PRIMITIVES, lut);
-                        Context::instance().display().SetActorVisible(fullModelName, true);
+                        // else TODO - non-binary coloring based on the quality values
                     }
                         break;
                 }
@@ -920,6 +913,13 @@ namespace piper {
                 emit optionVisualizeSkinOnlyChanged();
         }
 
+        void MeshOptimizing::setOptionMesqSelectLowQuality(const QVariant &value) {
+            mesqSelectLowQuality = value.toBool();
+            emit optionMesqSelectLowQualityChanged();
+            if (mesqSelectLowQuality && myoptimizer->isQualityComputed())
+                setupVisualization();
+        }
+
         void MeshOptimizing::setOptionMergeBoxes(const QVariant &value) {
             mergeBoxes = value.toBool();
             boxesUpToDate = false;
@@ -1007,6 +1007,10 @@ namespace piper {
 
         bool MeshOptimizing::optionGenerateBoxesAndSelect() const {
             return generateBoxesAndSelect;
+        }
+
+        bool MeshOptimizing::optionMesqSelectLowQuality() const {
+            return mesqSelectLowQuality;
         }
 
         bool MeshOptimizing::optionMergeBoxes() const {

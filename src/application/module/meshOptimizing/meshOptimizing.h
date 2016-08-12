@@ -177,6 +177,7 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
     Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
     Q_PROPERTY(bool optionGenerateBoxesAndSelect READ optionGenerateBoxesAndSelect WRITE setOptionGenerateBoxesAndSelect NOTIFY optionGenerateBoxesAndSelectChanged)
+    Q_PROPERTY(bool optionMesqSelectLowQuality READ optionMesqSelectLowQuality WRITE setOptionMesqSelectLowQuality NOTIFY optionMesqSelectLowQualityChanged)
     Q_PROPERTY(bool optionMergeBoxes READ optionMergeBoxes WRITE setOptionMergeBoxes NOTIFY optionMergeBoxesChanged)
     Q_PROPERTY(bool optionVisualizeSkinOnly READ optionVisualizeSkinOnly WRITE setOptionVisualizeSkinOnly NOTIFY optionVisualizeSkinOnlyChanged)
     Q_PROPERTY(QString metric READ metric WRITE setMetric NOTIFY metricChanged)
@@ -211,6 +212,7 @@ public:
     void setOptionElementInvertedKriging(const QVariant &value);
     void setOptionVisualizeBoxes(const QVariant &value);
     void setOptionGenerateBoxesAndSelect(const QVariant &value);
+    void setOptionMesqSelectLowQuality(const QVariant &value);
     void setOptionMergeBoxes(const QVariant &value);
     void setOptionVisualizeSkinOnly(const QVariant &value);
     void setOptionVisualizationOn(const QVariant &value);
@@ -256,6 +258,7 @@ public slots:
     bool optionElementInvertedKriging() const;
     bool optionVisualizeBoxes() const;
     bool optionGenerateBoxesAndSelect() const;
+    bool optionMesqSelectLowQuality() const;
     bool optionMergeBoxes() const;
     bool optionVisualizeSkinOnly() const;
     bool optionVisualizationOn() const;
@@ -274,14 +277,15 @@ signals:
     void optionBoneChanged();
     void optionElementInvChanged();
 	void optionElementMeanRatioChanged();
-    bool optionElementInvertedKrigingChanged();
-    bool optionVisualizeBoxesChanged();
-    bool optionGenerateBoxesAndSelectChanged();
+    void optionElementInvertedKrigingChanged();
+    void optionVisualizeBoxesChanged();
+    void optionGenerateBoxesAndSelectChanged();
+    void optionMesqSelectLowQualityChanged();
     bool optionMergeBoxesChanged();
-    bool optionVisualizeSkinOnlyChanged();
-    bool optionVisualizationOnChanged();
-	bool optionTaubinFIRChanged();
-	bool optionKrigBoxChanged();
+    void optionVisualizeSkinOnlyChanged();
+    void optionVisualizationOnChanged();
+    void optionTaubinFIRChanged();
+    void optionKrigBoxChanged();
     void qualityStatusChanged();
     void optimStatusChanged();
 	void origModelLoadedChanged();
@@ -345,6 +349,7 @@ private:
     bool boxesUpToDate = false;
     bool boxSelectionUpToDate = false;
     bool mergeBoxes = false;
+    bool mesqSelectLowQuality = true;
 
     // collection of boxes to be used by methods that use boxes for optimizing
     // meshOptimizing only concatenates collections created by other means, it is not responsible for deleteing the content of this collection

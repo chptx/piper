@@ -56,7 +56,7 @@ ModuleToolWindow
         GroupBox
         {
             id: rectMES
-            title: "Mesh improvement options"
+            title: "Options"
             Layout.fillWidth: true
             Layout.fillHeight : true
             enabled: !checkboxRelative.checked || myMeshoptimizingMes.origModelLoaded
@@ -98,13 +98,19 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     Layout.fillHeight : true
                     text: qsTr("Improve mean ratio")
-                    onClicked: myMeshoptimizingMes.optionElementMeanRatio=checked
+                    onClicked: myMeshoptimizingMes.optionElementMeanRatio = checked
                     Component.onCompleted: checked = myMeshoptimizingMes.optionElementMeanRatio
                     Connections 
                     {
                         target: myMeshoptimizingMes
                         onOptionElementMeanRatioChanged: optionmeanratio.checked = myMeshoptimizingMes.optionElementMeanRatio
                     }
+                }
+                CheckBox
+                {
+                    checked : myMeshoptimizingMes.optionMesqSelectLowQuality
+                    onClicked: myMeshoptimizingMes.optionMesqSelectLowQuality = checked
+                    text: qsTr("Select elements below threshold")
                 }
             }
         }//rectMES
