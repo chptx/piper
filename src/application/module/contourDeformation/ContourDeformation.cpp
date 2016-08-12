@@ -987,8 +987,11 @@ namespace piper {
 					pInfo() << "Left " << endl;
 					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
 						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
+
+#ifdef CONTOUR_INPUT
 						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
 						main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+#endif
 					}
 					else{
 						pCritical() << "Missing metadata name for Left Knee Repositioning";
@@ -1000,6 +1003,23 @@ namespace piper {
 					   // Right
 				case 1:{
 					pInfo() << "Right " << endl;
+					if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasGenericmetadata("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
+						pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle << endl;
+						main_repo.Right_Leg_Repositioning(flexion_angle, fem, m_meta, &m_meta.m_hbm_contours);
+						SId nid_content_right_leg;
+						if (m_meta.hasGenericmetadata("right_flesh_leg"))
+						{
+							VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
+							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
+						}
+						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
+
+						pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
+					}
+					else{
+						pCritical() << "Missing metadata name for Right Knee Repositioning";
+					}
 					break;
 
 				}
