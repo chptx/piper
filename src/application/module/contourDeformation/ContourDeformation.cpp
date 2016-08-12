@@ -996,7 +996,28 @@ namespace piper {
 #ifdef CONTOUR_INPUT_SPLINE
 						main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
 #endif
-						main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+//						main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+						std::string name;
+						std::vector<hbm::Contour*> thigh, knee, ankle_to_calf, ankle, foot;
+						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->name;
+						thigh = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->brcont;
+						std::cout << name << " contour count: " << thigh.size() << std::endl;
+
+						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->name;
+						knee = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
+						std::cout << name << " contour count: " << knee.size() << std::endl;
+
+						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+						ankle_to_calf = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+						std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
+
+						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->name;
+						ankle = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
+						std::cout << name << " contour count: " << ankle.size() << std::endl;
+
+						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+						foot = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+						std::cout << name << " contour count: " << foot.size() << std::endl;
 
 					}
 					else{
@@ -1022,6 +1043,8 @@ namespace piper {
 						}
 						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
 #endif
+						
+
 						pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
 					}
 					else{
