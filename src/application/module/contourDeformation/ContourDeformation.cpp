@@ -993,8 +993,10 @@ namespace piper {
 						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
 						main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 #endif
+#ifdef CONTOUR_INPUT_SPLINE
 						main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
-						/////abhi					main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+#endif
+						main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
 
 					}
 					else{
