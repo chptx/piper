@@ -206,7 +206,7 @@ public:
     /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
     Q_INVOKABLE void exportQualityFile(const QUrl& file, int indexMetricUsed);
 
-    //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+    // compute mesh quality and displays it using the color code chosen by the user
     Q_INVOKABLE void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
     /// <summary>
     /// Selects the elements of either the full model or the entities, based on what is currently visualized, based on the quality array and specified thresholds
@@ -335,8 +335,6 @@ private:
     /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
     void doExportQualityFile(std::string const& filePath, int indexMetricUsed);
 
-    // compute mesh quality and displays it whith the color code choosed by the user
-    void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
     TableQualityModel* m_tablemodel;
     tableQualityManager m_tablemanager;

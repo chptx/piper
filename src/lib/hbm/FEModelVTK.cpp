@@ -1061,6 +1061,7 @@ namespace piper {
 
             //Save the quality array in the mesh
             data->GetCellData()->AddArray(qualityArray);
+            qualityArray->Modified();
         }
 
         /// <summary>

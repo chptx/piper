@@ -238,7 +238,6 @@ namespace piper {
             connect(this, &MeshOptimizing::visualizationChanged, this, &MeshOptimizing::setupVisualization);
 
             isOrigModelLoaded = false;
-            pInfo() << INFO << "Mesh Optimizer module initialized" ;
         }
 
         MeshOptimizing::~MeshOptimizing() 
@@ -544,7 +543,6 @@ namespace piper {
                 else
                 {
                     referencePoints = hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints();
-                    std::cout << "setting" << referencePoints->GetNumberOfPoints() << std::endl;
                     success = true;
                 }
 
@@ -618,8 +616,6 @@ namespace piper {
             {
                 pInfo() << DONE;
                 Context::instance().modelChanged(); // signal to notify model history to be updated
-                invalidateVisualization();
-                emit visualizationChanged();
             }
             else
             {
@@ -643,11 +639,6 @@ namespace piper {
                 {
                     case METRIC_TYPE::SURFSMOOTH:
                     {
-                        Context::instance().display().AddVtkPointSet(Context::instance().project().model().fem().getFEModelVTK()->getEntity(entityToProcessName.toStdString()),
-                            VIS_MESH_NAME, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
-                        Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME, SELECTED_PRIMITIVES);
-                        Context::instance().display().SetActorVisible(fullModelName, false);
-                        Context::instance().display().SetActorVisible(VIS_MESH_NAME, true);
                         break;
                     }
                     case METRIC_TYPE::CREASEDET:
@@ -1040,14 +1031,6 @@ namespace piper {
 
         //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
         void MeshOptimizing::QualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
-        {
-            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, 
-                &MeshOptimizing::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed, alphaValue));
-        }
-
-
-        // compute mesh quality and displays it whith the color code choosed by the user
-        void MeshOptimizing::doQualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
         {
             pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
             //Check if a model has been loaded in the application
