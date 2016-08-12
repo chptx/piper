@@ -1646,8 +1646,8 @@ namespace piper {
         void ContourDeformation::HideSkeleton()
         {
             //TODO Hide of skeleton
-           // pskeleton->RemoveSkeletonActors();
-           // delete pskeleton;
+           pskeleton->RemoveSkeletonActors();
+           delete pskeleton;
 
         }
 
