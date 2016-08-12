@@ -17,6 +17,7 @@
 #include <vtkProperty.h>
 #include <vtkMath.h>
 #include <vtkPolyLine.h>
+#include <vtkFloatArray.h>
 
 #include <vtkOBBTree.h>
 

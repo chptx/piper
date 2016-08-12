@@ -1,23 +1,20 @@
 #include "VtkSelectionTools.h"
-#include "vtkObjectFactory.h"
-#include "vtkSelectionNode.h"
-#include "vtkCompositeDataSet.h"
-#include "vtkCompositeDataIterator.h"
-#include "vtkDataSet.h"
-#include "vtkPointData.h"
-#include "vtkCellData.h"
-#include "vtkCellArray.h"
-#include "vtkMath.h"
-#include "vtkPolygon.h"
-#include "vtkOBBTree.h"
-#include "vtkThreshold.h"
-#include "vtkInformation.h"
-#include "vtkInformationVector.h"
+
+#include <vtkObjectFactory.h>
+#include <vtkPointData.h>
+#include <vtkCellData.h>
+#include <vtkMath.h>
+#include <vtkPolygon.h>
+#include <vtkOBBTree.h>
+#include <vtkThreshold.h>
+#include <vtkInformation.h>
+#include <vtkInformationVector.h>
 #include <vtkCamera.h>
 #include <vtkPlane.h>
-#include <vtkPointSet.h>
 #include <vtkUnstructuredGrid.h>
 #include <vtkPolyData.h>
+#include <vtkBitArray.h>
+#include <vtkRenderer.h>
 
 using namespace boost::container;
 

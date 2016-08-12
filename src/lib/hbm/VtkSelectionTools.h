@@ -11,13 +11,9 @@
 #	define HBM_EXPORT
 #endif
 
-#include "vtkExtractSelection.h"
-#include "vtkSmartPointer.h"
-#include "vtkPointSetAlgorithm.h"
-#include "vtkRenderer.h"
-#include <vtkIntArray.h>
-#include <vtkBitArray.h>
-#include <vtkFloatArray.h>
+#include <vtkExtractSelection.h>
+#include <vtkSmartPointer.h>
+#include <vtkPointSetAlgorithm.h>
 #include <boost/container/vector.hpp>
 
 // macro for naming the scalar array (vtkBitArray) with boolean flags denoting which nodes/elements are selected (1)
@@ -31,6 +27,10 @@
 #define IS_NOT_PRIMITIVE_SELECTED 0
 
 class vtkOBBNode;
+class vtkRenderer;
+class vtkBitArray;
+class vtkIntArray;
+class vtkPoints;
 
 HBM_EXPORT inline void normalize3DVectorInPlace(double vector[3])
 {

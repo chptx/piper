@@ -10,6 +10,7 @@
 #include <vtkObjectFactory.h>
 #include <vtkProperty.h>
 #include <vtkMath.h>
+#include <vtkRenderer.h>
 
 //for the legacy rubberband picking - delete if it gets removed completely
 #include <vtkExtractGeometry.h>

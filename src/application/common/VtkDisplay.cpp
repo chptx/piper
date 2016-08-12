@@ -18,6 +18,7 @@
 #include <vtkPointData.h>
 #include <vtkProperty.h>
 #include <vtkPolyDataMapper.h>
+#include <vtkBitArray.h>
 
 #include <vtkGlyph3DMapper.h>
 
@@ -25,6 +26,7 @@
 
 #include <vtkCell.h>
 #include <vtkCamera.h>
+#include <vtkRenderer.h>
 
 #include <vtkDataSetSurfaceFilter.h>
 

@@ -15,6 +15,7 @@
 
 #include <vtkProperty.h>
 #include <vtkMath.h>
+#include <vtkBitArray.h>
 
 using namespace piper::hbm;
 namespace piper {

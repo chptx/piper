@@ -20,6 +20,7 @@
 #include <vtkOBBTree.h>
 #include <vtkCellArray.h>
 #include <vtkColorTransferFunction.h>
+#include <vtkBitArray.h>
 #include <iostream>
 
 #include "meshOptimizing.h"

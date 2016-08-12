@@ -1,4 +1,5 @@
 #include "meshDamageDetector.h"
+
 #include "vtkCellData.h"
 #include "vtkCellArray.h"
 #include "vtkSmartPointer.h"
@@ -23,6 +24,7 @@
 #include "vtkExtractSelectedIds.h"
 #include "vtkSelection.h"
 #include "vtkSelectionNode.h"
+#include <vtkBitArray.h>
 
 
 using namespace boost::container;
