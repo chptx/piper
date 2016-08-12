@@ -9,8 +9,10 @@ import Piper 1.0
 ModuleToolWindow 
 {
     title: "Color by quality"
+    width : childrenRect.width + 20
+    height : childrenRect.height + 20
 
-    Component.onCompleted: setCurrentWindowSizeFixed()
+    Component.onCompleted: adjustWindowSizeToContent(20, 20)
     onClosing: contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
 
     onVisibleChanged: {
@@ -18,19 +20,21 @@ ModuleToolWindow
             contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
         }
     }
-    ScrollView 
+    ColumnLayout 
     {
-        implicitWidth:555
-        implicitHeight:140
+        anchors.fill: parent
+        anchors.margins : 10
         GroupBox 
         {
             title: "Quality settings"
             RowLayout 
             {
-                ColumnLayout 
+                GridLayout 
                 {
                     RowLayout 
-                    {
+                    {                    
+                        Layout.row: 0
+                        Layout.columnSpan : 7
                         Label
                         { 
                             text:"Choose metric function to use :"
@@ -38,7 +42,6 @@ ModuleToolWindow
                         ComboBox 
                         {
                             id: chooseMetricFunction
-                            width: 300
                             model:  ["Aspect Frobenius","Min Angle","Max Angle","Condition","ScaledJacobian","Relative Size Squared","Shape","Shape and Size","Distortion", "Area", "Edge Ratio", "Aspect Ratio", "Radius Ratio"]
                             currentIndex: 4
                             onActivated:
@@ -67,292 +70,297 @@ ModuleToolWindow
                             action: applySaveQualityAction
                         }
                     }
-                    RowLayout 
+                    CheckBox 
                     {
-                        CheckBox 
-                        {
-                            id: range1Chkbx; 
-                            text: "range1"; 
-                            checked: true; 
-                        }
-                        Label
-                        { 
-                            text:" ["
-                        }
-                        SpinBox 
-                        { 
-                            id: range1Lbx; 
-                            value: -1
-                            decimals: 2
-                            minimumValue: -99
-                            maximumValue: range1Ubx.value-0.01
-                            stepSize: 0.1
-                        }
-                        SpinBox 
-                        { 
-                            id: range1Ubx; 
-
-                            decimals: 2
-                            minimumValue:range1Lbx.value+0.01
-                            maximumValue:range3Lbx.value            
-                            stepSize: 0.1
-                            value: 0.0
-                            onEditingFinished:
-                            {
-                                range2Lbx.value = value
-                            }
-                            onValueChanged:
-                            {
-                                range2Lbx.value = value
-                            }
-                        }
-                        Label
-                        { 
-                            text:"[ "
-                        }
-                        ComboBox 
-                        {
-                            id: range1colorA
-                            width: 100
-                            model:  [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
-                            currentIndex: 0
-                            onActivated:
-                            {
-                                range1colorA.currentIndex=index
-                            }
-                        }
-                        ComboBox 
-                        {
-                            id: range1colorB
-                            width: 100
-                            model:  [" ","Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
-                            currentIndex: 0
-                            onActivated:
-                            {
-                                range1colorB.currentIndex=index
-                            }
-                        }
-                        /*CheckBox 
-                        {
-                            id: range1LegendChkbx; 
-                            text: "Show Legend"; 
-                            checked: false; 
-                            onClicked:
-                            {
-                                if(checked)
-                                {
-                                    range2Offset = range2Offset + 30;
-                                    range3Offset = range3Offset + 30;
-                                }
-                                else
-                                {
-                                    range2Offset = range2Offset - 30;
-                                    range3Offset = range3Offset - 30;
-                                }
-                            }
-                        }*/
+                        Layout.row: 1
+                        Layout.column : 0
+                        id: range1Chkbx; 
+                        text: "range 1"; 
+                        checked: true; 
                     }
-                    RowLayout 
-                    {
-                        CheckBox 
+                    SpinBox 
+                    { 
+                        Layout.row: 1
+                        Layout.column : 1
+                        id: range1Lbx; 
+                        value: -1
+                        decimals: 2
+                        minimumValue: -999999999
+                        maximumValue: 999999999
+                        stepSize: 0.1
+                        onValueChanged :
                         {
-                            id: range2Chkbx;
-                            text: "range2"; 
-                            checked: true; 
+                            if (value >= range1Ubx.value) value = range1Ubx.value-0.01
                         }
-                        Label
-                        { 
-                            text:" ["
-                        }
-                        SpinBox 
-                        { 
-                            id: range2Lbx; 
-                            value: 0.0
-                            decimals: 2
-                            stepSize: 0.1
-                            minimumValue: -99
-                            maximumValue: 99
-                            enabled: false
-                        }
-                        SpinBox 
-                        { 
-                            id: range2Ubx; 
-                            value: 0.5
-                            decimals: 2
-                            //minimumValue: -99
-                            //maximumValue: range1Ubx.value-0.01
-                            stepSize: 0.1
-                            enabled: false
-                        }
-                        Label
-                        { 
-                            text:"] "
-                        }
-                        ComboBox 
-                        {
-                            id: range2colorA
-                            width: 100
-                            model: [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
-                            currentIndex: 1
-                            onActivated:
-                            {
-                                range2colorA.currentIndex=index
-                            }
-                        }
-                        ComboBox 
-                        {
-                            id: range2colorB
-                            width: 100
-                            model: [ " " ,"Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
-                            currentIndex: 0
-                            onActivated:
-                            {
-                                range2colorB.currentIndex=index
-                            }
-                        }
-                        /*
-                        Label
-                        { 
-                            text:"Alpha:"
-                        }
-                        SpinBox 
-                        { 
-                            id: alpha2bx; 
-                            decimals: 2
-                            minimumValue: 0
-                            maximumValue: 1
-                            stepSize: 0.1
-                            value: 1
-                            enabled: false
-                            onValueChanged : 
-                            {
-                                updateAlpha()
-                            }
-                        }
-                        CheckBox 
-                        {
-                            id: range2LegendChkbx; 
-                            text: "Show Legend"; 
-                            checked: false; 
-                            onClicked:
-                            {
-                                if(checked)
-                                    range3Offset = range3Offset + 30;
-                                else
-                                    range3Offset = range3Offset - 30;
-                            }
-                        }*/
                     }
-                    RowLayout 
+                    Label
                     {
-                        CheckBox 
-                        {
-                            id: range3Chkbx; 
-                            text: "range3"; 
-                            checked: true; 
-                        }
-                        Label
-                        { 
-                            text:" ]"
-                        }
-                        SpinBox 
-                        { 
-                            id: range3Lbx; 
-                            //width: 100
-                            value: 0.5
-                            anchors.horizontalCenter: range2Lbx.center
-                            decimals: 2
-                            minimumValue: range1Ubx.value
-                            maximumValue: range3Ubx.value-0.01  
-                            stepSize: 0.1
-                            onEditingFinished:
-                            {
-                                range2Ubx.value = value;
-                            }
-                            onValueChanged : 
-                            {
-                                range2Ubx.value = value;
-                            }
-                        }
-                        Label
-                        { 
-                            text:" "
-                        }
-                        SpinBox 
-                        { 
-                            id: range3Ubx; 
-                            value: 1.0
-                            width: 500
-                            decimals: 2
-                            anchors.centerIn: range3Ubx
-                            minimumValue: range3Lbx.value+0.01
-                            //maximumValue: range1Ubx.value-0.01
-                            stepSize: 0.1
-                        }
-                        Label
-                        { 
-                            text:"] "
-                        }
-
-                        ComboBox 
-                        {
-                            id: range3colorA
-                            width: 100
-                            model: [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
-                            currentIndex: 2
-                            onActivated:
-                            {
-                                range3colorA.currentIndex=index
-                            }
-                        }
-                        ComboBox 
-                        {
-                            id: range3colorB
-                            width: 100
-                            model: [" " ,"Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
-                            currentIndex: 0
-                            activeFocusOnPress : true
-                            onActivated:
-                            {
-                                range3colorB.currentIndex=index
-                            }
-                        }/*
-                        Label
-                        { 
-                            text:"Alpha:"
-                        }
-                        SpinBox 
-                        { 
-                            id: alpha3bx; 
-                            decimals: 2
-                            minimumValue: 0
-                            maximumValue: 1
-                            stepSize: 0.1
-                            value: 1
-                            enabled: false
-                            onValueChanged : 
-                            {
-                                updateAlpha()
-                            }
-                        }
-                        CheckBox 
-                        {
-                            id: range3LegendChkbx;
-                            text: "Show Legend";
-                            checked: false; 
-                        }*/
+                        Layout.row: 1
+                        Layout.column : 2
+                        text:" to "
                     }
-                }
-                Button 
-                {
-		            text: "ok"
-		            tooltip: "Compute and visualize mesh quality"
-                    onClicked: 
+                    SpinBox 
+                    { 
+                        Layout.row: 1
+                        Layout.column : 3
+                        id: range1Ubx; 
+                        decimals: 2
+                        minimumValue : -999999999
+                        maximumValue : 999999999    
+                        stepSize: 0.1
+                        value: 0.0
+                        onValueChanged:
+                        {
+                            if (value <= range1Lbx.value) value = range1Lbx.value+0.01
+                            if (value >= range3Lbx.value) value = range3Lbx.value-0.01
+                            range2Lbx.value = value
+                        }
+                    }
+                    ComboBox 
                     {
-                        onClicked: getLUTParametersForQuality();
-                        indexOfMetricUsedForComputeQuality = chooseMetricFunction.currentIndex;
+                        Layout.row: 1
+                        Layout.column : 4
+                        id: range1colorA
+                        model:  [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
+                        currentIndex: 0
+                        onActivated:
+                        {
+                            range1colorA.currentIndex=index
+                        }
+                    }
+                    ComboBox 
+                    {
+                        Layout.row: 1
+                        Layout.column : 5
+                        id: range1colorB
+                        model:  [" ","Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
+                        currentIndex: 0
+                        onActivated:
+                        {
+                            range1colorB.currentIndex=index
+                        }
+                    }
+                    /*CheckBox 
+                    {
+                        id: range1LegendChkbx; 
+                        text: "Show Legend"; 
+                        checked: false; 
+                        onClicked:
+                        {
+                            if(checked)
+                            {
+                                range2Offset = range2Offset + 30;
+                                range3Offset = range3Offset + 30;
+                            }
+                            else
+                            {
+                                range2Offset = range2Offset - 30;
+                                range3Offset = range3Offset - 30;
+                            }
+                        }
+                    }*/
+                    CheckBox 
+                    {
+                        Layout.row: 2
+                        Layout.column : 0
+                        id: range2Chkbx;
+                        text: "range 2"; 
+                        checked: true; 
+                    }
+                    SpinBox 
+                    { 
+                        Layout.row: 2
+                        Layout.column : 1
+                        id: range2Lbx; 
+                        value: 0.0
+                        decimals: 2
+                        stepSize: 0.1
+                        minimumValue : -999999999
+                        maximumValue : 999999999    
+                        enabled: false
+                    }
+                    Label
+                    {
+                        Layout.row: 2
+                        Layout.column : 2
+                        text:" to "
+                    }
+                    SpinBox 
+                    { 
+                        Layout.row: 2
+                        Layout.column : 3
+                        id: range2Ubx; 
+                        value: 0.5
+                        decimals: 2
+                        stepSize: 0.1
+                        minimumValue : -999999999
+                        maximumValue : 999999999    
+                        enabled: false
+                    }
+                    ComboBox 
+                    {
+                        Layout.row: 2
+                        Layout.column : 4
+                        id: range2colorA
+                        model: [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
+                        currentIndex: 1
+                        onActivated:
+                        {
+                            range2colorA.currentIndex=index
+                        }
+                    }
+                    ComboBox 
+                    {
+                        Layout.row: 2
+                        Layout.column : 5
+                        id: range2colorB
+                        model: [ " " ,"Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
+                        currentIndex: 0
+                        onActivated:
+                        {
+                            range2colorB.currentIndex=index
+                        }
+                    }
+                    /*
+                    Label
+                    { 
+                        text:"Alpha:"
+                    }
+                    SpinBox 
+                    { 
+                        id: alpha2bx; 
+                        decimals: 2
+                        minimumValue: 0
+                        maximumValue: 1
+                        stepSize: 0.1
+                        value: 1
+                        enabled: false
+                        onValueChanged : 
+                        {
+                            updateAlpha()
+                        }
+                    }
+                    CheckBox 
+                    {
+                        id: range2LegendChkbx; 
+                        text: "Show Legend"; 
+                        checked: false; 
+                        onClicked:
+                        {
+                            if(checked)
+                                range3Offset = range3Offset + 30;
+                            else
+                                range3Offset = range3Offset - 30;
+                        }
+                    }*/
+                    CheckBox 
+                    {
+                        Layout.row: 3
+                        Layout.column : 0
+                        id: range3Chkbx; 
+                        text: "range 3"; 
+                        checked: true; 
+                    }
+                    SpinBox 
+                    { 
+                        Layout.row: 3
+                        Layout.column : 1
+                        id: range3Lbx; 
+                        value: 0.5
+                        decimals: 2
+                        stepSize: 0.1
+                        minimumValue : -999999999
+                        maximumValue : 999999999   
+                        onValueChanged : 
+                        {
+                            if (value <= range1Ubx.value) value = range1Ubx.value+0.01  
+                            if (value >= range3Ubx.value) value = range3Ubx.value-0.01  
+                            range2Ubx.value = value;
+                        }
+                    }
+                    Label
+                    {
+                        Layout.row: 3
+                        Layout.column : 2
+                        text:" to "
+                    }
+                    SpinBox 
+                    { 
+                        Layout.row: 3
+                        Layout.column : 3
+                        id: range3Ubx; 
+                        value: 1.0
+                        decimals: 2
+                        minimumValue : -999999999
+                        maximumValue : 999999999   
+                        stepSize: 0.1
+                        onValueChanged : 
+                        {
+                            if (value <= range3Lbx.value) value = range3Lbx.value+0.01  
+                        }
+                    }
+                    ComboBox 
+                    {
+                        Layout.row: 3
+                        Layout.column : 4
+                        id: range3colorA
+                        model: [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
+                        currentIndex: 2
+                        onActivated:
+                        {
+                            range3colorA.currentIndex=index
+                        }
+                    }
+                    ComboBox 
+                    {
+                        Layout.row: 3
+                        Layout.column : 5
+                        id: range3colorB
+                        model: [" " ,"Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
+                        currentIndex: 0
+                        activeFocusOnPress : true
+                        onActivated:
+                        {
+                            range3colorB.currentIndex=index
+                        }
+                    }
+                    /*Label
+                    { 
+                        text:"Alpha:"
+                    }
+                    SpinBox 
+                    { 
+                        id: alpha3bx; 
+                        decimals: 2
+                        minimumValue: 0
+                        maximumValue: 1
+                        stepSize: 0.1
+                        value: 1
+                        enabled: false
+                        onValueChanged : 
+                        {
+                            updateAlpha()
+                        }
+                    }
+                    CheckBox 
+                    {
+                        id: range3LegendChkbx;
+                        text: "Show Legend";
+                        checked: false; 
+                    }*/
+                    Button 
+                    {
+                        Layout.rowSpan: 4
+                        Layout.column : 6
+		                text: "OK"
+		                tooltip: "Compute and visualize mesh quality"
+                        onClicked: 
+                        {
+                            onClicked: getLUTParametersForQuality();
+                            indexOfMetricUsedForComputeQuality = chooseMetricFunction.currentIndex;
+		                }
 		            }
-		        }
+                }
             }
         }
     }
