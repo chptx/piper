@@ -5,6 +5,7 @@ import QtQuick.Window 2.2
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import Piper 1.0
+import piper.meshOptimizing 1.0
 
 ModuleToolWindow 
 {
@@ -421,8 +422,12 @@ ModuleToolWindow
             nbRanges = nbRanges + 1;
         }
         if (nbRanges > 0)
-            context.QualityComputeAndVisualisation(ctfParamsArray, chooseMetricFunction.currentIndex, alphaValue.value)
-    }  
+            myMeshOptimizing.QualityComputeAndVisualisation(ctfParamsArray, chooseMetricFunction.currentIndex, alphaValue.value)
+    }
+    MeshOptimizing
+    {
+        id: myMeshOptimizing
+    }
     
     Action 
     {
@@ -437,7 +442,7 @@ ModuleToolWindow
         title: qsTr("Save quality as...")
         selectExisting: false
         nameFilters: ["Quality files (*.csv)"]
-        onAccepted: context.exportQualityFile(saveQualityDialog.fileUrl, indexOfMetricUsedForComputeQuality)
+        onAccepted: myMeshOptimizing.exportQualityFile(saveQualityDialog.fileUrl, indexOfMetricUsedForComputeQuality)
     }
 
     Action 
@@ -458,7 +463,7 @@ ModuleToolWindow
             if (selectRange3.checked)
                 parArray[nbRanges] = [range3Lbx.value, range3Ubx.value];
 
-            context.SelectByQuality(parArray)
+            myMeshOptimizing.SelectByQuality(parArray)
         }
     }
  

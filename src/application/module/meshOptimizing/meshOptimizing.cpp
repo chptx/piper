@@ -11,14 +11,15 @@
 #include <fstream>
 
 // for visualization
-#include "vtkLookupTable.h"
-#include "vtkCellData.h"
-#include "vtkPointData.h"
-#include "vtkPolyData.h"
+#include <vtkLookupTable.h>
+#include <vtkCellData.h>
+#include <vtkPointData.h>
+#include <vtkPolyData.h>
 #include "lib/hbm/VtkSelectionTools.h"
-#include "vtkFloatArray.h"
-#include "vtkOBBTree.h"
-#include "vtkCellArray.h"
+#include <vtkFloatArray.h>
+#include <vtkOBBTree.h>
+#include <vtkCellArray.h>
+#include <vtkColorTransferFunction.h>
 #include <iostream>
 
 #include "meshOptimizing.h"
@@ -976,6 +977,188 @@ namespace piper {
             // TODO: check if exportQualityfile can throw an exception, if yes use Context::wrapClassMethodCall
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::exportQualityfile, file.toLocalFile().toStdString()));
         }
+
+
+        void MeshOptimizing::exportQualityFile(const QUrl& file, int indexMetricUsed) {
+            //Check if a model has been loaded in the application
+            if (Context::instance().hasModel())
+            {
+                Context::instance().operationWatcher().setFuture(QtConcurrent::run(this,
+                    &MeshOptimizing::doExportQualityFile, file.toLocalFile().toStdString(), indexMetricUsed));
+            }
+            else{
+                pInfo() << WARNING << QStringLiteral("No mesh loaded yet");
+            }
+        }
+
+        //Allow you to lauch the saving in a file of mesh qualitiy
+        void MeshOptimizing::doExportQualityFile(std::string const& filePath, int indexMetricUsed)
+        {
+            pInfo() << START << "Save Quality in file: " << filePath;
+            hbm::FEModelVTK* vtkUnstructuredMesh = Context::instance().project().model().fem().getFEModelVTK();
+            vtkUnstructuredMesh->writeEntitiesQualityIntoFile(filePath, indexMetricUsed);
+            pInfo() << DONE;
+        }
+
+        void MeshOptimizing::SelectByQuality(QVariantList userInputArray)
+        {
+            // transform the qml array
+            boost::container::vector<std::pair<double, double>> ranges;
+            for (int i = 0; i < userInputArray.size(); i++)
+            {
+                QList <QVariant> currentLine = userInputArray[i].toList();
+                ranges.push_back(std::pair<double, double>(currentLine[0].toDouble(), currentLine[1].toDouble()));
+            }
+
+            // Get the fem models in the scene and browse through them 
+            FEModel& fem = Context::instance().project().model().fem();
+
+            std::string name = objectName().toStdString();
+            if (name == "")
+                name = "full_model";
+
+            if (Context::instance().display().IsActorVisible(name)) // if the full mesh is being rendered, color it, otherwise color the entities
+            {
+                hbm::vtkSelectionTools::SelectCellsByScalars(fem.getFEModelVTK()->getVTKMesh(), QUALITY_SCALAR_ARRAY, &ranges, true);
+                Context::instance().display().UpdateActor(name);
+                Context::instance().display().HighlightElementsByScalars(name, SELECTED_PRIMITIVES);
+            }
+            else
+            {
+                auto map = fem.getFEModelVTK()->getVTKEntityMesh();
+                for (auto it = map->begin(); it != map->end(); it++)
+                {
+                    hbm::vtkSelectionTools::SelectCellsByScalars(it->second, QUALITY_SCALAR_ARRAY, &ranges, true);
+                    Context::instance().display().UpdateActor(it->first);
+                    Context::instance().display().HighlightElementsByScalars(it->first, SELECTED_PRIMITIVES);
+                }
+            }
+            //Update the scene
+            Context::instance().display().Render();
+        }
+
+        //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+        void MeshOptimizing::QualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
+        {
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, 
+                &MeshOptimizing::doQualityComputeAndVisualisation, userInputArray, indexMetricFunctionUsed, alphaValue));
+        }
+
+
+        // compute mesh quality and displays it whith the color code choosed by the user
+        void MeshOptimizing::doQualityComputeAndVisualisation(QVariantList  userInputArray, int indexMetricFunctionUsed, double alphaValue)
+        {
+            pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
+            //Check if a model has been loaded in the application
+            if (Context::instance().hasModel())
+            {
+                //Define ranges
+                double rangeMin, rangeMax;
+
+                //Define some colors
+                QColor firstColorInterpol, lastColorInterpol;
+
+                //This object will compute colors between the two given by the user
+                vtkSmartPointer<vtkColorTransferFunction> ctf =
+                    vtkSmartPointer<vtkColorTransferFunction>::New();
+
+                //set default color for every polygons not in the ranges of the ctf
+                double defaultColor[3] = { 0.9, 0.9, 0.9 };
+
+                ctf->SetAboveRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
+                ctf->SetBelowRangeColor(defaultColor[0], defaultColor[1], defaultColor[2]);
+                ctf->UseAboveRangeColorOn();
+                ctf->UseBelowRangeColorOn();
+
+                //If the parameters array is not empty
+                if (userInputArray.size())
+                {
+                    //Get the number of ranges seted in GUI by the user
+                    int nbRanges = userInputArray.size();
+                    double rangesBias = 0.00000001;
+
+                    //Go trough the user input array given by QML
+                    for (int y = 0; y < nbRanges; y++)
+                    {
+                        //Read the user input array line by line
+                        QList <QVariant> currentLine = userInputArray[y].toList();
+
+                        //Get the min and max of this range
+                        rangeMin = currentLine[3].toDouble();
+                        rangeMax = currentLine[4].toDouble();
+
+                        //If just the first color of the line is defined
+                        if (currentLine[1].toString() != " " && currentLine[2].toString() == " ")
+                        {
+                            //We only need one color, so set the same color as first and last interpollation color
+                            firstColorInterpol = QColor(currentLine[1].toString());
+                            lastColorInterpol = QColor(currentLine[1].toString());
+                        }
+                        //If color A and B are defined, then proceed to interpolation
+                        else if (currentLine[1].toString() != " " && currentLine[2].toString() != " ")
+                        {
+                            //Get the two defined colors
+                            firstColorInterpol = QColor(currentLine[1].toString());
+                            lastColorInterpol = QColor(currentLine[2].toString());
+                        }
+                        //Set the first and last colors for color transfert function
+                        //We use a Bias to respect the includes or excludes some values on the edge of the interval (as displayed in GUI)
+                        //[[  range 1
+                        if (y == 0)
+                        {
+                            ctf->AddRGBPoint(rangeMin, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
+                            ctf->AddRGBPoint(rangeMax - rangesBias, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
+                        }
+                        //[]  range 2
+                        else if (y == 1)
+                        {
+                            ctf->AddRGBPoint(rangeMin, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
+                            ctf->AddRGBPoint(rangeMax, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
+                        }
+                        //]]  range 3
+                        else if (y == 2)
+                        {
+                            ctf->AddRGBPoint(rangeMin + rangesBias, firstColorInterpol.redF(), firstColorInterpol.greenF(), firstColorInterpol.blueF());
+                            ctf->AddRGBPoint(rangeMax, lastColorInterpol.redF(), lastColorInterpol.greenF(), lastColorInterpol.blueF());
+                        }
+                    }
+                    ctf->SetAlpha(alphaValue);
+
+                    // Get the fem models in the scene and browse through them 
+                    FEModel& fem = Context::instance().project().model().fem();
+
+                    std::string name = objectName().toStdString();
+                    if (name == "")
+                        name = "full_model";
+
+                    if (Context::instance().display().IsActorVisible(name)) // if the full mesh is being rendered, color it, otherwise color the entities
+                    {
+                        FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, fem.getFEModelVTK()->getVTKMesh());
+                        Context::instance().display().UpdateActor(name);
+                        Context::instance().display().HighlightElementsByScalars(name, QUALITY_SCALAR_ARRAY, ctf);
+                    }
+                    else
+                    {
+                        auto map = fem.getFEModelVTK()->getVTKEntityMesh();
+                        for (auto it = map->begin(); it != map->end(); it++)
+                        {
+                            //Compute quality for current mesh
+                            FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, it->second);
+                            Context::instance().display().UpdateActor(it->first);
+                            Context::instance().display().HighlightElementsByScalars(it->first, QUALITY_SCALAR_ARRAY, ctf);
+                        }
+                    }
+                    //Update the scene
+                    Context::instance().display().Render();
+                }
+            }
+            else
+            {
+                pInfo() << INFO << QStringLiteral("No mesh loaded yet");
+            }
+            pInfo() << DONE;
+        }
+
 
         bool MeshOptimizing::optionBone() const {
             return m_option.at(QUALITY_OPT::evaluatedBone);

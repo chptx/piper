@@ -199,6 +199,21 @@ public:
     Q_INVOKABLE void setSmoothOptionDouble(QString optionName, QVariant value);
     Q_INVOKABLE void setSmoothOptionBool(QString optionName, QVariant value);
 
+    /// <summary>
+    /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
+    /// </summary>
+    /// <param name="file">The file we want to export quality values in. </param>
+    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+    Q_INVOKABLE void exportQualityFile(const QUrl& file, int indexMetricUsed);
+
+    //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
+    Q_INVOKABLE void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
+    /// <summary>
+    /// Selects the elements of either the full model or the entities, based on what is currently visualized, based on the quality array and specified thresholds
+    /// </summary>
+    /// <param name="userInputArray">A list of threshold ranges. Only elements with quality values within the thresholds will be selected.</param>
+    Q_INVOKABLE void SelectByQuality(QVariantList  userInputArray);
+
 
     void exportQualityfile(std::string const& file) const;
 
@@ -312,6 +327,16 @@ private:
     void doSmoothSurface(hbm::HumanBodyModel* hbm);
     
     void doLoadBaselineMeshFromFile(std::string const& modelFile);
+
+    /// <summary>
+    /// Checks if a quality array exists, then call writeQualityFile on a FEModelVTK object
+    /// </summary>
+    /// <param name="file">The file we want to export quality values in. </param>
+    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+    void doExportQualityFile(std::string const& filePath, int indexMetricUsed);
+
+    // compute mesh quality and displays it whith the color code choosed by the user
+    void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
     TableQualityModel* m_tablemodel;
     tableQualityManager m_tablemanager;
