@@ -988,7 +988,7 @@ namespace piper {
 
 					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
 						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
-
+#define CONTOUR_INPUT
 #ifdef CONTOUR_INPUT
 						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
 						main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);

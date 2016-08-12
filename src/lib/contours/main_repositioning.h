@@ -75,7 +75,7 @@ namespace piper {
 
 			/**************Left Leg Flexion******************/
 
-			void LeftKneeFlexionContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
+			void LeftKneeFlexionContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 
 			void srrfootLeft_Leg_Repositioning(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
