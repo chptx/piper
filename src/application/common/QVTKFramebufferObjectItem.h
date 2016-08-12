@@ -17,6 +17,7 @@
 #include <vtkSmartPointer.h>
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkHardwareSelector.h>
+#include <vtkRenderer.h>
 
 #include <QtQuick/QQuickFramebufferObject>
 // Use the OpenGL API abstraction from Qt instead of from VTK because vtkgl.h
@@ -31,7 +32,6 @@ class QVTKFramebufferObjectRenderer;
 class QVTKInteractorAdapter;
 class vtkInternalOpenGLRenderWindow;
 class QVTKFramebufferObjectRenderer;
-class vtkRenderer;
 
 /// <summary>
 /// This class serves as an interface between VTK and Qt for the rendering purposes. Through an instance of this class,

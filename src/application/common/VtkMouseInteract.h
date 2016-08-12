@@ -25,10 +25,10 @@
 #include <vtkBoxRepresentation.h>
 #include <vtkCommand.h>
 #include <vtkTransform.h>
+#include <vtkActorCollection.h>
 
 class vtkDataSetMapper;
 class vtkActor2D;
-class vtkActorCollection;
 
 namespace piper {
 
