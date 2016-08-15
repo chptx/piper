@@ -77,6 +77,7 @@ namespace piper {
         gebod_display->AddVtkPointSet( functionSource->GetOutput(),jname.str(),false,DISPLAY_MODE::GEBOD);
         gebod_display->SetObjectColor(jname.str(), 1.0 , 1.0 ,0 ,0.8);
         gebod_display->SetObjectWidth(jname.str(),5);
+        CLActors.push_back(jname.str());
         jname.str( std::string() );
         jname.clear();
     }
@@ -229,6 +230,7 @@ namespace piper {
         gebod_display->AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
         gebod_display->SetObjectColor(liname.str(), 1.0 , 1.0 ,0 ,0.8);
         gebod_display->SetObjectWidth(liname.str(),5);
+        CLActors.push_back(liname.str());
         liname.str( std::string() );
         liname.clear();
 
@@ -1089,21 +1091,26 @@ std::cout << __LINE__ << std::endl;
 							Location[2] = Proximal[2] * (contour_no / number_of_contours) + Distal[2] * ((number_of_contours - contour_no) / number_of_contours);
 
                             //for hand extend the forarm contours
-                            if(contour_no == number_of_contours &&
-                                    (current_br->name == "forearml" || current_br->name == "forearmr"))
+                            if(contour_no == number_of_contours)
                             {
 
-                                for(int i = 0 ; i < 11; i++)
+                                if(current_br->name == "forearml" || current_br->name == "forearmr")
                                 {
-                                    //Cut location
-                                    translate[0] =  (Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
-                                    translate[1] = (Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
-                                    translate[2] =  (Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
+                                    for(int i = 0 ; i < 11; i++)
+                                    {
+                                        //Cut location
+                                        translate[0] =  (Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
+                                        translate[1] = (Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
+                                        translate[2] =  (Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
 
-                                    contour_no = contour_no + i;
-                                    ExtendContour(polydataCopy,contour_no,translate,current_br);
+                                        contour_no = contour_no + i;
+                                        ExtendContour(polydataCopy,contour_no,translate,current_br);
+                                    }
+
                                 }
+
                                 break;
+
                             }
 
 							vtkSmartPointer<vtkPolyData> cutteroutput = CreateContourForBr(inputPolyData, Location, Normal, 1, range);
@@ -1781,6 +1788,7 @@ std::cout << __LINE__ << std::endl;
         gebod_display->AddVtkPointSet(functionSource->GetOutput(), brname.str(), false, DISPLAY_MODE::GEBOD);
         gebod_display->SetObjectColor(brname.str(), 1.0, 1.0, 0, 0.8);
         gebod_display->SetObjectWidth(brname.str(), 5);
+        CLActors.push_back(brname.str());
         brname.str(std::string());
         brname.clear();
 
@@ -1806,6 +1814,8 @@ std::cout << __LINE__ << std::endl;
         std::stringstream endname;
         endname << current_br->name;
         AddEndPointSphere(landmark,endname.str());
+        CLActors.push_back(endname.str());
+
         endname.str( std::string() );
         endname.clear();
     }
@@ -1843,11 +1853,12 @@ std::cout << __LINE__ << std::endl;
            std::stringstream endname;
            endname << current_br->name << "_proximal";
            AddEndPointSphere(proximal,endname.str());
+           CLActors.push_back(endname.str());
            endname.str( std::string() );
            endname.clear();
            endname << current_br->name << "_distal";
            AddEndPointSphere(distal,endname.str());
-
+           CLActors.push_back(endname.str());
            AddLinearSkeletonElement(proximal,distal,current_br->name);
 
         }
@@ -1954,26 +1965,27 @@ std::cout << __LINE__ << std::endl;
 
     }
 
-    //TODO:
+
     void VtkSkeleton::RemoveSkeletonActors()
     {
-        std::cout << "Remove Actors:" << std::endl;
-        vtkActorCollection* actorCollection = skeleton_renderer->GetActors();
-        actorCollection->InitTraversal();
- 
-        for(vtkIdType i = 0; i < actorCollection->GetNumberOfItems(); i++)
+        for(auto it = CLActors.begin(); it !=  CLActors.end(); ++it)
         {
-            vtkActor* nextActor = actorCollection->GetNextActor();
-            std::cout << "nextActor " << i << " : " << nextActor->GetClassName() << std::endl;
-            if(nextActor->IsA("vtkLineSource") || nextActor->IsA("vtkParametricFunctionSource"))
-            {
-                std::cout << "nextActor " << i << " is a skeleton element" << std::endl;
-            }
-            else
-            {
-                std::cout << "nextActor " << i << " is NOT a skeleton element" << std::endl;
-            }
+            std::string name = *it;
+           gebod_display->RemoveActor(name);
+
         }
+
+        for(auto it = CircumActors.begin(); it !=  CircumActors.end(); ++it)
+        {
+            std::string name = *it;
+           gebod_display->RemoveActor(name);
+
+        }
+
+        CLActors.clear();
+        CircumActors.clear();
+
+        gebod_display->Refresh();
 
     }
 
