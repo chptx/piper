@@ -17,8 +17,8 @@ void _Scapula_GH(Frame &frame,  Vector3 const& HHC, Side /*side*/) // AI, AA, TS
     frame.linear().setIdentity();
 }
 
-REGISTER_FRAME(Left_scapula_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Scapula_GH(frame, l.get("Head_center_of_left_humerus"), Side::LEFT); });
-REGISTER_FRAME(Right_scapula_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Scapula_GH(frame, l.get("Head_center_of_right_humerus"), Side::RIGHT); });
+REGISTER_FRAME(Left_scapula_glenohumeral_frame, [](Frame& frame, LandmarkCont const& l){_Scapula_GH(frame, l.get("Head_center_of_left_humerus"), Side::LEFT); });
+REGISTER_FRAME(Right_scapula_glenohumeral_frame, [](Frame& frame, LandmarkCont const& l){_Scapula_GH(frame, l.get("Head_center_of_right_humerus"), Side::RIGHT); });
 
 // Body segment CS: Humerus 1st option
 void Humerus_1(Frame &frame, Vector3 const& GH, Vector3 const& EL, Vector3 const& EM, Side side)
@@ -43,13 +43,13 @@ void _Humerus_GH(Frame &frame,  Vector3 const& GH, Vector3 const& EL, Vector3 co
     Humerus_1(frame, GH, EL, EM, side);
 }
 
-REGISTER_FRAME(Left_humerus_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Humerus_GH(
+REGISTER_FRAME(Left_humerus_glenohumeral_frame, [](Frame& frame, LandmarkCont const& l){_Humerus_GH(
                 frame,
                 l.get("Head_center_of_left_humerus"),
                 l.get("Lateral_epicondyle_of_left_humerus"),
                 l.get("Medial_epicondyle_of_left_humerus"),
                 Side::LEFT); });
-REGISTER_FRAME(Right_humerus_glenohumeral, [](Frame& frame, LandmarkCont const& l){_Humerus_GH(
+REGISTER_FRAME(Right_humerus_glenohumeral_frame, [](Frame& frame, LandmarkCont const& l){_Humerus_GH(
                 frame,
                 l.get("Head_center_of_right_humerus"),
                 l.get("Lateral_epicondyle_of_right_humerus"),
@@ -64,8 +64,8 @@ void _Scapula_AC(Frame &frame, Vector3 const& Scapula_AC, Vector3 const& Clavicl
     frame.linear().setIdentity();
 }
 
-REGISTER_FRAME(Left_scapula_acromioclavicular, [](Frame& frame, LandmarkCont const& l){_Scapula_AC(frame, l.get("Left_scapula_acromioclavicular_joint"), l.get("Left_clavicle_acromioclavicular_joint"), Side::LEFT); });
-REGISTER_FRAME(Right_scapula_acromioclavicular, [](Frame& frame, LandmarkCont const& l){_Scapula_AC(frame, l.get("Right_scapula_acromioclavicular_joint"), l.get("Right_clavicle_acromioclavicular_joint"), Side::RIGHT); });
+REGISTER_FRAME(Left_scapula_acromioclavicular_frame, [](Frame& frame, LandmarkCont const& l){_Scapula_AC(frame, l.get("Left_scapula_acromioclavicular_joint"), l.get("Left_clavicle_acromioclavicular_joint"), Side::LEFT); });
+REGISTER_FRAME(Right_scapula_acromioclavicular_frame, [](Frame& frame, LandmarkCont const& l){_Scapula_AC(frame, l.get("Right_scapula_acromioclavicular_joint"), l.get("Right_clavicle_acromioclavicular_joint"), Side::RIGHT); });
 
 
 // compute the clavicle JCS for acromioclavicular joint (no ISB recommendation)
@@ -76,8 +76,8 @@ void _Clavicle_AC(Frame &frame, Vector3 const& Scapula_AC, Vector3 const& Clavic
     frame.linear().setIdentity();
 }
 
-REGISTER_FRAME(Left_clavicle_acromioclavicular, [](Frame& frame, LandmarkCont const& l){_Clavicle_AC(frame, l.get("Left_scapula_acromioclavicular_joint"), l.get("Left_clavicle_acromioclavicular_joint"), Side::LEFT); });
-REGISTER_FRAME(Right_clavicle_acromioclavicular, [](Frame& frame, LandmarkCont const& l){_Clavicle_AC(frame, l.get("Right_scapula_acromioclavicular_joint"), l.get("Right_clavicle_acromioclavicular_joint"), Side::RIGHT); });
+REGISTER_FRAME(Left_clavicle_acromioclavicular_frame, [](Frame& frame, LandmarkCont const& l){_Clavicle_AC(frame, l.get("Left_scapula_acromioclavicular_joint"), l.get("Left_clavicle_acromioclavicular_joint"), Side::LEFT); });
+REGISTER_FRAME(Right_clavicle_acromioclavicular_frame, [](Frame& frame, LandmarkCont const& l){_Clavicle_AC(frame, l.get("Right_scapula_acromioclavicular_joint"), l.get("Right_clavicle_acromioclavicular_joint"), Side::RIGHT); });
 
 // compute the clavicle JCS for sternoclavicular joint (no ISB recommendation)
 // inputs: clavicle and sternum sternoclavicular surface
@@ -87,8 +87,8 @@ void _Clavicle_SC(Frame &frame, Vector3 const& Clavicle_SC, Vector3 const& Stern
     frame.linear().setIdentity();
 }
 
-REGISTER_FRAME(Left_clavicle_sternoclavicular, [](Frame& frame, LandmarkCont const& l){_Clavicle_SC(frame, l.get("Left_clavicle_sternoclavicular_joint"), l.get("Left_sternum_sternoclavicular_joint"), Side::LEFT); });
-REGISTER_FRAME(Right_clavicle_sternoclavicular, [](Frame& frame, LandmarkCont const& l){_Clavicle_SC(frame, l.get("Right_clavicle_sternoclavicular_joint"), l.get("Right_sternum_sternoclavicular_joint"), Side::RIGHT); });
+REGISTER_FRAME(Left_clavicle_sternoclavicular_frame, [](Frame& frame, LandmarkCont const& l){_Clavicle_SC(frame, l.get("Left_clavicle_sternoclavicular_joint"), l.get("Left_sternum_sternoclavicular_joint"), Side::LEFT); });
+REGISTER_FRAME(Right_clavicle_sternoclavicular_frame, [](Frame& frame, LandmarkCont const& l){_Clavicle_SC(frame, l.get("Right_clavicle_sternoclavicular_joint"), l.get("Right_sternum_sternoclavicular_joint"), Side::RIGHT); });
 
 
 // compute the sternum JCS for sternoclavicular joint (no ISB recommendation)
@@ -99,8 +99,8 @@ void _Sternum_SC(Frame &frame, Vector3 const& Clavicle_SC, Vector3 const& Sternu
     frame.linear().setIdentity();
 }
 
-REGISTER_FRAME(Sternum_left_sternoclavicular, [](Frame& frame, LandmarkCont const& l){_Sternum_SC(frame, l.get("Left_clavicle_sternoclavicular_joint"), l.get("Left_sternum_sternoclavicular_joint"), Side::LEFT); });
-REGISTER_FRAME(Sternum_right_sternoclavicular, [](Frame& frame, LandmarkCont const& l){_Sternum_SC(frame, l.get("Right_clavicle_sternoclavicular_joint"), l.get("Right_sternum_sternoclavicular_joint"), Side::RIGHT); });
+REGISTER_FRAME(Sternum_left_sternoclavicular_frame, [](Frame& frame, LandmarkCont const& l){_Sternum_SC(frame, l.get("Left_clavicle_sternoclavicular_joint"), l.get("Left_sternum_sternoclavicular_joint"), Side::LEFT); });
+REGISTER_FRAME(Sternum_right_sternoclavicular_frame, [](Frame& frame, LandmarkCont const& l){_Sternum_SC(frame, l.get("Right_clavicle_sternoclavicular_joint"), l.get("Right_sternum_sternoclavicular_joint"), Side::RIGHT); });
 
 void Forearm(Frame &frame, Vector3 const& US, Vector3 const& RS, Vector3 const& EL, Vector3 const& EM, Side side)
 {
@@ -156,13 +156,13 @@ void _Humerus_HU(Frame &frame, Vector3 const& GH, Vector3 const& EL, Vector3 con
     frame.translation() = (EL+EM)*0.5;
 }
 
-REGISTER_FRAME(Left_humerus_humeroulnar, [](Frame& frame, LandmarkCont const& l){_Humerus_HU(
+REGISTER_FRAME(Left_humerus_humeroulnar_frame, [](Frame& frame, LandmarkCont const& l){_Humerus_HU(
                 frame,
                 l.get("Head_center_of_left_humerus"),
                 l.get("Lateral_epicondyle_of_left_humerus"),
                 l.get("Medial_epicondyle_of_left_humerus"),
                 Side::LEFT); });
-REGISTER_FRAME(Right_humerus_humeroulnar, [](Frame& frame, LandmarkCont const& l){_Humerus_HU(
+REGISTER_FRAME(Right_humerus_humeroulnar_frame, [](Frame& frame, LandmarkCont const& l){_Humerus_HU(
                 frame,
                 l.get("Head_center_of_right_humerus"),
                 l.get("Lateral_epicondyle_of_right_humerus"),
@@ -176,13 +176,13 @@ void _Ulna_HU(Frame &frame, Vector3 const& US, Vector3 const& EL, Vector3 const&
     frame.translation() = (EL+EM)*0.5;
 }
 
-REGISTER_FRAME(Left_ulna_humeroulnar, [](Frame& frame, LandmarkCont const& l){_Ulna_HU(
+REGISTER_FRAME(Left_ulna_humeroulnar_frame, [](Frame& frame, LandmarkCont const& l){_Ulna_HU(
                 frame,
                 l.get("Styloid_process_of_left_ulna"),
                 l.get("Lateral_epicondyle_of_left_humerus"),
                 l.get("Medial_epicondyle_of_left_humerus"),
                 Side::LEFT); });
-REGISTER_FRAME(Right_ulna_humeroulnar, [](Frame& frame, LandmarkCont const& l){_Ulna_HU(
+REGISTER_FRAME(Right_ulna_humeroulnar_frame, [](Frame& frame, LandmarkCont const& l){_Ulna_HU(
                 frame,
                 l.get("Styloid_process_of_right_ulna"),
                 l.get("Lateral_epicondyle_of_right_humerus"),
@@ -196,13 +196,13 @@ void _Radius_RC(Frame &frame, Vector3 const& US, Vector3 const& RS, Vector3 cons
     frame.translation() = (US+RS)*0.5;
 }
 
-REGISTER_FRAME(Left_radius_radiocarpal, [](Frame& frame, LandmarkCont const& l){_Radius_RC(
+REGISTER_FRAME(Left_radius_radiocarpal_frame, [](Frame& frame, LandmarkCont const& l){_Radius_RC(
                 frame,
                 l.get("Styloid_process_of_left_ulna"),
                 l.get("Styloid_process_of_left_radius"),
                 l.get("Lateral_epicondyle_of_left_humerus"),
                 Side::LEFT); });
-REGISTER_FRAME(Right_radius_radiocarpal, [](Frame& frame, LandmarkCont const& l){_Radius_RC(
+REGISTER_FRAME(Right_radius_radiocarpal_frame, [](Frame& frame, LandmarkCont const& l){_Radius_RC(
                 frame,
                 l.get("Styloid_process_of_right_ulna"),
                 l.get("Styloid_process_of_right_radius"),
@@ -216,13 +216,13 @@ void _Carpal_RC(Frame &frame, Vector3 const& US, Vector3 const& RS, Vector3 cons
     _Radius_RC(frame, US, RS, EL, side);
 }
 
-REGISTER_FRAME(Left_carpal_radiocarpal, [](Frame& frame, LandmarkCont const& l){_Carpal_RC(
+REGISTER_FRAME(Left_carpal_radiocarpal_frame, [](Frame& frame, LandmarkCont const& l){_Carpal_RC(
                 frame,
                 l.get("Styloid_process_of_left_ulna"),
                 l.get("Styloid_process_of_left_radius"),
                 l.get("Lateral_epicondyle_of_left_humerus"),
                 Side::LEFT); });
-REGISTER_FRAME(Right_carpal_radiocarpal, [](Frame& frame, LandmarkCont const& l){_Carpal_RC(
+REGISTER_FRAME(Right_carpal_radiocarpal_frame, [](Frame& frame, LandmarkCont const& l){_Carpal_RC(
                 frame,
                 l.get("Styloid_process_of_right_ulna"),
                 l.get("Styloid_process_of_right_radius"),
@@ -283,6 +283,21 @@ void _Vertebra(Frame &frame, Vector3 const& CLP, Vector3 const& CUP, Vector3 con
     _VertebraOrientation(frame, CLP, CUP, LL, RL);
 }
 
+// special case for C1 for which no upper plate is defined
+// LL/RL left/right landmarks
+// PL/AL posterior/anterior landmarks
+void _VertebraC1(Frame &frame, Vector3 const& LL, Vector3 const& RL, Vector3 const& PL, Vector3 const& AL )
+{
+    frame.translation() = (PL+AL)*0.5;
+    // w
+    frame.linear().col(2)=RL-LL; frame.linear().col(2).normalize();
+    Vector3 pseudoU = AL-PL; pseudoU.normalize();
+    // v
+    frame.linear().col(1) = frame.linear().col(2).cross(pseudoU);
+    // u
+    frame.linear().col(0) = frame.linear().col(1).cross(frame.linear().col(2));
+}
+
 //compute vertebra coordinate system (not based on ISB)
 //landmarks: Center Lower/Upper Plate
 //L_ upper vertebra
@@ -338,15 +353,15 @@ void _VertebraUpper(Frame &frame, Vector3 const& CUP, Vector3 const& U_CLP)
  */
 
 // let's be lazy and define a few macros macros
-#define REGISTER_FRAME_VERTEBRA_LOWER(V1,V2) REGISTER_FRAME(V1 ## _ ## V2 ## _arch, [](Frame& frame, LandmarkCont const& l){_VertebraLower(frame, l.get("Center_lower_plate_of_"#V1), l.get("Center_upper_plate_of_"#V2)); })
-#define REGISTER_FRAME_VERTEBRA_UPPER(V1,V2) REGISTER_FRAME(V1 ## _ ## V2 ## _arch, [](Frame& frame, LandmarkCont const& l){_VertebraUpper(frame, l.get("Center_upper_plate_of_"#V1), l.get("Center_lower_plate_of_"#V2)); })
+#define REGISTER_FRAME_VERTEBRA_LOWER(V1,V2) REGISTER_FRAME(V1 ## _ ## V2 ## _arch_frame, [](Frame& frame, LandmarkCont const& l){_VertebraLower(frame, l.get("Center_lower_plate_of_"#V1), l.get("Center_upper_plate_of_"#V2)); })
+#define REGISTER_FRAME_VERTEBRA_UPPER(V1,V2) REGISTER_FRAME(V1 ## _ ## V2 ## _arch_frame, [](Frame& frame, LandmarkCont const& l){_VertebraUpper(frame, l.get("Center_upper_plate_of_"#V1), l.get("Center_lower_plate_of_"#V2)); })
 
 #define REGISTER_FRAME_VERTEBRA_BOTH(V1,V2) \
     REGISTER_FRAME_VERTEBRA_LOWER(V1,V2); \
     REGISTER_FRAME_VERTEBRA_UPPER(V2,V1) \
 
-REGISTER_FRAME(Skull_C1, [](Frame& frame, LandmarkCont const& l){_VertebraUpper(frame, l.get("Center_atlanto_occipital_joint"), l.get("Center_atlanto_occipital_joint")); });
-REGISTER_FRAME(C1_Skull, [](Frame& frame, LandmarkCont const& l){_VertebraLower(frame, l.get("Center_atlanto_occipital_joint"), l.get("Center_atlanto_occipital_joint")); });
+REGISTER_FRAME(Skull_C1_frame, [](Frame& frame, LandmarkCont const& l){_VertebraUpper(frame, l.get("Center_atlanto_occipital_joint"), l.get("Center_atlanto_occipital_joint")); });
+REGISTER_FRAME(C1_Skull_frame, [](Frame& frame, LandmarkCont const& l){_VertebraLower(frame, l.get("Center_atlanto_occipital_joint"), l.get("Center_atlanto_occipital_joint")); });
 
 REGISTER_FRAME_VERTEBRA_BOTH(C1,C2); // TODO not an "arch" joint in FMA
 REGISTER_FRAME_VERTEBRA_BOTH(C2,C3);
@@ -372,18 +387,17 @@ REGISTER_FRAME_VERTEBRA_BOTH(L2,L3);
 REGISTER_FRAME_VERTEBRA_BOTH(L3,L4);
 REGISTER_FRAME_VERTEBRA_BOTH(L4,L5);
 
-REGISTER_FRAME(L5_S1_arch, [](Frame& frame, LandmarkCont const& l){_VertebraLower(frame, l.get("Center_lower_plate_of_L5"), l.get("Center_Sacral_Plate")); });
-REGISTER_FRAME(S1_L5_arch, [](Frame& frame, LandmarkCont const& l){_VertebraUpper(frame, l.get("Center_Sacral_Plate"), l.get("Center_lower_plate_of_L5")); });
+REGISTER_FRAME(L5_S1_arch_frame, [](Frame& frame, LandmarkCont const& l){_VertebraLower(frame, l.get("Center_lower_plate_of_L5"), l.get("Center_Sacral_Plate")); });
+REGISTER_FRAME(S1_L5_arch_frame, [](Frame& frame, LandmarkCont const& l){_VertebraUpper(frame, l.get("Center_Sacral_Plate"), l.get("Center_lower_plate_of_L5")); });
 
 /*
  * register the reference frames for the vertebrae
  */
 
 // let's be lazy and define a few macros macros
-#define REGISTER_FRAME_VERTEBRA(V) REGISTER_FRAME(V, [](Frame& frame, LandmarkCont const& l){_Vertebra(frame, l.get("Center_lower_plate_of_"#V), l.get("Center_upper_plate_of_"#V), _VertebraLateralLandmark(l, #V, Side::LEFT), _VertebraLateralLandmark(l, #V, Side::RIGHT) ); })
+#define REGISTER_FRAME_VERTEBRA(V) REGISTER_FRAME(V ## _frame, [](Frame& frame, LandmarkCont const& l){_Vertebra(frame, l.get("Center_lower_plate_of_"#V), l.get("Center_upper_plate_of_"#V), _VertebraLateralLandmark(l, #V, Side::LEFT), _VertebraLateralLandmark(l, #V, Side::RIGHT) ); })
 
-//REGISTER_FRAME(C1, [](Frame& frame, LandmarkCont const& l){_Vertebra(frame, l.get("Center_lower_plate_of_C1"), TODO, _VertebraLateralLandmark(l, C1, Side::LEFT), _VertebraLateralLandmark(l, C1, Side::RIGHT); });
-
+REGISTER_FRAME(C1_frame, [](Frame& frame, LandmarkCont const& l){_VertebraC1(frame, l.get("Lower_articular_facet_of_C1_L"), l.get("Lower_articular_facet_of_C1_R"), l.get("Posterior_arch_of_C1"), l.get("Tuberosity_of_the_anterior_arch_of_C1")); });
 REGISTER_FRAME_VERTEBRA(C2);
 REGISTER_FRAME_VERTEBRA(C3);
 REGISTER_FRAME_VERTEBRA(C4);
@@ -426,8 +440,8 @@ void _Pelvis_Hip(Frame &frame, Vector3 const& HJC, Vector3 const& r_ASIS, Vector
     frame.linear().transpose();
 }
 
-REGISTER_FRAME(Pelvis_right_hip, [](Frame& frame, LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.get("Right_acetabular_center"), landmark.get("RASIS"), landmark.get("LASIS"), landmark.get("RPSIS"), landmark.get("LPSIS")); });
-REGISTER_FRAME(Pelvis_left_hip, [](Frame& frame, LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.get("Left_acetabular_center"), landmark.get("RASIS"), landmark.get("LASIS"), landmark.get("RPSIS"), landmark.get("LPSIS")); });
+REGISTER_FRAME(Pelvis_right_hip_frame, [](Frame& frame, LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.get("Right_acetabular_center"), landmark.get("RASIS"), landmark.get("LASIS"), landmark.get("RPSIS"), landmark.get("LPSIS")); });
+REGISTER_FRAME(Pelvis_left_hip_frame, [](Frame& frame, LandmarkCont const& landmark){ _Pelvis_Hip(frame, landmark.get("Left_acetabular_center"), landmark.get("RASIS"), landmark.get("LASIS"), landmark.get("RPSIS"), landmark.get("LPSIS")); });
 
 void Femur(Frame& frame, Vector3 const& HJC, Vector3 const& FE_L, Vector3 const& FE_M, Side side)
 {
@@ -451,8 +465,8 @@ void _Femur_Hip(Frame& frame, Vector3 const& HJC, Vector3 const& FE_L, Vector3 c
     Femur(frame, HJC, FE_L, FE_M, side);
 }
 
-REGISTER_FRAME(Left_femur_hip, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Hip(frame, landmark.get("Head_center_of_left_femur"), landmark.get("Lateral_epicondyle_of_left_femur"), landmark.get("Medial_epicondyle_of_left_femur"), Side::LEFT); });
-REGISTER_FRAME(Right_femur_hip, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Hip(frame, landmark.get("Head_center_of_right_femur"), landmark.get("Lateral_epicondyle_of_right_femur"), landmark.get("Medial_epicondyle_of_right_femur"), Side::RIGHT); });
+REGISTER_FRAME(Left_femur_hip_frame, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Hip(frame, landmark.get("Head_center_of_left_femur"), landmark.get("Lateral_epicondyle_of_left_femur"), landmark.get("Medial_epicondyle_of_left_femur"), Side::LEFT); });
+REGISTER_FRAME(Right_femur_hip_frame, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Hip(frame, landmark.get("Head_center_of_right_femur"), landmark.get("Lateral_epicondyle_of_right_femur"), landmark.get("Medial_epicondyle_of_right_femur"), Side::RIGHT); });
 
 // returns the Femur JCS for Knee based on ISB recommendations
 // inputs: hip joint center (HJC), lateral and medial femoral epicondyles (FE_L,FE_M), and side
@@ -477,8 +491,8 @@ void _Femur_Knee(Frame& frame, Vector3 const& HJC, Vector3 const& FE_L, Vector3 
 //    frame.linear().transpose();
 }
 
-REGISTER_FRAME(Left_femur_knee, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Knee(frame, landmark.get("Head_center_of_left_femur"), landmark.get("Lateral_epicondyle_of_left_femur"), landmark.get("Medial_epicondyle_of_left_femur"), Side::LEFT); });
-REGISTER_FRAME(Right_femur_knee, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Knee(frame, landmark.get("Head_center_of_right_femur"), landmark.get("Lateral_epicondyle_of_right_femur"), landmark.get("Medial_epicondyle_of_right_femur"), Side::RIGHT); });
+REGISTER_FRAME(Left_femur_knee_frame, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Knee(frame, landmark.get("Head_center_of_left_femur"), landmark.get("Lateral_epicondyle_of_left_femur"), landmark.get("Medial_epicondyle_of_left_femur"), Side::LEFT); });
+REGISTER_FRAME(Right_femur_knee_frame, [](Frame& frame, LandmarkCont const& landmark){ _Femur_Knee(frame, landmark.get("Head_center_of_right_femur"), landmark.get("Lateral_epicondyle_of_right_femur"), landmark.get("Medial_epicondyle_of_right_femur"), Side::RIGHT); });
 
 // returns the Tibia JCS for Knee based on ISB recommendations
 // inputs: lateral and medial femoral epicondyles (FE_L,FE_M), Tip of the medial and lateral malleolus (MM and LM), The most medial and lateral points on the border of the tibial condyle (MC and LC) and side
@@ -499,7 +513,7 @@ void _Tibia_Knee(Frame& frame, Vector3 const& FE_L, Vector3 const& FE_M, Vector3
     frame.linear().transpose();
 }
 
-REGISTER_FRAME(Left_tibia_knee, [](Frame& frame, LandmarkCont const& l){ _Tibia_Knee(
+REGISTER_FRAME(Left_tibia_knee_frame, [](Frame& frame, LandmarkCont const& l){ _Tibia_Knee(
                 frame,
                 l.get("Lateral_epicondyle_of_left_femur"),
                 l.get("Medial_epicondyle_of_left_femur"),
@@ -508,7 +522,7 @@ REGISTER_FRAME(Left_tibia_knee, [](Frame& frame, LandmarkCont const& l){ _Tibia_
                 l.get("Tip_lateral_malleolus_of_left_fibula"),
                 l.get("Tip_medial_malleolus_of_left_tibia"),
                 Side::LEFT); });
-REGISTER_FRAME(Right_tibia_knee, [](Frame& frame, LandmarkCont const& l){ _Tibia_Knee(
+REGISTER_FRAME(Right_tibia_knee_frame, [](Frame& frame, LandmarkCont const& l){ _Tibia_Knee(
                 frame,
                 l.get("Lateral_epicondyle_of_right_femur"),
                 l.get("Medial_epicondyle_of_right_femur"),
@@ -539,14 +553,14 @@ void _Tibia_Ankle(Frame& frame, Vector3 const& LC, Vector3 const& MC, Vector3 co
     frame.linear().transpose();
 }
 
-REGISTER_FRAME(Left_tibia_ankle, [](Frame& frame, LandmarkCont const& l){ _Tibia_Ankle(
+REGISTER_FRAME(Left_tibia_ankle_frame, [](Frame& frame, LandmarkCont const& l){ _Tibia_Ankle(
                 frame,
                 l.get("Lateral_point_lateral_condyle_of_left_tibia"),
                 l.get("Medial_point_medial_condyle_of_left_tibia"),
                 l.get("Tip_lateral_malleolus_of_left_fibula"),
                 l.get("Tip_medial_malleolus_of_left_tibia"),
                 Side::LEFT); });
-REGISTER_FRAME(Right_tibia_ankle, [](Frame& frame, LandmarkCont const& l){ _Tibia_Ankle(
+REGISTER_FRAME(Right_tibia_ankle_frame, [](Frame& frame, LandmarkCont const& l){ _Tibia_Ankle(
                 frame,
                 l.get("Lateral_point_lateral_condyle_of_right_tibia"),
                 l.get("Medial_point_medial_condyle_of_right_tibia"),
@@ -575,14 +589,14 @@ void _Calcaneus_Ankle(Frame& frame, Vector3 const& LC, Vector3 const& MC, Vector
     Calcaneus(frame, LC, MC, LM, MM, side);
 }
 
-REGISTER_FRAME(Left_calcaneus_ankle, [](Frame& frame, LandmarkCont const& l){ _Calcaneus_Ankle(
+REGISTER_FRAME(Left_calcaneus_ankle_frame, [](Frame& frame, LandmarkCont const& l){ _Calcaneus_Ankle(
                 frame,
                 l.get("Lateral_point_lateral_condyle_of_left_tibia"),
                 l.get("Medial_point_medial_condyle_of_left_tibia"),
                 l.get("Tip_lateral_malleolus_of_left_fibula"),
                 l.get("Tip_medial_malleolus_of_left_tibia"),
                 Side::LEFT); });
-REGISTER_FRAME(Right_calcaneus_ankle, [](Frame& frame, LandmarkCont const& l){ _Calcaneus_Ankle(
+REGISTER_FRAME(Right_calcaneus_ankle_frame, [](Frame& frame, LandmarkCont const& l){ _Calcaneus_Ankle(
                 frame,
                 l.get("Lateral_point_lateral_condyle_of_right_tibia"),
                 l.get("Medial_point_medial_condyle_of_right_tibia"),

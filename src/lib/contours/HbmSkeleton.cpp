@@ -13,7 +13,7 @@ namespace piper {
 		}
 
 		void HbmSkeleton::insertskeleton(string jointname){
-			Joint* temp;
+			Joint* temp = head;
 			temp->j_name = jointname;
 			if (head != NULL) temp->children = head;
 			head = temp;
@@ -29,7 +29,7 @@ namespace piper {
 		}
 
 		void HbmSkeleton::insertjoint(string nodename){
-			Joint* temp;
+			Joint* temp = head;
 			temp->j_name = nodename;
 			if (head != NULL) temp->child_body_region = headd;
 			head = temp;
@@ -49,7 +49,7 @@ namespace piper {
 
 		void HbmSkeleton::printnode(){
 			BodyRegion* temp = root;
-			Joint* tempo;
+			Joint* tempo = temp->child;
 			cout << "list is " << endl;
 			while (tempo != NULL){
 				cout << temp->b_name;
@@ -344,7 +344,7 @@ namespace piper {
 		void HbmSkeleton::finalprint(){
 			Joint* temp = head;
 			Joint* temp1;
-			Joint* temp2;
+
 			while (temp != NULL){
 				cout << "list is " << endl;
 				cout << temp->j_name << endl;

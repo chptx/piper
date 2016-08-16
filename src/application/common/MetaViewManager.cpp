@@ -19,22 +19,10 @@
 
 namespace piper {
 
-	QQmlApplicationEngine* MetaViewManager::qmlEngine = nullptr;
-
 	MetaViewManager::MetaViewManager(){}
-
-	MetaViewManager::MetaViewManager(std::string displayNameInQML)
-	{
-		this->RegisterToQmlContextAs(displayNameInQML);
-	}
 
 	MetaViewManager::~MetaViewManager()
 	{
-	}
-
-	void MetaViewManager::RegisterToQmlContextAs(std::string name)
-	{
-		qmlEngine->rootContext()->setContextProperty(name.c_str(), this);
 	}
 
 #pragma region Tables
@@ -153,7 +141,13 @@ namespace piper {
 	/// <param name="name">QSting value indicating the name of Entity</param>
 	void MetaViewManager::entityDisplay(int visible, QString name){
         Context::instance().display().SetActorVisible(name.toStdString(), visible);
-        Context::instance().display().GetRenderWindow()->Render();
+        if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::ENTITIES))
+            Context::instance().display().Render();
+        else // if entities are not active, activate them and refresh the display
+        {
+            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::ENTITIES);
+            Context::instance().display().Refresh();
+        }
 	}
 
     /// <summary>
@@ -191,7 +185,7 @@ namespace piper {
                         else
                             m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
                     }
-                    Context::instance().display().GetRenderWindow()->Render();
+                    Context::instance().display().Render();
                     if (name != "all")
                         return;
                 }
@@ -221,7 +215,7 @@ namespace piper {
 						// Show Frame if already created
                         if (Context::instance().display().HasFrame(name.str())) {
                             Context::instance().display().SetFrameVisible(name.str(), true);
-                            Context::instance().display().GetRenderWindow()->Render();
+                            Context::instance().display().Render();
 						}
 						else{
 							// Create Frame if it does not exist
@@ -245,7 +239,7 @@ namespace piper {
 					}
 					else if (visible == 0){ // no need to check if it exists or not - if it doesnt, nothing will happen
                         Context::instance().display().SetFrameVisible(name.str(), false);
-                        Context::instance().display().GetRenderWindow()->Render();
+                        Context::instance().display().Render();
 					}
                     break;
 				}
@@ -260,7 +254,7 @@ namespace piper {
 	/// <param name="name">QSting value indicating the name of GenericMetadata</param>
 	void MetaViewManager::genericMetadataDisplay(int visible, QString name){
 		Context::instance().display().SetActorVisible(name.toStdString(), visible);
-		Context::instance().display().GetRenderWindow()->Render();
+		Context::instance().display().Render();
 	}
 
 	/// <summary>
@@ -278,7 +272,7 @@ namespace piper {
 			}
 			i++;
 		}
-		Context::instance().display().GetRenderWindow()->Render();
+		Context::instance().display().Render();
 	}
 
 	/// <summary>
@@ -298,7 +292,7 @@ namespace piper {
 			}
 			i++;
 		}
-        Context::instance().display().GetRenderWindow()->Render();
+        Context::instance().display().Render();
 	}
 
 	/// <summary>
@@ -437,9 +431,15 @@ namespace piper {
         return bodyRegion;
 	}
 
-	void MetaViewManager::setOpacity(float value){
-        Context::instance().display().SetObjectOpacity("full_model", value);
+	void MetaViewManager::setFullModelOpacity(float value){
+        Context::instance().display().SetDisplayModeOpacity(DISPLAY_MODE::FULL_MESH, value);
+        Context::instance().display().Render();
 	}
+
+    void MetaViewManager::setEntitiesOpacity(float value) {
+        Context::instance().display().SetDisplayModeOpacity(DISPLAY_MODE::ENTITIES, value);
+        Context::instance().display().Render();
+    }
 
     void MetaViewManager::setDisplayModeActive(unsigned int displayMode, bool active)
     {

@@ -13,6 +13,12 @@
 #endif
 
 
+#include <vtkEventQtSlotConnect.h>
+#include <vtkSmartPointer.h>
+#include <vtkGenericOpenGLRenderWindow.h>
+#include <vtkHardwareSelector.h>
+#include <vtkRenderer.h>
+
 #include <QtQuick/QQuickFramebufferObject>
 // Use the OpenGL API abstraction from Qt instead of from VTK because vtkgl.h
 // and other Qt OpenGL-related headers do not play nice when included in the
@@ -20,11 +26,6 @@
 #include <QOpenGLFunctions>
 
 #include <qqmlapplicationengine.h>
-#include <vtkEventQtSlotConnect.h>
-#include <vtkSmartPointer.h>
-#include <vtkGenericOpenGLRenderWindow.h>
-
-#include <vtkHardwareSelector.h>
 
 class vtkGenericOpenGLRenderWindow;
 class QVTKFramebufferObjectRenderer;

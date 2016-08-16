@@ -106,10 +106,7 @@ namespace piper
 			/// Converts the FEModel into a vtk representation.
 			/// </summary>
 			/// <param name="femodel">The femodel to convert.</param>
-			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
-			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
-			/// If set to true, nodes will be extracted.</param>
-			void setMesh(FEModel& femodel, bool resetNodes);
+			void setMesh(FEModel& femodel);
 
 			/// <summary>
 			/// Converts each entity of the HumanBodyModel into a vtk representation and stores it. Unlike setMesh,
@@ -125,6 +122,8 @@ namespace piper
 
 			/// <summary>
 			/// Converts a single selected entity of one FEModel to a vtk representation.
+            /// The ORIGINAL_CELL_IDS (macro defined in VtkSelectionTools.h) of each entity mesh cellData array
+            /// contains the original indices of the full mesh cells for each cell of the entity mesh.
 			/// </summary>
 			/// <param name="entity">The entity to be convert.</param>
 			/// <param name="m_fem">The model that has all the entities.</param>
@@ -161,11 +160,13 @@ namespace piper
 			vtkSmartPointer<vtkPolyData> get2DElements(bool rebuild);
 			
 			/// <summary>
-			/// Returns a new instance of vtkPolydata containing only 2D elements beloging to the sking of the specified fem model.
+			/// Returns a new instance of vtkPolydata containing only 2D elements beloging to the specified entity of the fem model.
 			/// setMeshAsEntities must be called before this!
+            /// The ORIGINAL_CELL_IDS (macro defined in VtkSelectionTools.h) cellData array contains the corresponding indices of the entity cells for each cell of the returned mesh.
 			/// </summary>
-			/// <returns>A new polydata. Its points array is shared with this FEModelVTK!</returns>
-			vtkSmartPointer<vtkPolyData> getSkin2DElements();
+            /// <param name="entityName">Name of the entity from which to extract the elements.</param>
+			/// <returns>A new polydata. NULL if there is no entity with the specified name. Its points array is shared with this FEModelVTK!</returns>
+            vtkSmartPointer<vtkPolyData> getEntity2DElements(std::string entityName);
 			
 			/// <summary>
 			/// Converts ALL elements of this model into 2D cells (triangles and quads).
@@ -359,6 +360,12 @@ namespace piper
 
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh; // only 2D elements of the mesh
 			vtkSmartPointer<vtkPolyData> m_mesh2Drep; // all elements converted to 2D elements
+
+            // maps the original FE id of elements to cell ids of the m_mesh cells
+            // we have to use actual maps instead of CellData scalar arrays because the FE IDs can be various, maxID can be much higher than number of IDs etc.
+            boost::container::map<Id, int> m_mapFEIdToVtkId1D;
+            boost::container::map<Id, int> m_mapFEIdToVtkId2D;
+            boost::container::map<Id, int> m_mapFEIdToVtkId3D;
 
 			/// <summary>
 			/// Converts a single selected entity of one FEModel to a vtk representation. 

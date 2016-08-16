@@ -438,8 +438,6 @@ void  Kriging::loadCtrlPtNugget(QUrl filename){
     HumanBodyModel& hbmref=Context::instance().project().model();
     Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
     
-    InteractionControlPoint  * ctrlPtSrc;
-    InteractionControlPoint  * ctrlPtTarget;
     std::vector<double> * ctrlPtWeight=nullptr;
     auto itFirstCtrlPt = ctrlPtCont.begin();
     auto itSecondCtrlPt = ctrlPtCont.begin();

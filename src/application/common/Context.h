@@ -23,7 +23,6 @@
 
 #include <sofa/simulation/common/Simulation.h>
 
-#include "message.h"
 #include "logging.h"
 #include "Project.h"
 #include "VtkDisplay.h"
@@ -51,6 +50,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(QStringList historylist READ getHistory NOTIFY modelChanged)
     Q_PROPERTY(QString currentModel READ currentModel NOTIFY modelChanged)
 	Q_PROPERTY(bool htmlDocFound READ htmlDocFound)
+    Q_PROPERTY(unsigned int memoryUsage READ memoryUsage NOTIFY memoryUsageChanged)
 //    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName) Where is it used ?
 
 public:
@@ -71,6 +71,8 @@ public:
 
     bool hasModel() { return !project().model().empty(); }
     QString modelLengthUnit();
+
+    unsigned int memoryUsage() const { return m_memoryUsage;}
 
     /** Select the signals which are emitted when the operation finishes.
      * the Context::operationFinished() signal is always emitted as the last signal
@@ -128,9 +130,27 @@ public:
 
     QString const currentModel();
     QStringList const getHistory();
+    // accessing list as Q_PROPERTY is ineffective and apparently can cause some bugs - when you want to only read the list
+    // without assigning it as a dataModel for some qml component, use this method instead of the historyList property
+    Q_INVOKABLE QStringList getHistoryList();
     Q_INVOKABLE QString getValidHistoryName(QString const& historyName);
     Q_INVOKABLE void addNewHistory(QString const& historyName);
 	Q_INVOKABLE void renameCurrentModel(QString const& proposal);
+
+    /// <summary>
+    /// Loads data from the current hbm into the context's VtkDisplay.
+    /// </summary>
+    /// <param name="loadFullMesh">If set to <c>true</c>, an actor representing the whole FE mesh will be created.
+    /// The actor is added to the display in the FULL_MESH display mode.</param>
+    /// <param name="loadEntities">If set to <c>true</c>, actors for individual entites of the FE model will be created.
+    /// All these actors are added to the display in the ENTITIY display mode.</param>
+    /// <param name="loadLandmarks">If set to <c>true</c>, two actors representing the FE model's landmarks will be created.
+    /// <param name="loadGenericMetadatass">If set to <c>true</c>, actors for individual genericMetadatas of the FE model will be created.
+    /// All these actors are added to the display in the GENERICMETADATA display mode.</param>
+    /// One represents each landmark as the group of points that it is defined by, the other by the final position of the landmark (i.e. as a single point).
+    /// Both are added in the LANDMARK display mode.</param>
+    /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
+    Q_INVOKABLE void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
     
 public slots:
 
@@ -166,33 +186,7 @@ public slots:
     void logWarning(QString const& message);
     void logError(QString const& message);
     void logFailed(QString const& message);
-
-
-    /// <summary>
-    /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
-    /// </summary>
-    /// <param name="file">The file we want to export quality values in. </param>
-    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
-    void exportQualityFile(const QUrl& file, int indexMetricUsed);
     
-    //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
-    void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
-
-    /// <summary>
-    /// Loads data from the current hbm into the context's VtkDisplay.
-    /// </summary>
-    /// <param name="loadFullMesh">If set to <c>true</c>, an actor representing the whole FE mesh will be created.
-    /// The actor is added to the display in the FULL_MESH display mode.</param>
-    /// <param name="loadEntities">If set to <c>true</c>, actors for individual entites of the FE model will be created.
-    /// All these actors are added to the display in the ENTITIY display mode.</param>
-    /// <param name="loadLandmarks">If set to <c>true</c>, two actors representing the FE model's landmarks will be created.
-	/// <param name="loadGenericMetadatass">If set to <c>true</c>, actors for individual genericMetadatas of the FE model will be created.
-	/// All these actors are added to the display in the GENERICMETADATA display mode.</param>
-    /// One represents each landmark as the group of points that it is defined by, the other by the final position of the landmark (i.e. as a single point).
-    /// Both are added in the LANDMARK display mode.</param>
-    /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
-	void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
-
 signals:
     void busyChanged();
     void projectFileChanged();
@@ -205,6 +199,10 @@ signals:
     void operationFinished();
     void logMessageChanged();
     void importantMessageReceived();
+    void memoryUsageChanged();
+
+    // signals for visualization
+    void visDataLoaded();
 
 private:
 //    FRIEND_TEST(common_test, read);
@@ -213,6 +211,8 @@ private:
     Context();
     Context(Context const&) { }
 
+    // does the actual loading of data - called using the operation watcher from loadDataIntoDisplay
+    void doLoadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas);
     // VtkDisplay-related methods
     // converts the whole context HBM into a single mesh
     void createActorFullHBM();
@@ -236,6 +236,7 @@ private:
     // boolean: true if current operation are related to open/save project operations
     Project m_project;
     QUrl m_projectFile; ///< current project file
+    unsigned int m_memoryUsage; ///< current memory usage (in byte)
 
     QString m_logMessage;
 
@@ -249,18 +250,9 @@ private:
 	bool genericMetadatasLoadedInDisplay = false;
 
 
-    /// <summary>
-    /// Checks if a quality array exists, then call writeQualityFile on a FEModelVTK object
-    /// </summary>
-    /// <param name="file">The file we want to export quality values in. </param>
-    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
-    void doExportQualityFile(std::string const& filePath, int indexMetricUsed);
-
-    // compute mesh quality and displays it whith the color code choosed by the user
-    void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
-
 private slots:
     void onOperationWatcherFinished();
+    void updateMemoryUsage();
 
 };
 

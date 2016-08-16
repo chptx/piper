@@ -1,6 +1,4 @@
 #include "common/VtkDisplay.h"
-#include "common/VtkDisplayHighlighters.h"
-#include "common/VtkMouseInteract.h"
 #include <boost/container/map.hpp>
 
 namespace piper {
@@ -18,9 +16,7 @@ namespace piper {
 			~MetaEditor();					
 
 		public slots:
-
-			void SetPickingType(int = 0);
-            
+                    
             /// <summary>
             /// Turns on or off rendering of frames.
             /// </summary>

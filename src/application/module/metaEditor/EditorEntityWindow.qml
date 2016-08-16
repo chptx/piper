@@ -1,7 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
-import QtQuick.Controls 1.2
+import QtQuick.Controls 1.4
 import QtQuick.Dialogs 1.1
 
 import Piper 1.0
@@ -9,6 +9,7 @@ import Piper 1.0
 ModuleToolWindow
 {
     title: "Entity Editor"
+    id: entityEditor
 
     minimumHeight : 200
     minimumWidth : 250
@@ -18,23 +19,16 @@ ModuleToolWindow
     ColumnLayout
     {
         width: parent.width
-        anchors.top: editorHeading.bottom
         Layout.fillHeight: true
         RowLayout
         {
             width: parent.width
-            Button
+            ModuleToolWindowButton
             {
-                text: "Select Elements"
-                tooltip: "Select Elements"
-                checkable: true
-                exclusiveGroup: group
-                onClicked:
-                {
-                    if (checked)
-                        myMetaEditor.SetPickingType(2);
-                    else myMetaEditor.SetPickingType(-1); // turn off when we turn it off
-                }
+                id: pickButton
+                text:"\&Select Elements"
+                toolWindow: pickingWindow
+                shortcutChar: "P"
             }
         }
         RowLayout

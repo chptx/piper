@@ -194,8 +194,8 @@ namespace piper {
 
 				//source target
 				Q_PROPERTY(PersoSourceTargetTable* persoSourceTarget READ persoSourceTarget NOTIFY persoSourceTargetChanged)
-                Q_PROPERTY(bool optionShowTarget WRITE setOptionShowTarget)
-                Q_PROPERTY(bool optionShowTargetControlPoint WRITE setOptionShowTargetControlPoint)
+                Q_PROPERTY(bool optionShowTarget READ optionShowTarget WRITE setOptionShowTarget)
+                Q_PROPERTY(bool optionShowTargetControlPoint READ optionShowTargetControlPoint WRITE setOptionShowTargetControlPoint)
                 
                 /*!
                 *  \brief boolean to indicate if a global scaling of the skeleton is required to reach the target height

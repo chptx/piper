@@ -102,8 +102,9 @@ namespace piper {
 		void MeshDefINDEX::setActive(FEModel* mesh, std::string const& stringID) {
 			Nodes* oldactive = mesh->m_nodes.getActive();
 			mesh->m_nodes.setActive(stringID);
+            Nodes *activeNodes = mesh->m_nodes.getActive();
 			for (auto it = mesh->m_map_restorenid.begin(); it != mesh->m_map_restorenid.end(); it++) {
-				mesh->m_nodes.getActive()->getEntity(it->second)->setId(it->first);
+				activeNodes->getEntity(it->second)->setId(it->first);
 				oldactive->getEntity(it->first)->setId(it->second);
 			}
 		}

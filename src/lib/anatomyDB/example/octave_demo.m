@@ -12,13 +12,16 @@ anatomyDB.getSynonymFromBibliography("Right_anterior_superior_iliac_spine", "Kep
 printf "Landmarks defined in Kepple1997:\n"
 anatomyDB.getSubClassOfFromBibliographyList("Landmark","Kepple1997")
 
+printf "Bone frames defined in ISB:\n"
+anatomyDB.getSubClassOfFromBibliographyList("Frame","ISB_BCS")
+
 printf "Fill landmarks coordinates:\n"
 ff = anatomyDB.FrameFactory_instance()
 printf "Available frames in factory:\n"
 ff.registeredFrameList()
 ff.landmark().add("Head_center_of_left_humerus", [1,2,3])
 printf "Left_scapula_glenohumeral frame:\n"
-ff.computeFrame("Left_scapula_glenohumeral")
+ff.computeFrame("Left_scapula_glenohumeral_frame")
 printf "Left_femur_hip frame cannot be computed (missing landmarks):\n"
-ff.computeFrame("Left_femur_hip")
+ff.computeFrame("Left_femur_hip_frame")
 

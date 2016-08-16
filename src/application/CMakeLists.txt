@@ -32,7 +32,6 @@ set(HEADER_FILES
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
     module/iitd/LandmarksTable.h
-    UpdateMemoryUsageThread.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/VtkSkeleton.h
@@ -61,12 +60,6 @@ set(SOURCE_FILES
 	module/metaEditor/MetaEditor.cpp
 )
 
-if(WIN32)
-    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_win32.cpp)
-else()
-    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_linux.cpp)
-endif()
-
 set(QML_FILES
     qml/main.qml
     qml/ImportFEModelDialog.qml
@@ -77,11 +70,20 @@ set(QML_FILES
     qml/Piper/ModuleToolWindow.qml
     qml/Piper/ModuleToolWindowButton.qml
     qml/Piper/MouseInteractorToolButton.qml
+    qml/Piper/LabeledSlider.qml
+    qml/Piper/PickersOptionWindow.qml
+    qml/Piper/DisplayGroupBox.qml
+    qml/Piper/DisplayContourWindow.qml
+    qml/Piper/DisplayEntityWindow.qml
+    qml/Piper/DisplayFrameWindow.qml
+    qml/Piper/DisplayGenericMetadataWindow.qml
+    qml/Piper/DisplayLandmarkWindow.qml
+    qml/Piper/QualityColorationWindow.qml
+    qml/Piper/DisplayToolWindow.qml
+    qml/Piper/EntityTreeBrowser.qml
     qml/Piper/qmldir
     module/check/Check.qml
-    module/check/DisplayToolWindow.qml
-    module/check/QualityColorationWindow.qml
-    module/vtkDisplay/vtkDisplay.qml
+    module/check/SetOctaveFilesWindow.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
@@ -116,11 +118,11 @@ set(QML_FILES
 	module/metaEditor/metaEditor.qml
 	module/metaEditor/DisplayTab.qml
 	module/metaEditor/EditorTab.qml
-    module/metaEditor/DisplayContourWindow.qml
-    module/metaEditor/DisplayEntityWindow.qml
-    module/metaEditor/DisplayFrameWindow.qml
-    module/metaEditor/DisplayGenericMetadataWindow.qml
-    module/metaEditor/DisplayLandmarkWindow.qml
+    module/meshOptimizing/MesquiteOptionWindow.qml
+    module/meshOptimizing/CreaseDetectionOptionWindow.qml
+    module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
+    module/meshOptimizing/KrigingInABoxOptionWindow.qml
+    module/meshOptimizing/BaseModelSelectGroupBox.qml
     module/metaEditor/EditorContourWindow.qml
     module/metaEditor/EditorEntityWindow.qml
     module/metaEditor/EditorFrameWindow.qml
@@ -163,7 +165,6 @@ get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
 file(GLOB FORMAT_RULES_PATH
         "${CMAKE_SOURCE_DIR}/../share/formatrules/*.pfr") 
 get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
-
 
 CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
 LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
