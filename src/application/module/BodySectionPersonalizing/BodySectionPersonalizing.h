@@ -307,6 +307,8 @@ namespace piper {
             QString refFrame() const;
             double anglerotationaxe() const;
             double angletilt() const;
+            bool optionShowTargetControlPoint() const;
+            bool optionShowTarget() const;
             bool optionScaleSkeleton();
             QString heightcontrolPoints() const;
             QString targetHeight() const;
