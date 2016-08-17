@@ -1615,5 +1615,23 @@ namespace piper {
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NONE, false, false));
         }
     }
+
+    bool VtkDisplay::optionVisualizeBoxes() const {
+        return highlights.boxesVisible;
+    }
+
+    void VtkDisplay::setOptionVisualizeBoxes(const QVariant &value) {
+        bool val = value.toBool();
+        SetBoxesVisible(val);
+        if (val && !IsDisplayModeActive(DISPLAY_MODE::SELECTION_HIGHLIGHTERS))
+        {
+            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+            Refresh();
+        }
+        else
+            Render();
+        emit optionVisualizeBoxesChanged();
+    }
+
 }
 

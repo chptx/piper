@@ -733,7 +733,6 @@ namespace piper {
                         break;
                     case METRIC_TYPE::MESQUITE:
                     {
-                        visualizeBoxes = false; // make sure this is turned off
                         // color each element that is below the threshold with one color, rest with other - low quality
                         vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
 
@@ -766,11 +765,6 @@ namespace piper {
                     }
                         break;
                 }
-
-                // visualize bounding boxes
-                Context::instance().display().SetBoxesVisible(visualizeBoxes);
-                if (visualizeBoxes)
-                    Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
 
                 Context::instance().display().Refresh(resetCamera);
                 resetCamera = false;
@@ -866,13 +860,6 @@ namespace piper {
 			m_option[QUALITY_OPT::ElementInvertedKriging] = value.toBool();
 			emit optionElementInvertedKrigingChanged();
 		}
-
-        void MeshOptimizing::setOptionVisualizeBoxes(const QVariant &value) {
-            visualizeBoxes = value.toBool();
-            // if there is already something to visualize, re-setup it based on the new visualization option
-            setupVisualization();
-            emit optionVisualizeBoxesChanged();
-        }
 
         void MeshOptimizing::setOptionGenerateBoxesAndSelect(const QVariant &value) {
             generateBoxesAndSelect = value.toBool();
@@ -1258,10 +1245,6 @@ namespace piper {
 		bool MeshOptimizing::optionElementInvertedKriging() const {
 			return m_option.at(QUALITY_OPT::ElementInvertedKriging);
 		}
-
-        bool MeshOptimizing::optionVisualizeBoxes() const {
-            return visualizeBoxes;
-        }
 
         bool MeshOptimizing::optionGenerateBoxesAndSelect() const {
             return generateBoxesAndSelect;

@@ -156,15 +156,17 @@ ModuleToolWindow
                 }
                 CheckBox
                 {
+                    id: checkboxVisualizeBoxes       
                     Layout.fillWidth: true
                     Layout.fillHeight : true    
-                    id: checkboxVisualizeBoxes
-                    text : qsTr("See selection boxes")                 
-                    onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
+                    checked : true
+                    text: "See selection boxes"         
+                    onClicked :  contextVtkDisplay.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
+                    Component.onCompleted : checked = contextVtkDisplay.optionVisualizeBoxes
                     Connections
                     {
-                        target: myMeshoptimizingSurfSmooth
-                        onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
+                        target: contextVtkDisplay
+                        onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = contextVtkDisplay.optionVisualizeBoxes
                     }
                 }
             }
@@ -175,7 +177,6 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.optionTaubinFIR = false
         myMeshoptimizingSurfSmooth.optionKrigBox = true
         // set default parameters 
-        checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
         splitThresholdCPInput.text = qsTr("4000")
         myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("controlPointsCountToSplitBox"), 4000)
         splitThresholdAPInput.text = qsTr("30000")

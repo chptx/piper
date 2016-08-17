@@ -175,7 +175,6 @@ class MeshOptimizing : public QObject
 	Q_PROPERTY(bool optionKrigBox READ optionKrigBox WRITE setOptionKrigBox NOTIFY optionKrigBoxChanged)
 	Q_PROPERTY(bool optionElementInvertedKriging READ optionElementInvertedKriging WRITE setOptionElementInvertedKriging NOTIFY optionElementInvertedKrigingChanged)
     Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
-    Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
     Q_PROPERTY(bool optionGenerateBoxesAndSelect READ optionGenerateBoxesAndSelect WRITE setOptionGenerateBoxesAndSelect NOTIFY optionGenerateBoxesAndSelectChanged)
     Q_PROPERTY(bool optionMesqSelectLowQuality READ optionMesqSelectLowQuality WRITE setOptionMesqSelectLowQuality NOTIFY optionMesqSelectLowQualityChanged)
     Q_PROPERTY(bool optionMergeBoxes READ optionMergeBoxes WRITE setOptionMergeBoxes NOTIFY optionMergeBoxesChanged)
@@ -225,7 +224,6 @@ public:
 	void setOptionTaubinFIR(const QVariant &value);
 	void setOptionKrigBox(const QVariant &value);
     void setOptionElementInvertedKriging(const QVariant &value);
-    void setOptionVisualizeBoxes(const QVariant &value);
     void setOptionGenerateBoxesAndSelect(const QVariant &value);
     void setOptionMesqSelectLowQuality(const QVariant &value);
     void setOptionMergeBoxes(const QVariant &value);
@@ -271,7 +269,6 @@ public slots:
 	bool optionTaubinFIR() const;
 	bool optionKrigBox() const;
     bool optionElementInvertedKriging() const;
-    bool optionVisualizeBoxes() const;
     bool optionGenerateBoxesAndSelect() const;
     bool optionMesqSelectLowQuality() const;
     bool optionMergeBoxes() const;
@@ -293,7 +290,6 @@ signals:
     void optionElementInvChanged();
 	void optionElementMeanRatioChanged();
     void optionElementInvertedKrigingChanged();
-    void optionVisualizeBoxesChanged();
     void optionGenerateBoxesAndSelectChanged();
     void optionMesqSelectLowQualityChanged();
     bool optionMergeBoxesChanged();
@@ -364,7 +360,6 @@ private:
     bool baselineModelFromHistory = false; // if set to true, will read the baseline model from history instead from the hbm_orig. the history name must be set in the originalModelName
 
     // visualization options accesible from the GUI
-    bool visualizeBoxes = false;
     bool generateBoxesAndSelect = false;
     bool visualizeSkinOnly = true;
     bool visualizationOn = false;
