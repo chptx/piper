@@ -82,8 +82,17 @@ ModuleLayout
                     resizable: false
                     visible: false
                 } // TableViewColumn
+                Component.onCompleted : tablemesquite.model = Qt.binding(function() { return myMeshoptimizing.m_tablemodel })
+                Connections
+                {
+                    target: myMeshoptimizing
+                    onOptimStatusChanged:
+                    {
+                        meanrationafter.visible = myMeshoptimizing.optimStatus
+                        invafter.visible = myMeshoptimizing.optimStatus
+                    }
+                }
             } // TableView Mesquite
-            Component.onCompleted : tablemesquite.model = myMeshoptimizing.m_tablemodel
         }//Rectangle         
     }
     Component 

@@ -37,23 +37,6 @@ ModuleToolWindow
 		            action : computeQualityAction
                     Layout.fillWidth: true
                 }// Button
-                LabeledSlider
-                {
-                    id: meanRatioSlider
-                    sliderStep: 0
-                    sliderText : "Mean Ratio Threshold: "
-                    enabled: myMeshoptimizingMes.qualityStatus
-                    onSliderValueModified : 
-                    {
-                        myMeshoptimizingMes.setThreshold(qsTr("meanratio"), sliderValue)
-                    }
-                } 
-                CheckBox
-                {
-                    checked : myMeshoptimizingMes.optionMesqSelectLowQuality
-                    onClicked: myMeshoptimizingMes.optionMesqSelectLowQuality = checked
-                    text: qsTr("Select elements below threshold")
-                }
                 Button {
                     id: applySaveQuality
                     action: applySaveQualityAction                    
@@ -106,6 +89,22 @@ ModuleToolWindow
                         }
                     }
 			    } // Button
+                LabeledSlider
+                {
+                    id: meanRatioSlider
+                    sliderStep: 0
+                    sliderText : "Mean Ratio Threshold: "
+                    enabled: myMeshoptimizingMes.qualityStatus
+                    onSliderValueModified : 
+                    {
+                        myMeshoptimizingMes.setThreshold(qsTr("meanratio"), sliderValue)
+                    }
+                } 
+                Button
+                {
+                    Layout.fillWidth: true
+                    action: selectLowQualityAction
+                }
                 CheckBox 
                 {
                     id: optionmeanratio
@@ -148,8 +147,6 @@ ModuleToolWindow
                 meanRatioSlider.sliderMinValue = myMeshoptimizingMes.getMinMetricValue(qsTr("meanratio"))
                 meanRatioSlider.sliderValue = myMeshoptimizingMes.getThreshold(qsTr("meanratio"))
             }
-            //meanrationafter.visible = myMeshoptimizingMes.optimStatus
-            //invafter.visible = myMeshoptimizingMes.optimStatus
         }
     }
     Component.onCompleted: {
@@ -183,5 +180,12 @@ ModuleToolWindow
         selectExisting: false
         nameFilters: ["Quality files (*.csv)"]
         onAccepted: myMeshoptimizingMes.exportQuality(saveQualityDialog.fileUrl)
+    }
+
+    Action{
+        id: selectLowQualityAction
+        text : qsTr("Select elements below threshold")
+        enabled : myMeshoptimizingMes.qualityStatus
+        onTriggered : myMeshoptimizingMes.optionMesqSelectLowQuality()
     }
 }

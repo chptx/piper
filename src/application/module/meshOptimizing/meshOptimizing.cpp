@@ -302,8 +302,8 @@ namespace piper {
         }
 
         void MeshOptimizing::optimMesh() {
-            Context::instance().setOperationSignals(true, false, false);
-            setOperationSignals(true, true, true); // TODO check signals to emit
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(true, false, true); // TODO check signals to emit
 
             // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doOptimMesh, &Context::instance().project().model()));
@@ -363,7 +363,10 @@ namespace piper {
                         (*it)->setAfter(tmpafter);
                     }
                 }
+
+                disconnect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
                 Context::instance().modelChanged(); // signal to notify model history to be updated
+                connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
             }
             pInfo() << DONE;
         }
@@ -814,7 +817,6 @@ namespace piper {
 
         void MeshOptimizing::setThreshold(QString metric, const QVariant &value) {
             m_tablemodel->setThreshold(metric, value);
-            myoptimizer->setIsQualityComputed(false);
         }
 
         void MeshOptimizing::setSmoothOptionInt(QString optionName, QVariant value) {
@@ -892,11 +894,11 @@ namespace piper {
                 emit optionVisualizeSkinOnlyChanged();
         }
 
-        void MeshOptimizing::setOptionMesqSelectLowQuality(const QVariant &value) {
-            mesqSelectLowQuality = value.toBool();
-            emit optionMesqSelectLowQualityChanged();
+        void MeshOptimizing::optionMesqSelectLowQuality() {
+            mesqSelectLowQuality = true;
             if (mesqSelectLowQuality && myoptimizer->isQualityComputed())
                 setupVisualization();
+            mesqSelectLowQuality = false;
         }
 
         void MeshOptimizing::setOptionMergeBoxes(const QVariant &value) {
@@ -1246,10 +1248,6 @@ namespace piper {
 
         bool MeshOptimizing::optionGenerateBoxesAndSelect() const {
             return generateBoxesAndSelect;
-        }
-
-        bool MeshOptimizing::optionMesqSelectLowQuality() const {
-            return mesqSelectLowQuality;
         }
 
         bool MeshOptimizing::optionMergeBoxes() const {
