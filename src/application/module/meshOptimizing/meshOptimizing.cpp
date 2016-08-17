@@ -363,9 +363,7 @@ namespace piper {
                         (*it)->setAfter(tmpafter);
                     }
                 }
-                pInfo() << INFO << "Optimization done, recomputing quality.";
                 Context::instance().modelChanged(); // signal to notify model history to be updated
-                computeQuality();
             }
             pInfo() << DONE;
         }
