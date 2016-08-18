@@ -380,11 +380,11 @@ bool BodySectionPersonalizer::addNewBodySection(std::string const& name) {
     else return false;
 }
 
-std::vector<std::string> const& BodySectionPersonalizer::getAssociatedBodySection(std::string const& bodydim) const {
+std::vector<std::string> const BodySectionPersonalizer::getAssociatedBodySection(std::string const& bodydim) const {
     if (m_bodydimension.find(bodydim) != m_bodydimension.end())
         return m_bodydimension.at(bodydim).getSectionNames();
     else {
-        static std::vector<std::string> empty;
+        std::vector<std::string> empty;
         return empty;
     }
 }

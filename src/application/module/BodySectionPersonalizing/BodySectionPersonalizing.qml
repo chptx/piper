@@ -608,6 +608,7 @@ ModuleLayout
                                 }//rowDelegate
                                 onCurrentRowChanged: {
                                     if (currentRow > -1) {
+                                        //console.log("bodydimTableView.model.getName(currentRow): " + bodydimTableView.model.getName(currentRow))
                                         myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(currentRow))
                                         bodydimsection.clear()
                                         bodydimsectionass.enabled=true
@@ -947,287 +948,296 @@ ModuleLayout
             //reset display
             myBodySectionPersonalizing.updateBodysectionDisplay()
         }
-    }
 
 
 
-    Action {
-        id: importBodySectionAction
-        text: qsTr("Load Body Sections")
-        onTriggered: {
-            openBodySectionDialog.open()
-        }
-    }
-    Action {
-        id: newSection
-        text: qsTr("Add New Body Section")
-        onTriggered:
-            nameBodySectionDialog.open()
-    }
-    Action {
-        id: deleteBodysectionAction
-        text: qsTr("Delete")
-        onTriggered: {
-            myBodySectionPersonalizing.deleteBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow))
-            bodysectionTableView.deselectAllBodysection()
-        }
-    }
-    Action {
-        id: renameBodysectionAction
-        text: qsTr("Rename")
-        onTriggered: {
-            renameDialog.open()
-        }
-    }
-    Action {
-        id: newDim
-        text: qsTr("Add New Dimension")
-        onTriggered: {
-            nameDimensionDialog.open()
-        }
-    }
-    Action {
-        id: deleteBodydimAction
-        text: qsTr("Delete")
-        onTriggered: {
-            myBodySectionPersonalizing.deleteBodydim(myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow))
-            bodydimTableView.currentRow=-1
-        }
-    }
-    Action {
-        id: renameBodydimAction
-        text: qsTr("Rename")
-        onTriggered: {
-            renameBodyDimDialog.open()
-        }
-    }
-    Action {
-        id: showtablesourceDim
-        text: qsTr("Dimension value on current HBM")
-        onTriggered: {
-            bodydimTableView.selection.clear()
-            persoSourceTargetDialog.showtarget=false
-            persoSourceTargetDialog.open()
-        }
-    }
-    Action {
-        id: showtablesourcetargetDim
-        text: qsTr("Target Dimension value")
-        onTriggered: {
-            persoSourceTargetDialog.showtarget=true
-            persoSourceTargetDialog.open()
-        }
-    }
-    Action {
-        id: loadtargetAction
-        text: qsTr("Load Anthropometric Dimension Target")
-        onTriggered: myBodySectionPersonalizing.loadTargets()
-    }
-    Action {
-        id: exportAction
-        text: qsTr("Export")
-        onTriggered: exportBodySectionDialog.open()
-    }
-    Action {
-        id: krigingAction
-        text: qsTr("Apply Kriging")
-        onTriggered: {
-            myBodySectionPersonalizing.kriging()
-//            myModelValidator.open()
-        }
-    }
-
-
-    FileDialog {
-        id: openBodySectionDialog
-        title: qsTr("open Body Section file")
-        nameFilters: [ "xml files (*.xml)" ]
-        onAccepted: myBodySectionPersonalizing.importBodySection(openBodySectionDialog.fileUrl)
-    }
-    FileDialog {
-        id: exportBodySectionDialog
-        title: qsTr("export Body Section file")
-        selectExisting: false
-        nameFilters: [ "xml files (*.xml)" ]
-        onAccepted: myBodySectionPersonalizing.exportBodySection(exportBodySectionDialog.fileUrl)
-    }
-    Dialog {
-        id: nameBodySectionDialog
-        title: qsTr("Name of the new Body Section")
-        standardButtons: StandardButton.Ok | StandardButton.Cancel
-        property bool spy
-        onAccepted: {
-            spy = myBodySectionPersonalizing.newBodysection(modelname.text)
-            if (!(spy))
-                warningDialog.open()
-            else {
-                //myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
-                bodysectionTableView.currentRow = bodysectionTableView.model.get(modelname.text)
-                bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
-                modelname.text=""
+        Action {
+            id: importBodySectionAction
+            text: qsTr("Load Body Sections")
+            onTriggered: {
+                openBodySectionDialog.open()
             }
         }
-        TextField {
-            id: modelname
-            Layout.fillWidth: true
-            anchors.left: parent.left
-            anchors.right: parent.right
-            focus: true
-            text: ""
+        Action {
+            id: newSection
+            text: qsTr("Add New Body Section")
+            onTriggered:
+                nameBodySectionDialog.open()
         }
-        Component.onCompleted: {
-            width=500;
-            modelname.text=""
-        }
-
-    }
-    Dialog {
-        id: nameDimensionDialog
-        title: qsTr("Name of the new Dimensin")
-        standardButtons: StandardButton.Ok | StandardButton.Cancel
-        property bool spy
-        onAccepted: {
-            spy = myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
-            if (!(spy))
-                warningDialog.open()
-            else {
-                //myBodySectionPersonalizing.setCurrentBodydim(newname.text)
-                bodydimTableView.currentRow = bodydimTableView.model.get(newname.text)
-                bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
-                newname.text=""
-                newtypeCombo.currentIndex=0
+        Action {
+            id: deleteBodysectionAction
+            text: qsTr("Delete")
+            onTriggered: {
+                myBodySectionPersonalizing.deleteBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow))
+                bodysectionTableView.deselectAllBodysection()
             }
         }
-        RowLayout {
-            width: parent.width
+        Action {
+            id: renameBodysectionAction
+            text: qsTr("Rename")
+            onTriggered: {
+                renameDialog.open()
+            }
+        }
+        Action {
+            id: newDim
+            text: qsTr("Add New Dimension")
+            onTriggered: {
+                nameDimensionDialog.open()
+            }
+        }
+        Action {
+            id: deleteBodydimAction
+            text: qsTr("Delete")
+            onTriggered: {
+                myBodySectionPersonalizing.deleteBodydim(myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow))
+                bodydimTableView.currentRow=-1
+            }
+        }
+        Action {
+            id: renameBodydimAction
+            text: qsTr("Rename")
+            onTriggered: {
+                renameBodyDimDialog.open()
+            }
+        }
+        Action {
+            id: showtablesourceDim
+            text: qsTr("Dimension value on current HBM")
+            onTriggered: {
+                bodydimTableView.selection.clear()
+                persoSourceTargetDialog.showtarget=false
+                persoSourceTargetDialog.open()
+            }
+        }
+        Action {
+            id: showtablesourcetargetDim
+            text: qsTr("Target Dimension value")
+            onTriggered: {
+                persoSourceTargetDialog.showtarget=true
+                persoSourceTargetDialog.open()
+            }
+        }
+        Action {
+            id: loadtargetAction
+            text: qsTr("Load Anthropometric Dimension Target")
+            onTriggered: myBodySectionPersonalizing.loadTargets()
+        }
+        Action {
+            id: exportAction
+            text: qsTr("Export")
+            onTriggered: exportBodySectionDialog.open()
+        }
+        Action {
+            id: krigingAction
+            text: qsTr("Apply Kriging")
+            onTriggered: {
+                myBodySectionPersonalizing.kriging()
+                //            myModelValidator.open()
+            }
+        }
+
+
+        FileDialog {
+            id: openBodySectionDialog
+            title: qsTr("open Body Section file")
+            nameFilters: [ "xml files (*.xml)" ]
+            onAccepted: myBodySectionPersonalizing.importBodySection(openBodySectionDialog.fileUrl)
+        }
+        FileDialog {
+            id: exportBodySectionDialog
+            title: qsTr("export Body Section file")
+            selectExisting: false
+            nameFilters: [ "xml files (*.xml)" ]
+            onAccepted: myBodySectionPersonalizing.exportBodySection(exportBodySectionDialog.fileUrl)
+        }
+        Dialog {
+            id: nameBodySectionDialog
+            title: qsTr("Name of the new Body Section")
+            standardButtons: StandardButton.Ok | StandardButton.Cancel
+            property bool spy
+            onAccepted: {
+                spy = myBodySectionPersonalizing.newBodysection(modelname.text)
+                if (!(spy))
+                    warningDialog.open()
+                else {
+                    //myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
+                    bodysectionTableView.currentRow = bodysectionTableView.model.get(modelname.text)
+                    bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
+                    modelname.text=""
+                }
+            }
             TextField {
-                id: newname
-                width: parent.width / 2
+                id: modelname
                 Layout.fillWidth: true
                 anchors.left: parent.left
                 anchors.right: parent.right
                 focus: true
                 text: ""
             }
-            ComboBox {
-                id: newtypeCombo
-                width: parent.width / 2
-                model: mylistetype
+            Component.onCompleted: {
+                width=500;
+                modelname.text=""
             }
 
         }
-        Component.onCompleted: {
-            width=500;
-            newname.text=""
-            newtypeCombo.currentIndex=0
-        }
-    }
-    Dialog {
-        id: renameDialog
-        title: qsTr("New name of the Body Section")
-        standardButtons: StandardButton.Ok | StandardButton.Cancel
-        property bool spy
-        onAccepted: {
-            renameDialog.spy = myBodySectionPersonalizing.renameBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
-            if (!(spy))
-                warningDialog.open()
-            else {
-                //myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
-                bodysectionTableView.currentRow = bodysectionTableView.model.get(modelrename.text)
-                bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
-                modelrename.text=""
+        Dialog {
+            id: nameDimensionDialog
+            title: qsTr("Name of the new Dimension")
+            standardButtons: StandardButton.Ok | StandardButton.Cancel
+            property bool spy
+            onAccepted: {
+                console.log("start")
+                spy = myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
+                console.log("spy")
+                if (!(spy))
+                    warningDialog.open()
+                else {
+                    console.log("i am here0")
+                    console.log("i am here0 " + newname.text);
+                    console.log("i am here0 " + bodydimTableView.currentRow);
+                    //myBodySectionPersonalizing.setCurrentBodydim(newname.text)
+                    bodydimTableView.currentRow = bodydimTableView.model.get(newname.text)
+                    console.log("i am here1")
+//                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
+//                    console.log("i am here2")
+//                    newname.text=""
+//                    console.log("i am here3")
+//                    newtypeCombo.currentIndex=0
+                }
+            }
+            RowLayout {
+                width: parent.width
+                TextField {
+                    id: newname
+                    width: parent.width / 2
+                    Layout.fillWidth: true
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    focus: true
+                    text: ""
+                }
+                ComboBox {
+                    id: newtypeCombo
+                    width: parent.width / 2
+                    model: mylistetype
+                }
+
+            }
+            Component.onCompleted: {
+                width=500;
+                newname.text=""
+                newtypeCombo.currentIndex=0
             }
         }
-        onVisibleChanged: {
-            if (visible == true) {
+        Dialog {
+            id: renameDialog
+            title: qsTr("New name of the Body Section")
+            standardButtons: StandardButton.Ok | StandardButton.Cancel
+            property bool spy
+            onAccepted: {
+                renameDialog.spy = myBodySectionPersonalizing.renameBodysection(myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
+                if (!(spy))
+                    warningDialog.open()
+                else {
+                    //myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
+                    bodysectionTableView.currentRow = bodysectionTableView.model.get(modelrename.text)
+                    bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
+                    modelrename.text=""
+                }
+            }
+            onVisibleChanged: {
+                if (visible == true) {
+                    if (bodysectionTableView.currentRow > -1)
+                        modelrename.text=myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow)
+                    else
+                        modelrename.text=""
+                }
+            }
+            TextField {
+                id: modelrename
+                Layout.fillWidth: true
+                anchors.left: parent.left
+                anchors.right: parent.right
+                focus: true
+            }
+            Component.onCompleted: {
+                width=500;
                 if (bodysectionTableView.currentRow > -1)
                     modelrename.text=myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow)
                 else
                     modelrename.text=""
             }
         }
-        TextField {
-            id: modelrename
-            Layout.fillWidth: true
-            anchors.left: parent.left
-            anchors.right: parent.right
-            focus: true
-        }
-        Component.onCompleted: {
-            width=500;
-            if (bodysectionTableView.currentRow > -1)
-                modelrename.text=myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow)
-            else
-                modelrename.text=""
-        }
-    }
-    Dialog {
-        id: renameBodyDimDialog
-        title: qsTr("New name of the Body Dimension")
-        standardButtons: StandardButton.Ok | StandardButton.Cancel
-        property bool spy
-        onAccepted: {
-            spy = myBodySectionPersonalizing.renameBodydim(myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow), modelrenamedim.text)
-            if (!(spy))
-                warningDialog.open()
-            else {
-                //myBodySectionPersonalizing.setCurrentBodydim(newname.text)
-                bodydimTableView.currentRow = bodydimTableView.model.get(modelrenamedim.text)
-                bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
-                modelrenamedim.text=""
+        Dialog {
+            id: renameBodyDimDialog
+            title: qsTr("New name of the Body Dimension")
+            standardButtons: StandardButton.Ok | StandardButton.Cancel
+            property bool spy
+            onAccepted: {
+                spy = myBodySectionPersonalizing.renameBodydim(myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow), modelrenamedim.text)
+                if (!(spy))
+                    warningDialog.open()
+                else {
+                    //myBodySectionPersonalizing.setCurrentBodydim(newname.text)
+                    bodydimTableView.currentRow = bodydimTableView.model.get(modelrenamedim.text)
+                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
+                    modelrenamedim.text=""
+                }
             }
-        }
-        onVisibleChanged: {
-            if (visible == true) {
+            onVisibleChanged: {
+                if (visible == true) {
+                    if (bodydimTableView.currentRow>-1)
+                        modelrenamedim.text=myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow)
+                    else
+                        modelrenamedim.text=""
+                }
+            }
+            TextField {
+                id: modelrenamedim
+                Layout.fillWidth: true
+                anchors.left: parent.left
+                anchors.right: parent.right
+                focus: true
+            }
+            Component.onCompleted: {
+                width=500;
                 if (bodydimTableView.currentRow>-1)
                     modelrenamedim.text=myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow)
                 else
                     modelrenamedim.text=""
             }
         }
-        TextField {
-            id: modelrenamedim
-            Layout.fillWidth: true
-            anchors.left: parent.left
-            anchors.right: parent.right
-            focus: true
+        MessageDialog {
+            id: warningDialog
+            title: "WARNING:"
+            icon: StandardIcon.Warning
+            text: "This name already exist."
+            standardButtons: StandardButton.Ok
         }
-        Component.onCompleted: {
-            width=500;
-            if (bodydimTableView.currentRow>-1)
-                modelrenamedim.text=myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow)
-            else
-                modelrenamedim.text=""
+
+        ModelHistoryNameDialog {
+            id: myModelValidator
+            text: context.getValidHistoryName("Model Body Section Personalizer")
+            onAccepted: {
+                myBodySectionPersonalizing.setResultinHistory(myModelValidator.text);
+                //            context.modelChanged();
+            }
         }
-    }
-    MessageDialog {
-        id: warningDialog
-        title: "WARNING:"
-        icon: StandardIcon.Warning
-        text: "This name already exist."
-        standardButtons: StandardButton.Ok
+
+        // Style
+        //    property Component buttonStyle: ButtonStyle {
+        //        label: Text {
+        //            renderType: Text.NativeRendering
+        //            verticalAlignment: Text.AlignVCenter
+        //            horizontalAlignment: Text.AlignHCenter
+        //            fontSizeMode: Text.Fit
+        //            minimumPixelSize: 5
+        //            font.pixelSize: 20
+        //            text: control.action.text
+        //        }
+        //    }
     }
 
-    ModelHistoryNameDialog {
-        id: myModelValidator
-        text: context.getValidHistoryName("Model Body Section Personalizer")
-        onAccepted: {
-            myBodySectionPersonalizing.setResultinHistory(myModelValidator.text);
-//            context.modelChanged();
-        }
-    }
-
-    // Style
-    //    property Component buttonStyle: ButtonStyle {
-    //        label: Text {
-    //            renderType: Text.NativeRendering
-    //            verticalAlignment: Text.AlignVCenter
-    //            horizontalAlignment: Text.AlignHCenter
-    //            fontSizeMode: Text.Fit
-    //            minimumPixelSize: 5
-    //            font.pixelSize: 20
-    //            text: control.action.text
-    //        }
-    //    }
 
 }
