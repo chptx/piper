@@ -29,17 +29,9 @@ ModuleLayout
     Connections {
         target: myBodySectionPersonalizing
         onModelChanged: {
-            console.log("myBodySectionPersonalizing onModelChanged signal")
             myModelValidator.open()
         }
     }
-
-
-//    Component.onCompleted : {
-//        myBodySectionPersonalizing.init()
-
-//    }
-
 
 
     PersoSourceTargetDialog {
@@ -47,9 +39,7 @@ ModuleLayout
         tablemodel: myBodySectionPersonalizing.persoSourceTarget
         showtarget: false
         onTargetValueChanged: {
-//            console.log("onTargetValueChanged")
             myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getDimName(section), newvalue)
-//            myBodySectionPersonalizing.initPersoSourceTarget()
         }
         onSetCurrentItem: {
             if (row > -1)
@@ -57,12 +47,10 @@ ModuleLayout
             else deselectAllBodydim()
         }
         onRejected: {
-//            console.log("onRejected")
             deselectAllBodydim()
         }
         onVisibleChanged: {
             if (visible) {
-                //                console.log("onVisibleChanged")
                 myBodySectionPersonalizing.initPersoSourceTarget()
             }
             deselectAllBodydim()
@@ -137,7 +125,6 @@ ModuleLayout
                                     selectionMode: SelectionMode.SingleSelection
 
                                     function deselectAllBodysection() {
-                                        console.log("deselectAllBodysection")
                                         myBodySectionPersonalizing.setCurrentBodysection("")
                                         bodysectionTableView.currentRow=-1
                                         bodysectionTableView.selection.clear()
@@ -299,7 +286,6 @@ ModuleLayout
                                             myBodySectionPersonalizing.setProxLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                     }
                                     onSetCurrentItem: {
-//                                            console.log(bodysectionTableView.currentRow + " " + tableItem)
                                             if (bodysectionTableView.currentRow > -1) {
                                                 myBodySectionPersonalizing.updateSegmentLandmarks( tableItem)
                                                 bodysegment2.clear()
@@ -525,7 +511,6 @@ ModuleLayout
                                 selectionMode: SelectionMode.SingleSelection
 
                                 function deselectAllBodydim() {
-                                    console.log("deselectAllBodydim")
                                     myBodySectionPersonalizing.setCurrentBodydim("")
                                     bodydimTableView.currentRow=-1
                                     bodydimTableView.selection.clear()
@@ -608,7 +593,6 @@ ModuleLayout
                                 }//rowDelegate
                                 onCurrentRowChanged: {
                                     if (currentRow > -1) {
-                                        //console.log("bodydimTableView.model.getName(currentRow): " + bodydimTableView.model.getName(currentRow))
                                         myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(currentRow))
                                         bodydimsection.clear()
                                         bodydimsectionass.enabled=true
@@ -1087,23 +1071,15 @@ ModuleLayout
             standardButtons: StandardButton.Ok | StandardButton.Cancel
             property bool spy
             onAccepted: {
-                console.log("start")
                 spy = myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
-                console.log("spy")
                 if (!(spy))
                     warningDialog.open()
                 else {
-                    console.log("i am here0")
-                    console.log("i am here0 " + newname.text);
-                    console.log("i am here0 " + bodydimTableView.currentRow);
                     //myBodySectionPersonalizing.setCurrentBodydim(newname.text)
                     bodydimTableView.currentRow = bodydimTableView.model.get(newname.text)
-                    console.log("i am here1")
-//                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
-//                    console.log("i am here2")
-//                    newname.text=""
-//                    console.log("i am here3")
-//                    newtypeCombo.currentIndex=0
+                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
+                    newname.text=""
+                    newtypeCombo.currentIndex=0
                 }
             }
             RowLayout {
