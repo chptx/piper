@@ -171,21 +171,20 @@ namespace piper {
 		std::string const& name() const;
         void setName(std::string const& name) { m_name = name; }
 		double getValue(BodySection const& section) const;
-		std::vector<std::string> const& getSectionNames() const { return m_sections; }
-		std::vector<std::string>& getSectionNames() { return m_sections; }
+        std::vector<std::string> const getSectionNames() const;
 
 
         void setType( std::string const& type);
         void setType(BodyDimensionType const& type);
         BodyDimensionType const& getType() const { return m_type; }
 
-		void setBodysection(std::string const& nameBodysection);
+		void setBodysection(std::string const& nameBodysection, double const& scale=1.0);
 		void removeBodysection(std::string const& nameBodysection);
 
 	private:
 		std::string m_name;
 		BodyDimensionType m_type;
-		std::vector<std::string> m_sections;
+		std::map<std::string, double> m_sections;
 
 
 		void parseXml(tinyxml2::XMLElement* element);

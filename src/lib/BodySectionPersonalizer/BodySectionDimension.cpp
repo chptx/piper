@@ -71,20 +71,24 @@ namespace piper {
     {
         m_name = element->Attribute("name");
         setType(element->Attribute("type"));
-        if (element->FirstChildElement("sectionname") != nullptr)
-            hbm::parseValueCont(m_sections, element->FirstChildElement("sectionname"));
+        element = element->FirstChildElement("sectiondimension");
+        while (element != nullptr) {
+            std::string name = element->Attribute("name");
+            double scalevalue;
+            std::stringstream elemValue(element->GetText());
+            elemValue >> scalevalue;
+            m_sections.insert({ name, scalevalue });
+            element = element->NextSiblingElement("sectiondimension");
+        }
     }
 
 
-    void BodySectionDimension::setBodysection(std::string const& nameBodysection) {
-        m_sections.push_back(nameBodysection);
-        std::sort(m_sections.begin(), m_sections.end());
-        auto it = std::unique(m_sections.begin(), m_sections.end());
-        m_sections.erase(it, m_sections.end());
+    void BodySectionDimension::setBodysection(std::string const& nameBodysection, double const& scale) {
+        m_sections.insert({ nameBodysection, scale });
     }
 
     void BodySectionDimension::removeBodysection(std::string const& nameBodysection) {
-        m_sections.erase(std::remove(m_sections.begin(), m_sections.end(), nameBodysection), m_sections.end());
+        m_sections.erase(m_sections.find(nameBodysection));
     }
 
     void BodySectionDimension::serialize(tinyxml2::XMLElement* parentElement) const {
@@ -93,12 +97,23 @@ namespace piper {
         std::string lowertype(BodyDimensionType_str[(unsigned int)m_type]);
         std::transform(lowertype.begin(), lowertype.end(), lowertype.begin(), ::tolower);
         xmlDimension->SetAttribute("type", lowertype.c_str());
-        tinyxml2::XMLElement* xmlsection = parentElement->GetDocument()->NewElement("sectionname");
-        hbm::serializeValueCont(xmlsection, m_sections);
-        xmlDimension->InsertEndChild(xmlsection);
+        for (auto const& cur : m_sections) {
+            tinyxml2::XMLElement* xmlsection = parentElement->GetDocument()->NewElement("sectiondimension");
+            xmlsection->SetAttribute("name", cur.first.c_str());
+            std::stringstream values;
+            values << cur.second;
+            xmlsection->SetText(values.str().c_str());
+            xmlDimension->InsertEndChild(xmlsection);
+        }
         parentElement->InsertEndChild(xmlDimension);
     }
 
+    std::vector<std::string> const BodySectionDimension::getSectionNames() const {
+        std::vector<std::string> listsectionnames;
+        for (auto const& cur : m_sections)
+            listsectionnames.push_back(cur.first);
+        return listsectionnames;
+    }
 
 
     BodySection::~BodySection() {}

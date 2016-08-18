@@ -22,9 +22,11 @@ protected:
         EXPECT_EQ(2, mypersonalizer.getListBodySection().size());
         EXPECT_EQ("CALF_CIRC_L1", mypersonalizer.getListBodySection()[0]);
         EXPECT_EQ("CALF_CIRC_L2", mypersonalizer.getListBodySection()[1]);
-        EXPECT_EQ(1, mypersonalizer.getListBodySectionDimension().size());
-        EXPECT_EQ("CALF_CIRC", mypersonalizer.getListBodySectionDimension()[0].first);
-        EXPECT_EQ(BodyDimensionType::CIRC, mypersonalizer.BodyDimension_getType("CALF_CIRC"));
+        EXPECT_EQ(2, mypersonalizer.getListBodySectionDimension().size());
+        EXPECT_EQ("CALF_CIRC_DOWN", mypersonalizer.getListBodySectionDimension()[0].first);
+        EXPECT_EQ("CALF_CIRC_UP", mypersonalizer.getListBodySectionDimension()[1].first);
+        EXPECT_EQ(BodyDimensionType::CIRC, mypersonalizer.BodyDimension_getType("CALF_CIRC_UP"));
+        EXPECT_EQ(BodyDimensionType::WIDTH, mypersonalizer.BodyDimension_getType("CALF_CIRC_DOWN"));
     }
 
     BodySectionPersonalizer mypersonalizer;

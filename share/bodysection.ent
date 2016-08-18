@@ -2,11 +2,12 @@
 <!ELEMENT BodySectionDimension (dimension*,section*)>
 
 
-<!ELEMENT dimension (sectionname)>
+<!ELEMENT dimension (sectiondimension*)>
 <!ATTLIST dimension name CDATA #REQUIRED>
 <!ATTLIST dimension type (circ|width|depth) #REQUIRED>
 
-<!ELEMENT sectionname (#PCDATA)>
+<!ELEMENT sectiondimension (#PCDATA)>
+<!ATTLIST sectiondimension name CDATA #REQUIRED>
 
 
 <!ELEMENT section (segment?,frame,skinRegion,controlPoint,orient?,rotaxis?)>

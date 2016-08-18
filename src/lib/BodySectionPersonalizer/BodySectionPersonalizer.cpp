@@ -359,7 +359,7 @@ bool BodySectionPersonalizer::renameBodysection(std::string const& oldname, std:
         m_bodysectiontarget.erase(oldname);
         // update body section dim
         for (auto & cur : m_bodydimension) {
-            std::vector<std::string>& cursections = cur.second.getSectionNames();
+            std::vector<std::string> cursections = cur.second.getSectionNames();
             std::vector<std::string>::iterator it;
             it = std::find(cursections.begin(), cursections.end(), oldname);
             if (it != cursections.end()) {
