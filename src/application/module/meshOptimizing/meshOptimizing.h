@@ -365,7 +365,6 @@ private:
     bool boxesUpToDate = false;
     bool boxSelectionUpToDate = false;
     bool mergeBoxes = false;
-    bool mesqSelectLowQuality = false;
 
     // collection of boxes to be used by methods that use boxes for optimizing
     // meshOptimizing only concatenates collections created by other means, it is not responsible for deleteing the content of this collection

@@ -734,35 +734,11 @@ namespace piper {
                         break;
                     case METRIC_TYPE::MESQUITE:
                     {
-                        // color each element that is below the threshold with one color, rest with other - low quality
                         vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
-
-
-                        vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
-
                         Context::instance().display().AddVtkPointSet(contextModel, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                         Context::instance().display().SetActorVisible(fullModelName, true);
-                        if (mesqSelectLowQuality)
-                        {
-                            vtkSmartPointer<vtkBitArray> sel_prim = hbm::vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
-                            auto lowQualityElements = myoptimizer->getLowQualityElements();
-                            for (auto it = lowQualityElements->begin(); it != lowQualityElements->end(); it++) // for each group of low quality elements
-                            {
-                                for (auto iter = it->second.begin(); iter != it->second.end(); iter++) // for each quality metric
-                                {
-                                    for (auto eleIter = iter->second.begin(); eleIter != iter->second.end(); eleIter++) // mark each element
-                                    {
-                                        if (eid)
-                                            sel_prim->SetValue(eid->GetTuple1(*eleIter), IS_PRIMITIVE_SELECTED);
-                                        else
-                                            sel_prim->SetValue(*eleIter, IS_PRIMITIVE_SELECTED);
-                                    }
-                                }
-                            }
-                            Context::instance().display().UpdateActor(fullModelName);
-                            Context::instance().display().HighlightElementsByScalars(fullModelName, SELECTED_PRIMITIVES);
-                        }
-                        // else TODO - non-binary coloring based on the quality values
+
+                        // TODO - non-binary coloring based on the quality values
                     }
                         break;
                 }
@@ -895,10 +871,38 @@ namespace piper {
         }
 
         void MeshOptimizing::optionMesqSelectLowQuality() {
-            mesqSelectLowQuality = true;
-            if (mesqSelectLowQuality && myoptimizer->isQualityComputed())
-                setupVisualization();
-            mesqSelectLowQuality = false;
+            if (myoptimizer->isQualityComputed() && Context::instance().hasModel())
+            {
+                // color each element that is below the threshold with one color, rest with other - low quality
+                vtkUnstructuredGrid *contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
+
+                vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
+                vtkSmartPointer<vtkBitArray> sel_prim = hbm::vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
+                auto lowQualityElements = myoptimizer->getLowQualityElements();
+                for (auto it = lowQualityElements->begin(); it != lowQualityElements->end(); it++) // for each group of low quality elements
+                {
+                    for (auto iter = it->second.begin(); iter != it->second.end(); iter++) // for each quality metric
+                    {
+                        for (auto eleIter = iter->second.begin(); eleIter != iter->second.end(); eleIter++) // mark each element
+                        {
+                            if (eid)
+                                sel_prim->SetValue(eid->GetTuple1(*eleIter), IS_PRIMITIVE_SELECTED);
+                            else
+                                sel_prim->SetValue(*eleIter, IS_PRIMITIVE_SELECTED);
+                        }
+                    }
+                }
+                if (visualizationOn)
+                {
+                    // get the context model full mesh name
+                    std::string fullModelName = Context::instance().objectName().toStdString();
+                    if (fullModelName == "")
+                        fullModelName = "full_model";
+                    Context::instance().display().UpdateActor(fullModelName);
+                    Context::instance().display().HighlightElementsByScalars(fullModelName, SELECTED_PRIMITIVES);
+                    setupVisualization();
+                }
+            }
         }
 
         void MeshOptimizing::setOptionMergeBoxes(const QVariant &value) {
