@@ -47,6 +47,16 @@ ModuleToolWindow
                         onQualityStatusChanged: applySaveQualityAction.enabled = myMeshoptimizingMes.qualityStatus
                     }
                 } // Button
+                CheckBox {
+                    id: optionbones
+                    text: qsTr("Compute Quality for Skeleton")
+                    onClicked: myMeshoptimizingMes.optionBone=checked
+                    Component.onCompleted: checked = myMeshoptimizingMes.optionBone
+                    Connections {
+                        target: myMeshoptimizingMes
+                        onOptionBoneChanged: optionbones.checked = myMeshoptimizingMes.optionBone
+                    }
+                }
                 CheckBox
                 {
                     id: checkboxRelative
