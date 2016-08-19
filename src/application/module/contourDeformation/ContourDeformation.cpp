@@ -988,7 +988,8 @@ namespace piper {
 
 					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
 						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
-
+						
+						
 #ifdef CONTOUR_INPUT
 						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
 						main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
@@ -996,28 +997,8 @@ namespace piper {
 #ifdef CONTOUR_INPUT_SPLINE
 						main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
 #endif
-//						main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
-						std::string name;
-						std::vector<hbm::Contour*> thigh, knee, ankle_to_calf, ankle, foot;
-						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->name;
-						thigh = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->brcont;
-						std::cout << name << " contour count: " << thigh.size() << std::endl;
-
-						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->name;
-						knee = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
-						std::cout << name << " contour count: " << knee.size() << std::endl;
-
-						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-						ankle_to_calf = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-						std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
-
-						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->name;
-						ankle = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
-						std::cout << name << " contour count: " << ankle.size() << std::endl;
-
-						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-						foot = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-						std::cout << name << " contour count: " << foot.size() << std::endl;
+						main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+					
 
 					}
 					else{
