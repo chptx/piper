@@ -1006,7 +1006,7 @@ namespace piper {
 					}
 					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 					break;
-					break;
+					
 				}
 					   // Right
 				case 1:{
