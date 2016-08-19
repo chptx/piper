@@ -242,7 +242,6 @@ namespace piper {
             items.clear();
             //this->beginResetModel();
             for (auto const& cur : assbodysection) {
-                std::cout << "construct model : " << cur.first << " - " << cur.second << std::endl;
                 items.append(new ModelAssBodySectionItem(QString::fromStdString(cur.first), cur.second));
             }
             this->beginResetModel();
