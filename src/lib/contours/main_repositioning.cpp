@@ -4772,7 +4772,7 @@ namespace piper {
 
 
 				if (tvalue > 0 && tvalue < 1){
-					Node centi = knee.at(j)->centroid_calculation();
+					Node centi = ankle_to_calf.at(j)->centroid_calculation();
 					double centx = ankle_to_calf.at(j)->centroid.getCoordX();
 					double centy = ankle_to_calf.at(j)->centroid.getCoordY();
 					double centz = ankle_to_calf.at(j)->centroid.getCoordZ();
