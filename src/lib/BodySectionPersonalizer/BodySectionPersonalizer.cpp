@@ -470,15 +470,15 @@ void BodySectionPersonalizer::addTarget(std::string const& name, BodyDimensionTy
 }
 
 void BodySectionPersonalizer::updateTargets() {
-    //for (auto & cur : m_bodysectiontarget) {
-    //    if (cur.second.isTargetDefined()) {
-    //        if (m_optionScaleSkeleton)
-    //            cur.second.updateTargetBodySection(m_bodysection.at(cur.first), m_scalefactorHeight);
-    //        else
-    //            cur.second.updateTargetBodySection(m_bodysection.at(cur.first));
-    //    }
+    for (auto & cur : m_bodysectiontarget) {
+        if (cur.second.isTargetDefined()) {
+            if (m_optionScaleSkeleton)
+                cur.second.updateTargetBodySection(m_bodysection.at(cur.first), m_scalefactorHeight);
+            else
+                cur.second.updateTargetBodySection(m_bodysection.at(cur.first));
+        }
 
-    //}
+    }
 
 
     for (auto & cur : m_bodydimension) {
