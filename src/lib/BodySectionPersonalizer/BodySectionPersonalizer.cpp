@@ -532,8 +532,8 @@ void BodySectionPersonalizer::initTargets() {
     }
 }
 
-void BodySectionPersonalizer::addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection) {
-    getBodyDimension(nameBodydim).setBodysection(nameBodysection);
+void BodySectionPersonalizer::addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight) {
+    getBodyDimension(nameBodydim).setBodysection(nameBodysection, weight);
     double value = getBodySection(nameBodysection).getValue(getBodyDimension(nameBodydim).getType());
     getBodySectionTarget(nameBodysection).setTargetValue(getBodyDimension(nameBodydim).getType(), value);
     getBodySectionTarget(nameBodysection).updateTargetBodySection(

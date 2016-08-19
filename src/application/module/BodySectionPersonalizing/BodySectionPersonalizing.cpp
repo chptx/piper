@@ -1149,8 +1149,8 @@ namespace piper {
             return values;
         }
 
-        void BodySectionPersonalizing::addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
-            myBodySectionpersonalizer.addBodySectiondim(nameBodydim.toStdString(), nameBodysection.toStdString());
+        void BodySectionPersonalizing::addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection, const QVariant &weight) {
+            myBodySectionpersonalizer.addBodySectiondim(nameBodydim.toStdString(), nameBodysection.toStdString(), weight.toDouble());
             //m_listBodysection->remove(nameBodysection);
 			emit currentBodydimChanged();
 		}

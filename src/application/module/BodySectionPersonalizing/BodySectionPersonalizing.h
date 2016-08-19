@@ -262,7 +262,7 @@ namespace piper {
             
 
 			Q_INVOKABLE void setCurrentBodysectiondim(QString const& dimname);
-			Q_INVOKABLE void addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
+            Q_INVOKABLE void addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection, const QVariant &weight=1.0);
 			Q_INVOKABLE void removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
 			Q_INVOKABLE void setProxLandmark(QString const& nameBodysection, QString const& nameLand);
 			Q_INVOKABLE void removeProxLandBodySection(QString const& nameBodysection, QString const& nameLand);
