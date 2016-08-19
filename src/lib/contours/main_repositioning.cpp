@@ -4845,6 +4845,7 @@ namespace piper {
 			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
 			*/
 			flexion_angle = 58.328 - flexion_angle;
+			flexion_angle = -flexion_angle;
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 			Id id;
