@@ -34,28 +34,6 @@ ModuleLayout
     }
 
 
-    PersoSourceTargetDialog {
-        id: persoSourceTargetDialog
-        tablemodel: myBodySectionPersonalizing.persoSourceTarget
-        showtarget: false
-        onTargetValueChanged: {
-            myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getDimName(section), newvalue)
-        }
-        onSetCurrentItem: {
-            if (row > -1)
-                myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
-            else deselectAllBodydim()
-        }
-        onRejected: {
-            deselectAllBodydim()
-        }
-        onVisibleChanged: {
-            if (visible) {
-                myBodySectionPersonalizing.initPersoSourceTarget()
-            }
-            deselectAllBodydim()
-        }
-    }
 
     Listmodeldimensiontype {
         id: mylistetype
@@ -70,6 +48,30 @@ ModuleLayout
         Layout.minimumWidth : 320
         Layout.fillHeight : true
         Layout.fillWidth : true
+
+        PersoSourceTargetDialog {
+            id: persoSourceTargetDialog
+            tablemodel: myBodySectionPersonalizing.persoSourceTarget
+            showtarget: false
+            onTargetValueChanged: {
+                myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getDimName(section), newvalue)
+            }
+            onSetCurrentItem: {
+                if (row > -1)
+                    myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
+                else bodydimTableView.deselectAllBodydim()
+            }
+            onRejected: {
+                bodydimTableView.deselectAllBodydim()
+            }
+            onVisibleChanged: {
+                if (visible) {
+                    myBodySectionPersonalizing.initPersoSourceTarget()
+                }
+                bodydimTableView.deselectAllBodydim()
+            }
+        }
+
         ScrollView {
             horizontalScrollBarPolicy : Qt.ScrollBarAlwaysOff
             Layout.fillWidth : true
