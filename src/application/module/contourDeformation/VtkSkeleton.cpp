@@ -1,8 +1,8 @@
 #include "VtkSkeleton.h"
 #define JOINT_CONTOUR_COUNT 8
 #define DEFAULT_CONTOUR_COUNT 10
-#define THIGH_CONTOUR_COUNT 20
-#define CALF_CONTOUR_COUNT 30
+#define THIGH_CONTOUR_COUNT 15
+#define CALF_CONTOUR_COUNT 18
 #define FOOT_CONTOUR_COUNT 20
 
 using namespace std;

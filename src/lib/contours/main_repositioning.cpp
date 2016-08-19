@@ -4715,7 +4715,7 @@ namespace piper {
 						vectors CC(ax, ay, az);
 						contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
 						cur_contour = knee.at(j)->contour_points;
-						rotated_contour = repo.rotate_this_contour(&cur_contour, (j/7)*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
 						//						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
 						angles_knee << "knee_upper:" << j << "   " << tvalue*flexion_angle << endl;
 
@@ -4723,7 +4723,7 @@ namespace piper {
 					else{
 
 						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-						double angle_corr = flexion_angle - (j/7)*flexion_angle;
+						double angle_corr = flexion_angle - tvalue*flexion_angle;
 						rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
 						angles_knee << "knee_lower:" << j << "   " << tvalue*flexion_angle << endl;
 
@@ -4750,6 +4750,11 @@ namespace piper {
 			* Transform (rotate) Ankle To Calf region contour by Flexion angle
 			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Ankle To Calf Contours  )
 			*/
+
+
+			
+
+
 			size_t = ankle_to_calf.size();		/*!< Size of Left Foot Contours */
 			for (int j = 0; j<size_t; j++){
 				vector<Node*> cur_contour, rotated_contour;
@@ -4764,7 +4769,29 @@ namespace piper {
 				uparam << "aNKLE_TO_CALF : " << endl;
 				uparam << j << "  " << tvalue << endl;
 
-				rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+
+
+				if (tvalue > 0 && tvalue < 1){
+					Node centi = knee.at(j)->centroid_calculation();
+					double centx = ankle_to_calf.at(j)->centroid.getCoordX();
+					double centy = ankle_to_calf.at(j)->centroid.getCoordY();
+					double centz = ankle_to_calf.at(j)->centroid.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					double angle_corr = flexion_angle - tvalue*flexion_angle;
+					rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
+					//					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					angles_knee << "tibia:" << j << "   " << tvalue*flexion_angle << endl;
+
+				}
+				else{
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				}
+				
+
+
 
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					flexion_lknee_nodes_final.push_back(**it);
