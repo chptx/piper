@@ -1851,12 +1851,14 @@ namespace piper {
 
 			/*!< Asking for preprocessing */
 
+	
+
 			if (del_map == true){
-				vec_point = dmp.call_delaunay("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */	 
+				vec_point = dmp.call_delaunay("Left_knee_contour.node", "Left_knee_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */	 
 
 			}
 			else{
-				vec_point = dmp.call_delaunay_2("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */	 
+				vec_point = dmp.call_delaunay_2("Left_knee_contour.node", "Left_knee_final_run.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */	 
 
 			}
 
