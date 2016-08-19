@@ -172,6 +172,7 @@ namespace piper {
         void setName(std::string const& name) { m_name = name; }
 		double getValue(BodySection const& section) const;
         std::vector<std::string> const getSectionNames() const;
+        std::map<std::string, double> const getSections() const { return m_sections; }
 
 
         void setType( std::string const& type);

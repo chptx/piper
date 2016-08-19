@@ -186,7 +186,87 @@ namespace piper {
             this->endResetModel();
         }
 
-		void ListModel::init(const std::vector<std::string>& values) {
+
+
+
+        ModelAssBodySectionItem::ModelAssBodySectionItem(QString const& name, QVariant const& weight)
+            : m_name(name)
+            , m_weight(weight.toDouble())
+        {}
+
+        int ModelAssBodySection::columnCount(const QModelIndex &parent) const {
+            Q_UNUSED(parent);
+            return noOfColumns;
+        }
+
+        int ModelAssBodySection::rowCount(const QModelIndex &parent) const {
+            Q_UNUSED(parent);
+            return items.count();
+        }
+
+        QVariant const ModelAssBodySection::get(QString const& value) const {
+            int count = 0;
+            for (auto const& cur : items) {
+                if (cur->m_name == value)
+                    return count;
+                else count++;
+            }
+            return -1;
+        }
+        QVariant ModelAssBodySection::data(const QModelIndex &index, int role) const {
+            switch (role) {
+            case NameRole: return items[index.row()]->m_name;
+            case WeightRole:
+            default:
+                return items[index.row()]->m_weight;
+            }
+        }
+
+        QHash<int, QByteArray> ModelAssBodySection::roleNames() const {
+            QHash<int, QByteArray> roles;
+            roles[NameRole] = "NameRole";
+            roles[WeightRole] = "WeightRole";
+            return roles;
+        }
+
+        bool ModelAssBodySection::setData(const QModelIndex &index, const QVariant &value, int role) {
+            switch (role) {
+            case NameRole: items[index.row()]->m_name = value.toString(); break;
+            case WeightRole: items[index.row()]->m_weight = value.toDouble(); break;
+            }
+            emit dataChanged(index, index);
+            return true;
+        }
+
+        void ModelAssBodySection::construct(const std::map<std::string, double>& assbodysection) {
+            items.clear();
+            //this->beginResetModel();
+            for (auto const& cur : assbodysection) {
+                std::cout << "construct model : " << cur.first << " - " << cur.second << std::endl;
+                items.append(new ModelAssBodySectionItem(QString::fromStdString(cur.first), cur.second));
+            }
+            this->beginResetModel();
+            this->endResetModel();
+        }
+
+        Qt::ItemFlags ModelAssBodySection::flags(const QModelIndex &index) const {
+            Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+            if (index.column() > 0)
+                flags |= Qt::ItemIsEditable;
+            return flags;
+        }
+
+        void ModelAssBodySection::clear() {
+            items.clear();
+            this->beginResetModel();
+            this->endResetModel();
+        }
+        
+        
+        
+        
+        
+        void ListModel::init(const std::vector<std::string>& values) {
 			m_data.clear();
             //m_data.append("Add");
 			for (auto const& cur : values)
@@ -288,16 +368,16 @@ namespace piper {
 			this->beginResetModel();
 			std::vector<std::pair<std::string, BodyDimensionType>> vbodydim = personalizer.getListBodySectionDimension();
 			for (auto const& dim : vbodydim) {
-				std::vector<std::string> const& listbodysection = personalizer.getAssociatedBodySection(dim.first);
+                std::map<std::string, double> const listbodysection = personalizer.getAssociatedBodySection(dim.first);
 				for (auto const& section : listbodysection) {
-					double value = personalizer.getBodySectionValue(section, dim.second);
+					double value = personalizer.getBodySectionValue(section.first, dim.second);
                     value = round(value * 100) / 100;
-                    if (personalizer.getBodySectionTarget(section).getValue(dim.second) != -1.0) {
-                        ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, section, value, personalizer.getBodySectionTarget(section).getValue(dim.second));
+                    if (personalizer.getBodySectionTarget(section.first).getValue(dim.second) != -1.0) {
+                        ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, section.first, value, personalizer.getBodySectionTarget(section.first).getValue(dim.second));
                         items.append(tmp);
                     }
                     else {
-                        ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, section, value, value);
+                        ModelPersoSourceTargetItem* tmp = new ModelPersoSourceTargetItem(dim.first, dim.second, section.first, value, value);
                         items.append(tmp);
                     }					
 				}
@@ -332,7 +412,7 @@ namespace piper {
             , m_lislandmarkdist(new ModelTable())
             , m_skinregion(new ModelTable())
 			, m_modelBodydim(new ModelTableCombo())
-			, m_modelBodysectiondim(new ModelTable())
+            , m_modelBodysectiondim(new ModelAssBodySection())
 			, m_sourcetarget(new PersoSourceTargetTable())
 			, m_currentBodysection("")
 			, m_currentBodydim("")
@@ -743,12 +823,12 @@ namespace piper {
 			updateBodysectionDisplay();
 			// get list of associated bodysections
 			if (m_currentBodydim.size()>0) {
-                std::vector<std::string> const& listbodysections = myBodySectionpersonalizer.getAssociatedBodySection(m_currentBodydim);
+                std::map<std::string, double> const listbodysections = myBodySectionpersonalizer.getAssociatedBodySection(m_currentBodydim);
 				for (auto const& cur : listbodysections) {
-                    if (drawnContour.find("contour" + cur) != drawnContour.end())
-                        drawnContour["contour" + cur].GetPointer()->GetProperty()->SetDiffuseColor(1, 0, 0);
-                    if (drawnContourTarget.find(cur) != drawnContourTarget.end())
-                        drawnContourTarget[cur].GetPointer()->GetProperty()->SetDiffuseColor(1, 0, 0);
+                    if (drawnContour.find("contour" + cur.first) != drawnContour.end())
+                        drawnContour["contour" + cur.first].GetPointer()->GetProperty()->SetDiffuseColor(1, 0, 0);
+                    if (drawnContourTarget.find(cur.first) != drawnContourTarget.end())
+                        drawnContourTarget[cur.first].GetPointer()->GetProperty()->SetDiffuseColor(1, 0, 0);
 				}
 			}
 		}
@@ -859,9 +939,11 @@ namespace piper {
 			return m_modelBodydim;
 		}
 
-		ModelTable* BodySectionPersonalizing::modelBodysectiondim() const {
+        ModelAssBodySection* BodySectionPersonalizing::modelBodysectiondim() const {
 			m_modelBodysectiondim->clear();
 			if (m_currentBodydim.size() > 0) {
+                std::map<std::string, double> tmp = myBodySectionpersonalizer.getAssociatedBodySection(m_currentBodydim);
+                for (auto const& cur : tmp)
                 m_modelBodysectiondim->construct(myBodySectionpersonalizer.getAssociatedBodySection(m_currentBodydim));
 			}
             return m_modelBodysectiondim;
@@ -953,6 +1035,10 @@ namespace piper {
             if (drawnContourTarget.find(dimname.toStdString()) != drawnContourTarget.end())
                 drawnContourTarget[dimname.toStdString()].GetPointer()->GetProperty()->SetDiffuseColor(0, 1, 0);
 		}
+
+        void BodySectionPersonalizing::setBodysectiondimWeight(QString const& dimname, QString const& sectionname, const QVariant &weight) {
+            myBodySectionpersonalizer.addBodySectiondim(dimname.toStdString(), sectionname.toStdString(), weight.toDouble());
+        }
 
 		void BodySectionPersonalizing::setOperationSignals(bool model, bool personalizer) {
 			if (model)
@@ -1219,12 +1305,12 @@ namespace piper {
                 if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
 					pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
 				else {
-                    std::vector<std::string> const& listsection = myBodySectionpersonalizer.getAssociatedBodySection(bodysectiondimtarget.name());
+                    std::map<std::string, double> const listsection = myBodySectionpersonalizer.getAssociatedBodySection(bodysectiondimtarget.name());
 					for (auto const& cur : listsection) {
                         //if (listtarget.find(cur) == listtarget.end())
                         //                      pInfo() << WARNING << "Body section  " << cur << " : overlaod already defined target (" << bodysectiondimtarget.name() << ") for body section " << cur << ".";
-                        if (listtarget.find(cur) == listtarget.end() ){
-                            myBodySectionpersonalizer.addTarget(cur,
+                        if (listtarget.find(cur.first) == listtarget.end() ){
+                            myBodySectionpersonalizer.addTarget(cur.first,
                                 myBodySectionpersonalizer.BodyDimension_getType(bodysectiondimtarget.name()),
                                 bodysectiondimtarget);
                         }
@@ -1232,7 +1318,7 @@ namespace piper {
                             myBodySectionpersonalizer.getBodySectionTarget(bodysectiondimtarget.name()).setTargetValue(
                                 myBodySectionpersonalizer.BodyDimension_getType(bodysectiondimtarget.name()),
                                 bodysectiondimtarget.value());
-                            listtarget.insert(cur);
+                            listtarget.insert(cur.first);
                         }
 					}
 				}

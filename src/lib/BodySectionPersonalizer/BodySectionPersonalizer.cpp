@@ -380,11 +380,11 @@ bool BodySectionPersonalizer::addNewBodySection(std::string const& name) {
     else return false;
 }
 
-std::vector<std::string> const BodySectionPersonalizer::getAssociatedBodySection(std::string const& bodydim) const {
+std::map<std::string, double> const BodySectionPersonalizer::getAssociatedBodySection(std::string const& bodydim) const {
     if (m_bodydimension.find(bodydim) != m_bodydimension.end())
-        return m_bodydimension.at(bodydim).getSectionNames();
+        return m_bodydimension.at(bodydim).getSections();
     else {
-        std::vector<std::string> empty;
+        std::map<std::string, double> empty;
         return empty;
     }
 }
@@ -539,6 +539,11 @@ void BodySectionPersonalizer::addBodySectiondim(std::string const& nameBodydim, 
     getBodySectionTarget(nameBodysection).updateTargetBodySection(
         getBodySection(nameBodysection));
 }
+
+void BodySectionPersonalizer::setBodysectiondimWeight(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight) {
+    getBodyDimension(nameBodydim).setBodysection(nameBodysection, weight);
+}
+
 
 void BodySectionPersonalizer::removeBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection) {
     getBodyDimension(nameBodydim).removeBodysection(nameBodysection);

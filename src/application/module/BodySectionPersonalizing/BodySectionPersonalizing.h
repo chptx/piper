@@ -96,6 +96,47 @@ namespace piper {
             int noOfColumns; // the number of columns in the table
         };
 
+        struct ModelAssBodySectionItem {
+            ModelAssBodySectionItem(QString const& name, QVariant const& weight);
+            QString m_name;
+            double m_weight;
+        };
+
+        class ModelAssBodySection : public QAbstractListModel
+        {
+            Q_OBJECT
+        public:
+            ModelAssBodySection(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(2){}
+            //ModelTableCombo(std::vector<std::string>& listnames, QObject *parent = 0);
+            //implement abstract method of QAbstractTableModel
+            QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+            Q_INVOKABLE QString const getName(int index) const { return items.at(index)->m_name; }
+            Q_INVOKABLE QVariant const getWeight(int index) const { return items.at(index)->m_weight; }
+            Q_INVOKABLE QVariant const get(QString const& value) const;
+            Q_INVOKABLE int rowCount(const QModelIndex &parent) const;
+            int columnCount(const QModelIndex &parent) const;
+            QHash<int, QByteArray> roleNames() const;
+            enum Roles {
+                NameRole = Qt::UserRole + 1,
+                WeightRole,
+            };
+            bool setData(const QModelIndex &index, const QVariant &value, int role);
+            Q_INVOKABLE bool setData(int row, int column, const QVariant value)
+            {
+                int role = Qt::UserRole + 1 + column;
+                return setData(index(row, 0), value, role);
+            }
+            Qt::ItemFlags flags(const QModelIndex &index) const;
+
+
+            void construct(const std::map<std::string, double>& assbodysection);
+            void clear();
+            //private:
+            QList<ModelAssBodySectionItem*> items;
+        protected:
+            int noOfColumns; // the number of columns in the table
+        };
+
 
 		struct ModelPersoSourceTargetItem {
             ModelPersoSourceTargetItem(std::string const& dimName, BodyDimensionType const& dimType, std::string const& sectionName, double value);
@@ -190,7 +231,7 @@ namespace piper {
 
                 // BODY DIMENSION
 				Q_PROPERTY(ModelTableCombo* modelBodydim READ modelBodydim NOTIFY modelBodydimChanged)
-				Q_PROPERTY(ModelTable* modelBodysectiondim READ modelBodysectiondim NOTIFY modelBodysectiondimChanged)
+                Q_PROPERTY(ModelAssBodySection* modelBodysectiondim READ modelBodysectiondim NOTIFY modelBodysectiondimChanged)
 
 				//source target
 				Q_PROPERTY(PersoSourceTargetTable* persoSourceTarget READ persoSourceTarget NOTIFY persoSourceTargetChanged)
@@ -253,7 +294,7 @@ namespace piper {
             //Q_INVOKABLE void updateSkinregion(QString const& name);
 
             Q_INVOKABLE ModelTableCombo* modelBodydim();
-			Q_INVOKABLE ModelTable* modelBodysectiondim() const;
+            Q_INVOKABLE ModelAssBodySection* modelBodysectiondim() const;
 			Q_INVOKABLE void setCurrentBodydim(QString const& dimname);
             Q_INVOKABLE void setBodydimType(QString const& dimname, QString const& dimtype);
             Q_INVOKABLE bool renameBodydim(QString const& oldname, QString const& newname);
@@ -262,6 +303,7 @@ namespace piper {
             
 
 			Q_INVOKABLE void setCurrentBodysectiondim(QString const& dimname);
+            Q_INVOKABLE void setBodysectiondimWeight(QString const& dimname, QString const& sectionname, const QVariant &weight = 1.0);
             Q_INVOKABLE void addBodySectiondim(QString const& nameBodydim, QString const& nameBodysection, const QVariant &weight=1.0);
 			Q_INVOKABLE void removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection);
 			Q_INVOKABLE void setProxLandmark(QString const& nameBodysection, QString const& nameLand);
@@ -366,7 +408,7 @@ private:
 			std::string m_currentBodysection;
 
             ModelTableCombo* m_modelBodydim;
-			ModelTable* m_modelBodysectiondim;
+            ModelAssBodySection* m_modelBodysectiondim;
 
 			PersoSourceTargetTable* m_sourcetarget;
             bool m_showtarget;

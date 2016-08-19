@@ -94,6 +94,7 @@
         <file>module/metaEditor/EditorFrameWindow.qml</file>
         <file>module/metaEditor/EditorContourWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
+        <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>
         <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>
         <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
         <file>module/BodySectionPersonalizing/Listmodeldimensiontype.qml</file>

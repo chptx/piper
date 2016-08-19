@@ -63,11 +63,12 @@ namespace piper {
         //void computeDimensions();
         BodySectionDimension const& getBodyDimension(std::string const& dimname) const;
         std::vector<std::pair<std::string, BodyDimensionType>> getListBodySectionDimension() const;
-        std::vector<std::string> const getAssociatedBodySection(std::string const& bodydim) const;
+        std::map<std::string, double> const getAssociatedBodySection(std::string const& bodydim) const;
         void deleteBodyDimension(std::string const& name);
         bool renameBodyDimension(std::string const& oldname, std::string const& newname);
         bool addNewBodyDimension(std::string const& name, std::string const& type);
         void addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight=1.0);
+        void setBodysectiondimWeight(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight = 1.0);
         void removeBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection);
         void BodyDimension_setTargetValue(std::string const& nameBodydim, double const& value);
         void BodyDimension_setType(std::string const& nameBodydim, BodyDimensionType const& dimtype);

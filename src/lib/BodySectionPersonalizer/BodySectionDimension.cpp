@@ -84,7 +84,8 @@ namespace piper {
 
 
     void BodySectionDimension::setBodysection(std::string const& nameBodysection, double const& scale) {
-        m_sections.insert({ nameBodysection, scale });
+        //m_sections.insert({ nameBodysection, scale });
+        m_sections[nameBodysection] = scale;
     }
 
     void BodySectionDimension::removeBodysection(std::string const& nameBodysection) {

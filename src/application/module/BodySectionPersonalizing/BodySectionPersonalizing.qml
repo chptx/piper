@@ -515,7 +515,7 @@ ModuleLayout
                                     bodydimTableView.currentRow=-1
                                     bodydimTableView.selection.clear()
                                     bodydimsectionass.enabled=false
-                                    bodydimsection.clear()
+                                    bodydimsectionTableView.clear()
                                 }
 
                                 TableViewColumn {
@@ -594,7 +594,7 @@ ModuleLayout
                                 onCurrentRowChanged: {
                                     if (currentRow > -1) {
                                         myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(currentRow))
-                                        bodydimsection.clear()
+                                        bodydimsectionTableView.clear()
                                         bodydimsectionass.enabled=true
                                     }
                                     else bodydimTableView.deselectAllBodydim()
@@ -625,8 +625,8 @@ ModuleLayout
                                 text: "Associated Body Sections:"
                                 horizontalAlignment: TextInput.AlignHCenter
                             }
-                            ComboTableComponent {
-                                id: bodydimsection
+                            ComboTableSpinComponent {
+                                id: bodydimsectionTableView
                                 Layout.fillWidth : true
                                 Layout.fillHeight : true
                                 Layout.minimumWidth: bodydimsectionass.Layout.minimumWidth
@@ -645,6 +645,9 @@ ModuleLayout
                                 onRemoveCurrentItem: {
                                     if (bodydimTableView.currentRow > -1)
                                         myBodySectionPersonalizing.removeBodySectiondim(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
+                                }
+                                onSetWeight: {
+                                    myBodySectionPersonalizing.setBodysectiondimWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), bodydimsectionTableView.internalTableModel.getName(tableItem), weight)
                                 }
                             }
                         }
@@ -677,7 +680,7 @@ ModuleLayout
                         Layout.fillHeight : true
                         Layout.minimumWidth: step2Rect.Layout.minimumWidth
                         Layout.preferredWidth: step2Rect.Layout.preferredWidth
-                        title: "Target Body Dimenions"
+                        title: "Target Body Dimensions"
                         ColumnLayout {
                             anchors.left: parent.left
                             anchors.right: parent.right
