@@ -79,8 +79,11 @@ ModuleToolWindow
                     sliderText : "Dihedral angle threshold: "
                     onSliderValueModified : 
                     {
-    				    myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), sliderValue)
-    				    myMeshoptimizingSurfSmooth.resetQualityStatus()
+                        if (myMeshoptimizingSurfSmooth)
+                        {
+    				        myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), sliderValue)
+    				        myMeshoptimizingSurfSmooth.resetQualityStatus()
+                        }
                     }
                 } 
                 LabeledSlider

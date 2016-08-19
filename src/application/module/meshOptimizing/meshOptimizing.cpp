@@ -735,7 +735,8 @@ namespace piper {
                     case METRIC_TYPE::MESQUITE:
                     {
                         vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
-                        Context::instance().display().AddVtkPointSet(contextModel, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                        if (!Context::instance().display().HasActor(fullModelName))
+                            Context::instance().display().AddVtkPointSet(contextModel, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                         Context::instance().display().SetActorVisible(fullModelName, true);
 
                         // TODO - non-binary coloring based on the quality values
@@ -878,6 +879,15 @@ namespace piper {
 
                 vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
                 vtkSmartPointer<vtkBitArray> sel_prim = hbm::vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
+                hbm::VId vid_ignore;
+                if (!m_option[QUALITY_OPT::evaluatedBone]) {
+                    // ignore bones entities: define ids of elements of bone entities to be ignored when part with poor quality are identified
+                    vid_ignore = Context::instance().project().model().findBoneElements();
+                }
+
+                std::vector<std::vector<int>> vnum;
+                hbm::VId vid;
+                myoptimizer->identifyLowQualityGroup(m_tablemodel->getThreshold(), vid, vnum, vid_ignore);
                 auto lowQualityElements = myoptimizer->getLowQualityElements();
                 for (auto it = lowQualityElements->begin(); it != lowQualityElements->end(); it++) // for each group of low quality elements
                 {
@@ -892,15 +902,17 @@ namespace piper {
                         }
                     }
                 }
+                sel_prim->Modified();
                 if (visualizationOn)
                 {
                     // get the context model full mesh name
                     std::string fullModelName = Context::instance().objectName().toStdString();
                     if (fullModelName == "")
                         fullModelName = "full_model";
+                    setupVisualization();
                     Context::instance().display().UpdateActor(fullModelName);
                     Context::instance().display().HighlightElementsByScalars(fullModelName, SELECTED_PRIMITIVES);
-                    setupVisualization();
+                    Context::instance().display().Render();
                 }
             }
         }

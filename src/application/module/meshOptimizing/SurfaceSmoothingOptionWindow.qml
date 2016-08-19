@@ -89,7 +89,7 @@ ModuleToolWindow
                     sliderMinValue: 0.0
                     sliderStep: 0.01
                     sliderText: "Pass band value: "
-    		        onSliderValueModified : myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("passBandValue"), sliderValue)
+    		        onSliderValueModified : if (myMeshoptimizingSurfSmooth) myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("passBandValue"), sliderValue)
                 } 
                 CheckBox
                 {

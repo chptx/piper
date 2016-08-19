@@ -96,7 +96,7 @@ namespace piper {
             void setQualityUseBaselineModel(bool compareToBaseline) { this->qualityCompareToBaseline = compareToBaseline; }
 
 			bool findmetricsbelow_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) {
-				return findmetrics_3D(metric, threshold, vid, std::less_equal<double>());
+				return findmetrics_3D(metric, threshold, vid, std::less<double>());
 			};
 
 			bool findmetricsabove_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) {
@@ -108,7 +108,7 @@ namespace piper {
 			};
 
 			bool findmetricsbelow_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) {
-				return findmetrics_2D(metric, threshold, vid, std::less_equal<double>());
+				return findmetrics_2D(metric, threshold, vid, std::less<double>());
 			};
 
 			bool findmetricsabove_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) {

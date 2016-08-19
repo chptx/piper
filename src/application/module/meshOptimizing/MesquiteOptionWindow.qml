@@ -31,12 +31,6 @@ ModuleToolWindow
                 anchors.left : parent.left
                 anchors.margins : 10
                 anchors.right : parent.right
-                Button 
-                {
-                    id: computeQuality
-		            action : computeQualityAction
-                    Layout.fillWidth: true
-                }// Button
                 Button {
                     id: applySaveQuality
                     action: applySaveQualityAction                    
@@ -145,6 +139,12 @@ ModuleToolWindow
                 }
             }
         }
+        Button 
+        {
+            id: computeQuality
+		    action : computeQualityAction
+            Layout.fillWidth: true
+        }// Button
     }
     Connections 
     {
@@ -161,6 +161,7 @@ ModuleToolWindow
     }
     Component.onCompleted: {
         myMeshoptimizingMes.metric = qsTr("Mesquite")
+        myMeshoptimizingMes.setThreshold(qsTr("meanratio"), meanRatioSlider.sliderValue)
         adjustWindowSizeToContent(40, 40)
     }
 

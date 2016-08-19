@@ -183,6 +183,7 @@ ModuleLayout
             ColumnLayout 
             {
                 id: columnLayout1
+                anchors.fill: parent
 
                 ExclusiveGroup 
                 { 
@@ -190,6 +191,7 @@ ModuleLayout
                 }
                 Button 
                 {
+                    Layout.fillWidth: true
                     id: buttonDiagnostic
                     anchors.right: parent.right
                     anchors.left: parent.left
@@ -214,6 +216,7 @@ ModuleLayout
                 }
                 Button 
                 {
+                    Layout.fillWidth: true
                     id: button3dView
                     anchors.right: parent.right
                     anchors.left: parent.left

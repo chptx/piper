@@ -44,6 +44,7 @@ namespace piper {
         void meshOptimizerInterface::reset() {
             m_fem = nullptr;
             m_groupToOptimize.clear();
+            m_lowQualityElements.clear();
             m_isOptimized = false;
             m_isQualityComputed = false;
             if (m_quality != nullptr)
@@ -79,6 +80,8 @@ namespace piper {
 
 		void meshOptimizerInterface::setIsQualityComputed(bool truefalse) {
             m_isQualityComputed = truefalse;
+            if (!truefalse)
+                m_lowQualityElements.clear();
 		}
         
         
@@ -129,6 +132,7 @@ namespace piper {
 
         void meshOptimizerInterface::identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold,
 			std::vector<Id>& Vid, std::vector<std::vector<int>>& numbelem, VId & vid_ignore) {
+            m_lowQualityElements.clear();
             // 
             std::sort(vid_ignore.begin(), vid_ignore.end());
             //list of for part of 3D elements
