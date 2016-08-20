@@ -1064,7 +1064,7 @@ namespace piper {
 						pInfo() << "Right " << endl;
 
 
-					
+						main_repo.rightFootReposContourCl(flexion_angle, fem1, m_meta);
 
 						break;
 					}
