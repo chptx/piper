@@ -1070,7 +1070,7 @@ namespace piper {
 								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 									nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 							}
-							main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+							main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
 						}
 						else{
 							pInfo() << ERRORMSG << "missing metadata name" << endl;

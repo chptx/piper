@@ -10069,6 +10069,80 @@ namespace piper {
 			tibia.close();
 		}
 
+		void MainRepositioning::Delaunay_Left_Foot_Repositioning(set<hbm::Id>* sidnodes, FEModel& fem, Metadata& meta_ent, bool del_map){
+
+
+			/*******************************************Flesh Nodes*************************************************************************/
+
+
+			std::cout << "a" << std::endl;
+
+			std::vector<Node*> Left_dev_lower_leg_ini;
+			std::set<Id> Left_dev_lower_leg_ids;
+			std::map<Id, ModCoord> modcordin;
+			std::map<Id, ModCoord> modify_cord;
+
+			std::set<Id> sidnodes_Left_dev_lower_leg; //stores node ids in a set
+			Left_dev_lower_leg_ids = *sidnodes;
+			std::cout << "b" << std::endl;
+
+			for (auto it = Left_dev_lower_leg_ids.begin(); it != Left_dev_lower_leg_ids.end(); it++)
+			{
+				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
+				double cordiZ = fem.get<Node>(*it)->getCoordZ();
+				double cordiX = fem.get<Node>(*it)->getCoordX();
+				double cordiY = fem.get<Node>(*it)->getCoordY();
+				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
+				modify_cord[*it] = modcord;
+			}
+			std::cout << "c" << std::endl;
+
+			meta_ent.map_mod_coord = modify_cord;
+			//				meta_ent.modifiedcord = modify_cord;
+
+			/*******************************************Flesh Nodes*************************************************************************/
+
+
+			std::vector<point> vec_point;
+			vec_point.clear();
+
+
+
+			if (del_map == true){
+				vec_point = dmp.call_delaunay("Left_foot_contour.node", "Left_foot_contour_final_run.node", Left_dev_lower_leg_ini);
+			}
+			else{
+				vec_point = dmp.call_delaunay_2("Left_foot_contour.node", "Left_foot_contour_final_run.node", Left_dev_lower_leg_ini);
+			}
+			std::cout << "d" << std::endl;
+
+			for (int i = 0; i < vec_point.size(); i++){
+				Node* p = fem.get<Node>(vec_point.at(i).point_id);
+				double x = vec_point.at(i).p_x;
+				double y = vec_point.at(i).p_y;
+				double z = vec_point.at(i).p_z;
+				p->setCoord(x, y, z);
+			}
+
+			std::cout << "e" << std::endl;
+
+			std::ofstream tibia("foot_with_flesh.k");
+
+
+			tibia << "*NODE";
+			for (std::vector<Node*>::iterator it = Left_dev_lower_leg_ini.begin(); it != Left_dev_lower_leg_ini.end(); ++it) {
+				Node* a = *it;
+				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
+			}
+			tibia << std::endl << "*END";
+			*sidnodes = Left_dev_lower_leg_ids;
+			Left_dev_lower_leg_ini.clear();
+			Left_dev_lower_leg_ids.clear();
+			sidnodes_Left_dev_lower_leg.clear();
+			vec_point.clear();
+			tibia.close();
+		}
+
 
 		void MainRepositioning::Right_Leg_Repositioning(double flexion_angle, FEModel const& fem, Metadata& meta_ent, HBM_contours* m_hbm_contours){
 

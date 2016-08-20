@@ -92,6 +92,8 @@ namespace piper {
 
 			void Delaunay_Right_Foot_Repositioning(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
+			void Delaunay_Left_Foot_Repositioning(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
+
 			/**
 			* Repositioning of the contours in Right Leg.
 			* @param flexion_angle double argument. Input angle by the user by which the Knee Joint is rotated.
