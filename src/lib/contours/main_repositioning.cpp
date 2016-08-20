@@ -15146,7 +15146,7 @@ namespace piper {
 
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "ankletocalfr_distal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "ankletocalfl_distal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors ankletocalfr_distal_vec(coord[0], coord[1], coord[2]);
 
@@ -15155,7 +15155,7 @@ namespace piper {
 			ankletocalfr_distal_node->setCoord(ankletocalfr_distal_vec.a[0], ankletocalfr_distal_vec.a[1], ankletocalfr_distal_vec.a[2]);
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "ankletocalfr_proximal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "ankletocalfl_proximal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors ankletocalfr_proximal_vec(coord[0], coord[1], coord[2]);
 
@@ -15176,11 +15176,11 @@ namespace piper {
 			/// tibia_anatomical_axis : b-knee , a-foot
 			///
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "footr_distal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "footl_distal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors footr_distal_vec(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "footr_proximal");
+			nid_content = repo.getLandmarks(fem, meta_ent, "footl_proximal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors footr_proximal_vec(coord[0], coord[1], coord[2]);
 
@@ -15213,11 +15213,11 @@ namespace piper {
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
-			nid_content = repo.getLandmarks(fem, meta_ent, "foot_flexion_axis_a_right");
+			nid_content = repo.getLandmarks(fem, meta_ent, "foot_flexion_axis_a_left");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors foot_flexion_axis_a_right(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "foot_flexion_axis_b_right");
+			nid_content = repo.getLandmarks(fem, meta_ent, "foot_flexion_axis_b_left");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors foot_flexion_axis_b_right(coord[0], coord[1], coord[2]);
 

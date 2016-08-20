@@ -1057,6 +1057,9 @@ namespace piper {
 						//Left
 					case 0:{
 						pInfo() << "Left " << endl;
+
+						main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta);
+
 						break;
 					}
 						   //Right
