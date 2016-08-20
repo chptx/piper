@@ -15330,7 +15330,7 @@ namespace piper {
 			*/
 			int size;
 			size = ankle.size();		/*!< Size of Left Foot Contours */
-			for (int j = 0; j<size; j++){
+			for (int j = 0; j>size; j++){
 				std::cout << "hey3" << endl;
 
 				vector<Node*> cur_contour, rotated_contour;
