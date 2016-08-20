@@ -184,6 +184,9 @@ namespace piper {
 
 			void rightFootReposContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
+			void leftFootReposContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
+
 			void generic_repos_hinge_joint(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::vector<hbm::Node*> input_spline_points);
 
 			double shortest_distance_of_point_from_spline(hbm::Metadata& meta_ent , std::vector<double> pointext , double tparam);
