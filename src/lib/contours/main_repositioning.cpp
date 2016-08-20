@@ -15127,6 +15127,20 @@ namespace piper {
 
 		void MainRepositioning::rightFootReposContourCl(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent) {
 
+			std::string name;
+			std::vector<hbm::Contour*> ankle_to_calf, ankle, foot;
+
+			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			ankle_to_calf = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
+
+			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->name;
+			ankle = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
+			std::cout << name << " contour count: " << ankle.size() << std::endl;
+
+			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+			foot = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			std::cout << name << " contour count: " << foot.size() << std::endl;
 
 			/**
 			* In full GHBMC Model initial angle of foot is 0 degrees with respect to the traverse plane in the anterior region of Human Body.
