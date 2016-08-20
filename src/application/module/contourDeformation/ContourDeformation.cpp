@@ -1025,6 +1025,14 @@ namespace piper {
 						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
 #endif
 						main_repo.Right_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+						SId nid_content_right_leg;
+						if (m_meta.hasGenericmetadata("right_flesh_leg"))
+						{
+							VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
+							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
+						}
+						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
 
 						pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
 					}
