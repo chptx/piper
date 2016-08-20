@@ -1062,6 +1062,23 @@ namespace piper {
 						   //Right
 					case 1:{
 						pInfo() << "Right " << endl;
+
+
+						std::string name;
+						std::vector<hbm::Contour*> ankle_to_calf, ankle, foot;
+
+						name = m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+						ankle_to_calf = m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+						std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
+
+						name = m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->name;
+						ankle = m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
+						std::cout << name << " contour count: " << ankle.size() << std::endl;
+
+						name = m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+						foot = m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+						std::cout << name << " contour count: " << foot.size() << std::endl;
+
 						break;
 					}
 					}
