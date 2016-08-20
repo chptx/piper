@@ -1059,7 +1059,22 @@ namespace piper {
 						pInfo() << "Left " << endl;
 						main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta);
 					
+						if (m_meta.hasLandmark("foot_flexion_axis_a_left") && m_meta.hasLandmark("foot_flexion_axis_b_left") && m_meta.hasGenericmetadata("Left_FootFlesh")){
+							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
+							main_repo.rightFootReposContourCl(flexion_angle, fem1, m_meta);
 
+							SId nid_content_right_foot;
+							if (m_meta.hasGenericmetadata("Left_FootFlesh"))
+							{
+								VId idgroupe = m_meta.genericmetadata("Left_FootFlesh").get_groupNode();
+								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+									nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+							}
+							main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+						}
+						else{
+							pInfo() << ERRORMSG << "missing metadata name" << endl;
+						}
 
 						break;
 					}
