@@ -1,8 +1,6 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
-import QtQuick.Dialogs 1.1
-import "../check"
 import Piper 1.0
 import piper.meshOptimizing 1.0
 
@@ -21,31 +19,26 @@ ModuleToolWindow
     {
         anchors.fill: parent
         anchors.margins : 10
-
-        RowLayout
+        
+        Button{
+            Layout.fillWidth : true
+            id: smoothByKriging
+            action : smoothByKrigingAction
+        } // Button
+        BaseModelSelectGroupBox
         {
-            id: buttonsLayout
             Layout.fillWidth: true
-            Button{
-                Layout.fillWidth : true
-                id: loadOriginalMesh
-                action : loadOriginalMeshAction
-            } // Button
-            Button{
-                Layout.fillWidth : true
-                id: smoothByKriging
-                action : smoothByKrigingAction
-            } // Button
+            myMeshoptimizing: myMeshoptimizingSurfSmooth
+            onBaseModelChanged:
+            {
+                adjustWindowSizeToContent(20, 20)
+            }
         }
-        Rectangle
+        GroupBox
         {
 		    id: rectKrigingOpt
-		    border.color : "black"
-            anchors.top : buttonsLayout.bottom
-            anchors.topMargin : 10
-            implicitWidth : childrenRect.width + 20
-            implicitHeight : childrenRect.height + 20
             Layout.fillWidth: true
+            title: "Kriging in a box options"
 
             ColumnLayout
             {
@@ -55,16 +48,6 @@ ModuleToolWindow
                 anchors.rightMargin : 10
                 anchors.right : parent.right
                 Layout.fillWidth: true
-                Text
-                {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    text : qsTr("Kriging in a box options")
-                    fontSizeMode : Text.Fit
-                    font.weight: Font.Bold
-                    minimumPixelSize: 11
-                    horizontalAlignment : Text.AlignHCenter
-                }
                 RowLayout
                 {
                     Layout.fillWidth: true
@@ -118,7 +101,7 @@ ModuleToolWindow
                     sliderMinValue: 0.0
                     sliderStep: 0.01
                     sliderText: "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume): "
-    		        onSliderValueModified : myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("overlapOfSplittedBoxes"), sliderValue)
+    		        onSliderValueModified : if (myMeshoptimizingSurfSmooth) myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("overlapOfSplittedBoxes"), sliderValue)
                 }
                 CheckBox
                 {
@@ -173,15 +156,17 @@ ModuleToolWindow
                 }
                 CheckBox
                 {
+                    id: checkboxVisualizeBoxes       
                     Layout.fillWidth: true
                     Layout.fillHeight : true    
-                    id: checkboxVisualizeBoxes
-                    text : qsTr("See selection boxes")                 
-                    onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
+                    checked : true
+                    text: "See selection boxes"         
+                    onClicked :  contextVtkDisplay.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
+                    Component.onCompleted : checked = contextVtkDisplay.optionVisualizeBoxes
                     Connections
                     {
-                        target: myMeshoptimizingSurfSmooth
-                        onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
+                        target: contextVtkDisplay
+                        onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = contextVtkDisplay.optionVisualizeBoxes
                     }
                 }
             }
@@ -191,9 +176,7 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = false
         myMeshoptimizingSurfSmooth.optionKrigBox = true
-        width = internalNodeNugget.contentWidth * 3
         // set default parameters 
-        checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
         splitThresholdCPInput.text = qsTr("4000")
         myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("controlPointsCountToSplitBox"), 4000)
         splitThresholdAPInput.text = qsTr("30000")
@@ -209,12 +192,13 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("decimateControlPoints"), false)
         useProgressiveKriging.checked = true
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("useProgressiveBoxKriging"), true)
+        adjustWindowSizeToContent(20, 20)
         Connections
         {
             target: myMeshoptimizingSurfSmooth
             onOrigModelLoadedChanged : 
             {
-                smoothByKriging.visible = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.origModelLoaded }) // why does not the same thing work for "enabled" instead of "visible"? TJ
+                smoothByKrigingAction.enabled = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.origModelLoaded && context.hasModel })
 			}
         }
     }
@@ -225,20 +209,6 @@ ModuleToolWindow
 	    shortcut : StandardKey.Refresh
 		onTriggered : myMeshoptimizingSurfSmooth.smoothSurface()
 	}
-    Action{
-        id: loadOriginalMeshAction
-        text : qsTr("Load the model before deformation")
-        shortcut : StandardKey.Refresh
-        onTriggered : openDialog.open()
-    }
-    FileDialog{
-        id: openDialog
-        title : qsTr("Load the model before deformation")
-        nameFilters : ["Piper model files (*.pmd)"]
-        onAccepted : {
-            myMeshoptimizingSurfSmooth.loadOriginalMesh(openDialog.fileUrl)
-        }
-    }
 }
 
 

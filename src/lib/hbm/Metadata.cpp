@@ -485,7 +485,6 @@ void Metadata::addLandmark(std::string name, std::vector<Id> elt_adr){
 
 	// build tinyxml document
 	tinyxml2::XMLDocument modelr;
-	tinyxml2::XMLElement* elementr;
 
 	modelr.InsertEndChild(modelr.NewDeclaration());
 	tinyxml2::XMLElement* xmlPiper = modelr.NewElement("piper");

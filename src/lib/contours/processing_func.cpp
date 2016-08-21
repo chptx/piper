@@ -271,13 +271,11 @@ namespace piper {
 
 		void ProcessingFunc::rotate_points1(vector<Node*>* selectedPoints, double theta, vectors A, vectors B)
 		{
-			vector<Node*>* initial;
-			vector<Node*>* final;
-			initial->clear();
-			final->clear();
-			initial = selectedPoints;
+            vector<Node*> *initial = selectedPoints;
+			vector<Node*> final;
+
 			for (unsigned int i = 0; i<initial->size(); i++)
-				final->push_back(perform_rotation(initial->at(i), theta, A, B));
+				final.push_back(perform_rotation(initial->at(i), theta, A, B));
 			initial->clear();
 		}
 
@@ -592,9 +590,6 @@ namespace piper {
 				const int MAXLEN = 512;
 				char line[MAXLEN];
 				data.getline(line, MAXLEN, '\n');
-				int nid;
-				double x, y, z;
-
 				for (int i = 0; i<c_point.size(); i++)
 				{
 					for (int j = i + 1; j<c_point.size(); j++)
@@ -679,8 +674,6 @@ namespace piper {
 				const int MAXLEN = 512;
 				char line[MAXLEN];
 				data.getline(line, MAXLEN, '\n');
-				int nid;
-				double x, y, z;
 
 				for (int i = 0; i<c_point.size(); i++)
 				{
@@ -763,8 +756,6 @@ namespace piper {
 				const int MAXLEN = 512;
 				char line[MAXLEN];
 				data.getline(line, MAXLEN, '\n');
-				int nid;
-				double x, y, z;
 
 				for (int i = 0; i<c_point.size(); i++)
 				{
@@ -881,8 +872,6 @@ namespace piper {
 				const int MAXLEN = 512;
 				char line[MAXLEN];
 				data.getline(line, MAXLEN, '\n');
-				int nid;
-				double x, y, z;
 				/*		while (!data.eof())
 				{
 				data.getline(line, MAXLEN, '\n');
@@ -957,7 +946,6 @@ namespace piper {
 			iss_line >> number_of_nodes;
 
 			int nodeid;
-			Id newid;
 			double x, y, z;
 			vector<Node*> tnl;
 			map<Id, int> htn;
@@ -1159,10 +1147,6 @@ namespace piper {
 				, 0, 0, 1, 0
 				, 1, 0, 0, 0;
 
-			double aglx, agly, aglz;
-			aglx = (269.589*269.589) + (27.377*27.377) + (280.284*280.284);
-			aglx = sqrt(aglx);
-			std::cout << aglx <<endl;
 /*			ip_pts << 289.937 - 161.449 / 3, -128.271 + 0.357 / 3, -68.875 + 34.948 / 3  // p0
 				, 423.08 + 269.589 / 3, -138.72 + 27.377 / 3, -51.689 + 280.284 / 3  //p1
 				, 161.449*4.6, -0.357*4.6, -34.948*4.6    //p'0
@@ -1379,7 +1363,7 @@ namespace piper {
 				}
 			}
 
-
+            return 0;
 		}
 
 
@@ -1388,7 +1372,7 @@ namespace piper {
 			for (int j = 0; j < size_jointcont; j++){
 
 			}
-			double x;
+			double x = 0;
 			return x;
 		}
 

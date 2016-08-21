@@ -1,23 +1,20 @@
 #include "VtkSelectionTools.h"
-#include "vtkObjectFactory.h"
-#include "vtkSelectionNode.h"
-#include "vtkCompositeDataSet.h"
-#include "vtkCompositeDataIterator.h"
-#include "vtkDataSet.h"
-#include "vtkPointData.h"
-#include "vtkCellData.h"
-#include "vtkCellArray.h"
-#include "vtkMath.h"
-#include "vtkPolygon.h"
-#include "vtkOBBTree.h"
-#include "vtkThreshold.h"
-#include "vtkInformation.h"
-#include "vtkInformationVector.h"
+
+#include <vtkObjectFactory.h>
+#include <vtkPointData.h>
+#include <vtkCellData.h>
+#include <vtkMath.h>
+#include <vtkPolygon.h>
+#include <vtkOBBTree.h>
+#include <vtkThreshold.h>
+#include <vtkInformation.h>
+#include <vtkInformationVector.h>
 #include <vtkCamera.h>
 #include <vtkPlane.h>
-#include <vtkPointSet.h>
 #include <vtkUnstructuredGrid.h>
 #include <vtkPolyData.h>
+#include <vtkBitArray.h>
+#include <vtkRenderer.h>
 
 using namespace boost::container;
 
@@ -549,7 +546,7 @@ namespace piper {
             // threshold filter for removing the cells / points that are not selected in order to create the new output unstructured grid
             vtkSmartPointer<vtkThreshold> threshold = vtkSmartPointer<vtkThreshold>::New();
             // threshold by what is not selected because the culling method finds primitives on the negative side of the plane -> we need inverse selection
-            threshold->ThresholdByLower(IS_NOT_PRIMITIVE_SELECTED);
+            threshold->ThresholdByLower(inverseSelection ? IS_PRIMITIVE_SELECTED : IS_NOT_PRIMITIVE_SELECTED);
             // select for only the first data set
             vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, 0));
             if (data)
@@ -651,6 +648,63 @@ namespace piper {
                 }
             }
             return selected;
+        }
+
+        void vtkSelectionTools::SelectPointsByCells(vtkSmartPointer<vtkPointSet> data, bool inverse)
+        {
+            vtkSmartPointer<vtkBitArray> sel_cells = ObtainSelectionArrayCells(data, false);
+            vtkSmartPointer<vtkBitArray> sel_points = ObtainSelectionArrayPoints(data, false);
+            for (int i = 0; i < sel_cells->GetNumberOfTuples(); i++) // for each cell
+            {
+                if (sel_cells->GetValue(i) == IS_PRIMITIVE_SELECTED) // if it is selected
+                {
+                    vtkCell *curCell = data->GetCell(i);
+                    vtkIdList *points = curCell->GetPointIds();
+                    for (int j = 0; j < points->GetNumberOfIds(); j++) // for each point, select the point
+                        sel_points->SetValue(points->GetId(j), inverse ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
+                }
+            }
+            sel_points->Modified();
+            data->Modified();
+        }
+
+        void vtkSelectionTools::SelectCellsByPoints(vtkSmartPointer<vtkPointSet> data)
+        {
+            vtkSmartPointer<vtkBitArray> sel_cells = ObtainSelectionArrayCells(data, false);
+            vtkSmartPointer<vtkBitArray> sel_points = ObtainSelectionArrayPoints(data, false);
+            vtkSmartPointer<vtkIdList> cellIds = vtkSmartPointer<vtkIdList>::New();
+            for (int i = 0; i < sel_points->GetNumberOfTuples(); i++) // for each point
+            {
+                if (sel_points->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                {                    
+                    data->GetPointCells(i, cellIds);
+                    for (int j = 0; j < cellIds->GetNumberOfIds(); j++)
+                        sel_cells->SetValue(cellIds->GetId(j), IS_PRIMITIVE_SELECTED);
+                    cellIds->Reset();
+                }
+            }
+            sel_cells->Modified();
+            data->Modified();
+        }
+
+        void vtkSelectionTools::SelectCellsByScalars(vtkSmartPointer<vtkPointSet> data, std::string scalarArrayName,
+            boost::container::vector <std::pair<double, double>> *selectionRanges, bool reset)
+        {
+            vtkSmartPointer<vtkDataArray> scalars = data->GetCellData()->GetArray(scalarArrayName.data());
+            if (scalars)
+            {
+                vtkSmartPointer<vtkBitArray> sel_prim = ObtainSelectionArrayCells(data, reset);
+                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                {
+                    double val = scalars->GetTuple1(i);
+                    for (int j = 0; j < selectionRanges->size(); j++)
+                    {
+                        if (val >= (*selectionRanges)[j].first && val <= (*selectionRanges)[j].second)
+                            sel_prim->SetValue(i, IS_PRIMITIVE_SELECTED);
+                    }
+                }
+                sel_prim->Modified();
+            }
         }
 
         bool vtkSelectionTools::ComputePointInScreenRay(double selectionX, double selectionY, bool useParallelProjection,
@@ -789,7 +843,7 @@ namespace piper {
             {
                 int index = indices->GetValue(i);
                 if (index >= 0 && index < data->GetNumberOfPoints()) // only select it if it actually is actually an index of a point...maybe unnecessary to check for this?
-                    selected_primitives->SetValue(index, IS_PRIMITIVE_SELECTED);
+                    selected_primitives->SetValue(index, inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
             }
         }
 
@@ -807,7 +861,7 @@ namespace piper {
             {
                 int index = indices->GetValue(i);
                 if (index >= 0 && index < data->GetNumberOfCells()) // only select it if it actually is actually an index of a cell...maybe unnecessary to check for this?
-                    selected_primitives->SetValue(index, IS_PRIMITIVE_SELECTED);
+                    selected_primitives->SetValue(index, inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
             }
         }
 

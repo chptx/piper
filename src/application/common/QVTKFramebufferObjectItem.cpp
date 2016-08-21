@@ -121,9 +121,7 @@ void vtkInternalOpenGLRenderWindow::OpenGLInitState()
         this->pickingRender->SetOcclusionRatio(0.01);
     }
 
-    //glUseProgram(0); // Shouldn't Superclass::OpenGLInitState() handle this?
-    //     glDisable(GL_DEPTH_TEST); // depth buffer fighting between the cone and the backround without this
-    //     glDisable(GL_BLEND);      // doesn't seem crucial (?) but it is one of the differnces that showed up in apitrace analysis
+    glFrontFace(GL_CW); // to compensate for the switched Y axis
 }
 
 void vtkInternalOpenGLRenderWindow::InternalRender()
@@ -302,7 +300,7 @@ QMouseEvent QVTKFrameBufferObjectItem::openGLToNative(QMouseEvent const& event)
 {
     QPointF localPos(event.localPos());
     localPos.setX(localPos.x() * window()->devicePixelRatio());
-	localPos.setY((this->height() - localPos.y()) * window()->devicePixelRatio());  // OpenGL has its Y coordinate inverted compared to Qt 
+	localPos.setY(localPos.y() * window()->devicePixelRatio());
     QMouseEvent nativeEvent(event.type(), localPos, event.button(), event.buttons(), event.modifiers());
     return nativeEvent;
 }
@@ -335,6 +333,8 @@ void QVTKFrameBufferObjectItem::mouseDoubleClickEvent(QMouseEvent * event)
     // in case of success, notify the interactor that the following event is a double click. in case of other interactor...well, its up to the author of that interactor
     if (style != NULL)
         style->SetIsDoubleClick();
+    m_win->GetInteractor()->SetSize(this->width(), this->height());
+    QMouseEvent nativeEvent = openGLToNative(*event);
     m_irenAdapter->ProcessEvent(event, this->m_win->GetInteractor());
 }
 

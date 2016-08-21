@@ -1,4 +1,5 @@
 #include "meshDamageDetector.h"
+
 #include "vtkCellData.h"
 #include "vtkCellArray.h"
 #include "vtkSmartPointer.h"
@@ -23,6 +24,7 @@
 #include "vtkExtractSelectedIds.h"
 #include "vtkSelection.h"
 #include "vtkSelectionNode.h"
+#include <vtkBitArray.h>
 
 
 using namespace boost::container;
@@ -60,16 +62,15 @@ namespace piper {
 
 		meshDamageDetector::meshDamageDetector(double dihedralAngleDifThreshold, double damagedClusterSizeDef) : meshQualityAbstract()
 		{
-			original = nullptr;
+			origNormals = nullptr;
 			deformed = nullptr;
 			this->dihedralAngleDifThreshold = dihedralAngleDifThreshold;
 			this->damagedClusterSizeDef = damagedClusterSizeDef;
             this->entityToProcess = "Skin";
 		}
 
-		meshDamageDetector::meshDamageDetector(vtkPolyData *original, vtkPolyData *deformed, double dihedralAngleDifThreshold, double damagedClusterSizeDef)
+		meshDamageDetector::meshDamageDetector(vtkPolyData *original, double dihedralAngleDifThreshold, double damagedClusterSizeDef)
 		{
-			this->original = original;
 			this->deformed = deformed;
 			this->dihedralAngleDifThreshold = dihedralAngleDifThreshold;
 			this->damagedClusterSizeDef = damagedClusterSizeDef;
@@ -82,17 +83,14 @@ namespace piper {
 
 		void meshDamageDetector::reset()
 		{
-			original = nullptr;
+            origNormals = nullptr;
 			deformed = nullptr;
 			clusters.clear();
 			damagedClusters.clear();
 		}
 
-		void meshDamageDetector::SetOriginalModel(vtkPolyData *original) { this->original = original; }
 		void meshDamageDetector::SetDeformedModel(vtkPolyData *deformed) { this->deformed = deformed; }
-		vtkSmartPointer<vtkPolyData> meshDamageDetector::GetOriginalModelPolys() { return this->original; }
 		vtkSmartPointer<vtkPolyData> meshDamageDetector::GetDeformedModelPolys() { return this->deformed; }
-		piper::hbm::FEModelVTK *meshDamageDetector::GetOriginalModel() { return this->m_modelOrig; }
 		piper::hbm::FEModelVTK *meshDamageDetector::GetDeformedModel() { return this->m_model; }
 
 		void meshDamageDetector::SetDihedralAngleDifThreshold(double threshold) { this->dihedralAngleDifThreshold = threshold; }
@@ -101,11 +99,20 @@ namespace piper {
 		vector<vector<int>> meshDamageDetector::GetClusters() { return this->clusters; }
 		vector<int> meshDamageDetector::GetDamagedClustersIDs() { return this->damagedClusters; }
 
-        boost::container::vector<vtkOBBNode *> meshDamageDetector::generateSelectionBoxes()
+        void meshDamageDetector::processBaselineMesh(hbm::FEModel& fem)
+        {
+            bool spy = fem.setMeshDef_INDEX();
+            vtkSmartPointer<vtkPolyData> original = fem.getFEModelVTK()->getEntity2DElements(entityToProcess);
+            computeNormalizedNormalsInPlace(original);
+            origNormals = vtkDoubleArray::SafeDownCast(original->GetCellData()->GetNormals());
+            if (spy) fem.setMeshDef_NID();
+        }
+
+        boost::container::vector<vtkOBBNode *> meshDamageDetector::generateSelectionBoxes(bool mergeOverlapping)
         {
             // for each damaged cluster, compute its bounding box
             vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = CreateDamagedClustersAsUnstrGrids();
-            return hbm::vtkSelectionTools::GenerateOBBs(damagedClusterMeshes, true);
+            return hbm::vtkSelectionTools::GenerateOBBs(damagedClusterMeshes, mergeOverlapping);
         }
 
 		/// <summary>
@@ -150,19 +157,14 @@ namespace piper {
 
 		void meshDamageDetector::computeQuality()
 		{
-			if (m_fem == nullptr || m_fem_Orig == nullptr)	return;
-			// create geometrical representation of the fem meshes
-			if (original == nullptr || deformed == nullptr)
+            if (m_fem == nullptr || origNormals == nullptr)	return;
+			// create geometrical representation of the fem mesh
+			if (deformed == nullptr)
 			{
-				m_modelOrig = m_fem_Orig->getFEModelVTK();
 				m_model = m_fem->getFEModelVTK();
-				//original = m_modelOrig->get2DElements(false);
-				//deformed = m_model->get2DElements(false);
-
-                original = m_modelOrig->getEntity2DElements(entityToProcess);
                 deformed = m_model->getEntity2DElements(entityToProcess);
 			}
-            if (original && deformed) // process only if the target entity exists
+            if (deformed) // process only if the target entity exists
             {
                 generateClusters();
                 identifyDamagedClusters();
@@ -201,17 +203,14 @@ namespace piper {
 		{
 			// check if models have normals, if not, compute them
 			//if (original->GetCellData()->GetNormals() == nullptr)
-				computeNormalizedNormalsInPlace(original);
 			//if (deformed->GetCellData()->GetNormals() == nullptr)
 				computeNormalizedNormalsInPlace(deformed);
 
-			vtkDoubleArray *origNormals = (vtkDoubleArray *)original->GetCellData()->GetNormals();
 			vtkDoubleArray *defNormals = (vtkDoubleArray *)deformed->GetCellData()->GetNormals();
 			int noOfElem = deformed->GetNumberOfPolys();
 
 			// build adjacency information
 			deformed->BuildLinks();
-			original->BuildLinks();
 
 			vtkSmartPointer<vtkIntArray> isBoundary = vtkSmartPointer<vtkIntArray>::New(); // map of elements on the boundary of their clusters
 			isBoundary->SetNumberOfValues(noOfElem); // for each element, -1 if is not, ID of the neighbor element if it is
@@ -294,8 +293,6 @@ namespace piper {
 						for (int j = 0; j < neighborIDs->GetNumberOfIds(); j++) // the mesh does not have to be manifold - more than one neighbor is possible
 						{
 							int neiID = neighborIDs->GetId(j);
-							if (neiID > noOfElem)
-								std::cout << "big nieID = " << neiID << std::endl;
 
 							// if this element was already processed or assigned to the same cluster, no point in processing it again 
 							// (this will happen when two neighbours on the boundary of two clusters meet)

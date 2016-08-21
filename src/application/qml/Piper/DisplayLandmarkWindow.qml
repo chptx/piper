@@ -107,7 +107,7 @@ ModuleToolWindow
             Connections
             {
                 target: context
-                onLandmarkVisLoaded: 
+                onVisDataLoaded: 
                 {
                     tableView.getList();
                 }

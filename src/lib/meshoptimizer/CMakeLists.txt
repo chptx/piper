@@ -14,7 +14,6 @@ SET(HEADER_FILES meshOptimizerInterface.h
 	meshOptimizer.h
 	MeshMesquiteTag.h
 	meshQualityAbstract.h
-	meshQualityVTK.h
 	meshQualityMesquite.h
 	meshDamageDetector.h)
 
@@ -22,7 +21,6 @@ SET(SOURCE_FILES meshOptimizerInterface.cpp
 	meshOptimizer.cpp
 	MeshMesquiteTag.cpp
     meshQualityAbstract.cpp
-	meshQualityVTK.cpp
 	meshQualityMesquite.cpp
 	meshDamageDetector.cpp)
 

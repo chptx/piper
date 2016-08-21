@@ -128,7 +128,7 @@ ModuleToolWindow
                              {
                                 if (checked == true)
                                 {
-                                    contextMetaManager.setOpacity(fullModelOpacity.value);
+                                    contextMetaManager.setFullModelOpacity(fullModelOpacity.value);
                                     fullModelOpacity.enabled = true
                                     contextMetaManager.setDisplayModeActive(1, true); // turn on full mesh
                                 }
@@ -154,7 +154,7 @@ ModuleToolWindow
                             value: 1.00
                             onValueChanged: 
                             {
-                                contextMetaManager.setOpacity(fullModelOpacity.value);
+                                contextMetaManager.setFullModelOpacity(fullModelOpacity.value);
                             }
                         }
                     }

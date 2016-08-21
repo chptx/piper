@@ -966,7 +966,6 @@ std::cout << __LINE__ << std::endl;
     void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
 		std::cout << __LINE__ << std::endl;
-
         double Normal[3];
         double Proximal[3], Distal[3];
         double number_of_contours = DEFAULT_CONTOUR_COUNT;

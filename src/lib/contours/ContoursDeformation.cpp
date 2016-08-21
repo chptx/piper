@@ -13,7 +13,6 @@ namespace piper {
 		}
 
 		bool ContoursDeformation::VerifyPerpendicularContourConstraint(hbm::FEModel& c_femodel, hbm::Metadata& c_meta, Eigen::MatrixXd axes, Eigen::MatrixXd spline_matrix){
-			int size;
 			std::vector<Node> contour_initial_nodes;
 			std::vector<Node> contour_final_nodes;
 			std::vector<Node> all_bones_initial;
@@ -21,7 +20,6 @@ namespace piper {
 			std::vector<double> plane_coeff;
 			Contour* rotated_cont = new Contour;
 			Contour* current_cont = new Contour;
-			double tvalue;
 
 			/**
 			* Get the bezier matrix of control points from tangent cubic spline
@@ -167,7 +165,7 @@ namespace piper {
 		}
 
 		void ContoursDeformation::RepositionHingeJointContours(double flexion_angle, hbm::FEModel& c_femodel, hbm::Metadata& c_meta, Eigen::MatrixXd axes, Eigen::MatrixXd spline_matrix){
-			int size;
+			size_t size;
 			std::vector<Node> contour_initial_nodes;
 			std::vector<Node> contour_final_nodes;
 			std::vector<Node> all_bones_initial;
@@ -352,7 +350,6 @@ namespace piper {
 		}
 
 		void ContoursDeformation::preProcessHingeJointContours(hbm::Metadata& c_meta){
-			int c_size;
 		}
      
 
