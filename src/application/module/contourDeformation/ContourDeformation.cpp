@@ -1057,11 +1057,9 @@ namespace piper {
 						//Left
 					case 0:{
 						pInfo() << "Left " << endl;
-						main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta);
-					//bar.insert(foo.begin(), foo.end());
 						if (m_meta.hasLandmark("foot_flexion_axis_a_left") && m_meta.hasLandmark("foot_flexion_axis_b_left") && m_meta.hasGenericmetadata("Left_FootFlesh")){
 							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
-							main_repo.rightFootReposContourCl(flexion_angle, fem1, m_meta);
+							main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta);
 
 							SId nid_content_right_foot;
 							if (m_meta.hasGenericmetadata("Left_FootFlesh"))
@@ -1131,6 +1129,9 @@ namespace piper {
 						//Left
 					case 0:{
 						pInfo() << "Left " << endl;
+
+				
+
 						break;
 					}
 						   //right

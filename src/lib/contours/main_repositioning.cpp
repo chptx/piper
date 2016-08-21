@@ -15357,7 +15357,7 @@ namespace piper {
 
 
 			size_t size_right_ankle = ankle_to_calf.size();		/*!< Size of Left Foot Contours */
-			for (size_t j = 0; j<3; j++){
+			for (size_t j = 0; j<5; j++){
 				vector<Node*> cur_contour, rotated_contour;
 				cur_contour = ankle_to_calf.at(j)->contour_points;
 				ankle_to_calf.at(j)->modified_contour_points = rotated_contour;
@@ -15404,7 +15404,7 @@ namespace piper {
 			*/
 			int size;
 			size = ankle.size();		/*!< Size of Left Foot Contours */
-			for (int j = 0; j>size; j++){
+			for (int j = 0; j<size; j++){
 				std::cout << "hey3" << endl;
 
 				vector<Node*> cur_contour, rotated_contour;
@@ -15485,7 +15485,7 @@ namespace piper {
 					flexion_lknee_nodes_final.push_back(**it);
 					foot.at(j)->final_contour_points.push_back(**it);
 				}
-				ankle.at(j)->modified_contour_points = rotated_contour;
+				foot.at(j)->modified_contour_points = rotated_contour;
 			}
 
 			ankle.insert(ankle.end(), foot.begin(), foot.end());
