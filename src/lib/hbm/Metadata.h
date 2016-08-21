@@ -149,6 +149,7 @@ public:
 	GroupElements1D group_elements_1d;
 	GroupElements2D group_elements_2d;
 	GroupElements3D group_elements_3d;
+	std::string yahoo;
 	ApriorKnowledge apriorinfo;
 	std::map<Id, ModCoord> map_mod_coord;
 	std::set<Id> setids;
@@ -191,6 +192,7 @@ private:
 	ContactCont m_contacts;
 	HbmParameterCont m_hbmparameters;
     GenericMetadataCont m_genmetadatas;
+	
 };
 
 }

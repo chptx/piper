@@ -26,814 +26,797 @@
 
 
 namespace piper {
-    namespace hbm {
-        FEModelVTK::FEModelVTK()
-        {
-            m_mesh = NULL;
-            m_2DElementMesh = NULL;
-            m_mesh2Drep = NULL;
-        }
+	namespace hbm {
+		FEModelVTK::FEModelVTK()
+		{
+			m_mesh = NULL;
+			m_2DElementMesh = NULL;
+			m_mesh2Drep = NULL;
+		}
 
-        FEModelVTK::FEModelVTK(FEModel& femodel)
-        {
-            m_mesh = NULL;
-            setMesh(femodel);
-            m_2DElementMesh = NULL;
-            m_mesh2Drep = NULL;
-        }
+		FEModelVTK::FEModelVTK(FEModel& femodel)
+		{
+			m_mesh = NULL;
+			setMesh(femodel);
+			m_2DElementMesh = NULL;
+			m_mesh2Drep = NULL;
+		}
 
-        FEModelVTK::~FEModelVTK()
-        {
-        }
+		FEModelVTK::~FEModelVTK()
+		{
+		}
 
-        void FEModelVTK::clear() {
-            m_mesh = NULL;
-            m_entitymesh.clear();
-            m_enventitymesh.clear();			
-            m_landmarkMap.clear();
-            m_landmarkPoints.clear();
-            m_landmarkMap.clear();
-            m_landmarkIndexMap.clear();
+		void FEModelVTK::clear() {
+			m_mesh = NULL;
+			m_entitymesh.clear();
+			m_enventitymesh.clear();
+			m_landmarkMap.clear();
+			m_landmarkPoints.clear();
+			m_landmarkMap.clear();
+			m_landmarkIndexMap.clear();
 			m_genericmetadatamesh.clear();
 
-            m_2DElementMesh = NULL;
-            m_mesh2Drep = NULL;
-        }
-
-        
-        void FEModelVTK::read(std::string const& filename) {
-            vtkSmartPointer<vtkXMLUnstructuredGridReader> reader =
-                vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
-            reader->SetFileName(filename.c_str());
-            reader->Update();
-            m_mesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
-            m_mesh->Allocate();
-            m_mesh->DeepCopy(reader->GetOutput());
-            // make sure that points array is initialized
-            if (!m_mesh->GetPoints())
-            {
-                vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-                m_mesh->SetPoints(points);
-            }
-            //
-
-            m_2DElementMesh = NULL;
-            m_mesh2Drep = NULL;
-        }
-
-        void FEModelVTK::write(std::string const& filename) const
-        {
-            if (m_mesh)
-            {
-                vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
-                    vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
-                // do not write bit arrays - vtkXMLWriter does not handle them for some reason
-                boost::container::list<vtkSmartPointer<vtkDataArray>> pointBitArrays;
-                for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
-                {
-                    vtkSmartPointer<vtkDataArray> a = m_mesh->GetPointData()->GetArray(i);
-                    if (a->GetDataType() == VTK_BIT) // if it is a bit array, store it and remove it from the mesh
-                    {
-                        pointBitArrays.push_back(a);
-                        m_mesh->GetPointData()->RemoveArray(i);
-                        i--; // decrease i to account for the removed array
-                    }
-                }
-                boost::container::list<vtkSmartPointer<vtkDataArray>> cellBitArrays;
-                for (int i = 0; i < m_mesh->GetCellData()->GetNumberOfArrays(); i++)
-                {
-                    vtkSmartPointer<vtkDataArray> a = m_mesh->GetCellData()->GetArray(i);
-                    if (a->GetDataType() == VTK_BIT) // if it is a bit array, store it and remove it from the mesh
-                    {
-                        cellBitArrays.push_back(a);
-                        m_mesh->GetCellData()->RemoveArray(i);
-                        i--; // decrease i to account for the removed array
-                    }
-                }
-                writer->SetFileName(filename.c_str());
-                writer->SetInputData(m_mesh);
-                writer->Write();
-                //restore the removed bit arrays
-                for (auto it = pointBitArrays.begin(); it != pointBitArrays.end(); it++)
-                    m_mesh->GetPointData()->AddArray(*it);
-                for (auto it = cellBitArrays.begin(); it != cellBitArrays.end(); it++)
-                    m_mesh->GetCellData()->AddArray(*it);
-            }
-        }
-
-        vtkSmartPointer<vtkPolyData> FEModelVTK::get2DElements(bool rebuild) {
-            if (m_2DElementMesh == nullptr || rebuild) { // if it wasnt created yet, create it
-                m_2DElementMesh = vtkSmartPointer<vtkPolyData>::New();
-                m_2DElementMesh->Allocate();
-                // copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
-                m_2DElementMesh->SetPoints(m_mesh->GetPoints());
-                m_2DElementMesh->GetPointData()->SetScalars(m_mesh->GetPointData()->GetArray("nid"));
-
-                // copy connectivity - extract only 2D elements from the cell data
-                for (int i = 0; i < m_mesh->GetNumberOfCells(); i++)
-                {
-                    vtkCell *curCell = m_mesh->GetCell(i);
-                    if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
-                        m_2DElementMesh->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
-                }
-            }
-
-            return m_2DElementMesh;
-        }
-
-        vtkSmartPointer<vtkPolyData> FEModelVTK::getEntity2DElements(std::string entityName) 
-        {
-            if (m_entitymesh.find(entityName) != m_entitymesh.end())
-            {
-                vtkSmartPointer<vtkPolyData> ret = vtkSmartPointer<vtkPolyData>::New();
-                vtkSmartPointer<vtkUnstructuredGrid> entityMesh = m_entitymesh[entityName];
-                ret->Allocate();
-                ret->SetPoints(m_mesh->GetPoints());
-                // copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
-                for (int i = 0; i < entityMesh->GetPointData()->GetNumberOfArrays(); i++)
-                    ret->GetPointData()->AddArray(entityMesh->GetPointData()->GetArray(i));
-
-                vtkSmartPointer<vtkIntArray> origCells = vtkSmartPointer<vtkIntArray>::New();
-                origCells->Initialize();
-                origCells->SetName(ORIGINAL_CELL_IDS);
-                ret->GetCellData()->AddArray(origCells);
-                // copy scalar data
-                for (int i = 0; i < entityMesh->GetCellData()->GetNumberOfArrays(); i++)
-                {
-                    vtkDataArray *curArray = entityMesh->GetCellData()->GetArray(i);
-                    if (std::string(curArray->GetName()) != ORIGINAL_CELL_IDS)
-                    {
-
-                        vtkSmartPointer<vtkDataArray> targetData;
-
-                        if (curArray->GetClassName() == "vtkSignedCharArray")
-                            targetData = vtkSmartPointer<vtkSignedCharArray>::New();
-                        else if (curArray->GetClassName() == "vtkIntArray")
-                            targetData = vtkSmartPointer<vtkIntArray>::New();
-                        else if (curArray->GetClassName() == "vtkFloatArray")
-                            targetData = vtkSmartPointer<vtkFloatArray>::New();
-                        else if (curArray->GetClassName() == "vtkBitArray")
-                            targetData = vtkSmartPointer<vtkBitArray>::New();
-                        else
-                            targetData = vtkSmartPointer<vtkDoubleArray>::New(); // most general, should always work
-
-                        targetData->Initialize(); // reset to empty state
-                        targetData->SetName(curArray->GetName());
-                        targetData->SetNumberOfComponents(targetData->GetNumberOfComponents());
-                        ret->GetCellData()->AddArray(targetData);
-                    }
-                }
-
-                // copy connectivity - extract only 2D elements from the cell data
-                for (int i = 0; i < entityMesh->GetNumberOfCells(); i++)
-                {
-                    vtkCell *curCell = entityMesh->GetCell(i);
-                    if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
-                    {
-                        ret->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
-                        origCells->InsertNextValue(i);
-                        for (int j = 0; j < entityMesh->GetCellData()->GetNumberOfArrays(); j++)
-                        {
-                            std::string curName = entityMesh->GetCellData()->GetArray(j)->GetName();
-                            if (curName != ORIGINAL_CELL_IDS) 
-                                ret->GetCellData()->GetArray(curName.c_str())->InsertNextTuple(entityMesh->GetCellData()->GetArray(j)->GetTuple(i));
-                        }
-                    }
-                }
-                return ret;
-            }
-            return NULL;
-        }
-
-        vtkPolyData *FEModelVTK::getPolyDataRep(bool rebuild) {
-            if (m_mesh2Drep == nullptr || rebuild) { // if it wasnt created yet, create it
-                m_mesh2Drep = vtkSmartPointer<vtkPolyData>::New();
-                m_mesh2Drep->Allocate();
-                // copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
-                m_mesh2Drep->SetPoints(m_mesh->GetPoints());
-                m_mesh2Drep->GetPointData()->SetScalars(m_mesh->GetPointData()->GetArray("nid"));
-
-                // an array to map the cells of the new mesh to cells of the original mesh
-                vtkSmartPointer<vtkIntArray> cell_map = vtkSmartPointer<vtkIntArray>::New();
-                cell_map->SetNumberOfComponents(1);
-                cell_map->Initialize();
-
-                // copy connectivity - extract only 2D elements from the cell data
-                for (int i = 0; i < m_mesh->GetNumberOfCells(); i++)
-                {
-                    vtkCell *curCell = m_mesh->GetCell(i);
-                    if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD
-                        || curCell->GetCellType() == VTK_VERTEX || curCell->GetCellType() == VTK_POLY_VERTEX
-                        || curCell->GetCellType() == VTK_LINE || curCell->GetCellType() == VTK_POLY_LINE
-                        || curCell->GetCellType() == VTK_POLYGON || curCell->GetCellType() == VTK_TRIANGLE_STRIP)
-                    {
-                        m_mesh2Drep->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
-                        cell_map->InsertNextValue(i); // the added cell belongs to cell "i"
-                    }
-                    else // else it is a 3D cell - break it into individual faces
-                    {
-                        for (int faceIndex = 0; faceIndex < curCell->GetNumberOfFaces(); faceIndex++)
-                        {
-                            vtkCell *face = curCell->GetFace(faceIndex);
-                            m_mesh2Drep->InsertNextCell(face->GetCellType(), face->GetPointIds());
-                            cell_map->InsertNextValue(i); // the added cell belongs to cell "i"
-                        }
-                    }
-                }
-
-                // copy cell data
-                for (int i = 0; i < m_mesh->GetCellData()->GetNumberOfArrays(); i++)
-                {
-                    vtkSmartPointer<vtkDataArray> curArray = m_mesh->GetCellData()->GetArray(i);
-                    vtkSmartPointer<vtkDataArray> targetData;
-                    if (curArray->GetClassName() == "vtkSignedCharArray")
-                        targetData = vtkSmartPointer<vtkSignedCharArray>::New();
-                    else if (curArray->GetClassName() == "vtkIntArray")
-                        targetData = vtkSmartPointer<vtkIntArray>::New();
-                    else if (curArray->GetClassName() == "vtkFloatArray")
-                        targetData = vtkSmartPointer<vtkFloatArray>::New();
-                    else if (curArray->GetClassName() == "vtkBitArray")
-                        targetData = vtkSmartPointer<vtkBitArray>::New();
-                    else
-                        targetData = vtkSmartPointer<vtkDoubleArray>::New(); // most general, should always work
-                    targetData->SetNumberOfComponents(1);
-                    targetData->SetNumberOfTuples(cell_map->GetNumberOfTuples());
-
-                    for (int j = 0; j < cell_map->GetNumberOfTuples(); j++)
-                        targetData->SetTuple(j, curArray->GetTuple(cell_map->GetValue(j)));
-
-                    // use the same name
-                    targetData->SetName(curArray->GetName());
-                    m_mesh2Drep->GetCellData()->AddArray(targetData);
-                }
-            }
-
-            return m_mesh2Drep;
-        }
+			m_2DElementMesh = NULL;
+			m_mesh2Drep = NULL;
+		}
 
 
-        void FEModelVTK::updateFEmodelNodes(FEModel* femodel) {
-            for (auto it = femodel->getNodes().begin(); it != femodel->getNodes().end(); it++) // for each node in the femodel
-            {
-                double coord[3];
-                m_mesh->GetPoint((*it)->getId(), coord); // (*it)->getId() == "global" index of that node, read the coordinates from the vtk repre
-                (*it)->setCoord(coord[0], coord[1], coord[2]); // (*it) == that node, update the coordinates in the femodel by the ones in the vtk repre
-            }
-        }
+		void FEModelVTK::read(std::string const& filename) {
+			vtkSmartPointer<vtkXMLUnstructuredGridReader> reader =
+				vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
+			reader->SetFileName(filename.c_str());
+			reader->Update();
+			m_mesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+			m_mesh->Allocate();
+			m_mesh->DeepCopy(reader->GetOutput());
+			// make sure that points array is initialized
+			if (!m_mesh->GetPoints())
+			{
+				vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+				m_mesh->SetPoints(points);
+			}
+			//
 
-        void FEModelVTK::generateFEmodelNodes(FEModel& femodel) {
-            int nb = m_mesh->GetNumberOfPoints();
-            for (int i = 0; i < nb; i++) {
-                Id curid = m_mesh->GetPointData()->GetArray("nid")->GetTuple1(i);// GetComponent(i, 0);
-                double coord[3];
-                m_mesh->GetPoint(i, coord);
+			m_2DElementMesh = NULL;
+			m_mesh2Drep = NULL;
+		}
 
-                Node* curnode = new Node(curid);
-                curnode->setCoord(coord[0], coord[1], coord[2]);
-                femodel.set(curnode);
-            }
-        }
+		void FEModelVTK::write(std::string const& filename) const
+		{
+			if (m_mesh)
+			{
+				vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
+					vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
+				// do not write bit arrays - vtkXMLWriter does not handle them for some reason
+				boost::container::list<vtkSmartPointer<vtkDataArray>> pointBitArrays;
+				for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
+				{
+					vtkSmartPointer<vtkDataArray> a = m_mesh->GetPointData()->GetArray(i);
+					if (a->GetDataType() == VTK_BIT) // if it is a bit array, store it and remove it from the mesh
+					{
+						pointBitArrays.push_back(a);
+						m_mesh->GetPointData()->RemoveArray(i);
+						i--; // decrease i to account for the removed array
+					}
+				}
+				boost::container::list<vtkSmartPointer<vtkDataArray>> cellBitArrays;
+				for (int i = 0; i < m_mesh->GetCellData()->GetNumberOfArrays(); i++)
+				{
+					vtkSmartPointer<vtkDataArray> a = m_mesh->GetCellData()->GetArray(i);
+					if (a->GetDataType() == VTK_BIT) // if it is a bit array, store it and remove it from the mesh
+					{
+						cellBitArrays.push_back(a);
+						m_mesh->GetCellData()->RemoveArray(i);
+						i--; // decrease i to account for the removed array
+					}
+				}
+				writer->SetFileName(filename.c_str());
+				writer->SetInputData(m_mesh);
+				writer->Write();
+				//restore the removed bit arrays
+				for (auto it = pointBitArrays.begin(); it != pointBitArrays.end(); it++)
+					m_mesh->GetPointData()->AddArray(*it);
+				for (auto it = cellBitArrays.begin(); it != cellBitArrays.end(); it++)
+					m_mesh->GetCellData()->AddArray(*it);
+			}
+		}
 
-        void FEModelVTK::generateFEmodelElements(FEModel& femodel) {
-            int nb = m_mesh->GetNumberOfPoints();
-            VId vnid;
-            for (int i = 0; i < nb; i++) {
-                Id curid = m_mesh->GetPointData()->GetArray("nid")->GetComponent(i, 0);
-                vnid.push_back(curid);
-            }
-            nb = m_mesh->GetNumberOfCells();
-            vtkSmartPointer<vtkIdList> pointids = vtkSmartPointer<vtkIdList>::New();
-            ElemDef elemdef;
-            for (int i = 0; i < nb; i++) {
-                elemdef.clear();
-                Id curid = m_mesh->GetCellData()->GetArray("eid")->GetComponent(i, 0);
-                int type = m_mesh->GetCellType(i);
-                vtkCell *cell = m_mesh->GetCell(i);
-                pointids = cell->GetPointIds();
-                //cell->Delete();
-                for (vtkIdType n = 0; n < pointids->GetNumberOfIds(); n++)
-                    elemdef.push_back(vnid[pointids->GetId(n)]);
-                if (type == VTK_LINE) {//1D
-                    Element1D* elem = new Element1D(curid);
-                    elem->setElemDef(elemdef);
-                    femodel.set(elem);
-                }
-                else if ((type == VTK_TRIANGLE) || (type == VTK_QUAD)) {//2D
-                    Element2D* elem = new Element2D(curid);
-                    elem->setElemDef(elemdef);
-                    femodel.set(elem);
-                }
-                else { //3D
-                    Element3D* elem = new Element3D(curid);
-                    elem->setElemDef(elemdef);
-                    femodel.set(elem);
-                }
+		vtkSmartPointer<vtkPolyData> FEModelVTK::get2DElements(bool rebuild)
+		{
+			if (m_2DElementMesh == nullptr || rebuild) { // if it wasnt created yet, create it
+				m_2DElementMesh = vtkSmartPointer<vtkPolyData>::New();
+				m_2DElementMesh->Allocate();
+				// copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
+				m_2DElementMesh->SetPoints(m_mesh->GetPoints());
+				for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
+					m_2DElementMesh->GetPointData()->AddArray(m_mesh->GetPointData()->GetArray(i));
 
-            }
-        }
+				// copy connectivity - extract only 2D elements from the cell data
+				for (int i = 0; i < m_mesh->GetNumberOfCells(); i++)
+				{
+					vtkCell *curCell = m_mesh->GetCell(i);
+					if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
+						m_2DElementMesh->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
+				}
+			}
 
-        void FEModelVTK::setPoints(FEModel& femodel)
-        {
-            bool spy = femodel.setMeshDef_INDEX();
+			return m_2DElementMesh;
+		}
 
-            vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
-            vtkSmartPointer<vtkDataArray> nid = nullptr;
+		vtkSmartPointer<vtkPolyData> FEModelVTK::getEntity2DElements(std::string entityName)
+		{
+			if (m_entitymesh.find(entityName) != m_entitymesh.end())
+			{
+				vtkSmartPointer<vtkPolyData> ret = vtkSmartPointer<vtkPolyData>::New();
+				vtkSmartPointer<vtkUnstructuredGrid> entityMesh = m_entitymesh[entityName];
+				ret->Allocate();
+				ret->SetPoints(m_mesh->GetPoints());
+				// copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
+				for (int i = 0; i < entityMesh->GetPointData()->GetNumberOfArrays(); i++)
+					ret->GetPointData()->AddArray(entityMesh->GetPointData()->GetArray(i));
 
-            if (!m_mesh->GetPointData()->GetArray("nid")) // if it does not already have the nid array, create it
-            {
-                vtkSmartPointer<vtkDataArray> nid_tmp = vtkIntArray::New();
-                nid_tmp->SetName("nid");
-                m_mesh->GetPointData()->AddArray(nid_tmp);
-            }
-            nid = m_mesh->GetPointData()->GetArray("nid");
+				vtkSmartPointer<vtkIntArray> origCells = vtkSmartPointer<vtkIntArray>::New();
+				origCells->Initialize();
+				origCells->SetName(ORIGINAL_CELL_IDS);
+				ret->GetCellData()->AddArray(origCells);
+				// copy scalar data
+				for (int i = 0; i < entityMesh->GetCellData()->GetNumberOfArrays(); i++)
+				{
+					vtkDataArray *curArray = entityMesh->GetCellData()->GetArray(i);
+					if (std::string(curArray->GetName()) != ORIGINAL_CELL_IDS)
+					{
 
-            points->SetNumberOfPoints(femodel.getNbNode());
-            nid->SetNumberOfComponents(1);
-            nid->SetNumberOfTuples(femodel.getNbNode());
+						vtkSmartPointer<vtkDataArray> targetData;
 
-            // insert Points coordinates & nid scalardata
-            std::vector< Id> vid = femodel.getListNid();
-            for (auto i = 0; i < femodel.getNbNode(); i++) {
-                double coord[3];
-                coord[0] = femodel.getNode(i).getCoordX();
-                coord[1] = femodel.getNode(i).getCoordY();
-                coord[2] = femodel.getNode(i).getCoordZ();
-                points->SetPoint(i, coord);
-                nid->SetComponent(i, 0, vid[i]);
-            }
+						if (curArray->GetClassName() == "vtkSignedCharArray")
+							targetData = vtkSmartPointer<vtkSignedCharArray>::New();
+						else if (curArray->GetClassName() == "vtkIntArray")
+							targetData = vtkSmartPointer<vtkIntArray>::New();
+						else if (curArray->GetClassName() == "vtkFloatArray")
+							targetData = vtkSmartPointer<vtkFloatArray>::New();
+						else if (curArray->GetClassName() == "vtkBitArray")
+							targetData = vtkSmartPointer<vtkBitArray>::New();
+						else
+							targetData = vtkSmartPointer<vtkDoubleArray>::New(); // most general, should always work
 
-            // udpate the landmark positions
-            for (int i = 0; i < m_landmarkMap.size(); i++)
-            {
-                Coord pos = m_landmarkMap[i]->position(femodel);
-                m_landmarksMesh->GetPoints()->SetPoint(m_landmarkIndexMap[m_landmarkMap[i]->name()], pos[0], pos[1], pos[2]);
-            }
+						targetData->Initialize(); // reset to empty state
+						targetData->SetName(curArray->GetName());
+						targetData->SetNumberOfComponents(targetData->GetNumberOfComponents());
+						ret->GetCellData()->AddArray(targetData);
+					}
+				}
 
-            // create the point selection array
-            vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, true);
+				// copy connectivity - extract only 2D elements from the cell data
+				for (int i = 0; i < entityMesh->GetNumberOfCells(); i++)
+				{
+					vtkCell *curCell = entityMesh->GetCell(i);
+					if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
+					{
+						ret->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
+						origCells->InsertNextValue(i);
+						for (int j = 0; j < entityMesh->GetCellData()->GetNumberOfArrays(); j++)
+						{
+							std::string curName = entityMesh->GetCellData()->GetArray(j)->GetName();
+							if (curName != ORIGINAL_CELL_IDS)
+								ret->GetCellData()->GetArray(curName.c_str())->InsertNextTuple(entityMesh->GetCellData()->GetArray(j)->GetTuple(i));
+						}
+					}
+				}
+				return ret;
+			}
+			return NULL;
+		}
 
-            if (spy)
-            {
-                m_2DElementMesh = NULL;
-                m_mesh2Drep = NULL;
-            }
-            femodel.setMeshDef_NID();
-        }
+		vtkPolyData *FEModelVTK::getPolyDataRep(bool rebuild) {
+			if (m_mesh2Drep == nullptr || rebuild) { // if it wasnt created yet, create it
+				m_mesh2Drep = vtkSmartPointer<vtkPolyData>::New();
+				m_mesh2Drep->Allocate();
+				// copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
+				m_mesh2Drep->SetPoints(m_mesh->GetPoints());
+				for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
+					m_mesh2Drep->GetPointData()->AddArray(m_mesh->GetPointData()->GetArray(i));
 
-        void FEModelVTK::setMesh(FEModel& femodel)
-        {
-            m_mesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
-            m_mesh->Allocate();
-            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-            m_mesh->SetPoints(points);
+				// an array to map the cells of the new mesh to cells of the original mesh
+				vtkSmartPointer<vtkIntArray> cell_map = vtkSmartPointer<vtkIntArray>::New();
+				cell_map->SetNumberOfComponents(1);
+				cell_map->Initialize();
 
-            bool spy = femodel.setMeshDef_INDEX();
+				// copy connectivity - extract only 2D elements from the cell data
+				for (int i = 0; i < m_mesh->GetNumberOfCells(); i++)
+				{
+					vtkCell *curCell = m_mesh->GetCell(i);
+					if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD
+						|| curCell->GetCellType() == VTK_VERTEX || curCell->GetCellType() == VTK_POLY_VERTEX
+						|| curCell->GetCellType() == VTK_LINE || curCell->GetCellType() == VTK_POLY_LINE
+						|| curCell->GetCellType() == VTK_POLYGON || curCell->GetCellType() == VTK_TRIANGLE_STRIP)
+					{
+						m_mesh2Drep->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
+						cell_map->InsertNextValue(i); // the added cell belongs to cell "i"
+					}
+					else // else it is a 3D cell - break it into individual faces
+					{
+						for (int faceIndex = 0; faceIndex < curCell->GetNumberOfFaces(); faceIndex++)
+						{
+							vtkCell *face = curCell->GetFace(faceIndex);
+							m_mesh2Drep->InsertNextCell(face->GetCellType(), face->GetPointIds());
+							cell_map->InsertNextValue(i); // the added cell belongs to cell "i"
+						}
+					}
+				}
 
-            setPoints(femodel);
+				// copy cell data
+				for (int i = 0; i < m_mesh->GetCellData()->GetNumberOfArrays(); i++)
+				{
+					vtkSmartPointer<vtkDataArray> curArray = m_mesh->GetCellData()->GetArray(i);
+					vtkSmartPointer<vtkDataArray> targetData;
+					if (curArray->GetClassName() == "vtkSignedCharArray")
+						targetData = vtkSmartPointer<vtkSignedCharArray>::New();
+					else if (curArray->GetClassName() == "vtkIntArray")
+						targetData = vtkSmartPointer<vtkIntArray>::New();
+					else if (curArray->GetClassName() == "vtkFloatArray")
+						targetData = vtkSmartPointer<vtkFloatArray>::New();
+					else if (curArray->GetClassName() == "vtkBitArray")
+						targetData = vtkSmartPointer<vtkBitArray>::New();
+					else
+						targetData = vtkSmartPointer<vtkDoubleArray>::New(); // most general, should always work
+					targetData->SetNumberOfComponents(1);
+					targetData->SetNumberOfTuples(cell_map->GetNumberOfTuples());
 
-            vtkIdType list[8];
-            VId veid1D;
-            // insert elements 1D
-            const Elements1D& elem1D = femodel.getElements1D();
-            for (Elements1D::const_iterator ite = elem1D.begin(); ite != elem1D.end(); ++ite) {
-                ElemDef curelem = elem1D.curDef(ite)->get();
-                for (auto n = 0; n < curelem.size(); ++n)
-                    list[n] = curelem[n];
-                m_mesh->InsertNextCell(VTK_LINE, 2, list);
-                
-                veid1D.push_back(elem1D.curId(ite));
-            }
-            // insert elements 2D
-            VId veid2D;
-            const Elements2D& elem2D = femodel.getElements2D();
-            for (Elements2D::const_iterator ite = elem2D.begin(); ite != elem2D.end(); ++ite) {
-                ElemDef curelem = elem2D.curDef(ite)->get();
-                for (auto n = 0; n<curelem.size(); ++n)
-                    list[n] = curelem[n];
-                if ((elem2D.curDef(ite)->getType() == ELT_TRI) || (elem2D.curDef(ite)->getType() == ELT_TRI_THICK))
-                    m_mesh->InsertNextCell(VTK_TRIANGLE, 3, list);
-                else
-                    m_mesh->InsertNextCell(VTK_QUAD, curelem.size(), list);
-                veid2D.push_back(elem2D.curId(ite));
-            }
+					for (int j = 0; j < cell_map->GetNumberOfTuples(); j++)
+						targetData->SetTuple(j, curArray->GetTuple(cell_map->GetValue(j)));
 
-            // insert elements 3D
-            VId veid3D;
-            const Elements3D& elem3D = femodel.getElements3D();
-            for (Elements3D::const_iterator ite = elem3D.begin(); ite != elem3D.end(); ++ite) {
-                ElemDef curelem = elem3D.curDef(ite)->get();
-                for (auto n = 0; n<curelem.size(); ++n)
-                    list[n] = curelem[n];
-                if (elem3D.curDef(ite)->getType() == ELT_HEXA)
-                    m_mesh->InsertNextCell(VTK_HEXAHEDRON, curelem.size(), list);
-                else if (elem3D.curDef(ite)->getType() == ELT_PENTA)
-                    m_mesh->InsertNextCell(VTK_WEDGE, curelem.size(), list);
-                else if (elem3D.curDef(ite)->getType() == ELT_TETRA)
-                    m_mesh->InsertNextCell(VTK_TETRA, curelem.size(), list);
-                else if (elem3D.curDef(ite)->getType() == ELT_PYRA)
-                    m_mesh->InsertNextCell(VTK_PYRAMID, curelem.size(), list);
-                else continue;
+					// use the same name
+					targetData->SetName(curArray->GetName());
+					m_mesh2Drep->GetCellData()->AddArray(targetData);
+				}
+			}
 
-                veid3D.push_back(elem3D.curId(ite));
-            }
+			return m_mesh2Drep;
+		}
 
-            // insert nid as pointdata
-            vtkIntArray *nid = vtkIntArray::New();
-            nid->SetNumberOfComponents(1);
-            nid->SetNumberOfTuples(femodel.getNbNode());
-            nid->SetName("nid");
-            int *ptrnid;
-            ptrnid = nid->GetPointer(0);
-            VId vid = femodel.getListNid();
-            for (VId::const_iterator it = vid.begin(); it != vid.end(); ++it)
-                *ptrnid++ = *it;
-            m_mesh->GetPointData()->AddArray(nid);
-            nid->Delete();
 
-            // insert eid as celldata
-            vtkSmartPointer<vtkIntArray> eid = vtkSmartPointer<vtkIntArray>::New();
-            eid->SetNumberOfComponents(1);
-            eid->SetNumberOfValues(m_mesh->GetNumberOfCells());
-            eid->SetName("eid");
+		void FEModelVTK::updateFEmodelNodes(FEModel* femodel) {
+			if (m_mesh->GetPointData()->HasArray("nid"))
+			{
+				bool isMeshDefIndex = femodel->getMeshDefType() == MeshDefType::INDEX;
+				vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
+				double coord[3];
+				for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
+				{
+					int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
+					m_mesh->GetPoint(i, coord);
+					femodel->getNode(feNodeId).setCoord(coord[0], coord[1], coord[2]); // read the ID of the node from the nid array
+				}
+			}
+		}
 
-            m_mapFEIdToVtkId1D.clear();
-            m_mapFEIdToVtkId2D.clear();
-            m_mapFEIdToVtkId3D.clear();
+		void FEModelVTK::generateFEmodelNodes(FEModel& femodel)
+		{
+			bool spy = femodel.setMeshDef_NID(); // the nodes are added based on the "nid" array which contains the FE ids, so the mesh must be in the NID mode
+			int nb = m_mesh->GetNumberOfPoints();
+			vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
+			for (int i = 0; i < nb; i++) {
+				Id curid = nid->GetValue(i);
+				double coord[3];
+				m_mesh->GetPoint(i, coord);
 
-            int *ptreid;
-            ptreid = eid->GetPointer(0);
-            int i = 0;
-            for (VId::const_iterator it = veid1D.begin(); it != veid1D.end(); ++it, i++)
-            {
-                m_mapFEIdToVtkId1D[*it] = i;
-                *ptreid++ = *it;
-            }
-            for (VId::const_iterator it = veid2D.begin(); it != veid2D.end(); ++it, i++)
-            {
-                m_mapFEIdToVtkId2D[*it] = i;
-                *ptreid++ = *it;
-            }
-            for (VId::const_iterator it = veid3D.begin(); it != veid3D.end(); ++it, i++)
-            {
-                m_mapFEIdToVtkId3D[*it] = i;
-                *ptreid++ = *it;
-            }
-            m_mesh->GetCellData()->AddArray(eid);
-            if (spy)
-            {
-                m_2DElementMesh = NULL;
-                m_mesh2Drep = NULL;
-            }
-            femodel.setMeshDef_NID();
-        }
+				Node* curnode = new Node(curid);
+				curnode->setCoord(coord[0], coord[1], coord[2]);
+				femodel.set(curnode);
+			}
+			if (spy)
+				femodel.setMeshDef_INDEX();
+		}
+
+		void FEModelVTK::generateFEmodelElements(FEModel& femodel)
+		{
+			bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
+			int nb = m_mesh->GetNumberOfPoints();
+			vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
+			nb = m_mesh->GetNumberOfCells();
+			vtkSmartPointer<vtkIdList> pointids = vtkSmartPointer<vtkIdList>::New();
+			ElemDef elemdef;
+			for (int i = 0; i < nb; i++) {
+				elemdef.clear();
+				Id curid = m_mesh->GetCellData()->GetArray("eid")->GetComponent(i, 0);
+				int type = m_mesh->GetCellType(i);
+				vtkCell *cell = m_mesh->GetCell(i);
+				pointids = cell->GetPointIds();
+				//cell->Delete();
+				for (vtkIdType n = 0; n < pointids->GetNumberOfIds(); n++)
+					elemdef.push_back(isMeshDefIndex ? pointids->GetId(n) : nid->GetValue(pointids->GetId(n)));
+				if (type == VTK_LINE) {//1D
+					Element1D* elem = new Element1D(curid);
+					elem->setElemDef(elemdef);
+					femodel.set(elem);
+				}
+				else if ((type == VTK_TRIANGLE) || (type == VTK_QUAD)) {//2D
+					Element2D* elem = new Element2D(curid);
+					elem->setElemDef(elemdef);
+					femodel.set(elem);
+				}
+				else { //3D
+					Element3D* elem = new Element3D(curid);
+					elem->setElemDef(elemdef);
+					femodel.set(elem);
+				}
+			}
+		}
+
+		void FEModelVTK::setPoints(FEModel& femodel)
+		{
+			bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
+			vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
+			if (!m_mesh->GetPointData()->HasArray("nid")) // if it does not already have the nid array, create it
+			{
+				vtkSmartPointer<vtkIntArray> nid_tmp = vtkIntArray::New();
+				nid_tmp->SetName("nid");
+				m_mesh->GetPointData()->AddArray(nid_tmp);
+			}
+			vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(m_mesh->GetPointData()->GetArray("nid"));
+			points->SetNumberOfPoints(femodel.getNbNode());
+			nid->SetNumberOfValues(femodel.getNbNode());
+			// insert Points coordinates & nid scalardata
+			std::vector< Id> vid = femodel.getListNid();
+			for (auto i = 0; i < femodel.getNbNode(); i++) {
+				double coord[3];
+				int feNodeId = isMeshDefIndex ? i : vid[i];
+				coord[0] = femodel.getNode(feNodeId).getCoordX();
+				coord[1] = femodel.getNode(feNodeId).getCoordY();
+				coord[2] = femodel.getNode(feNodeId).getCoordZ();
+				points->SetPoint(i, coord);
+				nid->SetValue(i, vid[i]);
+			}
+			// udpate the landmark positions
+			for (int i = 0; i < m_landmarkMap.size(); i++)
+			{
+				Coord pos = m_landmarkMap[i]->position(femodel);
+				m_landmarksMesh->GetPoints()->SetPoint(m_landmarkIndexMap[m_landmarkMap[i]->name()], pos[0], pos[1], pos[2]);
+			}
+
+			// create the point selection array
+			vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, true);
+			m_2DElementMesh = NULL;
+			m_mesh2Drep = NULL;
+		}
+
+		void FEModelVTK::setMesh(FEModel& femodel)
+		{
+			m_mesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+			m_mesh->Allocate();
+			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+			m_mesh->SetPoints(points);
+
+			setPoints(femodel);
+			bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
+
+			// insert nid as pointdata
+			vtkSmartPointer<vtkIntArray> nid = vtkSmartPointer<vtkIntArray>::New();
+			nid->Initialize();
+			nid->SetNumberOfValues(femodel.getNbNode());
+			nid->SetName("nid");
+			std::vector< Id> vid = femodel.getListNid();
+			std::map<Id, Id> inverseNid;
+			int c = 0;
+			for (VId::const_iterator it = vid.begin(); it != vid.end(); ++it)
+			{
+				nid->SetValue(c, *it);
+				inverseNid[*it] = c++;
+			}
+			m_mesh->GetPointData()->AddArray(nid);
+			vtkIdType list[8];
+			VId veid1D;
+			// insert elements 1D
+			const Elements1D& elem1D = femodel.getElements1D();
+			for (Elements1D::const_iterator ite = elem1D.begin(); ite != elem1D.end(); ++ite) {
+				ElemDef curelem = elem1D.curDef(ite)->get();
+				for (auto n = 0; n < curelem.size(); ++n)
+					list[n] = isMeshDefIndex ? inverseNid[curelem[n]] : curelem[n];
+				m_mesh->InsertNextCell(VTK_LINE, 2, list);
+
+				veid1D.push_back(elem1D.curId(ite));
+			}
+
+			// insert elements 2D
+			VId veid2D;
+			const Elements2D& elem2D = femodel.getElements2D();
+			for (Elements2D::const_iterator ite = elem2D.begin(); ite != elem2D.end(); ++ite) {
+				ElemDef curelem = elem2D.curDef(ite)->get();
+				for (auto n = 0; n<curelem.size(); ++n)
+					list[n] = isMeshDefIndex ? inverseNid[curelem[n]] : curelem[n];
+				if ((elem2D.curDef(ite)->getType() == ELT_TRI) || (elem2D.curDef(ite)->getType() == ELT_TRI_THICK))
+					m_mesh->InsertNextCell(VTK_TRIANGLE, 3, list);
+				else
+					m_mesh->InsertNextCell(VTK_QUAD, curelem.size(), list);
+				veid2D.push_back(elem2D.curId(ite));
+			}
+
+			// insert elements 3D
+			VId veid3D;
+			const Elements3D& elem3D = femodel.getElements3D();
+			for (Elements3D::const_iterator ite = elem3D.begin(); ite != elem3D.end(); ++ite) {
+				ElemDef curelem = elem3D.curDef(ite)->get();
+				for (auto n = 0; n<curelem.size(); ++n)
+					list[n] = isMeshDefIndex ? inverseNid[curelem[n]] : curelem[n];
+				if (elem3D.curDef(ite)->getType() == ELT_HEXA)
+					m_mesh->InsertNextCell(VTK_HEXAHEDRON, curelem.size(), list);
+				else if (elem3D.curDef(ite)->getType() == ELT_PENTA)
+					m_mesh->InsertNextCell(VTK_WEDGE, curelem.size(), list);
+				else if (elem3D.curDef(ite)->getType() == ELT_TETRA)
+					m_mesh->InsertNextCell(VTK_TETRA, curelem.size(), list);
+				else if (elem3D.curDef(ite)->getType() == ELT_PYRA)
+					m_mesh->InsertNextCell(VTK_PYRAMID, curelem.size(), list);
+				else continue;
+				veid3D.push_back(elem3D.curId(ite));
+			}
+			// insert eid as celldata
+			vtkSmartPointer<vtkIntArray> eid = vtkSmartPointer<vtkIntArray>::New();
+			eid->SetNumberOfComponents(1);
+			eid->SetNumberOfValues(m_mesh->GetNumberOfCells());
+			eid->SetName("eid");
+
+			m_mapFEIdToVtkId1D.clear();
+			m_mapFEIdToVtkId2D.clear();
+			m_mapFEIdToVtkId3D.clear();
+
+			int *ptreid;
+			ptreid = eid->GetPointer(0);
+			int i = 0;
+			for (VId::const_iterator it = veid1D.begin(); it != veid1D.end(); ++it, i++)
+			{
+				m_mapFEIdToVtkId1D[*it] = i;
+				*ptreid++ = *it;
+			}
+			for (VId::const_iterator it = veid2D.begin(); it != veid2D.end(); ++it, i++)
+			{
+				m_mapFEIdToVtkId2D[*it] = i;
+				*ptreid++ = *it;
+			}
+			for (VId::const_iterator it = veid3D.begin(); it != veid3D.end(); ++it, i++)
+			{
+				m_mapFEIdToVtkId3D[*it] = i;
+				*ptreid++ = *it;
+			}
+			m_mesh->GetCellData()->AddArray(eid);
+
+			m_2DElementMesh = NULL;
+			m_mesh2Drep = NULL;
+		}
 
 #pragma region EntityHandling
-        void FEModelVTK::setMeshAsEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes) {
+		void FEModelVTK::setMeshAsEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes) {
+			if (m_mesh == NULL) // if the main mesh is not setup, do it
+				setMesh(fem);
+			else if (resetNodes) // if we want to reset the nodes, do it first
+				setPoints(fem);
 
-            if (m_mesh == NULL) // if the main mesh is not setup, do it
-                setMesh(fem);
-            else if (resetNodes) // if we want to reset the nodes, do it first
-                setPoints(fem);
+			bool spy = fem.setMeshDef_INDEX();
 
-            bool spy = fem.setMeshDef_INDEX();
+			m_entitymesh.clear(); // remove references to all possible previous entites
+			for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it)
+				addEntityMeshInternal(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
+			if (spy)
+				fem.setMeshDef_NID();
+		}
 
-            m_entitymesh.clear(); // remove references to all possible previous entites
-            // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
-            for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) 
-                addEntityMeshInternal(it->second, fem, false);
-            if (spy)
-                fem.setMeshDef_NID();
-        }
 
-	
 		vtkSmartPointer<vtkUnstructuredGrid> FEModelVTK::getEntity(std::string name)
-        {
-            auto it = m_entitymesh.find(name);
-            if (it == m_entitymesh.end()) return NULL; // if there is no such entity, return NULL
-            return (*it).second;  // else return the entity
-        }
+		{
+			auto it = m_entitymesh.find(name);
+			if (it == m_entitymesh.end()) return NULL; // if there is no such entity, return NULL
+			return (*it).second;  // else return the entity
+		}
 
-        /// <summary>
-        /// Gets the list of node IDs of nodes that a given entity is made of.
-        /// </summary>
-        /// <param name="name">The name of the entity.</param>
-        /// <param name="entityNodes">List of node IDs the entity is made of, i.e. nodes that are used by the elements of this entity. These indices
-        /// point to the array you can obtain by calling getPoints on your entity.</param>
-        void FEModelVTK::getEntityNodesIDs(std::string name, VId &entityNodes)
-        {
-            entityNodes.clear();
-            vtkSmartPointer<vtkUnstructuredGrid> entity = m_entitymesh[name];
-            for (int i = 0; i < entity->GetNumberOfCells(); i++) // for each cell of the entity
-            {
-                for (int j = 0; j < entity->GetCell(i)->GetNumberOfPoints(); j++) // for each point of that cell
-                    entityNodes.push_back(entity->GetCell(i)->GetPointIds()->GetId(j)); // add that point to that list
-            }
-            // remove duplicated points from the list
-            std::sort(entityNodes.begin(), entityNodes.end());
-            VId::iterator it = std::unique(entityNodes.begin(), entityNodes.end());
-            entityNodes.resize(std::distance(entityNodes.begin(), it));
-        }
+		/// <summary>
+		/// Gets the list of node IDs of nodes that a given entity is made of.
+		/// </summary>
+		/// <param name="name">The name of the entity.</param>
+		/// <param name="entityNodes">List of node IDs the entity is made of, i.e. nodes that are used by the elements of this entity. These indices
+		/// point to the array you can obtain by calling getPoints on your entity.</param>
+		void FEModelVTK::getEntityNodesIDs(std::string name, VId &entityNodes)
+		{
+			entityNodes.clear();
+			vtkSmartPointer<vtkUnstructuredGrid> entity = m_entitymesh[name];
+			for (int i = 0; i < entity->GetNumberOfCells(); i++) // for each cell of the entity
+			{
+				for (int j = 0; j < entity->GetCell(i)->GetNumberOfPoints(); j++) // for each point of that cell
+					entityNodes.push_back(entity->GetCell(i)->GetPointIds()->GetId(j)); // add that point to that list
+			}
+			// remove duplicated points from the list
+			std::sort(entityNodes.begin(), entityNodes.end());
+			VId::iterator it = std::unique(entityNodes.begin(), entityNodes.end());
+			entityNodes.resize(std::distance(entityNodes.begin(), it));
+		}
 
 
-        void FEModelVTK::addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes) {
-            bool spy = m_fem.setMeshDef_INDEX();
-            addEntityMeshInternal(entity, m_fem, resetNodes);
-            if (spy)
-                m_fem.setMeshDef_NID();
-        }
+		void FEModelVTK::addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes) {
+			bool spy = m_fem.setMeshDef_INDEX();
+			addEntityMeshInternal(entity, m_fem, resetNodes);
+			if (spy)
+				m_fem.setMeshDef_NID();
+		}
 
-        /// <summary>
-        /// Converts a single selected entity of one FEModel to a vtk representation. 
-        /// The only difference between this and addEnitityMesh is that it already assumes that m_fem->setMeshDef_INDEX() has already been called.
-        /// </summary>
-        void FEModelVTK::addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes)
-        {
-            //Get the elements for an Entity
-            VId const& groupElement1D = entity.get_groupElement1D();
-            VId const& groupElement2D = entity.get_groupElement2D();
-            VId const& groupElement3D = entity.get_groupElement3D();
+		/// <summary>
+		/// Converts a single selected entity of one FEModel to a vtk representation. 
+		/// The only difference between this and addEnitityMesh is that it already assumes that m_fem->setMeshDef_INDEX() has already been called.
+		/// meshDef_INDEX must be turned on because otherwise node IDs of cells will not match correctly the node IDs stored as the mesh points.
+		/// </summary>
+		void FEModelVTK::addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes)
+		{
+			//Get the elements for an Entity
+			VId const& groupElement1D = entity.get_groupElement1D();
+			VId const& groupElement2D = entity.get_groupElement2D();
+			VId const& groupElement3D = entity.get_groupElement3D();
 
-            unsigned int nb1Delementnodes = 0;
-            unsigned int nb2Delementnodes = 0;
-            unsigned int nb3Delementnodes = 0;
+			vtkSmartPointer<vtkUnstructuredGrid> entityMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+			entityMesh->Allocate();
 
-            vtkSmartPointer<vtkUnstructuredGrid> entityMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
-            entityMesh->Allocate();
+			vtkSmartPointer<vtkIntArray> origCellIds = vtkSmartPointer<vtkIntArray>::New();
+			origCellIds->SetName(ORIGINAL_CELL_IDS);
+			origCellIds->Initialize();
+			if (m_mapFEIdToVtkId1D.empty() && m_mapFEIdToVtkId2D.empty() && m_mapFEIdToVtkId3D.empty()) // if at least one of them is not empty it means it has been set
+			{
+				setMesh(m_fem);
+			}
+			vtkIdType list[8];
+			//Push 1D elements for a particular entity
 
-            vtkSmartPointer<vtkIntArray> origCellIds = vtkSmartPointer<vtkIntArray>::New();
-            origCellIds->SetName(ORIGINAL_CELL_IDS);
-            origCellIds->Initialize();
-            if (m_mapFEIdToVtkId1D.empty() && m_mapFEIdToVtkId2D.empty() && m_mapFEIdToVtkId3D.empty()) // if at least one of them is not empty it means it has been set
-            {
-                setMesh(m_fem);
-            }
+			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
+				VId sid = m_fem.getGroupElements1D(*it).get();
+				for (auto iter = sid.begin(); iter != sid.end(); ++iter) {
+					Element1D const& elem = m_fem.getElement1D(*iter);
+					ElemDef const& elemDef = elem.get();
+					for (auto n = 0; n < elemDef.size(); ++n)
+						list[n] = elemDef[n];
 
-            vtkIdType list[8];
-            //Push 1D elements for a particular entity
-            
-            for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-                VId sid = m_fem.getGroupElements1D(*it).get();
-                for (auto iter = sid.begin(); iter != sid.end(); ++iter) {
-                    Element1D const& elem = m_fem.getElement1D(*iter);
-                    ElemDef const& elemDef = elem.get();
-                    for (auto n = 0; n < elemDef.size(); ++n)
-                    {
-                        list[n] = elemDef[n];
-                        nb1Delementnodes++;
-                    }
+					entityMesh->InsertNextCell(VTK_LINE, 2, list);
+					origCellIds->InsertNextValue(m_mapFEIdToVtkId1D[elem.getId()]);
+				}
+			}
 
-                    entityMesh->InsertNextCell(VTK_LINE, 2, list);
-                    origCellIds->InsertNextValue(m_mapFEIdToVtkId1D[elem.getId()]);
-                }
-            }
-            
 
-            //Push 2D elements for a particular entity
-            for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-                VId sid = m_fem.getGroupElements2D(*it).get();
-                for (auto iter = sid.begin(); iter != sid.end(); ++iter) {
+			//Push 2D elements for a particular entity
+			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
+				VId sid = m_fem.getGroupElements2D(*it).get();
+				for (auto iter = sid.begin(); iter != sid.end(); ++iter) {
 
-                    Element2D const& elem = m_fem.getElement2D(*iter);
-                    ElemDef const& elemDef = elem.get();
-                    for (auto n = 0; n < elemDef.size(); ++n)
-                    {
-                        list[n] = elemDef[n];
-                        nb2Delementnodes++;
-                    }
+					Element2D const& elem = m_fem.getElement2D(*iter);
+					ElemDef const& elemDef = elem.get();
+					for (auto n = 0; n < elemDef.size(); ++n)
+						list[n] = elemDef[n];
 
-                    if ((elem.getType() == ELT_TRI) || (elem.getType() == ELT_TRI_THICK))
-                        entityMesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
-                    else
-                        entityMesh->InsertNextCell(VTK_QUAD, elemDef.size(), list);
-                    origCellIds->InsertNextValue(m_mapFEIdToVtkId2D[elem.getId()]);
-                }
-            }
-            //Push 3D elements for a particular entity
-            for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-                VId sid = m_fem.getGroupElements3D(*it).get();
-                for (auto iter = sid.begin(); iter != sid.end(); ++iter) {
-                    Element3D const& elem = *(m_fem.get<Element3D>(*iter));
-                    ElemDef const& elemDef = elem.get();
-                    for (auto n = 0; n < elemDef.size(); ++n)
-                    {
-                        list[n] = elemDef[n];
-                        nb3Delementnodes++;
-                    }
-                    if (elem.getType() == ELT_HEXA)
-                        entityMesh->InsertNextCell(VTK_HEXAHEDRON, elemDef.size(), list);
-                    else if (elem.getType() == ELT_PENTA)
-                        entityMesh->InsertNextCell(VTK_WEDGE, elemDef.size(), list);
-                    else if (elem.getType() == ELT_TETRA)
-                        entityMesh->InsertNextCell(VTK_TETRA, elemDef.size(), list);
-                    else if (elem.getType() == ELT_PYRA)
-                        entityMesh->InsertNextCell(VTK_PYRAMID, elemDef.size(), list);
-                    else continue;
-                    origCellIds->InsertNextValue(m_mapFEIdToVtkId3D[elem.getId()]);
-                }
-            }
-            entityMesh->GetCellData()->AddArray(origCellIds);
-            // extracts the nodes if needed
-            if (resetNodes)
-                setPoints(m_fem);
-            // set the nodes - use the same nodes as the "parent" full mesh to save memory
-            entityMesh->SetPoints(m_mesh->GetPoints());
-            // also use the same point scalar arrays
-            for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
-                entityMesh->GetPointData()->AddArray(m_mesh->GetPointData()->GetArray(i));
-            // adds the entity to the list based on its name
-            m_entitymesh[entity.name()] = entityMesh;
-        }
+					if ((elem.getType() == ELT_TRI) || (elem.getType() == ELT_TRI_THICK))
+						entityMesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
+					else
+						entityMesh->InsertNextCell(VTK_QUAD, elemDef.size(), list);
+					origCellIds->InsertNextValue(m_mapFEIdToVtkId2D[elem.getId()]);
+				}
+			}
+			//Push 3D elements for a particular entity
+			for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
+				VId sid = m_fem.getGroupElements3D(*it).get();
+				for (auto iter = sid.begin(); iter != sid.end(); ++iter) {
+					Element3D const& elem = *(m_fem.get<Element3D>(*iter));
+					ElemDef const& elemDef = elem.get();
+					for (auto n = 0; n < elemDef.size(); ++n)
+						list[n] = elemDef[n];
+
+					if (elem.getType() == ELT_HEXA)
+						entityMesh->InsertNextCell(VTK_HEXAHEDRON, elemDef.size(), list);
+					else if (elem.getType() == ELT_PENTA)
+						entityMesh->InsertNextCell(VTK_WEDGE, elemDef.size(), list);
+					else if (elem.getType() == ELT_TETRA)
+						entityMesh->InsertNextCell(VTK_TETRA, elemDef.size(), list);
+					else if (elem.getType() == ELT_PYRA)
+						entityMesh->InsertNextCell(VTK_PYRAMID, elemDef.size(), list);
+					else continue;
+					origCellIds->InsertNextValue(m_mapFEIdToVtkId3D[elem.getId()]);
+				}
+			}
+			entityMesh->GetCellData()->AddArray(origCellIds);
+			// extracts the nodes if needed
+			if (resetNodes)
+				setPoints(m_fem);
+			// set the nodes - use the same nodes as the "parent" full mesh to save memory
+			entityMesh->SetPoints(m_mesh->GetPoints());
+			// also use the same point scalar arrays
+			for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
+				entityMesh->GetPointData()->AddArray(m_mesh->GetPointData()->GetArray(i));
+
+			// adds the entity to the list based on its name
+			m_entitymesh[entity.name()] = entityMesh;
+		}
 #pragma endregion
 
 #pragma region LandmarkHandling
-        void FEModelVTK::addLandmark(Landmark const *landmark, FEModel& m_fem)
-        {
+		void FEModelVTK::addLandmark(Landmark const *landmark, FEModel& m_fem)
+		{
 
-            VId const& LandmarkgroupNodes = landmark->get_groupNode();
-            VId const& LandmarkNodes = landmark->node;
-            Landmark::Type type = landmark->type();
-            std::string LandmarkType;
+			VId const& LandmarkgroupNodes = landmark->get_groupNode();
+			VId const& LandmarkNodes = landmark->node;
+			Landmark::Type type = landmark->type();
+			std::string LandmarkType;
 
-            switch (type)
-            {
-                case Landmark::Type::POINT:
-                {
-                    LandmarkType = "POINT";
-                    break;
-                }
-                case Landmark::Type::BARYCENTER:
-                {
-                    LandmarkType = "BARYCENTER";
-                    break;
-                }
-                case Landmark::Type::SPHERE:
-                {
-                    LandmarkType = "SPHERE";
-                    break;
-                }
-                case Landmark::Type::IITD_WORKAROUND_GOUPNODE:
-                {
-                    LandmarkType = "IITD_WORKAROUND_GOUPNODE";
-                    break;
-                }
-            }
+			switch (type)
+			{
+			case Landmark::Type::POINT:
+			{
+				LandmarkType = "POINT";
+				break;
+			}
+			case Landmark::Type::BARYCENTER:
+			{
+				LandmarkType = "BARYCENTER";
+				break;
+			}
+			case Landmark::Type::SPHERE:
+			{
+				LandmarkType = "SPHERE";
+				break;
+			}
+			case Landmark::Type::IITD_WORKAROUND_GOUPNODE:
+			{
+				LandmarkType = "IITD_WORKAROUND_GOUPNODE";
+				break;
+			}
+			}
 
-            VId list;
-            for (auto it1 = LandmarkgroupNodes.begin(); it1 != LandmarkgroupNodes.end(); ++it1) {
-                VId currentGroupNode = m_fem.getGroupNode(*it1).get();
-                for (VId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2){
-                    list.push_back(*it2);
-                }
-            }
+			VId list;
+			for (auto it1 = LandmarkgroupNodes.begin(); it1 != LandmarkgroupNodes.end(); ++it1) {
+				VId currentGroupNode = m_fem.getGroupNode(*it1).get();
+				for (VId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2){
+					list.push_back(*it2);
+				}
+			}
 
-            // adds the entity to the list based on its name
-            m_landmarkPoints[landmark->name()] = list;
-            // store the position of the new landmark in both the landmark mesh and the landmark map
-            Coord pos = landmark->position(m_fem);
-            int index = m_landmarksMesh->GetPoints()->InsertNextPoint(pos[0], pos[1], pos[2]);
-            m_landmarkMap.push_back(landmark);
-            // mark the index and name in the maps
-            m_landmarkIndexMap[landmark->name()] = index;
+			// adds the entity to the list based on its name
+			m_landmarkPoints[landmark->name()] = list;
+			// store the position of the new landmark in both the landmark mesh and the landmark map
+			Coord pos = landmark->position(m_fem);
+			int index = m_landmarksMesh->GetPoints()->InsertNextPoint(pos[0], pos[1], pos[2]);
+			m_landmarkMap.push_back(landmark);
+			// mark the index and name in the maps
+			m_landmarkIndexMap[landmark->name()] = index;
 
-            // resize the active landmark arrays if needed
-            vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_landmarksMesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
-            for (int i = activeLandmarks->GetNumberOfTuples(); i < m_landmarkMap.size(); i++)
-                activeLandmarks->InsertNextValue(0); // set the new landmark as not active
-        }
+			// resize the active landmark arrays if needed
+			vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_landmarksMesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
+			for (int i = activeLandmarks->GetNumberOfTuples(); i < m_landmarkMap.size(); i++)
+				activeLandmarks->InsertNextValue(0); // set the new landmark as not active
+		}
 
 
-        void FEModelVTK::setModelLandmarks(Metadata::LandmarkCont const &landmarks, FEModel& fem, bool resetNodes)
-        {
-            // if we want to reset the nodes, do it first
-            if (resetNodes)
-                setPoints(fem);
+		void FEModelVTK::setModelLandmarks(Metadata::LandmarkCont const &landmarks, FEModel& fem, bool resetNodes)
+		{
+			// if we want to reset the nodes, do it first
+			if (resetNodes)
+				setPoints(fem);
 
-            bool spy = fem.setMeshDef_INDEX();
+			bool spy = fem.setMeshDef_INDEX();
 
-            // initialize the structures for landmarks
-            m_landmarksMesh = vtkSmartPointer<vtkPolyData>::New();
-            vtkSmartPointer<vtkPoints> landmarkpoints = vtkSmartPointer<vtkPoints>::New();
-            landmarkpoints->Allocate(landmarks.size());
-            m_landmarksMesh->SetPoints(landmarkpoints);
+			// initialize the structures for landmarks
+			m_landmarksMesh = vtkSmartPointer<vtkPolyData>::New();
+			vtkSmartPointer<vtkPoints> landmarkpoints = vtkSmartPointer<vtkPoints>::New();
+			landmarkpoints->Allocate(landmarks.size());
+			m_landmarksMesh->SetPoints(landmarkpoints);
 
-            // create the active landmark points array - used for visualization
-            vtkSmartPointer<vtkBitArray> activeLandmarkPoints = vtkSmartPointer<vtkBitArray>::New();
-            activeLandmarkPoints->SetNumberOfValues(m_mesh->GetNumberOfPoints());
-            activeLandmarkPoints->SetName(ACTIVE_LANDMARK_POINTS);
-            for (int i = 0; i < activeLandmarkPoints->GetNumberOfTuples(); i++)
-                activeLandmarkPoints->SetValue(i, 0);
-            m_mesh->GetPointData()->AddArray(activeLandmarkPoints);
+			// create the active landmark points array - used for visualization
+			vtkSmartPointer<vtkBitArray> activeLandmarkPoints = vtkSmartPointer<vtkBitArray>::New();
+			activeLandmarkPoints->SetNumberOfValues(m_mesh->GetNumberOfPoints());
+			activeLandmarkPoints->SetName(ACTIVE_LANDMARK_POINTS);
+			for (int i = 0; i < activeLandmarkPoints->GetNumberOfTuples(); i++)
+				activeLandmarkPoints->SetValue(i, 0);
+			m_mesh->GetPointData()->AddArray(activeLandmarkPoints);
 
-            // create active landmarks array
-            vtkSmartPointer<vtkBitArray> activeLandmarks = vtkSmartPointer<vtkBitArray>::New();
-            activeLandmarks->SetNumberOfValues(m_landmarksMesh->GetNumberOfPoints());
-            activeLandmarks->SetName(ACTIVE_LANDMARK_POINTS);
-            for (int i = 0; i < activeLandmarks->GetNumberOfTuples(); i++)
-                activeLandmarks->SetValue(i, 0);
-            m_landmarksMesh->GetPointData()->AddArray(activeLandmarks);
+			// create active landmarks array
+			vtkSmartPointer<vtkBitArray> activeLandmarks = vtkSmartPointer<vtkBitArray>::New();
+			activeLandmarks->SetNumberOfValues(m_landmarksMesh->GetNumberOfPoints());
+			activeLandmarks->SetName(ACTIVE_LANDMARK_POINTS);
+			for (int i = 0; i < activeLandmarks->GetNumberOfTuples(); i++)
+				activeLandmarks->SetValue(i, 0);
+			m_landmarksMesh->GetPointData()->AddArray(activeLandmarks);
 
-            // add all landmarks
-            for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it)
-                addLandmark(&(it->second), fem);
+			// add all landmarks
+			for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it)
+				addLandmark(&(it->second), fem);
 
-            if (spy)
-                fem.setMeshDef_NID();
-        }
+			if (spy)
+				fem.setMeshDef_NID();
+		}
 
-        hbm::Landmark const *FEModelVTK::getLandmarkFromLandmarkMesh(int pointID) {
-            if (pointID >= 0 && pointID < m_landmarkMap.size())
-                return m_landmarkMap[pointID];
-            return NULL;
-        }
+		hbm::Landmark const *FEModelVTK::getLandmarkFromLandmarkMesh(int pointID) {
+			if (pointID >= 0 && pointID < m_landmarkMap.size())
+				return m_landmarkMap[pointID];
+			return NULL;
+		}
 
-        int FEModelVTK::getLandmarkIndexByName(std::string landmarkName) {
-            auto ret = m_landmarkIndexMap.find(landmarkName);
-            if (ret != m_landmarkIndexMap.end())
-                return ret->second;
-            return -1;
-        }
+		int FEModelVTK::getLandmarkIndexByName(std::string landmarkName) {
+			auto ret = m_landmarkIndexMap.find(landmarkName);
+			if (ret != m_landmarkIndexMap.end())
+				return ret->second;
+			return -1;
+		}
 
-        VId *FEModelVTK::getLandmarkPoints(std::string landmarkName) {
-            auto ret = m_landmarkPoints.find(landmarkName);
-            if (ret != m_landmarkPoints.end())
-                return &(ret->second);
-            return NULL;
-        }
+		VId *FEModelVTK::getLandmarkPoints(std::string landmarkName) {
+			auto ret = m_landmarkPoints.find(landmarkName);
+			if (ret != m_landmarkPoints.end())
+				return &(ret->second);
+			return NULL;
+		}
 
-        boost::container::vector<std::string> FEModelVTK::getLandmarkAssociatedWithPoint(int pointID)
-        {
-            boost::container::vector<std::string> ret;
-            for (auto it = m_landmarkPoints.begin(); it != m_landmarkPoints.end(); it++) // for each landmark
-            {
-                for (auto iter = it->second.begin(); iter != it->second.end(); iter++) // for each point that defines the landmark
-                {
-                    if (*iter == pointID) // if at least one of them is the specified point
-                    {
-                        ret.push_back(it->first); // store the name of the landmark
-                        break;
-                    }
-                }
-            }
-            return ret;
-        }
+		boost::container::vector<std::string> FEModelVTK::getLandmarkAssociatedWithPoint(int pointID)
+		{
+			boost::container::vector<std::string> ret;
+			for (auto it = m_landmarkPoints.begin(); it != m_landmarkPoints.end(); it++) // for each landmark
+			{
+				for (auto iter = it->second.begin(); iter != it->second.end(); iter++) // for each point that defines the landmark
+				{
+					if (*iter == pointID) // if at least one of them is the specified point
+					{
+						ret.push_back(it->first); // store the name of the landmark
+						break;
+					}
+				}
+			}
+			return ret;
+		}
 
-        void FEModelVTK::activateLandmarkPoints(std::string name, bool activate)
-        {
-            VId *landmark = getLandmarkPoints(name);
-            // use the list as a mask 
-            vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_mesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
-            vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, false);
-            vtkSmartPointer<vtkBitArray> sel_groupHighlights = vtkSelectionTools::ObtainArrayHighlightedGroupOfPoints(m_mesh, false);
-            for (auto it = landmark->begin(); it != landmark->end(); it++)
-            {
-                activeLandmarks->SetValue(*it, activate);
-                if (!activate) // deselect on deactivating
-                {
-                    sel_prim->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED);
-                    sel_groupHighlights->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED);
-                }
-            }
-            // mark the changed arrays as modified to notify the mappers to refresh the data
-            sel_groupHighlights->Modified();
-            sel_prim->Modified();
-            activeLandmarks->Modified();
-        }
+		void FEModelVTK::activateLandmarkPoints(std::string name, bool activate)
+		{
+			VId *landmark = getLandmarkPoints(name);
+			// use the list as a mask 
+			vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_mesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
+			vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(m_mesh, false);
+			vtkSmartPointer<vtkBitArray> sel_groupHighlights = vtkSelectionTools::ObtainArrayHighlightedGroupOfPoints(m_mesh, false);
+			for (auto it = landmark->begin(); it != landmark->end(); it++)
+			{
+				activeLandmarks->SetValue(*it, activate);
+				if (!activate) // deselect on deactivating
+				{
+					sel_prim->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED);
+					sel_groupHighlights->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED);
+				}
+			}
+			// mark the changed arrays as modified to notify the mappers to refresh the data
+			sel_groupHighlights->Modified();
+			sel_prim->Modified();
+			activeLandmarks->Modified();
+		}
 
-        void FEModelVTK::activateLandmarkPositions(std::string name, bool activate)
-        {
-            // get the list of point indices the landmark is made of
-            // use the list as a mask 
-            vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_landmarksMesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
-            int index = getLandmarkIndexByName(name);
-            activeLandmarks->SetValue(index, activate);
-            if (!activate)
-            {
-                vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(m_landmarksMesh, false);
-                sel_prim->SetValue(index, IS_NOT_PRIMITIVE_SELECTED);
-                sel_prim->Modified(); // mark the changed arrays as modified to notify the mappers to refresh the data
-            }            
-            activeLandmarks->Modified();
-        }
+		void FEModelVTK::activateLandmarkPositions(std::string name, bool activate)
+		{
+			// get the list of point indices the landmark is made of
+			// use the list as a mask 
+			vtkSmartPointer<vtkBitArray> activeLandmarks = vtkBitArray::SafeDownCast(m_landmarksMesh->GetPointData()->GetArray(ACTIVE_LANDMARK_POINTS));
+			int index = getLandmarkIndexByName(name);
+			activeLandmarks->SetValue(index, activate);
+			if (!activate)
+			{
+				vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(m_landmarksMesh, false);
+				sel_prim->SetValue(index, IS_NOT_PRIMITIVE_SELECTED);
+				sel_prim->Modified(); // mark the changed arrays as modified to notify the mappers to refresh the data
+			}
+			activeLandmarks->Modified();
+		}
 
-        void FEModelVTK::activateLandmarkPoints(std::string name)
-        {
-            activateLandmarkPoints(name, true);
-        }
+		void FEModelVTK::activateLandmarkPoints(std::string name)
+		{
+			activateLandmarkPoints(name, true);
+		}
 
-        void FEModelVTK::deactivateLandmarkPoints(std::string name)
-        {
-            activateLandmarkPoints(name, false);
-        }
+		void FEModelVTK::deactivateLandmarkPoints(std::string name)
+		{
+			activateLandmarkPoints(name, false);
+		}
 
-        void FEModelVTK::activateLandmarkPositions(std::string name)
-        {
-            activateLandmarkPositions(name, true);
-        }
+		void FEModelVTK::activateLandmarkPositions(std::string name)
+		{
+			activateLandmarkPositions(name, true);
+		}
 
-        void FEModelVTK::deactivateMeshLandmarkPositions(std::string name)
-        {
-            activateLandmarkPositions(name, false);
-        }
+		void FEModelVTK::deactivateMeshLandmarkPositions(std::string name)
+		{
+			activateLandmarkPositions(name, false);
+		}
 
 #pragma endregion // landmarks
 
@@ -980,168 +963,169 @@ namespace piper {
 		}
 #pragma endregion //genericMetadata
 
-        void FEModelVTK::computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> data)
-        {
-            //New instance of mesh quality object
-            vtkSmartPointer<vtkMeshQuality> meshQuality = vtkSmartPointer<vtkMeshQuality>::New();
-            //Read the input value and cast it as a piper::METRIC_FUNCTION
-            piper::METRIC_FUNCTION index = static_cast<piper::METRIC_FUNCTION>(indexMetricFunctionUsed);
+		void FEModelVTK::computeMeshQuality(int indexMetricFunctionUsed, vtkSmartPointer<vtkPointSet> data)
+		{
+			//New instance of mesh quality object
+			vtkSmartPointer<vtkMeshQuality> meshQuality = vtkSmartPointer<vtkMeshQuality>::New();
+			//Read the input value and cast it as a piper::METRIC_FUNCTION
+			piper::METRIC_FUNCTION index = static_cast<piper::METRIC_FUNCTION>(indexMetricFunctionUsed);
 
-            //Check wich metric function was selected and apply the corresponding metric functionj
-            switch (index)
-            {
-                case METRIC_FUNCTION::ASPECT_FROBENIUS:
-                    meshQuality->SetTriangleQualityMeasureToAspectFrobenius();
-                    meshQuality->SetQuadQualityMeasureToMedAspectFrobenius();
-                    meshQuality->SetTetQualityMeasureToAspectFrobenius();
-                    meshQuality->SetHexQualityMeasureToMedAspectFrobenius();
-                    break;
-                case METRIC_FUNCTION::MIN_ANGLE:
-                    meshQuality->SetTriangleQualityMeasureToMinAngle();
-                    meshQuality->SetQuadQualityMeasureToMinAngle();
-                    break;
-                case METRIC_FUNCTION::MAX_ANGLE:
-                    meshQuality->SetTriangleQualityMeasureToMaxAngle();
-                    meshQuality->SetQuadQualityMeasureToMaxAngle();
-                    break;
-                case METRIC_FUNCTION::CONDITION:
-                    meshQuality->SetTriangleQualityMeasureToCondition();
-                    meshQuality->SetQuadQualityMeasureToCondition();
-                    meshQuality->SetTetQualityMeasureToCondition();
-                    meshQuality->SetHexQualityMeasureToCondition();
-                    break;
-                case METRIC_FUNCTION::SCALED_JACOBIAN:
-                    meshQuality->SetTriangleQualityMeasureToScaledJacobian();
-                    meshQuality->SetQuadQualityMeasureToScaledJacobian();
-                    meshQuality->SetTetQualityMeasureToScaledJacobian();
-                    meshQuality->SetHexQualityMeasureToScaledJacobian();
-                    break;
-                case METRIC_FUNCTION::RELATIVE_SIZE_SQUARED:
-                    meshQuality->SetTriangleQualityMeasureToRelativeSizeSquared();
-                    meshQuality->SetQuadQualityMeasureToRelativeSizeSquared();
-                    meshQuality->SetTetQualityMeasureToRelativeSizeSquared();
-                    meshQuality->SetHexQualityMeasureToRelativeSizeSquared();
-                    break;
-                case METRIC_FUNCTION::SHAPE:
-                    meshQuality->SetTriangleQualityMeasureToShape();
-                    meshQuality->SetQuadQualityMeasureToShape();
-                    meshQuality->SetTetQualityMeasureToShape();
-                    meshQuality->SetHexQualityMeasureToShape();
-                    break;
-                case METRIC_FUNCTION::SHAPE_AND_SIZE:
-                    meshQuality->SetTriangleQualityMeasureToShapeAndSize();
-                    meshQuality->SetQuadQualityMeasureToShapeAndSize();
-                    meshQuality->SetTetQualityMeasureToShapeAndSize();
-                    meshQuality->SetHexQualityMeasureToShapeAndSize();
-                    break;
-                case METRIC_FUNCTION::DISTORTION:
-                    meshQuality->SetTriangleQualityMeasureToDistortion();
-                    meshQuality->SetQuadQualityMeasureToDistortion();
-                    meshQuality->SetTetQualityMeasureToDistortion();
-                    meshQuality->SetHexQualityMeasureToDistortion();
-                    break;
-                case METRIC_FUNCTION::AREA:
-                    meshQuality->SetTriangleQualityMeasureToArea();
-                    meshQuality->SetQuadQualityMeasureToArea();
-                    break;
-                case METRIC_FUNCTION::EDGE_RATIO:
-                    meshQuality->SetTriangleQualityMeasureToEdgeRatio();
-                    meshQuality->SetQuadQualityMeasureToEdgeRatio();
-                    meshQuality->SetTetQualityMeasureToEdgeRatio();
-                    meshQuality->SetHexQualityMeasureToEdgeRatio();
-                    break;
-                case METRIC_FUNCTION::ASPECT_RATIO: 
-                    meshQuality->SetTriangleQualityMeasureToAspectRatio();
-                    meshQuality->SetQuadQualityMeasureToAspectRatio();
-                    meshQuality->SetTetQualityMeasureToAspectRatio();
-                    break;
-                case METRIC_FUNCTION::RADIUS_RATIO:
-                    meshQuality->SetTriangleQualityMeasureToRadiusRatio();
-                    meshQuality->SetQuadQualityMeasureToRadiusRatio();
-                    meshQuality->SetTetQualityMeasureToRadiusRatio();
-                    break;
-                default:
-                    meshQuality->SetTriangleQualityMeasureToScaledJacobian();
-                    meshQuality->SetQuadQualityMeasureToScaledJacobian();
-                    meshQuality->SetTetQualityMeasureToScaledJacobian();
-                    meshQuality->SetHexQualityMeasureToScaledJacobian();
-                    break;
-            }
+			//Check wich metric function was selected and apply the corresponding metric functionj
+			switch (index)
+			{
+			case METRIC_FUNCTION::ASPECT_FROBENIUS:
+				meshQuality->SetTriangleQualityMeasureToAspectFrobenius();
+				meshQuality->SetQuadQualityMeasureToMedAspectFrobenius();
+				meshQuality->SetTetQualityMeasureToAspectFrobenius();
+				meshQuality->SetHexQualityMeasureToMedAspectFrobenius();
+				break;
+			case METRIC_FUNCTION::MIN_ANGLE:
+				meshQuality->SetTriangleQualityMeasureToMinAngle();
+				meshQuality->SetQuadQualityMeasureToMinAngle();
+				break;
+			case METRIC_FUNCTION::MAX_ANGLE:
+				meshQuality->SetTriangleQualityMeasureToMaxAngle();
+				meshQuality->SetQuadQualityMeasureToMaxAngle();
+				break;
+			case METRIC_FUNCTION::CONDITION:
+				meshQuality->SetTriangleQualityMeasureToCondition();
+				meshQuality->SetQuadQualityMeasureToCondition();
+				meshQuality->SetTetQualityMeasureToCondition();
+				meshQuality->SetHexQualityMeasureToCondition();
+				break;
+			case METRIC_FUNCTION::SCALED_JACOBIAN:
+				meshQuality->SetTriangleQualityMeasureToScaledJacobian();
+				meshQuality->SetQuadQualityMeasureToScaledJacobian();
+				meshQuality->SetTetQualityMeasureToScaledJacobian();
+				meshQuality->SetHexQualityMeasureToScaledJacobian();
+				break;
+			case METRIC_FUNCTION::RELATIVE_SIZE_SQUARED:
+				meshQuality->SetTriangleQualityMeasureToRelativeSizeSquared();
+				meshQuality->SetQuadQualityMeasureToRelativeSizeSquared();
+				meshQuality->SetTetQualityMeasureToRelativeSizeSquared();
+				meshQuality->SetHexQualityMeasureToRelativeSizeSquared();
+				break;
+			case METRIC_FUNCTION::SHAPE:
+				meshQuality->SetTriangleQualityMeasureToShape();
+				meshQuality->SetQuadQualityMeasureToShape();
+				meshQuality->SetTetQualityMeasureToShape();
+				meshQuality->SetHexQualityMeasureToShape();
+				break;
+			case METRIC_FUNCTION::SHAPE_AND_SIZE:
+				meshQuality->SetTriangleQualityMeasureToShapeAndSize();
+				meshQuality->SetQuadQualityMeasureToShapeAndSize();
+				meshQuality->SetTetQualityMeasureToShapeAndSize();
+				meshQuality->SetHexQualityMeasureToShapeAndSize();
+				break;
+			case METRIC_FUNCTION::DISTORTION:
+				meshQuality->SetTriangleQualityMeasureToDistortion();
+				meshQuality->SetQuadQualityMeasureToDistortion();
+				meshQuality->SetTetQualityMeasureToDistortion();
+				meshQuality->SetHexQualityMeasureToDistortion();
+				break;
+			case METRIC_FUNCTION::AREA:
+				meshQuality->SetTriangleQualityMeasureToArea();
+				meshQuality->SetQuadQualityMeasureToArea();
+				break;
+			case METRIC_FUNCTION::EDGE_RATIO:
+				meshQuality->SetTriangleQualityMeasureToEdgeRatio();
+				meshQuality->SetQuadQualityMeasureToEdgeRatio();
+				meshQuality->SetTetQualityMeasureToEdgeRatio();
+				meshQuality->SetHexQualityMeasureToEdgeRatio();
+				break;
+			case METRIC_FUNCTION::ASPECT_RATIO:
+				meshQuality->SetTriangleQualityMeasureToAspectRatio();
+				meshQuality->SetQuadQualityMeasureToAspectRatio();
+				meshQuality->SetTetQualityMeasureToAspectRatio();
+				break;
+			case METRIC_FUNCTION::RADIUS_RATIO:
+				meshQuality->SetTriangleQualityMeasureToRadiusRatio();
+				meshQuality->SetQuadQualityMeasureToRadiusRatio();
+				meshQuality->SetTetQualityMeasureToRadiusRatio();
+				break;
+			default:
+				meshQuality->SetTriangleQualityMeasureToScaledJacobian();
+				meshQuality->SetQuadQualityMeasureToScaledJacobian();
+				meshQuality->SetTetQualityMeasureToScaledJacobian();
+				meshQuality->SetHexQualityMeasureToScaledJacobian();
+				break;
+			}
 
-            meshQuality->SetInputData(data);
-            //compute the mesh quality
-            meshQuality->Update();
+			meshQuality->SetInputData(data);
+			//compute the mesh quality
+			meshQuality->Update();
 
-            //Get result in an array
-            vtkSmartPointer<vtkDoubleArray> qualityArray =
-                vtkDoubleArray::SafeDownCast(meshQuality->GetOutput()->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
+			//Get result in an array
+			vtkSmartPointer<vtkDoubleArray> qualityArray =
+				vtkDoubleArray::SafeDownCast(meshQuality->GetOutput()->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
 
-            //Save the quality array in the mesh
-            data->GetCellData()->AddArray(qualityArray);
-        }
+			//Save the quality array in the mesh
+			data->GetCellData()->AddArray(qualityArray);
+			qualityArray->Modified();
+		}
 
-        /// <summary>
-        ///  Writes the quality values of what's in the scene in a excell file
-        /// </summary>
-        /// <param name="filename">Path to the file we want to create with this function</param>
-        /// <param name="indexMetricUsed">The index of the metric function used to compute this quality</param>
-        void FEModelVTK::writeEntitiesQualityIntoFile(std::string const& filename, int indexMetricUsed)
-        {
+		/// <summary>
+		///  Writes the quality values of what's in the scene in a excell file
+		/// </summary>
+		/// <param name="filename">Path to the file we want to create with this function</param>
+		/// <param name="indexMetricUsed">The index of the metric function used to compute this quality</param>
+		void FEModelVTK::writeEntitiesQualityIntoFile(std::string const& filename, int indexMetricUsed)
+		{
 
-            //Generate the title
-            std::vector<std::string> title;
-            title.push_back(" cell ID ");
-            title.push_back(" Quality Value ");
-            title.push_back(std::string(" " + QualityMetrics_str[indexMetricUsed] + " "));
+			//Generate the title
+			std::vector<std::string> title;
+			title.push_back(" cell ID ");
+			title.push_back(" Quality Value ");
+			title.push_back(std::string(" " + QualityMetrics_str[indexMetricUsed] + " "));
 
-            /*  Not used anymore, but may be usefull in the future (I don't know)
-            bool writeFEInfo = m_fem->isFEmodel(); // te original implementation
-            writeFEInfo = false; // writing the FEinfo takes incredibly long time + it is useless for comparing two meshes
-            if (writeFEInfo) {
-                title.push_back("\"FE Keywords\"");
-                title.push_back("\"FE Id\"");
-            }
-            */
+			/*  Not used anymore, but may be usefull in the future (I don't know)
+			bool writeFEInfo = m_fem->isFEmodel(); // te original implementation
+			writeFEInfo = false; // writing the FEinfo takes incredibly long time + it is useless for comparing two meshes
+			if (writeFEInfo) {
+			title.push_back("\"FE Keywords\"");
+			title.push_back("\"FE Id\"");
+			}
+			*/
 
-            //Create and open the excell file we want to write in
-            boost::filesystem::path filePath(filename);
-            ofstream file(filePath.string(), ios::out | ios::trunc);
-            if (file.is_open()) 
-            {
-                //Write the title on the first line
-                for (int i = 0; i < title.size(); ++i) 
-                {
-                    if (i == title.size() - 1)
-                        file << title[i] << std::endl;
-                    else
-                        file << title[i] << ",";
-                }
+			//Create and open the excell file we want to write in
+			boost::filesystem::path filePath(filename);
+			ofstream file(filePath.string(), ios::out | ios::trunc);
+			if (file.is_open())
+			{
+				//Write the title on the first line
+				for (int i = 0; i < title.size(); ++i)
+				{
+					if (i == title.size() - 1)
+						file << title[i] << std::endl;
+					else
+						file << title[i] << ",";
+				}
 
-                if (!(m_mesh->GetCellData()->HasArray(QUALITY_SCALAR_ARRAY))) // if quality is not computed for the whole mesh, compute it
-                    computeMeshQuality(indexMetricUsed, m_mesh);
+				if (!(m_mesh->GetCellData()->HasArray(QUALITY_SCALAR_ARRAY))) // if quality is not computed for the whole mesh, compute it
+					computeMeshQuality(indexMetricUsed, m_mesh);
 
-                vtkSmartPointer<vtkDoubleArray> qualityArray = vtkDoubleArray::SafeDownCast(m_mesh->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
-                for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
-                {
-                    double val = qualityArray->GetValue(x);
-                    file << x << " , " << val << std::endl;
-                }
-                /* Writing the quality per entity leads to mismatch element IDs so it probably does not have a lot of utility
-                for (auto it = m_entitymesh.begin(); it != m_entitymesh.end(); it++) // for each entity
-                {
-                    if (it->second->GetCellData()->HasArray(QUALITY_SCALAR_ARRAY))
-                    {
-                        vtkSmartPointer<vtkDoubleArray> qualityArray = vtkDoubleArray::SafeDownCast(it->second->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
-                        for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
-                        {
-                            double val = qualityArray->GetValue(x);
-                            file << x << " , " << val << std::endl;
-                        }
-                    }
-                }*/
-                file.close();
-            }           
-        }
+				vtkSmartPointer<vtkDoubleArray> qualityArray = vtkDoubleArray::SafeDownCast(m_mesh->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
+				for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
+				{
+					double val = qualityArray->GetValue(x);
+					file << x << " , " << val << std::endl;
+				}
+				/* Writing the quality per entity leads to mismatch element IDs so it probably does not have a lot of utility
+				for (auto it = m_entitymesh.begin(); it != m_entitymesh.end(); it++) // for each entity
+				{
+				if (it->second->GetCellData()->HasArray(QUALITY_SCALAR_ARRAY))
+				{
+				vtkSmartPointer<vtkDoubleArray> qualityArray = vtkDoubleArray::SafeDownCast(it->second->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
+				for (int x = 0; x < qualityArray->GetNumberOfTuples(); x++)
+				{
+				double val = qualityArray->GetValue(x);
+				file << x << " , " << val << std::endl;
+				}
+				}
+				}*/
+				file.close();
+			}
+		}
 
-    } //hbm
+	} //hbm
 } //piper

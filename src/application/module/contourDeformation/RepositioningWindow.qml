@@ -88,34 +88,31 @@ ModuleToolWindow
                             focus: false
 
                             function processClickedItem(index) {
+								console.log(index);
                                 myContourDeformation.ui_setReposFunc(index);
                                 typeBox.enabled = true
                                 if(index == 1){
                                     clipAbd.visible = false
                                     clipTwist.visible = false
                                     clipLatFlex.visible = false
-                                    clipLatRot.visible = false
 
                                 }
                                 if(index == 2){
                                     clipAbd.visible = false
                                     clipTwist.visible = true
                                     clipLatFlex.visible = false
-                                    clipLatRot.visible = false
 
                                 }
                                 if(index == 3){
                                     clipAbd.visible = true
                                     clipTwist.visible = true
                                     clipLatFlex.visible = false
-                                    clipLatRot.visible = false
 
                                 }
                                 if(index == 4){
                                     clipAbd.visible = false
-                                    clipTwist.visible = false
+                                    clipTwist.visible = true
                                     clipLatFlex.visible = true
-                                    clipLatRot.visible = true
                                     sides.visible = false
 
                                 }
@@ -123,7 +120,6 @@ ModuleToolWindow
                                     clipAbd.visible = false
                                     clipTwist.visible = true
                                     clipLatFlex.visible = false
-                                    clipLatRot.visible = false
 
                                 }
                                 if(index == 6){
@@ -173,13 +169,7 @@ ModuleToolWindow
                                             myContourDeformation.ui_setReposType(a)
                                         }
                                     }
-                                    // These are needed to be updated in counterDeformation.cpp
-                                    RadioButton {id: clipLatRot; text: "Lateral Rotation"; exclusiveGroup: radioType;property int a: 4;
-                                        onClicked:{
-                                            myContourDeformation.ui_setReposType(a)
-                                        }
-                                    }
-                                    RadioButton {id: clipLatFlex; text: "Lateral Flexion"; exclusiveGroup: radioType;property int a: 5;
+                                    RadioButton {id: clipLatFlex; text: "Lateral Flexion"; exclusiveGroup: radioType;property int a: 3;
                                         onClicked:{
                                             myContourDeformation.ui_setReposType(a)
                                         }

@@ -72,6 +72,7 @@
 #include "common/VtkDisplay.h"
 
 #include "contours/ParseContourCL.h"
+#include "contours/main_repositioning.h"
 
 using namespace piper::hbm;
 using namespace piper::contours;
@@ -96,12 +97,16 @@ class VtkSkeleton {
 
         void HideContoursListForBR(float opacity = 0);
 		piper::contours::ProcessingFunc process_func;
+		//Init hierarchy
+		FEModel& m_fem = Context::instance().project().model().fem();
+		Metadata& m_meta = Context::instance().project().model().metadata();
+		MainRepositioning main_repo;
 private:
             VtkDisplayHighlighters draw;
 	       // MatrixXd spline_matrix(4,3);
 	        MatrixXd bezier_ctrl_pts;
 	        SpaceTransform transformObj;
-			piper::hbm::FEModel* m_fem;
+//			piper::hbm::FEModel* m_fem;
             void ComputeJointSkeleton(std::string name);
 	        void ComputeBezierCurve(MatrixXd spline_matrix);
             std::vector<double> ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u);
@@ -139,12 +144,16 @@ private:
             void CreateSphereForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
             void CreateSplineForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
             void CreateContourForSplineBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
+
+            void ExtendContour(vtkSmartPointer<vtkPolyData> polyDataOut, int count, double *curr_p, ContourCLbr *current_br);
 			
 			//@Aditya
 			void ComputeBodyRegionElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr* current_br);
 
 
             void CreateContourForChildElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
+
+            void GetSplineTangent(MatrixXd bezier_ctrl_pts, double u, double* normal);
 
             contours::ParserContourFile parser;
             ContoursHbmInterface m_conthbm;
@@ -155,6 +164,8 @@ private:
             boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *m_actors;
             std::vector< std::string > ContourActors;
             std::vector< std::string > CircumActors;
+            std::vector< std::string > CLActors;
+
             bool IsContourCreated ;
             double ScalingValue = 1.0;
             std::string scalingregion;

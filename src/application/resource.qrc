@@ -100,6 +100,7 @@
         <file>icon/module_bodysection.png</file>
         <file>icon/module_contour_deformation.png</file>
         <file>module/contourDeformation/contourDeformation.qml</file>
+		<file>module/contourDeformation/ContourCLWindow.qml</file>
 		<file>module/contourDeformation/RepositioningWindow.qml</file>
 		<file>module/contourDeformation/PersonalizationWindow.qml</file>
         <file>icon/module_metadata_editor.png</file>

@@ -241,7 +241,7 @@ namespace piper {
 				}
 
 				element2 = element1->FirstChildElement("special_landmark2");
-				if (element2 != NULL && hjkl==1){
+			/*	if (element2 != NULL && hjkl==1){
 					tempj->special_landmark2 = element2->GetText();
 					Frame* p = new Frame();
 					SId flexa;
@@ -390,7 +390,7 @@ namespace piper {
 					Coord klm1 = c_fem.get<Node>(x2b->getFirstDirectionId())->get();
 					Coord klm2 = c_fem.get<Node>(x2b->getPlaneId())->get();
 				}
-
+				*/
 
 				element2 = element1->FirstChildElement("spline");
 				if (element2 != NULL){

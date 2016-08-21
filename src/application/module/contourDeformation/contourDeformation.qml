@@ -16,7 +16,7 @@ ModuleLayout
     {
         id: myContourDeformation
     }
-    Component.onCompleted: 
+    Component.onCompleted:
     {
         visible = true;
     }

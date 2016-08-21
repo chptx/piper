@@ -72,46 +72,9 @@ namespace piper {
 			cout << "ui_deformContours called\n";
 			deformContours();
 			refreshDisplay();
-			DisplaySkeleton();
-
-			if (!Context::instance().project().model().empty()) {
-				m_meta.cont_det.contour_map = contour_map;
-				m_meta.m_hbm_contours.sort_all();
-
-				//Draw All Contours		
-				m_meta.m_hbm_contours.sort_all();
-				for (int body_region = 0; body_region < maxBodyRegions; body_region++){
-					int i = 0;
-					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
-					std::vector<vtkSmartPointer<vtkActor>> contourSet;
-					for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); ++it){
-						int j = 0;
-						int contouroriginstr = bodyRegion.at(i)->contid;
-						if (bodyRegion.at(i)->contour_points.size()){
-
-							// Create a vtkPoints object and store the points in it
-							vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-
-							for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
-								double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
-								points->InsertNextPoint(pt);
-								j++;
-							}
-
-							//Join Last Point to First to close the Contour
-							double pt[3] = { bodyRegion.at(i)->contour_points.at(0)->getCoordX(), bodyRegion.at(i)->contour_points.at(0)->getCoordY(), bodyRegion.at(i)->contour_points.at(0)->getCoordZ() };
-							points->InsertNextPoint(pt);
-                            std::stringstream name;
-                            name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
-							auto actor = draw.polyLine(points);
-                            Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES); // maybe some other display mode?
-							contourSet.push_back(actor);
-						}
-						i++;
-					}
-					refreshDisplay();
-				}
-			}
+//			DisplaySkeleton();
+			std::cout << __FUNCTION__  << "  " << __LINE__ << std::endl;
+			
 		}
 
 		void ContourDeformation::ui_perfomDelaunnay(){
@@ -125,39 +88,7 @@ namespace piper {
 				m_meta.m_hbm_contours.sort_all();
 
 				//Draw All Contours		
-				m_meta.m_hbm_contours.sort_all();
-				for (int body_region = 0; body_region < maxBodyRegions; body_region++){
-					int i = 0;
-					std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
-					std::vector<vtkSmartPointer<vtkActor>> contourSet;
-					for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); ++it){
-						int j = 0;
-						int contouroriginstr = bodyRegion.at(i)->contid;
-						if (bodyRegion.at(i)->contour_points.size()){
-
-							// Create a vtkPoints object and store the points in it
-							vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-
-							for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
-								double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
-								points->InsertNextPoint(pt);
-								j++;
-							}
-
-							//Join Last Point to First to close the Contour
-							double pt[3] = { bodyRegion.at(i)->contour_points.at(0)->getCoordX(), bodyRegion.at(i)->contour_points.at(0)->getCoordY(), bodyRegion.at(i)->contour_points.at(0)->getCoordZ() };
-							points->InsertNextPoint(pt);
-
-                            std::stringstream name;
-                            name << "contour_BR_" << body_region << "_contourNo_" << i; // I don't know if this name is actually unique, please check /TJ
-                            auto actor = draw.polyLine(points);
-                            Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES); // maybe some other display mode?
-							contourSet.push_back(actor);
-						}
-						i++;
-					}
-					refreshDisplay();
-				}
+			
 			}
 		}
 
@@ -362,11 +293,14 @@ namespace piper {
 		}
 
 		void ContourDeformation::refreshDisplay(){
-			FEModel& m_fem = Context::instance().project().model().fem();
-			m_fem.updateVTKRepresentation();
-			Context::instance().display().GetRenderWindow()->Render();
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+			fem1.updateVTKRepresentation();
+            std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+			Context::instance().display().Refresh();
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 		}
 
+#ifdef USEDEFORM
 		void ContourDeformation::deformContours(){
 			double flexion_angle = reposAngle;
 
@@ -374,15 +308,91 @@ namespace piper {
 			case 1:{
 				switch (reposSide){
 				case 0:{
+
+					m_meta.ctrl_line.printSkele();
 					cout << "Starting Left Knee Repositioning\n";
+					std::cout << "hello" << std::endl;
+					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+
+
+
+					std::ofstream logger("twist_elbow.txt");
+					double angle = flexion_angle;
+
+					std::set<hbm::Id> skin;
+					skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "skin_neck_2d");
+					logger << "radius " << skin.size() << std::endl;
+
+					std::set<hbm::Id> oct;
+					oct = c_interface.getGenericMetadataNodeids(fem1, m_meta, "oct_3d");
+					logger << "radius " << oct.size() << std::endl;
+
+					std::set<hbm::Id> c1;
+					c1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c1_3d");
+					logger << "radius " << c1.size() << std::endl;
+
+					std::set<hbm::Id> c2;
+					c2 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c2_3d");
+					logger << "radius " << c2.size() << std::endl;
+
+					std::set<hbm::Id> c3;
+					c3 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c3_3d");
+					logger << "radius " << c3.size() << std::endl;
+
+					std::set<hbm::Id> c4;
+					c4 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c4_3d");
+					logger << "radius " << c4.size() << std::endl;
+
+					std::set<hbm::Id> c5;
+					c5 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c5_3d");
+					logger << "radius " << c5.size() << std::endl;
+
+					std::set<hbm::Id> c6;
+					c6 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c6_3d");
+					logger << "radius " << c6.size() << std::endl;
+
+					std::set<hbm::Id> c7;
+					c7 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "c7_3d");
+					logger << "radius " << c7.size() << std::endl;
+
+					std::set<hbm::Id> t1;
+					t1 = c_interface.getGenericMetadataNodeids(fem1, m_meta, "t1_3d");
+					logger << "radius " << t1.size() << std::endl;
+
+					std::set<hbm::Id> head;
+					head = c_interface.getGenericMetadataNodeids(fem1, m_meta, "full_head_3d_2d");
+					logger << "head " << head.size() << std::endl;
+
+					std::set<hbm::Id> neck_fleshID;
+					neck_fleshID = c_interface.getGenericMetadataNodeids(fem1, m_meta, "neck_flesh");
+					logger << "neck " << neck_fleshID.size() << std::endl;
+
+					head.insert(neck_fleshID.begin(), neck_fleshID.end());
+					logger << "head new" << head.size() << std::endl;
+
+					vector<Node* > cstore;
+					// contains centroids of vertebrae
+				
+					vector<vector<Node*> > all_nodes;
+
+				//	main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
+					main_repo.NeckLateralContourCL(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem1, m_meta, cstore, all_nodes);
+					MAPPING_REPOSITIONING = true;
+					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+
+
+
+
+
 					//Knee Left
 					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
-						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
-						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
+//						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
+//						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
 					}
 					else{
 						pCritical() << "Missing metadata name for Left Knee Repositioning";
 					}
+					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 					break;
 				}
 				case 1:{
@@ -810,13 +820,20 @@ namespace piper {
 				//		main_repo.tetgenerationop();
 				cout << "Starting Left Knee Repositioning\n";
 
+				std::string name;
+				std::cout << "hello" <<std::endl;
+//				main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+//				std::cout << "head: " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+//				std::cout << "neck: " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+
+
 				//Knee Left
 				m_meta.setids.clear();
 
 				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
 					pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle << endl;
 //					main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
-					main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+/////abhi					main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
 				}
 				else{
 					pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
@@ -829,7 +846,10 @@ namespace piper {
 			}
 			case 6:{
 
-		
+			
+
+
+				/*
 
 				//Right_Foot
 				//right_flesh_leg
@@ -887,7 +907,7 @@ namespace piper {
 				head.insert(neck_fleshID.begin(), neck_fleshID.end());
 				logger << "head new" << head.size() << std::endl;
 
-
+				*/
 
 /////				main_repo.cervicalSpinePredict(angle, skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, fem, fem1, m_meta);
 			
@@ -905,7 +925,7 @@ namespace piper {
 //				main_repo.neck_lateral4(angle,  skin, oct, c1, c2, c3, c4, c5, c6, c7, t1, head, neck_fleshID, fem, fem1, m_meta);
 
 				/*after testing add these*/
-				main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
+//				main_repo.neck_lateralContours(angle, oct, c1, c2, c3, c4, c5, c6, c7, t1, fem, fem1, m_meta);
 
 
 				
@@ -929,9 +949,511 @@ namespace piper {
 
 				break;
 			}
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			}
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			MODIFIED_STATE = true;
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 		}
+#endif
+
+
+
+
+		
+
+
+
+
+
+		void ContourDeformation::deformContours(){
+			
+			double flexion_angle = reposAngle;
+			MAPPING_REPOSITIONING = true;
+
+			pInfo() << INFO << "Angle : " << reposAngle << endl;
+			enum  RepositioningType { flexion, abduction, twisting, lateral} reptype;
+			switch (reposFunc){
+
+				// Knee 
+			case 1:{
+				pInfo() << INFO << " Knee ";
+				// Flexion
+				pInfo() << "Flexion";
+				switch (reposSide){
+					// Left
+				case 0:{
+					pInfo() << "Left " << endl;
+
+					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
+						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
+#define CONTOUR_INPUT
+#ifdef CONTOUR_INPUT
+						main_repo.Left_Leg_Repositioning(flexion_angle, fem1, m_meta);
+						main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+#endif
+#ifdef CONTOUR_INPUT_SPLINE
+						main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
+#endif
+//						main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta);
+						std::string name;
+						std::vector<hbm::Contour*> thigh, knee, ankle_to_calf, ankle, foot;
+						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->name;
+						thigh = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->brcont;
+						std::cout << name << " contour count: " << thigh.size() << std::endl;
+
+						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->name;
+						knee = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
+						std::cout << name << " contour count: " << knee.size() << std::endl;
+
+						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+						ankle_to_calf = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+						std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
+
+						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->name;
+						ankle = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
+						std::cout << name << " contour count: " << ankle.size() << std::endl;
+
+						name = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
+						foot = m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+						std::cout << name << " contour count: " << foot.size() << std::endl;
+
+					}
+					else{
+						pCritical() << "Missing metadata name for Left Knee Repositioning";
+					}
+					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+					break;
+					break;
+				}
+					   // Right
+				case 1:{
+					pInfo() << "Right " << endl;
+					if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasGenericmetadata("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
+						pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle << endl;
+#ifdef CONTOUR_INPUT
+						main_repo.Right_Leg_Repositioning(flexion_angle, fem, m_meta, &m_meta.m_hbm_contours);
+						SId nid_content_right_leg;
+						if (m_meta.hasGenericmetadata("right_flesh_leg"))
+						{
+							VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
+							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
+						}
+						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
+#endif
+						
+
+						pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
+					}
+					else{
+						pCritical() << "Missing metadata name for Right Knee Repositioning";
+					}
+					break;
+
+				}
+				}
+				break;
+			}
+
+				   // Ankle 
+			case 2:{
+				pInfo() << INFO << " Ankle ";
+				switch (reposType){
+					//Flexion 
+				case 0:{
+					pInfo() << "Flexion";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left " << endl;
+						break;
+					}
+						   //Right
+					case 1:{
+						pInfo() << "Right " << endl;
+						break;
+					}
+					}
+					break;
+				}
+
+					   // twisting
+				case 2:{
+					pInfo() << " twisting ";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left " << endl;
+						break;
+					}
+						   //right
+					case 1:{
+						pInfo() << "Right " << endl;
+						break;
+					}
+					}
+					break;
+				}
+				}
+				break;
+			}
+
+				   // Hip
+			case 3:{
+				pInfo() << INFO << " Hip ";
+				switch (reposType){
+					//Flexion 
+				case 0:{
+					pInfo() << "Flexion";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left " << endl;
+						break;
+					}
+						   //Right
+					case 1:{
+						pInfo() << "Right " << endl;
+						break;
+					}
+					}
+					break;
+				}
+
+					   //Abduction
+				case 1:{
+					pInfo() << " Abduction ";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left Abduction starts" << endl;
+
+
+						Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");
+						std::set<Id> sidnodes; //stores node ids in a set
+						sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
+						Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");
+						//  lower_full_leg_hip
+						std::set<Id> tempselector;
+						tempselector = repo.getnodesbypart(entity2, tempselector, fem);
+						std::set<Id> hip_test;
+						hip_test.insert(tempselector.begin(), tempselector.end());
+						hip_test.insert(sidnodes.begin(), sidnodes.end());
+						/* backup_concept*/
+						std::vector<Node*> hip_node_set;
+						for (auto it = hip_test.begin(); it != hip_test.end(); it++)
+						{
+							hip_node_set.push_back(fem1.get<Node>(*it));
+							double cordiZ = fem.get<Node>(*it)->getCoordZ();
+							double cordiX = fem.get<Node>(*it)->getCoordX();
+							double cordiY = fem.get<Node>(*it)->getCoordY();
+							ModCoord modcord(cordiX, cordiY, cordiZ, *it);
+							m_meta.map_mod_coord[*it] = modcord;
+						}
+						/*backup_concept*/
+
+
+
+
+						std::cout << "hip_test.size()" << hip_test.size() << std::endl;
+						std::cout << "sidnodes.size()" << sidnodes.size() << std::endl;
+						std::cout << "tempselector.size()" << tempselector.size() << std::endl;
+
+
+						main_repo.HipAbduction(flexion_angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+
+//						main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+
+
+						//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+						//			m_meta.setids = hip_test;
+						//			pInfo() << timeEndPeriod ;
+						m_meta.setids = hip_test;
+						m_meta.m_hbm_contours.clear();
+						contour_poly.clear();
+						contour_plane_new.clear();
+
+						pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
+
+						break;
+					}
+						   //Right
+					case 1:{
+						pInfo() << "Right " << endl;
+						break;
+					}
+					}
+					break;
+				}
+
+					   // twisting
+				case 2:{
+					pInfo() << " Twisting ";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left " << endl;
+						break;
+					}
+						   //right
+					case 1:{
+						pInfo() << "Right " << endl;
+						break;
+					}
+					}
+					break;
+				}
+				}
+				break;
+			}
+
+				   // Neck 
+			case 4:{
+				pInfo() << INFO << " Neck " << endl;
+				switch (reposType){
+					//Flexion 
+				case 0:{
+					pInfo() << "Flexion";
+//					main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
+					vector<vector<Node*> > all_nodes; ///all vertebrae nodes
+					vector<Node* > cstore;  /// contains centroids of vertebrae
+					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+					main_repo.CervicalVertebraeEntityFlexion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta);
+					std::cout << "deformation statrts";
+					main_repo.NeckFlexionExtensionContourCl(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+//					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+					std::cout << "cstore size: " << cstore.size() << std::endl;
+					std::cout << "all_nodes size: " << all_nodes.size() << std::endl;
+					pInfo() << " Flexion Finished ";
+
+					break;
+				}
+
+					   //Lateral Rotation(twisting)
+				case 2:{
+					pInfo() << " Lateral Rotation ";
+					vector<vector<Node*> > all_nodes; ///all vertebrae nodes
+					vector<Node* > cstore;  /// contains centroids of vertebrae
+					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+					main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta);
+					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+					main_repo.NeckLateralRotation(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+					main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+					std::cout << "cstore size: " << cstore.size() << std::endl;
+					std::cout << "all_nodes size: " << all_nodes.size() << std::endl;
+					break;
+				}
+
+					   // Lateral Flexion  
+				case 3:{
+					std::cout << "Neck lateral flexion ";
+
+					if (m_meta.hasEntity("Atlas") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
+
+						vector<vector<Node*> > all_nodes; ///all vertebrae nodes
+						vector<Node* > cstore;  /// contains centroids of vertebrae
+						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+						main_repo.CervicalVertebraeEntityLateral(flexion_angle, &cstore, &all_nodes,fem1, fem, m_meta);
+						std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+						//main_repo.CervicalVertebraeLateral(flexion_angle, &cstore, &all_nodes, fem1, m_meta);     ///lateral flexion of spline using generic metadata
+						main_repo.NeckLateralFlexion(flexion_angle, &cstore, &all_nodes, fem1, m_meta);   /// contour deformation
+						main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);   /// neck repositioning through delaunnay
+						std::cout << "cstore size: " << cstore.size() << std::endl;
+						std::cout << "all_nodes size: " << all_nodes.size() << std::endl;
+						pInfo() << " Lateral Flexion Finished ";
+
+					}
+					else{
+						pCritical() << "Missing metadata name for Left Knee Repositioning";
+					}
+					std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+
+					break;
+				}
+				}
+				break;
+			}
+
+				   // Elbow
+			case 5:{
+				pInfo() << INFO << " Elbow ";
+				switch (reposType){
+					//Flexion 
+				case 0:{
+					pInfo() << "Flexion";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left " << endl;
+
+
+
+						if (m_meta.hasEntity("Left_radius") && m_meta.hasEntity("Left_ulna") && m_meta.hasEntity("Left_hand_skeleton") && m_meta.hasEntity("Left_humerus") && m_meta.hasGenericmetadata("Left_arm_Flesh")){
+							double angle = flexion_angle;
+
+							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
+							main_repo.LeftElbowContourCL(angle, fem1, m_meta);
+							main_repo.DelaunayLeftElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+						}
+						else{
+							pInfo() << ERRORMSG << "Missing metadata name for Right Elbow Repositioning" << endl;
+						}
+
+
+
+						break;
+					}
+						   //Right
+					case 1:{
+						pInfo() << "Right " << endl;
+
+						if (m_meta.hasEntity("Right_radius") && m_meta.hasEntity("Right_ulna") && m_meta.hasEntity("Right_hand_skeleton") && m_meta.hasEntity("Right_humerus") && m_meta.hasGenericmetadata("Right_arm_Flesh")){
+							double angle = flexion_angle;							
+
+							main_repo.RightElbowBoneRepos(angle, fem1,fem, m_meta);   /// Bone Repositioning
+							main_repo.RightElbowContourCL(angle,fem1,m_meta);
+							main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING);
+						}
+						else{
+							pInfo() << ERRORMSG << "Missing metadata name for Right Elbow Repositioning" << endl;
+						}
+
+
+
+
+
+						break;
+					}
+					}
+					break;
+				}
+
+					   // twisting
+				case 2:{
+					pInfo() << " Twisting ";
+					switch (reposSide){
+						//Left
+					case 0:{
+						pInfo() << "Left " << endl;
+						if (m_meta.hasGenericmetadata("Left_arm_Flesh") && m_meta.hasEntity("Left_radius") && m_meta.hasEntity("Left_ulna") && m_meta.hasEntity("Left_hand_skeleton")  && m_meta.hasEntity("Left_humerus")){
+
+							std::ofstream logger("twist_elbow.txt");
+							double angle = flexion_angle;
+
+							main_repo.LeftElbowTwist(angle, fem, fem1, m_meta);
+
+							main_repo.LeftElbowTwistContourCL(angle, fem1, m_meta);
+
+							main_repo.DelaunayLeftElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
+						}
+						else{
+							pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
+						}
+						break;
+					}
+						   //right
+					case 1:{
+						pInfo() << "Right " << endl;
+
+#ifdef NOCONTOUR
+
+						//Elbow
+						/*------------------------------------------Twisting ------------------------------------*/
+						if (m_meta.hasGenericmetadata("Right_arm_Flesh") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a_left") && m_meta.hasLandmark("ulna_axis_b_left") && m_meta.hasLandmark("radius_axis_a_left") && m_meta.hasLandmark("radius_axis_b_left")){
+
+							std::ofstream logger("twist_elbow.txt");
+							double angle = flexion_angle;
+
+							VId radius, ulna, hand, humerus;
+							m_meta.entity("Right_radius").getEntityNodesIds(fem, radius);
+							m_meta.entity("Right_ulna").getEntityNodesIds(fem, ulna);
+							m_meta.entity("Right_hand_skeleton").getEntityNodesIds(fem, hand);
+							m_meta.entity("Right_humerus").getEntityNodesIds(fem, humerus);
+
+							std::set<hbm::Id> radiusID(radius.begin(),radius.end());
+							std::set<hbm::Id> ulnaID(ulna.begin(),ulna.end());
+							std::set<hbm::Id> handID(hand.begin(),hand.end());
+							std::set<hbm::Id> humerusID(humerus.begin(),humerus.end());
+
+
+
+							std::set<hbm::Id> skin;
+							skin = c_interface.getGenericMetadataNodeids(fem1, m_meta, "Right_arm_Flesh");
+							logger << "skin " << skin.size() << std::endl;
+
+
+
+							std::set<hbm::Id> flesh;
+
+		
+
+							std::set<hbm::Id> tempselector;
+
+							std::string radius_axis_a = "radius_axis_a_right";
+							std::string radius_axis_b = "radius_axis_b_right";
+							std::string ulna_axis_a = "ulna_axis_a_right";
+							std::string ulna_axis_b = "ulna_axis_b_right";
+
+							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radiusID, ulnaID, handID, skin, flesh, humerusID, fem, fem1, m_meta);
+
+
+
+						}
+						else{
+							pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
+						}
+#endif
+
+						if (m_meta.hasGenericmetadata("Right_arm_Flesh") && m_meta.hasGenericmetadata("right_hand_skeleton") && m_meta.hasGenericmetadata("radius_right") && m_meta.hasGenericmetadata("humerus_right") && m_meta.hasGenericmetadata("ulna_right") && m_meta.hasLandmark("ulna_axis_a_left") && m_meta.hasLandmark("ulna_axis_b_left") && m_meta.hasLandmark("radius_axis_a_left") && m_meta.hasLandmark("radius_axis_b_left")){
+
+							std::ofstream logger("twist_elbow.txt");
+							double angle = flexion_angle;
+
+
+//							main_repo.Right_arm_twist(radius_axis_a, radius_axis_b, ulna_axis_a, ulna_axis_b, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
+							main_repo.RightElbowTwist(angle,fem,fem1,m_meta);
+
+							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta);
+
+							main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING);
+						}
+						else{
+							pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
+						}
+
+						break;
+					}
+					}
+					break;
+				}
+				}
+				break;
+			}
+
+			case 6:	{
+				pInfo() << INFO << " Wrist ";
+				switch (reposSide){
+				case 0:{
+					pInfo() << "Left " << endl;
+					break;
+				}
+				case 1:{
+					pInfo() << "Right " << endl;
+				}
+				}
+				break;
+			}
+			}
+		}
+
+
+
+
+
+
 
 		void ContourDeformation::performDelaunnay(){
 			double flexion_angle = reposAngle;
@@ -1113,17 +1635,18 @@ namespace piper {
 ///Parse and Display vtk based skeleton
         void ContourDeformation::DisplaySkeleton()
         {
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			pskeleton = new VtkSkeleton(&Context::instance().display(), renderer, actors);
 			pskeleton->ComputeSkeleton();
-
+			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
         }
 
 ///Hide vtk based skeleton
         void ContourDeformation::HideSkeleton()
         {
             //TODO Hide of skeleton
-           // pskeleton->RemoveSkeletonActors();
-           // delete pskeleton;
+           pskeleton->RemoveSkeletonActors();
+           delete pskeleton;
 
         }
 
