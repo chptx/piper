@@ -40,7 +40,7 @@ ModuleToolWindow
             Layout.fillWidth: true
             title: "Kriging in a box options"
 
-            ColumnLayout
+            GridLayout
             {
                 id: krigingOptions
                 anchors.left : parent.left
@@ -48,54 +48,54 @@ ModuleToolWindow
                 anchors.rightMargin : 10
                 anchors.right : parent.right
                 Layout.fillWidth: true
-                RowLayout
+    	        Text
                 {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-    	            Text
-                    {
-    		            id: splitThresholdCP
-    		            text : qsTr("Maximum amount of control points per box (box will be splitted if it has more): ")
-    		            fontSizeMode : Text.Fit;
-                        minimumPixelSize: 9;
-    		            horizontalAlignment : Text.AlignLeft
-    	            }
-                    TextField
-                    {
-    		            id: splitThresholdCPInput
-                        inputMask : qsTr("99999")
-    		            font.pointSize : 9
-    		            horizontalAlignment : Text.AlignRight
-                        onEditingFinished: {
-                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("controlPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
-                        }
-    	            }
-                }
-                RowLayout
+                    Layout.row: 0
+                    Layout.column: 0
+    		        id: splitThresholdCP
+    		        text : qsTr("Maximum amount of control points per box (box will be splitted if it has more): ")
+    		        fontSizeMode : Text.Fit;
+                    minimumPixelSize: 9;
+    		        horizontalAlignment : Text.AlignLeft
+    	        }
+                TextField
                 {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-    	            Text
-                    {
-    		            id: splitThresholdAP
-    		            text : qsTr("Maximum amount of all points per box (box will be splitted if it has more): ")
-    		            fontSizeMode : Text.Fit;
-                        minimumPixelSize: 9;
-    		            horizontalAlignment : Text.AlignLeft
-    	            }
-                    TextField
-                    {
-    		            id: splitThresholdAPInput
-                        inputMask : qsTr("99999")
-    		            font.pointSize : 9
-    		            horizontalAlignment : Text.AlignRight
-                        onEditingFinished: {
-                            myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("totalPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
-                        }
-    	            }
-                }
+                    Layout.row: 0
+                    Layout.column: 1
+    		        id: splitThresholdCPInput
+                    inputMask : qsTr("99999")
+    		        font.pointSize : 9
+    		        horizontalAlignment : Text.AlignRight
+                    onEditingFinished: {
+                        myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("controlPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
+                    }
+    	        }
+    	        Text
+                {
+                    Layout.row: 1
+                    Layout.column : 0
+    		        id: splitThresholdAP
+    		        text : qsTr("Maximum amount of all points per box (box will be splitted if it has more): ")
+    		        fontSizeMode : Text.Fit;
+                    minimumPixelSize: 9;
+    		        horizontalAlignment : Text.AlignLeft
+    	        }
+                TextField
+                {
+                    Layout.row: 1
+                    Layout.column : 1
+    		        id: splitThresholdAPInput
+                    inputMask : qsTr("99999")
+    		        font.pointSize : 9
+    		        horizontalAlignment : Text.AlignRight
+                    onEditingFinished: {
+                        myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("totalPointsCountToSplitBox"), parseInt(text, 10)) // the 10 specifies it is a decadic number
+                    }
+    	        }
                 LabeledSlider
                 {
+                    Layout.row: 2
+                    Layout.columnSpan : 2
                     id: splitOverlapSlider
                     sliderMaxValue: 0.49
                     sliderMinValue: 0.0
@@ -105,8 +105,8 @@ ModuleToolWindow
                 }
                 CheckBox
                 {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true    
+                    Layout.row: 3
+                    Layout.columnSpan : 2
                     id: checkboxNuggetByDistance
                     text : qsTr("Compute nuggets of internal flesh nodes based on distance to bones?")                 
                     onClicked : 
@@ -115,50 +115,49 @@ ModuleToolWindow
                         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("computeNuggetByDistanceToBone"), checked)
                     }
                 }
-                RowLayout
+    	        Text
                 {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-    	            Text
-                    {
-    		            id: internalNodeNugget
-    		            text : qsTr("Nugget to assign to internal flesh nodes on the boundary of the box: ")
-    		            fontSizeMode : Text.Fit;
-                        minimumPixelSize: 9;
-    		            horizontalAlignment : Text.AlignLeft
-    	            }
-                    TextField
-                    {
-    		            id: internalNodeNuggetInput
-                        inputMask : qsTr("-99999.99")
-    		            font.pointSize : 9
-    		            horizontalAlignment : Text.AlignRight
-                        onEditingFinished: {
-                            myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForInternalNodes"), parseFloat(text))
-                        }
-    	            }
-                }
+                    Layout.row: 4
+                    Layout.column : 0
+    		        id: internalNodeNugget
+    		        text : qsTr("Nugget to assign to internal flesh nodes on the boundary of the box: ")
+    		        fontSizeMode : Text.Fit;
+                    minimumPixelSize: 9;
+    		        horizontalAlignment : Text.AlignLeft
+    	        }
+                TextField
+                {
+                    Layout.row: 4
+                    Layout.column : 1
+    		        id: internalNodeNuggetInput
+                    inputMask : qsTr("-99999.99")
+    		        font.pointSize : 9
+    		        horizontalAlignment : Text.AlignRight
+                    onEditingFinished: {
+                        myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForInternalNodes"), parseFloat(text))
+                    }
+    	        }
                 CheckBox
                 {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true    
+                    Layout.row: 5
+                    Layout.columnSpan : 2
                     id: decimateControlPoints
                     text : qsTr("Decimate control points (no neighbouring node of a control point will be a control point)?")                 
                     onClicked :  myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("decimateControlPoints"), checked)
                 }
                 CheckBox
                 {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true    
+                    Layout.row: 6
+                    Layout.columnSpan : 2
                     id: useProgressiveKriging
-                    text : qsTr("Use progressive kriging?\n(if a node is affected by more than one box, its final position after kriging by one box will be used as input for the next kriging.\nIf not checked, cummulative approach will be used - the initial position will be the same for all boxes and final position will be set as an average of the computed positions)")                 
+                    text : qsTr("Use progressive kriging?\n(If a node is affected by more than one box, its final position after kriging by one box will be used as input for the next kriging.\nIf not checked, the initial position will be the same for all boxes and final position will be set as an average of the computed positions)")                 
                     onClicked :  myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("useProgressiveBoxKriging"), checked)
                 }
                 CheckBox
                 {
                     id: checkboxVisualizeBoxes       
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true    
+                    Layout.row: 7
+                    Layout.columnSpan : 2  
                     checked : true
                     text: "See selection boxes"         
                     onClicked :  contextVtkDisplay.optionVisualizeBoxes = checkboxVisualizeBoxes.checked

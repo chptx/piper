@@ -637,6 +637,7 @@ namespace piper {
                     {
                         if (!myoptimizer->isQualityComputed()) return;
 
+                        Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                         vtkSmartPointer<vtkUnstructuredGrid> contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
                         meshDamageDetector *mdd = (meshDamageDetector *)myoptimizer->getMeshQualityComputer();
                         vtkSmartPointer<vtkPolyData> polyModel = mdd->GetDeformedModelPolys();
@@ -705,6 +706,7 @@ namespace piper {
                             Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME, SELECTED_PRIMITIVES);
                             Context::instance().display().SetActorVisible(fullModelName, false);
                             Context::instance().display().SetActorVisible(VIS_MESH_NAME, true);
+                            Context::instance().display().HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
                         }
                         else
                         {
@@ -713,11 +715,8 @@ namespace piper {
                             Context::instance().display().UpdateActor(fullModelName);
                             Context::instance().display().SetActorVisible(fullModelName, true);
                             Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
-                        }
-                        if (generateBoxesAndSelect)
-                        {
+
                             Context::instance().display().HighlightSelectedPoints(fullModelName, 0.5);
-                            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                         }
                     }
 
