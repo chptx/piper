@@ -17,7 +17,6 @@
 #include <vtkPolyData.h>
 #include "lib/hbm/VtkSelectionTools.h"
 #include <vtkFloatArray.h>
-#include <vtkOBBTree.h>
 #include <vtkCellArray.h>
 #include <vtkColorTransferFunction.h>
 #include <vtkBitArray.h>
@@ -243,11 +242,7 @@ namespace piper {
 
         MeshOptimizing::~MeshOptimizing() 
         {
-            for (int i = 0; i < curSelectionBoxes.size(); i++)
-            {
-                if (curSelectionBoxes[i])
-                    delete curSelectionBoxes[i];
-            }
+            curSelectionBoxes.clear();
         }
 
 
@@ -415,11 +410,6 @@ namespace piper {
                 myoptimizer->computeMeshQuality();
                 if (generateBoxesAndSelect)
                 {
-                    for (int i = 0; i < curSelectionBoxes.size(); i++)
-                    {
-                        if (curSelectionBoxes[i])
-                            delete curSelectionBoxes[i];
-                    }
                     for (int i = 0; i < boxesAddedToContextDisplay.size(); i++)
                         Context::instance().display().RemoveActor(boxesAddedToContextDisplay[i]);
                     boxesAddedToContextDisplay.clear();
@@ -555,8 +545,8 @@ namespace piper {
                     // create a new history node
                     hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
                     // concatenate the boxes created by the optmizer and those created in the context display by picking
-                    vector<vtkOBBNode *> concat;
-                    map<int, vtkOBBNode *> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
+                    vector<vtkOBBNodePtr> concat;
+                    map<int, vtkOBBNodePtr> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
                     for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
                         concat.push_back(it->second);
                     // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
@@ -601,8 +591,8 @@ namespace piper {
                     hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
 
                     // concatenate the boxes created by the optmizer and those created in the context display by picking
-                    vector<vtkOBBNode *> concat;
-                    map<int, vtkOBBNode *> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
+                    vector<vtkOBBNodePtr> concat;
+                    map<int, vtkOBBNodePtr> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
                     for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
                         concat.push_back(it->second);
                     // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
@@ -848,11 +838,6 @@ namespace piper {
             {
                 if (generateBoxesAndSelect)
                 {
-                    for (int i = 0; i < curSelectionBoxes.size(); i++)
-                    {
-                        if (curSelectionBoxes[i])
-                            delete curSelectionBoxes[i];
-                    }
                     for (int i = 0; i < boxesAddedToContextDisplay.size(); i++)
                     {
                         Context::instance().display().SelectSelectionBox(boxesAddedToContextDisplay[i]);

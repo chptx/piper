@@ -22,8 +22,6 @@
 
 #include <vtkGlyph3DMapper.h>
 
-#include <vtkOBBTree.h>
-
 #include <vtkCell.h>
 #include <vtkCamera.h>
 #include <vtkRenderer.h>
@@ -868,9 +866,6 @@ namespace piper {
             name.str("");
             name << SELECTION_BOX_ACTOR << it->first;
             RemoveActor(name.str());
-
-            if (it->second)
-                delete it->second;
         }
         highlights.selectedBoxID = -1;
         boxMap->clear();

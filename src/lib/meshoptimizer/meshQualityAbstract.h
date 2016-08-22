@@ -5,6 +5,8 @@
 
 #include <array>
 #include <boost/container/vector.hpp>
+#include <vtkOBBTree.h>
+#include <memory>
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -16,7 +18,7 @@
 #	define MESHOPTIMIZER_EXPORT
 #endif
 
-class vtkOBBNode; // forward declaration for boxes handling
+typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
 
 namespace piper {
     namespace hbm {
@@ -127,7 +129,7 @@ namespace piper {
             /// <returns>
             /// List of boxes around interesting areas of the mesh.
             /// </returns>
-            virtual boost::container::vector<vtkOBBNode *> generateSelectionBoxes(bool mergeOverlapping);
+            virtual boost::container::vector<vtkOBBNodePtr> generateSelectionBoxes(bool mergeOverlapping);
 
         protected:
             DIM m_dim;

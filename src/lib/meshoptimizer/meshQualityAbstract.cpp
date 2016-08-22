@@ -6,7 +6,7 @@ namespace piper {
     namespace meshoptimizer {
 
 
-        boost::container::vector<vtkOBBNode *> meshQualityAbstract::generateSelectionBoxes(bool) { return boost::container::vector<vtkOBBNode *>(); };
+        boost::container::vector<vtkOBBNodePtr> meshQualityAbstract::generateSelectionBoxes(bool) { return boost::container::vector<vtkOBBNodePtr>(); };
 
         meshQualityAbstract::meshQualityAbstract() : m_dim(DIM::ALL), m_fem(nullptr) {};
         bool meshQualityAbstract::isValidMetrics(QualityMetrics const& metric) const {
