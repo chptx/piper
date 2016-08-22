@@ -215,6 +215,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
 
 
+
     QStringList const Context::getHistory() {
         QStringList Qhistory;
         std::vector<std::string> const history = m_project.model().fem().getHistoryList();
@@ -253,6 +254,13 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 		    return;
 	    }
 	    emit modelChanged();
+    }
+
+
+    void Context::updateModelVTKRepresentation()
+    {
+        if (!project().model().empty())
+            project().model().fem().updateVTKRepresentation();
     }
 
     void Context::saveProject(const QUrl& projectFile)
