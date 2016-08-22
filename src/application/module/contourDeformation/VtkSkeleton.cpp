@@ -1093,6 +1093,21 @@ std::cout << __LINE__ << std::endl;
                             if(contour_no == number_of_contours)
                             {
 
+                                if(current_br->name == "footr" || current_br->name == "footl")
+                                {
+                                    for(int i = 0 ; i < 1; i++)
+                                    {
+                                        //Cut location
+                                        translate[0] =  (Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
+                                        translate[1] = (Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
+                                        translate[2] =  (Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
+
+                                        contour_no = contour_no + i;
+                                        ExtendContour(polydataCopy,contour_no,translate,current_br);
+                                    }
+
+                                }
+
                                 if(current_br->name == "forearml" || current_br->name == "forearmr")
                                 {
                                     for(int i = 0 ; i < 11; i++)
