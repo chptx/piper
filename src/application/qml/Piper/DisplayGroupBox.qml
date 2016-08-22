@@ -1,38 +1,36 @@
 import QtQuick 2.0
-import QtQuick.Controls 1.2
+import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.0
-import Qt.labs.settings 1.0
-import QtQuick.Dialogs 1.1
-import QtQuick.Controls.Styles 1.2
-import QtGraphicalEffects 1.0
 
-import SofaBasics 1.0
-import SofaWidgets 1.0
-
-import piper.MetaEditor 1.0
-import VtkQuick 1.0
-import piper.VtkDisplay 1.0
-import piper.MetaViewManager 1.0
-import Piper 1.0
-
-ColumnLayout
+GroupBox
 {
-    anchors.centerIn: parent
-    RowLayout
+    title: "Display"
+    GridLayout
     {
+        anchors.centerIn: parent
         ModuleToolWindowButton
         {
+            Layout.row: 0
+            Layout.column : 0
             iconSource: "qrc:///module/metaEditor/icon/display-entity.png"
             tooltip: "Entity Display"
             toolWindow: displayEntityWindow
+            onClicked: {
+                if(checked)
+                {
+                    toolWindow.initialize();
+                }
+            }
         }
         ModuleToolWindowButton
         {
+            Layout.row: 0
+            Layout.column : 1
             iconSource: "qrc:///module/metaEditor/icon/display-landmark.png"
             tooltip: "Landmark Display"
             toolWindow: displayLandmarkWindow
             onClicked: {
-                if(checked == true)
+                if(checked)
                 {
                     contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
                 }
@@ -42,33 +40,34 @@ ColumnLayout
                 }
             }
         }
-    }
-    RowLayout
-    {
         ModuleToolWindowButton
         {
+            Layout.row: 0
+            Layout.column : 2
             iconSource: "qrc:///module/metaEditor/icon/display-genericmetadata.png"
             tooltip: "GenericMetadata Display"
             toolWindow: displayGenericMetadataWindow
             onClicked: {
-                if(checked == true)
+                if(checked)
                 {
                     // display mode 5 is Full_mesh + landmarks...is that really what should be turned on/off when clicking this button?
-           //         contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
+            //         contextMetaManager.setDisplayModeActive(5, true); // turn on genericMetadata display
                 }
                 else
                 {
-             //       contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
+                //       contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
                 }
             }
         }
         ModuleToolWindowButton
         {
+            Layout.row: 1
+            Layout.column : 0
             iconSource: "qrc:///module/metaEditor/icon/display-frame.png"
             tooltip: "Frame Display"
             toolWindow: displayFrameWindow
             onClicked: {
-                if(checked == true)
+                if(checked)
                 {
                     contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
                 }
@@ -78,16 +77,23 @@ ColumnLayout
                 }
             }
         }
-    }
-    RowLayout
-    {
         ModuleToolWindowButton
         {
+            Layout.row: 1
+            Layout.column : 1
             iconSource: "qrc:///module/metaEditor/icon/display-contour.png"
             tooltip: "Contour Display"
             toolWindow: displayContourWindow
         }
-    }
+        ModuleToolWindowButton
+        {
+            Layout.row: 2
+            Layout.column : 0
+            iconSource: "qrc:///module/metaEditor/icon/display-config.png"
+            tooltip: "Display Configurations"
+            toolWindow: displayConfigurationsWindow
+        }
+    } 
 
     //DISPLAY OPTIONS
     DisplayEntityWindow
@@ -110,4 +116,9 @@ ColumnLayout
     {
         id: displayContourWindow
     }
+    DisplayConfigurationsWindow
+    {
+        id: displayConfigurationsWindow
+    }
 }
+

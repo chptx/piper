@@ -1,0 +1,471 @@
+import QtQuick 2.0
+import QtQuick.Controls 1.4
+import QtQuick.Layouts 1.0
+
+ModuleToolWindow
+{
+    title: "Pickers"
+    id: root
+    width : childrenRect.width + 20
+    height : childrenRect.height + 20
+    GridLayout
+    {
+        anchors.fill: parent
+        ColumnLayout
+        {
+            Layout.row: 0
+            Layout.column : 0
+            Layout.alignment : Qt.AlignTop | Qt.AlignHCenter
+            id: mainLayout
+            GroupBox
+            {
+                title:"Pickers"
+                GridLayout
+                {
+                    id: pickerButtons
+                    Label 
+                    {
+                        Layout.preferredWidth: longestLabel.width
+                        Layout.alignment : Qt.AlignVCenter | Qt.AlignHCenter
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: "Entity"
+                        Layout.row: 0
+                        Layout.column: 1
+                    }
+                    Label 
+                    {
+                        Layout.preferredWidth : longestLabel.width
+                        Layout.alignment : Qt.AlignVCenter | Qt.AlignHCenter
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: "Node"
+                        Layout.row: 0
+                        Layout.column: 2
+                    }
+                    Label 
+                    {
+                        Layout.preferredWidth: longestLabel.width
+                        Layout.alignment : Qt.AlignVCenter | Qt.AlignHCenter
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: "Element"
+                        Layout.row: 0
+                        Layout.column: 3
+                    }
+                    Label 
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        id: longestLabel
+                        text: "Landmark"
+                        Layout.row: 0
+                        Layout.column: 4
+                    }
+                    Label 
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        Layout.preferredWidth: longestLabel.width
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: "Frame"
+                        Layout.row: 0
+                        Layout.column: 5
+
+                    }
+                    Label 
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        text: "Single pick"
+                        Layout.row: 1
+                        Layout.column: 0
+
+                    }
+                    Label 
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        text: "Rubber band"
+                        Layout.row: 2
+                        Layout.column: 0
+
+                    }
+                    Label 
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        text: "Box"
+                        Layout.row: 3
+                        Layout.column: 0
+                    }
+                    Button
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        Layout.row: 1
+                        Layout.column: 1
+                        iconSource: "qrc:///module/metaEditor/icon/picker-entity.png"
+                        tooltip: "Entity Picker"
+                        checkable: true
+                        onClicked:
+                        {
+                            if (checked)
+                            {
+                                pickerButtons.uncheckPickerButtons();
+                                checked = true;
+                                hintLabel.text = contextVtkDisplay.SetPickingType(3)
+                            }
+                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                        }
+                    }
+                    Button
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        Layout.row: 1
+                        Layout.column : 2
+                        tooltip: "Node Picker"
+                        checkable: true
+                        iconSource: "qrc:///module/metaEditor/icon/picker-node.png"
+                        onClicked:
+                        {
+                            if (checked)
+                            {
+                                pickerButtons.uncheckPickerButtons();
+                                checked = true;
+                                hintLabel.text = contextVtkDisplay.SetPickingType(0);
+                            }
+                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                        }
+                    }      
+                    Button
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        Layout.row: 1
+                        Layout.column : 3
+                        tooltip: "Element Picker"
+                        checkable: true
+                        iconSource: "qrc:///module/metaEditor/icon/picker-element.png"
+                        onClicked:
+                        {
+                            if (checked)
+                            {
+                                pickerButtons.uncheckPickerButtons();
+                                checked = true;
+                                hintLabel.text = contextVtkDisplay.SetPickingType(2);
+                            }
+                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                        }
+                    }
+                    Button
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        Layout.row: 1
+                        Layout.column : 4
+                        iconSource: "qrc:///module/metaEditor/icon/picker-landmark.png"
+                        tooltip : "Landmark picker"
+                        checkable : true
+                        onClicked :
+                        {
+                            if (checked)
+                            {
+                                pickerButtons.uncheckPickerButtons();
+                                checked = true;
+                                hintLabel.text = contextVtkDisplay.SetPickingType(4)
+                            }
+                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                        }
+                    }
+                    Button
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        Layout.row: 1
+                        Layout.column: 5
+                        iconSource: "qrc:///module/metaEditor/icon/picker-entity.png"
+                        tooltip: "Frame Picker"
+                        checkable: true
+                        onClicked:
+                        {
+                            if (checked)
+                            {
+                                pickerButtons.uncheckPickerButtons();
+                                checked = true;
+                                hintLabel.text = contextVtkDisplay.SetPickingType(3) // right now, frame picking is the same as entity picking
+                            }
+                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                        }
+                    }
+                    Button
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        Layout.row: 2
+                        Layout.column : 3
+                        tooltip: "Rubberband Element Picker"
+                        checkable: true
+                        iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                        onClicked:
+                        {
+                            if (checked)
+                            {
+                                pickerButtons.uncheckPickerButtons();
+                                checked = true;
+                                hintLabel.text = contextVtkDisplay.SetPickingType(5);
+                            }
+                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                        }
+                    }
+                    Button
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        Layout.row: 3
+                        Layout.column : 2
+                        tooltip: "Box Node Picker"
+                        checkable: true
+                        iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                        onClicked:
+                        {
+                            if (checked)
+                            {
+                                pickerButtons.uncheckPickerButtons();
+                                checked = true;
+                                hintLabel.text = contextVtkDisplay.SetPickingType(7);
+                                boxesManagement.enabled = true
+                            }
+                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                        }
+                    }      
+                    Button
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        Layout.row: 3
+                        Layout.column : 3
+                        tooltip: "Box Element Picker"
+                        checkable: true
+                        iconSource: "qrc:///module/metaEditor/icon/rubberband-element.png"
+                        onClicked:
+                        {
+                            if (checked)
+                            {
+                                pickerButtons.uncheckPickerButtons();
+                                checked = true;
+                                hintLabel.text = contextVtkDisplay.SetPickingType(8);
+                                boxesManagement.enabled = true
+                            }
+                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                        }
+                    }
+                    // uncheck all the buttons in the pickerButtons panel
+                    function uncheckPickerButtons()
+                    {
+                        boxesManagement.enabled = false
+                        for (var i = 0; i < pickerButtons.children.length; i++)
+                        {
+                            if (pickerButtons.children[i].checkable)
+                                pickerButtons.children[i].checked = false;
+                        }
+                    }
+                }
+            }
+            GroupBox
+            {
+                title:"Selection on entire scene"
+                anchors.left: parent.left
+                anchors.right : parent.right
+                ColumnLayout
+                {
+                    anchors.horizontalCenter : parent.horizontalCenter
+                    Button
+                    {
+                        text: "  Select nodes of selected elements  "
+                        onClicked:
+                        {
+                            contextVtkDisplay.SelectNodesByElements(false)
+                        }
+                    }
+                    Button
+                    {
+                        text: "  Select elements of selected nodes  "
+                        onClicked :
+                        {
+                            contextVtkDisplay.SelectElementsByNodes()
+                        }
+                    }
+                    Button
+                    {
+                        text: "Deselect nodes of selected elements"
+                        onClicked :
+                        {
+                            contextVtkDisplay.SelectNodesByElements(true)
+                        }
+                    }
+                    Button
+                    {
+                        text: "            Invert nodes selection           "
+                        onClicked :
+                        {
+                            contextVtkDisplay.InvertMeshNodesSelection()
+                        }
+                    }
+                    Button
+                    {
+                        text: "          Invert element selection          "
+                        onClicked :
+                        {
+                            contextVtkDisplay.InvertCellsSelection()
+                        }
+                    }
+                }
+            }
+        }
+        ColumnLayout
+        {
+            Layout.row: 0
+            Layout.column : 1
+            Layout.alignment : Qt.AlignTop | Qt.AlignHCenter
+
+            GroupBox
+            {
+                title:"Selection boxes options"
+                ColumnLayout
+                {
+                    id: boxesManagement
+                    enabled: false
+                    CheckBox
+                    {
+                        id: checkboxVisualizeBoxes
+                        checked : true
+                        text: "See selection boxes"           
+                        onClicked :  contextVtkDisplay.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
+                        Component.onCompleted : checked = contextVtkDisplay.optionVisualizeBoxes
+                        Connections
+                        {
+                            target: contextVtkDisplay
+                            onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = contextVtkDisplay.optionVisualizeBoxes
+                        }
+                    }
+                    RowLayout
+                    {
+                        Button
+                        {
+                            text: "  Select next box  "
+                            onClicked:
+                            {
+                                var selID = contextVtkDisplay.SelectNextSelectionBox()
+                                if (selID != -1)
+                                {
+                                    selectedBoxLabel.text = "Selected box #" + selID
+                                    contextVtkDisplay.Render()
+                                    operationOnSelectedBox.enabled = true
+                                }
+                                else operationOnSelectedBox.enabled = false
+                            }
+                        }
+                        Button
+                        {
+                            text: "Select previous box"
+                            onClicked:
+                            {
+                                var selID = contextVtkDisplay.SelectPrevSelectionBox()
+                                if (selID != -1)
+                                {
+                                    selectedBoxLabel.text = "Selected box #" + selID
+                                    contextVtkDisplay.Render()
+                                    operationOnSelectedBox.enabled = true
+                                }
+                                else operationOnSelectedBox.enabled = false
+                            }
+                        }
+                        Label
+                        {
+
+                            id: selectedBoxLabel
+                            text: "No box selected"
+                        }
+                    }
+                    GroupBox
+                    {
+                        id: operationOnSelectedBox
+                        enabled: false
+                        anchors.horizontalCenter : boxesManagement.horizontalCenter
+                        title: "Selected box options"
+                        ColumnLayout
+                        {
+                            Button
+                            {
+                                text: "        Remove selected box        "
+                                onClicked:
+                                {
+                                    contextVtkDisplay.RemoveSelectedBox()
+                                    contextVtkDisplay.Refresh()
+                                    selectedBoxLabel.text = "No box selected"
+                                    operationOnSelectedBox.enabled = false
+                                }
+                            }
+                            Button
+                            {
+                                text: "  Select inside of selected box  "
+                                onClicked:
+                                {
+                                    if (contextVtkDisplay.SelectBySelectedBox(false)) // is false in case the box is no longer valid
+                                        contextVtkDisplay.Render()
+                                    else
+                                    {
+                                        selectedBoxLabel.text = "No box selected"
+                                        operationOnSelectedBox.enabled = false
+                                    }
+                                }
+                            }
+                            Button
+                            {
+                                text: "Deselect inside of selected box"
+                                onClicked:
+                                {
+                                    if (contextVtkDisplay.SelectBySelectedBox(true))
+                                        contextVtkDisplay.Render()
+                                    else
+                                    {
+                                        selectedBoxLabel.text = "No box selected"
+                                        operationOnSelectedBox.enabled = false
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ColumnLayout
+        {
+            Layout.row: 1
+            Layout.columnSpan: 2
+            CheckBox
+            {
+                id: checkboxSeeHint
+                checked: false
+                text: "See hints"
+                onCheckedChanged:
+                {
+                    hintLabel.visible = checked
+                    if (checked)
+                    {
+                        hintLabel.text = hintLabel.text // to refresh the label if it was invisible...don't ask me why, but this way it works
+                        root.adjustWindowSizeToContent(20, 20)
+                    }
+                }
+            }
+            Label
+            {
+                id: hintLabel
+                text : "No picker is active."
+                visible: checkboxSeeHint.checked
+                Layout.fillWidth: true
+                onContentWidthChanged :
+                {
+                    root.adjustWindowSizeToContent(20, 20)
+                }
+            }
+        }
+    }
+    Component.onCompleted:
+    {
+        adjustWindowSizeToContent(20, 20)
+    }
+}
+

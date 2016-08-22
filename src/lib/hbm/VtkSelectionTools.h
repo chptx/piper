@@ -11,13 +11,9 @@
 #	define HBM_EXPORT
 #endif
 
-#include "vtkExtractSelection.h"
-#include "vtkSmartPointer.h"
-#include "vtkPointSetAlgorithm.h"
-#include "vtkRenderer.h"
-#include <vtkIntArray.h>
-#include <vtkBitArray.h>
-#include <vtkFloatArray.h>
+#include <vtkExtractSelection.h>
+#include <vtkSmartPointer.h>
+#include <vtkPointSetAlgorithm.h>
 #include <boost/container/vector.hpp>
 
 // macro for naming the scalar array (vtkBitArray) with boolean flags denoting which nodes/elements are selected (1)
@@ -25,10 +21,16 @@
 #define SELECTED_PRIMITIVES "selected_primitives" 
 #define HIT_PIXEL_COUNT "hit_pixel_count" // macro for vtkIntArray cellData that counts how many pixels of the given cells are currently selected - used for area picking
 #define SELECTED_POINT_GROUPS "selected_groups_of_points" // macro for vtkBitArray pointData that marks points belonging to a group of points that has at least one selected point
+#define ORIGINAL_CELL_IDS "vtkOriginalCellIds" // name of arrays for mapping indices between parent-child type of meshes (child = subset of parent mesh)
+#define ORIGINAL_POINT_IDS "vtkOriginalPointIds"
 #define IS_PRIMITIVE_SELECTED 1
 #define IS_NOT_PRIMITIVE_SELECTED 0
 
 class vtkOBBNode;
+class vtkRenderer;
+class vtkBitArray;
+class vtkIntArray;
+class vtkPoints;
 
 HBM_EXPORT inline void normalize3DVectorInPlace(double vector[3])
 {
@@ -67,19 +69,34 @@ namespace piper {
             CREATE_POINTS = 64 // used to create points on the selected coordinates
         };
 
-        HBM_EXPORT inline SELECTION_TARGET operator|(SELECTION_TARGET a, SELECTION_TARGET b)
+        HBM_EXPORT inline unsigned int operator|(SELECTION_TARGET a, SELECTION_TARGET b)
         {
-            return static_cast<SELECTION_TARGET>(static_cast<int>(a) | static_cast<int>(b));
+            return static_cast<unsigned int>(static_cast<unsigned int>(a) | static_cast<unsigned int>(b));
         }
 
-        HBM_EXPORT inline SELECTION_TARGET operator&(SELECTION_TARGET a, SELECTION_TARGET b)
+        HBM_EXPORT inline unsigned int operator&(SELECTION_TARGET a, SELECTION_TARGET b)
         {
-            return static_cast<SELECTION_TARGET>(static_cast<int>(a)& static_cast<int>(b));
+            return static_cast<unsigned int>(static_cast<unsigned int>(a)& static_cast<unsigned int>(b));
+        }
+
+        HBM_EXPORT inline unsigned int operator&(unsigned int a, SELECTION_TARGET b)
+        {
+            return static_cast<unsigned int>(static_cast<unsigned int>(a)& static_cast<unsigned int>(b));
         }
 
         HBM_EXPORT inline bool operator==(unsigned int a, SELECTION_TARGET b)
         {
             return static_cast<int>(a) == static_cast<int>(b);
+        }
+
+        HBM_EXPORT inline bool operator!=(unsigned int a, SELECTION_TARGET b)
+        {
+            return static_cast<int>(a) != static_cast<int>(b);
+        }
+
+        HBM_EXPORT inline unsigned int operator^(unsigned int a, SELECTION_TARGET b)
+        {
+            return static_cast<unsigned int>(static_cast<int>(a) ^ static_cast<int>(b));
         }
 
         /*
@@ -101,6 +118,18 @@ namespace piper {
             /// </summary>
             /// <param name="type">The type. You can use bitwise operations to set more types at once.</param>
             void SetSelectionTargetType(SELECTION_TARGET type) { this->targetType = (unsigned int)type; }
+            
+            /// <summary>
+            /// Sets whether the selector should select (default) or deselect.
+            /// </summary>
+            /// <param name="inverse">If set to <c>true</c>, primitives inside the selection will be deselected instead of selected.</param>
+            void SetInverseSelection(bool inverse) { this->inverseSelection = inverse; }
+
+            /// <summary>
+            /// Sets what kind of primitives should be selected.
+            /// </summary>
+            /// <param name="type">The type. You can use bitwise operations to set more types at once.</param>
+            void SetSelectionTargetType(unsigned int type) { this->targetType = type; }
 
             /// <summary>
             /// Clears all the selection results.
@@ -109,19 +138,7 @@ namespace piper {
             /// all the previous selection querries will be have their "selected" flags reset,
             /// i.e. all nodes and elements will be marked as not selected. False by default.</param>
             void ResetResults(bool alsoResetData = false);
-
-            /// <summary>
-            /// Selects what is inside a given rectangle on a screen in the data and marks it in the SELECTED_PRIMITIVES scalar array.
-            /// NOT IMPLEMENTED YET.
-            /// </summary>
-            /// <param name="data">The data which to search.</param>
-            /// <param name="ren">The renderer that was used to render the data and the selection rectangle.</param>
-            /// <param name="topLeftCorner">The top left corner of the search rectangle in screen coordinates of the renderer.</param>
-            /// <param name="width">The width of the rectangle.</param>
-            /// <param name="height">The height of the rectangle.</param>		
-            static void SelectByRectangle(vtkPointSet *data, vtkRenderer *ren, double topLeftCorner[2], double width, double height) {} //TODO - implement
-
-
+            
             /// <summary>
             /// Sets the selection mode of the selection tool to selects everything of the input data that is inside of a given box. 
             /// Results will be written to the SELECTED_PRIMITIVES scalar arrays. DOES NOT PUT ANYTHING TO THE OUTPUT PORT!
@@ -147,7 +164,37 @@ namespace piper {
             /// <param name="pointInPlane">An arbitrary point in the section plane.</param>
             /// <param name="planeNormal">The plane normal.</param>
             void UseSelectBySection(double pointInPlane[3], double planeNormal[3]);
+            
+            /// <summary>
+            /// For each cell in the dataset that is selected (based on the SELECTED_PRIMITIVES CellData array),
+            /// selects all of it's points (marks them in SELECTED_PRIMITIVES PointData array).
+            /// </summary>
+            /// <param name="data">The dataset. Will modify the SELECTED_PRIMITIVES PointData array, but not reset it,
+            /// i.e. if something was selected there before, it will remain selected.</param>
+            /// <param name="inverse">If set to <c>true</c>, the points will be deselected instead.</param>
+            static void SelectPointsByCells(vtkSmartPointer<vtkPointSet> data, bool inverse);
 
+            /// <summary>
+            /// For each point in the dataset that is selected (based on the SELECTED_PRIMITIVES PointData array),
+            /// selects all cells that are made by this point (marks them in SELECTED_PRIMITIVES CellData array).
+            /// </summary>
+            /// <param name="data">The dataset. Will modify the SELECTED_PRIMITIVES CellData array, but not reset it,
+            /// i.e. if something was selected there before, it will remain selected.</param>
+            static void SelectCellsByPoints(vtkSmartPointer<vtkPointSet> data);
+            
+            /// <summary>
+            /// Selects cells of a specified data set based on values of another scalar array.
+            /// </summary>
+            /// <param name="data">The data containing the scalar array. The SELECTED_PRIMITIVES CellData array of this dataset will be modified.</param>
+            /// <param name="scalarArrayName">Name of the scalar array based on which to select. The values of this array will be treated as doubles.
+            /// If it does not exist, nothing will happen.</param>
+            /// <param name="selectionRanges">Each entry is a range, first number is a minimum value, second is maximum.
+            /// Only cells that have scalar values within the ranges in this vector will be selected.</param>
+            /// <param name="reset">If set to <c>true</c>, the SELECTED_PRIMITIVES CellData array of the <c>data</c> will be reset prior to the selection,
+            /// otherwise it will be kept intact, i.e. what was selected before will remain selected.</param>
+            static void SelectCellsByScalars(vtkSmartPointer<vtkPointSet> data, std::string scalarArrayName,
+                boost::container::vector <std::pair<double, double>> *selectionRanges, bool reset);
+            
             /// <summary>
             /// Creates a visualizable representation of a bounding box.
             /// </summary>
@@ -265,10 +312,12 @@ namespace piper {
             /// </summary>
             /// <param name="selectionX">The X-coordinate of the selected point on the screen.</param>
             /// <param name="selectionY">The Y-coordinate of the selected point on the screen.</param>
+            /// <param name="useParallelProjection">Specify whether parallel (<c>true</c>) or perspective (<c>false</c>) projection should be used.</param>
             /// <param name="renderer">The renderer.</param>
             /// <param name="ray1World">After the computation is done this will contain the world coordinates of the ray endpoint that is on the near clipping plane.</param>
             /// <param name="ray2World">After the computation is done this will contain the world coordinates of the ray endpoint that is on the far clipping plane.</param>
-            void ComputePointInScreenRay(double selectionX, double selectionY, vtkRenderer *renderer, double ray1World[3], double ray2World[3]);
+            /// <returns><c>False</c> in case of some failure - renderer being NULL or numerical failure.</returns>
+            static bool ComputePointInScreenRay(double selectionX, double selectionY, bool useParallelProjection, vtkRenderer *renderer, double ray1World[3], double ray2World[3]);
 
             /// <summary>
             /// For a given cell in a specified dataset, finds the closest of its points to a given ray.
@@ -352,6 +401,7 @@ namespace piper {
             // input parameters
             SELECTION_TOOL currentTool;
             unsigned int targetType; // type of the primitives that the user wants to select; see SELECTION_TARGET enum for details
+            bool inverseSelection = false; // if set to true, things will be deselected instead of selected
             double planeNormal[3];
             double pointInPlane[3];
             double OBBOrigin[3];

@@ -1,6 +1,11 @@
+#ifndef PIPER_METAEDITOR_H
+#define PIPER_METAEDITOR_H
+
+#include "lib/hbm/Metadata.h"
+
+#include "common/Context.h"
+
 #include "common/VtkDisplay.h"
-#include "common/VtkDisplayHighlighters.h"
-#include "common/VtkMouseInteract.h"
 #include <boost/container/map.hpp>
 
 namespace piper {
@@ -18,9 +23,7 @@ namespace piper {
 			~MetaEditor();					
 
 		public slots:
-
-			void SetPickingType(int = 0);
-            
+                    
             /// <summary>
             /// Turns on or off rendering of frames.
             /// </summary>
@@ -32,6 +35,7 @@ namespace piper {
 			void elementSetDisplay(int index);
 
 			void addElementSet(QString name);
+			void addEntity(QString name);
             
             /// <summary>
             /// I am not sure how is this supposed to work...currently used by the landmark editor, 
@@ -55,7 +59,11 @@ namespace piper {
 			//TABLES --
 			QList<QString> getElementSetList();
 
+			void saveMetadata(QString file="text.xml");
+			void openMetadata(QString file = "text.xml");
+
 		private:
+			vtkSmartPointer<vtkMousePickStylePIPER> style;
 
 			struct point{
 				double cords[3];
@@ -77,7 +85,11 @@ namespace piper {
 
 			vtkSmartPointer<vtkBoxWidget2> boxWidget;
 
+			std::vector<std::string> new_entities;
+
 		};
 
 	}
 }
+
+#endif

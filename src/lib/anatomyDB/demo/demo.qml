@@ -9,6 +9,7 @@ import AnatomyDB 1.0
 import AnatomicTreeModel 1.0
 
 ApplicationWindow {
+    id: mainWindow
     visible: true
     width: 800
     height: 700
@@ -23,7 +24,6 @@ ApplicationWindow {
 //    }
 
 
-
     /** Function used to insert the list of values in the model with the provided roles.
             This function is based on AnatomicTreeModel getDataRole function. The list must be an anatomydb entity.**/
 
@@ -33,16 +33,18 @@ ApplicationWindow {
          var list_size = list.length;
          for( var i=0; i < list_size ; ++i ) {
              if(model === modelSearch){
-                 model.append({"name" : list[i],"synonym" : anatomicTree.getDataRole("Synonyms",list[i])});
+                 model.append({"name" : list[i],"synonym" : modelTree.getDataRole("Synonyms",list[i])});
              }else{
-                 model.append({"name" : list[i]});
 
                  if(model !== modelClass){
+                     model.append({"name" : list[i]});
                      for(var j = 0; j < roles.length; j++){
-                         var data = anatomicTree.getDataRole(roles[j],list[i]);
+                         var data = modelTree.getDataRole(roles[j],list[i]);
                          model.setProperty(i,roles[j],data);
 //                         console.log(list[i], " has ", roles[j], " : ", model.get(i).roles[j]);
                      }
+                 }else{
+                     model.append({"name" : list[i]});
                  }
              }
          }
@@ -58,6 +60,31 @@ ApplicationWindow {
         function getListValue(index){
             return this.get(index) ? this.get(index).name : "";
         }
+
+        function getMatches(word){
+            var returnList = []
+            if(word !== ""){
+                for(var i = 0; i < this.rowCount(); i ++){
+                    var data = this.getListValue(i)
+                    var match = data.toLowerCase().indexOf(word.toLowerCase());
+                    var matchSyn = match
+                    var syn =""
+                    if(synSearch.checked){
+//                        console.log("syn search activated")
+                        syn = modelTree.getDataRole("Synonyms",data)
+                        matchSyn = syn.toLowerCase().indexOf(word.toLowerCase())
+//                        if(matchSyn >= 0) console.log("syn search, matchsyn is positive")
+                    }
+                    if((match>=0)||(matchSyn >= 0)) {
+                        var index = i
+//                        console.log("index ", index, "; data : ", data, "; synonym : ",syn)
+                        var pair = {"index" : index, "name" : data, "synonym" : syn}
+                        returnList.push(pair);
+                    }
+                }
+            }
+            return returnList;
+        }
     }
 
     ListModel {
@@ -67,45 +94,110 @@ ApplicationWindow {
         function getListValue(index){
             return this.get(index) ? this.get(index).name : "";
         }
+
+        function insertList(list){
+            this.clear()
+            for( var i=0; i < list.length ; ++i ) {
+                this.append({"name" : list[i].name,"synonym" : list[i].synonym, "refIndex" : list[i].index})
+                        }
+            results.setHeight()
+        }
     }
 
     ListModel {
         id: modelClass
         objectName: "modelClass"
 
-//        ListElement { name: "Anatomical_entity"}
-//        ListElement { name: "Region"}
-//        ListElement { name: "Bone"}
-//        ListElement { name: "Joint"}
-//        ListElement { name: "Landmark"}
-//        ListElement { name: "All"}
+        ListElement{
+            name: "Region"
+        }
+        ListElement{
+            name: "Bone"
+        }
+        ListElement{
+            name: "Joint"
+        }
+        ListElement{
+            name: "Landmark"
+        }
+        ListElement{
+            name: "Bibliography"
+        }
     }
 
     AnatomicTreeModel {
-        id: anatomicTree
+        id: modelTree
         objectName: "modelTree"
 
-        model: initAnatomicTree.model
-        classToShow: []
-        roles: initAnatomicTree.roles
-        qdataList: initAnatomicTree.qdataList
 
-        // Model is reloaded with every change
-        onRolesChanged: {
-//            console.log(anatomicTree.roles)
-            anatomicTree.reloadModelTree()
-        }
-        onClassesChanged: {
-            anatomicTree.reloadModelTree()
-            insertList(modelSearch,anatomicTree.searchTree(searchComponent.text,synSearch.checked),anatomicTree.roles)
-        }
+        qdataList: ["Body_proper", "Left_arm", "Atlas", "Trunk", "Right_upper_limb",
+                        "Left_upper_limb", "Right_lower_limb", "Left_lower_limb",
+                        "Left_femur", "Left_tibia","Test", "Fifth_cervical_vertebra", "Neck"]
         onListChanged: {
-            anatomicTree.reloadModelTree()
-            insertList(modelList,this.qdataList,this.roles) //reloads the modelList according to anatomicTree list changes
+            insertList(modelList,this.qdataList,this.roles) //reloads the modelList according to modelTree list changes
         }
 
         function getListValue(index){
-            return model.data(index,0) ? model.data(index,0) : ""
+            return this.model.data(index,0) ? this.model.data(index,0) : ""
+        }
+
+        function searchIndexIn(value,parent){
+
+            var parentValue = this.getListValue(parent)
+            var result
+            if(parentValue !== ""){
+
+                if(this.model.data(parent,0) === value){
+                    return parent;
+                }
+
+                var rowCount = this.model.rowCount(parent)            //get the amount of rows in the model
+
+                for(var i = 0; i < rowCount; i ++){
+                    var index = this.model.child(parent,i)
+                    result = this.searchIndexIn(value,index)
+                    if(result) return result // If result is not undefined
+                }
+            }
+
+    //        return result
+        }
+        function searchIndex(value){
+            var rowCount = this.model.rowCount()            //get the amount of rows in the model
+
+            var result = 0
+            for(var i = 0; i < rowCount; i ++){
+                var index = this.model.index(i,0)
+                result = this.searchIndexIn(value,index)
+                if(result) return result // If result is not undefined
+            }
+            return result
+        }
+
+        function getMatches(word){
+            if(word === "") return []
+            var indexes = this.model.getAllIndexes()
+            var returnList = []
+            for(var i = 0; i < indexes.length; i ++){
+                var index = indexes[i]
+                var data = this.getListValue(index)
+
+                var match = data.toLowerCase().indexOf(word.toLowerCase())
+                var matchSyn = match
+                var syn =""
+                if(synSearch.checked){
+//                    console.log("syn search activated")
+                    syn = modelTree.getDataRole("Synonyms",data)
+                    matchSyn = syn.toLowerCase().indexOf(word.toLowerCase())
+//                    if(matchSyn >= 0) console.log("syn search, matchsyn is positive")
+                }
+                if((match>=0)||(matchSyn >= 0)) {
+//                    console.log("index ", index, "; data : ", data, "; synonym : ",syn)
+                    var values = {"index" : index, "name" : data, "synonym" : syn}
+                    returnList.push(values);
+                }
+            }
+            return returnList;
         }
     }
 
@@ -121,18 +213,28 @@ ApplicationWindow {
 
         Rectangle {
             id: views
-            width: 600
+//            width: 600
+            width: mainWindow.width - 150
             color: "transparent"
             anchors.margins: 3
-            property var modelTab : anatomicTree  // This is used by the SearchComponent
+            property var modelTab : modelTree  // This is used by the SearchComponent
             property var currentView : treeView
+            property int currentIndex : -1
 
             onCurrentViewChanged: {
                 var listVisible = (currentView === listView)
                 listView.visible = listVisible
                 treeView.visible = !listVisible
-                modelTab = listVisible ? listView.model : anatomicTree
+                modelTab = listVisible ? listView.model : modelTree
             }
+
+            MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+//                        searchComponent.focus = false
+                        views.currentView.forceActiveFocus()
+                    }
+                }
 
             TreeView {
                 id: treeView
@@ -140,7 +242,6 @@ ApplicationWindow {
 
                 anchors.fill : parent
 
-                //To remove if use of Dynamic roles option
                 TableViewColumn {
                      role: "Name"
                      title: "Name"
@@ -159,7 +260,7 @@ ApplicationWindow {
                      visible: classCheck.checked
                  }
                 TableViewColumn {
-                     role: "Joints"
+                     role: "PartOf"
                      title: "Other parents"
                      visible: jointCheck.checked
                  }
@@ -169,7 +270,7 @@ ApplicationWindow {
                      visible: bibliCheck.checked
                  }
 
-                model: anatomicTree.model
+                model: modelTree.model
 
                 //replace with a list of indexes that match the search component
                 itemDelegate: Component {
@@ -182,6 +283,35 @@ ApplicationWindow {
                                       font.bold: searchComponent.matchIndex(styleData.index)
                                      }
                              }
+
+                function expandAncestors(index) {
+                    var parent = this.model.parent(index)
+//                    console.log("item ", anatomicTree.getListValue(index), " has parent ", anatomicTree.getListValue(parent) )
+                    if((parent) && (modelTree.getListValue(parent) !== "")){ //if index has a parent
+                        this.expandAncestors(parent) //expansion of the parent
+                        this.expand(parent) //expansion of the parent
+                    }
+                }
+
+                function scrollTo(index){
+                    expandAncestors(index)
+
+                    var child = index
+                    var parent = model.parent(child)
+                    var i = 0
+
+                    while((parent) && (modelTree.getListValue(parent) !== "")){
+                        child = parent
+                        parent = model.parent(child)
+                        i ++
+                    }
+                    var row = model.rowInParent(child)
+                    this.positionViewAtRow(row,ListView.Beginning)
+                }
+
+                function positionViewAtRow(row, mode) {
+                    __listView.positionViewAtIndex(row, mode)
+                }
             }
 
             TableView { //Same behavior than treeView
@@ -207,7 +337,7 @@ ApplicationWindow {
                           visible: classCheck.checked
                       }
                      TableViewColumn {
-                          role: "Joints"
+                          role: "PartOf"
                           title: "Other parents"
                           visible: jointCheck.checked
                       }
@@ -224,7 +354,7 @@ ApplicationWindow {
 
                      visible: false
 
-                     itemDelegate: Item{//searchComponent.searchDelegate
+                     itemDelegate: Item{
                         Text{
                              id: delText
                              text: styleData.value
@@ -234,21 +364,38 @@ ApplicationWindow {
                             }
                     }
 
-//                     function gotoIndex(index){
-//                         this.positionViewAtRow(index,ListView.Contain );
-//                     }
+                     function scrollTo(index){
+                         this.positionViewAtRow(index,ListView.Contain );
+                     }
+            }
+
+            Keys.onPressed: {
+
+                if(event.key == Qt.Key_Left){
+                        //Go to previous matching index
+//                    console.log("Left key !")
+                    var item = searchComponent.previous()
+                    if(item !== 0){
+                        views.currentView.scrollTo(item.index)
+                        searchComponent.text = item.name
+                    }
+                }
+
+                if(event.key == Qt.Key_Right){
+                        //Go to next matching index
+//                    console.log("Right key !")
+                    var item = searchComponent.next()
+                    if(item !== 0){
+                        views.currentView.scrollTo(item.index)
+                        searchComponent.text = item.name
+                    }
+                }
             }
         }
         Rectangle {
             id: tools
             objectName: "tools"
 
-//            visible: false
-//            anchors.right: parent.right
-//    //        anchors.left: parent.left
-//            anchors.top: searchBar.bottom
-//    //        anchors.margins: 5
-//            anchors.bottom: parent.bottom
             anchors.margins: 5
 
             width: 150
@@ -267,7 +414,7 @@ ApplicationWindow {
                 color: "transparent"
                 border.color: darkColor
                 border.width: 1
-    //            opacity: 0.8
+                opacity: 0.8
                 radius: parent.radius
 
                 ExclusiveGroup { id: tabPositionGroup }
@@ -390,23 +537,18 @@ ApplicationWindow {
                 Rectangle {
                     id: classItem
 
-//                    anchors.top: parent.top
-//                    anchors.left: parent.left
-//                    anchors.right: parent.right
-//                    anchors.bottom: columnsItem.top
                     anchors.margins: 5
 
-                    height: classTitle.height + classesChoice.height //+ allClasses.height
+                    height: childrenRect.height
 //                    color: "transparent"
                     opacity: 0.7
                     radius: 5
-                    visible: (views.currentView !== listView)
+//                    visible: (views.currentView !== listView)
 
                     Label {
                         id: classTitle
 
                         anchors.top: parent.top
-//                        height: parent.height - 130
 
                         text: "Classes selection"
                         font.pixelSize: 16
@@ -427,86 +569,36 @@ ApplicationWindow {
                             role: "name"
                         }
 
-//                        onSelectionChanged: {
-//                            console.log("selection changed, ", model.rowCount(), " rows")
-//                            for(var row = 0; row < model.rowCount(); row ++){
-//                                if(selection.contains(row)){
-//                                    anatomicTree.addClass(model.get(row).name)
-//                                    console.log("add class :", model.get(row).name)
-//                                }else{
-//                                    anatomicTree.removeClass(model.get(row).name)
-//                                    console.log("remove class :", model.get(row).name)
-//                                }
-//                            }
-//                        }
+                        height: 100
 
                         onClicked: {
-                            if(selection.contains(row)){
-                                anatomicTree.addClass(model.get(row).name)
-                                console.log("add class :", model.get(row).name)
-                            }else{
-                                anatomicTree.removeClass(model.get(row).name)
-                                console.log("remove class :", model.get(row).name)
-                            }
+                            var selectedClasses = []
+                            selection.forEach( function(rowIndex) {
+//                                console.log(rowIndex)
+                                selectedClasses.push(model.get(rowIndex).name)
+                            } )
+                            modelTree.dataListFromClasses(selectedClasses)
                         }
 
-//                        itemDelegate: Item{//searchComponent.searchDelegate
-//                           Text{
-//                                text: styleData.value
-//                                verticalAlignment: Text.AlignVCenter
-//                                font.pointSize: 10
-//                                font.bold: styleData.selected
-//                               }
-//                        }
+                        itemDelegate: Item{
+                            height: 20
+                           Text{
+                                text: styleData.value
+                                verticalAlignment: Text.AlignVCenter
+                                font.pointSize: 10
+                                font.bold: styleData.selected
+                               }
+                        }
 
                         selectionMode: SelectionMode.MultiSelection
 
                         model: modelClass
-
-                        Component.onCompleted:{
-                            insertList(modelClass,initAnatomicTree.classToShow,anatomicTree.roles)
-//                            selection.select(0)
-//                            selection.selectAll()
-                        }
-
                     }
-//                    CheckBox {
-//                        id: allClasses
-////                        anchors.top: classesChoice.bottom
-//                        anchors.bottom: parent.bottom
-//                        height: 20
-
-//                        text: qsTr("Select all classes")
-//                        checked: false
-//                        property var oldSelection : []
-//                        onCheckedChanged: {
-//                            if(checked){
-//                                classesChoice.selection.forEach( function(rowIndex) {
-//                                    oldSelection.push(rowIndex)
-//                                    console.log(rowIndex)
-//                                })
-////                                oldSelection = classesChoice.selection;
-//                                console.log("old selection : ",oldSelection)
-//                                classesChoice.selection.selectAll()
-//                            }else{
-//                                classesChoice.selection.clear()
-//                                for (var i = 0; i < oldSelection.length; i++) {
-//                                    classesChoice.selection.select(oldSelection[i])
-//                                    console.log(i)
-//                                }
-//                                oldSelection = []
-//                            }
-//                        }
-//                    }
-
                 }
 
                 Rectangle {
                     id: columnsItem
 
-//                    anchors.left: parent.left
-//                    anchors.right: parent.right
-//                    anchors.top: classItem.bottom
                     anchors.margins: 5
 
                     height: 120
@@ -533,7 +625,6 @@ ApplicationWindow {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: columnsTitle.bottom
-            //            anchors.verticalCenter: parent.verticalCenter
 
                         CheckBox {
                             id: synCheck
@@ -585,39 +676,29 @@ ApplicationWindow {
         color: mainColor
 
         Keys.onPressed: {
-//            console.log("Results focus is ", results.focus, ", and search's is ", searchField.focus)
-
-
-
             if(results.focus){
-//                console.log("current index is : ", listSuggest.currentIndex)
 
                 if(event.key == Qt.Key_Down){
                     if(listSuggest.currentIndex !== listSuggest.model.rowCount()-1){
                         listSuggest.incrementCurrentIndex()
-//                        console.log("New index is : ", listSuggest.currentIndex)
                     }else{
                         searchComponent.forceActiveFocus()
                         listSuggest.currentIndex = -1
-//                        console.log("New index is : ", listSuggest.currentIndex)
                     }
                 }
 
                 if(event.key == Qt.Key_Up){
                     if(listSuggest.currentIndex !== 0){
                         listSuggest.decrementCurrentIndex()
-//                        console.log("New index is : ", listSuggest.currentIndex)
                     }else{
                         searchComponent.forceActiveFocus()
                         listSuggest.currentIndex = -1
-//                        console.log("New index is : ", listSuggest.currentIndex)
                     }
                 }
 
                 if((event.key == Qt.Key_Left)||(event.key == Qt.Key_Right)){
                         searchComponent.forceActiveFocus()
                         listSuggest.currentIndex = -1
-//                        console.log("New index is : ", listSuggest.currentIndex)
                 }
 
 
@@ -644,12 +725,10 @@ ApplicationWindow {
                 }
 
                 if(event.key == Qt.Key_Return){
-//                    console.log("Return key pressed ! ")
-                    results.visible = false
-                    listSuggest.currentIndex = -1
                     views.forceActiveFocus()
-//                    position the treeview to the first matching item (knowing index thanks to indexList :
-//                     treeView.positionViewAtRow(searchComponent.indexList[0])
+//                    console.log(" index 0 : ", searchComponent.current().index)
+                    views.currentView.scrollTo(searchComponent.current().index)
+
                 }
             }
         }
@@ -664,63 +743,31 @@ ApplicationWindow {
             anchors.bottom: parent.bottom
             anchors.margins: 3
             radius: 4
-//            height : searchComponent.height + listSuggest.height
             width: parent.width - 20 - navigation.width - searchOptions.width
 
             Component.onCompleted: searchComponent.forceActiveFocus()
 
             SearchComponent {
                 id: searchComponent
-
-//                anchors.top: parent.top
-//                anchors.left: parent.left
-//                anchors.verticalCenter: parent.verticalCenter
-//                width: searchBar.width - 10
-
                 anchors.fill : parent
 
-                property var indexList: []
-//                property var currentIndex: 0
-
-
-                refListModel: views.modelTab
+                refModel: views.modelTab
                 defaultText: qsTr("Search for an entity")
 
                 onTextChanged: {
-                    insertList(modelSearch,anatomicTree.searchTree(text,synSearch.checked),anatomicTree.roles)
-                    results.visible = (text !== "")
                     listSuggest.positionViewAtBeginning()
                 }
-    //            onFocusChanged: {
-    //                if(!listSuggest.visible)
-    //                    listSuggest.visible=true;
-    //            }
+                onIndexListChanged: {
+                    modelSearch.insertList(indexList)
+//                    console.log("list inserted in modelsearch, size :", this.indexList.length, modelSearch.rowCount(), results.visible, results.height)
+                }
                 onFocusChanged: {
-                    insertList(modelSearch,anatomicTree.searchTree(text,synSearch.checked),anatomicTree.roles)
                     listSuggest.positionViewAtBeginning()
-                    results.visible = this.focus || results.focus
-//                    if(focus)
-//                        listSuggest.currentItem = listSuggest.
                 }
                 onEditingFinished: {
-                    results.visible = false
-                    // Goto first index of the indexlist of reflistmodel
-//                    var item = listSuggest.currentItem
-//                    console.log("edit finished - current item : ", listSuggest.currentItem, "index : ", listSuggest.currentIndex)
+                    this.focus = false
+                    views.forceActiveFocus()
                 }
-//                onIndexListChanged: {
-//                    for(var i = 0; i < indexList.length; i++)
-//                    console.log("index ", i, " : ", indexList[i])
-//                }
-
-//                onDownPressed: {
-//                    listSuggest.forceActiveFocus()
-//                }
-
-//                function setVisibleList(){ //Fills modelSearch with the results of searchTree
-//                    results.visible = (text !== "")
-//                }
-
             }
         }
 
@@ -732,23 +779,25 @@ ApplicationWindow {
             width: searchField.width
             z: splitTabsTool.z + 100
 
-            visible: false
+            visible: (this.focus || searchComponent.focus || searchField.focus) && (searchComponent.text !== "")
 
-            height: {
+            height: 0
+            onVisibleChanged: this.setHeight()
+
+            function setHeight(){
                 var nbRow = 0;
                 var nbMax = 5;
                 if(searchComponent.text !== ""){
                     nbRow = listSuggest.model.rowCount();
-                    if(nbRow < 1) return 0;
+//                    console.log("nb rows :", nbRow)
                     if(nbRow>nbMax) nbRow = nbMax;
-                    var child;
-                    for(child in listSuggest.contentItem.children) {
-                        break;
-                    }
-                    nbRow = nbRow*listSuggest.contentItem.children[child].height;
+
+                    nbRow = nbRow*itemHeight;
                 }
-                return nbRow;
+                this.height = nbRow
             }
+
+            property int itemHeight : 20
 
             border.width: 1
             border.color: mainColor
@@ -778,15 +827,14 @@ ApplicationWindow {
                             visible: synSearch.checked
                             font.italic: true
                            }
+                        }
                     MouseArea {
-//                            anchors.fill: parent
+                            anchors.fill: parent
                             onClicked: {
                                 results.focus = true
                                 if(listSuggest) listSuggest.currentIndex = index
-                                console.log("Current index : ", listSuggest.currentIndex)
                             }
                         }
-                    }
                 }
             }
 
@@ -803,6 +851,10 @@ ApplicationWindow {
                 delegate: suggestDelegate
 
                 clip : true
+
+                onModelChanged: {
+                    parent.setHeight()
+                }
             }
         }
 
@@ -830,6 +882,16 @@ ApplicationWindow {
                 width: (parent.width / 2.0) - parent.border.width - 1
 
                 text: "<"
+
+                onClicked: {
+                    searchComponent.focus = false
+                    views.forceActiveFocus()
+                    var item = searchComponent.previous()
+                    if(item !== 0){
+                        views.currentView.scrollTo(item.index)
+                        searchComponent.text = item.name
+                    }
+                }
 
                 style: ButtonStyle {
                     background: Rectangle{
@@ -870,6 +932,16 @@ ApplicationWindow {
                 width: (parent.width / 2.0) - parent.border.width - 1
 
                 text: ">"
+
+                onClicked: {
+                    searchComponent.focus = false
+                    views.forceActiveFocus()
+                    var item = searchComponent.next()
+                    if(item !== 0){
+                        views.currentView.scrollTo(item.index)
+                        searchComponent.text = item.name
+                    }
+                }
 
                 style: ButtonStyle {
                     background: Rectangle{
@@ -921,7 +993,7 @@ ApplicationWindow {
                 checked: true
                 visible: true
                 onCheckedChanged: {
-                    insertList(modelSearch,anatomicTree.searchTree(searchComponent.text,this.checked),anatomicTree.roles)
+                    searchComponent.indexList = searchComponent.refModel.getMatches(searchComponent.text)
                 }
             }
         }

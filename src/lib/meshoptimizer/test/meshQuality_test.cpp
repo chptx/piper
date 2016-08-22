@@ -3,7 +3,6 @@
 #include "gtest/gtest.h"
 #include "TestHelper.h"
 
-#include "meshoptimizer/meshQualityVTK.h"
 #include "meshoptimizer/meshQualityMesquite.h"
 
 #include "hbm/HumanBodyModel.h"
@@ -16,7 +15,7 @@ protected:
 
     virtual void SetUp()
     {
-        if (strncmp(TestWithParam<const char*>::GetParam(), "VTK", 3) == 0) {
+     /*   if (strncmp(TestWithParam<const char*>::GetParam(), "VTK", 3) == 0) {
             model.readModel("meshoptimizer_optim_quality.vtu");
             myQuality = new meshoptimizer::meshQualityVTK();
             myQuality->setMesh(model);
@@ -43,7 +42,8 @@ protected:
             valueCheck_VTK_SizeShape3D.push_back(0.0732833);
         }
 
-        else if (strncmp(TestWithParam<const char*>::GetParam(), "MES1", 4) == 0) {
+        else */
+        if (strncmp(TestWithParam<const char*>::GetParam(), "MES1", 4) == 0) {
             model.readModel("meshoptimizer_optim_quality_1.vtu");
             myQuality = new meshoptimizer::meshQualityMesquite();
             myQuality->setMesh(model);
@@ -135,20 +135,20 @@ protected:
     }
 
     void checkQualityResults() {
-        if (strncmp(TestWithParam<const char*>::GetParam(), "VTK", 3) == 0) {
+     /*   if (strncmp(TestWithParam<const char*>::GetParam(), "VTK", 3) == 0) {
             checkScaledJacobian2D();
             checkShapeSize2D();
             checkScaledJacobian3D();
             checkShapeSize3D();
         }
-        else {
+        else*/ {
             checkMES_Inverted();
             checkMES_UntangleBeta();
             checkMES_InverseMeanRatio();
             //checkMES_ConditionNumber();
         }
     }
-
+    /* VTK Quality - deprecated
     void checkScaledJacobian2D() {
         hbm::VId vid = model.getElements2D().listId();
         double value;
@@ -199,6 +199,7 @@ protected:
         myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::VTK_SIZE_SHAPE, vid, vvalue);
         EXPECT_TRUE(VectorMatchNear(valueCheck_VTK_SizeShape3D, vvalue, precision));
     }
+    */
 
     void checkMES_Inverted() {
         hbm::VId vid = model.getElements3D().listId();
@@ -252,10 +253,10 @@ protected:
 
     meshoptimizer::meshQualityAbstract* myQuality;
 
-    std::vector<double> valueCheck_VTK_Jacobian2D;
+  /*  std::vector<double> valueCheck_VTK_Jacobian2D;
     std::vector<double> valueCheck_VTK_Jacobian3D;
     std::vector<double> valueCheck_VTK_SizeShape2D;
-    std::vector<double> valueCheck_VTK_SizeShape3D;
+    std::vector<double> valueCheck_VTK_SizeShape3D;*/
 
     std::vector<double> valueCheck_MES_Inverted;
     std::vector<double> valueCheck_MES_UntangleBeta;
@@ -273,4 +274,4 @@ TEST_P(meshquality_test, checkQualityResults) {
 
 INSTANTIATE_TEST_CASE_P(InstantiationName,
     meshquality_test,
-    ::testing::Values("VTK","MES1","MES2"));
+    ::testing::Values("MES1","MES2"));

@@ -1,5 +1,5 @@
-#include "UpdateMemoryUsageThread.h"
-#include <QtCore>
+#include "memoryUsage.h"
+
 #include <windows.h>
 #include <tchar.h>
 #include <stdio.h>
@@ -8,32 +8,17 @@
 #include <chrono>
 #include <tlhelp32.h>
 
+namespace piper {
 
-//Thread main loop
-void UpdateMemoryUsageThread::run()
-{
-    while (true) {
-        DWORD aProcesses[1024], cbNeeded, cProcesses;
-        unsigned int i;
+unsigned int getMemoryUsage() {
+    DWORD aProcesses[1024], cbNeeded;
 
-        if (!EnumProcesses(aProcesses, sizeof(aProcesses), &cbNeeded))
-        {
-            return;
-        }
+    if (!EnumProcesses(aProcesses, sizeof(aProcesses), &cbNeeded))
+        return 0;
 
-        //Get memory information about piper.exe
-        GetPiperMemoryInfo();
-        //Refresh rate
-        this->sleep(5);
-    }
-}
+    unsigned int nbByte =0;
 
-//Get piper memory use information
-void UpdateMemoryUsageThread::GetPiperMemoryInfo()
-{
-    HANDLE hProcess;
     PROCESS_MEMORY_COUNTERS pmc;
-    TCHAR nameProc[MAX_PATH];
 
     PROCESSENTRY32 entry;
     entry.dwSize = sizeof(PROCESSENTRY32);
@@ -51,12 +36,13 @@ void UpdateMemoryUsageThread::GetPiperMemoryInfo()
                 if (GetProcessMemoryInfo(hProcess, &pmc, sizeof(pmc)))
                 {
                     //Emit signal with current memory use value
-                    emit memoryUsageUpdated(QVariant (pmc.PagefileUsage / 1024000));
+                    nbByte = pmc.PagefileUsage;
                 }
                 CloseHandle(hProcess);
             }
         }
     }
     CloseHandle(snapshot);
+    return nbByte;
 }
-
+}

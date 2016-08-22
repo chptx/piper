@@ -27,6 +27,11 @@ Vector3 const& LandmarkCont::get(std::string const& name) const
     return it->second;
 }
 
+bool LandmarkCont::contains(const std::string &name) const
+{
+    return find(name)!=end();
+}
+
 FrameFactory::FrameFactory()
 {}
 
@@ -44,6 +49,11 @@ bool FrameFactory::registerFrame(std::string const& name, ComputeFrame computeFr
     return true;
 }
 
+bool FrameFactory::unregisterFrame(std::string const& name)
+{
+    return (m_computeFrame.erase(name)>0);
+}
+
 bool FrameFactory::isFrameRegistered(std::string const& name)
 {
     return m_computeFrame.find(name) != m_computeFrame.end();
@@ -55,6 +65,19 @@ std::vector<std::string> FrameFactory::registeredFrameList() const
     for (auto const& name_compute: m_computeFrame)
          list.push_back(name_compute.first);
     return list;
+}
+
+bool FrameFactory::canComputeFrame(std::string const& name, std::string & message)
+{
+    Frame frame;
+    try {
+        computeFrame(name, frame);
+    }
+    catch(std::exception const& e) {
+        message = e.what();
+        return false;
+    }
+    return true;
 }
 
 void FrameFactory::computeFrame(std::string const& name, Frame& frame)

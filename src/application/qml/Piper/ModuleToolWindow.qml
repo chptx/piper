@@ -11,10 +11,9 @@ Window {
      * \todo find a smarter way to position tool window ?
      * \todo save tool window position using QSettings to have it persistent
      */
-
+    contentItem.enabled: !context.isBusy
     x: settings.x
     y: settings.y
-
     Settings {
         id: settings
         property int x: applicationWindow.x+0.5*applicationWindow.width-root.width
@@ -30,9 +29,9 @@ Window {
     }
 
     /// set the window size to the implicit size of its content
-    function adjustWindowSizeToContent() {
-        width=contentItem.children[0].implicitWidth;
-        height=contentItem.children[0].implicitHeight;
+    function adjustWindowSizeToContent(heightMargin, widthMargin) {
+        width = contentItem.children[0].implicitWidth + widthMargin;
+        height = contentItem.children[0].implicitHeight + heightMargin;
     }
 
     /// fix the window size to its current size
@@ -47,7 +46,7 @@ Window {
     }
 
     // default behavior to adjust the tool window size to its content
-    Component.onCompleted: { adjustWindowSizeToContent(); }
+    Component.onCompleted: { adjustWindowSizeToContent(0, 0); }
 
     onVisibleChanged: {
         // break the above binding to remember window user position when it is shown/hidden again

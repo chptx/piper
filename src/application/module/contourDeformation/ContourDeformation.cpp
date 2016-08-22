@@ -293,7 +293,6 @@ namespace piper {
 		}
 
 		void ContourDeformation::refreshDisplay(){
-
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			fem1.updateVTKRepresentation();
             std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;

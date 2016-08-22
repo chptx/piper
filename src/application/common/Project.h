@@ -64,7 +64,6 @@ public:
 	void setCurrentModel(std::string const& historyname);
 
     void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit);
-    void importGeomModel(std::string const& modelrulesFile, units::Length& lengthUnit);
     void exportModel(std::string const& directory);
 	void reloadFEMesh();
 

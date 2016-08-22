@@ -13,10 +13,11 @@
 #include "VtkSkeleton.h"
 
 namespace piper {
-    namespace contourdeformation {
-        class ContourDeformation : public QObject
-        {
-            Q_OBJECT
+	namespace contourdeformation {
+
+		class ContourDeformation : public QObject
+		{
+			Q_OBJECT
 			public:
 				ContourDeformation();
 				~ContourDeformation();

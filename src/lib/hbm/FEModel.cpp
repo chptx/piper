@@ -21,41 +21,45 @@ namespace piper {
 			//clear();
 		}
 
-	/*	FEModel& FEModel::operator=(const FEModel& other) {
-
+        void FEModel::DeepCopy(FEModel &source)
+        {
 			// ------------- private member --------------
-			m_meshdefnid = other.m_meshdefnid;
-			m_meshdefindex = other.m_meshdefindex;
 			m_meshdefstate = &m_meshdefnid;
 
-			m_isFEmodel = other.m_isFEmodel; // flag: true = femodel generated from FE file parsing
+            m_isFEmodel = source.m_isFEmodel; // flag: true = femodel generated from FE file parsing
 
 			m_map_restorenid.clear();
-			m_map_restorenid.insert(other.m_map_restorenid.begin(), other.m_map_restorenid.end());
+            m_map_restorenid.insert(source.m_map_restorenid.begin(), source.m_map_restorenid.end());
 
 			/// all these have defined operator= that copies the data from the containers, so should be ok?
-			m_gnodes = other.m_gnodes;
-			m_gelem3d = other.m_gelem3d;
-			m_gelem2d = other.m_gelem2d;
-			m_gelem1d = other.m_gelem1d;
-			m_ggroup = other.m_ggroup;
-			m_nodes = other.m_nodes;
-			m_elem3D = other.m_elem3D;
-			m_elem2D = other.m_elem2D;
-			m_elem1D = other.m_elem1D;
-			m_frames = other.m_frames;
-			m_parameters = other.m_parameters;
+            m_gnodes = source.m_gnodes;
+            m_gelem3d = source.m_gelem3d;
+            m_gelem2d = source.m_gelem2d;
+            m_gelem1d = source.m_gelem1d;
+            m_ggroup = source.m_ggroup;
+            m_nodes = source.m_nodes;
+            m_elem3D = source.m_elem3D;
+            m_elem2D = source.m_elem2D;
+            m_elem1D = source.m_elem1D;
+            m_frames = source.m_frames;
+            m_parameters = source.m_parameters;
 
-			m_registorNode = other.m_registorNode;
-			m_registorElement1D = other.m_registorElement1D;
-			m_registorElement2D = other.m_registorElement2D;
-			m_registorElement3D = other.m_registorElement3D;
-			m_registorGroup = other.m_registorGroup;
-			m_registorFrame = other.m_registorFrame;
-			m_registorModelparameter = other.m_registorModelparameter;
-			std::cout << "assignement called" << endl;
-			return *this;
-		}*/
+            // TJ - no idea what these "registrators" are and how they should work, this assignement is probably incorrect, please revise
+            m_registorNode = source.m_registorNode;
+            m_registorElement1D = source.m_registorElement1D;
+            m_registorElement2D = source.m_registorElement2D;
+            m_registorElement3D = source.m_registorElement3D;
+            m_registorGroupNode = source.m_registorGroupNode;
+            m_registorGroupE1D = source.m_registorGroupE1D;
+            m_registorGroupE2D = source.m_registorGroupE2D;
+            m_registorGroupE3D = source.m_registorGroupE3D;
+            m_registorGroupGroup = source.m_registorGroupGroup;
+            m_registorFrame = source.m_registorFrame;
+            m_registorModelparameter = source.m_registorModelparameter;
+
+            // re-create the vtk_representation
+            vtk_representation = FEModelVTK(*this);
+		}
 
 		vector< Id> FEModel::getListNid() const {
 			return m_meshdefstate->getListNid(this);
@@ -178,13 +182,12 @@ namespace piper {
         }
         
         void FEModel::readGeomMesh(Metadata& metadata) {
-            std::string sourceDirectory = metadata.rulePath();
             std::vector<std::string> listfiles;
-            getFiles(sourceDirectory, ".obj", listfiles);
+            getFiles(metadata.sourcePath(), ".obj", listfiles);
             if (listfiles.size() == 0) {
                 std::stringstream str;
                 str << "Failed to import geometric mesh file: " << std::endl;
-                str << "No obj files are pensent in the directory of file : " << metadata.rulePath() << std::endl;
+                str << "No obj files are present in the directory : " << metadata.sourcePath() << std::endl;
                 throw std::runtime_error(str.str().c_str());
             }
             else {
@@ -1587,6 +1590,10 @@ namespace piper {
 
         const Nodes& FEModel::getNodes(std::string const& historyName) const {
             return *m_nodes.getHistory(historyName);
+        }
+
+        bool FEModel::isHistory(std::string historyID) {
+            return m_nodes.isHistoryId(historyID);
         }
 
         Nodes& FEModel::getNodes(std::string const& historyName) {

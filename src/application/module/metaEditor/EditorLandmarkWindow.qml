@@ -1,7 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
-import QtQuick.Controls 1.2
+import QtQuick.Controls 1.4
 import QtQuick.Dialogs 1.1
 
 import Piper 1.0
@@ -18,7 +18,6 @@ ModuleToolWindow
     ColumnLayout
     {
         width: parent.width
-        anchors.top: landmarkEditorHeading.bottom
         Layout.fillHeight: true
         RowLayout
         {
@@ -28,17 +27,16 @@ ModuleToolWindow
                 text: "Select Nodes"
                 tooltip: "Select Nodes"
                 checkable: true
-                exclusiveGroup: group
                 onClicked:
                 {
                     if (checked)
                     {
-                        myMetaEditor.SetPickingType(6); // 6 == create points
+                        contextVtkDisplay.SetPickingType(6); // 6 == create points
                         contextMetaManager.setDisplayModeActive(8, true); // turn on points display
                     }
                     else
                     {
-                        myMetaEditor.SetPickingType(-1);
+                        contextVtkDisplay.SetPickingType(-1);
                         contextMetaManager.setDisplayModeActive(8, false); // turn off points display
                     }
                 }

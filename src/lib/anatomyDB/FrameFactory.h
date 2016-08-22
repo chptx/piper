@@ -20,15 +20,18 @@
 
 namespace anatomydb {
 
-/** A simple map container for landmarks, the internal key to index landmarks is obtained from the db.
+/** A simple map container for landmarks, the internal key to index landmarks is obtained from the db, it is the landmark reference name.
  * It is currently the referenceName. Set useNameAsKey to true to bypass this mechanism and only use given names.
+ * \todo improve link between the container and the db, add should check that the landmark is known
+ * \todo use landmark id instead of reference name (for performance...)
  */
-    class ANATOMYDB_EXPORT LandmarkCont : public std::map<std::string, Vector3> {
+class ANATOMYDB_EXPORT LandmarkCont : public std::map<std::string, Vector3> {
 public:
     typedef std::map<std::string, Vector3> ContType;
 
     void add(std::string const& name, Vector3 const& coord);
     Vector3 const& get(std::string const& name) const;
+    bool contains(std::string const& name) const;
 };
 
 /**
@@ -55,10 +58,15 @@ public:
 
     /// register the function \a computeFrame to compute frame \a name
     bool registerFrame(std::string const& name, ComputeFrame computeFrame);
-    ///@return true if the frame \a name has been registered
+    /// unregister the frame \a name
+    /// @return true if succesfully removed
+    bool unregisterFrame(std::string const& name);
+    /// @return true if the frame \a name has been registered
     bool isFrameRegistered(std::string const& name);
-    ///@return the list of registered frames name
+    /// @return the list of registered frames name
     std::vector<std::string> registeredFrameList() const;
+    /// Check whether frame \a name can be computed, if not the reson is given in \a message
+    bool canComputeFrame(std::string const& name, std::string & message);
     /// compute the frame \a name, store the result in \a frame
     void computeFrame(std::string const& name, Frame& frame);
     /// compute the frame \a name, store the result in \a frame
@@ -75,6 +83,7 @@ private:
 
 };
 
+// a handy macro to register frame
 #define REGISTER_FRAME(name, function) bool register_##name = FrameFactory::instance().registerFrame(#name, function)
 
 }

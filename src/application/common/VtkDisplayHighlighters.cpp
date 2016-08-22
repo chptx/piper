@@ -1,47 +1,27 @@
 #include "VtkDisplayHighlighters.h"
 
-#include "message.h"
 #include "Context.h"
 
-#include <vtkObjectFactory.h>
-#include <vtkRenderer.h>
-#include <vtkDataSetMapper.h>
-#include <vtkInteractorStyleTrackballCamera.h>
-#include <vtkIdTypeArray.h>
-#include <vtkFloatArray.h>
-#include <vtkPropPicker.h>
-#include <vtkCellPicker.h>
-#include <vtkSelectionNode.h>
-#include <vtkSelection.h>
-#include <vtkExtractSelection.h>
+#include "hbm/VtkSelectionTools.h"
 
-#include <vtkSphereSource.h>
-
-#include <vtkMath.h>
-#include <vtkActor.h>
-#include <vtkProperty.h>
-#include <vtkRendererCollection.h>
 #include <vtkLookupTable.h>
-#include <vtkCellData.h>
-#include <vtkPointData.h>
 
-#include <vtkCellArray.h>
-#include <vtkPoints.h>
-#include <vtkPolyLine.h>
 #include <vtkPolyData.h>
+#include <vtkGlyph3DMapper.h>
+#include <vtkPolyDataMapper.h>
 
-//Area picking
-#include <vtkExtractGeometry.h>
-#include <vtkVertexGlyphFilter.h>
-#include <vtkPlanes.h>
-#include <vtkGeometryFilter.h>
-#include <vtkAppendFilter.h>
-#include <vtkTransform.h>
 #include <vtkPlaneSource.h>
-#include <vtkPlane.h>
-#include <vtkCutter.h>
 #include <vtkCubeSource.h>
+#include <vtkSphereSource.h>
 #include <vtkPolygon.h>
+#include <vtkProperty.h>
+#include <vtkMath.h>
+#include <vtkPolyLine.h>
+#include <vtkFloatArray.h>
+
+#include <vtkOBBTree.h>
+
+#include <vtkObjectFactory.h>
 
 namespace piper {
 
@@ -51,7 +31,17 @@ namespace piper {
     {
     }
 
-    void VtkDisplayHighlighters::plane(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
+    VtkDisplayHighlighters::~VtkDisplayHighlighters()
+    {
+        for (auto it = selectionBoxes.begin(); it != selectionBoxes.end(); it++)
+        {
+            if (it->second)
+                delete it->second;
+        }
+        selectionBoxes.clear();
+    }
+
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::plane(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
 
 		// Create a plane
 		vtkSmartPointer<vtkPlaneSource> planeSource = vtkSmartPointer<vtkPlaneSource>::New();
@@ -68,20 +58,15 @@ namespace piper {
 
 		// Create a mapper and actor
 		vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-#if VTK_MAJOR_VERSION <= 5
-		mapper->SetInput(plane);
-#else
+
 		mapper->SetInputData(plane);
-#endif
 
-		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
 		actor->SetMapper(mapper);
-		actor->GetProperty()->SetOpacity(0.5);
-		// Add the actors to the scene
-		rw->GetDefaultRenderer()->AddActor(actor);
+        actor->GetProperty()->SetOpacity(0.5); 
+        actor->SetOriginalDataSet(plane);
 
-		// Render and interact
-		rw->Render();
+        return actor;
 	}
 
     vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(double const* tmp, double const& size) {
@@ -150,7 +135,7 @@ namespace piper {
 		return axes;
 	}
 
-    void VtkDisplayHighlighters::cube(vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw, double center[3]){
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::cube( double center[3]){
 
 		// Create a cube.
 		vtkSmartPointer<vtkCubeSource> cubeSource =
@@ -172,12 +157,11 @@ namespace piper {
 			vtkSmartPointer<vtkPolyDataMapper>::New();
 		mapper->SetInputConnection(cubeSource->GetOutputPort());
 
-		vtkSmartPointer<vtkActor> actor =
-			vtkSmartPointer<vtkActor>::New();
+		vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
 		actor->SetMapper(mapper);
 		actor->GetProperty()->SetOpacity(0.5);
-		rw->GetDefaultRenderer()->AddActor(actor);
-		rw->Render();
+        actor->SetOriginalDataSet(cubeSource->GetOutput());
+        return actor;
 	}
 
 
@@ -282,6 +266,103 @@ namespace piper {
 		return actor;
 	}
 
+
+
+    boost::container::map<int, vtkOBBNode *> *VtkDisplayHighlighters::GetSelectionBoxes()
+    {
+        return &selectionBoxes;
+    }
+
+    vtkSmartPointer<VtkDisplayActor>  VtkDisplayHighlighters::SelectionBox(double boxOrigin[3], double boxAxes[3][3])
+    {
+        // create a visualization of the box and it to the scene
+        vtkSmartPointer<vtkPolyData> Box_ActorData = vtkSmartPointer<vtkPolyData>::New();
+        Box_ActorData->Allocate(6);
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+        Box_ActorData->SetPoints(points);
+
+        hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation(boxOrigin, boxAxes, Box_ActorData);
+
+        // create a unique name of the box
+        int boxID = 0;
+        for (auto it = selectionBoxes.begin(); it != selectionBoxes.end(); it++)
+        {
+            if (it->first >= boxID)
+                boxID = it->first + 1; // make it so that the newly added box will have the highest index
+        }
+        std::stringstream boxName;
+        boxName << SELECTION_BOX_ACTOR << boxID;
+        // store the box so that it is later avaiable to be edited etc.
+        vtkOBBNode *obb = new vtkOBBNode();
+        for (int i = 0; i < 3; i++)
+        {
+            obb->Axes[i][0] = boxAxes[i][0];
+            obb->Axes[i][1] = boxAxes[i][1];
+            obb->Axes[i][2] = boxAxes[i][2];
+            obb->Corner[i] = boxOrigin[i];
+        }
+        selectionBoxes[boxID] = obb;
+
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
+        vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+        mapper->SetInputDataObject((vtkPolyData *)Box_ActorData);
+        actor->SetOriginalDataSet(Box_ActorData);
+        actor->SetMapper(mapper);
+        actor->SetName(boxName.str());
+        float r, g, b, a;
+        colorFormatTransferUINTtoFLOAT(_p_colorOfSelection, &a, &r, &g, &b);
+        actor->GetProperty()->SetDiffuseColor(r, g, b);
+        actor->GetProperty()->SetOpacity(0.5);
+        actor->SetVisibility(boxesVisible);
+        return actor;
+    }
+
+    void VtkDisplayHighlighters::SelectNextSelectionBox()
+    {
+        if (selectedBoxID == -1 && selectionBoxes.size() > 0)
+            selectedBoxID = selectionBoxes.begin()->first;
+        else if (selectionBoxes.size() == 1) // if there is only one, keep it selected
+            selectedBoxID = selectionBoxes.begin()->first;
+        else if (selectionBoxes.size() > 1)
+        {
+            auto itNext = ++(selectionBoxes.find(selectedBoxID));
+            if (itNext == selectionBoxes.end())
+                selectedBoxID = selectionBoxes.begin()->first;
+            else
+                selectedBoxID = itNext->first;
+        }
+    }
+
+    void VtkDisplayHighlighters::SelectPrevSelectionBox()
+    {
+        if (selectedBoxID == -1 && selectionBoxes.size() > 0)
+            selectedBoxID = selectionBoxes.begin()->first;
+        else if (selectionBoxes.size() == 1) // if there is only one, keep it selected
+            selectedBoxID = selectionBoxes.begin()->first;
+        else if (selectionBoxes.size() > 1)
+        {
+            auto itCur = selectionBoxes.find(selectedBoxID);
+            if (itCur == selectionBoxes.begin())
+                selectedBoxID = (--(selectionBoxes.end()))->first;
+            else
+                selectedBoxID = (--(itCur))->first;
+        }
+    }
+
+    void VtkDisplayHighlighters::RemoveSelectedBox()
+    {
+        if (selectedBoxID != -1)
+        {
+            auto box = selectionBoxes.find(selectedBoxID);
+            if (box != selectionBoxes.end())
+            {
+                if (box->second)
+                    delete box->second;
+                selectionBoxes.erase(box);
+                selectedBoxID = -1;
+            }
+        }
+    }
 
     /// <summary>
     /// Creates a color look-up table for only two colors - useful for color-coding boolean scalar data.

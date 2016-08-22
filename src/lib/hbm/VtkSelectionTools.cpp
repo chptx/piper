@@ -1,23 +1,20 @@
 #include "VtkSelectionTools.h"
-#include "vtkObjectFactory.h"
-#include "vtkSelectionNode.h"
-#include "vtkCompositeDataSet.h"
-#include "vtkCompositeDataIterator.h"
-#include "vtkDataSet.h"
-#include "vtkPointData.h"
-#include "vtkCellData.h"
-#include "vtkCellArray.h"
-#include "vtkMath.h"
-#include "vtkPolygon.h"
-#include "vtkOBBTree.h"
-#include "vtkThreshold.h"
-#include "vtkInformation.h"
-#include "vtkInformationVector.h"
+
+#include <vtkObjectFactory.h>
+#include <vtkPointData.h>
+#include <vtkCellData.h>
+#include <vtkMath.h>
+#include <vtkPolygon.h>
+#include <vtkOBBTree.h>
+#include <vtkThreshold.h>
+#include <vtkInformation.h>
+#include <vtkInformationVector.h>
 #include <vtkCamera.h>
 #include <vtkPlane.h>
-#include <vtkPointSet.h>
 #include <vtkUnstructuredGrid.h>
 #include <vtkPolyData.h>
+#include <vtkBitArray.h>
+#include <vtkRenderer.h>
 
 using namespace boost::container;
 
@@ -90,16 +87,16 @@ namespace piper {
             // based on the selected tool, run the appropriate algorithm
             switch (currentTool)
             {
-            case SELECTION_TOOL::OBB:
-            {
-                                        selectByOrientedBox();
-                                        break;
-            }
-            case SELECTION_TOOL::SECTION:
-            {
-                                            selectBySection(output);
-                                            break;
-            }
+                case SELECTION_TOOL::OBB:
+                {
+                    selectByOrientedBox();
+                    break;
+                }
+                case SELECTION_TOOL::SECTION:
+                {
+                    selectBySection(output);
+                    break;
+                }
             }
             return 1;
         }
@@ -365,7 +362,6 @@ namespace piper {
             ret.insert(ret.end(), firstHalfResult.begin(), firstHalfResult.end());
             auto secondHalfResult = SplitOBBRecursivelyByPoints(secondHalf, data, secondHalfPointsIndc, overlap);
             ret.insert(ret.end(), secondHalfResult.begin(), secondHalfResult.end());
-            delete OBB; // delete the original box - it is now replaced by two new ones
             return ret;
         }
 
@@ -475,7 +471,7 @@ namespace piper {
                 vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, currConn));
                 if (data)
                 {
-                    if ((targetType & 1) == SELECTION_TARGET::NODES) // if we wanted to select nodes, we just need to mark them, they are already found
+                    if ((targetType & SELECTION_TARGET::NODES) != 0) // if we wanted to select nodes, we just need to mark them, they are already found
                     {
                         vtkPoints *dataPoints = data->GetPoints();
                         vtkSmartPointer<vtkIntArray>ret = 0;
@@ -484,7 +480,7 @@ namespace piper {
                             ret = CullPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
                         markPointsAsSelected(data, ret);
                     }
-                    if ((targetType & 4) == SELECTION_TARGET::ELEMENTS || (targetType & 2) == SELECTION_TARGET::FACES)
+                    if ((targetType & SELECTION_TARGET::ELEMENTS) != 0 || (targetType & SELECTION_TARGET::FACES) != 0)
                     {
                         // first cull only cells that have all vertices outside any of the plane
                         // that leaves us only with cells that are inside or in a close vicinity of the box
@@ -550,7 +546,7 @@ namespace piper {
             // threshold filter for removing the cells / points that are not selected in order to create the new output unstructured grid
             vtkSmartPointer<vtkThreshold> threshold = vtkSmartPointer<vtkThreshold>::New();
             // threshold by what is not selected because the culling method finds primitives on the negative side of the plane -> we need inverse selection
-            threshold->ThresholdByLower(IS_NOT_PRIMITIVE_SELECTED);
+            threshold->ThresholdByLower(inverseSelection ? IS_PRIMITIVE_SELECTED : IS_NOT_PRIMITIVE_SELECTED);
             // select for only the first data set
             vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, 0));
             if (data)
@@ -654,12 +650,70 @@ namespace piper {
             return selected;
         }
 
-        void vtkSelectionTools::ComputePointInScreenRay(double selectionX, double selectionY, vtkRenderer *renderer, double ray1World[3], double ray2World[3])
+        void vtkSelectionTools::SelectPointsByCells(vtkSmartPointer<vtkPointSet> data, bool inverse)
+        {
+            vtkSmartPointer<vtkBitArray> sel_cells = ObtainSelectionArrayCells(data, false);
+            vtkSmartPointer<vtkBitArray> sel_points = ObtainSelectionArrayPoints(data, false);
+            for (int i = 0; i < sel_cells->GetNumberOfTuples(); i++) // for each cell
+            {
+                if (sel_cells->GetValue(i) == IS_PRIMITIVE_SELECTED) // if it is selected
+                {
+                    vtkCell *curCell = data->GetCell(i);
+                    vtkIdList *points = curCell->GetPointIds();
+                    for (int j = 0; j < points->GetNumberOfIds(); j++) // for each point, select the point
+                        sel_points->SetValue(points->GetId(j), inverse ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
+                }
+            }
+            sel_points->Modified();
+            data->Modified();
+        }
+
+        void vtkSelectionTools::SelectCellsByPoints(vtkSmartPointer<vtkPointSet> data)
+        {
+            vtkSmartPointer<vtkBitArray> sel_cells = ObtainSelectionArrayCells(data, false);
+            vtkSmartPointer<vtkBitArray> sel_points = ObtainSelectionArrayPoints(data, false);
+            vtkSmartPointer<vtkIdList> cellIds = vtkSmartPointer<vtkIdList>::New();
+            for (int i = 0; i < sel_points->GetNumberOfTuples(); i++) // for each point
+            {
+                if (sel_points->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                {                    
+                    data->GetPointCells(i, cellIds);
+                    for (int j = 0; j < cellIds->GetNumberOfIds(); j++)
+                        sel_cells->SetValue(cellIds->GetId(j), IS_PRIMITIVE_SELECTED);
+                    cellIds->Reset();
+                }
+            }
+            sel_cells->Modified();
+            data->Modified();
+        }
+
+        void vtkSelectionTools::SelectCellsByScalars(vtkSmartPointer<vtkPointSet> data, std::string scalarArrayName,
+            boost::container::vector <std::pair<double, double>> *selectionRanges, bool reset)
+        {
+            vtkSmartPointer<vtkDataArray> scalars = data->GetCellData()->GetArray(scalarArrayName.data());
+            if (scalars)
+            {
+                vtkSmartPointer<vtkBitArray> sel_prim = ObtainSelectionArrayCells(data, reset);
+                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                {
+                    double val = scalars->GetTuple1(i);
+                    for (int j = 0; j < selectionRanges->size(); j++)
+                    {
+                        if (val >= (*selectionRanges)[j].first && val <= (*selectionRanges)[j].second)
+                            sel_prim->SetValue(i, IS_PRIMITIVE_SELECTED);
+                    }
+                }
+                sel_prim->Modified();
+            }
+        }
+
+        bool vtkSelectionTools::ComputePointInScreenRay(double selectionX, double selectionY, bool useParallelProjection,
+            vtkRenderer *renderer, double ray1World[3], double ray2World[3])
         {
             int i;
             vtkCamera *camera;
             double cameraPos[4], cameraFP[4];
-            double *worldCoords;
+            double worldCoords[4];
             double *clipRange;
             double ray[3], rayLength;
             double tF, tB;
@@ -667,10 +721,7 @@ namespace piper {
             double PickPosition[3];
 
             if (renderer == NULL)
-            {
-                vtkErrorMacro(<< "Must specify renderer!");
-                return;
-            }
+                return false;
 
             // Get camera focal point and position. Convert to display (screen)
             // coordinates. We need a depth value for z-buffer.
@@ -686,15 +737,13 @@ namespace piper {
 
 
             // Convert the selection point into world coordinates.
-            //
             renderer->SetDisplayPoint(selectionX, selectionY, selectionZ);
             renderer->DisplayToWorld();
-            worldCoords = renderer->GetWorldPoint();
+            renderer->GetWorldPoint(worldCoords);
+
             if (worldCoords[3] == 0.0)
-            {
-                vtkErrorMacro(<< "Bad homogeneous coordinates");
-                return;
-            }
+                return false;
+
             for (i = 0; i < 3; i++)
             {
                 PickPosition[i] = worldCoords[i] / worldCoords[3];
@@ -716,17 +765,14 @@ namespace piper {
             vtkMath::Normalize(cameraDOP);
 
             if ((rayLength = vtkMath::Dot(cameraDOP, ray)) == 0.0)
-            {
-                vtkWarningMacro("Cannot process points");
-                return;
-            }
+                return false;
 
             clipRange = camera->GetClippingRange();
 
-            if (camera->GetParallelProjection())
+            if (useParallelProjection)
             {
-                tF = clipRange[0] - rayLength;
-                tB = clipRange[1] - rayLength;
+                tF = clipRange[0] + renderer->GetNearClippingPlaneTolerance() - rayLength;
+                tB = clipRange[1] - renderer->GetNearClippingPlaneTolerance() - rayLength;
                 for (i = 0; i < 3; i++)
                 {
                     ray1World[i] = PickPosition[i] + tF*cameraDOP[i];
@@ -743,6 +789,7 @@ namespace piper {
                     ray2World[i] = cameraPos[i] + tB*ray[i];
                 }
             }
+            return true;
         }
 
 
@@ -796,7 +843,7 @@ namespace piper {
             {
                 int index = indices->GetValue(i);
                 if (index >= 0 && index < data->GetNumberOfPoints()) // only select it if it actually is actually an index of a point...maybe unnecessary to check for this?
-                    selected_primitives->SetValue(index, IS_PRIMITIVE_SELECTED);
+                    selected_primitives->SetValue(index, inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
             }
         }
 
@@ -814,7 +861,7 @@ namespace piper {
             {
                 int index = indices->GetValue(i);
                 if (index >= 0 && index < data->GetNumberOfCells()) // only select it if it actually is actually an index of a cell...maybe unnecessary to check for this?
-                    selected_primitives->SetValue(index, IS_PRIMITIVE_SELECTED);
+                    selected_primitives->SetValue(index, inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
             }
         }
 

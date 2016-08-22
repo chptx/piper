@@ -22,7 +22,7 @@ namespace piper {
 
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(
             Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
-        style->SetPickingType(SELECTION_TARGET::ENTITIES, false);
+        style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false);
         IsContourCreated = false;
     }
 
@@ -966,7 +966,6 @@ std::cout << __LINE__ << std::endl;
     void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
 		std::cout << __LINE__ << std::endl;
-
         double Normal[3];
         double Proximal[3], Distal[3];
         double number_of_contours = DEFAULT_CONTOUR_COUNT;
@@ -1093,6 +1092,21 @@ std::cout << __LINE__ << std::endl;
                             //for hand extend the forarm contours
                             if(contour_no == number_of_contours)
                             {
+
+                                if(current_br->name == "footr" || current_br->name == "footl")
+                                {
+                                    for(int i = 0 ; i < 1; i++)
+                                    {
+                                        //Cut location
+                                        translate[0] =  (Distal[0] - Proximal[0]) + i * ((Distal[0] - Proximal[0])/10);
+                                        translate[1] = (Distal[1] - Proximal[1]) +  i * ((Distal[1] - Proximal[1])/10);
+                                        translate[2] =  (Distal[2] - Proximal[2]) + i * ((Distal[2] - Proximal[2])/10);
+
+                                        contour_no = contour_no + i;
+                                        ExtendContour(polydataCopy,contour_no,translate,current_br);
+                                    }
+
+                                }
 
                                 if(current_br->name == "forearml" || current_br->name == "forearmr")
                                 {

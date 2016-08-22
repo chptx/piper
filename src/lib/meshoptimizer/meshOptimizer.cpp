@@ -411,7 +411,7 @@ namespace piper {
             return (nbinverted + tmp);
         }
 				
-		void meshOptimizer::optimizeMesh_SurfaceLaplaceSmooth(vtkPolyData *mesh)
+        void meshOptimizer::optimizeMesh_SurfaceLaplaceSmooth(vtkSmartPointer<vtkPolyData> mesh)
 		{
 			vtkSmoothPolyDataFilter *smoother = vtkSmoothPolyDataFilter::New();
 			smoother->SetInputData(mesh);
@@ -424,13 +424,7 @@ namespace piper {
 			smoother->Delete();
 		}
 
-		/// <summary>
-		/// Smoothes the mesh surface using vtkWindowedSincPolyDataFilter (see http://www.vtk.org/doc/nightly/html/classvtkWindowedSincPolyDataFilter.html).
-		/// </summary>
-		/// <param name="mesh">The mesh to smooth.</param>
-		/// <param name="useSelectiveSmoothing">If set to <c>true</c>, only vertices marked by 1 in the point data scalar array 
-		/// SELECTED_PRIMITIVES (macro defined in hbm/VtkSelectionTools.h) will be smoothed.</param>
-		void meshOptimizer::optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh, bool useSelectiveSmoothing)
+        void meshOptimizer::optimizeMesh_SurfaceTaubinSmooth(vtkSmartPointer<vtkPolyData> mesh, bool useSelectiveSmoothing, int numberOfIterations, double passBandValue)
 		{
 			vtkWindowedSincPolyDataFilter *smoother;
 			if (useSelectiveSmoothing)
@@ -438,7 +432,8 @@ namespace piper {
 			else
 				smoother = vtkWindowedSincPolyDataFilter::New();
 			smoother->SetInputData(mesh);
-			smoother->SetNumberOfIterations(25);
+			smoother->SetNumberOfIterations(numberOfIterations);
+            smoother->SetPassBand(passBandValue);
 			smoother->Update();
 			// copy new vertex positions from the output object back to the original mesh
 			for (int i = 0; i < mesh->GetNumberOfPoints(); i++)
