@@ -1615,106 +1615,113 @@ namespace piper {
 
 
 
-
-
-
-
 		void ContourDeformation::performDelaunnay(){
-			double flexion_angle = reposAngle;
-			switch (reposFunc){
-			case 1:{
-				switch (reposSide){
-				case 0:{
-					cout << "Starting Left Knee Repositioning\n";
-					//Knee Left
-					m_meta.setids.clear();
-					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
-						pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
-						main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
-						pInfo() << "Left Knee Repositioning ends for angle " << flexion_angle;
-					}
-					else{
-						pCritical() << "Missing metadata name for Left Knee Repositioning";
-					}
-					break;
-				}
-				case 1:{
-					cout << "Starting Right Knee Repositioning\n";
-					//Knee Right
-					m_meta.setids.clear();
-					if (m_meta.hasLandmark("three_yo_knee")){
-						std::cout << "hey";
-						if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasLandmark("three_yo_knee") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
-							pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle;
-							SId nid_content_right_leg;
-							if (m_meta.hasLandmark("three_yo_knee"))
-							{
-								VId idgroupe = m_meta.landmark("three_yo_knee").get_groupNode();
-								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-									nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
-							}
-							main_repo.Delaunay_Right_Leg_Repositioning_child(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
-							pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
+				double flexion_angle = reposAngle;
+				switch (reposFunc){
 
-						}
-						else{
-							pCritical() << "Missing metadata name for Child's Right Knee Repositioning";
-						}
-					}
-					else{
-						if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasGenericmetadata("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
-							pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle << endl;
-							SId nid_content_right_leg;
-							if (m_meta.hasGenericmetadata("right_flesh_leg"))
-							{
-								VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
-								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-									nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
-							}
-							main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
-							pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
-						}
-						else{
-							pCritical() << "Missing metadata name for Right Knee Repositioning";
-						}
-					}
-					break;
+				case 0:
+				
+				
 				}
-				}
-				break;
-			}
-				case 5:{
-					//Left Knee
-					if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
-						main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
-						pInfo() << "Left Knee Repositioning ends for angle " << flexion_angle << endl;
-					}
-					else{
-						pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
-					}
-					break;
-				}
-				case 6:{
-					//Right_Foot
-					//right_flesh_leg
-					if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
-						pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
-						SId nid_content_right_foot;
-						if (m_meta.hasGenericmetadata("Right_Foot"))
-						{
-							VId idgroupe = m_meta.genericmetadata("Right_Foot").get_groupNode();
-							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-								nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-						}
-						main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
-					}
-					else{
-						pInfo() << ERRORMSG << "missing metadata name" << endl;
-					}
-					break;
-				}
-			}		
-		}
+
+
+
+		//void ContourDeformation::performDelaunnay(){
+		//	double flexion_angle = reposAngle;
+		//	switch (reposFunc){
+		//	case 1:{
+		//		switch (reposSide){
+		//		case 0:{
+		//			cout << "Starting Left Knee Repositioning\n";
+		//			//Knee Left
+		//			m_meta.setids.clear();
+		//			if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
+		//				pInfo() << "Left Knee Repositioning starts for angle " << flexion_angle;
+		//				main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+		//				pInfo() << "Left Knee Repositioning ends for angle " << flexion_angle;
+		//			}
+		//			else{
+		//				pCritical() << "Missing metadata name for Left Knee Repositioning";
+		//			}
+		//			break;
+		//		}
+		//		case 1:{
+		//			cout << "Starting Right Knee Repositioning\n";
+		//			//Knee Right
+		//			m_meta.setids.clear();
+		//			if (m_meta.hasLandmark("three_yo_knee")){
+		//				std::cout << "hey";
+		//				if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasLandmark("three_yo_knee") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
+		//					pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle;
+		//					SId nid_content_right_leg;
+		//					if (m_meta.hasLandmark("three_yo_knee"))
+		//					{
+		//						VId idgroupe = m_meta.landmark("three_yo_knee").get_groupNode();
+		//						for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+		//							nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
+		//					}
+		//					main_repo.Delaunay_Right_Leg_Repositioning_child(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+		//					pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
+
+		//				}
+		//				else{
+		//					pCritical() << "Missing metadata name for Child's Right Knee Repositioning";
+		//				}
+		//			}
+		//			else{
+		//				if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasGenericmetadata("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
+		//					pInfo() << "Right Knee Repositioning starts for angle " << flexion_angle << endl;
+		//					SId nid_content_right_leg;
+		//					if (m_meta.hasGenericmetadata("right_flesh_leg"))
+		//					{
+		//						VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
+		//						for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+		//							nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
+		//					}
+		//					main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
+		//					pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
+		//				}
+		//				else{
+		//					pCritical() << "Missing metadata name for Right Knee Repositioning";
+		//				}
+		//			}
+		//			break;
+		//		}
+		//		}
+		//		break;
+		//	}
+		//		case 5:{
+		//			//Left Knee
+		//			if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
+		//				main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+		//				pInfo() << "Left Knee Repositioning ends for angle " << flexion_angle << endl;
+		//			}
+		//			else{
+		//				pInfo() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << endl;
+		//			}
+		//			break;
+		//		}
+		//		case 6:{
+		//			//Right_Foot
+		//			//right_flesh_leg
+		//			if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasGenericmetadata("Right_Foot")){
+		//				pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
+		//				SId nid_content_right_foot;
+		//				if (m_meta.hasGenericmetadata("Right_Foot"))
+		//				{
+		//					VId idgroupe = m_meta.genericmetadata("Right_Foot").get_groupNode();
+		//					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+		//						nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+		//				}
+		//				main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+		//			}
+		//			else{
+		//				pInfo() << ERRORMSG << "missing metadata name" << endl;
+		//			}
+		//			break;
+		//		}
+		//	}		
+		//}
 
 		void ContourDeformation::applyState(){
 
