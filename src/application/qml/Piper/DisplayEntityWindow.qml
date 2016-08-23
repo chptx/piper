@@ -1,141 +1,110 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
-import QtQuick.Controls 1.2
+import QtQuick.Controls 1.4
 import QtQuick.Dialogs 1.1
+import QtQml.Models 2.2
 
+import AnatomicTreeModel 1.0
 import Piper 1.0
 
 ModuleToolWindow 
 {
     title: "Entity Display Options"
-    
-    property int nb: 0;
+    property bool isInited: false
 
     ColumnLayout
     {
-        anchors.fill: parent
-        RowLayout
+        EntityTreeBrowser
         {
-            Layout.fillWidth: true
-            Button
+            anchors.fill: parent
+            id: entityBrowser
+            visualizeSelected : true
+        } 
+        RowLayout {
+            CheckBox 
             {
-                id: clearSelectionBtn
-                text: "None"
-                tooltip: "Clear Selection"
-                onClicked: noneSelection();
+                text: qsTr("Visualize entities -    ")
+                checked: contextVtkDisplay.IsDisplayModeActive(2)
+                onClicked: 
+                {
+                    if (checked == true)
+                    {
+                        contextMetaManager.setEntitiesOpacity(entityOpacity.value);
+                        entityOpacity.enabled = true
+                        contextMetaManager.setDisplayModeActive(2, true); // turn on entities
+                    }
+                    else
+                    {
+                        entityOpacity.enabled = false
+                        contextMetaManager.setDisplayModeActive(2, false); // turn off entities
+                    }
+                }
             }
-
-            Button
-            {
-                id: selectAllBtn
-                text: "All"
-                tooltip: "select all"
-                onClicked: allSelection();
-            }
-            Button
-            {
-                id: invertSelectionBtn
-                text: "Invert"
-                tooltip: "Invert Selection"
-                onClicked: invertSelection();
+            Label{text:"opacity:"}
+            SpinBox {
+                id: entityOpacity
+                enabled : contextVtkDisplay.IsDisplayModeActive(2)
+                decimals: 2
+                minimumValue: 0.00
+                maximumValue: 1.00
+                stepSize: 0.10
+                value: 1.00
+                onValueChanged: {
+                    contextMetaManager.setEntitiesOpacity(entityOpacity.value);
+                }
             }
         }
-        ListModel
-        {
-            id:listModel
-        }
-        TableView
-        {
-            id: tableView
-            Layout.minimumHeight: 100
-            Layout.fillHeight: true
-            Layout.fillWidth: true
-            clip: true
-            focus: false
-            headerVisible:true
-            selectionMode:SelectionMode.MultiSelection
-            model: listModel
-            property variant vals;
-            onRowCountChanged:          //Every time the nb of elements in the list change
+        RowLayout {
+            CheckBox 
             {
-                allSelection();
-            }
-            function getList()
-            {
-                vals = contextMetaManager.getEntityList();
-                for(var i =0; i<vals.length; i++)
+                text: qsTr("Visualize full Model - ")
+                checked: contextVtkDisplay.IsDisplayModeActive(1)
+                onClicked: 
                 {
-                    listModel.append({role: vals[i]});
-                    nb++;
+                    if (checked == true)
+                    {
+                        contextMetaManager.setFullModelOpacity(fullModelOpacity.value);
+                        fullModelOpacity.enabled = true
+                        contextMetaManager.setDisplayModeActive(1, true); // turn on full mesh
+                    }
+                    else
+                    {
+                        fullModelOpacity.enabled = false
+                        contextMetaManager.setDisplayModeActive(1, false); // turn off full mesh
+                    }
                 }
             }
-            function toggleDisplay(index)
-            {
-                if(tableView.selection.contains(index))
-                {
-                    contextMetaManager.entityDisplay(1, listModel.get(index).role);
-                }
-                else
-                {
-                    contextMetaManager.entityDisplay(0, listModel.get(index).role);
+            Label{text:"opacity:"}
+            SpinBox {
+                id: fullModelOpacity
+                enabled : contextVtkDisplay.IsDisplayModeActive(1)
+                decimals: 2
+                minimumValue: 0.00
+                maximumValue: 1.00
+                stepSize: 0.10
+                value: 1.00
+                onValueChanged: {
+                    contextMetaManager.setFullModelOpacity(fullModelOpacity.value);
                 }
             }
-            TableViewColumn
-            {
-                role: "role"
-                title: "Entities"
-            }
-            onClicked:toggleDisplay(row);
+        }       
+    }
 
-            Component.onCompleted:
-            {
-                getList();
-            }
-            Connections
-            {
-                target: context
-                onEntityVisLoaded: 
-                {
-                    tableView.getList();
-                }
-            }
+    function initialize() {
+        if (!isInited)
+        {
+            entityBrowser.treeModel.updateEntityList();
+            entityBrowser.treeView.selection.selectAll();
+            isInited = true
         }
     }
 
-    function invertSelection()
-    {
-        for(var i=0;i<nb;i++)
-        {
-            if(tableView.selection.contains(i))
-            {
-                tableView.selection.deselect(i)
-                contextMetaManager.entityDisplay(0, listModel.get(i).role);
-            }
-            else
-            {
-                tableView.selection.select(i)
-                contextMetaManager.entityDisplay(1, listModel.get(i).role);
-            }
-        }
-    }
-
-    function noneSelection()
-    {
-        tableView.selection.clear();
-        for(var i=0;i<nb;i++)
-        {
-            contextMetaManager.entityDisplay(0, listModel.get(i).role);
-        }
-    }
-
-    function allSelection()
-    {
-        tableView.selection.selectAll();
-        tableView.focus = true;
-        for(var i=0;i<nb;i++)
-        {
-            contextMetaManager.entityDisplay(1, listModel.get(i).role);
+    Connections {
+        target: context
+        onVisDataLoaded: {
+            entityBrowser.treeModel.updateEntityList();
+            entityBrowser.treeView.selection.selectAll();
         }
     }
 }

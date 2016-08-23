@@ -15,11 +15,6 @@ ModuleToolWindow
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
 
-    ExclusiveGroup
-    {
-        id: group
-    }
-
     ColumnLayout
     {
         width: parent.width
@@ -32,17 +27,16 @@ ModuleToolWindow
                 text: "Select Nodes"
                 tooltip: "Select Nodes"
                 checkable: true
-                exclusiveGroup: group
                 onClicked:
                 {
                     if (checked)
                     {
-                        myMetaEditor.SetPickingType(6); // 6 == create points
+                        contextVtkDisplay.SetPickingType(6); // 6 == create points
                         contextMetaManager.setDisplayModeActive(8, true); // turn on points display
                     }
                     else
                     {
-                        myMetaEditor.SetPickingType(-1);
+                        contextVtkDisplay.SetPickingType(-1);
                         contextMetaManager.setDisplayModeActive(8, false); // turn off points display
                     }
                 }

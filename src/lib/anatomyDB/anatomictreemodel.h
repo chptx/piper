@@ -34,6 +34,9 @@ namespace Roles
   static const Role All[] = { Name, Synonyms, Class, PartOf, Landmark, Bibliography};
 }
 
+/**
+ * \todo make the type available in a qt plugin http://doc.qt.io/qt-5/qqmlextensionplugin.html
+ */
 class ANATOMYDB_EXPORT AnatomicTreeModel : public QObject
 {
     Q_OBJECT
@@ -57,6 +60,9 @@ public:
     QList<QVariant> getRoles();
 
     QList<QVariant> getQDataList();
+
+    /** Set the list of entities to be inserted in the tree
+     */
     void setQDataList(QList<QVariant> list);
 
     /**
@@ -99,6 +105,7 @@ private:
     void setModel(TreeModel* model);
 
     std::vector<std::string> getDataList();
+    /// \todo merge with setqDataList()
     void setDataList(std::vector<std::string>* list);
 
     void setRoles(QList<QVariant> roles = {});

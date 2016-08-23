@@ -3,6 +3,7 @@
 #include "hbm/HumanBodyModel.h"
 
 #include "common/VtkDisplay.h"
+#include <vtkMath.h>
 /*
 #include <QCoreApplication>
 #include <qquickitem.h>

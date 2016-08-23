@@ -1,9 +1,9 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
-import QtQuick.Dialogs 1.1
 import Piper 1.0
 import piper.meshOptimizing 1.0
+import QtQml.Models 2.2
 
 import VtkQuick 1.0
 
@@ -15,36 +15,31 @@ ModuleToolWindow
     height : childrenRect.height + 20
     property MeshOptimizing myMeshoptimizingSurfSmooth
 
-    ColumnLayout {
+    ColumnLayout 
+    {
         anchors.fill: parent
         anchors.margins : 10
-
-        RowLayout
+        
+        Button 
         {
-            id: buttonsLayout
+            Layout.fillWidth : true
+		    id: computeQuality
+		    action : computeQualityAction
+        }// Button
+        BaseModelSelectGroupBox
+        {
             Layout.fillWidth: true
-            Button{
-                Layout.fillWidth : true
-                id: loadOriginalMesh
-                action : loadOriginalMeshAction
-            } // Button
-
-            Button 
+            myMeshoptimizing: myMeshoptimizingSurfSmooth
+            onBaseModelChanged:
             {
-                Layout.fillWidth : true
-		        id: computeQuality
-		        action : computeQualityAction
-            }// Button
+                adjustWindowSizeToContent(20, 20)
+            }
         }
-        Rectangle
+        GroupBox
         {
 		    id: rectSurfDmgDet
-		    border.color : "black"
-            anchors.top : buttonsLayout.bottom
-            anchors.topMargin : 10
-            implicitWidth : childrenRect.width + 20
-            implicitHeight : childrenRect.height + 20
             Layout.fillWidth: true
+            title: "Crease detection options"
 
             ColumnLayout
             {
@@ -54,78 +49,25 @@ ModuleToolWindow
                 anchors.rightMargin : 10
                 anchors.right : parent.right
                 Layout.fillWidth: true
-                Text
+                EntityTreeBrowser
                 {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    id: damageDetectorOptions
-                    text : qsTr("Crease detection options")
-                    fontSizeMode : Text.Fit
-                    font.weight: Font.Bold
-                    minimumPixelSize: 11
-                    horizontalAlignment : Text.AlignHCenter
-                }
-                ListModel
-                {
-                    id:listModel
-                }
-                TableView
-                {
-                    id: tableView
-                    Layout.minimumHeight: 100
-                    Layout.fillHeight: true
-                    Layout.fillWidth: true
-                    clip: true
-                    focus: false
-                    headerVisible:true
-                    selectionMode:SelectionMode.SingleSelection 
-                    model: listModel
-                    TableViewColumn
-                    {
-                        role: "role"
-                        title: "Choose entity to process"
-                    }
-                    onRowCountChanged: {
-                        if (rowCount > 0)
-                        {
-                            var defaultEntityIndex = 0;
-
-                            for (var i = 0; i < rowCount; i++)
-                            {
-                                if (model.get(i).role == qsTr("Skin"))
-                                    defaultEntityIndex = i;
-                            }
-                            currentRow = defaultEntityIndex
-                            selection.select(defaultEntityIndex)
-                            positionViewAtRow(defaultEntityIndex, ListView.Beginning)
-                            tableView.focus = true
-                        }
-                    }
+                    id: entityBrowser
+                    selectMode:SelectionMode.SingleSelection 
+                    defaultEntity: "Skin"
+                    treeViewTitle: "Choose entity to process"
                     Connections{
-                        target: tableView.selection
-                        onSelectionChanged : {
-                            if (tableView.currentRow >= 0)
-                                myMeshoptimizingSurfSmooth.entityToProcess = listModel.get(tableView.currentRow).role;
+                        target: entityBrowser.treeView.selection
+                        onCurrentChanged : 
+                        {
+                            var validEntity = current
+                            var list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
+                            while (list.length > 0) // if it is not a leaf, get the first leaf child - only that can be a single valid entity
+                            {
+                                validEntity = list[0]
+                                list = entityBrowser.treeModel.model.getLeafIndexes(validEntity)
+                            }
+                            myMeshoptimizingSurfSmooth.entityToProcess = entityBrowser.treeView.selection.model.data(validEntity);
                         }
-                    }
-                }
-                function initList()
-                {
-                    listModel.clear();
-                    var vals = contextMetaManager.getEntityList();
-                    for(var i =0; i<vals.length; i++)
-                    {
-                        listModel.append({role: vals[i]});
-                    }
-                }
-                Component.onCompleted:
-                {
-                    creaseDetOptions.initList();
-                }
-                Connections{
-                    target: context
-                    onModelChanged : {
-                        creaseDetOptions.initList();
                     }
                 }
                 LabeledSlider
@@ -137,8 +79,11 @@ ModuleToolWindow
                     sliderText : "Dihedral angle threshold: "
                     onSliderValueModified : 
                     {
-    				    myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), sliderValue)
-    				    myMeshoptimizingSurfSmooth.resetQualityStatus()
+                        if (myMeshoptimizingSurfSmooth)
+                        {
+    				        myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), sliderValue)
+    				        myMeshoptimizingSurfSmooth.resetQualityStatus()
+                        }
                     }
                 } 
                 LabeledSlider
@@ -167,53 +112,49 @@ ModuleToolWindow
                         onOptionGenerateBoxesAndSelectChanged : checkboxGenBoxesAndSelect.checked = myMeshoptimizingSurfSmooth.optionGenerateBoxesAndSelect
                     }
                 }
+                CheckBox
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    id: checkboxMergeBoxes
+                    text : qsTr("Merge generated boxes that are overlapping each other")
+                    //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
+                    //tooltip : qsTr("Will switch from skin to full mesh visualization.")
+                    onClicked : myMeshoptimizingSurfSmooth.optionMergeBoxes = checkboxMergeBoxes.checked
+                    Component.onCompleted : checked = false
+                    Connections
+                    {
+                        target: myMeshoptimizingSurfSmooth
+                        onOptionGenerateBoxesAndSelectChanged : checkboxMergeBoxes.checked = myMeshoptimizingSurfSmooth.optionMergeBoxes
+                    }
+                }
             }
          } //rectSurfDmg
-        Rectangle
+        GroupBox
         {
             Layout.fillWidth: true
-            Layout.fillHeight : true
             id: rectVisOptions
-            border.color : "black"
-            anchors.top : rectSurfDmgDet.bottom
-            anchors.margins : 10
-            implicitWidth: childrenRect.width + 20
-            implicitHeight : childrenRect.height + 20
-        //    Layout.preferredWidth: 400
-          //  Layout.preferredHeight: 100
+            title:"Visualization options"
 
             ColumnLayout
             {
                 anchors.margins: 10
                 anchors.left : parent.left
                 anchors.right : parent.right
-                
-                implicitWidth: childrenRect.width + 20
                 Layout.fillWidth: true
                 Layout.fillHeight : true
-                Text
-                {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    id: visualizationOptions
-                    text : qsTr("Visualization options")
-                    fontSizeMode : Text.Fit
-                    font.weight: Font.Bold
-                    minimumPixelSize: 11
-                    horizontalAlignment : Text.AlignHCenter
-                }       
                 CheckBox
                 {
+                    id: checkboxVisualizeBoxes
                     Layout.fillWidth: true
                     Layout.fillHeight : true    
-                    id: checkboxVisualizeBoxes
                     text : qsTr("See selection boxes")                 
-                    onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
-                    Component.onCompleted : checked = false
+                    onClicked :  contextVtkDisplay.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
+                    Component.onCompleted : checked =  contextVtkDisplay.optionVisualizeBoxes
                     Connections
                     {
-                        target: myMeshoptimizingSurfSmooth
-                        onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
+                        target: contextVtkDisplay
+                        onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = contextVtkDisplay.optionVisualizeBoxes
                     }
                 }
                 CheckBox
@@ -221,7 +162,7 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     Layout.fillHeight : true
                     id: checkboxVisualizeSkinOnly
-                    text : qsTr("See skin only instead of whole mesh")
+                    text : qsTr("See the processed entity only instead of whole mesh")
                     // apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
                     // tooltip : qsTr("Only skin will be visualized, with the damaged elements colored in red. Note that if you want to visualize the vertices selected by bounding boxes of the damage, the whole model (and not only the skin) must be visualized. And on the other hand, skin damaged is not visualized on the whole model - only on the simplified skin model.")
                     onClicked : myMeshoptimizingSurfSmooth.optionVisualizeSkinOnly = checkboxVisualizeSkinOnly.checked
@@ -237,7 +178,9 @@ ModuleToolWindow
     }
     Component.onCompleted: {
         myMeshoptimizingSurfSmooth.metric = qsTr("Crease detection")
-        width = 400
+        adjustWindowSizeToContent(20,20)
+        entityBrowser.treeModel.updateEntityList();
+        entityBrowser.treeView.selection.selectSingleEntity("Skin");
         Connections
         {
             target: myMeshoptimizingSurfSmooth
@@ -248,23 +191,8 @@ ModuleToolWindow
             }
             onOrigModelLoadedChanged : 
             {
-                computeQuality.visible = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.origModelLoaded }) // why does not the same thing work for "enabled" instead of "visible"? TJ
+                computeQualityAction.enabled = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.origModelLoaded && context.hasModel})
 			}
-        }
-    }
-
-    Action{
-        id: loadOriginalMeshAction
-        text : qsTr("Load the model before deformation")
-        shortcut : StandardKey.Refresh
-        onTriggered : openDialog.open()
-    }
-    FileDialog{
-        id: openDialog
-        title : qsTr("Load the model before deformation")
-        nameFilters : ["Piper model files (*.pmd)"]
-        onAccepted : {
-            myMeshoptimizingSurfSmooth.loadOriginalMesh(openDialog.fileUrl)
         }
     }
 

@@ -69,7 +69,6 @@ namespace piper {
 				tet_node_list.push_back(newpoint);
 				hash_tet_node.insert((pair<int, int>(nodeid, i)));
 			}
-			double cordx, cordy, cordz;
 
 			for (int i = 0; i < number_of_nodes; i++){
 				tet_node_list_file << tet_node_list.at(i).point_id << "    " << tet_node_list.at(i).p_x << "     " << tet_node_list.at(i).p_y << "     " << tet_node_list.at(i).p_z << std::endl;
@@ -559,12 +558,9 @@ namespace piper {
 			map<int, int> hash_nodes;
 
 
-			const int MAXLEN = 512;
-			char line[MAXLEN];
 			std::vector<int> skipped_nodes;
 
-			int  node_id = 0, i = 0, run, skip;
-			double x, y, z, tc, rc;
+			int  node_id = 0, i = 0;
 
 
 			int mesh_node_count = 0;

@@ -19,6 +19,7 @@
         <file>module/meshOptimizing/CreaseDetectionOptionWindow.qml</file>
         <file>module/meshOptimizing/SurfaceSmoothingOptionWindow.qml</file>
         <file>module/meshOptimizing/KrigingInABoxOptionWindow.qml</file>
+        <file>module/meshOptimizing/BaseModelSelectGroupBox.qml</file>
         <file>module/bodyDimTargetGen/BodyDimTargetGenDialog.qml</file>
         <file>icon/module_personalizing_kriging.png</file>
         <file>icon/module_display.png</file>
@@ -122,6 +123,7 @@
         <file>qml/Piper/DisplayGenericMetadataWindow.qml</file>
         <file>qml/Piper/DisplayFrameWindow.qml</file>
         <file>qml/Piper/DisplayContourWindow.qml</file>
+        <file>qml/Piper/EntityTreeBrowser.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
     </qresource>

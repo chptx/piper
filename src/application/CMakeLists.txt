@@ -32,7 +32,6 @@ set(HEADER_FILES
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
     module/iitd/LandmarksTable.h
-    UpdateMemoryUsageThread.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/VtkSkeleton.h
@@ -61,12 +60,6 @@ set(SOURCE_FILES
 	module/metaEditor/MetaEditor.cpp
 )
 
-if(WIN32)
-    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_win32.cpp)
-else()
-    list(APPEND SOURCE_FILES UpdateMemoryUsageThread_linux.cpp)
-endif()
-
 set(QML_FILES
     qml/main.qml
     qml/ImportFEModelDialog.qml
@@ -87,6 +80,7 @@ set(QML_FILES
     qml/Piper/DisplayLandmarkWindow.qml
     qml/Piper/QualityColorationWindow.qml
     qml/Piper/DisplayToolWindow.qml
+    qml/Piper/EntityTreeBrowser.qml
     qml/Piper/qmldir
     module/check/Check.qml
     module/check/SetOctaveFilesWindow.qml
@@ -128,6 +122,7 @@ set(QML_FILES
     module/meshOptimizing/CreaseDetectionOptionWindow.qml
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
     module/meshOptimizing/KrigingInABoxOptionWindow.qml
+    module/meshOptimizing/BaseModelSelectGroupBox.qml
     module/metaEditor/EditorContourWindow.qml
     module/metaEditor/EditorEntityWindow.qml
     module/metaEditor/EditorFrameWindow.qml
