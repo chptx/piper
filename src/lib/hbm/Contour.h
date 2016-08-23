@@ -73,6 +73,8 @@ namespace piper {
 
 				int lcsid;		/*!< Local Co-ordinate system */  
 
+                std::map< std::string,Node*> mcontour;
+
 				std::vector<Node*> contour_points;  /*!< vector of all contour points */   
 
 				std::vector<Node> initial_contour_points;  /*!< vector of all contour points final state */    
