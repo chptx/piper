@@ -1165,10 +1165,10 @@ namespace piper {
 
 							float angle = flexion_angle;
 							// hip_part_set
-							Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");
+							Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");  // hip entity
 							std::set<Id> sidnodes; //stores node ids in a set
 							sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-							Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");
+							Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");  // lower legs entity
 							//  lower_full_leg_hip
 							std::set<Id> tempselector;
 							tempselector = repo.getnodesbypart(entity2, tempselector, fem);
@@ -1176,7 +1176,7 @@ namespace piper {
 							hip_test.insert(tempselector.begin(), tempselector.end());
 							hip_test.insert(sidnodes.begin(), sidnodes.end());
 							/* backup_concept*/
-							std::vector<Node*> hip_node_set;
+							std::vector<Node*> hip_node_set;   // contains all pointer to the nodes of hip and leg region
 							for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 							{
 								hip_node_set.push_back(fem1.get<Node>(*it));
