@@ -20559,8 +20559,8 @@ namespace piper {
 
 		void MainRepositioning::HipTwisting(double angle, std::vector<hbm::Node*> vec_spline_new, set<hbm::Id> sidnodes, set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent){
 
-			vectors twentyfive(0, 0, 25);
-			double temp_angle = angle;
+			vectors twentyfive(0, 0, 25);  //twist axis
+			double temp_angle = angle;  // flexion target : (90+ for z axis parallel +23)
 			angle = 90;
 			std::vector<Node> initial_hip;
 
@@ -20577,7 +20577,7 @@ namespace piper {
 			it iter;
 			// calculte max_y
 			/**
-			* Calculate max y for hip contours nodes
+			* Calculate max y for hip contours nodes wrt mid plane
 			*/
 			std::vector<Contour*> hip_contours;
 			for (int i = 0; i<meta_ent.m_hbm_contours.Hip.size(); i++){
@@ -20699,7 +20699,7 @@ namespace piper {
 				hipn.push_back(meta_ent.m_hbm_contours.Right_Thigh.at(0)->contour_points.at(j));
 
 			}
-
+			
 			for (int i = 0; i < hipn.size(); i++){
 				initial_hip.push_back(*hipn.at(i));
 			}
@@ -20719,6 +20719,7 @@ namespace piper {
 
 			std::vector<Node*>lselector_org, rselectro_org;
 
+			//flesh division into right nd left
 			for (auto it = tempselector.begin(); it != tempselector.end(); it++)
 			{
 				if (fem1.get<Node>(*it)->getCoordY()<0)
@@ -20726,7 +20727,11 @@ namespace piper {
 				else
 					rselectro_org.push_back(fem1.get<Node>(*it));
 			}
+			
+
 			//////////////////////////////////////////////   added ////////////////////////////////////////
+
+			/// to divide the leg nd hip by a plane
 			for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
 			{
 				Node* a = fem1.get<Node>(*iter);
@@ -20770,8 +20775,8 @@ namespace piper {
 			}
 
 
-			hip_result << "pleft size" << pleft.size() << std::endl;
-			hip_result << "pright size" << pright.size() << std::endl;
+			hip_result << "pleft size" << pleft.size() << std::endl;  // left plane created by three nodes
+			hip_result << "pright size" << pright.size() << std::endl;  // // right plane created by three nodes
 
 			//////////////////////////////////////////////   added ////////////////////////////////////////
 
@@ -20782,13 +20787,14 @@ namespace piper {
 
 
 			std::vector<double> maprd, mapld;
-
+			// projection of point : distance of left plane from any point
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
 				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
 
 			};
 
+			// projection of point : distance of right plane from any point
 			for (auto it = rselector.begin(); it != rselector.end(); it++)
 			{
 				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
@@ -20830,11 +20836,11 @@ namespace piper {
 
 
 
-			for (int i = 0; i < hipn.size(); i++){
+/*			for (int i = 0; i < hipn.size(); i++){
 				Node* it = hipn.at(i);
 				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 			}
-
+			*/
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
 			{
 			for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
@@ -20846,11 +20852,12 @@ namespace piper {
 			*/
 			hip_result << "plane_disr" << plane_disr << std::endl;
 
+			/*
 			for (int i = 0; i < hipn.size(); i++){
 				Node* it = hipn.at(i);
 				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
-
+			*/
 			/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
 			{
 			for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
