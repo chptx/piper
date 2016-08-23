@@ -28,6 +28,9 @@ ModuleToolWindow {
                                         onClicked: {
                                              if(checked == true){
                                                  root.contoursLoaded = false
+                                                 listView.enabled = true
+                                                 listView.model = model1
+                                                 showContours.enabled = true
                                                  myContourDeformation.ui_skeletonDisplay(1);
 
                                              }else{
@@ -37,29 +40,26 @@ ModuleToolWindow {
                                       }
                                 }
                                 RowLayout{
+//                                    CheckBox {
+//                                        id: createContours
+//                                         text: qsTr("Create Contours")
+//                                         onClicked: {
+//                                             if(checked == true){
+//                                             }
+//                                         }
+//                                      }
                                     CheckBox {
-                                        id: createContours
-                                         text: qsTr("Create Contours")
+                                        id: showContours
+                                        enabled : false
+                                         text: qsTr("Show Contours")
                                          onClicked: {
                                              if(checked == true){
-                                                listView.enabled = true
-                                                listView.model = model1
-// ***********Need to call the right function for the job here****************//
-
+                                                 myContourDeformation.ui_contourDisplay(1);
+                                             }else{
+                                                 myContourDeformation.ui_contourDisplay(0);
                                              }
                                          }
                                       }
-        //                            CheckBox {
-        //                                id: showContours
-        //                                 text: qsTr("Show Contours")
-        //                                 onClicked: {
-        //                                     if(checked == true){
-        //                                         myContourDeformation.ui_contourDisplay(1);
-        //                                     }else{
-        //                                         myContourDeformation.ui_contourDisplay(0);
-        //                                     }
-        //                                 }
-        //                              }
                                 }
 
                             }

@@ -80,6 +80,7 @@ namespace piper {
 		void ContourDeformation::ui_perfomDelaunnay(){
 			cout << "ui_perfomDelaunnay called\n";
 			performDelaunnay();	
+ 
 			refreshDisplay();
 			DisplaySkeleton();
 
@@ -1616,13 +1617,281 @@ namespace piper {
 
 
 		void ContourDeformation::performDelaunnay(){
-				double flexion_angle = reposAngle;
-				switch (reposFunc){
+			double flexion_angle = reposAngle;
+			switch (reposFunc){
 
-				case 0:
-				
-				
+				case 1:{
+					// Knee
+					switch (reposType){
+
+						case 0:{
+							// Flexion
+							switch (reposSide){
+
+								case 0:{
+									pInfo() << "Flexion of left Knee";
+
+									break;
+								}
+
+								case 1:{
+									pInfo() << "Flexion of right Knee";
+
+									break;
+								}
+
+							}
+							break;
+						}
+
+					}
+					break;
 				}
+
+				case 2:{
+					// Ankle
+					switch (reposType){
+	
+						case 0:{
+							//Flexion 
+							switch (reposSide){
+
+								case 0:{
+									pInfo() << "Flexion of left Ankle";
+
+									break;
+								}
+
+								case 1:{
+									pInfo() << "Flexion of right Ankle ";
+
+									break;
+								}
+
+							}
+							break;
+						}
+
+						case 2:{
+							//Twisting
+							switch (reposSide){
+
+								case 0:{
+									pInfo() << "Twisting of left Ankle";
+
+									break;
+								}
+
+								case 1:{
+									pInfo() << "Twisting of right Ankle";
+
+									break;
+								}
+
+							}
+							break;
+						}
+
+
+					}
+					break;
+				}
+
+				case 3:{
+					// Hip 
+					switch (reposType){
+
+						case 0:{
+							//Flexion
+							switch (reposSide){
+
+								case 0:{
+									pInfo() << "Flexion of left Hip";
+
+									break;
+								}
+
+								case 1:{
+									pInfo() << "Flexion of right Hip ";
+
+									break;
+								}
+
+							}
+							break;
+						}
+
+						case 1:{
+							//Abduction
+							switch (reposSide){
+
+								case 0:{
+									pInfo() << "Abduction of left Hip";
+
+									break;
+								}
+
+								case 1:{
+									pInfo() << "Abduction of right Hip";
+
+									break;
+								}
+
+							}
+							break;
+						}
+
+						case 2:{
+							//Twisting
+							switch (reposSide){
+
+								case 0:{
+									pInfo() << "Twisting of left Hip";
+
+									break;
+								}
+
+								case 1:{
+									pInfo() << "Twisting of right Hip";
+
+									break;
+								}
+
+							}
+							break;
+						}
+
+					}
+					break;
+				}
+				
+				case 4:{
+					// Neck
+					switch (reposType){
+
+						case 0:{
+							//Flexion
+							pInfo() << "Flexion of neck";
+
+							break;
+						}
+
+						case 2:{
+							//Twisting
+							pInfo() << "Twisting of neck";
+
+							break;
+						}
+
+						case 3:{
+							//Lateral Flexion
+							pInfo() << "Lateral Flexion of neck";
+
+							break;
+						}
+
+					}
+					break;
+				}
+
+				case 5:{
+					// Elbow
+					switch (reposType){
+
+						case 0:{
+							//Flexion
+							switch (reposSide){
+
+							case 0:{
+								pInfo() << "Flexion of left Elbow";
+
+								break;
+							}
+
+							case 1:{
+								pInfo() << "Flexion of right Elbow";
+
+								break;
+							}
+
+							}
+							break;
+						}
+
+						case 2:{
+							// Twisting
+							switch (reposSide){
+
+								case 0:{
+									pInfo() << "Twisting of left Elbow";
+
+									break;
+								}
+
+								case 1:{
+									pInfo() << "Twisting of right Elbow";
+
+									break;
+								}
+
+							}
+							break;
+						}
+							   
+					}
+					break;
+				}
+
+				case 6:{
+					// Wrist
+					switch (reposType){
+
+						case 0:{
+							// Flexion
+							switch (reposSide){
+
+								case 0:{
+									pInfo() << "Flexion of left Wrist";
+
+									break;
+								}
+
+								case 1:{
+									pInfo() << "Flexion of right Wrist ";
+
+									break;
+								}
+
+							}
+							break;
+						}
+
+						case 3:{
+							// Lateral Flexion
+							switch (reposSide){
+
+								case 0:{
+									pInfo() << "Lateral Flexion of left Wrist";
+
+									break;
+								}
+
+								case 1:{
+									pInfo() << "Lateral Flexion of right Wrist ";
+
+									break;
+								}
+
+							}
+							break;
+						}
+
+					}
+					break;
+				}
+
+			}
+		}
 
 
 
