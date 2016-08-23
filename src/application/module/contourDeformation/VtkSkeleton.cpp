@@ -943,7 +943,7 @@ std::cout << __LINE__ << std::endl;
 
                      //Push the contour to skeleton Data structure
                      cutter_points = polyDataOut->GetPoints();
-                     PushGeneratedJointContours(cutter_points,current_br,index);
+
 
                     //concatenate _contourelem and its no. to the jointname
                     std::stringstream jname;
@@ -951,7 +951,7 @@ std::cout << __LINE__ << std::endl;
                     gebod_display->AddVtkPointSet(polyDataOut, jname.str(), false, DISPLAY_MODE::GEBOD);
                     gebod_display->SetObjectColor(jname.str(), 1.0 , 0.5 ,0 ,0.8);
                     gebod_display->SetObjectWidth(jname.str(),5);
-
+                    PushGeneratedJointContours(cutter_points,current_br,index,jname.str());
                     ContourActors.push_back(jname.str());
                     jname.str( std::string() );
                     jname.clear();
@@ -1156,12 +1156,13 @@ std::cout << __LINE__ << std::endl;
 
 							//Push the contour to skeleton Data structure
 							cutter_points = cutteroutput->GetPoints();
-							PushGeneratedContours(cutter_points, current_br, contour_no);
+
 
 
 							gebod_display->AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
 							gebod_display->SetObjectColor(name.str(), 1.0, 0.2, 0, 0.8);
 							gebod_display->SetObjectWidth(name.str(), 4);
+                            PushGeneratedContours(cutter_points, current_br, contour_no,name.str());
 							ContourActors.push_back(name.str());
 							name.str(std::string());
 							name.clear();
@@ -1312,7 +1313,7 @@ std::cout << __LINE__ << std::endl;
 
 
     /// Push the points got from thr VTK cutter to the contour data structures.
-    void VtkSkeleton::PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br, double contourcnt)
+    void VtkSkeleton::PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points, ContourCLbr* current_br, double contourcnt, std::string name)
     {
         double p[3];
         Contour* contour = new Contour();
@@ -1326,7 +1327,7 @@ std::cout << __LINE__ << std::endl;
 			Node* node = new Node;
 			cutter_points->GetPoint(i, p);
             node->setCoord(p[0],p[1],p[2]);
-			
+            contour->mcontour[name] = node ;
 			contour->contour_points.push_back(node);
         }
 
@@ -1347,7 +1348,7 @@ std::cout << __LINE__ << std::endl;
 	}
 
     /// Push the points got from thr VTK cutter to the joint contour data structures.
-    void VtkSkeleton::PushGeneratedJointContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br,int index)
+    void VtkSkeleton::PushGeneratedJointContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br,int index,std::string name)
     {
         double p[3];
         Contour* contour = new Contour();
@@ -1359,6 +1360,7 @@ std::cout << __LINE__ << std::endl;
             Node* node = new Node;
             cutter_points->GetPoint(i,p);
             node->setCoord(p[0],p[1],p[2]);
+            contour->mcontour[name] = node ;
             contour->contour_points.push_back(node);
         }
         current_br->childrenjts.at(index)->jointcont.push_back(contour);
@@ -1677,7 +1679,6 @@ std::cout << __LINE__ << std::endl;
 
                 //Push the contour to skeleton Data structure
                 cutter_points = polyDataOut->GetPoints();
-                PushGeneratedContours(cutter_points, current_br, contour_count);
 
                 std::stringstream name;
                 name << current_br->name << "_contourelem" << contour_count;
@@ -1687,6 +1688,7 @@ std::cout << __LINE__ << std::endl;
                 gebod_display->SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
                 gebod_display->SetObjectWidth(name.str(), 5);
 
+                PushGeneratedContours(cutter_points, current_br, contour_count,name.str());
 
                 ContourActors.push_back(name.str());
                 name.str(std::string());
@@ -1744,14 +1746,14 @@ std::cout << __LINE__ << std::endl;
           transformFilter->Update();
 
         cutter_points = transformFilter->GetOutput()->GetPoints();
-        PushGeneratedContours(cutter_points, current_br, contour_count);
+
 
         std::stringstream name;
         name << current_br->name << "_contourelem" << contour_count;
         gebod_display->AddVtkPointSet(transformFilter->GetOutput(), name.str(), false, DISPLAY_MODE::GEBOD);
         gebod_display->SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
         gebod_display->SetObjectWidth(name.str(),5);
-
+        PushGeneratedContours(cutter_points, current_br, contour_count,name.str());
         ContourActors.push_back(name.str());
         name.str(std::string());
         name.clear();
