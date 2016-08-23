@@ -47,6 +47,12 @@ ModuleLayout
             toolWindow: personalizationWindow
             shortcutChar: "Q"
         }
+        ModuleToolWindowButton
+        {
+            text:"\&Contour CL window"
+            toolWindow: contourCLWindow
+            shortcutChar: "C"
+        }
         PickersOptionWindow
         {
             id: pickingWindow
@@ -58,6 +64,9 @@ ModuleLayout
         PersonalizationWindow
         {
             id: personalizationWindow
+        }
+        ContourCLWindow{
+            id:contourCLWindow
         }
     }
 }
