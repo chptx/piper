@@ -62,6 +62,7 @@ namespace piper {
 
         //void computeDimensions();
         BodySectionDimension const& getBodyDimension(std::string const& dimname) const;
+        BodySectionDimension& getBodyDimension(std::string const& dimname);
         std::vector<std::pair<std::string, BodyDimensionType>> getListBodySectionDimension() const;
         std::map<std::string, double> const getAssociatedBodySection(std::string const& bodydim) const;
         void deleteBodyDimension(std::string const& name);
@@ -81,12 +82,12 @@ namespace piper {
         //void loadTargets(piper::hbm::TargetList& target);
         std::vector<std::string> getListTargets() const;
         void initTargets();
-        void addTarget(std::string const& name, BodyDimensionType const& type, hbm::AnthropometricBodySectiontarget const& target);
+        void addTarget(std::string const& name, double const& target);
         void updateTargets();
+        void updateTargets(std::string const& bodysection);
+
         BodySectionTarget const& getBodySectionTarget(std::string const& targetname) const;
         BodySectionTarget& getBodySectionTarget(std::string const& targetname);
-        void deleteTarget(std::string const& name);
-        void resetTarget(std::string const& name);
 
         //transformation & option
         void applyKriging(hbm::Nodes& outputnodes);
@@ -111,7 +112,7 @@ namespace piper {
         *  \brief get the name of the control point in metadata used to drive the skeleton scaling
         *
         */
-        std::string const& heightcontrolPoints() const;
+        std::string const heightcontrolPoints() const;
         /*!
         *  \brief check if a HeightcontrolPoints is defined to drive the skeleton scaling
         *
@@ -162,7 +163,6 @@ namespace piper {
         void defineHeightcontrolPoints();
         double getScaleFactorforHeight();
 
-        BodySectionDimension& getBodyDimension(std::string const& dimname);
 
 
     };

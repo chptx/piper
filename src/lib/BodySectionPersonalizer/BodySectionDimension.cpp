@@ -10,17 +10,23 @@
 #include <vtkPointData.h>
 
 namespace piper {
-    BodySectionDimension::BodySectionDimension() {}
+    BodySectionDimension::BodySectionDimension()
+        : m_name("undefined")
+        , m_type(BodyDimensionType::CIRC)
+        , m_targetvalue(-1.0)
+    {}
     BodySectionDimension::~BodySectionDimension() {}
 
 
     BodySectionDimension::BodySectionDimension(std::string const& name, BodyDimensionType const& type)
         : m_name(name)
         , m_type(type)
+        , m_targetvalue(-1.0)
     {}
 
     BodySectionDimension::BodySectionDimension(std::string const& name, std::string const& type)
         : m_name(name)
+        , m_targetvalue(-1.0)
     {
         setType(type.c_str());
     }
@@ -35,9 +41,9 @@ namespace piper {
         return m_name;
     }
 
-    double BodySectionDimension::getValue(BodySection const& section) const
+    double const& BodySectionDimension::getValue() const
     {
-        return section.getValue(m_type);
+        return m_targetvalue;
     }
 
     BodyDimensionType getBodyDimensionTypeFromString(std::string const& typestr) {
@@ -116,6 +122,9 @@ namespace piper {
         return listsectionnames;
     }
 
+    void BodySectionDimension::setTargetValue(double const& value) {
+        m_targetvalue = value;
+    }
 
     BodySection::~BodySection() {}
 
@@ -254,6 +263,14 @@ namespace piper {
         }
     }
 
+
+    void BodySection::setBodyDimension(std::string const& nameBodydim, double const& scale) {
+        m_dimensions[nameBodydim] = scale;
+    }
+
+    void BodySection::removeBodyDimension(std::string const& nameBodydim) {
+        m_dimensions.erase(m_dimensions.find(nameBodydim));
+    }
 
     std::vector<hbm::Coord> BodySection::defineControlPoints(Eigen::Matrix3Xd & contour) const {
         std::vector<hbm::Coord> control_points;
@@ -713,9 +730,11 @@ namespace piper {
 
 
     void BodySectionTarget::init() {
-        m_targetvalue[BodyDimensionType::CIRC] = -1.0;
-        m_targetvalue[BodyDimensionType::DEPTH] = -1.0;
-        m_targetvalue[BodyDimensionType::WIDTH] = -1.0;
+        m_controlpointstarget.clear();
+        m_nametarget.clear();
+        //m_targetvalue[BodyDimensionType::CIRC] = -1.0;
+        //m_targetvalue[BodyDimensionType::DEPTH] = -1.0;
+        //m_targetvalue[BodyDimensionType::WIDTH] = -1.0;
     }
 
     BodySectionTarget::BodySectionTarget()
@@ -732,60 +751,67 @@ namespace piper {
 
     }
 
-    void BodySectionTarget::setTargetValue(BodyDimensionType const& type, double const& value) {
-        m_targetvalue[type] = value;
-    }
 
-    void BodySectionTarget::updateTargetBodySection(BodySection const& bodysection, double const& scalefactor) {
+
+    void BodySectionTarget::updateTargetBodySection(BodySection const& bodysection, std::vector<double> scalefactors, std::vector<BodyDimensionType> types, double const& globalscalefactor) {
         if (bodysection.m_contour.cols() > 0) {
             // define target contours
             m_contourtarget.resize(3, bodysection.m_contour.cols());
             m_contourtarget = bodysection.m_contour;
-            m_contourtarget = m_contourtarget  / scalefactor;
-            // global scaling
-            if (m_targetvalue[BodyDimensionType::CIRC] != -1.0) {
-                double scale = m_targetvalue[BodyDimensionType::CIRC] / bodysection.getValue(BodyDimensionType::CIRC);
-                m_contourtarget = m_contourtarget * scale;
+            m_contourtarget = m_contourtarget / globalscalefactor; //scalte for total height of the hbm
+            //
+            size_t n = 0;
+            double scale_depth = 0;
+            double scale_width = 0;
+            for (n = 0; n < scalefactors.size(); ++n) {
+                if (types[n] == BodyDimensionType::CIRC) {
+                    scale_depth = scalefactors[n];
+                    scale_width = scalefactors[n];
+                }
+                else if (types[n] == BodyDimensionType::DEPTH)
+                    scale_depth += scalefactors[n];
+                else if (types[n] == BodyDimensionType::WIDTH)
+                    scale_width += scalefactors[n];
             }
-            if (m_targetvalue[BodyDimensionType::DEPTH] != -1.0) {
-                double scale = m_targetvalue[BodyDimensionType::DEPTH] / bodysection.getValue(BodyDimensionType::DEPTH);
-                m_contourtarget.row(0) = m_contourtarget.row(0).array() * scale;
-            }
-            if (m_targetvalue[BodyDimensionType::WIDTH] != -1.0) {
-                double scale = m_targetvalue[BodyDimensionType::WIDTH] / bodysection.getValue(BodyDimensionType::WIDTH);
-                m_contourtarget.row(1) = m_contourtarget.row(1).array()  * scale;
-            }
+            m_contourtarget.row(0) = m_contourtarget.row(0).array() * scale_depth;
+            m_contourtarget.row(1) = m_contourtarget.row(1).array() * scale_width;
+            std::cout << "scale_depth : " << scale_depth << "  scale_width : " << scale_width << std::endl;
             // define contour in global frame
             m_contourtarget = bodysection.m_sectionentity*m_contourtarget;
-            if (scalefactor != 1.0)
-                m_contourtarget = m_contourtarget  * scalefactor;
+            if (globalscalefactor != 1.0)
+                m_contourtarget = m_contourtarget  * globalscalefactor;
 
         }
-        updateTargetControlPoints(bodysection, scalefactor);
+        updateTargetControlPoints(bodysection, scalefactors, types, globalscalefactor);
     }
 
-    void BodySectionTarget::updateTargetControlPoints(BodySection const& bodysection, double const& scalefactor) {
+    void BodySectionTarget::updateTargetControlPoints(BodySection const& bodysection, std::vector<double> scalefactors, std::vector<BodyDimensionType> types, double const& globalscalefactor) {
 
         //define target control points
         Eigen::Isometry3d sectionentityInv = bodysection.m_sectionentity.inverse();
         m_controlpointstarget = bodysection.m_controlpoints;
+        //
+        size_t n = 0;
+        double scale_depth = 0;
+        double scale_width = 0;
+        for (n = 0; n < scalefactors.size(); ++n) {
+            if (types[n] == BodyDimensionType::CIRC) {
+                scale_depth = scalefactors[n];
+                scale_width = scalefactors[n];
+            }
+            else if (types[n] == BodyDimensionType::DEPTH)
+                scale_depth += scalefactors[n];
+            else if (types[n] == BodyDimensionType::WIDTH)
+                scale_width += scalefactors[n];
+        }
+        //
         for (auto & cur : m_controlpointstarget) {
             hbm::Coord curcoord(cur[0], cur[1], cur[2]);
             curcoord = sectionentityInv * curcoord;
-            if (m_targetvalue[BodyDimensionType::CIRC] != -1.0) {
-                double scale = m_targetvalue[BodyDimensionType::CIRC] / bodysection.getValue(BodyDimensionType::CIRC);
-                curcoord = curcoord * scale / scalefactor;
-            }
-            if (m_targetvalue[BodyDimensionType::DEPTH] != -1.0) {
-                double scale = m_targetvalue[BodyDimensionType::DEPTH] / bodysection.getValue(BodyDimensionType::DEPTH);
-                curcoord[0] = curcoord[0] * scale / scalefactor;
-            }
-            if (m_targetvalue[BodyDimensionType::WIDTH] != -1.0) {
-                double scale = m_targetvalue[BodyDimensionType::WIDTH] / bodysection.getValue(BodyDimensionType::WIDTH);
-                curcoord[1] = curcoord[1] * scale / scalefactor;
-            }
+            curcoord[0] = curcoord[0] * scale_depth / globalscalefactor;
+            curcoord[1] = curcoord[1] * scale_width / globalscalefactor;
             curcoord = bodysection.m_sectionentity * curcoord;
-            cur = curcoord * scalefactor;
+            cur = curcoord * globalscalefactor;
         }
     }
 
@@ -797,23 +823,22 @@ namespace piper {
         return m_controlpointstarget;
     }
 
-    double const& BodySectionTarget::getValue(BodyDimensionType const& type) const {
-        return m_targetvalue.at(type);
-    }
+    //double const& BodySectionTarget::getValue(BodyDimensionType const& type) const {
+    //    return m_targetvalue.at(type);
+    //}
 
-    bool BodySectionTarget::isTargetDefined() const {
-        return (m_targetvalue.at(BodyDimensionType::CIRC) != -1.0 ||
-            m_targetvalue.at(BodyDimensionType::DEPTH) != -1.0 ||
-            m_targetvalue.at(BodyDimensionType::WIDTH) != -1.0);
-    }
+    //bool BodySectionTarget::isTargetDefined() const {
+    //    return (m_targetvalue.at(BodyDimensionType::CIRC) != -1.0 ||
+    //        m_targetvalue.at(BodyDimensionType::DEPTH) != -1.0 ||
+    //        m_targetvalue.at(BodyDimensionType::WIDTH) != -1.0);
+    //}
 
     void BodySectionTarget::reset() {
-        m_targetvalue.at(BodyDimensionType::CIRC) = -1.0;
-        m_targetvalue.at(BodyDimensionType::DEPTH) = -1.0;
-        m_targetvalue.at(BodyDimensionType::WIDTH) = -1.0;
-
+        m_controlpointstarget.clear();
+        m_contourtarget.resize(3, 0);
     }
 
-
-
+    std::map<std::string, double> const& BodySection::getBodyDimensions() const {
+        return m_dimensions;
+    }
 }

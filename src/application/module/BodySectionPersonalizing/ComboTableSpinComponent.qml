@@ -98,7 +98,7 @@ ColumnLayout {
 
         onCurrentRowChanged:  {
             if (currentRow > -1)
-                myComboSpinTable.setCurrentItem(model.get(currentRow))
+                myComboSpinTable.setCurrentItem(model.getName(currentRow))
         }
         Menu { id: contextMenu
             MenuItem {
@@ -135,7 +135,7 @@ ColumnLayout {
         id: removeAction
         text: qsTr("Remove")
         onTriggered: {
-            myComboSpinTable.removeCurrentItem(myTable.model.get(myTable.currentRow))
+            myComboSpinTable.removeCurrentItem(myTable.model.getName(myTable.currentRow))
         }
     }
 }
