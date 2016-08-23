@@ -15,6 +15,7 @@ ModuleToolWindow
 
     ColumnLayout
     {
+        anchors.fill: parent
         EntityTreeBrowser
         {
             anchors.fill: parent
