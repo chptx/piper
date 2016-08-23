@@ -4812,8 +4812,8 @@ namespace piper {
 
 
 
-			repo.write_delaunay_input_file_contourCL("Right_knee_contour.k", true, false, thigh, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Right_knee_contour_final_run.k", true, true, thigh, all_bones_final);
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour.k", true, false, thigh, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Left_knee_contour_final_run.k", true, true, thigh, all_bones_final);
 		}
 
 
