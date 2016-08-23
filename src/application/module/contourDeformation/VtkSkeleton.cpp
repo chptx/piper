@@ -1327,7 +1327,7 @@ std::cout << __LINE__ << std::endl;
 			Node* node = new Node;
 			cutter_points->GetPoint(i, p);
             node->setCoord(p[0],p[1],p[2]);
-            contour->mcontour[name] = node ;
+            contour->mcontour[name].push_back(node);
 			contour->contour_points.push_back(node);
         }
 
@@ -1360,7 +1360,7 @@ std::cout << __LINE__ << std::endl;
             Node* node = new Node;
             cutter_points->GetPoint(i,p);
             node->setCoord(p[0],p[1],p[2]);
-            contour->mcontour[name] = node ;
+            contour->mcontour[name].push_back(node);
             contour->contour_points.push_back(node);
         }
         current_br->childrenjts.at(index)->jointcont.push_back(contour);
@@ -2016,6 +2016,89 @@ std::cout << __LINE__ << std::endl;
          }
 
          gebod_display->Refresh();
+
+     }
+
+
+
+     ///Function for reloading all the contours from the control line.
+     void VtkSkeleton::UpdateContoursListForBR()
+     {
+         std::queue<ContourCLbr*> local;
+         local.push(m_meta.ctrl_line.root);
+
+         while (local.size() != 0)
+         {
+             ContourCLbr* current_br = local.front();
+             local.pop();
+
+             for(int i = 0 ; i <  current_br->brcont.size() ; i++)
+             {
+                 Contour* contour = current_br->brcont[i];
+                 double point[3];
+
+                //get all the nodes for a particular contour
+                for(auto it2 = contour->mcontour.begin(); it2 !=  contour->mcontour.end(); ++it2)
+                {
+                    //Get the node
+                    std::vector<Node*> vnode = contour->mcontour[it2->first];
+                    vtkSmartPointer<vtkPoints> updated_point = vtkSmartPointer<vtkPoints>::New();
+                    for(int j = 0; j < vnode.size() ; j++)
+                    {
+                        point[0] = vnode[j]->getCoordX();
+                        point[1] = vnode[j]->getCoordY();
+                        point[2] = vnode[j]->getCoordZ();
+                        //Create updated points
+                        updated_point->InsertNextPoint(point);
+
+                    }
+
+                    vtkPolyData *inputPolyData  = vtkPolyData::SafeDownCast(((*m_actors)[it2->first])->GetOriginalDataSet());
+                    inputPolyData->SetPoints(updated_point);
+
+                }
+
+             }
+
+             for (int i = 0; i < current_br->childrenjts.size(); i++)
+             {
+
+                 for(int k = 0 ; k < current_br->childrenjts.at(i)->jointcont.size(); k++)
+                 {
+                     Contour* contour = current_br->childrenjts.at(i)->jointcont[k];
+                     double point[3];
+
+                     //get all the nodes for a particular contour
+                     for(auto it2 = contour->mcontour.begin(); it2 !=  contour->mcontour.end(); ++it2)
+                     {
+                         //Get the node
+                         std::vector<Node*> vnode = contour->mcontour[it2->first];
+                         vtkSmartPointer<vtkPoints> updated_point = vtkSmartPointer<vtkPoints>::New();
+                         for(int j = 0; j < vnode.size() ; j++)
+                         {
+                             point[0] = vnode[j]->getCoordX();
+                             point[1] = vnode[j]->getCoordY();
+                             point[2] = vnode[j]->getCoordZ();
+                             //Create updated points
+                             updated_point->InsertNextPoint(point);
+
+                         }
+
+                         vtkPolyData *inputPolyData  = vtkPolyData::SafeDownCast(((*m_actors)[it2->first])->GetOriginalDataSet());
+                         inputPolyData->SetPoints(updated_point);
+
+                     }
+
+
+                 }
+
+
+                 local.push(current_br->childrenjts.at(i)->childbodyregion);
+
+             }
+         }
+
+        Context::instance().display().Refresh();
 
      }
 
