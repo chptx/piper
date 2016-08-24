@@ -32,6 +32,7 @@ namespace piper {
     }
 
     BodySectionDimension::BodySectionDimension(tinyxml2::XMLElement* element)
+        : m_targetvalue(-1.0)
     {
         parseXml(element);
     }
@@ -765,14 +766,17 @@ namespace piper {
             double scale_width = 0;
             for (n = 0; n < scalefactors.size(); ++n) {
                 if (types[n] == BodyDimensionType::CIRC) {
-                    scale_depth = scalefactors[n];
-                    scale_width = scalefactors[n];
+                    scale_depth += scalefactors[n];
+                    scale_width += scalefactors[n];
                 }
                 else if (types[n] == BodyDimensionType::DEPTH)
                     scale_depth += scalefactors[n];
                 else if (types[n] == BodyDimensionType::WIDTH)
                     scale_width += scalefactors[n];
             }
+            scale_depth = ((scale_depth == 0.0) ? 1.0 : scale_depth);
+            scale_width = ((scale_width == 0.0) ? 1.0 : scale_width);
+
             m_contourtarget.row(0) = m_contourtarget.row(0).array() * scale_depth;
             m_contourtarget.row(1) = m_contourtarget.row(1).array() * scale_width;
             std::cout << "scale_depth : " << scale_depth << "  scale_width : " << scale_width << std::endl;

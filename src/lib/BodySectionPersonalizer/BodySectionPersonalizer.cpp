@@ -404,7 +404,6 @@ void BodySectionPersonalizer::deleteBodyDimension(std::string const& name) {
 }
 
 bool BodySectionPersonalizer::renameBodyDimension(std::string const& oldname, std::string const& newname) {
-    std::cout << m_bodydimension[oldname].getValue() << std::endl;
     if (m_bodydimension.find(newname) != m_bodydimension.end())
         return false;
     if (m_bodydimension.find(oldname) == m_bodydimension.end())
@@ -413,7 +412,6 @@ bool BodySectionPersonalizer::renameBodyDimension(std::string const& oldname, st
         addNewBodyDimension(newname, BodyDimensionType_str[(unsigned int)m_bodydimension[oldname].getType()]);
         m_bodydimension[newname] = m_bodydimension[oldname];
         m_bodydimension[newname].setName(newname);
-        std::cout << m_bodydimension[newname].getValue() << std::endl;
         std::map<std::string, double> const& sections = m_bodydimension[newname].getSections();
         for (auto const& cur : sections) {
             m_bodysection.at(cur.first).removeBodyDimension(oldname);
@@ -530,6 +528,7 @@ void BodySectionPersonalizer::initTargets() {
 void BodySectionPersonalizer::addBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight) {
     getBodyDimension(nameBodydim).setBodysection(nameBodysection, weight);
     getBodySection(nameBodysection).setBodyDimension(nameBodydim, weight);
+    updateTargets(nameBodysection);
     //
     //std::cout << "addBodySectiondim here 0 " << nameBodydim << " - " << nameBodysection << " - " << weight << std::endl;
     //updateTargets(nameBodysection);
@@ -539,28 +538,20 @@ void BodySectionPersonalizer::addBodySectiondim(std::string const& nameBodydim, 
 void BodySectionPersonalizer::setBodysectiondimWeight(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight) {
     getBodyDimension(nameBodydim).setBodysection(nameBodysection, weight);
     getBodySection(nameBodysection).setBodyDimension(nameBodydim, weight);
+    updateTargets(nameBodysection);
 }
 
 
 void BodySectionPersonalizer::removeBodySectiondim(std::string const& nameBodydim, std::string const& nameBodysection) {
-    std::cout << "remove : " << nameBodysection << " in " << nameBodydim << std::endl;
     getBodyDimension(nameBodydim).removeBodysection(nameBodysection);
-    std::cout << "here here 0 " << std::endl;
     getBodySection(nameBodysection).removeBodyDimension(nameBodydim);
-    std::cout << "here here 1 " << std::endl;
     updateTargets(nameBodysection);
-    std::cout << "here here 2 " << std::endl;
-
 }
 
 void BodySectionPersonalizer::BodyDimension_setTargetValue(std::string const& nameBodydim, double const& value) {
     std::vector<std::string> const listsection = m_bodydimension.at(nameBodydim).getSectionNames();
     m_bodydimension.at(nameBodydim).setTargetValue(value);
-    std::cout << "setTargetValue : " << m_bodydimension.at(nameBodydim).getValue() << std::endl;
-    //for (auto const& cur : listsection)
-    //    m_bodysection.at(cur).setBodyDimension(nameBodydim, value);
     updateTargets();
-
 }
 
 

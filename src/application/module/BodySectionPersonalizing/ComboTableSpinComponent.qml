@@ -136,6 +136,7 @@ ColumnLayout {
         text: qsTr("Remove")
         onTriggered: {
             myComboSpinTable.removeCurrentItem(myTable.model.getName(myTable.currentRow))
+            myTable.currentRow = -1
         }
     }
 }

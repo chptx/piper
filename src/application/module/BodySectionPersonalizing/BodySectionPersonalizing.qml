@@ -516,7 +516,7 @@ ModuleLayout
                                     myBodySectionPersonalizing.setCurrentBodydim("")
                                     bodydimTableView.currentRow=-1
                                     bodydimTableView.selection.clear()
-                                    //bodydimsectionass.enabled=false
+                                    bodydimsectionass.enabled=false
                                     bodydimsectionTableView.clear()
                                 }
 

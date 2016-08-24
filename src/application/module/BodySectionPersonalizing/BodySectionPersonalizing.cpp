@@ -931,12 +931,24 @@ namespace piper {
 		}
 
         ModelAssBodySection* BodySectionPersonalizing::modelBodysectiondim() const {
-			m_modelBodysectiondim->clear();
-			if (m_currentBodydim.size() > 0) {
-                std::map<std::string, double> tmp = myBodySectionpersonalizer.getAssociatedBodySection(m_currentBodydim);
-                for (auto const& cur : tmp)
+            std::cout << "modelBodysectiondim 0 " << std::endl;
+            std::cout << "modelBodysectiondim 1 " << std::endl;
+            std::cout << "modelBodysectiondim 1 " << m_currentBodydim.size() << std::endl;
+            std::cout << "modelBodysectiondim 1 " << m_currentBodydim.size() << std::endl;
+            m_modelBodysectiondim->clear();
+            if (m_currentBodydim.size() > 0) {
+                std::string tmpname(m_currentBodydim);
+                std::cout << "modelBodysectiondim 11 " << tmpname << std::endl;
+                //
+                std::cout << "modelBodysectiondim 11 " << tmpname << std::endl;
+                std::cout << "modelBodysectiondim 2 " << std::endl;
+                std::map<std::string, double> tmp = myBodySectionpersonalizer.getAssociatedBodySection(tmpname);
+                std::cout << "modelBodysectiondim 3 " << tmp.size() << std::endl;
+                //for (auto const& cur : tmp)
                 m_modelBodysectiondim->construct(myBodySectionpersonalizer.getAssociatedBodySection(m_currentBodydim));
-			}
+                std::cout << "modelBodysectiondim 4 " << std::endl;
+            }
+            std::cout << "modelBodysectiondim 5 " << m_currentBodydim << std::endl;
             return m_modelBodysectiondim;
         }
 
@@ -1008,14 +1020,14 @@ namespace piper {
 
 		void BodySectionPersonalizing::setCurrentBodydim(QString const& dimname) {
 			m_currentBodydim = dimname.toStdString();
-			emit currentBodydimChanged();
+			emit this->currentBodydimChanged();
         }
 
         void BodySectionPersonalizing::setBodydimType(QString const& dimname, QString const& dimtype) {
             myBodySectionpersonalizer.BodyDimension_setType(dimname.toStdString(), piper::getBodyDimensionTypeFromString(dimtype.toStdString()));
             updateModelBodydim();
             myBodySectionpersonalizer.updateTargets();
-            emit this->currentBodysectionChanged();
+            emit this->currentBodydimChanged();
         }
 
 
@@ -1029,8 +1041,13 @@ namespace piper {
 
         void BodySectionPersonalizing::setBodysectiondimWeight(QString const& dimname, QString const& sectionname, const QVariant &weight) {
             std::map<std::string, double> const& bodydimmass = myBodySectionpersonalizer.getBodySection(sectionname.toStdString()).getBodyDimensions();
-            if (bodydimmass.at(dimname.toStdString()) != weight.toDouble())
+            if (bodydimmass.at(dimname.toStdString()) != weight.toDouble()) {
+                std::cout << " set weight" << std::endl;
                 myBodySectionpersonalizer.addBodySectiondim(dimname.toStdString(), sectionname.toStdString(), weight.toDouble());
+                std::cout << " set weight ok" << std::endl;
+                //emit this->currentBodydimChanged();
+                setCurrentBodysectiondim(QString::fromStdString(m_currentBodydim));
+            }
         }
 
 		void BodySectionPersonalizing::setOperationSignals(bool model, bool personalizer) {
@@ -1234,7 +1251,6 @@ namespace piper {
 		}
 
 		void BodySectionPersonalizing::removeBodySectiondim(QString const& nameBodydim, QString const& nameBodysection) {
-            std::cout << "removing : " << nameBodydim.toStdString() << " - " << nameBodysection.toStdString() << std::endl;
             myBodySectionpersonalizer.removeBodySectiondim(nameBodydim.toStdString(), nameBodysection.toStdString());
 			emit currentBodydimChanged();
 		}
