@@ -397,6 +397,18 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/check/Check.qml");
             }
         }
+        Action {
+            id: AnthroPersoAction
+            checkable: true
+            text: qsTr("Personalization")
+            iconSource: "qrc:///icon/module_personalizing_Anthropo.png"
+            tooltip: qsTr("Compute personalization of the current model based on anthropometric data")
+            onTriggered: {
+                contextVtkDisplay.RemoveNonpersistentActors();
+                applicationWindow.currentModuleName=text;
+                moduleLoader.setSource("qrc:///module/kriging/anthroPerso.qml");
+            }
+        }
          Action {
             id: krigingAction
             checkable: true
