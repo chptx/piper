@@ -118,7 +118,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						p0 << iter->getCoordX()
 							, iter->getCoordY()
@@ -129,9 +129,9 @@ namespace piper {
 
 					/********************** special landmark *****************************/
 
-					Node* newnode1 = new Node();
-					Node* newnode2 = new Node();
-					Node* newnode3 = new Node();
+					NodePtr newnode1 = std::make_shared<Node>();
+                    NodePtr newnode2 = std::make_shared<Node>();
+                    NodePtr newnode3 = std::make_shared<Node>();
 
 					//ContoursHbmInterface conthbm;
 					gnode = conthbm.getLandmarkNodeids(c_fem, c_meta, temp1->special_landmark1);
@@ -139,7 +139,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						double ax, ay, az;
 						ax = iter->getCoordX();
 						ay = iter->getCoordY();
@@ -155,7 +155,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						double ax, ay, az;
 						ax = iter->getCoordX();
 						ay = iter->getCoordY();
@@ -170,7 +170,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						double ax, ay, az;
 						ax = iter->getCoordX();
 						ay = iter->getCoordY();
@@ -191,7 +191,7 @@ namespace piper {
 						hbm::Id tu = conthbm.register_new_frame(abc, c_fem);
 
 						piku << "/*************************************************/" << std::endl;
-						hbm::Frame* as = new Frame();
+                        hbm::FramePtr as = std::make_shared<Frame>();
 						as = c_fem.get<Frame>(tu);
 						temp1->fm = *c_fem.get<Frame>(tu);
 
@@ -220,7 +220,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						p1 << iter->getCoordX()
 							, iter->getCoordY()
@@ -234,7 +234,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						z1 << iter->getCoordX()
 							, iter->getCoordY()
@@ -249,7 +249,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						z2 << iter->getCoordX()
 							, iter->getCoordY()
@@ -264,7 +264,7 @@ namespace piper {
 					for (it = gnode.begin(); it != gnode.end(); ++it)
 					{
 						int x = *it;
-						Node* iter = c_fem.get<Node>(*it);
+						NodePtr iter = c_fem.get<Node>(*it);
 						piku << "  " << x << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						cir1 << iter->getCoordX()
 							, iter->getCoordY()
@@ -312,7 +312,7 @@ namespace piper {
 				for (it = newnode.begin(); it != newnode.end(); ++it)
 				{
 					int x = *it; 
-					Node* iter = c_fem.get<Node>(*it);
+					NodePtr iter = c_fem.get<Node>(*it);
 					piku << "  " << x << iter->getCoordX() << "  "  << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 
 				}
@@ -323,7 +323,7 @@ namespace piper {
 				for (it = newnode.begin(); it != newnode.end(); ++it)
 				{
 					int x = *it;
-					Node* iter = c_fem.get<Node>(*it);
+					NodePtr iter = c_fem.get<Node>(*it);
 					piku << "  " << x << iter->getCoordX()
 						<< "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 				}

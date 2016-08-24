@@ -23,7 +23,7 @@ namespace piper {
 		}
 
 
-		vectors::vectors(Node* s, Node* t){
+		vectors::vectors(NodePtr s, NodePtr t){
 			a[0] = s->getCoordX() - t->getCoordX();
 			a[1] = s->getCoordY() - t->getCoordY();
 			a[2] = s->getCoordZ() - t->getCoordZ();

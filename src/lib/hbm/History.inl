@@ -24,7 +24,7 @@ namespace piper {
                 for (auto it = otherOrderhistory.begin(); it != otherOrderhistory.end(); it++)
                 {
                     m_orderhistory.push_back(*it);
-                    m_maphistory[*it] = new T(*other.getHistory(*it));
+                    m_maphistory[*it] = std::make_shared<T>(*other.getHistory(*it));
                 }
                 // copy current active ID and set it as active
                 m_id = other.getActiveStringId();
@@ -35,7 +35,7 @@ namespace piper {
 
         template<class T>
         void History<T>::init() {
-            m_maphistory["init"] = new T();
+            m_maphistory["init"] = std::make_shared<T>();
             m_orderhistory.push_back("init");
             setActive("init");
         }
@@ -44,7 +44,6 @@ namespace piper {
         void History<T>::clear() {
             for (auto it = m_orderhistory.begin(); it != m_orderhistory.end(); it++) {
                 m_maphistory[*it]->clear();
-                delete m_maphistory[*it];
             }
             m_orderhistory.clear();
             m_maphistory.clear();
@@ -55,11 +54,11 @@ namespace piper {
         void History<T>::addNewHistory(std::string const& stringID) {
             if (!isHistoryId(stringID)) {
                 if (m_orderhistory.size() > 0) {
-                    m_maphistory[stringID] = new T(*m_maphistory[m_orderhistory.back()]);
+                    m_maphistory[stringID] = std::make_shared<T>(*m_maphistory[m_orderhistory.back()]);
                     m_orderhistory.push_back(stringID);
                 }
                 else {
-					m_maphistory[stringID] = new T();
+					m_maphistory[stringID] = std::make_shared<T>();
 					m_orderhistory.push_back(stringID);
 				}
 				setActive(stringID);
@@ -83,7 +82,6 @@ namespace piper {
                 std::vector<std::string>::reverse_iterator it = m_orderhistory.rbegin();
                 while (*it != stringID) {
                     m_maphistory[*it]->clear();
-                    delete m_maphistory[*it];
                     m_maphistory.erase(*it);
                     m_orderhistory.pop_back();
                     it = m_orderhistory.rbegin();
@@ -127,7 +125,7 @@ namespace piper {
 				else
 					stringID2 = stringID;
                 std::vector<std::string>::iterator it = std::find(m_orderhistory.begin(), m_orderhistory.end(), m_id);
-                T* nd = m_maphistory[*it];
+                std::shared_ptr<T> nd = m_maphistory[*it];
                 m_maphistory.erase(*it);
 				m_maphistory[stringID2] = nd;
 				*it = stringID2;
@@ -160,7 +158,7 @@ namespace piper {
 
 
         template<class T>
-        T* History<T>::getHistory(std::string const& stringID) {
+        std::shared_ptr<T> History<T>::getHistory(std::string const& stringID) {
             if (isHistoryId(stringID))
                 return m_maphistory[stringID];
             else
@@ -168,7 +166,7 @@ namespace piper {
         }
 
         template<class T>
-        T const* History<T>::getHistory(std::string const& stringID) const {
+        std::shared_ptr<T> const History<T>::getHistory(std::string const& stringID) const {
             if (isHistoryId(stringID))
                 return m_maphistory.at(stringID);
             else

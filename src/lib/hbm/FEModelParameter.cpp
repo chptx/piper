@@ -82,7 +82,7 @@ namespace piper {
 
 
 		
-		void FEModelParameters::setEntity( FEModelParameter* param) {
+		void FEModelParameters::setEntity(std::shared_ptr<FEModelParameter> param) {
 			MeshComponentContainer< FEModelParameter>::setEntity( param);
 			/*updateListParameters( param->getId());*/
 		}		

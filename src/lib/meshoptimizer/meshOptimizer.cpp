@@ -209,7 +209,7 @@ namespace piper {
             hbm::VId nnid;
             int count = 0;
             for (hbm::Nodes::const_iterator it = nodes.begin(); it != nodes.end(); ++it) {
-                hbm::Node * curnode = nodes.curDef(it);
+                hbm::NodePtr curnode = nodes.curDef(it);
                 vid.push_back((VertexHandle)count);
                 nnid.push_back(nodes.curId(it));
                 double *coordarray = &curnode->get()[0];
@@ -472,7 +472,7 @@ namespace piper {
 				// if it is a control point, it will be added as well as a regular point and will be kriged - if nugget is used, it might get to other position than its current one
 				if (selectedIDs->GetValue(i) == 1)
 				{
-					Node *node = new Node();
+					hbm::NodePtr node = std::make_shared<hbm::Node>();
 					node->setId(i);
 					double *point = originalMeshPoints->GetPoint(i);
 					node->setCoord(point[0], point[1], point[2]);
@@ -499,11 +499,7 @@ namespace piper {
                 << "number of nodes" << nodes.size() << std::endl;
 
 			if (srcControlPoints.size() < 5 || nodes.size() < 60)
-			{
-				for (auto it = nodes.begin(); it != nodes.end(); it++)
-					delete *it; //clean up allocated memory
 				return false; // no point in processing if there is no usable data
-			}
 			// run kriging
 			KrigingPiperInterface k;
             
@@ -518,7 +514,6 @@ namespace piper {
 				//	targetMeshPoints->SetPoint((*it)->getId(), (*it)->getCoordX(), (*it)->getCoordY(), (*it)->getCoordZ());
 				double *origPoint = resultCummulative->GetPoint((*it)->getId());
 				resultCummulative->SetPoint((*it)->getId(), (*it)->getCoordX() + origPoint[0], (*it)->getCoordY() + origPoint[1], (*it)->getCoordZ() + origPoint[2]);
-				delete *it; //clean up allocated memory
 			}
 			return true;
 		}

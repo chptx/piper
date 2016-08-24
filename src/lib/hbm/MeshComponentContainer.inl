@@ -15,16 +15,13 @@ namespace piper {
 
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::clear() {
-			for (iterator it = begin(); it != end(); ++it) {
-				delete (*it);
-			}
 			container.clear();
 		}
 
 		template< typename Tcomponent>
 		MeshComponentContainer< Tcomponent>::MeshComponentContainer( const MeshComponentContainer< Tcomponent>& other ) {
 			for(MeshComponentContainer< Tcomponent>::const_iterator it=other.begin(); it!=other.end(); ++it) {
-                Tcomponent* newT = new Tcomponent(**it);
+                std::shared_ptr<Tcomponent> newT = std::make_shared<Tcomponent>(**it);
                 setEntity(newT);
 			}
 		}
@@ -47,7 +44,7 @@ namespace piper {
 		}
 
 		template< typename Tcomponent>
-		void MeshComponentContainer< Tcomponent>::setEntity(Tcomponent* entity) {
+        void MeshComponentContainer< Tcomponent>::setEntity(std::shared_ptr<Tcomponent> entity) {
 			if (!container.empty() && container.back()->getId() < entity->getId()) {
 				container.push_back(entity);
 			}
@@ -56,8 +53,7 @@ namespace piper {
 					entity->getId(), OrderContainer<Tcomponent>());
 				if (it != container.end() && (*it)->getId() == entity->getId())
 				{
-					delete (*it);
-					container.insert(it, entity);
+                    container[it - container.begin()] = entity;
 				}
 				else container.insert(it, entity);
 			}
@@ -69,7 +65,6 @@ namespace piper {
 				id, OrderContainer<Tcomponent>());
 			if (it != container.end() && (*it)->getId() == id)
 			{
-				delete (*it);
 				container.erase(it);
 			}
 		}
@@ -95,7 +90,7 @@ namespace piper {
 		}
 
 		template< typename Tcomponent>
-        Tcomponent* MeshComponentContainer< Tcomponent>::getEntity( const Id& id) {
+        std::shared_ptr<Tcomponent> MeshComponentContainer< Tcomponent>::getEntity(const Id& id) {
 			MeshComponentContainer< Tcomponent>::iterator it = std::lower_bound(container.begin(), container.end(),
 				id, OrderContainer<Tcomponent>());
             if (it != container.end() && (*it)->getId() == id) {
@@ -105,7 +100,7 @@ namespace piper {
 		}
 
 		template< typename Tcomponent>
-		const Tcomponent* MeshComponentContainer< Tcomponent>::getEntity( const Id& id) const {
+        const std::shared_ptr<Tcomponent> MeshComponentContainer< Tcomponent>::getEntity(const Id& id) const {
 			MeshComponentContainer< Tcomponent>::const_iterator it = std::lower_bound(container.begin(), container.end(),
 				id, OrderContainer<Tcomponent>());
 			if (it != container.end() && (*it)->getId() == id) {

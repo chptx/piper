@@ -6,13 +6,13 @@ namespace piper {
 			template<typename T>
 			bool ParserContext::apply_getId_inSource(VId& vid) {
 				std::vector<Id> vidpiper;
-				T* curobj = nullptr;
+				std::shared_ptr<T> curobj = nullptr;
 				vectorVar const* loc = localvar.getVar(methodcontext.method_input[0]);
 				bool spy = false;
 				for (vectorVar::const_iterator itv = loc->begin(); itv != loc->end(); ++itv) {
 					std::vector<IdKey> idv;
 					(*itv)->convertIdKey(idv);
-					T* cur = searchId<T>(femodel, vsourceId, idv[0]);
+					std::shared_ptr<T> cur = searchId<T>(femodel, vsourceId, idv[0]);
 					if (cur != nullptr) {
 						vid.push_back(cur->getId());
 						spy = true;
@@ -29,7 +29,7 @@ namespace piper {
 				for (vectorVar::const_iterator itv = loc->begin(); itv != loc->end(); ++itv) {
 					std::vector<IdKey> idv;
 					(*itv)->convertIdKey(idv);
-					T* cur = femodel->get<T>(curkwparsed, idv[0]);
+					std::shared_ptr<T> cur = femodel->get<T>(curkwparsed, idv[0]);
 					if (cur != nullptr) {
 						vid.push_back(cur->getId());
 						spy = true;
@@ -46,9 +46,9 @@ namespace piper {
 				for (vectorVar::const_iterator itv = locvar->begin(); itv != locvar->end(); ++itv) {
 					std::vector<IdKey> idv;
 					(*itv)->convertIdKey(idv);
-					T* curobj = femodel->get<T>(curkwparsed, idv[0]);
+					std::shared_ptr<T> curobj = femodel->get<T>(curkwparsed, idv[0]);
 					if (curobj == nullptr) {
-						curobj = new T();
+						curobj = std::make_shared<T>();
 						femodel->set<T>(curobj, curkwparsed, idv[0]);
 					}
 					curobjidpiper.push_back(curobj->getId());
@@ -141,19 +141,19 @@ namespace piper {
 				std::vector<Id> elemVendor;
 				vb[0]->get(elemVendor);
 				//determine type of element for number of unique nid
-				int n = uniqueValue<Id>(elemVendor);
+				uniqueValue<Id>(elemVendor);
 				std::vector<Id> elemdef; //nid piper for eleme def
 				for (std::vector<Id>::const_iterator iti = elemVendor.begin(); iti != elemVendor.end(); ++iti) {
-					Node* cur = searchId<Node>(femodel, kwsource, IdKey(*iti));
+					NodePtr cur = searchId<Node>(femodel, kwsource, IdKey(*iti));
 					if (cur != nullptr)
 						elemdef.push_back(cur->getId());
 					else {
-						cur = new Node();
+						cur = std::make_shared<Node>();
 						femodel->set(cur, *kwsource.begin(), IdKey(*iti));
 						elemdef.push_back(cur->getId());
 					}
 				}
-				T* cur = femodel->get<T>(id);
+				std::shared_ptr<T> cur = femodel->get<T>(id);
 				cur->setElemDef(elemdef);
 				cur->orderElement();
 			}
@@ -167,7 +167,7 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idfe;
 					vb[0]->get(idfe, 0);
-					Node* cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
+					NodePtr cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
 					if (cur != nullptr)
 						femodel->get<T>(id)->setOrigin(cur->getId());
 				}
@@ -177,7 +177,7 @@ namespace piper {
 					//add node for origin
 					std::ostringstream oss;
 					oss << "NodeCreateforOrg_frame_" << id;
-					Node* ndorg = new Node();
+					NodePtr ndorg = std::make_shared<Node>();
 					ndorg->setCoord(coord[0], coord[1], coord[2]);
 					femodel->set(ndorg, oss.str());
 					femodel->get<T>(id)->setOrigin(ndorg->getId());
@@ -190,7 +190,7 @@ namespace piper {
 					coord.push_back(0.0);
 					coord.push_back(0.0);
 					coord.push_back(0.0);
-					Node* ndorg = new Node();
+					NodePtr ndorg = std::make_shared<Node>();
 					ndorg->setCoord(coord[0], coord[1], coord[2]);
 					femodel->set(ndorg, oss.str());
 					femodel->get<T>(id)->setOrigin(ndorg->getId());
@@ -205,7 +205,7 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idfe;
 					vb[0]->get(idfe, 0);
-					Node* cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
+					NodePtr cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
 					if (cur != nullptr)
 						femodel->get<T>(id)->setFirstDirection(cur->getId());
 				}
@@ -215,7 +215,7 @@ namespace piper {
 					//add node for FirstAxis
 					std::ostringstream oss;
 					oss << "NodeCreateforFirstA_frame_" << id;
-					Node* ndfa = new Node();
+					NodePtr ndfa = std::make_shared<Node>();
 					ndfa->setCoord(coord[0], coord[1], coord[2]);
 					femodel->set(ndfa, oss.str());
 					femodel->get<T>(id)->setFirstDirection(ndfa->getId());
@@ -238,7 +238,7 @@ namespace piper {
 					coord.push_back(orgx + vect[0]);
 					coord.push_back(orgy + vect[1]);
 					coord.push_back(orgz + vect[2]);
-					Node* ndfa = new Node();
+					NodePtr ndfa = std::make_shared<Node>();
 					ndfa->setCoord(coord[0], coord[1], coord[2]);
 					femodel->set(ndfa, oss.str());
 					//femodel->set( ndfa);
@@ -253,7 +253,7 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idfe;
 					vb[0]->get(idfe, 0);
-					Node* cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
+					NodePtr cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
 					if (cur != nullptr)
 						femodel->get<T>(id)->setSecondDirection(cur->getId());
 				}
@@ -264,7 +264,7 @@ namespace piper {
 					//add node for plane
 					std::ostringstream oss;
 					oss << "NodeCreateforSecondA_frame_" << id;
-					Node* ndpl = new Node();
+					NodePtr ndpl = std::make_shared<Node>();
 					ndpl->setCoord(coord[0], coord[1], coord[2]);
 					femodel->set(ndpl, oss.str());
 					femodel->get<T>(id)->setSecondDirection(ndpl->getId());
@@ -287,7 +287,7 @@ namespace piper {
 					coord.push_back(orgx + vect[0]);
 					coord.push_back(orgy + vect[1]);
 					coord.push_back(orgz + vect[2]);
-					Node* ndpl = new Node();
+					NodePtr ndpl = std::make_shared<Node>();
 					ndpl->setCoord(coord[0], coord[1], coord[2]);
 					femodel->set(ndpl, oss.str());
 					femodel->get<T>(id)->setFirstDirection(ndpl->getId());
@@ -332,7 +332,7 @@ namespace piper {
 				vb[0]->convertIdKey(addvendorid);
 				VId vidpiper;
 				for (std::vector<IdKey>::const_iterator iti = addvendorid.begin(); iti != addvendorid.end(); ++iti) {
-					Tadd * cur = searchId<Tadd>(femodel, kwsource, *iti);
+					std::shared_ptr<Tadd> cur = searchId<Tadd>(femodel, kwsource, *iti);
 					if (cur != nullptr)
 						vidpiper.push_back(cur->getId());
 				}

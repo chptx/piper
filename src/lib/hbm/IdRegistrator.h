@@ -19,6 +19,8 @@
 #include <unordered_map>
 #include <boost/functional/hash.hpp>
 #include <boost/unordered_map.hpp>
+#include <memory>
+
 namespace piper {
     namespace hbm {
         /**
@@ -127,9 +129,9 @@ namespace piper {
             void serializeIdXml(tinyxml2::XMLElement* element);
 
             /// register a id component associated with Key (can be a module, a FE keyword...)
-            void registerId(TT* piper, const std::string& key);
+            void registerId(std::shared_ptr<TT> piper, const std::string& key);
             /// register a id component associated with Key (can be a module, a FE keyword...), a integer Id and a string name
-            void registerId(TT* piper, const std::string& key, const IdKey& id);
+            void registerId(std::shared_ptr<TT> piper, const std::string& key, const IdKey& id);
 
             //unsigned int get(const std::string& key, const IdKey& id);
 
