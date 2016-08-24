@@ -1,6 +1,8 @@
 import QtQuick 2.0
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.0
+import QtQuick.Dialogs 1.1
+import QtQml 2.2
 
 ModuleToolWindow
 {
@@ -433,8 +435,9 @@ ModuleToolWindow
                                 id: exportSelect
                                 text: "  Export selection  "
                                 visible: false
-                                //onClicked: select3DEditSoft.open()
-                            }  
+                                onClicked: fileDialog.open()
+                            }
+                            
                         }
                     }
                 }
@@ -472,6 +475,23 @@ ModuleToolWindow
             }
         }
     }
+    
+    FileDialog 
+    {
+        id: fileDialog
+        title: "Please choose a file"
+        folder: shortcuts.home
+        onAccepted: {
+            console.log("You chose: " + fileDialog.fileUrls)
+            if(openUrlExternally(fileDialog.fileUrls)== false){
+            //TODO
+            }
+                
+        }
+        onRejected: {
+            console.log("Canceled")
+        }
+    }  
     Component.onCompleted:
     {
         adjustWindowSizeToContent(20, 20)
