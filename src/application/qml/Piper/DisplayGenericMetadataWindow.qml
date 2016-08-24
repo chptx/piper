@@ -18,8 +18,7 @@ ModuleToolWindow
     onClosing: contextMetaManager.setDisplayModeActive(5, false); // turn off genericMetadata display
     ColumnLayout
     {
-        Layout.fillWidth: true
-        Layout.alignment: Qt.AlignTop
+        anchors.fill : parent
         anchors.centerIn: parent
         RowLayout
         {
@@ -69,6 +68,8 @@ ModuleToolWindow
             }
             function getList()
             {
+                listModel.clear();
+                nb = 0;
                 vals = contextMetaManager.getGenericMetadataList();
                 for(var i =0; i<vals.length; i++)
                 {
@@ -100,7 +101,7 @@ ModuleToolWindow
             }
             Connections{
                 target: context
-                onGenericMetaVisLoaded : {
+                onVisDataLoaded : {
                     tableView.getList();
                 }
             }

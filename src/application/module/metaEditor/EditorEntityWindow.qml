@@ -16,11 +16,6 @@ ModuleToolWindow
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
 
-    ExclusiveGroup
-    {
-        id: group
-    }
-
     ColumnLayout
     {
         width: parent.width
@@ -28,18 +23,12 @@ ModuleToolWindow
         RowLayout
         {
             width: parent.width
-            Button
+            ModuleToolWindowButton
             {
-                text: "Select Elements"
-                tooltip: "Select Elements"
-                checkable: true
-                exclusiveGroup: group
-                onClicked:
-                {
-                    if (checked)
-                        myMetaEditor.SetPickingType(2);
-                    else myMetaEditor.SetPickingType(-1); // turn off when we turn it off
-                }
+                id: pickButton
+                text:"\&Select Elements"
+                toolWindow: pickingWindow
+                shortcutChar: "P"
             }
         }
         RowLayout

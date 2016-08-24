@@ -598,7 +598,7 @@ namespace piper {
 
     void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
     {
-        double Origin[3], Normal[3];
+        double Normal[3];
         double Proximal[3], Distal[3];
         double number_of_contours = 1;
 
@@ -749,13 +749,13 @@ namespace piper {
             node->setCoord(p[0],p[1],p[2]);
             contour->contour_points.push_back(node);
         }
-		hbm::Metadata* m_meta;
+		hbm::Metadata m_meta;
 		if (temp1->j_name == "kneel"){
 			
-			m_meta->m_hbm_contours.knee_left1.push_back(contour);
+			m_meta.m_hbm_contours.knee_left1.push_back(contour);
 		}
 		else if (temp1->j_name == "anklel"){
-			m_meta->m_hbm_contours.left_ankle.push_back(contour);
+			m_meta.m_hbm_contours.left_ankle.push_back(contour);
 		}
         temp1->jcontour.push_back(contour);
     }

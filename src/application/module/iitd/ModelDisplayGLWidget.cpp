@@ -2804,9 +2804,6 @@ void ModelDisplayGLWidget::cleanup()
 
 void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool frame_state)
 {
-	unsigned int frame_begin, frame_end;
-		
-
 	if (m_fem->getNbFrames() > 0) {
 
 		const Frames& coordframes = m_fem->getFrames();

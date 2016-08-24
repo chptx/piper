@@ -29,6 +29,8 @@ namespace piper {
             History();
             ~History();
 
+            History & operator=(const History& other);
+
             void clear();
 
             /// \brief Returns the all history string identifiers

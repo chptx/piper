@@ -47,7 +47,7 @@ namespace piper
     //Set input file to execute
     bool OctaveProcess::setInput(QString inputScriptParams)
     {
-        //This string will containt the command"cd path_of_script_to_execute";
+        //This string will containt the command "cd path_of_script_to_execute";
         QString scriptPath = "cd ";
         //name of the script to execute + parameters if needed
         QString scriptFileCall;
@@ -132,7 +132,7 @@ namespace piper
     void OctaveProcess::setOutput()
     {
         //Define name of output file
-        QString output = QString::fromStdString(piper::tempDirectoryPath() + "/result.ptt");
+        QString output = QString::fromStdString(piper::tempDirectoryPath() + "/standardOctaveConsoleOutput.xml");
         setStandardOutputFile(output, QIODevice::ReadWrite);
         //keep a track of the output file
         QFile *out = new QFile(output);
@@ -142,7 +142,6 @@ namespace piper
     //Start the octave QProcess
     bool OctaveProcess::canBeStarted()
     {
-
         if (QProcess::Running != state())
             start();
         return waitForStarted();

@@ -170,8 +170,6 @@ namespace piper {
 				const int MAXLEN = 512;
 				char line[MAXLEN];
 				data.getline(line, MAXLEN, '\n');
-				int nid;
-				double x, y, z;
 
 				for (int i = 0; i<c_point.size(); i++)
 				{

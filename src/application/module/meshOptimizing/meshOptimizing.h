@@ -36,12 +36,6 @@ struct TableQualityItem {
     }
     };
 
-struct TableQualityItemVTK : public TableQualityItem {
-    TableQualityItemVTK() : TableQualityItem(1) {}
-    TableQualityItemVTK(hbm::Id id, hbm::Id partid, QString partname, std::vector<int> critbefore) :
-        TableQualityItem(id, partid, partname, critbefore, 1) {}
-};
-
 struct TableQualityItemMES : public TableQualityItem  {
     TableQualityItemMES() : TableQualityItem(2) {}
     TableQualityItemMES(hbm::Id id, hbm::Id partid, QString partname, std::vector<int> critbefore) :
@@ -92,29 +86,6 @@ virtual void update() {
     this->beginResetModel();
     this->endResetModel();
 }
-};
-
-class TableQualityModelVTK : public TableQualityModel
-{
-    Q_OBJECT
-public:
-    TableQualityModelVTK(QObject *parent = 0);
-    ~TableQualityModelVTK() { qDeleteAll(items);}
-	//implement abstract method of QAbstractTableModel
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
-	QHash<int, QByteArray> roleNames() const;
-	// change the noOfColumns in constructor in case of adding new roles
-	enum Roles {
-        PartId = Qt::UserRole+1,
-        PartName,
-        NumBefore,
-        NumAfter
-	};
-	bool setData(const QModelIndex &index, const QVariant &value, int role);
-    void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum);
-    void resetThreshold();
-    //const for default value of threshold
-    const double defautScaledJacobian = 0.15;
 };
 
 class TableQualityModelMES : public TableQualityModel
@@ -175,7 +146,6 @@ public:
 
 private:
     TableQualityModel* m_mes;
-    TableQualityModel* m_vtk;
 	TableQualityModel* m_surfsmooth;
 };
 
@@ -191,7 +161,7 @@ private:
     std::map<meshoptimizer::METRIC_TYPE, meshoptimizer::meshOptimizerInterface*> m_mapoptimizer;
 };
 
-static const std::array<QString, 4> METRIC_TYPEName_str = { { "VTK", "Mesquite", "Crease detection", "Surface smoothing" } };
+static const std::array<QString, 3> METRIC_TYPEName_str = { { "Mesquite", "Crease detection", "Surface smoothing" } };
 
 
 class MeshOptimizing : public QObject
@@ -205,13 +175,15 @@ class MeshOptimizing : public QObject
 	Q_PROPERTY(bool optionKrigBox READ optionKrigBox WRITE setOptionKrigBox NOTIFY optionKrigBoxChanged)
 	Q_PROPERTY(bool optionElementInvertedKriging READ optionElementInvertedKriging WRITE setOptionElementInvertedKriging NOTIFY optionElementInvertedKrigingChanged)
     Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
-    Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
     Q_PROPERTY(bool optionGenerateBoxesAndSelect READ optionGenerateBoxesAndSelect WRITE setOptionGenerateBoxesAndSelect NOTIFY optionGenerateBoxesAndSelectChanged)
+    Q_PROPERTY(bool optionMergeBoxes READ optionMergeBoxes WRITE setOptionMergeBoxes NOTIFY optionMergeBoxesChanged)
     Q_PROPERTY(bool optionVisualizeSkinOnly READ optionVisualizeSkinOnly WRITE setOptionVisualizeSkinOnly NOTIFY optionVisualizeSkinOnlyChanged)
     Q_PROPERTY(QString metric READ metric WRITE setMetric NOTIFY metricChanged)
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
 	Q_PROPERTY(bool origModelLoaded READ origModelLoaded NOTIFY origModelLoadedChanged)
+    Q_PROPERTY(bool optionQualUseBase READ optionQualUseBase WRITE setOptionQualUseBase NOTIFY optionQualUseBaseChanged)
+    Q_PROPERTY(QString origModelName READ origModelName NOTIFY origModelNameChanged)
     Q_PROPERTY(QString entityToProcess READ entityToProcess WRITE setEntityToProcess NOTIFY entityToProcessChanged)
 
 public:
@@ -225,15 +197,24 @@ public:
     Q_INVOKABLE void setSmoothOptionDouble(QString optionName, QVariant value);
     Q_INVOKABLE void setSmoothOptionBool(QString optionName, QVariant value);
 
+    /// <summary>
+    /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
+    /// </summary>
+    /// <param name="file">The file we want to export quality values in. </param>
+    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+    Q_INVOKABLE void exportQualityFile(const QUrl& file, int indexMetricUsed);
 
-    void doOptimMesh(hbm::HumanBodyModel* hbm);	
-	/// <summary>
-	/// Computes quality of the mesh based on a selected metric.
-	/// An original model has to be loaded using the loadOriginalMesh.
-	/// </summary>
-	/// <param name="hbm">The HBM mesh for which to compute the quality.</param>
-	void doComputeQuality(hbm::HumanBodyModel* hbm);
-	void doSmoothSurface(hbm::HumanBodyModel* hbm);
+    // compute mesh quality and displays it using the color code chosen by the user
+    Q_INVOKABLE void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
+    /// <summary>
+    /// Selects the elements of either the full model or the entities, based on what is currently visualized, based on the quality array and specified thresholds
+    /// </summary>
+    /// <param name="userInputArray">A list of threshold ranges. Only elements with quality values within the thresholds will be selected.</param>
+    Q_INVOKABLE void SelectByQuality(QVariantList  userInputArray);
+    
+    Q_INVOKABLE void optionMesqSelectLowQuality();
+
+
     void exportQualityfile(std::string const& file) const;
 
     void setMetric(meshoptimizer::METRIC_TYPE metric);
@@ -244,31 +225,17 @@ public:
 	void setOptionTaubinFIR(const QVariant &value);
 	void setOptionKrigBox(const QVariant &value);
     void setOptionElementInvertedKriging(const QVariant &value);
-    void setOptionVisualizeBoxes(const QVariant &value);
     void setOptionGenerateBoxesAndSelect(const QVariant &value);
+    void setOptionMergeBoxes(const QVariant &value);
     void setOptionVisualizeSkinOnly(const QVariant &value);
     void setOptionVisualizationOn(const QVariant &value);
     void setEntityToProcess(QString entityName);
-
-	/// <summary>
-	/// Loads the version of the mesh before deformation.
-	/// It is expected that the loaded mesh has the same nodes and elements as the current one (only different node coordinates),
-	/// otherwise the behaviour is undefined.
-	/// </summary>
-	/// <param name="modelFile">The path to the model file.</param>
-	void loadOriginalMesh(std::string const& modelFile);
-	void doLoadOriginalMesh(std::string const& modelFile);
+    void setOptionQualUseBase(const QVariant &value);
     
-    /// <summary>
-    /// A wrapper for doSetupVisualization - schedules doSetupVisualization using the Qt operationWatcher and the context.instance().project.model as the data to use.
-    /// </summary>
-    void setupVisualization();
-
     /// <summary>
     /// Sets up the display for visualization of the results of the optimization results.
     /// </summary>
-    /// <param name="hbm">The HBM mesh for which quality was computed.</param>
-    void doSetupVisualization(hbm::HumanBodyModel* hbm);
+    void setupVisualization();
 
     void setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged);
 
@@ -276,7 +243,21 @@ public slots:
     void reset();
     void optimMesh();
 	void computeQuality();
-	void loadOriginalMesh(const QUrl& modelFile) { loadOriginalMesh(modelFile.toLocalFile().toStdString()); }
+    /// <summary>
+    /// Loads the version of the mesh before deformation from a project file.
+    /// It is expected that the loaded mesh has the same nodes and elements as the current one (only different node coordinates),
+    /// otherwise the behaviour is undefined.
+    /// </summary>
+    /// <param name="modelFile">The path to the model file.</param>
+    void loadBaselineMeshFromFile(const QUrl& modelFile);   
+
+    /// <summary>
+    /// Loads the version of the mesh before deformation from a history node.
+    /// It is expected that the loaded mesh has the same nodes and elements as the current one (only different node coordinates),
+    /// otherwise the behaviour is undefined.
+    /// </summary>
+    /// <param name="historyNodeName">The name of the context Model History "nod" that should be used as a baseline.</param>
+    void loadBaselineMeshFromHistory(const QString historyNodeName);
 	void smoothSurface();
 	void resetQualityStatus();
 
@@ -288,14 +269,16 @@ public slots:
 	bool optionTaubinFIR() const;
 	bool optionKrigBox() const;
     bool optionElementInvertedKriging() const;
-    bool optionVisualizeBoxes() const;
     bool optionGenerateBoxesAndSelect() const;
+    bool optionMergeBoxes() const;
     bool optionVisualizeSkinOnly() const;
     bool optionVisualizationOn() const;
     QString metric() const;
     bool qualityStatus() const;
     bool optimStatus() const;
 	bool origModelLoaded() const;
+    bool optionQualUseBase() const;
+    QString origModelName() const;
     TableQualityModel* getModel();
     QString entityToProcess() const;
 
@@ -305,34 +288,64 @@ signals:
     void optionBoneChanged();
     void optionElementInvChanged();
 	void optionElementMeanRatioChanged();
-    bool optionElementInvertedKrigingChanged();
-    bool optionVisualizeBoxesChanged();
-    bool optionGenerateBoxesAndSelectChanged();
-    bool optionVisualizeSkinOnlyChanged();
-    bool optionVisualizationOnChanged();
-	bool optionTaubinFIRChanged();
-	bool optionKrigBoxChanged();
+    void optionElementInvertedKrigingChanged();
+    void optionGenerateBoxesAndSelectChanged();
+    bool optionMergeBoxesChanged();
+    void optionVisualizeSkinOnlyChanged();
+    void optionVisualizationOnChanged();
+    void optionTaubinFIRChanged();
+    void optionKrigBoxChanged();
     void qualityStatusChanged();
     void optimStatusChanged();
 	void origModelLoadedChanged();
+    void optionQualUseBaseChanged();
+    void origModelNameChanged();
     void entityToProcessChanged();
+    void visualizationChanged(); // to be called when visualization should be reloaded
 
 private:
+       
+    /// <summary>
+    /// Turns off all "upToDate" flags of objects that are being visualized. Should be called whenever the output data changes.
+    /// </summary>
+    void invalidateVisualization();
+
+
+    void doOptimMesh(hbm::HumanBodyModel* hbm);
+    /// <summary>
+    /// Computes quality of the mesh based on a selected metric.
+    /// An original model has to be loaded using the loadOriginalMesh.
+    /// </summary>
+    /// <param name="hbm">The HBM mesh for which to compute the quality.</param>
+    void doComputeQuality(hbm::HumanBodyModel* hbm);
+    void doSmoothSurface(hbm::HumanBodyModel* hbm);
+    
+    void doLoadBaselineMeshFromFile(std::string const& modelFile);
+
+    /// <summary>
+    /// Checks if a quality array exists, then call writeQualityFile on a FEModelVTK object
+    /// </summary>
+    /// <param name="file">The file we want to export quality values in. </param>
+    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
+    void doExportQualityFile(std::string const& filePath, int indexMetricUsed);
+
+
     TableQualityModel* m_tablemodel;
     tableQualityManager m_tablemanager;
     meshoptimizer::meshOptimizerInterface* myoptimizer;
     OptimizerManager m_optimizerManager;
-	piper::hbm::HumanBodyModel hbm_orig; //the model before deformation - selected by the user, loaded using the "Load the model before deformation" button
-	bool isOrigModelLoaded;
+    piper::hbm::HumanBodyModel hbm_orig; //the model before deformation - selected by the user, loaded using the "Load the model before deformation" button
+    bool isOrigModelLoaded;
+    bool qualityUseBaseline = false; // true to relative quality - based on compating the difference between current and specified original model
 
-	//options
+    //options
     enum class QUALITY_OPT {
-		ElementInverted,
-		ElementMeaRation,
-		evaluatedBone,
-		TaubinFIR,
-		KrigBox,
-		ElementInvertedKriging
+        ElementInverted,
+        ElementMeaRation,
+        evaluatedBone,
+        TaubinFIR,
+        KrigBox,
+        ElementInvertedKriging
     };
     std::map<QUALITY_OPT, bool> m_option;
     std::map<std::string, int> m_smoothOptionInt;
@@ -341,30 +354,28 @@ private:
 
     meshoptimizer::METRIC_TYPE m_metric;
     QString entityToProcessName = "Skin"; // used by meshDamageDetector
+    QString originalModelName = "none"; // contains either an QUrl-format string of a file or a name of a Model History
+    bool baselineModelFromHistory = false; // if set to true, will read the baseline model from history instead from the hbm_orig. the history name must be set in the originalModelName
 
     // visualization options accesible from the GUI
-    bool visualizeBoxes = false;
     bool generateBoxesAndSelect = false;
     bool visualizeSkinOnly = true;
     bool visualizationOn = false;
     bool resetCamera = true; // flag to turn off or on if a certain action should cause resetting of camera
     bool boxesUpToDate = false;
     bool boxSelectionUpToDate = false;
+    bool mergeBoxes = false;
 
     // collection of boxes to be used by methods that use boxes for optimizing
     // meshOptimizing only concatenates collections created by other means, it is not responsible for deleteing the content of this collection
-    boost::container::vector<vtkOBBNode *> curSelectionBoxes;
-        
-    /// <summary>
-    /// Turns off all "upToDate" flags of objects that are being visualized. Should be called whenever the output data changes.
-    /// </summary>
-    void invalidateVisualization();
+    boost::container::vector<vtkOBBNodePtr> curSelectionBoxes;
+    // names of actors of boxes that were added to the display so that we know what to remove when we are removing boxes
+    boost::container::vector<std::string> boxesAddedToContextDisplay;
 };
 
 }
 }
 
 Q_DECLARE_METATYPE(piper::meshoptimizing::TableQualityModel*)
-Q_DECLARE_METATYPE(piper::meshoptimizing::TableQualityModelVTK*)
 Q_DECLARE_METATYPE(piper::meshoptimizing::TableQualityModelMES*)
 Q_DECLARE_METATYPE(piper::meshoptimizing::TableQualityModelSurfSmooth*)

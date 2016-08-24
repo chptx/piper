@@ -12,31 +12,11 @@
 #endif
 
 #include "VtkDisplayHighlighters.h"
-#include <vtkObjectFactory.h>
-#include <vtkRenderer.h>
-#include <vtkGenericOpenGLRenderWindow.h>
-#include <vtkDataSetMapper.h>
-#include <vtkPolyDataMapper.h>
-#include <vtkPropPicker.h>
+#include "hbm/VtkSelectionTools.h"
+
 #include <vtkCellPicker.h>
 
-#include <vtkSphereSource.h>
-
-#include <vtkMath.h>
-#include <vtkActor.h>
-#include <vtkProperty.h>
-
-#include <vtkCellArray.h>
-#include <vtkPoints.h>
-#include <vtkPolyLine.h>
-#include <vtkPolyData.h>
-#include <vtkMultiBlockDataSet.h>
-//Area picking
 #include <vtkInteractorStyleRubberBandPick.h>
-#include <vtkAreaPicker.h>
-#include <vtkExtractGeometry.h>
-#include <vtkVertexGlyphFilter.h>
-#include <vtkPlanes.h>
 
 #include <QVTKInteractor.h>
 
@@ -45,7 +25,10 @@
 #include <vtkBoxRepresentation.h>
 #include <vtkCommand.h>
 #include <vtkTransform.h>
-#include <vtkActor2D.h>
+#include <vtkActorCollection.h>
+
+class vtkDataSetMapper;
+class vtkActor2D;
 
 namespace piper {
 
@@ -59,6 +42,10 @@ namespace piper {
         APPEND_ACTOR, // selected primitives in the actor to which the newly picked one belongs will be preserved as selected, but primitives in all other actors will be reset
         DESELECT_ACTOR, // all primitives in the actor to which the newly picked one belongs will be deselected (except the new one of course), but primitives belonging to other actors will be left intact
         DESELECT_ALL // all primitives in all actors will be deselected, the newly picked primitive will be the only one marked as selected in the end
+    };
+
+    enum INTERACT_ACTIONS {
+        ROTATE, ZOOM, PICK, PAN, NONE
     };
 
     /// <summary>
@@ -111,7 +98,8 @@ namespace piper {
         /// <param name="activateRubberBand">If set to <c>true</c>, picking will be done using the rubberband, otherwise a simple one-click picking will be used.</param>
         /// <param name="activateBox">If set to <c>true</c> picking will be done using a box - user draws a rectangle, a box is created from near plane to far
         /// plane of the camera and everything inside it is selected.</param>
-        void SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand, bool activateBox);
+        /// <returns>A text with a hint for user on how to use the given picking type.</returns>
+        std::string SetPickingType(hbm::SELECTION_TARGET target, bool activateRubberBand, bool activateBox);
 		void PickEntity();
         void CreatePointWC();
 		void PickElement();        
@@ -194,7 +182,7 @@ namespace piper {
 		vtkSmartPointer<vtkPolyData> Data;
 		vtkSmartPointer<vtkDataSetMapper> selectedMapper;
 
-		std::map<std::string, std::string> actionBinding; // a map that binds mouse/keyboard buttons to actions
+		std::map<std::string, INTERACT_ACTIONS> actionBinding; // a map that binds mouse/keyboard buttons to actions
 
         bool doubleClick = false;
 

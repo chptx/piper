@@ -82,8 +82,17 @@ ModuleLayout
                     resizable: false
                     visible: false
                 } // TableViewColumn
+                Component.onCompleted : tablemesquite.model = Qt.binding(function() { return myMeshoptimizing.m_tablemodel })
+                Connections
+                {
+                    target: myMeshoptimizing
+                    onOptimStatusChanged:
+                    {
+                        meanrationafter.visible = myMeshoptimizing.optimStatus
+                        invafter.visible = myMeshoptimizing.optimStatus
+                    }
+                }
             } // TableView Mesquite
-            Component.onCompleted : tablemesquite.model = myMeshoptimizing.m_tablemodel
         }//Rectangle         
     }
     Component 
@@ -129,102 +138,21 @@ ModuleLayout
     Component
     {
         id: diagnosticToolbox
-            
-        ColumnLayout 
+        ColumnLayout
         {
-            GroupBox 
-            {
-                id: groupBoxMethods
-                anchors.top: parent.top
-                Layout.fillWidth: true
-                title: qsTr("Method")
-                ColumnLayout 
-                {
-                    ModuleToolWindowButton 
-                    {
-                        text:"\&Mesquite"
-                        toolWindow: mesquiteOptionWindow
-                        shortcutChar: "M"
-                        checkable: true
-                        exclusiveGroup: exclusiveButtonGroup
-                        onCheckedChanged : {
-                            if (checked) {
-                                myMeshoptimizing.metric = qsTr("Mesquite")
-                                if (myMeshoptimizing.optionVisualizationOn === false) {
-                                    root.content = mesquiteTableContent
-                                }
-                            }
-                        }
-                    }
-                    ModuleToolWindowButton 
-                    {
-                        text:"\&Crease Detection"
-                        toolWindow: creaseDetOptionWindow
-                        shortcutChar: "C"
-                        checkable: true
-                        exclusiveGroup: exclusiveButtonGroup
-                        onCheckedChanged : {
-                            if (checked) {
-                                myMeshoptimizing.metric = qsTr("Crease detection")
-                                if (myMeshoptimizing.optionVisualizationOn === false) {
-                                    root.content = surfSmoothTableContent
-                                }
-                            }
-                        }
-                    }                
-                    ModuleToolWindowButton 
-                    {
-                        id: surfSmoothButton
-                        text:"\&Smooth Surface"
-                        toolWindow: surfSmoothOptionWindow
-                        shortcutChar: "S"
-                        checkable: true
-                        exclusiveGroup: exclusiveButtonGroup
-                        onCheckedChanged : {
-                            if (checked) {
-                                myMeshoptimizing.metric = qsTr("Surface smoothing")
-                                myMeshoptimizing.optionTaubinFIR = true
-                                myMeshoptimizing.optionKrigBox = false
-                                if (myMeshoptimizing.optionVisualizationOn === false) {
-                                    root.content = surfSmoothTableContent
-                                }
-                            }
-                        }
-                    }  
-                    ModuleToolWindowButton 
-                    {
-                        text:"\&Kriging in a box"
-                        toolWindow: krigingBoxOptionWindow
-                        shortcutChar: "K"
-                        checkable: true
-                        exclusiveGroup: exclusiveButtonGroup
-                        onCheckedChanged : {
-                            if (checked) {
-                                myMeshoptimizing.metric = qsTr("Surface smoothing")
-                                myMeshoptimizing.optionKrigBox = true
-                                myMeshoptimizing.optionTaubinFIR = false
-                                if (myMeshoptimizing.optionVisualizationOn === false) {
-                                    root.content = surfSmoothTableContent
-                                }
-                            }
-                        }
-                    }                
-                    ExclusiveGroup 
-                    {
-                        id: exclusiveButtonGroup
-                    }
-                }
-            }
+
+        }
+    }
+    Component
+    {
+        id: viewerToolbox
+            
+        ColumnLayout
+        {
             DisplayGroupBox
             {
                 id: displayButtons
                 Layout.fillWidth: true
-                visible: false
-                Connections
-                {
-                    target: myMeshoptimizing
-                    onOptionVisualizationOnChanged: { displayButtons.visible = myMeshoptimizing.optionVisualizationOn }
-                }
             }
             ModuleToolWindowButton
             {
@@ -232,12 +160,6 @@ ModuleLayout
                 text:"\&Picking"
                 toolWindow: pickingWindow
                 shortcutChar: "P"
-                visible: false
-                Connections
-                {
-                    target: myMeshoptimizing
-                    onOptionVisualizationOnChanged : { pickButton.visible = myMeshoptimizing.optionVisualizationOn }
-                }
             }
             ModuleToolWindowButton 
             {
@@ -245,12 +167,6 @@ ModuleLayout
                 text:"\&Compute Quality"
                 toolWindow: qualityColorationWindow
                 shortcutChar: "Q"
-                visible: false
-                Connections
-                {
-                    target: myMeshoptimizing
-                    onOptionVisualizationOnChanged: { qualButton.visible = myMeshoptimizing.optionVisualizationOn }
-                }
             }
         }
     }
@@ -262,13 +178,12 @@ ModuleLayout
         GroupBox 
         {
             id: groupBox1
-            anchors.top: parent.top
             Layout.fillWidth: true
             title: qsTr("Mode")
             ColumnLayout 
             {
                 id: columnLayout1
-                anchors.top: parent.top
+                anchors.fill: parent
 
                 ExclusiveGroup 
                 { 
@@ -276,6 +191,7 @@ ModuleLayout
                 }
                 Button 
                 {
+                    Layout.fillWidth: true
                     id: buttonDiagnostic
                     anchors.right: parent.right
                     anchors.left: parent.left
@@ -294,11 +210,13 @@ ModuleLayout
                             else {
                                 root.content = surfSmoothTableContent
                             }
+                            subModuleControl.sourceComponent = diagnosticToolbox
                         }
                     }
                 }
                 Button 
                 {
+                    Layout.fillWidth: true
                     id: button3dView
                     anchors.right: parent.right
                     anchors.left: parent.left
@@ -310,9 +228,99 @@ ModuleLayout
                         if (checked) 
                         {
                             root.content = defaultViewerContent
-                            myMeshoptimizing.optionVisualizationOn = true
+                            subModuleControl.sourceComponent = viewerToolbox
                         }
                     }
+                    Connections 
+                    {
+                        target: context
+                        onVisDataLoaded: 
+                        {
+                            myMeshoptimizing.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
+                        }
+                    }
+                }
+            }
+        }
+        GroupBox 
+        {
+            id: groupBoxMethods
+            Layout.fillWidth: true
+            title: qsTr("Method")
+            ColumnLayout 
+            {
+                ModuleToolWindowButton 
+                {
+                    text:"\&Mesquite"
+                    toolWindow: mesquiteOptionWindow
+                    shortcutChar: "M"
+                    checkable: true
+                    exclusiveGroup: exclusiveButtonGroup
+                    onCheckedChanged : {
+                        if (checked) {
+                            myMeshoptimizing.metric = qsTr("Mesquite")
+                            if (myMeshoptimizing.optionVisualizationOn === false) {
+                                root.content = mesquiteTableContent
+                            }
+                        }
+                    }
+                }
+                ModuleToolWindowButton 
+                {
+                    text:"\&Crease Detection"
+                    toolWindow: creaseDetOptionWindow
+                    shortcutChar: "C"
+                    checkable: true
+                    exclusiveGroup: exclusiveButtonGroup
+                    onCheckedChanged : {
+                        if (checked) {
+                            myMeshoptimizing.metric = qsTr("Crease detection")
+                            if (myMeshoptimizing.optionVisualizationOn === false) {
+                                root.content = surfSmoothTableContent
+                            }
+                        }
+                    }
+                }                
+                ModuleToolWindowButton 
+                {
+                    id: surfSmoothButton
+                    text:"\&Smooth Surface"
+                    toolWindow: surfSmoothOptionWindow
+                    shortcutChar: "S"
+                    checkable: true
+                    exclusiveGroup: exclusiveButtonGroup
+                    onCheckedChanged : {
+                        if (checked) {
+                            myMeshoptimizing.metric = qsTr("Surface smoothing")
+                            myMeshoptimizing.optionTaubinFIR = true
+                            myMeshoptimizing.optionKrigBox = false
+                            if (myMeshoptimizing.optionVisualizationOn === false) {
+                                root.content = surfSmoothTableContent
+                            }
+                        }
+                    }
+                }  
+                ModuleToolWindowButton 
+                {
+                    text:"\&Kriging in a box"
+                    toolWindow: krigingBoxOptionWindow
+                    shortcutChar: "K"
+                    checkable: true
+                    exclusiveGroup: exclusiveButtonGroup
+                    onCheckedChanged : {
+                        if (checked) {
+                            myMeshoptimizing.metric = qsTr("Surface smoothing")
+                            myMeshoptimizing.optionKrigBox = true
+                            myMeshoptimizing.optionTaubinFIR = false
+                            if (myMeshoptimizing.optionVisualizationOn === false) {
+                                root.content = surfSmoothTableContent
+                            }
+                        }
+                    }
+                }                
+                ExclusiveGroup 
+                {
+                    id: exclusiveButtonGroup
                 }
             }
         }

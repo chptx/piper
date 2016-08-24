@@ -207,52 +207,75 @@ int TreeModel::rowInParent(const QModelIndex &index) const
     if(!index.isValid())
         return -1;
 
-    std::cerr << "index is valid\n";
+//    std::cerr << "index is valid\n";
 
     QModelIndex parent = this->parent(index);
     if(!parent.isValid())   //This is a root item
         return index.row();
-    std::cerr << "parent is valid\n";
+//    std::cerr << "parent is valid\n";
 
     TreeItem * parentItem = static_cast<TreeItem*>(parent.internalPointer());
 
     int nbChild = parentItem->childCount();
-    std::cerr << "parent has " << nbChild <<" children\n";
+//    std::cerr << "parent has " << nbChild <<" children\n";
     while(nbChild > 0){
         nbChild --;
         if(parent.child(nbChild,0) == index){
-            std::cerr << "the child no " << nbChild << "is ok !";
+//            std::cerr << "the child no " << nbChild << "is ok !";
             return nbChild;
         }
-        std::cerr << "the child no " << nbChild << "is not ok !";
+//        std::cerr << "the child no " << nbChild << "is not ok !";
     }
     return -1;
 }
 
-QList<QVariant> TreeModel::getAllIndexes(const QModelIndex &parent) const
+QList<QVariant> TreeModel::getChildrenIndexes(const QModelIndex &parent, bool recursive) const
 {
     TreeItem* current;
-    QList<QVariant> indexes = {};
+    QList<QVariant> indexes;
 
     if(!parent.isValid())
         current = this->rootItem;
-    else{
+    else
         current = static_cast<TreeItem*>(parent.internalPointer());
-        indexes.append(parent);
-    }
 
     int count = current->childCount();
 //    std::cerr << "get index of " << current->data(0).toString().toStdString() << " has "<< count << " kids \n";
 
-    for(int i = 0; i < count; i ++){
-        QList<QVariant> temp = getAllIndexes(index(i,0,parent));
-        indexes.append(temp);
+    for(int i = 0; i < count; ++i){
+//        std::cerr << "add child " << i << std::endl;
+        indexes.append(index(i,0,parent));
+        if (recursive)
+            indexes.append(getChildrenIndexes(index(i,0,parent),true));
     }
     return indexes;
-
-
 }
 
+QList<QVariant> TreeModel::getLeafIndexes(const QModelIndex &parent) const
+{
+    TreeItem* current;
+    QList<QVariant> indexes;
+
+    if (!parent.isValid())
+        current = this->rootItem;
+    else
+        current = static_cast<TreeItem*>(parent.internalPointer());
+
+    int count = current->childCount();
+    for (int i = 0; i < count; ++i){
+        QModelIndex childIndex = index(i, 0, parent);
+        if (static_cast<TreeItem*>(childIndex.internalPointer())->childCount() == 0) // if it has no children, append it to the list
+            indexes.append(childIndex);
+        else // ...otherwise get its leafs
+            indexes.append(getLeafIndexes(childIndex));
+    }
+    return indexes;
+}
+
+QList<QVariant> TreeModel::getAllIndexes() const
+{
+    return getChildrenIndexes();
+}
 
 TreeItem* TreeModel::buildData(std::map<QVariant, QList<QVariant>> &relations, std::map<QVariant, QList<QVariant>> &data, QVariant current, TreeItem* parent){
     TreeItem* item;

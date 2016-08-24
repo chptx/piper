@@ -49,6 +49,18 @@ ColumnLayout {
                 parent.sliderValueModified();
             }
         }
+        onMaximumValueChanged:
+        {
+            if (sliderValue > maximumValue)
+                sliderValue = maximumValue
+            parent.sliderValueModified();
+        }
+        onMinimumValueChanged:
+        {
+            if (sliderValue < minimumValue)
+                sliderValue = minimumValue
+            parent.sliderValueModified();
+        }
     }      
 }
 

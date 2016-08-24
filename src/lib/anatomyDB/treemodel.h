@@ -94,7 +94,12 @@ public:
 
     Q_INVOKABLE QModelIndex child(const QModelIndex &indexParent, int row) const;
     Q_INVOKABLE int rowInParent(const QModelIndex &index) const;
-    Q_INVOKABLE QList<QVariant> getAllIndexes(const QModelIndex &parent = QModelIndex()) const;
+    /// \return indexes of all children of \a parent if \a recursive is false return only direct children indexes
+    Q_INVOKABLE QList<QVariant> getChildrenIndexes(const QModelIndex &parent = QModelIndex(), bool recursive=true) const;
+    /// \return indexes of all elements in the model
+    Q_INVOKABLE QList<QVariant> getAllIndexes() const;
+    /// \return indexes of all leaf (have no children) elements of the specified parent element (specify none to get all leafs in model)
+    Q_INVOKABLE QList<QVariant> getLeafIndexes(const QModelIndex &parent = QModelIndex()) const;
 
 private:    
     /**

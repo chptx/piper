@@ -49,7 +49,11 @@ namespace piper {
 			void contourDisplay(int visible, int bodyRegion, int contourNo);
 			void contourPointDisplay(int visible, int bodyRegion, int contourNo, int point_no);
 
-			void setOpacity(float value);
+            // sets the same opacity to all actors that are registered under the display mode FULL_MESH
+            void setFullModelOpacity(float value);
+
+            // sets the same opacity to all actors that are registered under the display mode ENTITIES
+            void setEntitiesOpacity(float value);
 
             // Sets a given display mode as active of inactive
             // DISPLAY_MODE: { FULL_MESH = 1, ENTITIES = 2, LANDMARKS = 4, POINTS = 8, AXES = 16, SELECTION_HIGHLIGHTERS = 512, ALL = 0x7FFFFFFF };

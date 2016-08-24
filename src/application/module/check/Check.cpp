@@ -377,7 +377,7 @@ void Check::executeOctaveScript()
 void Check::doExecuteOctaveScript()
 {
     //SETTING UP PARAMETERS (1st: script full path + name, followed by parameters between spaces, and be sure tu put strings between ' ' )
-    QString inputScriptParams = "D:/mear/SCRIPTOCTAVE/matthieu/mlab/CreatePiperXmlFiles.m";
+    QString inputScriptParams = "D:/mear/SCRIPTOCTAVE/matthieu/mlab/CreatePiperXmlFiles2.m 'resultOutput.xml'"; 
        
     //INIT and DECLARE octave QProcess
     OctaveProcess * oct = new OctaveProcess();

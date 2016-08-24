@@ -17,6 +17,7 @@
 #include <vtkSmartPointer.h>
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkHardwareSelector.h>
+#include <vtkRenderer.h>
 
 #include <QtQuick/QQuickFramebufferObject>
 // Use the OpenGL API abstraction from Qt instead of from VTK because vtkgl.h
