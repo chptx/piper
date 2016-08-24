@@ -68,11 +68,14 @@ void BodySectionPersonalizer::parseXml(tinyxml2::XMLElement* parentElement) {
     if (m_bodydimension.size() > 0) {
         std::map<std::string, std::vector<std::string>> errorsection;
         for (auto const& cur : m_bodydimension) {
+            std::map<std::string, double> const& sectionweights = cur.second.getSections();
             std::vector<std::string> const sections = cur.second.getSectionNames();
-            if (sections.size() > 0) {
-                for (auto const& cursection : sections) {
-                    if (m_bodysection.find(cursection) == m_bodysection.end())
-                        errorsection[cur.first].push_back(cursection);
+            if (sectionweights.size() > 0) {
+                for (auto const& cursection : sectionweights) {
+                    if (m_bodysection.find(cursection.first) == m_bodysection.end())
+                        errorsection[cur.first].push_back(cursection.first);
+                    else
+                        m_bodysection.at(cursection.first).setBodyDimension(cur.first, cursection.second);
                 }
             }
         }

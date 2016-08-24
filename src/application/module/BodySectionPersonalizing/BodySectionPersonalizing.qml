@@ -545,8 +545,8 @@ ModuleLayout
                                                     myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(index))
                                                     typeCombo.enabled=false
                                                     bodydimTableView.currentRow = -1
-                                                    bodydimTableView.currentRow = styleData.row
-                                                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
+                                                    //bodydimTableView.currentRow = styleData.row
+                                                    //bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
                                                 }
                                             }
                                             Connections {
