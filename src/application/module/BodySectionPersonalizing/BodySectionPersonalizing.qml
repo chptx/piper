@@ -516,7 +516,7 @@ ModuleLayout
                                     myBodySectionPersonalizing.setCurrentBodydim("")
                                     bodydimTableView.currentRow=-1
                                     bodydimTableView.selection.clear()
-                                    bodydimsectionass.enabled=false
+                                    //bodydimsectionass.enabled=false
                                     bodydimsectionTableView.clear()
                                 }
 
@@ -537,14 +537,16 @@ ModuleLayout
                                             enabled: false
                                             anchors.fill:parent
                                             model: mylistetype
-                                                Component.onCompleted: {
-                                                    currentIndex= find(bodydimTableView.model.getType(styleData.row))
+                                            Component.onCompleted: {
+                                                currentIndex= find(bodydimTableView.model.getType(styleData.row))
                                             }
-                                                onActivated: {
-                                                    if (bodydimTableView.currentRow > -1) {
-                                                        myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(index))
-                                                        bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
-
+                                            onActivated: {
+                                                if (bodydimTableView.currentRow > -1) {
+                                                    myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(index))
+                                                    typeCombo.enabled=false
+                                                    bodydimTableView.currentRow = -1
+                                                    bodydimTableView.currentRow = styleData.row
+                                                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
                                                 }
                                             }
                                             Connections {
