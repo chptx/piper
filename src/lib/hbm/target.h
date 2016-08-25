@@ -260,6 +260,7 @@ public:
     void add(JointTarget const& t) {joint.push_back(t);}
     void add(FrameToFrameTarget const& t) {frameToFrame.push_back(t);}
     void add(ScalingParameterTarget const& t) {scalingparameter.push_back(t);}
+    void add(AnthropometricBodySectiontarget const& t) { anthropometricBodySection.push_back(t); }
 
     /// the list of anthropometric length targets
     std::list<AnthropometricLengthTarget> anthropometricLength;
