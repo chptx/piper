@@ -26,6 +26,16 @@ ModuleLayout
         id: myBodySectionPersonalizing
     }
 
+    ModelHistoryNameDialog {
+        id: myModelValidator
+        text: context.getValidHistoryName("Model Body Section Personalizer")
+        onAccepted: {
+            myBodySectionPersonalizing.setResultinHistory(myModelValidator.text);
+            //            context.modelChanged();
+        }
+    }
+
+
     Connections {
         target: myBodySectionPersonalizing
         onModelChanged: {
@@ -541,17 +551,16 @@ ModuleLayout
                                                 currentIndex= find(bodydimTableView.model.getType(styleData.row))
                                             }
                                             onActivated: {
+                                                console.log("onActivated : " + bodydimTableView.currentRow)
                                                 if (bodydimTableView.currentRow > -1) {
                                                     myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(index))
-                                                    typeCombo.enabled=false
-                                                    bodydimTableView.currentRow = -1
-                                                    //bodydimTableView.currentRow = styleData.row
-                                                    //bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
+//                                                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
                                                 }
                                             }
                                             Connections {
                                                 target: bodydimTableView
                                                 onCurrentRowChanged: {
+                                                    console.log("target bodydimTableView : " + bodydimTableView.currentRow + " - " + styleData.row)
                                                     if (bodydimTableView.currentRow > -1 && bodydimTableView.currentRow === styleData.row)
                                                         typeCombo.enabled=true
                                                     else
@@ -597,11 +606,15 @@ ModuleLayout
                                 }//rowDelegate
                                 onCurrentRowChanged: {
                                     if (currentRow > -1) {
+                                        console.log("onCurrentRowChanged")
                                         myBodySectionPersonalizing.setCurrentBodydim(bodydimTableView.model.getName(currentRow))
                                         bodydimsectionTableView.clear()
                                         bodydimsectionass.enabled=true
                                     }
-                                    else bodydimTableView.deselectAllBodydim()
+                                    else {
+                                        console.log("onCurrentRowChanged2")
+                                        bodydimTableView.deselectAllBodydim()
+                                    }
                                 }
                             }
                         }
@@ -1024,7 +1037,7 @@ ModuleLayout
             text: qsTr("Apply Kriging")
             onTriggered: {
                 myBodySectionPersonalizing.kriging()
-                //            myModelValidator.open()
+                myModelValidator.open()
             }
         }
 
@@ -1199,14 +1212,7 @@ ModuleLayout
             standardButtons: StandardButton.Ok
         }
 
-        ModelHistoryNameDialog {
-            id: myModelValidator
-            text: context.getValidHistoryName("Model Body Section Personalizer")
-            onAccepted: {
-                myBodySectionPersonalizing.setResultinHistory(myModelValidator.text);
-                //            context.modelChanged();
-            }
-        }
+
 
         // Style
         //    property Component buttonStyle: ButtonStyle {
