@@ -127,6 +127,11 @@ namespace piper {
         m_targetvalue = value;
     }
 
+    bool BodySectionDimension::isTargetValueDefined() const { 
+        return m_targetvalue != -1.0; 
+    }
+
+
     BodySection::~BodySection() {}
 
 

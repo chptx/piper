@@ -320,6 +320,7 @@ namespace piper {
             Q_INVOKABLE void setOptionScaleSkeleton(const QVariant &value);
 
 			Q_INVOKABLE void loadTargets();
+            Q_INVOKABLE void saveTargets() const;
             Q_INVOKABLE void setNewTargetValue(QString const& nameBodysection, const QVariant &value);
 
             Q_INVOKABLE void kriging();

@@ -188,6 +188,8 @@ namespace piper {
         */
         void setTargetValue( double const& value);
 
+        bool isTargetValueDefined() const;
+
 	private:
 		std::string m_name;
 		BodyDimensionType m_type;

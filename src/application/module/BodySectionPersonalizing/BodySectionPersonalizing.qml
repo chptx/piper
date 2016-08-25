@@ -715,6 +715,13 @@ ModuleLayout
                                 Layout.minimumWidth: step2Rect.Layout.minimumWidth
                                 action: showtablesourcetargetDim
                             }
+                            Button {
+                                id: savetargetButton
+                                Layout.fillWidth : true
+                                Layout.fillHeight : true
+                                Layout.minimumWidth: step2Rect.Layout.minimumWidth
+                                action: savetargetAction
+                            }
                         }
                     }
 
@@ -1031,6 +1038,11 @@ ModuleLayout
             id: exportAction
             text: qsTr("Export")
             onTriggered: exportBodySectionDialog.open()
+        }
+        Action {
+            id: savetargetAction
+            text: qsTr("Save Anthropometric Dimension Target")
+            onTriggered: myBodySectionPersonalizing.saveTargets()
         }
         Action {
             id: krigingAction

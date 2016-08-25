@@ -1303,6 +1303,27 @@ namespace piper {
             emit this->currentBodysectionChanged();
 		}
 
+        void BodySectionPersonalizing::saveTargets() const {
+            //shortcut
+            pInfo() << START << "Save anthropometricBodySection targets";
+            hbm::TargetList& target = Context::instance().project().target();
+            std::vector<std::pair<std::string, BodyDimensionType>> const listdim = myBodySectionpersonalizer.getListBodySectionDimension();
+            int count = 0;
+            for (auto const& cur : listdim) {
+                if (myBodySectionpersonalizer.getBodyDimension(cur.first).isTargetValueDefined()) {
+                    std::cout << cur.first << " -" << myBodySectionpersonalizer.getBodyDimension(cur.first).getValue() << std::endl;
+                    hbm::AnthropometricBodySectiontarget newtarget = hbm::AnthropometricBodySectiontarget();
+                    newtarget.setName(cur.first);
+                    newtarget.setValue(myBodySectionpersonalizer.getBodyDimension(cur.first).getValue());
+                    //newtarget.convertToUnit(Context::instance().project().model().metadata().lengthUnit());
+                    target.add(newtarget);
+                    count++;
+                }
+            }
+            pInfo() << DONE << "saved " << count << " anthropometricBodySection targets";
+
+        }
+
         void BodySectionPersonalizing::setOptionShowTarget(const QVariant &value) {
             if (m_showtarget == value.toBool())
                 return;
