@@ -26,18 +26,18 @@ namespace piper {
         public:
             AnthropoMetadataUnit() {}
 
-            /// parse target unit from \a element
-            void parseXml(const tinyxml2::XMLElement* element) {
-                if (element->FirstChildElement("units") != nullptr)
-                    m_unit.setUnit(element->FirstChildElement("units")->Attribute("length"));
-            }
+            ///// parse target unit from \a element
+            //void parseXml(const tinyxml2::XMLElement* element) {
+            //    if (element->FirstChildElement("units") != nullptr)
+            //        m_unit.setUnit(element->FirstChildElement("units")->Attribute("length"));
+            //}
 
-            /// add xml representation of this target unit to \a element
-            void serializeXml(tinyxml2::XMLElement* element) const {
-                tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("units");
-                xmlName->SetAttribute("length", m_unit.getUnitSymbol().c_str());
-                element->InsertEndChild(xmlName);
-            }
+            ///// add xml representation of this target unit to \a element
+            //void serializeXml(tinyxml2::XMLElement* element) const {
+            //    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("units");
+            //    xmlName->SetAttribute("length", m_unit.getUnitSymbol().c_str());
+            //    element->InsertEndChild(xmlName);
+            //}
 
             anthropounit const& unit() const { return m_unit; }
             anthropounit& unit() { return m_unit; }
