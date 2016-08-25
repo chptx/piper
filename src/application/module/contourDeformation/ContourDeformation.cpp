@@ -1343,7 +1343,7 @@ namespace piper {
 						std::cout << "tempselector.size()" << tempselector.size() << std::endl;
 
 
-						main_repo.HipTwisting(flexion_angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+						main_repo.HipTwistingLeft(flexion_angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 						//						main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
