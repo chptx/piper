@@ -109,6 +109,8 @@ namespace piper {
 
         void reset();
 
+        bool isDefined() const;
+
     private:
         std::string m_nametarget;
         std::vector<hbm::Coord> m_controlpointstarget;

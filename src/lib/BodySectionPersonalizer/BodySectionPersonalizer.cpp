@@ -554,8 +554,10 @@ void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes) {
     KrigingPiperInterface kriging;
     std::vector<Coord> controlPointsSource, controlPointsTarget;
     for (auto const& cur : m_bodysection) {
-        controlPointsSource.insert(controlPointsSource.end(), cur.second.getControlPoints().begin(), cur.second.getControlPoints().end());
-        controlPointsTarget.insert(controlPointsTarget.end(), m_bodysectiontarget.at(cur.first).getControlPoints().begin(), m_bodysectiontarget.at(cur.first).getControlPoints().end());
+        if (m_bodysectiontarget.at(cur.first).isDefined()) {
+            controlPointsSource.insert(controlPointsSource.end(), cur.second.getControlPoints().begin(), cur.second.getControlPoints().end());
+            controlPointsTarget.insert(controlPointsTarget.end(), m_bodysectiontarget.at(cur.first).getControlPoints().begin(), m_bodysectiontarget.at(cur.first).getControlPoints().end());
+        }
     }
     if (m_optionScaleSkeleton && hascontrolpointsid) {
         controlPointsSource.insert(controlPointsSource.end(), m_controlpointsHeight_source.begin(), m_controlpointsHeight_source.end());
@@ -569,7 +571,7 @@ void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes) {
                 if (anatomydb::isBone(cur.first)) {
                     VId vid = cur.second.getEnvelopNodes(m_hbm->fem());
                     // add vid as control points source & targets
-                    for (VId::const_iterator it = vid.begin(); it != vid.end(); ++it) {
+                    for (VId::const_iterator it = vid.begin(); it != vid.end()-1; ++it) {
                         controlPointsSource.push_back(m_hbm->fem().getNode(*it).get());
                         controlPointsTarget.push_back(m_hbm->fem().getNode(*it).get());
                         ++it;

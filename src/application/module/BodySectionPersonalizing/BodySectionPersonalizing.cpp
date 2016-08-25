@@ -649,8 +649,8 @@ namespace piper {
                 std::vector<std::string> listtarget = myBodySectionpersonalizer.getListTargets();
                 if (listtarget.size() > 0) {
                     for (auto const& cur : listtarget) {
-                        Eigen::Matrix3Xd const& curcontour = myBodySectionpersonalizer.getBodySectionTarget(cur).getContour();
-                        if (curcontour.cols() > 0) {
+                        if (myBodySectionpersonalizer.getBodySectionTarget(cur).isDefined()) {
+                            Eigen::Matrix3Xd const& curcontour = myBodySectionpersonalizer.getBodySectionTarget(cur).getContour();
                             vtkSmartPointer<vtkPolyData> vtkcontour = vtkSmartPointer<vtkPolyData>::New();
                             vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
                             vtkcontour->Allocate();
@@ -680,8 +680,8 @@ namespace piper {
                 std::vector<std::string> listtarget = myBodySectionpersonalizer.getListTargets();
                 for (auto const& cur : listtarget) {
                     // display control points
-                    std::vector<hbm::Coord> const& points = myBodySectionpersonalizer.getBodySectionTarget(cur).getControlPoints();
-                    if (points.size() > 0) {
+                    if (myBodySectionpersonalizer.getBodySectionTarget(cur).isDefined()) {
+                        std::vector<hbm::Coord> const& points = myBodySectionpersonalizer.getBodySectionTarget(cur).getControlPoints();
                         for (auto const& curpoint : points) {
                             vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curpoint[0], curpoint[1], curpoint[2], SPHERE_SIZE);
                             drawnControlPointsTarget[cur].push_back(pointActor);
@@ -1346,10 +1346,8 @@ namespace piper {
             // copy fem nodes
             hbm_nodes = piper::hbm::Nodes(Context::instance().project().model().fem().getNodes());
             // apply kriging
-            myBodySectionpersonalizer.applyKriging( hbm_nodes);
+            myBodySectionpersonalizer.applyKriging(hbm_nodes);
             pInfo() << DONE;
-
-
         }
 
         void BodySectionPersonalizing::setResultinHistory(QString const& historyName) {

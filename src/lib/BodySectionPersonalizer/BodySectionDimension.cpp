@@ -846,4 +846,10 @@ namespace piper {
     std::map<std::string, double> const& BodySection::getBodyDimensions() const {
         return m_dimensions;
     }
+
+
+    bool BodySectionTarget::isDefined() const {
+            return m_contourtarget.cols() > 0;
+    }
+
 }
