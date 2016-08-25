@@ -398,7 +398,7 @@ ApplicationWindow {
             }
         }
         Action {
-            id: AnthroPersoAction
+            id: anthroPersoAction
             checkable: true
             text: qsTr("Personalization")
             iconSource: "qrc:///icon/module_personalizing_Anthropo.png"
@@ -406,7 +406,7 @@ ApplicationWindow {
             onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/kriging/anthroPerso.qml");
+                moduleLoader.setSource("qrc:///module/anthroPerso/anthroPerso.qml");
             }
         }
          Action {
@@ -692,6 +692,12 @@ ApplicationWindow {
                     Button {
                         id: krigingButton
                         action: krigingAction
+                        activeFocusOnPress: true
+                        style: moduleButtonStyle
+                    }
+                    Button {
+                        id: anthroPersoButton
+                        action: anthroPersoAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }

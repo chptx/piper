@@ -127,6 +127,6 @@
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
         <file>icon/module_personalizing_Anthropo.png</file>
-        <file>qml/anthroPerso/anthroPerso.qml</file>
+        <file>module/anthroPerso/anthroPerso.qml</file>
     </qresource>
 </RCC>
