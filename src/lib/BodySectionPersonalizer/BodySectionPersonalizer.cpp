@@ -476,7 +476,6 @@ void BodySectionPersonalizer::updateTargets(std::string const& bodysection) {
                 currentvalue = m_bodysection.at(bodysection).getValue(m_bodydimension.at(curdim.first).getType());
                 // determine scale factors
                 scalefactors.push_back(m_bodydimension.at(curdim.first).getValue() / currentvalue * weight);
-                std::cout << "update targets for body section : " << bodysection << "   body dimension : " << curdim.first << " - " << BodyDimensionType_str[(unsigned int)types.back()] << " - " << weight << " - " << scalefactors.back() << " - " << currentvalue << " - " << m_bodydimension.at(curdim.first).getValue() << std::endl;
             }
         }
         // update target definition
@@ -529,10 +528,6 @@ void BodySectionPersonalizer::addBodySectiondim(std::string const& nameBodydim, 
     getBodyDimension(nameBodydim).setBodysection(nameBodysection, weight);
     getBodySection(nameBodysection).setBodyDimension(nameBodydim, weight);
     updateTargets(nameBodysection);
-    //
-    //std::cout << "addBodySectiondim here 0 " << nameBodydim << " - " << nameBodysection << " - " << weight << std::endl;
-    //updateTargets(nameBodysection);
-    //std::cout << "addBodySectiondim here 1 " << getBodySection(nameBodysection).getBodyDimensions().size() <<   std::endl;
 }
 
 void BodySectionPersonalizer::setBodysectiondimWeight(std::string const& nameBodydim, std::string const& nameBodysection, double const& weight) {

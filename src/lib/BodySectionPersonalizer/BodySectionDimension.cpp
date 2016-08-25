@@ -779,7 +779,6 @@ namespace piper {
 
             m_contourtarget.row(0) = m_contourtarget.row(0).array() * scale_depth;
             m_contourtarget.row(1) = m_contourtarget.row(1).array() * scale_width;
-            std::cout << "scale_depth : " << scale_depth << "  scale_width : " << scale_width << std::endl;
             // define contour in global frame
             m_contourtarget = bodysection.m_sectionentity*m_contourtarget;
             if (globalscalefactor != 1.0)
@@ -790,24 +789,26 @@ namespace piper {
     }
 
     void BodySectionTarget::updateTargetControlPoints(BodySection const& bodysection, std::vector<double> scalefactors, std::vector<BodyDimensionType> types, double const& globalscalefactor) {
-
         //define target control points
         Eigen::Isometry3d sectionentityInv = bodysection.m_sectionentity.inverse();
         m_controlpointstarget = bodysection.m_controlpoints;
+        //
         //
         size_t n = 0;
         double scale_depth = 0;
         double scale_width = 0;
         for (n = 0; n < scalefactors.size(); ++n) {
             if (types[n] == BodyDimensionType::CIRC) {
-                scale_depth = scalefactors[n];
-                scale_width = scalefactors[n];
+                scale_depth += scalefactors[n];
+                scale_width += scalefactors[n];
             }
             else if (types[n] == BodyDimensionType::DEPTH)
                 scale_depth += scalefactors[n];
             else if (types[n] == BodyDimensionType::WIDTH)
                 scale_width += scalefactors[n];
         }
+        scale_depth = ((scale_depth == 0.0) ? 1.0 : scale_depth);
+        scale_width = ((scale_width == 0.0) ? 1.0 : scale_width);
         //
         for (auto & cur : m_controlpointstarget) {
             hbm::Coord curcoord(cur[0], cur[1], cur[2]);
