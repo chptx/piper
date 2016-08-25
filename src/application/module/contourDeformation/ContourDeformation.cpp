@@ -154,8 +154,11 @@ namespace piper {
 
 		void ContourDeformation::ui_skeletonDisplay(int visible){
 			if (visible == 1){
+				pInfo() << "before skeleton: " << fem1.getNbNode() << endl;
 				pInfo() << INFO << QStringLiteral("Show Skeleton") << endl;
+
 				DisplaySkeleton();
+				pInfo() << "after skeleton: " << fem1.getNbNode() << endl;
 			}
 			else{
 
@@ -168,10 +171,12 @@ namespace piper {
 
         void ContourDeformation::ui_contourDisplay(int visible){
             if (visible == 1){
+				pInfo() << "before contour display: " << fem1.getNbNode() << endl;
                 pInfo() << INFO << QStringLiteral("Show Contours") << endl;
                // if(skeleton_created)
                     pskeleton->ComputeContours();
-            }
+					pInfo() << "after contour display: " << fem1.getNbNode() << endl;
+			}
             else{
                     pInfo() << INFO << QStringLiteral("Hide Contours") << endl;
                     pskeleton->HideContoursListForBR();
@@ -293,11 +298,13 @@ namespace piper {
 		}
 
 		void ContourDeformation::refreshDisplay(){
+			pInfo() << "after refresh display: " << fem1.getNbNode() << endl;
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			fem1.updateVTKRepresentation();
             std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			Context::instance().display().Refresh();
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+			pInfo() << "after refresh display end: " << fem1.getNbNode() << endl;
 		}
 
 #ifdef USEDEFORM
@@ -1128,7 +1135,7 @@ namespace piper {
 						//Left
 					case 0:{
 						pInfo() << "Left " << endl;
-
+						pInfo() << fem1.getNbNode() << endl;
 						if (m_meta.hasLandmark("foot_flexion_axis_a_left") && m_meta.hasLandmark("foot_flexion_axis_b_left") && m_meta.hasGenericmetadata("Left_FootFlesh")){
 							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
 							main_repo.leftFootTwistContourCl(flexion_angle, fem1, m_meta);
