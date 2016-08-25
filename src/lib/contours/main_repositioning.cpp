@@ -16292,7 +16292,6 @@ namespace piper {
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "foot_twist_axis_b_left");
 			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors foot_flexion_axis_mid(coord[0], coord[1], coord[2]);
 			vectors foot_flexion_axis_b_right(coord[0], coord[1], coord[2]);
 
 
