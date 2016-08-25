@@ -16284,6 +16284,15 @@ namespace piper {
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "foot_flexion_axis_b_left");
 			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors foot_flexion_axis_mid(coord[0], coord[1], coord[2]);
+
+			foot_flexion_axis_a_right.a[0] = (foot_flexion_axis_a_right.a[0] + foot_flexion_axis_mid.a[0]) / 2;
+			foot_flexion_axis_a_right.a[1] = (foot_flexion_axis_a_right.a[1] + foot_flexion_axis_mid.a[1]) / 2;
+			foot_flexion_axis_a_right.a[2] = (foot_flexion_axis_a_right.a[2] + foot_flexion_axis_mid.a[2]) / 2;
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "foot_twist_axis_b_left");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors foot_flexion_axis_mid(coord[0], coord[1], coord[2]);
 			vectors foot_flexion_axis_b_right(coord[0], coord[1], coord[2]);
 
 
