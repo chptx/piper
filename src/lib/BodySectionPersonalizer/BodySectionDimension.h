@@ -403,6 +403,8 @@ namespace piper {
 			}
 		};
 
+        static double angulardistance(double const& v1, double const& v2);
+
 	};
 
 

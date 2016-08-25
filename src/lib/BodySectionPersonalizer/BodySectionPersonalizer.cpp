@@ -164,6 +164,7 @@ void BodySectionPersonalizer::computeControlPoints() {
     // determine points to support dimensions
     for (auto & curdim : m_bodysection)
         curdim.second.defineControlPoints();
+    updateTargets();
 }
 
 void BodySectionPersonalizer::computeControlPoints(std::string const& sectionname) {
