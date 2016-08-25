@@ -308,7 +308,7 @@ void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
 void AnthropometricBodySectiontarget::setValue(double value)
 {
     if (value < 0)
-        throw std::runtime_error("AnthropometricLengthTarget::setValue: negative value");
+        throw std::runtime_error("AnthropometricBodySectiontarget::setValue: negative value");
     m_value = value;
 }
 
