@@ -42,7 +42,10 @@ namespace piper {
 				m_models[nameok] = env;
 				return true;
 			}
-			else return false;
+            else {
+                delete env;
+                return false;
+            }
 		}
 
         bool EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit, units::Length targetlenghtunit) {
@@ -53,8 +56,12 @@ namespace piper {
 				m_models[nameok] = env;
 				return true;
 			}
-			else return false;
-		}
+            else {
+                delete env;
+                return false;
+            }
+        }
+
 		EnvironmentModel& EnvironmentModels::getEnvironmentModel(std::string const& name) const {
 			if (isExistingName( name))
 				return *(m_models.at(name));
@@ -114,7 +121,7 @@ namespace piper {
 
 				// units
 				tinyxml2::XMLElement* xmlUnit = element->GetDocument()->NewElement("units");
-                xmlUnit->SetAttribute("length", units::lengthToStr.at(getEnvironmentModel(*it).lengthUnit()).c_str());
+                xmlUnit->SetAttribute("length", getEnvironmentModel(*it).lengthUnit().getUnitStr().c_str());
 				elementadd->InsertEndChild(xmlUnit);
 
 				//element->InsertEndChild(elementadd);

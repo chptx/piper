@@ -102,17 +102,17 @@ public:
     void setLengthUnit(std::string const& unit);
     std::string lengthUnitStr() const;
     //units::Length lengthUnit() const {return m_lengthUnit;}
-    units::Length const& lengthUnit() const { return m_lengthUnit; }
+    units::LengthUnit const& lengthUnit() const { return m_lengthUnit; }
 
     void setMassUnit(std::string const& unit);
     std::string massUnitStr() const;
     //units::Mass massUnit() const { return m_massUnit; }
-    units::Mass const& massUnit() const { return m_massUnit; }
+    units::MassUnit const& massUnit() const { return m_massUnit; }
 
     void setAgeUnit(std::string const& unit);
     std::string ageUnitStr() const;
     //units::Age ageUnit() const { return m_ageUnit; }
-    units::Age const& ageUnit() const { return m_ageUnit; }
+    units::AgeUnit const& ageUnit() const { return m_ageUnit; }
 
     GenericMetadataCont const& genericmetadatas() const;
     GenericMetadata& genericmetadata(std::string const& name);
@@ -188,9 +188,9 @@ private:
     std::string m_modelPath;
     std::string m_source;
     std::string m_mesh;
-    units::Length m_lengthUnit;
-    units::Mass m_massUnit;
-    units::Age m_ageUnit;
+    units::LengthUnit m_lengthUnit;
+    units::MassUnit m_massUnit;
+    units::AgeUnit m_ageUnit;
 	std::string m_rules;
     std::string m_sourceFormat;
 	std::string m_nameFormat;

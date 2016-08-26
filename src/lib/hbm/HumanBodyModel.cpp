@@ -64,7 +64,7 @@ void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::
     // apply scaling to parameter 
     m_fem.updateFEModelParameters(m_metadata.hbmParameters());
 	m_fem.update( m_metadata, directory, msg);
-    m_fem.normalizedFrame(m_metadata.lengthUnit());
+    m_fem.normalizedFrame(m_metadata.lengthUnit().getUnit());
     // restore scaling to parameter 
     m_fem.restoreFEModelParameters(m_metadata.hbmParameters());
 }

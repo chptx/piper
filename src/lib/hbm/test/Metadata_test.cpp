@@ -29,9 +29,9 @@ protected:
     }
 
     void checkUnits() {
-        EXPECT_EQ(piper::units::Length::cm, metadata.lengthUnit());
-        EXPECT_EQ(piper::units::Mass::kg, metadata.massUnit());
-        EXPECT_EQ(piper::units::Age::year, metadata.ageUnit());
+        EXPECT_EQ(piper::units::Length::cm, metadata.lengthUnit().getUnit());
+        EXPECT_EQ(piper::units::Mass::kg, metadata.massUnit().getUnit());
+        EXPECT_EQ(piper::units::Age::year, metadata.ageUnit().getUnit());
     }
 
     void checkGenmetadata() {
@@ -172,16 +172,13 @@ protected:
     void checkAnthropometry() {
         EXPECT_TRUE(metadata.anthropometry().age.isDefined());
         EXPECT_TRUE(metadata.anthropometry().age.value()==45.5);
-        //EXPECT_TRUE(metadata.anthropometry().age.unit().getUnit() == piper::units::Age::year);
-        EXPECT_TRUE(metadata.anthropometry().age.unit().getUnit() == metadata.ageUnit());
+        EXPECT_TRUE(metadata.anthropometry().age.unit() == metadata.ageUnit());
         EXPECT_TRUE(metadata.anthropometry().weight.isDefined());
         EXPECT_TRUE(metadata.anthropometry().weight.value() == 75);
-        //EXPECT_TRUE(metadata.anthropometry().weight.unit().getUnit() == piper::units::Mass::kg);
-        EXPECT_TRUE(metadata.anthropometry().weight.unit().getUnit() == metadata.massUnit());
+        EXPECT_TRUE(metadata.anthropometry().weight.unit() == metadata.massUnit());
         EXPECT_TRUE(metadata.anthropometry().height.isDefined());
         EXPECT_TRUE(metadata.anthropometry().height.value() == 165.0);
-        //EXPECT_TRUE(metadata.anthropometry().height.unit().getUnit() == piper::units::Length::cm);
-        EXPECT_TRUE(metadata.anthropometry().height.unit().getUnit() == metadata.lengthUnit());
+        EXPECT_TRUE(metadata.anthropometry().height.unit() == metadata.lengthUnit());
     }
 
     Metadata metadata;

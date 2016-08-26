@@ -317,7 +317,7 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
                 FEModel const& env=environment.getEnvironmentModel( *it).envmodel();
                 out << "(Nb nodes: " << env.getNbNode()
                     << " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
-                    << " | Unit length: " << QString::fromStdString(units::lengthToStr.at(environment.getEnvironmentModel(*it).lengthUnit()))
+                    << " | Unit length: " << QString::fromStdString(environment.getEnvironmentModel(*it).lengthUnit().getUnitStr())
                     << " )" << endl;
             }
         }

@@ -31,9 +31,9 @@ void Metadata::clear()
     m_source.clear();
     m_mesh.clear();
     m_rules.clear();
-    m_lengthUnit = units::Length::m;
-    m_massUnit = units::Mass::kg;
-    m_ageUnit = units::Age::year;
+    m_lengthUnit.setDefaultunit();
+    m_massUnit.setDefaultunit();
+    m_ageUnit.setDefaultunit();
     m_sourceFormat.clear();
     m_nameFormat.clear();
     m_landmarks.clear();
@@ -83,42 +83,33 @@ std::string Metadata::meshPath() const
 }
 
 void Metadata::setLengthUnit(std::string const& unit) {
-    auto str_len = units::strToLength.find(unit);
-    if (str_len == units::strToLength.end())
-        throw std::runtime_error("Invalid length unit: " + unit);
-    m_lengthUnit = str_len->second;
+    m_lengthUnit.setUnit(unit);
     m_anthropometry.height.convertToUnit(m_lengthUnit);
 }
 
 std::string Metadata::lengthUnitStr() const
 {
-    return units::lengthToStr.at(m_lengthUnit);
+    return m_lengthUnit.getUnitStr();
 }
 
 void Metadata::setMassUnit(std::string const& unit) {
-    auto str_weight = units::strToMass.find(unit);
-    if (str_weight == units::strToMass.end())
-        throw std::runtime_error("Invalid mass unit: " + unit);
-    m_massUnit = str_weight->second;
+    m_massUnit.setUnit(unit);
     m_anthropometry.weight.convertToUnit(m_massUnit);
 }
 
 std::string Metadata::massUnitStr() const
 {
-    return units::massToStr.at(m_massUnit);
+    return m_massUnit.getUnitStr();
 }
 
 void Metadata::setAgeUnit(std::string const& unit) {
-    auto str_age = units::strToAge.find(unit);
-    if (str_age == units::strToAge.end())
-        throw std::runtime_error("Invalid age unit: " + unit);
-    m_ageUnit = str_age->second;
+    m_ageUnit.setUnit(unit);
     m_anthropometry.age.convertToUnit(m_ageUnit);
 }
 
 std::string Metadata::ageUnitStr() const
 {
-    return units::ageToStr.at(m_ageUnit);
+    return m_ageUnit.getUnitStr();
 }
 
 bool Metadata::addEntity(Entity const& entity)
@@ -397,9 +388,9 @@ void Metadata::read(std::string file)
     // Anthropometry
     element = xmlPiper->FirstChildElement("anthropometry");
     // set unit before get value
-    m_anthropometry.age.unit().setUnit(m_ageUnit);
-    m_anthropometry.height.unit().setUnit(m_lengthUnit);
-    m_anthropometry.weight.unit().setUnit(m_massUnit);
+    m_anthropometry.age.unit().setUnit(m_ageUnit.getUnit());
+    m_anthropometry.height.unit().setUnit(m_lengthUnit.getUnit());
+    m_anthropometry.weight.unit().setUnit(m_massUnit.getUnit());
     while (element != nullptr) {
         m_anthropometry.setAnthropometry(element);
         element = element->NextSiblingElement("anthropometry");
@@ -471,9 +462,9 @@ void Metadata::write(const std::string &file)
 
     // units
     element = model.NewElement("units");
-    element->SetAttribute("length", units::lengthToStr.at(m_lengthUnit).c_str());
-    element->SetAttribute("mass", units::massToStr.at(m_massUnit).c_str());
-    element->SetAttribute("age", units::ageToStr.at(m_ageUnit).c_str());
+    element->SetAttribute("length", m_lengthUnit.getUnitStr().c_str());
+    element->SetAttribute("mass", m_massUnit.getUnitStr().c_str());
+    element->SetAttribute("age", m_ageUnit.getUnitStr().c_str());
     xmlPiper->InsertEndChild(element);
 
     //Anthropometry

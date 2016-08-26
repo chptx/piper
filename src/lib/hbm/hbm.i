@@ -226,7 +226,7 @@ typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
 typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
 typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
 
-piper::units::Length lengthUnit() const;
+piper::units::LengthUnit lengthUnit() const;
 std::string lengthUnitStr() const;
 
 EntityCont const& entities() const;
