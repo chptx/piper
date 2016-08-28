@@ -43,6 +43,7 @@ namespace piper {
 				void ui_setReposType(int n);
 				void ui_setReposSide(int n);
 				void ui_setReposAngle(double n);
+				QVariantMap ui_getContourCLTree();
 
 				void ui_setReposMap(bool mapping);
 				void ui_setPersMap(bool mapping);

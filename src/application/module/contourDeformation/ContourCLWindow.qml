@@ -21,11 +21,148 @@ ModuleToolWindow
     id:main
     title: "Contour CL Window"
     minimumHeight : 500
-    minimumWidth : 550
+    minimumWidth : 900
 
     SplitView {
         anchors.fill: parent
         orientation: Qt.Horizontal
+
+
+        ColumnLayout{
+
+            Button {
+               text: "Display ContourCL Hierarchy"
+               property  variant map
+
+
+//               function dummyData(){
+//                   objModel.clear()
+//                   var current
+//                   objModel.append({role:qsTr("Pelvic Root"), "level": 0, "subNode": [], "childCount":3 , "selected":false})
+//                   current = objModel.get(0)
+//                   var parent = current
+
+//                   current.subNode.append({role: qsTr("Hip Left"), "level": 1, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Thigh left"), "level": 2, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Knee left"), "level": 3, "subNode": [] ,  "childCount":1 , "selected":false })
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Calf left"), "level": 4, "subNode": [] ,  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Ankle left"), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Foot left"), "level": 6, "subNode": [],  "childCount":0 , "selected":false})
+
+//                   current = parent
+//                   current.subNode.append({role: qsTr("Hip Right"), "level": 1, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(1)
+//                   current.subNode.append({role: qsTr("Thigh right"), "level": 2, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Knee right"), "level": 3, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Calf right"), "level": 4, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Ankle right"), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Foot right"), "level": 6, "subNode": [],  "childCount":0 , "selected":false})
+
+//                   current = parent
+//                   current.subNode.append({role: qsTr("Pelvis Joint"), "level": 1, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(2)
+//                   current.subNode.append({role: qsTr("Lumbar "), "level": 2, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr(" __joint__name__"), "level": 3, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Thorax"), "level": 4, "subNode": [],  "childCount":3 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   parent = current
+
+//                   current.subNode.append({role: qsTr("Shoulder left"), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Humorous left"), "level": 6, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Elbow left"), "level": 7, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Forearm left"), "level": 8, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Wrist left"), "level": 9, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Hand left"), "level": 10, "subNode": [],  "childCount":0 , "selected":false})
+
+//                   current = parent
+//                   current.subNode.append({role: qsTr("Shoulder right"), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(1)
+//                   current.subNode.append({role: qsTr("Humorous right"), "level": 6, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Elbow right"), "level": 7, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Forearm right"), "level": 8, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Wrist right"), "level": 9, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Hand right"), "level": 10, "subNode": [],  "childCount":0 , "selected":false})
+
+//                   current = parent
+//                   current.subNode.append({role: qsTr("Cervical "), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(2)
+//                   current.subNode.append({role: qsTr("Neck"), "level": 6, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Head Joint"), "level": 7, "subNode": [],  "childCount":1 , "selected":false})
+//                   current = current.subNode.get(0)
+//                   current.subNode.append({role: qsTr("Head"), "level": 8, "subNode": [],  "childCount":0 , "selected":false})
+//               }
+
+
+
+
+
+               onClicked: {
+                   objModel.clear()
+                   console.log("ui_getContourCLTree() called")
+                   map = myContourDeformation.ui_getContourCLTree();
+                   var node =  map["Root"]
+                   var mapdata = '';
+                   for (var prop  in map) {
+                     mapdata += prop + ' : ' + map[prop]+' No of Children = '+map[prop].length+';\n';
+                     console.log( mapdata )
+                     mapdata= ''
+                   }
+                   console.log("\n##########################################\n")
+                   objModel.append({role: qsTr(node), "level": 0, "subNode": [], "childCount": map[node].length, "selected":false})
+                   var parentNode = objModel.get(0)
+                   console.log(parentNode.role+"\t Level = "+parentNode.level+"\t child count = "+parentNode.childCount)
+                   var i=0
+                   for(i; i<map[node].length ; i++) {
+                       console.log(map[node][i])
+                       addNode( parentNode , qsTr(map[node][i]) , 1, i )
+                   }
+
+               }
+
+               function addNode( parentNode , node , level , position ){
+                   console.log(node)
+                   var childCount
+                   //console.log("Leaf Node")
+                   if(map[node]==null){
+                       console.log("Leaf Node")
+                       childCount = 0
+                   }
+                   else
+                       childCount = map[node].length
+                   parentNode.subNode.append({role: qsTr(node), "level": level, "subNode": [], "childCount":childCount , "selected":false})
+                   var current = parentNode.subNode.get(position)
+                   console.log(current.role+"\t Level = "+current.level+"\t child count = "+current.childCount)
+                   var i=0
+                   for(i; i<childCount ; i++) {
+                       console.log(map[node][i])
+                       addNode( current , qsTr(map[node][i]) , level+1 ,i )
+                   }
+
+               }
+
+
+            }
 
             Rectangle {
                width: 300
@@ -52,10 +189,9 @@ ModuleToolWindow
                                 current.selected = !current.selected
                                 return current
                             }
-                            if (current.childCount == 0){
-                                return null
-                            }
-                            else{
+                            else if (current.childCount == 0)
+                                    return null
+                            else  {
                                 var i=1
                                 var child
                                 var node
@@ -149,87 +285,7 @@ ModuleToolWindow
                      delegate: objRecursiveDelegate
                   }
 
-                  Button {
-                     text: "Display Contour Hierarchy"
 
-                     onClicked: {
-                         objModel.clear()
-                         var current
-                         objModel.append({role: qsTr(" Root "), "level": 0, "subNode": [], "childCount":3 , "selected":false})
-                         current = objModel.get(0)
-                         var parent = current
-
-                         current.subNode.append({role: qsTr("Hip Left"), "level": 1, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Thigh left"), "level": 2, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Knee left"), "level": 3, "subNode": [] ,  "childCount":1 , "selected":false })
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Calf left"), "level": 4, "subNode": [] ,  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Ankle left"), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Foot left"), "level": 6, "subNode": [],  "childCount":0 , "selected":false})
-
-                         current = parent
-                         current.subNode.append({role: qsTr("Hip Right"), "level": 1, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(1)
-                         current.subNode.append({role: qsTr("Thigh right"), "level": 2, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Knee right"), "level": 3, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Calf right"), "level": 4, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Ankle right"), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Foot right"), "level": 6, "subNode": [],  "childCount":0 , "selected":false})
-
-                         current = parent
-                         current.subNode.append({role: qsTr("Pelvis Joint"), "level": 1, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(2)
-                         current.subNode.append({role: qsTr("Lumbar "), "level": 2, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr(" __joint__name__"), "level": 3, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Thorax"), "level": 4, "subNode": [],  "childCount":3 , "selected":false})
-                         current = current.subNode.get(0)
-                         parent = current
-
-                         current.subNode.append({role: qsTr("Shoulder left"), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Humorous left"), "level": 6, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Elbow left"), "level": 7, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Forearm left"), "level": 8, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Wrist left"), "level": 9, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Hand left"), "level": 10, "subNode": [],  "childCount":0 , "selected":false})
-
-                         current = parent
-                         current.subNode.append({role: qsTr("Shoulder right"), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(1)
-                         current.subNode.append({role: qsTr("Humorous right"), "level": 6, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Elbow right"), "level": 7, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Forearm right"), "level": 8, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Wrist right"), "level": 9, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Hand right"), "level": 10, "subNode": [],  "childCount":0 , "selected":false})
-
-                         current = parent
-                         current.subNode.append({role: qsTr("Cervical "), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(2)
-                         current.subNode.append({role: qsTr("Neck"), "level": 6, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Head Joint"), "level": 7, "subNode": [],  "childCount":1 , "selected":false})
-                         current = current.subNode.get(0)
-                         current.subNode.append({role: qsTr("Head"), "level": 8, "subNode": [],  "childCount":0 , "selected":false})
-                     }
-                  }
 //                  Row{
 //                      Button{
 //                          text: "Add Attribute"
@@ -282,12 +338,15 @@ ModuleToolWindow
 //                          }
 //                      }
 //                  }
-               }
+                    }
 
+                }
             }
 
             ColumnLayout{
+                //columns:2
                 anchors.top: main.top
+                width:300
 
                 CollapsibleGroupBox{
                     Layout.fillWidth: true
@@ -374,7 +433,7 @@ ModuleToolWindow
                             TableView
                             {
                                 id: pointSetView
-                                Layout.minimumHeight: 100
+                                Layout.minimumHeight: 50
                                 Layout.fillHeight: true
                                 Layout.fillWidth: true
                                 clip: true
@@ -418,6 +477,7 @@ ModuleToolWindow
 
                     }
                 }
+
                 CollapsibleGroupBox{
                     Layout.fillWidth: true
                     title: "Spline information"
@@ -503,7 +563,7 @@ ModuleToolWindow
                             TableView
                             {
                                 id: splineInfoView
-                                Layout.minimumHeight: 100
+                                Layout.minimumHeight: 50
                                 Layout.fillHeight: true
                                 Layout.fillWidth: true
                                 clip: true
@@ -547,6 +607,9 @@ ModuleToolWindow
 
                     }
                 }
+            }
+
+            ColumnLayout{
                 CollapsibleGroupBox{
                     Layout.fillWidth: true
                     title: "Special Landmarks"
@@ -632,7 +695,7 @@ ModuleToolWindow
                             TableView
                             {
                                 id: splLandmarkListView
-                                Layout.minimumHeight: 100
+                                Layout.minimumHeight: 50
                                 Layout.fillHeight: true
                                 Layout.fillWidth: true
                                 clip: true
@@ -761,7 +824,7 @@ ModuleToolWindow
                             TableView
                             {
                                 id: cirInfoView
-                                Layout.minimumHeight: 100
+                                Layout.minimumHeight: 50
                                 Layout.fillHeight: true
                                 Layout.fillWidth: true
                                 clip: true

@@ -1,5 +1,6 @@
 #include "contourCL.h"
 
+ 
 using namespace std;
 namespace piper {
 	namespace hbm {
@@ -10,6 +11,8 @@ namespace piper {
 		ContourCL::~ContourCL()
 		{
 		}
+
+		
 
 
 		void ContourCL::printSkele(){
