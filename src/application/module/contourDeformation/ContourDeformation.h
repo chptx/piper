@@ -30,6 +30,8 @@ namespace piper {
                 vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
+				ContourCLbr* getBodyRegion(string);
+				ContourCLj* getJoint(string);
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
@@ -44,6 +46,14 @@ namespace piper {
 				void ui_setReposSide(int n);
 				void ui_setReposAngle(double n);
 				QVariantMap ui_getContourCLTree();
+				QList<QString> ui_getCtrlPtLandmarks(QString);
+				void ui_addCtrlPtLandmark(QString, QString);
+				void ui_editCtrlPtLandmark(QString, QString, QString);
+				void ui_removeCtrlPtLandmark(QString, QString);
+				/*QList<QString> ui_getSplLandmarks(QString);
+				QList<QString> ui_getSplineInfo(QString);
+				QList<QString> ui_getCircumference(QString);
+*/
 
 				void ui_setReposMap(bool mapping);
 				void ui_setPersMap(bool mapping);
@@ -72,6 +82,8 @@ namespace piper {
 			protected:
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);
+
+
 
 				void readContourFile(std::string const& contourFile);
 

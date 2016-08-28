@@ -21,7 +21,8 @@ ModuleToolWindow
     id:main
     title: "Contour CL Window"
     minimumHeight : 500
-    minimumWidth : 900
+    minimumWidth : 550
+    property string selectedNode
 
     SplitView {
         anchors.fill: parent
@@ -33,89 +34,6 @@ ModuleToolWindow
             Button {
                text: "Display ContourCL Hierarchy"
                property  variant map
-
-
-//               function dummyData(){
-//                   objModel.clear()
-//                   var current
-//                   objModel.append({role:qsTr("Pelvic Root"), "level": 0, "subNode": [], "childCount":3 , "selected":false})
-//                   current = objModel.get(0)
-//                   var parent = current
-
-//                   current.subNode.append({role: qsTr("Hip Left"), "level": 1, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Thigh left"), "level": 2, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Knee left"), "level": 3, "subNode": [] ,  "childCount":1 , "selected":false })
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Calf left"), "level": 4, "subNode": [] ,  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Ankle left"), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Foot left"), "level": 6, "subNode": [],  "childCount":0 , "selected":false})
-
-//                   current = parent
-//                   current.subNode.append({role: qsTr("Hip Right"), "level": 1, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(1)
-//                   current.subNode.append({role: qsTr("Thigh right"), "level": 2, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Knee right"), "level": 3, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Calf right"), "level": 4, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Ankle right"), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Foot right"), "level": 6, "subNode": [],  "childCount":0 , "selected":false})
-
-//                   current = parent
-//                   current.subNode.append({role: qsTr("Pelvis Joint"), "level": 1, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(2)
-//                   current.subNode.append({role: qsTr("Lumbar "), "level": 2, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr(" __joint__name__"), "level": 3, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Thorax"), "level": 4, "subNode": [],  "childCount":3 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   parent = current
-
-//                   current.subNode.append({role: qsTr("Shoulder left"), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Humorous left"), "level": 6, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Elbow left"), "level": 7, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Forearm left"), "level": 8, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Wrist left"), "level": 9, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Hand left"), "level": 10, "subNode": [],  "childCount":0 , "selected":false})
-
-//                   current = parent
-//                   current.subNode.append({role: qsTr("Shoulder right"), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(1)
-//                   current.subNode.append({role: qsTr("Humorous right"), "level": 6, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Elbow right"), "level": 7, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Forearm right"), "level": 8, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Wrist right"), "level": 9, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Hand right"), "level": 10, "subNode": [],  "childCount":0 , "selected":false})
-
-//                   current = parent
-//                   current.subNode.append({role: qsTr("Cervical "), "level": 5, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(2)
-//                   current.subNode.append({role: qsTr("Neck"), "level": 6, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Head Joint"), "level": 7, "subNode": [],  "childCount":1 , "selected":false})
-//                   current = current.subNode.get(0)
-//                   current.subNode.append({role: qsTr("Head"), "level": 8, "subNode": [],  "childCount":0 , "selected":false})
-//               }
-
-
-
-
 
                onClicked: {
                    objModel.clear()
@@ -228,6 +146,22 @@ ModuleToolWindow
                               parent.children[i].visible = !parent.children[i].visible
                            }
                            var name = model.role
+                           main.selectedNode = name
+                           if(model.level%2==0){
+                               circumference.visible = true
+                               ctrlPtLandmarks.visible = true
+                               splineInfo.visible = false
+                               splLandmark.visible= false
+                               pointSetView.getList()
+                           }
+
+                           else{
+                               circumference.visible = true
+                               ctrlPtLandmarks.visible = false
+                               splineInfo.visible = true
+                               splLandmark.visible= true
+                           }
+
                            var current = objModel.get(0)
                            var root = objModel.get(0)
                            deselectAllNodes(root)
@@ -286,71 +220,22 @@ ModuleToolWindow
                   }
 
 
-//                  Row{
-//                      Button{
-//                          text: "Add Attribute"
-//                          onClicked: {
-//                                box.visible = true
-//                          }
-//                      }
-//                      Button{
-//                          text: "Edit Attribute"
-//                          onClicked: {
 
-//                          }
-//                      }
-//                      Button {
-//                          text: "Remove Attribute"
-//                          onClicked: {
-
-//                          }
-//                      }
-//                  }
-//                  Dialog {
-//                      id : box
-//                      visible: false
-//                      title: "Add Atrribute"
-
-//                      contentItem: Rectangle {
-//                          implicitWidth: 350
-//                          implicitHeight: 100
-//                          Column{
-//                              Row{
-//                                  Text {
-//                                          text: qsTr("Enter attribute name")
-//                                  }
-//                                  TextField {
-//                                          placeholderText: qsTr("Enter attribute name ")
-//                                  }
-//                              }
-//                              Row{
-//                                  Text {
-//                                          text: qsTr("Enter attribute value")
-//                                  }
-//                                  TextField {
-//                                          placeholderText: qsTr("Enter attribute value ")
-//                                  }
-//                              }
-//                              Button {
-//                                text: "OK"
-//                                onClicked:{}
-//                              }
-//                          }
-//                      }
-//                  }
                     }
 
                 }
             }
 
             ColumnLayout{
-                //columns:2
+
                 anchors.top: main.top
                 width:300
 
                 CollapsibleGroupBox{
                     Layout.fillWidth: true
+                    id:ctrlPtLandmarks
                     title: "Control Point Landmarks"
+                    visible:false
                     ColumnLayout{
                         Row{
                             Button{
@@ -368,7 +253,9 @@ ModuleToolWindow
                             Button {
                                 text: "Remove "
                                 onClicked: {
-                                    pointSetList.remove(pointSetView.index);
+                                    console.log("Removing "+pointSetList.get(pointSetView.currentRow).landmark)
+                                    myContourDeformation.ui_removeCtrlPtLandmark( main.selectedNode, pointSetList.get(pointSetView.currentRow).landmark  )
+                                    pointSetView.getList()
                                 }
                             }
                         }
@@ -391,7 +278,10 @@ ModuleToolWindow
                                 tooltip: "Done"
                                 onClicked:
                                 {
-                                    pointSetList.append({landmark: addPointSetName.text});
+                                    //pointSetList.append({landmark: addPointSetName.text});
+                                    if(addPointSetName.text!="")
+                                        myContourDeformation.ui_addCtrlPtLandmark(main.selectedNode,addPointSetName.text)
+                                    pointSetView.getList()
                                     addNewCtrlLandmark.visible = false
                                     //pointSetView.getList();
                                 }
@@ -417,7 +307,11 @@ ModuleToolWindow
                                 tooltip: "Done"
                                 onClicked:
                                 {
-                                    pointSetList.set(pointSetView.index,{landmark: editPointSetName.text});
+                                    console.log("Editing "+pointSetList.get(pointSetView.currentRow).landmark)
+                                    if(editPointSetName.text!=""  )
+                                        myContourDeformation.ui_editCtrlPtLandmark( main.selectedNode, pointSetList.get(pointSetView.currentRow).landmark ,editPointSetName.text)
+                                    pointSetView.getList()
+                                    //pointSetList.set(pointSetView.index,{landmark: editPointSetName.text});
                                     editCtrlLandmark.visible = false
                                     //pointSetView.getList();
                                 }
@@ -442,13 +336,13 @@ ModuleToolWindow
                                 selectionMode:SelectionMode.SingleSelection
                                 model: pointSetList
                                 property variant vals;
-                                property  int  index
+                                property  int  index : -1
 
                                 function getList()
                                 {
                                     pointSetList.clear();
-                                    //vals = myMetaEditor.getElementSetList();
-                                    vals = ["A","B","C","D"]
+                                    vals = myContourDeformation.ui_getCtrlPtLandmarks(main.selectedNode);
+                                    //vals = ["A","B","C","D"]
                                     for(var i =0; i<vals.length; i++)
                                     {
                                         pointSetList.append({landmark: vals[i]});
@@ -458,6 +352,7 @@ ModuleToolWindow
                                 function processClickedItem(row)
                                 {
                                      index = row
+                                     console.log(pointSetList.get(index).landmark)
                                 }
 
                                 TableViewColumn
@@ -470,7 +365,7 @@ ModuleToolWindow
 
                                 Component.onCompleted:
                                 {
-                                    getList()
+
                                 }
                             }
                         }
@@ -480,7 +375,9 @@ ModuleToolWindow
 
                 CollapsibleGroupBox{
                     Layout.fillWidth: true
+                    id:splineInfo
                     title: "Spline information"
+                    visible:false
                     ColumnLayout{
                         Row{
                             Button{
@@ -607,11 +504,10 @@ ModuleToolWindow
 
                     }
                 }
-            }
-
-            ColumnLayout{
                 CollapsibleGroupBox{
                     Layout.fillWidth: true
+                    id:splLandmark
+                    visible:false
                     title: "Special Landmarks"
                     ColumnLayout{
                         Row{
@@ -741,7 +637,9 @@ ModuleToolWindow
                 }
                 CollapsibleGroupBox{
                     Layout.fillWidth: true
+                    id:circumference
                     title: "Circumference"
+                    visible:false
                     ColumnLayout{
                         Row{
                             Button{
@@ -869,5 +767,7 @@ ModuleToolWindow
                     }
                 }
             }
+
+
     }
 }
