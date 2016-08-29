@@ -110,7 +110,7 @@ find_package(VTK 7.0 REQUIRED)
 include(${VTK_USE_FILE})
 
 add_library(hbm SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES} ${VTK_LIBRARIES} anatomyDB)
+target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES} ${VTK_LIBRARIES} anatomyDB units)
 if(WIN32)
 	install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
 else()

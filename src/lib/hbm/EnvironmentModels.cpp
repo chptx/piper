@@ -52,7 +52,7 @@ namespace piper {
 			std::string nameok = space2underscore(name);
 			EnvironmentModel* env = new EnvironmentModel(nameok, file, formatrulesFile, lengthUnit);
 			env->scaleLength(targetlenghtunit);
-			if (!isExistingName(nameok)) {
+            if (!isExistingName(nameok)) {
 				m_models[nameok] = env;
 				return true;
 			}
@@ -167,12 +167,15 @@ namespace piper {
 		}
 
         void EnvironmentModels::addModel(const std::vector<std::vector<std::string>>& info, units::Length targetlenghtunit) {
-			for (std::vector<std::vector<std::string>>::const_iterator it = info.begin(); it != info.end(); ++it)
-				addModel(*it, targetlenghtunit);				
+            for (std::vector<std::vector<std::string>>::const_iterator it = info.begin(); it != info.end(); ++it) {
+                addModel(*it, targetlenghtunit);
+            }
 		}
 
         void EnvironmentModels::addModel(const std::vector<std::string>& info, units::Length targetlenghtunit) {
-            addModel(info[0], info[1], info[2], units::strToLength.at(info[3]), targetlenghtunit);
+            units::LengthUnit sourceunit;
+            sourceunit.setUnit(info[3]);
+            addModel(info[0], info[1], info[2], sourceunit.getUnit(), targetlenghtunit);
 		}
 
         void EnvironmentModels::readandImport(const std::string& file, units::Length targetlenghtunit) {

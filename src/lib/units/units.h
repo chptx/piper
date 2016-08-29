@@ -131,17 +131,14 @@ public:
     template <typename DataType>
     void convert(DataType& value, std::string const& targetUnit)
     {
-        if (checkStringUnit(targetUnit)) {
-            units::convert(m_unit, targetUnit, value);
-            setUnit(targetUnit);
-        }
+        if (checkStringUnit(targetUnit))
+            units::convert(m_unit, m_strToUnit[targetUnit], value);
     }
 
     template <typename DataType>
     void convert(DataType& value, T targetUnit)
     {
         units::convert(m_unit, targetUnit, value);
-        m_unit = targetUnit;
     }
 
     void setDefaultunit() {};
@@ -159,26 +156,13 @@ protected:
     }
 };
 
+
 // specialization for Length
 template<>
 void UnitTraits<Length>::setDefaultunit() {
     m_unit = Length::m;
     m_type = "length";
 }
-
-template<>
-UnitTraits<Length>::mapStrToUnit UnitTraits < Length >::m_strToUnit = []
-{
-    UnitTraits<Length>::mapStrToUnit ret = { { "m", Length::m }, { "dm", Length::dm }, { "cm", Length::cm }, { "mm", Length::mm } };
-    return ret;
-}();
-
-template<>
-UnitTraits<Length>::mapUnitToStr UnitTraits < Length >::m_UnitToStr = []
-{
-    UnitTraits<Length>::mapUnitToStr ret = { { Length::m, "m" }, { Length::dm, "dm" }, { Length::cm, "cm" }, { Length::mm, "mm" } };
-    return ret;
-}();
 
 // specialization for Mass
 template<>
@@ -187,41 +171,12 @@ void UnitTraits<Mass>::setDefaultunit() {
     m_type = "mass";
 }
 
-template<>
-UnitTraits<Mass>::mapStrToUnit UnitTraits < Mass >::m_strToUnit = []
-{
-    UnitTraits<Mass>::mapStrToUnit ret = { { "kg", Mass::kg }, { "dm", Mass::dg }, { "cm", Mass::cg }, { "mm", Mass::mg } };
-    return ret;
-}();
-
-template<>
-UnitTraits<Mass>::mapUnitToStr UnitTraits < Mass >::m_UnitToStr = []
-{
-    UnitTraits<Mass>::mapUnitToStr ret = { { Mass::kg, "kg" }, { Mass::dg, "dm" }, { Mass::cg, "cm" }, { Mass::mg, "mm" } };
-    return ret;
-}();
-
-
 // specialization for Age
 template<>
 void UnitTraits<Age>::setDefaultunit() {
     m_unit = Age::year;
     m_type = "age";
 }
-
-template<>
-UnitTraits<Age>::mapStrToUnit UnitTraits < Age >::m_strToUnit = []
-{
-    UnitTraits<Age>::mapStrToUnit ret = { { "year", Age::year }, { "month", Age::month } };
-    return ret;
-}();
-
-template<>
-UnitTraits<Age>::mapUnitToStr UnitTraits < Age >::m_UnitToStr = []
-{
-    UnitTraits<Age>::mapUnitToStr ret = { { Age::year, "year" }, { Age::month, "month" } };
-    return ret;
-}();
 
 
 typedef UnitTraits< Length > LengthUnit;

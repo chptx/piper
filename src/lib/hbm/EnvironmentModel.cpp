@@ -18,8 +18,6 @@ namespace piper {
 				m_file=file;
 				m_name = name;		
                 m_lengthUnit.setUnit(lengthUnit);
-                if (piper::units::Length::cm == m_lengthUnit.getUnit())
-                    std::cout << "check env unit ok" << std::endl;
 				m_sourceFormat = formatrulesFile;
 		}
 
@@ -35,10 +33,9 @@ namespace piper {
                 return;
             VId::const_iterator itn;
             VId const& vid = m_envmodel.getNodes().listId();
-            for (itn = vid.begin(); itn != vid.end(); ++itn) {
+            for (itn = vid.begin(); itn != vid.end(); ++itn)
                 m_lengthUnit.convert(m_envmodel.get<Node>(*itn)->get(), targetunit);
-                //units::convert(m_lengthUnit,targetunit, m_envmodel.get<Node>(*itn)->get());
-			}
+            m_lengthUnit.setUnit(targetunit);
 		}
 
 		//std::string const EnvironmentModel::file(std::string const& originpath) const {

@@ -15,7 +15,18 @@ set(HEADER_FILES
     units.h
 )
 
+set(SOURCE_FILES
+    units.cpp
+)
+
 add_subdirectory(test)
-#add_library(${PROJECT_NAME} ${HEADER_FILES})
+add_library(units STATIC ${HEADER_FILES} ${SOURCE_FILES})
+target_link_libraries(units tinyxml2 ${Boost_LIBRARIES})
+
+if(WIN32)
+	install(TARGETS units LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
+else()
+	install(TARGETS units LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
+endif()
 
 install(FILES ${HEADER_FILES} DESTINATION include/piper/units)
