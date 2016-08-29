@@ -20,8 +20,8 @@ set(SOURCE_FILES
 )
 
 add_subdirectory(test)
-add_library(units STATIC ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(units tinyxml2 ${Boost_LIBRARIES})
+add_library(units SHARED ${HEADER_FILES} ${SOURCE_FILES})
+target_link_libraries(units ${Boost_LIBRARIES})
 
 if(WIN32)
 	install(TARGETS units LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)

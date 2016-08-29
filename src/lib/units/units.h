@@ -1,6 +1,16 @@
 #ifndef UNITS_UNITS_H
 #define UNITS_UNITS_H
 
+#ifdef WIN32
+#	ifdef units_EXPORTS
+#		define UNITS_EXPORT __declspec( dllexport )
+#	else
+#		define UNITS_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define UNITS_EXPORT
+#endif
+
 #include <map>
 #include <string>
 
@@ -9,6 +19,7 @@
 #include <boost/units/systems/si/mass.hpp>
 #include <boost/units/systems/si/time.hpp>
 #include <boost/units/systems/si/prefixes.hpp>
+
 
 
 namespace piper {
@@ -20,11 +31,11 @@ using namespace boost::units;
 
 
 /// length units
-enum class Length {m, dm, cm, mm};
+enum class UNITS_EXPORT Length { m, dm, cm, mm };
 /// Mass units
-enum class Mass { kg, dg, cg, mg };
+enum class UNITS_EXPORT Mass { kg, dg, cg, mg };
 /// age units
-enum class Age { year, month };
+enum class UNITS_EXPORT Age { year, month };
 
 /// string representation to Mass unit map
 static std::map<std::string, Mass> strToMass = { { "kg", Mass::kg }, { "dm", Mass::dg }, { "cm", Mass::cg }, { "mm", Mass::mg } };
@@ -90,8 +101,8 @@ template <typename T>
 class UnitTraits {
 public:
 
-    template <class U>
-    friend class UnitTraits;
+    //template <class U>
+    //friend class UnitTraits;
 
     using mapStrToUnit = std::map<std::string, T>;
     using mapUnitToStr = std::map<T, std::string>;
@@ -155,6 +166,7 @@ protected:
         return true;
     }
 };
+
 
 
 // specialization for Length
