@@ -168,28 +168,26 @@ protected:
 };
 
 
-
 // specialization for Length
 template<>
-void UnitTraits<Length>::setDefaultunit() {
+inline void UnitTraits<Length>::setDefaultunit() {
     m_unit = Length::m;
     m_type = "length";
 }
 
 // specialization for Mass
 template<>
-void UnitTraits<Mass>::setDefaultunit() {
+inline void UnitTraits<Mass>::setDefaultunit() {
     m_unit = Mass::kg;
     m_type = "mass";
 }
 
 // specialization for Age
 template<>
-void UnitTraits<Age>::setDefaultunit() {
+inline void UnitTraits<Age>::setDefaultunit() {
     m_unit = Age::year;
     m_type = "age";
 }
-
 
 typedef UnitTraits< Length > LengthUnit;
 typedef UnitTraits< Mass > MassUnit;
