@@ -257,10 +257,15 @@ public:
 
 %nodefaultctor TargetUnit;
 %nodefaultdtor TargetUnit;
+template<typename T>
 class TargetUnit {
 public:
-    piper::units::Length lengthUnit;
+    T const&  unit();
 };
+
+%template(TargetLengthUnit) TargetUnit<piper::units::Length>;
+
+
 
 class FixedBoneTarget : public AbstractTarget {
 public:
@@ -269,7 +274,7 @@ public:
     std::string bone;
 };
 
-class AbstractRigidTransformationTarget : public AbstractTarget, public TargetUnit {
+class AbstractRigidTransformationTarget : public AbstractTarget, public TargetLengthUnit {
 public:
     typedef std::map<unsigned int, double> ValueType;
     ValueType const& value() const;

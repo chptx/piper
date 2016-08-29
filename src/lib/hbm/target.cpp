@@ -8,6 +8,8 @@
 namespace piper {
 namespace hbm {
 
+template class TargetUnit<piper::units::Length>;
+
 static std::map<std::string, unsigned int> frameDofToIndex = {{"x",0},{"y",1},{"z",2},{"rx",3},{"ry",4},{"rz",5}};
 static std::map<unsigned int, std::string> indexToframeDof = {{0,"x"},{1,"y"},{2,"z"},{3,"rx"},{4,"ry"},{5,"rz"}};
 
@@ -31,26 +33,26 @@ void AbstractTarget::serializeXml(tinyxml2::XMLElement* element) const
  * TargetUnit
  */
 
-void TargetUnit::parseXml(const tinyxml2::XMLElement* element)
-{
-    if (element->FirstChildElement("units") != nullptr)
-        lengthUnit = units::strToLength.at(element->FirstChildElement("units")->Attribute("length"));
-}
-
-void TargetUnit::serializeXml(tinyxml2::XMLElement* element) const
-{
-    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("units");
-    xmlName->SetAttribute("length", units::lengthToStr.at(lengthUnit).c_str());
-    element->InsertEndChild(xmlName);
-}
-
-void TargetUnit::convertToUnit(units::Length targetLengthUnit)
-{
-    if (lengthUnit==targetLengthUnit)
-        return;
-    doConvertToUnit(targetLengthUnit);
-    lengthUnit = targetLengthUnit;
-}
+//void TargetUnit::parseXml(const tinyxml2::XMLElement* element)
+//{
+//    if (element->FirstChildElement("units") != nullptr)
+//        lengthUnit = units::strToLength.at(element->FirstChildElement("units")->Attribute("length"));
+//}
+//
+//void TargetUnit::serializeXml(tinyxml2::XMLElement* element) const
+//{
+//    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("units");
+//    xmlName->SetAttribute("length", units::lengthToStr.at(lengthUnit).c_str());
+//    element->InsertEndChild(xmlName);
+//}
+//
+//void TargetUnit::convertToUnit(units::Length targetLengthUnit)
+//{
+//    if (lengthUnit==targetLengthUnit)
+//        return;
+//    doConvertToUnit(targetLengthUnit);
+//    lengthUnit = targetLengthUnit;
+//}
 
 
 /*
@@ -104,7 +106,8 @@ void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) con
 
 void AnthropometricLengthTarget::doConvertToUnit(units::Length targetLengthUnit)
 {
-    units::convert(lengthUnit, targetLengthUnit, m_value);
+    m_unit.convert(m_value, targetLengthUnit);
+    //units::convert(lengthUnit, targetLengthUnit, m_value);
 }
 
 /*
@@ -165,7 +168,8 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
 
 void LandmarkTarget::doConvertToUnit(units::Length targetLengthUnit)
 {
-    units::convert(lengthUnit, targetLengthUnit, m_value);
+    m_unit.convert(m_value, targetLengthUnit);
+    //units::convert(lengthUnit, targetLengthUnit, m_value);
 }
 
 /*
@@ -246,7 +250,8 @@ void AbstractRigidTransformationTarget::doConvertToUnit(units::Length targetLeng
 {
     for(auto & val : m_value )
         if (val.first < 3)
-            units::convert(lengthUnit, targetLengthUnit, val.second);
+            m_unit.convert(val.second, targetLengthUnit);
+            //units::convert(lengthUnit, targetLengthUnit, val.second);
 }
 
 /*
@@ -351,7 +356,8 @@ void AnthropometricBodySectiontarget::serializeXml(tinyxml2::XMLElement* element
 
 void AnthropometricBodySectiontarget::doConvertToUnit(units::Length targetLengthUnit)
 {
-    units::convert(lengthUnit, targetLengthUnit, m_value);
+    m_unit.convert(m_value, targetLengthUnit);
+    //units::convert(lengthUnit, targetLengthUnit, m_value);
 }
 
 /*

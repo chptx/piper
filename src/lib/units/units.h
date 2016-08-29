@@ -37,21 +37,21 @@ enum class UNITS_EXPORT Mass { kg, dg, cg, mg };
 /// age units
 enum class UNITS_EXPORT Age { year, month };
 
-/// string representation to Mass unit map
-static std::map<std::string, Mass> strToMass = { { "kg", Mass::kg }, { "dm", Mass::dg }, { "cm", Mass::cg }, { "mm", Mass::mg } };
-/// Mass unit to string representation map
-static std::map<Mass, std::string> massToStr = { { Mass::kg, "kg" }, { Mass::dg, "dm" }, { Mass::cg, "cm" }, { Mass::mg, "mm" } };
-
-/// string representation to Age unit map
-static std::map<std::string, Age> strToAge = { { "year", Age::year }, { "month", Age::month } };
-/// Age unit to string representation map
-static std::map<Age, std::string> ageToStr = { { Age::year, "year" }, { Age::month, "month" } };
-
-
-/// string representation to length unit map
-static std::map<std::string, Length> strToLength = { { "m", Length::m }, { "dm", Length::dm }, { "cm", Length::cm }, { "mm", Length::mm } };
-/// length unit to string representation map
-static std::map<Length, std::string> lengthToStr = { { Length::m, "m" }, { Length::dm, "dm" }, { Length::cm, "cm" }, { Length::mm, "mm" } };
+///// string representation to Mass unit map
+//static std::map<std::string, Mass> strToMass = { { "kg", Mass::kg }, { "dm", Mass::dg }, { "cm", Mass::cg }, { "mm", Mass::mg } };
+///// Mass unit to string representation map
+//static std::map<Mass, std::string> massToStr = { { Mass::kg, "kg" }, { Mass::dg, "dm" }, { Mass::cg, "cm" }, { Mass::mg, "mm" } };
+//
+///// string representation to Age unit map
+//static std::map<std::string, Age> strToAge = { { "year", Age::year }, { "month", Age::month } };
+///// Age unit to string representation map
+//static std::map<Age, std::string> ageToStr = { { Age::year, "year" }, { Age::month, "month" } };
+//
+//
+///// string representation to length unit map
+//static std::map<std::string, Length> strToLength = { { "m", Length::m }, { "dm", Length::dm }, { "cm", Length::cm }, { "mm", Length::mm } };
+///// length unit to string representation map
+//static std::map<Length, std::string> lengthToStr = { { Length::m, "m" }, { Length::dm, "dm" }, { Length::cm, "cm" }, { Length::mm, "mm" } };
 
 /// @return \a value converted from \a sourceUnit to \a targetUnit
 template <typename DataType, typename UnitType>
@@ -153,6 +153,14 @@ public:
     }
 
     void setDefaultunit() {};
+
+    static T getUnit(std::string const& unitstr) {
+        return m_strToUnit.at(unitstr);
+    }
+
+    static std::string getUnit(T const& unit) {
+        return m_UnitToStr.at(unit);
+    }
 
 protected:
     static mapStrToUnit m_strToUnit;

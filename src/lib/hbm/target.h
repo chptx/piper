@@ -58,30 +58,48 @@ protected:
 
 /** A generic class to represent target units.
  */
+template< typename T>
 class HBM_EXPORT TargetUnit {
 public:
-    TargetUnit() : lengthUnit(units::Length::m) {}
+    TargetUnit() {}
 
     /// parse target unit from \a element
-    virtual void parseXml(const tinyxml2::XMLElement* element);
+    virtual void parseXml(const tinyxml2::XMLElement* element) {
+        if (element->FirstChildElement("units") != nullptr)
+            m_unit.setUnit(element->FirstChildElement("units")->Attribute("length"));
+    }
 
     /// add xml representation of this target unit to \a element
-    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+    virtual void serializeXml(tinyxml2::XMLElement* element) const {
+        tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("units");
+        xmlName->SetAttribute("length", m_unit.getUnitStr().c_str());
+        element->InsertEndChild(xmlName);
+    }
 
     /// convert the target to \a lengthUnit
-    virtual void convertToUnit(units::Length targetLengthUnit);
+    void convertToUnit(T const& targetUnit) {
+        if (m_unit.getUnit() == targetUnit)
+            return;
+        doConvertToUnit(targetUnit);
+        m_unit.setUnit(targetUnit);
+    }
 
-    units::Length lengthUnit; ///< length unit of the target
+    /// get unit
+    T const& unit() const { return m_unit.getUnit(); }
+
+    void setUnit(T const& unit) { m_unit.setUnit(unit); }
 
 protected:
     /// do the actual convertion job
-    virtual void doConvertToUnit(units::Length targetLengthUnit) = 0;
+    virtual void doConvertToUnit(T targetLengthUnit) = 0;
+    units::UnitTraits<T> m_unit; ///< unit of the target
+
 
 };
 
 /** A class to represent an anthropometric length target. It is defined by two landmarks.
  */
-class HBM_EXPORT AnthropometricLengthTarget : public AbstractTarget, public TargetUnit {
+class HBM_EXPORT AnthropometricLengthTarget : public AbstractTarget, public TargetUnit<units::Length> {
 public:
     std::string landmarkSource, landmarkTarget;
 
@@ -117,7 +135,7 @@ public:
 
 /** A class to represent a landmark position target.
  */
-class HBM_EXPORT LandmarkTarget : public AbstractTarget, public TargetUnit {
+class HBM_EXPORT LandmarkTarget : public AbstractTarget, public TargetUnit<units::Length> {
 public:
 
     std::string landmark;
@@ -139,7 +157,7 @@ protected:
 
 /** A generic class to represent a transformation target.
  */
-class HBM_EXPORT AbstractRigidTransformationTarget : public AbstractTarget, public TargetUnit {
+class HBM_EXPORT AbstractRigidTransformationTarget : public AbstractTarget, public TargetUnit<units::Length> {
 public:
 
     /** the key of the map is the coordinate index, it must be in [0,5]
@@ -219,7 +237,7 @@ protected:
 
 /** A class to represent an anthropometric body section dimensions target.
 */
-class HBM_EXPORT AnthropometricBodySectiontarget : public AbstractTarget, public TargetUnit {
+class HBM_EXPORT AnthropometricBodySectiontarget : public AbstractTarget, public TargetUnit<units::Length> {
 public:
     /// @return a string representation of the target type
     static std::string type() { return "AnthropometricBodySection"; }
@@ -285,6 +303,7 @@ public:
     void serializeXml(tinyxml2::XMLElement* parentElement) const;
     /// Write targetList to file \a filename
     void write(std::string const& filename) const;
+
 
     void convertToUnit(units::Length targetLengthUnit);
 
