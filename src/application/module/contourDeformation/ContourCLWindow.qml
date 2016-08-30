@@ -21,19 +21,28 @@ ModuleToolWindow
     id:main
     title: "Contour CL Window"
     minimumHeight : 500
-    minimumWidth : 550
+    minimumWidth : 600
     property string selectedNode
+
+    ListModel{
+        id: predefinedLandmarksList
+    }
+
+
 
     SplitView {
         anchors.fill: parent
         orientation: Qt.Horizontal
 
 
+
         ColumnLayout{
 
             Button {
+               id: getMap
                text: "Display ContourCL Hierarchy"
                property  variant map
+               property variant vals
 
                onClicked: {
                    objModel.clear()
@@ -54,6 +63,14 @@ ModuleToolWindow
                    for(i; i<map[node].length ; i++) {
                        console.log(map[node][i])
                        addNode( parentNode , qsTr(map[node][i]) , 1, i )
+                   }
+
+                   vals = contextMetaManager.getLandmarkList();
+
+                   predefinedLandmarksList.clear()
+                   predefinedLandmarksList.append({role: "__dummy_landmark__"})
+                   for(var i =0; i<vals.length; i++){
+                     predefinedLandmarksList.append({role: vals[i]});
                    }
 
                }
@@ -149,6 +166,7 @@ ModuleToolWindow
                            main.selectedNode = name
                            if(model.level%2==0){
                                circumference.visible = true
+                               circumference.getBRCircumference()
                                ctrlPtLandmarks.visible = true
                                splineInfo.visible = false
                                splLandmark.visible= false
@@ -157,9 +175,13 @@ ModuleToolWindow
 
                            else{
                                circumference.visible = true
+                               circumference.getJointCircumference()
                                ctrlPtLandmarks.visible = false
                                splineInfo.visible = true
                                splLandmark.visible= true
+                               splineInfoView.getList()
+                               splLandmarkListView.getList()
+
                            }
 
                            var current = objModel.get(0)
@@ -224,12 +246,40 @@ ModuleToolWindow
                     }
 
                 }
+
+                GroupBox{
+                    ColumnLayout{
+                        RowLayout{
+                            Label{text:"Model Opacity"}
+                            SpinBox {
+                                id: fullModelOpacity;
+                                decimals: 2
+                                minimumValue: 0.00
+                                maximumValue: 1.00
+                                stepSize: 0.10
+                                value: 1.00
+                                onValueChanged: {
+                                    myContourDeformation.setOpacity(fullModelOpacity.value);
+                                }
+                            }
+                        }
+                        Row{
+                            Button{
+                                text:"Show Landmarks"
+                            }
+
+                            Button{
+                                text:"Preview Contours"
+                            }
+                        }
+                    }
+                }
             }
 
             ColumnLayout{
 
                 anchors.top: main.top
-                width:300
+                width:375
 
                 CollapsibleGroupBox{
                     Layout.fillWidth: true
@@ -239,12 +289,17 @@ ModuleToolWindow
                     ColumnLayout{
                         Row{
                             Button{
-                                text: "Add  "
+                                text: "Add a pre-defined landmark "
                                 onClicked: {
                                       addNewCtrlLandmark.visible = true
                                 }
                             }
                             Button{
+                                //id:addSplLandmarkfromAnatomyDB
+                                text: "Create a new landmark "
+                            }
+                            Button{
+                                visible: false
                                 text: "Edit "
                                 onClicked: {
                                        editCtrlLandmark.visible = true
@@ -258,19 +313,55 @@ ModuleToolWindow
                                     pointSetView.getList()
                                 }
                             }
+                            CheckBox {
+                                   text: qsTr("Show description")
+                                   checked: false
+                                   onCheckedChanged: {
+
+                                   }
+                            }
+                        }
+                        Row{
+                            Button{
+                                text:"Move Up"
+                                onClicked:{
+                                    if(pointSetView.currentRow != 0){
+                                        console.log(pointSetView.currentRow)
+                                        myContourDeformation.ui_moveUpCtrlLandmark( main.selectedNode, pointSetList.get(pointSetView.currentRow).landmark  )
+                                        pointSetView.selection.deselect(pointSetView.currentRow)
+                                        pointSetView.selection.select(pointSetView.currentRow+1)
+                                        pointSetView.getList()
+                                    }
+                                }
+                            }
+                            Button{
+                                text:"Move Down"
+                                onClicked:{
+                                     if(pointSetView.currentRow != pointSetView.rowCount-1){
+                                         console.log(pointSetView.currentRow)
+                                         myContourDeformation.ui_moveDownCtrlLandmark( main.selectedNode, pointSetList.get(pointSetView.currentRow).landmark  )
+                                         pointSetView.selection.deselect(pointSetView.currentRow)
+                                         pointSetView.selection.select(pointSetView.currentRow+1)
+                                         pointSetView.getList()
+                                     }
+                                }
+                            }
                         }
                         RowLayout
                         {
                             visible: false
                             id : addNewCtrlLandmark
-                            Label
-                            {
-                                text: "Add New Landmark : "
+                            Label{
+                                text: " Select a landmark : "
                             }
-                            TextField
-                            {
-                                id:addPointSetName;
-                                placeholderText: qsTr(" Name ")
+                            ComboBox{
+                                id:addNewCtrlLandmarkName
+                                model: predefinedLandmarksList
+                                property string landmark
+                                currentIndex: -1
+                                onCurrentIndexChanged: {
+                                    console.log(predefinedLandmarksList.get(currentIndex).role)
+                                }
                             }
                             Button
                             {
@@ -279,8 +370,8 @@ ModuleToolWindow
                                 onClicked:
                                 {
                                     //pointSetList.append({landmark: addPointSetName.text});
-                                    if(addPointSetName.text!="")
-                                        myContourDeformation.ui_addCtrlPtLandmark(main.selectedNode,addPointSetName.text)
+                                    if(addSplineInfoName.currentIndex != -1)
+                                        myContourDeformation.ui_addCtrlPtLandmark(main.selectedNode,predefinedLandmarksList.get(addNewCtrlLandmarkName.currentIndex).role)
                                     pointSetView.getList()
                                     addNewCtrlLandmark.visible = false
                                     //pointSetView.getList();
@@ -311,9 +402,8 @@ ModuleToolWindow
                                     if(editPointSetName.text!=""  )
                                         myContourDeformation.ui_editCtrlPtLandmark( main.selectedNode, pointSetList.get(pointSetView.currentRow).landmark ,editPointSetName.text)
                                     pointSetView.getList()
-                                    //pointSetList.set(pointSetView.index,{landmark: editPointSetName.text});
                                     editCtrlLandmark.visible = false
-                                    //pointSetView.getList();
+
                                 }
                             }
                         }
@@ -338,14 +428,15 @@ ModuleToolWindow
                                 property variant vals;
                                 property  int  index : -1
 
+
+
                                 function getList()
                                 {
                                     pointSetList.clear();
                                     vals = myContourDeformation.ui_getCtrlPtLandmarks(main.selectedNode);
-                                    //vals = ["A","B","C","D"]
                                     for(var i =0; i<vals.length; i++)
                                     {
-                                        pointSetList.append({landmark: vals[i]});
+                                        pointSetList.append({landmark: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" } )
                                     }
                                 }
 
@@ -359,6 +450,11 @@ ModuleToolWindow
                                 {
                                     role: "landmark"
                                     title: "Landmarks"
+                                }
+                                TableViewColumn
+                                {
+                                    role: "defined"
+                                    title: "Defined"
                                 }
 
                                 onClicked:processClickedItem(row)
@@ -381,12 +477,18 @@ ModuleToolWindow
                     ColumnLayout{
                         Row{
                             Button{
-                                text: "Add  "
+                                id:addSplineInfoButton
+                                text: "Add a pre-defined landmark "
                                 onClicked: {
                                       addNewSplineInfo.visible = true
                                 }
                             }
                             Button{
+                                //id:addSplLandmarkfromAnatomyDB
+                                text: "Create a new landmark "
+                            }
+                            Button{
+                                visible: false
                                 text: "Edit "
                                 onClicked: {
                                        editSplineInfo.visible = true
@@ -395,22 +497,35 @@ ModuleToolWindow
                             Button {
                                 text: "Remove "
                                 onClicked: {
-                                    splineInfoList.remove(splineInfoView.index);
+                                    console.log("Removing "+splineInfoList.get(splineInfoView.currentRow).spline)
+                                    myContourDeformation.ui_removeSplineInfo( main.selectedNode, splineInfoList.get(splineInfoView.currentRow).spline  )
+                                    splineInfoView.getList()
                                 }
+                            }
+                            CheckBox {
+                                   text: qsTr("Show description")
+                                   checked: false
+                                   onCheckedChanged: {
+
+                                   }
                             }
                         }
                         RowLayout
                         {
                             visible: false
                             id : addNewSplineInfo
-                            Label
-                            {
-                                text: "Add New Spline Info : "
+
+                            Label{
+                                text: " Select a landmark : "
                             }
-                            TextField
-                            {
-                                id:addSplineInfoName;
-                                placeholderText: qsTr(" Name ")
+                            ComboBox{
+                                id:addSplineInfoName
+                                model: predefinedLandmarksList
+                                property string landmark
+                                currentIndex: -1
+                                onCurrentIndexChanged: {
+                                    console.log(predefinedLandmarksList.get(currentIndex).role)
+                                }
                             }
                             Button
                             {
@@ -418,9 +533,11 @@ ModuleToolWindow
                                 tooltip: "Done"
                                 onClicked:
                                 {
-                                    splineInfoList.append({spline: addSplineInfoName.text});
+                                    if(addSplineInfoName.currentIndex != -1)
+                                        myContourDeformation.ui_addSplineInfo(main.selectedNode,predefinedLandmarksList.get(addSplineInfoName.currentIndex).role)
+                                    splineInfoView.getList()
                                     addNewSplineInfo.visible = false
-                                    //pointSetView.getList();
+
                                 }
                             }
                         }
@@ -444,9 +561,11 @@ ModuleToolWindow
                                 tooltip: "Done"
                                 onClicked:
                                 {
-                                    splineInfoList.set(splineInfoView.index,{spline: editSplineInfoName.text});
+                                    console.log("Editing "+splineInfoList.get(splineInfoView.currentRow).spline)
+                                    if(editSplineInfoName.text!=""  )
+                                        myContourDeformation.ui_editSplineInfo( main.selectedNode, splineInfoList.get(splineInfoView.currentRow).spline ,editSplineInfoName.text)
+                                    splineInfoView.getList()
                                     editSplineInfo.visible = false
-                                    //pointSetView.getList();
                                 }
                             }
                         }
@@ -471,14 +590,19 @@ ModuleToolWindow
                                 property variant vals;
                                 property  int  index
 
+
+
                                 function getList()
                                 {
                                     splineInfoList.clear();
-                                    //vals = myMetaEditor.getElementSetList();
-                                    vals = ["A","B","C","D"]
+                                    vals = myContourDeformation.ui_getSplineInfo(main.selectedNode);
+                                    if(vals.length<4)
+                                        addSplineInfoButton.enabled = true
+                                    else
+                                        addSplineInfoButton.enabled = false
                                     for(var i =0; i<vals.length; i++)
                                     {
-                                        splineInfoList.append({spline: vals[i]});
+                                        splineInfoList.append({spline: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" });
                                     }
                                 }
 
@@ -492,12 +616,17 @@ ModuleToolWindow
                                     role: "spline"
                                     title: "Spline Info"
                                 }
+                                TableViewColumn
+                                {
+                                    role: "defined"
+                                    title: "Defined"
+                                }
 
                                 onClicked:processClickedItem(row)
 
                                 Component.onCompleted:
                                 {
-                                    getList()
+
                                 }
                             }
                         }
@@ -510,15 +639,27 @@ ModuleToolWindow
                     visible:false
                     title: "Special Landmarks"
                     ColumnLayout{
+
+
+
                         Row{
                             Button{
-                                text: "Add  "
+                                id:addSplLandmarkButton
+                                text: "Add a pre-defined landmark "
+
                                 onClicked: {
                                       addNewSplLandmark.visible = true
+
                                 }
                             }
                             Button{
+                                //id:addSplLandmarkfromAnatomyDB
+                                text: "Create a new landmark "
+                            }
+
+                            Button{
                                 text: "Edit "
+                                visible:false
                                 onClicked: {
                                        editSplLandmark.visible = true
                                 }
@@ -526,32 +667,52 @@ ModuleToolWindow
                             Button {
                                 text: "Remove "
                                 onClicked: {
-                                    splLandmarkList.remove(splLandmarkListView.index);
+                                    console.log("Removing "+splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark)
+                                    myContourDeformation.ui_removeSplLandmark( main.selectedNode, splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark  )
+                                    splLandmarkListView.getList()
                                 }
                             }
+                            CheckBox {
+                                   text: qsTr("Show description")
+                                   checked: false
+                                   onCheckedChanged: {
+                                        myContourDeformation.ui_removeSplLandmark( main.selectedNode, splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark  )
+                                   }
+                            }
+
                         }
+
+
                         RowLayout
                         {
                             visible: false
                             id : addNewSplLandmark
-                            Label
-                            {
-                                text: "Add New Landmark : "
+
+                            Label{
+                                text: " Select a landmark : "
                             }
-                            TextField
-                            {
-                                id:addNewSplLandmarkName;
-                                placeholderText: qsTr(" Name ")
+                            ComboBox{
+                                id:addNewSplLandmarkName
+                                model: predefinedLandmarksList
+                                property string landmark
+                                currentIndex: -1
+                                onCurrentIndexChanged: {
+                                    console.log(predefinedLandmarksList.get(currentIndex).role)
+                                }
                             }
+
+
                             Button
                             {
                                 text: "Done"
                                 tooltip: "Done"
                                 onClicked:
                                 {
-                                    splLandmarkList.append({spl_landmark: addNewSplLandmarkName.text});
+                                    if(addNewSplLandmarkName.currentIndex != -1 )
+                                        myContourDeformation.ui_addSplLandmark(main.selectedNode, predefinedLandmarksList.get(addNewSplLandmarkName.currentIndex).role)
+                                    splLandmarkListView.getList()
                                     addNewSplLandmark.visible = false
-                                    //pointSetView.getList();
+
                                 }
                             }
                         }
@@ -575,9 +736,14 @@ ModuleToolWindow
                                 tooltip: "Done"
                                 onClicked:
                                 {
-                                    splLandmarkList.set(splLandmarkListView.index,{spl_landmark: editSplLandmarkName.text});
+
+                                    console.log("Editing "+splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark)
+                                    if(editSplLandmarkName.text!=""  )
+                                        myContourDeformation.ui_editSplLandmark( main.selectedNode, splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark ,editSplLandmarkName.text)
+                                    splLandmarkListView.getList()
+                                    editCtrlLandmark.visible = false
                                     editSplLandmark.visible = false
-                                    //pointSetView.getList();
+
                                 }
                             }
                         }
@@ -605,11 +771,14 @@ ModuleToolWindow
                                 function getList()
                                 {
                                     splLandmarkList.clear();
-                                    //vals = myMetaEditor.getElementSetList();
-                                    vals = ["A","B","C","D"]
+                                    vals = myContourDeformation.ui_getSplLandmarks(main.selectedNode);
+                                    if(vals.length<2)
+                                        addSplLandmarkButton.enabled = true
+                                    else
+                                        addSplLandmarkButton.enabled = false
                                     for(var i =0; i<vals.length; i++)
                                     {
-                                        splLandmarkList.append({spl_landmark: vals[i]});
+                                        splLandmarkList.append({spl_landmark: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" });
                                     }
                                 }
 
@@ -623,12 +792,17 @@ ModuleToolWindow
                                     role: "spl_landmark"
                                     title: "SpecialLandmarks"
                                 }
+                                TableViewColumn
+                                {
+                                    role: "defined"
+                                    title: "Defined"
+                                }
 
                                 onClicked:processClickedItem(row)
 
                                 Component.onCompleted:
                                 {
-                                    getList()
+
                                 }
                             }
                         }
@@ -638,136 +812,127 @@ ModuleToolWindow
                 CollapsibleGroupBox{
                     Layout.fillWidth: true
                     id:circumference
-                    title: "Circumference"
+                    title: "Circumference Location Landmark"
                     visible:false
+                    property string type : "br"
+
+                    function getBRCircumference(){
+                        circumValue.text = myContourDeformation.ui_getBRCircumference(main.selectedNode)
+                        circumValue.color = "black"
+                        if(circumValue.text==""){
+                            circumValue.text = " NO VALUE DEFINED "
+                            circumValue.color = "red"
+                        }
+                        circumference.type = "bodyRegion"
+                        editCir.visible = false
+
+                    }
+
+                    function getJointCircumference(){
+                        circumValue.text = myContourDeformation.ui_getJointCircumference(main.selectedNode)
+                        circumValue.color = "black"
+                        if(circumValue.text==""){
+                            circumValue.text = " NO VALUE DEFINED "
+                            circumValue.color = "red"
+                        }
+                        circumference.type= "joint"
+                        editCir.visible = false
+
+                    }
+
                     ColumnLayout{
-                        Row{
-                            Button{
-                                text: "Add  "
-                                onClicked: {
-                                      addNewCirInfo.visible = true
-                                }
-                            }
-                            Button{
-                                text: "Edit "
-                                onClicked: {
-                                       editCirInfo.visible = true
-                                }
-                            }
-                            Button {
-                                text: "Remove "
-                                onClicked: {
-                                    cirInfoList.remove(cirInfoView.index);
+                    RowLayout
+                    {
+                        visible: true
+                        id : addNewCirInfo
+                        Label
+                        {
+                            text: " Curcumference : "
+                        }
+                        Label{
+                            id:circumValue
+                            text: ""
+                        }
+
+                        Button{
+                            text:"Change Landmark"
+                            onClicked: {
+                                editCir.visible = true
+                                if(circumference.type=="bodyRegion"){
+
+                                    editBRCir.visible = true
+                                    editJCir.visible = false
+                                }else{
+
+                                    editBRCir.visible = false
+                                    editJCir.visible = true
                                 }
                             }
                         }
-                        RowLayout
-                        {
-                            visible: false
-                            id : addNewCirInfo
-                            Label
-                            {
-                                text: "Add New Spline Info : "
-                            }
-                            TextField
-                            {
-                                id:addCirInfoName;
-                                placeholderText: qsTr(" Name ")
-                            }
-                            Button
-                            {
-                                text: "Done"
-                                tooltip: "Done"
-                                onClicked:
-                                {
-                                    cirInfoList.append({circumference: addCirInfoName.text});
-                                    addNewCirInfo.visible = false
-                                    //pointSetView.getList();
-                                }
-                            }
-                        }
-                        RowLayout
-                        {
-                            visible: false
-                            id : editCirInfo
-                            Label
-                            {
-                                text: "Edit Spline Info : "
-                            }
-                            TextField
-                            {
-                                id:editCirInfoName
-                                placeholderText: qsTr(" Name ")
-                            }
-                            Button
-                            {
+                        CheckBox {
+                               text: qsTr("Show description")
+                               checked: false
+                               onCheckedChanged: {
 
-                                text: "Done"
-                                tooltip: "Done"
-                                onClicked:
-                                {
-                                    cirInfoList.set(cirInfoView.index,{circumference: editCirInfoName.text});
-                                    editCirInfo.visible = false
-                                    //pointSetView.getList();
-                                }
-                            }
-                        }
-                        RowLayout
-                        {
-                            ListModel
-                            {
-                                id:cirInfoList
-                            }
-
-                            TableView
-                            {
-                                id: cirInfoView
-                                Layout.minimumHeight: 50
-                                Layout.fillHeight: true
-                                Layout.fillWidth: true
-                                clip: true
-                                focus: false
-                                headerVisible:true
-                                selectionMode:SelectionMode.SingleSelection
-                                model: cirInfoList
-                                property variant vals;
-                                property  int  index
-
-                                function getList()
-                                {
-                                    splineInfoList.clear();
-                                    //vals = myMetaEditor.getElementSetList();
-                                    vals = ["A","B","C","D"]
-                                    for(var i =0; i<vals.length; i++)
-                                    {
-                                        cirInfoList.append({circumference: vals[i]});
-                                    }
-                                }
-
-                                function processClickedItem(row)
-                                {
-                                     index = row
-                                }
-
-                                TableViewColumn
-                                {
-                                    role: "circumference"
-                                    title: "Circumference Info"
-                                }
-
-                                onClicked:processClickedItem(row)
-
-                                Component.onCompleted:
-                                {
-                                    getList()
-                                }
-                            }
+                               }
                         }
 
                     }
+
+                    RowLayout{
+                        id:editCir
+                        visible: false
+
+                        Label{
+                            text: " Select a landmark : "
+                        }
+                        ComboBox{
+                            id:addCirInfoName
+                            model: predefinedLandmarksList
+                            property string landmark
+                            currentIndex: -1
+                            onCurrentIndexChanged: {
+                                console.log(predefinedLandmarksList.get(currentIndex).role)
+                            }
+                        }
+
+                        Button{
+                            id:editBRCir
+                            text: "Done"
+                            tooltip: "Done"
+
+                            onClicked:
+                            {
+                                if(addCirInfoName.currentIndex != -1 ){
+                                     myContourDeformation.ui_setBRCircumference(main.selectedNode,predefinedLandmarksList.get(addCirInfoName.currentIndex).role )
+                                     circumference.getBRCircumference()
+
+                                }
+                                editCir.visible = false
+                            }
+                        }
+                        Button{
+                            id:editJCir
+                            text: "Done"
+                            tooltip: "Done"
+
+                            onClicked:
+                            {
+                                if(addCirInfoName.currentIndex != -1 ){
+                                    myContourDeformation.ui_setJointCircumference(main.selectedNode,predefinedLandmarksList.get(addCirInfoName.currentIndex).role )
+                                    circumference.getJointCircumference()
+                                }
+                                editCir.visible = false
+                            }
+                        }
+
+
+
+                    }
+
                 }
-            }
-
-
+           }
     }
+
+}
 }

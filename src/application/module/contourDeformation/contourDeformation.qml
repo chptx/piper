@@ -43,16 +43,17 @@ ModuleLayout
         }
         ModuleToolWindowButton
         {
+            text:"\& Edit ContourCL "
+            toolWindow: contourCLWindow
+            shortcutChar: "C"
+        }
+        ModuleToolWindowButton
+        {
             text:"\&Personalize"
             toolWindow: personalizationWindow
             shortcutChar: "Q"
         }
-        ModuleToolWindowButton
-        {
-            text:"\&Contour CL window"
-            toolWindow: contourCLWindow
-            shortcutChar: "C"
-        }
+
         PickersOptionWindow
         {
             id: pickingWindow
