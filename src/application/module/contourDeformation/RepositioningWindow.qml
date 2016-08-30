@@ -6,53 +6,160 @@ import QtQuick.Dialogs 1.1
 
 import Piper 1.0
 
-ModuleToolWindow 
-{
+ModuleToolWindow {
+    id: root
     title: "Repositioning"
     minimumHeight : 200
     minimumWidth : 250
+
+    property bool contoursLoaded : false
 
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignTop
 
-                    RowLayout {
-                        id: buttonsColumn
-                        width:childrenRect.width
-                        Action {
-                            id: openContourAction
-                            text: qsTr("Open Contour file")
-                            tooltip: qsTr("Open contour file")
-                            iconSource: "qrc:///icon/document-open.png"
-                            onTriggered: openContourDialog.open()
-                        }
-                        ToolButton { action: openContourAction }
-                        FileDialog {
-                            id: openContourDialog
-                            title: qsTr("Open Contour File...")
-                            nameFilters: ["Contour files (*.txt *.xml)"]
-                            onAccepted: {
-                                myContourDeformation.ui_openContour(openContourDialog.fileUrl);
-                                //myReposTabContent.enabled = true;
+                RowLayout{
+                        GroupBox{
+                            ColumnLayout{
+                                RowLayout{
+                                    CheckBox {
+                                        id: showSkeleton
+                                        text: qsTr("Create Contour CL")
+                                        onClicked: {
+                                             if(checked == true){
+                                                 root.contoursLoaded = false
+                                                 listView.enabled = true
+                                                 listView.model = model1
+                                                 showContours.enabled = true
+                                                 myContourDeformation.ui_skeletonDisplay(1);
+
+                                             }else{
+                                                 myContourDeformation.ui_skeletonDisplay(0);
+                                             }
+                                         }
+                                      }
+                                }
+                                RowLayout{
+//                                    CheckBox {
+//                                        id: createContours
+//                                         text: qsTr("Create Contours")
+//                                         onClicked: {
+//                                             if(checked == true){
+//                                             }
+//                                         }
+//                                      }
+                                    CheckBox {
+                                        id: showContours
+                                        enabled : false
+                                         text: qsTr("Show Contours")
+                                         onClicked: {
+                                             if(checked == true){
+                                                 myContourDeformation.ui_contourDisplay(1);
+                                             }else{
+                                                 myContourDeformation.ui_contourDisplay(0);
+                                             }
+                                         }
+                                      }
+                                }
+
                             }
                         }
-                        Action {
-                            id: saveConotourAction
-                            text: qsTr("Save Contour as")
-                            iconSource: "qrc:///icon/document-save.png"
-                            onTriggered: saveAsDialog.open()
-                        }
-                        ToolButton { action: saveConotourAction }
-                        FileDialog {
-                            id: saveAsDialog
-                            title: qsTr("Save contour as...")
-                            selectExisting: false
-                            nameFilters: ["Contour files (*.xml)"]
-                            onAccepted: {
-                                myContourDeformation.ui_saveContour(saveAsDialog.fileUrl)
+
+                        GroupBox{
+
+                            title: "Load/Save Contours"
+
+                            RowLayout {
+                                id: buttonsColumn
+                                width:childrenRect.width
+                                Action {
+                                    id: openContourAction
+                                    text: qsTr("Open Contour file")
+                                    tooltip: qsTr("Open contour file")
+                                    iconSource: "qrc:///icon/document-open.png"
+                                    onTriggered: openContourDialog.open()
+                                }
+                                ToolButton { action: openContourAction }
+                                FileDialog {
+                                    id: openContourDialog
+                                    title: qsTr("Open Contour File...")
+                                    nameFilters: ["Contour files (*.txt *.xml)"]
+                                    onAccepted: {
+                                        myContourDeformation.ui_openContour(openContourDialog.fileUrl);
+                                        listView.enabled = true;
+                                        listView.model = model2;
+                                        root.contoursLoaded = true
+                                    }
+                                }
+                                Action {
+                                    id: saveConotourAction
+                                    text: qsTr("Save Contour as")
+                                    iconSource: "qrc:///icon/document-save.png"
+                                    onTriggered: saveAsDialog.open()
+                                }
+                                ToolButton { action: saveConotourAction }
+                                FileDialog {
+                                    id: saveAsDialog
+                                    title: qsTr("Save contour as...")
+                                    selectExisting: false
+                                    nameFilters: ["Contour files (*.xml)"]
+                                    onAccepted: {
+                                        myContourDeformation.ui_saveContour(saveAsDialog.fileUrl)
+                                    }
+                                }
                             }
+
+                        }
+
+                        GroupBox{
+                            ColumnLayout{
+                                RowLayout{
+                                    CheckBox {
+                                         text: qsTr("Full Model")
+                                         onClicked: {
+                                             if(checked == true){
+                                                myContourDeformation.displayModel(0);
+                                             }else{
+                                                 myContourDeformation.displayModel(1);
+                                             }
+                                         }
+                                      }
+                                }
+                                RowLayout{
+                                    Label{text:"Model Opacity"}
+                                    SpinBox {
+                                        id: fullModelOpacity;
+                                        decimals: 2
+                                        minimumValue: 0.00
+                                        maximumValue: 1.00
+                                        stepSize: 0.10
+                                        value: 1.00
+                                        onValueChanged: {
+                                            myContourDeformation.setOpacity(fullModelOpacity.value);
+                                        }
+                                    }
+                                }
+                                RowLayout{
+                                    Label{text:"Contour CL Opacity"}
+                                    SpinBox {
+                                        id: contourCLOpacity;
+                                        decimals: 2
+                                        minimumValue: 0.00
+                                        maximumValue: 1.00
+                                        stepSize: 0.10
+                                        value: 1.00
+                                        onValueChanged: {
+// ***********Need to call the right function for the job here****************//
+                                            //myContourDeformation.setOpacity(fullModelOpacity.value);
+                                        }
+                                    }
+                                }
+
+                           }
                         }
                     }
+
+
 
                     RowLayout{
                         id: myReposTabContent;
@@ -78,35 +185,48 @@ ModuleToolWindow
                                 contour: "Wrist"
                             }
                         }
+                        ListModel {
+                            id: model2
+
+                            ListElement {
+                                contour: "Hip"
+                            }
+
+                        }
                         TableView  {
                             id : listView
                             Layout.minimumHeight: 100
                             Layout.fillHeight: true
                             Layout.fillWidth: true
-                            enabled: true
+                            enabled: false
                             clip: true
                             focus: false
 
                             function processClickedItem(index) {
-								console.log(index);
+                                if( root.contoursLoaded == true)
+                                    index = 3
+                                console.log(index);
                                 myContourDeformation.ui_setReposFunc(index);
                                 typeBox.enabled = true
                                 if(index == 1){
                                     clipAbd.visible = false
                                     clipTwist.visible = false
                                     clipLatFlex.visible = false
+                                    sides.visible = true
 
                                 }
                                 if(index == 2){
                                     clipAbd.visible = false
                                     clipTwist.visible = true
                                     clipLatFlex.visible = false
+                                    sides.visible = true
 
                                 }
                                 if(index == 3){
                                     clipAbd.visible = true
                                     clipTwist.visible = true
                                     clipLatFlex.visible = false
+                                    sides.visible = true
 
                                 }
                                 if(index == 4){
@@ -120,13 +240,14 @@ ModuleToolWindow
                                     clipAbd.visible = false
                                     clipTwist.visible = true
                                     clipLatFlex.visible = false
+                                    sides.visible = true
 
                                 }
                                 if(index == 6){
                                     clipAbd.visible = false
                                     clipTwist.visible = false
                                     clipLatFlex.visible = false
-                                    clipLatRot.visible = false
+                                    sides.visible = true
 
                                 }
                             }
@@ -273,118 +394,7 @@ ModuleToolWindow
                             }
                         }*/
                     }
-                    GroupBox{
-                        ColumnLayout{
-                            RowLayout{
-                                CheckBox {
-                                    id: showSkeleton
-                                    text: qsTr("HBM Skeleton")
-                                    onClicked: {
-                                         if(checked == true){
-                                             myContourDeformation.ui_skeletonDisplay(1);
-                                         }else{
-                                             myContourDeformation.ui_skeletonDisplay(0);
-                                         }
-                                     }
-                                  }
-                            }
-                            RowLayout{
-                                CheckBox {
-                                    id: createContours
-                                     text: qsTr("Create Contours")
-                                     onClicked: {
-                                         if(checked == true){
 
-                                         }
-                                     }
-                                  }
-                                CheckBox {
-                                    id: showContours
-                                     text: qsTr("Show Contours")
-                                     onClicked: {
-                                         if(checked == true){
-                                             myContourDeformation.ui_contourDisplay(1);
-                                         }else{
-                                             myContourDeformation.ui_contourDisplay(0);
-                                         }
-                                     }
-                                  }
-                            }
-                            RowLayout{
-                                CheckBox {
-                                     text: qsTr("Full Model")
-                                     onClicked: {
-                                         if(checked == true){
-                                            myContourDeformation.displayModel(0);
-                                         }else{
-                                             myContourDeformation.displayModel(1);
-                                         }
-                                     }
-                                  }
-                            }
-                            RowLayout{
-                                Label{text:"Model Opacity"}
-                                SpinBox {
-                                    id: fullModelOpacity;
-                                    decimals: 2
-                                    minimumValue: 0.00
-                                    maximumValue: 1.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                        myContourDeformation.setOpacity(fullModelOpacity.value);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    GroupBox{
-                        id: gebod
-                        ColumnLayout{
-                            Layout.alignment: Qt.AlignTop
-                            RowLayout{
-                                Label{text:"Thigh Circumference"}
-                                SpinBox {
-                                    id: thighCircum;
-                                    decimals: 2
-                                    minimumValue: 0.50
-                                    maximumValue: 2.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                   myContourDeformation.setScale(thighCircum.value,"THIGH_CIRCUMFERENCE");
-                                           }
-                                       }
-                                   }
-                                RowLayout{
-                                    Label{text:"Calf Circumference"}
-                                    SpinBox {
-                                        id: calfCircum;
-                                        decimals: 2
-                                        minimumValue: 0.50
-                                        maximumValue: 2.00
-                                        stepSize: 0.10
-                                        value: 1.00
-                                        onValueChanged: {
-                                       myContourDeformation.setScale(calfCircum.value,"CALF_CIRCUMFERENCE");
-                                               }
-                                           }
-                                       }
-                                RowLayout{
-                                    Label{text:"Forearm Circumference"}
-                                    SpinBox {
-                                        id: forearmCircum;
-                                        decimals: 2
-                                        minimumValue: 0.50
-                                        maximumValue: 2.00
-                                        stepSize: 0.10
-                                        value: 1.00
-                                        onValueChanged: {
-                                       myContourDeformation.setScale(forearmCircum.value,"FOREARM_CIRCUMFERENCE");
-                                               }
-                                           }
-                                }
-                        }
-                    }
+
             }
 }
