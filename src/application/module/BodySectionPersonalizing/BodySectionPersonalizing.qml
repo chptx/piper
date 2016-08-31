@@ -434,14 +434,13 @@ ModuleLayout
                                         onOptionAngularPositionChanged: angularpositionText.text = myBodySectionPersonalizing.optionAngularPosition
                                     }
                                 }
-                                RowLayout {
+                                ColumnLayout {
                                     width: parent.width
                                     CheckBox {
                                         id: optionCenterCheck
 
                                         Layout.fillWidth : true
                                         Layout.fillHeight : true
-                                        width: parent.width/5
                                         text: qsTr("at Center")
                                         onClicked: myBodySectionPersonalizing.optionCenter=checked
                                         Component.onCompleted: checked = myBodySectionPersonalizing.optionCenter
@@ -455,7 +454,6 @@ ModuleLayout
 
                                         Layout.fillWidth : true
                                         Layout.fillHeight : true
-                                        width: parent.width*2/5
                                         text: qsTr("Min. Max Width")
                                         onClicked: myBodySectionPersonalizing.optionMinMaxWidth=checked
                                         Component.onCompleted: checked = myBodySectionPersonalizing.optionMinMaxWidth
@@ -469,7 +467,6 @@ ModuleLayout
 
                                         Layout.fillWidth : true
                                         Layout.fillHeight : true
-                                        width: parent.width*2/5
                                         text: qsTr("Min. Max Depth")
                                         onClicked: myBodySectionPersonalizing.optionMinMaxDepth=checked
                                         Component.onCompleted: checked = myBodySectionPersonalizing.optionMinMaxDepth
@@ -710,16 +707,14 @@ ModuleLayout
                             }
                             Button {
                                 id: targetbodydimButton
-                                Layout.fillWidth : true
-                                Layout.fillHeight : true
-                                Layout.minimumWidth: step2Rect.Layout.minimumWidth
+                                anchors.left: parent.left
+                                anchors.right: parent.right
                                 action: showtablesourcetargetDim
                             }
                             Button {
                                 id: savetargetButton
-                                Layout.fillWidth : true
-                                Layout.fillHeight : true
-                                Layout.minimumWidth: step2Rect.Layout.minimumWidth
+                                anchors.left: parent.left
+                                anchors.right: parent.right
                                 action: savetargetAction
                             }
                         }
@@ -1031,7 +1026,7 @@ ModuleLayout
         }
         Action {
             id: loadtargetAction
-            text: qsTr("Load Anthropometric Dimension Target")
+            text: qsTr("Load Target")
             onTriggered: myBodySectionPersonalizing.loadTargets()
         }
         Action {
@@ -1041,7 +1036,7 @@ ModuleLayout
         }
         Action {
             id: savetargetAction
-            text: qsTr("Save Anthropometric Dimension Target")
+            text: qsTr("Save Target")
             onTriggered: myBodySectionPersonalizing.saveTargets()
         }
         Action {
