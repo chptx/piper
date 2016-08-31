@@ -573,6 +573,19 @@ namespace piper {
 				joint->joint_splinet2 = string();
 		}
 
+		QString ContourDeformation::ui_getLandmarkDescriptionFromAnatomyDB(QString name){
+			return QString::fromStdString(anatomydb::getEntityDescription(name.toStdString()));
+		}
+
+		QList<QString> ContourDeformation::ui_getAnatomyDBLandmarks(){
+			QList<QString> list;
+			std::vector<std::string> landmarkList;
+			anatomydb::getLandmarkList(landmarkList);
+			for (unsigned int i = 0; i < landmarkList.size(); i++)
+				list.append(QString::fromStdString(landmarkList.at(i)));
+			return list;
+		}
+
 		void ContourDeformation::refreshDisplay(){
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			fem1.updateVTKRepresentation();

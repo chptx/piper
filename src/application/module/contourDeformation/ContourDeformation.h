@@ -65,6 +65,8 @@ namespace piper {
 				void ui_addSplineInfo(QString, QString);
 				void ui_editSplineInfo(QString, QString, QString);
 				void ui_removeSplineInfo(QString, QString);
+				QString ui_getLandmarkDescriptionFromAnatomyDB(QString);
+				QList<QString> ui_getAnatomyDBLandmarks();
 				
 
 				void ui_setReposMap(bool mapping);
