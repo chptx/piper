@@ -5,35 +5,24 @@ import QtQuick.Dialogs 1.2
 
 import piper.Kriging 1.0
 import Piper 1.0
+import VtkQuick 1.0
 
-Item {
 
-    Kriging {
+
+ModuleLayout
+{
+    id: root
+    anchors.fill: parent
+
+    Kriging
+    {
         id: myKriging
     }
-
-    Component.onCompleted: {
+    Component.onCompleted:
+    {
         visible = true;
     }
 
-    property int margin: 10
-
-    anchors.fill: parent
-    TextArea {
-        id: display
-        anchors.fill: parent
-        textFormat: TextEdit.RichText
-        readOnly: true
-        text:myKriging.info
-        Button {
-            id: buttonapply
-            anchors.top: parent.top
-            anchors.topMargin: margin
-            anchors.right: parent.right
-            anchors.rightMargin: margin
-            action: applyKriging
-        }
-    }
 
     Action {
         id: applyKriging
@@ -45,7 +34,19 @@ Item {
             }
         }
     }
+    Action {
+        id: loadCtrlPtSrcAction
+        text: qsTr("Load CtrlPtSrc")
+        tooltip: qsTr("Load Source Control Point")
+        onTriggered: openCtrlPtSrc.open()
+    }
 
+    Action {
+        id: loadCtrlPtDestAction
+        text: qsTr("Load CtrlPtDest")
+        tooltip: qsTr("Load Target Control Point")
+        onTriggered: openCtrlPtDest.open()
+    }
     ModelHistoryNameDialog {
         id: myModelValidator
         text: context.getValidHistoryName("Model_Kriging")
@@ -61,6 +62,38 @@ Item {
         standardButtons: StandardButton.Yes | StandardButton.No
         onYes: myKriging.setResultinHistory(qsTr("*"+myModelValidator.text))
         onNo: context.logInfo(qsTr("Model is not saved in history"))
+    }
+
+    content: defaultViewerContent
+
+    toolbar:
+        ColumnLayout  {
+        Button
+        {
+            id: applyButton
+            anchors.top: parent.top
+            action: applyKriging
+        }
+
+    }
+
+    FileDialog {
+        id: openCtrlPtSrc
+        title: qsTr("Open source control point...")
+        nameFilters: ["Model files (*.*)"]
+        onAccepted: {
+            console.log("Open source control point")
+            myKrigingCtrlPtLoader.loadCtrlPtSrc(openCtrlPtSrc.fileUrl)
+        }
+    }
+    FileDialog {
+        id: openCtrlPtDest
+        title: qsTr("Open target control point...")
+        nameFilters: ["Model files (*.*)"]
+        onAccepted: {
+            console.log("Open target control point.")
+            myKrigingCtrlPtLoader.loadCtrlPtDest(openCtrlPtDest.fileUrl)
+        }
     }
 
 }
