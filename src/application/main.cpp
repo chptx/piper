@@ -28,6 +28,7 @@
 #include <common/VtkDisplay.h>
 
 #include <module/check/Check.h>
+#include <module/anthropometry/AnthropometryModule.h>
 #include <module/kriging/Kriging.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/iitd/iitd.h>
@@ -163,6 +164,8 @@ int main(int argc, char *argv[])
         // register modules
         qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
+        qmlRegisterType<piper::AnthropometryModule>("piper.AnthropometryModule",1,0,"AnthropometryModule");
+
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
 
@@ -187,7 +190,6 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
         qmlRegisterType<piper::meshoptimizing::MeshOptimizing>("piper.meshOptimizing", 1, 0, "MeshOptimizing");
         qRegisterMetaType<piper::meshoptimizing::TableQualityModel*>("TableQualityModel*");
-        qRegisterMetaType<piper::meshoptimizing::TableQualityModelVTK*>("TableQualityModelVTK*");
         qRegisterMetaType<piper::meshoptimizing::TableQualityModelMES*>("TableQualityModelMES*");
 		qRegisterMetaType<piper::meshoptimizing::TableQualityModelSurfSmooth*>("TableQualityModelSurfSmooth*");
 		qRegisterMetaType<piper::VtkDisplay*>("VtkDisplay*");

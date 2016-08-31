@@ -1,10 +1,9 @@
 
-
 namespace piper {
     namespace hbm {
 
         template<class contT, class T>
-        void FEModel::setComponent(contT* container, T* component) {
+        void FEModel::setComponent(contT* container, std::shared_ptr<T> component) {
             container->setEntity(component);
         }
 

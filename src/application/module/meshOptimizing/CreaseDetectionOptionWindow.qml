@@ -1,7 +1,6 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
-import QtQuick.Dialogs 1.1
 import Piper 1.0
 import piper.meshOptimizing 1.0
 import QtQml.Models 2.2
@@ -16,36 +15,31 @@ ModuleToolWindow
     height : childrenRect.height + 20
     property MeshOptimizing myMeshoptimizingSurfSmooth
 
-    ColumnLayout {
+    ColumnLayout 
+    {
         anchors.fill: parent
         anchors.margins : 10
-
-        RowLayout
+        
+        Button 
         {
-            id: buttonsLayout
+            Layout.fillWidth : true
+		    id: computeQuality
+		    action : computeQualityAction
+        }// Button
+        BaseModelSelectGroupBox
+        {
             Layout.fillWidth: true
-            Button{
-                Layout.fillWidth : true
-                id: loadOriginalMesh
-                action : loadOriginalMeshAction
-            } // Button
-
-            Button 
+            myMeshoptimizing: myMeshoptimizingSurfSmooth
+            onBaseModelChanged:
             {
-                Layout.fillWidth : true
-		        id: computeQuality
-		        action : computeQualityAction
-            }// Button
+                adjustWindowSizeToContent(20, 20)
+            }
         }
-        Rectangle
+        GroupBox
         {
 		    id: rectSurfDmgDet
-		    border.color : "black"
-            anchors.top : buttonsLayout.bottom
-            anchors.topMargin : 10
-            implicitWidth : childrenRect.width + 20
-            implicitHeight : childrenRect.height + 20
             Layout.fillWidth: true
+            title: "Crease detection options"
 
             ColumnLayout
             {
@@ -55,17 +49,6 @@ ModuleToolWindow
                 anchors.rightMargin : 10
                 anchors.right : parent.right
                 Layout.fillWidth: true
-                Text
-                {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    id: damageDetectorOptions
-                    text : qsTr("Crease detection options")
-                    fontSizeMode : Text.Fit
-                    font.weight: Font.Bold
-                    minimumPixelSize: 11
-                    horizontalAlignment : Text.AlignHCenter
-                }
                 EntityTreeBrowser
                 {
                     id: entityBrowser
@@ -96,8 +79,11 @@ ModuleToolWindow
                     sliderText : "Dihedral angle threshold: "
                     onSliderValueModified : 
                     {
-    				    myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), sliderValue)
-    				    myMeshoptimizingSurfSmooth.resetQualityStatus()
+                        if (myMeshoptimizingSurfSmooth)
+                        {
+    				        myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), sliderValue)
+    				        myMeshoptimizingSurfSmooth.resetQualityStatus()
+                        }
                     }
                 } 
                 LabeledSlider
@@ -126,53 +112,49 @@ ModuleToolWindow
                         onOptionGenerateBoxesAndSelectChanged : checkboxGenBoxesAndSelect.checked = myMeshoptimizingSurfSmooth.optionGenerateBoxesAndSelect
                     }
                 }
+                CheckBox
+                {
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    id: checkboxMergeBoxes
+                    text : qsTr("Merge generated boxes that are overlapping each other")
+                    //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
+                    //tooltip : qsTr("Will switch from skin to full mesh visualization.")
+                    onClicked : myMeshoptimizingSurfSmooth.optionMergeBoxes = checkboxMergeBoxes.checked
+                    Component.onCompleted : checked = false
+                    Connections
+                    {
+                        target: myMeshoptimizingSurfSmooth
+                        onOptionGenerateBoxesAndSelectChanged : checkboxMergeBoxes.checked = myMeshoptimizingSurfSmooth.optionMergeBoxes
+                    }
+                }
             }
          } //rectSurfDmg
-        Rectangle
+        GroupBox
         {
             Layout.fillWidth: true
-            Layout.fillHeight : true
             id: rectVisOptions
-            border.color : "black"
-            anchors.top : rectSurfDmgDet.bottom
-            anchors.margins : 10
-            implicitWidth: childrenRect.width + 20
-            implicitHeight : childrenRect.height + 20
-        //    Layout.preferredWidth: 400
-          //  Layout.preferredHeight: 100
+            title:"Visualization options"
 
             ColumnLayout
             {
                 anchors.margins: 10
                 anchors.left : parent.left
                 anchors.right : parent.right
-                
-                implicitWidth: childrenRect.width + 20
                 Layout.fillWidth: true
                 Layout.fillHeight : true
-                Text
-                {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    id: visualizationOptions
-                    text : qsTr("Visualization options")
-                    fontSizeMode : Text.Fit
-                    font.weight: Font.Bold
-                    minimumPixelSize: 11
-                    horizontalAlignment : Text.AlignHCenter
-                }       
                 CheckBox
                 {
+                    id: checkboxVisualizeBoxes
                     Layout.fillWidth: true
                     Layout.fillHeight : true    
-                    id: checkboxVisualizeBoxes
                     text : qsTr("See selection boxes")                 
-                    onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
-                    Component.onCompleted : checked = false
+                    onClicked :  contextVtkDisplay.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
+                    Component.onCompleted : checked =  contextVtkDisplay.optionVisualizeBoxes
                     Connections
                     {
-                        target: myMeshoptimizingSurfSmooth
-                        onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
+                        target: contextVtkDisplay
+                        onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = contextVtkDisplay.optionVisualizeBoxes
                     }
                 }
                 CheckBox
@@ -196,7 +178,7 @@ ModuleToolWindow
     }
     Component.onCompleted: {
         myMeshoptimizingSurfSmooth.metric = qsTr("Crease detection")
-        width = 400
+        adjustWindowSizeToContent(20,20)
         entityBrowser.treeModel.updateEntityList();
         entityBrowser.treeView.selection.selectSingleEntity("Skin");
         Connections
@@ -209,23 +191,8 @@ ModuleToolWindow
             }
             onOrigModelLoadedChanged : 
             {
-                computeQuality.visible = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.origModelLoaded }) // why does not the same thing work for "enabled" instead of "visible"? TJ
+                computeQualityAction.enabled = Qt.binding(function(){ return  myMeshoptimizingSurfSmooth.origModelLoaded && context.hasModel})
 			}
-        }
-    }
-
-    Action{
-        id: loadOriginalMeshAction
-        text : qsTr("Load the model before deformation")
-        shortcut : StandardKey.Refresh
-        onTriggered : openDialog.open()
-    }
-    FileDialog{
-        id: openDialog
-        title : qsTr("Load the model before deformation")
-        nameFilters : ["Piper model files (*.pmd)"]
-        onAccepted : {
-            myMeshoptimizingSurfSmooth.loadOriginalMesh(openDialog.fileUrl)
         }
     }
 

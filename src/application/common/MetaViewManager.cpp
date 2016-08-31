@@ -104,7 +104,7 @@ namespace piper {
 			}
 		}
 		else{
-			for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contourNo)->contour_points.begin(); itt != bodyRegion.at(contourNo)->contour_points.end(); ++itt){
+			for (std::vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(contourNo)->contour_points.begin(); itt != bodyRegion.at(contourNo)->contour_points.end(); ++itt){
 				int contNo = i;
 				dataList.append(contNo);
 				i++;
@@ -142,7 +142,7 @@ namespace piper {
 	void MetaViewManager::entityDisplay(int visible, QString name){
         Context::instance().display().SetActorVisible(name.toStdString(), visible);
         if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::ENTITIES))
-            Context::instance().display().GetRenderWindow()->Render();
+            Context::instance().display().Render();
         else // if entities are not active, activate them and refresh the display
         {
             Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::ENTITIES);
@@ -185,7 +185,7 @@ namespace piper {
                         else
                             m_fem.getFEModelVTK()->deactivateMeshLandmarkPositions(it->second.name());
                     }
-                    Context::instance().display().GetRenderWindow()->Render();
+                    Context::instance().display().Render();
                     if (name != "all")
                         return;
                 }
@@ -215,11 +215,11 @@ namespace piper {
 						// Show Frame if already created
                         if (Context::instance().display().HasFrame(name.str())) {
                             Context::instance().display().SetFrameVisible(name.str(), true);
-                            Context::instance().display().GetRenderWindow()->Render();
+                            Context::instance().display().Render();
 						}
 						else{
 							// Create Frame if it does not exist
-							const Frame* pFrame = coordframes.curDef(it);
+							const FramePtr pFrame = coordframes.curDef(it);
 
 							//Get Origin
 							const Id& originId = pFrame->getOriginId();
@@ -239,7 +239,7 @@ namespace piper {
 					}
 					else if (visible == 0){ // no need to check if it exists or not - if it doesnt, nothing will happen
                         Context::instance().display().SetFrameVisible(name.str(), false);
-                        Context::instance().display().GetRenderWindow()->Render();
+                        Context::instance().display().Render();
 					}
                     break;
 				}
@@ -254,7 +254,7 @@ namespace piper {
 	/// <param name="name">QSting value indicating the name of GenericMetadata</param>
 	void MetaViewManager::genericMetadataDisplay(int visible, QString name){
 		Context::instance().display().SetActorVisible(name.toStdString(), visible);
-		Context::instance().display().GetRenderWindow()->Render();
+		Context::instance().display().Render();
 	}
 
 	/// <summary>
@@ -272,7 +272,7 @@ namespace piper {
 			}
 			i++;
 		}
-		Context::instance().display().GetRenderWindow()->Render();
+		Context::instance().display().Render();
 	}
 
 	/// <summary>
@@ -292,7 +292,7 @@ namespace piper {
 			}
 			i++;
 		}
-        Context::instance().display().GetRenderWindow()->Render();
+        Context::instance().display().Render();
 	}
 
 	/// <summary>
@@ -358,7 +358,7 @@ namespace piper {
 						// Create a vtkPoints object and store the points in it
 						vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
-						for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
+						for (std::vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
 							double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
 							points->InsertNextPoint(pt);
 							j++;
@@ -431,9 +431,15 @@ namespace piper {
         return bodyRegion;
 	}
 
-	void MetaViewManager::setOpacity(float value){
-        Context::instance().display().SetObjectOpacity("full_model", value);
+	void MetaViewManager::setFullModelOpacity(float value){
+        Context::instance().display().SetDisplayModeOpacity(DISPLAY_MODE::FULL_MESH, value);
+        Context::instance().display().Render();
 	}
+
+    void MetaViewManager::setEntitiesOpacity(float value) {
+        Context::instance().display().SetDisplayModeOpacity(DISPLAY_MODE::ENTITIES, value);
+        Context::instance().display().Render();
+    }
 
     void MetaViewManager::setDisplayModeActive(unsigned int displayMode, bool active)
     {

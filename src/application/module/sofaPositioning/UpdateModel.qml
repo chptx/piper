@@ -36,6 +36,7 @@ GroupBox {
             context.addNewHistory(myModelValidator.text);
             sofaScene.sendGUIEvent("","exportFullModel","");
             sofaScene.sendGUIEvent("","exportEntities","");
+            context.updateModelVTKRepresentation();
             context.modelChanged();
             context.logInfo("Model "+context.currentModel+" updated");
         }

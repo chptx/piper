@@ -21,6 +21,7 @@
 
 #include "helper.h"
 #include "logging.h"
+#include "OctaveProcess.h"
 
 namespace piper {
 
@@ -58,6 +59,15 @@ void init()
 #endif
     sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
     sofa::helper::system::DataRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/share/sofa");
+
+    // Octave
+    OctaveProcess op;
+    if (!op.canBeStarted())
+        pWarning() << "Octave cannot be started, some functionnalities are disabled - octave command: " << op.program();
+    else {
+        pDebug() << "Octave executable: " << op.program();
+        pDebug() << "Octave version: " << op.version();
+    }
 }
 
 void cleanup()

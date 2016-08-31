@@ -20,44 +20,24 @@ ModuleToolWindow
         anchors.fill: parent
         anchors.margins : 10
 
-        RowLayout
+        Button
         {
-            id: buttonsLayout
-            Layout.fillWidth: true
-            Button{
-                Layout.fillWidth : true
-                id: smoothSurface
-                action : smoothMeshAction
-            } // Button
-        }
-        Rectangle
+            id: smoothSurface
+            Layout.fillWidth : true
+            action : smoothMeshAction
+        } // Button
+        GroupBox
         {
 		    id: rectSurfSmoothOpt
-		    border.color : "black"
-            anchors.top : buttonsLayout.bottom
-            anchors.topMargin : 10
-            implicitWidth : childrenRect.width + 20
-            implicitHeight : childrenRect.height + 20
+		    title: "Surface smoothing options"
             Layout.fillWidth: true
 
             ColumnLayout
             {
                 id: smoothOptions
                 anchors.left : parent.left
-                anchors.leftMargin : 10
-                anchors.rightMargin : 10
                 anchors.right : parent.right
                 Layout.fillWidth: true
-                Text
-                {
-                    Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    text : qsTr("Surface smoothing options")
-                    fontSizeMode : Text.Fit
-                    font.weight: Font.Bold
-                    minimumPixelSize: 11
-                    horizontalAlignment : Text.AlignHCenter
-                }
                 EntityTreeBrowser
                 {
                     id: entityBrowser
@@ -109,7 +89,7 @@ ModuleToolWindow
                     sliderMinValue: 0.0
                     sliderStep: 0.01
                     sliderText: "Pass band value: "
-    		        onSliderValueModified : myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("passBandValue"), sliderValue)
+    		        onSliderValueModified : if (myMeshoptimizingSurfSmooth) myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("passBandValue"), sliderValue)
                 } 
                 CheckBox
                 {
@@ -135,13 +115,14 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("passBandValue"), 0.1)
         noOfIterationsInput.text = qsTr("20")
         myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("numberOfIterations"), 20)
-        width = 400
+        adjustWindowSizeToContent(20, 20)
     }
 
 	Action{
 		id: smoothMeshAction
 		text : qsTr("Smooth surface")
 	    shortcut : StandardKey.Refresh
+        enabled: context.hasModel
 		onTriggered : myMeshoptimizingSurfSmooth.smoothSurface()
 	}
 }

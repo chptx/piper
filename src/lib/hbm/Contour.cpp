@@ -9,7 +9,7 @@ namespace piper {
 		
 		Contour::Contour(){}
 
-		Contour::Contour(int containerid, int seq, int region, int pid , int lcs , std::vector<Node*> *poly     )
+		Contour::Contour(int containerid, int seq, int region, int pid , int lcs , std::vector<NodePtr> *poly     )
 		{
 
 			contid = containerid;
@@ -21,7 +21,7 @@ namespace piper {
             contour_type = POLYLINE_CONTOUR;
 		}	
 
-		Contour::Contour(int containerid, int seq, int region, int pid , int lcs , std::vector<Node*> *spline , std::vector<double>* u_vec , int no  )
+		Contour::Contour(int containerid, int seq, int region, int pid , int lcs , std::vector<NodePtr> *spline , std::vector<double>* u_vec , int no  )
 		{
 
 			contid = containerid;
@@ -34,7 +34,7 @@ namespace piper {
 			no_of_desired_points = no;
             contour_type = CUBIC_INTERP_SPLINE_CONTOUR;
 		}	
-		Contour::Contour(int containerid, int seq, int region, Node* cent , int pid , double r1 , double r2 , int no  )
+		Contour::Contour(int containerid, int seq, int region, NodePtr cent , int pid , double r1 , double r2 , int no  )
 		{
 
 			contid = containerid;
@@ -75,7 +75,7 @@ namespace piper {
 		}
 
 
-		std::vector<Node*> Contour::enlarge_contour(std::vector<Node*> con_pts, double del)
+		std::vector<NodePtr> Contour::enlarge_contour(std::vector<NodePtr> con_pts, double del)
 		{
 			double x, y, z;
 			for (int i = 0; i<con_pts.size(); i++)
@@ -107,7 +107,7 @@ namespace piper {
 
 
 
-		Plane::Plane(const int pid, Node * pp1, Node * pp2, Node * pp3) : p1(pp1), p2(pp2), p3(pp3)
+		Plane::Plane(const int pid, NodePtr pp1, NodePtr pp2, NodePtr pp3) : p1(pp1), p2(pp2), p3(pp3)
 		{
 			double x1 = pp1->getCoordX(); double x2 = pp2->getCoordX(); double x3 = pp3->getCoordX();
 			double y1 = pp1->getCoordY(); double y2 = pp2->getCoordY(); double y3 = pp3->getCoordY();
@@ -132,9 +132,9 @@ namespace piper {
 		enum parser_state_t { INIT, READPOINT, READPLANE, READCOORD, READCIRCLE, READPOLY, READCUBIC };
 		enum parser_state_t parser_state = INIT;
 		int i=0,j=0,k=0;
-		std::map<int,Node*> hash_point;
+		std::map<int,NodePtr> hash_point;
 		std::map<int,Plane*> contour_plane;
-		std::vector<Node*> p_vec;
+		std::vector<NodePtr> p_vec;
 		std::streampos pos;
 		bool poly = false;
 		while(!k_file.eof())
@@ -180,12 +180,12 @@ namespace piper {
 		std::ofstream node_piperid("piperid.txt");
 		node_piperid << newid  << "endl" << point_id ;
 		node_piperid.close();
-		Node* newnode = new Node(newid,x,y,z);
+		NodePtr newnode = new Node(newid,x,y,z);
 		std::ofstream aditya("node.txt");
 		aditya << "X:" << newnode->getCoordX() << "  Y:" << newnode->getCoordY() << "  Z:" << newnode->getCoordZ()  << x << " " << y << " " << z  ;
 		aditya.close();
 
-		hash_point.insert(std::pair<int,Node*>(point_id,newnode));
+		hash_point.insert(std::pair<int,NodePtr>(point_id,newnode));
 		data << line <<  std::endl;
 		break;
 		}
@@ -195,9 +195,9 @@ namespace piper {
 		int pid, p1, p2, p3;
 		std::istringstream iss_line1(line);
 		iss_line1 >> pid >> p1 >> p2 >> p3;
-		Node* a = hash_point[p1];
-		Node* b = hash_point[p2];
-		Node* c = hash_point[p3];
+		NodePtr a = hash_point[p1];
+		NodePtr b = hash_point[p2];
+		NodePtr c = hash_point[p3];
 		std::ofstream planeess("planes.txt");
 		planeess << a->getCoordX() << " " << a->getCoordY() << " " << a->getCoordZ() ;
 		planeess.close();

@@ -63,13 +63,12 @@ namespace piper {
 				iss_line >> nodeid >> x >> y >> z;
 				//data << node_id << "\t" << x << "\t" << y << "\t" << z << std::endl;
 				//					newid = Node::getIdfromIdFormat(IdFormat("delaunay_mapping", nodeid));
-				//					Node* newnode = new Node(newid, x, y, z);
+				//					NodePtr newnode = new Node(newid, x, y, z);
 				point newpoint(nodeid, x, y, z);
 
 				tet_node_list.push_back(newpoint);
 				hash_tet_node.insert((pair<int, int>(nodeid, i)));
 			}
-			double cordx, cordy, cordz;
 
 			for (int i = 0; i < number_of_nodes; i++){
 				tet_node_list_file << tet_node_list.at(i).point_id << "    " << tet_node_list.at(i).p_x << "     " << tet_node_list.at(i).p_y << "     " << tet_node_list.at(i).p_z << std::endl;
@@ -270,7 +269,7 @@ namespace piper {
 
 
 		std::vector<point> DelaunnayFunc::ProcessTetMapping(vector<Node> initial_node_list,vector<Node> final_node_list,
-				vector<Node*>& mapping_nodes, std::vector<tet_element> vtk_tet_list)
+				vector<NodePtr>& mapping_nodes, std::vector<tet_element> vtk_tet_list)
 		{
 			//Read Initial Nodes
 			readNodes(initial_node_list);
@@ -307,7 +306,7 @@ namespace piper {
 
 
 
-		std::vector<point> DelaunnayFunc::call_delaunay(string tetGen_file, string final_tet_file, vector<Node*>& mapping_nodes){
+		std::vector<point> DelaunnayFunc::call_delaunay(string tetGen_file, string final_tet_file, vector<NodePtr>& mapping_nodes){
 
 			char fname[512];
 			const char * c = tetGen_file.c_str();
@@ -453,7 +452,7 @@ namespace piper {
 		}
 
 
-		std::vector<point> DelaunnayFunc::call_delaunay_2(string tetGen_file, string final_tet_file, vector<Node*>& mapping_nodes){
+		std::vector<point> DelaunnayFunc::call_delaunay_2(string tetGen_file, string final_tet_file, vector<NodePtr>& mapping_nodes){
 
 			char fname[512];
 			const char * c = tetGen_file.c_str();
@@ -541,7 +540,7 @@ namespace piper {
 			data.close();
 		}
 
-		void DelaunnayFunc::mappingNodesToTet4(std::vector<Node*>& nodes_for_mapping)
+		void DelaunnayFunc::mappingNodesToTet4(std::vector<NodePtr>& nodes_for_mapping)
 		{
 
 			std::ofstream nodes_for_map("nodes_for_mapping.txt");
@@ -559,12 +558,9 @@ namespace piper {
 			map<int, int> hash_nodes;
 
 
-			const int MAXLEN = 512;
-			char line[MAXLEN];
 			std::vector<int> skipped_nodes;
 
-			int  node_id = 0, i = 0, run, skip;
-			double x, y, z, tc, rc;
+			int  node_id = 0, i = 0;
 
 
 			int mesh_node_count = 0;
@@ -929,7 +925,7 @@ namespace piper {
 		}
 
 
-		void DelaunnayFunc::MappingNodes(vector<Node*> &nodes_for_mapping)
+		void DelaunnayFunc::MappingNodes(vector<NodePtr> &nodes_for_mapping)
 		{
 			vector<int> SkippedNodes;
 			std::vector<point> nodes;

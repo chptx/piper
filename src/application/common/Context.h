@@ -23,11 +23,11 @@
 
 #include <sofa/simulation/Simulation.h>
 
-#include "message.h"
 #include "logging.h"
 #include "Project.h"
 #include "VtkDisplay.h"
 #include "MetaViewManager.h"
+#include "OctaveProcess.h"
 
 #define CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME "full_mesh_landmark_points"
 #define CONTEXT_MODEL_LANDMARKS_BY_POS_NAME "full_mesh_landmark_positions"
@@ -102,6 +102,8 @@ public:
 		QFileInfo userDocHtmlFile(Context::applicationDirPath() + "/../share/doc/piper/html/index.html");
 		return userDocHtmlFile.exists();
 	}
+
+    OctaveProcess & octaveProcess() {return m_octaveProcess;}
 	
 //    QString bodyDimDBFileName();
 
@@ -131,9 +133,30 @@ public:
 
     QString const currentModel();
     QStringList const getHistory();
+    // accessing list as Q_PROPERTY is ineffective and apparently can cause some bugs - when you want to only read the list
+    // without assigning it as a dataModel for some qml component, use this method instead of the historyList property
+    Q_INVOKABLE QStringList getHistoryList();
     Q_INVOKABLE QString getValidHistoryName(QString const& historyName);
     Q_INVOKABLE void addNewHistory(QString const& historyName);
-	Q_INVOKABLE void renameCurrentModel(QString const& proposal);
+    Q_INVOKABLE void renameCurrentModel(QString const& proposal);
+    // updates the VTK representation of the current project's FE model
+    Q_INVOKABLE void updateModelVTKRepresentation();
+
+    /// <summary>
+    /// Loads data from the current hbm into the context's VtkDisplay.
+    /// </summary>
+    /// <param name="loadFullMesh">If set to <c>true</c>, an actor representing the whole FE mesh will be created.
+    /// The actor is added to the display in the FULL_MESH display mode.</param>
+    /// <param name="loadEntities">If set to <c>true</c>, actors for individual entites of the FE model will be created.
+    /// All these actors are added to the display in the ENTITIY display mode.</param>
+    /// <param name="loadLandmarks">If set to <c>true</c>, two actors representing the FE model's landmarks will be created.
+    /// <param name="loadGenericMetadatass">If set to <c>true</c>, actors for individual genericMetadatas of the FE model will be created.
+    /// All these actors are added to the display in the GENERICMETADATA display mode.</param>
+    /// One represents each landmark as the group of points that it is defined by, the other by the final position of the landmark (i.e. as a single point).
+    /// Both are added in the LANDMARK display mode.</param>
+    /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
+    Q_INVOKABLE void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
+
     
 public slots:
 
@@ -170,35 +193,9 @@ public slots:
     void logWarning(QString const& message);
     void logError(QString const& message);
     void logFailed(QString const& message);
-
-
-    /// <summary>
-    /// his function is used to call doExportQualityFile and display the "busy task" spinner on screen
-    /// </summary>
-    /// <param name="file">The file we want to export quality values in. </param>
-    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
-    void exportQualityFile(const QUrl& file, int indexMetricUsed);
     
-    //This function is used to call doQualityComputeAndVisualisation and display the "busy task" spinner on screen
-    void QualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
-
-    /// <summary>
-    /// Loads data from the current hbm into the context's VtkDisplay.
-    /// </summary>
-    /// <param name="loadFullMesh">If set to <c>true</c>, an actor representing the whole FE mesh will be created.
-    /// The actor is added to the display in the FULL_MESH display mode.</param>
-    /// <param name="loadEntities">If set to <c>true</c>, actors for individual entites of the FE model will be created.
-    /// All these actors are added to the display in the ENTITIY display mode.</param>
-    /// <param name="loadLandmarks">If set to <c>true</c>, two actors representing the FE model's landmarks will be created.
-	/// <param name="loadGenericMetadatass">If set to <c>true</c>, actors for individual genericMetadatas of the FE model will be created.
-	/// All these actors are added to the display in the GENERICMETADATA display mode.</param>
-    /// One represents each landmark as the group of points that it is defined by, the other by the final position of the landmark (i.e. as a single point).
-    /// Both are added in the LANDMARK display mode.</param>
-    /// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
-	void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
-
 signals:
-    void busyChanged();
+    void busyChanged(bool isBusy);
     void projectFileChanged();
     void modelChanged();
     void targetChanged();
@@ -249,6 +246,7 @@ private:
     unsigned int m_memoryUsage; ///< current memory usage (in byte)
 
     QString m_logMessage;
+    OctaveProcess m_octaveProcess;
 
     void setProjectFile(QUrl const& projectFile);
 
@@ -259,16 +257,6 @@ private:
     bool landmarksLoadedInDisplay = false;
 	bool genericMetadatasLoadedInDisplay = false;
 
-
-    /// <summary>
-    /// Checks if a quality array exists, then call writeQualityFile on a FEModelVTK object
-    /// </summary>
-    /// <param name="file">The file we want to export quality values in. </param>
-    /// <param name="indexMetricUsed">The index of the metric function used to compute quality</param>
-    void doExportQualityFile(std::string const& filePath, int indexMetricUsed);
-
-    // compute mesh quality and displays it whith the color code choosed by the user
-    void doQualityComputeAndVisualisation(QVariantList userInputArray, int indexMetricFunctionUsed, double alphaValue);
 
 private slots:
     void onOperationWatcherFinished();
