@@ -16,7 +16,7 @@
                 </DataArray>
             </Points>
             <PointData Scalars="nid">
-                <DataArray Name="nid" type="UInt32" NumberOfComponents="1" format="ascii">
+                <DataArray Name="nid" type="Int32" format="ascii">
                     100 201 202 203 204 301 302 303 304
                 </DataArray>
             </PointData>

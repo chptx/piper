@@ -92,7 +92,7 @@ namespace piper {
 							// Create a vtkPoints object and store the points in it
 							vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
-							for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
+							for (std::vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
 								double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
 								points->InsertNextPoint(pt);
 								j++;
@@ -138,7 +138,7 @@ namespace piper {
 							// Create a vtkPoints object and store the points in it
 							vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
-							for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
+							for (std::vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
 								double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
 								points->InsertNextPoint(pt);
 								j++;
@@ -259,7 +259,7 @@ namespace piper {
 							// Create a vtkPoints object and store the points in it
 							vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
-							for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
+							for (std::vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
 								double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
 								points->InsertNextPoint(pt);
 								j++;
@@ -421,7 +421,7 @@ namespace piper {
 					hip_test.insert(tempselector.begin(), tempselector.end());
 					hip_test.insert(sidnodes.begin(), sidnodes.end());
 					/* backup_concept*/
-					std::vector<Node*> hip_node_set;
+					std::vector<NodePtr> hip_node_set;
 					for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 					{
 						hip_node_set.push_back(fem1.get<Node>(*it));
@@ -631,7 +631,7 @@ namespace piper {
 
 					std::string flexion_axis_1;
 					std::string flexion_axis_2;
-					std::vector<hbm::Node*> vec_spline_new;
+					std::vector<hbm::NodePtr> vec_spline_new;
 					main_repo.Right_arm_flex(vec_spline_new, flexion_axis_1, flexion_axis_2, angle, radius, ulna, hand, skin, flesh, humerus, fem, fem1, m_meta);
 				}
 				else{

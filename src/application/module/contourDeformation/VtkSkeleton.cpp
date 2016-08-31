@@ -202,7 +202,7 @@ namespace piper {
 		for (it = gnode.begin(); it != gnode.end(); ++it)
 		{
 			int x = *it;
-			Node* iter = m_fem.get<Node>(*it);
+			NodePtr iter = m_fem.get<Node>(*it);
 			p0 << iter->getCoordX()
 				, iter->getCoordY()
 				, iter->getCoordZ();
@@ -218,7 +218,7 @@ namespace piper {
 		for (it = gnode.begin(); it != gnode.end(); ++it)
 		{
 			int x = *it;
-			Node* iter = m_fem.get<Node>(*it);
+			NodePtr iter = m_fem.get<Node>(*it);
 			p1 << iter->getCoordX()
 				, iter->getCoordY()
 				, iter->getCoordZ();
@@ -229,7 +229,7 @@ namespace piper {
         for (it = gnode.begin(); it != gnode.end(); ++it)
         {
 			int x = *it;
-			Node* iter = m_fem.get<Node>(*it);
+			NodePtr iter = m_fem.get<Node>(*it);
 			z1 << iter->getCoordX()
 				, iter->getCoordY()
 				, iter->getCoordZ();
@@ -241,7 +241,7 @@ namespace piper {
 		for (it = gnode.begin(); it != gnode.end(); ++it)
 		{
 			int x = *it;
-		    Node* iter = m_fem.get<Node>(*it);
+		    NodePtr iter = m_fem.get<Node>(*it);
 			z2 << iter->getCoordX()
 				, iter->getCoordY()
 				, iter->getCoordZ();
@@ -364,9 +364,9 @@ namespace piper {
     void VtkSkeleton::GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
     {
 
-        Node* newnode1 = new Node();
-        Node* newnode2 = new Node();
-        Node* newnode3 = new Node();
+        NodePtr newnode1 = make_shared<Node>();
+        NodePtr newnode2 = make_shared<Node>();
+        NodePtr newnode3 = make_shared<Node>();
 
         std::ofstream piku("piku2.txt");
         //ContoursHbmInterface conthbm;
@@ -379,7 +379,7 @@ namespace piper {
             for (it = gnode.begin(); it != gnode.end(); ++it)
             {
                 int x = *it;
-                Node* iter = m_fem.get<Node>(*it);
+                NodePtr iter = m_fem.get<Node>(*it);
                 double ax, ay, az;
                 ax = iter->getCoordX();
                 ay = iter->getCoordY();
@@ -394,7 +394,7 @@ namespace piper {
             for (it = gnode.begin(); it != gnode.end(); ++it)
             {
                 int x = *it;
-                Node* iter = m_fem.get<Node>(*it);
+                NodePtr iter = m_fem.get<Node>(*it);
                 double ax, ay, az;
                 ax = iter->getCoordX();
                 ay = iter->getCoordY();
@@ -409,7 +409,7 @@ namespace piper {
             for (it = gnode.begin(); it != gnode.end(); ++it)
             {
                 int x = *it;
-                Node* iter = m_fem.get<Node>(*it);
+                NodePtr iter = m_fem.get<Node>(*it);
                 double ax, ay, az;
                 ax = iter->getCoordX();
                 ay = iter->getCoordY();
@@ -598,7 +598,7 @@ namespace piper {
 
     void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,Joint* temp1)
     {
-        double Origin[3], Normal[3];
+        double Normal[3];
         double Proximal[3], Distal[3];
         double number_of_contours = 1;
 
@@ -611,7 +611,7 @@ namespace piper {
                     for (it = newnode.begin(); it != newnode.end(); ++it)
                     {
                         int x = *it;
-                        Node* iter = m_fem.get<Node>(*it);
+                        NodePtr iter = m_fem.get<Node>(*it);
                         Proximal[0] = iter->getCoordX();
                         Proximal[1] = iter->getCoordY();
                         Proximal[2] = iter->getCoordZ();
@@ -623,7 +623,7 @@ namespace piper {
                     for (it = newnode.begin(); it != newnode.end(); ++it)
                     {
                         int x = *it;
-                        Node* iter = m_fem.get<Node>(*it);
+                        NodePtr iter = m_fem.get<Node>(*it);
 
                         Distal[0] = iter->getCoordX();
                         Distal[1] = iter->getCoordY();
@@ -738,7 +738,7 @@ namespace piper {
     {
         double p[3];
         Contour* contour = new Contour();
-        Node* node = new Node;
+        NodePtr node = make_shared<Node>();
 
         int NumPts = cutter_points->GetNumberOfPoints();
 
@@ -749,13 +749,13 @@ namespace piper {
             node->setCoord(p[0],p[1],p[2]);
             contour->contour_points.push_back(node);
         }
-		hbm::Metadata* m_meta;
+		hbm::Metadata m_meta;
 		if (temp1->j_name == "kneel"){
 			
-			m_meta->m_hbm_contours.knee_left1.push_back(contour);
+			m_meta.m_hbm_contours.knee_left1.push_back(contour);
 		}
 		else if (temp1->j_name == "anklel"){
-			m_meta->m_hbm_contours.left_ankle.push_back(contour);
+			m_meta.m_hbm_contours.left_ankle.push_back(contour);
 		}
         temp1->jcontour.push_back(contour);
     }
@@ -775,7 +775,7 @@ namespace piper {
             for (it = gnode.begin(); it != gnode.end(); ++it)
             {
                 int x = *it;
-                Node* iter = m_fem.get<Node>(*it);
+                NodePtr iter = m_fem.get<Node>(*it);
                 Origin[0] = iter->getCoordX();
                 Origin[1] = iter->getCoordY();
                 Origin[2] = iter->getCoordZ();
@@ -787,7 +787,7 @@ namespace piper {
             for (it = newnode.begin(); it != newnode.end(); ++it)
             {
                 int x = *it;
-                Node* iter = m_fem.get<Node>(*it);
+                NodePtr iter = m_fem.get<Node>(*it);
                 Normal[0] = iter->getCoordX();
                 Normal[1] = iter->getCoordY();
                 Normal[2] = iter->getCoordZ();
@@ -799,7 +799,7 @@ namespace piper {
             for (it = newnode.begin(); it != newnode.end(); ++it)
             {
                 int x = *it;
-                Node* iter = m_fem.get<Node>(*it);
+                NodePtr iter = m_fem.get<Node>(*it);
 
                 Normal[0] = Normal[0] - iter->getCoordX();
                 Normal[1] = Normal[1] - iter->getCoordY();
@@ -945,7 +945,7 @@ namespace piper {
 				for (it = newnode.begin(); it != newnode.end(); ++it)
 				{
 					int x = *it; 
-					Node* iter = m_fem.get<Node>(*it);
+					NodePtr iter = m_fem.get<Node>(*it);
                     proximal[0] = iter->getCoordX();
                     proximal[1] = iter->getCoordY();
                     proximal[2] = iter->getCoordZ();
@@ -957,7 +957,7 @@ namespace piper {
 				for (it = newnode.begin(); it != newnode.end(); ++it)
 				{
 					int x = *it;
-					Node* iter = m_fem.get<Node>(*it);
+					NodePtr iter = m_fem.get<Node>(*it);
                     
                     distal[0] = iter->getCoordX();
                     distal[1] = iter->getCoordY();

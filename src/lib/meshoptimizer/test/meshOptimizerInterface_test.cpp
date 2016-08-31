@@ -49,7 +49,7 @@ protected:
         hbm.fem().getInfoId<hbm::Node>(vidSkin.at(15), key, idfe);
         EXPECT_EQ(idfe.id, 55);
         //
-        hbm::Node* nd = hbm.fem().get<hbm::Node>( "*NODE", hbm::IdKey(71));
+        hbm::NodePtr nd = hbm.fem().get<hbm::Node>( "*NODE", hbm::IdKey(71));
         hbm::Coord coordbefore = nd->get();
         std::vector<meshoptimizer::QualityMetrics> metrics;
         metrics.push_back(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);

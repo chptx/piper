@@ -51,7 +51,7 @@ namespace piper {
 			ProcessingFunc repo;
 		private:
 
-			std::vector<piper::hbm::Node*> node_list;
+			std::vector<piper::hbm::NodePtr> node_list;
 			std::vector<point> tet_node_list;
 			std::vector<tet_element> tet_list;
 			std::vector<volume_cordinates> mapped_node_list;
@@ -100,7 +100,7 @@ namespace piper {
 				}
 			};
 
-			//			bool tet_contains_point(const Node* p, const Node* p0, const Node* p1, const Node* p2, const Node* p3, vector<double>& vol_coord);
+			//			bool tet_contains_point(const NodePtr p, const NodePtr p0, const NodePtr p1, const NodePtr p2, const NodePtr p3, vector<double>& vol_coord);
 
 
 			inline bool tet_contains_point(const point& p, const point& p0, const point& p1, const point& p2, const point& p3, std::vector<double>& vol_coord)
@@ -201,7 +201,7 @@ namespace piper {
 			char* itoa(int num, char* str, int base);
 
 
-			void mappingNodesToTet4(std::vector<piper::hbm::Node*>& nodes_for_mapping);
+			void mappingNodesToTet4(std::vector<piper::hbm::NodePtr>& nodes_for_mapping);
 
 			void mappingNodesToTxTets(std::string node_fileName);
 
@@ -212,11 +212,11 @@ namespace piper {
 			void clear_all();
 
 
-			std::vector<point> call_delaunay(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
+			std::vector<point> call_delaunay(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::NodePtr>& mapping_nodes);
 
 			void tetgentesting(std::string tetGen_file);
 		
-			std::vector<point> call_delaunay_2(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
+			std::vector<point> call_delaunay_2(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::NodePtr>& mapping_nodes);
 
 
 
@@ -227,12 +227,12 @@ namespace piper {
 			void readNodes(std::vector<piper::hbm::Node> node_list);
 			void readTets(std::vector<tet_element> tet_list, int calc_volume = 0);
 			std::vector<point> ProcessTetMapping(std::vector<piper::hbm::Node> initial_node_list,std::vector<piper::hbm::Node> final_node_list,
-					std::vector<piper::hbm::Node*>& mapping_nodes, std::vector<tet_element> vtk_tet_list);
+					std::vector<piper::hbm::NodePtr>& mapping_nodes, std::vector<tet_element> vtk_tet_list);
 			void DebugTets();
 
 
 			/********New Implementation********/
-			void MappingNodes(std::vector<hbm::Node*>&);
+			void MappingNodes(std::vector<hbm::NodePtr>&);
 			/********New Implementation********/
 
 
