@@ -31,7 +31,7 @@ namespace piper
                 setProgram(octavePath);
             else
                 // if not found try to use the system wide installed octave
-                setProgram("octave");
+                setProgram("octave-cli");
         }
     }
 
