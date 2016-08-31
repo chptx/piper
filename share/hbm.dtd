@@ -39,7 +39,7 @@
 <!ELEMENT landmark (name,node?,groupNode?)>
 <!ATTLIST landmark type (point|sphere|barycenter|iitd_workaround_groupnode) #IMPLIED>
 
-<!ELEMENT controlPoint (weight*,((nodeId+)|(point3d+)))>
+<!ELEMENT controlPoint (name,weight*,((nodeId+)|(point3d+)))>
 <!ATTLIST controlPoint role (source|target) #IMPLIED>
 <!ATTLIST controlPoint id CDATA #REQUIRED>
 <!ELEMENT weight (#PCDATA)>

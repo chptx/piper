@@ -8,7 +8,7 @@
 namespace piper {
 namespace hbm {
 
-GenericControlPoint::GenericControlPoint() {}
+    GenericControlPoint::GenericControlPoint(std::string const& name) : m_name(name) {}
 
 void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
 {
@@ -141,9 +141,9 @@ void GenericControlPoint::clearCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
     groupNodeId.clear();
 }
 
-InteractionControlPoint::InteractionControlPoint() {}
+InteractionControlPoint::InteractionControlPoint(std::string const& name) : GenericControlPoint(name) {}
 
-InteractionControlPoint::InteractionControlPoint(SId const& ctrlPtSId){
+InteractionControlPoint::InteractionControlPoint(std::string const& name, SId const& ctrlPtSId) : GenericControlPoint(name) {
     groupNodeId=ctrlPtSId;
 }
 

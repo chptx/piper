@@ -34,7 +34,7 @@ class GenericControlPoint {
 public:
     typedef std::set<Coord> Point3DCont;
 
-HBM_EXPORT    GenericControlPoint();
+HBM_EXPORT    GenericControlPoint(std::string const& name);
 
 HBM_EXPORT    void parseXml(tinyxml2::XMLElement* element);
 HBM_EXPORT    void serializeXml(tinyxml2::XMLElement* element) const;
@@ -60,6 +60,7 @@ private:
 public:
 
 protected:
+    std::string m_name;
     SId controlPointId;
     SId groupNodeId;
     std::vector<Coord> point3dCont;
@@ -68,8 +69,8 @@ protected:
 class HBM_EXPORT InteractionControlPoint : public GenericControlPoint{
 public :
     enum class ControlPointRole { CONTROLPOINT_ROLENOTSET=-1, CONTROLPOINT_SOURCE, CONTROLPOINT_TARGET };
-    InteractionControlPoint();
-    InteractionControlPoint(const SId& ctrlPtNodeSId);
+    InteractionControlPoint(std::string const& name);
+    InteractionControlPoint(std::string const& name, const SId& ctrlPtNodeSId);
     void setControlPointRole(const char* role);
     ControlPointRole getControlPointRole() const;
 
