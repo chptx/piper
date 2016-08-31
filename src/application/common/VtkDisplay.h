@@ -92,7 +92,8 @@ namespace piper {
     class PIPERCOMMON_EXPORT VtkDisplay : public QObject
 	{
 		Q_OBJECT
-		Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY frameBufferChanged)
+        Q_PROPERTY(QVTKFrameBufferObjectItem *frameBuffer READ getFrameBuffer WRITE setFrameBuffer NOTIFY frameBufferChanged)
+        Q_PROPERTY(bool optionVisualizeBoxes READ optionVisualizeBoxes WRITE setOptionVisualizeBoxes NOTIFY optionVisualizeBoxesChanged)
 
 	public:
 		VtkDisplay();	
@@ -401,7 +402,7 @@ namespace piper {
         /// For each active actor in the scene, selects all elements that are not selected and deselect all that are.
         /// </summary>
         Q_INVOKABLE void InvertCellsSelection();
-        
+                
         /// <summary>
         /// Selects the selection box with the specified actor name that is managed by this display's highlights. Nothing happens if it there is no box with this ID.
         /// </summary>
@@ -778,8 +779,13 @@ namespace piper {
         /// <returns>A text with a hint for user on how to use the given picking type.</returns>
         QString SetPickingType(int pickType = 0);
 
+        bool optionVisualizeBoxes() const;
+
+        void setOptionVisualizeBoxes(const QVariant &value);
+
 	signals:
-		void frameBufferChanged();
+        void frameBufferChanged();
+        void optionVisualizeBoxesChanged();
 	
 	protected:
 		QVTKFrameBufferObjectItem *frameBuffer;

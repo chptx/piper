@@ -185,7 +185,7 @@ TEST(HumanBodyModel_test, new_write_read)
 
 
 	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
-    Node* nd = hbm2.fem().get<Node>("*NODE", IdKey(7020563));
+    NodePtr nd = hbm2.fem().get<Node>("*NODE", IdKey(7020563));
     EXPECT_TRUE(nd!=nullptr);
 	//EXPECT_TRUE(Node::searchId(id, "*NODE", 7020563));
     EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordX() - coordX));
@@ -289,7 +289,7 @@ TEST(HumanBodyModel_test, updated_model)
 
 
 	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
-    Node* nd = hbm2.fem().get<Node>("*NODE", IdKey(7020563));
+    NodePtr nd = hbm2.fem().get<Node>("*NODE", IdKey(7020563));
     EXPECT_TRUE(nd != nullptr);
     //EXPECT_TRUE(Node::searchId(id, "*NODE", 7020563));
     EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordX() - coordX));
@@ -339,9 +339,9 @@ TEST(HumanBodyModel_test, readmodel_andreloadbaseline) {
     EXPECT_EQ("*root", history[0]);
     // 
     hbm.fem().setCurrentModel("*root");
-    Node* noderoot = hbm.fem().get<Node>(key, idkey);
+    NodePtr noderoot = hbm.fem().get<Node>(key, idkey);
     hbm.fem().setCurrentModel(history[1]);
-    Node* nodemodif = hbm.fem().get<Node>(key, idkey);
+    NodePtr nodemodif = hbm.fem().get<Node>(key, idkey);
     EXPECT_NEAR(noderoot->getCoordX() + 10.0, nodemodif->getCoordX(),1e-5);
     EXPECT_NEAR(noderoot->getCoordY() + 20.0, nodemodif->getCoordY(),1e-5);
     EXPECT_NEAR(noderoot->getCoordZ() + 30.0, nodemodif->getCoordZ(),1e-5);

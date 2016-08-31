@@ -3,6 +3,7 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import Piper 1.0
 import piper.meshOptimizing 1.0
+import QtQuick.Dialogs 1.2
 
 import piper.Check 1.0
 import VtkQuick 1.0
@@ -18,28 +19,44 @@ ModuleToolWindow
         id: mainLayout
         anchors.fill: parent
         anchors.margins : 10
-
         
-        Button 
-        {
-            id: computeQuality
-		    action : computeQualityAction
-            Layout.fillWidth: true
-        }// Button
         GroupBox
         {
-            title: "Compare with baseline model"
+            id: rectMES
+            title: "Quality options"
             Layout.fillWidth: true
             Layout.fillHeight : true
             ColumnLayout
             {
+                anchors.left : parent.left
+                anchors.margins : 10
+                anchors.right : parent.right
+                Button {
+                    id: applySaveQuality
+                    action: applySaveQualityAction                    
+                    Layout.fillWidth: true
+                    Component.onCompleted: applySaveQualityAction.enabled = myMeshoptimizingMes.qualityStatus
+                    Connections {
+                        target: myMeshoptimizing
+                        onQualityStatusChanged: applySaveQualityAction.enabled = myMeshoptimizingMes.qualityStatus
+                    }
+                } // Button
+                CheckBox {
+                    id: optionbones
+                    text: qsTr("Compute Quality for Skeleton")
+                    onClicked: myMeshoptimizingMes.optionBone=checked
+                    Component.onCompleted: checked = myMeshoptimizingMes.optionBone
+                    Connections {
+                        target: myMeshoptimizingMes
+                        onOptionBoneChanged: optionbones.checked = myMeshoptimizingMes.optionBone
+                    }
+                }
                 CheckBox
                 {
                     id: checkboxRelative
                     checked: myMeshoptimizingMes.optionQualUseBase
                     onClicked : myMeshoptimizingMes.optionQualUseBase = checked
                     text: "Use relative quality - difference between this and baseline model"
-
                 }
                 BaseModelSelectGroupBox
                 {
@@ -48,25 +65,34 @@ ModuleToolWindow
                     myMeshoptimizing: myMeshoptimizingMes
                     onBaseModelChanged:
                     {
-                        adjustWindowSizeToContent(20, 20)
+                        adjustWindowSizeToContent(40, 40)
                     }
                 }
             }
-        }
+        }//rectMES
         GroupBox
         {
-            id: rectMES
-            title: "Options"
+            id: rectOptim
+            title: "Optimization options"
             Layout.fillWidth: true
             Layout.fillHeight : true
-            enabled: !checkboxRelative.checked || myMeshoptimizingMes.origModelLoaded
             ColumnLayout
             {
                 anchors.left : parent.left
-                anchors.margins: 10
+                anchors.margins : 10
                 anchors.right : parent.right
-                Layout.fillWidth : true
-                Layout.fillHeight : true
+                Button {
+                    id: applyMeshOptim
+                    Layout.fillWidth: true
+                    action: applyMeshOptimAction
+                    Component.onCompleted: applyMeshOptimAction.enabled = myMeshoptimizingMes.qualityStatus
+                    Connections {
+                        target: myMeshoptimizingMes
+                        onQualityStatusChanged: {
+                                applyMeshOptimAction.enabled = myMeshoptimizingMes.qualityStatus
+                        }
+                    }
+			    } // Button
                 LabeledSlider
                 {
                     id: meanRatioSlider
@@ -75,22 +101,13 @@ ModuleToolWindow
                     enabled: myMeshoptimizingMes.qualityStatus
                     onSliderValueModified : 
                     {
-                            myMeshoptimizingMes.setThreshold(qsTr("meanratio"), sliderValue)
+                        myMeshoptimizingMes.setThreshold(qsTr("meanratio"), sliderValue)
                     }
                 } 
-                CheckBox
+                Button
                 {
-                    id: optioninverted
                     Layout.fillWidth: true
-                    Layout.fillHeight : true
-                    text: qsTr("Remove inverted elements")
-                    onClicked: myMeshoptimizingMes.optionElementInv=checked
-                    Component.onCompleted: checked = myMeshoptimizingMes.optionElementInv
-                    Connections 
-                    {
-                        target: myMeshoptimizingMes
-                        onOptionElementInvChanged: optioninverted.checked = myMeshoptimizingMes.optionElementInv
-                    }
+                    action: selectLowQualityAction
                 }
                 CheckBox 
                 {
@@ -108,12 +125,26 @@ ModuleToolWindow
                 }
                 CheckBox
                 {
-                    checked : myMeshoptimizingMes.optionMesqSelectLowQuality
-                    onClicked: myMeshoptimizingMes.optionMesqSelectLowQuality = checked
-                    text: qsTr("Select elements below threshold")
+                    id: optioninverted
+                    Layout.fillWidth: true
+                    Layout.fillHeight : true
+                    text: qsTr("Remove inverted elements")
+                    onClicked: myMeshoptimizingMes.optionElementInv=checked
+                    Component.onCompleted: checked = myMeshoptimizingMes.optionElementInv
+                    Connections 
+                    {
+                        target: myMeshoptimizingMes
+                        onOptionElementInvChanged: optioninverted.checked = myMeshoptimizingMes.optionElementInv
+                    }
                 }
             }
-        }//rectMES
+        }
+        Button 
+        {
+            id: computeQuality
+		    action : computeQualityAction
+            Layout.fillWidth: true
+        }// Button
     }
     Connections 
     {
@@ -126,20 +157,46 @@ ModuleToolWindow
                 meanRatioSlider.sliderMinValue = myMeshoptimizingMes.getMinMetricValue(qsTr("meanratio"))
                 meanRatioSlider.sliderValue = myMeshoptimizingMes.getThreshold(qsTr("meanratio"))
             }
-            //meanrationafter.visible = myMeshoptimizingMes.optimStatus
-            //invafter.visible = myMeshoptimizingMes.optimStatus
         }
     }
     Component.onCompleted: {
         myMeshoptimizingMes.metric = qsTr("Mesquite")
-        adjustWindowSizeToContent(20, 20)
+        myMeshoptimizingMes.setThreshold(qsTr("meanratio"), meanRatioSlider.sliderValue)
+        adjustWindowSizeToContent(40, 40)
     }
 
     Action 
     {
         id: computeQualityAction
+        enabled: !checkboxRelative.checked || myMeshoptimizingMes.origModelLoaded
         text: qsTr("Compute Quality")
-        shortcut: StandardKey.Refresh
         onTriggered: myMeshoptimizingMes.computeQuality()
+    }
+
+    Action {
+        id: applyMeshOptimAction
+        text: qsTr("Apply Mesh Optimization")
+        onTriggered: myMeshoptimizingMes.optimMesh()
+    }
+
+    Action {
+        id: applySaveQualityAction
+        text: qsTr("Save Quality to file")              
+        onTriggered: saveQualityDialog.open()
+    }
+
+    FileDialog {
+        id: saveQualityDialog
+        title: qsTr("Save quality as...")
+        selectExisting: false
+        nameFilters: ["Quality files (*.csv)"]
+        onAccepted: myMeshoptimizingMes.exportQuality(saveQualityDialog.fileUrl)
+    }
+
+    Action{
+        id: selectLowQualityAction
+        text : qsTr("Select elements below threshold")
+        enabled : myMeshoptimizingMes.qualityStatus
+        onTriggered : myMeshoptimizingMes.optionMesqSelectLowQuality()
     }
 }

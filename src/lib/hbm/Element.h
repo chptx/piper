@@ -29,7 +29,8 @@ namespace piper {
 		
 		template <typename T>
 		class Element : public MeshComponent< ElemDef, T>  {
-		public:
+        public:
+            explicit Element(const Id& nid) : MeshComponent< ElemDef, T>(nid) {}
 
 			//Element(const ElementType& type, const Id& eid, const ElemDef& elemdef);
 			// ------------- interface --------------
@@ -48,7 +49,6 @@ namespace piper {
 			virtual void setElemDef( const ElemDef& elemdef);
 
             Element(): MeshComponent< ElemDef, T>( ) {}
-            explicit Element(const Id& nid) : MeshComponent< ElemDef, T>(nid) {}
 		
 		private:
 			//struct Order {
@@ -74,7 +74,8 @@ namespace piper {
 			//friend class ModelReader;
             friend class FEModelVTK;
         public:
-			Element3D();
+            Element3D();
+            explicit Element3D(const Id& nid);
             virtual ~Element3D() {}
 
 			static std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
@@ -83,14 +84,14 @@ namespace piper {
             void set( const ElemDef& elemdef) {setElemDef( elemdef);}
 		protected:
 			static ElementType getTypeFromN( std::size_t n);
-			explicit Element3D(const Id& nid);
 		};
 
 		class HBM_EXPORT Element2D: public Element<Element2D> {
 			//friend class ModelReader;
             friend class FEModelVTK;
         public:
-			Element2D();
+            Element2D();
+            explicit Element2D(const Id& nid);
             virtual ~Element2D() {}
 
 			static bool checkFreeEdge( std::vector<ElemDef>& elem2d);
@@ -99,7 +100,6 @@ namespace piper {
 
 		protected:
 			static ElementType getTypeFromN( const int& n);
-			explicit Element2D(const Id& nid);
 
 
 		};
@@ -108,7 +108,8 @@ namespace piper {
 			//friend class ModelReader;
             friend class FEModelVTK;
         public:
-			Element1D();
+            Element1D();
+            explicit Element1D(const Id& nid);
             virtual ~Element1D() {}
 
 			void setElemDef( const ElemDef& elemdef);
@@ -116,7 +117,6 @@ namespace piper {
 
 		protected:
 			static ElementType getTypeFromN( const int& n);
-			explicit Element1D(const Id& nid);
 
 		};
 

@@ -15,6 +15,9 @@
 #include <vtkSmartPointer.h>
 #include <vtkPointSetAlgorithm.h>
 #include <boost/container/vector.hpp>
+#include <vtkOBBTree.h>
+#include <memory>
+typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
 
 // macro for naming the scalar array (vtkBitArray) with boolean flags denoting which nodes/elements are selected (1)
 // and which are not (0).
@@ -26,7 +29,6 @@
 #define IS_PRIMITIVE_SELECTED 1
 #define IS_NOT_PRIMITIVE_SELECTED 0
 
-class vtkOBBNode;
 class vtkRenderer;
 class vtkBitArray;
 class vtkIntArray;
@@ -211,7 +213,7 @@ namespace piper {
             /// <returns>List of pointers to OBB nodes representing the OBBs. Note that these were created by dynamic allocation, which seems to be the only
             /// reasonable way for vtkOBBNode. You are responsible for deallocating this memory!
             /// </returns>
-            static boost::container::vector<vtkOBBNode *> GenerateOBBs(boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
+            boost::container::vector<vtkOBBNodePtr> GenerateOBBs(boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
                 bool mergeOverlapping);
 
             /// <summary>
@@ -219,7 +221,7 @@ namespace piper {
             /// </summary>
             /// <param name="OBBNodes">The obb nodes to merge. Note that this list will be modified, if you want to keep the
             /// boxes before merging as well, make a copy before calling this method.</param>
-            static void MergeOverlappingBoxes(boost::container::vector<vtkOBBNode *> &OBBNodes);
+            static void MergeOverlappingBoxes(boost::container::vector<vtkOBBNodePtr> &OBBNodes);
 
             /// <summary>
             /// Splits the specified OBB recursively until none of the newly created OBBs have more than the specified amount of points inside of it.
@@ -232,8 +234,8 @@ namespace piper {
             /// <param name="overlap">A percentage (0-1) by which the boxes should overlap after splitting. E.g. setting it to 0.25
             /// will make the split in the middle, but then add 25% of length beyond the splitplane to each of the two newly created boxes. Default 0 (i.e. exact split).</param>
             /// <returns>A list of new OBBs together with the list of indices of points that are inside that OBB for each of the sets defined in pointIndicesAndLimits.</returns>
-            boost::container::vector<std::pair<vtkOBBNode *, boost::container::vector<vtkSmartPointer<vtkIntArray>>>> SplitOBBRecursivelyByPoints
-                (vtkOBBNode *OBB, vtkSmartPointer<vtkPoints> data, boost::container::vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> pointIndicesAndLimits, double overlap = 0);
+            boost::container::vector<std::pair<vtkOBBNodePtr, boost::container::vector<vtkSmartPointer<vtkIntArray>>>> SplitOBBRecursivelyByPoints
+                (vtkOBBNodePtr OBB, vtkSmartPointer<vtkPoints> data, boost::container::vector<std::pair<vtkSmartPointer<vtkIntArray>, int>> pointIndicesAndLimits, double overlap = 0);
 
 
             /// <summary>

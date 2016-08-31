@@ -24,8 +24,8 @@ namespace piper {
 
 		//}
 
-		void MeshDefNID::setNode(FEModel* mesh, vector<Node*>& vnode) {
-			for (vector<Node*>::iterator it=vnode.begin(); it!=vnode.end(); ++it) {
+        void MeshDefNID::setNode(FEModel* mesh, vector<shared_ptr<Node>>& vnode) {
+            for (vector<shared_ptr<Node>>::iterator it = vnode.begin(); it != vnode.end(); ++it) {
                 mesh->getNodes().setEntity((*it));
 			}
 		}
@@ -68,12 +68,12 @@ namespace piper {
 		//	}
 		//}
 
-		void MeshDefINDEX::setNode(FEModel* mesh, vector<Node*>& vnode) {
+        void MeshDefINDEX::setNode(FEModel* mesh, vector<shared_ptr<Node>>& vnode) {
 			vector< Id> vnid;
             int count = mesh->getNodes().size()>0 ? 1 : 0;
             Id maxnid = mesh->getNodes().getMaxId();
             Id oldId=0;
-			for (vector<Node*>::iterator it=vnode.begin(); it!=vnode.end(); ++it) {
+            for (vector<shared_ptr<Node>>::iterator it = vnode.begin(); it != vnode.end(); ++it) {
                 oldId=(*it)->getId();
 				(*it)->setId( maxnid+count);
 				//Node n( maxnid+count);
@@ -100,9 +100,9 @@ namespace piper {
 		}
 
 		void MeshDefINDEX::setActive(FEModel* mesh, std::string const& stringID) {
-			Nodes* oldactive = mesh->m_nodes.getActive();
+			std::shared_ptr<Nodes> oldactive = mesh->m_nodes.getActive();
 			mesh->m_nodes.setActive(stringID);
-            Nodes *activeNodes = mesh->m_nodes.getActive();
+            std::shared_ptr<Nodes> activeNodes = mesh->m_nodes.getActive();
 			for (auto it = mesh->m_map_restorenid.begin(); it != mesh->m_map_restorenid.end(); it++) {
 				activeNodes->getEntity(it->second)->setId(it->first);
 				oldactive->getEntity(it->first)->setId(it->second);

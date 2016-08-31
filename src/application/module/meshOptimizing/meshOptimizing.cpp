@@ -17,7 +17,6 @@
 #include <vtkPolyData.h>
 #include "lib/hbm/VtkSelectionTools.h"
 #include <vtkFloatArray.h>
-#include <vtkOBBTree.h>
 #include <vtkCellArray.h>
 #include <vtkColorTransferFunction.h>
 #include <vtkBitArray.h>
@@ -243,11 +242,7 @@ namespace piper {
 
         MeshOptimizing::~MeshOptimizing() 
         {
-            for (int i = 0; i < curSelectionBoxes.size(); i++)
-            {
-                if (curSelectionBoxes[i])
-                    delete curSelectionBoxes[i];
-            }
+            curSelectionBoxes.clear();
         }
 
 
@@ -302,8 +297,8 @@ namespace piper {
         }
 
         void MeshOptimizing::optimMesh() {
-            Context::instance().setOperationSignals(true, false, false);
-            setOperationSignals(true, true, true); // TODO check signals to emit
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(true, false, true); // TODO check signals to emit
 
             // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doOptimMesh, &Context::instance().project().model()));
@@ -363,9 +358,10 @@ namespace piper {
                         (*it)->setAfter(tmpafter);
                     }
                 }
-                pInfo() << INFO << "Optimization done, recomputing quality.";
+
+                disconnect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
                 Context::instance().modelChanged(); // signal to notify model history to be updated
-                computeQuality();
+                connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
             }
             pInfo() << DONE;
         }
@@ -414,11 +410,6 @@ namespace piper {
                 myoptimizer->computeMeshQuality();
                 if (generateBoxesAndSelect)
                 {
-                    for (int i = 0; i < curSelectionBoxes.size(); i++)
-                    {
-                        if (curSelectionBoxes[i])
-                            delete curSelectionBoxes[i];
-                    }
                     for (int i = 0; i < boxesAddedToContextDisplay.size(); i++)
                         Context::instance().display().RemoveActor(boxesAddedToContextDisplay[i]);
                     boxesAddedToContextDisplay.clear();
@@ -526,47 +517,52 @@ namespace piper {
             {
                 // load the reference points either from hbm_orig (loaded from file) or from history of current model
                 vtkSmartPointer<vtkPoints> referencePoints;
-
-                if (baselineModelFromHistory)
+                if (hbm->metadata().hasEntity("Skin"))
                 {
-                    if (hbm->fem().isHistory(originalModelName.toStdString()))
+                    myoptimizer->setEntityToProcess("Skin");
+                    if (baselineModelFromHistory)
                     {
-                        referencePoints = vtkSmartPointer<vtkPoints>::New();
-                        std::string currHistory = hbm->fem().getcurrentModelId();
-                        hbm->fem().setCurrentModel(originalModelName.toStdString());
-                        referencePoints->DeepCopy(hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
-                        hbm->fem().setCurrentModel(currHistory);
-                        success = true;
+                        if (hbm->fem().isHistory(originalModelName.toStdString()))
+                        {
+                            referencePoints = vtkSmartPointer<vtkPoints>::New();
+                            std::string currHistory = hbm->fem().getcurrentModelId();
+                            hbm->fem().setCurrentModel(originalModelName.toStdString());
+                            referencePoints->DeepCopy(hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
+                            hbm->fem().setCurrentModel(currHistory);
+                            success = true;
+                        }
+                        else
+                            pInfo() << WARNING << "The specified history name no longer exists, kriging not performed.";
                     }
                     else
-                        pInfo() << WARNING << "The specified history name no longer exists, kriging not performed.";
+                    {
+                        referencePoints = hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints();
+                        success = true;
+                    }
+
+                    if (success)
+                    {
+                        pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
+                        historyName << "Smooth by kriging-in-box";
+                        // create a new history node
+                        hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
+                        // concatenate the boxes created by the optmizer and those created in the context display by picking
+                        vector<vtkOBBNodePtr> concat;
+                        map<int, vtkOBBNodePtr> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
+                        for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
+                            concat.push_back(it->second);
+                        // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
+                        // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
+                        if (!boxesUpToDate)
+                            concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
+
+
+                        success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm,
+                            m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, concat, referencePoints);
+                    }
                 }
                 else
-                {
-                    referencePoints = hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints();
-                    success = true;
-                }
-
-                if (success)
-                {
-                    pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
-                    historyName << "Smooth by kriging-in-box";
-                    // create a new history node
-                    hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
-                    // concatenate the boxes created by the optmizer and those created in the context display by picking
-                    vector<vtkOBBNode *> concat;
-                    map<int, vtkOBBNode *> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
-                    for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
-                        concat.push_back(it->second);
-                    // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
-                    // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
-                    if (!boxesUpToDate)
-                        concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
-
-
-                    success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm,
-                        m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, concat, referencePoints);
-                }
+                    pInfo() << WARNING << "No entity \"Skin\" detected, kriging not performed.";
 			}
 			else if (optionElementInvertedKriging()) 
             {
@@ -600,8 +596,8 @@ namespace piper {
                     hbm->fem().addNewHistory(hbm->fem().getValidHistoryName(historyName.str()));
 
                     // concatenate the boxes created by the optmizer and those created in the context display by picking
-                    vector<vtkOBBNode *> concat;
-                    map<int, vtkOBBNode *> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
+                    vector<vtkOBBNodePtr> concat;
+                    map<int, vtkOBBNodePtr> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
                     for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
                         concat.push_back(it->second);
                     // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
@@ -646,6 +642,7 @@ namespace piper {
                     {
                         if (!myoptimizer->isQualityComputed()) return;
 
+                        Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                         vtkSmartPointer<vtkUnstructuredGrid> contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
                         meshDamageDetector *mdd = (meshDamageDetector *)myoptimizer->getMeshQualityComputer();
                         vtkSmartPointer<vtkPolyData> polyModel = mdd->GetDeformedModelPolys();
@@ -714,6 +711,7 @@ namespace piper {
                             Context::instance().display().HighlightElementsByScalars(VIS_MESH_NAME, SELECTED_PRIMITIVES);
                             Context::instance().display().SetActorVisible(fullModelName, false);
                             Context::instance().display().SetActorVisible(VIS_MESH_NAME, true);
+                            Context::instance().display().HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
                         }
                         else
                         {
@@ -722,55 +720,23 @@ namespace piper {
                             Context::instance().display().UpdateActor(fullModelName);
                             Context::instance().display().SetActorVisible(fullModelName, true);
                             Context::instance().display().SetActorVisible(VIS_MESH_NAME, false);
-                        }
-                        if (generateBoxesAndSelect)
-                        {
+
                             Context::instance().display().HighlightSelectedPoints(fullModelName, 0.5);
-                            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
                         }
                     }
 
                         break;
                     case METRIC_TYPE::MESQUITE:
                     {
-                        visualizeBoxes = false; // make sure this is turned off
-                        // color each element that is below the threshold with one color, rest with other - low quality
                         vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
-
-
-                        vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
-
-                        Context::instance().display().AddVtkPointSet(contextModel, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
+                        if (!Context::instance().display().HasActor(fullModelName))
+                            Context::instance().display().AddVtkPointSet(contextModel, fullModelName, false, DISPLAY_MODE::FULL_MESH, true, resetCamera);
                         Context::instance().display().SetActorVisible(fullModelName, true);
-                        if (mesqSelectLowQuality)
-                        {
-                            vtkSmartPointer<vtkBitArray> sel_prim = hbm::vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
-                            auto lowQualityElements = myoptimizer->getLowQualityElements();
-                            for (auto it = lowQualityElements->begin(); it != lowQualityElements->end(); it++) // for each group of low quality elements
-                            {
-                                for (auto iter = it->second.begin(); iter != it->second.end(); iter++) // for each quality metric
-                                {
-                                    for (auto eleIter = iter->second.begin(); eleIter != iter->second.end(); eleIter++) // mark each element
-                                    {
-                                        if (eid)
-                                            sel_prim->SetValue(eid->GetTuple1(*eleIter), IS_PRIMITIVE_SELECTED);
-                                        else
-                                            sel_prim->SetValue(*eleIter, IS_PRIMITIVE_SELECTED);
-                                    }
-                                }
-                            }
-                            Context::instance().display().UpdateActor(fullModelName);
-                            Context::instance().display().HighlightElementsByScalars(fullModelName, SELECTED_PRIMITIVES);
-                        }
-                        // else TODO - non-binary coloring based on the quality values
+
+                        // TODO - non-binary coloring based on the quality values
                     }
                         break;
                 }
-
-                // visualize bounding boxes
-                Context::instance().display().SetBoxesVisible(visualizeBoxes);
-                if (visualizeBoxes)
-                    Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
 
                 Context::instance().display().Refresh(resetCamera);
                 resetCamera = false;
@@ -822,7 +788,6 @@ namespace piper {
 
         void MeshOptimizing::setThreshold(QString metric, const QVariant &value) {
             m_tablemodel->setThreshold(metric, value);
-            myoptimizer->setIsQualityComputed(false);
         }
 
         void MeshOptimizing::setSmoothOptionInt(QString optionName, QVariant value) {
@@ -867,13 +832,6 @@ namespace piper {
 			emit optionElementInvertedKrigingChanged();
 		}
 
-        void MeshOptimizing::setOptionVisualizeBoxes(const QVariant &value) {
-            visualizeBoxes = value.toBool();
-            // if there is already something to visualize, re-setup it based on the new visualization option
-            setupVisualization();
-            emit optionVisualizeBoxesChanged();
-        }
-
         void MeshOptimizing::setOptionGenerateBoxesAndSelect(const QVariant &value) {
             generateBoxesAndSelect = value.toBool();
             if (generateBoxesAndSelect) // if it is on, we have to visualize whole model - "skin only visualization" has to be turned off
@@ -884,11 +842,6 @@ namespace piper {
             {
                 if (generateBoxesAndSelect)
                 {
-                    for (int i = 0; i < curSelectionBoxes.size(); i++)
-                    {
-                        if (curSelectionBoxes[i])
-                            delete curSelectionBoxes[i];
-                    }
                     for (int i = 0; i < boxesAddedToContextDisplay.size(); i++)
                     {
                         Context::instance().display().SelectSelectionBox(boxesAddedToContextDisplay[i]);
@@ -907,11 +860,50 @@ namespace piper {
                 emit optionVisualizeSkinOnlyChanged();
         }
 
-        void MeshOptimizing::setOptionMesqSelectLowQuality(const QVariant &value) {
-            mesqSelectLowQuality = value.toBool();
-            emit optionMesqSelectLowQualityChanged();
-            if (mesqSelectLowQuality && myoptimizer->isQualityComputed())
-                setupVisualization();
+        void MeshOptimizing::optionMesqSelectLowQuality() {
+            if (myoptimizer->isQualityComputed() && Context::instance().hasModel())
+            {
+                // color each element that is below the threshold with one color, rest with other - low quality
+                vtkUnstructuredGrid *contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
+
+                vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
+                vtkSmartPointer<vtkBitArray> sel_prim = hbm::vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
+                hbm::VId vid_ignore;
+                if (!m_option[QUALITY_OPT::evaluatedBone]) {
+                    // ignore bones entities: define ids of elements of bone entities to be ignored when part with poor quality are identified
+                    vid_ignore = Context::instance().project().model().findBoneElements();
+                }
+
+                std::vector<std::vector<int>> vnum;
+                hbm::VId vid;
+                myoptimizer->identifyLowQualityGroup(m_tablemodel->getThreshold(), vid, vnum, vid_ignore);
+                auto lowQualityElements = myoptimizer->getLowQualityElements();
+                for (auto it = lowQualityElements->begin(); it != lowQualityElements->end(); it++) // for each group of low quality elements
+                {
+                    for (auto iter = it->second.begin(); iter != it->second.end(); iter++) // for each quality metric
+                    {
+                        for (auto eleIter = iter->second.begin(); eleIter != iter->second.end(); eleIter++) // mark each element
+                        {
+                            if (eid)
+                                sel_prim->SetValue(eid->GetTuple1(*eleIter), IS_PRIMITIVE_SELECTED);
+                            else
+                                sel_prim->SetValue(*eleIter, IS_PRIMITIVE_SELECTED);
+                        }
+                    }
+                }
+                sel_prim->Modified();
+                if (visualizationOn)
+                {
+                    // get the context model full mesh name
+                    std::string fullModelName = Context::instance().objectName().toStdString();
+                    if (fullModelName == "")
+                        fullModelName = "full_model";
+                    setupVisualization();
+                    Context::instance().display().UpdateActor(fullModelName);
+                    Context::instance().display().HighlightElementsByScalars(fullModelName, SELECTED_PRIMITIVES);
+                    Context::instance().display().Render();
+                }
+            }
         }
 
         void MeshOptimizing::setOptionMergeBoxes(const QVariant &value) {
@@ -1259,16 +1251,8 @@ namespace piper {
 			return m_option.at(QUALITY_OPT::ElementInvertedKriging);
 		}
 
-        bool MeshOptimizing::optionVisualizeBoxes() const {
-            return visualizeBoxes;
-        }
-
         bool MeshOptimizing::optionGenerateBoxesAndSelect() const {
             return generateBoxesAndSelect;
-        }
-
-        bool MeshOptimizing::optionMesqSelectLowQuality() const {
-            return mesqSelectLowQuality;
         }
 
         bool MeshOptimizing::optionMergeBoxes() const {

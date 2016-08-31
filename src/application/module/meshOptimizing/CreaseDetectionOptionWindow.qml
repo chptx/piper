@@ -79,8 +79,11 @@ ModuleToolWindow
                     sliderText : "Dihedral angle threshold: "
                     onSliderValueModified : 
                     {
-    				    myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), sliderValue)
-    				    myMeshoptimizingSurfSmooth.resetQualityStatus()
+                        if (myMeshoptimizingSurfSmooth)
+                        {
+    				        myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), sliderValue)
+    				        myMeshoptimizingSurfSmooth.resetQualityStatus()
+                        }
                     }
                 } 
                 LabeledSlider
@@ -142,16 +145,16 @@ ModuleToolWindow
                 Layout.fillHeight : true
                 CheckBox
                 {
+                    id: checkboxVisualizeBoxes
                     Layout.fillWidth: true
                     Layout.fillHeight : true    
-                    id: checkboxVisualizeBoxes
                     text : qsTr("See selection boxes")                 
-                    onClicked :  myMeshoptimizingSurfSmooth.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
-                    Component.onCompleted : checked = false
+                    onClicked :  contextVtkDisplay.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
+                    Component.onCompleted : checked =  contextVtkDisplay.optionVisualizeBoxes
                     Connections
                     {
-                        target: myMeshoptimizingSurfSmooth
-                        onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = myMeshoptimizingSurfSmooth.optionVisualizeBoxes
+                        target: contextVtkDisplay
+                        onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = contextVtkDisplay.optionVisualizeBoxes
                     }
                 }
                 CheckBox

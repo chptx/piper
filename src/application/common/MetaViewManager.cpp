@@ -104,7 +104,7 @@ namespace piper {
 			}
 		}
 		else{
-			for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contourNo)->contour_points.begin(); itt != bodyRegion.at(contourNo)->contour_points.end(); ++itt){
+			for (std::vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(contourNo)->contour_points.begin(); itt != bodyRegion.at(contourNo)->contour_points.end(); ++itt){
 				int contNo = i;
 				dataList.append(contNo);
 				i++;
@@ -219,7 +219,7 @@ namespace piper {
 						}
 						else{
 							// Create Frame if it does not exist
-							const Frame* pFrame = coordframes.curDef(it);
+							const FramePtr pFrame = coordframes.curDef(it);
 
 							//Get Origin
 							const Id& originId = pFrame->getOriginId();
@@ -358,7 +358,7 @@ namespace piper {
 						// Create a vtkPoints object and store the points in it
 						vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
-						for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
+						for (std::vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
 							double pt[3] = { bodyRegion.at(i)->contour_points.at(j)->getCoordX(), bodyRegion.at(i)->contour_points.at(j)->getCoordY(), bodyRegion.at(i)->contour_points.at(j)->getCoordZ() };
 							points->InsertNextPoint(pt);
 							j++;

@@ -108,11 +108,12 @@ namespace piper {
             if (spy) fem.setMeshDef_NID();
         }
 
-        boost::container::vector<vtkOBBNode *> meshDamageDetector::generateSelectionBoxes(bool mergeOverlapping)
+        boost::container::vector<vtkOBBNodePtr> meshDamageDetector::generateSelectionBoxes(bool mergeOverlapping)
         {
             // for each damaged cluster, compute its bounding box
             vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = CreateDamagedClustersAsUnstrGrids();
-            return hbm::vtkSelectionTools::GenerateOBBs(damagedClusterMeshes, mergeOverlapping);
+            vtkSmartPointer<hbm::vtkSelectionTools> st = vtkSmartPointer<hbm::vtkSelectionTools>::New();
+            return st->GenerateOBBs(damagedClusterMeshes, mergeOverlapping);
         }
 
 		/// <summary>

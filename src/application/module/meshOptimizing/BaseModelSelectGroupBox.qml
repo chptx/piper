@@ -77,6 +77,7 @@ GroupBox
         onTriggered :
         {
             loadHistoryDialog.loadList()
+            console.log("list loaded")
             loadHistoryDialog.open()
         }
     }

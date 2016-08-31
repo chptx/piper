@@ -92,9 +92,9 @@ public:
 	void ClearEntityDisplayState();
 	void UpdateTable(int row);
 
-	std::vector<piper::hbm::Node*> vec_node;
-	std::vector<piper::hbm::Node*> vec_node_new;
-	std::vector<piper::hbm::Node*> vec_spline_new;
+	std::vector<piper::hbm::NodePtr> vec_node;
+	std::vector<piper::hbm::NodePtr> vec_node_new;
+	std::vector<piper::hbm::NodePtr> vec_spline_new;
 	std::map<int, piper::hbm::Plane*> contour_plane;
 	std::map<int, piper::hbm::Plane*> contour_plane_new;
 	std::map<int, piper::hbm::Contour*> contour_map;
@@ -253,7 +253,7 @@ void plotPoint(double o1[3], bool active = false);
 void plotPointSm(piper::hbm::Node pt);
 void plotLine(double o1[3], double o2[3]);
 void plotPlane(double o1[3], double o1_far[3], double o2[3], double o2_far[3]);
-void plotPlane(std::vector <piper::hbm::Node*> contour, piper::hbm::Node centroid);
+void plotPlane(std::vector <piper::hbm::NodePtr> contour, piper::hbm::Node centroid);
 
 double draw_plane_pt1[3], draw_plane_pt1_far[3], draw_plane_pt2[3], draw_plane_pt2_far[3];
 

@@ -329,15 +329,15 @@ ModuleToolWindow
                     enabled: false
                     CheckBox
                     {
-                        id: checkboxVisBoxes
-                        checked: true
-                        text: "See selection boxes"
-                        onCheckedChanged:
+                        id: checkboxVisualizeBoxes
+                        checked : true
+                        text: "See selection boxes"           
+                        onClicked :  contextVtkDisplay.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
+                        Component.onCompleted : checked = contextVtkDisplay.optionVisualizeBoxes
+                        Connections
                         {
-                            if (checked)
-                                contextVtkDisplay.SetBoxesVisible(true)
-                            else contextVtkDisplay.SetBoxesVisible(false)
-                            contextVtkDisplay.Render()
+                            target: contextVtkDisplay
+                            onOptionVisualizeBoxesChanged : checkboxVisualizeBoxes.checked = contextVtkDisplay.optionVisualizeBoxes
                         }
                     }
                     RowLayout

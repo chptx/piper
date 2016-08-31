@@ -184,35 +184,35 @@ namespace piper {
                             if (isAuto())  {
                                 stringstream str;
                                 str << "For Generic Metadata: " << name << endl;
-                                str << " Can not used Auto mode when it is defined by node  or eleemnts ids instead of groups" << endl;
+                                str << " Can not used Auto mode when it is defined by node or elements ids instead of groups" << endl;
                                 throw std::runtime_error(str.str().c_str());
                             }
                             Id newGroupId;
                             newgen.setName(name);
                             // greade a group
                             if (spyNode) {
-                                GroupNode* newgroup = new GroupNode();
+                                GroupNodePtr newgroup = std::make_shared<GroupNode>();
                                 newgroup->set(vid);
                                 femodel->set(newgroup);
                                 newGroupId = newgroup->getId();
                                 newgen.get_groupNode().push_back(newGroupId);
                             }
                             else if (spyE1D) {
-                                GroupElements1D* newgroup = new GroupElements1D();
+                                GroupElements1DPtr newgroup = std::make_shared< GroupElements1D>();
                                 newgroup->set(vid);
                                 femodel->set(newgroup);
                                 newGroupId = newgroup->getId();
                                 newgen.get_groupElement1D().push_back(newGroupId);
                             }
                             else if (spyE2D) {
-                                GroupElements2D* newgroup = new GroupElements2D();
+                                GroupElements2DPtr newgroup = std::make_shared<GroupElements2D>();
                                 newgroup->set(vid);
                                 newGroupId = newgroup->getId();
                                 femodel->set(newgroup);
                                 newgen.get_groupElement2D().push_back(newGroupId);
                             }
                             else if (spyE3D) {
-                                GroupElements3D* newgroup = new GroupElements3D();
+                                GroupElements3DPtr newgroup = std::make_shared<GroupElements3D>();
                                 newgroup->set(vid);
                                 femodel->set(newgroup);
                                 newGroupId = newgroup->getId();
@@ -221,11 +221,11 @@ namespace piper {
                         }
                         else if (!spyNode && !spyE1D && !spyE2D && !spyE3D) {
                             for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
-                                GroupNode* gn = femodel->get<GroupNode>(*it, *itid);
-                                GroupGroups* gg = femodel->get<GroupGroups>(*it, *itid);
-                                GroupElements1D* g1d = femodel->get<GroupElements1D>(*it, *itid);
-                                GroupElements2D* g2d = femodel->get<GroupElements2D>(*it, *itid);
-                                GroupElements3D* g3d = femodel->get<GroupElements3D>(*it, *itid);
+                                GroupNodePtr gn = femodel->get<GroupNode>(*it, *itid);
+                                GroupGroupsPtr gg = femodel->get<GroupGroups>(*it, *itid);
+                                GroupElements1DPtr g1d = femodel->get<GroupElements1D>(*it, *itid);
+                                GroupElements2DPtr g2d = femodel->get<GroupElements2D>(*it, *itid);
+                                GroupElements3DPtr g3d = femodel->get<GroupElements3D>(*it, *itid);
                                 if (gn == nullptr &&
                                     gg == nullptr &&
                                     g1d == nullptr &&
@@ -345,10 +345,10 @@ namespace piper {
                     for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
                         for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
 
-                            GroupGroups* gg = femodel->get<GroupGroups>(*it, *itid);
-                            GroupElements1D* g1d = femodel->get<GroupElements1D>(*it, *itid);
-                            GroupElements2D* g2d = femodel->get<GroupElements2D>(*it, *itid);
-                            GroupElements3D* g3d = femodel->get<GroupElements3D>(*it, *itid);
+                            GroupGroupsPtr gg = femodel->get<GroupGroups>(*it, *itid);
+                            GroupElements1DPtr g1d = femodel->get<GroupElements1D>(*it, *itid);
+                            GroupElements2DPtr g2d = femodel->get<GroupElements2D>(*it, *itid);
+                            GroupElements3DPtr g3d = femodel->get<GroupElements3D>(*it, *itid);
                             if (gg == nullptr &&
                                 g1d == nullptr &&
                                 g2d == nullptr &&
@@ -465,8 +465,8 @@ namespace piper {
                         auto itt = vidkey.begin();
                         for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
                             for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
-                                GroupNode* cur = femodel->get<GroupNode>(*it, *itid);
-                                Node* curn = femodel->get<Node>(*it, *itid);
+                                GroupNodePtr cur = femodel->get<GroupNode>(*it, *itid);
+                                NodePtr curn = femodel->get<Node>(*it, *itid);
                                 if (cur == nullptr && curn == nullptr) {
                                     stringstream str;
                                     str << "For landmarks: " << name << endl;
@@ -486,7 +486,7 @@ namespace piper {
                         auto itt = vidkey.begin();
                         for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
                             for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
-                                GroupNode* cur = femodel->get<GroupNode>(*it, *itid);
+                                GroupNodePtr cur = femodel->get<GroupNode>(*it, *itid);
                                 if (cur == nullptr) {
                                     stringstream str;
                                     str << "For landmarks: " << name << endl;
@@ -521,7 +521,7 @@ namespace piper {
                     auto itt = vidkey.begin();
                     for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
                         for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
-                            GroupNode* cur = femodel->get<GroupNode>(*it, *itid);
+                            GroupNodePtr cur = femodel->get<GroupNode>(*it, *itid);
                             if (cur == nullptr) {
                                 stringstream str;
                                 str << "For controlpoint: " << _id << endl;
@@ -598,7 +598,7 @@ namespace piper {
 				newJoint.setEntity1( entityA);
 				newJoint.setEntity2( entityB);
 				if (typeFrameA=="local") {
-                    Frame* cur = femodel->get<Frame>(keyFrameA, idFrameA);
+                    FramePtr cur = femodel->get<Frame>(keyFrameA, idFrameA);
                     if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
@@ -608,7 +608,7 @@ namespace piper {
                     newJoint.setEntity1FrameId(cur->getId());
 				}
 				else {
-                    Node* cur = femodel->get<Node>(keyFrameA, idFrameA);
+                    NodePtr cur = femodel->get<Node>(keyFrameA, idFrameA);
                     if (cur  == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
@@ -616,7 +616,7 @@ namespace piper {
 						throw std::runtime_error(str.str().c_str());
 					}
 					// add global frame in the femodel
-					Frame* frglobal = new Frame();
+                    FramePtr frglobal = std::make_shared<Frame>();
 					//Frame* frglobal = new Frame( "CreatedFrame", name);
                     frglobal->setOrigin(cur->getId());
 					femodel->set(frglobal, "CreatedFrame", IdKey(name));
@@ -624,7 +624,7 @@ namespace piper {
 				}
 				//
 				if (typeFrameB=="local") {
-                    Frame* cur = femodel->get<Frame>(keyFrameB, IdKey(idFrameB));
+                    FramePtr cur = femodel->get<Frame>(keyFrameB, IdKey(idFrameB));
                     if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
@@ -634,7 +634,7 @@ namespace piper {
                     newJoint.setEntity2FrameId(cur->getId());
 				}
 				else {
-                    Node* cur = femodel->get<Node>(keyFrameB, idFrameB);
+                    NodePtr cur = femodel->get<Node>(keyFrameB, idFrameB);
                     if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
@@ -643,7 +643,7 @@ namespace piper {
 					}
 					if (idFrameB!=idFrameA) {
 						// add global frame in the femodel
-						Frame* frglobal = new Frame();
+                        FramePtr frglobal = std::make_shared<Frame>();
 						//Frame* frglobal = new Frame( "CreatedFrame", name+"_slave");
                         frglobal->setOrigin(cur->getId());
 						femodel->set(frglobal, "CreatedFrame", IdKey(name + "_slave"));
@@ -693,7 +693,7 @@ namespace piper {
                     for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
                         if (itt->size() > 0) {
                             for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
-                                FEModelParameter* cur = femodel->get<FEModelParameter>(*it, *itid);
+                                FEModelParameterPtr cur = femodel->get<FEModelParameter>(*it, *itid);
                                 if (cur != nullptr)
                                     sid.insert(cur->getId());
                                 else {
@@ -754,7 +754,7 @@ namespace piper {
 					newContact.setkeepThickness();
 				if (!keepthickness)
 					newContact.setThickness( thickness);
-                GroupNode* cur = femodel->get<GroupNode>(key1, id1);
+                GroupNodePtr cur = femodel->get<GroupNode>(key1, id1);
                 if (cur != nullptr)
                     newContact.setEntity1(entity1, cur->getId());
                 cur = femodel->get<GroupNode>(key2, id2);

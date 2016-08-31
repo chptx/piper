@@ -300,7 +300,7 @@ namespace piper {
                 double coord[3];
                 m_mesh->GetPoint(i, coord);
 
-                Node* curnode = new Node(curid);
+                NodePtr curnode = std::make_shared<Node>(curid);
                 curnode->setCoord(coord[0], coord[1], coord[2]);
                 femodel.set(curnode);
             }
@@ -326,17 +326,17 @@ namespace piper {
                 for (vtkIdType n = 0; n < pointids->GetNumberOfIds(); n++)
                     elemdef.push_back(isMeshDefIndex ? pointids->GetId(n) : nid->GetValue(pointids->GetId(n)));
                 if (type == VTK_LINE) {//1D
-                    Element1D* elem = new Element1D(curid);
+                    Element1DPtr elem = std::make_shared<Element1D>(curid);
                     elem->setElemDef(elemdef);
                     femodel.set(elem);
                 }
                 else if ((type == VTK_TRIANGLE) || (type == VTK_QUAD)) {//2D
-                    Element2D* elem = new Element2D(curid);
+                    Element2DPtr elem = std::make_shared<Element2D>(curid);
                     elem->setElemDef(elemdef);
                     femodel.set(elem);
                 }
                 else { //3D
-                    Element3D* elem = new Element3D(curid);
+                    Element3DPtr elem = std::make_shared<Element3D>(curid);
                     elem->setElemDef(elemdef);
                     femodel.set(elem);
                 }

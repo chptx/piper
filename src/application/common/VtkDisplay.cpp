@@ -22,8 +22,6 @@
 
 #include <vtkGlyph3DMapper.h>
 
-#include <vtkOBBTree.h>
-
 #include <vtkCell.h>
 #include <vtkCamera.h>
 #include <vtkRenderer.h>
@@ -868,9 +866,6 @@ namespace piper {
             name.str("");
             name << SELECTION_BOX_ACTOR << it->first;
             RemoveActor(name.str());
-
-            if (it->second)
-                delete it->second;
         }
         highlights.selectedBoxID = -1;
         boxMap->clear();
@@ -1615,5 +1610,23 @@ namespace piper {
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NONE, false, false));
         }
     }
+
+    bool VtkDisplay::optionVisualizeBoxes() const {
+        return highlights.boxesVisible;
+    }
+
+    void VtkDisplay::setOptionVisualizeBoxes(const QVariant &value) {
+        bool val = value.toBool();
+        SetBoxesVisible(val);
+        if (val && !IsDisplayModeActive(DISPLAY_MODE::SELECTION_HIGHLIGHTERS))
+        {
+            ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+            Refresh();
+        }
+        else
+            Render();
+        emit optionVisualizeBoxesChanged();
+    }
+
 }
 

@@ -14,6 +14,7 @@
 #include "MeshComponent.h"
 
 #include <vector>
+#include <memory>
 
 namespace piper {
 	namespace hbm {
@@ -35,7 +36,7 @@ namespace piper {
 		// ------------- Utilities: Nodes -------------
 		//virtual void printNodes(const FEModel* mesh) const =0;
 		virtual VId getListNid(const FEModel* mesh)=0;
-		virtual void setNode(FEModel* mesh, std::vector<Node*>& vnode)=0;
+        virtual void setNode(FEModel* mesh, std::vector<std::shared_ptr<Node>>& vnode) = 0;
 		virtual void delNode(FEModel* mesh, const std::vector<Id>& vnid)=0;
 		virtual void updateMeshDef(FEModel* mesh)=0;
         virtual void setActive(FEModel* mesh, std::string const& stringID) = 0;
@@ -53,7 +54,7 @@ namespace piper {
 
 		//void printNodes(const FEModel* mesh) const;
 		VId getListNid(const FEModel* mesh);
-		void setNode(FEModel* mesh, std::vector<Node*>& vnode);
+        void setNode(FEModel* mesh, std::vector<std::shared_ptr<Node>>& vnode);
 		void delNode(FEModel* mesh, const std::vector<Id>& vnid);
 		void updateMeshDef(FEModel* mesh);
         void setActive(FEModel* mesh, std::string const& stringID);
@@ -68,7 +69,7 @@ namespace piper {
 
 		//void printNodes(const FEModel* mesh) const;
 		VId getListNid(const FEModel* mesh);
-		void setNode(FEModel* mesh, std::vector<Node*>& vnode);
+        void setNode(FEModel* mesh, std::vector<std::shared_ptr<Node>>& vnode);
 		void delNode(FEModel* mesh, const std::vector<Id>& vnid);
 		void updateMeshDef(FEModel* mesh);
         void setActive(FEModel* mesh, std::string const& stringID);

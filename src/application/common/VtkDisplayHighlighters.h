@@ -27,6 +27,8 @@
 #include <vtkColor.h>
 #include <lib/hbm/Node.h>
 
+#include <memory>
+
 
 class vtkOBBNode;
 class vtkLookupTable;
@@ -35,6 +37,8 @@ class vtkGlyph3DMapper;
 class vtkFloatArray;
 
 namespace piper {
+
+    typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
 
 #define POINTHIGHLIGHT_DEF_RADIUS 1
 
@@ -292,7 +296,7 @@ namespace piper {
             /// </summary>
             /// <returns>Boxes are mapped by their index which is used to create the actor name as SELECTION_BOX_ACTORin, 
             /// where SELECTION_BOX_ACTOR is a macro defined in VtkDisplayHighlighters.h and in is the index - there are no spaces or other characters in between.</returns>
-            boost::container::map<int, vtkOBBNode *> *GetSelectionBoxes();
+            boost::container::map<int, vtkOBBNodePtr> *GetSelectionBoxes();
 
             /// <summary>
             /// Adds the specified selection box to the collection of boxes in the scene. The box will be managed by this instance of highlighters.
@@ -328,7 +332,7 @@ namespace piper {
     protected:
         // mapped by index, index is used to generate name of actor 
         // => simple vector will not do (removing element would cause re-indexing and that would make it unable to retrieve correct name)
-        boost::container::map<int, vtkOBBNode *> selectionBoxes;
+        boost::container::map<int, vtkOBBNodePtr> selectionBoxes;
 	};
 }
 

@@ -193,14 +193,14 @@ namespace piper {
 			*/
 			size = c_meta.m_hbm_contours.joint_contours_a.size();		/*!< Size of "A" side Contours */
 			for (int j = 0; j < size; j++){
-				vector<Node*> cur_contour, rotated_contour;
+				vector<NodePtr> cur_contour;
 				cur_contour = c_meta.m_hbm_contours.joint_contours_a.at(j)->contour_points;
-				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					contour_initial_nodes.push_back(**it);
 					c_meta.m_hbm_contours.joint_contours_a.at(j)->initial_contour_points.push_back(**it);
 				}
 
-				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					contour_final_nodes.push_back(**it);
 					c_meta.m_hbm_contours.joint_contours_a.at(j)->final_contour_points.push_back(**it);
 				}
@@ -217,7 +217,7 @@ namespace piper {
 			size = c_meta.m_hbm_contours.joint_contours_j1.size();		/*!< Size of Left Foot Contours */
 			for (int j = 0; j < size; j++){
 				current_cont = c_meta.m_hbm_contours.joint_contours_j1.at(j);
-				for (std::vector<Node*>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
+				for (std::vector<NodePtr>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
 					contour_initial_nodes.push_back(**it);
 					c_meta.m_hbm_contours.joint_contours_j1.at(j)->initial_contour_points.push_back(**it);
 				}
@@ -232,7 +232,7 @@ namespace piper {
 
 				current_cont = c_meta.m_hbm_contours.joint_contours_j1.at(j);
 				rotated_cont = rotateContour(current_cont, tvalue*flexion_angle, axes);
-				for (std::vector<Node*>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
+				for (std::vector<NodePtr>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
 					contour_final_nodes.push_back(**it);
 					c_meta.m_hbm_contours.joint_contours_j1.at(j)->final_contour_points.push_back(**it);
 				}
@@ -248,7 +248,7 @@ namespace piper {
 			size = c_meta.m_hbm_contours.joint_contours_j2.size();		/*!< Size of Left Foot Contours */
 			for (int j = 0; j<size; j++){
 				current_cont = c_meta.m_hbm_contours.joint_contours_j2.at(j);
-				for (std::vector<Node*>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
+				for (std::vector<NodePtr>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
 					contour_initial_nodes.push_back(**it);
 					c_meta.m_hbm_contours.joint_contours_j2.at(j)->initial_contour_points.push_back(**it);
 				}
@@ -264,7 +264,7 @@ namespace piper {
 				double angle_corr = flexion_angle - tvalue*flexion_angle;
 				rotated_cont = rotateContour(current_cont, -angle_corr, axes);
 
-				for (std::vector<Node*>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
+				for (std::vector<NodePtr>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
 					contour_final_nodes.push_back(**it);
 					c_meta.m_hbm_contours.joint_contours_j2.at(j)->final_contour_points.push_back(**it);
 				}
@@ -281,14 +281,14 @@ namespace piper {
 			size = c_meta.m_hbm_contours.joint_contours_b.size();		/*!< Size of Joint Contours at moving region "B" */
 			for (int j = 0; j<size; j++){
 				current_cont = c_meta.m_hbm_contours.joint_contours_b.at(j);
-				for (std::vector<Node*>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
+				for (std::vector<NodePtr>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
 					contour_initial_nodes.push_back(**it);
 					c_meta.m_hbm_contours.joint_contours_b.at(j)->initial_contour_points.push_back(**it);
 				}
 				plane_coeff = ContourPlaneABCD(*c_meta.m_hbm_contours.joint_contours_j2.at(j));
 				tvalue = uValueOfContour(plane_coeff, bezier_cont_pts);
 				rotated_cont = rotateContour(current_cont, flexion_angle,axes);
-				for (std::vector<Node*>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
+				for (std::vector<NodePtr>::iterator it = current_cont->contour_points.begin(); it != current_cont->contour_points.end(); ++it) {
 					contour_final_nodes.push_back(**it);
 					c_meta.m_hbm_contours.joint_contours_b.at(j)->final_contour_points.push_back(**it);
 				}
@@ -326,7 +326,7 @@ namespace piper {
 
 		std::vector<double> ContoursDeformation::ContourPlaneABCD(Contour cont){
 			std::vector<double> abcd;
-			vector<Node*> plane_temp;
+			vector<NodePtr> plane_temp;
 			cout << "size " << cont.contour_points.size() << endl;
 			cont.get_points_for_plane();
 			plane_temp = cont.plane_points;	/// member function of Contours class returns a vector of pointer to three nodes

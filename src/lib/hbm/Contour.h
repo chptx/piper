@@ -42,19 +42,19 @@ namespace piper {
 				/*!
 				A contour constructor for POLYLINE contours.
 				*/
-				Contour(int , int , int , int , int  , std::vector<Node*> *   );     
+				Contour(int , int , int , int , int  , std::vector<NodePtr> *   );     
 
 				//! A constructor.
 				/*!
 				A contour constructor for polyline contours.
 				*/
-				Contour(int , int , int , int , int  , std::vector<Node*> * , std::vector<double>* , int  );  
+				Contour(int , int , int , int , int  , std::vector<NodePtr> * , std::vector<double>* , int  );  
 
 				//! A constructor.
 				/*!
 				A contour constructor for CIRCLE_CONTOUR contours.
 				*/
-				Contour(int , int , int , Node* , int  , double , double , int   );  //constructor3
+				Contour(int , int , int , NodePtr , int  , double , double , int   );  //constructor3
 				//Constructor
 
 				//! A destructor.
@@ -73,7 +73,7 @@ namespace piper {
 
 				int lcsid;		/*!< Local Co-ordinate system */  
 
-				std::vector<Node*> contour_points;  /*!< vector of all contour points */   
+				std::vector<NodePtr> contour_points;  /*!< vector of all contour points */   
 
 				std::vector<Node> initial_contour_points;  /*!< vector of all contour points final state */    
 
@@ -81,11 +81,11 @@ namespace piper {
 
 				std::vector<Node> contour_points_d;   /*!< vector of all contour points */  
 
-				std::vector<Node*> modified_contour_points;   /*!< vector of modified contour points */  
+				std::vector<NodePtr> modified_contour_points;   /*!< vector of modified contour points */  
 
-				std::vector<Node*> spline_points;           /*!< vectorn of spline contour points */  
+				std::vector<NodePtr> spline_points;           /*!< vectorn of spline contour points */  
 
-				std::vector<Node*> plane_points;
+				std::vector<NodePtr> plane_points;
 
 				std::vector<double> spline_u;             /*!< vector of four u points while reading the contour_input.txt */       
 
@@ -99,7 +99,7 @@ namespace piper {
 
 				double radius2;        /*!< radius2 for circle contour */  
 
-				Node* centre;     /*!< centre for circle contour */  
+				NodePtr centre;     /*!< centre for circle contour */  
  								
 				Node centroid;   /*!< centroid of contour points */ 
 
@@ -125,7 +125,7 @@ namespace piper {
 				\param double ratio.
 				\enlarge a contour
 				*/
-				std::vector<Node*> enlarge_contour(std::vector<Node*> con_pts, double del);
+				std::vector<NodePtr> enlarge_contour(std::vector<NodePtr> con_pts, double del);
 
 				void get_points_for_plane();
 
@@ -139,9 +139,9 @@ namespace piper {
 	
 				int get_lcsid(){ return lcsid; };		/// get the local coordinate system id
 		
-				std::vector<Node*> get_contour_points(){ return contour_points; };         /// get the vector points
+				std::vector<NodePtr> get_contour_points(){ return contour_points; };         /// get the vector points
 	
-				std::vector<Node*> get_modified_contour_points(){ return modified_contour_points; };   /// get the modified contour points
+				std::vector<NodePtr> get_modified_contour_points(){ return modified_contour_points; };   /// get the modified contour points
 
 				int get_no_of_desired_points(){ return no_of_desired_points; };     /// get the no of desired points for a given contour
 
@@ -376,12 +376,12 @@ public:
 		Plane() {};
 		Plane(int pid) {};
 
-		Plane(const int pid, Node* n1, Node* n2, Node* n3);
+        Plane(const int pid, NodePtr n1, NodePtr n2, NodePtr n3);
 		Plane(std::string const& name);
 
 
 		// ------------- utlities --------------
-	    void setPlanePoints(Node* n1, Node* n2, Node* n3);
+        void setPlanePoints(NodePtr n1, NodePtr n2, NodePtr n3);
 		double& getPontA();
 
 
@@ -401,8 +401,8 @@ public:
 
 
 		double a, b, c, d;		// coefficients of Plane equation "ax + by + cz + d = 0"
-		Node* p1, *p2, *p3, *p4;
-		Node* disp_p1, *disp_p2, *disp_p3, *disp_p4;
+        NodePtr p1, p2, p3, p4;
+        NodePtr disp_p1, disp_p2, disp_p3, disp_p4;
 
 
 
@@ -415,8 +415,8 @@ public:
 
 		//void set_base_cs(const coord_system_t&);
 
-		std::vector<Node*> get_3points(){
-			std::vector<Node*> points;
+        std::vector<NodePtr> get_3points(){
+            std::vector<NodePtr> points;
 			points.push_back(p1);
 			points.push_back(p2);
 			points.push_back(p3);
@@ -425,7 +425,7 @@ public:
 		}
 
 
-		std::vector<double> generate_abcd(Node* p1, Node* p2, Node* p3)
+        std::vector<double> generate_abcd(NodePtr p1, NodePtr p2, NodePtr p3)
 		{
 			double x1 = p1->getCoordX(); double x2 = p2->getCoordX(); double x3 = p3->getCoordX();
 			double y1 = p1->getCoordY(); double y2 = p2->getCoordY(); double y3 = p3->getCoordY();
