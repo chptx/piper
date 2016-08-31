@@ -3,6 +3,7 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 
 import Piper 1.0
+import piper.predictors 1.0
 
 ModuleToolWindow {
     id: root
@@ -14,17 +15,23 @@ ModuleToolWindow {
         height: parent.height
         GroupBox {
             title: "Spine"
+
+            SpinePredictor {
+                id: spinePredictor
+            }
+
             GridLayout {
                 columns: 2
                 Label {text:"Source posture:"}
                 ComboBox {
                     id: sourcePosture
-                    model: ["standing", "seating", "forward_flexed"]
+                    model: spinePredictor.postureNames()
+
                 }
                 Label {text:"Target posture:"}
                 ComboBox {
                     id: targetPosture
-                    model: ["standing", "seating", "forward_flexed"]
+                    model: spinePredictor.postureNames()
                 }
                 Label {text:"Posture value:"}
                 RowLayout {
@@ -41,6 +48,9 @@ ModuleToolWindow {
                 }
                 Button {
                     text: "Compute targets"
+                    onClicked: {
+                        spinePredictor.compute(sourcePosture.currentText, targetPosture.currentText, postureValue.value);
+                    }
                 }
 
             }

@@ -41,6 +41,7 @@
 #include <module/contourDeformation/ContourDeformation.h>
 #include <module/metaEditor/MetaEditor.h>
 #include <module/scalingParameter/ScalingParameter.h>
+#include <module/sofaPositioning/SpinePredictor.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
 #include "pathHelper.h"
@@ -205,6 +206,8 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::Contour::ContourPointsDisplay*>("TableContourPointsDisplayModel*");
 		qmlRegisterType<piper::iit::LandmarksTable>("piper.LandmarksTable", 1, 0, "LandmarksTable");
 		qRegisterMetaType<piper::iit::LandmarksTable*>("TableLandmarkDisplayModel*");
+
+        qmlRegisterType<piper::SpinePredictor>("piper.predictors", 1,0, "SpinePredictor");
 
         qmlRegisterType<AnatomicTreeModel>("AnatomicTreeModel", 1, 0, "AnatomicTreeModel");
 
