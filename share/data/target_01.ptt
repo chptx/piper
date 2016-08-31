@@ -28,7 +28,7 @@
         <name>Fixed_pelvis</name>
         <bone>Pelvic_bone</bone>
     </target>
-    <target type="Landmark" activated="false">
+    <target type="Landmark">
         <name>Tip_of_the_nose</name>
         <value>50 0. 150</value>
         <landmark>Tip_of_the_nose</landmark>
