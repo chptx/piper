@@ -67,13 +67,13 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
         else
             out << INFO << "Hbm Age is not defined." << endl;
         if (model.metadata().anthropometry().weight.isDefined())
-            out << INFO << "Weight : " << model.metadata().anthropometry().weight.value() << " " << QString::fromStdString(model.metadata().massUnitStr()) << endl;
+            out << INFO << "Hbm Weight : " << model.metadata().anthropometry().weight.value() << " " << QString::fromStdString(model.metadata().massUnitStr()) << endl;
         else
-            out << INFO << "Weight is not defined." << endl;
+            out << INFO << "Hbm Weight is not defined." << endl;
         if (model.metadata().anthropometry().height.isDefined())
-            out << INFO << "Height : " << model.metadata().anthropometry().height.value() << " " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
+            out << INFO << "Hbm Height : " << model.metadata().anthropometry().height.value() << " " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
         else
-            out << INFO << "Height is not defined." << endl;
+            out << INFO << "Hbm Height is not defined." << endl;
 
 
 
