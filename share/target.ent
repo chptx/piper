@@ -10,12 +10,14 @@
         (posture?))
         )>
 
-<!ATTLIST target type (AnthropometricLength|FixedBone|Landmark|Joint|FrameToFrame|ScalingParameter|AnthropometricBodySection) #REQUIRED>
+<!ATTLIST target type (AnthropometricLength|FixedBone|Landmark|Joint|FrameToFrame|ScalingParameter|AnthropometricBodySection|Age|Weight|Height) #REQUIRED>
 
 <!-- common to all target types -->
 <!ELEMENT name (#PCDATA)>
 <!ELEMENT units EMPTY>
-<!ATTLIST units length (m|dm|cm|mm) #REQUIRED>
+<!ATTLIST units age (year|month) #IMPLIED>
+<!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
+<!ATTLIST units mass (kg|dg|cg|mg) #IMPLIED>
 <!ELEMENT value (#PCDATA)>
 <!ATTLIST value dof (x|y|z|rx|ry|rz) #IMPLIED>
 

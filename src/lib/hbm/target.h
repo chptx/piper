@@ -66,13 +66,13 @@ public:
     /// parse target unit from \a element
     virtual void parseXml(const tinyxml2::XMLElement* element) {
         if (element->FirstChildElement("units") != nullptr)
-            m_unit.setUnit(element->FirstChildElement("units")->Attribute("length"));
+            m_unit.setUnit(element->FirstChildElement("units")->Attribute(m_unit.getType().c_str()));
     }
 
     /// add xml representation of this target unit to \a element
     virtual void serializeXml(tinyxml2::XMLElement* element) const {
         tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("units");
-        xmlName->SetAttribute("length", m_unit.getUnitStr().c_str());
+        xmlName->SetAttribute(m_unit.getType().c_str(), m_unit.getUnitStr().c_str());
         element->InsertEndChild(xmlName);
     }
 
@@ -257,6 +257,75 @@ protected:
     virtual void doConvertToUnit(units::Length targetLengthUnit);
 };
 
+/** A class to represent the age target.
+*/
+class HBM_EXPORT AgeTarget : public AbstractTarget, public TargetUnit<units::Age> {
+public:
+    AgeTarget() : AbstractTarget(), TargetUnit(), isdefined(false) {}
+
+    /// @return a string representation of the target type
+    static std::string type() { return "Age"; }
+
+    double value() const { return m_value; }
+    void setValue(double value);
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+    bool isDefined() const { return isdefined; }
+
+protected:
+    double m_value;
+    bool isdefined;
+    virtual void doConvertToUnit(units::Age targetUnit);
+};
+
+/** A class to represent the weight target.
+*/
+class HBM_EXPORT WeightTarget : public AbstractTarget, public TargetUnit<units::Mass> {
+public:
+    WeightTarget() : AbstractTarget(), TargetUnit(), isdefined(false) {}
+
+    /// @return a string representation of the target type
+    static std::string type() { return "Weight"; }
+
+    double value() const { return m_value; }
+    void setValue(double value);
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+    bool isDefined() const { return isdefined; }
+
+protected:
+    double m_value;
+    bool isdefined;
+    virtual void doConvertToUnit(units::Mass targetUnit);
+};
+
+/** A class to represent the height target.
+*/
+class HBM_EXPORT HeightTarget : public AbstractTarget, public TargetUnit<units::Length> {
+public:
+    HeightTarget() : AbstractTarget(), TargetUnit(), isdefined(false) {}
+
+    /// @return a string representation of the target type
+    static std::string type() { return "Height"; }
+
+    double value() const { return m_value; }
+    void setValue(double value);
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+    bool isDefined() const { return isdefined; }
+
+protected:
+    double m_value;
+    bool isdefined;
+    virtual void doConvertToUnit(units::Length targetUnit);
+};
+
 /** A list of targets.
  */
 class HBM_EXPORT TargetList {
@@ -294,6 +363,10 @@ public:
     std::list<FrameToFrameTarget> frameToFrame;
     /// the list of scalingParameter targets
 	std::list<ScalingParameterTarget> scalingparameter;
+    //
+    AgeTarget age;
+    WeightTarget weight;
+    HeightTarget height;
 
     /// Parse targetList from \a xmlElement
     void parseXml(const tinyxml2::XMLElement* parentElement);
@@ -306,6 +379,8 @@ public:
 
 
     void convertToUnit(units::Length targetLengthUnit);
+    void convertToUnit(units::Mass targetMassUnit);
+    void convertToUnit(units::Age targetAgeUnit);
 
 private:
 

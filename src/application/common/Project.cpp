@@ -98,6 +98,8 @@ void Project::read(std::string const& projectFile)
     // target
     m_target.parseXml(project.RootElement());
     m_target.convertToUnit(model().metadata().lengthUnit().getUnit());
+    m_target.convertToUnit(model().metadata().massUnit().getUnit());
+    m_target.convertToUnit(model().metadata().ageUnit().getUnit());
 
     // BodySectionDimension
     m_bodysectionpersonalizer.clear();
@@ -257,6 +259,8 @@ void Project::loadTarget(std::string const& targetFile)
     validateXml(targetFile, "target.dtd");
     m_target.read(targetFile);
     m_target.convertToUnit(m_model.metadata().lengthUnit().getUnit());
+    m_target.convertToUnit(m_model.metadata().massUnit().getUnit());
+    m_target.convertToUnit(m_model.metadata().ageUnit().getUnit());
     pInfo() << DONE;
 }
 

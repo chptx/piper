@@ -2,6 +2,21 @@
 <!--<!DOCTYPE piper SYSTEM "piper-target.dtd">-->
 <piper-target version="0.5">
 <targetList>
+    <target type="Age">
+        <name>age</name>
+        <units age="year" />
+        <value>48</value>
+    </target>
+    <target type="Height">
+        <name>height</name>
+        <units length="cm" />
+        <value>188.6</value>
+    </target>
+    <target type="Weight">
+        <name>weight</name>
+        <units mass="kg" />
+        <value>50.4</value>
+    </target>
     <target type="AnthropometricLength">
         <name>Left_femur_length</name>
         <units length="m" />

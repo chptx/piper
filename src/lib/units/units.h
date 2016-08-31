@@ -98,7 +98,7 @@ void convert(Age sourceUnit, Age targetUnit, DataType& value)
 
 //class traits pour chaque units Length, Mass and Age to give access to utility conversion and others...
 template <typename T>
-class UnitTraits {
+class UNITS_EXPORT UnitTraits {
 public:
 
     //template <class U>
@@ -197,6 +197,17 @@ inline void UnitTraits<Age>::setDefaultunit() {
     m_type = "age";
 }
 
+
+//template UnitTraits<Length>::mapStrToUnit UnitTraits < Length >::m_strToUnit;
+//template UnitTraits<Length>::mapUnitToStr UnitTraits < Length >::m_UnitToStr;
+////
+//template UnitTraits<Mass>::mapStrToUnit UnitTraits < Mass >::m_strToUnit;
+//template UnitTraits<Mass>::mapUnitToStr UnitTraits < Mass >::m_UnitToStr;
+////
+//template UnitTraits<Age>::mapStrToUnit UnitTraits < Age >::m_strToUnit;
+//template UnitTraits<Age>::mapUnitToStr UnitTraits < Age >::m_UnitToStr;
+
+
 typedef UnitTraits< Length > LengthUnit;
 typedef UnitTraits< Mass > MassUnit;
 typedef UnitTraits< Age > AgeUnit;
@@ -208,88 +219,6 @@ typedef UnitTraits< Age > AgeUnit;
 
 
 
-
-//
-//template <typename UnitType>
-//class AbstractUnit {
-//public:
-//    AbstractUnit(UnitType unit) : m_unit(unit) {}
-//    template <typename DataType>
-//    void convert(DataType& value, UnitType targetUnit)
-//    {
-//        units::convert(m_unit, targetUnit, value);
-//        m_unit = targetUnit;
-//    }
-//    std::string getUnitSymbol() const {};
-//    void setUnit(UnitType unit) { m_unit = unit; };
-//    void setUnit(std::string const& unit) {};
-//
-//    UnitType const& getUnit() const { return m_unit; }
-//protected:
-//    UnitType m_unit;
-//};
-//
-//
-//
-//class UnitLength : public AbstractUnit<Length> {
-//public:
-//    UnitLength() : AbstractUnit(Length::m) {}
-//    void setUnit(Length unit) { m_unit = unit; };
-//
-//    virtual std::string getUnitSymbol() const {
-//        return units::lengthToStr.at(m_unit);
-//    }
-//    virtual void setUnit(std::string const& unit) {
-//        auto str = units::strToLength.find(unit);
-//        if (str == units::strToLength.end())
-//            throw std::runtime_error("Invalid length unit: " + unit);
-//        m_unit = str->second;
-//    }
-//};
-//
-//class UnitMass : public AbstractUnit<Mass> {
-//public:
-//    UnitMass() : AbstractUnit(Mass::kg) {}
-//    void setUnit(Mass unit) { m_unit = unit; };
-//
-//    virtual std::string getUnitSymbol() const {
-//        return units::massToStr.at(m_unit);
-//    }
-//    virtual void setUnit(std::string const& unit) {
-//        auto str = units::strToMass.find(unit);
-//        if (str == units::strToMass.end())
-//            throw std::runtime_error("Invalid mass unit: " + unit);
-//        m_unit = str->second;
-//    }
-//};
-//
-//class UnitAge : public AbstractUnit<Age> {
-//public:
-//    UnitAge() : AbstractUnit(Age::year) {}
-//    void setUnit(Age unit) { m_unit = unit; };
-//
-//    virtual std::string getUnitSymbol() const {
-//        return units::ageToStr.at(m_unit);
-//    }
-//    virtual void setUnit(std::string const& unit) {
-//        auto str = units::strToAge.find(unit);
-//        if (str == units::strToAge.end())
-//            throw std::runtime_error("Invalid age unit: " + unit);
-//        m_unit = str->second;
-//    }
-//};
-//
-//template <typename DataType>
-//DataType convert(DataType const& value, std::string const& sourceUnit, std::string const& targetUnit)
-//{
-//    return convert(value, strToLength.at(sourceUnit), strToLength.at(targetUnit));
-//}
-//
-//template <typename DataType>
-//void convert(std::string const& sourceUnit, std::string const& targetUnit, DataType& value)
-//{
-//    return convert(strToLength.at(sourceUnit), strToLength.at(targetUnit), value);
-//}
 
 }
 }
