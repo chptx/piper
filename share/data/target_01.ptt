@@ -49,7 +49,7 @@
         <frameSource>W_origin</frameSource>
         <frameTarget>B_skull</frameTarget>
     </target>
-    <target type="ScalingParameter" activated="false">
+    <target type="ScalingParameter">
         <name>YoungModulusMaterialtarget</name>
         <value>0.52</value>
     </target>
