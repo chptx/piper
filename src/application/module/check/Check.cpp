@@ -61,6 +61,23 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
         out << INFO << "Units: weight: " << QString::fromStdString(model.metadata().massUnitStr()) << endl;
         out << INFO << "Units: age: " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
 
+        // hbm anthropo
+        if (model.metadata().anthropometry().age.isDefined())
+            out << INFO << "Age : " << model.metadata().anthropometry().age.value() << " " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
+        else
+            out << INFO << "Hbm Age is not defined." << endl;
+        if (model.metadata().anthropometry().weight.isDefined())
+            out << INFO << "Weight : " << model.metadata().anthropometry().weight.value() << " " << QString::fromStdString(model.metadata().massUnitStr()) << endl;
+        else
+            out << INFO << "Weight is not defined." << endl;
+        if (model.metadata().anthropometry().height.isDefined())
+            out << INFO << "Height : " << model.metadata().anthropometry().height.value() << " " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
+        else
+            out << INFO << "Height is not defined." << endl;
+
+
+
+
         // entities
         out << INFO << "Entities (" << model.metadata().entities().size() << ")" << endl;
         std::list<std::string> boneList;
@@ -345,6 +362,13 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
             out << QString::fromStdString(target.name()) << ", ";
         for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
             out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+        if (targetList.age.isDefined())
+            out << QString::fromStdString(targetList.age.name()) << "(" << targetList.age.value() << "), ";
+        if (targetList.weight.isDefined())
+            out << QString::fromStdString(targetList.weight.name()) << "(" << targetList.weight.value() << "), ";
+        if (targetList.height.isDefined())
+            out << QString::fromStdString(targetList.height.name()) << "(" << targetList.height.value() << "), ";
+
         out << endl;
     }
     else
