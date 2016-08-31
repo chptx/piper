@@ -48,9 +48,8 @@
 <!-- ************************************* -->
 <!-- ASSOCIATION CONTROL POINT-->
 <!-- ************************************* -->
-<!ELEMENT controlPoint			(keyword*)>
+<!ELEMENT controlPoint			(name?,keyword*)>
 <!ATTLIST controlPoint
-          name                  CDATA			#REQUIRED
 		  id					CDATA			#REQUIRED
 		  role					(source|target)	#REQUIRED
 >
