@@ -101,11 +101,6 @@ class ContourGen {
 		MainRepositioning main_repo;
 private:
         ContourGen();
-        ContourGen( VtkDisplay* display);
-
-
-
-
         VtkDisplayHighlighters draw;
 
 
@@ -119,7 +114,6 @@ private:
             std::vector<double> ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u);
             MatrixXd GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br,int iter);
 			vtkSmartPointer<vtkRenderer> skeleton_renderer;
-            VtkDisplay* gebod_display;
             void AddLinearSkeletonElement(double* p0,double* p1, std::string name);
 			
 			//@Aditya

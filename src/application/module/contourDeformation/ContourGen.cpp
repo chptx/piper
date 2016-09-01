@@ -12,12 +12,10 @@ using namespace std;
 namespace piper {
     namespace contourdeformation {
 
-    ContourGen::ContourGen( VtkDisplay* display)
-    { 
-        gebod_display = display;
-        gebod_display->SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
-        gebod_display->SetPickableDisplayMode(DISPLAY_MODE::GEBOD);
-
+    ContourGen::ContourGen()
+    {
+        Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
+        Context::instance().display().SetPickableDisplayMode(DISPLAY_MODE::GEBOD);
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(
             Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
         style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false);
@@ -72,9 +70,9 @@ namespace piper {
         std::stringstream jname;
         jname << name << "_splineelem";
         std::cout << "Spline Names " << jname.str() << std::endl;
-        gebod_display->AddVtkPointSet( functionSource->GetOutput(),jname.str(),false,DISPLAY_MODE::GEBOD);
-        gebod_display->SetObjectColor(jname.str(), 1.0 , 1.0 ,0 ,0.8);
-        gebod_display->SetObjectWidth(jname.str(),5);
+        Context::instance().display().AddVtkPointSet( functionSource->GetOutput(),jname.str(),false,DISPLAY_MODE::GEBOD);
+        Context::instance().display().SetObjectColor(jname.str(), 1.0 , 1.0 ,0 ,0.8);
+        Context::instance().display().SetObjectWidth(jname.str(),5);
         CLActors.push_back(jname.str());
         jname.str( std::string() );
         jname.clear();
@@ -106,7 +104,7 @@ namespace piper {
         PopulateVTKConstructs(m_fem,m_meta);
         
         //Refresh the display
-        gebod_display->Refresh();
+        Context::instance().display().Refresh();
 	}
 
 
@@ -133,7 +131,7 @@ namespace piper {
         }
 
         //Refresh the display
-        gebod_display->Refresh();
+        Context::instance().display().Refresh();
     }
 
 
@@ -199,7 +197,7 @@ namespace piper {
     {
 
         vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(p[0], p[1], p[2], 3);
-        gebod_display->AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
+        Context::instance().display().AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
     }
 
     void ContourGen::AddLctrlptSphere(Node* p, std::string lin_endname)
@@ -209,7 +207,7 @@ namespace piper {
 		ptcord[1] = p->getCoordY();
 		ptcord[2] = p->getCoordZ();
 		vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(ptcord[0], ptcord[1], ptcord[2], 3);
-		gebod_display->AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
+        Context::instance().display().AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
 	}
 
 	
@@ -225,9 +223,9 @@ namespace piper {
         std::stringstream liname;
         //concatenate _linelem to the bodyregion
         liname << name << "_linelem";
-        gebod_display->AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
-        gebod_display->SetObjectColor(liname.str(), 1.0 , 1.0 ,0 ,0.8);
-        gebod_display->SetObjectWidth(liname.str(),5);
+        Context::instance().display().AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
+        Context::instance().display().SetObjectColor(liname.str(), 1.0 , 1.0 ,0 ,0.8);
+        Context::instance().display().SetObjectWidth(liname.str(),5);
         CLActors.push_back(liname.str());
         liname.str( std::string() );
         liname.clear();
@@ -266,9 +264,9 @@ namespace piper {
 				std::stringstream brname;
 				brname << name << "_splineelem";
 				std::cout << "Spline Names " << brname.str() << std::endl;
-				gebod_display->AddVtkPointSet(functionSource->GetOutput(), brname.str(), false, DISPLAY_MODE::GEBOD);
-				gebod_display->SetObjectColor(brname.str(), 1.0, 1.0, 0, 0.8);
-				gebod_display->SetObjectWidth(brname.str(), 5);
+                Context::instance().display().AddVtkPointSet(functionSource->GetOutput(), brname.str(), false, DISPLAY_MODE::GEBOD);
+                Context::instance().display().SetObjectColor(brname.str(), 1.0, 1.0, 0, 0.8);
+                Context::instance().display().SetObjectWidth(brname.str(), 5);
 				brname.str(std::string());
 				brname.clear();
 			}
@@ -302,9 +300,9 @@ namespace piper {
 				if (name == "neck"){
 					std::cout << "cancatinating lineem" << std::endl;
 				}
-				gebod_display->AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
-				gebod_display->SetObjectColor(liname.str(), 1.0, 1.0, 0, 0.8);
-				gebod_display->SetObjectWidth(liname.str(), 5);
+                Context::instance().display().AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
+                Context::instance().display().SetObjectColor(liname.str(), 1.0, 1.0, 0, 0.8);
+                Context::instance().display().SetObjectWidth(liname.str(), 5);
 				liname.str(std::string());
 				liname.clear();
 				if (name == "neck"){
@@ -456,9 +454,9 @@ std::cout << __LINE__ << std::endl;
         if (std::find(CircumActors.begin(), CircumActors.end(), name) != CircumActors.end())
         {
             std::cout << name << "--2" <<std::endl;
-            m_actors = gebod_display->GetDisplayActors();
+            m_actors = Context::instance().display().GetDisplayActors();
             vtkPolyData *inputPolyData  = vtkPolyData::SafeDownCast(((*m_actors)[name])->GetOriginalDataSet());
-            gebod_display->SelectActor(((*m_actors)[name]),APPEND_ALL,false);
+            Context::instance().display().SelectActor(((*m_actors)[name]),APPEND_ALL,false);
 
 
             //Compute the center of mass
@@ -863,7 +861,7 @@ std::cout << __LINE__ << std::endl;
             if(BodyRegion != "NA")
             {
 
-                m_actors = gebod_display->GetDisplayActors();
+                m_actors = Context::instance().display().GetDisplayActors();
                 vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
 #ifdef DUMP_GRID
@@ -946,9 +944,9 @@ std::cout << __LINE__ << std::endl;
                     //concatenate _contourelem and its no. to the jointname
                     std::stringstream jname;
                     jname << current_br->childrenjts.at(index)->name << "_contourelem" << contour_count;
-                    gebod_display->AddVtkPointSet(polyDataOut, jname.str(), false, DISPLAY_MODE::GEBOD);
-                    gebod_display->SetObjectColor(jname.str(), 1.0 , 0.5 ,0 ,0.8);
-                    gebod_display->SetObjectWidth(jname.str(),5);
+                    Context::instance().display().AddVtkPointSet(polyDataOut, jname.str(), false, DISPLAY_MODE::GEBOD);
+                    Context::instance().display().SetObjectColor(jname.str(), 1.0 , 0.5 ,0 ,0.8);
+                    Context::instance().display().SetObjectWidth(jname.str(),5);
                     PushGeneratedJointContours(cutter_points,current_br,index,jname.str());
                     ContourActors.push_back(jname.str());
                     jname.str( std::string() );
@@ -1044,7 +1042,7 @@ std::cout << __LINE__ << std::endl;
 					{
 						std::cout << __LINE__ << std::endl;
 
-						m_actors = gebod_display->GetDisplayActors();
+                        m_actors = Context::instance().display().GetDisplayActors();
 						vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
 						std::cout << __LINE__ << std::endl;
@@ -1157,9 +1155,9 @@ std::cout << __LINE__ << std::endl;
 
 
 
-							gebod_display->AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
-							gebod_display->SetObjectColor(name.str(), 1.0, 0.2, 0, 0.8);
-							gebod_display->SetObjectWidth(name.str(), 4);
+                            Context::instance().display().AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
+                            Context::instance().display().SetObjectColor(name.str(), 1.0, 0.2, 0, 0.8);
+                            Context::instance().display().SetObjectWidth(name.str(), 4);
                             PushGeneratedContours(cutter_points, current_br, contour_no,name.str());
 							ContourActors.push_back(name.str());
 							name.str(std::string());
@@ -1446,7 +1444,7 @@ std::cout << __LINE__ << std::endl;
 
 
             std::cout << BodyRegion << std::endl;
-            m_actors = gebod_display->GetDisplayActors();
+            m_actors = Context::instance().display().GetDisplayActors();
 
             vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
@@ -1509,9 +1507,9 @@ std::cout << __LINE__ << std::endl;
             //concatenate _circumelem to the bodyregion
             std::stringstream name;
             name << current_br->name << "_circumelem";
-            gebod_display->AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
-            gebod_display->SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
-            gebod_display->SetObjectWidth(name.str(),4);
+            Context::instance().display().AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
+            Context::instance().display().SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
+            Context::instance().display().SetObjectWidth(name.str(),4);
             CircumActors.push_back(name.str());
             name.str( std::string() );
             name.clear();
@@ -1587,7 +1585,7 @@ std::cout << __LINE__ << std::endl;
 
         if (BodyRegion != "NA")
         {
-            m_actors = gebod_display->GetDisplayActors();
+            m_actors = Context::instance().display().GetDisplayActors();
             vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
             double range[2], Normal[3];
@@ -1682,9 +1680,9 @@ std::cout << __LINE__ << std::endl;
                 name << current_br->name << "_contourelem" << contour_count;
 
 
-                gebod_display->AddVtkPointSet(polyDataOut, name.str(), false, DISPLAY_MODE::GEBOD);
-                gebod_display->SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
-                gebod_display->SetObjectWidth(name.str(), 5);
+                Context::instance().display().AddVtkPointSet(polyDataOut, name.str(), false, DISPLAY_MODE::GEBOD);
+                Context::instance().display().SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
+                Context::instance().display().SetObjectWidth(name.str(), 5);
 
                 PushGeneratedContours(cutter_points, current_br, contour_count,name.str());
 
@@ -1748,9 +1746,9 @@ std::cout << __LINE__ << std::endl;
 
         std::stringstream name;
         name << current_br->name << "_contourelem" << contour_count;
-        gebod_display->AddVtkPointSet(transformFilter->GetOutput(), name.str(), false, DISPLAY_MODE::GEBOD);
-        gebod_display->SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
-        gebod_display->SetObjectWidth(name.str(),5);
+        Context::instance().display().AddVtkPointSet(transformFilter->GetOutput(), name.str(), false, DISPLAY_MODE::GEBOD);
+        Context::instance().display().SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
+        Context::instance().display().SetObjectWidth(name.str(),5);
         PushGeneratedContours(cutter_points, current_br, contour_count,name.str());
         ContourActors.push_back(name.str());
         name.str(std::string());
@@ -1799,9 +1797,9 @@ std::cout << __LINE__ << std::endl;
         std::stringstream brname;
         brname << current_br->name << "_splineelem";
         std::cout << "Spline Names " << brname.str() << std::endl;
-        gebod_display->AddVtkPointSet(functionSource->GetOutput(), brname.str(), false, DISPLAY_MODE::GEBOD);
-        gebod_display->SetObjectColor(brname.str(), 1.0, 1.0, 0, 0.8);
-        gebod_display->SetObjectWidth(brname.str(), 5);
+        Context::instance().display().AddVtkPointSet(functionSource->GetOutput(), brname.str(), false, DISPLAY_MODE::GEBOD);
+        Context::instance().display().SetObjectColor(brname.str(), 1.0, 1.0, 0, 0.8);
+        Context::instance().display().SetObjectWidth(brname.str(), 5);
         CLActors.push_back(brname.str());
         brname.str(std::string());
         brname.clear();
@@ -1985,21 +1983,21 @@ std::cout << __LINE__ << std::endl;
         for(auto it = CLActors.begin(); it !=  CLActors.end(); ++it)
         {
             std::string name = *it;
-           gebod_display->RemoveActor(name);
+           Context::instance().display().RemoveActor(name);
 
         }
 
         for(auto it = CircumActors.begin(); it !=  CircumActors.end(); ++it)
         {
             std::string name = *it;
-           gebod_display->RemoveActor(name);
+           Context::instance().display().RemoveActor(name);
 
         }
 
         CLActors.clear();
         CircumActors.clear();
 
-        gebod_display->Refresh();
+        Context::instance().display().Refresh();
 
     }
 
@@ -2013,7 +2011,7 @@ std::cout << __LINE__ << std::endl;
 
          }
 
-         gebod_display->Refresh();
+         Context::instance().display().Refresh();
 
      }
 
