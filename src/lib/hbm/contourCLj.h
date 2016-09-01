@@ -64,7 +64,11 @@ namespace piper {
             double jointcenter;
             std::string circumlandmark;
             Eigen::Vector3d circumele;
-            
+			std::string joint_description;
+			std::vector<std::string> special_landmarks_vec;
+			std::vector<std::string> special_landmarks_vec_info;
+
+
         public:
             void setName(std::string jtname);
             void setJointContours(std::vector<Contour*>);

@@ -38,14 +38,26 @@ namespace piper {
 			while (local.size() != 0){
 				ContourCLbr* temp1 = local.front();
 				std::cout << endl << temp1->name;
+				if (!temp1->description.empty()){
+					std::cout << endl << temp1->description;
+				}
 				for (int i = 0; i < temp1->cplandmarks.size(); i++){
 					std::cout << temp1->cplandmarks.at(i) << endl;
+					std::cout << endl << temp1->cplandmarks_info.size();
+					if (temp1->cplandmarks_info.size() != 0){
+						if (!temp1->cplandmarks_info.at(i).empty()){
+							std::cout << endl << "hey hey" << temp1->cplandmarks_info.at(i);
+						}
+					}
 				}
 				local.pop();
 
 				for (int i = 0; i < temp1->childrenjts.size(); i++){
 					std::cout << temp1->childrenjts.size() << endl;
 					std::cout << endl << temp1->childrenjts.at(i)->name << endl;
+					if (!temp1->childrenjts.at(i)->joint_description.empty()){
+						std::cout << endl << temp1->childrenjts.at(i)->joint_description;
+					}
 					if (!temp1->childrenjts.at(i)->special_landmark1.empty()){
 						std::cout << temp1->childrenjts.at(i)->special_landmark1 << endl;
 					}
