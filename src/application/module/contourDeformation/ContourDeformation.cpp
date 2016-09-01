@@ -2116,8 +2116,8 @@ namespace piper {
         void ContourDeformation::DisplaySkeleton()
         {
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-            pskeleton = new ContourGen(&Context::instance().display(), renderer, actors);
-			pskeleton->ComputeSkeleton();
+            //pskeleton = new ContourGen(&Context::instance().display(),actors);
+            //pskeleton->ComputeSkeleton();
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
         }
 
@@ -2125,8 +2125,8 @@ namespace piper {
         void ContourDeformation::HideSkeleton()
         {
             //TODO Hide of skeleton
-           pskeleton->RemoveSkeletonActors();
-           delete pskeleton;
+           //pskeleton->RemoveSkeletonActors();
+           //delete pskeleton;
 
         }
 

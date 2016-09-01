@@ -83,8 +83,6 @@ namespace piper {
     namespace contourdeformation {
 class ContourGen {
     public:
-        ContourGen();
-        ContourGen( VtkDisplay* display,vtkSmartPointer<vtkRenderer> renderer,boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors);
         ~ContourGen();
 	    void ComputeSkeleton();
         void RemoveSkeletonActors();
@@ -102,7 +100,16 @@ class ContourGen {
 		Metadata& m_meta = Context::instance().project().model().metadata();
 		MainRepositioning main_repo;
 private:
-            VtkDisplayHighlighters draw;
+        ContourGen();
+        ContourGen( VtkDisplay* display,boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors);
+
+
+
+
+        VtkDisplayHighlighters draw;
+
+
+
 	       // MatrixXd spline_matrix(4,3);
 	        MatrixXd bezier_ctrl_pts;
 	        SpaceTransform transformObj;
