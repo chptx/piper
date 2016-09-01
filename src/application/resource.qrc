@@ -127,5 +127,6 @@
         <file>qml/Piper/EntityTreeBrowser.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
+        <file>module/anthropometry/Anthropometry.qml</file>
     </qresource>
 </RCC>

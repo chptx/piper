@@ -1,9 +1,10 @@
 #include "OctaveProcess.h"
 
 #include <QCoreApplication>
+#include <QProcessEnvironment>
 #include <QFileInfo>
 #include <QDebug>
-#include <qfile.h>
+
 #include <iostream>
 
 #include "common/logging.h"
@@ -14,159 +15,97 @@ namespace piper
 
     //Default constructor
     OctaveProcess::OctaveProcess()
+        : m_matlabCompatibleMode(false)
     {
         setProcessChannelMode(QProcess::MergedChannels);
 
         //If piper have been regulary installed on a computer 
-        if (getenv("OCTAVE_ROOT") == NULL)
-        {
-            //Go get Octave in the realese folder
-            QFile octaveExe(QCoreApplication::applicationDirPath() + "/octave/bin" + validationProgram());
-            if (octaveExe.exists())
-            {
-                //Link this version of octave with our QProcess
-                setProgram(octaveExe.fileName());
-            }
-            else{
-                pInfo() << WARNING << "We cannot execute the octave script, because Octave.exe is not accessible from the environment variable or the Realese folder";
-            }
+        if (QProcessEnvironment::systemEnvironment().contains("OCTAVE_ROOT")) {
+            // If the user/dev specified an octave installation, use it
+            setProgram(QProcessEnvironment::systemEnvironment().value("OCTAVE_ROOT") + "/bin/octave-cli");
         }
-        //Piper is under developpement, so go get Octave with help of environement variables
-        else
-        {
-            QString pathOctave;
-            //begining of string = octave path from environment variable (OCTAVE_ROOT)
-            pathOctave.append(getenv("OCTAVE_ROOT"));
-            //The rest of the string is the executable name
-            pathOctave.append(validationProgram());
-            //Link this version of octave with our QProcess
-            setProgram(pathOctave);
-        }
-    }
-
-    //Set input file to execute
-    bool OctaveProcess::setInput(QString inputScriptParams)
-    {
-        //This string will containt the command"cd path_of_script_to_execute";
-        QString scriptPath = "cd ";
-        //name of the script to execute + parameters if needed
-        QString scriptFileCall;
-        //An array containing inputScriptParams string, splitted by " "
-        QStringList scriptParamsArray;
-
-        //If the input string is not empty
-        if (!inputScriptParams.isEmpty())
-        {
-            //Split input string in an array, delimited by spaces
-            scriptParamsArray = inputScriptParams.split(" ");
-
-            //Initiate a Qfile with full path of the input script (1st thing to give in inputScriptParams)
-            QFile inputScript(scriptParamsArray.at(0));
-            //Initiate QFileInfo from it
-            QFileInfo fileInfoScript(inputScript);
-           
-
-            //If this file actualy exists, and his file extension is ".m"
-            if (inputScript.exists() && fileInfoScript.suffix().toStdString() == "m")
-            {
-
-                //update scriptPath string with the path of the input script + ;
-                scriptPath += fileInfoScript.absolutePath() + ";";
-
-                //We recover the script name in a string to be able to call it
-                scriptFileCall = fileInfoScript.baseName();
-
-                //Inform the OctaveProcess the name and path of the input script file
-                inputScriptFileNameAndPath = inputScript.fileName();
-
-                //If the script is called with parameters, we need to recover them
-                if (scriptParamsArray.size() > 1)
-                {
-                    //Write the oppening parenthesis
-                    scriptFileCall += "(";
-                    //For each parameters of the script
-                    for (int y = 1; y < scriptParamsArray.size(); y++)
-                    {
-                        //Write the parameter
-                        scriptFileCall += scriptParamsArray.at(y);// .toStdString();
-                        //Write a coma between each parameters if needed
-                        if (y < scriptParamsArray.size() - 1)
-                        {
-                            scriptFileCall += ",";
-                        }
-                    }
-                    //Write the closing parenthesis
-                    scriptFileCall += ")";
-                }
-
-                //Creation of the final string containing the command that will be executed by octave
-                QStringList finalCommandString;
-
-                finalCommandString << "--silent";     //We dont want octave to print stuff about copyrights and etc...     
-                finalCommandString << "--interactive";
-                finalCommandString << "--eval"; //execute folowing code
-                finalCommandString << scriptPath; //Change working directory to the script directory
-                finalCommandString << "--eval"; //execute folowing code
-                finalCommandString << scriptFileCall; //Call the script with eventual parameters.
-
-                //Set the OctaveProcess with the String we want him to execute
-                setArguments(finalCommandString);
-                return true;
-            }
+        else {
+            // Look for Octave in the application folder
+            QString octavePath = QCoreApplication::applicationDirPath() + "/octave/bin/octave-cli";
+            if (QFileInfo(octavePath).exists())
+                setProgram(octavePath);
             else
-            {
-                pInfo() << WARNING << "The input string doesn't contain the path of a valid octave script file with a '.m' extension.";
-                return false;
-            }
-        }
-        else
-        {
-            pInfo() << WARNING << "The provided input string for the OctaveProcessAndScriptLaucher is empty!";
-            return false;
+                // if not found try to use the system wide installed octave
+                setProgram("octave-cli");
         }
     }
 
-  
-    //Set the file where standard console output is printed
-    //Located in the piper temporary file
-    void OctaveProcess::setOutput()
-    {
-        //Define name of output file
-        QString output = QString::fromStdString(piper::tempDirectoryPath() + "/result.ptt");
-        setStandardOutputFile(output, QIODevice::ReadWrite);
-        //keep a track of the output file
-        QFile *out = new QFile(output);
-        outputFileGenerated = out;
-    }
+void OctaveProcess::setScriptPath(QString script)
+{
+    QFileInfo scriptFileInfo(piper::octaveScriptDirectoryPath() + "/" + script);
+    if (!scriptFileInfo.exists())
+        throw std::runtime_error("Octave script not found: "+script.toStdString());
+    m_scriptPath = script;
+}
 
-    //Start the octave QProcess
-    bool OctaveProcess::canBeStarted()
-    {
+void OctaveProcess::setScriptArguments(QStringList scriptArguments)
+{
+    m_scriptArguments = scriptArguments;
+}
 
-        if (QProcess::Running != state())
-            start();
-        return waitForStarted();
-    }
+void OctaveProcess::prepareOctaveProcess()
+{
+    QFileInfo scriptFileInfo(piper::octaveScriptDirectoryPath() + "/" + m_scriptPath);
+    setWorkingDirectory(scriptFileInfo.absolutePath());
 
-    //Return true if the output file have been created
-    bool OctaveProcess::isOutputFileCreated()
-    {
-        //Inform the user that the script file have been executed
-        if (OctaveProcess::inputScriptFileNameAndPath != NULL)
-        {
-            pInfo() << INFO << "The script located in :" << OctaveProcess::inputScriptFileNameAndPath  << " has been executed";
+    QStringList args;
+    args << "--silent";
+    if (m_matlabCompatibleMode)
+        args << "--traditional";
+    args << scriptFileInfo.fileName();
+    args << m_scriptArguments;
+    setArguments(args);
+}
+
+void OctaveProcess::executeScript()
+{
+    prepareOctaveProcess();
+    if (QProcess::Running != state())
+        start();
+    if (waitForStarted()) {
+        waitForFinished();
+        if (exitStatus()!=QProcess::NormalExit || exitCode()!=0) {
+            QString message = "Octave script execution error \n"
+                    + readAllStandardOutput() + "\n"
+                    + readAllStandardError();
+            throw std::runtime_error(message.toStdString());
         }
-        
-        //Inform the user that the output file have been generated  
-        if (OctaveProcess::outputFileGenerated->exists()){
-            pInfo() << INFO << "The output file of the octave script has been generated at: " + OctaveProcess::outputFileGenerated->fileName().toStdString();
-            return true;
-        }
-        else
-        {
-            pInfo() << WARNING << "The output file of the octave script hasn't been generated";
-            return false;
-        }
-        
     }
+    else
+        throw std::runtime_error("Octave process cannot be started");
+}
+
+//Start the octave QProcess
+bool OctaveProcess::canBeStarted()
+{
+    setArguments(QStringList() << "--version");
+    if (QProcess::Running != state())
+        start();
+    if (waitForStarted()) {
+        waitForFinished();
+        return true;
+    }
+    return false;
+}
+
+QString OctaveProcess::version()
+{
+    QString version;
+    setArguments(QStringList() << "--version");
+    start();
+    if (waitForStarted()) {
+        waitForFinished();
+        version = QString(readAllStandardOutput()).split("\n").at(0);
+    }
+    else {
+        throw std::runtime_error("Octave process cannot be started");
+    }
+    return version;
+}
+
 }

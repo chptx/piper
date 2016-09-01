@@ -27,6 +27,7 @@
 #include "Project.h"
 #include "VtkDisplay.h"
 #include "MetaViewManager.h"
+#include "OctaveProcess.h"
 
 #define CONTEXT_MODEL_LANDMARKS_BY_POINTS_NAME "full_mesh_landmark_points"
 #define CONTEXT_MODEL_LANDMARKS_BY_POS_NAME "full_mesh_landmark_positions"
@@ -101,6 +102,8 @@ public:
 		QFileInfo userDocHtmlFile(Context::applicationDirPath() + "/../share/doc/piper/html/index.html");
 		return userDocHtmlFile.exists();
 	}
+
+    OctaveProcess & octaveProcess() {return m_octaveProcess;}
 	
 //    QString bodyDimDBFileName();
 
@@ -191,7 +194,7 @@ public slots:
     void logFailed(QString const& message);
     
 signals:
-    void busyChanged();
+    void busyChanged(bool isBusy);
     void projectFileChanged();
     void modelChanged();
     void targetChanged();
@@ -242,6 +245,7 @@ private:
     unsigned int m_memoryUsage; ///< current memory usage (in byte)
 
     QString m_logMessage;
+    OctaveProcess m_octaveProcess;
 
     void setProjectFile(QUrl const& projectFile);
 

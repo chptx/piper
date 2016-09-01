@@ -397,6 +397,18 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/check/Check.qml");
             }
         }
+        Action {
+            id: anthropometryAction
+            checkable: true
+            text: qsTr("Anthropo")
+            tooltip: qsTr("Compute targets based on anthropometry")
+            onTriggered: {
+                contextVtkDisplay.RemoveNonpersistentActors();
+                applicationWindow.currentModuleName=text;
+                moduleLoader.setSource("qrc:///module/anthropometry/Anthropometry.qml");
+            }
+        }
+
          Action {
             id: krigingAction
             checkable: true
@@ -677,6 +689,13 @@ ApplicationWindow {
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
+                    Button {
+                        id: anthropometryButton
+                        action: anthropometryAction
+                        style: moduleButtonStyle
+                    }
+
+                    
                     Button {
                         id: krigingButton
                         action: krigingAction
