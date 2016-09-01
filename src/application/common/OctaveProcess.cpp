@@ -34,7 +34,7 @@ namespace piper
         //Piper is under developpement, so go get Octave with help of environement variables
         else
         {
-            QString pathOctave;
+                setProgram("octave-cli");
             //begining of string = octave path from environment variable (OCTAVE_ROOT)
             pathOctave.append(getenv("OCTAVE_ROOT"));
             //The rest of the string is the executable name
