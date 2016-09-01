@@ -57,6 +57,7 @@ ModuleToolWindow
                    //console.log("ui_getContourCLTree() called")
                    map = myContourDeformation.ui_getContourCLTree();
                    var node =  map["Root"]
+                   if (map[node] != null) {
 //                   var mapdata = '';
 //                   for (var prop  in map) {
 //                     mapdata += prop + ' : ' + map[prop]+' No of Children = '+map[prop].length+';\n';
@@ -64,33 +65,45 @@ ModuleToolWindow
 //                     mapdata= ''
 //                   }
                   // console.log("\n##########################################\n")
-                   objModel.append({role: qsTr(node), "level": 0, "subNode": [], "childCount": map[node].length, "selected":false})
-                   var parentNode = objModel.get(0)
-                   //console.log(parentNode.role+"\t Level = "+parentNode.level+"\t child count = "+parentNode.childCount)
-                   var i=0
-                   for(i; i<map[node].length ; i++) {
-                       console.log(map[node][i])
-                       addNode( parentNode , qsTr(map[node][i]) , 1, i )
+                           objModel.append({role: qsTr(node), "level": 0, "subNode": [], "childCount": map[node].length, "selected":false})
+                           var parentNode = objModel.get(0)
+                           //console.log(parentNode.role+"\t Level = "+parentNode.level+"\t child count = "+parentNode.childCount)
+                           var i=0
+                           for(i; i<map[node].length ; i++) {
+                               console.log(map[node][i])
+                               addNode( parentNode , qsTr(map[node][i]) , 1, i )
+                           }
+
+                           vals = contextMetaManager.getLandmarkList();
+
+                           predefinedLandmarksList.clear()
+                           predefinedLandmarksList.append({role: "__dummy_landmark__"})
+                           for(var i =0; i<vals.length; i++){
+                             predefinedLandmarksList.append({role: vals[i]});
+                           }
+
+                           anatomyDBlandmarks = myContourDeformation.ui_getAnatomyDBLandmarks()
+                           anatomyDBLandmarksList.clear()
+                           //console.log("=======================================================")
+                           for(var i =0; i<vals.length; i++){
+                             if(anatomyDBlandmarks[i] == "")
+                                 continue
+                             anatomyDBLandmarksList.append({role: anatomyDBlandmarks[i]});
+                            // console.log(anatomyDBlandmarks[i]+"\t"+myContourDeformation.ui_getLandmarkDescriptionFromAnatomyDB(anatomyDBlandmarks[i]))
+                           }
+                   }else{
+                        messageDialog.visible = true
                    }
 
-                   vals = contextMetaManager.getLandmarkList();
+               }
+               MessageDialog {
+                   id: messageDialog
+                   title: "Alert"
+                   text: "Please load the ContourCL in the Reposition window "
+                   onAccepted: {
 
-                   predefinedLandmarksList.clear()
-                   predefinedLandmarksList.append({role: "__dummy_landmark__"})
-                   for(var i =0; i<vals.length; i++){
-                     predefinedLandmarksList.append({role: vals[i]});
                    }
-
-                   anatomyDBlandmarks = myContourDeformation.ui_getAnatomyDBLandmarks()
-                   anatomyDBLandmarksList.clear()
-                   //console.log("=======================================================")
-                   for(var i =0; i<vals.length; i++){
-                     if(anatomyDBlandmarks[i] == "")
-                         continue
-                     anatomyDBLandmarksList.append({role: anatomyDBlandmarks[i]});
-                    // console.log(anatomyDBlandmarks[i]+"\t"+myContourDeformation.ui_getLandmarkDescriptionFromAnatomyDB(anatomyDBlandmarks[i]))
-                   }
-
+                   Component.onCompleted: visible = file
                }
 
                function addNode( parentNode , node , level , position ){

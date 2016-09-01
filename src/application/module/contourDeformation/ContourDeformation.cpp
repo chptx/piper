@@ -295,10 +295,14 @@ namespace piper {
 
 		QVariantMap ContourDeformation::ui_getContourCLTree(){
 			Metadata& m_meta = Context::instance().project().model().metadata();
-			m_meta.ctrl_line.printSkele();
+			//m_meta.ctrl_line.printSkele();
 			QVariantMap map;
 			QList<QString> list, childBr;
-			ContourCLbr* br = m_meta.ctrl_line.root;
+			ContourCLbr* br;
+			if (m_meta.ctrl_line.root)
+				 br = m_meta.ctrl_line.root;
+			else
+				return map;
 			stack<ContourCLbr*> bodyRegions;
 			map.insert("Root", QString::fromStdString(br->name));
 			bodyRegions.push(br);
@@ -314,15 +318,15 @@ namespace piper {
 			}
 			map.insert(QString::fromStdString(br->name), QVariant(list));
 			
-			std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
+			//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
 			while (!bodyRegions.empty()){
 				br = bodyRegions.top();
 				bodyRegions.pop();
-				std::cout << "\nBody reigion : \""+br->name+"\" ";
+				//std::cout << "\nBody reigion : \""+br->name+"\" ";
 				list.clear();
 				for (unsigned int i = 0; i < br->childrenjts.size(); i++){
 					list.append(QString::fromStdString(br->childrenjts.at(i)->name));
-					std::cout << "\t\"" + br->childrenjts.at(i)->name + "\"";
+					//std::cout << "\t\"" + br->childrenjts.at(i)->name + "\"";
 					childBr.clear();
 					if (br->childrenjts.at(i)->childbodyregion){
 						childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
@@ -333,14 +337,14 @@ namespace piper {
 				map.insert(QString::fromStdString(br->name), QVariant(list));
 			}
 			 
-			std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
+			//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
 		 	return map;
 
  
 		}
 
 		ContourCLbr* ContourDeformation::getBodyRegion(string name){
-			std::cout << "\n getBodyRegion called for " + name;
+			//std::cout << "\n getBodyRegion called for " + name;
 			Metadata& m_meta = Context::instance().project().model().metadata();
 			ContourCLbr* br = m_meta.ctrl_line.root;
 			stack<ContourCLbr*> bodyRegions;
@@ -355,12 +359,12 @@ namespace piper {
 						 bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
 		
 			}
-			std::cout << "\t ****Returning NULL";
+			//std::cout << "\t ****Returning NULL";
 			return NULL;
 		}
 
 		ContourCLj* ContourDeformation::getJoint(string name){
-			std::cout << "\n getJoint called for " + name;
+			//std::cout << "\n getJoint called for " + name;
 			Metadata& m_meta = Context::instance().project().model().metadata();
 			ContourCLbr* br = m_meta.ctrl_line.root;
 			ContourCLj* joint;
@@ -376,43 +380,43 @@ namespace piper {
 						bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
 				}
 			}
-			std::cout << "\t ****Returning NULL";
+			//std::cout << "\t ****Returning NULL";
 			return NULL;
 		}
 
 		QList<QString> ContourDeformation::ui_getCtrlPtLandmarks(QString name ){
-			std::cout << "\n ui_getCtrlPtLandmarks called for "+name.toStdString();
+			//std::cout << "\n ui_getCtrlPtLandmarks called for "+name.toStdString();
 			QList<QString> list;
 			ContourCLbr* br = getBodyRegion( name.toStdString() );
-			std:cout << "\n" << br->name <<" body region selected";
+			//std:cout << "\n" << br->name <<" body region selected";
 			for (unsigned int i = 0; i < br->cplandmarks.size(); i++)
 				list.append(QString::fromStdString(br->cplandmarks.at(i)));
 			return list;
 		}
 
 		void ContourDeformation::ui_addCtrlPtLandmark(QString bodyRegion, QString name){
-			std::cout << "\n ui_addCtrlPtLandmark called for " + bodyRegion.toStdString();
+			//std::cout << "\n ui_addCtrlPtLandmark called for " + bodyRegion.toStdString();
 			ContourCLbr* br = getBodyRegion(bodyRegion.toStdString());
-			std:cout << "\n" << br->name << " body region selected";
+			//std:cout << "\n" << br->name << " body region selected";
 			br->cplandmarks.push_back(name.toStdString());
 		}
 
 		void ContourDeformation::ui_editCtrlPtLandmark(QString bodyRegion, QString name, QString newName){
-			std::cout << "\n ui_editCtrlPtLandmark called for " + bodyRegion.toStdString();
+			//std::cout << "\n ui_editCtrlPtLandmark called for " + bodyRegion.toStdString();
 			ContourCLbr* br = getBodyRegion(bodyRegion.toStdString());
-			std:cout << "\n" << br->name << " body region selected";
+			//std:cout << "\n" << br->name << " body region selected";
 			std::replace(br->cplandmarks.begin(), br->cplandmarks.end(), name.toStdString(), newName.toStdString());
 		}
 
 		void ContourDeformation::ui_removeCtrlPtLandmark(QString bodyRegion, QString name ){
-			std::cout << "\n ui_removeCtrlPtLandmark called for " + bodyRegion.toStdString();
+			//std::cout << "\n ui_removeCtrlPtLandmark called for " + bodyRegion.toStdString();
 			ContourCLbr* br = getBodyRegion(bodyRegion.toStdString());
-			std:cout << "\n" << br->name << " body region selected";
+			//std:cout << "\n" << br->name << " body region selected";
 			br->cplandmarks.erase(std::remove(br->cplandmarks.begin(), br->cplandmarks.end(), name.toStdString()), br->cplandmarks.end());
 		}
 
 		void ContourDeformation::ui_moveUpCtrlLandmark(QString bodyRegion, QString name){
-			std::cout << "\n ui_moveUpCtrlLandmark called for " + bodyRegion.toStdString();
+			//std::cout << "\n ui_moveUpCtrlLandmark called for " + bodyRegion.toStdString();
 			string landmark = name.toStdString();
 			ContourCLbr* br = getBodyRegion(bodyRegion.toStdString());
 			std::vector<std::string> cplandmarks = br->cplandmarks;
@@ -426,7 +430,7 @@ namespace piper {
 		}
 		
 		void ContourDeformation::ui_moveDownCtrlLandmark(QString bodyRegion, QString name){
-			std::cout << "\n ui_moveDownCtrlLandmark called for " + bodyRegion.toStdString();
+			//std::cout << "\n ui_moveDownCtrlLandmark called for " + bodyRegion.toStdString();
 			string landmark = name.toStdString();
 			ContourCLbr* br = getBodyRegion(bodyRegion.toStdString());
 			std::vector<std::string> cplandmarks = br->cplandmarks;
@@ -440,33 +444,33 @@ namespace piper {
 		}
 
 		QString ContourDeformation::ui_getBRCircumference(QString name){
-			std::cout << "\n ui_getBRCircumference called for " + name.toStdString();
+			//std::cout << "\n ui_getBRCircumference called for " + name.toStdString();
 			ContourCLbr* br = getBodyRegion(name.toStdString());
 			std:cout << "\n" << br->name << " body region selected";
 			return QString::fromStdString(br->circumf);
 
 		}
 		void ContourDeformation::ui_setBRCircumference(QString br, QString newValue){
-			std::cout << "\n ui_setBRCircumference called for " + br.toStdString();
+			//std::cout << "\n ui_setBRCircumference called for " + br.toStdString();
 			ContourCLbr* b = getBodyRegion(br.toStdString());
 			std:cout << "\n" << b->name << " body region selected\n";
 			b->circumf = newValue.toStdString();
 		}
 
 		QString ContourDeformation::ui_getJointCircumference(QString name){
-			std::cout << "\n ui_getBRCircumference called for " + name.toStdString();
+			//std::cout << "\n ui_getBRCircumference called for " + name.toStdString();
 			ContourCLj* joint = getJoint(name.toStdString());
 			return QString::fromStdString(joint->circum);
 		}
 
 		void ContourDeformation::ui_setJointCircumference(QString j, QString newValue){
-			std::cout << "\n ui_setBRCircumference called for " + j.toStdString();
+			//std::cout << "\n ui_setBRCircumference called for " + j.toStdString();
 			ContourCLj* joint = getJoint(j.toStdString());
 			joint->circum = newValue.toStdString();
 		}
 
 		QList<QString> ContourDeformation::ui_getSplLandmarks(QString name){
-			std::cout << "\n\n ui_getSplLandmarks called for " + name.toStdString();
+			//std::cout << "\n\n ui_getSplLandmarks called for " + name.toStdString();
 			QList<QString> list;
 			ContourCLj* joint = getJoint(name.toStdString());
 			if (joint->special_landmark1.size() != 0)
@@ -477,7 +481,7 @@ namespace piper {
 		}
 
 		void ContourDeformation::ui_addSplLandmark(QString jt, QString name){
-			std::cout << "\n\n ui_addSplLandmark called for " + jt.toStdString();
+			//std::cout << "\n\n ui_addSplLandmark called for " + jt.toStdString();
 			QList<QString> list;
 			ContourCLj* joint = getJoint(jt.toStdString());
 			if (joint->special_landmark1 == ""){
@@ -489,7 +493,7 @@ namespace piper {
 		}
 
 		void ContourDeformation::ui_editSplLandmark(QString jt, QString name, QString newName){
-			std::cout << "\n\n ui_editSplLandmark called for " + jt.toStdString();
+			//std::cout << "\n\n ui_editSplLandmark called for " + jt.toStdString();
 			QList<QString> list;
 			ContourCLj* joint = getJoint(jt.toStdString());
 			if (joint->special_landmark1 == name.toStdString())
@@ -500,7 +504,7 @@ namespace piper {
 		}
 
 		void ContourDeformation::ui_removeSplLandmark(QString jt, QString name){
-			std::cout << "\n\n ui_removeSplLandmark called for " + jt.toStdString();
+			//std::cout << "\n\n ui_removeSplLandmark called for " + jt.toStdString();
 			QList<QString> list;
 			ContourCLj* joint = getJoint(jt.toStdString());
 			if (joint->special_landmark1 == name.toStdString())
@@ -510,7 +514,7 @@ namespace piper {
 		}
 		
 		QList<QString> ContourDeformation::ui_getSplineInfo(QString name){
-			std::cout << "\n\n ui_getSplineInfo called for " + name.toStdString();
+			//std::cout << "\n\n ui_getSplineInfo called for " + name.toStdString();
 			QList<QString> list;
 			ContourCLj* joint = getJoint(name.toStdString());
 			if (joint->joint_splinep0.size() != 0)
@@ -525,7 +529,7 @@ namespace piper {
 		}
 
 		void ContourDeformation::ui_addSplineInfo(QString jt, QString name){
-			std::cout << "\n\n ui_addSplineInfo called for " + jt.toStdString();
+			//std::cout << "\n\n ui_addSplineInfo called for " + jt.toStdString();
 			QList<QString> list;
 			ContourCLj* joint = getJoint(jt.toStdString());
 			if (joint->joint_splinep0 == ""){
@@ -545,7 +549,7 @@ namespace piper {
 		}
 
 		void ContourDeformation::ui_editSplineInfo(QString jt, QString name, QString newName){
-			std::cout << "\n\n ui_editSplineInfo called for " + jt.toStdString();
+			//std::cout << "\n\n ui_editSplineInfo called for " + jt.toStdString();
 			QList<QString> list;
 			ContourCLj* joint = getJoint(jt.toStdString());
 			if (joint->joint_splinep0 == name.toStdString())
@@ -560,7 +564,7 @@ namespace piper {
 		}
 
 		void ContourDeformation::ui_removeSplineInfo(QString jt, QString name){
-			std::cout << "\n\n ui_removeSplLandmark called for " + jt.toStdString();
+			//std::cout << "\n\n ui_removeSplLandmark called for " + jt.toStdString();
 			QList<QString> list;
 			ContourCLj* joint = getJoint(jt.toStdString());
 			if (joint->joint_splinep0 == name.toStdString())
