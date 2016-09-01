@@ -2116,7 +2116,7 @@ namespace piper {
         void ContourDeformation::DisplaySkeleton()
         {
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-			pskeleton = new VtkSkeleton(&Context::instance().display(), renderer, actors);
+            pskeleton = new ContourGen(&Context::instance().display(), renderer, actors);
 			pskeleton->ComputeSkeleton();
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
         }

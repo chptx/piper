@@ -1,5 +1,5 @@
-#ifndef PIPER_CONTOUR_VTKSKELETON_H
-#define PIPER_CONTOUR_VTKSKELETON_H
+#ifndef PIPER_CONTOUR_CONTOURGEN_H
+#define PIPER_CONTOUR_CONTOURGEN_H
 /** @brief 	A class for visualization of HBM Skeleton.
 	*
 	* @author Sukhraj Singh @date 2016
@@ -81,11 +81,11 @@ using Eigen::VectorXd;
 using Eigen::RowVectorXd;
 namespace piper {
     namespace contourdeformation {
-class VtkSkeleton {
+class ContourGen {
     public:
-        VtkSkeleton();
-        VtkSkeleton( VtkDisplay* display,vtkSmartPointer<vtkRenderer> renderer,boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors);
-        ~VtkSkeleton();
+        ContourGen();
+        ContourGen( VtkDisplay* display,vtkSmartPointer<vtkRenderer> renderer,boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors);
+        ~ContourGen();
 	    void ComputeSkeleton();
         void RemoveSkeletonActors();
         void SetScalingValue(double scale_value, std::string circum_element);
@@ -174,4 +174,4 @@ private:
 }
  
 }
-#endif//PIPER_CONTOUR_VTKSKELETON_H
+#endif//PIPER_CONTOUR_ContourGen_H
