@@ -12,9 +12,8 @@ using namespace std;
 namespace piper {
     namespace contourdeformation {
 
-    ContourGen::ContourGen( VtkDisplay* display, boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors)
+    ContourGen::ContourGen( VtkDisplay* display)
     { 
-        m_actors = actors;
         gebod_display = display;
         gebod_display->SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
         gebod_display->SetPickableDisplayMode(DISPLAY_MODE::GEBOD);

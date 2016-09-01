@@ -101,7 +101,7 @@ class ContourGen {
 		MainRepositioning main_repo;
 private:
         ContourGen();
-        ContourGen( VtkDisplay* display,boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors);
+        ContourGen( VtkDisplay* display);
 
 
 
