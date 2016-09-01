@@ -12,6 +12,10 @@ using namespace std;
 namespace piper {
     namespace contourdeformation {
 
+    //Intialize the instance
+    bool ContourGen::IsCreated = false;
+    ContourGen* ContourGen::m_ContourGen = NULL;
+
     ContourGen::ContourGen()
     {
         Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
@@ -20,6 +24,22 @@ namespace piper {
             Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
         style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false);
         IsContourCreated = false;
+    }
+
+
+    //http://www.codeproject.com/Articles/1921/Singleton-Pattern-its-implementation-with-C
+    ContourGen* ContourGen::getInstance()
+    {
+        if(! IsCreated)
+        {
+            m_ContourGen = new ContourGen();
+            IsCreated = true;
+            return m_ContourGen;
+        }
+        else
+        {
+            return m_ContourGen;
+        }
     }
 
 

@@ -84,6 +84,7 @@ namespace piper {
 class ContourGen {
     public:
         ~ContourGen();
+        static ContourGen* getInstance();
 	    void ComputeSkeleton();
         void RemoveSkeletonActors();
         void SetScalingValue(double scale_value, std::string circum_element);
@@ -100,7 +101,13 @@ class ContourGen {
 		Metadata& m_meta = Context::instance().project().model().metadata();
 		MainRepositioning main_repo;
 private:
+        //Singleton class for contours
+        static bool IsCreated;
+        static ContourGen *m_ContourGen;
         ContourGen();
+
+
+
         VtkDisplayHighlighters draw;
 
 
@@ -172,6 +179,7 @@ private:
             double ScalingValue = 1.0;
             std::string scalingregion;
     };
+
 }
  
 }
