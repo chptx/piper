@@ -408,6 +408,7 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/anthropometry/Anthropometry.qml");
             }
         }
+
          Action {
             id: krigingAction
             checkable: true
@@ -694,6 +695,7 @@ ApplicationWindow {
                         style: moduleButtonStyle
                     }
 
+                    
                     Button {
                         id: krigingButton
                         action: krigingAction
