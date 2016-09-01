@@ -142,7 +142,7 @@ void FrameDisplay::FrameDisplayFrames(void){
 			for (Frames::const_iterator it = coordframes.begin(); it != coordframes.end(); ++it)
 			{
 				const Id& id = coordframes.curId(it);
-				const Frame* pFrame = coordframes.curDef(it);
+				const FramePtr pFrame = coordframes.curDef(it);
 				const Id& m_origin = pFrame->getOriginId();
 				std::string frameoriginstr = std::to_string(m_origin);
 				out << QString::fromStdString(frameoriginstr);
@@ -175,7 +175,7 @@ void FrameDisplay::LoadFrames(void){
 			for (Frames::const_iterator it = coordframes.begin(); it != coordframes.end(); ++it)
 			{
 				const Id& id = coordframes.curId(it);
-				const Frame* pFrame = coordframes.curDef(it);
+				const FramePtr pFrame = coordframes.curDef(it);
 				const Id& m_origin = pFrame->getOriginId();
 				std::string frameoriginstr = std::to_string(m_origin);
 				out << QString::fromStdString(frameoriginstr);

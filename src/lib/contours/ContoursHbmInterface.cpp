@@ -228,7 +228,7 @@ namespace piper {
 		
 		hbm::Id ContoursHbmInterface::register_new_frame(std::vector<hbm::Id> rfid, hbm::FEModel& c_femodel){
 			std::ofstream hello("hello.txt");
-			hbm::Frame* xyz = new hbm::Frame();
+			hbm::FramePtr xyz = std::make_shared<hbm::Frame>();
 //			xyz->register_frameinfo(rfid);
 			xyz->setOrigin(rfid.at(0));
 			hello << rfid.at(0) << std::endl;

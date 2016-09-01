@@ -32,7 +32,8 @@ namespace piper {
 		public:
 
 			// ------------- copy-constructor --------------
-			MeshComponent(const MeshComponent& other);
+            MeshComponent(const MeshComponent& other);
+            explicit MeshComponent(const Id id);
 			// ------------- assignement-operator --------------
 			MeshComponent<Tdef, Tid>& operator=( const MeshComponent<Tdef, Tid>& other );
 			// ------------- destructor --------------
@@ -57,7 +58,6 @@ namespace piper {
 
 			// ------------- constructor --------------
 			MeshComponent( );
-			explicit MeshComponent(const Id id);
 
 		};
 

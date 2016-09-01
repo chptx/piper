@@ -16,12 +16,11 @@
 
 #include "MeshComponentContainer.h"
 #include "types.h"
+#include <memory>
 
 namespace piper {
 	namespace hbm {
-
-
-
+        
 		// **********************************************************
 		// Nodes
 		// **********************************************************
@@ -32,7 +31,8 @@ namespace piper {
 			//friend class ModelReader;
             friend class FEModelVTK;
 		public:
-			HBM_EXPORT Node();
+            HBM_EXPORT Node();
+            explicit Node(const Id& nid);
 			HBM_EXPORT ~Node(){};
 
 
@@ -50,8 +50,6 @@ namespace piper {
             }
 			void setCoord( const Coord& def);
 
-		protected:
-			explicit Node(const Id& nid);
 		};
 
 		class Nodes : public MeshComponentContainer< Node> {
@@ -60,6 +58,8 @@ namespace piper {
             Nodes(): MeshComponentContainer< Node>( "NODES")  {}
 		};
 
+
+        typedef std::shared_ptr<Node> NodePtr;
 	}
 }
 

@@ -63,7 +63,7 @@ namespace piper {
 				iss_line >> nodeid >> x >> y >> z;
 				//data << node_id << "\t" << x << "\t" << y << "\t" << z << std::endl;
 				//					newid = Node::getIdfromIdFormat(IdFormat("delaunay_mapping", nodeid));
-				//					Node* newnode = new Node(newid, x, y, z);
+				//					NodePtr newnode = new Node(newid, x, y, z);
 				point newpoint(nodeid, x, y, z);
 
 				tet_node_list.push_back(newpoint);
@@ -269,7 +269,7 @@ namespace piper {
 
 
 		std::vector<point> DelaunnayFunc::ProcessTetMapping(vector<Node> initial_node_list,vector<Node> final_node_list,
-				vector<Node*>& mapping_nodes, std::vector<tet_element> vtk_tet_list)
+				vector<NodePtr>& mapping_nodes, std::vector<tet_element> vtk_tet_list)
 		{
 			//Read Initial Nodes
 			readNodes(initial_node_list);
@@ -306,7 +306,7 @@ namespace piper {
 
 
 
-		std::vector<point> DelaunnayFunc::call_delaunay(string tetGen_file, string final_tet_file, vector<Node*>& mapping_nodes){
+		std::vector<point> DelaunnayFunc::call_delaunay(string tetGen_file, string final_tet_file, vector<NodePtr>& mapping_nodes){
 
 			char fname[512];
 			const char * c = tetGen_file.c_str();
@@ -452,7 +452,7 @@ namespace piper {
 		}
 
 
-		std::vector<point> DelaunnayFunc::call_delaunay_2(string tetGen_file, string final_tet_file, vector<Node*>& mapping_nodes){
+		std::vector<point> DelaunnayFunc::call_delaunay_2(string tetGen_file, string final_tet_file, vector<NodePtr>& mapping_nodes){
 
 			char fname[512];
 			const char * c = tetGen_file.c_str();
@@ -540,7 +540,7 @@ namespace piper {
 			data.close();
 		}
 
-		void DelaunnayFunc::mappingNodesToTet4(std::vector<Node*>& nodes_for_mapping)
+		void DelaunnayFunc::mappingNodesToTet4(std::vector<NodePtr>& nodes_for_mapping)
 		{
 
 			std::ofstream nodes_for_map("nodes_for_mapping.txt");
@@ -925,7 +925,7 @@ namespace piper {
 		}
 
 
-		void DelaunnayFunc::MappingNodes(vector<Node*> &nodes_for_mapping)
+		void DelaunnayFunc::MappingNodes(vector<NodePtr> &nodes_for_mapping)
 		{
 			vector<int> SkippedNodes;
 			std::vector<point> nodes;

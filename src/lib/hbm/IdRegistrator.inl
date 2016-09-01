@@ -1,7 +1,6 @@
 #include <iterator>
 #include "IdRegistrator.h"
 
-
 namespace piper {
 	namespace hbm {
 
@@ -229,7 +228,7 @@ namespace piper {
 
 
 		template <typename T, typename TT>
-		void IdRegistrator<T,TT>::registerId(TT* idcomp, const std::string& key) {
+		void IdRegistrator<T,TT>::registerId(std::shared_ptr<TT> idcomp, const std::string& key) {
 			VId vid = getIdfromIdFormat(key);
 			IdKey idk;
 			if (vid.size() > 0) {
@@ -243,7 +242,7 @@ namespace piper {
 
 
 		template <typename T, typename TT>
-        void IdRegistrator<T, TT>::registerId(TT* piper, const std::string& key, const IdKey& id) {
+        void IdRegistrator<T, TT>::registerId(std::shared_ptr<TT> piper, const std::string& key, const IdKey& id) {
             m_registered[key][id] = piper->getId();
 		}
 

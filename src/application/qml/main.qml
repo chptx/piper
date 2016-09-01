@@ -701,6 +701,12 @@ ApplicationWindow {
                         style: moduleButtonStyle
                     }
                     Button {
+                        id: anthropometryButton
+                        action: anthropometryAction
+                        style: moduleButtonStyle
+                    }
+
+                    Button {
                         id: krigingButton
                         action: krigingAction
                         activeFocusOnPress: true
