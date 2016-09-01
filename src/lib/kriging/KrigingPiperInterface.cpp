@@ -91,8 +91,8 @@ void KrigingPiperInterface::setControlPoints(std::vector<Coord> const& piperSrcC
     
 }
 
-void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, piper::hbm::SId const& piperSrcCtrlPt,
-	piper::hbm::SId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight)
+void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt,
+	piper::hbm::VId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight)
 {
     try{
         if(piperSrcCtrlPt.size()!=0 && piperTargetCtrlPt.size()!=0 && piperSrcCtrlPt.size() == piperTargetCtrlPt.size()){
@@ -107,8 +107,8 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
             int max_threads = 1;
 #endif
             
-            std::vector<std::pair<piper::hbm::SId::iterator, piper::hbm::SId::iterator> > chunkSrcCtrlPts;
-            std::vector<std::pair<piper::hbm::SId::iterator, piper::hbm::SId::iterator> > chunkTargetCtrlPts;
+            std::vector<std::pair<piper::hbm::VId::const_iterator, piper::hbm::VId::const_iterator> > chunkSrcCtrlPts;
+            std::vector<std::pair<piper::hbm::VId::const_iterator, piper::hbm::VId::const_iterator> > chunkTargetCtrlPts;
             std::vector<size_t> chunkId;
             chunkSrcCtrlPts.reserve(max_threads); 
             chunkTargetCtrlPts.reserve(max_threads); 

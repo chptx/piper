@@ -44,7 +44,7 @@ public:
    std::string const& name() const;
    void setName(std::string const& name);
    std::vector<Coord> const& getControlPt3dCont() const;
-   SId const& getGroupNodeId() const;
+   VId const& getGroupNodeId() const;
    int getNbControlPt() const;
    void addNodeId(Id& id);
 
@@ -61,7 +61,7 @@ public:
 
 protected:
     std::string m_name;
-    SId groupNodeId;
+    VId groupNodeId;
     std::vector<Coord> point3dCont;
 };
 
@@ -71,7 +71,7 @@ public :
     InteractionControlPoint();
     InteractionControlPoint(tinyxml2::XMLElement* element);
     InteractionControlPoint(std::string const& name);
-    InteractionControlPoint(std::string const& name, const SId& ctrlPtNodeSId);
+    InteractionControlPoint(std::string const& name, const VId& ctrlPtNodeSId);
     void setControlPointRole(const char* role);
     ControlPointRole getControlPointRole() const;
 

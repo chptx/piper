@@ -68,12 +68,12 @@ int GenericControlPoint::getNbControlPt() const
     return groupNodeId.size()>0?groupNodeId.size():point3dCont.size();
 }
 
- SId const& GenericControlPoint::getGroupNodeId() const {
+ VId const& GenericControlPoint::getGroupNodeId() const {
      return groupNodeId;
  }
 
  void GenericControlPoint::addNodeId(Id& id) {
-     groupNodeId.insert(id);
+     groupNodeId.push_back(id);
  }
 
 
@@ -89,7 +89,7 @@ void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
 		NodePtr nd = std::make_shared<Node>();
 		nd->setCoord(*it);
 		femodel.set(nd, "NodeCreateforControlPoint", IdKey(count));
-        groupNodeId.insert(nd->getId());
+        groupNodeId.push_back(nd->getId());
 		count++;
 		//Node* nd = new Node("NodeCreateforControlPoint",++maxFEModelId);
 		//nd->setCoord( *it);
@@ -139,7 +139,7 @@ InteractionControlPoint::InteractionControlPoint(tinyxml2::XMLElement* element) 
     parseXml(element);
 }
 
-InteractionControlPoint::InteractionControlPoint(std::string const& name, SId const& ctrlPtSId) : GenericControlPoint(name) {
+InteractionControlPoint::InteractionControlPoint(std::string const& name, VId const& ctrlPtSId) : GenericControlPoint(name) {
     groupNodeId=ctrlPtSId;
 }
 
