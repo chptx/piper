@@ -26,37 +26,96 @@ namespace piper {
     namespace kriging {
 using namespace hbm;
 
+
+ModelTableSimple::ModelTableSimple(std::set<std::string>& listnames, QObject *parent) : QAbstractListModel(parent) {
+    construct(listnames);
+}
+
+int ModelTableSimple::columnCount(const QModelIndex &parent) const {
+    Q_UNUSED(parent);
+    return 1;
+}
+
+int ModelTableSimple::rowCount(const QModelIndex &parent) const {
+    Q_UNUSED(parent);
+    return items.count();
+}
+
+QVariant ModelTableSimple::data(const QModelIndex &index, int role) const {
+    switch (role) {
+    case NameRole:
+    default:
+        return items[index.row()]->m_name;
+    }
+}
+
+QHash<int, QByteArray> ModelTableSimple::roleNames() const {
+    QHash<int, QByteArray> roles;
+    roles[NameRole] = "NameRole";
+
+    return roles;
+}
+
+bool ModelTableSimple::setData(const QModelIndex &index, const QVariant &value, int role) {
+    switch (role) {
+    case NameRole: items[index.row()]->m_name = value.toString(); break;
+    }
+    emit dataChanged(index, index);
+    return true;
+}
+
+void ModelTableSimple::construct(const std::set<std::string>& listnames) {
+    items.clear();
+    this->beginResetModel();
+    for (auto it = listnames.begin(); it != listnames.end(); ++it)
+        items.append(new ModeItem(QString::fromStdString(*it)));
+    this->endResetModel();
+}
+
+
+Qt::ItemFlags ModelTableSimple::flags(const QModelIndex &index) const {
+    Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+    if (index.column() > 0)
+        flags |= Qt::ItemIsEditable;
+    return flags;
+}
+
+void ModelTableSimple::clear() {
+    items.clear();
+    this->beginResetModel();
+    this->endResetModel();
+}
+
+
+
 Kriging::Kriging()
+    : model_controlPointsSource(new ModelTableSimple())
 {
     connect(&Context::instance(), &Context::modelChanged, this, &Kriging::kriging);
     connect(this, &Kriging::modelChanged, &Context::instance(), &Context::modelChanged);
+    connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::availableControlPointsChanged);
     kriging();
 }
 
 Kriging::~Kriging() {
     m_nodes.clear();
+    if (model_controlPointsSource != nullptr) {
+        model_controlPointsSource->clear();
+        delete model_controlPointsSource;
+    }
 }
 
-
-QString Kriging::info() const
-{
-    return m_info;
-}
 
 void Kriging::kriging()
 {
 }
 
 bool Kriging::doKriging(){
-   // m_info.clear();
-    QTextStream out(&m_info, QIODevice::WriteOnly);
    
-    emit infoChanged();
 
     if(Context::instance().project().model().empty()){
-        out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
+        pInfo() << ERRORMSG << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully.";
         pCritical() << QStringLiteral("while trying to apply kriging deformation : no model.") ;
-        emit infoChanged();
         return false;
     }
     HumanBodyModel& hbmref=Context::instance().project().model();
@@ -74,9 +133,8 @@ bool Kriging::doKriging(){
 
     if(hbmref.fem().getNbNode()==0 ||  itFirstCtrlPt==ctrlPtCont.end() || itSecondCtrlPt==ctrlPtCont.end() 
         || (*itFirstCtrlPt).second.getNbControlPt()==0 || (*itFirstCtrlPt).second.getNbControlPt() != (*itSecondCtrlPt).second.getNbControlPt()){
-        out << FAILEDMSG << "The model provided does not contain either nodes or ControlPoints, or the number of source and target controlpoints do not match."<<endl;
+        pInfo() << FAILEDMSG << "The model provided does not contain either nodes or ControlPoints, or the number of source and target controlpoints do not match.";
         pCritical() << QStringLiteral("while trying to apply kriging deformation : no control points.") ;
-        emit infoChanged();
         return false;
     }
     
@@ -89,14 +147,12 @@ bool Kriging::doKriging(){
         ctrlPtTarget=&(*itFirstCtrlPt).second;
     }
     else{
-        out << FAILEDMSG << "The model provided does not properly specify source and target controlpoints sets."<<endl;
+        pInfo() << FAILEDMSG << "The model provided does not properly specify source and target controlpoints sets.";
         pCritical() << QStringLiteral("while trying to apply kriging deformation : no control points.") ;
-        emit infoChanged();
         return false;
     }
 
-    out << SUCCESS << "Loaded model and control points."<<endl;
-    emit infoChanged();
+    pInfo() << SUCCESS << "Loaded model and control points." ;
     
     if (ctrlPtSrc->getWeight().size()>0 || ctrlPtTarget->getWeight().size()>0){
         if(ctrlPtTarget->getWeight().size()==0)
@@ -105,8 +161,7 @@ bool Kriging::doKriging(){
             ctrlPtWeight=&ctrlPtTarget->getWeight();
         else {
             ctrlPtWeight=nullptr;
-            out << FAILEDMSG << "Ignoring weights because both source and target control points are defining weights. Please define only one set of weights."<<endl;
-            emit infoChanged();
+            pInfo() << FAILEDMSG << "Ignoring weights because both source and target control points are defining weights. Please define only one set of weights.";
         }
     }
 
@@ -114,46 +169,41 @@ bool Kriging::doKriging(){
         if(ctrlPtWeight->size() != ctrlPtSrc->getNbControlPt() && ctrlPtWeight->size() != ctrlPtSrc->getGroupNodeId().size())
         {
             ctrlPtWeight=nullptr;
-            out << FAILEDMSG << "Ignoring weights because size mismatch with control points."<<endl;
-            emit infoChanged();
+            pInfo() << FAILEDMSG << "Ignoring weights because size mismatch with control points.";
         }
 
     try{
     KrigingPiperInterface kriging;
-    out << INFO << "Preparing system matrices for " <<ctrlPtSrc->getNbControlPt()<<" controlpoints";
+    pInfo() << INFO << "Preparing system matrices for " << ctrlPtSrc->getNbControlPt() << " controlpoints";
     if(ctrlPtWeight!=nullptr){
-        out << " and " <<ctrlPtWeight->size()<<" weights."<<endl;
+        pInfo() << " and " << ctrlPtWeight->size() << " weights.";
         if(ctrlPtSrc->getControlPt3dCont().size()>0 && ctrlPtTarget->getControlPt3dCont().size()>0)
             kriging.setControlPoints(ctrlPtSrc->getControlPt3dCont(),ctrlPtTarget->getControlPt3dCont(),*ctrlPtWeight);
         else if (ctrlPtSrc->getGroupNodeId().size()>0 && ctrlPtTarget->getGroupNodeId().size()>0)
             kriging.setControlPoints(piper::Context::instance().project().model().fem(),ctrlPtSrc->getGroupNodeId(),ctrlPtTarget->getGroupNodeId(),*ctrlPtWeight);
     }
     else{
-        out << "."<<endl;
+        pInfo() << ".";
         if(ctrlPtSrc->getControlPt3dCont().size()>0 && ctrlPtTarget->getControlPt3dCont().size()>0)
             kriging.setControlPoints(ctrlPtSrc->getControlPt3dCont(),ctrlPtTarget->getControlPt3dCont());
         else if (ctrlPtSrc->getGroupNodeId().size()>0 && ctrlPtTarget->getGroupNodeId().size()>0)
             kriging.setControlPoints(piper::Context::instance().project().model().fem(),ctrlPtSrc->getGroupNodeId(),ctrlPtTarget->getGroupNodeId());
 
     }
-    out << SUCCESS << "Prepared system matrices."<<endl;
-    emit infoChanged();
+    pInfo() << SUCCESS << "Prepared system matrices.";
     kriging.compute();
-    out << SUCCESS << "Computed Kriging sytem."<<endl;
-    out << INFO << "Applying deformation to "<<hbmref.fem().getNodes().size()<<" nodes."<<endl;
-    emit infoChanged();
+    pInfo() << SUCCESS << "Computed Kriging sytem.";
+    pInfo() << INFO << "Applying deformation to " << hbmref.fem().getNodes().size() << " nodes.";
     kriging.clearSystemMatrix();
     // copy fem nodes
     m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
     kriging.applyDeformation(hbmref.fem().getNodes(), &m_nodes);
-    out << SUCCESS << "Applied deformation to "<<hbmref.fem().getNodes().size()<<" nodes."<<endl;
-    emit infoChanged();
+    pInfo() << SUCCESS << "Applied deformation to " << hbmref.fem().getNodes().size() << " nodes.";
     pInfo() << DONE << QStringLiteral("Applied Kriging deformation to the model.") ;
     }
     catch(std::exception e){
-        out << FAILEDMSG << e.what() <<endl;
+        pInfo() << FAILEDMSG << e.what();
         pCritical() << QStringLiteral("Error while applying kriging deformation to the model.") ;
-        emit infoChanged();
         return false;
     }
 
@@ -163,145 +213,76 @@ bool Kriging::doKriging(){
     return true;
 }
 
-void Kriging::loadCtrlPtSrc(QUrl filename){
-      //m_info.clear();
-    QTextStream out(&m_info, QIODevice::WriteOnly);
+void Kriging::loadCtrlPtSrc(std::string const& filename, std::string const& name) {
+
+    CtrlPtLoader myLoader(filename);
+    HumanBodyModel& hbmref = Context::instance().project().model();
+    Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
+
+    InteractionControlPoint  * ctrlPtSrc = nullptr;
+    InteractionControlPoint  * ctrlPtTarget = nullptr;
+    std::vector<double> const* ctrlPtWeight = nullptr;
+    auto itFirstCtrlPt = ctrlPtCont.begin();
+    auto itSecondCtrlPt = ctrlPtCont.begin();
+    if (ctrlPtCont.size()>1)
+        ++itSecondCtrlPt;
+    else
+        itSecondCtrlPt = ctrlPtCont.end();
+
+    //store data in a ctrlptset
+    InteractionControlPoint ctrlPt(name);
+    ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
+    auto it = myLoader.getData().begin();
+    int i = 0;
+    hbm::Coord tempCoord;
+    while (it != myLoader.getData().end()){
+        if (i == 0){
+            tempCoord[0] = *it;
+        }
+        else if (i == 1){
+            tempCoord[1] = *it;
+        }
+        else if (i >= 2){
+            tempCoord[2] = *it;
+            ctrlPt.getControlPt3dCont().push_back(tempCoord);
+        }
+
+        if (i >= 2)
+            i = 0;
+        else
+            ++i;
+        ++it;
+    }
+
+    ctrlPt.move3DPointsToFEModel(hbmref.fem());
+    hbmref.metadata().addInteractionControlPoint(ctrlPt);
+
+}
+
+
+void Kriging::loadCtrlPtSrc(QUrl filename, QString const& name){
   
     if(Context::instance().project().model().empty()){
-        out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
+        pInfo() << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully.";
         pCritical() << QStringLiteral("while loading control points : no  model.") ;
-        emit infoChanged();
         return;
     }
-    //std::cerr<<filename.toLocalFile().toStdString()<<std::endl;
-    //CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
 
+    loadCtrlPtSrc(filename.toLocalFile().toStdString(), name.toStdString());
+    m_controlPointsSource.insert(name.toStdString());
+    if (Context::instance().project().model().metadata().hasInteractionControlPoint(name.toStdString())) {
+        size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
+        pInfo() << SUCCESS << "loaded source control points: " << name << " with " << nb << " control points.";
+    }
+    emit this->controlPointsSourceChanged();
 
-    //HumanBodyModel& hbmref=Context::instance().project().model();
-    //Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
-    //
-    //InteractionControlPoint  * ctrlPtSrc=nullptr;
-    //InteractionControlPoint  * ctrlPtTarget=nullptr;
-    //std::vector<double> const* ctrlPtWeight=nullptr;
-    //auto itFirstCtrlPt = ctrlPtCont.begin();
-    //auto itSecondCtrlPt = ctrlPtCont.begin();
-    //if(ctrlPtCont.size()>1)
-    //    ++itSecondCtrlPt;
-    //else
-    //    itSecondCtrlPt=ctrlPtCont.end();
-
-    ////store data in a ctrlptset
-    //InteractionControlPoint ctrlPt;
-    //ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
-    //auto it=myLoader.getData().begin();
-    //int i=0;
-    //hbm::Coord tempCoord;
-    //while(it!=myLoader.getData().end()){
-    //    if(i==0){
-    //        tempCoord[0]=*it;
-    //    }
-    //    else if(i==1){
-    //        tempCoord[1]=*it;
-    //    }
-    //    else if(i>=2){
-    //        tempCoord[2]=*it;
-    //        ctrlPt.getControlPt3dCont().push_back(tempCoord);
-    //    }
-
-    //    if(i>=2)
-    //        i=0;
-    //    else
-    //        ++i;
-    //    ++it;
-    //}
-
-    ////add ctrl pt to hbm
-    //if(itSecondCtrlPt==ctrlPtCont.end()){
-    //    if( itFirstCtrlPt==ctrlPtCont.end()) //no ctrl pt defined
-    //    {
-    //        Id id=0;    
-    //        ctrlPt.reSetControlPtId(id);
-    //        auto result = ctrlPtCont.insert(std::make_pair(id,ctrlPt));
-    //        ctrlPtSrc = &(*result.first).second;
-    //        std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtCont.begin()).second.getControlPt3dCont().size()<<std::endl;
-    //    }
-    //    else{ //first ctrl pt already defined
-    //        if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE 
-    //            || (*itFirstCtrlPt).second.getControlPointRole()!=InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET){ // first ctrlpt is source or undefined or whatever
-    //                Id id=0;    
-    //                ctrlPt.reSetControlPtId(id);
-    //                (*itFirstCtrlPt).second.clearCtrlPtFromFEModel(Context::instance().project().model().fem());
-    //                (*itFirstCtrlPt).second=ctrlPt;
-    //                ctrlPtSrc= &(*itFirstCtrlPt).second;
-    //                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*itFirstCtrlPt).second.getControlPt3dCont().size()<<std::endl;
-    //        }
-    //        else{ //first ctrl pt is target
-    //            Id id;
-    //            auto idIt=(*itFirstCtrlPt).second.getContrPtId().begin();
-    //            if (idIt!=(*itFirstCtrlPt).second.getContrPtId().end()){
-    //                if(*idIt==1)
-    //                    id=0;
-    //                else
-    //                    id=1;
-    //            }
-    //            ctrlPt.reSetControlPtId(id);
-    //            std::pair<Metadata::InteractionControlPointCont::iterator,bool> ret =  ctrlPtCont.insert(std::make_pair(id,ctrlPt));
-    //            if (!ret.second)
-    //                std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
-    //            ctrlPtSrc=&(*ret.first).second;
-    //            std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*(++ctrlPtCont.begin())).second.getControlPt3dCont().size()<<std::endl;
-    //        }
-    //    }
-    //}
-    //else if(itFirstCtrlPt!=ctrlPtCont.end()){ // second ctrl pt defined and first as well
-    //    if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){
-    //        ctrlPtSrc=&(*itSecondCtrlPt).second;
-    //        ctrlPtTarget=&(*itFirstCtrlPt).second;
-    //    }
-    //    else {
-    //        ctrlPtSrc=&(*itFirstCtrlPt).second;
-    //        ctrlPtTarget=&(*itSecondCtrlPt).second;
-    //    }
-    //    Id id;
-    //    auto idIt=ctrlPtSrc->getContrPtId().begin();
-    //    if (idIt!=ctrlPtSrc->getContrPtId().end()) //if src already has an id, takeit
-    //        id=*idIt;    
-    //    else
-    //        {
-    //        auto idIt2=ctrlPtTarget->getContrPtId().begin();
-    //        if (idIt2!=ctrlPtTarget->getContrPtId().end() && *idIt2!=1) //if source has an id and its not 0 use 0, otherwise use 1
-    //            id=1;
-    //        else
-    //            id=0;
-    //    }
-
-    //    ctrlPt.reSetControlPtId(id);
-    //    ctrlPtTarget->moveFEModelNodeSIdTo3DPoints(Context::instance().project().model().fem()); //hack to temporarily free potential ids used by ctrlptsrc and keep id list contiguous
-    //    ctrlPtSrc->clearCtrlPtFromFEModel(Context::instance().project().model().fem());
-    //    *ctrlPtSrc=ctrlPt;
-    //    (*ctrlPtTarget).setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
-    //    std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getControlPt3dCont().size()<<std::endl;
-    //            std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtTarget).getControlPt3dCont().size()<<std::endl;
-
-    //}
-    //if(ctrlPtTarget!=nullptr && ctrlPtTarget->getControlPt3dCont().size()>0)
-    //    ctrlPtTarget->move3DPointsToFEModel(Context::instance().project().model().fem()); //reverting previous hack
-    //if(ctrlPtSrc!=nullptr)
-    //    ctrlPtSrc->move3DPointsToFEModel(Context::instance().project().model().fem());
-
-    out << SUCCESS << "Loaded model and control points."<<endl;
-    pInfo() << SUCCESS << QStringLiteral("loaded source control points.") ;
-    emit infoChanged();
 }
 
 void  Kriging::loadCtrlPtDest(QUrl filename){
-   // m_info.clear();
-    QTextStream out(&m_info, QIODevice::WriteOnly);
   
     if(Context::instance().project().model().empty()){
-        out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
+        pInfo() << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully." ;
         pCritical() << QStringLiteral("while loading control points : no  model.") ;
-        emit infoChanged();
         return;
     }
     //CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
@@ -416,20 +397,14 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
     //    ctrlPtTarget->move3DPointsToFEModel(Context::instance().project().model().fem());
 
 
-    out << SUCCESS << "Loaded model and control points."<<endl;
-    pInfo() << SUCCESS << QStringLiteral("loaded target control points.") ;
-    emit infoChanged();
+    pInfo() << SUCCESS << "Loaded model and control points."<<endl;
 }
 
 void  Kriging::loadCtrlPtNugget(QUrl filename){
-
-    // m_info.clear();
-    QTextStream out(&m_info, QIODevice::WriteOnly);
   
     if(Context::instance().project().model().empty()){
-        out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
+        pInfo() << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully.";
         pCritical() << QStringLiteral("while loading control points : no  model.") ;
-        emit infoChanged();
         return;
     }
     CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
@@ -447,8 +422,7 @@ void  Kriging::loadCtrlPtNugget(QUrl filename){
         itSecondCtrlPt=ctrlPtCont.end();
 
     if(itFirstCtrlPt==ctrlPtCont.end() && itSecondCtrlPt==ctrlPtCont.end()){
-        out << FAILEDMSG << "Cannot set weight if no control points defined."<<endl;
-        emit infoChanged();
+        pInfo() << FAILEDMSG << "Cannot set weight if no control points defined.";
         return;
     }
     else if(itSecondCtrlPt!=ctrlPtCont.end()){ //second control point defined 
@@ -473,9 +447,7 @@ void  Kriging::loadCtrlPtNugget(QUrl filename){
        
   
     
-    out << SUCCESS << "Loaded model and control points."<<endl;
-    pInfo() << SUCCESS << QStringLiteral("loaded nuggets") ;
-    emit infoChanged();
+    pInfo() << SUCCESS << "Loaded model and control points.";
 
       
     }
@@ -494,8 +466,73 @@ void Kriging::setResultinHistory(QString const& historyName) {
 }
 
 
+QString Kriging::getValidControlPointSetName() const {
 
+    Metadata::InteractionControlPointCont & ctrlPtCont = Context::instance().project().model().metadata().interactionControlPoints();
+    std::string trame("ControlPoints");
+    std::string validname(trame);
+    // find history name that starts with trame
+    std::vector<unsigned int> storenumber;
+    for (auto const& ctrlpt : ctrlPtCont) {
+        if (trame == ctrlpt.first)
+            storenumber.push_back(0);
+        else {
+            std::size_t pos = ctrlpt.first.find_last_of("_");
+            if (pos != std::string::npos && trame == ctrlpt.first.substr(0, pos)) {// possibliy an auto increment name
+                std::string check = ctrlpt.first.substr(pos + 1, std::string::npos);
+                bool poscheck1 = check.find_last_not_of("0123456789") == std::string::npos;
+                bool poscheck2 = check.find_first_of("0123456789") == 0;
+                if (poscheck1 && poscheck2) {
+                    int number;
+                    std::stringstream os(check);
+                    os >> number;
+                    storenumber.push_back(number);
+                }
+            }
+        }
+    }
+    if (storenumber.size() > 0) {
+        std::sort(storenumber.begin(), storenumber.end());
+        unsigned int number = storenumber.back();
+        std::stringstream ss;
+        number += 1;
+        ss << number;
+        std::string newnumber;
+        ss >> newnumber;
+        validname = trame + "_" + newnumber;
+    }
+    else
+        validname = trame + "_0";
+    return QString::fromStdString(validname);
+}
 
+QStringList Kriging::availableControlPoints() const {
+    Metadata::InteractionControlPointCont & ctrlPtCont = Context::instance().project().model().metadata().interactionControlPoints();
+    QStringList list;
+    for (auto const& cur : ctrlPtCont) {
+        if (m_controlPointsSource.find(cur.first) == m_controlPointsSource.end())
+            list.append(QString::fromStdString(cur.first));
+    }
+    return list;
+}
+
+ModelTableSimple* Kriging::controlPointsSource() const {
+    std::cout << "controlPointsSource() :" << m_controlPointsSource.size() << " - " << *m_controlPointsSource.begin() << std::endl;
+    model_controlPointsSource->clear();
+    if (m_controlPointsSource.size() > 0)
+        model_controlPointsSource->construct(m_controlPointsSource);
+    return model_controlPointsSource;
+}
+
+void Kriging::addControlPointsSource(QString const& name) {
+    m_controlPointsSource.insert(name.toStdString());
+    emit this->controlPointsSourceChanged();
+}
+
+void Kriging::removeControlPointsSource(QString const& name) {
+    m_controlPointsSource.erase(name.toStdString());
+    emit this->controlPointsSourceChanged();
+}
 
 }
 

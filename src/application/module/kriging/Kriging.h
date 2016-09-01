@@ -1,11 +1,48 @@
 #include <QObject>
 #include <QString>
 #include <QUrl>
+#include <QtCore>
 
 #include "hbm/HumanBodyModel.h"
 
 namespace piper {
 namespace kriging {
+
+    struct ModeItem {
+        ModeItem(QString name) : m_name(name) {}
+        QString m_name;
+    };
+
+    class ModelTableSimple : public QAbstractListModel
+    {
+        Q_OBJECT
+    public:
+        ModelTableSimple(QObject *parent = 0) : QAbstractListModel(parent) {}
+        ModelTableSimple(std::set<std::string>& listnames, QObject *parent = 0);
+        //implement abstract method of QAbstractTableModel
+        QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+        Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
+        int rowCount(const QModelIndex &parent) const;
+        int columnCount(const QModelIndex &parent) const;
+        QHash<int, QByteArray> roleNames() const;
+        enum Roles {
+            NameRole = Qt::UserRole + 1,
+        };
+        bool setData(const QModelIndex &index, const QVariant &value, int role);
+        Q_INVOKABLE bool setData(int row, int column, const QVariant value)
+        {
+            int role = Qt::UserRole + 1 + column;
+            return setData(index(row, 0), value, role);
+        }
+        Qt::ItemFlags flags(const QModelIndex &index) const;
+
+
+        void construct(const std::set<std::string>& listnames);
+
+        void clear();
+        //private:
+        QList<ModeItem*> items;
+    };
 
 
 
@@ -13,44 +50,53 @@ namespace kriging {
  *
  * @author Thomas Dupeux @date 2015
  */
-class Kriging : public QObject
-{
-    Q_OBJECT
-    Q_PROPERTY(QString info READ info NOTIFY infoChanged)
+    class Kriging : public QObject
+    {
+        Q_OBJECT
+            Q_PROPERTY(QStringList availableControlPoints READ availableControlPoints NOTIFY availableControlPointsChanged)
+            Q_PROPERTY(ModelTableSimple* controlPointsSource READ controlPointsSource NOTIFY controlPointsSourceChanged)
 
-public:
-    Kriging();
-    ~Kriging();
+    public:
+        Kriging();
+        ~Kriging();
 
-    QString info() const;
+        QString info() const;
 
-    Q_INVOKABLE bool doKriging();
-    Q_INVOKABLE void loadCtrlPtSrc(QUrl filename);
-    Q_INVOKABLE void loadCtrlPtDest(QUrl filename);
-    Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
-    Q_INVOKABLE void setResultinHistory(QString const& historyName);
+        Q_INVOKABLE bool doKriging();
+        Q_INVOKABLE void loadCtrlPtSrc(QUrl filename, QString const& name);
+        Q_INVOKABLE void loadCtrlPtDest(QUrl filename);
+        Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
+        Q_INVOKABLE void setResultinHistory(QString const& historyName);
 
+        Q_INVOKABLE QStringList availableControlPoints() const;
+        Q_INVOKABLE ModelTableSimple* controlPointsSource() const;
+        Q_INVOKABLE void addControlPointsSource(QString const& name);
+        Q_INVOKABLE void removeControlPointsSource(QString const& name);
 
+        Q_INVOKABLE QString getValidControlPointSetName() const;
 
-
-public slots:
-    void kriging();
-
-signals:
-    void infoChanged();
-    void modelChanged();
-
-
-private:
-    QString m_info;
-    piper::hbm::Nodes m_nodes;
+        void loadCtrlPtSrc(std::string const& filename, std::string const& name);
 
 
+        public slots:
+        void kriging();
+
+    signals:
+        void modelChanged();
+        void availableControlPointsChanged();
+        void controlPointsSourceChanged();
+
+    private:
+        piper::hbm::Nodes m_nodes;
+        ModelTableSimple* model_controlPointsSource;
+        std::set<std::string> m_controlPointsSource;
 
 
 
-};
+    };
 
 
 }
 } // namespace piper
+
+Q_DECLARE_METATYPE(piper::kriging::ModelTableSimple*)

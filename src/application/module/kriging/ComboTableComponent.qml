@@ -1,0 +1,98 @@
+import QtQuick 2.3
+import QtQuick.Controls 1.2
+import QtQuick.Layouts 1.0
+import QtQuick.Dialogs 1.0
+
+
+
+
+ColumnLayout {
+    width:parent.width
+    id: myComboTable
+    property variant internalComboList
+    property variant internalTableModel
+    property int implicitTableHeight
+
+    signal addInTable(string  comboItem)
+    signal setCurrentItem(string tableItem)
+    signal removeCurrentItem(string tableItem)
+
+    function clear() {
+        myTable.selection.clear()
+        myTable.currentRow=-1
+        //setCurrentItem("")
+    }
+
+
+    height: parent.height
+
+    ComboBox {
+        id: myCombo
+        Layout.fillWidth : true
+        Layout.fillHeight : true
+        model: parent.internalComboList
+        onCurrentIndexChanged: {
+            if (currentIndex >0) {
+                myComboTable.addInTable(myCombo.currentText)
+            }
+            myCombo.currentIndex=0
+        }
+    }
+
+    TableView {
+        id: myTable
+        Layout.fillWidth : true
+        Layout.fillHeight : true
+        Layout.preferredHeight: implicitTableHeight
+        model: parent.internalTableModel
+        headerVisible: false
+        selectionMode: SelectionMode.SingleSelection
+        TableViewColumn {
+            role: "NameRole"
+            title: "Name"
+            resizable: false
+        }
+        onCurrentRowChanged:  {
+            if (currentRow > -1)
+                myComboTable.setCurrentItem(model.get(currentRow))
+        }
+        Menu { id: contextMenu
+            MenuItem {
+                action: removeAction
+            }
+        }
+        rowDelegate: Item {
+            Rectangle {
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    verticalCenter: parent.verticalCenter
+                }//anchors
+                height: parent.height
+                color: styleData.selected ? 'lightblue' : 'white'
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    propagateComposedEvents: true
+                    onReleased: {
+                        if (typeof styleData.row === 'number') {
+                            myTable.currentRow = styleData.row
+                            if (mouse.button === Qt.RightButton) { // never true
+                                contextMenu.popup()
+                            }//if
+                        }//if
+                        mouse.accepted = false
+                    }//onReleased
+                }//MouseArea
+            }//Rectangle
+        }//rowDelegate
+    }
+    Action {
+        id: removeAction
+        text: qsTr("Remove")
+        onTriggered: {
+            myComboTable.removeCurrentItem(myTable.model.get(myTable.currentRow))
+        }
+    }
+}
+

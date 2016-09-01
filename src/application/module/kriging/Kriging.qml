@@ -14,10 +14,7 @@ ModuleLayout
     id: root
     anchors.fill: parent
 
-    Kriging
-    {
-        id: myKriging
-    }
+
     Component.onCompleted:
     {
         visible = true;
@@ -29,7 +26,7 @@ ModuleLayout
         text: "ApplyKriging"
         shortcut: StandardKey.Refresh
         onTriggered: {
-            if (myKriging.doKriging()===true) {
+            if (kriging.doKriging()===true) {
                 myModelValidator.open()
             }
         }
@@ -60,22 +57,136 @@ ModuleLayout
         icon: StandardIcon.Warning
         text: "Kriging module does not support model History. History will be reset. Do you want to continue?"
         standardButtons: StandardButton.Yes | StandardButton.No
-        onYes: myKriging.setResultinHistory(qsTr("*"+myModelValidator.text))
+        onYes: kriging.setResultinHistory(qsTr("*"+myModelValidator.text))
         onNo: context.logInfo(qsTr("Model is not saved in history"))
     }
 
     content: defaultViewerContent
 
     toolbar:
-        ColumnLayout  {
-        Button
+        ColumnLayout
+    {
+    anchors.fill: parent
+    GroupBox
+    {
+        id: groupBoxDisplay
+        Layout.fillWidth: true
+        title: qsTr("Mode")
+        ColumnLayout
         {
-            id: applyButton
-            anchors.top: parent.top
-            action: applyKriging
-        }
+            id: columnLayout1
+            anchors.fill: parent
 
+            ExclusiveGroup
+            {
+                id: displayModeGroup
+            }
+
+            Button
+            {
+                Layout.fillWidth: true
+                id: button3dView
+                anchors.right: parent.right
+                anchors.left: parent.left
+                text: qsTr("3D view")
+                checkable: true
+                checked: true
+                exclusiveGroup: displayModeGroup
+                onCheckedChanged:
+                {
+                    if (checked)
+                    {
+                        root.content = defaultViewerContent
+                        //subModuleControl.sourceComponent = viewerToolbox
+                    }
+                }
+                Connections
+                {
+                    target: context
+                    onVisDataLoaded:
+                    {
+                        //                                myMeshoptimizing.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
+                    }
+                }
+            }
+
+            Button
+            {
+                Layout.fillWidth: true
+                id: buttonTableView
+                anchors.right: parent.right
+                anchors.left: parent.left
+                text: qsTr("Table view")
+                checkable: true
+                checked: false
+                exclusiveGroup: displayModeGroup
+                onCheckedChanged:
+                {
+                    if (checked)
+                    {
+                        console.log("switch to table view")
+                        //                                myMeshoptimizing.optionVisualizationOn = false
+                        //                                if (myMeshoptimizing.metric === qsTr("Mesquite")) {
+                        //                                    root.content = mesquiteTableContent
+                        //                                }
+                        //                                else {
+                        //                                    root.content = surfSmoothTableContent
+                        //                                }
+                        // subModuleControl.sourceComponent = diagnosticToolbox
+                    }
+                }
+            }
+
+        }
     }
+
+
+    GroupBox
+    {
+        //anchors.bottom: exportLandmarksGroupBox.top
+        anchors.margins: itemMargin
+        Layout.fillWidth: true
+        title: qsTr("Control Points")
+
+
+        ColumnLayout
+        {
+            ModuleToolWindowButton
+            {
+                text:"\&Control Points"
+                toolWindow: controlPoints
+                shortcutChar: "C"
+                checkable: true
+                onCheckedChanged : {
+                    //                        if (checked) {
+                    //                            myMeshoptimizing.metric = qsTr("Mesquite")
+                    //                            if (myMeshoptimizing.optionVisualizationOn === false) {
+                    //                                root.content = mesquiteTableContent
+                    //                            }
+                    //                        }
+                }
+
+            }
+
+
+            ModuleToolWindowButton
+            {
+                text:"\&Target Points"
+                toolWindow: targetPoints
+                shortcutChar: "T"
+                checkable: true
+            }
+        }
+    }
+
+    Button
+    {
+        id: applyButton
+        anchors.top: parent.top
+        action: applyKriging
+    }
+
+
 
     FileDialog {
         id: openCtrlPtSrc
@@ -96,4 +207,26 @@ ModuleLayout
         }
     }
 
+    TargetPoints
+    {
+        id: targetPoints
+    }
+
+    ControlPoints
+    {
+        id: controlPoints
+    }
+
+    Item
+    {
+        Kriging
+        {
+            id: kriging
+        }
+        Component.onCompleted: {
+            controlPoints._kriging = kriging
+        }
+    }
+
+}
 }

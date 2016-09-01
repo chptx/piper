@@ -1,0 +1,66 @@
+import Qt.labs.settings 1.0
+import QtQuick.Dialogs 1.1
+import QtQuick 2.3
+import QtQuick.Window 2.2
+import QtQuick.Controls 1.4
+import QtQuick.Layouts 1.2
+import Piper 1.0
+import piper.Kriging 1.0
+
+ModuleToolWindow
+{
+    title: "Control Points"
+    width : childrenRect.width + 20
+    height : childrenRect.height + 20
+    //Component.onCompleted: setCurrentWindowSizeFixed()
+    id: window
+
+    property Kriging _kriging
+
+    ColumnLayout
+    {
+        anchors.fill: parent
+        anchors.margins : 10
+
+        Button {
+            text: qsTr("Import Control Points")
+            tooltip: qsTr("Import Control Points")
+            Layout.fillWidth : true
+            action: importControlPointsAction
+        }
+
+        ComboTableComponent {
+            id: controlpoints
+            implicitTableHeight: 60
+            internalComboList: _kriging.availableControlPoints
+            internalTableModel: _kriging.controlPointsSource
+            onAddInTable: _kriging.addControlPointsSource( comboItem)
+            //onSetCurrentItem: myBodySectionPersonalizing.updateDistLandmarks( tableItem)
+            onRemoveCurrentItem: _kriging.removeControlPointsSource( tableItem)
+        }
+
+
+    }
+
+    ImportControlPointsDialog {
+        id: importControlPointsDialog
+        onAccepted: {
+            _kriging.loadCtrlPtSrc(importControlPointsDialog.selectedFilePath, importControlPointsDialog.name)
+        }
+    }
+
+
+    Action{
+        id: importControlPointsAction
+        text: qsTr("Import Control Points")
+        onTriggered : importControlPointsDialog.open()
+    }
+
+    Component.onCompleted: {
+        adjustWindowSizeToContent(20, 20)
+        importControlPointsDialog._kriging = _kriging
+    }
+
+}
+
+
