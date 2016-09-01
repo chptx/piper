@@ -53,7 +53,7 @@ typedef Eigen::Vector3d Coord;
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
 %template(Vecstr) std::vector<std::string>;
-%template(InteractionControlPointCont) std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint>;
+%template(InteractionControlPointCont) std::map<std::string, piper::hbm::InteractionControlPoint>;
 %template(LandmarkCont) std::map<std::string,  piper::hbm::Landmark>;
 
 // target
@@ -201,8 +201,6 @@ public:
 class InteractionControlPoint {
 public: 
 
- bool hasId();
- piper::hbm::Id id();
  int getControlPointRole();
 };
 
@@ -224,7 +222,7 @@ typedef std::map<std::string, piper::hbm::Entity> EntityCont;
 typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
 typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
 typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
-typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
+typedef std::map<std::string, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
 
 piper::units::Length lengthUnit() const;
 std::string lengthUnitStr() const;

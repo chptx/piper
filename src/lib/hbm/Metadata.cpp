@@ -173,30 +173,18 @@ Metadata::InteractionControlPointCont & Metadata::interactionControlPoints()
     return m_controlPoints;
 }
 
-InteractionControlPoint& Metadata::getInteractionControlPoint(Id id)
+InteractionControlPoint& Metadata::interactionControlPoint(std::string const& name)
 {
-    return m_controlPoints[id];
+    return m_controlPoints[name];
 }
 
-bool Metadata::hasInteractionControlPoint(Id id){
-    return (m_controlPoints.find(id) != m_controlPoints.end());
+bool Metadata::hasInteractionControlPoint(std::string const& name){
+    return (m_controlPoints.find(name) != m_controlPoints.end());
 }
 
 bool Metadata::addInteractionControlPoint(InteractionControlPoint& ctrlPt){
-    Id id;
-    if(!ctrlPt.hasId()){
-            std::cerr << "[ERROR] ControlPoint without id: " << std::endl; //TODO : generate ids for controlpoint with no ids
-            return false;
-    }
-        else{
-            id=ctrlPt.id();
-            std::pair<InteractionControlPointCont::iterator,bool> ret = m_controlPoints.insert(std::make_pair(id,ctrlPt));
-            if (!ret.second){
-                std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
-                return false;
-            }
-            return true;
-        }
+    std::pair<InteractionControlPointCont::iterator, bool> ret = m_controlPoints.insert(std::make_pair(ctrlPt.name(), ctrlPt));
+    return ret.second;
 }
 
 bool Metadata::hasGenericmetadata(const std::string& name) const {
@@ -328,23 +316,19 @@ void Metadata::read(std::string file)
     parseCont(m_landmarks, "landmark", xmlPiper);
 
     // ControlPoints
-    m_controlPoints.clear();
-    element = model.FirstChildElement("piper")->FirstChildElement("controlPoint");
-    while(element!=nullptr) {
-        InteractionControlPoint c;
-        c.parseXml(element);
-        Id id;
-        if(!c.hasId())
-            std::cerr << "[ERROR] ControlPoint without id: " << std::endl; //TODO : generate ids for controlpoint with no ids
-        else{
-            id=c.id();
-            std::pair<InteractionControlPointCont::iterator,bool> ret = m_controlPoints.insert(std::make_pair(id,c));
-            if (!ret.second)
-                std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
-        }
-        element = element->NextSiblingElement("controlPoint");
+    parseCont(m_controlPoints, "controlPoint", xmlPiper);
 
-    }
+    //m_controlPoints.clear();
+    //element = model.FirstChildElement("piper")->FirstChildElement("controlPoint");
+    //while(element!=nullptr) {
+    //    InteractionControlPoint c;
+    //    c.parseXml(element);
+    //    std::pair<InteractionControlPointCont::iterator, bool> ret = m_controlPoints.insert(std::make_pair(c.name(), c));
+    //    if (!ret.second)
+    //        std::cerr << "[WARNING] Duplicated controlPoints ignored: " << c.name() << std::endl;
+    //    element = element->NextSiblingElement("controlPoint");
+
+    //}
 
     // Entities
     parseCont(m_entities, "entity", xmlPiper);
@@ -436,11 +420,12 @@ void Metadata::write(const std::string &file)
 	// landmarks
     serializeCont(m_landmarks, "landmark", xmlPiper);
     // controlpoints
-    for (InteractionControlPointCont::const_iterator it = m_controlPoints.begin(); it!=m_controlPoints.end(); ++it) {
-        element = model.NewElement("controlPoint");
-        it->second.serializeXml(element);
-        xmlPiper->InsertEndChild(element);
-    }
+    serializeCont(m_controlPoints, "controlPoint", xmlPiper);
+    //for (InteractionControlPointCont::const_iterator it = m_controlPoints.begin(); it != m_controlPoints.end(); ++it) {
+    //    element = model.NewElement("controlPoint");
+    //    it->second.serializeXml(element);
+    //    xmlPiper->InsertEndChild(element);
+    //}
 	// hbmparameter
     serializeCont(m_hbmparameters, "hbmParameter", xmlPiper);
     // generic metadata

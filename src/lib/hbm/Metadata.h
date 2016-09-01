@@ -49,7 +49,7 @@ public:
 
     typedef std::map<std::string, GenericMetadata> GenericMetadataCont; ///< Container type for genericmetadata
     typedef std::map<std::string, Landmark    > LandmarkCont; ///< Container type for landmarks
-    typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for control points
+    typedef std::map<std::string, InteractionControlPoint> InteractionControlPointCont; ///< Container type for control points
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
     typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for joints
     typedef std::map<std::string, AnatomicalJoint> AnatomicalJointCont; ///< Container type for anatomical joints
@@ -115,8 +115,8 @@ public:
     bool addLandmark(Landmark const& landmark);
 
     InteractionControlPointCont & interactionControlPoints();
-    InteractionControlPoint& getInteractionControlPoint(Id id);
-    bool hasInteractionControlPoint( Id id);
+    InteractionControlPoint& interactionControlPoint(std::string const& name);
+    bool hasInteractionControlPoint(std::string const& name);
     bool addInteractionControlPoint(InteractionControlPoint& ctrlPt);
 
     EntityCont const& entities() const {return m_entities;}

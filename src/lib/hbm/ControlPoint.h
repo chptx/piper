@@ -30,28 +30,28 @@ namespace hbm {
  * \todo do we need an Id ?
  * @author Thomas Dupeux @date 2015
  */
-class GenericControlPoint {
+    class HBM_EXPORT GenericControlPoint {
 public:
     typedef std::set<Coord> Point3DCont;
 
-HBM_EXPORT    GenericControlPoint(std::string const& name);
+   GenericControlPoint();
+   GenericControlPoint(std::string const& name);
 
-HBM_EXPORT    void parseXml(tinyxml2::XMLElement* element);
-HBM_EXPORT    void serializeXml(tinyxml2::XMLElement* element) const;
+   void parseXml(tinyxml2::XMLElement* element);
+   void serializeXml(tinyxml2::XMLElement* element) const;
 
 
-HBM_EXPORT    bool hasId();
-HBM_EXPORT    Id id();
-HBM_EXPORT    std::vector<Coord> const& getControlPt3dCont() const;
-HBM_EXPORT    SId const& getGroupNodeId() const;
-HBM_EXPORT   int getNbControlPt() const;
-HBM_EXPORT   SId const& getContrPtId() const;
-HBM_EXPORT   void reSetControlPtId(Id id);
+   std::string const& name() const;
+   void setName(std::string const& name);
+   std::vector<Coord> const& getControlPt3dCont() const;
+   SId const& getGroupNodeId() const;
+   int getNbControlPt() const;
+   void addNodeId(Id& id);
 
-HBM_EXPORT   void move3DPointsToFEModel(hbm::FEModel& femModel);
-HBM_EXPORT   void moveFEModelNodeSIdTo3DPoints(hbm::FEModel& femModel);
-HBM_EXPORT   void duplicateCtrlPtFromFEModel(hbm::FEModel& femModel);
-HBM_EXPORT   void clearCtrlPtFromFEModel(hbm::FEModel& femModel);
+   void move3DPointsToFEModel(hbm::FEModel& femModel);
+   void moveFEModelNodeSIdTo3DPoints(hbm::FEModel& femModel);
+   void duplicateCtrlPtFromFEModel(hbm::FEModel& femModel);
+   void clearCtrlPtFromFEModel(hbm::FEModel& femModel);
 
 private:
     virtual void doParseXml(tinyxml2::XMLElement* element)=0;
@@ -61,7 +61,6 @@ public:
 
 protected:
     std::string m_name;
-    SId controlPointId;
     SId groupNodeId;
     std::vector<Coord> point3dCont;
 };
@@ -69,6 +68,8 @@ protected:
 class HBM_EXPORT InteractionControlPoint : public GenericControlPoint{
 public :
     enum class ControlPointRole { CONTROLPOINT_ROLENOTSET=-1, CONTROLPOINT_SOURCE, CONTROLPOINT_TARGET };
+    InteractionControlPoint();
+    InteractionControlPoint(tinyxml2::XMLElement* element);
     InteractionControlPoint(std::string const& name);
     InteractionControlPoint(std::string const& name, const SId& ctrlPtNodeSId);
     void setControlPointRole(const char* role);

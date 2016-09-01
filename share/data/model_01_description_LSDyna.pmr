@@ -73,6 +73,17 @@
 			<id>7020597</id>
 		</keyword>
 	</landmarks>
+ 	<!-- CONTROL POINT -->   
+    <controlPoint name="CP_0" role="source">
+        <keyword kw="*NODE">
+            <id>7020597</id>
+        </keyword>
+    </controlPoint>
+    <controlPoint name="CP_1" role="source">
+        <keyword kw="*SET_NODE_LIST_TITLE">
+            <id>1</id>
+        </keyword>
+    </controlPoint>    
 	<!-- JOINT -->
 	<joint name="Joint_1"> 
 		<entity_master name="Entity_1">

@@ -173,121 +173,121 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
         emit infoChanged();
         return;
     }
-    std::cerr<<filename.toLocalFile().toStdString()<<std::endl;
-    CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
+    //std::cerr<<filename.toLocalFile().toStdString()<<std::endl;
+    //CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
 
 
-    HumanBodyModel& hbmref=Context::instance().project().model();
-    Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
-    
-    InteractionControlPoint  * ctrlPtSrc=nullptr;
-    InteractionControlPoint  * ctrlPtTarget=nullptr;
-    std::vector<double> const* ctrlPtWeight=nullptr;
-    auto itFirstCtrlPt = ctrlPtCont.begin();
-    auto itSecondCtrlPt = ctrlPtCont.begin();
-    if(ctrlPtCont.size()>1)
-        ++itSecondCtrlPt;
-    else
-        itSecondCtrlPt=ctrlPtCont.end();
+    //HumanBodyModel& hbmref=Context::instance().project().model();
+    //Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
+    //
+    //InteractionControlPoint  * ctrlPtSrc=nullptr;
+    //InteractionControlPoint  * ctrlPtTarget=nullptr;
+    //std::vector<double> const* ctrlPtWeight=nullptr;
+    //auto itFirstCtrlPt = ctrlPtCont.begin();
+    //auto itSecondCtrlPt = ctrlPtCont.begin();
+    //if(ctrlPtCont.size()>1)
+    //    ++itSecondCtrlPt;
+    //else
+    //    itSecondCtrlPt=ctrlPtCont.end();
 
-    //store data in a ctrlptset
-    InteractionControlPoint ctrlPt;
-    ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
-    auto it=myLoader.getData().begin();
-    int i=0;
-    hbm::Coord tempCoord;
-    while(it!=myLoader.getData().end()){
-        if(i==0){
-            tempCoord[0]=*it;
-        }
-        else if(i==1){
-            tempCoord[1]=*it;
-        }
-        else if(i>=2){
-            tempCoord[2]=*it;
-            ctrlPt.getControlPt3dCont().push_back(tempCoord);
-        }
+    ////store data in a ctrlptset
+    //InteractionControlPoint ctrlPt;
+    //ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
+    //auto it=myLoader.getData().begin();
+    //int i=0;
+    //hbm::Coord tempCoord;
+    //while(it!=myLoader.getData().end()){
+    //    if(i==0){
+    //        tempCoord[0]=*it;
+    //    }
+    //    else if(i==1){
+    //        tempCoord[1]=*it;
+    //    }
+    //    else if(i>=2){
+    //        tempCoord[2]=*it;
+    //        ctrlPt.getControlPt3dCont().push_back(tempCoord);
+    //    }
 
-        if(i>=2)
-            i=0;
-        else
-            ++i;
-        ++it;
-    }
+    //    if(i>=2)
+    //        i=0;
+    //    else
+    //        ++i;
+    //    ++it;
+    //}
 
-    //add ctrl pt to hbm
-    if(itSecondCtrlPt==ctrlPtCont.end()){
-        if( itFirstCtrlPt==ctrlPtCont.end()) //no ctrl pt defined
-        {
-            Id id=0;    
-            ctrlPt.reSetControlPtId(id);
-            auto result = ctrlPtCont.insert(std::make_pair(id,ctrlPt));
-            ctrlPtSrc = &(*result.first).second;
-            std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtCont.begin()).second.getControlPt3dCont().size()<<std::endl;
-        }
-        else{ //first ctrl pt already defined
-            if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE 
-                || (*itFirstCtrlPt).second.getControlPointRole()!=InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET){ // first ctrlpt is source or undefined or whatever
-                    Id id=0;    
-                    ctrlPt.reSetControlPtId(id);
-                    (*itFirstCtrlPt).second.clearCtrlPtFromFEModel(Context::instance().project().model().fem());
-                    (*itFirstCtrlPt).second=ctrlPt;
-                    ctrlPtSrc= &(*itFirstCtrlPt).second;
-                    std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*itFirstCtrlPt).second.getControlPt3dCont().size()<<std::endl;
-            }
-            else{ //first ctrl pt is target
-                Id id;
-                auto idIt=(*itFirstCtrlPt).second.getContrPtId().begin();
-                if (idIt!=(*itFirstCtrlPt).second.getContrPtId().end()){
-                    if(*idIt==1)
-                        id=0;
-                    else
-                        id=1;
-                }
-                ctrlPt.reSetControlPtId(id);
-                std::pair<Metadata::InteractionControlPointCont::iterator,bool> ret =  ctrlPtCont.insert(std::make_pair(id,ctrlPt));
-                if (!ret.second)
-                    std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
-                ctrlPtSrc=&(*ret.first).second;
-                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*(++ctrlPtCont.begin())).second.getControlPt3dCont().size()<<std::endl;
-            }
-        }
-    }
-    else if(itFirstCtrlPt!=ctrlPtCont.end()){ // second ctrl pt defined and first as well
-        if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){
-            ctrlPtSrc=&(*itSecondCtrlPt).second;
-            ctrlPtTarget=&(*itFirstCtrlPt).second;
-        }
-        else {
-            ctrlPtSrc=&(*itFirstCtrlPt).second;
-            ctrlPtTarget=&(*itSecondCtrlPt).second;
-        }
-        Id id;
-        auto idIt=ctrlPtSrc->getContrPtId().begin();
-        if (idIt!=ctrlPtSrc->getContrPtId().end()) //if src already has an id, takeit
-            id=*idIt;    
-        else
-            {
-            auto idIt2=ctrlPtTarget->getContrPtId().begin();
-            if (idIt2!=ctrlPtTarget->getContrPtId().end() && *idIt2!=1) //if source has an id and its not 0 use 0, otherwise use 1
-                id=1;
-            else
-                id=0;
-        }
+    ////add ctrl pt to hbm
+    //if(itSecondCtrlPt==ctrlPtCont.end()){
+    //    if( itFirstCtrlPt==ctrlPtCont.end()) //no ctrl pt defined
+    //    {
+    //        Id id=0;    
+    //        ctrlPt.reSetControlPtId(id);
+    //        auto result = ctrlPtCont.insert(std::make_pair(id,ctrlPt));
+    //        ctrlPtSrc = &(*result.first).second;
+    //        std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtCont.begin()).second.getControlPt3dCont().size()<<std::endl;
+    //    }
+    //    else{ //first ctrl pt already defined
+    //        if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE 
+    //            || (*itFirstCtrlPt).second.getControlPointRole()!=InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET){ // first ctrlpt is source or undefined or whatever
+    //                Id id=0;    
+    //                ctrlPt.reSetControlPtId(id);
+    //                (*itFirstCtrlPt).second.clearCtrlPtFromFEModel(Context::instance().project().model().fem());
+    //                (*itFirstCtrlPt).second=ctrlPt;
+    //                ctrlPtSrc= &(*itFirstCtrlPt).second;
+    //                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*itFirstCtrlPt).second.getControlPt3dCont().size()<<std::endl;
+    //        }
+    //        else{ //first ctrl pt is target
+    //            Id id;
+    //            auto idIt=(*itFirstCtrlPt).second.getContrPtId().begin();
+    //            if (idIt!=(*itFirstCtrlPt).second.getContrPtId().end()){
+    //                if(*idIt==1)
+    //                    id=0;
+    //                else
+    //                    id=1;
+    //            }
+    //            ctrlPt.reSetControlPtId(id);
+    //            std::pair<Metadata::InteractionControlPointCont::iterator,bool> ret =  ctrlPtCont.insert(std::make_pair(id,ctrlPt));
+    //            if (!ret.second)
+    //                std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
+    //            ctrlPtSrc=&(*ret.first).second;
+    //            std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*(++ctrlPtCont.begin())).second.getControlPt3dCont().size()<<std::endl;
+    //        }
+    //    }
+    //}
+    //else if(itFirstCtrlPt!=ctrlPtCont.end()){ // second ctrl pt defined and first as well
+    //    if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){
+    //        ctrlPtSrc=&(*itSecondCtrlPt).second;
+    //        ctrlPtTarget=&(*itFirstCtrlPt).second;
+    //    }
+    //    else {
+    //        ctrlPtSrc=&(*itFirstCtrlPt).second;
+    //        ctrlPtTarget=&(*itSecondCtrlPt).second;
+    //    }
+    //    Id id;
+    //    auto idIt=ctrlPtSrc->getContrPtId().begin();
+    //    if (idIt!=ctrlPtSrc->getContrPtId().end()) //if src already has an id, takeit
+    //        id=*idIt;    
+    //    else
+    //        {
+    //        auto idIt2=ctrlPtTarget->getContrPtId().begin();
+    //        if (idIt2!=ctrlPtTarget->getContrPtId().end() && *idIt2!=1) //if source has an id and its not 0 use 0, otherwise use 1
+    //            id=1;
+    //        else
+    //            id=0;
+    //    }
 
-        ctrlPt.reSetControlPtId(id);
-        ctrlPtTarget->moveFEModelNodeSIdTo3DPoints(Context::instance().project().model().fem()); //hack to temporarily free potential ids used by ctrlptsrc and keep id list contiguous
-        ctrlPtSrc->clearCtrlPtFromFEModel(Context::instance().project().model().fem());
-        *ctrlPtSrc=ctrlPt;
-        (*ctrlPtTarget).setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
-        std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getControlPt3dCont().size()<<std::endl;
-                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtTarget).getControlPt3dCont().size()<<std::endl;
+    //    ctrlPt.reSetControlPtId(id);
+    //    ctrlPtTarget->moveFEModelNodeSIdTo3DPoints(Context::instance().project().model().fem()); //hack to temporarily free potential ids used by ctrlptsrc and keep id list contiguous
+    //    ctrlPtSrc->clearCtrlPtFromFEModel(Context::instance().project().model().fem());
+    //    *ctrlPtSrc=ctrlPt;
+    //    (*ctrlPtTarget).setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
+    //    std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getControlPt3dCont().size()<<std::endl;
+    //            std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtTarget).getControlPt3dCont().size()<<std::endl;
 
-    }
-    if(ctrlPtTarget!=nullptr && ctrlPtTarget->getControlPt3dCont().size()>0)
-        ctrlPtTarget->move3DPointsToFEModel(Context::instance().project().model().fem()); //reverting previous hack
-    if(ctrlPtSrc!=nullptr)
-        ctrlPtSrc->move3DPointsToFEModel(Context::instance().project().model().fem());
+    //}
+    //if(ctrlPtTarget!=nullptr && ctrlPtTarget->getControlPt3dCont().size()>0)
+    //    ctrlPtTarget->move3DPointsToFEModel(Context::instance().project().model().fem()); //reverting previous hack
+    //if(ctrlPtSrc!=nullptr)
+    //    ctrlPtSrc->move3DPointsToFEModel(Context::instance().project().model().fem());
 
     out << SUCCESS << "Loaded model and control points."<<endl;
     pInfo() << SUCCESS << QStringLiteral("loaded source control points.") ;
@@ -304,116 +304,116 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
         emit infoChanged();
         return;
     }
-    CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
+    //CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
 
 
-    HumanBodyModel& hbmref=Context::instance().project().model();
-    Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
-    
-    InteractionControlPoint  * ctrlPtSrc=nullptr;
-    InteractionControlPoint  * ctrlPtTarget=nullptr;
-    std::vector<double> const* ctrlPtWeight=nullptr;
-    auto itFirstCtrlPt = ctrlPtCont.begin();
-    auto itSecondCtrlPt = ctrlPtCont.begin();
-    if(ctrlPtCont.size()>1)
-        ++itSecondCtrlPt;
-    else
-        itSecondCtrlPt=ctrlPtCont.end();
+    //HumanBodyModel& hbmref=Context::instance().project().model();
+    //Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
+    //
+    //InteractionControlPoint  * ctrlPtSrc=nullptr;
+    //InteractionControlPoint  * ctrlPtTarget=nullptr;
+    //std::vector<double> const* ctrlPtWeight=nullptr;
+    //auto itFirstCtrlPt = ctrlPtCont.begin();
+    //auto itSecondCtrlPt = ctrlPtCont.begin();
+    //if(ctrlPtCont.size()>1)
+    //    ++itSecondCtrlPt;
+    //else
+    //    itSecondCtrlPt=ctrlPtCont.end();
 
-    //store data in a ctrlptset
-    InteractionControlPoint ctrlPt;
-    ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
-    auto it=myLoader.getData().begin();
-    int i=0;
-    hbm::Coord tempCoord;
-    while(it!=myLoader.getData().end()){
-        if(i==0){
-            tempCoord[0]=*it;}
-        else if(i==1){
-            tempCoord[1]=*it;}
-        else if(i>=2){
-            tempCoord[2]=*it;
-            ctrlPt.getControlPt3dCont().push_back(tempCoord);
-        }
-        
-        if(i>=2)
-            i=0;
-        else
-            ++i;
-        ++it;
-    }
+    ////store data in a ctrlptset
+    //InteractionControlPoint ctrlPt;
+    //ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
+    //auto it=myLoader.getData().begin();
+    //int i=0;
+    //hbm::Coord tempCoord;
+    //while(it!=myLoader.getData().end()){
+    //    if(i==0){
+    //        tempCoord[0]=*it;}
+    //    else if(i==1){
+    //        tempCoord[1]=*it;}
+    //    else if(i>=2){
+    //        tempCoord[2]=*it;
+    //        ctrlPt.getControlPt3dCont().push_back(tempCoord);
+    //    }
+    //    
+    //    if(i>=2)
+    //        i=0;
+    //    else
+    //        ++i;
+    //    ++it;
+    //}
 
-    //add ctrl pt to hbm
-    if(itSecondCtrlPt==ctrlPtCont.end()){
-        if( itFirstCtrlPt==ctrlPtCont.end()) //no ctrl pt defined
-        {
-            Id id=0;    
-            ctrlPt.reSetControlPtId(id);
-            auto result = ctrlPtCont.insert(std::make_pair(id,ctrlPt));
-            ctrlPtTarget = &(*result.first).second;
-            std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtCont.begin()).second.getControlPt3dCont().size()<<std::endl;
-        }
-        else{ //first ctrl pt already defined
-            if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET 
-                || (*itFirstCtrlPt).second.getControlPointRole()!=InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){ // first ctrlpt is target or undefined or whatever
-                    Id id=0;    
-                    ctrlPt.reSetControlPtId(id);
-                    (*itFirstCtrlPt).second.clearCtrlPtFromFEModel(Context::instance().project().model().fem());
-                    (*itFirstCtrlPt).second=ctrlPt;
-                    ctrlPtTarget=&(*itFirstCtrlPt).second;
-                    std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*itFirstCtrlPt).second.getControlPt3dCont().size()<<std::endl;
-            }
-            else{ //first ctrl pt is source
-                Id id;
-                auto idIt=(*itFirstCtrlPt).second.getContrPtId().begin();
-                if (idIt!=(*itFirstCtrlPt).second.getContrPtId().end()){
-                    if(*idIt==1)
-                        id=0;
-                    else
-                        id=1;
-                }
-                ctrlPt.reSetControlPtId(id);
-                auto ret =  ctrlPtCont.insert(std::make_pair(id,ctrlPt));
-                if (!ret.second)
-                    std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
-                ctrlPtTarget = &(*ret.first).second;
-                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*(++ctrlPtCont.begin())).second.getControlPt3dCont().size()<<std::endl;
-            }
-        }
-    }
-    else if(itFirstCtrlPt!=ctrlPtCont.end()){ // second ctrl pt defined and first as well
-        if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){
-            ctrlPtSrc=&(*itSecondCtrlPt).second;
-            ctrlPtTarget=&(*itFirstCtrlPt).second;
-        }
-        else {
-            ctrlPtSrc=&(*itFirstCtrlPt).second;
-            ctrlPtTarget=&(*itSecondCtrlPt).second;
-        }
-        Id id;
-        auto idIt=ctrlPtTarget->getContrPtId().begin();
-        if (idIt!=ctrlPtTarget->getContrPtId().end()) //if target already has an id, takeit
-            id=*idIt;    
-        else{
-            auto idIt2=ctrlPtSrc->getContrPtId().begin();
-            if (idIt2!=ctrlPtSrc->getContrPtId().end() && *idIt2!=0) //if source has an id and its not 0 use 0, otherwise use 1
-                id=0;
-            else
-                id=1;
-        }
-        ctrlPt.reSetControlPtId(id);
-        ctrlPtSrc->moveFEModelNodeSIdTo3DPoints(Context::instance().project().model().fem()); //hack to temporarily free potential ids used by ctrlptsrc and keep id list contiguous
-        ctrlPtTarget->clearCtrlPtFromFEModel(Context::instance().project().model().fem());
-        *ctrlPtTarget=ctrlPt;
-        (*ctrlPtSrc).setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
-                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getControlPt3dCont().size()<<std::endl;
-                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtTarget).getControlPt3dCont().size()<<std::endl;
-    }
+    ////add ctrl pt to hbm
+    //if(itSecondCtrlPt==ctrlPtCont.end()){
+    //    if( itFirstCtrlPt==ctrlPtCont.end()) //no ctrl pt defined
+    //    {
+    //        Id id=0;    
+    //        ctrlPt.reSetControlPtId(id);
+    //        auto result = ctrlPtCont.insert(std::make_pair(id,ctrlPt));
+    //        ctrlPtTarget = &(*result.first).second;
+    //        std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtCont.begin()).second.getControlPt3dCont().size()<<std::endl;
+    //    }
+    //    else{ //first ctrl pt already defined
+    //        if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET 
+    //            || (*itFirstCtrlPt).second.getControlPointRole()!=InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){ // first ctrlpt is target or undefined or whatever
+    //                Id id=0;    
+    //                ctrlPt.reSetControlPtId(id);
+    //                (*itFirstCtrlPt).second.clearCtrlPtFromFEModel(Context::instance().project().model().fem());
+    //                (*itFirstCtrlPt).second=ctrlPt;
+    //                ctrlPtTarget=&(*itFirstCtrlPt).second;
+    //                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*itFirstCtrlPt).second.getControlPt3dCont().size()<<std::endl;
+    //        }
+    //        else{ //first ctrl pt is source
+    //            Id id;
+    //            auto idIt=(*itFirstCtrlPt).second.getContrPtId().begin();
+    //            if (idIt!=(*itFirstCtrlPt).second.getContrPtId().end()){
+    //                if(*idIt==1)
+    //                    id=0;
+    //                else
+    //                    id=1;
+    //            }
+    //            ctrlPt.reSetControlPtId(id);
+    //            auto ret =  ctrlPtCont.insert(std::make_pair(id,ctrlPt));
+    //            if (!ret.second)
+    //                std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
+    //            ctrlPtTarget = &(*ret.first).second;
+    //            std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*(++ctrlPtCont.begin())).second.getControlPt3dCont().size()<<std::endl;
+    //        }
+    //    }
+    //}
+    //else if(itFirstCtrlPt!=ctrlPtCont.end()){ // second ctrl pt defined and first as well
+    //    if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){
+    //        ctrlPtSrc=&(*itSecondCtrlPt).second;
+    //        ctrlPtTarget=&(*itFirstCtrlPt).second;
+    //    }
+    //    else {
+    //        ctrlPtSrc=&(*itFirstCtrlPt).second;
+    //        ctrlPtTarget=&(*itSecondCtrlPt).second;
+    //    }
+    //    Id id;
+    //    auto idIt=ctrlPtTarget->getContrPtId().begin();
+    //    if (idIt!=ctrlPtTarget->getContrPtId().end()) //if target already has an id, takeit
+    //        id=*idIt;    
+    //    else{
+    //        auto idIt2=ctrlPtSrc->getContrPtId().begin();
+    //        if (idIt2!=ctrlPtSrc->getContrPtId().end() && *idIt2!=0) //if source has an id and its not 0 use 0, otherwise use 1
+    //            id=0;
+    //        else
+    //            id=1;
+    //    }
+    //    ctrlPt.reSetControlPtId(id);
+    //    ctrlPtSrc->moveFEModelNodeSIdTo3DPoints(Context::instance().project().model().fem()); //hack to temporarily free potential ids used by ctrlptsrc and keep id list contiguous
+    //    ctrlPtTarget->clearCtrlPtFromFEModel(Context::instance().project().model().fem());
+    //    *ctrlPtTarget=ctrlPt;
+    //    (*ctrlPtSrc).setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
+    //            std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getControlPt3dCont().size()<<std::endl;
+    //            std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtTarget).getControlPt3dCont().size()<<std::endl;
+    //}
 
-    if(ctrlPtSrc!=nullptr && ctrlPtSrc->getControlPt3dCont().size()>0)
-        ctrlPtSrc->move3DPointsToFEModel(Context::instance().project().model().fem()); //reverting previous hack
-    if(ctrlPtTarget!=nullptr)
-        ctrlPtTarget->move3DPointsToFEModel(Context::instance().project().model().fem());
+    //if(ctrlPtSrc!=nullptr && ctrlPtSrc->getControlPt3dCont().size()>0)
+    //    ctrlPtSrc->move3DPointsToFEModel(Context::instance().project().model().fem()); //reverting previous hack
+    //if(ctrlPtTarget!=nullptr)
+    //    ctrlPtTarget->move3DPointsToFEModel(Context::instance().project().model().fem());
 
 
     out << SUCCESS << "Loaded model and control points."<<endl;

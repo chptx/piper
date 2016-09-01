@@ -8,30 +8,26 @@
 namespace piper {
 namespace hbm {
 
-    GenericControlPoint::GenericControlPoint(std::string const& name) : m_name(name) {}
+GenericControlPoint::GenericControlPoint() {}
+
+GenericControlPoint::GenericControlPoint(std::string const& name) : m_name(name) {}
 
 void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
 {
     doParseXml(element);
 
-    if(element && element->Attribute("id")){
-        reSetControlPtId(atoi(element->Attribute("id")));
-    }
-
     parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
     parseValueCont(this->groupNodeId, element->FirstChildElement("nodeId"));
+    m_name = element->FirstChildElement("name")->GetText();
 }
 
 void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
 {
     doSerializeXml(element);
-
-    if(controlPointId.size()){
-        std::stringstream stringStream;
-        stringStream << *(controlPointId.begin()); 
-        element->SetAttribute("id",stringStream.str().c_str());
-    }
-
+    tinyxml2::XMLElement* xmlName;
+    xmlName = element->GetDocument()->NewElement("name");
+    xmlName->SetText(m_name.c_str());
+    element->InsertEndChild(xmlName);
     if(groupNodeId.size()){
         tinyxml2::XMLElement* xmlNodeIds;
         xmlNodeIds = element->GetDocument()->NewElement("nodeId");
@@ -54,21 +50,14 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
     //}
 }
 
-void GenericControlPoint::reSetControlPtId(Id id){
-    controlPointId.clear();
-    controlPointId.insert(id);
+std::string const& GenericControlPoint::name() const {
+    return m_name;
 }
 
-bool GenericControlPoint::hasId(){
-   return !controlPointId.empty();
+void GenericControlPoint::setName(std::string const& name)  { 
+    m_name = name;
 }
 
-Id GenericControlPoint::id(){
-    if(hasId())
-        return *controlPointId.begin();
-    else
-        return 0;
-}
 std::vector<Coord> const& GenericControlPoint::getControlPt3dCont() const
 {
     return point3dCont;
@@ -79,13 +68,14 @@ int GenericControlPoint::getNbControlPt() const
     return groupNodeId.size()>0?groupNodeId.size():point3dCont.size();
 }
 
-SId const& GenericControlPoint::getContrPtId() const{
-    return controlPointId;
-}
-
  SId const& GenericControlPoint::getGroupNodeId() const {
      return groupNodeId;
  }
+
+ void GenericControlPoint::addNodeId(Id& id) {
+     groupNodeId.insert(id);
+ }
+
 
 void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
     //get femodel max node id (vendor format id)
@@ -141,7 +131,13 @@ void GenericControlPoint::clearCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
     groupNodeId.clear();
 }
 
+InteractionControlPoint::InteractionControlPoint() {}
+
 InteractionControlPoint::InteractionControlPoint(std::string const& name) : GenericControlPoint(name) {}
+
+InteractionControlPoint::InteractionControlPoint(tinyxml2::XMLElement* element) {
+    parseXml(element);
+}
 
 InteractionControlPoint::InteractionControlPoint(std::string const& name, SId const& ctrlPtSId) : GenericControlPoint(name) {
     groupNodeId=ctrlPtSId;

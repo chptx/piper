@@ -41,7 +41,6 @@
 
 <!ELEMENT controlPoint (name,weight*,((nodeId+)|(point3d+)))>
 <!ATTLIST controlPoint role (source|target) #IMPLIED>
-<!ATTLIST controlPoint id CDATA #REQUIRED>
 <!ELEMENT weight (#PCDATA)>
 
 <!ELEMENT joint (name,Dof,jointEntity,jointEntity)>
