@@ -4,6 +4,10 @@
 #include <QtCore>
 
 #include "hbm/HumanBodyModel.h"
+#include "common/VtkDisplay.h"
+#include "common/VtkDisplayHighlighters.h"
+
+#define SPHERE_SIZE 20
 
 namespace piper {
 namespace kriging {
@@ -78,21 +82,23 @@ namespace kriging {
         void loadCtrlPtSrc(std::string const& filename, std::string const& name);
 
 
-        public slots:
+    public slots:
         void kriging();
+        void updateDisplayControlPointsSource();
 
     signals:
         void modelChanged();
         void availableControlPointsChanged();
         void controlPointsSourceChanged();
-
     private:
         piper::hbm::Nodes m_nodes;
         ModelTableSimple* model_controlPointsSource;
         std::set<std::string> m_controlPointsSource;
 
+        VtkDisplayHighlighters drawer;
+        boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnControlPointsSource;
 
-
+        void resetActorsControlPointsSource();
     };
 
 

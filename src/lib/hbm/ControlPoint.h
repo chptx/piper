@@ -47,6 +47,8 @@ public:
    VId const& getGroupNodeId() const;
    int getNbControlPt() const;
    void addNodeId(Id& id);
+   void getCoordControlPoint(hbm::FEModel const& femModel, std::vector<Coord>& vcoord) const;
+
 
    void move3DPointsToFEModel(hbm::FEModel& femModel);
    void moveFEModelNodeSIdTo3DPoints(hbm::FEModel& femModel);

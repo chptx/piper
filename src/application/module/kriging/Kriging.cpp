@@ -94,6 +94,8 @@ Kriging::Kriging()
     connect(&Context::instance(), &Context::modelChanged, this, &Kriging::kriging);
     connect(this, &Kriging::modelChanged, &Context::instance(), &Context::modelChanged);
     connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::availableControlPointsChanged);
+    connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::updateDisplayControlPointsSource);
+    
     kriging();
 }
 
@@ -509,6 +511,7 @@ QString Kriging::getValidControlPointSetName() const {
 QStringList Kriging::availableControlPoints() const {
     Metadata::InteractionControlPointCont & ctrlPtCont = Context::instance().project().model().metadata().interactionControlPoints();
     QStringList list;
+    list.append("Select");
     for (auto const& cur : ctrlPtCont) {
         if (m_controlPointsSource.find(cur.first) == m_controlPointsSource.end())
             list.append(QString::fromStdString(cur.first));
@@ -517,7 +520,6 @@ QStringList Kriging::availableControlPoints() const {
 }
 
 ModelTableSimple* Kriging::controlPointsSource() const {
-    std::cout << "controlPointsSource() :" << m_controlPointsSource.size() << " - " << *m_controlPointsSource.begin() << std::endl;
     model_controlPointsSource->clear();
     if (m_controlPointsSource.size() > 0)
         model_controlPointsSource->construct(m_controlPointsSource);
@@ -533,6 +535,50 @@ void Kriging::removeControlPointsSource(QString const& name) {
     m_controlPointsSource.erase(name.toStdString());
     emit this->controlPointsSourceChanged();
 }
+
+void Kriging::updateDisplayControlPointsSource() {
+    std::cout << "updateDisplayControlPointsSource" << std::endl;
+    resetActorsControlPointsSource();
+    piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
+    piper::hbm::Metadata const& metadata = Context::instance().project().model().metadata();
+    //
+    std::cout << "updateDisplayControlPointsSource - " << m_controlPointsSource.size() << std::endl;
+    for (auto const& curset : m_controlPointsSource)  {
+        std::vector<Coord> curvcoord;
+        metadata.interactionControlPoint(curset).getCoordControlPoint(fem, curvcoord);
+        //
+        std::cout << "updateDisplayControlPointsSource - " << curvcoord.size() << std::endl;
+        if (curvcoord.size() > 0) {
+            int n = 0;
+            for (auto const& curcoord : curvcoord) {
+                vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
+                std::cout << curset + std::to_string(n) << std::endl;
+                pointActor->SetName(curset + std::to_string(n));
+                drawnControlPointsSource[curset].push_back(pointActor);
+                Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, true);
+                Context::instance().display().SetObjectColor(pointActor->GetName(), 0.0, 204.0 / 255.0, 255.0 / 255.0);
+                n++;
+            }
+        }
+    }
+    Context::instance().display().Refresh();
+
+
+}
+
+
+void Kriging::resetActorsControlPointsSource() {
+    for (auto const& cur : drawnControlPointsSource) {
+        int n = 0;
+        for (auto const& curcur : cur.second) {
+            Context::instance().display().RemoveActor(cur.first + std::to_string(n));
+            n++;
+        }
+    }
+    drawnControlPointsSource.clear();
+}
+
+
 
 }
 

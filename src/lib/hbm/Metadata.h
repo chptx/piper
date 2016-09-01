@@ -115,7 +115,7 @@ public:
     bool addLandmark(Landmark const& landmark);
 
     InteractionControlPointCont & interactionControlPoints();
-    InteractionControlPoint& interactionControlPoint(std::string const& name);
+    InteractionControlPoint const& interactionControlPoint(std::string const& name) const;
     bool hasInteractionControlPoint(std::string const& name);
     bool addInteractionControlPoint(InteractionControlPoint& ctrlPt);
 

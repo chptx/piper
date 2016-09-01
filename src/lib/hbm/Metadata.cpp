@@ -173,9 +173,9 @@ Metadata::InteractionControlPointCont & Metadata::interactionControlPoints()
     return m_controlPoints;
 }
 
-InteractionControlPoint& Metadata::interactionControlPoint(std::string const& name)
+InteractionControlPoint const& Metadata::interactionControlPoint(std::string const& name) const
 {
-    return m_controlPoints[name];
+    return m_controlPoints.at(name);
 }
 
 bool Metadata::hasInteractionControlPoint(std::string const& name){

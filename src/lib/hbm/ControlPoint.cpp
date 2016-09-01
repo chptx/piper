@@ -131,6 +131,16 @@ void GenericControlPoint::clearCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
     groupNodeId.clear();
 }
 
+void GenericControlPoint::getCoordControlPoint(hbm::FEModel const& femModel, std::vector<Coord>& vcoord) const {
+    vcoord.clear();
+    for (auto const& curid : groupNodeId)
+        vcoord.push_back(femModel.getNode(curid).get());
+    for (auto const& curcoord : point3dCont)
+        vcoord.push_back(curcoord);
+
+}
+
+
 InteractionControlPoint::InteractionControlPoint() {}
 
 InteractionControlPoint::InteractionControlPoint(std::string const& name) : GenericControlPoint(name) {}
