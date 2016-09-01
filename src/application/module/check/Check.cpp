@@ -270,7 +270,7 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
 
         Metadata::InteractionControlPointCont & ctrlPts = model.metadata().interactionControlPoints();
         for(auto it = ctrlPts.begin() ; it != ctrlPts.end() ; ++it) {
-            out << "[name : "<<*it->second.name().begin() <<", "<< QString(it->second.getControlPointRoleStr().c_str())  << ", "<<it->second.getControlPt3dCont().size()<<" points, "<<it->second.getGroupNodeId().size()<<" nodeIds, "<<it->second.getWeight().size()<<" weights], ";
+            out << "[name : "<<*it->second.name() <<", "<< QString(it->second.getControlPointRoleStr().c_str())  << ", "<<it->second.getControlPt3dCont().size()<<" points, "<<it->second.getGroupNodeId().size()<<" nodeIds, "<<it->second.getWeight().size()<<" weights], ";
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
         out << endl;
