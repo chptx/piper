@@ -50,6 +50,15 @@ namespace piper {
 						}
 					}
 				}
+				for (int i = 0; i < temp1->circumfvec.size(); i++){
+					std::cout << temp1->circumfvec.at(i) << endl;
+					std::cout << endl << temp1->circumfvec_info.size();
+					if (temp1->circumfvec_info.size() != 0){
+						if (!temp1->circumfvec_info.at(i).empty()){
+							std::cout << endl << "hey hey" << temp1->circumfvec_info.at(i);
+						}
+					}
+				}
 				local.pop();
 
 				for (int i = 0; i < temp1->childrenjts.size(); i++){
