@@ -42,19 +42,26 @@ namespace piper {
 				m_models[nameok] = env;
 				return true;
 			}
-			else return false;
+            else {
+                delete env;
+                return false;
+            }
 		}
 
         bool EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit, units::Length targetlenghtunit) {
 			std::string nameok = space2underscore(name);
 			EnvironmentModel* env = new EnvironmentModel(nameok, file, formatrulesFile, lengthUnit);
 			env->scaleLength(targetlenghtunit);
-			if (!isExistingName(nameok)) {
+            if (!isExistingName(nameok)) {
 				m_models[nameok] = env;
 				return true;
 			}
-			else return false;
-		}
+            else {
+                delete env;
+                return false;
+            }
+        }
+
 		EnvironmentModel& EnvironmentModels::getEnvironmentModel(std::string const& name) const {
 			if (isExistingName( name))
 				return *(m_models.at(name));
@@ -114,7 +121,7 @@ namespace piper {
 
 				// units
 				tinyxml2::XMLElement* xmlUnit = element->GetDocument()->NewElement("units");
-                xmlUnit->SetAttribute("length", units::lengthToStr.at(getEnvironmentModel(*it).lengthUnit()).c_str());
+                xmlUnit->SetAttribute("length", getEnvironmentModel(*it).lengthUnit().getUnitStr().c_str());
 				elementadd->InsertEndChild(xmlUnit);
 
 				//element->InsertEndChild(elementadd);
@@ -160,12 +167,15 @@ namespace piper {
 		}
 
         void EnvironmentModels::addModel(const std::vector<std::vector<std::string>>& info, units::Length targetlenghtunit) {
-			for (std::vector<std::vector<std::string>>::const_iterator it = info.begin(); it != info.end(); ++it)
-				addModel(*it, targetlenghtunit);				
+            for (std::vector<std::vector<std::string>>::const_iterator it = info.begin(); it != info.end(); ++it) {
+                addModel(*it, targetlenghtunit);
+            }
 		}
 
         void EnvironmentModels::addModel(const std::vector<std::string>& info, units::Length targetlenghtunit) {
-            addModel(info[0], info[1], info[2], units::strToLength.at(info[3]), targetlenghtunit);
+            units::LengthUnit sourceunit;
+            sourceunit.setUnit(info[3]);
+            addModel(info[0], info[1], info[2], sourceunit.getUnit(), targetlenghtunit);
 		}
 
         void EnvironmentModels::readandImport(const std::string& file, units::Length targetlenghtunit) {

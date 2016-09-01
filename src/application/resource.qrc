@@ -98,6 +98,7 @@
         <file>module/metaEditor/EditorFrameWindow.qml</file>
         <file>module/metaEditor/EditorContourWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
+        <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>
         <file>module/BodySectionPersonalizing/SpinSliderComponent.qml</file>
         <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
         <file>module/BodySectionPersonalizing/Listmodeldimensiontype.qml</file>
@@ -130,5 +131,6 @@
         <file>qml/Piper/EntityTreeBrowser.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
+        <file>module/anthropometry/Anthropometry.qml</file>
     </qresource>
 </RCC>

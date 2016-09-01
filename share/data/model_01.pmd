@@ -5,8 +5,20 @@
     <mesh>model_01.vtu</mesh>
     <model_rules>model_01_description_LSDyna.pmr</model_rules>
     <format_rules format="LSDyna">../formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
-    <units length="cm" />
+    <units length="cm" mass="kg" age="year" />
 	<model_name>import model</model_name>
+    <anthropometry>
+        <name>height</name>
+        <value>165</value>
+    </anthropometry>
+    <anthropometry>
+        <name>weight</name>
+        <value>75</value>
+    </anthropometry>
+    <anthropometry>
+        <name>age</name>
+        <value>45.5</value>
+    </anthropometry>
     <entity>
         <name>Entity_1</name>
         <groupElement1D>13 </groupElement1D>

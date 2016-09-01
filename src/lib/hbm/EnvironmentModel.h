@@ -79,7 +79,7 @@ public:
 	*  return the length unit of the environement
 	*
 	*/
-    units::Length lengthUnit() const { return m_lengthUnit; }
+    units::LengthUnit const& lengthUnit() const { return m_lengthUnit; }
 	/*!
 	*  \brief
 	*
@@ -105,7 +105,7 @@ private:
 	FEModel m_envmodel;
 	std::string m_name;
 	std::string m_file;
-    units::Length m_lengthUnit;
+    units::LengthUnit m_lengthUnit;
 	std::string m_sourceFormat;
 
 };

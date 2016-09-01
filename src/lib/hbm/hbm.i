@@ -224,7 +224,7 @@ typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
 typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
 typedef std::map<std::string, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
 
-piper::units::Length lengthUnit() const;
+piper::units::LengthUnit lengthUnit() const;
 std::string lengthUnitStr() const;
 
 EntityCont const& entities() const;
@@ -255,10 +255,15 @@ public:
 
 %nodefaultctor TargetUnit;
 %nodefaultdtor TargetUnit;
+template<typename T>
 class TargetUnit {
 public:
-    piper::units::Length lengthUnit;
+    T const&  unit();
 };
+
+%template(TargetLengthUnit) TargetUnit<piper::units::Length>;
+
+
 
 class FixedBoneTarget : public AbstractTarget {
 public:
@@ -267,7 +272,7 @@ public:
     std::string bone;
 };
 
-class AbstractRigidTransformationTarget : public AbstractTarget, public TargetUnit {
+class AbstractRigidTransformationTarget : public AbstractTarget, public TargetLengthUnit {
 public:
     typedef std::map<unsigned int, double> ValueType;
     ValueType const& value() const;

@@ -58,6 +58,25 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
 
         // units
         out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
+        out << INFO << "Units: weight: " << QString::fromStdString(model.metadata().massUnitStr()) << endl;
+        out << INFO << "Units: age: " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
+
+        // hbm anthropo
+        if (model.metadata().anthropometry().age.isDefined())
+            out << INFO << "Age : " << model.metadata().anthropometry().age.value() << " " << QString::fromStdString(model.metadata().ageUnitStr()) << endl;
+        else
+            out << INFO << "Hbm Age is not defined." << endl;
+        if (model.metadata().anthropometry().weight.isDefined())
+            out << INFO << "Hbm Weight : " << model.metadata().anthropometry().weight.value() << " " << QString::fromStdString(model.metadata().massUnitStr()) << endl;
+        else
+            out << INFO << "Hbm Weight is not defined." << endl;
+        if (model.metadata().anthropometry().height.isDefined())
+            out << INFO << "Hbm Height : " << model.metadata().anthropometry().height.value() << " " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
+        else
+            out << INFO << "Hbm Height is not defined." << endl;
+
+
+
 
         // entities
         out << INFO << "Entities (" << model.metadata().entities().size() << ")" << endl;
@@ -315,7 +334,7 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
                 FEModel const& env=environment.getEnvironmentModel( *it).envmodel();
                 out << "(Nb nodes: " << env.getNbNode()
                     << " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
-                    << " | Unit length: " << QString::fromStdString(units::lengthToStr.at(environment.getEnvironmentModel(*it).lengthUnit()))
+                    << " | Unit length: " << QString::fromStdString(environment.getEnvironmentModel(*it).lengthUnit().getUnitStr())
                     << " )" << endl;
             }
         }
@@ -343,6 +362,13 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
             out << QString::fromStdString(target.name()) << ", ";
         for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
             out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+        if (targetList.age.isDefined())
+            out << QString::fromStdString(targetList.age.name()) << "(" << targetList.age.value() << "), ";
+        if (targetList.weight.isDefined())
+            out << QString::fromStdString(targetList.weight.name()) << "(" << targetList.weight.value() << "), ";
+        if (targetList.height.isDefined())
+            out << QString::fromStdString(targetList.height.name()) << "(" << targetList.height.value() << "), ";
+
         out << endl;
     }
     else
@@ -369,40 +395,40 @@ void Check::exportLandmarks(QUrl filename)
     pInfo() << INFO << nb << " landmarks exported to " << filename.toLocalFile();
 }
 
-void Check::executeOctaveScript()
-{
-    Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &Check::doExecuteOctaveScript));
-}
+//void Check::executeOctaveScript()
+//{
+//    Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &Check::doExecuteOctaveScript));
+//}
 
-void Check::doExecuteOctaveScript()
-{
-    //SETTING UP PARAMETERS (1st: script full path + name, followed by parameters between spaces, and be sure tu put strings between ' ' )
-    QString inputScriptParams = "D:/mear/SCRIPTOCTAVE/matthieu/mlab/CreatePiperXmlFiles.m";
+//void Check::doExecuteOctaveScript()
+//{
+//    //SETTING UP PARAMETERS (1st: script full path + name, followed by parameters between spaces, and be sure tu put strings between ' ' )
+//    QString inputScriptParams = "D:/mear/SCRIPTOCTAVE/matthieu/mlab/CreatePiperXmlFiles.m";
        
-    //INIT and DECLARE octave QProcess
-    OctaveProcess * oct = new OctaveProcess();
+//    //INIT and DECLARE octave QProcess
+//    OctaveProcess * oct = new OctaveProcess();
 
-    //The input String will be automatically processed to call the script with evntual parameters
-    //If the input string is not empty, the inputScript exists, the inputScript is an actual .m octave/matlab script
-    if (oct->setInput(inputScriptParams))
-    {
-        //Set octave standard console output in a file
-        oct->setOutput(); 
-        //If the OctaveQProcess can be started, start it
-        if (oct->canBeStarted())
-        {
-            oct->waitForFinished();     //Wait for him to finish task
+//    //The input String will be automatically processed to call the script with evntual parameters
+//    //If the input string is not empty, the inputScript exists, the inputScript is an actual .m octave/matlab script
+//    if (oct->setInput(inputScriptParams))
+//    {
+//        //Set octave standard console output in a file
+//        oct->setOutput();
+//        //If the OctaveQProcess can be started, start it
+//        if (oct->canBeStarted())
+//        {
+//            oct->waitForFinished();     //Wait for him to finish task
 
-            oct->isOutputFileCreated();//Make sure the output file is created + print exit file location
+//            oct->isOutputFileCreated();//Make sure the output file is created + print exit file location
              
-            oct->close();               //Close Octave QProcess            
-       }
-    }
-    else
-    {
-        pInfo() << ERRORMSG << "OctaveQProcess: Operation aborted, the input string given to the OctaveProcess is not valid !";
-        return;
-    }
-}
+//            oct->close();               //Close Octave QProcess
+//       }
+//    }
+//    else
+//    {
+//        pInfo() << ERRORMSG << "OctaveQProcess: Operation aborted, the input string given to the OctaveProcess is not valid !";
+//        return;
+//    }
+//}
 
 }

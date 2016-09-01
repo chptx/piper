@@ -19,7 +19,7 @@ protected:
 
     void checkSize()
     {
-        EXPECT_EQ(8,targetList.size());
+        EXPECT_EQ(11,targetList.size());
     }
 
     void checkAnthropometricLengthTarget()
@@ -27,7 +27,7 @@ protected:
         EXPECT_EQ(1, targetList.anthropometricLength.size());
         AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
         EXPECT_EQ("Left_femur_length", target.name());
-        EXPECT_EQ(units::Length::m, target.lengthUnit);
+        EXPECT_EQ(units::Length::m, target.unit());
         EXPECT_EQ("Left_femur_head", target.landmarkSource);
         EXPECT_EQ("Left_femur_medial_epicondyle", target.landmarkTarget);
         EXPECT_EQ(300., target.value());
@@ -46,7 +46,7 @@ protected:
         EXPECT_EQ(1, targetList.landmark.size());
         LandmarkTarget const& target = targetList.landmark.front();
         EXPECT_EQ("Tip_of_the_nose", target.name());
-        EXPECT_EQ(units::Length::m, target.lengthUnit);
+        EXPECT_EQ(units::Length::m, target.unit());
         EXPECT_EQ("Tip_of_the_nose", target.landmark);
         Coord p; p << 50, 0, 150;
         EXPECT_TRUE(target.value().isApprox(p));
@@ -57,7 +57,7 @@ protected:
         EXPECT_EQ(1, targetList.joint.size());
         JointTarget const& target = targetList.joint.front();
         EXPECT_EQ("Left_hip", target.name());
-        EXPECT_EQ(units::Length::cm, target.lengthUnit);
+        EXPECT_EQ(units::Length::cm, target.unit());
         EXPECT_EQ("Left_hip_joint", target.joint);
         EXPECT_TRUE(target.value().find(0)==target.value().end());
         ASSERT_TRUE(target.value().find(1)!=target.value().end());
@@ -76,7 +76,7 @@ protected:
         EXPECT_EQ(1, targetList.frameToFrame.size());
         FrameToFrameTarget const& target = targetList.frameToFrame.front();
         EXPECT_EQ("Head_position", target.name());
-        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        EXPECT_EQ(units::Length::mm, target.unit());
         EXPECT_EQ("W_origin", target.frameSource);
         EXPECT_EQ("B_skull", target.frameTarget);
 
@@ -110,6 +110,20 @@ protected:
         std::string checkposture = "standingANSUR88";
         EXPECT_EQ(checkposture, target.posture());
     }
+
+    void checkAgeWeightHeighttarget()
+    {
+        EXPECT_TRUE(targetList.age.isDefined());
+        EXPECT_TRUE(targetList.weight.isDefined());
+        EXPECT_TRUE(targetList.height.isDefined());
+        EXPECT_EQ(targetList.age.value(), 48);
+        EXPECT_EQ(targetList.weight.value(), 50.4);
+        EXPECT_EQ(targetList.height.value(), 188.6);
+        EXPECT_EQ(targetList.age.unit() , units::Age::year);
+        EXPECT_EQ(targetList.weight.unit() , units::Mass::kg);
+        EXPECT_EQ(targetList.height.unit() , units::Length::cm);
+    }
+
 	
 	TargetList targetList;
 };
@@ -153,6 +167,10 @@ TEST_F(target_test, AnthropometricBodySectiontarget) {
     checkAnthropometricBodySectiontarget();
 }
 
+TEST_F(target_test, age_weight_height_target) {
+    checkAgeWeightHeighttarget();
+}
+
 TEST_F(target_test, write) {
     // write current target to tmp
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
@@ -170,24 +188,27 @@ TEST_F(target_test, write) {
     checkFrameToFrameTarget();
 	checkScalingParameterTarget();
     checkAnthropometricBodySectiontarget();
+    checkAgeWeightHeighttarget();
 }
 
 TEST_F(target_test, convertToUnit) {
     targetList.convertToUnit(units::Length::mm);
+    targetList.convertToUnit(units::Mass::cg);
+    targetList.convertToUnit(units::Age::month);
     {
         AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
-        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        EXPECT_EQ(units::Length::mm, target.unit());
         EXPECT_DOUBLE_EQ(300000.,target.value());
     }
     {
         LandmarkTarget const& target = targetList.landmark.front();
-        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        EXPECT_EQ(units::Length::mm, target.unit());
         Coord p; p << 50000, 0, 150000;
         EXPECT_TRUE(target.value().isApprox(p));
     }
     {
         JointTarget const& target = targetList.joint.front();
-        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        EXPECT_EQ(units::Length::mm, target.unit());
         EXPECT_TRUE(target.value().find(0)==target.value().end());
         ASSERT_TRUE(target.value().find(1)!=target.value().end());
         EXPECT_DOUBLE_EQ(450., target.value().at(1));
@@ -200,7 +221,7 @@ TEST_F(target_test, convertToUnit) {
     }
     {
         FrameToFrameTarget const& target = targetList.frameToFrame.front();
-        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        EXPECT_EQ(units::Length::mm, target.unit());
         ASSERT_TRUE(target.value().find(0)!=target.value().end());
         EXPECT_DOUBLE_EQ(0.15, target.value().at(0));
         EXPECT_TRUE(target.value().find(1)==target.value().end());
@@ -212,8 +233,19 @@ TEST_F(target_test, convertToUnit) {
     }
     {
         AnthropometricBodySectiontarget const& target = targetList.anthropometricBodySection.front();
-        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        EXPECT_EQ(units::Length::mm, target.unit());
         EXPECT_NEAR(276248.6, target.value(), 1e-4);
+    }
+    {
+        EXPECT_TRUE(targetList.age.isDefined());
+        EXPECT_TRUE(targetList.weight.isDefined());
+        EXPECT_TRUE(targetList.height.isDefined());
+        EXPECT_EQ(targetList.age.unit(), units::Age::month);
+        EXPECT_EQ(targetList.weight.unit(), units::Mass::cg);
+        EXPECT_EQ(targetList.height.unit(), units::Length::mm);
+        EXPECT_EQ(targetList.age.value(), 48*12);
+        EXPECT_EQ(targetList.weight.value(), 5040);
+        EXPECT_EQ(targetList.height.value(), 1886);
     }
 
 }

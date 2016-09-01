@@ -20,6 +20,7 @@ add_subdirectory(test)
 
 set(HEADER_FILES
     module/check/Check.h
+    module/anthropometry/AnthropometryModule.h
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
@@ -41,6 +42,7 @@ set(HEADER_FILES
 set(SOURCE_FILES
     main.cpp
     module/check/Check.cpp
+    module/anthropometry/AnthropometryModule.cpp
     module/kriging/Kriging.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
@@ -83,7 +85,8 @@ set(QML_FILES
     qml/Piper/EntityTreeBrowser.qml
     qml/Piper/qmldir
     module/check/Check.qml
-    module/check/SetOctaveFilesWindow.qml
+#    module/check/SetOctaveFilesWindow.qml
+    module/anthropometry/Anthropometry.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
@@ -169,6 +172,15 @@ get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
 CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
 LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
+
+# copy octave scripts to the build dir
+if(NOT MSVC_IDE)
+    file(COPY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION "${CMAKE_BINARY_DIR}/share/octave")
+else()
+    file(COPY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/share/octave")
+endif()
+# install octave scripts
+install(DIRECTORY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION share)
 
 if(NOT MSVC_IDE)
     # sofa scene: copy to build tree

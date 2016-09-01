@@ -90,6 +90,48 @@ namespace piper {
                 Factory<TermDescription>::Register("contact", new AssociationContact);
             }
 
+            bool AssociationAnthropometry::parseXml(tinyxml2::XMLElement* element) {
+                name = element->Attribute("name");
+                std::string testname(name);
+                std::transform(name.begin(), name.end(), testname.begin(), ::tolower);
+                if (element->FirstChildElement("units")->Attribute("length")) {
+                    m_unit_type = "length";
+                    m_unit = element->FirstChildElement("units")->Attribute("length");
+                }
+                else if (element->FirstChildElement("units")->Attribute("mass")) {
+                    m_unit_type = "mass";
+                    m_unit = element->FirstChildElement("units")->Attribute("mass");
+                }
+                else if (element->FirstChildElement("units")->Attribute("age")) {
+                    m_unit_type = "age";
+                    m_unit = element->FirstChildElement("units")->Attribute("age");
+                }
+                std::stringstream strvalue(element->FirstChildElement("value")->GetText());
+                strvalue >> m_value;
+                return true;
+
+            }
+            
+            void AssociationAnthropometry::fillmetadata(FEModel* femodel, Metadata& metadata) const {
+                if (name == "height") {
+                    metadata.anthropometry().height.setValue(m_value);
+                    metadata.anthropometry().height.unit().setUnit(m_unit);
+                    metadata.anthropometry().height.convertToUnit(metadata.lengthUnit());
+                }
+                else if (name == "weight") {
+                    metadata.anthropometry().weight.setValue(m_value);
+                    metadata.anthropometry().weight.unit().setUnit(m_unit);
+                    metadata.anthropometry().weight.convertToUnit(metadata.massUnit());
+                }
+                else if (name == "age") {
+                    metadata.anthropometry().age.setValue(m_value);
+                    metadata.anthropometry().age.unit().setUnit(m_unit);
+                    metadata.anthropometry().age.convertToUnit(metadata.ageUnit());
+                }
+
+            }
+
+
             bool AssociationGenericMetadata::parseXml(tinyxml2::XMLElement* element) {
                 //type = TYPE::ENTITY;
                 name = element->Attribute("name");
@@ -498,6 +540,8 @@ namespace piper {
                         }
                         itt++;
                     }
+					//ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
+					//ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
 					//ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
 					metadata.addInteractionControlPoint( ctrlPt);
 				}
