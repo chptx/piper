@@ -120,6 +120,8 @@ namespace piper {
 
 			std::vector<double> getAbcdOfContourPlane(hbm::Contour);
 
+			bool pointOnSameSideOfPlane(std::vector<double> abcd, Eigen::MatrixXd refrence_point, Eigen::MatrixXd test_point);
+
 			double tparam_forrepos(Eigen::MatrixXd bezier_points, std::vector<double> abcd);
 
 			double tvalforflexaxis(hbm::Metadata& mmeta);

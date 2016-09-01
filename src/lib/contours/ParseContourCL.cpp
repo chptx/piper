@@ -183,12 +183,21 @@ namespace piper {
 				tj->childbodyregion = tempbr;
 			}
 			string bname;
+			string bname_info;
 			string jtname;
+			string jtname_info;
 			vector<string> landmarknames;
+			vector<string> landmarknames_info;
+			vector<string> circumferences;
+			vector<string> circumferences_info;
 
 			bname = element->Attribute("name");
 			tempbr->name = bname;
-
+			if (element->Attribute("info")){
+				bname_info = element->Attribute("info");
+				tempbr->description = bname_info;
+			}
+			
 			tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpointlandmark");
 			if (element1 == nullptr){
 				return XML_ERROR_PARSING_ELEMENT;
@@ -197,17 +206,31 @@ namespace piper {
 			while (element1 != nullptr){
 				cout << element1->GetText() << endl;
 				string ctrlpointlandmark = element1->GetText();
+				if (element1->Attribute("info")){
+					string ctrlpointlandmark_info = element1->Attribute("info");
+					std::cout << endl << ctrlpointlandmark_info;
+					landmarknames_info.push_back(ctrlpointlandmark_info);
+				}
 				landmarknames.push_back(ctrlpointlandmark);
+				
 				element1 = element1->NextSiblingElement("ctrlpointlandmark");
 			}
 
+
+	
+
+
 			tempbr->cplandmarks = landmarknames;
+			tempbr->cplandmarks_info = landmarknames_info;
 			landmarknames.clear();
 
 			for (int i = 0; i < tempbr->cplandmarks.size(); i++){
 				std::cout << tempbr->cplandmarks.at(i) << std::endl;
 			}
 
+			for (int i = 0; i < tempbr->cplandmarks_info.size(); i++){
+				std::cout << tempbr->cplandmarks_info.at(i) << std::endl;
+			}
 
 			element1 = element->FirstChildElement("skingm");
 			if (element1 != NULL){
@@ -215,9 +238,27 @@ namespace piper {
 			}
 
 			element1 = element->FirstChildElement("circumference");
+
 			if (element1 != NULL){
 				tempbr->circumf = element1->GetText();
 			}
+
+			while (element1 != nullptr){
+				cout << element1->GetText() << endl;
+				string circumfi = element1->GetText();
+				if (element1->Attribute("info")){
+					string circumfi_info = element1->Attribute("info");
+					std::cout << endl << circumfi_info;
+					circumferences_info.push_back(circumfi_info);
+				}
+				circumferences.push_back(circumfi);
+
+				element1 = element1->NextSiblingElement("circumference");
+			}
+
+			tempbr->circumfvec = circumferences;
+			tempbr->circumfvec_info = circumferences_info;
+			
 
 			element1 = element->FirstChildElement("joint");
 

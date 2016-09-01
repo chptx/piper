@@ -155,8 +155,11 @@ namespace piper {
 
 		void ContourDeformation::ui_skeletonDisplay(int visible){
 			if (visible == 1){
+				pInfo() << "before skeleton: " << fem1.getNbNode() << endl;
 				pInfo() << INFO << QStringLiteral("Show Skeleton") << endl;
+
 				DisplaySkeleton();
+				pInfo() << "after skeleton: " << fem1.getNbNode() << endl;
 			}
 			else{
 
@@ -169,10 +172,12 @@ namespace piper {
 
         void ContourDeformation::ui_contourDisplay(int visible){
             if (visible == 1){
+				pInfo() << "before contour display: " << fem1.getNbNode() << endl;
                 pInfo() << INFO << QStringLiteral("Show Contours") << endl;
                // if(skeleton_created)
                     pskeleton->ComputeContours();
-            }
+					pInfo() << "after contour display: " << fem1.getNbNode() << endl;
+			}
             else{
                     pInfo() << INFO << QStringLiteral("Hide Contours") << endl;
                     pskeleton->HideContoursListForBR();
@@ -591,11 +596,13 @@ namespace piper {
 		}
 
 		void ContourDeformation::refreshDisplay(){
+			pInfo() << "after refresh display: " << fem1.getNbNode() << endl;
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			fem1.updateVTKRepresentation();
             std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			Context::instance().display().Refresh();
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+			pInfo() << "after refresh display end: " << fem1.getNbNode() << endl;
 		}
 
 #ifdef USEDEFORM
@@ -1426,8 +1433,41 @@ namespace piper {
 						//Left
 					case 0:{
 						pInfo() << "Left " << endl;
+						pInfo() << fem1.getNbNode() << endl;
+						if (m_meta.hasLandmark("foot_flexion_axis_a_left") && m_meta.hasLandmark("foot_flexion_axis_b_left") && m_meta.hasGenericmetadata("Left_FootFlesh")){
+							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
+							main_repo.leftFootTwistContourCl(flexion_angle, fem1, m_meta);
 
-				
+							SId nid_content_right_foot;
+							if (m_meta.hasGenericmetadata("Left_FootFlesh"))
+							{
+								VId idgroupe = m_meta.genericmetadata("Left_FootFlesh").get_groupNode();
+								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+									nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+							}
+							SId nid_content_right_foot2;
+							if (m_meta.hasGenericmetadata("Left_FootBone"))
+							{
+								VId idgroupe = m_meta.genericmetadata("Left_FootBone").get_groupNode();
+								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+									nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+							}
+							std::set<unsigned int>::iterator it1;
+							std::set<unsigned int>::iterator it2;
+							for (it1 = nid_content_right_foot.begin(); it1 != nid_content_right_foot.end(); it1++) {
+								for (it2 = nid_content_right_foot2.begin(); it2 != nid_content_right_foot2.end(); it2++){
+									if (*it1 == *it2){
+										nid_content_right_foot2.erase(it2);
+									}
+								}
+							}
+							nid_content_right_foot.insert(nid_content_right_foot2.begin(), nid_content_right_foot2.end());
+
+							main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+						}
+						else{
+							pInfo() << ERRORMSG << "missing metadata name" << endl;
+						}
 
 						break;
 					}
@@ -1641,7 +1681,7 @@ namespace piper {
 						std::cout << "tempselector.size()" << tempselector.size() << std::endl;
 
 
-						main_repo.HipTwisting(flexion_angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+						main_repo.HipTwistingLeft(flexion_angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 						//						main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
