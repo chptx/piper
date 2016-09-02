@@ -31,11 +31,14 @@ ModuleToolWindow
 
         ComboTableComponent {
             id: controlpoints
-            implicitTableHeight: 60
+            implicitTableHeight: 120
             internalComboList: _kriging.availableControlPoints
             internalTableModel: _kriging.controlPointsSource
-            onAddInTable: _kriging.addControlPointsSource( comboItem)
-            //onSetCurrentItem: myBodySectionPersonalizing.updateDistLandmarks( tableItem)
+            onAddInTable: {
+                _kriging.addControlPointsSource( comboItem)
+                clear()
+            }
+            onSetCurrentItem: _kriging.setCurrentControlPointSource( tableItem)
             onRemoveCurrentItem: _kriging.removeControlPointsSource( tableItem)
         }
 

@@ -20,7 +20,7 @@ ColumnLayout {
     function clear() {
         myTable.selection.clear()
         myTable.currentRow=-1
-        //setCurrentItem("")
+        setCurrentItem("")
     }
 
 

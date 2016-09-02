@@ -21,6 +21,7 @@
 #include "hbm/Landmark.h"
 #include "hbm/Helper.h"
 
+#include <vtkProperty.h>
 
 namespace piper {
     namespace kriging {
@@ -90,6 +91,7 @@ void ModelTableSimple::clear() {
 
 Kriging::Kriging()
     : model_controlPointsSource(new ModelTableSimple())
+    , m_currentControlPointSource("")
 {
     connect(&Context::instance(), &Context::modelChanged, this, &Kriging::kriging);
     connect(this, &Kriging::modelChanged, &Context::instance(), &Context::modelChanged);
@@ -537,34 +539,52 @@ void Kriging::removeControlPointsSource(QString const& name) {
 }
 
 void Kriging::updateDisplayControlPointsSource() {
-    std::cout << "updateDisplayControlPointsSource" << std::endl;
     resetActorsControlPointsSource();
     piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
     piper::hbm::Metadata const& metadata = Context::instance().project().model().metadata();
     //
-    std::cout << "updateDisplayControlPointsSource - " << m_controlPointsSource.size() << std::endl;
     for (auto const& curset : m_controlPointsSource)  {
         std::vector<Coord> curvcoord;
         metadata.interactionControlPoint(curset).getCoordControlPoint(fem, curvcoord);
         //
-        std::cout << "updateDisplayControlPointsSource - " << curvcoord.size() << std::endl;
         if (curvcoord.size() > 0) {
             int n = 0;
             for (auto const& curcoord : curvcoord) {
                 vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
-                std::cout << curset + std::to_string(n) << std::endl;
                 pointActor->SetName(curset + std::to_string(n));
                 drawnControlPointsSource[curset].push_back(pointActor);
                 Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, true);
-                Context::instance().display().SetObjectColor(pointActor->GetName(), 0.0, 204.0 / 255.0, 255.0 / 255.0);
+                Context::instance().display().SetObjectColor(pointActor->GetName(), 1, 1, 1);
                 n++;
             }
         }
     }
     Context::instance().display().Refresh();
-
-
 }
+
+void Kriging::updateDisplayCurrentControlPointsSource() {
+    piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
+    piper::hbm::Metadata const& metadata = Context::instance().project().model().metadata();
+    // reset color
+    for (auto const& curset : m_controlPointsSource)  {
+        size_t ncoord = metadata.interactionControlPoint(curset).getNbControlPt();
+        for (size_t n = 0; n < ncoord; n++)
+            Context::instance().display().SetObjectColor(curset + std::to_string(n), 1, 1, 1);
+    }
+    //set curretn in red
+    if (m_currentControlPointSource.size() > 0) {
+        size_t ncoord = metadata.interactionControlPoint(m_currentControlPointSource).getNbControlPt();
+        for (size_t n = 0; n < ncoord; n++)
+            Context::instance().display().SetObjectColor(m_currentControlPointSource + std::to_string(n), 1, 0, 0);
+    }
+    Context::instance().display().Render();
+}
+
+void Kriging::setCurrentControlPointSource(QString const& name) {
+    m_currentControlPointSource = name.toStdString();
+    emit this->updateDisplayCurrentControlPointsSource();
+}
+
 
 
 void Kriging::resetActorsControlPointsSource() {

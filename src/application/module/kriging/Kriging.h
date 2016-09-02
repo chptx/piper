@@ -7,7 +7,7 @@
 #include "common/VtkDisplay.h"
 #include "common/VtkDisplayHighlighters.h"
 
-#define SPHERE_SIZE 20
+#define SPHERE_SIZE 4
 
 namespace piper {
 namespace kriging {
@@ -76,6 +76,7 @@ namespace kriging {
         Q_INVOKABLE ModelTableSimple* controlPointsSource() const;
         Q_INVOKABLE void addControlPointsSource(QString const& name);
         Q_INVOKABLE void removeControlPointsSource(QString const& name);
+        Q_INVOKABLE void setCurrentControlPointSource(QString const& name);
 
         Q_INVOKABLE QString getValidControlPointSetName() const;
 
@@ -85,6 +86,7 @@ namespace kriging {
     public slots:
         void kriging();
         void updateDisplayControlPointsSource();
+        void updateDisplayCurrentControlPointsSource();
 
     signals:
         void modelChanged();
@@ -94,6 +96,7 @@ namespace kriging {
         piper::hbm::Nodes m_nodes;
         ModelTableSimple* model_controlPointsSource;
         std::set<std::string> m_controlPointsSource;
+        std::string m_currentControlPointSource;
 
         VtkDisplayHighlighters drawer;
         boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnControlPointsSource;
