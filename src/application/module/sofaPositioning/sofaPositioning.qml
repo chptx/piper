@@ -104,10 +104,7 @@ ModuleLayout {
                     action: cameraInteractor
                 }
                 MouseInteractorToolButton {
-                    text: "L"
-                    tooltip: "Landmark manipulator"
-                    exclusiveGroup: interactorExclusiveGroup
-                    enabled: false
+                    action: landmarkToolWindow.interactor
                 }
                 MouseInteractorToolButton {
                     action: frameToolWindow.interactor
