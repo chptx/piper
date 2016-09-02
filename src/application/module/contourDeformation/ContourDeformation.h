@@ -30,6 +30,8 @@ namespace piper {
                 vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
                 vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
+				ContourCLbr* getBodyRegion(string);
+				ContourCLj* getJoint(string);
 
 			public slots:
 				void ui_openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
@@ -43,6 +45,29 @@ namespace piper {
 				void ui_setReposType(int n);
 				void ui_setReposSide(int n);
 				void ui_setReposAngle(double n);
+
+				QVariantMap ui_getContourCLTree();
+				QList<QString> ui_getCtrlPtLandmarks(QString);
+				void ui_addCtrlPtLandmark(QString, QString);
+				void ui_editCtrlPtLandmark(QString, QString, QString);
+				void ui_removeCtrlPtLandmark(QString, QString);
+				void ui_moveUpCtrlLandmark(QString, QString);
+				void ui_moveDownCtrlLandmark(QString, QString);
+				QString ui_getBRCircumference(QString);
+				void ui_setBRCircumference(QString, QString);
+				QString ui_getJointCircumference(QString);
+				void ui_setJointCircumference(QString, QString);
+				QList<QString> ui_getSplLandmarks(QString);
+				void ui_addSplLandmark(QString,QString);
+				void ui_removeSplLandmark(QString, QString);
+				void ui_editSplLandmark(QString, QString, QString);
+				QList<QString> ui_getSplineInfo(QString);
+				void ui_addSplineInfo(QString, QString);
+				void ui_editSplineInfo(QString, QString, QString);
+				void ui_removeSplineInfo(QString, QString);
+				QString ui_getLandmarkDescriptionFromAnatomyDB(QString);
+				QList<QString> ui_getAnatomyDBLandmarks();
+				
 
 				void ui_setReposMap(bool mapping);
 				void ui_setPersMap(bool mapping);
@@ -71,6 +96,8 @@ namespace piper {
 			protected:
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);
+
+
 
 				void readContourFile(std::string const& contourFile);
 
