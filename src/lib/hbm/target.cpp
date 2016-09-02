@@ -354,6 +354,24 @@ void AnthropometricBodySectiontarget::doConvertToUnit(units::Length targetLength
     units::convert(lengthUnit, targetLengthUnit, m_value);
 }
 
+void PolylineTarget::parseXml(const tinyxml2::XMLElement* element)
+{
+    AbstractTarget::parseXml(element);
+    TargetUnit::parseXml(element);
+
+}
+
+void PolylineTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractTarget::serializeXml(element);
+    TargetUnit::serializeXml(element);
+}
+
+void PolylineTarget::doConvertToUnit(units::Length targetLengthUnit)
+{
+    // TODO
+}
+
 /*
  * TargetList
  */
@@ -421,6 +439,10 @@ AbstractTarget& TargetList::addTarget(std::string type)
     else if (0 == type.compare(AnthropometricBodySectiontarget::type())) {
         anthropometricBodySection.push_back(AnthropometricBodySectiontarget());
         return anthropometricBodySection.back();
+    }
+    else if (0 == type.compare(PolylineTarget::type())) {
+        polyline.push_back(PolylineTarget());
+        return polyline.back();
     }
     else
         throw std::runtime_error("TargetList::addTarget: unknown target type: "+type);

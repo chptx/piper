@@ -239,6 +239,22 @@ protected:
     virtual void doConvertToUnit(units::Length targetLengthUnit);
 };
 
+/** This class provides a geometric target represented as a polyline
+*/
+class HBM_EXPORT PolylineTarget : public AbstractTarget, public TargetUnit {
+public:
+    /// @return a string representation of the target type
+    static std::string type() { return "Polyline"; }
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+
+    virtual void doConvertToUnit(units::Length targetLengthUnit);
+};
+
+
 /** A list of targets.
  */
 class HBM_EXPORT TargetList {
@@ -275,6 +291,8 @@ public:
     std::list<FrameToFrameTarget> frameToFrame;
     /// the list of scalingParameter targets
 	std::list<ScalingParameterTarget> scalingparameter;
+    /// the list of polyline targets
+    std::list<PolylineTarget> polyline;
 
     /// Parse targetList from \a xmlElement
     void parseXml(const tinyxml2::XMLElement* parentElement);
