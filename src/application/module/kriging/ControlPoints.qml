@@ -16,22 +16,26 @@ ModuleToolWindow
     id: window
 
     property Kriging _kriging
+    property int sizeWidth
+    property alias tableHeight: controlpoints.tableHeight
 
     ColumnLayout
     {
         anchors.fill: parent
-        anchors.margins : 10
-
+        anchors.margins : itemMargin
         Button {
             text: qsTr("Import Control Points")
             tooltip: qsTr("Import Control Points")
             Layout.fillWidth : true
+            width: sizeWidth
             action: importControlPointsAction
         }
 
         ComboTableComponent {
             id: controlpoints
-            implicitTableHeight: 120
+            tableHeight: tableHeight
+            totalWidth: sizeWidth
+            Layout.fillWidth : true
             internalComboList: _kriging.availableControlPoints
             internalTableModel: _kriging.controlPointsSource
             onAddInTable: {

@@ -102,11 +102,11 @@ ModuleLayout
                 }
                 Connections
                 {
-                    target: context
-                    onVisDataLoaded:
-                    {
-                        //                                myMeshoptimizing.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
-                    }
+//                    target: context
+//                    onVisDataLoaded:
+//                    {
+//                        //                                myMeshoptimizing.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
+//                    }
                 }
             }
 
@@ -210,11 +210,15 @@ ModuleLayout
     TargetPoints
     {
         id: targetPoints
+        sizeWidth: 250
+        tableHeight: 130
     }
 
     ControlPoints
     {
         id: controlPoints
+        sizeWidth: 200
+        tableHeight: 180
     }
 
     Item
@@ -225,6 +229,7 @@ ModuleLayout
         }
         Component.onCompleted: {
             controlPoints._kriging = kriging
+            targetPoints._kriging = kriging
         }
     }
 

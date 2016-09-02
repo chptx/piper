@@ -407,7 +407,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             createGenericMetadataActorsFromHBM();
 
         m_display.Refresh();
-
         emit visDataLoaded();
     }
 

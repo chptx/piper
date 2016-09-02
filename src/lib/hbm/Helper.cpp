@@ -173,6 +173,40 @@ void getFiles(const std::string& p, const std::string& ext, std::vector<std::str
     }
 }
 
+void getValidName(std::string& name, std::vector<std::string> const& listnames) {
+    // find history name that starts with trame
+    std::vector<unsigned int> storenumber;
+    for (auto const& cur : listnames) {
+        if (name == cur)
+            storenumber.push_back(0);
+        else {
+            std::size_t pos = cur.find_last_of("_");
+            if (pos != std::string::npos && name == cur.substr(0, pos)) {// possibliy an auto increment name
+                std::string check = cur.substr(pos + 1, std::string::npos);
+                bool poscheck1 = check.find_last_not_of("0123456789") == std::string::npos;
+                bool poscheck2 = check.find_first_of("0123456789") == 0;
+                if (poscheck1 && poscheck2) {
+                    int number;
+                    std::stringstream os(check);
+                    os >> number;
+                    storenumber.push_back(number);
+                }
+            }
+        }
+    }
+    if (storenumber.size() > 0) {
+        std::sort(storenumber.begin(), storenumber.end());
+        unsigned int number = storenumber.back();
+        std::stringstream ss;
+        number += 1;
+        ss << number;
+        std::string newnumber;
+        ss >> newnumber;
+        name = name + "_" + newnumber;
+    }
+    else
+        name = name + "_0";
+}
 
 }
 }

@@ -11,7 +11,8 @@ ColumnLayout {
     id: myComboTable
     property variant internalComboList
     property variant internalTableModel
-    property int implicitTableHeight
+    property int tableHeight
+    property int totalWidth
 
     signal addInTable(string  comboItem)
     signal setCurrentItem(string tableItem)
@@ -28,8 +29,8 @@ ColumnLayout {
 
     ComboBox {
         id: myCombo
+        Layout.preferredWidth: totalWidth
         Layout.fillWidth : true
-        Layout.fillHeight : true
         model: parent.internalComboList
         onCurrentIndexChanged: {
             if (currentIndex >0) {
@@ -41,9 +42,9 @@ ColumnLayout {
 
     TableView {
         id: myTable
+        Layout.preferredHeight: tableHeight
+        Layout.preferredWidth: totalWidth
         Layout.fillWidth : true
-        Layout.fillHeight : true
-        Layout.preferredHeight: implicitTableHeight
         model: parent.internalTableModel
         headerVisible: false
         selectionMode: SelectionMode.SingleSelection

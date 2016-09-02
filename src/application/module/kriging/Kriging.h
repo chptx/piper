@@ -59,6 +59,8 @@ namespace kriging {
         Q_OBJECT
             Q_PROPERTY(QStringList availableControlPoints READ availableControlPoints NOTIFY availableControlPointsChanged)
             Q_PROPERTY(ModelTableSimple* controlPointsSource READ controlPointsSource NOTIFY controlPointsSourceChanged)
+            Q_PROPERTY(QStringList availableTargetPoints READ availableTargetPoints NOTIFY availableTargetPointsChanged)
+            Q_PROPERTY(ModelTableSimple* targetPoints READ targetPoints NOTIFY targetPointsChanged)
 
     public:
         Kriging();
@@ -68,7 +70,7 @@ namespace kriging {
 
         Q_INVOKABLE bool doKriging();
         Q_INVOKABLE void loadCtrlPtSrc(QUrl filename, QString const& name);
-        Q_INVOKABLE void loadCtrlPtDest(QUrl filename);
+        Q_INVOKABLE void loadTargetPoint(QUrl filename, QString const& name);
         Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
         Q_INVOKABLE void setResultinHistory(QString const& historyName);
 
@@ -78,30 +80,62 @@ namespace kriging {
         Q_INVOKABLE void removeControlPointsSource(QString const& name);
         Q_INVOKABLE void setCurrentControlPointSource(QString const& name);
 
+        Q_INVOKABLE QStringList availableTargetPoints() const;
+        Q_INVOKABLE ModelTableSimple* targetPoints() const;
+        Q_INVOKABLE void addTargetPoints(QString const& name);
+        Q_INVOKABLE void removeTargetPoints(QString const& name);
+        Q_INVOKABLE void setCurrentTargetPoints(QString const& name);
+
         Q_INVOKABLE QString getValidControlPointSetName() const;
+        Q_INVOKABLE QString getValidTargetPointName() const;
 
         void loadCtrlPtSrc(std::string const& filename, std::string const& name);
+        void loadTargetPoint(std::string const& filename, std::string const& name);
 
 
     public slots:
-        void kriging();
         void updateDisplayControlPointsSource();
         void updateDisplayCurrentControlPointsSource();
+        void updateDisplayTargetPoints();
+        void updateDisplayCurrentTargetPoints();
 
     signals:
         void modelChanged();
         void availableControlPointsChanged();
         void controlPointsSourceChanged();
+        void currentControlPointsSourceChanged();
+        void availableTargetPointsChanged();
+        void targetPointsChanged();
+        void currentTargetPointsChanged();
+
     private:
         piper::hbm::Nodes m_nodes;
+
         ModelTableSimple* model_controlPointsSource;
         std::set<std::string> m_controlPointsSource;
         std::string m_currentControlPointSource;
 
+        ModelTableSimple* model_targetPoints;
+        std::set<std::string> m_targetPoints;
+        std::string m_currentTargetPoints;
+
+
         VtkDisplayHighlighters drawer;
         boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnControlPointsSource;
+        boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnTargetPoints;
 
         void resetActorsControlPointsSource();
+        void resetActorsTargetPoints();
+
+        void Init();
+        void doInit();
+        void updateModuleDisplay();
+
+
+        void checkControlsourcePoints();
+        void checkTargetPoints();
+        void setOperationSignals(bool model);
+
     };
 
 

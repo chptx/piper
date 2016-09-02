@@ -7,7 +7,6 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
 import Piper 1.0
-import piper.Kriging 1.0
 import piper.BodyDimTargetGen 1.0
 
 import SofaBasics 1.0
@@ -69,10 +68,6 @@ ApplicationWindow {
         settingsWindow.width = applicationWindow.width
         settingsWindow.height = applicationWindow.height
     }
-
-     Kriging {
-            id: myKrigingCtrlPtLoader
-        }
 
      BodyDimTargetGen {
          id: myBodyDimTargetGen
@@ -569,9 +564,9 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("Personalization")
             MenuItem { action: bodyDimTargetGenAction}
-            MenuItem { action: loadCtrlPtSrcAction }
-            MenuItem { action: loadCtrlPtDestAction }
-            MenuItem { action: loadCtrlPtWeightAction }
+//            MenuItem { action: loadCtrlPtSrcAction }
+//            MenuItem { action: loadCtrlPtDestAction }
+//            MenuItem { action: loadCtrlPtWeightAction }
             MenuItem { action: loadDBAction }
         }
 
@@ -961,33 +956,6 @@ ApplicationWindow {
         }
     }
 
-    FileDialog {
-        id: openCtrlPtSrc
-        title: qsTr("Open source control point...")
-        nameFilters: ["Model files (*.*)"]
-onAccepted: {
-         console.log("Open source control point")
-         myKrigingCtrlPtLoader.loadCtrlPtSrc(openCtrlPtSrc.fileUrl)
-        }
-    }
-    FileDialog {
-        id: openCtrlPtDest
-        title: qsTr("Open target control point...")
-        nameFilters: ["Model files (*.*)"]
-onAccepted: {
-        console.log("Open target control point.")
-            myKrigingCtrlPtLoader.loadCtrlPtDest(openCtrlPtDest.fileUrl)
-        }
-    }
-    FileDialog {
-        id: openCtrlPtWeight
-        title: qsTr("Open control point weights...")
-        nameFilters: ["Model files (*.*)"]
-onAccepted: {
-        console.log("Open control point weights.")
-        myKrigingCtrlPtLoader.loadCtrlPtNugget(openCtrlPtWeight.fileUrl)
-        }
-    }
 
     FileDialog {
         id: openDataBase

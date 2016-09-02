@@ -9,72 +9,64 @@ import piper.Kriging 1.0
 
 ModuleToolWindow
 {
-    title: "Targets Points"
-    Component.onCompleted: setCurrentWindowSizeFixed()
+    title: "Target Points"
+    width : childrenRect.width + 20
+    height : childrenRect.height + 20
+    //Component.onCompleted: setCurrentWindowSizeFixed()
     id: window
-    GridLayout
+
+    property Kriging _kriging
+    property int sizeWidth
+    property alias tableHeight: controlpointstargetpoints.tableHeight
+
+    ColumnLayout
     {
+        anchors.fill: parent
+        anchors.margins : itemMargin
+        Button {
+            text: qsTr("Import Target Points")
+            tooltip: qsTr("Import Target Points")
+            Layout.fillWidth : true
+            width: sizeWidth
+            action: importTargetPointsAction
+        }
+
+        ComboTableComponent {
+            id: controlpointstargetpoints
+            tableHeight: tableHeight
+            totalWidth: sizeWidth
+            Layout.fillWidth : true
+            internalComboList: _kriging.availableTargetPoints
+            internalTableModel: _kriging.targetPoints
+            onAddInTable: {
+                _kriging.addTargetPoints( comboItem)
+                clear()
+            }
+            onSetCurrentItem: _kriging.setCurrentTargetPoints( tableItem)
+            onRemoveCurrentItem: _kriging.removeTargetPoints( tableItem)
+        }
 
 
     }
 
-//        anchors.left: parent.left
-//        anchors.right: parent.right
-//        columns: 3
-//        implicitWidth:500
-//        implicitHeight:200
-//        Label
-//        {
-//            Layout.alignment: Qt.AlignRight
-//            text: "Execute octave script file:"
-//        }
+    ImportTargetPointsDialog {
+        id: importTargetPointsDialog
+        onAccepted: {
+            _kriging.loadTargetPoint(importTargetPointsDialog.selectedFilePath, importTargetPointsDialog.name)
+        }
+    }
 
 
-//        Button
-//        {
-//            tooltip: qsTr("Execute Script")
-//            iconSource: "qrc:///icon/arrow-right.png"
-//            /*anchors.top : outputFileText.bottom
-//            anchors.bottom : window.bottom
-//            anchors.left : window.left
-//            anchors.topMargin: 5
-//            anchors.leftMargin: 50
-//            anchors.bottomMargin: 5*/
-//            onClicked:
-//            {
-//                check.executeOctaveScript()
-//                window.close()
-//            }
-//        }
-//    }
+    Action{
+        id: importTargetPointsAction
+        text: qsTr("Import Target Points")
+        onTriggered : importTargetPointsDialog.open()
+    }
 
-
-//    FileDialog
-//    {
-//        id: selectOctaveScriptFile
-//        title: qsTr("Select Octave script...")
-//        nameFilters: ["m (*.m)"]
-//        onAccepted:
-//        {
-//            octaveScriptFileText.text = selectOctaveScriptFile.fileUrl
-//        }
-//    }
-//    FileDialog
-//    {
-//        id: defineScriptOutputFile
-//        title: qsTr("Set output file as...")
-//        selectExisting: false
-//        nameFilters: ["Project files (*.ptt)"]
-//        onAccepted:
-//        {
-//            outputFileText.text = defineScriptOutputFile.fileUrl
-//        }
-//    }
-
-//    Check
-//    {
-//        id:check
-//    }
+    Component.onCompleted: {
+        adjustWindowSizeToContent(20, 20)
+        importTargetPointsDialog._kriging = _kriging
+    }
 
 }
 
