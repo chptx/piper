@@ -94,6 +94,8 @@ class ContourGen {
         void GetContoursforJoint(std::string j_name);
         void GetContourforJoint(std::string j_name);
 
+        void UpdateContoursListForBR();
+
         void HideContoursListForBR(float opacity = 0);
 		piper::contours::ProcessingFunc process_func;
 		//Init hierarchy
@@ -153,7 +155,6 @@ private:
             void CreateSplineForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
             void CreateContourForSplineBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
 
-            void UpdateContoursListForBR();
             void ExtendContour(vtkSmartPointer<vtkPolyData> polyDataOut, int count, double *curr_p, ContourCLbr *current_br);
 			
 			//@Aditya
