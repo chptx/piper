@@ -7,7 +7,7 @@ import Piper 1.0
 GroupBox {
     title: "Model"
     ColumnLayout {
-        Layout.fillWidth: true
+        width: parent.width
         CheckBox {
             text: "All nodes"
             checked: false
@@ -20,7 +20,9 @@ GroupBox {
         }
         Button {
             id: updateModelButton
+            Layout.fillWidth: true
             text: "Update"
+            tooltip: "Update model nodes coordinates"
             enabled: false
             onClicked: {
                 sofaScene.animate = false;
