@@ -31,10 +31,14 @@ void AbstractTarget::serializeXml(tinyxml2::XMLElement* element) const
  * TargetUnit
  */
 
+units::Length TargetUnit::defaultLengthUnit = units::Length::m;
+
 void TargetUnit::parseXml(const tinyxml2::XMLElement* element)
 {
     if (element->FirstChildElement("units") != nullptr)
         lengthUnit = units::strToLength.at(element->FirstChildElement("units")->Attribute("length"));
+    else
+        lengthUnit = defaultLengthUnit;
 }
 
 void TargetUnit::serializeXml(tinyxml2::XMLElement* element) const

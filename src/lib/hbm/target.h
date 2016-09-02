@@ -60,6 +60,10 @@ protected:
  */
 class HBM_EXPORT TargetUnit {
 public:
+
+    /// default length unit when the units is not specified
+    static units::Length defaultLengthUnit;
+
     TargetUnit() : lengthUnit(units::Length::m) {}
 
     /// parse target unit from \a element

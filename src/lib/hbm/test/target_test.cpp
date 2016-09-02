@@ -14,6 +14,7 @@ protected:
 
     virtual void SetUp()
     {
+        TargetUnit::defaultLengthUnit = units::Length::cm;
         targetList.read("target_01.ptt");
     }
 
@@ -46,7 +47,7 @@ protected:
         EXPECT_EQ(1, targetList.landmark.size());
         LandmarkTarget const& target = targetList.landmark.front();
         EXPECT_EQ("Tip_of_the_nose", target.name());
-        EXPECT_EQ(units::Length::m, target.lengthUnit);
+        EXPECT_EQ(units::Length::cm, target.lengthUnit);
         EXPECT_EQ("Tip_of_the_nose", target.landmark);
         Coord p; p << 50, 0, 150;
         EXPECT_TRUE(target.value().isApprox(p));
@@ -182,7 +183,7 @@ TEST_F(target_test, convertToUnit) {
     {
         LandmarkTarget const& target = targetList.landmark.front();
         EXPECT_EQ(units::Length::mm, target.lengthUnit);
-        Coord p; p << 50000, 0, 150000;
+        Coord p; p << 500, 0, 1500;
         EXPECT_TRUE(target.value().isApprox(p));
     }
     {
