@@ -5,6 +5,8 @@
 
 #include "version.h"
 
+#include "xmlTools.h"
+
 namespace piper {
 namespace hbm {
 
@@ -483,22 +485,54 @@ void HeightTarget::doConvertToUnit(units::Length targetUnit)
 }
 
 
+
+
 /*
- * TargetList
- */
+* ControlPointTarget
+*/
+
+void ControlPoint::parseXml(const tinyxml2::XMLElement* element)
+{
+    AbstractTarget::parseXml(element);
+    TargetUnit::parseXml(element);
+
+    parsePoint3d(this->m_value, element->FirstChildElement("value"));
+}
+
+void ControlPoint::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractTarget::serializeXml(element);
+    TargetUnit::serializeXml(element);
+
+    tinyxml2::XMLElement* xmlPoint3d;
+    xmlPoint3d = element->GetDocument()->NewElement("value");
+    serializePoint3d(xmlPoint3d, this->m_value);
+    element->InsertEndChild(xmlPoint3d);
+}
+
+void ControlPoint::doConvertToUnit(units::Length targetLengthUnit) {
+    for (auto & cur : m_value)
+        m_unit.convert(cur, targetLengthUnit);
+}
+
+
+/*
+* TargetList
+*/
 
 bool TargetList::empty() const
 {
     return anthropometricLength.empty()
-            && fixedBone.empty()
-            && landmark.empty()
-            && joint.empty()
-            && frameToFrame.empty()
-            && scalingparameter.empty()
-            && anthropometricBodySection.empty()
-            && !age.isDefined()
-            && !weight.isDefined()
-            && !height.isDefined();
+        && fixedBone.empty()
+        && landmark.empty()
+        && joint.empty()
+        && frameToFrame.empty()
+        && scalingparameter.empty()
+        && anthropometricBodySection.empty()
+        && !age.isDefined()
+        && !weight.isDefined()
+        && !height.isDefined()
+        && controlPoint.empty();
 }
 
 void TargetList::clear()
@@ -513,6 +547,7 @@ void TargetList::clear()
     age = AgeTarget();
     weight = WeightTarget();
     height = HeightTarget();
+    controlPoint.clear();
 }
 
 
@@ -527,7 +562,8 @@ size_t TargetList::size() const
             anthropometricBodySection.size() +
             age.isDefined() + 
             weight.isDefined() +
-            height.isDefined();
+            height.isDefined() + 
+            controlPoint.size();
 
 }
 
@@ -572,6 +608,10 @@ AbstractTarget& TargetList::addTarget(std::string type)
     else if (0 == type.compare(WeightTarget::type())) {
         weight = WeightTarget();
         return weight;
+    }
+    else if (0 == type.compare(ControlPoint::type())) {
+        controlPoint.push_back(ControlPoint());
+        return controlPoint.back();
     }
     else
         throw std::runtime_error("TargetList::addTarget: unknown target type: "+type);
@@ -642,6 +682,9 @@ void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const
     // height
     if (height.isDefined())
         targetSerializeXml(height, xmlTargetList);
+    // AnthropometricBodySection
+    for (ControlPoint const& target : controlPoint)
+        targetSerializeXml(target, xmlTargetList);
 }
 
 void TargetList::write(std::string const& filename) const
@@ -690,6 +733,8 @@ void TargetList::convertToUnit(units::Length targetLengthUnit)
         target.convertToUnit(targetLengthUnit);
     // AnthropometricBodySection
     for (AnthropometricBodySectiontarget & target : anthropometricBodySection)
+        target.convertToUnit(targetLengthUnit);
+    for (ControlPoint & target : controlPoint)
         target.convertToUnit(targetLengthUnit);
     //
     height.convertToUnit(targetLengthUnit);

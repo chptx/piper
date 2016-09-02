@@ -346,28 +346,55 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
 
     // Target
     if (!Context::instance().project().target().empty()) {
-        out << INFO << "Targets :" << endl;
+        out << INFO << "Targets : [";
         TargetList const& targetList = Context::instance().project().target();
+        //
+        out << "anthropometricLength (" << targetList.anthropometricLength.size() << ") ";
         for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
-            out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
+        out << "] [";
+        //
+        out << "anthropometricBodySection (" << targetList.anthropometricBodySection.size() << ") ";
         for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
-            out << QString::fromStdString(target.name()) << "(" << target.value() << " - " << QString::fromStdString(target.posture()) << "), ";
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
+        out << "] [";
+        //
+        out << "fixedBone (" << targetList.anthropometricBodySection.size() << ") ";
         for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
-            out << QString::fromStdString(target.name()) << "(" << QString::fromStdString(target.bone) << "), ";
+            out << " - " << QString::fromStdString(target.name()) << "(" << QString::fromStdString(target.bone) << ")";
+        out << "] [";
+        //
+        out << "landmark (" << targetList.landmark.size() << ") ";
         for (hbm::LandmarkTarget const& target : targetList.landmark)
-            out << QString::fromStdString(target.name()) << ", ";
+            out << " - " << QString::fromStdString(target.name());
+        out << "] [";
+        //
+        out << "joint (" << targetList.joint.size() << ") ";
         for (hbm::JointTarget const& target : targetList.joint)
-            out << QString::fromStdString(target.name()) << ", ";
+            out << " - " << QString::fromStdString(target.name());
+        out << "] [";
+        //
+        out << "frameToFrame (" << targetList.frameToFrame.size() << ") ";
         for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
-            out << QString::fromStdString(target.name()) << ", ";
+            out << " - " << QString::fromStdString(target.name());
+        out << "] [";
+        //
+        out << "scalingparameter (" << targetList.scalingparameter.size() << ") ";
         for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
-            out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
+        out << "] [";
+        //
+        out << "controlPoint (" << targetList.controlPoint.size() << ") ";
+        for (hbm::ControlPoint const& target : targetList.controlPoint)
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value().size() << ")";
+        out << "]";
+        //
         if (targetList.age.isDefined())
-            out << QString::fromStdString(targetList.age.name()) << "(" << targetList.age.value() << "), ";
+            out << " [Age - " << QString::fromStdString(targetList.age.name()) << "(" << targetList.age.value() << ")]";
         if (targetList.weight.isDefined())
-            out << QString::fromStdString(targetList.weight.name()) << "(" << targetList.weight.value() << "), ";
+            out << " [Weight - " << QString::fromStdString(targetList.weight.name()) << "(" << targetList.weight.value() << ")]";
         if (targetList.height.isDefined())
-            out << QString::fromStdString(targetList.height.name()) << "(" << targetList.height.value() << "), ";
+            out << " [Height - " << QString::fromStdString(targetList.height.name()) << "(" << targetList.height.value() << ")]";
 
         out << endl;
     }

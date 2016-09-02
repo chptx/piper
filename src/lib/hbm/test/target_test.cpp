@@ -19,7 +19,7 @@ protected:
 
     void checkSize()
     {
-        EXPECT_EQ(11,targetList.size());
+        EXPECT_EQ(13,targetList.size());
     }
 
     void checkAnthropometricLengthTarget()
@@ -124,6 +124,19 @@ protected:
         EXPECT_EQ(targetList.height.unit() , units::Length::cm);
     }
 
+    void checkControlPointTarget() {
+        EXPECT_EQ(2, targetList.controlPoint.size());
+        ControlPoint const& target1 = targetList.controlPoint.front();
+        EXPECT_EQ("ControlPointTarget_0", target1.name());
+        ControlPoint const& target2 = targetList.controlPoint.back();
+        EXPECT_EQ("ControlPointTarget_1", target2.name());
+        EXPECT_EQ(1, target1.value().size());
+        EXPECT_EQ(2, target2.value().size());
+        EXPECT_EQ(target1.unit(), units::Length::mm);
+        EXPECT_EQ(target2.unit(), units::Length::m);
+    }
+
+
 	
 	TargetList targetList;
 };
@@ -167,6 +180,10 @@ TEST_F(target_test, AnthropometricBodySectiontarget) {
     checkAnthropometricBodySectiontarget();
 }
 
+TEST_F(target_test, ControlPointTarget) {
+    checkControlPointTarget();
+}
+
 TEST_F(target_test, age_weight_height_target) {
     checkAgeWeightHeighttarget();
 }
@@ -189,6 +206,7 @@ TEST_F(target_test, write) {
 	checkScalingParameterTarget();
     checkAnthropometricBodySectiontarget();
     checkAgeWeightHeighttarget();
+    checkControlPointTarget();
 }
 
 TEST_F(target_test, convertToUnit) {
@@ -236,6 +254,7 @@ TEST_F(target_test, convertToUnit) {
         EXPECT_EQ(units::Length::mm, target.unit());
         EXPECT_NEAR(276248.6, target.value(), 1e-4);
     }
+
     {
         EXPECT_TRUE(targetList.age.isDefined());
         EXPECT_TRUE(targetList.weight.isDefined());

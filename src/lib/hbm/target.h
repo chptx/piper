@@ -326,6 +326,26 @@ protected:
     virtual void doConvertToUnit(units::Length targetUnit);
 };
 
+
+/** A class to represent a list of 3D coord control_point target.
+*/
+class HBM_EXPORT ControlPoint : public AbstractTarget, public TargetUnit<units::Length> {
+public:
+
+    /// @return a string representation of the target type
+    static std::string type() { return "ControlPoint"; }
+
+    std::vector<Coord> const& value() const { return m_value; }
+    void setValue(std::vector<Coord> const& value) { m_value = value; }
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+    std::vector<Coord> m_value;
+    virtual void doConvertToUnit(units::Length targetLengthUnit);
+};
+
 /** A list of targets.
  */
 class HBM_EXPORT TargetList {
@@ -348,6 +368,7 @@ public:
     void add(FrameToFrameTarget const& t) {frameToFrame.push_back(t);}
     void add(ScalingParameterTarget const& t) {scalingparameter.push_back(t);}
     void add(AnthropometricBodySectiontarget const& t) { anthropometricBodySection.push_back(t); }
+    void add(ControlPoint const& t) { controlPoint.push_back(t); }
 
     /// the list of anthropometric length targets
     std::list<AnthropometricLengthTarget> anthropometricLength;
@@ -363,6 +384,8 @@ public:
     std::list<FrameToFrameTarget> frameToFrame;
     /// the list of scalingParameter targets
 	std::list<ScalingParameterTarget> scalingparameter;
+    /// the list of controlpoint targets
+    std::list<ControlPoint> controlPoint;
     //
     AgeTarget age;
     WeightTarget weight;
