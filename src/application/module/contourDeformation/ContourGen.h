@@ -1,5 +1,5 @@
-#ifndef PIPER_CONTOUR_VTKSKELETON_H
-#define PIPER_CONTOUR_VTKSKELETON_H
+#ifndef PIPER_CONTOUR_CONTOURGEN_H
+#define PIPER_CONTOUR_CONTOURGEN_H
 /** @brief 	A class for visualization of HBM Skeleton.
 	*
 	* @author Sukhraj Singh @date 2016
@@ -81,11 +81,10 @@ using Eigen::VectorXd;
 using Eigen::RowVectorXd;
 namespace piper {
     namespace contourdeformation {
-class VtkSkeleton {
+class ContourGen {
     public:
-        VtkSkeleton();
-        VtkSkeleton( VtkDisplay* display,vtkSmartPointer<vtkRenderer> renderer,boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors);
-        ~VtkSkeleton();
+        ~ContourGen();
+        static ContourGen* getInstance();
 	    void ComputeSkeleton();
         void RemoveSkeletonActors();
         void SetScalingValue(double scale_value, std::string circum_element);
@@ -95,6 +94,8 @@ class VtkSkeleton {
         void GetContoursforJoint(std::string j_name);
         void GetContourforJoint(std::string j_name);
 
+        void UpdateContoursListForBR();
+
         void HideContoursListForBR(float opacity = 0);
 		piper::contours::ProcessingFunc process_func;
 		//Init hierarchy
@@ -102,7 +103,17 @@ class VtkSkeleton {
 		Metadata& m_meta = Context::instance().project().model().metadata();
 		MainRepositioning main_repo;
 private:
-            VtkDisplayHighlighters draw;
+        //Singleton class for contours
+        static bool IsCreated;
+        static ContourGen *m_ContourGen;
+        ContourGen();
+
+
+
+        VtkDisplayHighlighters draw;
+
+
+
 	       // MatrixXd spline_matrix(4,3);
 	        MatrixXd bezier_ctrl_pts;
 	        SpaceTransform transformObj;
@@ -112,7 +123,6 @@ private:
             std::vector<double> ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u);
             MatrixXd GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br,int iter);
 			vtkSmartPointer<vtkRenderer> skeleton_renderer;
-            VtkDisplay* gebod_display;
             void AddLinearSkeletonElement(double* p0,double* p1, std::string name);
 			
 			//@Aditya
@@ -145,7 +155,6 @@ private:
             void CreateSplineForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
             void CreateContourForSplineBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br);
 
-            void UpdateContoursListForBR();
             void ExtendContour(vtkSmartPointer<vtkPolyData> polyDataOut, int count, double *curr_p, ContourCLbr *current_br);
 			
 			//@Aditya
@@ -171,7 +180,8 @@ private:
             double ScalingValue = 1.0;
             std::string scalingregion;
     };
+
 }
  
 }
-#endif//PIPER_CONTOUR_VTKSKELETON_H
+#endif//PIPER_CONTOUR_ContourGen_H

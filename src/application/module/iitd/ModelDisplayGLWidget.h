@@ -21,7 +21,7 @@
 #include "contours/ParserContourFile.h"
 #include "contours/ContoursDeformation.h"
 #include "contours/ParseLineSkeleton.h"
-#include "../contourDeformation/VtkSkeleton.h"
+#include "../contourDeformation/ContourGen.h"
 #include "contours/ParseContourCL.h"
 #include "contours/SpinePredictor.h"
 

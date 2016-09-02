@@ -174,12 +174,13 @@ namespace piper {
             if (visible == 1){
 				pInfo() << "before contour display: " << fem1.getNbNode() << endl;
                 pInfo() << INFO << QStringLiteral("Show Contours") << endl;
-               // if(skeleton_created)
+                    pskeleton = ContourGen::getInstance();
                     pskeleton->ComputeContours();
 					pInfo() << "after contour display: " << fem1.getNbNode() << endl;
 			}
             else{
                     pInfo() << INFO << QStringLiteral("Hide Contours") << endl;
+                    pskeleton = ContourGen::getInstance();
                     pskeleton->HideContoursListForBR();
             }
         }
@@ -2455,23 +2456,20 @@ namespace piper {
 ///Parse and Display vtk based skeleton
         void ContourDeformation::DisplaySkeleton()
         {
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
-			pskeleton = new VtkSkeleton(&Context::instance().display(), renderer, actors);
-			pskeleton->ComputeSkeleton();
-			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+            pskeleton = ContourGen::getInstance();
+            pskeleton->ComputeSkeleton();
         }
 
 ///Hide vtk based skeleton
         void ContourDeformation::HideSkeleton()
         {
-            //TODO Hide of skeleton
+           pskeleton = ContourGen::getInstance();
            pskeleton->RemoveSkeletonActors();
-           delete pskeleton;
-
         }
 
         void ContourDeformation::setScale(float value,QString CircumElement)
         {
+            pskeleton = ContourGen::getInstance();
             pskeleton->SetScalingValue(value,CircumElement.toStdString());
         }
 
