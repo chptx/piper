@@ -448,31 +448,49 @@ namespace piper {
 			}
 		}
 
-		QString ContourDeformation::ui_getBRCircumference(QString name){
+		QList<QString> ContourDeformation::ui_getBRCircumference(QString name){
 			//std::cout << "\n ui_getBRCircumference called for " + name.toStdString();
 			ContourCLbr* br = getBodyRegion(name.toStdString());
-			std:cout << "\n" << br->name << " body region selected";
-			return QString::fromStdString(br->circumf);
+			QList<QString> list;
+			//std:cout << "\n" << br->name << " body region selected";
+			for (unsigned int i = 0; i < br->circumfvec.size(); i++)
+				list.append(QString::fromStdString(br->circumfvec.at(i)));
+			return list;
 
 		}
-		void ContourDeformation::ui_setBRCircumference(QString br, QString newValue){
+		void ContourDeformation::ui_addBRCircumference(QString br, QString newValue){
 			//std::cout << "\n ui_setBRCircumference called for " + br.toStdString();
 			ContourCLbr* b = getBodyRegion(br.toStdString());
-			std:cout << "\n" << b->name << " body region selected\n";
-			b->circumf = newValue.toStdString();
+			//std:cout << "\n" << b->name << " body region selected\n";
+			b->circumfvec.push_back(newValue.toStdString());
+		}
+		void ContourDeformation::ui_removeBRCircumference(QString bodyRegion, QString name){
+			//std::cout << "\n ui_removeCtrlPtLandmark called for " + bodyRegion.toStdString();
+			ContourCLbr* br = getBodyRegion(bodyRegion.toStdString());
+			//std:cout << "\n" << br->name << " body region selected";
+			br->circumfvec.erase(std::remove(br->circumfvec.begin(), br->circumfvec.end(), name.toStdString()), br->circumfvec.end());
 		}
 
-		QString ContourDeformation::ui_getJointCircumference(QString name){
-			//std::cout << "\n ui_getBRCircumference called for " + name.toStdString();
+		QList<QString> ContourDeformation::ui_getJointCircumference(QString name){
+			//std::cout << "\n\n ui_getSplLandmarks called for " + name.toStdString();
+			QList<QString> list;
 			ContourCLj* joint = getJoint(name.toStdString());
-			return QString::fromStdString(joint->circum);
+			/*for (unsigned int i = 0; i < joint->circumfvec.size(); i++)
+				list.append(QString::fromStdString(joint->circumfvec.at(i)));*/
+			return list;
 		}
 
-		void ContourDeformation::ui_setJointCircumference(QString j, QString newValue){
-			//std::cout << "\n ui_setBRCircumference called for " + j.toStdString();
-			ContourCLj* joint = getJoint(j.toStdString());
-			joint->circum = newValue.toStdString();
+		void ContourDeformation::ui_addJointCircumference(QString name, QString newValue){
+			ContourCLj* joint = getJoint(name.toStdString());
+			//joint->circumfvec.push_back(newValue.toStdString());
 		}
+
+		void ContourDeformation::ui_removeJointCircumference(QString j, QString name){
+			ContourCLj* joint = getJoint(j.toStdString());
+			//joint->circumfvec.erase(std::remove(joint->circumfvec.begin(), joint->circumfvec.end(), name.toStdString()), joint->circumfvec.end());
+		}
+ 
+ 
 
 		QList<QString> ContourDeformation::ui_getSplLandmarks(QString name){
 			//std::cout << "\n\n ui_getSplLandmarks called for " + name.toStdString();
@@ -595,6 +613,29 @@ namespace piper {
 			return list;
 		}
 
+			
+		QString ContourDeformation::ui_getBRDescription(QString name){
+			ContourCLbr* br = getBodyRegion(name.toStdString());
+			return QString::fromStdString(br->description);
+		}
+		
+		QString ContourDeformation::ui_getJointDescription(QString jt){
+			ContourCLj* joint = getJoint(jt.toStdString());
+			return QString::fromStdString(joint->joint_description);
+		}
+
+		QList<QString> ContourDeformation::ui_getBRCircumDesc(QString){
+			QList<QString> list;
+			return list;
+		}
+
+		QList<QString> ContourDeformation::ui_getJointCircumDesc(QString jt){
+			QList<QString> list;
+			ContourCLj* joint = getJoint(jt.toStdString());
+			//for (unsigned int i = 0; i<joint->cir)
+			return list;
+		}
+
 		void ContourDeformation::refreshDisplay(){
 			pInfo() << "after refresh display: " << fem1.getNbNode() << endl;
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
@@ -604,6 +645,8 @@ namespace piper {
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			pInfo() << "after refresh display end: " << fem1.getNbNode() << endl;
 		}
+
+
 
 #ifdef USEDEFORM
 		void ContourDeformation::deformContours(){

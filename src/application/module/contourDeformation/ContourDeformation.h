@@ -53,10 +53,12 @@ namespace piper {
 				void ui_removeCtrlPtLandmark(QString, QString);
 				void ui_moveUpCtrlLandmark(QString, QString);
 				void ui_moveDownCtrlLandmark(QString, QString);
-				QString ui_getBRCircumference(QString);
-				void ui_setBRCircumference(QString, QString);
-				QString ui_getJointCircumference(QString);
-				void ui_setJointCircumference(QString, QString);
+				QList<QString> ui_getBRCircumference(QString);
+				void ui_addBRCircumference(QString, QString);
+				void ui_removeBRCircumference(QString, QString);
+				QList<QString> ui_getJointCircumference(QString);
+				void ui_addJointCircumference(QString, QString);
+				void ui_removeJointCircumference(QString, QString);
 				QList<QString> ui_getSplLandmarks(QString);
 				void ui_addSplLandmark(QString,QString);
 				void ui_removeSplLandmark(QString, QString);
@@ -67,6 +69,10 @@ namespace piper {
 				void ui_removeSplineInfo(QString, QString);
 				QString ui_getLandmarkDescriptionFromAnatomyDB(QString);
 				QList<QString> ui_getAnatomyDBLandmarks();
+				QString ui_getBRDescription(QString);
+				QString ui_getJointDescription(QString);
+				QList<QString> ui_getBRCircumDesc(QString);
+				QList<QString> ui_getJointCircumDesc(QString);
 				
 
 				void ui_setReposMap(bool mapping);

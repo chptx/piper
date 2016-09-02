@@ -196,8 +196,10 @@ ModuleToolWindow
                            var name = model.role
                            main.selectedNode = name
                            if(model.level%2==0){
+                               nodeDescriptionText.text = myContourDeformation.ui_getBRDescription(main.selectedNode)
                                circumference.visible = true
-                               circumference.getBRCircumference()
+                               circumference.type = "bodyRegion"
+                               circumInfoView.getList()
                                ctrlPtLandmarks.visible = true
                                splineInfo.visible = false
                                splLandmark.visible= false
@@ -205,8 +207,10 @@ ModuleToolWindow
                            }
 
                            else{
+                               nodeDescriptionText.text = myContourDeformation.ui_getJointDescription(main.selectedNode)
                                circumference.visible = true
-                               circumference.getJointCircumference()
+                               circumference.type = "joint"
+                               circumInfoView.getList()
                                ctrlPtLandmarks.visible = false
                                splineInfo.visible = true
                                splLandmark.visible= true
@@ -1084,24 +1088,16 @@ ModuleToolWindow
 
                     }
                 }
+
                 CollapsibleGroupBox{
                     Layout.fillWidth: true
                     id:circumference
                     title: "Circumference Location Landmark"
                     visible:false
-                    property string type : "br"
 
-                    function getBRCircumference(){
-                        circumValue.text = myContourDeformation.ui_getBRCircumference(main.selectedNode)
-                        circumValue.color = "black"
-                        if(circumValue.text==""){
-                            circumValue.text = " NO VALUE DEFINED "
-                            circumValue.color = "red"
-                        }
-                        circumference.type = "bodyRegion"
-                        editCir.visible = false
+                    property string type : "bodyRegion"
 
-                    }
+
 
                     function getJointCircumference(){
                         circumValue.text = myContourDeformation.ui_getJointCircumference(main.selectedNode)
@@ -1111,111 +1107,270 @@ ModuleToolWindow
                             circumValue.color = "red"
                         }
                         circumference.type= "joint"
-                        editCir.visible = false
 
                     }
 
                     ColumnLayout{
-                    RowLayout
-                    {
-                        visible: true
-                        id : addNewCirInfo
-                        Label
+
+                        RowLayout{
+                            GroupBox{
+                                Row{
+                                    Button{
+                                        text:"Display Landmarks"
+                                    }
+
+                                    Button{
+                                        text:"Preview Contours"
+                                    }
+                                    CheckBox {
+                                           text: qsTr("Show description")
+                                           checked: false
+                                           onCheckedChanged: {
+                                                if(checked==true){
+                                                    circumDescription.visible = true
+                                                    circumInfoViewDescription.visible = true
+                                                    circumInfoViewDescription.resizeToContents()
+                                                }else{
+                                                    circumDescription.visible = false
+                                                    circumInfoViewDescription.visible = false
+                                                }
+                                           }
+                                    }
+                                }
+                            }
+                            GroupBox{
+                                id:circumDescription
+                                visible: false
+                                title: "Description"
+                                Text{
+                                    text: "Descrption for special landmarks"
+                                }
+                            }
+                        }
+
+
+                        GroupBox{
+                            Row{
+                                Button{
+                                    text: "Add a landmark "
+                                    onClicked: {
+                                          addNewCirInfo.visible = true
+                                    }
+                                }
+
+                                Button {
+                                    text: "Remove "
+                                    onClicked: {
+                                        console.log("Removing "+circumInfoList.get(circumInfoView.currentRow).circumference)
+                                        if(circumference.type=="bodyRegion")
+                                            myContourDeformation.ui_removeBRCircumference( main.selectedNode, circumInfoList.get(circumInfoView.currentRow).spl_landmark  )
+                                        else
+                                            myContourDeformation.ui_removeJointCircumference( main.selectedNode, circumInfoList.get(circumInfoView.currentRow).spl_landmark  )
+                                        circumInfoView.getList()
+                                    }
+                                }
+                            }
+                        }
+
+                        GroupBox{
+                            id:addNewCirInfo
+                            visible: false
+                            ColumnLayout{
+                                RowLayout{
+                                   ExclusiveGroup { id: cirInfoGroup }
+                                           RadioButton {
+                                               text: "Add a pre-defined landmark"
+                                               checked: true
+                                               exclusiveGroup: cirInfoGroup
+                                               onCheckedChanged:
+                                               {
+                                                    addNewCircumLandmark.visible = true
+                                                    addNewCircumLandmarkFromAnatomyDB.visible = false
+
+                                               }
+                                           }
+                                           RadioButton {
+                                               text: "Add an Anatomy DB landmark"
+                                               exclusiveGroup: cirInfoGroup
+                                               onClicked: {
+                                                       addNewCircumLandmark.visible =  false
+                                                       addNewCircumLandmarkFromAnatomyDB.visible = true
+                                                   }
+                                           }
+                                }
+
+                                RowLayout
+                                {
+                                    visible: true
+                                    id : addNewCircumLandmark
+
+                                    Label{
+                                        text: " Select a landmark : "
+                                    }
+                                    ComboBox{
+                                        id:addNewCircumLandmarkName
+                                        model: predefinedLandmarksList
+                                        property string landmark
+                                        currentIndex: -1
+                                        onCurrentIndexChanged: {
+                                            console.log(predefinedLandmarksList.get(currentIndex).role)
+                                        }
+                                    }
+
+
+                                    Button{
+                                        text: "Add"
+                                        tooltip: "Add"
+                                        onClicked:
+                                        {
+                                            if(addNewCircumLandmarkName.currentIndex != -1 )
+                                                if(circumference.type=="bodyRegion")
+                                                    myContourDeformation.ui_addBRCircumference(main.selectedNode, predefinedLandmarksList.get(addNewCircumLandmarkName.currentIndex).role)
+                                                else
+                                                    myContourDeformation.ui_addJointCircumference(main.selectedNode, predefinedLandmarksList.get(addNewCircumLandmarkName.currentIndex).role)
+                                            circumInfoView.getList()
+                                            addNewCirInfo.visible = false
+                                        }
+                                    }
+                                }
+
+                                RowLayout{
+                                    visible: false
+                                    id : addNewCircumLandmarkFromAnatomyDB
+
+                                    Label{
+                                        text: " Select a landmark : "
+                                    }
+                                    ComboBox{
+                                        id:addNewCircumLandmarkFromAnatomyDBName
+                                        model: anatomyDBLandmarksList
+                                        property string landmark
+                                        currentIndex: -1
+                                        onCurrentIndexChanged: {
+
+                                        }
+                                    }
+
+
+                                    Button
+                                    {
+                                        text: "Add"
+                                        tooltip: "Add"
+                                        onClicked:
+                                        {
+                                            if(addNewCircumLandmarkFromAnatomyDBName.currentIndex != -1 )
+                                                if(circumference.type=="bodyRegion")
+                                                    myContourDeformation.ui_addBRCircumference(main.selectedNode, anatomyDBLandmarksList.get(addNewCircumLandmarkFromAnatomyDBName.currentIndex).role)
+                                                else
+                                                    myContourDeformation.ui_addJointCircumference(main.selectedNode, anatomyDBLandmarksList.get(addNewCircumLandmarkFromAnatomyDBName.currentIndex).role)
+                                            circumInfoView.getList()
+                                            addNewCirInfo.visible = false
+
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        RowLayout
                         {
-                            text: " Curcumference : "
-                        }
-                        Label{
-                            id:circumValue
-                            text: ""
-                        }
-
-                        Button{
-                            text:"Change Landmark"
-                            onClicked: {
-                                editCir.visible = true
-                                if(circumference.type=="bodyRegion"){
-
-                                    editBRCir.visible = true
-                                    editJCir.visible = false
-                                }else{
-
-                                    editBRCir.visible = false
-                                    editJCir.visible = true
-                                }
-                            }
-                        }
-                        CheckBox {
-                               text: qsTr("Show description")
-                               checked: false
-                               onCheckedChanged: {
-
-                               }
-                        }
-
-                    }
-                    Row{
-                        Button{
-                            text:"Display Landmarks"
-                        }
-
-                        Button{
-                            text:"Preview Contours"
-                        }
-                    }
-                    RowLayout{
-                        id:editCir
-                        visible: false
-
-                        Label{
-                            text: " Select a landmark : "
-                        }
-                        ComboBox{
-                            id:addCirInfoName
-                            model: predefinedLandmarksList
-                            property string landmark
-                            currentIndex: -1
-                            onCurrentIndexChanged: {
-                                console.log(predefinedLandmarksList.get(currentIndex).role)
-                            }
-                        }
-
-                        Button{
-                            id:editBRCir
-                            text: "Add"
-                            tooltip: "Add"
-
-                            onClicked:
+                            ListModel
                             {
-                                if(addCirInfoName.currentIndex != -1 ){
-                                     myContourDeformation.ui_setBRCircumference(main.selectedNode,predefinedLandmarksList.get(addCirInfoName.currentIndex).role )
-                                     circumference.getBRCircumference()
-
-                                }
-                                editCir.visible = false
+                                id:circumInfoList
                             }
-                        }
-                        Button{
-                            id:editJCir
-                            text: "Add"
-                            tooltip: "Add"
 
-                            onClicked:
+                            TableView
                             {
-                                if(addCirInfoName.currentIndex != -1 ){
-                                    myContourDeformation.ui_setJointCircumference(main.selectedNode,predefinedLandmarksList.get(addCirInfoName.currentIndex).role )
-                                    circumference.getJointCircumference()
+                                id: circumInfoView
+                                Layout.minimumHeight: 50
+                                Layout.fillHeight: true
+                                Layout.fillWidth: true
+                                clip: true
+                                focus: false
+                                headerVisible:true
+                                selectionMode:SelectionMode.SingleSelection
+                                model: circumInfoList
+                                property variant vals
+                                property variant descList
+                                property  int  index
+
+
+
+                                function getList()
+                                {
+                                    circumInfoList.clear();
+                                    if(circumference.type=="bodyRegion"){
+                                        vals =  myContourDeformation.ui_getBRCircumference(main.selectedNode)
+                                        descList = myContourDeformation.ui_getBRCircumDesc(main.selectedNode)
+                                    }
+                                    else{
+                                        vals =  myContourDeformation.ui_getJointCircumference(main.selectedNode)
+                                        desclist = myContourDeformation.ui_getBRCircumDesc(main.selectedNode)
+                                    }
+                                    for(var i =0; i<vals.length; i++)
+                                    {
+                                        var desc = "No description available"
+                                        if (getMap.anatomyDBlandmarks.indexOf(vals[i]) != -1)
+                                            desc = myContourDeformation.ui_getLandmarkDescriptionFromAnatomyDB(vals[i])
+                                        else if(i< descList.length)
+                                            desc = descList[i]
+                                        circumInfoList.append({circumference: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Definedi"  : "Undefined" , description : desc  })
+                                    }
                                 }
-                                editCir.visible = false
+
+                                function processClickedItem(row)
+                                {
+                                     index = row
+                                }
+
+                                TableViewColumn
+                                {
+                                    role: "circumference"
+                                    title: "Circumference Location Landmarks"
+                                }
+                                TableViewColumn
+                                {
+                                    role: "defined"
+                                    title: "Defined"
+                                }
+                                TableViewColumn
+                                {
+                                    id:circumInfoViewDescription
+                                    visible: false
+                                    role: "description"
+                                    title: "Description"
+                                    width:200
+
+                                }
+
+                                onClicked:processClickedItem(row)
+
+                                Component.onCompleted:
+                                {
+
+                                }
                             }
                         }
+
+
 
 
 
                     }
+
+
+
 
                 }
-           }
-    }
 
+
+           }
+
+
+
+     }
 }
-}
+
+
+
+
