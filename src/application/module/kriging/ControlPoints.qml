@@ -40,7 +40,7 @@ ModuleToolWindow
             internalTableModel: _kriging.controlPointsSource
             onAddInTable: {
                 _kriging.addControlPointsSource( comboItem)
-                clear()
+                _kriging.setCurrentControlPointSource( comboItem)
             }
             onSetCurrentItem: _kriging.setCurrentControlPointSource( tableItem)
             onRemoveCurrentItem: _kriging.removeControlPointsSource( tableItem)

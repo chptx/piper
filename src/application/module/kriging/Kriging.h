@@ -57,8 +57,11 @@ namespace kriging {
     class Kriging : public QObject
     {
         Q_OBJECT
+            Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
+
             Q_PROPERTY(QStringList availableControlPoints READ availableControlPoints NOTIFY availableControlPointsChanged)
             Q_PROPERTY(ModelTableSimple* controlPointsSource READ controlPointsSource NOTIFY controlPointsSourceChanged)
+
             Q_PROPERTY(QStringList availableTargetPoints READ availableTargetPoints NOTIFY availableTargetPointsChanged)
             Q_PROPERTY(ModelTableSimple* targetPoints READ targetPoints NOTIFY targetPointsChanged)
 
@@ -89,11 +92,21 @@ namespace kriging {
         Q_INVOKABLE QString getValidControlPointSetName() const;
         Q_INVOKABLE QString getValidTargetPointName() const;
 
+        Q_INVOKABLE void InitModuleDisplay();
+        Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
+        Q_INVOKABLE void InitModuleData();
+
+        void setOptionVisualizationOn(const QVariant &value);
+
+
         void loadCtrlPtSrc(std::string const& filename, std::string const& name);
         void loadTargetPoint(std::string const& filename, std::string const& name);
 
 
     public slots:
+        bool optionVisualizationOn() const;
+
+
         void updateDisplayControlPointsSource();
         void updateDisplayCurrentControlPointsSource();
         void updateDisplayTargetPoints();
@@ -101,15 +114,20 @@ namespace kriging {
 
     signals:
         void modelChanged();
+        void optionVisualizationOnChanged();
+
         void availableControlPointsChanged();
         void controlPointsSourceChanged();
         void currentControlPointsSourceChanged();
+
         void availableTargetPointsChanged();
         void targetPointsChanged();
         void currentTargetPointsChanged();
 
     private:
         piper::hbm::Nodes m_nodes;
+
+        bool visualizationOn;
 
         ModelTableSimple* model_controlPointsSource;
         std::set<std::string> m_controlPointsSource;
@@ -127,10 +145,8 @@ namespace kriging {
         void resetActorsControlPointsSource();
         void resetActorsTargetPoints();
 
-        void Init();
-        void doInit();
-        void updateModuleDisplay();
-
+        void InitModule();
+        void clear();
 
         void checkControlsourcePoints();
         void checkTargetPoints();

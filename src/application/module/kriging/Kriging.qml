@@ -20,6 +20,38 @@ ModuleLayout
         visible = true;
     }
 
+    Component
+    {
+        id: tableContent
+        Rectangle
+        {
+            Layout.minimumWidth: 400
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            anchors.fill: parent
+            id:rect
+            TableView
+            {
+                id: tablemesquite
+                Layout.minimumWidth: rect.width
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                anchors.fill: rect
+                selectionMode:SelectionMode.NoSelection
+                visible: true
+                //itemDelegate: editableDelegate
+                TableViewColumn
+                {
+                    id: partidmes
+                    role: "Part Id"
+                    title: "Part Id"
+                    movable: false
+                    resizable: true
+                } // TableViewColumn
+
+            } // TableView Mesquite
+        }//Rectangle
+    }
 
     Action {
         id: applyKriging
@@ -102,11 +134,20 @@ ModuleLayout
                 }
                 Connections
                 {
-//                    target: context
-//                    onVisDataLoaded:
-//                    {
-//                        //                                myMeshoptimizing.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
-//                    }
+                    target: context
+                    onVisDataLoaded:
+                    {
+                        kriging.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
+                    }
+                }
+                Connections
+                {
+                    target: context
+                    onModelChanged:
+                    {
+                        kriging.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
+                        kriging.InitModuleData()
+                    }
                 }
             }
 
@@ -124,6 +165,8 @@ ModuleLayout
                 {
                     if (checked)
                     {
+                        kriging.optionVisualizationOn = false
+                        root.content = tableContent
                         console.log("switch to table view")
                         //                                myMeshoptimizing.optionVisualizationOn = false
                         //                                if (myMeshoptimizing.metric === qsTr("Mesquite")) {

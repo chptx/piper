@@ -40,13 +40,11 @@ ModuleToolWindow
             internalTableModel: _kriging.targetPoints
             onAddInTable: {
                 _kriging.addTargetPoints( comboItem)
-                clear()
+                _kriging.setCurrentTargetPoints( comboItem)
             }
             onSetCurrentItem: _kriging.setCurrentTargetPoints( tableItem)
             onRemoveCurrentItem: _kriging.removeTargetPoints( tableItem)
         }
-
-
     }
 
     ImportTargetPointsDialog {

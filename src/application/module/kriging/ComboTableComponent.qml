@@ -18,6 +18,8 @@ ColumnLayout {
     signal setCurrentItem(string tableItem)
     signal removeCurrentItem(string tableItem)
 
+    property real indexTable: myTable.currentRow
+
     function clear() {
         myTable.selection.clear()
         myTable.currentRow=-1
