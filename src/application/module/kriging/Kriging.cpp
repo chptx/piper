@@ -368,12 +368,13 @@ namespace piper {
                 pCritical() << QStringLiteral("while loading control points : no  model.");
                 return;
             }
-
-            loadCtrlPtSrc(filename.toLocalFile().toStdString(), name.toStdString());
-            m_controlPointsSource.insert(name.toStdString());
-            if (Context::instance().project().model().metadata().hasInteractionControlPoint(name.toStdString())) {
-                size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
-                pInfo() << SUCCESS << "loaded source control points: " << name << " with " << nb << " control points.";
+            if (filename.toLocalFile().toStdString().size() > 0) {
+                loadCtrlPtSrc(filename.toLocalFile().toStdString(), name.toStdString());
+                m_controlPointsSource.insert(name.toStdString());
+                if (Context::instance().project().model().metadata().hasInteractionControlPoint(name.toStdString())) {
+                    size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
+                    pInfo() << SUCCESS << "loaded source control points: " << name << " with " << nb << " control points.";
+                }
             }
             emit this->controlPointsSourceChanged();
 
@@ -423,13 +424,15 @@ namespace piper {
                 return;
             }
 
-            loadTargetPoint(filename.toLocalFile().toStdString(), name.toStdString());
-            m_targetPoints.insert(name.toStdString());
-            if (Context::instance().project().model().metadata().hasInteractionControlPoint(name.toStdString())) {
-                size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
-                pInfo() << SUCCESS << "loaded target points: " << name << " with " << nb << " points.";
+            if (filename.toLocalFile().toStdString().size() > 0) {
+                loadTargetPoint(filename.toLocalFile().toStdString(), name.toStdString());
+                m_targetPoints.insert(name.toStdString());
+                if (Context::instance().project().model().metadata().hasInteractionControlPoint(name.toStdString())) {
+                    size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
+                    pInfo() << SUCCESS << "loaded target points: " << name << " with " << nb << " points.";
+                }
+                pInfo() << SUCCESS << "Loaded target points." << endl;
             }
-            pInfo() << SUCCESS << "Loaded target points." << endl;
             emit this->targetPointsChanged();
         }
 
@@ -509,7 +512,9 @@ namespace piper {
                 for (auto const& cur : ctrlPtCont)
                     vnames.push_back(cur.first);
             }
+            std::cout << "getValidControlPointSetName : " << trame << std::endl;
             getValidName(trame, vnames);
+            std::cout << "getValidControlPointSetName : " << trame << std::endl;
             return QString::fromStdString(validname);
         }
 
