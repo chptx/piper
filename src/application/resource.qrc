@@ -17,6 +17,7 @@
         <file>module/meshOptimizing/CreaseDetectionOptionWindow.qml</file>
         <file>module/meshOptimizing/SurfaceSmoothingOptionWindow.qml</file>
         <file>module/meshOptimizing/KrigingInABoxOptionWindow.qml</file>
+        <file>module/meshOptimizing/BaseModelSelectGroupBox.qml</file>
         <file>module/bodyDimTargetGen/BodyDimTargetGenDialog.qml</file>
         <file>icon/module_personalizing_kriging.png</file>
         <file>icon/module_display.png</file>

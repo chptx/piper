@@ -76,13 +76,13 @@ namespace piper {
 
 			void Right_Leg_Repositioning_child(double flexion_angle, hbm::FEModel const& fem, hbm::Metadata& meta_ent, hbm::HBM_contours* m_hbm_contours);
 
-			void Left_Hip_Repositioning(double angle, std::vector<hbm::Node*> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+			void Left_Hip_Repositioning(double angle, std::vector<hbm::NodePtr> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
 	
-			void HipContourRepos(double angle, std::vector<hbm::Node*> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+			void HipContourRepos(double angle, std::vector<hbm::NodePtr> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
 
-			void ReposContourHip(double angle, std::vector<hbm::Node*> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+			void ReposContourHip(double angle, std::vector<hbm::NodePtr> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
 
-			void ReposContourHip2(double angle, std::vector<hbm::Node*> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+			void ReposContourHip2(double angle, std::vector<hbm::NodePtr> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
 
 			void DelaunayPersonalizationHip(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
 
@@ -94,7 +94,7 @@ namespace piper {
 
 			void tetgenerationop();
 
-			static hbm::HBM_contours readContour(std::string filename, std::map<int, piper::hbm::Contour*>* cmap, std::vector<Node*>* vec_spline);
+			static hbm::HBM_contours readContour(std::string filename, std::map<int, piper::hbm::Contour*>* cmap, std::vector<NodePtr>* vec_spline);
 
 			void CubicBezier(hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
@@ -104,7 +104,7 @@ namespace piper {
 		
 			void rightFootRepos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
-			void generic_repos_hinge_joint(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::vector<hbm::Node*> input_spline_points);
+			void generic_repos_hinge_joint(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::vector<hbm::NodePtr> input_spline_points);
 
 			double shortest_distance_of_point_from_spline(hbm::Metadata& meta_ent , std::vector<double> pointext , double tparam);
 
@@ -120,11 +120,11 @@ namespace piper {
 
 			void Right_arm_twist(std::string radius_axis_a, std::string radius_axis_b, std::string ulna_axis_a, std::string ulna_axis_b,double angle, std::set<hbm::Id> radius, std::set<hbm::Id> ulna, std::set<hbm::Id> hand, std::set<hbm::Id> skin, std::set<hbm::Id> flesh, std::set<hbm::Id> humerus, hbm::FEModel const& fem, hbm::FEModel& fem1,  hbm::Metadata& meta_ent);
 
-			void Right_arm_flex(std::vector<hbm::Node*> vec_spline_new, std::string flexion_axis_1, std::string flexion_axis_2, double angle, std::set<hbm::Id> radius, std::set<hbm::Id> ulna, std::set<hbm::Id> hand, std::set<hbm::Id> skin, std::set<hbm::Id> flesh, std::set<hbm::Id> humerus, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent);
+			void Right_arm_flex(std::vector<hbm::NodePtr> vec_spline_new, std::string flexion_axis_1, std::string flexion_axis_2, double angle, std::set<hbm::Id> radius, std::set<hbm::Id> ulna, std::set<hbm::Id> hand, std::set<hbm::Id> skin, std::set<hbm::Id> flesh, std::set<hbm::Id> humerus, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent);
 
-			std::vector<double> curve_fitCoeff(std::vector<Node*>p);
+			std::vector<double> curve_fitCoeff(std::vector<NodePtr>p);
 
-			Node* cent(std::vector<Node*> a);
+			NodePtr cent(std::vector<NodePtr> a);
 
 			void neck_twist(double angle, std::set<hbm::Id> skin, std::set<hbm::Id> octID, std::set<hbm::Id> c1ID, std::set<hbm::Id> c2ID, std::set<hbm::Id> c3ID, std::set<hbm::Id> c4ID, std::set<hbm::Id> c5ID, std::set<hbm::Id> c6ID, std::set<hbm::Id> c7ID, std::set<hbm::Id> t1ID, std::set<hbm::Id> headID, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent);
 

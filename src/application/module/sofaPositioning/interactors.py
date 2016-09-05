@@ -187,31 +187,56 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 
 class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
 
+    def onLoaded(self,node):
+        self.landmarkCtrlp = dict() # landmark ctrlp as mechanicalObjects which are used for picking
+
     def getLandmarkNames(self):
         return sorted(sceneCommon.controllableLandmarks.keys())
 
-    def getFrameNames(self):
-        return sorted(sceneCommon.controllableFrames.keys())
+#    def getFrameNames(self): # not used for now, landmarks are controlled in the world reference frame
+#        return sorted(sceneCommon.controllableFrames.keys())
 
     def addController(self, name, landmarkName, mask):
         # TODO check if the requested controller already exists !
         sceneCommon.landmarkControllers[name] = Anatomy.Constraint.PointTranslation(name, sceneCommon.controllableLandmarks[landmarkName], mask, compliance=1e-9, isCompliance=False)
+        sceneCommon.landmarkControllers[name].landmarkName = landmarkName
+        # landmark target control point
+        landmarkTargetCtrlpNode = sceneCommon.landmarkControllers[name].node.createChild("landmarkTargetCtrlp")
+        engine = landmarkTargetCtrlpNode.createObject("ComputeMaskedPosition", template="Vec3,Vec1", name="computeTargetFullPosition",
+                                             position="@../../dofs.position",
+                                             mask="@../mask/mapping.dofs", maskPosition="@../mask/target/mapping.targets")
+        dofs = landmarkTargetCtrlpNode.createObject(
+            "MechanicalObject", template="Vec3", name=name, tags="landmark_ctrlp",
+            position="@computeTargetFullPosition.output",
+            drawMode=1, showObjectScale=SofaPython.units.length_from_SI(0.01), showColor="0 1 0 1"
+        )
+        self.landmarkCtrlp[name] = (engine, dofs)
         return True
 
-    def removeController(self, landmarkName):
-        if not landmarkName in sceneCommon.landmarkControllers:
-            piper.app.logWarning("Landmark {0} not controlled - not removed".format(landmarkName))
+    def removeController(self, name):
+        if not name in sceneCommon.landmarkControllers:
+            piper.app.logWarning("Landmark {0} not controlled - not removed".format(name))
             return False
-        sceneCommon.landmarkControllers[landmarkName].detachFromGraph()
-        del sceneCommon.landmarkControllers[landmarkName]
+        sceneCommon.landmarkControllers[name].detachFromGraph()
+        del sceneCommon.landmarkControllers[name]
+        del self.landmarkCtrlp[name]
+        return True
 
-    def getCurrentPosition(self, landmarkName):
-        return sceneCommon.landmarkControllers[landmarkName].getTarget()
+    def getCurrentPosition(self, name):
+        return sceneCommon.landmarkControllers[name].getTarget()
 
-    def setTarget(self, landmarkName, dofIndex, value):
-        target=sceneCommon.landmarkControllers[landmarkName].getTarget()
-        target[sceneCommon.dofToTargetIndex(int(dofIndex), sceneCommon.landmarkControllers[landmarkName].mask)]=value # int(dofIndex) workaround for dof beeing a float
-        sceneCommon.landmarkControllers[landmarkName].setTarget(target)
+    def setTarget(self, name, dofIndex, value):
+        target=sceneCommon.landmarkControllers[name].getTarget()
+        target[sceneCommon.dofToTargetIndex(int(dofIndex), sceneCommon.landmarkControllers[name].mask)]=value # int(dofIndex) workaround for dof beeing a float
+        sceneCommon.landmarkControllers[name].setTarget(target)
+
+    def setShowCtrlp(self, show):
+        for ctrlp in self.landmarkCtrlp.itervalues():
+            ctrlp[1].showObject=show
+
+    def getCtrlpPosition(self, name):
+        self.landmarkCtrlp[name][0].updateIfDirty()
+        return self.landmarkCtrlp[name][1].position[0]
 
 class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 

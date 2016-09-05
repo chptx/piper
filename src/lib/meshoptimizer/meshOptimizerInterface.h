@@ -38,8 +38,7 @@ namespace piper {
 
     namespace meshoptimizer {
         enum class METRIC_TYPE {
-            VTK=0,
-            MESQUITE,
+            MESQUITE = 0,
             CREASEDET,
 			SURFSMOOTH,
             SIZE,
@@ -70,10 +69,22 @@ namespace piper {
 
             void initialize(piper::hbm::FEModel& hbm);			
 			/// <summary>
-			/// Sets the model in the state before deformation. Use this before invoking mesh damage detection.
+			/// Sets the model in the state before deformation. The mesh is not necessarily stored or copied, only relevant information is extracted from it,
+            /// so all changes you make to it after calling this method will likely not affect the operation of the optimizer. So call it directly before.
+            /// When relevant, don't forget to call setEntityToProcess before this call.
+            /// Use this before invoking mesh optimization for quality computers that are based on comparing the model before and after deformation.
 			/// </summary>
 			/// <param name="fem">The FE model.</param>
-			void setModelBeforeDeformation(piper::hbm::FEModel& fem);            
+            void processBaselineMesh(piper::hbm::FEModel& fem);
+            
+            /// <summary>
+            /// Defines whether the quality should be computed relative to the baseline model.
+            /// Call this before calling processBaselineMesh, otherwise the baseline mesh will be ignored (i.e. if this is set to false,
+            /// there is no reason to waste time calling the processBaselineMesh with some optimizers so it will be skipped)
+            /// </summary>
+            /// <param name="compareToBaseline">If set to <c>true</c>, quality computed by this optimizer will be relative to the set baseline mesh.</param>
+            void setQualityUseBaselineModel(bool compareToBaseline);
+
             /// <summary>
             /// Sets the name of the entity that should be processed for the cases when only one entity is being used.
             /// </summary>
@@ -83,8 +94,9 @@ namespace piper {
             /// <summary>
             /// Generates the selection boxes based on the computed quality. If quality was not computed yet, does nothing.
             /// </summary>
+            /// <param name="mergeOverlapping">If set to <c>true</c>, overlapping boxes will be merged.</param>
             /// <returns>A collection of boxes. Receiver of this return value is responsible for deleting the objects!</returns>
-            boost::container::vector<vtkOBBNode *> generateSelectionBoxes();
+            boost::container::vector<vtkOBBNodePtr> generateSelectionBoxes(bool mergeOverlapping);
 
             void computeMeshQuality();		
             void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore);
@@ -97,7 +109,7 @@ namespace piper {
             /// into the "deformedMesh" - make a copy of it if you want it intact.
             /// </summary>
             /// <param name="deformedMesh">The mesh that contains the state of the mesh after the transformation that should be smoothed.</param>
-            /// <param name="originalMesh">The initial state of the mesh to use as a reference.</param>
+            /// <param name="referencePoints">Points of the initial state of the mesh to use as a reference.</param>
             /// <param name="controlNodesCandidates">The control nodes candidates. This vector should contain IDs of only those nodes,
             /// which should be considered for control points - for example only nodes of bone surfaces if only those should be used as control points.
             /// Only the subset of these nodes that is also inside the given box will be used as the actual control points.</param>
@@ -117,9 +129,9 @@ namespace piper {
             /// <param name="splitBoxOverlap">Percentage of the box that will be moved towards the other box when the box are splitted,
             /// making them overlap. This is done for both boxes, so e.g. overlap = 0.1 will cause box A to shift 10% of its size towards box B,
             /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
-            void doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkUnstructuredGrid *originalMesh,
+            void doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
                 hbm::VId &controlNodesCandidates, boost::container::vector<double> &ctrlPtWeight,
-                boost::container::vector<vtkOBBNode *> &OBBNodes, hbm::VId &fixedNodes,
+                boost::container::vector<vtkOBBNodePtr> &OBBNodes, hbm::VId &fixedNodes,
                 bool useProgressiveKriging, bool decimateControlPoints, int splitBoxThresholdCP, int splitBoxThresholdTP, double splitBoxOverlap);
 
             /// <summary>
@@ -131,9 +143,11 @@ namespace piper {
             /// <param name="paramDouble">List of double parameters mapped using the names defined by the macros SMOOTH_OPT.....</param>
             /// <param name="paramBool">List of bool parameters mapped using the names defined by the macros SMOOTH_OPT.....</param>
             /// <param name="selectionBoxes">Collection of selection boxes to which the processing should be limited.</param>
+            /// <param name="referencePoints">Points of a baseline model to use for smoothing techniques that require it. Keep at default (NULL) for techniques that don't.</param>
             /// <returns><c>True</c> in case of success, <c>false</c> in case smoothing was not performed (usually because the needed parameters are not set).</returns>
             bool smoothMeshSurface(SURFSMOOTH_ALG alg, hbm::HumanBodyModel *hbm, std::map<std::string, int> &paramInt,
-                std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool, boost::container::vector<vtkOBBNode *> &selectionBoxes);
+                std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool, boost::container::vector<vtkOBBNodePtr> &selectionBoxes,
+                vtkSmartPointer<vtkPoints> referencePoints = NULL);
             void optimizeMeshQuality(hbm::Id const id);
             void optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics);
 

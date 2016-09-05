@@ -15,6 +15,7 @@
 #include <vector>
 #include <unordered_map>
 #include <algorithm>
+#include <memory>
 
 namespace piper {
     namespace hbm {
@@ -28,6 +29,8 @@ namespace piper {
 
             History();
             ~History();
+
+            History & operator=(const History& other);
 
             void clear();
 
@@ -71,23 +74,23 @@ namespace piper {
             /// \brief get pointer to active history
             ///  
             /// \return pointer to active history 
-            T* getActive() { return m_active; }
+            std::shared_ptr<T> getActive() { return m_active; }
 
             /// \brief get pointer to active history
             ///  
             /// \return pointer to active history 
-            T const* getActive() const { return m_active; }
+            std::shared_ptr<T> const getActive() const { return m_active; }
 
             /// \brief get pointer to history with stringID
             /// 
 			/// param: stringID identifier of the histroy
             /// \return pointer to history identified by \a stringID
-            T* getHistory(std::string const& stringID);
+            std::shared_ptr<T> getHistory(std::string const& stringID);
 
             /// \brief constt pointer to history with stringID
             ///  
             /// \return pointer to active history
-            T const* getHistory(std::string const& stringID) const;
+            std::shared_ptr<T> const getHistory(std::string const& stringID) const;
 
             ///// <summary>
             ///// move actual top history to history identified by stringID and delete all histoties between both.
@@ -103,9 +106,9 @@ namespace piper {
             std::string makeAvailableHistoryName(std::string const& trame);
 
         private:
-            std::unordered_map<std::string, T*> m_maphistory;
+            std::unordered_map<std::string, std::shared_ptr<T>> m_maphistory;
             std::vector<std::string> m_orderhistory;
-            T* m_active;
+            std::shared_ptr<T> m_active;
             std::string m_id;
 
             void init();

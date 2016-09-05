@@ -87,13 +87,12 @@ set(QML_FILES
     qml/Piper/EntityTreeBrowser.qml
     qml/Piper/qmldir
     module/check/Check.qml
-    module/check/SetOctaveFilesWindow.qml
+#    module/check/SetOctaveFilesWindow.qml
     module/vtkDisplay/vtkDisplay.qml
-    #    module/check/SetOctaveFilesWindow.qml
     module/anthropometry/Anthropometry.qml
 #
 # physics positioning
-#
+#   
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
@@ -140,6 +139,7 @@ set(QML_FILES
     module/meshOptimizing/CreaseDetectionOptionWindow.qml
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
     module/meshOptimizing/KrigingInABoxOptionWindow.qml
+    module/meshOptimizing/BaseModelSelectGroupBox.qml
     module/metaEditor/EditorContourWindow.qml
     module/metaEditor/EditorEntityWindow.qml
     module/metaEditor/EditorFrameWindow.qml

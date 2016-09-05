@@ -104,7 +104,7 @@ SplitView {
                              text: qsTr("Full Model")
                              onClicked: {
                                  if(checked == true){
-                                     contextMetaManager.setOpacity(fullModelOpacity.value);
+                                     contextMetaManager.setFullModelOpacity(fullModelOpacity.value);
                                      fullModelOpacity.enabled =true
                                      contextMetaManager.setDisplayModeActive(1, true); // turn on full mesh
                                  }else{
@@ -123,7 +123,7 @@ SplitView {
                             stepSize: 0.10
                             value: 1.00
                             onValueChanged: {
-                                contextMetaManager.setOpacity(fullModelOpacity.value);
+                                contextMetaManager.setFullModelOpacity(fullModelOpacity.value);
                             }
                         }
                     }

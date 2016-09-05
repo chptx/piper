@@ -82,8 +82,17 @@ ModuleLayout
                     resizable: false
                     visible: false
                 } // TableViewColumn
+                Component.onCompleted : tablemesquite.model = Qt.binding(function() { return myMeshoptimizing.m_tablemodel })
+                Connections
+                {
+                    target: myMeshoptimizing
+                    onOptimStatusChanged:
+                    {
+                        meanrationafter.visible = myMeshoptimizing.optimStatus
+                        invafter.visible = myMeshoptimizing.optimStatus
+                    }
+                }
             } // TableView Mesquite
-            Component.onCompleted : tablemesquite.model = myMeshoptimizing.m_tablemodel
         }//Rectangle         
     }
     Component 
@@ -174,6 +183,7 @@ ModuleLayout
             ColumnLayout 
             {
                 id: columnLayout1
+                anchors.fill: parent
 
                 ExclusiveGroup 
                 { 
@@ -181,6 +191,7 @@ ModuleLayout
                 }
                 Button 
                 {
+                    Layout.fillWidth: true
                     id: buttonDiagnostic
                     anchors.right: parent.right
                     anchors.left: parent.left
@@ -205,6 +216,7 @@ ModuleLayout
                 }
                 Button 
                 {
+                    Layout.fillWidth: true
                     id: button3dView
                     anchors.right: parent.right
                     anchors.left: parent.left

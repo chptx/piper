@@ -75,10 +75,10 @@ class Model(SofaPython.sml.Model):
 
             joint.offsets[0] = SofaPython.sml.Model.Offset()
             joint.offsets[0].name = entityJoint.name()+"_"+entityJoint.getEntity1()
-            joint.offsets[0].value = hbmModel.fem().getFrameOriginVec(entityJoint.getEntity1FrameId()) + hbmModel.fem().getFrameOrientationVec(entityJoint.getEntity1FrameId())
+            joint.offsets[0].value = list(hbmModel.fem().getFrameOriginVec(entityJoint.getEntity1FrameId()) + hbmModel.fem().getFrameOrientationVec(entityJoint.getEntity1FrameId()))
             joint.offsets[1] = SofaPython.sml.Model.Offset()
             joint.offsets[1].name = entityJoint.name()+"_"+entityJoint.getEntity2()
-            joint.offsets[1].value = hbmModel.fem().getFrameOriginVec(entityJoint.getEntity2FrameId()) + hbmModel.fem().getFrameOrientationVec(entityJoint.getEntity2FrameId())
+            joint.offsets[1].value = list(hbmModel.fem().getFrameOriginVec(entityJoint.getEntity2FrameId()) + hbmModel.fem().getFrameOrientationVec(entityJoint.getEntity2FrameId()))
             for index,isDof in enumerate(entityJoint.getDofVec()):
                 if isDof:
                     dof = SofaPython.sml.Model.Dof()

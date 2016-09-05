@@ -170,8 +170,6 @@ namespace piper {
 				const int MAXLEN = 512;
 				char line[MAXLEN];
 				data.getline(line, MAXLEN, '\n');
-				int nid;
-				double x, y, z;
 
 				for (int i = 0; i<c_point.size(); i++)
 				{
@@ -230,7 +228,7 @@ namespace piper {
 		
 		hbm::Id ContoursHbmInterface::register_new_frame(std::vector<hbm::Id> rfid, hbm::FEModel& c_femodel){
 			std::ofstream hello("hello.txt");
-			hbm::Frame* xyz = new hbm::Frame();
+			hbm::FramePtr xyz = std::make_shared<hbm::Frame>();
 //			xyz->register_frameinfo(rfid);
 			xyz->setOrigin(rfid.at(0));
 			hello << rfid.at(0) << std::endl;

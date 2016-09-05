@@ -1,14 +1,12 @@
 #include "meshOptimizerInterface.h"
 
 #include "meshQualityMesquite.h"
-#include "meshQualityVTK.h"
 #include "meshDamageDetector.h"
 #include "hbm/VtkSelectionTools.h"
 #include "vtkPolyData.h"
 #include "vtkUnstructuredGrid.h"
 #include "vtkCellData.h"
 #include "vtkCharArray.h"
-#include "vtkOBBTree.h"
 #include "vtkPointData.h"
 #include "vtkIdList.h"
 #include "vtkCell.h"
@@ -45,14 +43,13 @@ namespace piper {
         void meshOptimizerInterface::reset() {
             m_fem = nullptr;
             m_groupToOptimize.clear();
+            m_lowQualityElements.clear();
             m_isOptimized = false;
             m_isQualityComputed = false;
             if (m_quality != nullptr)
                 delete m_quality;
             if (m_metricType == METRIC_TYPE::MESQUITE)
                 m_quality = new meshQualityMesquite();
-			else if (m_metricType == METRIC_TYPE::VTK)
-                m_quality = new meshQualityVTK();
             else if (m_metricType == METRIC_TYPE::CREASEDET || m_metricType == METRIC_TYPE::SURFSMOOTH)
 				m_quality = new meshDamageDetector();
         }
@@ -82,6 +79,8 @@ namespace piper {
 
 		void meshOptimizerInterface::setIsQualityComputed(bool truefalse) {
             m_isQualityComputed = truefalse;
+            if (!truefalse)
+                m_lowQualityElements.clear();
 		}
         
         
@@ -96,10 +95,15 @@ namespace piper {
             m_quality->setMesh(*m_fem);
         }
 
-		void meshOptimizerInterface::setModelBeforeDeformation(FEModel& fem)
+        void meshOptimizerInterface::processBaselineMesh(FEModel& fem)
 		{
-			m_quality->setOriginalMesh(fem);
+			m_quality->processBaselineMesh(fem);
 		}
+
+        void meshOptimizerInterface::setQualityUseBaselineModel(bool compareToBaseline)
+        {
+            m_quality->setQualityUseBaselineModel(compareToBaseline);
+        }
 
         void meshOptimizerInterface::setEntityToProcess(std::string entityName)
         {
@@ -112,13 +116,13 @@ namespace piper {
         }
 
 
-        boost::container::vector<vtkOBBNode *> meshOptimizerInterface::generateSelectionBoxes()
+        boost::container::vector<vtkOBBNodePtr> meshOptimizerInterface::generateSelectionBoxes(bool mergeOverlapping)
         {
             if (m_isQualityComputed)
             {
-                 return m_quality->generateSelectionBoxes();
+                return m_quality->generateSelectionBoxes(mergeOverlapping);
             }
-            return boost::container::vector<vtkOBBNode *>();
+            return boost::container::vector<vtkOBBNodePtr>();
         }
 
 		std::map<Id, std::map<meshoptimizer::QualityMetrics, VId>> *meshOptimizerInterface::getLowQualityElements() {
@@ -127,6 +131,7 @@ namespace piper {
 
         void meshOptimizerInterface::identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold,
 			std::vector<Id>& Vid, std::vector<std::vector<int>>& numbelem, VId & vid_ignore) {
+            m_lowQualityElements.clear();
             // 
             std::sort(vid_ignore.begin(), vid_ignore.end());
             //list of for part of 3D elements
@@ -203,8 +208,8 @@ namespace piper {
         //    myoptimizer.optimizeMesh_ShapeSizeImprover();
         //}
 
-        void meshOptimizerInterface::doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkUnstructuredGrid *originalMesh,
-            VId &controlNodesCandidates, vector<double> &ctrlPtWeight, vector<vtkOBBNode *> &OBBNodes, VId &fixedNodes,
+        void meshOptimizerInterface::doKrigingInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
+            VId &controlNodesCandidates, vector<double> &ctrlPtWeight, vector<vtkOBBNodePtr> &OBBNodes, VId &fixedNodes,
             bool useProgressiveKriging, bool decimateControlPoints, int splitBoxThresholdCP, int splitBoxThresholdTP, double splitBoxOverlap)
         {
             // selected points will be kriged - obtain the sel_prim array
@@ -309,7 +314,7 @@ namespace piper {
                 vector < std::pair<vtkSmartPointer<vtkIntArray>, int>> nodesAndLimits;
                 nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(controlNodesSqueezed, splitBoxThresholdCP));
                 nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, splitBoxThresholdTP));
-                boost::container::vector<std::pair<vtkOBBNode *, vector<vtkSmartPointer<vtkIntArray>>>> splittedBoxes =
+                boost::container::vector<std::pair<vtkOBBNodePtr, vector<vtkSmartPointer<vtkIntArray>>>> splittedBoxes =
                     st->SplitOBBRecursivelyByPoints((*it), deformedMesh->GetPoints(), nodesAndLimits, splitBoxOverlap);
 
                 for (auto iter = splittedBoxes.begin(); iter != splittedBoxes.end(); iter++)
@@ -369,7 +374,7 @@ namespace piper {
                         }
                     }
                     // now perform the kriging
-                    if (myoptimizer.optimizeMesh_KrigingSelectedOnly(originalMesh->GetPoints(), deformedMesh->GetPoints(), result,
+                    if (myoptimizer.optimizeMesh_KrigingSelectedOnly(referencePoints, deformedMesh->GetPoints(), result,
                         sel_nodes, control_nodes, ctrlPtWeight))
                     {
                         // if it was performed (there were enough points/control nodes), increment the times the selected points were modified
@@ -392,7 +397,6 @@ namespace piper {
                             }
                         }
                     }
-                    delete (*iter).first; // we dont need the OBB anymore, so dont forget to delete it
                 }
             }
             if (!useProgressiveKriging)
@@ -415,8 +419,10 @@ namespace piper {
 
 
 
-        bool meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm, std::map<std::string, int> &paramInt,
-            std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool, boost::container::vector<vtkOBBNode *> &selectionBoxes) {
+        bool meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm, 
+            std::map<std::string, int> &paramInt, std::map<std::string, double> &paramDouble, std::map<std::string, bool> &paramBool,
+            boost::container::vector<vtkOBBNodePtr> &selectionBoxes, vtkSmartPointer<vtkPoints> referencePoints)
+        {
 			meshOptimizer myoptimizer;
             vtkSmartPointer<vtkPolyData> surfaceMesh = m_fem->getFEModelVTK()->getEntity2DElements(m_quality->getEntityToProcess());
             vtkSmartPointer<vtkUnstructuredGrid> wholeMesh = m_fem->getFEModelVTK()->getVTKMesh();
@@ -450,9 +456,8 @@ namespace piper {
                     selectionBoxes.empty()) 
                     return false;
 
-                vtkSmartPointer<vtkUnstructuredGrid> originalWholeMesh = m_quality->getOriginalMesh()->getFEModelVTK()->getVTKMesh();
                 // ==== set up control nodes and nuggets ====
-
+                bool spy = hbm->fem().setMeshDef_INDEX();
 				// get all nodes on the bones - do not want to apply kriging to those
 				VId boneNodes = hbm->findBoneNodes();
 				// get nodes on skin and bone surface - use only those as control points
@@ -465,8 +470,12 @@ namespace piper {
 				// create a point locator for bones - we will set nuggets based on distance to bones
 				vtkSmartPointer<vtkPoints> bonePoints = vtkSmartPointer<vtkPoints>::New();
 				bonePoints->Initialize();
-				for (auto it = surfaceBoneNodes.begin(); it < surfaceBoneNodes.end(); it++)
-					bonePoints->InsertNextPoint(originalWholeMesh->GetPoint(*it));
+                for (auto it = surfaceBoneNodes.begin(); it < surfaceBoneNodes.end(); it++)
+                {
+                    double point[3];
+                    referencePoints->GetPoint(*it, point);
+                    bonePoints->InsertNextPoint(point);
+                }
 				vtkSmartPointer<vtkKdTreePointLocator> bonePointsLocator = vtkSmartPointer<vtkKdTreePointLocator>::New();
 				vtkSmartPointer<vtkPolyData> bonePointsHolder = vtkSmartPointer<vtkPolyData>::New();
 				bonePointsHolder->SetPoints(bonePoints);
@@ -474,8 +483,8 @@ namespace piper {
 				bonePointsLocator->BuildLocator();
 				// set the nuggets for all points as if they were internal flesh. set it equal to the squared distance to the closest surface bone node
                 for (int i = 0; i < wholeMesh->GetNumberOfPoints(); i++)
-					ctrlPtWeight[i] = paramBool[SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE] ? -1 * sqrt(vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),
-						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(originalWholeMesh->GetPoint(i))))) : paramDouble[SMOOTH_OPT_KRIG_NUGGET_INTERNALP];
+                    ctrlPtWeight[i] = paramBool[SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE] ? -1 * sqrt(vtkMath::Distance2BetweenPoints(referencePoints->GetPoint(i),
+                        bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(referencePoints->GetPoint(i))))) : paramDouble[SMOOTH_OPT_KRIG_NUGGET_INTERNALP];
 				// now rewrite nugget values for nodes that belong to bones to 0
 				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
 					ctrlPtWeight[*it] = 0;
@@ -490,14 +499,16 @@ namespace piper {
 				controlNodesCandidates.resize(std::distance(controlNodesCandidates.begin(), it));
 				
                 // ==== perform the actual kriging ====
-                doKrigingInABox(wholeMesh, originalWholeMesh, controlNodesCandidates, ctrlPtWeight, selectionBoxes, boneNodes, 
+                doKrigingInABox(wholeMesh, referencePoints, controlNodesCandidates, ctrlPtWeight, selectionBoxes, boneNodes,
                     paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
                     paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
 
+                if (spy) hbm->fem().setMeshDef_NID();
 				break;
 			}
 			case SURFSMOOTH_ALG::ELE_INV_KRIG:
-			{
+            {
+                bool spy = hbm->fem().setMeshDef_INDEX();
                 if (paramBool.find(SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
                     paramBool.find(SMOOTH_OPT_KRIG_PROGRESSIVE) == paramBool.end() ||
                     paramBool.find(SMOOTH_OPT_KRIG_DECIMATE_CP) == paramBool.end() ||
@@ -509,7 +520,6 @@ namespace piper {
                     return false;
 				// first detect inverted elements using VTK
 
-                vtkSmartPointer<vtkUnstructuredGrid> originalWholeMesh = m_quality->getOriginalMesh()->getFEModelVTK()->getVTKMesh();
 				vtkSmartPointer<vtkCellQuality> cellQuality = vtkSmartPointer<vtkCellQuality>::New();
 				cellQuality->SetQualityMeasureToVolume();
 				cellQuality->SetInputData(wholeMesh);
@@ -530,7 +540,7 @@ namespace piper {
 				std::cout << "inverted elements: " << numberOfInvEle << std::endl;
 
 				// build an axis aligned box of the size 20x length of the element (diagonal of bounding box) around each element with negative value
-				vector<vtkOBBNode *> OBBs;
+				vector<vtkOBBNodePtr> OBBs;
 				for (int i = 0; i < wholeMesh->GetNumberOfCells(); i++)
 				{
 					// check negative volume only for volumetric cells
@@ -541,7 +551,7 @@ namespace piper {
 						
 						double bboxSize = 2 * sqrt(cell->GetLength2());// get length of the cell
 						std::cout << "box size: " << bboxSize / 2 << std::endl;
-						vtkOBBNode *node = new vtkOBBNode();
+						vtkOBBNodePtr node = std::make_shared<vtkOBBNode>();
 						// take the 0-th point of the cell as a reference point around which to build the box 
 						// taking barycenter would be more precise but should not matter too much
 						double *refPoint = wholeMesh->GetPoint(cell->GetPointId(0));
@@ -574,7 +584,11 @@ namespace piper {
 				vtkSmartPointer<vtkPoints> bonePoints = vtkSmartPointer<vtkPoints>::New();
 				bonePoints->Initialize();
 				for (auto it = surfaceBoneNodes.begin(); it < surfaceBoneNodes.end(); it++)
-					bonePoints->InsertNextPoint(originalWholeMesh->GetPoint(*it));
+                {
+                    double point[3];
+                    referencePoints->GetPoint(*it, point);
+                    bonePoints->InsertNextPoint(point);
+                }
 				vtkSmartPointer<vtkKdTreePointLocator> bonePointsLocator = vtkSmartPointer<vtkKdTreePointLocator>::New();
 				vtkSmartPointer<vtkPolyData> bonePointsHolder = vtkSmartPointer<vtkPolyData>::New();
 				bonePointsHolder->SetPoints(bonePoints);
@@ -582,15 +596,17 @@ namespace piper {
 				bonePointsLocator->BuildLocator();
 				// set the nuggets for all points as if they were internal flesh. set it equal to the squared distance to the closest surface bone node
 				for (int i = 0; i < wholeMesh->GetNumberOfPoints(); i++)
-					ctrlPtWeight[i] = -1 * sqrt(vtkMath::Distance2BetweenPoints(originalWholeMesh->GetPoint(i),
-						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(originalWholeMesh->GetPoint(i)))));
+                    ctrlPtWeight[i] = -1 * sqrt(vtkMath::Distance2BetweenPoints(referencePoints->GetPoint(i),
+						bonePointsHolder->GetPoint(bonePointsLocator->FindClosestPoint(referencePoints->GetPoint(i)))));
 				// now rewrite nugget values for nodes that belong to bones to 0 and skin nodes the right skin value
 				for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
 					ctrlPtWeight[*it] = 0;
 
-                doKrigingInABox(wholeMesh, originalWholeMesh, boneNodes, ctrlPtWeight, OBBs, boneNodes, 
+                doKrigingInABox(wholeMesh, referencePoints, boneNodes, ctrlPtWeight, OBBs, boneNodes,
                     paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
                     paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
+
+                if (spy) hbm->fem().setMeshDef_NID();
 				break;
 			}
 			}

@@ -5,12 +5,17 @@
 #include <vtkPlane.h>
 #include <vtkCutter.h>
 #include <vtkCubeSource.h>
+#include <vtkPolyDataMapper.h>
 
 #include <vtkBox.h>
 #include <vtkClipPolyData.h>
 
 #include <vtkGeometryFilter.h>
 #include <vtkRendererCollection.h>
+
+#include <vtkProperty.h>
+#include <vtkMath.h>
+#include <vtkBitArray.h>
 
 using namespace piper::hbm;
 namespace piper {
@@ -106,7 +111,7 @@ namespace piper {
                 Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES);
 				i++;
 			}
-			Context::instance().display().GetRenderWindow()->Render();
+			Context::instance().display().Render();
 		}
 
 #pragma endregion	
@@ -271,7 +276,7 @@ namespace piper {
 
             Context::instance().display().AddActor(clippedActor, "metaEditorClippedActor", false, DISPLAY_MODE::ENTITIES, true, false);
             Context::instance().display().AddActor(cubeActor, "metaEditorCubeActor", false, DISPLAY_MODE::ENTITIES, true, false);
-            Context::instance().display().GetRenderWindow()->Render();
+            Context::instance().display().Render();
 		}
 
 		void MetaEditor::boundSelector(){
@@ -279,7 +284,7 @@ namespace piper {
 			FEModel& fem = Context::instance().project().model().fem();
 			FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
 
-            draw.cube(Context::instance().display().GetRenderWindow(), vtkUnstructuredMesh->getVTKMesh()->GetCenter());
+            Context::instance().display().AddActor(draw.cube(vtkUnstructuredMesh->getVTKMesh()->GetCenter()), "bounds", false, DISPLAY_MODE::ALL, false, false);
 		}
 
 		void MetaEditor::makeContour(){
@@ -293,22 +298,7 @@ namespace piper {
 			//plane->SetOrigin(style->selectedActor->GetCenter());
 			plane->SetOrigin(1, 0, 0);
 			plane->SetNormal(1, 0, 0);
-
-			double minBound[3];
-			//minBound[0] = style->selectedActor->GetBounds()[0];
-			//minBound[1] = style->selectedActor->GetBounds()[2];
-			//minBound[2] = style->selectedActor->GetBounds()[4];
-
-			double maxBound[3];
-			//maxBound[0] = style->selectedActor->GetBounds()[1];
-			//maxBound[1] = style->selectedActor->GetBounds()[3];
-			//maxBound[2] = style->selectedActor->GetBounds()[5];
-
-			double center[3];
-			//center[0] = style->selectedActor->GetCenter()[0];
-			//center[1] = style->selectedActor->GetCenter()[1];
-			//center[2] = style->selectedActor->GetCenter()[2];
-
+            
 			//double distanceMin = sqrt(vtkMath::Distance2BetweenPoints(minBound, center));
 			//double distanceMax = sqrt(vtkMath::Distance2BetweenPoints(maxBound, center));
 
@@ -339,7 +329,7 @@ namespace piper {
 			planeActor->SetMapper(cutterMapper);
 
             Context::instance().display().AddActor(planeActor, "metaEditorplaneActor", false, DISPLAY_MODE::ENTITIES, true, false);
-            Context::instance().display().GetRenderWindow()->Render();
+            Context::instance().display().Render();
 		}
 
 		void MetaEditor::makeFrame(){

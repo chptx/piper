@@ -22,16 +22,16 @@ namespace piper
         //If piper have been regulary installed on a computer 
         if (QProcessEnvironment::systemEnvironment().contains("OCTAVE_ROOT")) {
             // If the user/dev specified an octave installation, use it
-            setProgram(QProcessEnvironment::systemEnvironment().value("OCTAVE_ROOT") + "/bin/octave");
+            setProgram(QProcessEnvironment::systemEnvironment().value("OCTAVE_ROOT") + "/bin/octave-cli");
         }
         else {
             // Look for Octave in the application folder
-            QString octavePath = QCoreApplication::applicationDirPath() + "/octave/bin/octave";
+            QString octavePath = QCoreApplication::applicationDirPath() + "/octave/bin/octave-cli";
             if (QFileInfo(octavePath).exists())
                 setProgram(octavePath);
             else
                 // if not found try to use the system wide installed octave
-                setProgram("octave");
+                setProgram("octave-cli");
         }
     }
 
@@ -54,7 +54,7 @@ void OctaveProcess::prepareOctaveProcess()
     setWorkingDirectory(scriptFileInfo.absolutePath());
 
     QStringList args;
-    args << "--silent" << "--no-window-system";
+    args << "--silent";
     if (m_matlabCompatibleMode)
         args << "--traditional";
     args << scriptFileInfo.fileName();

@@ -330,7 +330,7 @@ void ContourPointsDisplay::listContourPoints(int bodyRegion, int contourNo){
 		for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); ++it){
 			if (bodyRegion.at(contour_no)->contour_points.size()){
 				int j = 0;
-				for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->contour_points.begin(); itt != bodyRegion.at(contour_no)->contour_points.end(); ++itt){
+				for (std::vector<piper::hbm::NodePtr>::iterator itt = bodyRegion.at(contour_no)->contour_points.begin(); itt != bodyRegion.at(contour_no)->contour_points.end(); ++itt){
 					int contNo = j;
 					m_listparamnames.insert(contNo);
 					j++;

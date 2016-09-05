@@ -132,12 +132,12 @@ protected:
 	void checkNode() {
 		EXPECT_EQ(nbnode, femodel.getNbNode());
 		EXPECT_EQ(0, femodel.getNodes().listId()[0]);
-        Node* cur = femodel.get<Node>(kwnode, IdKey(nodeid));
+        NodePtr cur = femodel.get<Node>(kwnode, IdKey(nodeid));
 		EXPECT_TRUE(cur!=nullptr);
 		EXPECT_GE(1e-5,std::abs(cur->getCoordX() - coordx));
         EXPECT_GE(1e-5, std::abs(cur->getCoordY() - coordy));
         EXPECT_GE(1e-5, std::abs(cur->getCoordZ() - coordz));
-        Node* nd = femodel.get<Node>(kwnode, 0);
+        NodePtr nd = femodel.get<Node>(kwnode, 0);
         EXPECT_TRUE(nd == nullptr);
     }
 
@@ -146,7 +146,7 @@ protected:
 		EXPECT_EQ(nbe1d, femodel.getNbElement1D());
 		EXPECT_EQ(0, femodel.getElements1D().listId()[0]);
 		for(size_t n=0; n<kwe1d.size(); n++) {
-            Element1D* cur = femodel.get<Element1D>(kwe1d[n], IdKey(e1did[n]));
+            Element1DPtr cur = femodel.get<Element1D>(kwe1d[n], IdKey(e1did[n]));
             EXPECT_TRUE(cur!=nullptr);
 			//EXPECT_TRUE(Element1D::searchId(id, kwe1d[n], e1did[n]));
             VId elem = cur->get();
@@ -225,7 +225,7 @@ protected:
 	void checkFrame()  {
 		EXPECT_EQ(nbfr, femodel.getNbFrames());
 		EXPECT_EQ(0, femodel.getFrames().listId()[0]);
-		Frame* fr=femodel.get<Frame>( kwframe[0], frameid[0]);
+		FramePtr fr=femodel.get<Frame>( kwframe[0], frameid[0]);
         EXPECT_TRUE(fr!=nullptr);
         EXPECT_EQ(femodel.get<Node>(kwnode, 6000011)->getId(), fr->getOriginId());
 		EXPECT_EQ(AxisName::X, fr->getFirstDirection());
@@ -509,8 +509,8 @@ TEST(FEModel_test, defaultvalue)
     parser::ParserModelFile* p;
     p = new parser::ParserModelFile("../formatrules/Formatrules_LSDyna_Separator.pfr", "model_01_description_LSDyna.pmr");
     femodel.parse(p, "model_01_separator.dyn");
-    Id id;
-    FEModelParameter* pp = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
+
+    FEModelParameterPtr pp = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
     std::vector<double> cur = pp->get("Thickness");
     std::vector<double> checkvaluethick = { 0, 0, 0, 0 };
     EXPECT_TRUE(VectorMatch(cur, checkvaluethick));
@@ -521,7 +521,7 @@ TEST(FEModel_test, defaultvalue)
     femodel.clear();
     p = new parser::ParserModelFile("../formatrules/Formatrules_LSDyna_Separator.pfr", "model_01_description_LSDyna.pmr");
     femodel.parse(p, updatefiles.string()+"/model_01_separator.dyn");
-    FEModelParameter* curr = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
+    FEModelParameterPtr curr = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
     std::vector<double> cur2 = curr->get("Thickness");
     EXPECT_TRUE(VectorMatch(cur2, checkvaluethick));
     femodel.clear();

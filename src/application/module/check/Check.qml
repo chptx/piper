@@ -109,7 +109,6 @@ ModuleLayout
         GroupBox 
         {
             id: groupBox1
-            anchors.top: parent.top
             Layout.fillWidth: true
             title: qsTr("Mode")
 
@@ -117,7 +116,7 @@ ModuleLayout
             {
                 id: columnLayout1
                 anchors.top: parent.top
-                Layout.fillWidth: true
+                width: parent.width
 
                 ExclusiveGroup 
                 { 

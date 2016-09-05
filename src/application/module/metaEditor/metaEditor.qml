@@ -23,69 +23,77 @@ ModuleLayout
     toolbar:
     ColumnLayout
     {
+        anchors.fill: parent
+        GroupBox
+        {
+            Layout.fillWidth: true
+            title: "Editor"
+            GridLayout
+            {
+                anchors.centerIn: parent
+                ModuleToolWindowButton
+                {
+                    Layout.row : 0
+                    Layout.column: 0
+                    iconSource: "qrc:///module/metaEditor/icon/editor-entity.png"
+                    tooltip: "Entity Editor"
+                    toolWindow: editorEntityWindow
+                }
+                ModuleToolWindowButton
+                {
+                    Layout.row : 0
+                    Layout.column: 1
+                    iconSource: "qrc:///module/metaEditor/icon/editor-landmark.png"
+                    tooltip: "Landmark Editor"
+                    toolWindow: editorLandmarkWindow
+                }
+                ModuleToolWindowButton
+                {
+                    Layout.row : 1
+                    Layout.column : 0
+                    iconSource: "qrc:///module/metaEditor/icon/editor-genericmetadata.png"
+                    tooltip: "GenericMetadata Editor"
+                    toolWindow: editorGenericMetadataWindow
+                }
+                ModuleToolWindowButton
+                {
+                    Layout.row : 1
+                    Layout.column : 1
+                    iconSource: "qrc:///module/metaEditor/icon/editor-frame.png"
+                    tooltip: "Frame Editor"
+                    toolWindow: editorFrameWindow
+                }
+                ModuleToolWindowButton
+                {
+                    Layout.row : 2
+                    Layout.column : 0
+                    iconSource: "qrc:///module/metaEditor/icon/editor-contour.png"
+                    tooltip: "Contour Editor"
+                    toolWindow: editorContourWindow
+                }
+            }
+        }
         DisplayGroupBox
         {
             Layout.fillWidth: true
         }
         ModuleToolWindowButton
         {
+            Layout.fillWidth: true
             id: pickButton
             text:"\&Picking"
             toolWindow: pickingWindow
             shortcutChar: "P"
         }
-        GroupBox
-        {
-            Layout.fillWidth: true
-            title: "Editor"
-            ColumnLayout
-            {
-                RowLayout
-                {
-                    ModuleToolWindowButton
-                    {
-                        iconSource: "qrc:///module/metaEditor/icon/editor-entity.png"
-                        tooltip: "Entity Editor"
-                        toolWindow: editorEntityWindow
-                    }
-                    ModuleToolWindowButton
-                    {
-                        iconSource: "qrc:///module/metaEditor/icon/editor-landmark.png"
-                        tooltip: "Landmark Editor"
-                        toolWindow: editorLandmarkWindow
-                    }
-                }
-                RowLayout
-                {
-                    ModuleToolWindowButton
-                    {
-                        iconSource: "qrc:///module/metaEditor/icon/editor-genericmetadata.png"
-                        tooltip: "GenericMetadata Editor"
-                        toolWindow: editorGenericMetadataWindow
-                    }
-                    ModuleToolWindowButton
-                    {
-                        iconSource: "qrc:///module/metaEditor/icon/editor-frame.png"
-                        tooltip: "Frame Editor"
-                        toolWindow: editorFrameWindow
-                    }
-                }
-                RowLayout
-                {
-                    ModuleToolWindowButton
-                    {
-                        iconSource: "qrc:///module/metaEditor/icon/editor-contour.png"
-                        tooltip: "Contour Editor"
-                        toolWindow: editorContourWindow
-                    }
-                }
-            }
-        }
         ModuleToolWindowButton
         {
+            Layout.fillWidth: true
             text:"\&Compute Quality"
             toolWindow: qualityColorationWindow
             shortcutChar: "Q"
+        }
+        Item{
+            Layout.fillHeight: true
         }
     }
 
