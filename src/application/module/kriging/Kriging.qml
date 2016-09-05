@@ -108,6 +108,7 @@ ModuleLayout
         {
             id: columnLayout1
             anchors.fill: parent
+            anchors.top: parent.top
 
             ExclusiveGroup
             {
@@ -186,10 +187,11 @@ ModuleLayout
 
     GroupBox
     {
-        //anchors.bottom: exportLandmarksGroupBox.top
+        id: moduletools
         anchors.margins: itemMargin
         Layout.fillWidth: true
         title: qsTr("Control Points")
+        anchors.top: groupBoxDisplay.bottom
 
 
         ColumnLayout
@@ -225,8 +227,9 @@ ModuleLayout
     Button
     {
         id: applyButton
-        anchors.top: parent.top
+        anchors.top: moduletools.bottom
         action: applyKriging
+        Layout.fillWidth: true
     }
 
 

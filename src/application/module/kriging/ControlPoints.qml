@@ -73,11 +73,11 @@ ModuleToolWindow
         importControlPointsDialog._kriging = _kriging
     }
 
-    onActiveFocusItemChanged: {
-        // make inactive window transluscent
-        if (activeFocusItem==null)
-            _kriging.setCurrentControlPointSource( "")
-    }
+//    onActiveFocusItemChanged: {
+//        // make inactive window transluscent
+//        if (activeFocusItem==null)
+//            _kriging.setCurrentControlPointSource( "")
+//    }
 
 }
 

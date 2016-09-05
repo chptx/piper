@@ -53,6 +53,9 @@ ColumnLayout {
         Layout.preferredHeight: tableHeight
         Layout.preferredWidth: totalWidth
         Layout.fillWidth : true
+        Layout.fillHeight : true
+        anchors.top: myCombo.bottom
+        anchors.bottom: myComboTable.bottom
         model: parent.internalTableModel
         headerVisible: false
         selectionMode: SelectionMode.SingleSelection
