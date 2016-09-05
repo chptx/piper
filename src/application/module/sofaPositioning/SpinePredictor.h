@@ -17,6 +17,7 @@ public:
     Q_INVOKABLE QStringList postureNames() const;
 
     /** Call the octave script.
+     *
      * 1. produce the input files
      * 2. call the script with its required parameters
      * 3. read the targets and add them the current project
