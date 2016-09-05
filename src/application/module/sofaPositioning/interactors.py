@@ -237,15 +237,6 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
         self.landmarkCtrlp[name][0].updateIfDirty()
         return self.landmarkCtrlp[name][1].position[0]
 
-    def setCtrlpPosition(self, name, position):
-        controller = sceneCommon.landmarkControllers[name]
-        target=[]
-        for i in range(3):
-            if 1 == controller.mask[i]:
-                target.append(position[i])
-        controller.setTarget(target)
-        self.landmarkCtrlp[name][0].update()
-
 class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def getFrameNames(self):

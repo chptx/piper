@@ -84,6 +84,7 @@ ModuleToolWindow {
             property var sofaScene
             property string name: ""
             property string allAxis: "xyz"
+            property DofController dofController
 
 //            visible: manipulator.landmarkName===root.currentLandmarkCtrlpName
 
@@ -91,21 +92,34 @@ ModuleToolWindow {
                 id: tx
                 visible: manipulator.visible && (-1 !== manipulator.allAxis.indexOf(axis))
                 axis: "x"
-                onPositionChanged: manipulator.position = position;
+                onPositionChanged: {
+                    manipulator.position = position;
+                    if (-1 !== manipulator.allAxis.indexOf(axis)) {
+                        dofController.setValue(0, position.x);
+                    }
+                }
             }
 
             Manipulator3D_Translation {
                 id: ty
                 visible: manipulator.visible && (-1 !== manipulator.allAxis.indexOf(axis))
                 axis: "y"
-                onPositionChanged: manipulator.position = position;
+                onPositionChanged: {
+                    manipulator.position = position;
+                    if (-1 !== manipulator.allAxis.indexOf(axis))
+                        dofController.setValue(1, position.y);
+                }
             }
 
             Manipulator3D_Translation {
                 id: tz
                 visible: manipulator.visible && (-1 !== manipulator.allAxis.indexOf(axis))
                 axis: "z"
-                onPositionChanged: manipulator.position = position;
+                onPositionChanged: {
+                    manipulator.position = position;
+                    if (-1 !== manipulator.allAxis.indexOf(axis))
+                        dofController.setValue(2, position.z);
+                }
             }
 
             function getPosition() {
@@ -113,8 +127,8 @@ ModuleToolWindow {
                 position = Qt.vector3d(positionArray[0], positionArray[1], positionArray[2]);
             }
 
-            function setPosition() {
-                sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "setCtrlpPosition", name, [position.x, position.y, position.z]);
+            function updatePosition() {
+                if (visible) getPosition();
             }
 
             Component.onCompleted: getPosition()
@@ -123,7 +137,6 @@ ModuleToolWindow {
                 if (visible) getPosition();
             }
 
-            onPositionChanged: setPosition()
         }
     }
 
@@ -184,14 +197,16 @@ ModuleToolWindow {
         if (typeof _initialValue === 'undefined')
             _initialValue = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "getCurrentPosition", controllerName);
 
-        var controller = dofControllerComponent.createObject(frameControllerParent, {
-                                                                 "controllerName": controllerName,
-                                                                 "sofaPythonInteractorName": "landmarkControllerInteractor",
-                                                                 "mask": mask,
-                                                                 "initialValue": _initialValue
-                                                         } );
+        var myController = dofControllerComponent.createObject(frameControllerParent, {
+                                                                   "controllerName": controllerName,
+                                                                   "sofaPythonInteractorName": "landmarkControllerInteractor",
+                                                                   "mask": mask,
+                                                                   "initialValue": _initialValue
+                                                               } );
+        var myManipulator = manipulatorComponent.createObject(root, {objectName:"landmarkCtrlp_"+landmark, sofaScene: sofaScene, name: controllerName, allAxis: allAxis, dofController:myController, visible: Qt.binding(function () {return this.name === root.currentLandmarkCtrlpName;})})
+        myController.valueChangedByUser.connect(myManipulator.updatePosition); // to update manipulator position
+        sofaScene.addManipulator(myManipulator);
 
-        sofaScene.addManipulator(manipulatorComponent.createObject(root, {objectName:"landmarkCtrlp_"+landmark, sofaScene: sofaScene, name: controllerName, allAxis: allAxis, visible: Qt.binding(function () {return this.name === root.currentLandmarkCtrlpName;})}));
         return true;
     }
 
