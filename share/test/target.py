@@ -8,7 +8,11 @@ target = piper.hbm.TargetList()
 
 target.add(piper.hbm.FixedBoneTarget("Pelvic_skeleton"))
 
-
+leftASISTarget = piper.hbm.LandmarkTarget()
+leftASISTarget.setName("Pelvis_position_1")
+leftASISTarget.landmark = "Left_ASIS"
+leftASISTarget.setValue([0.3, 1.2, -0.25])
+target.add(leftASISTarget)
 
 hipTarget = piper.hbm.JointTarget()
 hipTarget.setName("Hip_position")
@@ -24,4 +28,4 @@ headTarget.lengthUnit = piper.hbm.Length_mm
 headTarget.setValue({0:200})
 target.add(headTarget)
 
-piper.test.expect_eq(3, target.size(), "Error during target creation")
+piper.test.expect_eq(4, target.size(), "Error during target creation")
