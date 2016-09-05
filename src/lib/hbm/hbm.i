@@ -293,12 +293,21 @@ public:
     std::string frameSource, frameTarget;
 };
 
+class LandmarkTarget : public AbstractTarget, public TargetUnit {
+public:
+
+    std::string landmark;
+    piper::hbm::Coord const& value() const;
+    void setValue(piper::hbm::Coord const& value);
+};
+
 class TargetList {
 public:
     TargetList();
     void clear();
-    size_t size();
+    std::size_t size();
     void add(FixedBoneTarget const& t);
+    void add(LandmarkTarget const& t);
     void add(JointTarget const& t);
     void add(FrameToFrameTarget const& t);
 
@@ -306,8 +315,10 @@ public:
     void write(std::string const& filename) const;
 
     std::list<FixedBoneTarget> fixedBone;
+    std::list<LandmarkTarget> landmark;
     std::list<JointTarget> joint;
     std::list<FrameToFrameTarget> frameToFrame;
+
 };
 
 }
