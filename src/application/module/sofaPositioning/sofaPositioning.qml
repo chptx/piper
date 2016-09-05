@@ -74,6 +74,16 @@ ModuleLayout {
         }
     }
 
+    // [TL] TODO optimal solution, just send one event, but QML does not find the updatePosition() function !?
+    // update manipulator position during simulation
+//    Connections {
+//        target: sofaScene
+//        onStepEnd : {
+//            if (null !== sofaScene.selectedManipulator)
+//                sofaScene.selectedManipulator.updatePosition();
+//        }
+//    }
+
     content: DynamicSplitView {
         id: dynamicSplitView
         anchors.fill: parent

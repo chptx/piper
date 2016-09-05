@@ -205,6 +205,7 @@ ModuleToolWindow {
                                                                } );
         var myManipulator = manipulatorComponent.createObject(root, {objectName:"landmarkCtrlp_"+landmark, sofaScene: sofaScene, name: controllerName, allAxis: allAxis, dofController:myController, visible: Qt.binding(function () {return this.name === root.currentLandmarkCtrlpName;})})
         myController.valueChangedByUser.connect(myManipulator.updatePosition); // to update manipulator position
+        sofaScene.onStepEnd.connect(myManipulator.updatePosition); // [TL] TODO sub optimal solution, send too many events
         sofaScene.addManipulator(myManipulator);
 
         return true;
