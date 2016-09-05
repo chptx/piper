@@ -72,6 +72,12 @@ ModuleToolWindow {
                     exclusiveGroup: targetTypeSelection
                 }
                 RadioButton {
+                    id: targetAllLandmarks
+                    text: "All Landmarks"
+                    checked: false
+                    exclusiveGroup: targetTypeSelection
+                }
+                RadioButton {
                     id: targetAllBones
                     text: "All bones position"
                     checked: false
@@ -90,6 +96,8 @@ ModuleToolWindow {
                             sofaScene.sofaPythonInteractor.call("targetInteractor", "saveUserTargets")
                         else if (targetAllBones.checked)
                             sofaScene.sofaPythonInteractor.call("targetInteractor", "saveAllBones")
+                        else if (targetAllLandmarks.checked)
+                            sofaScene.sofaPythonInteractor.call("targetInteractor", "saveAllLandmarks")
                     }
                 }
             }
