@@ -22,6 +22,15 @@ ModuleToolWindow {
             else
                 context.logWarning("Fixed bone target failed: "+boneName);
         }
+        onNewLandmarkTarget: {
+            var success = landmarkToolWindow.addController(landmarkName, mask, value);
+            if (success) {
+                context.logDebug("Landmark target added: "+targetName)
+                ++nbTarget;
+            }
+            else
+                context.logWarning("Landmark target failed: "+targetName);
+        }
         onNewJointTarget : {
             var success = jointToolWindow.addController(jointName, value);
             if (success) {

@@ -199,6 +199,7 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
     def addController(self, name, landmarkName, mask):
         # TODO check if the requested controller already exists !
         sceneCommon.landmarkControllers[name] = Anatomy.Constraint.PointTranslation(name, sceneCommon.controllableLandmarks[landmarkName], mask, compliance=1e-9, isCompliance=False)
+        sceneCommon.landmarkControllers[name].landmarkName = landmarkName
         # landmark target control point
         landmarkTargetCtrlpNode = sceneCommon.landmarkControllers[name].node.createChild("landmarkTargetCtrlp")
         engine = landmarkTargetCtrlpNode.createObject("ComputeMaskedPosition", template="Vec3,Vec1", name="computeTargetFullPosition",
