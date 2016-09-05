@@ -126,7 +126,7 @@ public:
     typedef std::map<unsigned int, double> ValueType;
 
     /// true: this dof is controlled by the target, false: it is not
-    typedef std::array<bool, 6> MaskType;
+    typedef std::array<bool, 3> MaskType;
 
     std::string landmark;
 
