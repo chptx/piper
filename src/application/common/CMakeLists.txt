@@ -24,7 +24,9 @@ set(HEADER_FILES
     QVTKFramebufferObjectItem.h
     VtkDisplay.h
     MetaViewManager.h
+# Classes to call octave scripts
     OctaveProcess.h
+    SpinePredictor.h
 )
 
 set(SOURCE_FILES
@@ -42,8 +44,10 @@ set(SOURCE_FILES
     VtkDisplay.cpp
     VtkMouseInteract.cpp
     VtkDisplayHighlighters.cpp
-    OctaveProcess.cpp
     MetaViewManager.cpp
+# Classes to call octave scripts
+    OctaveProcess.cpp
+    SpinePredictor.cpp
 )
 
 if(WIN32) # TODO: move it to application/

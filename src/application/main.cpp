@@ -26,6 +26,7 @@
 #include <common/helper.h>
 #include <common/QVTKFramebufferObjectItem.h>
 #include <common/VtkDisplay.h>
+#include <common/SpinePredictor.h>
 
 #include <module/check/Check.h>
 #include <module/anthropometry/AnthropometryModule.h>
@@ -41,7 +42,6 @@
 #include <module/contourDeformation/ContourDeformation.h>
 #include <module/metaEditor/MetaEditor.h>
 #include <module/scalingParameter/ScalingParameter.h>
-#include <module/sofaPositioning/SpinePredictor.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
 #include "pathHelper.h"
