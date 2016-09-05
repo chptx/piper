@@ -18,13 +18,17 @@ ColumnLayout {
     signal setCurrentItem(string tableItem)
     signal removeCurrentItem(string tableItem)
 
-    property real indexTable: myTable.currentRow
+    property real indexTable
 
     onIndexTableChanged: {
+        console.log("onIndexTableChanged table source " + indexTable)
         myTable.selection.clear()
-        if (indexTable>-1)
+        if (indexTable>-1) {
             myTable.selection.select(indexTable, indexTable)
-         }
+        }
+        myTable.currentRow = indexTable
+
+    }
 
     function clear() {
         myTable.selection.clear()
@@ -75,6 +79,17 @@ ColumnLayout {
             if (currentRow > -1)
                 myComboTable.setCurrentItem(model.get(currentRow))
         }
+
+
+//        //workaround https://bugreports.qt.io/browse/QTBUG-49787
+//        Connections {
+//            target: myTable.selection
+//            onSelectionChanged: {
+//                if (currentRow > -1 && active == true)
+//                    myComboTable.setCurrentItem(model.get(currentRow))
+//            }
+//       }
+
         Menu { id: contextMenu
             MenuItem {
                 action: removeAction

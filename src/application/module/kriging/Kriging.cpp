@@ -37,7 +37,7 @@ namespace piper {
 
         int ModelTableSimple::columnCount(const QModelIndex &parent) const {
             Q_UNUSED(parent);
-            return 1;
+            return 2;
         }
 
         int ModelTableSimple::rowCount(const QModelIndex &parent) const {
@@ -72,7 +72,7 @@ namespace piper {
             return true;
         }
 
-        void ModelTableSimple::construct(const std::map<std::string, int> const& listnames) {
+        void ModelTableSimple::construct(std::map<std::string, int> const& listnames) {
             items.clear();
             this->beginResetModel();
             if (listnames.size() > 0) {
@@ -106,10 +106,101 @@ namespace piper {
             return -1;
         }
 
+        ModelTableTarget::ModelTableTarget(std::map<std::string, int> const& listnames, std::map<std::string, std::string> const& list_assoc, QObject *parent) : QAbstractListModel(parent) {
+            construct(listnames, list_assoc);
+        }
+
+        int ModelTableTarget::columnCount(const QModelIndex &parent) const {
+            Q_UNUSED(parent);
+            return 3;
+        }
+
+        int ModelTableTarget::rowCount(const QModelIndex &parent) const {
+            Q_UNUSED(parent);
+            return items.count();
+        }
+
+        QVariant ModelTableTarget::data(const QModelIndex &index, int role) const {
+            switch (role) {
+            case NameRole:
+                return items[index.row()]->m_name;
+            default:
+                return items[index.row()]->m_name;
+            case NbRole:
+                return items[index.row()]->m_nb;
+            case AssocRole:
+                return items[index.row()]->m_assoc;
+            }
+        }
+
+        QHash<int, QByteArray> ModelTableTarget::roleNames() const {
+            QHash<int, QByteArray> roles;
+            roles[NameRole] = "NameRole";
+            roles[NbRole] = "NbRole";
+            roles[AssocRole] = "AssocRole";
+            return roles;
+        }
+
+        bool ModelTableTarget::setData(const QModelIndex &index, const QVariant &value, int role) {
+            switch (role) {
+            case NameRole: items[index.row()]->m_name = value.toString(); break;
+            case NbRole: items[index.row()]->m_nb = value.toInt(); break;
+            case AssocRole: items[index.row()]->m_assoc = value.toString(); break;
+            }
+            emit dataChanged(index, index);
+            return true;
+        }
+
+        void ModelTableTarget::construct(std::map<std::string, int> const& listnames, std::map<std::string, std::string> const& list_assoc) {
+            items.clear();
+            this->beginResetModel();
+            if (listnames.size() > 0) {
+                for (auto const& cur : listnames) {
+                    if (list_assoc.find(cur.first) == list_assoc.end())
+                        items.append(new ModeItemTarget(QString::fromStdString(cur.first), cur.second));
+                    else
+                        items.append(new ModeItemTarget(QString::fromStdString(cur.first), cur.second, QString::fromStdString(list_assoc.at(cur.first))));
+                }
+            }
+            this->endResetModel();
+        }
+
+
+        Qt::ItemFlags ModelTableTarget::flags(const QModelIndex &index) const {
+            Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+            if (index.column() > 0)
+                flags |= Qt::ItemIsEditable;
+            return flags;
+        }
+
+        void ModelTableTarget::clear() {
+            items.clear();
+            this->beginResetModel();
+            this->endResetModel();
+        }
+
+        QVariant const ModelTableTarget::get(QString const& value) const {
+            int count = 0;
+            for (auto const& cur : items) {
+                if (cur->m_name == value)
+                    return count;
+                else count++;
+            }
+            return -1;
+        }
+        
+        QString const ModelTableTarget::getSource(int index) const { 
+            if (items.at(index)->m_assoc.isEmpty())
+                return QString("Select");
+            else
+                return items.at(index)->m_assoc;
+        }
+
+        
         Kriging::Kriging()
             : model_controlPointsSource(new ModelTableSimple())
             , m_currentControlPointSource("")
-            , model_targetPoints(new ModelTableSimple())
+            , model_targetPoints(new ModelTableTarget())
             , m_currentTargetPoints("")
             , visualizationOn(true)
         {
@@ -118,6 +209,7 @@ namespace piper {
 
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::availableControlPointsChanged);
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::updateDisplayControlPointsSource);
+            connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::currentListSourcePointsChanged);
             connect(this, &Kriging::currentControlPointsSourceChanged, this, &Kriging::updateDisplayCurrentControlPointsSource);
 
             connect(this, &Kriging::targetPointsChanged, this, &Kriging::availableTargetPointsChanged);
@@ -572,6 +664,14 @@ namespace piper {
             return list;
         }
 
+        QStringList Kriging::currentListSourcePoints() const {
+            QStringList list;
+            list.append("Select");
+            for (auto const& cur : m_controlPointsSource)
+                list.append(QString::fromStdString(cur.first));
+            return list;
+        }
+
         QStringList Kriging::availableTargetPoints() const {
             QStringList list;
             list.append("Select");
@@ -591,10 +691,10 @@ namespace piper {
             return model_controlPointsSource;
         }
 
-        ModelTableSimple* Kriging::targetPoints() const {
+        ModelTableTarget* Kriging::targetPoints() const {
             model_targetPoints->clear();
             if (m_targetPoints.size() > 0)
-                model_targetPoints->construct(m_targetPoints);
+                model_targetPoints->construct(m_targetPoints, m_assoSourceTargetPoints);
             return model_targetPoints;
         }
 
@@ -625,6 +725,14 @@ namespace piper {
 
         void Kriging::removeTargetPoints(QString const& name) {
             m_targetPoints.erase(name.toStdString());
+            //std::list<hbm::ControlPoint>& listtarget = Context::instance().project().target().controlPoint;
+            //std::list<hbm::ControlPoint>::iterator iter;
+            //for (iter = listtarget.begin(); iter != listtarget.end(); ++iter) {
+            //    if (iter->name() == name.toStdString()) {
+            //        listtarget.erase(iter);
+            //        break;
+            //    }
+            //}
             m_currentTargetPoints = "";
             emit this->targetPointsChanged();
         }

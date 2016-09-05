@@ -256,7 +256,7 @@ ModuleLayout
     TargetPoints
     {
         id: targetPoints
-        sizeWidth: 250
+        sizeWidth: 500
         tableHeight: 130
 //        onActiveChanged: {
 //            console.log("onActiveChanged targetPoints " + targetPoints.active + controlPoints.active)

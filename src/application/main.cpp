@@ -171,6 +171,7 @@ int main(int argc, char *argv[])
 
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
         qRegisterMetaType<piper::kriging::Kriging*>("ModelTableSimple*");
+        qRegisterMetaType<piper::kriging::Kriging*>("ModelTableTarget*");
 
         qmlRegisterType<piper::BodySectionPersonalizing::BodySectionPersonalizing>("piper.BodySectionPersonalizing", 1, 0, "BodySectionPersonalizing");
         qRegisterMetaType<piper::BodySectionPersonalizing::ModelTable*>("ModelTable*");

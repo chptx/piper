@@ -32,13 +32,14 @@ ModuleToolWindow
             action: importTargetPointsAction
         }
 
-        ComboTableComponent {
+        ComboTableTargetComponent {
             id: targetpoints
             tableHeight: tableHeight
             totalWidth: sizeWidth
             Layout.fillWidth : true
             internalComboList: _kriging.availableTargetPoints
             internalTableModel: _kriging.targetPoints
+            internalComboSourceListModel: _kriging.currentListSourcePoints
             onAddInTable: {
                 _kriging.addTargetPoints( comboItem)
                 _kriging.setCurrentTargetPoints( comboItem)
