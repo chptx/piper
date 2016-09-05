@@ -22,9 +22,13 @@ public:
      * 2. call the script with its required parameters
      * 3. read the targets and add them the current project
      *
+     * \param sourcePosture index of
+     * \param targetPosture index of
+     * \param postureValue value in [0,1] to specify a posture in sourcePosture->targetPosture
+     *
      * \see OctaveProcess
      */
-    Q_INVOKABLE void compute(QString sourcePosture, QString targetPosture, double postureValue);
+    Q_INVOKABLE void compute(int sourcePosture, int targetPosture, double postureValue);
 
 };
 

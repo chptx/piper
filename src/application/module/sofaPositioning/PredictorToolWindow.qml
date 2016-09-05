@@ -49,7 +49,7 @@ ModuleToolWindow {
                 Button {
                     text: "Compute targets"
                     onClicked: {
-                        spinePredictor.compute(sourcePosture.currentText, targetPosture.currentText, postureValue.value);
+                        spinePredictor.compute(sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value);
                     }
                 }
 
