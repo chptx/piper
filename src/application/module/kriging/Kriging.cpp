@@ -31,7 +31,7 @@ namespace piper {
         using namespace hbm;
 
 
-        ModelTableSimple::ModelTableSimple(std::set<std::string>& listnames, QObject *parent) : QAbstractListModel(parent) {
+        ModelTableSimple::ModelTableSimple(std::map<std::string, int> const& listnames, QObject *parent) : QAbstractListModel(parent) {
             construct(listnames);
         }
 
@@ -48,32 +48,36 @@ namespace piper {
         QVariant ModelTableSimple::data(const QModelIndex &index, int role) const {
             switch (role) {
             case NameRole:
+                return items[index.row()]->m_name;
             default:
                 return items[index.row()]->m_name;
+            case NbRole:
+                return items[index.row()]->m_nb;
             }
         }
 
         QHash<int, QByteArray> ModelTableSimple::roleNames() const {
             QHash<int, QByteArray> roles;
             roles[NameRole] = "NameRole";
-
+            roles[NbRole] = "NbRole";
             return roles;
         }
 
         bool ModelTableSimple::setData(const QModelIndex &index, const QVariant &value, int role) {
             switch (role) {
             case NameRole: items[index.row()]->m_name = value.toString(); break;
+            case NbRole: items[index.row()]->m_nb = value.toInt(); break;
             }
             emit dataChanged(index, index);
             return true;
         }
 
-        void ModelTableSimple::construct(const std::set<std::string>& listnames) {
+        void ModelTableSimple::construct(const std::map<std::string, int> const& listnames) {
             items.clear();
             this->beginResetModel();
             if (listnames.size() > 0) {
-                for (auto it = listnames.begin(); it != listnames.end(); ++it)
-                    items.append(new ModeItem(QString::fromStdString(*it)));
+                for (auto const& cur : listnames)
+                    items.append(new ModeItem(QString::fromStdString(cur.first), cur.second));
             }
             this->endResetModel();
         }
@@ -200,8 +204,8 @@ namespace piper {
                 // chekck it exists in metadata
                 std::vector<std::string> removed;
                 for (auto const& cur : m_controlPointsSource) {
-                    if (!Context::instance().project().model().metadata().hasInteractionControlPoint(cur))
-                        removed.push_back(cur);
+                    if (!Context::instance().project().model().metadata().hasInteractionControlPoint(cur.first))
+                        removed.push_back(cur.first);
                 }
                 if (removed.size() > 0) {
                     for (auto const& cur : removed) {
@@ -231,9 +235,11 @@ namespace piper {
                         if (cur.name() == m_currentTargetPoints)
                             setCurrentTargetPoints("");
                     }
-
                 }
-                m_targetPoints = keep;
+                for (auto const& cur : m_targetPoints) {
+                    if (keep.find(cur.first) == keep.end())
+                        m_targetPoints.erase(cur.first);
+                }
                 emit this->targetPointsChanged();
             }
         }
@@ -593,13 +599,20 @@ namespace piper {
         }
 
         void Kriging::addControlPointsSource(QString const& name) {
-            m_controlPointsSource.insert(name.toStdString());
+            m_controlPointsSource[name.toStdString()] = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
             emit this->controlPointsSourceChanged();
             setCurrentControlPointSource(name);
         }
 
         void Kriging::addTargetPoints(QString const& name) {
-            m_targetPoints.insert(name.toStdString());
+            int n = 0;
+            for (auto const& cur : Context::instance().project().target().controlPoint) {
+                if (name.toStdString() == cur.name()) {
+                    n = cur.value().size();
+                    break;
+                }
+            }
+            m_targetPoints[name.toStdString()] = n;
             emit this->targetPointsChanged();
             setCurrentTargetPoints(name);
         }
@@ -625,14 +638,14 @@ namespace piper {
                     //
                     for (auto const& curset : m_controlPointsSource)  {
                         std::vector<Coord> curvcoord;
-                        metadata.interactionControlPoint(curset).getCoordControlPoint(fem, curvcoord);
+                        metadata.interactionControlPoint(curset.first).getCoordControlPoint(fem, curvcoord);
                         //
                         if (curvcoord.size() > 0) {
                             int n = 0;
                             for (auto const& curcoord : curvcoord) {
                                 vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
-                                pointActor->SetName(curset + std::to_string(n));
-                                drawnControlPointsSource[curset].push_back(pointActor);
+                                pointActor->SetName(curset.first + std::to_string(n));
+                                drawnControlPointsSource[curset.first].push_back(pointActor);
                                 Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, true, true);
                                 Context::instance().display().SetObjectColor(pointActor->GetName(), 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
                                 n++;
@@ -650,8 +663,8 @@ namespace piper {
             if (visualizationOn && m_controlPointsSource.size() > 0) {
                 piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
                 for (auto const& curset : m_controlPointsSource)  {
-                    for (size_t n = 0; n < drawnControlPointsSource[curset].size(); n++)
-                        Context::instance().display().SetObjectColor(drawnControlPointsSource[curset].at(n)->GetName(), 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
+                    for (size_t n = 0; n < drawnControlPointsSource[curset.first].size(); n++)
+                        Context::instance().display().SetObjectColor(drawnControlPointsSource[curset.first].at(n)->GetName(), 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
                 }
                 //Context::instance().display().DeselectAllActors();
                 //set curretn in red
@@ -703,8 +716,8 @@ namespace piper {
             // reset color
             if (visualizationOn && m_targetPoints.size() > 0) {
                 for (auto const& curset : m_targetPoints)  {
-                    for (size_t n = 0; n < drawnTargetPoints[curset].size(); n++)
-                        Context::instance().display().SetObjectColor(drawnTargetPoints[curset].at(n)->GetName(), 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
+                    for (size_t n = 0; n < drawnTargetPoints[curset.first].size(); n++)
+                        Context::instance().display().SetObjectColor(drawnTargetPoints[curset.first].at(n)->GetName(), 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
                 }
                 //Context::instance().display().DeselectAllActors();
                 //set curretn in red

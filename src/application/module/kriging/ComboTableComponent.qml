@@ -62,6 +62,13 @@ ColumnLayout {
         TableViewColumn {
             role: "NameRole"
             title: "Name"
+            movable: false
+            resizable: true
+        }
+        TableViewColumn {
+            role: "NbRole"
+            title: "Nb"
+            movable: false
             resizable: false
         }
         onCurrentRowChanged:  {

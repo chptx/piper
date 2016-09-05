@@ -13,8 +13,9 @@ namespace piper {
 namespace kriging {
 
     struct ModeItem {
-        ModeItem(QString name) : m_name(name) {}
+        ModeItem(QString const& name, int const& n) : m_name(name), m_nb(n){}
         QString m_name;
+        int m_nb;
     };
 
     class ModelTableSimple : public QAbstractListModel
@@ -22,7 +23,7 @@ namespace kriging {
         Q_OBJECT
     public:
         ModelTableSimple(QObject *parent = 0) : QAbstractListModel(parent) {}
-        ModelTableSimple(std::set<std::string>& listnames, QObject *parent = 0);
+        ModelTableSimple(std::map<std::string, int> const& listnames, QObject *parent = 0);
         //implement abstract method of QAbstractTableModel
         QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
         Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
@@ -32,6 +33,7 @@ namespace kriging {
         QHash<int, QByteArray> roleNames() const;
         enum Roles {
             NameRole = Qt::UserRole + 1,
+            NbRole,
         };
         bool setData(const QModelIndex &index, const QVariant &value, int role);
         Q_INVOKABLE bool setData(int row, int column, const QVariant value)
@@ -42,7 +44,7 @@ namespace kriging {
         Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-        void construct(const std::set<std::string>& listnames);
+        void construct(const std::map<std::string, int> const& listnames);
 
         void clear();
         //private:
@@ -135,11 +137,11 @@ namespace kriging {
         bool visualizationOn;
 
         ModelTableSimple* model_controlPointsSource;
-        std::set<std::string> m_controlPointsSource;
+        std::map<std::string, int> m_controlPointsSource;
         std::string m_currentControlPointSource;
 
         ModelTableSimple* model_targetPoints;
-        std::set<std::string> m_targetPoints;
+        std::map<std::string, int> m_targetPoints;
         std::string m_currentTargetPoints;
 
 
