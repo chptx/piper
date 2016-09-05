@@ -204,8 +204,12 @@ namespace piper {
                         removed.push_back(cur);
                 }
                 if (removed.size() > 0) {
-                    for (auto const& cur : removed)
+                    for (auto const& cur : removed) {
                         m_controlPointsSource.erase(cur);
+                        pWarning() << "Control point: " << cur << " has been removed from current control points selection as it is not extist in the model!";
+                        if (cur == m_currentControlPointSource)
+                            setCurrentControlPointSource("");
+                    }
                 }
                 emit this->controlPointsSourceChanged();
             }
@@ -222,6 +226,12 @@ namespace piper {
                 for (auto const& cur : Context::instance().project().target().controlPoint) {
                     if (m_targetPoints.find(cur.name()) != m_targetPoints.end())
                         keep.insert(cur.name());
+                    else {
+                        pWarning() << "Target Control point: " << cur.name() << " has been removed from current target control points selection as it is not extist in the model!";
+                        if (cur.name() == m_currentTargetPoints)
+                            setCurrentTargetPoints("");
+                    }
+
                 }
                 m_targetPoints = keep;
                 emit this->targetPointsChanged();
@@ -363,9 +373,10 @@ namespace piper {
                 ++it;
             }
 
-            ctrlPt.move3DPointsToFEModel(hbmref.fem());
+            //ctrlPt.move3DPointsToFEModel(hbmref.fem());
             hbmref.metadata().addInteractionControlPoint(ctrlPt);
-
+            //hbmref.fem().updateVTKRepresentation();
+            //emit Context::instance().modelChanged();
         }
 
 
