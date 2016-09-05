@@ -14,8 +14,27 @@ void QTargetLoader::process(std::string const& targetListName)
 void QTargetLoader::process(hbm::TargetList const& targetList)
 {
     started();
+    // fixed bones
     for(hbm::FixedBoneTarget const& target : targetList.fixedBone)
         fixedBone(QString::fromStdString(target.bone));
+    // landmarks
+    for(hbm::LandmarkTarget const& target : targetList.landmark) {
+        QVariantList mask;
+        for (bool m : target.mask())
+            mask.append((int)m);
+        QVariantList value;
+        for (std::size_t i = 0; i< target.mask().size(); ++i) {
+            auto const& dof_val = target.value().find(i);
+            if (dof_val != target.value().end())
+                value.append(dof_val->second);
+        }
+        newLandmarkTarget(
+                    QString::fromStdString(target.name()),
+                    QString::fromStdString(target.landmark),
+                    mask,
+                    value);
+    }
+    // joint
     for(hbm::JointTarget const& target : targetList.joint) {
         QVariantList value;
         for (std::size_t i = 0; i< target.mask().size(); ++i) {
@@ -25,6 +44,7 @@ void QTargetLoader::process(hbm::TargetList const& targetList)
         }
         newJointTarget(QString::fromStdString(target.name()), QString::fromStdString(target.joint), value);
     }
+    // frame
     for(hbm::FrameToFrameTarget const& target : targetList.frameToFrame) {
         QVariantList mask;
         for (bool m : target.mask())

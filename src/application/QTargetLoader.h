@@ -31,6 +31,7 @@ public:
 signals:
     void started();
     void fixedBone(QString boneName);
+    void newLandmarkTarget(QString targetName, QString landmarkName, QVariantList mask, QVariantList value);
     void newJointTarget(QString targetName, QString jointName, QVariantList value);
     void newFrameToFrameTarget(QString targetName, QString frameSource, QString frameTarget, QVariantList mask, QVariantList value);
     void finished();

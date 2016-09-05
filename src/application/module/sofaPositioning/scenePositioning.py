@@ -167,6 +167,24 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                 target.bone = boneName
                 piper.sofa.project().target().fixedBone.append(target)
                 nbSavedTargets += 1
+        # landmarks
+        piper.sofa.project().target().landmark.clear()
+        for controllerName,controller in sceneCommon.landmarkControllers.iteritems():
+            print "landmark",controllerName
+            target = piper.hbm.LandmarkTarget()
+            target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
+            target.setName(controllerName)
+            target.landmark = controller.landmarkName
+            dofValue = dict()
+            targetValue = controller.getTarget()
+            targetIndex=0
+            for dofIndex,dof in enumerate(controller.mask):
+                if dof:
+                    dofValue[dofIndex]=targetValue[targetIndex]
+                    targetIndex+=1
+            target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+            piper.sofa.project().target().landmark.append(target)
+            nbSavedTargets += 1
         # joints
         piper.sofa.project().target().joint.clear()
         for jointName,controller in sceneCommon.jointControllers.iteritems():
@@ -241,4 +259,19 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             nbSavedTargets += 1
         piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
 
+    def saveAllLandmarks(self):
+        piper.sofa.project().target().clear()
+        nbSavedTargets = 0
+        for landmarkName, landmark in sceneCommon.controllableLandmarks.iteritems():
+            target = piper.hbm.LandmarkTarget()
+            target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
+            target.setName(landmarkName)
+            target.landmark = landmarkName
+            dofValue = dict()
+            for i in range(3):
+                dofValue[i] = landmark.dofs.position[0][i]
+            target.setValue(dofValue)
+            piper.sofa.project().target().landmark.append(target)
+            nbSavedTargets += 1
+        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
 

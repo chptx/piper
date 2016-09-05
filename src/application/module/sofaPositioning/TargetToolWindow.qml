@@ -22,6 +22,15 @@ ModuleToolWindow {
             else
                 context.logWarning("Fixed bone target failed: "+boneName);
         }
+        onNewLandmarkTarget: {
+            var success = landmarkToolWindow.addController(landmarkName, mask, value);
+            if (success) {
+                context.logDebug("Landmark target added: "+targetName)
+                ++nbTarget;
+            }
+            else
+                context.logWarning("Landmark target failed: "+targetName);
+        }
         onNewJointTarget : {
             var success = jointToolWindow.addController(jointName, value);
             if (success) {
@@ -63,6 +72,12 @@ ModuleToolWindow {
                     exclusiveGroup: targetTypeSelection
                 }
                 RadioButton {
+                    id: targetAllLandmarks
+                    text: "All Landmarks"
+                    checked: false
+                    exclusiveGroup: targetTypeSelection
+                }
+                RadioButton {
                     id: targetAllBones
                     text: "All bones position"
                     checked: false
@@ -89,7 +104,7 @@ ModuleToolWindow {
                         else if (targetAllBones.checked)
                             sofaScene.sofaPythonInteractor.call("targetInteractor", "saveAllBones")
                         else if (targetAllLandmarks.checked)
-                            sofaScene.sofaPythonInteractor.call("targetInteractor", "saveAllLAndmarks")
+                            sofaScene.sofaPythonInteractor.call("targetInteractor", "saveAllLandmarks")
                     }
                 }
             }
