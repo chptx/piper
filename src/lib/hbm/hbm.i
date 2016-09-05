@@ -59,6 +59,7 @@ typedef Eigen::Vector3d Coord;
 // target
 %template(RigidTransformationTargetValueCont) std::map<unsigned int, double>;
 %template(FixedBoneTargetCont) std::list<piper::hbm::FixedBoneTarget>;
+%template(LandmarkTargetCont) std::list<piper::hbm::LandmarkTarget>;
 %template(JointTargetCont) std::list<piper::hbm::JointTarget>;
 %template(FrameToFrameTargetCont) std::list<piper::hbm::FrameToFrameTarget>;
 
@@ -290,10 +291,12 @@ public:
 
 class LandmarkTarget : public AbstractTarget, public TargetUnit {
 public:
+    typedef std::map<unsigned int, double> ValueType;
 
     std::string landmark;
-    piper::hbm::Coord const& value() const;
-    void setValue(piper::hbm::Coord const& value);
+
+    ValueType const& value() const;
+    void setValue(ValueType const& value);
 };
 
 class TargetList {
