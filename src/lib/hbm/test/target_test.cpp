@@ -48,8 +48,13 @@ protected:
         EXPECT_EQ("Tip_of_the_nose", target.name());
         EXPECT_EQ(units::Length::m, target.lengthUnit);
         EXPECT_EQ("Tip_of_the_nose", target.landmark);
-        Coord p; p << 50, 0, 150;
-        EXPECT_TRUE(target.value().isApprox(p));
+        EXPECT_EQ(2, target.value().size());
+        EXPECT_TRUE(target.value().find(0)!=target.value().end());
+        EXPECT_DOUBLE_EQ(50, target.value().at(0));
+        EXPECT_TRUE(target.value().find(1)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0, target.value().at(1));
+        EXPECT_TRUE(target.value().find(2)==target.value().end());
+        EXPECT_EQ(LandmarkTarget::MaskType({true,true,false}), target.mask());
     }
 
     void checkJointTarget()
@@ -182,8 +187,13 @@ TEST_F(target_test, convertToUnit) {
     {
         LandmarkTarget const& target = targetList.landmark.front();
         EXPECT_EQ(units::Length::mm, target.lengthUnit);
-        Coord p; p << 50000, 0, 150000;
-        EXPECT_TRUE(target.value().isApprox(p));
+
+//        EXPECT_EQ(LandmarkTarget::ValueType({{0,50000},{1,0}}),target.value());
+        ASSERT_TRUE(target.value().find(0)!=target.value().end());
+        EXPECT_DOUBLE_EQ(50000., target.value().at(0));
+        ASSERT_TRUE(target.value().find(1)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0., target.value().at(1));
+        ASSERT_TRUE(target.value().find(2)==target.value().end());
     }
     {
         JointTarget const& target = targetList.joint.front();
