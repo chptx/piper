@@ -622,14 +622,15 @@ namespace piper {
                                 vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
                                 pointActor->SetName(curset + std::to_string(n));
                                 drawnControlPointsSource[curset].push_back(pointActor);
-                                Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, true);
-                                Context::instance().display().SetObjectColor(pointActor->GetName(), 1, 1, 1);
+                                Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, true, true);
+                                Context::instance().display().SetObjectColor(pointActor->GetName(), 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
                                 n++;
                             }
                         }
                     }
                 }
-                Context::instance().display().Refresh();
+                //Context::instance().display().Refresh();
+                updateDisplayCurrentControlPointsSource();
             }
         }
 
@@ -639,15 +640,21 @@ namespace piper {
                 piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
                 for (auto const& curset : m_controlPointsSource)  {
                     for (size_t n = 0; n < drawnControlPointsSource[curset].size(); n++)
-                        Context::instance().display().SetObjectColor(drawnControlPointsSource[curset].at(n)->GetName(), 1, 1, 1);
+                        Context::instance().display().SetObjectColor(drawnControlPointsSource[curset].at(n)->GetName(), 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
                 }
+                //Context::instance().display().DeselectAllActors();
                 //set curretn in red
                 if (m_currentControlPointSource.size() > 0) {
-                    for (size_t n = 0; n < drawnControlPointsSource[m_currentControlPointSource].size(); n++)
+                    for (size_t n = 0; n < drawnControlPointsSource[m_currentControlPointSource].size(); n++) {
+                        //Context::instance().display().HighlightPoints(drawnControlPointsSource[m_currentControlPointSource].at(n)->GetName(), false, false,"",10);
+                        //Context::instance().display().SelectActor(drawnControlPointsSource[m_currentControlPointSource].at(n), PICK_APPENDING_STYLE::APPEND_ALL, true);
+                        //Context::instance().display().SetActorPointHighlightsColor(drawnControlPointsSource[m_currentControlPointSource].at(n)->GetName(), 221.0 / 255.0, 44.0 / 255.0, 44.0 / 255.0);
                         Context::instance().display().SetObjectColor(drawnControlPointsSource[m_currentControlPointSource].at(n)->GetName(), 1, 0, 0);
+                    }
                 }
-                Context::instance().display().Render();
+                //Context::instance().display().Render();
             }
+            Context::instance().display().Refresh();
         }
 
         void Kriging::updateDisplayTargetPoints() {
@@ -667,8 +674,8 @@ namespace piper {
                                     vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
                                     pointActor->SetName(curset.name() + std::to_string(n));
                                     drawnTargetPoints[curset.name()].push_back(pointActor);
-                                    Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, true);
-                                    Context::instance().display().SetObjectColor(pointActor->GetName(), 0, 0, 1);
+                                    Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, true, true);
+                                    Context::instance().display().SetObjectColor(pointActor->GetName(), 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
                                     n++;
                                 }
                             }
@@ -676,8 +683,9 @@ namespace piper {
                         }
                     }
                 }
-                Context::instance().display().Refresh();
+                //Context::instance().display().Refresh();
             }
+            updateDisplayCurrentTargetPoints();
         }
 
         void Kriging::updateDisplayCurrentTargetPoints() {
@@ -685,24 +693,35 @@ namespace piper {
             if (visualizationOn && m_targetPoints.size() > 0) {
                 for (auto const& curset : m_targetPoints)  {
                     for (size_t n = 0; n < drawnTargetPoints[curset].size(); n++)
-                        Context::instance().display().SetObjectColor(drawnTargetPoints[curset].at(n)->GetName(), 0, 0, 1);
+                        Context::instance().display().SetObjectColor(drawnTargetPoints[curset].at(n)->GetName(), 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
                 }
+                //Context::instance().display().DeselectAllActors();
                 //set curretn in red
                 if (m_currentTargetPoints.size() > 0) {
-                    for (size_t n = 0; n < drawnTargetPoints[m_currentTargetPoints].size(); n++)
+                    for (size_t n = 0; n < drawnTargetPoints[m_currentTargetPoints].size(); n++) {
+                        //Context::instance().display().HighlightPoints(drawnControlPointsSource[m_currentTargetPoints].at(n)->GetName(), false, false);
+                        //Context::instance().display().SetActorPointHighlightsColor(drawnTargetPoints[m_currentTargetPoints].at(n)->GetName(), 28.0 / 255.0, 114.0 / 255.0, 238.0 / 255.0);
+                        //Context::instance().display().SelectActor(drawnTargetPoints[m_currentTargetPoints].at(n), PICK_APPENDING_STYLE::APPEND_ALL, true);
                         Context::instance().display().SetObjectColor(drawnTargetPoints[m_currentTargetPoints].at(n)->GetName(), 1, 0, 0);
+                    }
+                    //Context::instance().display().SetObjectColor(drawnTargetPoints[m_currentTargetPoints].at(n)->GetName(), 1, 0, 0);
                 }
-                Context::instance().display().Render();
+                //Context::instance().display().Render();
             }
+            Context::instance().display().Refresh();
         }
 
         void Kriging::setCurrentControlPointSource(QString const& name) {
             m_currentControlPointSource = name.toStdString();
+            m_currentTargetPoints = "";
             emit this->currentControlPointsSourceChanged();
+            emit this->currentTargetPointsChanged();
         }
 
         void Kriging::setCurrentTargetPoints(QString const& name) {
             m_currentTargetPoints = name.toStdString();
+            m_currentControlPointSource = "";
+            emit this->currentControlPointsSourceChanged();
             emit this->currentTargetPointsChanged();
         }
 

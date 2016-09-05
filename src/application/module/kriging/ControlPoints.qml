@@ -18,6 +18,7 @@ ModuleToolWindow
     property Kriging _kriging
     property int sizeWidth
     property alias tableHeight: controlpoints.tableHeight
+//    property bool active: activeFocusItem==null
 
     ColumnLayout
     {

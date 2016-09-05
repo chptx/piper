@@ -18,6 +18,7 @@ ModuleToolWindow
     property Kriging _kriging
     property int sizeWidth
     property alias tableHeight: targetpoints.tableHeight
+//    property bool active: activeFocusItem==null
 
     ColumnLayout
     {
@@ -71,11 +72,11 @@ ModuleToolWindow
         importTargetPointsDialog._kriging = _kriging
     }
 
-    onActiveFocusItemChanged: {
-        // make inactive window transluscent
-        if (activeFocusItem==null)
-            _kriging.setCurrentTargetPoints( "")
-    }
+//    onActiveFocusItemChanged: {
+//        // make inactive window transluscent
+//        if (activeFocusItem==null)
+//            _kriging.setCurrentTargetPoints( "")
+//    }
 
 }
 

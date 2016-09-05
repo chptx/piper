@@ -258,6 +258,11 @@ ModuleLayout
         id: targetPoints
         sizeWidth: 250
         tableHeight: 130
+//        onActiveChanged: {
+//            console.log("onActiveChanged targetPoints " + targetPoints.active + controlPoints.active)
+//            if (targetPoints.active === true && controlPoints.active === false)
+//                kriging.setCurrentControlPointSource( qsTr(""))
+//        }
     }
 
     ControlPoints
@@ -265,6 +270,11 @@ ModuleLayout
         id: controlPoints
         sizeWidth: 200
         tableHeight: 180
+//        onActiveChanged: {
+//            console.log("onActiveChanged controlPoints " + targetPoints.active + controlPoints.active)
+//            if (controlPoints.active === true && targetPoints.active === false)
+//                kriging.setCurrentTargetPoints( qsTr(""))
+//        }
     }
 
     Item
