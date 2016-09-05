@@ -92,7 +92,15 @@ namespace piper {
             this->endResetModel();
         }
 
-
+        QVariant const ModelTableSimple::get(QString const& value) const {
+            int count = 0;
+            for (auto const& cur : items) {
+                if (cur->m_name == value)
+                    return count;
+                else count++;
+            }
+            return -1;
+        }
 
         Kriging::Kriging()
             : model_controlPointsSource(new ModelTableSimple())
@@ -101,7 +109,7 @@ namespace piper {
             , m_currentTargetPoints("")
             , visualizationOn(true)
         {
-            //connect(&Context::instance(), &Context::targetChanged, this, &Kriging::checkTargetPoints);
+            connect(&Context::instance(), &Context::targetChanged, this, &Kriging::checkTargetPoints);
             connect(this, &Kriging::modelChanged, &Context::instance(), &Context::modelChanged);
 
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::availableControlPointsChanged);
@@ -370,13 +378,12 @@ namespace piper {
             }
             if (filename.toLocalFile().toStdString().size() > 0) {
                 loadCtrlPtSrc(filename.toLocalFile().toStdString(), name.toStdString());
-                m_controlPointsSource.insert(name.toStdString());
+                addControlPointsSource(name);
                 if (Context::instance().project().model().metadata().hasInteractionControlPoint(name.toStdString())) {
                     size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
                     pInfo() << SUCCESS << "loaded source control points: " << name << " with " << nb << " control points.";
                 }
             }
-            emit this->controlPointsSourceChanged();
 
         }
 
@@ -426,14 +433,13 @@ namespace piper {
 
             if (filename.toLocalFile().toStdString().size() > 0) {
                 loadTargetPoint(filename.toLocalFile().toStdString(), name.toStdString());
-                m_targetPoints.insert(name.toStdString());
+                addTargetPoints(name);
                 if (Context::instance().project().model().metadata().hasInteractionControlPoint(name.toStdString())) {
                     size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
                     pInfo() << SUCCESS << "loaded target points: " << name << " with " << nb << " points.";
                 }
-                pInfo() << SUCCESS << "Loaded target points." << endl;
+                pInfo() << SUCCESS << "Loaded target points.";
             }
-            emit this->targetPointsChanged();
         }
 
         void  Kriging::loadCtrlPtNugget(QUrl filename){
@@ -512,10 +518,8 @@ namespace piper {
                 for (auto const& cur : ctrlPtCont)
                     vnames.push_back(cur.first);
             }
-            std::cout << "getValidControlPointSetName : " << trame << std::endl;
             getValidName(trame, vnames);
-            std::cout << "getValidControlPointSetName : " << trame << std::endl;
-            return QString::fromStdString(validname);
+            return QString::fromStdString(trame);
         }
 
         QString Kriging::getValidTargetPointName() const {
@@ -528,6 +532,14 @@ namespace piper {
             }
             getValidName(trame, vnames);
             return QString::fromStdString(trame);
+        }
+
+        QString Kriging::currentControlPoints() const {
+            return QString::fromStdString(m_currentControlPointSource);
+        }
+
+        QString Kriging::currentTargetPoints() const {
+            return QString::fromStdString(m_currentTargetPoints);
         }
 
         QStringList Kriging::availableControlPoints() const {
@@ -572,20 +584,24 @@ namespace piper {
         void Kriging::addControlPointsSource(QString const& name) {
             m_controlPointsSource.insert(name.toStdString());
             emit this->controlPointsSourceChanged();
+            setCurrentControlPointSource(name);
         }
 
         void Kriging::addTargetPoints(QString const& name) {
             m_targetPoints.insert(name.toStdString());
             emit this->targetPointsChanged();
+            setCurrentTargetPoints(name);
         }
 
         void Kriging::removeControlPointsSource(QString const& name) {
             m_controlPointsSource.erase(name.toStdString());
+            m_currentControlPointSource = "";
             emit this->controlPointsSourceChanged();
         }
 
         void Kriging::removeTargetPoints(QString const& name) {
             m_targetPoints.erase(name.toStdString());
+            m_currentTargetPoints = "";
             emit this->targetPointsChanged();
         }
 
@@ -621,17 +637,14 @@ namespace piper {
             // reset color
             if (visualizationOn && m_controlPointsSource.size() > 0) {
                 piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
-                piper::hbm::Metadata const& metadata = Context::instance().project().model().metadata();
                 for (auto const& curset : m_controlPointsSource)  {
-                    size_t ncoord = metadata.interactionControlPoint(curset).getNbControlPt();
-                    for (size_t n = 0; n < ncoord; n++)
-                        Context::instance().display().SetObjectColor(curset + std::to_string(n), 1, 1, 1);
+                    for (size_t n = 0; n < drawnControlPointsSource[curset].size(); n++)
+                        Context::instance().display().SetObjectColor(drawnControlPointsSource[curset].at(n)->GetName(), 1, 1, 1);
                 }
                 //set curretn in red
                 if (m_currentControlPointSource.size() > 0) {
-                    size_t ncoord = metadata.interactionControlPoint(m_currentControlPointSource).getNbControlPt();
-                    for (size_t n = 0; n < ncoord; n++)
-                        Context::instance().display().SetObjectColor(m_currentControlPointSource + std::to_string(n), 1, 0, 0);
+                    for (size_t n = 0; n < drawnControlPointsSource[m_currentControlPointSource].size(); n++)
+                        Context::instance().display().SetObjectColor(drawnControlPointsSource[m_currentControlPointSource].at(n)->GetName(), 1, 0, 0);
                 }
                 Context::instance().display().Render();
             }
@@ -653,9 +666,9 @@ namespace piper {
                                 for (auto const& curcoord : curvcoord) {
                                     vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
                                     pointActor->SetName(curset.name() + std::to_string(n));
-                                    drawnControlPointsSource[curset.name()].push_back(pointActor);
+                                    drawnTargetPoints[curset.name()].push_back(pointActor);
                                     Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, true);
-                                    Context::instance().display().SetObjectColor(pointActor->GetName(), 180 / 255, 242 / 255, 242 / 255);
+                                    Context::instance().display().SetObjectColor(pointActor->GetName(), 0, 0, 1);
                                     n++;
                                 }
                             }
@@ -671,15 +684,13 @@ namespace piper {
             // reset color
             if (visualizationOn && m_targetPoints.size() > 0) {
                 for (auto const& curset : m_targetPoints)  {
-                    size_t ncoord = drawnTargetPoints[curset].size();
-                    for (size_t n = 0; n < ncoord; n++)
-                        Context::instance().display().SetObjectColor(curset + std::to_string(n), 1, 1, 1);
+                    for (size_t n = 0; n < drawnTargetPoints[curset].size(); n++)
+                        Context::instance().display().SetObjectColor(drawnTargetPoints[curset].at(n)->GetName(), 0, 0, 1);
                 }
                 //set curretn in red
                 if (m_currentTargetPoints.size() > 0) {
-                    size_t ncoord = drawnTargetPoints[m_currentTargetPoints].size();
-                    for (size_t n = 0; n < ncoord; n++)
-                        Context::instance().display().SetObjectColor(m_currentTargetPoints + std::to_string(n), 1, 0, 0);
+                    for (size_t n = 0; n < drawnTargetPoints[m_currentTargetPoints].size(); n++)
+                        Context::instance().display().SetObjectColor(drawnTargetPoints[m_currentTargetPoints].at(n)->GetName(), 1, 0, 0);
                 }
                 Context::instance().display().Render();
             }

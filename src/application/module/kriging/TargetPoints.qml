@@ -17,7 +17,7 @@ ModuleToolWindow
 
     property Kriging _kriging
     property int sizeWidth
-    property alias tableHeight: controlpointstargetpoints.tableHeight
+    property alias tableHeight: targetpoints.tableHeight
 
     ColumnLayout
     {
@@ -32,7 +32,7 @@ ModuleToolWindow
         }
 
         ComboTableComponent {
-            id: controlpointstargetpoints
+            id: targetpoints
             tableHeight: tableHeight
             totalWidth: sizeWidth
             Layout.fillWidth : true
@@ -44,6 +44,11 @@ ModuleToolWindow
             }
             onSetCurrentItem: _kriging.setCurrentTargetPoints( tableItem)
             onRemoveCurrentItem: _kriging.removeTargetPoints( tableItem)
+            Connections
+            {
+                target: _kriging
+                onCurrentTargetPointsChanged: targetpoints.indexTable = _kriging.targetPoints.get(_kriging.currentTargetPoints)
+            }
         }
     }
 
@@ -64,6 +69,12 @@ ModuleToolWindow
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
         importTargetPointsDialog._kriging = _kriging
+    }
+
+    onActiveFocusItemChanged: {
+        // make inactive window transluscent
+        if (activeFocusItem==null)
+            _kriging.setCurrentTargetPoints( "")
     }
 
 }

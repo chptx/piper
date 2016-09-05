@@ -26,6 +26,7 @@ namespace kriging {
         //implement abstract method of QAbstractTableModel
         QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
         Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
+        Q_INVOKABLE QVariant const get(QString const& value) const;
         int rowCount(const QModelIndex &parent) const;
         int columnCount(const QModelIndex &parent) const;
         QHash<int, QByteArray> roleNames() const;
@@ -59,9 +60,11 @@ namespace kriging {
         Q_OBJECT
             Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
 
+            Q_PROPERTY(QString currentControlPoints READ currentControlPoints NOTIFY currentControlPointsSourceChanged)
             Q_PROPERTY(QStringList availableControlPoints READ availableControlPoints NOTIFY availableControlPointsChanged)
             Q_PROPERTY(ModelTableSimple* controlPointsSource READ controlPointsSource NOTIFY controlPointsSourceChanged)
 
+            Q_PROPERTY(QString currentTargetPoints READ currentTargetPoints NOTIFY currentTargetPointsChanged)
             Q_PROPERTY(QStringList availableTargetPoints READ availableTargetPoints NOTIFY availableTargetPointsChanged)
             Q_PROPERTY(ModelTableSimple* targetPoints READ targetPoints NOTIFY targetPointsChanged)
 
@@ -77,12 +80,14 @@ namespace kriging {
         Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
         Q_INVOKABLE void setResultinHistory(QString const& historyName);
 
+        Q_INVOKABLE QString currentControlPoints() const;
         Q_INVOKABLE QStringList availableControlPoints() const;
         Q_INVOKABLE ModelTableSimple* controlPointsSource() const;
         Q_INVOKABLE void addControlPointsSource(QString const& name);
         Q_INVOKABLE void removeControlPointsSource(QString const& name);
         Q_INVOKABLE void setCurrentControlPointSource(QString const& name);
 
+        Q_INVOKABLE QString currentTargetPoints() const;
         Q_INVOKABLE QStringList availableTargetPoints() const;
         Q_INVOKABLE ModelTableSimple* targetPoints() const;
         Q_INVOKABLE void addTargetPoints(QString const& name);
@@ -119,7 +124,7 @@ namespace kriging {
         void availableControlPointsChanged();
         void controlPointsSourceChanged();
         void currentControlPointsSourceChanged();
-
+        
         void availableTargetPointsChanged();
         void targetPointsChanged();
         void currentTargetPointsChanged();

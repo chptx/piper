@@ -44,6 +44,11 @@ ModuleToolWindow
             }
             onSetCurrentItem: _kriging.setCurrentControlPointSource( tableItem)
             onRemoveCurrentItem: _kriging.removeControlPointsSource( tableItem)
+            Connections
+            {
+                target: _kriging
+                onCurrentControlPointsSourceChanged: controlpoints.indexTable = _kriging.controlPointsSource.get(_kriging.currentControlPoints)
+            }
         }
 
 
@@ -66,6 +71,12 @@ ModuleToolWindow
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
         importControlPointsDialog._kriging = _kriging
+    }
+
+    onActiveFocusItemChanged: {
+        // make inactive window transluscent
+        if (activeFocusItem==null)
+            _kriging.setCurrentControlPointSource( "")
     }
 
 }

@@ -20,6 +20,12 @@ ColumnLayout {
 
     property real indexTable: myTable.currentRow
 
+    onIndexTableChanged: {
+        myTable.selection.clear()
+        if (indexTable>-1)
+            myTable.selection.select(indexTable, indexTable)
+         }
+
     function clear() {
         myTable.selection.clear()
         myTable.currentRow=-1
@@ -95,6 +101,7 @@ ColumnLayout {
         text: qsTr("Remove")
         onTriggered: {
             myComboTable.removeCurrentItem(myTable.model.get(myTable.currentRow))
+            myTable.selection.clear()
         }
     }
 }
