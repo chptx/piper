@@ -1,4 +1,4 @@
-#include "VtkSkeleton.h"
+#include "ContourGen.h"
 #define JOINT_CONTOUR_COUNT 8
 #define DEFAULT_CONTOUR_COUNT 10
 #define THIGH_CONTOUR_COUNT 15
@@ -12,14 +12,14 @@ using namespace std;
 namespace piper {
     namespace contourdeformation {
 
-    VtkSkeleton::VtkSkeleton( VtkDisplay* display, vtkSmartPointer<vtkRenderer> renderer, boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors)
-    { 
-        skeleton_renderer = renderer; 
-        m_actors = actors;
-        gebod_display = display;
-        gebod_display->SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
-        gebod_display->SetPickableDisplayMode(DISPLAY_MODE::GEBOD);
+    //Intialize the instance
+    bool ContourGen::IsCreated = false;
+    ContourGen* ContourGen::m_ContourGen = NULL;
 
+    ContourGen::ContourGen()
+    {
+        Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
+        Context::instance().display().SetPickableDisplayMode(DISPLAY_MODE::GEBOD);
         vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(
             Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
         style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false);
@@ -27,7 +27,23 @@ namespace piper {
     }
 
 
-    VtkSkeleton::~VtkSkeleton()
+    //http://www.codeproject.com/Articles/1921/Singleton-Pattern-its-implementation-with-C
+    ContourGen* ContourGen::getInstance()
+    {
+        if(! IsCreated)
+        {
+            m_ContourGen = new ContourGen();
+            IsCreated = true;
+            return m_ContourGen;
+        }
+        else
+        {
+            return m_ContourGen;
+        }
+    }
+
+
+    ContourGen::~ContourGen()
     {
 
     }
@@ -35,7 +51,7 @@ namespace piper {
 
 
 ///Compute the joint skeleton, which is a spline
-    void VtkSkeleton::ComputeJointSkeleton(std::string name)
+    void ContourGen::ComputeJointSkeleton(std::string name)
     {
 
         vector<double> curve_point;
@@ -74,16 +90,16 @@ namespace piper {
         std::stringstream jname;
         jname << name << "_splineelem";
         std::cout << "Spline Names " << jname.str() << std::endl;
-        gebod_display->AddVtkPointSet( functionSource->GetOutput(),jname.str(),false,DISPLAY_MODE::GEBOD);
-        gebod_display->SetObjectColor(jname.str(), 1.0 , 1.0 ,0 ,0.8);
-        gebod_display->SetObjectWidth(jname.str(),5);
+        Context::instance().display().AddVtkPointSet( functionSource->GetOutput(),jname.str(),false,DISPLAY_MODE::GEBOD);
+        Context::instance().display().SetObjectColor(jname.str(), 1.0 , 1.0 ,0 ,0.8);
+        Context::instance().display().SetObjectWidth(jname.str(),5);
         CLActors.push_back(jname.str());
         jname.str( std::string() );
         jname.clear();
     }
 
  
-	void VtkSkeleton::ComputeSkeleton()
+    void ContourGen::ComputeSkeleton()
 	{
 
         
@@ -108,12 +124,12 @@ namespace piper {
         PopulateVTKConstructs(m_fem,m_meta);
         
         //Refresh the display
-        gebod_display->Refresh();
+        Context::instance().display().Refresh();
 	}
 
 
 
-    void VtkSkeleton::ComputeContours()
+    void ContourGen::ComputeContours()
     {
         //Init hierarchy
         FEModel& m_fem = Context::instance().project().model().fem();
@@ -135,19 +151,19 @@ namespace piper {
         }
 
         //Refresh the display
-        gebod_display->Refresh();
+        Context::instance().display().Refresh();
     }
 
 
 
 ///Compute bezier control points from hermite curve
-    void VtkSkeleton::ComputeBezierCurve(MatrixXd spline_matrix)
+    void ContourGen::ComputeBezierCurve(MatrixXd spline_matrix)
 	{
 		bezier_ctrl_pts = transformObj.convertSplineToBezier(spline_matrix);
 	}
 
 
-   void VtkSkeleton::GetSplineTangent(MatrixXd bezier_ctrl_pts, double u, double* normal)
+   void ContourGen::GetSplineTangent(MatrixXd bezier_ctrl_pts, double u, double* normal)
    {
 
        vector<double> curve_point1,curve_point2;
@@ -162,7 +178,7 @@ namespace piper {
 
 
 ///Compute the point for a bezier curve from a given u value
-    std::vector<double> VtkSkeleton::ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u)
+    std::vector<double> ContourGen::ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u)
     {
         double mum1,mum13,mu3;
         VectorXd temp_vector(3);
@@ -197,25 +213,25 @@ namespace piper {
 
     }
 
-    void VtkSkeleton::AddEndPointSphere(double* p,std::string lin_endname )
+    void ContourGen::AddEndPointSphere(double* p,std::string lin_endname )
     {
 
         vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(p[0], p[1], p[2], 3);
-        gebod_display->AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
+        Context::instance().display().AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
     }
 
-	void VtkSkeleton::AddLctrlptSphere(Node* p, std::string lin_endname)
+    void ContourGen::AddLctrlptSphere(Node* p, std::string lin_endname)
 	{
 		double ptcord[3];
 		ptcord[0] = p->getCoordX();
 		ptcord[1] = p->getCoordY();
 		ptcord[2] = p->getCoordZ();
 		vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(ptcord[0], ptcord[1], ptcord[2], 3);
-		gebod_display->AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
+        Context::instance().display().AddActor(pointActor, lin_endname, false, DISPLAY_MODE::POINTS, true, false);
 	}
 
 	
-	void VtkSkeleton::AddLinearSkeletonElement(double* p0,double* p1, std::string name)
+    void ContourGen::AddLinearSkeletonElement(double* p0,double* p1, std::string name)
     {
         vtkSmartPointer<vtkLineSource> lineSource = 
             vtkSmartPointer<vtkLineSource>::New();
@@ -227,9 +243,9 @@ namespace piper {
         std::stringstream liname;
         //concatenate _linelem to the bodyregion
         liname << name << "_linelem";
-        gebod_display->AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
-        gebod_display->SetObjectColor(liname.str(), 1.0 , 1.0 ,0 ,0.8);
-        gebod_display->SetObjectWidth(liname.str(),5);
+        Context::instance().display().AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
+        Context::instance().display().SetObjectColor(liname.str(), 1.0 , 1.0 ,0 ,0.8);
+        Context::instance().display().SetObjectWidth(liname.str(),5);
         CLActors.push_back(liname.str());
         liname.str( std::string() );
         liname.clear();
@@ -237,7 +253,7 @@ namespace piper {
     }
 
 
-	void VtkSkeleton::AddCLbrElement(vector<Node*> lctrlpts, std::string name)
+    void ContourGen::AddCLbrElement(vector<Node*> lctrlpts, std::string name)
 	{
 
 		// Create a vtkPoints object and store the points in it
@@ -268,9 +284,9 @@ namespace piper {
 				std::stringstream brname;
 				brname << name << "_splineelem";
 				std::cout << "Spline Names " << brname.str() << std::endl;
-				gebod_display->AddVtkPointSet(functionSource->GetOutput(), brname.str(), false, DISPLAY_MODE::GEBOD);
-				gebod_display->SetObjectColor(brname.str(), 1.0, 1.0, 0, 0.8);
-				gebod_display->SetObjectWidth(brname.str(), 5);
+                Context::instance().display().AddVtkPointSet(functionSource->GetOutput(), brname.str(), false, DISPLAY_MODE::GEBOD);
+                Context::instance().display().SetObjectColor(brname.str(), 1.0, 1.0, 0, 0.8);
+                Context::instance().display().SetObjectWidth(brname.str(), 5);
 				brname.str(std::string());
 				brname.clear();
 			}
@@ -304,9 +320,9 @@ namespace piper {
 				if (name == "neck"){
 					std::cout << "cancatinating lineem" << std::endl;
 				}
-				gebod_display->AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
-				gebod_display->SetObjectColor(liname.str(), 1.0, 1.0, 0, 0.8);
-				gebod_display->SetObjectWidth(liname.str(), 5);
+                Context::instance().display().AddVtkPointSet(lineSource->GetOutput(), liname.str(), false, DISPLAY_MODE::GEBOD);
+                Context::instance().display().SetObjectColor(liname.str(), 1.0, 1.0, 0, 0.8);
+                Context::instance().display().SetObjectWidth(liname.str(), 5);
 				liname.str(std::string());
 				liname.clear();
 				if (name == "neck"){
@@ -318,7 +334,7 @@ namespace piper {
 	}
 
 
-    MatrixXd VtkSkeleton::GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br, int iter)
+    MatrixXd ContourGen::GetHermiteSpline(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br, int iter)
     {
 		Eigen::MatrixXd p0(3,1);
 		Eigen::MatrixXd p1(3, 1);
@@ -400,7 +416,7 @@ std::cout << __LINE__ << std::endl;
 
 
 
-    vtkSmartPointer<vtkPoints> VtkSkeleton::ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
+    vtkSmartPointer<vtkPoints> ContourGen::ScaleCircumference(vtkSmartPointer<vtkPoints> cutter_points,
                                                                double scaling_factor,double Origin[3])
     {
 
@@ -439,7 +455,7 @@ std::cout << __LINE__ << std::endl;
     }
 
     //Set the scaling value for the circumelements.
-    void VtkSkeleton::SetScalingValue(double scale_value, std::string circum_element)
+    void ContourGen::SetScalingValue(double scale_value, std::string circum_element)
     {
         ScalingValue = scale_value;
         scalingregion = circum_element;
@@ -458,9 +474,9 @@ std::cout << __LINE__ << std::endl;
         if (std::find(CircumActors.begin(), CircumActors.end(), name) != CircumActors.end())
         {
             std::cout << name << "--2" <<std::endl;
-            m_actors = gebod_display->GetDisplayActors();
+            m_actors = Context::instance().display().GetDisplayActors();
             vtkPolyData *inputPolyData  = vtkPolyData::SafeDownCast(((*m_actors)[name])->GetOriginalDataSet());
-            gebod_display->SelectActor(((*m_actors)[name]),APPEND_ALL,false);
+            Context::instance().display().SelectActor(((*m_actors)[name]),APPEND_ALL,false);
 
 
             //Compute the center of mass
@@ -485,7 +501,7 @@ std::cout << __LINE__ << std::endl;
 
 	/*
     //Computes the Gebod Frames and Displays them.
-    void VtkSkeleton::GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br, int iter)
+    void ContourGen::GebodFrames(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br, int iter)
     {
 
        double axes_first[3],axes_second[3],axes_center[3];
@@ -747,7 +763,7 @@ std::cout << __LINE__ << std::endl;
 	
 	*/
 /*
-    vtkSmartPointer<vtkAxesActor> VtkSkeleton::CreateLocalFrame(double axes_first[],double axes_second[], double axes_center[])
+    vtkSmartPointer<vtkAxesActor> ContourGen::CreateLocalFrame(double axes_first[],double axes_second[], double axes_center[])
     {
 
         std::cout << "  " << axes_first[0] << "  " << axes_first[1] << "  " << axes_first[2] << std::endl;
@@ -807,7 +823,7 @@ std::cout << __LINE__ << std::endl;
 	*/
 
     ///Creates Contour for a provided body region
-    vtkSmartPointer<vtkPolyData> VtkSkeleton::CreateContourForBr(vtkUnstructuredGrid* PolyDataBR, double Origin[],
+    vtkSmartPointer<vtkPolyData> ContourGen::CreateContourForBr(vtkUnstructuredGrid* PolyDataBR, double Origin[],
                                                   double Normal[],int ContourCount ,double range[])
     {
         // Create a plane to cut
@@ -837,7 +853,7 @@ std::cout << __LINE__ << std::endl;
     }
 
     ///Compute contours for a joint
-        void VtkSkeleton::ComputeContourForJoint(ContourCLbr* current_br,int index)
+        void ContourGen::ComputeContourForJoint(ContourCLbr* current_br,int index)
         {
             //TODO: Find necessary contours required for a joint
             double no_of_contours = JOINT_CONTOUR_COUNT;
@@ -865,7 +881,7 @@ std::cout << __LINE__ << std::endl;
             if(BodyRegion != "NA")
             {
 
-                m_actors = gebod_display->GetDisplayActors();
+                m_actors = Context::instance().display().GetDisplayActors();
                 vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
 #ifdef DUMP_GRID
@@ -948,9 +964,9 @@ std::cout << __LINE__ << std::endl;
                     //concatenate _contourelem and its no. to the jointname
                     std::stringstream jname;
                     jname << current_br->childrenjts.at(index)->name << "_contourelem" << contour_count;
-                    gebod_display->AddVtkPointSet(polyDataOut, jname.str(), false, DISPLAY_MODE::GEBOD);
-                    gebod_display->SetObjectColor(jname.str(), 1.0 , 0.5 ,0 ,0.8);
-                    gebod_display->SetObjectWidth(jname.str(),5);
+                    Context::instance().display().AddVtkPointSet(polyDataOut, jname.str(), false, DISPLAY_MODE::GEBOD);
+                    Context::instance().display().SetObjectColor(jname.str(), 1.0 , 0.5 ,0 ,0.8);
+                    Context::instance().display().SetObjectWidth(jname.str(),5);
                     PushGeneratedJointContours(cutter_points,current_br,index,jname.str());
                     ContourActors.push_back(jname.str());
                     jname.str( std::string() );
@@ -963,7 +979,7 @@ std::cout << __LINE__ << std::endl;
         }
 
 
-    void VtkSkeleton::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
+    void ContourGen::CreateContoursListForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
 		std::cout << __LINE__ << std::endl;
         double Normal[3];
@@ -1046,7 +1062,7 @@ std::cout << __LINE__ << std::endl;
 					{
 						std::cout << __LINE__ << std::endl;
 
-						m_actors = gebod_display->GetDisplayActors();
+                        m_actors = Context::instance().display().GetDisplayActors();
 						vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
 						std::cout << __LINE__ << std::endl;
@@ -1159,9 +1175,9 @@ std::cout << __LINE__ << std::endl;
 
 
 
-							gebod_display->AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
-							gebod_display->SetObjectColor(name.str(), 1.0, 0.2, 0, 0.8);
-							gebod_display->SetObjectWidth(name.str(), 4);
+                            Context::instance().display().AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
+                            Context::instance().display().SetObjectColor(name.str(), 1.0, 0.2, 0, 0.8);
+                            Context::instance().display().SetObjectWidth(name.str(), 4);
                             PushGeneratedContours(cutter_points, current_br, contour_no,name.str());
 							ContourActors.push_back(name.str());
 							name.str(std::string());
@@ -1184,7 +1200,7 @@ std::cout << __LINE__ << std::endl;
 
 
     //Gets the contour for a particular br name provided
-    void VtkSkeleton::GetContourforBR(std::string br_name)
+    void ContourGen::GetContourforBR(std::string br_name)
     {
         //Init hierarchy
         FEModel& m_fem = Context::instance().project().model().fem();
@@ -1215,7 +1231,7 @@ std::cout << __LINE__ << std::endl;
 
 
     //Gets the contour for a particular joint name provided
-     void VtkSkeleton::GetContourforJoint(std::string j_name)
+     void ContourGen::GetContourforJoint(std::string j_name)
      {
          //Init hierarchy
          FEModel& m_fem = Context::instance().project().model().fem();
@@ -1248,7 +1264,7 @@ std::cout << __LINE__ << std::endl;
 
 
 
-    void VtkSkeleton::CreateContourForChildElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
+    void ContourGen::CreateContourForChildElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
         std::queue<ContourCLbr*> contour_iter;
         contour_iter.push(current_br);
@@ -1282,7 +1298,7 @@ std::cout << __LINE__ << std::endl;
 
 
     //Gets all the contours parent and childrn for a given joint
-    void VtkSkeleton::GetContoursforJoint(std::string j_name)
+    void ContourGen::GetContoursforJoint(std::string j_name)
     {
         //Init hierarchy
         FEModel& m_fem = Context::instance().project().model().fem();
@@ -1313,7 +1329,7 @@ std::cout << __LINE__ << std::endl;
 
 
     /// Push the points got from thr VTK cutter to the contour data structures.
-    void VtkSkeleton::PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points, ContourCLbr* current_br, double contourcnt, std::string name)
+    void ContourGen::PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points, ContourCLbr* current_br, double contourcnt, std::string name)
     {
         double p[3];
         Contour* contour = new Contour();
@@ -1348,7 +1364,7 @@ std::cout << __LINE__ << std::endl;
 	}
 
     /// Push the points got from thr VTK cutter to the joint contour data structures.
-    void VtkSkeleton::PushGeneratedJointContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br,int index,std::string name)
+    void ContourGen::PushGeneratedJointContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br,int index,std::string name)
     {
         double p[3];
         Contour* contour = new Contour();
@@ -1382,7 +1398,7 @@ std::cout << __LINE__ << std::endl;
 
 
 
-    void VtkSkeleton::GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br,int curr_el)
+    void ContourGen::GebodCircumElements(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br,int curr_el)
     {
         double Origin[3], Normal[3];
         int number_of_contours = 1;
@@ -1448,7 +1464,7 @@ std::cout << __LINE__ << std::endl;
 
 
             std::cout << BodyRegion << std::endl;
-            m_actors = gebod_display->GetDisplayActors();
+            m_actors = Context::instance().display().GetDisplayActors();
 
             vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
@@ -1511,9 +1527,9 @@ std::cout << __LINE__ << std::endl;
             //concatenate _circumelem to the bodyregion
             std::stringstream name;
             name << current_br->name << "_circumelem";
-            gebod_display->AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
-            gebod_display->SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
-            gebod_display->SetObjectWidth(name.str(),4);
+            Context::instance().display().AddVtkPointSet(cutteroutput, name.str(), false, DISPLAY_MODE::GEBOD);
+            Context::instance().display().SetObjectColor(name.str(), 1.0 , 1.0 ,0 ,0.8);
+            Context::instance().display().SetObjectWidth(name.str(),4);
             CircumActors.push_back(name.str());
             name.str( std::string() );
             name.clear();
@@ -1524,7 +1540,7 @@ std::cout << __LINE__ << std::endl;
 
 
 
-    void VtkSkeleton::CreateContourForSplineBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
+    void ContourGen::CreateContourForSplineBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
         std::vector<Node*> lctrlpts;
         // Create a vtkPoints object and store the points in it
@@ -1589,7 +1605,7 @@ std::cout << __LINE__ << std::endl;
 
         if (BodyRegion != "NA")
         {
-            m_actors = gebod_display->GetDisplayActors();
+            m_actors = Context::instance().display().GetDisplayActors();
             vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
 
             double range[2], Normal[3];
@@ -1684,9 +1700,9 @@ std::cout << __LINE__ << std::endl;
                 name << current_br->name << "_contourelem" << contour_count;
 
 
-                gebod_display->AddVtkPointSet(polyDataOut, name.str(), false, DISPLAY_MODE::GEBOD);
-                gebod_display->SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
-                gebod_display->SetObjectWidth(name.str(), 5);
+                Context::instance().display().AddVtkPointSet(polyDataOut, name.str(), false, DISPLAY_MODE::GEBOD);
+                Context::instance().display().SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
+                Context::instance().display().SetObjectWidth(name.str(), 5);
 
                 PushGeneratedContours(cutter_points, current_br, contour_count,name.str());
 
@@ -1702,7 +1718,7 @@ std::cout << __LINE__ << std::endl;
 
     }
 
-    void VtkSkeleton::ExtendContour(vtkSmartPointer<vtkPolyData> polyDataOut, int contour_count, double* curr_p,ContourCLbr* current_br)
+    void ContourGen::ExtendContour(vtkSmartPointer<vtkPolyData> polyDataOut, int contour_count, double* curr_p,ContourCLbr* current_br)
     {
         std::cout << __FUNCTION__ << std::endl;
 
@@ -1750,9 +1766,9 @@ std::cout << __LINE__ << std::endl;
 
         std::stringstream name;
         name << current_br->name << "_contourelem" << contour_count;
-        gebod_display->AddVtkPointSet(transformFilter->GetOutput(), name.str(), false, DISPLAY_MODE::GEBOD);
-        gebod_display->SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
-        gebod_display->SetObjectWidth(name.str(),5);
+        Context::instance().display().AddVtkPointSet(transformFilter->GetOutput(), name.str(), false, DISPLAY_MODE::GEBOD);
+        Context::instance().display().SetObjectColor(name.str(), 1.0, 0.5, 0, 0.8);
+        Context::instance().display().SetObjectWidth(name.str(),5);
         PushGeneratedContours(cutter_points, current_br, contour_count,name.str());
         ContourActors.push_back(name.str());
         name.str(std::string());
@@ -1761,7 +1777,7 @@ std::cout << __LINE__ << std::endl;
     }
 
 
-   void VtkSkeleton::CreateSplineForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
+   void ContourGen::CreateSplineForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
         std::vector<Node*> lctrlpts;
         // Create a vtkPoints object and store the points in it
@@ -1801,16 +1817,16 @@ std::cout << __LINE__ << std::endl;
         std::stringstream brname;
         brname << current_br->name << "_splineelem";
         std::cout << "Spline Names " << brname.str() << std::endl;
-        gebod_display->AddVtkPointSet(functionSource->GetOutput(), brname.str(), false, DISPLAY_MODE::GEBOD);
-        gebod_display->SetObjectColor(brname.str(), 1.0, 1.0, 0, 0.8);
-        gebod_display->SetObjectWidth(brname.str(), 5);
+        Context::instance().display().AddVtkPointSet(functionSource->GetOutput(), brname.str(), false, DISPLAY_MODE::GEBOD);
+        Context::instance().display().SetObjectColor(brname.str(), 1.0, 1.0, 0, 0.8);
+        Context::instance().display().SetObjectWidth(brname.str(), 5);
         CLActors.push_back(brname.str());
         brname.str(std::string());
         brname.clear();
 
     }
 
-    void VtkSkeleton::CreateSphereForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
+    void ContourGen::CreateSphereForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
         double landmark[3];
 
@@ -1836,7 +1852,7 @@ std::cout << __LINE__ << std::endl;
         endname.clear();
     }
 
-    void VtkSkeleton::ComputeLinearElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
+    void ContourGen::ComputeLinearElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
         double proximal[3],distal[3];
         std::cout << "Size of cp landmark "<< current_br->cplandmarks.size() << std::endl;
@@ -1882,7 +1898,7 @@ std::cout << __LINE__ << std::endl;
 
 
 
-	void VtkSkeleton::ComputeBodyRegionElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr* current_br)
+    void ContourGen::ComputeBodyRegionElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta, ContourCLbr* current_br)
 	{
 		double proximal[3], distal[3];
 		std::cout << "Size of cp landmark " << current_br->cplandmarks.size() << std::endl;
@@ -1908,7 +1924,7 @@ std::cout << __LINE__ << std::endl;
 	}
 
 
-    void VtkSkeleton::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
+    void ContourGen::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
     {
             std::cout << __LINE__ << std::endl;
             std::queue<ContourCLbr*> local;
@@ -1950,7 +1966,7 @@ std::cout << __LINE__ << std::endl;
 
     }
 
-    void VtkSkeleton::CreateContoursFromSkeleton(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
+    void ContourGen::CreateContoursFromSkeleton(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
     {
         std::queue<ContourCLbr*> local;
         local.push(m_meta.ctrl_line.root);
@@ -1982,30 +1998,30 @@ std::cout << __LINE__ << std::endl;
     }
 
 
-    void VtkSkeleton::RemoveSkeletonActors()
+    void ContourGen::RemoveSkeletonActors()
     {
         for(auto it = CLActors.begin(); it !=  CLActors.end(); ++it)
         {
             std::string name = *it;
-           gebod_display->RemoveActor(name);
+           Context::instance().display().RemoveActor(name);
 
         }
 
         for(auto it = CircumActors.begin(); it !=  CircumActors.end(); ++it)
         {
             std::string name = *it;
-           gebod_display->RemoveActor(name);
+           Context::instance().display().RemoveActor(name);
 
         }
 
         CLActors.clear();
         CircumActors.clear();
 
-        gebod_display->Refresh();
+        Context::instance().display().Refresh();
 
     }
 
-     void VtkSkeleton::HideContoursListForBR(float opacity)
+     void ContourGen::HideContoursListForBR(float opacity)
      {
 
          for(auto it = ContourActors.begin(); it !=  ContourActors.end(); ++it)
@@ -2015,14 +2031,14 @@ std::cout << __LINE__ << std::endl;
 
          }
 
-         gebod_display->Refresh();
+         Context::instance().display().Refresh();
 
      }
 
 
 
      ///Function for reloading all the contours from the control line.
-     void VtkSkeleton::UpdateContoursListForBR()
+     void ContourGen::UpdateContoursListForBR()
      {
          std::queue<ContourCLbr*> local;
          local.push(m_meta.ctrl_line.root);

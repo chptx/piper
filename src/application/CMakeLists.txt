@@ -34,7 +34,7 @@ set(HEADER_FILES
     module/iitd/LandmarksTable.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
 	module/contourDeformation/ContourDeformation.h
-    module/contourDeformation/VtkSkeleton.h
+    module/contourDeformation/ContourGen.h
 	module/metaEditor/MetaEditor.h
 )
 
@@ -56,7 +56,7 @@ set(SOURCE_FILES
 	module/iitd/LandmarksTable.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
     module/contourDeformation/ContourDeformation.cpp
-    module/contourDeformation/VtkSkeleton.cpp
+    module/contourDeformation/ContourGen.cpp
 	module/metaEditor/MetaEditor.cpp
 )
 

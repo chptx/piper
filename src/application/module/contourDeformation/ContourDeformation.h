@@ -10,7 +10,7 @@
 #include "contours/SpinePredictor.h"
 #include <vtkRenderer.h>
 #include <vtkRendererCollection.h>
-#include "VtkSkeleton.h"
+#include "ContourGen.h"
 
 namespace piper {
 	namespace contourdeformation {
@@ -92,7 +92,7 @@ namespace piper {
 				void displayChanged();
 
 			private:
-                VtkSkeleton* pskeleton = NULL;
+                ContourGen* pskeleton = NULL;
 			protected:
 				void openContour(std::string const& modelFile);
 				void saveContour(std::string const& modelFile);
