@@ -56,28 +56,28 @@ Replace the current target list with the list contained in a <tt>.ptt</tt> file.
 - <b>Target &rarr; Export targets:</b>
 Export the current target list to a <tt>.ptt</tt> file.
 
-\subsection secGuimoduleParam Module parameters
+\subsection modulselect Module Selection
+
+Available modules integrated in the Piper application can be selected in the module selection panel, see \ref pageModules page for documentation on each module.
+
+\section secGuimoduleParam Module parameters
 
 Some modules have parameters which can be set in the <em>Module Parameters</em> dialog accessible in the Project menu and a tool icon. The meaning of these parameters are described in respective module documentation pages. The modules parameters are saved in the project <tt>.ppj</tt> file.
 
 \image html app_moduleParameter.png "Set modules parameters"
 \image latex app_moduleParameter.png "Set modules parameters" width=0.5\textwidth
 
-\subsection modulselect Module Selection
-
-Available modules integrated in the Piper application can be selected in the module selection panel, see \ref pageModules page for documentation on each module.
-
-\subsection display3DContext 3D Display Context
+\section display3DContext 3D Display Context
 
 The interactive navigation is performed using the mouse :
-\li \b rotate (yaw+pitch) : right click "press&hold"
-\li \b pan : middle click "press&hold"
-\li \b zoom : the scroll wheel
-\li \b rotate (roll) : left click "press&hold" while "holding" the "Ctrl" key
-\li <b>center view</b> : double left click on a displayed object
-\li <b>align view on closest axis</b> : double right click any where on the view
+- \b rotate (yaw+pitch) : right click "press&hold"
+- \b pan : middle click "press&hold"
+- \b zoom : the scroll wheel
+- \b rotate (roll) : left click "press&hold" while "holding" the "Ctrl" key
+- <b>center view</b> : double left click on a displayed object
+- <b>align view on closest axis</b> : double right click any where on the view
 
-\subsubsection secDisplay3dMultiview MultiView
+\subsection secDisplay3dMultiview MultiView
 
 MultiView display is available by drag+dropping the very Top-Right corner of the 3D context towards the left hand side or towards the bottom. Alternatively, the bottom-left corner offers the same functionality in opposite directions.
 
@@ -87,7 +87,7 @@ The creation order should be reversely followed, for instance in the following i
 \image html 3ddisplaymultiview.png "3D Display Module : Multiview"
 \image latex 3ddisplaymultiview.png "3D Display Module : Multiview" width=0.8\textwidth
 
-\subsubsection secDisplay3d Viewer configuration
+\subsection secDisplay3d Viewer configuration
 
 \image html 3ddisplayConfig.png "3D view configuration"
 \image latex 3ddisplayConfig.png "3D view configuration" width=0.8\textwidth
