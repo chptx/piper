@@ -154,7 +154,7 @@ ModuleLayout
         anchors.margins: itemMargin
         Layout.fillWidth: true
         title: qsTr("Control Points")
-        anchors.top: groupBoxDisplay.bottom
+        anchors.top: parent.top
 
         Connections
         {
