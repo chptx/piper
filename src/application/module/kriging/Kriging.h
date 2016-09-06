@@ -52,7 +52,7 @@ namespace kriging {
     };
 
     struct ModeItemTarget {
-        ModeItemTarget(QString const& name, int const& n) : m_name(name), m_nb(n), m_assoc("") {}
+        ModeItemTarget(QString const& name, int const& n) : m_name(name), m_nb(n) {}
         ModeItemTarget(QString const& name, int const& n, QString const& nameassoc) : m_name(name), m_nb(n), m_assoc(nameassoc) {}
         QString m_name;
         int m_nb;
@@ -145,7 +145,10 @@ namespace kriging {
         Q_INVOKABLE QString getValidControlPointSetName() const;
         Q_INVOKABLE QString getValidTargetPointName() const;
 
-        Q_INVOKABLE void InitModuleDisplay();
+        Q_INVOKABLE void setAssoSourceTarget(QString const& target, QString const& source);
+        Q_INVOKABLE void removeAssoSourceTarget(QString const& target);
+
+        void InitModuleDisplay();
         Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
         Q_INVOKABLE void InitModuleData();
 
@@ -197,9 +200,11 @@ namespace kriging {
         VtkDisplayHighlighters drawer;
         boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnControlPointsSource;
         boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnTargetPoints;
+        boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnAssoSourceTarget;
 
         void resetActorsControlPointsSource();
         void resetActorsTargetPoints();
+        void resetActorsAssoSourceTarget();
 
         void InitModule();
         void clear();

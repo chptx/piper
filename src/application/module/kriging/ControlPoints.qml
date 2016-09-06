@@ -12,13 +12,11 @@ ModuleToolWindow
     title: "Control Points"
     width : childrenRect.width + 20
     height : childrenRect.height + 20
-    //Component.onCompleted: setCurrentWindowSizeFixed()
     id: window
 
     property Kriging _kriging
     property int sizeWidth
     property alias tableHeight: controlpoints.tableHeight
-//    property bool active: activeFocusItem==null
 
     ColumnLayout
     {
@@ -43,7 +41,10 @@ ModuleToolWindow
                 _kriging.addControlPointsSource( comboItem)
                 _kriging.setCurrentControlPointSource( comboItem)
             }
-            onSetCurrentItem: _kriging.setCurrentControlPointSource( tableItem)
+            onSetCurrentItem: {
+                _kriging.setCurrentControlPointSource( tableItem)
+                _kriging.setCurrentTargetPoints( qsTr(""))
+            }
             onRemoveCurrentItem: _kriging.removeControlPointsSource( tableItem)
             Connections
             {
@@ -73,13 +74,6 @@ ModuleToolWindow
         adjustWindowSizeToContent(20, 20)
         importControlPointsDialog._kriging = _kriging
     }
-
-//    onActiveFocusItemChanged: {
-//        // make inactive window transluscent
-//        if (activeFocusItem==null)
-//            _kriging.setCurrentControlPointSource( "")
-//    }
-
 }
 
 

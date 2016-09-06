@@ -18,24 +18,19 @@ ColumnLayout {
     signal addInTable(string  comboItem)
     signal setCurrentItem(string tableItem)
     signal removeCurrentItem(string tableItem)
+    signal setAsso(string  tableItem, string  sourceComboItem)
+    signal removeAsso(string  tableItem)
 
     property real indexTable
 
     onIndexTableChanged: {
         myTable.selection.clear()
-        console.log("onIndexTableChanged table target " + indexTable)
         if (indexTable>-1) {
             myTable.selection.select(indexTable, indexTable)
         }
         myTable.currentRow = indexTable
-    }
 
-    function clear() {
-        myTable.selection.clear()
-        myTable.currentRow=-1
-        setCurrentItem("")
     }
-
 
     height: parent.height
 
@@ -91,13 +86,14 @@ ColumnLayout {
                         if (myTable.currentRow > -1 && myTable.currentRow === styleData.row)
                             sourceCombo.enabled=true
                     }
-//                    onActivated: {
-//                        console.log("onActivated : " + bodydimTableView.currentRow)
-//                        if (bodydimTableView.currentRow > -1) {
-//                            myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(index))
-////                                                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
-//                        }
-//                    }
+                    onActivated: {
+                        if (index === 0) {
+                            removeAsso(myTable.model.get(myTable.currentRow))
+                        }
+                        else if (index > 0) {
+                            setAsso(myTable.model.get(myTable.currentRow), sourceCombo.textAt(index))
+                        }
+                    }
                     Connections {
                         target: myTable
                         onCurrentRowChanged: {
@@ -114,16 +110,6 @@ ColumnLayout {
             if (currentRow > -1)
                 myComboTable.setCurrentItem(model.get(currentRow))
         }
-
-        //        //workaround https://bugreports.qt.io/browse/QTBUG-49787
-        //        Connections {
-        //            target: myTable.selection
-        //            onSelectionChanged: {
-        //                if (currentRow > -1 && active == true)
-        //                    myComboTable.setCurrentItem(model.get(currentRow))
-        //            }
-        //       }
-
 
         Menu { id: contextMenu
             MenuItem {

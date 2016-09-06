@@ -12,13 +12,11 @@ ModuleToolWindow
     title: "Target Points"
     width : childrenRect.width + 20
     height : childrenRect.height + 20
-    //Component.onCompleted: setCurrentWindowSizeFixed()
     id: window
 
     property Kriging _kriging
     property int sizeWidth
     property alias tableHeight: targetpoints.tableHeight
-//    property bool active: activeFocusItem==null
 
     ColumnLayout
     {
@@ -44,12 +42,19 @@ ModuleToolWindow
                 _kriging.addTargetPoints( comboItem)
                 _kriging.setCurrentTargetPoints( comboItem)
             }
-            onSetCurrentItem: _kriging.setCurrentTargetPoints( tableItem)
+            onSetCurrentItem: {
+                _kriging.setCurrentTargetPoints( tableItem)
+                _kriging.setCurrentControlPointSource( qsTr(""))
+            }
             onRemoveCurrentItem: _kriging.removeTargetPoints( tableItem)
+            onSetAsso: _kriging.setAssoSourceTarget(tableItem, sourceComboItem)
+            onRemoveAsso: _kriging.removeAssoSourceTarget(tableItem)
             Connections
             {
                 target: _kriging
-                onCurrentTargetPointsChanged: targetpoints.indexTable = _kriging.targetPoints.get(_kriging.currentTargetPoints)
+                onCurrentTargetPointsChanged: {
+                    targetpoints.indexTable = _kriging.targetPoints.get(_kriging.currentTargetPoints)
+                }
             }
         }
     }
@@ -72,13 +77,6 @@ ModuleToolWindow
         adjustWindowSizeToContent(20, 20)
         importTargetPointsDialog._kriging = _kriging
     }
-
-//    onActiveFocusItemChanged: {
-//        // make inactive window transluscent
-//        if (activeFocusItem==null)
-//            _kriging.setCurrentTargetPoints( "")
-//    }
-
 }
 
 

@@ -21,7 +21,6 @@ ColumnLayout {
     property real indexTable
 
     onIndexTableChanged: {
-        console.log("onIndexTableChanged table source " + indexTable)
         myTable.selection.clear()
         if (indexTable>-1) {
             myTable.selection.select(indexTable, indexTable)
@@ -79,16 +78,6 @@ ColumnLayout {
             if (currentRow > -1)
                 myComboTable.setCurrentItem(model.get(currentRow))
         }
-
-
-//        //workaround https://bugreports.qt.io/browse/QTBUG-49787
-//        Connections {
-//            target: myTable.selection
-//            onSelectionChanged: {
-//                if (currentRow > -1 && active == true)
-//                    myComboTable.setCurrentItem(model.get(currentRow))
-//            }
-//       }
 
         Menu { id: contextMenu
             MenuItem {

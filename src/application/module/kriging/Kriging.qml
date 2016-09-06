@@ -63,19 +63,7 @@ ModuleLayout
             }
         }
     }
-    Action {
-        id: loadCtrlPtSrcAction
-        text: qsTr("Load CtrlPtSrc")
-        tooltip: qsTr("Load Source Control Point")
-        onTriggered: openCtrlPtSrc.open()
-    }
 
-    Action {
-        id: loadCtrlPtDestAction
-        text: qsTr("Load CtrlPtDest")
-        tooltip: qsTr("Load Target Control Point")
-        onTriggered: openCtrlPtDest.open()
-    }
     ModelHistoryNameDialog {
         id: myModelValidator
         text: context.getValidHistoryName("Model_Kriging")
@@ -99,90 +87,65 @@ ModuleLayout
         ColumnLayout
     {
     anchors.fill: parent
-    GroupBox
-    {
-        id: groupBoxDisplay
-        Layout.fillWidth: true
-        title: qsTr("Mode")
-        ColumnLayout
-        {
-            id: columnLayout1
-            anchors.fill: parent
-            anchors.top: parent.top
+//    GroupBox
+//    {
+//        id: groupBoxDisplay
+//        Layout.fillWidth: true
+//        title: qsTr("Mode")
+//        ColumnLayout
+//        {
+//            id: columnLayout1
+//            anchors.fill: parent
+//            anchors.top: parent.top
 
-            ExclusiveGroup
-            {
-                id: displayModeGroup
-            }
+//            ExclusiveGroup
+//            {
+//                id: displayModeGroup
+//            }
 
-            Button
-            {
-                Layout.fillWidth: true
-                id: button3dView
-                anchors.right: parent.right
-                anchors.left: parent.left
-                text: qsTr("3D view")
-                checkable: true
-                checked: true
-                exclusiveGroup: displayModeGroup
-                onCheckedChanged:
-                {
-                    if (checked)
-                    {
-                        root.content = defaultViewerContent
-                        //subModuleControl.sourceComponent = viewerToolbox
-                    }
-                }
-                Connections
-                {
-                    target: context
-                    onVisDataLoaded:
-                    {
-                        kriging.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
-                    }
-                }
-                Connections
-                {
-                    target: context
-                    onModelChanged:
-                    {
-                        kriging.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
-                        kriging.InitModuleData()
-                    }
-                }
-            }
+//            Button
+//            {
+//                Layout.fillWidth: true
+//                id: button3dView
+//                anchors.right: parent.right
+//                anchors.left: parent.left
+//                text: qsTr("3D view")
+//                checkable: true
+//                checked: true
+//                exclusiveGroup: displayModeGroup
+//                onCheckedChanged:
+//                {
+//                    if (checked)
+//                    {
+//                        root.content = defaultViewerContent
+//                        //subModuleControl.sourceComponent = viewerToolbox
+//                    }
+//                }
 
-            Button
-            {
-                Layout.fillWidth: true
-                id: buttonTableView
-                anchors.right: parent.right
-                anchors.left: parent.left
-                text: qsTr("Table view")
-                checkable: true
-                checked: false
-                exclusiveGroup: displayModeGroup
-                onCheckedChanged:
-                {
-                    if (checked)
-                    {
-                        kriging.optionVisualizationOn = false
-                        root.content = tableContent
-                        console.log("switch to table view")
-                        //                                myMeshoptimizing.optionVisualizationOn = false
-                        //                                if (myMeshoptimizing.metric === qsTr("Mesquite")) {
-                        //                                    root.content = mesquiteTableContent
-                        //                                }
-                        //                                else {
-                        //                                    root.content = surfSmoothTableContent
-                        //                                }
-                        // subModuleControl.sourceComponent = diagnosticToolbox
-                    }
-                }
-            }
+//            }
 
-        }
-    }
+//            Button
+//            {
+//                Layout.fillWidth: true
+//                id: buttonTableView
+//                anchors.right: parent.right
+//                anchors.left: parent.left
+//                text: qsTr("Table view")
+//                checkable: true
+//                checked: false
+//                exclusiveGroup: displayModeGroup
+//                onCheckedChanged:
+//                {
+//                    if (checked)
+//                    {
+//                        kriging.optionVisualizationOn = false
+//                        root.content = tableContent
+//                    }
+//                }
+//            }
+
+//        }
+//    }
 
 
     GroupBox
@@ -193,6 +156,23 @@ ModuleLayout
         title: qsTr("Control Points")
         anchors.top: groupBoxDisplay.bottom
 
+        Connections
+        {
+            target: context
+            onVisDataLoaded:
+            {
+                kriging.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
+            }
+        }
+        Connections
+        {
+            target: context
+            onModelChanged:
+            {
+                kriging.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
+                kriging.InitModuleData()
+            }
+        }
 
         ColumnLayout
         {
@@ -202,15 +182,6 @@ ModuleLayout
                 toolWindow: controlPoints
                 shortcutChar: "C"
                 checkable: true
-                onCheckedChanged : {
-                    //                        if (checked) {
-                    //                            myMeshoptimizing.metric = qsTr("Mesquite")
-                    //                            if (myMeshoptimizing.optionVisualizationOn === false) {
-                    //                                root.content = mesquiteTableContent
-                    //                            }
-                    //                        }
-                }
-
             }
 
 
@@ -233,36 +204,11 @@ ModuleLayout
     }
 
 
-
-    FileDialog {
-        id: openCtrlPtSrc
-        title: qsTr("Open source control point...")
-        nameFilters: ["Model files (*.*)"]
-        onAccepted: {
-            console.log("Open source control point")
-            myKrigingCtrlPtLoader.loadCtrlPtSrc(openCtrlPtSrc.fileUrl)
-        }
-    }
-    FileDialog {
-        id: openCtrlPtDest
-        title: qsTr("Open target control point...")
-        nameFilters: ["Model files (*.*)"]
-        onAccepted: {
-            console.log("Open target control point.")
-            myKrigingCtrlPtLoader.loadCtrlPtDest(openCtrlPtDest.fileUrl)
-        }
-    }
-
     TargetPoints
     {
         id: targetPoints
         sizeWidth: 500
         tableHeight: 130
-//        onActiveChanged: {
-//            console.log("onActiveChanged targetPoints " + targetPoints.active + controlPoints.active)
-//            if (targetPoints.active === true && controlPoints.active === false)
-//                kriging.setCurrentControlPointSource( qsTr(""))
-//        }
     }
 
     ControlPoints
@@ -270,11 +216,6 @@ ModuleLayout
         id: controlPoints
         sizeWidth: 200
         tableHeight: 180
-//        onActiveChanged: {
-//            console.log("onActiveChanged controlPoints " + targetPoints.active + controlPoints.active)
-//            if (controlPoints.active === true && targetPoints.active === false)
-//                kriging.setCurrentTargetPoints( qsTr(""))
-//        }
     }
 
     Item
