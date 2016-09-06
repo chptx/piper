@@ -41,7 +41,7 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_landmark.md"), 'w') as file
     file.write("| Landmark name | Synonyms |Description | PartOf | Bibliography |\n")
     file.write("|---------------|----------|------------|--------|--------------|\n")
     for landmark in landmarkList:
-        file.write("| {0} | {1} | {2} | {3} |\n".format(
+        file.write("| {0} | {1} | {2} | {3} | {4} |\n".format(
             landmark,
             ", ".join(piper.anatomyDB.getSynonymList(landmark, True)),
             piper.anatomyDB.getEntityDescription(landmark),
