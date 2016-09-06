@@ -3,7 +3,7 @@ import os.path
 import shutil
 import piper.anatomyDB
 
-piper.anatomyDB.init("anatomyDB.sqlite")
+piper.anatomyDB.init(".")
 
 genDocDir = "../generatedDoc"
 shutil.rmtree(genDocDir, ignore_errors=True)
