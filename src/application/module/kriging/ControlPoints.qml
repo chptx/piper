@@ -45,11 +45,17 @@ ModuleToolWindow
                 _kriging.setCurrentControlPointSource( tableItem)
                 _kriging.setCurrentTargetPoints( qsTr(""))
             }
-            onRemoveCurrentItem: _kriging.removeControlPointsSource( tableItem)
+            onRemoveCurrentItem: {
+                _kriging.removeControlPointsSource( tableItem)
+                controlpoints.indexTable = -1
+            }
             Connections
             {
                 target: _kriging
-                onCurrentControlPointsSourceChanged: controlpoints.indexTable = _kriging.controlPointsSource.get(_kriging.currentControlPoints)
+                onCurrentControlPointsSourceChanged: {
+                    console.log("onCurrentControlPointsSourceChanged " + _kriging.controlPointsSource.get(_kriging.currentControlPoints))
+                    controlpoints.indexTable = _kriging.controlPointsSource.get(_kriging.currentControlPoints)
+                }
             }
         }
 

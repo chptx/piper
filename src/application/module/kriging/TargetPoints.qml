@@ -46,7 +46,11 @@ ModuleToolWindow
                 _kriging.setCurrentTargetPoints( tableItem)
                 _kriging.setCurrentControlPointSource( qsTr(""))
             }
-            onRemoveCurrentItem: _kriging.removeTargetPoints( tableItem)
+            onRemoveCurrentItem: {
+                _kriging.removeTargetPoints( tableItem)
+                controlpoints.indexTable = -1
+
+}
             onSetAsso: _kriging.setAssoSourceTarget(tableItem, sourceComboItem)
             onRemoveAsso: _kriging.removeAssoSourceTarget(tableItem)
             Connections
