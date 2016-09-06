@@ -52,7 +52,11 @@ ColumnLayout
             var regions = ["Head","Body_proper", "Right_upper_limb", "Left_upper_limb", "Right_lower_limb", "Left_lower_limb"]
             var entities = contextMetaManager.getEntityList();
             qdataList = regions.concat(entities);
-        }       
+        } 
+
+       function  updateListWithCustomList(dataList) {
+            qdataList = dataList;
+        }        
     }
     SearchTree {
                 id: searchTree
@@ -93,6 +97,9 @@ ColumnLayout
                 }
             }
 
+
+
+
             function selectSingleEntity(entityName) {
                 var list = model.getLeafIndexes()
                 for (var i = 0; i < list.length; i++)
@@ -105,6 +112,8 @@ ColumnLayout
                     }
                 }
             }
+
+
 
             onSelectionChanged: {
                 for (var i=0; i<selected.length; ++i) {
@@ -124,6 +133,8 @@ ColumnLayout
                 }
             }
         }
+
+
             
         Connections
         {
@@ -137,6 +148,8 @@ ColumnLayout
             }
         }
 
+
+
         itemDelegate: Label {
             font.bold: searchTree.matchIndex(styleData.index)
             text: styleData.value
@@ -146,5 +159,15 @@ ColumnLayout
                 role: "Name"
                 title: treeViewTitle
         }
+    }
+
+    function setDataList(dataList)
+    {
+        entityTreeModel.updateListWithCustomList(dataList);
+    }
+
+    AnatomicTreeModel 
+    {
+        id:myAnatomicTreeModel
     }
 }

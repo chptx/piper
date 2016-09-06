@@ -3,38 +3,72 @@
 #include <QStringList>
 #include <QFile>
 #include <QTextStream>
+#include <QList>
 
 #include <common/helper.h>
 #include <common/logging.h>
 #include <common/Context.h>
 #include <common/OctaveProcess.h>
 
-namespace piper {
+#include <iostream>
+#include <string>
+#include <fstream>
+#include <stdio.h>
+#include <sstream>
+using namespace std;
 
-AnthropometryModule::AnthropometryModule()
-    : m_testOctaveComputeResult(0)
-{}
+    namespace piper {
 
-void AnthropometryModule::testOctaveCompute(QString a, QString b)
-{
-    pInfo() << START << "testOctaveCompute";
-    OctaveProcess & op = Context::instance().octaveProcess();
-    op.setMatlabCompatibleMode(false);
-    op.setScriptPath("test/test_octave_script_02.m");
-    QString outputFilePath = QString::fromStdString(tempDirectoryPath("anthropometry", true))+"/testOctaveCompute.dat";
-    op.setScriptArguments(QStringList() << outputFilePath << a << b);
-    try {
-        op.executeScript();
-    }
-    catch (std::exception const& e) {
-        pCritical() << e.what();
-        return;
-    }
-    QFile outputFile(outputFilePath);
-    outputFile.open(QIODevice::ReadOnly | QIODevice::Text);
-    QTextStream(&outputFile) >> m_testOctaveComputeResult;
-    emit testOctaveComputeResultChanged(m_testOctaveComputeResult);
-    pInfo() << DONE;
-}
+        AnthropometryModule::AnthropometryModule()
+            : m_testOctaveComputeResult(0)
+        {}
 
+        void AnthropometryModule::testOctaveCompute(QString a, QString b)
+        {
+            pInfo() << START << "testOctaveCompute";
+            OctaveProcess & op = Context::instance().octaveProcess();
+            op.setMatlabCompatibleMode(false);
+            op.setScriptPath("test/test_octave_script_02.m");
+            QString outputFilePath = QString::fromStdString(tempDirectoryPath("anthropometry", true)) + "/testOctaveCompute.dat";
+            op.setScriptArguments(QStringList() << outputFilePath << a << b);
+            try {
+                op.executeScript();
+            }
+            catch (std::exception const& e) {
+                pCritical() << e.what();
+                return;
+            }
+            QFile outputFile(outputFilePath);
+            outputFile.open(QIODevice::ReadOnly | QIODevice::Text);
+            QTextStream(&outputFile) >> m_testOctaveComputeResult;
+            emit testOctaveComputeResultChanged(m_testOctaveComputeResult);
+            pInfo() << DONE;
+        }
+
+
+        QList<QVariant> AnthropometryModule::getDataBaseMemberList(int index)
+        {
+            //The user selected ANSUR Database
+            if (index == 0)
+            {
+                //Open the corresponding database file
+                QFile file("D:/mear/piper/src/application/module/anthropometry/database/Reference_ansur_withBMI.csv");
+                if (!file.open(QIODevice::ReadOnly)) {
+                    pInfo() << file.errorString();
+                }
+                //the output list
+                QList<QVariant> list;
+                //Go through the database file
+                while (!file.atEnd()) {
+                    //Read the current line
+                    QByteArray line = file.readLine();
+                    //get content of the first column
+                    list.append(line.split(',').first());
+                }
+                //delete first line (it's a label)
+                list.removeAt(0);
+                return list;
+            }
+        }
+    
 }

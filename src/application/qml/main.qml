@@ -406,7 +406,7 @@ ApplicationWindow {
             onTriggered: {
                 contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
-                moduleLoader.setSource("qrc:///module/anthroPerso/anthroPerso.qml");
+                moduleLoader.setSource("qrc:///module/anthropometry/AnthroPerso.qml");
             }
         }
         Action {
@@ -706,15 +706,11 @@ ApplicationWindow {
                         action: anthropometryAction
                         style: moduleButtonStyle
                     }
-
-                    
                     Button {
                         id: krigingButton
                         action: krigingAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
-                    }
-
                     }
                     Button {
                         id: anthroPersoButton

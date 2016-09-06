@@ -1,0 +1,732 @@
+import QtQuick 2.3
+import QtQuick.Controls 1.2
+import QtQuick.Layouts 1.2
+import QtQuick.Dialogs 1.2
+
+import piper.AnthropometryModule 1.0
+import Piper 1.0
+
+Item 
+{
+    id: root
+    Layout.fillWidth: true
+
+    AnthropometryModule {
+        id:myAnthropometryModule
+    }
+
+    Component.onCompleted: 
+    {
+        visible = true;
+    }
+
+    GridLayout 
+    {
+        rows: 4
+        columns: 2
+        RowLayout 
+        { 
+            Layout.row: 0
+
+            GroupBox
+            {   
+                Layout.column: 0
+                title: "Parameter"   
+                id: paramBox
+                GridLayout 
+                {
+                    rows: 4
+                    columns: 3
+                    anchors.fill: parent
+                    RowLayout 
+                    { 
+                        Layout.row: 0
+
+                        Label 
+                        {
+                            id: resultDirLabel
+                            Layout.column: 0
+                            anchors.top: root.botom
+                            anchors.topMargin: 10
+                            Layout.alignment: Qt.AlignRight
+                            text: "Result Dir :"
+                        }
+                        TextField 
+                        {
+                            Layout.column: 1
+                            id: resultDirText
+                            anchors.top: root.botom
+                            anchors.topMargin: 10
+                            //Layout.fillWidth: true
+                            width: 600
+                            placeholderText: qsTr("Select result folder")
+                            readOnly: true
+                        }
+                        Button 
+                        {
+                            Layout.column: 2
+                            tooltip: qsTr("Select model file")
+                            anchors.top: root.botom
+                            anchors.topMargin: 10
+                            anchors.leftMargin: 10
+                            anchors.left: resultDirText.right
+                            iconSource: "qrc:///icon/document-open.png"
+                            onClicked: selectResultDir.open()
+                        }
+                    }
+                    RowLayout 
+                    { 
+                        Layout.row: 1
+
+                        Label 
+                        {
+                            id: sampleDirLabel
+                            Layout.column: 0
+                            anchors.top: resultDirText.botom
+                            anchors.topMargin: 10
+                            Layout.alignment: Qt.AlignRight
+                            text: "Sample Dir :"
+                        }
+                        TextField 
+                        {
+                            Layout.column: 1
+                            id: sampleDirText
+                            anchors.top: resultDirText.botom
+                            anchors.topMargin: 10
+                            //Layout.fillWidth: true
+                            width: 600
+                            placeholderText: qsTr("Select sample folder")
+                            readOnly: true
+                        }
+                        Button 
+                        {
+                            Layout.column: 2
+                            anchors.top: resultDirText.botom
+                            anchors.topMargin: 10
+                            tooltip: qsTr("Select database file")
+                            anchors.leftMargin: 10
+                            anchors.left: sampleDirText.right
+                            iconSource: "qrc:///icon/document-open.png"
+                            onClicked: selectSampleDir.open()
+                        }
+                    }
+                    RowLayout 
+                    {
+                        Layout.row: 2
+
+                        Label 
+                        {
+                            Layout.column: 0
+                            anchors.top: sampleDirText.botom
+                            anchors.topMargin: 10
+                            Layout.alignment: Qt.AlignRight
+                            text: "Regression Dir :"
+                        }
+                        TextField 
+                        {
+                            Layout.column: 1
+                            id: regressDirText
+                            anchors.top: sampleDirText.botom
+                            anchors.topMargin: 10
+                            //Layout.fillWidth: true
+                            width: 600
+                            placeholderText: qsTr("Select regression folder")
+                            readOnly: true
+                        }
+                        Button 
+                        {
+                            Layout.column: 2
+                            anchors.top: sampleDirText.botom
+                            anchors.topMargin: 10
+                            tooltip: qsTr("Select database file")
+                            anchors.leftMargin: 10
+                            anchors.left: regressDirText.right
+                            iconSource: "qrc:///icon/document-open.png"
+                            onClicked: selectRegressDir.open()
+                        }                           
+                    }
+                }
+            }
+        }
+        RowLayout
+        {
+            Layout.row: 1
+            GroupBox
+            {
+                id: criteriaBox
+                title: "Criterias"
+                anchors.top: paramBox.botom
+                anchors.topMargin: 10
+                GridLayout 
+                {
+                    rows: 1 
+                    columns: 6
+                    RowLayout 
+                    { 
+                        Layout.row: 0
+                        Label 
+                        {
+                            id: genderLabel
+                            Layout.column: 0
+                            text: "Gender :"
+                            //anchors.top: paramBox.top
+                            anchors.topMargin: 10
+                        }
+                        ComboBox 
+                        {
+                            id: genderCombo
+                            Layout.column: 1
+                           // anchors.top: paramBox.top
+                            anchors.topMargin: 10
+                            currentIndex: -10
+                            width: 200
+                            model: [ "Male", "Female" ]
+                        }
+                        Label 
+                        {
+                            id: raceLabel
+                            Layout.column: 2
+                            text: "Race :"
+                            //anchors.top: paramBox.top
+                            anchors.topMargin: 10
+                        }
+                        ComboBox 
+                        {
+                            id: raceCombo
+                            Layout.column: 3
+                           // anchors.top: paramBox.top
+                            anchors.topMargin: 10
+                            currentIndex: -10
+                            width: 200
+                            model: [ "Hispanic", "Black", "White", "Other" ]
+                        }
+                        Label 
+                        {
+                            id: ageLabel
+                            Layout.column: 4
+                            text: "Age range :"
+                            //anchors.top: paramBox.top
+                            anchors.topMargin: 10
+                        }
+                        ComboBox 
+                        {
+                            id: ageRangeCombo
+                            Layout.column: 5
+                           // anchors.top: paramBox.top
+                            anchors.topMargin: 10
+                            currentIndex: -10
+                            width: 200
+                            model: [ "[17,24]","[25,34]","[35,44]","[45,51]"]
+                        }
+                    
+                    }
+                }
+            }
+        }
+        RowLayout 
+        { 
+            Layout.row: 2
+            GroupBox
+            {
+                title: "Regression Information"
+                anchors.top: criteriaBox.botom
+                anchors.topMargin: 10
+                GridLayout 
+                {
+                    rows: 5
+                    columns: 2
+                    RowLayout 
+                    { 
+                        Layout.row: 0
+                        Label 
+                        {
+                            id: anthroDataLabel
+                            Layout.column: 0
+                            text: "Anthropometric Dataset :"
+                            anchors.top: anthroDataLabel.botom
+                            anchors.topMargin: 10
+                        }
+                        ComboBox 
+                        {
+                            id: anthroDataCombo
+                            Layout.column: 1
+                            anchors.top: anthroDataLabel.botom
+                            anchors.topMargin: 10
+                            currentIndex: -10
+                            width: 200
+                            model: [ "ANSUR" ]
+                            onCurrentIndexChanged:
+                            {
+                                if(currentIndex ==0)
+                                {
+                                   predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
+                                   measureOfInterestTree.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
+                                }
+                            }
+                        }
+                    }
+                    RowLayout 
+                    { 
+                        Layout.row: 1
+                        GroupBox
+                        {
+                            id: predictorBox
+                            Layout.column: 0
+                            title: "Predictor"   
+                            anchors.top: anthroDataCombo.botom
+                            anchors.topMargin: 10
+
+                            EntityTreeBrowser
+                            {
+                                anchors.top: predictorBox.botom
+                                anchors.topMargin: 10
+                                id: predictorList
+                                visualizeSelected : false
+                                Component.onCompleted: 
+                                {
+                                    visible = true
+                                }
+                            } 
+                        }
+                        GroupBox
+                        {
+                            title: "Measure of Interest"   
+                            Layout.column: 1
+
+                            EntityTreeBrowser
+                            {
+                                anchors.top: predictorBox.botom
+                                anchors.topMargin: 10
+                                id: measureOfInterestTree
+                                visualizeSelected : false
+                                Component.onCompleted: 
+                                {
+                                    visible = true
+                                }
+                            }
+                        }
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 3
+                        Label 
+                        {
+                            Layout.column: 0
+                            anchors.top: measureOfInterestTree.botom
+                            anchors.topMargin: 10
+                            Layout.alignment: Qt.AlignRight
+                            text: "Regression Mat File name Dir :"
+                        }
+                        TextField 
+                        {
+                            Layout.column: 1
+                            id: regressionDirText
+                            width: 600
+                            placeholderText: qsTr("Define database file")
+                            readOnly: true
+                        }
+                    }
+                }
+            }
+        }
+        RowLayout
+        {
+            Layout.row: 3
+            GroupBox
+            {
+                id: sampleInfoBox
+                title: "Sample Information :"
+                anchors.top: paramBox.botom
+                anchors.topMargin: 10
+                GridLayout
+                {
+                    rows: 7
+                    columns: 2
+                    RowLayout 
+                    { 
+                        Layout.row: 0
+
+                        Label 
+                        {
+                            id: sampleTypeLabel
+                            Layout.column: 0
+                            text: "Sample Type :"
+                            //anchors.top: sampleInfoBox.botom
+                            anchors.topMargin: 10
+                        }
+                        ComboBox 
+                        {
+                            id: sampleTypeCombo
+                            Layout.column: 1
+                            anchors.top: sampleInfoBox.botom
+                            anchors.topMargin: 10
+                            currentIndex: -10
+                            width: 200
+                            model: [ "MeanOnly", "SampledOutput", "MeanOnly & SampledOutput" ]
+                            onCurrentIndexChanged:
+                            {
+                                if( currentIndex == 0)
+                                {
+                                    meanOnlyFileLabel.visible = true
+                                    meanOnlyFileText.visible = true
+                                    meanOnlyFileButton.visible= true
+
+                                    //Hide sampledOutput label and text
+                                    sampledOutputFileLabel.visible = false
+                                    sampledOutputFileText.visible = false
+                                    sampledOutputFileButton.visible = false
+                                }
+                                 if( currentIndex == 1)
+                                {
+                                    sampledOutputFileLabel.visible = true
+                                    sampledOutputFileText.visible = true
+                                    sampledOutputFileButton.visible = true
+                                    //Hide meanOnly label and text
+                                    meanOnlyFileLabel.visible = false
+                                    meanOnlyFileText.visible = false
+                                    meanOnlyFileButton.visible= false
+                                }
+                                if( currentIndex == 2)
+                                {
+                                    meanOnlyFileLabel.visible = true
+                                    meanOnlyFileText.visible = true
+                                    meanOnlyFileButton.visible= true
+
+                                    sampledOutputFileLabel.visible = true
+                                    sampledOutputFileText.visible = true
+                                    sampledOutputFileButton.visible = true
+                                }
+                            }
+                        }
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 1
+                        Label 
+                        {
+                            id: meanOnlyFileLabel
+                            Layout.column: 0
+                           // anchors.top: sampleTypeLabel.botom
+                            anchors.topMargin: 10
+                            anchors.leftMargin: 10
+                           // anchors.left: sampleInfoBox.left
+                            Layout.alignment: Qt.AlignRight
+                            text: "MeanOnly file:"
+                            visible: false
+                        }
+                        TextField 
+                        {
+                            id: meanOnlyFileText
+                            Layout.column: 1
+                            anchors.top: sampleTypeLabel.botom
+                            anchors.topMargin: 10
+                            anchors.leftMargin: 10
+                            anchors.left: meanOnlyFileLabel.right
+                            placeholderText: qsTr("Select meanOnly file")
+                            readOnly: true
+                            visible: false
+                        }
+                        Button 
+                        {
+                            id: meanOnlyFileButton
+                            Layout.column: 2
+                            anchors.top: sampleTypeLabel.botom
+                            anchors.topMargin: 10
+                            tooltip: qsTr("Select meanOnly file")
+                            anchors.leftMargin: 10
+                            anchors.left: meanOnlyFileText.right
+                            iconSource: "qrc:///icon/document-open.png"
+                            onClicked: selectMeanOnlyFile.open()
+                            visible: false
+                        }  
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 2
+                        Label 
+                        {
+                            id: sampledOutputFileLabel
+                            Layout.column: 0
+                            anchors.top: meanOnlyFileLabel.botom
+                            anchors.topMargin: 10
+                            Layout.alignment: Qt.AlignRight
+                            text: "SampledOutput file:"
+                            visible: false
+                        }
+                        TextField 
+                        {
+                            id: sampledOutputFileText
+                            Layout.column: 1
+                            anchors.top: meanOnlyFileLabel.botom
+                            anchors.topMargin: 10
+                            placeholderText: qsTr("Select meanOnly file")
+                            readOnly: true
+                            visible: false
+                        }
+                        Button 
+                        {
+                            id: sampledOutputFileButton
+                            Layout.column: 2
+                            anchors.top: meanOnlyFileLabel.botom
+                            anchors.topMargin: 10
+                            tooltip: qsTr("Select sampledOutput file")
+                            anchors.leftMargin: 10
+                            anchors.left: sampledOutputFileText.right
+                            iconSource: "qrc:///icon/document-open.png"
+                            onClicked: selectSampledOutputFile.open()
+                            visible: false
+                        }  
+                    }
+                     
+                    RowLayout
+                    {
+                        Layout.row: 3
+
+                        Label 
+                        {
+                            id: sampleInputTypeLabel
+                            Layout.column: 0
+                            text: "Sample input type :"
+                            anchors.top: sampledOutputFileLabel.botom
+                            anchors.topMargin: 10
+                        }
+                        ComboBox
+                        {
+                            id: sampleInputTypeCombo
+                            Layout.column: 1
+                            anchors.top: sampledOutputFileLabel.botom
+                            anchors.topMargin: 10
+                            currentIndex: -10
+                            //width: 200
+                            model: [ "Fixed predictor", "Sample Predictor" ]
+                            onCurrentIndexChanged:
+                            {
+                                if( currentIndex == 0)
+                                {
+                                    sampleInputValueLabel.visible = true
+                                    sampleInputValueText.visible = true
+                                    nbSamplesLabel.visible = false
+                                    nbSamplesValueSlider.visible = false
+                                    nbSamplesValueText.visible = false
+                                }
+                                 if( currentIndex == 1)
+                                {
+                                    sampleInputValueLabel.visible = false
+                                    sampleInputValueText.visible = false
+                                    nbSamplesLabel.visible = true
+                                    nbSamplesValueSlider.visible = true
+                                    nbSamplesValueText.visible = true
+                                }
+                            }
+                        }
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 4
+                        Label
+                        {
+                            id: sampleInputValueLabel
+                            Layout.column: 0 
+                            anchors.top: sampleInputTypeLabel.botom
+                            anchors.topMargin: 10
+                            text: "Sample input value :"
+                            visible: false
+                        }
+                        TextField 
+                        {
+                            id: sampleInputValueText
+                            Layout.column: 1
+                            anchors.top: sampleInputTypeLabel.botom
+                            anchors.topMargin: 10
+                            placeholderText: qsTr("Sample input value")
+                            readOnly: true
+                            visible: false
+                        }
+
+                        Label
+                        {
+                            id: nbSamplesLabel
+                            Layout.column: 0 
+                            anchors.top: sampleInputTypeLabel.botom
+                            anchors.topMargin: 10
+                            text: "Number of samples :"
+                            visible: false
+                        }
+
+                        Slider 
+                        {
+                            id: nbSamplesValueSlider
+                            Layout.column: 1
+                            maximumValue: 1000
+                            stepSize: 2.0
+                            visible: false
+                            value: 100
+                            updateValueWhileDragging : true
+                            onValueChanged:{
+                               // nbSamplesValueText.text = nbSamplesValueSlider.value
+                            }
+                        }
+                        
+                        Label 
+                        {
+                            id: nbSamplesValueText
+                            Layout.column: 2
+                            anchors.top: sampleInputTypeLabel.botom
+                            anchors.topMargin: 10
+                            visible: false
+                            text: nbSamplesValueSlider.value
+                        }
+                        
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 5
+                        Label 
+                        {
+                            id: sampleInputLabel
+                            Layout.column: 0
+                            text: "Sample input type :"
+                            anchors.top: sampleInputValueLabel.botom
+                            anchors.topMargin: 10
+                        }
+                        ComboBox
+                        {
+                            id: sampleInputCombo
+                            Layout.column: 1
+                            anchors.top: sampleInputValueLabel.botom
+                            anchors.topMargin: 10
+                            currentIndex: -10
+                            //width: 200
+                            model: [ "Normal" ]
+                           
+                        }
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 6
+                        Label 
+                        {
+                            id: sampleOutputLabel
+                            Layout.column: 0
+                            text: "Sample Output type :"
+                            anchors.top: sampleInputLabel.botom
+                            anchors.topMargin: 10
+                        }
+                        ComboBox
+                        {
+                            id: sampleOutputCombo
+                            Layout.column: 1
+                            anchors.top: sampleInputLabel.botom
+                            anchors.topMargin: 10
+                            currentIndex: -10
+                            //width: 200
+                            model: [ "Normal" ]
+                        }
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 7
+                        Label 
+                        {
+                            id: sampleInRefPopMatFileLabel
+                            Layout.column: 0
+                            anchors.top: sampleOutputLabel.botom
+                            anchors.topMargin: 10
+                            Layout.alignment: Qt.AlignRight
+                            text: "Sample input reference population mat file :"
+                        }
+                        TextField 
+                        {
+                            Layout.column: 1
+                            id: sampleInRefPopMatFileText
+                            anchors.top: sampleOutputLabel.botom
+                            anchors.topMargin: 10
+                            //Layout.fillWidth: true
+                            //width: 600
+                            placeholderText: qsTr("Sample input reference population mat file")
+                            readOnly: true
+                        }
+                        Button 
+                        {
+                            id: sampleInRefPopMatFileButton
+                            Layout.column: 2
+                           // anchors.top: sampleOutputLabel.botom
+                            anchors.topMargin: 10
+                            tooltip: qsTr("Select database file")
+                            anchors.leftMargin: 10
+                           // anchors.left: regressDirText.right
+                            iconSource: "qrc:///icon/document-open.png"
+                            onClicked: selectRegressDir.open()
+                        } 
+                    }
+                }   
+            }
+        }
+    }
+
+
+    FileDialog 
+    {
+        id: selectResultDir
+        title: qsTr("Set result directory...")
+        //nameFilters: ["m (*.m)"]
+        selectFolder: true
+        onAccepted: 
+        {
+            resultDirText.text = selectResultDir.fileUrl
+        }
+    }
+
+    FileDialog 
+    {
+        id: selectSampleDir
+        title: qsTr("Set result directory...")
+        //nameFilters: ["m (*.m)"]
+        selectFolder: true
+        onAccepted: 
+        {
+            sampleDirText.text = selectSampleDir.fileUrl
+        }
+    }
+
+    FileDialog 
+    {
+        id: selectRegressDir
+        title: qsTr("Set regression directory file...")
+        selectFolder: true
+        onAccepted: 
+        {
+            regressDirText.text = selectRegressDir.fileUrl
+        }
+    }  
+    
+    FileDialog 
+    {
+        id: selectMeanOnlyFile
+        title: qsTr("Select meanOnly file...")
+        onAccepted: 
+        {
+            meanOnlyFileText.text = selectMeanOnlyFile.fileUrl
+        }
+    }  
+
+    FileDialog 
+    {
+        id: selectSampledOutputFile
+        title: qsTr("Select sampledOutput file...")
+        onAccepted: 
+        {
+            sampledOutputFileText.text = selectSampledOutputFile.fileUrl
+        }
+    } 
+
+    FileDialog 
+    {
+        id: selectSampledInputRefPopMatFile
+        title: qsTr("Select sample output reference population mat file...")
+        onAccepted: 
+        {
+            sampleInRefPopMatFileText.text = selectSampledOutputFile.fileUrl
+        }
+    }
+}

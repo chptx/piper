@@ -13,6 +13,9 @@ public:
 
 public slots:
     void testOctaveCompute(QString a, QString b);
+    /// \returns return a list containing reference codes of an anthropometric database
+    QList<QVariant> getDataBaseMemberList(int index);
+    
 
 signals:
     void testOctaveComputeResultChanged(int result);
