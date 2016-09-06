@@ -6,6 +6,7 @@ set(SOURCE_FILES
     ModuleParameter_test.cpp
     VtkDisplay_test.cpp
     OctaveProcess_test.cpp
+    SpinePredictor_test.cpp
 )
 
 
