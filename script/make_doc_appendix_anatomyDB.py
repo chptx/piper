@@ -26,7 +26,7 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_entity.md"), 'w') as file:
         entityClasses.remove("Anatomical_entity") # do not print "Anatomical_entity" for each entity
         file.write("| {0} | {1} | {2} | {3} |\n".format(
             entity, 
-            ", ".join(piper.anatomyDB.getSynonymList(entity)),
+            ", ".join(piper.anatomyDB.getSynonymList(entity, True)),
             ", ".join(entityClasses),
             ", ".join(piper.anatomyDB.getPartOfList(entity,"Bone")) ))
 
