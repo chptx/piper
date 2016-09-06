@@ -77,6 +77,8 @@ The interactive navigation is performed using the mouse :
 - <b>center view</b> : double left click on a displayed object
 - <b>align view on closest axis</b> : double right click any where on the view
 
+The left click is kept for interactive manipulation in the 3d view.
+
 \subsection secDisplay3dMultiview MultiView
 
 MultiView display is available by drag+dropping the very Top-Right corner of the 3D context towards the left hand side or towards the bottom. Alternatively, the bottom-left corner offers the same functionality in opposite directions.
