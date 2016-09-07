@@ -64,6 +64,12 @@ ModuleLayout
         }
     }
 
+    Action {
+        id: previewKriging
+        text: "Preview"
+        onTriggered: kriging.generatePreview()
+    }
+
     ModelHistoryNameDialog {
         id: myModelValidator
         text: context.getValidHistoryName("Model_Kriging")
@@ -195,12 +201,30 @@ ModuleLayout
         }
     }
 
-    Button
+    GroupBox
     {
-        id: applyButton
-        anchors.top: moduletools.bottom
-        action: applyKriging
+        id: deformationtools
+        anchors.margins: itemMargin
         Layout.fillWidth: true
+        title: qsTr("Deformation")
+        anchors.top: moduletools.bottom
+
+        ColumnLayout {
+
+            Button
+            {
+                id: previewButton
+                action: applyKriging
+                Layout.fillWidth: true
+            }
+            Button
+            {
+                id: applyButton
+                action: applyPreview
+                Layout.fillWidth: true
+            }
+        }
+
     }
 
 

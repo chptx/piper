@@ -120,6 +120,7 @@ namespace kriging {
 
         QString info() const;
 
+        Q_INVOKABLE void generatePreview();
         Q_INVOKABLE bool doKriging();
         Q_INVOKABLE void loadCtrlPtSrc(QUrl filename, QString const& name);
         Q_INVOKABLE void loadTargetPoint(QUrl filename, QString const& name);
@@ -157,6 +158,7 @@ namespace kriging {
 
         void doLoadCtrlPtSrc(std::string const& filename, std::string const& name);
         void doLoadTargetPoint(std::string const& filename, std::string const& name);
+        void doGgeneratePreview();
 
 
     public slots:
@@ -184,7 +186,7 @@ namespace kriging {
 
     private:
         piper::hbm::Nodes m_nodes;
-
+        
         bool visualizationOn;
 
         ModelTableSimple* model_controlPointsSource;
@@ -196,6 +198,9 @@ namespace kriging {
         std::string m_currentTargetPoints;
 
         std::map<std::string, std::string> m_assoSourceTargetPoints;
+        
+        boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_previewmodels;
+
 
         VtkDisplayHighlighters drawer;
         boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnControlPointsSource;
@@ -207,11 +212,15 @@ namespace kriging {
         void resetActorsAssoSourceTarget();
 
         void InitModule();
-        void clear();
+        //void clear();
 
         void checkControlsourcePoints();
         void checkTargetPoints();
         void setOperationSignals(bool model);
+
+        void collectSourcePoints(piper::hbm::VCoord&) const;
+        void collectTargetPoints(piper::hbm::VCoord&) const;
+
 
     };
 

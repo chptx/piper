@@ -28,6 +28,11 @@
 #include <vtkPolyData.h>
 #include <vtkGlyph3DMapper.h>
 #include <vtkPolyDataMapper.h>
+#include <vtkIntArray.h>
+#include <vtkPointData.h>
+
+
+#include "anatomyDB/query.h"
 
 namespace piper {
     namespace kriging {
@@ -235,15 +240,15 @@ namespace piper {
             }
         }
 
-        void Kriging::clear() {
-            m_nodes.clear();
-            if (model_controlPointsSource != nullptr) {
-                model_controlPointsSource->clear();
-            }
-            if (model_targetPoints != nullptr) {
-                model_targetPoints->clear();
-            }
-        }
+        //void Kriging::clear() {
+        //    m_nodes.clear();
+        //    if (model_controlPointsSource != nullptr) {
+        //        model_controlPointsSource->clear();
+        //    }
+        //    if (model_targetPoints != nullptr) {
+        //        model_targetPoints->clear();
+        //    }
+        //}
 
         void Kriging::InitModule() {
             InitModuleData();
@@ -275,6 +280,7 @@ namespace piper {
         }
 
         void Kriging::InitModuleData() {
+            m_previewmodels.clear();
             checkControlsourcePoints(); 
             checkTargetPoints();
             emit this->controlPointsSourceChanged();
@@ -502,6 +508,7 @@ namespace piper {
 
             addControlPointsSource(QString::fromStdString(name));
 
+            size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name).getNbControlPt();
             pInfo() << SUCCESS << "loaded source control points: " << name << " with " << nb << " control points.";
         }
 
@@ -562,7 +569,7 @@ namespace piper {
 
             addTargetPoints(QString::fromStdString(name));
 
-            pInfo() << SUCCESS << "loaded target points: " << name << " with " << nb << " points.";
+            pInfo() << SUCCESS << "loaded target points: " << name << " with " << vcoord.size() << " points.";
 
         }
 
@@ -826,7 +833,6 @@ namespace piper {
         void Kriging::updateDisplayTargetPoints() {
             if (visualizationOn) {
                 resetActorsTargetPoints();
-                piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
                 piper::hbm::TargetList const& target = Context::instance().project().target();
                 //
                 if (target.controlPoint.size() > 0) {
@@ -973,6 +979,116 @@ namespace piper {
             emit this->targetPointsChanged();
         }
 
+        void Kriging::generatePreview() {
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(false);
+            void(*generatePreviewWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
+                = &Context::wrapClassMethodCall <piper::kriging::Kriging, void (piper::kriging::Kriging::*)()>;
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(generatePreviewWrapper, this, &piper::kriging::Kriging::doGgeneratePreview));
+        }
+
+        void Kriging::doGgeneratePreview() {
+            FEModel femodel = Context::instance().project().model().fem();
+            //look for entity skin(s)
+            std::vector<std::string> listskins;
+            hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
+            if (entities.size() > 0) {
+                for (auto const& cur : entities) {
+                    if (cur.first.substr(0, 4) == "Skin")
+                        listskins.push_back(cur.first);
+                }
+            }
+            if (listskins.size() == 0) {
+                pCritical() << "No skins entities are defined in the current model: it is not possible to generate the preview of the deformation.";
+                return;
+            }
+
+            // get nodes ids
+            VId skinnodeids;
+            for (auto const& cur : listskins) {
+                VId curskinnodeids;
+                Context::instance().project().model().metadata().entity(cur).getEntityNodesIds(Context::instance().project().model().fem(), curskinnodeids);
+                skinnodeids.insert(skinnodeids.end(), curskinnodeids.begin(), curskinnodeids.end());
+            }
+            //get unique node ids
+            SId s(skinnodeids.begin(), skinnodeids.end());
+            skinnodeids.assign(s.begin(), s.end());
+            Nodes nodes_before, nodes_after;
+            // get copy of nodes that define entities skin(s)
+            for (auto const& cur : skinnodeids) {
+                NodePtr nd(new Node(*Context::instance().project().model().fem().get<Node>(cur)));
+                nodes_before.setEntity(NodePtr(nd));
+            }
+
+            //// check if VTK rep for entitites has been already generated
+            //if (!Context::instance().display().HasActor(listskins[0]))
+            //    Context::instance().display().s
+                
+            // extract VTK mesh entities to display them
+            for (auto const& cur : listskins) {
+                vtkSmartPointer<vtkPolyData> curentity = vtkSmartPointer<vtkPolyData>::New();
+                curentity->DeepCopy(Context::instance().project().model().fem().getFEModelVTK()->getEntity2DElements(cur));
+                if (curentity == nullptr)
+                    pWarning() << "Missing mesh display for entity: " << cur <<".";
+                m_previewmodels[cur] = curentity;
+            }
+
+            // Kriging on skins entities for preview
+            std::vector<Coord> coord_source, coord_target;
+            collectSourcePoints(coord_source);
+            collectTargetPoints(coord_target);
+            KrigingPiperInterface m_kriging;
+            m_kriging.clearSystemMatrix();
+            m_kriging.setControlPoints(coord_source, coord_target);
+            m_kriging.applyDeformation(nodes_before, &nodes_after);
+
+            // update m_previewmodels
+            for (auto & cur : m_previewmodels) {
+                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
+                bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
+                double coord[3];
+                for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
+                {
+                    int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
+                    cur.second->GetPoints()->SetPoint(i, nodes_after.getEntity(nid->GetValue(i))->getCoordX(), nodes_after.getEntity(nid->GetValue(i))->getCoordY(), nodes_after.getEntity(nid->GetValue(i))->getCoordZ());
+                }
+                // add preview models as non persistent actors
+                std::string name("preview_" + cur.first);
+                Context::instance().display().AddVtkPointSet(cur.second, name, false, DISPLAY_MODE::ALL, false, true);
+                // change coor and opacity
+                Context::instance().display().SetObjectColor(name, 1, 0, 0, 0.5);
+            }
+            Context::instance().display().Refresh();
+
+
+        }
+
+        void Kriging::collectSourcePoints(piper::hbm::VCoord& vcoord) const {
+            vcoord.clear(); 
+            if (m_controlPointsSource.size() > 0) {
+                piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
+                piper::hbm::Metadata const& metadata = Context::instance().project().model().metadata();
+                //
+                for (auto const& curset : m_controlPointsSource)  {
+                    std::vector<Coord> curvcoord;
+                    metadata.interactionControlPoint(curset.first).getCoordControlPoint(fem, curvcoord);
+                    vcoord.insert(vcoord.end(), curvcoord.begin(), curvcoord.end());
+                }
+            }
+        }
+
+        void Kriging::collectTargetPoints(piper::hbm::VCoord& vcoord) const {
+            vcoord.clear();
+            piper::hbm::TargetList const& target = Context::instance().project().target();
+            if (target.controlPoint.size() > 0) {
+                for (auto const& curset : target.controlPoint)  {
+                    if (m_targetPoints.find(curset.name()) != m_targetPoints.end()) {
+                        std::vector<Coord> const& curvcoord = curset.value();
+                        vcoord.insert(vcoord.end(), curvcoord.begin(), curvcoord.end());
+                    }
+                }
+            }
+        }
 
     }
 }
