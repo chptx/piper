@@ -142,6 +142,24 @@ void FixedBoneTarget::serializeXml(tinyxml2::XMLElement* element) const
  * Landmark
  */
 
+void LandmarkTarget::setValue(const ValueType &value)
+{
+    // check for index
+    for (auto const& v : value)
+        if (v.first>2)
+            throw std::runtime_error("Invalid LandmarkTarget value, index out of bound [0,2]");
+    m_value = value;
+}
+
+LandmarkTarget::MaskType LandmarkTarget::mask() const
+{
+    MaskType mask={false,false,false};
+    for (auto const& v : value()) {
+        mask[v.first]=true;
+    }
+    return mask;
+}
+
 void LandmarkTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
@@ -150,8 +168,14 @@ void LandmarkTarget::parseXml(const tinyxml2::XMLElement* element)
 
     landmark = element->FirstChildElement("landmark")->GetText();
 
-    std::stringstream ss(element->FirstChildElement("value")->GetText());
-    ss >> m_value[0] >> m_value[1] >> m_value[2];
+    ValueType value;
+    const tinyxml2::XMLElement* elValue = element->FirstChildElement("value");
+    while (elValue != nullptr) {
+        std::stringstream ss(elValue->GetText());
+        ss >> value[frameDofToIndex.at(elValue->Attribute("dof"))];
+        elValue = elValue->NextSiblingElement("value");
+    }
+    setValue(value);
 }
 
 void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
@@ -159,11 +183,13 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
     AbstractTarget::serializeXml(element);
     TargetUnit::serializeXml(element);
 
-    tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
-    std::stringstream ss;
-    ss << m_value[0] << " " << m_value[1] << " " << m_value[2];
-    xmlValue->SetText(ss.str().c_str());
-    element->InsertEndChild(xmlValue);
+    for (auto const& v : value()) {
+        tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+        xmlValue->SetAttribute("dof", indexToframeDof.at(v.first).c_str());
+        std::stringstream ss; ss << v.second;
+        xmlValue->SetText(ss.str().c_str());
+        element->InsertEndChild(xmlValue);
+    }
 
     tinyxml2::XMLElement* xmlLandmark = element->GetDocument()->NewElement("landmark");
     xmlLandmark->SetText(landmark.c_str());
@@ -172,8 +198,9 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
 
 void LandmarkTarget::doConvertToUnit(units::Length targetLengthUnit)
 {
-    m_unit.convert(m_value, targetLengthUnit);
-    //units::convert(lengthUnit, targetLengthUnit, m_value);
+    for(auto & val : m_value )
+        units::convert(lengthUnit, targetLengthUnit, val.second);
+        m_unit.convert(val.second, targetLengthUnit);
 }
 
 /*
@@ -208,7 +235,7 @@ void AbstractRigidTransformationTarget::setValue(const ValueType &value)
     // check for index
     for (auto const& v : value)
         if (v.first>5)
-            throw std::runtime_error("Invalid JointTarget value, index out of bound [0,5]");
+            throw std::runtime_error("Invalid RigidTransformation value, index out of bound [0,5]");
     m_value = value;
 }
 

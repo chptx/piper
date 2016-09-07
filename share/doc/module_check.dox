@@ -1,21 +1,24 @@
-/*! \page modulecheck Check Module 
+/*! \page modulecheck Check Module
 
-This module checks several elements of the model and outputs a diagnostic.
+This module checks several elements of the model and outputs a diagnostic, it also offer to explore the model in a 3d view.
 
-It displays in the output module panel:
-\li a list of the entities defined in the PIPER model.
-\li a list of the landmarks defined in the PIPER model.
-\li a list of the joints defined in the PIPER model.
-\li a list of the contacts defined in the PIPER model.
-\li the number of control points (for kriging module) defined in the PIPER model.
-\li a list of defined parameters.
-\li the number of nodes, elements, groups and frames defined in the PIPER model.
-\li environment elements
-\li current targets
+- \b Parameters: None
+- \b Inputs: None
+- \b Outputs:
+  - a flat \c .txt file which contains landmarks name and coordinate in a simple format
+
+\section secCheckDiagnostic Diagnostic
+  
+It displays in the output panel various information on the model and its metadata
 
 \image html check01.png "Example of output of the check module" 
 \image latex check01.png "Example of output of the check module" width=0.8\textwidth
 
 <b>Refresh button:</b> click to run the check again and update output information.
+
+\section secCheck3dView 3d exploration of the model
+
+TODO
+
 
 */

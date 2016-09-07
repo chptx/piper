@@ -63,7 +63,7 @@ std::vector<std::string> getSubClassOfList(std::string const& className);
 std::vector<std::string> getParentClassList(std::string const& name);
 std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
 std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className);
-std::vector<std::string> getSynonymList(std::string const& name);
+std::vector<std::string> getSynonymList(std::string const& name, bool omitReferenceName=false);
 std::string getSynonymFromBibliography(std::string const& name, std::string const& fromBibliography);
 std::vector<std::string> getEntityBibliographyList(std::string const& name);
 std::vector<std::string> getLandmarkBoneList(std::string const& name);

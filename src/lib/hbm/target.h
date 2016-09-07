@@ -138,20 +138,30 @@ public:
 class HBM_EXPORT LandmarkTarget : public AbstractTarget, public TargetUnit<units::Length> {
 public:
 
+    /** the key of the map is the coordinate index, it must be in [0,2]
+     * {0:"x"},{1:"y"},{2:"z"}
+     */
+    typedef std::map<unsigned int, double> ValueType;
+
+    /// true: this dof is controlled by the target, false: it is not
+    typedef std::array<bool, 3> MaskType;
+
     std::string landmark;
 
     /// @return a string representation of the target type
     static std::string type() {return "Landmark";}
 
-    Coord const& value() const {return m_value;}
-    void setValue(Coord const& value) {m_value=value;}
+    ValueType const& value() const {return m_value;}
+    void setValue(ValueType const& value);
+
+    MaskType mask() const;
 
     void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
 protected:
     /// the coordinate
-    Coord m_value;
+    ValueType m_value;
     virtual void doConvertToUnit(units::Length targetLengthUnit);
 };
 
@@ -162,8 +172,7 @@ public:
 
     /** the key of the map is the coordinate index, it must be in [0,5]
      * {0:"x"},{1:"y"},{2:"z"},{3:"rx"},{4:"ry"},{5:"rz"}
-     * the value is the target value, angles in radian
-     * \todo: translation should be in m (SI unit)
+     * the value is the target value, [rx, ry,rz] is a rotation vector (direction is the rotation axis, the norm is the angle in radian)
      */
     typedef std::map<unsigned int, double> ValueType;
 
