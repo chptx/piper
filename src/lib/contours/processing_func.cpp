@@ -312,6 +312,19 @@ namespace piper {
 			return res;
 		}
 
+		vector<Node*> ProcessingFunc::translateContour(vector<Node*>* v, double amt, vectors A)
+		{
+			vector<Node*> res;
+			res.clear();
+
+			for (unsigned int i = 0; i<v->size(); i++)
+			{
+				res.push_back(perform_translation(v->at(i), amt, A));
+			}
+			return res;
+		}
+
+
 		void ProcessingFunc::rotate_contours(vector<vector<Node*>>::iterator FIRST, vector<vector<Node*>>::iterator LAST, double theta, vectors A, vectors B)
 		{
 

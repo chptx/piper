@@ -6342,7 +6342,7 @@ namespace piper {
 					elbow.at(i)->initial_contour_points.push_back(**it);
 				}
 
-				if (i < 3){
+				if (i < 4){
 					Node cent;
 					cent = elbow.at(i)->centroid_calculation();
 					double centx = elbow.at(i)->centroid.getCoordX();
@@ -6924,18 +6924,19 @@ namespace piper {
 					elbow.at(i)->initial_contour_points.push_back(**it);
 				}
 
-				if (i < 3){
+				if (i < 4){
 					Node cent;
 					cent = elbow.at(i)->centroid_calculation();
 					double centx = elbow.at(i)->centroid.getCoordX();
 					double centy = elbow.at(i)->centroid.getCoordY();
 					double centz = elbow.at(i)->centroid.getCoordZ();
 					vectors contours_parallel_axis_a1(centx, centy, centz);
-					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + axis1 - axis2;
-					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*i / 6, contours_parallel_axis_a1, contours_parallel_axis_b1);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + axis2 - axis1;
+					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*i / 7, contours_parallel_axis_a1, contours_parallel_axis_b1);
 				}
 				else{
-					vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*i / 6, axis1, axis2);
+				
+				vector<Node*> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle*i / 7, axis1, axis2);
 				}
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
