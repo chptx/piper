@@ -22,7 +22,10 @@ Dialog {
         width=500;
     }
 
-    onVisibleChanged: setname.text = _kriging.getValidTargetPointName()
+    onVisibleChanged: {
+        selectedFilePathText.text =""
+        setname.text = _kriging.getValidTargetPointName()
+    }
 
     GridLayout {
         anchors.left: parent.left

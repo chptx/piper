@@ -53,7 +53,7 @@ ModuleToolWindow
             {
                 target: _kriging
                 onCurrentControlPointsSourceChanged: {
-                    console.log("onCurrentControlPointsSourceChanged " + _kriging.controlPointsSource.get(_kriging.currentControlPoints))
+//                    console.log("onCurrentControlPointsSourceChanged " + _kriging.controlPointsSource.get(_kriging.currentControlPoints))
                     controlpoints.indexTable = _kriging.controlPointsSource.get(_kriging.currentControlPoints)
                 }
             }

@@ -155,8 +155,8 @@ namespace kriging {
         void setOptionVisualizationOn(const QVariant &value);
 
 
-        void loadCtrlPtSrc(std::string const& filename, std::string const& name);
-        void loadTargetPoint(std::string const& filename, std::string const& name);
+        void doLoadCtrlPtSrc(std::string const& filename, std::string const& name);
+        void doLoadTargetPoint(std::string const& filename, std::string const& name);
 
 
     public slots:

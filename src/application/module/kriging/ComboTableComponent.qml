@@ -18,21 +18,14 @@ ColumnLayout {
     signal setCurrentItem(string tableItem)
     signal removeCurrentItem(string tableItem)
 
-    property real indexTable
+    property real indexTable: -1
 
     onIndexTableChanged: {
-        myTable.selection.clear()
-        if (indexTable>-1) {
-            myTable.selection.select(indexTable, indexTable)
+        //        console.log("onIndexTableChanged " + myTable.currentRow + " " + indexTable)
+        if (indexTable === -1) {
+            myTable.selection.clear()
+            myTable.currentRow = indexTable
         }
-        myTable.currentRow = indexTable
-
-    }
-
-    function clear() {
-        myTable.selection.clear()
-        myTable.currentRow=-1
-        setCurrentItem("")
     }
 
 
@@ -62,6 +55,7 @@ ColumnLayout {
         model: parent.internalTableModel
         headerVisible: false
         selectionMode: SelectionMode.SingleSelection
+        currentRow: parent.indexTable
         TableViewColumn {
             role: "NameRole"
             title: "Name"
@@ -73,10 +67,6 @@ ColumnLayout {
             title: "Nb"
             movable: false
             resizable: false
-        }
-        onCurrentRowChanged:  {
-            if (currentRow > -1)
-                myComboTable.setCurrentItem(model.get(currentRow))
         }
 
         Menu { id: contextMenu
@@ -109,7 +99,14 @@ ColumnLayout {
                 }//MouseArea
             }//Rectangle
         }//rowDelegate
+        onCurrentRowChanged:  {
+            //            console.log("onCurrentRowChanged " + currentRow + " " + parent.indexTable)
+            parent.indexTable = currentRow
+            if (currentRow > -1)
+                myComboTable.setCurrentItem(model.get(currentRow))
+        }
     }
+
     Action {
         id: removeAction
         text: qsTr("Remove")

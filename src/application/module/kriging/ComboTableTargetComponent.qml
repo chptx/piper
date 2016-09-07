@@ -21,15 +21,14 @@ ColumnLayout {
     signal setAsso(string  tableItem, string  sourceComboItem)
     signal removeAsso(string  tableItem)
 
-    property real indexTable
+    property real indexTable: -1
 
     onIndexTableChanged: {
-        myTable.selection.clear()
-        if (indexTable>-1) {
-            myTable.selection.select(indexTable, indexTable)
+//        console.log("onIndexTableChanged " + myTable.currentRow + " " + indexTable)
+        if (indexTable === -1) {
+            myTable.selection.clear()
+            myTable.currentRow = indexTable
         }
-        myTable.currentRow = indexTable
-
     }
 
     height: parent.height
@@ -58,6 +57,7 @@ ColumnLayout {
         model: parent.internalTableModel
         headerVisible: true
         selectionMode: SelectionMode.SingleSelection
+        currentRow: parent.indexTable
         TableViewColumn {
             role: "NameRole"
             title: "Name"
@@ -107,6 +107,8 @@ ColumnLayout {
             }
         }
         onCurrentRowChanged:  {
+//            console.log("onCurrentRowChanged " + currentRow + " " + parent.indexTable)
+            parent.indexTable = currentRow
             if (currentRow > -1)
                 myComboTable.setCurrentItem(model.get(currentRow))
         }

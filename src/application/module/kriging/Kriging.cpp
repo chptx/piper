@@ -457,7 +457,14 @@ namespace piper {
             return true;
         }
 
-        void Kriging::loadCtrlPtSrc(std::string const& filename, std::string const& name) {
+        void Kriging::doLoadCtrlPtSrc(std::string const& filename, std::string const& name) {
+            if (Context::instance().project().model().empty()){
+                pInfo() << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully.";
+                pCritical() << QStringLiteral("while loading control points : no  model.");
+                return;
+            }
+
+            pInfo() << START << "Load control points (" << name << "): " << filename;
 
             CtrlPtLoader myLoader(filename);
             HumanBodyModel& hbmref = Context::instance().project().model();
@@ -492,28 +499,32 @@ namespace piper {
             hbmref.metadata().addInteractionControlPoint(ctrlPt);
             //hbmref.fem().updateVTKRepresentation();
             //emit Context::instance().modelChanged();
+
+            addControlPointsSource(QString::fromStdString(name));
+
+            pInfo() << SUCCESS << "loaded source control points: " << name << " with " << nb << " control points.";
         }
 
 
         void Kriging::loadCtrlPtSrc(QUrl filename, QString const& name){
-
-            if (Context::instance().project().model().empty()){
-                pInfo() << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully.";
-                pCritical() << QStringLiteral("while loading control points : no  model.");
-                return;
-            }
             if (filename.toLocalFile().toStdString().size() > 0) {
-                loadCtrlPtSrc(filename.toLocalFile().toStdString(), name.toStdString());
-                addControlPointsSource(name);
-                if (Context::instance().project().model().metadata().hasInteractionControlPoint(name.toStdString())) {
-                    size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
-                    pInfo() << SUCCESS << "loaded source control points: " << name << " with " << nb << " control points.";
-                }
-            }
+                Context::instance().setOperationSignals(false, false, false);
+                setOperationSignals(false);
+                void(*loadCtrlPtSrcWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const&)
+                    = &Context::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& >;
 
+                Context::instance().operationWatcher().setFuture(QtConcurrent::run(loadCtrlPtSrcWrapper, this, &piper::kriging::Kriging::doLoadCtrlPtSrc, filename.toLocalFile().toStdString(), name.toStdString()));
+            }
         }
 
-        void Kriging::loadTargetPoint(std::string const& filename, std::string const& name) {
+        void Kriging::doLoadTargetPoint(std::string const& filename, std::string const& name) {
+            if (Context::instance().project().model().empty()){
+                pInfo() << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully.";
+                pCritical() << QStringLiteral("while loading target points : no  model.");
+                return;
+            }
+            pInfo() << START << "Load target points (" << name << "): " << filename;
+
             CtrlPtLoader myLoader(filename);
             HumanBodyModel& hbmref = Context::instance().project().model();
             Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
@@ -547,24 +558,22 @@ namespace piper {
             addtarget.setValue(vcoord);
             addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit().getUnit());
             Context::instance().project().target().add(addtarget);
+
+
+            addTargetPoints(QString::fromStdString(name));
+
+            pInfo() << SUCCESS << "loaded target points: " << name << " with " << nb << " points.";
+
         }
 
         void  Kriging::loadTargetPoint(QUrl filename, QString const& name){
-
-            if (Context::instance().project().model().empty()){
-                pInfo() << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully.";
-                pCritical() << QStringLiteral("while loading target points : no  model.");
-                return;
-            }
-
             if (filename.toLocalFile().toStdString().size() > 0) {
-                loadTargetPoint(filename.toLocalFile().toStdString(), name.toStdString());
-                addTargetPoints(name);
-                if (Context::instance().project().model().metadata().hasInteractionControlPoint(name.toStdString())) {
-                    size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
-                    pInfo() << SUCCESS << "loaded target points: " << name << " with " << nb << " points.";
-                }
-                pInfo() << SUCCESS << "Loaded target points.";
+                Context::instance().setOperationSignals(false, false, false);
+                setOperationSignals(false);
+                void(*loadTargetPointWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const&)
+                    = &Context::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&, std::string const&), std::string const&, std::string const& >;
+
+                Context::instance().operationWatcher().setFuture(QtConcurrent::run(loadTargetPointWrapper, this, &piper::kriging::Kriging::doLoadTargetPoint, filename.toLocalFile().toStdString(), name.toStdString()));
             }
         }
 

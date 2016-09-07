@@ -48,7 +48,7 @@ ModuleToolWindow
             }
             onRemoveCurrentItem: {
                 _kriging.removeTargetPoints( tableItem)
-                controlpoints.indexTable = -1
+                targetpoints.indexTable = -1
 
 }
             onSetAsso: _kriging.setAssoSourceTarget(tableItem, sourceComboItem)
@@ -57,6 +57,7 @@ ModuleToolWindow
             {
                 target: _kriging
                 onCurrentTargetPointsChanged: {
+//                    console.log("onCurrentTargetPointsChanged " + _kriging.targetPoints.get(_kriging.currentTargetPoints))
                     targetpoints.indexTable = _kriging.targetPoints.get(_kriging.currentTargetPoints)
                 }
             }
