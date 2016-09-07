@@ -1,8 +1,9 @@
 #include "query.h"
 
 #include <iostream>
-
 #include <stdexcept>
+#include <list>
+
 #include <QDebug>
 #include <QFileInfo>
 #include <QDir>
@@ -275,8 +276,23 @@ bool isEntityPartOf(std::string const& entity, std::string const& parent, bool r
 {
     if (!recursive)
         return _isEntityPartOf(entity, parent);
-    else
-        throw std::runtime_error("Not implemented");
+    else {
+        std::list<std::string> entities;
+        std::vector<std::string> tmpEntities;
+        entities.push_back(entity);
+        bool result = false;
+        while (!entities.empty()) {
+            result = _isEntityPartOf(entities.front(), parent);
+            if (result) break;
+            tmpEntities = getPartOfList(entities.front());
+            entities.pop_front();
+            entities.insert(entities.end(), tmpEntities.begin(), tmpEntities.end());
+        }
+        return result;
+    }
+
+}
+
 std::vector<std::string> getPartOfList(std::string const& name)
 {
     std::vector<std::string> partOfList;

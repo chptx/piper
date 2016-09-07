@@ -136,6 +136,9 @@ TEST(AnatomyDB_test, isEntityPartOf) {
     EXPECT_TRUE(anatomydb::isEntityPartOf("Axis","Spine"));
     EXPECT_TRUE(anatomydb::isEntityPartOf("Fifth_cervical_vertebra","Spine"));
     EXPECT_FALSE(anatomydb::isEntityPartOf("C4","Pelvic_skeleton"));
+    EXPECT_TRUE(anatomydb::isEntityPartOf("C4_frame", "C4"));
+    EXPECT_FALSE(anatomydb::isEntityPartOf("C4_frame", "Spine"));
+    EXPECT_TRUE(anatomydb::isEntityPartOf("C4_frame", "Spine", true));
 }
 
 TEST(AnatomyDB_test, getParentClassList) {
