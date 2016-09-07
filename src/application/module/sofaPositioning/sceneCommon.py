@@ -140,10 +140,9 @@ def addAnatomicalFrames():
             if rigid is None:
                 piper.app.logWarning("No entity found for frame {0} - ignored".format(frameName))
                 continue
-            frameUIName = frameName
             print "DEBUG", framePosition.toVec()
-            controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frameName, framePosition.toVec().flatten().tolist())
-            controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            controllableFrames[frameName] = rigid.addAbsoluteOffset(frameName, framePosition.toVec().flatten().tolist())
+            controllableFrames[frameName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
             addedFrames.append(frameName)
     piper.app.logInfo("{0} anatomical frames added".format(len(addedFrames)))
     if len(addedFrames): piper.app.logDebug(", ".join(addedFrames))
@@ -156,7 +155,7 @@ def addSpineReferencePoints():
     allIndexPairs=""
     i=0
     for name,rigid in scene.rigids.iteritems():
-        if piper.anatomyDB.isEntityPartOf(name,"Spine"):
+        if piper.anatomyDB.isEntityPartOf(name, "Vertebral_column", False):
             refName = piper.anatomyDB.getReferenceName(name)
             vertebraList.append(name)
             spineReferencePoints[refName] = rigid.addAbsoluteMappedPoint("com", position=rigid.framecom.translation)
