@@ -2,9 +2,9 @@
 #include <QString>
 #include <QStringList>
 
-#include "common/OctaveProcess.h"
-
 namespace piper {
+
+class OctaveProcess;
 
 /** This class integrates the WP2 spine predictor into the Piper application.
  *
@@ -31,7 +31,7 @@ public:
      *
      * \see OctaveProcess
      */
-    Q_INVOKABLE void compute(OctaveProcess &op, QString inputCSFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir);
+    Q_INVOKABLE void compute(piper::OctaveProcess* op, QString inputCSFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir);
 
 };
 

@@ -63,4 +63,6 @@ public:
     };
 }
 
+Q_DECLARE_METATYPE(piper::OctaveProcess*)
+
 #endif // PIPER_OCTAVEPROCESS_H

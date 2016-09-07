@@ -3,6 +3,7 @@
 #include "gtest/gtest.h"
 
 #include "common/helper.h"
+#include "common/OctaveProcess.h"
 #include "common/SpinePredictor.h"
 
 using namespace piper;
@@ -14,7 +15,7 @@ TEST(SpinePredictor_test, compute) {
     QString tmpDir = QString::fromStdString(piper::tempDirectoryPath("test_SpinePredictor", true));
     ASSERT_TRUE( QFile::copy("CS.dat", tmpDir+"/input_CS.dat") );
 
-    predictor.compute(op,
+    predictor.compute(&op,
                                        tmpDir+"/input_CS.dat",
                                        3, // seated erect
                                        5, // forward flexed
