@@ -480,7 +480,7 @@ namespace piper {
 
 		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta){
 
-			c_meta.ctrl_line.root = NULL;
+            c_meta.ctrl_line.root = nullptr;
 			tinyxml2::XMLDocument xmldoc;
 
 			tinyxml2::XMLError eResult = xmldoc.LoadFile("contourCL.xml");

@@ -108,8 +108,12 @@ namespace piper {
 //		main_repo.Delaunay_neck_Repositioning(m_fem, m_meta, MAPPING_REPOSITIONING);
 
 
-        bool status = parsecontcl.readContourCLxml(m_fem, m_meta);
-        cout << "Parsing status "  << status;
+        //Parse the control
+        if(m_meta.ctrl_line.root == nullptr)
+        {
+            bool status = parsecontcl.readContourCLxml(m_fem, m_meta);
+            cout << "Parsing status "  << status;
+        }
         m_meta.ctrl_line.printSkele();
 
 		std::ofstream skeletest("skeletest.txt");
@@ -139,6 +143,8 @@ namespace piper {
         {
             //Populate the VTK DS from the intitalized hierarchy
             CreateContoursFromSkeleton(m_fem,m_meta);
+
+            //Uncomment following code to test contour for particular BR or Joint
             //GetContoursforJoint("kneel");
             //GetContourforBR("neck");
 
@@ -154,6 +160,22 @@ namespace piper {
         Context::instance().display().Refresh();
     }
 
+
+    void ContourGen::ForceContourGen()
+    {
+        //Remove VTK Actors for contours.
+        RemoveContourActors();
+
+        //Write here call to clear Pushed ContourPoints
+        ClearPushedContours();
+
+        //Set the status to false
+        IsContourCreated = false;
+
+        //Compute contours.
+        ComputeContours();
+
+    }
 
 
 ///Compute bezier control points from hermite curve
@@ -1546,11 +1568,12 @@ std::cout << __LINE__ << std::endl;
         // Create a vtkPoints object and store the points in it
 		std::cout << current_br->name << std::endl;
         vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-
+std::cout << __LINE__ << std::endl;
         for (auto it = current_br->cplandmarks.begin(); it != current_br->cplandmarks.end(); ++it){
             SId nodeset = m_conthbm.getLandmarkNodeids(m_fem, m_meta, *it);
             lctrlpts.push_back(m_fem.get<Node>(*nodeset.begin()));
         }
+std::cout << __LINE__ << std::endl;
 
 //		for (int i = 0; i < current_br->cplandmarks.size(); i++){
 //			SId nodeset = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(i));
@@ -1787,7 +1810,7 @@ std::cout << __LINE__ << std::endl;
             SId nodeset = m_conthbm.getLandmarkNodeids(m_fem, m_meta, *it);
             std::stringstream endname;
             endname << *it << "_pt";
-            AddLctrlptSphere(m_fem.get<Node>(*nodeset.begin()), endname.str());
+            //AddLctrlptSphere(m_fem.get<Node>(*nodeset.begin()), endname.str());
             endname.str(std::string());
             endname.clear();
             lctrlpts.push_back(m_fem.get<Node>(*nodeset.begin()));
@@ -1998,6 +2021,32 @@ std::cout << __LINE__ << std::endl;
     }
 
 
+    void ContourGen::ClearPushedContours()
+    {
+        Metadata& m_meta = Context::instance().project().model().metadata();
+        std::queue<ContourCLbr*> local;
+        local.push(m_meta.ctrl_line.root);
+
+        while (local.size() != 0)
+        {
+            ContourCLbr* current_br = local.front();
+            local.pop();
+
+            //Clear BR Contour
+            current_br->brcont.clear();
+
+            for (int i = 0; i < current_br->childrenjts.size(); i++)
+            {
+                current_br->childrenjts.at(i)->jointcont.clear();
+                local.push(current_br->childrenjts.at(i)->childbodyregion);
+            }
+        }
+
+    }
+
+
+
+
     void ContourGen::RemoveSkeletonActors()
     {
         for(auto it = CLActors.begin(); it !=  CLActors.end(); ++it)
@@ -2020,6 +2069,21 @@ std::cout << __LINE__ << std::endl;
         Context::instance().display().Refresh();
 
     }
+
+    void ContourGen::RemoveContourActors()
+    {
+        for(auto it = ContourActors.begin(); it !=  ContourActors.end(); ++it)
+        {
+           std::string name = *it;
+           Context::instance().display().RemoveActor(name);
+
+        }
+
+        ContourActors.clear();
+        Context::instance().display().Refresh();
+    }
+
+
 
      void ContourGen::HideContoursListForBR(float opacity)
      {
