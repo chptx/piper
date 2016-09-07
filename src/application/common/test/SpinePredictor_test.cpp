@@ -15,10 +15,10 @@ TEST(SpinePredictor_test, compute) {
     QString tmpDir = QString::fromStdString(piper::tempDirectoryPath("test_SpinePredictor", true));
     ASSERT_TRUE( QFile::copy("CS.dat", tmpDir+"/input_CS.dat") );
 
-    predictor.compute(&op,
+    ASSERT_NO_THROW( predictor.compute(&op,
                                        tmpDir+"/input_CS.dat",
                                        3, // seated erect
                                        5, // forward flexed
                                        0.5,
-                                       tmpDir+"/") ;
+                                       tmpDir+"/") );
 }
