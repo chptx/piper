@@ -140,7 +140,6 @@ def addAnatomicalFrames():
             if rigid is None:
                 piper.app.logWarning("No entity found for frame {0} - ignored".format(frameName))
                 continue
-            print "DEBUG", framePosition.toVec()
             controllableFrames[frameName] = rigid.addAbsoluteOffset(frameName, framePosition.toVec().flatten().tolist())
             controllableFrames[frameName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
             addedFrames.append(frameName)
