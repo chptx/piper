@@ -33,6 +33,9 @@ public:
         bool matlabCompatibleMode() const {return m_matlabCompatibleMode;}
         void setMatlabCompatibleMode(bool matlabCompatibleMode=true) {m_matlabCompatibleMode = matlabCompatibleMode;}
 
+        bool persist() const {return m_persist;}
+        void setPersist(bool persist=true) {m_persist = persist;}
+
         QString const& scriptPath() const {return m_scriptPath;}
         /// set the path to the \a script to be executed
         void setScriptPath(QString scriptPath);
@@ -54,6 +57,7 @@ public:
 
     private:
         bool m_matlabCompatibleMode;
+        bool m_persist;
         QString m_scriptPath;
         QStringList m_scriptArguments;
 
