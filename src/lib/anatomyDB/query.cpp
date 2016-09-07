@@ -277,6 +277,20 @@ bool isEntityPartOf(std::string const& entity, std::string const& parent, bool r
         return _isEntityPartOf(entity, parent);
     else
         throw std::runtime_error("Not implemented");
+std::vector<std::string> getPartOfList(std::string const& name)
+{
+    std::vector<std::string> partOfList;
+
+    QSqlQuery query;
+    query.prepare("SELECT entity.name FROM entity,partOf "
+                  "WHERE partOf.entity=:id "
+                  "AND partOf.partOf=entity.id");
+    query.bindValue(":id", getEntityId(name));
+    query.exec();
+    while (query.next())
+        partOfList.push_back(query.value(0).toString().toStdString());
+
+    return partOfList;
 }
 
 std::vector<std::string> getPartOfList(std::string const& name, const std::string &className)

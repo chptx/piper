@@ -63,6 +63,7 @@ bool isEntityPartOf(std::string const& entity, std::string const& parent, bool r
 
 std::vector<std::string> getSubClassOfList(std::string const& className);
 std::vector<std::string> getParentClassList(std::string const& name);
+std::vector<std::string> getPartOfList(std::string const& name);
 std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
 std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className);
 std::vector<std::string> getSynonymList(std::string const& name);

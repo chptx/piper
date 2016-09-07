@@ -146,6 +146,13 @@ TEST(AnatomyDB_test, getParentClassList) {
 
 TEST(AnatomyDB_test, getPartOfList) {
     std::vector<std::string> partOfList;
+    // result of any class
+    partOfList = anatomydb::getPartOfList("Atlas");
+    EXPECT_EQ(4, partOfList.size());
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Neck")!=partOfList.end() ); // region
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Vertebral_column")!=partOfList.end() ); // bone
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Atlanto-axial_joint")!=partOfList.end() ); // joint
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Atlanto-occipital_joint")!=partOfList.end() ); // joint
     // test with bone
     partOfList = anatomydb::getPartOfList("Right_hip_bone", "Bone");
     EXPECT_EQ(1, partOfList.size());
