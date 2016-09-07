@@ -6,6 +6,7 @@ namespace piper {
 	namespace hbm {
 
 		ContourCL::ContourCL() {
+            root = nullptr;
 		}
 
 		ContourCL::~ContourCL()
