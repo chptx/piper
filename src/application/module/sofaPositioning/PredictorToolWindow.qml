@@ -49,7 +49,9 @@ ModuleToolWindow {
                 Button {
                     text: "Compute targets"
                     onClicked: {
-                        spinePredictor.compute(context.octaveProcessPtr(), context.tempDirectoryPath("physPosiInter")+"/input_CS.dat", sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("physPosiInter"));
+                        var inputCSFilePath = context.tempDirectoryPath("physPosiInter")+"/input_CS.dat";
+                        sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath);
+                        spinePredictor.compute(context.octaveProcessPtr(), inputCSFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("physPosiInter"));
                     }
                 }
 
