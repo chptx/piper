@@ -154,7 +154,7 @@ def addSpineReferencePoints():
     allIndexPairs=""
     i=0
     for name,rigid in scene.rigids.iteritems():
-        if piper.anatomyDB.isEntityPartOf(name, "Vertebral_column", False):
+        if piper.anatomyDB.isEntityPartOf(name, "Vertebral_column", True):
             refName = piper.anatomyDB.getReferenceName(name)
             vertebraList.append(name)
             spineReferencePoints[refName] = rigid.addAbsoluteMappedPoint("com", position=rigid.framecom.translation)

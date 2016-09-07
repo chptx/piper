@@ -8,13 +8,16 @@ import piper.predictors 1.0
 ModuleToolWindow {
     id: root
 
-    title: "Statistical predictors"
+    title: "Predictors"
 
     ColumnLayout {
         width: parent.width
         height: parent.height
+
         GroupBox {
             title: "Spine"
+            checkable: true
+            checked: false
 
             SpinePredictor {
                 id: spinePredictor
@@ -22,18 +25,27 @@ ModuleToolWindow {
 
             GridLayout {
                 columns: 2
-                Label {text:"Source posture:"}
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text:"Source posture:"
+                }
                 ComboBox {
                     id: sourcePosture
                     model: spinePredictor.postureNames()
 
                 }
-                Label {text:"Target posture:"}
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text:"Target posture:"
+                }
                 ComboBox {
                     id: targetPosture
                     model: spinePredictor.postureNames()
                 }
-                Label {text:"Posture value:"}
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text:"Posture value:"
+                }
                 RowLayout {
                     Slider {
                         id: postureValue
@@ -51,7 +63,8 @@ ModuleToolWindow {
                     onClicked: {
                         var inputCSFilePath = context.tempDirectoryPath("physPosiInter")+"/input_CS.dat";
                         sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath);
-                        spinePredictor.compute(context.octaveProcessPtr(), inputCSFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("physPosiInter"));
+                        spinePredictor.compute(context.octaveProcessPtr(), inputCSFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("physPosiInter")+"/");
+                        sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline", context.tempDirectoryPath("physPosiInter")+"/splinePoints.dat");
                     }
                 }
 
