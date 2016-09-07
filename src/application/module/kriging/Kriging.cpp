@@ -984,7 +984,7 @@ namespace piper {
             setOperationSignals(false);
             void(*generatePreviewWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
                 = &Context::wrapClassMethodCall <piper::kriging::Kriging, void (piper::kriging::Kriging::*)()>;
-            Context::instance().operationWatcher().setFuture(QtConcurrent::run(generatePreviewWrapper, this, &piper::kriging::Kriging::doGgeneratePreview));
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(generatePreviewWrapper, this, &piper::kriging::Kriging::doGeneratePreview));
         }
 
         void Kriging::doGeneratePreview() {
