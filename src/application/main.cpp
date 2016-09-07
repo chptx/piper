@@ -26,6 +26,7 @@
 #include <common/helper.h>
 #include <common/QVTKFramebufferObjectItem.h>
 #include <common/VtkDisplay.h>
+#include <common/OctaveProcess.h>
 #include <common/SpinePredictor.h>
 
 #include <module/check/Check.h>
@@ -201,11 +202,12 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::Web::TableEntityDisplayModel*>("TableEntityDisplayModel*");
 		qmlRegisterType<piper::Contour::ContourDisplay>("piper.Contour",1,0,"Contour");
 		qRegisterMetaType<piper::Contour::ContourDisplay*>("TableContourDisplayModel*");
-		qmlRegisterType<piper::Contour::ContourPointsDisplay>("piper.ContourPoints", 1, 0, "ContourPoints");
+        qmlRegisterType<piper::Contour::ContourPointsDisplay>("piper.ContourPoints", 1, 0, "ContourPoints");
 		qRegisterMetaType<piper::Contour::ContourPointsDisplay*>("TableContourPointsDisplayModel*");
 		qmlRegisterType<piper::iit::LandmarksTable>("piper.LandmarksTable", 1, 0, "LandmarksTable");
 		qRegisterMetaType<piper::iit::LandmarksTable*>("TableLandmarkDisplayModel*");
 
+        qRegisterMetaType<piper::OctaveProcess*>();
         qmlRegisterType<piper::SpinePredictor>("piper.predictors", 1,0, "SpinePredictor");
 
         qmlRegisterType<AnatomicTreeModel>("AnatomicTreeModel", 1, 0, "AnatomicTreeModel");

@@ -49,7 +49,7 @@ ModuleToolWindow {
                 Button {
                     text: "Compute targets"
                     onClicked: {
-                        spinePredictor.compute(sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value);
+                        spinePredictor.compute(context.octaveProcessPtr(), context.tempDirectoryPath("physPosiInter")+"/input_CS.dat", sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("physPosiInter"));
                     }
                 }
 

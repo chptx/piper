@@ -105,6 +105,7 @@ public:
 		return userDocHtmlFile.exists();
 	}
 
+    Q_INVOKABLE piper::OctaveProcess* octaveProcessPtr() {return &m_octaveProcess;} // only OctaveProcess* fit the QMetaType system
     OctaveProcess & octaveProcess() {return m_octaveProcess;}
 	
 //    QString bodyDimDBFileName();
