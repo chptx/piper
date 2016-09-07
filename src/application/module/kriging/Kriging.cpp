@@ -359,110 +359,6 @@ namespace piper {
             }
         }
 
-
-        bool Kriging::krige(){
-
-
-            if (Context::instance().project().model().empty()){
-                pInfo() << ERRORMSG << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully.";
-                pCritical() << QStringLiteral("while trying to apply kriging deformation : no model.");
-                return false;
-            }
-            HumanBodyModel& hbmref = Context::instance().project().model();
-            Metadata::InteractionControlPointCont  & ctrlPtCont = hbmref.metadata().interactionControlPoints();
-
-            InteractionControlPoint  * ctrlPtSrc;
-            InteractionControlPoint  * ctrlPtTarget;
-            std::vector<double> * ctrlPtWeight = nullptr;
-            auto itFirstCtrlPt = ctrlPtCont.begin();
-            auto itSecondCtrlPt = ctrlPtCont.begin();
-            if (ctrlPtCont.size() > 1)
-                ++itSecondCtrlPt;
-            else
-                itSecondCtrlPt = ctrlPtCont.end();
-
-            if (hbmref.fem().getNbNode() == 0 || itFirstCtrlPt == ctrlPtCont.end() || itSecondCtrlPt == ctrlPtCont.end()
-                || (*itFirstCtrlPt).second.getNbControlPt() == 0 || (*itFirstCtrlPt).second.getNbControlPt() != (*itSecondCtrlPt).second.getNbControlPt()){
-                pInfo() << FAILEDMSG << "The model provided does not contain either nodes or ControlPoints, or the number of source and target controlpoints do not match.";
-                pCritical() << QStringLiteral("while trying to apply kriging deformation : no control points.");
-                return false;
-            }
-
-            if ((*itFirstCtrlPt).second.getControlPointRole() == InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE && (*itSecondCtrlPt).second.getControlPointRole() == InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET){
-                ctrlPtSrc = &(*itFirstCtrlPt).second;
-                ctrlPtTarget = &(*itSecondCtrlPt).second;
-            }
-            else if ((*itFirstCtrlPt).second.getControlPointRole() == InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET && (*itSecondCtrlPt).second.getControlPointRole() == InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){
-                ctrlPtSrc = &(*itSecondCtrlPt).second;
-                ctrlPtTarget = &(*itFirstCtrlPt).second;
-            }
-            else{
-                pInfo() << FAILEDMSG << "The model provided does not properly specify source and target controlpoints sets.";
-                pCritical() << QStringLiteral("while trying to apply kriging deformation : no control points.");
-                return false;
-            }
-
-            pInfo() << SUCCESS << "Loaded model and control points.";
-
-            if (ctrlPtSrc->getWeight().size() > 0 || ctrlPtTarget->getWeight().size() > 0){
-                if (ctrlPtTarget->getWeight().size() == 0)
-                    ctrlPtWeight = &ctrlPtSrc->getWeight();
-                else if (ctrlPtSrc->getWeight().size() == 0)
-                    ctrlPtWeight = &ctrlPtTarget->getWeight();
-                else {
-                    ctrlPtWeight = nullptr;
-                    pInfo() << FAILEDMSG << "Ignoring weights because both source and target control points are defining weights. Please define only one set of weights.";
-                }
-            }
-
-            if (ctrlPtWeight != nullptr)
-                if (ctrlPtWeight->size() != ctrlPtSrc->getNbControlPt() && ctrlPtWeight->size() != ctrlPtSrc->getGroupNodeId().size())
-                {
-                    ctrlPtWeight = nullptr;
-                    pInfo() << FAILEDMSG << "Ignoring weights because size mismatch with control points.";
-                }
-
-            try{
-                KrigingPiperInterface kriging;
-                pInfo() << INFO << "Preparing system matrices for " << ctrlPtSrc->getNbControlPt() << " controlpoints";
-                if (ctrlPtWeight != nullptr){
-                    pInfo() << " and " << ctrlPtWeight->size() << " weights.";
-                    if (ctrlPtSrc->getControlPt3dCont().size() > 0 && ctrlPtTarget->getControlPt3dCont().size() > 0)
-                        kriging.setControlPoints(ctrlPtSrc->getControlPt3dCont(), ctrlPtTarget->getControlPt3dCont(), *ctrlPtWeight);
-                    else if (ctrlPtSrc->getGroupNodeId().size() > 0 && ctrlPtTarget->getGroupNodeId().size() > 0)
-                        kriging.setControlPoints(piper::Context::instance().project().model().fem(), ctrlPtSrc->getGroupNodeId(), ctrlPtTarget->getGroupNodeId(), *ctrlPtWeight);
-                }
-                else{
-                    pInfo() << ".";
-                    if (ctrlPtSrc->getControlPt3dCont().size() > 0 && ctrlPtTarget->getControlPt3dCont().size() > 0)
-                        kriging.setControlPoints(ctrlPtSrc->getControlPt3dCont(), ctrlPtTarget->getControlPt3dCont());
-                    else if (ctrlPtSrc->getGroupNodeId().size() > 0 && ctrlPtTarget->getGroupNodeId().size() > 0)
-                        kriging.setControlPoints(piper::Context::instance().project().model().fem(), ctrlPtSrc->getGroupNodeId(), ctrlPtTarget->getGroupNodeId());
-
-                }
-                pInfo() << SUCCESS << "Prepared system matrices.";
-                kriging.compute();
-                pInfo() << SUCCESS << "Computed Kriging sytem.";
-                pInfo() << INFO << "Applying deformation to " << hbmref.fem().getNodes().size() << " nodes.";
-                kriging.clearSystemMatrix();
-                // copy fem nodes
-                m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
-                kriging.applyDeformation(hbmref.fem().getNodes(), &m_nodes);
-                pInfo() << SUCCESS << "Applied deformation to " << hbmref.fem().getNodes().size() << " nodes.";
-                pInfo() << DONE << QStringLiteral("Applied Kriging deformation to the model.");
-            }
-            catch (std::exception e){
-                pInfo() << FAILEDMSG << e.what();
-                pCritical() << QStringLiteral("Error while applying kriging deformation to the model.");
-                return false;
-            }
-
-
-
-
-            return true;
-        }
-
         void Kriging::doLoadCtrlPtSrc(std::string const& filename, std::string const& name) {
             if (Context::instance().project().model().empty()){
                 pInfo() << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully.";
@@ -1026,13 +922,13 @@ namespace piper {
             //// check if VTK rep for entitites has been already generated
             //if (!Context::instance().display().HasActor(listskins[0]))
             //    Context::instance().display().s
-                
+
             // extract VTK mesh entities to display them
             for (auto const& cur : listskins) {
                 vtkSmartPointer<vtkPolyData> curentity = vtkSmartPointer<vtkPolyData>::New();
                 curentity->DeepCopy(Context::instance().project().model().fem().getFEModelVTK()->getEntity2DElements(cur));
                 if (curentity == nullptr)
-                    pWarning() << "Missing mesh display for entity: " << cur <<".";
+                    pWarning() << "Missing mesh display for entity: " << cur << ".";
                 m_previewmodels[cur] = curentity;
             }
 
@@ -1094,6 +990,114 @@ namespace piper {
         }
 
 
+        void Kriging::krige() {
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(false);
+            void(*krigeWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
+                = &Context::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(krigeWrapper, this, &piper::kriging::Kriging::doKrige));
+        }
+
+
+        void Kriging::doKrige() {
+            pInfo() << START << "Applying kriging to the model.";
+
+            if (Context::instance().project().model().empty()){
+                pInfo() << ERRORMSG << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully.";
+                pCritical() << QStringLiteral("while trying to apply kriging deformation : no model.");
+            }
+            HumanBodyModel& hbmref = Context::instance().project().model();
+            Metadata::InteractionControlPointCont  & ctrlPtCont = hbmref.metadata().interactionControlPoints();
+
+            InteractionControlPoint  * ctrlPtSrc;
+            InteractionControlPoint  * ctrlPtTarget;
+            std::vector<double> * ctrlPtWeight = nullptr;
+            auto itFirstCtrlPt = ctrlPtCont.begin();
+            auto itSecondCtrlPt = ctrlPtCont.begin();
+            if (ctrlPtCont.size() > 1)
+                ++itSecondCtrlPt;
+            else
+                itSecondCtrlPt = ctrlPtCont.end();
+
+            if (hbmref.fem().getNbNode() == 0 || itFirstCtrlPt == ctrlPtCont.end() || itSecondCtrlPt == ctrlPtCont.end()
+                || (*itFirstCtrlPt).second.getNbControlPt() == 0 || (*itFirstCtrlPt).second.getNbControlPt() != (*itSecondCtrlPt).second.getNbControlPt()){
+                pInfo() << FAILEDMSG << "The model provided does not contain either nodes or ControlPoints, or the number of source and target controlpoints do not match.";
+                pCritical() << QStringLiteral("while trying to apply kriging deformation : no control points.");
+            }
+
+            if ((*itFirstCtrlPt).second.getControlPointRole() == InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE && (*itSecondCtrlPt).second.getControlPointRole() == InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET){
+                ctrlPtSrc = &(*itFirstCtrlPt).second;
+                ctrlPtTarget = &(*itSecondCtrlPt).second;
+            }
+            else if ((*itFirstCtrlPt).second.getControlPointRole() == InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET && (*itSecondCtrlPt).second.getControlPointRole() == InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){
+                ctrlPtSrc = &(*itSecondCtrlPt).second;
+                ctrlPtTarget = &(*itFirstCtrlPt).second;
+            }
+            else{
+                pInfo() << FAILEDMSG << "The model provided does not properly specify source and target controlpoints sets.";
+                pCritical() << QStringLiteral("while trying to apply kriging deformation : no control points.");
+            }
+
+            pInfo() << SUCCESS << "Loaded model and control points.";
+
+            if (ctrlPtSrc->getWeight().size() > 0 || ctrlPtTarget->getWeight().size() > 0){
+                if (ctrlPtTarget->getWeight().size() == 0)
+                    ctrlPtWeight = &ctrlPtSrc->getWeight();
+                else if (ctrlPtSrc->getWeight().size() == 0)
+                    ctrlPtWeight = &ctrlPtTarget->getWeight();
+                else {
+                    ctrlPtWeight = nullptr;
+                    pInfo() << FAILEDMSG << "Ignoring weights because both source and target control points are defining weights. Please define only one set of weights.";
+                }
+            }
+
+            if (ctrlPtWeight != nullptr)
+                if (ctrlPtWeight->size() != ctrlPtSrc->getNbControlPt() && ctrlPtWeight->size() != ctrlPtSrc->getGroupNodeId().size())
+                {
+                    ctrlPtWeight = nullptr;
+                    pInfo() << FAILEDMSG << "Ignoring weights because size mismatch with control points.";
+                }
+
+            try{
+                KrigingPiperInterface kriging;
+                pInfo() << INFO << "Preparing system matrices for " << ctrlPtSrc->getNbControlPt() << " controlpoints";
+                if (ctrlPtWeight != nullptr){
+                    pInfo() << " and " << ctrlPtWeight->size() << " weights.";
+                    if (ctrlPtSrc->getControlPt3dCont().size() > 0 && ctrlPtTarget->getControlPt3dCont().size() > 0)
+                        kriging.setControlPoints(ctrlPtSrc->getControlPt3dCont(), ctrlPtTarget->getControlPt3dCont(), *ctrlPtWeight);
+                    else if (ctrlPtSrc->getGroupNodeId().size() > 0 && ctrlPtTarget->getGroupNodeId().size() > 0)
+                        kriging.setControlPoints(piper::Context::instance().project().model().fem(), ctrlPtSrc->getGroupNodeId(), ctrlPtTarget->getGroupNodeId(), *ctrlPtWeight);
+                }
+                else{
+                    pInfo() << ".";
+                    if (ctrlPtSrc->getControlPt3dCont().size() > 0 && ctrlPtTarget->getControlPt3dCont().size() > 0)
+                        kriging.setControlPoints(ctrlPtSrc->getControlPt3dCont(), ctrlPtTarget->getControlPt3dCont());
+                    else if (ctrlPtSrc->getGroupNodeId().size() > 0 && ctrlPtTarget->getGroupNodeId().size() > 0)
+                        kriging.setControlPoints(piper::Context::instance().project().model().fem(), ctrlPtSrc->getGroupNodeId(), ctrlPtTarget->getGroupNodeId());
+
+                }
+                pInfo() << SUCCESS << "Prepared system matrices.";
+                kriging.compute();
+                pInfo() << SUCCESS << "Computed Kriging sytem.";
+                pInfo() << INFO << "Applying deformation to " << hbmref.fem().getNodes().size() << " nodes.";
+                kriging.clearSystemMatrix();
+                // copy fem nodes
+                m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
+                kriging.applyDeformation(hbmref.fem().getNodes(), &m_nodes);
+                pInfo() << SUCCESS << "Applied deformation to " << hbmref.fem().getNodes().size() << " nodes.";
+                pInfo() << DONE << QStringLiteral("Applied Kriging deformation to the model.");
+            }
+            catch (std::exception e){
+                pInfo() << FAILEDMSG << e.what();
+                pCritical() << QStringLiteral("Error while applying kriging deformation to the model.");
+            }
+
+
+
+
+            
+            pInfo() << DONE;
+        }
 
 
     }

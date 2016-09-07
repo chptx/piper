@@ -121,7 +121,7 @@ namespace kriging {
         QString info() const;
 
         Q_INVOKABLE void generatePreview();
-        Q_INVOKABLE bool krige();
+        Q_INVOKABLE void krige();
         Q_INVOKABLE void loadCtrlPtSrc(QUrl filename, QString const& name);
         Q_INVOKABLE void loadTargetPoint(QUrl filename, QString const& name);
         Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
@@ -219,7 +219,7 @@ namespace kriging {
 
         void collectControlPoints(piper::hbm::VCoord& source, piper::hbm::VCoord& target) const;
         void doGeneratePreview();
-        //void doKrige();
+        void doKrige();
 
 
     };
