@@ -59,7 +59,9 @@ ModuleToolWindow {
                     }
                 }
                 Button {
-                    text: "Compute targets"
+                    text: "Update"
+                    tooltip: "Update the target spine posture"
+                    enabled: sourcePosture.currentIndex !== targetPosture.currentIndex
                     onClicked: {
                         var inputCSFilePath = context.tempDirectoryPath("physPosiInter")+"/input_CS.dat";
                         sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath);
