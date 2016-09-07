@@ -97,6 +97,8 @@ public:
     /// @todo remove this when it is avaible in a standard qml module
     QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
 
+    Q_INVOKABLE QString tempDirectoryPath(QString module = "", bool doCreate=false);
+
 	// Tells us if the html doc files are found on user's computer
 	bool htmlDocFound() const{
 		QFileInfo userDocHtmlFile(Context::applicationDirPath() + "/../share/doc/piper/html/index.html");

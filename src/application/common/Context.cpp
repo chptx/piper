@@ -10,6 +10,7 @@
 
 //#include <sofa/simulation/graph/DAGSimulation.h>
 
+#include "helper.h"
 #include "memoryUsage.h"
 
 //#define BOOST_FILESYSTEM_NO_DEPRECATED
@@ -128,6 +129,11 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
     QString Context::modelLengthUnit()  {
        return QString::fromStdString(project().model().metadata().lengthUnitStr());
+    }
+
+    QString Context::tempDirectoryPath(QString module, bool doCreate)
+    {
+        return QString::fromStdString(piper::tempDirectoryPath(module.toStdString(), doCreate));
     }
 
     void Context::clearProject()
