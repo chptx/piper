@@ -26,6 +26,7 @@ ColumnLayout {
             myTable.selection.clear()
             myTable.currentRow = indexTable
         }
+        myTable.selection.select(indexTable, indexTable)
     }
 
 
