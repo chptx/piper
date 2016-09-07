@@ -541,6 +541,7 @@ namespace piper {
                 for (auto it = m_nodes.begin(); it != m_nodes.end(); ++it)
                     femodel.getNode((*it)->getId()).set((*it)->get());
             }
+            femodel.updateVTKRepresentation();
             std::string curmodel = Context::instance().project().model().fem().getcurrentModelId();
             pInfo() << "Model after Kriging deformation is saved in histoy as " << curmodel;
             emit this->modelChanged();
