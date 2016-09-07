@@ -67,6 +67,8 @@ namespace piper {
 
 			std::vector<hbm::Node*> rotate_this_contour(std::vector<hbm::Node*>* v, double theta, vectors A, vectors B);
 
+			std::vector<hbm::Node*> translateContour(std::vector<hbm::Node*>* v, double amt, vectors A);
+
 			void rotate_contours(std::vector<std::vector<hbm::Node*>>::iterator FIRST, std::vector<std::vector<hbm::Node*>>::iterator LAST, double theta, vectors A, vectors B);
 
 			vectors line_plane_intersect(std::vector<hbm::Node*> PLANE, vectors A, vectors B);

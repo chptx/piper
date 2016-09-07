@@ -190,6 +190,8 @@ namespace piper {
 			vector<string> landmarknames_info;
 			vector<string> circumferences;
 			vector<string> circumferences_info;
+			vector<string> j_circumferences;
+			vector<string> j_circumferences_info;
 
 			bname = element->Attribute("name");
 			tempbr->name = bname;
@@ -274,6 +276,21 @@ namespace piper {
 				if (element2 != NULL){
 					tempj->circum = element2->GetText();
 				}
+				while (element2 != nullptr){
+					cout << element2->GetText() << endl;
+					string circumfi = element2->GetText();
+					if (element2->Attribute("info")){
+						string circumfi_info = element2->Attribute("info");
+						std::cout << endl << circumfi_info;
+						j_circumferences_info.push_back(circumfi_info);
+					}
+					j_circumferences.push_back(circumfi);
+
+					element2 = element2->NextSiblingElement("circumference");
+				}
+				tempj->joint_circum_vec = j_circumferences;
+				tempj->joint_circum_vec_info = j_circumferences_info;
+
 				int hjkl = 0;
 				element2 = element1->FirstChildElement("special_landmark1");
 				if (element2 != NULL){
@@ -281,7 +298,12 @@ namespace piper {
 					hjkl = 1;
 				}
 
+				int hjkl1 = 0;
 				element2 = element1->FirstChildElement("special_landmark2");
+				if (element2 != NULL){
+					tempj->special_landmark2 = element2->GetText();
+					hjkl1 = 1;
+				}
 			/*	if (element2 != NULL && hjkl==1){
 					tempj->special_landmark2 = element2->GetText();
 					Frame* p = new Frame();
