@@ -40,6 +40,8 @@ namespace piper {
             QList<int> getContourList(int bodyRegionNo = 0, int contourNo = 0);
 			QList<QString> getGenericMetadataList();
 
+			QList<QString> getAnatomyDBEntityList();
+
 			//DISPLAY ---
 			void entityDisplay(int visible, QString name);
 			void genericMetadataDisplay(int visible, QString name);

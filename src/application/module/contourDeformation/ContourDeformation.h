@@ -47,33 +47,45 @@ namespace piper {
 				void ui_setReposAngle(double n);
 
 				QVariantMap ui_getContourCLTree();
+
 				QList<QString> ui_getCtrlPtLandmarks(QString);
-				void ui_addCtrlPtLandmark(QString, QString);
+				void ui_addCtrlPtLandmark(QString, QString, QString);
 				void ui_editCtrlPtLandmark(QString, QString, QString);
 				void ui_removeCtrlPtLandmark(QString, QString);
 				void ui_moveUpCtrlLandmark(QString, QString);
 				void ui_moveDownCtrlLandmark(QString, QString);
+
 				QList<QString> ui_getBRCircumference(QString);
 				void ui_addBRCircumference(QString, QString);
 				void ui_removeBRCircumference(QString, QString);
+
 				QList<QString> ui_getJointCircumference(QString);
 				void ui_addJointCircumference(QString, QString);
 				void ui_removeJointCircumference(QString, QString);
+
 				QList<QString> ui_getSplLandmarks(QString);
-				void ui_addSplLandmark(QString,QString);
+				void ui_addSplLandmark(QString,QString,QString);
 				void ui_removeSplLandmark(QString, QString);
 				void ui_editSplLandmark(QString, QString, QString);
+
 				QList<QString> ui_getSplineInfo(QString);
 				void ui_addSplineInfo(QString, QString);
 				void ui_editSplineInfo(QString, QString, QString);
 				void ui_removeSplineInfo(QString, QString);
+				void ui_moveUpSplineLandmark(QString, QString);
+				void ui_moveDownSplineLandmark(QString, QString);
+
 				QString ui_getLandmarkDescriptionFromAnatomyDB(QString);
 				QList<QString> ui_getAnatomyDBLandmarks();
+
 				QString ui_getBRDescription(QString);
 				QString ui_getJointDescription(QString);
 				QList<QString> ui_getBRCircumDesc(QString);
 				QList<QString> ui_getJointCircumDesc(QString);
-				
+
+				QList<QString> ui_getCplLandmarksDesc(QString);
+				QList<QString> ui_getSplLandmarksDesc(QString);
+				QList<QString> ui_getSplineDesc(QString);
 
 				void ui_setReposMap(bool mapping);
 				void ui_setPersMap(bool mapping);

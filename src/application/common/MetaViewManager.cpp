@@ -44,6 +44,15 @@ namespace piper {
 		return dataList;
 	}
 
+	QList<QString> MetaViewManager::getAnatomyDBEntityList(){
+		QList<QString> list;
+		std::vector<std::string> entityList;
+		anatomydb::getAnatomicalEntityList(entityList);
+		for (unsigned int i = 0; i < entityList.size(); i++)
+			list.append(QString::fromStdString(entityList.at(i)));
+		return list;
+	}
+
 	/// <summary>
 	/// Fill Landmarks QML List
 	/// </summary>

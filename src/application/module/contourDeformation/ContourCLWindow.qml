@@ -103,7 +103,7 @@ ModuleToolWindow
                    onAccepted: {
 
                    }
-                   Component.onCompleted: visible = file
+                   Component.onCompleted: visible = false
                }
 
                function addNode( parentNode , node , level , position ){
@@ -286,9 +286,14 @@ ModuleToolWindow
                     title: " Description : "
                     Text{
                         id: nodeDescriptionText
-                        width: parent.width
+                        width: 300
                         text : "Please select an element in the tree"
                         wrapMode: Text.WordWrap
+                        onTextChanged: {
+                            if(text==""){
+                                text = "No description available"
+                            }
+                        }
                     }
                 }
 
@@ -356,6 +361,7 @@ ModuleToolWindow
                                 visible: false
                                 title: "Description"
                                 Text{
+                                    id:ctrlPtLandmarksDescriptionText
                                     text: "Description for control point landmarks "
                                 }
                             }
@@ -462,7 +468,7 @@ ModuleToolWindow
                                         property string landmark
                                         currentIndex: -1
                                         onCurrentIndexChanged: {
-                                            console.log(predefinedLandmarksList.get(currentIndex).role)
+
                                         }
                                     }
                                     Button
@@ -473,7 +479,7 @@ ModuleToolWindow
                                         {
 
                                             if(addSplineInfoName.currentIndex != -1)
-                                                myContourDeformation.ui_addCtrlPtLandmark(main.selectedNode,predefinedLandmarksList.get(addNewCtrlLandmarkName.currentIndex).role)
+                                                myContourDeformation.ui_addCtrlPtLandmark( main.selectedNode, predefinedLandmarksList.get(addNewCtrlLandmarkName.currentIndex).role, "No description available")
                                             pointSetView.getList()
                                             addNewCtrlLandmark.visible = false
                                             addPredfinedLandmark.visible = false
@@ -499,9 +505,9 @@ ModuleToolWindow
                                         tooltip: "Add"
                                         onClicked:
                                         {
-
+                                            var desc = myContourDeformation.ui_getLandmarkDescriptionFromAnatomyDB(anatomyDBLandmarksList.get(addAnatomyDBLandmarkName.currentIndex).role)
                                             if(addSplineInfoName.currentIndex != -1)
-                                                myContourDeformation.ui_addCtrlPtLandmark(main.selectedNode,anatomyDBLandmarksList.get(addAnatomyDBLandmarkName.currentIndex).role)
+                                                myContourDeformation.ui_addCtrlPtLandmark(main.selectedNode, anatomyDBLandmarksList.get(addAnatomyDBLandmarkName.currentIndex).role, desc)
                                             pointSetView.getList()
                                             addNewCtrlLandmark.visible = false
                                             addAnatomyDBLandmark.visible = false
@@ -561,6 +567,7 @@ ModuleToolWindow
                                 model: pointSetList
                                 width: ctrlPtLandmarks.width
                                 property variant vals;
+                                property variant descList;
                                 property  int  index : -1
 
 
@@ -568,10 +575,30 @@ ModuleToolWindow
                                 function getList()
                                 {
                                     pointSetList.clear();
-                                    vals = myContourDeformation.ui_getCtrlPtLandmarks(main.selectedNode);
+                                    vals = myContourDeformation.ui_getCtrlPtLandmarks(main.selectedNode)
+                                    descList =  myContourDeformation.ui_getCplLandmarksDesc(main.selectedNode)
+                                    console.log(" Description list for Cpl landmarks of "+main.selectedNode+" ; Length = "+descList.length)
+                                    for(var i =0; i<descList.length; i++)
+                                        console.log(descList[i])
+                                    var desc
+                                    if(vals.length<2){
+                                        ctrlPtLandmarksDescriptionText.text = "Please add new control point landmarks"
+                                    }else if(vals.length==2){
+                                        ctrlPtLandmarksDescriptionText.text = "This is a linear body region "
+                                    }else{
+                                        ctrlPtLandmarksDescriptionText.text = "The "+vals.length+" control point landmarks are used to create a spline for the body region"
+                                    }
+
                                     for(var i =0; i<vals.length; i++)
                                     {
-                                        pointSetList.append({landmark: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined"  , description : (getMap.anatomyDBlandmarks.indexOf(vals[i]) != -1) ? myContourDeformation.ui_getLandmarkDescriptionFromAnatomyDB(vals[i]) : "No description available"  })
+
+                                        if (getMap.anatomyDBlandmarks.indexOf(vals[i]) != -1)
+                                            desc = myContourDeformation.ui_getLandmarkDescriptionFromAnatomyDB(vals[i])
+                                        else if(i< descList.length)
+                                            desc = descList[i]
+                                        if(desc == "")
+                                             desc = "No description available"
+                                        pointSetList.append({landmark: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined"  , description : desc })
                                     }
                                 }
 
@@ -652,39 +679,73 @@ ModuleToolWindow
                                 visible: false
                                 title: "Description"
                                 Text{
-                                    text: "Description for spline information "
+                                    id:splineInfoDescriptionText
+                                    text: "p0 landmark defines the starting point of the spline\np1 landmark defines the terminating point of the spline\nt1 landmark is used to define the tangent at the starting point\nt2 landmark is used to define the tangent at the terminating point of the spline"
                                 }
                             }
 
                         }
 
-                        GroupBox{
-                            Row{
-                                Button{
-                                    id:addSplineInfoButton
-                                    text: "Add landmark "
-                                    onClicked: {
-                                          addNewSplineInfo.visible = true
-                                    }
-                                }
-                                Button{
-                                    visible: false
-                                    text: "Edit "
-                                    onClicked: {
-                                           editSplineInfo.visible = true
-                                    }
-                                }
-                                Button {
-                                    text: "Remove "
-                                    onClicked: {
-                                        console.log("Removing "+splineInfoList.get(splineInfoView.currentRow).spline)
-                                        myContourDeformation.ui_removeSplineInfo( main.selectedNode, splineInfoList.get(splineInfoView.currentRow).spline  )
-                                        splineInfoView.getList()
-                                    }
-                                }
+                       RowLayout{
+                           GroupBox{
+                               Row{
+                                   Button{
+                                       id:addSplineInfoButton
+                                       text: "Add landmark "
+                                       onClicked: {
+                                             addNewSplineInfo.visible = true
+                                       }
+                                   }
+                                   Button{
+                                       visible: false
+                                       text: "Edit "
+                                       onClicked: {
+                                              editSplineInfo.visible = true
+                                       }
+                                   }
+                                   Button {
+                                       text: "Remove "
+                                       onClicked: {
+                                           console.log("Removing "+splineInfoList.get(splineInfoView.currentRow).spline)
+                                           myContourDeformation.ui_removeSplineInfo( main.selectedNode, splineInfoList.get(splineInfoView.currentRow).spline  )
+                                           splineInfoView.getList()
+                                       }
+                                   }
 
-                            }
-                        }
+                               }
+                           }
+                           GroupBox{
+                               Row{
+                                   Button{
+                                       text:"Move Up"
+                                       onClicked:{
+                                           if(splineInfoView.currentRow != 0){
+                                               console.log(splineInfoView.currentRow)
+                                               myContourDeformation.ui_moveUpSplineLandmark( main.selectedNode, splineInfoList.get(splineInfoView.currentRow).spline  )
+                                               splineInfoView.getList()
+                                               splineInfoView.selection.deselect(splineInfoView.currentRow)
+                                               splineInfoView.currentRow -= 1
+                                               splineInfoView.selection.select(splineInfoView.currentRow)
+                                           }
+                                       }
+                                   }
+                                   Button{
+                                       text:"Move Down"
+                                       onClicked:{
+                                            if(splineInfoView.currentRow != splineInfoView.rowCount-1){
+                                                console.log(splineInfoView.currentRow)
+                                                myContourDeformation.ui_moveDownSplineLandmark( main.selectedNode, splineInfoList.get(splineInfoView.currentRow).spline  )
+                                                splineInfoView.getList()
+                                                splineInfoView.selection.deselect(splineInfoView.currentRow)
+                                                splineInfoView.currentRow += 1
+                                                splineInfoView.selection.select(splineInfoView.currentRow)
+
+                                            }
+                                       }
+                                   }
+                               }
+                           }
+                       }
 
                         GroupBox{
                             id : addNewSplineInfo
@@ -727,7 +788,7 @@ ModuleToolWindow
                                         property string landmark
                                         currentIndex: -1
                                         onCurrentIndexChanged: {
-                                            console.log(predefinedLandmarksList.get(currentIndex).role)
+
                                         }
                                     }
                                     Button
@@ -737,7 +798,7 @@ ModuleToolWindow
                                         onClicked:
                                         {
                                             if(addSplineInfoName.currentIndex != -1)
-                                                myContourDeformation.ui_addSplineInfo(main.selectedNode,predefinedLandmarksList.get(addSplineInfoName.currentIndex).role)
+                                                myContourDeformation.ui_addSplineInfo(main.selectedNode,predefinedLandmarksList.get(addSplineInfoName.currentIndex).role )
                                             splineInfoView.getList()
                                             addNewSplineInfo.visible = false
 
@@ -804,19 +865,30 @@ ModuleToolWindow
                                 {
                                     splineInfoList.clear();
                                     vals = myContourDeformation.ui_getSplineInfo(main.selectedNode);
+                                    var type = ["p0","p1","t1","t2"]
                                     if(vals.length<4)
                                         addSplineInfoButton.enabled = true
                                     else
                                         addSplineInfoButton.enabled = false
+
                                     for(var i =0; i<vals.length; i++)
                                     {
-                                        splineInfoList.append({spline: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description : (getMap.anatomyDBlandmarks.indexOf(vals[i]) != -1) ? myContourDeformation.ui_getLandmarkDescriptionFromAnatomyDB(vals[i]) : "No description available"  })
+                                        splineInfoList.append({type:type[i], spline: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description :  "No description available"  })
                                     }
                                 }
 
                                 function processClickedItem(row)
                                 {
                                      index = row
+                                }
+
+                                TableViewColumn
+                                {
+                                    id:type
+                                    role: "type"
+                                    title: " "
+                                    resizable: false
+                                    width: 20
                                 }
 
                                 TableViewColumn
@@ -888,7 +960,8 @@ ModuleToolWindow
                                 visible: false
                                 title: "Description"
                                 Text{
-                                    text: "Descrption for special landmarks"
+                                    id:splLandmarkDescriptionText
+                                    text: "Special landmarks are used to define the flexion axis of the joint"
                                 }
                             }
                         }
@@ -897,7 +970,7 @@ ModuleToolWindow
                             Row{
                                 Button{
                                     id:addSplLandmarkButton
-                                    text: "Add a pre-defined landmark "
+                                    text: "Add landmark "
 
                                     onClicked: {
                                           addNewSplLandmark.visible = true
@@ -906,7 +979,7 @@ ModuleToolWindow
                                 }
 
                                 Button {
-                                    text: "Remove "
+                                    text: "Remove landmark"
                                     onClicked: {
                                         console.log("Removing "+splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark)
                                         myContourDeformation.ui_removeSplLandmark( main.selectedNode, splLandmarkList.get(splLandmarkListView.currentRow).spl_landmark  )
@@ -959,7 +1032,7 @@ ModuleToolWindow
                                         property string landmark
                                         currentIndex: -1
                                         onCurrentIndexChanged: {
-                                            console.log(predefinedLandmarksList.get(currentIndex).role)
+
                                         }
                                     }
 
@@ -970,8 +1043,9 @@ ModuleToolWindow
                                         tooltip: "Add"
                                         onClicked:
                                         {
+                                            var desc  = "No description available"
                                             if(addNewSplLandmarkName.currentIndex != -1 )
-                                                myContourDeformation.ui_addSplLandmark(main.selectedNode, predefinedLandmarksList.get(addNewSplLandmarkName.currentIndex).role)
+                                                myContourDeformation.ui_addSplLandmark(main.selectedNode, predefinedLandmarksList.get(addNewSplLandmarkName.currentIndex).role, desc)
                                             splLandmarkListView.getList()
                                             addNewSplLandmark.visible = false
 
@@ -993,7 +1067,7 @@ ModuleToolWindow
                                         property string landmark
                                         currentIndex: -1
                                         onCurrentIndexChanged: {
-                                            console.log(predefinedLandmarksList.get(currentIndex).role)
+
                                         }
                                     }
 
@@ -1004,8 +1078,9 @@ ModuleToolWindow
                                         tooltip: "Add"
                                         onClicked:
                                         {
+                                            var desc = myContourDeformation.ui_getLandmarkDescriptionFromAnatomyDB(anatomyDBLandmarksList.get(addNewSplLandmarkFromAnatomyDBName.currentIndex).role)
                                             if(addNewSplLandmarkFromAnatomyDBName.currentIndex != -1 )
-                                                myContourDeformation.ui_addSplLandmark(main.selectedNode, anatomyDBLandmarksList.get(addNewSplLandmarkFromAnatomyDBName.currentIndex).role)
+                                                myContourDeformation.ui_addSplLandmark(main.selectedNode, anatomyDBLandmarksList.get(addNewSplLandmarkFromAnatomyDBName.currentIndex).role,desc )
                                             splLandmarkListView.getList()
                                             addNewSplLandmark.visible = false
 
@@ -1036,6 +1111,7 @@ ModuleToolWindow
                                 selectionMode:SelectionMode.SingleSelection
                                 model: splLandmarkList
                                 property variant vals;
+                                property variant descList
                                 property  int  index
 
                                 function getList()
@@ -1046,9 +1122,10 @@ ModuleToolWindow
                                         addSplLandmarkButton.enabled = true
                                     else
                                         addSplLandmarkButton.enabled = false
+                                    descList = myContourDeformation.ui_getSplLandmarksDesc(main.selectedNode)
                                     for(var i =0; i<vals.length; i++)
                                     {
-                                        splLandmarkList.append({spl_landmark: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description : (getMap.anatomyDBlandmarks.indexOf(vals[i]) != -1) ? myContourDeformation.ui_getLandmarkDescriptionFromAnatomyDB(vals[i]) : "No description available"  })
+                                        splLandmarkList.append({spl_landmark: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description :  descList[i]  })
                                     }
                                 }
 
@@ -1143,7 +1220,8 @@ ModuleToolWindow
                                 visible: false
                                 title: "Description"
                                 Text{
-                                    text: "Descrption for special landmarks"
+                                    id:circumDescriptionText
+                                    text: "Circumference landmarks are used to define the location of the circumference\nof a body region or a joint"
                                 }
                             }
                         }
@@ -1213,7 +1291,7 @@ ModuleToolWindow
                                         property string landmark
                                         currentIndex: -1
                                         onCurrentIndexChanged: {
-                                            console.log(predefinedLandmarksList.get(currentIndex).role)
+
                                         }
                                     }
 
@@ -1305,16 +1383,19 @@ ModuleToolWindow
                                     }
                                     else{
                                         vals =  myContourDeformation.ui_getJointCircumference(main.selectedNode)
-                                        desclist = myContourDeformation.ui_getBRCircumDesc(main.selectedNode)
+                                        descList = myContourDeformation.ui_getJointCircumDesc(main.selectedNode)
                                     }
+
                                     for(var i =0; i<vals.length; i++)
                                     {
-                                        var desc = "No description available"
+                                        var desc
                                         if (getMap.anatomyDBlandmarks.indexOf(vals[i]) != -1)
                                             desc = myContourDeformation.ui_getLandmarkDescriptionFromAnatomyDB(vals[i])
                                         else if(i< descList.length)
                                             desc = descList[i]
-                                        circumInfoList.append({circumference: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Definedi"  : "Undefined" , description : desc  })
+                                        if(desc == "")
+                                             desc = "No description available"
+                                        circumInfoList.append({circumference: vals[i] , defined: (getMap.vals.indexOf(vals[i]) != -1) ? "Defined"  : "Undefined" , description : desc  })
                                     }
                                 }
 
