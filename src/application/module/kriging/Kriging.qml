@@ -214,7 +214,7 @@ ModuleLayout
 
     Action {
         id: applyKrigingAction
-        text: "ApplyKriging"
+        text: "Apply"
         shortcut: StandardKey.Refresh
         onTriggered: {
             if (kriging.doKriging()===true) {
