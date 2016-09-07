@@ -53,22 +53,7 @@ ModuleLayout
         }//Rectangle
     }
 
-    Action {
-        id: applyKriging
-        text: "ApplyKriging"
-        shortcut: StandardKey.Refresh
-        onTriggered: {
-            if (kriging.doKriging()===true) {
-                myModelValidator.open()
-            }
-        }
-    }
 
-    Action {
-        id: previewKriging
-        text: "Preview"
-        onTriggered: kriging.generatePreview()
-    }
 
     ModelHistoryNameDialog {
         id: myModelValidator
@@ -210,23 +195,39 @@ ModuleLayout
         anchors.top: moduletools.bottom
 
         ColumnLayout {
-
+            Layout.fillWidth: true
             Button
             {
                 id: previewButton
-                action: applyKriging
+                action: previewAction
                 Layout.fillWidth: true
             }
             Button
             {
-                id: applyButton
-                action: applyPreview
+                id: applyKrigingButton
+                action: applyKrigingAction
                 Layout.fillWidth: true
             }
         }
 
     }
 
+    Action {
+        id: applyKrigingAction
+        text: "ApplyKriging"
+        shortcut: StandardKey.Refresh
+        onTriggered: {
+            if (kriging.doKriging()===true) {
+                myModelValidator.open()
+            }
+        }
+    }
+
+    Action {
+        id: previewAction
+        text: "Preview"
+        onTriggered: kriging.generatePreview()
+    }
 
     TargetPoints
     {

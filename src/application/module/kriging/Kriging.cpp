@@ -360,7 +360,7 @@ namespace piper {
         }
 
 
-        bool Kriging::doKriging(){
+        bool Kriging::krige(){
 
 
             if (Context::instance().project().model().empty()){
@@ -987,8 +987,11 @@ namespace piper {
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(generatePreviewWrapper, this, &piper::kriging::Kriging::doGgeneratePreview));
         }
 
-        void Kriging::doGgeneratePreview() {
+        void Kriging::doGeneratePreview() {
+            pInfo() << START << "generation of the preview.";
             FEModel femodel = Context::instance().project().model().fem();
+
+            bool checkIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
             //look for entity skin(s)
             std::vector<std::string> listskins;
             hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
@@ -1016,7 +1019,7 @@ namespace piper {
             Nodes nodes_before, nodes_after;
             // get copy of nodes that define entities skin(s)
             for (auto const& cur : skinnodeids) {
-                NodePtr nd(new Node(*Context::instance().project().model().fem().get<Node>(cur)));
+                NodePtr nd(new Node(*femodel.get<Node>(cur)));
                 nodes_before.setEntity(NodePtr(nd));
             }
 
@@ -1035,13 +1038,13 @@ namespace piper {
 
             // Kriging on skins entities for preview
             std::vector<Coord> coord_source, coord_target;
-            collectSourcePoints(coord_source);
-            collectTargetPoints(coord_target);
+            collectControlPoints(coord_source, coord_target);
             KrigingPiperInterface m_kriging;
             m_kriging.clearSystemMatrix();
             m_kriging.setControlPoints(coord_source, coord_target);
+            m_kriging.compute();
+            nodes_after = nodes_before;
             m_kriging.applyDeformation(nodes_before, &nodes_after);
-
             // update m_previewmodels
             for (auto & cur : m_previewmodels) {
                 vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
@@ -1050,7 +1053,9 @@ namespace piper {
                 for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
                 {
                     int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
-                    cur.second->GetPoints()->SetPoint(i, nodes_after.getEntity(nid->GetValue(i))->getCoordX(), nodes_after.getEntity(nid->GetValue(i))->getCoordY(), nodes_after.getEntity(nid->GetValue(i))->getCoordZ());
+                    if (nodes_after.getEntity(feNodeId) != nullptr) {
+                        cur.second->GetPoints()->SetPoint(i, nodes_after.getEntity(feNodeId)->getCoordX(), nodes_after.getEntity(feNodeId)->getCoordY(), nodes_after.getEntity(feNodeId)->getCoordZ());
+                    }
                 }
                 // add preview models as non persistent actors
                 std::string name("preview_" + cur.first);
@@ -1059,36 +1064,37 @@ namespace piper {
                 Context::instance().display().SetObjectColor(name, 1, 0, 0, 0.5);
             }
             Context::instance().display().Refresh();
-
-
+            pInfo() << DONE;
         }
 
-        void Kriging::collectSourcePoints(piper::hbm::VCoord& vcoord) const {
-            vcoord.clear(); 
-            if (m_controlPointsSource.size() > 0) {
-                piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
-                piper::hbm::Metadata const& metadata = Context::instance().project().model().metadata();
-                //
-                for (auto const& curset : m_controlPointsSource)  {
-                    std::vector<Coord> curvcoord;
-                    metadata.interactionControlPoint(curset.first).getCoordControlPoint(fem, curvcoord);
-                    vcoord.insert(vcoord.end(), curvcoord.begin(), curvcoord.end());
-                }
-            }
-        }
-
-        void Kriging::collectTargetPoints(piper::hbm::VCoord& vcoord) const {
-            vcoord.clear();
+        void Kriging::collectControlPoints(piper::hbm::VCoord& sourcecoord, piper::hbm::VCoord& targetcoord) const {
+            sourcecoord.clear();
+            targetcoord.clear();
+            piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
+            piper::hbm::Metadata const& metadata = Context::instance().project().model().metadata();
             piper::hbm::TargetList const& target = Context::instance().project().target();
+
+            std::vector<std::string> targets;
+            for (auto const& cur : m_assoSourceTargetPoints) {
+                std::string cursource = cur.second;
+                targets.push_back(cur.first);
+                // get source coord
+                std::vector<Coord> curvcoord;
+                metadata.interactionControlPoint(cursource).getCoordControlPoint(fem, curvcoord);
+                sourcecoord.insert(sourcecoord.end(), curvcoord.begin(), curvcoord.end());
+            }
             if (target.controlPoint.size() > 0) {
                 for (auto const& curset : target.controlPoint)  {
-                    if (m_targetPoints.find(curset.name()) != m_targetPoints.end()) {
+                    if (std::find(targets.begin(), targets.end(), curset.name()) != targets.end()) {
                         std::vector<Coord> const& curvcoord = curset.value();
-                        vcoord.insert(vcoord.end(), curvcoord.begin(), curvcoord.end());
+                        targetcoord.insert(targetcoord.end(), curvcoord.begin(), curvcoord.end());
                     }
                 }
             }
         }
+
+
+
 
     }
 }

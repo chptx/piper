@@ -121,7 +121,7 @@ namespace kriging {
         QString info() const;
 
         Q_INVOKABLE void generatePreview();
-        Q_INVOKABLE bool doKriging();
+        Q_INVOKABLE bool krige();
         Q_INVOKABLE void loadCtrlPtSrc(QUrl filename, QString const& name);
         Q_INVOKABLE void loadTargetPoint(QUrl filename, QString const& name);
         Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
@@ -158,7 +158,6 @@ namespace kriging {
 
         void doLoadCtrlPtSrc(std::string const& filename, std::string const& name);
         void doLoadTargetPoint(std::string const& filename, std::string const& name);
-        void doGgeneratePreview();
 
 
     public slots:
@@ -218,8 +217,9 @@ namespace kriging {
         void checkTargetPoints();
         void setOperationSignals(bool model);
 
-        void collectSourcePoints(piper::hbm::VCoord&) const;
-        void collectTargetPoints(piper::hbm::VCoord&) const;
+        void collectControlPoints(piper::hbm::VCoord& source, piper::hbm::VCoord& target) const;
+        void doGeneratePreview();
+        //void doKrige();
 
 
     };
