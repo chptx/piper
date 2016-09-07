@@ -24,7 +24,7 @@ ModuleToolWindow {
                                 RowLayout{
                                     CheckBox {
                                         id: showSkeleton
-                                        text: qsTr("Create Contour CL")
+                                        text: qsTr("Create ContourCL")
                                         onClicked: {
                                              if(checked == true){
                                                  root.contoursLoaded = false
@@ -40,23 +40,30 @@ ModuleToolWindow {
                                       }
                                 }
                                 RowLayout{
-//                                    CheckBox {
-//                                        id: createContours
-//                                         text: qsTr("Create Contours")
-//                                         onClicked: {
-//                                             if(checked == true){
-//                                             }
-//                                         }
-//                                      }
+                                    CheckBox {
+                                        id: generateFullBodyContours
+                                        text: qsTr("Generate/Clear full-body contours")
+                                        onClicked: {
+                                             if(checked == true){
+                                                     myContourDeformation.ui_contourDisplay(1);
+
+                                             }else{
+                                                    myContourDeformation.ui_contourDisplay(0);
+                                             }
+                                         }
+                                      }
+                                }
+                                RowLayout{
+//
                                     CheckBox {
                                         id: showContours
-                                        enabled : false
-                                         text: qsTr("Show Contours")
+                                        //enabled : false
+                                         text: qsTr("Show/Hide full-body contours")
                                          onClicked: {
                                              if(checked == true){
-                                                 myContourDeformation.ui_contourDisplay(1);
+
                                              }else{
-                                                 myContourDeformation.ui_contourDisplay(0);
+
                                              }
                                          }
                                       }
@@ -323,10 +330,22 @@ ModuleToolWindow {
                                         }
                                     }
                                 }
-                                RowLayout{
+                                ColumnLayout{
+                                    CheckBox{
+                                        id: generateJointContours
+                                        text: "Generate/Clear contours for joint"
+                                        onCheckedStateChanged: {
+                                            if(checked==true){
+
+                                            }else{
+
+                                            }
+                                        }
+
+                                    }
                                     Button {
-                                        text: "Deform Contour"
-                                        tooltip: "Deform Contour"
+                                        text: "Deform Contours"
+                                        tooltip: "Deform Contours"
                                         onClicked: {
                                             //viewMod.checked = true;
                                             myContourDeformation.ui_deformContours();
@@ -334,6 +353,18 @@ ModuleToolWindow {
                                             prePros.enabled = true;
                                             reposButton.enabled = true
                                         }
+                                    }
+                                    CheckBox{
+                                        id: showRepositionedContours
+                                        text: "Show/Hide repositioned contours"
+                                        onCheckedStateChanged: {
+                                            if(checked==true){
+
+                                            }else{
+
+                                            }
+                                        }
+
                                     }
                                 }
                                 CheckBox {text: "Pre-processing"; checked: false;
