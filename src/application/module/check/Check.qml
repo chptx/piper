@@ -194,10 +194,12 @@ ModuleLayout
             id: exportLandmarksGroupBox
             ColumnLayout 
             {
+                width: parent.width
                 Button 
                 {
+                    Layout.fillWidth: true
                     text: "Landmarks..."
-                    //onClicked: exportLandmarks.open()
+                    onClicked: exportLandmarks.open()
                 }
             }
         }
