@@ -1,6 +1,6 @@
 #include "SpinePredictor.h"
 
-#include <common/logging.h>
+#include "common/logging.h"
 #include "common/OctaveProcess.h"
 
 namespace piper {
@@ -16,7 +16,12 @@ void SpinePredictor::compute(OctaveProcess * op, QString inputCSFile, int source
     pDebug() << "SpinePredictor::compute " << sourcePosture << " " << targetPosture << " " << postureValue;
     op->setScriptPath("spinePredictor/Scripts_release/spinePredictor.m");
     op->setScriptArguments(QStringList() << inputCSFile << QString::number(sourcePosture) << QString::number(targetPosture) << QString::number(postureValue) << outputDir);
-    op->executeScript();
+    try {
+        op->executeScript();
+    }
+    catch (std::exception const& e) {
+        pCritical() << "Spine predictor: " << e.what();
+    }
 }
 
 }
