@@ -55,22 +55,8 @@ ModuleLayout
 
 
 
-    ModelHistoryNameDialog {
-        id: myModelValidator
-        text: context.getValidHistoryName("Model_Kriging")
-        onAccepted: warningDialog.open()
-    }
 
 
-    MessageDialog {
-        id: warningDialog
-        title: "WARNING:"
-        icon: StandardIcon.Warning
-        text: "Kriging module does not support model History. History will be reset. Do you want to continue?"
-        standardButtons: StandardButton.Yes | StandardButton.No
-        onYes: kriging.setResultinHistory(qsTr("*"+myModelValidator.text))
-        onNo: context.logInfo(qsTr("Model is not saved in history"))
-    }
 
     content: defaultViewerContent
 
@@ -78,65 +64,65 @@ ModuleLayout
         ColumnLayout
     {
     anchors.fill: parent
-//    GroupBox
-//    {
-//        id: groupBoxDisplay
-//        Layout.fillWidth: true
-//        title: qsTr("Mode")
-//        ColumnLayout
-//        {
-//            id: columnLayout1
-//            anchors.fill: parent
-//            anchors.top: parent.top
+    //    GroupBox
+    //    {
+    //        id: groupBoxDisplay
+    //        Layout.fillWidth: true
+    //        title: qsTr("Mode")
+    //        ColumnLayout
+    //        {
+    //            id: columnLayout1
+    //            anchors.fill: parent
+    //            anchors.top: parent.top
 
-//            ExclusiveGroup
-//            {
-//                id: displayModeGroup
-//            }
+    //            ExclusiveGroup
+    //            {
+    //                id: displayModeGroup
+    //            }
 
-//            Button
-//            {
-//                Layout.fillWidth: true
-//                id: button3dView
-//                anchors.right: parent.right
-//                anchors.left: parent.left
-//                text: qsTr("3D view")
-//                checkable: true
-//                checked: true
-//                exclusiveGroup: displayModeGroup
-//                onCheckedChanged:
-//                {
-//                    if (checked)
-//                    {
-//                        root.content = defaultViewerContent
-//                        //subModuleControl.sourceComponent = viewerToolbox
-//                    }
-//                }
+    //            Button
+    //            {
+    //                Layout.fillWidth: true
+    //                id: button3dView
+    //                anchors.right: parent.right
+    //                anchors.left: parent.left
+    //                text: qsTr("3D view")
+    //                checkable: true
+    //                checked: true
+    //                exclusiveGroup: displayModeGroup
+    //                onCheckedChanged:
+    //                {
+    //                    if (checked)
+    //                    {
+    //                        root.content = defaultViewerContent
+    //                        //subModuleControl.sourceComponent = viewerToolbox
+    //                    }
+    //                }
 
-//            }
+    //            }
 
-//            Button
-//            {
-//                Layout.fillWidth: true
-//                id: buttonTableView
-//                anchors.right: parent.right
-//                anchors.left: parent.left
-//                text: qsTr("Table view")
-//                checkable: true
-//                checked: false
-//                exclusiveGroup: displayModeGroup
-//                onCheckedChanged:
-//                {
-//                    if (checked)
-//                    {
-//                        kriging.optionVisualizationOn = false
-//                        root.content = tableContent
-//                    }
-//                }
-//            }
+    //            Button
+    //            {
+    //                Layout.fillWidth: true
+    //                id: buttonTableView
+    //                anchors.right: parent.right
+    //                anchors.left: parent.left
+    //                text: qsTr("Table view")
+    //                checkable: true
+    //                checked: false
+    //                exclusiveGroup: displayModeGroup
+    //                onCheckedChanged:
+    //                {
+    //                    if (checked)
+    //                    {
+    //                        kriging.optionVisualizationOn = false
+    //                        root.content = tableContent
+    //                    }
+    //                }
+    //            }
 
-//        }
-//    }
+    //        }
+    //    }
 
 
     GroupBox
@@ -217,9 +203,7 @@ ModuleLayout
         text: "Apply"
         shortcut: StandardKey.Refresh
         onTriggered: {
-            if (kriging.doKriging()===true) {
-                myModelValidator.open()
-            }
+            kriging.krige()
         }
     }
 
@@ -227,6 +211,28 @@ ModuleLayout
         id: previewAction
         text: "Preview"
         onTriggered: kriging.generatePreview()
+    }
+
+    Connections {
+        target: kriging
+        onDeformed: myModelValidator.open()
+    }
+
+    MessageDialog {
+        id: warningDialog
+        title: "WARNING:"
+        icon: StandardIcon.Warning
+        text: "Kriging module does not support model History. History will be reset. Do you want to continue?"
+        standardButtons: StandardButton.Yes | StandardButton.No
+        onYes: kriging.setResultinHistory(qsTr("*"+myModelValidator.text))
+        onNo: context.logInfo(qsTr("Model is not saved in history"))
+    }
+
+    ModelHistoryNameDialog {
+        id: myModelValidator
+        text: context.getValidHistoryName("Model_Kriging")
+//        onAccepted: warningDialog.open()
+        onAccepted: kriging.setResultinHistory(qsTr("*"+text))
     }
 
     TargetPoints

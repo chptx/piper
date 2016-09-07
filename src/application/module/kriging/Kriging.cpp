@@ -263,6 +263,7 @@ namespace piper {
 
         void Kriging::InitModuleDisplay() {
             if (Context::instance().hasModel() && visualizationOn) {
+                Context::instance().display().RemoveNonpersistentActors();
                 updateDisplayControlPointsSource();
                 updateDisplayTargetPoints();
                 updateDisplayCurrentControlPointsSource();
@@ -534,7 +535,6 @@ namespace piper {
 
         void Kriging::setResultinHistory(QString const& historyName) {
             FEModel& femodel = Context::instance().project().model().fem(); //shortcut
-            // to date, kriging breaks history as it add odes as metadata inside kriging module instead inside the upcoming metadata module
             Context::instance().addNewHistory(historyName);
             // copy new nodes coordinates in the current model in history
             if (m_nodes.size() > 0) {
@@ -1017,12 +1017,12 @@ namespace piper {
             m_kriging.setControlPoints(coord_source, coord_target);
             m_kriging.compute();
 
-            m_kriging.clearSystemMatrix();
             // copy fem nodes
             m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
             m_kriging.applyDeformation(hbmref.fem().getNodes(), &m_nodes);
             
             pInfo() << DONE;
+            emit this->deformed();
         }
 
 

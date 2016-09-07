@@ -171,6 +171,8 @@ namespace kriging {
 
     signals:
         void modelChanged();
+        void deformed();
+
         void optionVisualizationOnChanged();
 
         void availableControlPointsChanged();
