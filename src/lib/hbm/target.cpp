@@ -199,7 +199,6 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
 void LandmarkTarget::doConvertToUnit(units::Length targetLengthUnit)
 {
     for(auto & val : m_value )
-        units::convert(lengthUnit, targetLengthUnit, val.second);
         m_unit.convert(val.second, targetLengthUnit);
 }
 

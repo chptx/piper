@@ -292,7 +292,7 @@ public:
     std::string frameSource, frameTarget;
 };
 
-class LandmarkTarget : public AbstractTarget, public TargetUnit {
+class LandmarkTarget : public AbstractTarget, public TargetLengthUnit {
 public:
     typedef std::map<unsigned int, double> ValueType;
 
