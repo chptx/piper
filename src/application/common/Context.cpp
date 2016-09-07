@@ -28,7 +28,7 @@ namespace piper {
 
 using namespace hbm;
 
-// explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic wrapClassMethodCall solution)
+// explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic piper::wrapClassMethodCall solution)
 void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit) {
     try {
         project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
@@ -197,7 +197,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
         setOperationSignals(true, true, true);
         void (*readProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const&)
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+                = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()));
     }
@@ -220,7 +220,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::reloadFEMesh() {
 	    setOperationSignals(true, false, false);
 	    void(*reloadFEMeshWrapper)(piper::Project*, void (Project::*)())
-		    = &wrapClassMethodCall<Project, void (Project::*)()>;
+            = &piper::wrapClassMethodCall<Project, void (Project::*)()>;
 
 	    operationWatcher().setFuture(QtConcurrent::run(reloadFEMeshWrapper, &m_project, &Project::reloadFEMesh));
     }
@@ -283,7 +283,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         setProjectFile(QUrl::fromLocalFile(_projectFile));
 
         void (*writeProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+                = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         setOperationSignals(false, false, false);
         m_operationWatcher.setFuture(QtConcurrent::run(writeProjectWrapper, &m_project, &Project::write, _projectFile.toStdString()));
@@ -292,7 +292,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     void Context::loadModel(const QUrl& modelFile)
     {
         void (*loadModelWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+                = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         setOperationSignals(true, false, false);
         m_operationWatcher.setFuture(QtConcurrent::run(loadModelWrapper, &m_project, &Project::loadModel, modelFile.toLocalFile().toStdString()));
@@ -305,7 +305,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
             _modelFile += ".pmd";
 
         void (*saveModelWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
-                = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+                = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
         setOperationSignals(false, false, false);
         m_operationWatcher.setFuture(QtConcurrent::run(saveModelWrapper, &m_project, &Project::saveModel, _modelFile.toStdString()));
@@ -315,7 +315,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         setOperationSignals(false, false, false);
         void(*exportModelWrapper)(Project*, void (Project::*)(std::string const&), std::string const&)
-            = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
         m_operationWatcher.setFuture(QtConcurrent::run(
             exportModelWrapper,
             &m_project, &Project::exportModel, modelDirectory.toLocalFile().toStdString()));
@@ -325,7 +325,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     {
         setOperationSignals(false, true, false);
         void(*loadTargetWrapper)(Project*, void (Project::*)(std::string const&), std::string const&)
-            = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
         m_operationWatcher.setFuture(
                     QtConcurrent::run(loadTargetWrapper, &m_project, &Project::loadTarget, targetFile.toLocalFile().toStdString()));
     }
@@ -338,7 +338,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 
         setOperationSignals(false, false, false);
         void(*saveTargetWrapper)(Project*, void (Project::*)(std::string const&) const, std::string const&)
-            = &wrapClassMethodCall<Project, void (Project::*)(std::string const&) const, std::string const&>;
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&) const, std::string const&>;
         m_operationWatcher.setFuture(
                     QtConcurrent::run(saveTargetWrapper, &m_project, &Project::saveTarget, _targetFile.toStdString()));
     }

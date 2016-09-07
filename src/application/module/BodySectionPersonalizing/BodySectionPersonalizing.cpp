@@ -396,7 +396,7 @@ namespace piper {
             Context::instance().setOperationSignals(false, false, false);
             setOperationSignals(false, false);
             void(*initWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
-                = &Context::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)()>;
+                = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)()>;
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(initWrapper, this, &BodySectionPersonalizing::doInit));
         }
 
@@ -464,7 +464,7 @@ namespace piper {
             Context::instance().setOperationSignals(false, false, false);
             setOperationSignals(false, false);
             void(*initpersonalizerWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
-                = &Context::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)()>;
+                = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)()>;
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(initpersonalizerWrapper, this, &BodySectionPersonalizing::doInitpersonalizer));
 
         }
@@ -704,7 +704,7 @@ namespace piper {
             Context::instance().setOperationSignals(false, false, false);
             setOperationSignals(false, true);
             void(*importBodySectionWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
-                = &Context::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
+                = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(importBodySectionWrapper, this, &BodySectionPersonalizing::doImportBodySectionfile, filename.toLocalFile().toStdString()));
         }
 
@@ -716,7 +716,7 @@ namespace piper {
             Context::instance().setOperationSignals(false, false, false);
             setOperationSignals(false, false);
             void(*exportBodySectionWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&)const, std::string const&)
-                = &Context::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::* )(std::string const&) const, std::string const&>;
+                = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::* )(std::string const&) const, std::string const&>;
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(exportBodySectionWrapper, this, &BodySectionPersonalizing::doExportBodySection, filename.toLocalFile().toStdString()));
         }
 
@@ -1203,7 +1203,7 @@ namespace piper {
             Context::instance().setOperationSignals(false, false, false);
             setOperationSignals(true, false);
             void(*krigingWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
-                = &Context::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)()>;
+                = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)()>;
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(krigingWrapper, this, &BodySectionPersonalizing::doKriging));
 
         }

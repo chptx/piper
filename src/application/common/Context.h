@@ -110,27 +110,6 @@ public:
 	
 //    QString bodyDimDBFileName();
 
-    ///Call function with args, catch any exception and display an error message to the log.
-    template<typename FunctionPtrT, typename... Args>
-    static void wrapFunctionCall(FunctionPtrT function, Args... args) {
-        try {
-            (*function)(args...);
-        }
-        catch (std::exception const& e) {
-            pCritical() << e.what();
-        }
-    }
-    ///Call method of instance with args, catch any exception and display an error message to the log.
-    template<class ClassT, typename MethodPtrT, typename... Args>
-    static void wrapClassMethodCall(ClassT *instance, MethodPtrT method, Args... args) {
-        try {
-            (instance->*method)(args...);
-        }
-        catch (std::exception const& e) {
-            pCritical() << e.what();
-        }
-    }
-
     Q_INVOKABLE unsigned int verboseLevel() const {return static_cast<unsigned int>(LoggingParameter::instance().verboseLevel());}
     Q_INVOKABLE void setVerboseLevel(unsigned int level) {LoggingParameter::instance().setVerboseLevel(static_cast<LoggingParameter::VerboseLevel>(level));}
 

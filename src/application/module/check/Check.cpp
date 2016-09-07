@@ -51,7 +51,7 @@ void Check::check(bool anatomicalFrameOption, bool verbose)
     Context & context = Context::instance();
     context.setOperationSignals(false, false, false);
     void (*doCheckWrapper)(piper::Check*, void (Check::*)(bool, bool), bool, bool)
-            = &Context::wrapClassMethodCall<piper::Check, void (piper::Check::*)(bool, bool), bool, bool>;
+            = &piper::wrapClassMethodCall<piper::Check, void (piper::Check::*)(bool, bool), bool, bool>;
 
     context.operationWatcher().setFuture(QtConcurrent::run(doCheckWrapper, this, &Check::doCheck, anatomicalFrameOption, verbose));
 }

@@ -136,6 +136,27 @@ PIPERCOMMON_EXPORT void consoleMessageHandler(QtMsgType type, const QMessageLogC
 
 PIPERCOMMON_EXPORT void logFileMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
+///Call function with args, catch any exception and send the error message to the log.
+template<typename FunctionPtrT, typename... Args>
+void wrapFunctionCall(FunctionPtrT function, Args... args) {
+    try {
+        (*function)(args...);
+    }
+    catch (std::exception const& e) {
+        pCritical() << e.what();
+    }
+}
+///Call method of instance with args, catch any exception and send the error message to the log.
+template<class ClassT, typename MethodPtrT, typename... Args>
+void wrapClassMethodCall(ClassT *instance, MethodPtrT method, Args... args) {
+    try {
+        (instance->*method)(args...);
+    }
+    catch (std::exception const& e) {
+        pCritical() << e.what();
+    }
+}
+
 }
 
 #endif // PIPER_LOGGING_H
