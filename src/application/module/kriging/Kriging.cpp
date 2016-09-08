@@ -234,6 +234,7 @@ namespace piper {
                 model_targetPoints->clear();
                 delete model_targetPoints;
             }
+            deleteModuleActors();
         }
 
         void Kriging::InitModule() {
@@ -708,7 +709,7 @@ namespace piper {
                             int n = 0;
                             for (auto const& curcoord : curvcoord) {
                                 vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
-                                pointActor->SetName(curset.first + "_" + std::to_string(n));
+                                pointActor->SetName("source_" + curset.first + "_" + std::to_string(n));
                                 drawnControlPointsSource[curset.first].push_back(pointActor);
                                 Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
                                 Context::instance().display().SetObjectColor(pointActor->GetName(), 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
@@ -750,7 +751,7 @@ namespace piper {
                                 int n = 0;
                                 for (auto const& curcoord : curvcoord) {
                                     vtkSmartPointer<VtkDisplayActor> pointActor = drawer.point(curcoord[0], curcoord[1], curcoord[2], SPHERE_SIZE);
-                                    pointActor->SetName(curset.name() + "_" + std::to_string(n));
+                                    pointActor->SetName("target_" + curset.name() + "_" + std::to_string(n));
                                     drawnTargetPoints[curset.name()].push_back(pointActor);
                                     Context::instance().display().AddActor(pointActor, pointActor->GetName(), false, DISPLAY_MODE::ALL, false, false);
                                     Context::instance().display().SetObjectColor(pointActor->GetName(), 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
