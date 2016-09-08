@@ -26,15 +26,16 @@ ModuleLayout
         id: myBodySectionPersonalizing
     }
 
-    ModelHistoryNameDialog {
-        id: myModelValidator
-        text: context.getValidHistoryName("Model Body Section Personalizer")
-        onAccepted: {
-            myBodySectionPersonalizing.setResultinHistory(myModelValidator.text);
-            //            context.modelChanged();
+    ControlPointsNameDialog {
+        id: myControlPointsDialog
+        text: myBodySectionPersonalizing.getValidControlPointName()
+        onAccepted: myBodySectionPersonalizing.saveKrigingControlPoints(text)
+        onVisibleChanged: {
+            if (visible) {
+                text=myBodySectionPersonalizing.getValidControlPointName()
+            }
         }
     }
-
 
     Connections {
         target: myBodySectionPersonalizing
@@ -871,6 +872,14 @@ ModuleLayout
                             }
 
                             Button {
+                                id: saveControlPointsButton
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                action: saveControlPointsAction
+
+                            }
+
+                            Button {
                                 id: applydeformationButton
                                 anchors.left: parent.left
                                 anchors.right: parent.right
@@ -1042,11 +1051,17 @@ ModuleLayout
             id: krigingAction
             text: qsTr("Apply Kriging")
             onTriggered: {
-                myBodySectionPersonalizing.kriging()
-                myModelValidator.open()
+                krigingAction.trigger();
             }
         }
 
+        Action {
+            id: saveControlPointsAction
+            text: qsTr("Save Control Points")
+            onTriggered: {
+                myControlPointsDialog.open()
+            }
+        }
 
         FileDialog {
             id: openBodySectionDialog

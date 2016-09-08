@@ -330,6 +330,9 @@ namespace piper {
             
             Q_INVOKABLE QString getHbmHeight() const;
 
+            Q_INVOKABLE QString getValidControlPointName() const;
+            Q_INVOKABLE void saveKrigingControlPoints(const QString &name) const;
+
             void setOperationSignals(bool model, bool bodysection);
 
 

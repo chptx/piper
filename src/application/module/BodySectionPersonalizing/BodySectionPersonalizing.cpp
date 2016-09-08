@@ -461,6 +461,7 @@ namespace piper {
 		}
 
         BodySectionPersonalizing::~BodySectionPersonalizing() {
+            deleteModuleActors();
 			if (m_hbmlandmarks != nullptr) {
 				m_hbmlandmarks->clear();
 				delete m_hbmlandmarks;
@@ -1419,6 +1420,59 @@ namespace piper {
 
         QString BodySectionPersonalizing::targetHeight() const {
             return QString::fromStdString(std::to_string(myBodySectionpersonalizer.targetHeight()));
+        }
+
+        QString BodySectionPersonalizing::getValidControlPointName() const {
+            Metadata::InteractionControlPointCont & ctrlPtCont = Context::instance().project().model().metadata().interactionControlPoints();
+            std::string trame("ControlPoints");
+            std::string validname(trame);
+            std::vector<std::string> vnames;
+            if (ctrlPtCont.size() > 0) {
+                for (auto const& cur : ctrlPtCont)
+                    vnames.push_back(cur.first);
+            }
+
+            piper::hbm::TargetList const& target = Context::instance().project().target();
+            if (target.controlPoint.size() > 0) {
+                for (auto const& cur : target.controlPoint)
+                    vnames.push_back(cur.name());
+            }
+            getValidName(trame, vnames);
+            return QString::fromStdString(trame);
+        }
+
+        void BodySectionPersonalizing::saveKrigingControlPoints(const QString &name) const {
+            pInfo() << START << "Save Control points source and targets.";
+            VCoord source, target;
+            myBodySectionpersonalizer.getControlPoints(source, target);
+            std::cout << source.size() << " - " << target.size() << std::endl;
+            //
+            if (source.size() != target.size()) {
+                pCritical() << "Number of source and target points are not equals.";
+                return;
+            }
+            if ((source.size() == 0) || (target.size()==0)) {
+                pCritical() << "No of source or target control points are defined.";
+                return;
+            }
+            //
+            InteractionControlPoint ctrlPt(name.toStdString());
+            ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
+            for (auto const& cur : source) {
+                ctrlPt.getControlPt3dCont().push_back(cur);
+            }
+            HumanBodyModel& hbmref = Context::instance().project().model();
+            if (!hbmref.metadata().addInteractionControlPoint(ctrlPt)) {
+                pCritical() << "Control Point metedata with name = " << ctrlPt.name() << " already exists.";
+            }
+            //
+            // define target
+            ControlPoint addtarget;
+            addtarget.setName(name.toStdString());
+            addtarget.setValue(target);
+            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit().getUnit());
+            Context::instance().project().target().add(addtarget);
+            pInfo() << DONE;
         }
 
 

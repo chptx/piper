@@ -115,6 +115,7 @@ set(QML_FILES
     module/BodySectionPersonalizing/ComboTableComponent.qml
     module/BodySectionPersonalizing/SpinSliderComponent.qml
     module/BodySectionPersonalizing/Listmodeldimensiontype.qml
+    module/BodySectionPersonalizing/ControlPointsNameDialog.qml
 	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizeTab.qml
 	module/contourDeformation/ReposTab.qml

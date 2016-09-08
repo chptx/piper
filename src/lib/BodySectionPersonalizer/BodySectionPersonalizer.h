@@ -118,7 +118,7 @@ namespace piper {
         *
         * \return true if it is defined
         */
-        bool const& heightcontrolPointsDefined() const { return hascontrolpointsid; }
+        bool const& heightcontrolPointsDefined() const { return m_controlpointsid.size()>0; }
         /*!
         *  \brief get source control points for height skeleton scaling
         *
@@ -143,13 +143,14 @@ namespace piper {
         */
         double const& targetHeight() const { return m_targetHeight; }
 
+        void getControlPoints(hbm::VCoord& controlPointsSource, hbm::VCoord& controlPointsTarget);
+
     private:
 
         hbm::HumanBodyModel* m_hbm;
 
         bool m_optionScaleSkeleton;
-        bool hascontrolpointsid;
-        hbm::Id m_controlpointsid;
+        std::string m_controlpointsid;
         std::vector<hbm::Coord> m_controlpointsHeight_source, m_controlpointsHeight_target;
         double m_targetHeight;
         double m_scalefactorHeight;

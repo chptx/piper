@@ -14,7 +14,7 @@ using namespace piper;
 BodySectionPersonalizer::BodySectionPersonalizer(hbm::HumanBodyModel* hbmref)
     : m_hbm(hbmref),
     m_optionScaleSkeleton(false),
-    hascontrolpointsid(false),
+    m_controlpointsid(""),
     m_targetHeight(0.0),
     m_scalefactorHeight(1.0)
 
@@ -492,7 +492,7 @@ void BodySectionPersonalizer::updateTargets(std::string const& bodysection) {
 void BodySectionPersonalizer::updateTargets() {
     for (auto & cur : m_bodysectiontarget)
         updateTargets(cur.first);
-    if (m_optionScaleSkeleton && hascontrolpointsid && m_scalefactorHeight != 1.0)
+    if (m_optionScaleSkeleton && m_scalefactorHeight != 1.0)
         if (m_controlpointsHeight_target.size() > 0) {
             m_controlpointsHeight_target = m_controlpointsHeight_source;
             for (auto & cur : m_controlpointsHeight_target)
@@ -560,7 +560,7 @@ void BodySectionPersonalizer::applyKriging(hbm::Nodes& outputnodes) {
             controlPointsTarget.insert(controlPointsTarget.end(), m_bodysectiontarget.at(cur.first).getControlPoints().begin(), m_bodysectiontarget.at(cur.first).getControlPoints().end());
         }
     }
-    if (m_optionScaleSkeleton && hascontrolpointsid) {
+    if (m_optionScaleSkeleton) {
         controlPointsSource.insert(controlPointsSource.end(), m_controlpointsHeight_source.begin(), m_controlpointsHeight_source.end());
         controlPointsTarget.insert(controlPointsTarget.end(), m_controlpointsHeight_target.begin(), m_controlpointsHeight_target.end());
     }
@@ -604,7 +604,6 @@ void BodySectionPersonalizer::init() {
     m_scalefactorHeight = 1.0;
     //
     m_optionScaleSkeleton = false;
-    hascontrolpointsid = false;
     defineHeightcontrolPoints();
 }
 
@@ -622,41 +621,27 @@ bool const& BodySectionPersonalizer::optionScaleSkeleton() const {
 }
 
 bool BodySectionPersonalizer::setHeightcontrolPoints(std::string const& name) {
-    hascontrolpointsid = false;
+    if (m_hbm->metadata().hasInteractionControlPoint(name)) 
+        m_controlpointsid = name;
+    else
+        m_controlpointsid = "";
     defineHeightcontrolPoints();
-    hbm::ContGroupNodes groupNodes = m_hbm->fem().getGroupNodes();
-    if (groupNodes.size() > 0) {
-        for (auto const& curgpe : groupNodes) {
-            if (curgpe->getName() == name) {
-                m_controlpointsid = curgpe->getId();
-                hascontrolpointsid = true;
-                defineHeightcontrolPoints();
-                return true;
-            }
-        }
-    }
-    return false;
+    return true;
 }
 
 std::string const BodySectionPersonalizer::heightcontrolPoints() const {
-    if (hascontrolpointsid)
-        return m_hbm->fem().getGroupNode(m_controlpointsid).getName();
-    else
-        return "";
+    return m_controlpointsid;
 }
 
 void BodySectionPersonalizer::defineHeightcontrolPoints() {
-    if (hascontrolpointsid) {
-        m_controlpointsHeight_source.clear();
-        hbm::VId nodesid = m_hbm->fem().getGroupNode(m_controlpointsid).get();
-        for (auto const& curid : nodesid) {
-            m_controlpointsHeight_source.push_back(m_hbm->fem().getNode(curid).get());
-        }
+    m_controlpointsHeight_source.clear();
+    if (m_hbm->metadata().hasInteractionControlPoint(m_controlpointsid)) {
+        m_hbm->metadata().interactionControlPoint(m_controlpointsid).getCoordControlPoint(m_hbm->fem(), m_controlpointsHeight_source);
         m_controlpointsHeight_target = m_controlpointsHeight_source;
     }
     else {
-        m_controlpointsHeight_target.clear();
         m_controlpointsHeight_source.clear();
+        m_controlpointsHeight_target.clear();
     }
 }
 
@@ -691,3 +676,39 @@ BodyDimensionType const& BodySectionPersonalizer::BodyDimension_getType(std::str
 
 
 
+void BodySectionPersonalizer::getControlPoints(hbm::VCoord& controlPointsSource, hbm::VCoord& controlPointsTarget) {
+    controlPointsSource.clear();
+    controlPointsTarget.clear();
+    for (auto const& cur : m_bodysection) {
+        if (m_bodysectiontarget.at(cur.first).isDefined()) {
+            std::cout << "contorl point section" << std::endl;
+            controlPointsSource.insert(controlPointsSource.end(), cur.second.getControlPoints().begin(), cur.second.getControlPoints().end());
+            controlPointsTarget.insert(controlPointsTarget.end(), m_bodysectiontarget.at(cur.first).getControlPoints().begin(), m_bodysectiontarget.at(cur.first).getControlPoints().end());
+        }
+    }
+    if (m_optionScaleSkeleton) {
+        std::cout << "contorl point height " << std::endl;
+        controlPointsSource.insert(controlPointsSource.end(), m_controlpointsHeight_source.begin(), m_controlpointsHeight_source.end());
+        controlPointsTarget.insert(controlPointsTarget.end(), m_controlpointsHeight_target.begin(), m_controlpointsHeight_target.end());
+    }
+    else { // get all enveloppe nodes for bone entities
+        std::cout << "contorl point bones " << std::endl;
+        hbm::Metadata::EntityCont const& entities = m_hbm->metadata().entities();
+        if (entities.size() > 0) {
+            for (auto const& cur : entities) {
+                // check if it is a bone entities
+                if (anatomydb::isBone(cur.first)) {
+                    VId vid = cur.second.getEnvelopNodes(m_hbm->fem());
+                    // add vid as control points source & targets
+                    for (VId::const_iterator it = vid.begin(); it != vid.end() - 1; ++it) {
+                        controlPointsSource.push_back(m_hbm->fem().getNode(*it).get());
+                        controlPointsTarget.push_back(m_hbm->fem().getNode(*it).get());
+                        ++it;
+                    }
+                }
+            }
+        }
+
+
+    }
+}
