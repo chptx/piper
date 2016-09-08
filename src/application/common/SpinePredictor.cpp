@@ -14,7 +14,7 @@ QStringList SpinePredictor::postureNames() const
 void SpinePredictor::compute(OctaveProcess * op, QString inputCSFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir)
 {
     op->setScriptPath("spinePredictor/Scripts_release/spinePredictor.m");
-    op->setScriptArguments(QStringList() << inputCSFile << QString::number(sourcePosture) << QString::number(targetPosture) << QString::number(postureValue) << outputDir);
+    op->setScriptArguments(QStringList() << inputCSFile << QString::number(sourcePosture+1) << QString::number(targetPosture+1) << QString::number(postureValue) << outputDir);
     try {
         op->executeScript();
     }
