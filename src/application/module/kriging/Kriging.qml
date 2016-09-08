@@ -64,66 +64,6 @@ ModuleLayout
         ColumnLayout
     {
     anchors.fill: parent
-    //    GroupBox
-    //    {
-    //        id: groupBoxDisplay
-    //        Layout.fillWidth: true
-    //        title: qsTr("Mode")
-    //        ColumnLayout
-    //        {
-    //            id: columnLayout1
-    //            anchors.fill: parent
-    //            anchors.top: parent.top
-
-    //            ExclusiveGroup
-    //            {
-    //                id: displayModeGroup
-    //            }
-
-    //            Button
-    //            {
-    //                Layout.fillWidth: true
-    //                id: button3dView
-    //                anchors.right: parent.right
-    //                anchors.left: parent.left
-    //                text: qsTr("3D view")
-    //                checkable: true
-    //                checked: true
-    //                exclusiveGroup: displayModeGroup
-    //                onCheckedChanged:
-    //                {
-    //                    if (checked)
-    //                    {
-    //                        root.content = defaultViewerContent
-    //                        //subModuleControl.sourceComponent = viewerToolbox
-    //                    }
-    //                }
-
-    //            }
-
-    //            Button
-    //            {
-    //                Layout.fillWidth: true
-    //                id: buttonTableView
-    //                anchors.right: parent.right
-    //                anchors.left: parent.left
-    //                text: qsTr("Table view")
-    //                checkable: true
-    //                checked: false
-    //                exclusiveGroup: displayModeGroup
-    //                onCheckedChanged:
-    //                {
-    //                    if (checked)
-    //                    {
-    //                        kriging.optionVisualizationOn = false
-    //                        root.content = tableContent
-    //                    }
-    //                }
-    //            }
-
-    //        }
-    //    }
-
 
     GroupBox
     {
@@ -153,6 +93,7 @@ ModuleLayout
 
         ColumnLayout
         {
+            anchors.fill: parent
             ModuleToolWindowButton
             {
                 text:"\&Control Points"
@@ -181,6 +122,7 @@ ModuleLayout
         anchors.top: moduletools.bottom
 
         ColumnLayout {
+            anchors.fill: parent
             Layout.fillWidth: true
             Button
             {

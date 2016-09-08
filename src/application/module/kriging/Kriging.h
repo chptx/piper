@@ -209,16 +209,11 @@ namespace kriging {
         boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnTargetPoints;
         boost::container::map<std::string, std::vector<vtkSmartPointer<VtkDisplayActor>>> drawnAssoSourceTarget;
 
-        void resetActorsControlPointsSource();
-        void resetActorsTargetPoints();
-        void resetActorsAssoSourceTarget();
-
         void InitModule();
-        //void clear();
+        void deleteModuleActors();
 
         void checkControlsourcePoints();
         void checkTargetPoints();
-        void setOperationSignals(bool model);
 
         void collectControlPoints(piper::hbm::VCoord& source, piper::hbm::VCoord& target) const;
         void doGeneratePreview();

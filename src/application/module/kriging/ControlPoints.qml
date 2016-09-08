@@ -37,26 +37,13 @@ ModuleToolWindow
             Layout.fillWidth : true
             internalComboList: _kriging.availableControlPoints
             internalTableModel: _kriging.controlPointsSource
-            onAddInTable: {
-                _kriging.addControlPointsSource( comboItem)
-                _kriging.setCurrentControlPointSource( comboItem)
-                _kriging.updateDisplay()
-            }
-            onSetCurrentItem: {
-                _kriging.setCurrentControlPointSource( tableItem)
-                _kriging.setCurrentTargetPoints( qsTr(""))
-                _kriging.updateDisplay()
-            }
-            onRemoveCurrentItem: {
-                _kriging.removeControlPointsSource( tableItem)
-                controlpoints.indexTable = -1
-                _kriging.updateDisplay()
-            }
+            onAddInTable: _kriging.addControlPointsSource( comboItem)
+            onSetCurrentItem: _kriging.setCurrentControlPointSource( tableItem)
+            onRemoveCurrentItem: _kriging.removeControlPointsSource( tableItem)
             Connections
             {
                 target: _kriging
                 onCurrentControlPointsSourceChanged: {
-//                    console.log("onCurrentControlPointsSourceChanged " + _kriging.controlPointsSource.get(_kriging.currentControlPoints))
                     controlpoints.indexTable = _kriging.controlPointsSource.get(_kriging.currentControlPoints)
                 }
             }

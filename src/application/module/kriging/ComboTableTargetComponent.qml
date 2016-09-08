@@ -24,11 +24,12 @@ ColumnLayout {
     property real indexTable: -1
 
     onIndexTableChanged: {
-//        console.log("onIndexTableChanged " + myTable.currentRow + " " + indexTable)
+        myTable.selection.clear()
         if (indexTable === -1) {
-            myTable.selection.clear()
             myTable.currentRow = indexTable
         }
+        else
+            myTable.selection.select(indexTable, indexTable)
     }
 
     height: parent.height
@@ -107,7 +108,6 @@ ColumnLayout {
             }
         }
         onCurrentRowChanged:  {
-//            console.log("onCurrentRowChanged " + currentRow + " " + parent.indexTable)
             parent.indexTable = currentRow
             if (currentRow > -1)
                 myComboTable.setCurrentItem(model.get(currentRow))

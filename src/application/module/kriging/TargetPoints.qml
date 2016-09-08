@@ -38,34 +38,15 @@ ModuleToolWindow
             internalComboList: _kriging.availableTargetPoints
             internalTableModel: _kriging.targetPoints
             internalComboSourceListModel: _kriging.currentListSourcePoints
-            onAddInTable: {
-                _kriging.addTargetPoints( comboItem)
-                _kriging.setCurrentTargetPoints( comboItem)
-                _kriging.updateDisplay()
-            }
-            onSetCurrentItem: {
-                _kriging.setCurrentTargetPoints( tableItem)
-                _kriging.setCurrentControlPointSource( qsTr(""))
-                _kriging.updateDisplay()
-            }
-            onRemoveCurrentItem: {
-                _kriging.removeTargetPoints( tableItem)
-                targetpoints.indexTable = -1
-                _kriging.updateDisplay()
-            }
-            onSetAsso: {
-                _kriging.setAssoSourceTarget(tableItem, sourceComboItem)
-                _kriging.updateDisplay()
-            }
-            onRemoveAsso: {
-                _kriging.updateDisplay()
-                _kriging.removeAssoSourceTarget(tableItem)
-            }
+            onAddInTable: _kriging.addTargetPoints( comboItem)
+            onSetCurrentItem: _kriging.setCurrentTargetPoints( tableItem)
+            onRemoveCurrentItem: _kriging.removeTargetPoints( tableItem)
+            onSetAsso: _kriging.setAssoSourceTarget(tableItem, sourceComboItem)
+            onRemoveAsso: _kriging.removeAssoSourceTarget(tableItem)
             Connections
             {
                 target: _kriging
                 onCurrentTargetPointsChanged: {
-//                    console.log("onCurrentTargetPointsChanged " + _kriging.targetPoints.get(_kriging.currentTargetPoints))
                     targetpoints.indexTable = _kriging.targetPoints.get(_kriging.currentTargetPoints)
                 }
             }
