@@ -152,6 +152,7 @@ namespace kriging {
         void InitModuleDisplay();
         Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
         Q_INVOKABLE void InitModuleData();
+        Q_INVOKABLE void updateDisplay();
 
         void setOptionVisualizationOn(const QVariant &value);
 

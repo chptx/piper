@@ -216,13 +216,13 @@ namespace piper {
             connect(this, &Kriging::modelChanged, &Context::instance(), &Context::modelChanged);
 
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::availableControlPointsChanged);
-            connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::updateDisplayControlPointsSource);
+            //connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::updateDisplayControlPointsSource);
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::currentListSourcePointsChanged);
-            connect(this, &Kriging::currentControlPointsSourceChanged, this, &Kriging::updateDisplayCurrentControlPointsSource);
+            //connect(this, &Kriging::currentControlPointsSourceChanged, this, &Kriging::updateDisplayCurrentControlPointsSource);
 
             connect(this, &Kriging::targetPointsChanged, this, &Kriging::availableTargetPointsChanged);
-            connect(this, &Kriging::targetPointsChanged, this, &Kriging::updateDisplayTargetPoints);
-            connect(this, &Kriging::currentTargetPointsChanged, this, &Kriging::updateDisplayCurrentTargetPoints);
+            //connect(this, &Kriging::targetPointsChanged, this, &Kriging::updateDisplayTargetPoints);
+            //connect(this, &Kriging::currentTargetPointsChanged, this, &Kriging::updateDisplayCurrentTargetPoints);
             
             Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
             //doInit();
@@ -263,13 +263,9 @@ namespace piper {
 
         void Kriging::InitModuleDisplay() {
             if (Context::instance().hasModel() && visualizationOn) {
-                Context::instance().display().RemoveNonpersistentActors();
-                updateDisplayControlPointsSource();
-                updateDisplayTargetPoints();
-                updateDisplayCurrentControlPointsSource();
-                updateDisplayCurrentTargetPoints();
+                updateDisplay();
             }
-                Context::instance().display().Refresh();
+            else   Context::instance().display().Refresh();
         }
 
         void Kriging::InitModuleDisplayWithEmptyModel() {
@@ -675,9 +671,18 @@ namespace piper {
             emit this->targetPointsChanged();
         }
 
+        void Kriging::updateDisplay() {
+            Context::instance().display().RemoveNonpersistentActors();
+            updateDisplayControlPointsSource();
+            updateDisplayTargetPoints();
+            updateDisplayCurrentControlPointsSource();
+            updateDisplayCurrentTargetPoints();
+            Context::instance().display().Refresh();
+        }
+
         void Kriging::updateDisplayControlPointsSource() {
             if (visualizationOn) {
-                resetActorsControlPointsSource();
+                //resetActorsControlPointsSource();
                 if (m_controlPointsSource.size() > 0) {
                     piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
                     piper::hbm::Metadata const& metadata = Context::instance().project().model().metadata();
@@ -729,7 +734,7 @@ namespace piper {
 
         void Kriging::updateDisplayTargetPoints() {
             if (visualizationOn) {
-                resetActorsTargetPoints();
+                //resetActorsTargetPoints();
                 piper::hbm::TargetList const& target = Context::instance().project().target();
                 //
                 if (target.controlPoint.size() > 0) {
@@ -760,7 +765,7 @@ namespace piper {
         void Kriging::updateDisplayCurrentTargetPoints() {
             // reset color
             if (visualizationOn && m_targetPoints.size() > 0) {
-                resetActorsAssoSourceTarget();
+                //resetActorsAssoSourceTarget();
                 for (auto const& curset : m_targetPoints)  {
                     for (size_t n = 0; n < drawnTargetPoints[curset.first].size(); n++)
                         Context::instance().display().SetObjectColor(drawnTargetPoints[curset.first].at(n)->GetName(), 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
