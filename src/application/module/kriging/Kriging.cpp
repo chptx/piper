@@ -784,7 +784,15 @@ namespace piper {
                     //Context::instance().display().Render();
                     if (m_assoSourceTargetPoints.find(m_currentTargetPoints) != m_assoSourceTargetPoints.end()) {
                         std::string assosource = m_assoSourceTargetPoints[m_currentTargetPoints];
-                        for (size_t n = 0; n < drawnTargetPoints[m_currentTargetPoints].size(); n++) {
+                        size_t n_target, n_source;
+                        n_target = drawnTargetPoints[m_currentTargetPoints].size();
+                        n_source = drawnControlPointsSource[assosource].size();
+                        if (n_target < n_source)
+                            pWarning() << "the number of target points is inferior to the number of source points.";
+                        else if (n_source > n_target)
+                            pWarning() << "the number of source points is inferior to the number of target points.";
+                        size_t n_points = std::max(drawnTargetPoints[m_currentTargetPoints].size(), drawnControlPointsSource[assosource].size());
+                        for (size_t n = 0; n < n_points; n++) {
                             double* centertarget = drawnTargetPoints[m_currentTargetPoints].at(n)->GetMapper()->GetInput()->GetCenter();
                             double* centersource = drawnControlPointsSource[assosource].at(n)->GetMapper()->GetInput()->GetCenter();
                             vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
