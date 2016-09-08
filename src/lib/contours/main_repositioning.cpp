@@ -22,7 +22,6 @@ namespace piper {
 		void MainRepositioning::Personalization(FEModel const& fem, HBM_contours* m_hbm_contours, contour_detail cont_detail, std::vector<double> gebod_value, hbm::Metadata& meta_ent){
 
 
-			std::cout << "hety" << std::endl;
 			const int MAXLEN = 512;
 			char line[MAXLEN];
 			double value;

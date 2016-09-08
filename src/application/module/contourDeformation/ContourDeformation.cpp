@@ -289,7 +289,8 @@ namespace piper {
 			Metadata& m_meta = Context::instance().project().model().metadata();
 
 			m_meta.m_hbm_contours = main_repo.readContour(contourFile, &m_meta.cont_det.contour_map, &vec_spline_new);
-
+			std::ofstream ght("ght.txt");
+			ght << "cont map size" <<  m_meta.cont_det.contour_map.size() << std::endl;
 			pInfo() << QStringLiteral("Checking contour...read from contours lib") << endl;
 			if (!Context::instance().project().model().empty()) {
 				m_meta.cont_det.contour_map = contour_map;
@@ -746,10 +747,14 @@ namespace piper {
 
 
 		void ContourDeformation::refreshDisplay(){
+			
 			pInfo() << "after refresh display: " << fem1.getNbNode() << endl;
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			fem1.updateVTKRepresentation();
             std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
+			
+			pskeleton->ForceContourGen();
+
 			Context::instance().display().Refresh();
 			std::cout << __FUNCTION__ << "  " << __LINE__ << std::endl;
 			pInfo() << "after refresh display end: " << fem1.getNbNode() << endl;
@@ -2101,6 +2106,13 @@ namespace piper {
 				break;
 			}
 			}
+
+
+			//Display the repositioned skeleton
+			pskeleton = ContourGen::getInstance();
+			pskeleton->RemoveSkeletonActors();
+			pskeleton->ComputeSkeleton();
+
 		}
 
 
@@ -2533,6 +2545,7 @@ namespace piper {
 			Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 
 			pInfo() << "Parallelization starts";
+			pInfo() << "size " << m_meta.cont_det.contour_map.size();
 			main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals, m_meta);
 			//	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
 			std::cout << "after personalize" << std::endl;
