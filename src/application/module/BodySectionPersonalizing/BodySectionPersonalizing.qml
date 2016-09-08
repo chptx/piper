@@ -711,48 +711,114 @@ ModuleLayout
                                 anchors.right: parent.right
                                 action: showtablesourcetargetDim
                             }
+
+
+                            ColumnLayout {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                    CheckBox {
+                                        anchors.left: parent.left
+                                        anchors.right: parent.right
+                                        id: heightscalingCheckBox
+                                        text: qsTr("Scale skeleton to the target height")
+                                        onClicked: myBodySectionPersonalizing.optionScaleSkeleton=checked
+                                        Component.onCompleted: checked = myBodySectionPersonalizing.optionScaleSkeleton
+                                        Connections {
+                                            target: myBodySectionPersonalizing
+                                            onOptionScaleSkeletonChanged: heightscalingCheckBox.checked = myBodySectionPersonalizing.optionScaleSkeleton
+                                        }
+                                    }
+                                    Label {
+                                        id: titleHeight
+                                        enabled: heightscalingCheckBox.checked
+                                        horizontalAlignment: TextInput.AlignHCenter
+                                        Connections {
+                                            target: context
+                                            onModelChanged: titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
+                                        }
+                                        Component.onCompleted: titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
+                                    }
+
+                                    RowLayout {
+                                        Label {
+                                            id: currentHeightLabel
+                                            enabled: heightscalingCheckBox.checked
+                                            Layout.fillHeight : true
+                                            width: parent.width*0.4
+                                            text: "Current"
+                                            horizontalAlignment: TextInput.AlignLeft
+                                        }
+                                        Text {
+                                            id: currentHeightText
+                                            enabled: heightscalingCheckBox.checked
+                                            Layout.fillHeight : true
+                                            width: parent.width*0.6
+                                            text: myBodySectionPersonalizing.getHbmHeight()
+                                            horizontalAlignment: TextInput.AlignLeft
+                                            Connections {
+                                                target: context
+                                                onModelChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
+                                            }
+                                            Connections {
+                                                target: myBodySectionPersonalizing
+                                                onOptionScaleSkeletonChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
+                                            }
+                                        }
+
+                                    }
+                                    RowLayout {
+                                        Label {
+                                            id: targetHeightLabel
+                                            enabled: heightscalingCheckBox.checked
+                                            text: "Target"
+                                            horizontalAlignment: TextInput.AlignLeft
+                                        }
+                                        TextField {
+                                            id: targetHeightText
+                                            enabled: heightscalingCheckBox.checked
+                                            placeholderText:qsTr("Target height")
+                                            text: myBodySectionPersonalizing.targetHeight
+                                            onEditingFinished: {
+                                                myBodySectionPersonalizing.targetHeight = text
+                                            }
+                                            Connections {
+                                                target: myBodySectionPersonalizing
+                                                onTargetHeightChanged: targetHeightText.text = myBodySectionPersonalizing.targetHeight
+                                            }
+                                            //                                        onTextChanged: myBodySectionPersonalizing.targetHeight = text
+    //                                        Component.onCompleted: text = myBodySectionPersonalizing.targetHeight
+                                            //                                        Connections {
+                                            //                                            target: myBodySectionPersonalizing
+                                            //                                            onOptionAngularPositionChanged: angularpositionText.text = myBodySectionPersonalizing.optionAngularPosition
+                                            //                                        }
+
+                                        }
+                                    }
+                            }
+
                             Button {
                                 id: savetargetButton
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 action: savetargetAction
                             }
-                        }
-                    }
 
-                    GroupBox {
-                        id: targetvisuGroup
-                        Layout.fillWidth : true
-                        Layout.fillHeight : true
-                        Layout.minimumWidth: step2Rect.Layout.minimumWidth
-                        Layout.preferredWidth: step2Rect.Layout.preferredWidth
-                        title: "Target visualization"
-                        ColumnLayout {
                             CheckBox {
                                 id: optionShowTargetCheck
 
                                 Layout.fillWidth : true
                                 Layout.fillHeight : true
                                 width: parent.width
-                                text: qsTr("Show target contour")
+                                text: qsTr("Show target dimensions")
                                 onClicked: {
                                     myBodySectionPersonalizing.optionShowTarget=checked
-//                                        optionShowTargetControlPointCheck.enabled=checked
                                 }
-                                Component.onCompleted: checked = false
-                            }
-                            CheckBox {
-                                id: optionShowTargetControlPointCheck
-                                Layout.fillWidth : true
-                                Layout.fillHeight : true
-//                                    enabled: false
-                                width: parent.width
-                                text: qsTr("Show target control points")
-                                onClicked: myBodySectionPersonalizing.optionShowTargetControlPoint=checked
                                 Component.onCompleted: checked = false
                             }
                         }
                     }
+
+
 
                     GroupBox {
                         id: deformationGroup
@@ -766,111 +832,44 @@ ModuleLayout
                         ColumnLayout {
                             anchors.left: parent.left
                             anchors.right: parent.right
-                                CheckBox {
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    id: heightscalingCheckBox
-                                    text: qsTr("Scale skeleton to the target height")
-                                    onClicked: myBodySectionPersonalizing.optionScaleSkeleton=checked
-                                    Component.onCompleted: checked = myBodySectionPersonalizing.optionScaleSkeleton
+                            CheckBox {
+                                id: optionShowTargetControlPointCheck
+                                Layout.fillWidth : true
+                                Layout.fillHeight : true
+//                                    enabled: false
+                                width: parent.width
+                                text: qsTr("Show target control points")
+                                onClicked: myBodySectionPersonalizing.optionShowTargetControlPoint=checked
+                                Component.onCompleted: checked = false
+                            }
+                            RowLayout {
+                                id: rowheightControlPoint
+                                Label {
+                                    id: heightControlPointText
+                                    enabled: heightscalingCheckBox.checked
+                                    Layout.fillHeight : true
+                                    width: parent.width*0.4
+                                    text: "Set of control points"
+                                    horizontalAlignment: TextInput.AlignHCenter
+                                }
+                                ComboBox {
+                                    id: heightControlPointCombo
+                                    enabled: heightscalingCheckBox.checked
+                                    Layout.fillWidth : true
+                                    Layout.fillHeight : true
+                                    width: parent.width*0.6
+                                    model: myBodySectionPersonalizing.hbmcontrolpoints
                                     Connections {
                                         target: myBodySectionPersonalizing
-                                        onOptionScaleSkeletonChanged: heightscalingCheckBox.checked = myBodySectionPersonalizing.optionScaleSkeleton
+                                        onHeightcontrolPointsChanged: heightControlPointCombo.currentIndex = heightControlPointCombo.find(myBodySectionPersonalizing.heightControlPoints)
+                                    }
+                                    onCurrentIndexChanged: {
+                                        if (heightControlPointCombo.currentIndex>0)
+                                            myBodySectionPersonalizing.setHeightcontrolPoints( heightControlPointCombo.textAt(heightControlPointCombo.currentIndex))
                                     }
                                 }
-                                RowLayout {
-                                    id: rowheightControlPoint
-                                    Label {
-                                        id: heightControlPointText
-                                        enabled: heightscalingCheckBox.checked
-                                        Layout.fillHeight : true
-                                        width: parent.width*0.4
-                                        text: "Set of control points"
-                                        horizontalAlignment: TextInput.AlignHCenter
-                                    }
-                                    ComboBox {
-                                        id: heightControlPointCombo
-                                        enabled: heightscalingCheckBox.checked
-                                        Layout.fillWidth : true
-                                        Layout.fillHeight : true
-                                        width: parent.width*0.6
-                                        model: myBodySectionPersonalizing.hbmcontrolpoints
-                                        Connections {
-                                            target: myBodySectionPersonalizing
-                                            onHeightcontrolPointsChanged: heightControlPointCombo.currentIndex = heightControlPointCombo.find(myBodySectionPersonalizing.heightControlPoints)
-                                        }
-                                        onCurrentIndexChanged: {
-                                            if (heightControlPointCombo.currentIndex>0)
-                                                myBodySectionPersonalizing.setHeightcontrolPoints( heightControlPointCombo.textAt(heightControlPointCombo.currentIndex))
-                                        }
-                                    }
-                                }
-                                Label {
-                                    id: titleHeight
-                                    enabled: heightscalingCheckBox.checked
-                                    horizontalAlignment: TextInput.AlignHCenter
-                                    Connections {
-                                        target: context
-                                        onModelChanged: titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
-                                    }
-                                    Component.onCompleted: titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
-                                }
+                            }
 
-                                RowLayout {
-                                    Label {
-                                        id: currentHeightLabel
-                                        enabled: heightscalingCheckBox.checked
-                                        Layout.fillHeight : true
-                                        width: parent.width*0.4
-                                        text: "Current"
-                                        horizontalAlignment: TextInput.AlignLeft
-                                    }
-                                    Text {
-                                        id: currentHeightText
-                                        enabled: heightscalingCheckBox.checked
-                                        Layout.fillHeight : true
-                                        width: parent.width*0.6
-                                        text: myBodySectionPersonalizing.getHbmHeight()
-                                        horizontalAlignment: TextInput.AlignLeft
-                                        Connections {
-                                            target: context
-                                            onModelChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
-                                        }
-                                        Connections {
-                                            target: myBodySectionPersonalizing
-                                            onOptionScaleSkeletonChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
-                                        }
-                                    }
-
-                                }
-                                RowLayout {
-                                    Label {
-                                        id: targetHeightLabel
-                                        enabled: heightscalingCheckBox.checked
-                                        text: "Target"
-                                        horizontalAlignment: TextInput.AlignLeft
-                                    }
-                                    TextField {
-                                        id: targetHeightText
-                                        enabled: heightscalingCheckBox.checked
-                                        placeholderText:qsTr("Target height")
-                                        text: myBodySectionPersonalizing.targetHeight
-                                        onEditingFinished: {
-                                            myBodySectionPersonalizing.targetHeight = text
-                                        }
-                                        Connections {
-                                            target: myBodySectionPersonalizing
-                                            onTargetHeightChanged: targetHeightText.text = myBodySectionPersonalizing.targetHeight
-                                        }
-                                        //                                        onTextChanged: myBodySectionPersonalizing.targetHeight = text
-//                                        Component.onCompleted: text = myBodySectionPersonalizing.targetHeight
-                                        //                                        Connections {
-                                        //                                            target: myBodySectionPersonalizing
-                                        //                                            onOptionAngularPositionChanged: angularpositionText.text = myBodySectionPersonalizing.optionAngularPosition
-                                        //                                        }
-
-                                    }
-                                }
                             Button {
                                 id: applydeformationButton
                                 anchors.left: parent.left
