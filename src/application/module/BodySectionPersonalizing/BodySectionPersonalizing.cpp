@@ -550,10 +550,8 @@ namespace piper {
             std::vector<std::string> listcontrolpoints;
             listcontrolpoints.push_back(" ");
             if (controlpoints.size() > 0) {
-                for (auto const& cur : controlpoints) {
-                    for (auto const& curgn : cur.second.getGroupNodeId())
-                        listcontrolpoints.push_back(Context::instance().project().model().fem().getGroupNode(curgn).getName());
-                }
+                for (auto const& cur : controlpoints)
+                        listcontrolpoints.push_back(cur.first);
             }
             m_hbmcontrolpoints->init(listcontrolpoints);
             //
