@@ -143,7 +143,7 @@ ModuleLayout
                 {
                     id: button3dView
                     Layout.fillWidth: true
-                    text: qsTr("3D view")
+                    text: qsTr("3D View")
                     checkable: true
                     exclusiveGroup: displayModeGroup
                     onCheckedChanged: 
