@@ -320,7 +320,7 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
         self.ctrlpNode.createObject("MeshTopology", name="topology", position="@ctrlp.position", edges=SofaPython.Tools.listToStr(ctrlpDisplayEdges)) # just to display bezier curve controls
 
         # create the constraint between the vertebra centers and the spline
-        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", self.spine, self.spline, compliance=1e-2, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
+        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", self.spine, self.spline, compliance=1e-6, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
         self.contact.closestPoints.drawMode=1
 
     def removeController(self):
@@ -385,7 +385,7 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.polyline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
         self.polyline.node.createObject("FixedConstraint", fixAll=True)
         # create the constraint between the vertebra centers and the spline
-        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", self.spine, self.polyline, compliance=1e-2, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
+        self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", self.spine, self.polyline, compliance=1e-6, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=False, isObject2Polyline=True)
         self.contact.closestPoints.drawMode = 1
 
     def removeController(self):
