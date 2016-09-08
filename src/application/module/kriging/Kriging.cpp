@@ -395,14 +395,18 @@ namespace piper {
             }
 
             //ctrlPt.move3DPointsToFEModel(hbmref.fem());
-            hbmref.metadata().addInteractionControlPoint(ctrlPt);
-            //hbmref.fem().updateVTKRepresentation();
-            //emit Context::instance().modelChanged();
+            if (hbmref.metadata().addInteractionControlPoint(ctrlPt)) {
+                //hbmref.fem().updateVTKRepresentation();
+                //emit Context::instance().modelChanged();
 
-            addControlPointsSource(QString::fromStdString(name));
+                addControlPointsSource(QString::fromStdString(name));
 
-            size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name).getNbControlPt();
-            pInfo() << SUCCESS << "loaded source control points: " << name << " with " << nb << " control points.";
+                size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name).getNbControlPt();
+                pInfo() << DONE << " loaded source control points: " << name << " with " << nb << " control points.";
+            }
+            else {
+                pCritical() << "Control points with name " << name << " already exist in metadata.";
+            }
         }
 
 
@@ -625,6 +629,9 @@ namespace piper {
         }
 
         void Kriging::addControlPointsSource(QString const& name) {
+            std::pair<std::map<std::string, int>, bool> ret = m_controlPointsSource.insert(std::make_pair(name.toStdString(),
+                genmetadata));
+
             m_controlPointsSource[name.toStdString()] = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
             emit this->controlPointsSourceChanged();
             setCurrentControlPointSource(name);
