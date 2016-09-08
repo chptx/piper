@@ -867,7 +867,7 @@ namespace piper {
             disconnect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &Kriging::modelChanged);
             if (model)
                 // need to emit modelChanged
-                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &Kriging::modelChanged);
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &Kriging::deformed);
         }
 
         bool Kriging::optionVisualizationOn() const {
@@ -1010,7 +1010,7 @@ namespace piper {
 
         void Kriging::krige() {
             Context::instance().setOperationSignals(false, false, false);
-            setOperationSignals(false);
+            setOperationSignals(true);
             void(*krigeWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
                 = &Context::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(krigeWrapper, this, &piper::kriging::Kriging::doKrige));
