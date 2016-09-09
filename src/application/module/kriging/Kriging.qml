@@ -20,44 +20,6 @@ ModuleLayout
         visible = true;
     }
 
-    Component
-    {
-        id: tableContent
-        Rectangle
-        {
-            Layout.minimumWidth: 400
-            Layout.fillHeight: true
-            Layout.fillWidth: true
-            anchors.fill: parent
-            id:rect
-            TableView
-            {
-                id: tablemesquite
-                Layout.minimumWidth: rect.width
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-                anchors.fill: rect
-                selectionMode:SelectionMode.NoSelection
-                visible: true
-                //itemDelegate: editableDelegate
-                TableViewColumn
-                {
-                    id: partidmes
-                    role: "Part Id"
-                    title: "Part Id"
-                    movable: false
-                    resizable: true
-                } // TableViewColumn
-
-            } // TableView Mesquite
-        }//Rectangle
-    }
-
-
-
-
-
-
     content: defaultViewerContent
 
     toolbar:
