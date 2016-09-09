@@ -10,6 +10,7 @@ Item
 {
     id: root
     Layout.fillWidth: true
+    
 
     AnthropometryModule {
         id:myAnthropometryModule
@@ -176,7 +177,7 @@ Item
                         {
                             id: genderCombo
                             Layout.column: 1
-                           // anchors.top: paramBox.top
+                            // anchors.top: paramBox.top
                             anchors.topMargin: 10
                             currentIndex: -10
                             width: 200
@@ -194,7 +195,7 @@ Item
                         {
                             id: raceCombo
                             Layout.column: 3
-                           // anchors.top: paramBox.top
+                            // anchors.top: paramBox.top
                             anchors.topMargin: 10
                             currentIndex: -10
                             width: 200
@@ -212,7 +213,7 @@ Item
                         {
                             id: ageRangeCombo
                             Layout.column: 5
-                           // anchors.top: paramBox.top
+                            // anchors.top: paramBox.top
                             anchors.topMargin: 10
                             currentIndex: -10
                             width: 200
@@ -234,7 +235,7 @@ Item
                 GridLayout 
                 {
                     rows: 5
-                    columns: 2
+                    columns: 3
                     RowLayout 
                     { 
                         Layout.row: 0
@@ -259,8 +260,8 @@ Item
                             {
                                 if(currentIndex ==0)
                                 {
-                                   predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
-                                   measureOfInterestTree.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
+                                    predictorList.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
+                                    measureOfInterestTree.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentIndex))
                                 }
                             }
                         }
@@ -315,16 +316,28 @@ Item
                             anchors.top: measureOfInterestTree.botom
                             anchors.topMargin: 10
                             Layout.alignment: Qt.AlignRight
-                            text: "Regression Mat File name Dir :"
+                            text: "Regression mat file:"
                         }
                         TextField 
                         {
                             Layout.column: 1
-                            id: regressionDirText
+                            id: regressionMatFileText
                             width: 600
-                            placeholderText: qsTr("Define database file")
+                            placeholderText: qsTr("Define regression mat file")
                             readOnly: true
                         }
+                        Button 
+                        {
+                            id: regressionDirButton
+                            Layout.column: 2
+                            anchors.top: measureOfInterestTree.botom
+                            anchors.topMargin: 10
+                            tooltip: qsTr("Select regression mat file")
+                            anchors.leftMargin: 10
+                            anchors.left: regressionMatFileText.right
+                            iconSource: "qrc:///icon/document-open.png"
+                            onClicked: selectMeanOnlyFile.open()
+                        }  
                     }
                 }
             }
@@ -375,8 +388,12 @@ Item
                                     sampledOutputFileLabel.visible = false
                                     sampledOutputFileText.visible = false
                                     sampledOutputFileButton.visible = false
+
+                                    nbSamplesFixedLabel.visible = false
+                                    nbSamplesfixedValueSlider.visible = false
+                                    nbSamplesFixedValueText.visible = false
                                 }
-                                 if( currentIndex == 1)
+                                    if( currentIndex == 1)
                                 {
                                     sampledOutputFileLabel.visible = true
                                     sampledOutputFileText.visible = true
@@ -385,6 +402,13 @@ Item
                                     meanOnlyFileLabel.visible = false
                                     meanOnlyFileText.visible = false
                                     meanOnlyFileButton.visible= false
+
+                                    if(sampleInputTypeCombo.currentIndex == 0)
+                                    {
+                                        nbSamplesFixedLabel.visible = true
+                                        nbSamplesfixedValueSlider.visible = true
+                                        nbSamplesFixedValueText.visible = true
+                                    }
                                 }
                                 if( currentIndex == 2)
                                 {
@@ -395,6 +419,10 @@ Item
                                     sampledOutputFileLabel.visible = true
                                     sampledOutputFileText.visible = true
                                     sampledOutputFileButton.visible = true
+
+                                    nbSamplesFixedLabel.visible = false
+                                    nbSamplesfixedValueSlider.visible = false
+                                    nbSamplesFixedValueText.visible = false
                                 }
                             }
                         }
@@ -406,10 +434,10 @@ Item
                         {
                             id: meanOnlyFileLabel
                             Layout.column: 0
-                           // anchors.top: sampleTypeLabel.botom
+                            // anchors.top: sampleTypeLabel.botom
                             anchors.topMargin: 10
                             anchors.leftMargin: 10
-                           // anchors.left: sampleInfoBox.left
+                            // anchors.left: sampleInfoBox.left
                             Layout.alignment: Qt.AlignRight
                             text: "MeanOnly file:"
                             visible: false
@@ -432,7 +460,7 @@ Item
                             Layout.column: 2
                             anchors.top: sampleTypeLabel.botom
                             anchors.topMargin: 10
-                            tooltip: qsTr("Select meanOnly file")
+                            tooltip: qsTr("Select sampledOut file")
                             anchors.leftMargin: 10
                             anchors.left: meanOnlyFileText.right
                             iconSource: "qrc:///icon/document-open.png"
@@ -459,7 +487,7 @@ Item
                             Layout.column: 1
                             anchors.top: meanOnlyFileLabel.botom
                             anchors.topMargin: 10
-                            placeholderText: qsTr("Select meanOnly file")
+                            placeholderText: qsTr("Select sampledOutput file")
                             readOnly: true
                             visible: false
                         }
@@ -477,7 +505,6 @@ Item
                             visible: false
                         }  
                     }
-                     
                     RowLayout
                     {
                         Layout.row: 3
@@ -501,21 +528,55 @@ Item
                             model: [ "Fixed predictor", "Sample Predictor" ]
                             onCurrentIndexChanged:
                             {
-                                if( currentIndex == 0)
+                                if( currentIndex == 0) //fixedpred
                                 {
                                     sampleInputValueLabel.visible = true
                                     sampleInputValueText.visible = true
+
                                     nbSamplesLabel.visible = false
                                     nbSamplesValueSlider.visible = false
                                     nbSamplesValueText.visible = false
+
+                                    sampleInputLabel.visible = false
+                                    sampleInputCombo.visible = false
+
+                                    sampleInRefPopMatFileLabel.visible = false
+                                    sampleInRefPopMatFileText.visible = false
+                                    sampleInRefPopMatFileButton.visible = false
+
+                                    if(sampleTypeCombo.currentIndex == 1) //SampledOutput
+                                    {
+                                        nbSamplesFixedLabel.visible = true
+                                        nbSamplesfixedValueSlider.visible = true
+                                        nbSamplesFixedValueText.visible = true
+                                    }
+                                    else
+                                    {
+                                        nbSamplesFixedLabel.visible = false
+                                        nbSamplesfixedValueSlider.visible = false
+                                        nbSamplesFixedValueText.visible = false
+                                    }
+
                                 }
-                                 if( currentIndex == 1)
+                                if( currentIndex == 1) //samplePred
                                 {
                                     sampleInputValueLabel.visible = false
                                     sampleInputValueText.visible = false
+
                                     nbSamplesLabel.visible = true
                                     nbSamplesValueSlider.visible = true
                                     nbSamplesValueText.visible = true
+
+                                    sampleInputLabel.visible = true
+                                    sampleInputCombo.visible = true
+
+                                    sampleInRefPopMatFileLabel.visible = true
+                                    sampleInRefPopMatFileText.visible = true
+                                    sampleInRefPopMatFileButton.visible = true
+
+                                    nbSamplesFixedLabel.visible = false
+                                    nbSamplesfixedValueSlider.visible = false
+                                    nbSamplesFixedValueText.visible = false
                                 }
                             }
                         }
@@ -539,10 +600,9 @@ Item
                             anchors.top: sampleInputTypeLabel.botom
                             anchors.topMargin: 10
                             placeholderText: qsTr("Sample input value")
-                            readOnly: true
+                            readOnly: false
                             visible: false
                         }
-
                         Label
                         {
                             id: nbSamplesLabel
@@ -552,7 +612,6 @@ Item
                             text: "Number of samples :"
                             visible: false
                         }
-
                         Slider 
                         {
                             id: nbSamplesValueSlider
@@ -563,10 +622,9 @@ Item
                             value: 100
                             updateValueWhileDragging : true
                             onValueChanged:{
-                               // nbSamplesValueText.text = nbSamplesValueSlider.value
+                                // nbSamplesValueText.text = nbSamplesValueSlider.value
                             }
                         }
-                        
                         Label 
                         {
                             id: nbSamplesValueText
@@ -576,7 +634,6 @@ Item
                             visible: false
                             text: nbSamplesValueSlider.value
                         }
-                        
                     }
                     RowLayout
                     {
@@ -588,6 +645,7 @@ Item
                             text: "Sample input type :"
                             anchors.top: sampleInputValueLabel.botom
                             anchors.topMargin: 10
+                            visible: false
                         }
                         ComboBox
                         {
@@ -598,12 +656,86 @@ Item
                             currentIndex: -10
                             //width: 200
                             model: [ "Normal" ]
+                            visible: false
                            
+                        }
+
+                        Label
+                        {
+                            id: nbSamplesFixedLabel 
+                            Layout.column: 0 
+                            anchors.top: sampleInputTypeLabel.botom
+                            anchors.topMargin: 10
+                            text: "Number of samples :"
+                            visible: false
+                        }
+
+                        Slider 
+                        {
+                            id: nbSamplesfixedValueSlider 
+                            Layout.column: 1
+                            maximumValue: 1000
+                            stepSize: 2.0
+                            visible: false
+                            value: 100
+                            updateValueWhileDragging : true
+                            onValueChanged:{
+                                // nbSamplesValueText.text = nbSamplesValueSlider.value
+                            }
+                        }
+                        
+                        Label 
+                        {
+                            id: nbSamplesFixedValueText
+                            Layout.column: 2
+                            anchors.top: sampleInputTypeLabel.botom
+                            anchors.topMargin: 10
+                            visible: false
+                            text: nbSamplesfixedValueSlider.value
                         }
                     }
                     RowLayout
                     {
                         Layout.row: 6
+                        Label 
+                        {
+                            id: sampleInRefPopMatFileLabel
+                            Layout.column: 0
+                            anchors.top: sampleOutputLabel.botom
+                            anchors.topMargin: 10
+                            Layout.alignment: Qt.AlignRight
+                            text: "Sample input reference population mat file :"
+                            visible: false
+                        }
+                        TextField 
+                        {
+                            Layout.column: 1
+                            id: sampleInRefPopMatFileText
+                            anchors.top: sampleOutputLabel.botom
+                            anchors.topMargin: 10
+                            //Layout.fillWidth: true
+                            //width: 600
+                            placeholderText: qsTr("Sample input reference population mat file")
+                            readOnly: true
+                            visible: false
+                        }
+                        Button 
+                        {
+                            id: sampleInRefPopMatFileButton
+                            Layout.column: 2
+                            // anchors.top: sampleOutputLabel.botom
+                            anchors.topMargin: 10
+                            tooltip: qsTr("Select database file")
+                            anchors.leftMargin: 10
+                            // anchors.left: regressDirText.right
+                            iconSource: "qrc:///icon/document-open.png"
+                            onClicked: selectSampleInRefPopMatFile.open()
+                            visible: false
+                        } 
+                    }
+                    RowLayout
+                    {
+                        Layout.row: 7
                         Label 
                         {
                             id: sampleOutputLabel
@@ -623,43 +755,28 @@ Item
                             model: [ "Normal" ]
                         }
                     }
-                    RowLayout
-                    {
-                        Layout.row: 7
-                        Label 
-                        {
-                            id: sampleInRefPopMatFileLabel
-                            Layout.column: 0
-                            anchors.top: sampleOutputLabel.botom
-                            anchors.topMargin: 10
-                            Layout.alignment: Qt.AlignRight
-                            text: "Sample input reference population mat file :"
-                        }
-                        TextField 
-                        {
-                            Layout.column: 1
-                            id: sampleInRefPopMatFileText
-                            anchors.top: sampleOutputLabel.botom
-                            anchors.topMargin: 10
-                            //Layout.fillWidth: true
-                            //width: 600
-                            placeholderText: qsTr("Sample input reference population mat file")
-                            readOnly: true
-                        }
-                        Button 
-                        {
-                            id: sampleInRefPopMatFileButton
-                            Layout.column: 2
-                           // anchors.top: sampleOutputLabel.botom
-                            anchors.topMargin: 10
-                            tooltip: qsTr("Select database file")
-                            anchors.leftMargin: 10
-                           // anchors.left: regressDirText.right
-                            iconSource: "qrc:///icon/document-open.png"
-                            onClicked: selectRegressDir.open()
-                        } 
-                    }
                 }   
+            }
+            Button 
+            {
+                id: generationButton
+                tooltip: qsTr("GENERATE")
+                iconSource: "qrc:///icon/document-open.png"
+                onClicked: 
+                {
+                    //
+                   myAnthropometryModule.checkSelection(predictorList.getSelectedItems())
+                  
+
+                    //txt.text = predictorList.selection
+                }
+            } 
+            TextField 
+            {
+                Layout.column: 1
+                id: txt
+                placeholderText: qsTr("RES")
+                readOnly: true
             }
         }
     }
@@ -720,13 +837,33 @@ Item
         }
     } 
 
-    FileDialog 
+    /*FileDialog 
     {
         id: selectSampledInputRefPopMatFile
         title: qsTr("Select sample output reference population mat file...")
         onAccepted: 
         {
             sampleInRefPopMatFileText.text = selectSampledOutputFile.fileUrl
+        }
+    }*/
+
+    FileDialog 
+    {
+        id: selectRegressionMatFile
+        title: qsTr("Select regression mat file...")
+        onAccepted: 
+        {
+            regressionMatFileText.text = selectRegressionMatFile.fileUrl
+        }
+    }
+
+     FileDialog 
+    {
+        id: selectSampleInRefPopMatFile
+        title: qsTr("Select sample input reference population mat file...")
+        onAccepted: 
+        {
+            sampleInRefPopMatFileText.text = selectSampleInRefPopMatFile.fileUrl
         }
     }
 }

@@ -70,5 +70,18 @@ using namespace std;
                 return list;
             }
         }
+
+        void AnthropometryModule::checkSelection(QList<QString> liste){
+
+            std::cout << "list.size : " << liste.size() << std::endl;
+            
+            for (int i = 0; i < liste.length(); i++)
+            {
+                std::cout << "n°"<< i << " item : " << liste.at(i).toStdString() << std::endl;
+            }
+
+            //std::cout << "DAns foncution: " << tailleListe.size() << std::endl;
+
+        }
     
 }
