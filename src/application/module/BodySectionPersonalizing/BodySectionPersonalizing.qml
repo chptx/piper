@@ -29,7 +29,11 @@ ModuleLayout
     ControlPointsNameDialog {
         id: myControlPointsDialog
         text: myBodySectionPersonalizing.getValidControlPointName()
-        onAccepted: myBodySectionPersonalizing.saveKrigingControlPoints(text)
+        onAccepted: {
+            krigingAutoLoaControlPointsName = text
+            myBodySectionPersonalizing.saveKrigingControlPoints(text)
+        }
+        onRejected: krigingAutoLoaControlPointsName = "none"
         onVisibleChanged: {
             if (visible) {
                 text=myBodySectionPersonalizing.getValidControlPointName()
@@ -59,6 +63,26 @@ ModuleLayout
         Layout.minimumWidth : 320
         Layout.fillHeight : true
         Layout.fillWidth : true
+
+
+        Connections
+        {
+            target: context
+            onVisDataLoaded:
+            {
+                myBodySectionPersonalizing.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
+            }
+        }
+        Connections
+        {
+            target: context
+            onModelChanged:
+            {
+                myBodySectionPersonalizing.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
+                myBodySectionPersonalizing.InitModuleData()
+            }
+        }
+
 
         PersoSourceTargetDialog {
             id: persoSourceTargetDialog
@@ -883,7 +907,9 @@ ModuleLayout
                                 id: applydeformationButton
                                 anchors.left: parent.left
                                 anchors.right: parent.right
-                                action: krigingAction
+                                iconSource: "qrc:///icon/arrow-right.png"
+                                text: "Apply Kriging"
+                                onClicked: krigingAction.trigger();
 
                             }
                         }
@@ -1047,13 +1073,13 @@ ModuleLayout
             text: qsTr("Save Target")
             onTriggered: myBodySectionPersonalizing.saveTargets()
         }
-        Action {
-            id: krigingAction
-            text: qsTr("Apply Kriging")
-            onTriggered: {
-                krigingAction.trigger();
-            }
-        }
+//        Action {
+//            id: krigingAction
+//            text: qsTr("Apply Kriging")
+//            onClicked: {
+//                krigingAction.trigger();
+//            }
+//        }
 
         Action {
             id: saveControlPointsAction

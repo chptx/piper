@@ -47,6 +47,9 @@ ApplicationWindow {
         }
     }
 
+    // used when going directly from the body section module to the kriging module, it indicates the name of the control points source & target to be
+    // selected at the init of the kriging module
+    property string krigingAutoLoaControlPointsName: "none"
     // used when going directly from the interactive positioning module to the positioning deformation module
     // tells the deformation module to start directly
     property bool physPosiDeformAutoLoadTarget: false

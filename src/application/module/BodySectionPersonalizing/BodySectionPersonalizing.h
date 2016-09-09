@@ -258,7 +258,9 @@ namespace piper {
             BodySectionPersonalizing();
             ~BodySectionPersonalizing();
 
-            Q_INVOKABLE void init();
+            Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
+
+            //Q_INVOKABLE void init();
 
 
 			// get PROPERTY RELATED TO HBM in CONTEXT
@@ -280,7 +282,6 @@ namespace piper {
 			Q_INVOKABLE void setOptionCenter(const QVariant &value);
 			Q_INVOKABLE void setOptionMinMaxWidth(const QVariant &value);
 			Q_INVOKABLE void setOptionMinMaxDepth(const QVariant &value);
-			//Q_INVOKABLE void setSkinRegion(const QString &value);
 			Q_INVOKABLE void setRefFrame(const QString &value);
 			Q_INVOKABLE void setAnglerotationaxe(const double &value);
 			Q_INVOKABLE void setAngletilt(const double &value);
@@ -291,7 +292,6 @@ namespace piper {
             Q_INVOKABLE ModelTable* skinRegion() const;
 
             Q_INVOKABLE void updateSegmentLandmarks(QString const& name);
-            //Q_INVOKABLE void updateSkinregion(QString const& name);
 
             Q_INVOKABLE ModelTableCombo* modelBodydim();
             Q_INVOKABLE ModelAssBodySection* modelBodysectiondim() const;
@@ -335,11 +335,16 @@ namespace piper {
 
             void setOperationSignals(bool model, bool bodysection);
 
+            void setOptionVisualizationOn(const QVariant &value);
+            Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
+            Q_INVOKABLE void InitModuleData();
+            void InitModuleDisplay();
+
 
         public slots:
+            bool optionVisualizationOn() const;
+        
             void updateBodysectionDisplay();
-            //void updateListBodysection();
-            //void updateModelBodydim();
 			void updateBodysectioncontrolPoints();
 			void updateCurrentBodysectionDisplay();
 			void updateCurrentBodydimDisplay();
@@ -359,7 +364,9 @@ namespace piper {
             QString heightcontrolPoints() const;
             QString targetHeight() const;
 
-		signals:
+        signals:
+            void optionVisualizationOnChanged();
+
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
 			void hbmskinentitiesChanged();
@@ -394,7 +401,7 @@ namespace piper {
             void targetHeightChanged();
 
 private:
-
+            bool visualizationOn;
 			BodySectionPersonalizer& myBodySectionpersonalizer;
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT
@@ -424,9 +431,6 @@ private:
 
             piper::hbm::Nodes hbm_nodes;
 
-            void doInit();
-            void initDisplay();
-			void initpersonalizer();
             void doInitpersonalizer();
             void updateModelBodysection();
             void updateListBodysection();

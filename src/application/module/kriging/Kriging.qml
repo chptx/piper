@@ -88,6 +88,10 @@ ModuleLayout
             {
                 kriging.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
                 kriging.InitModuleData()
+                if (krigingAutoLoaControlPointsName !== "none") {
+                    controlPointsButton.check=true
+                    targetPointsButton.check=true
+                }
             }
         }
 
@@ -96,6 +100,7 @@ ModuleLayout
             anchors.fill: parent
             ModuleToolWindowButton
             {
+                id: controlPointsButton
                 text:"\&Control Points"
                 toolWindow: controlPoints
                 shortcutChar: "C"
@@ -105,6 +110,7 @@ ModuleLayout
 
             ModuleToolWindowButton
             {
+                id: targetPointsButton
                 text:"\&Target Points"
                 toolWindow: targetPoints
                 shortcutChar: "T"

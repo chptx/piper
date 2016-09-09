@@ -149,10 +149,10 @@ namespace kriging {
         Q_INVOKABLE void setAssoSourceTarget(QString const& target, QString const& source);
         Q_INVOKABLE void removeAssoSourceTarget(QString const& target);
 
-        void InitModuleDisplay();
         Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
         Q_INVOKABLE void InitModuleData();
-        Q_INVOKABLE void updateDisplay();
+        void InitModuleDisplay();
+        void updateDisplay();
 
         void setOptionVisualizationOn(const QVariant &value);
 
