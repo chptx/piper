@@ -1431,7 +1431,6 @@ namespace piper {
             pInfo() << START << "Save Control points source and targets.";
             VCoord source, target;
             myBodySectionpersonalizer.getControlPoints(source, target);
-            std::cout << source.size() << " - " << target.size() << std::endl;
             //
             if (source.size() != target.size()) {
                 pCritical() << "Number of source and target points are not equals.";

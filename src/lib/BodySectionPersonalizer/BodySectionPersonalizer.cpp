@@ -681,18 +681,15 @@ void BodySectionPersonalizer::getControlPoints(hbm::VCoord& controlPointsSource,
     controlPointsTarget.clear();
     for (auto const& cur : m_bodysection) {
         if (m_bodysectiontarget.at(cur.first).isDefined()) {
-            std::cout << "contorl point section" << std::endl;
             controlPointsSource.insert(controlPointsSource.end(), cur.second.getControlPoints().begin(), cur.second.getControlPoints().end());
             controlPointsTarget.insert(controlPointsTarget.end(), m_bodysectiontarget.at(cur.first).getControlPoints().begin(), m_bodysectiontarget.at(cur.first).getControlPoints().end());
         }
     }
     if (m_optionScaleSkeleton) {
-        std::cout << "contorl point height " << std::endl;
         controlPointsSource.insert(controlPointsSource.end(), m_controlpointsHeight_source.begin(), m_controlpointsHeight_source.end());
         controlPointsTarget.insert(controlPointsTarget.end(), m_controlpointsHeight_target.begin(), m_controlpointsHeight_target.end());
     }
     else { // get all enveloppe nodes for bone entities
-        std::cout << "contorl point bones " << std::endl;
         hbm::Metadata::EntityCont const& entities = m_hbm->metadata().entities();
         if (entities.size() > 0) {
             for (auto const& cur : entities) {
