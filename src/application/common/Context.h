@@ -45,7 +45,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(bool isBusy READ isBusy NOTIFY busyChanged)
     Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
     Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
-    Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit)
+    Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit NOTIFY modelChanged)
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
     Q_PROPERTY(QStringList historylist READ getHistory NOTIFY modelChanged)

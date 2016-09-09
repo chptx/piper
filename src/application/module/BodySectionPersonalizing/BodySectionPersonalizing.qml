@@ -17,95 +17,28 @@ import "qrc:///qml"
 
 ModuleLayout 
 {
-    property int curStep: 0
-    property int maxStep: 2
-
     id: root
 
-    BodySectionPersonalizing {
-        id: myBodySectionPersonalizing
-    }
+    property int curStep: 0
+    property int maxStep: 1
 
-    ControlPointsNameDialog {
-        id: myControlPointsDialog
-        text: myBodySectionPersonalizing.getValidControlPointName()
-        onAccepted: {
-            krigingAutoLoaControlPointsName = text
-            myBodySectionPersonalizing.saveKrigingControlPoints(text)
-        }
-        onRejected: krigingAutoLoaControlPointsName = "none"
-        onVisibleChanged: {
-            if (visible) {
-                text=myBodySectionPersonalizing.getValidControlPointName()
-            }
-        }
-    }
-
-    Connections {
-        target: myBodySectionPersonalizing
-        onModelChanged: {
-            myModelValidator.open()
-        }
-    }
+    property bool scaleHeightModel: targetDimension._scaleHeightModel
 
 
 
-    Listmodeldimensiontype {
-        id: mylistetype
-    }
 
-//    Component.onCompleted: myBodySectionPersonalizing.init()
+
+
 
     content: defaultViewerContent
-    toolbar:
-    ColumnLayout {
+    toolbar:ColumnLayout {
         id: itemcolumn
         Layout.minimumWidth : 320
         Layout.fillHeight : true
         Layout.fillWidth : true
 
 
-        Connections
-        {
-            target: context
-            onVisDataLoaded:
-            {
-                myBodySectionPersonalizing.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
-            }
-        }
-        Connections
-        {
-            target: context
-            onModelChanged:
-            {
-                myBodySectionPersonalizing.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
-                myBodySectionPersonalizing.InitModuleData()
-            }
-        }
 
-
-        PersoSourceTargetDialog {
-            id: persoSourceTargetDialog
-            tablemodel: myBodySectionPersonalizing.persoSourceTarget
-            showtarget: false
-            onTargetValueChanged: {
-                myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getDimName(section), newvalue)
-            }
-            onSetCurrentItem: {
-                if (row > -1)
-                    myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
-                else bodydimTableView.deselectAllBodydim()
-            }
-            onRejected: {
-                bodydimTableView.deselectAllBodydim()
-            }
-            onVisibleChanged: {
-                if (visible) {
-                    myBodySectionPersonalizing.initPersoSourceTarget()
-                }
-                bodydimTableView.deselectAllBodydim()
-            }
-        }
 
         ScrollView {
             horizontalScrollBarPolicy : Qt.ScrollBarAlwaysOff
@@ -166,7 +99,7 @@ ModuleLayout
                                         bodysectionTableView.currentRow=-1
                                         bodysectionTableView.selection.clear()
                                         currentSectionGroup.enabled=false
-                                            controlPointGroup.enabled=false
+                                        controlPointGroup.enabled=false
                                     }
 
                                     TableViewColumn {
@@ -260,8 +193,8 @@ ModuleLayout
                                                 myBodySectionPersonalizing.setSkinRegion(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                         }
                                         onSetCurrentItem: {
-//                                                if (bodysectionTableView.currentRow > -1)
-//                                                    myBodySectionPersonalizing.updateSkinregion( tableItem)
+                                            //                                                if (bodysectionTableView.currentRow > -1)
+                                            //                                                    myBodySectionPersonalizing.updateSkinregion( tableItem)
                                         }
                                         onRemoveCurrentItem: {
                                             if (bodysectionTableView.currentRow > -1)
@@ -273,11 +206,11 @@ ModuleLayout
                                     id: rowFrame
                                     Label {
                                         id: reframeText
-//                                            Layout.fillWidth : true
+                                        //                                            Layout.fillWidth : true
                                         Layout.fillHeight : true
                                         width: parent.width*0.4
-//                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth/3
-//                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth/3
+                                        //                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth/3
+                                        //                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth/3
                                         text: "Reference Frame"
                                         horizontalAlignment: TextInput.AlignHCenter
                                     }
@@ -286,8 +219,8 @@ ModuleLayout
                                         Layout.fillWidth : true
                                         Layout.fillHeight : true
                                         width: parent.width*0.6
-//                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth*2/3
-//                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth*2/3
+                                        //                                            Layout.minimumWidth: step0Rect.Layout.minimumWidth*2/3
+                                        //                                            Layout.preferredWidth: step0Rect.Layout.preferredWidth*2/3
                                         model: myBodySectionPersonalizing.hbmframeentities
                                         Connections {
                                             target: myBodySectionPersonalizing
@@ -323,10 +256,10 @@ ModuleLayout
                                             myBodySectionPersonalizing.setProxLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                     }
                                     onSetCurrentItem: {
-                                            if (bodysectionTableView.currentRow > -1) {
-                                                myBodySectionPersonalizing.updateSegmentLandmarks( tableItem)
-                                                bodysegment2.clear()
-                                            }
+                                        if (bodysectionTableView.currentRow > -1) {
+                                            myBodySectionPersonalizing.updateSegmentLandmarks( tableItem)
+                                            bodysegment2.clear()
+                                        }
                                     }
                                     onRemoveCurrentItem: {
                                         if (bodysectionTableView.currentRow > -1)
@@ -348,10 +281,10 @@ ModuleLayout
                                             myBodySectionPersonalizing.setDistLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                                     }
                                     onSetCurrentItem: {
-                                            if (bodysectionTableView.currentRow > -1) {
-                                                bodysegment1.clear()
-                                                myBodySectionPersonalizing.updateSegmentLandmarks( tableItem)
-                                            }
+                                        if (bodysectionTableView.currentRow > -1) {
+                                            bodysegment1.clear()
+                                            myBodySectionPersonalizing.updateSegmentLandmarks( tableItem)
+                                        }
                                     }
                                     onRemoveCurrentItem: {
                                         if (bodysectionTableView.currentRow > -1)
@@ -576,7 +509,7 @@ ModuleLayout
                                                 console.log("onActivated : " + bodydimTableView.currentRow)
                                                 if (bodydimTableView.currentRow > -1) {
                                                     myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(bodydimTableView.currentRow),  typeCombo.textAt(index))
-//                                                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
+                                                    //                                                    bodydimTableView.selection.select(bodydimTableView.currentRow, bodydimTableView.currentRow)
                                                 }
                                             }
                                             Connections {
@@ -705,216 +638,24 @@ ModuleLayout
                         Layout.minimumWidth: step1Rect.Layout.minimumWidth
                         action: exportAction
                     }
-                }
-
-                //===== STEP 2 ======
-                ColumnLayout {
-                    id: step2Rect
-                    visible: false
-                    Layout.fillWidth : true
-
-                    GroupBox {
-                        id: bodydeformGroup
-                        Layout.fillWidth : true
-                        Layout.fillHeight : true
-                        Layout.minimumWidth: step2Rect.Layout.minimumWidth
-                        Layout.preferredWidth: step2Rect.Layout.preferredWidth
-                        title: "Target Body Dimensions"
-                        ColumnLayout {
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            Button {
-                                id: loadtargetButton
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                action: loadtargetAction
-
-                            }
-                            Button {
-                                id: targetbodydimButton
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                action: showtablesourcetargetDim
-                            }
 
 
-                            ColumnLayout {
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                    CheckBox {
-                                        anchors.left: parent.left
-                                        anchors.right: parent.right
-                                        id: heightscalingCheckBox
-                                        text: qsTr("Scale skeleton to the target height")
-                                        onClicked: myBodySectionPersonalizing.optionScaleSkeleton=checked
-                                        Component.onCompleted: checked = myBodySectionPersonalizing.optionScaleSkeleton
-                                        Connections {
-                                            target: myBodySectionPersonalizing
-                                            onOptionScaleSkeletonChanged: heightscalingCheckBox.checked = myBodySectionPersonalizing.optionScaleSkeleton
-                                        }
-                                    }
-                                    Label {
-                                        id: titleHeight
-                                        enabled: heightscalingCheckBox.checked
-                                        horizontalAlignment: TextInput.AlignHCenter
-                                        Connections {
-                                            target: context
-                                            onModelChanged: titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
-                                        }
-                                        Component.onCompleted: titleHeight.text = qsTr("Height in " + context.modelLengthUnit)
-                                    }
-
-                                    RowLayout {
-                                        Label {
-                                            id: currentHeightLabel
-                                            enabled: heightscalingCheckBox.checked
-                                            Layout.fillHeight : true
-                                            width: parent.width*0.4
-                                            text: "Current"
-                                            horizontalAlignment: TextInput.AlignLeft
-                                        }
-                                        Text {
-                                            id: currentHeightText
-                                            enabled: heightscalingCheckBox.checked
-                                            Layout.fillHeight : true
-                                            width: parent.width*0.6
-                                            text: myBodySectionPersonalizing.getHbmHeight()
-                                            horizontalAlignment: TextInput.AlignLeft
-                                            Connections {
-                                                target: context
-                                                onModelChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
-                                            }
-                                            Connections {
-                                                target: myBodySectionPersonalizing
-                                                onOptionScaleSkeletonChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
-                                            }
-                                        }
-
-                                    }
-                                    RowLayout {
-                                        Label {
-                                            id: targetHeightLabel
-                                            enabled: heightscalingCheckBox.checked
-                                            text: "Target"
-                                            horizontalAlignment: TextInput.AlignLeft
-                                        }
-                                        TextField {
-                                            id: targetHeightText
-                                            enabled: heightscalingCheckBox.checked
-                                            placeholderText:qsTr("Target height")
-                                            text: myBodySectionPersonalizing.targetHeight
-                                            onEditingFinished: {
-                                                myBodySectionPersonalizing.targetHeight = text
-                                            }
-                                            Connections {
-                                                target: myBodySectionPersonalizing
-                                                onTargetHeightChanged: targetHeightText.text = myBodySectionPersonalizing.targetHeight
-                                            }
-                                            //                                        onTextChanged: myBodySectionPersonalizing.targetHeight = text
-    //                                        Component.onCompleted: text = myBodySectionPersonalizing.targetHeight
-                                            //                                        Connections {
-                                            //                                            target: myBodySectionPersonalizing
-                                            //                                            onOptionAngularPositionChanged: angularpositionText.text = myBodySectionPersonalizing.optionAngularPosition
-                                            //                                        }
-
-                                        }
-                                    }
-                            }
-
-                            Button {
-                                id: savetargetButton
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                action: savetargetAction
-                            }
-
-                            CheckBox {
-                                id: optionShowTargetCheck
-
-                                Layout.fillWidth : true
-                                Layout.fillHeight : true
-                                width: parent.width
-                                text: qsTr("Show target dimensions")
-                                onClicked: {
-                                    myBodySectionPersonalizing.optionShowTarget=checked
-                                }
-                                Component.onCompleted: checked = false
-                            }
-                        }
+                    ModuleToolWindowButton {
+                        id: targetDimensionButton
+                        text:"\&Target Body dimensions"
+                        toolWindow: targetDimension
+                        shortcutChar: "C"
+                        checkable: true
                     }
-
-
-
-                    GroupBox {
-                        id: deformationGroup
-                        Layout.fillWidth : true
-                        Layout.fillHeight : true
-                        Layout.minimumWidth: step2Rect.Layout.minimumWidth
-                        Layout.preferredWidth: step2Rect.Layout.preferredWidth
-                        title: "Deformation"
-
-
-                        ColumnLayout {
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            CheckBox {
-                                id: optionShowTargetControlPointCheck
-                                Layout.fillWidth : true
-                                Layout.fillHeight : true
-//                                    enabled: false
-                                width: parent.width
-                                text: qsTr("Show target control points")
-                                onClicked: myBodySectionPersonalizing.optionShowTargetControlPoint=checked
-                                Component.onCompleted: checked = false
-                            }
-                            RowLayout {
-                                id: rowheightControlPoint
-                                Label {
-                                    id: heightControlPointText
-                                    enabled: heightscalingCheckBox.checked
-                                    Layout.fillHeight : true
-                                    width: parent.width*0.4
-                                    text: "Set of control points"
-                                    horizontalAlignment: TextInput.AlignHCenter
-                                }
-                                ComboBox {
-                                    id: heightControlPointCombo
-                                    enabled: heightscalingCheckBox.checked
-                                    Layout.fillWidth : true
-                                    Layout.fillHeight : true
-                                    width: parent.width*0.6
-                                    model: myBodySectionPersonalizing.hbmcontrolpoints
-                                    Connections {
-                                        target: myBodySectionPersonalizing
-                                        onHeightcontrolPointsChanged: heightControlPointCombo.currentIndex = heightControlPointCombo.find(myBodySectionPersonalizing.heightControlPoints)
-                                    }
-                                    onCurrentIndexChanged: {
-                                        if (heightControlPointCombo.currentIndex>0)
-                                            myBodySectionPersonalizing.setHeightcontrolPoints( heightControlPointCombo.textAt(heightControlPointCombo.currentIndex))
-                                    }
-                                }
-                            }
-
-                            Button {
-                                id: saveControlPointsButton
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                action: saveControlPointsAction
-
-                            }
-
-                            Button {
-                                id: applydeformationButton
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                iconSource: "qrc:///icon/arrow-right.png"
-                                text: "Apply Kriging"
-                                onClicked: krigingAction.trigger();
-
-                            }
-                        }
+                    ModuleToolWindowButton {
+                        id: krigingdeformationButton
+                        text:"\&Kriging Deformation"
+                        toolWindow: krigingdeformation
+                        shortcutChar: "T"
+                        checkable: true
                     }
                 }
+
 
                 // STEP
                 GroupBox {
@@ -954,7 +695,7 @@ ModuleLayout
                 }
             }
         }
-        
+
         function updateStepButton( curstepvalue) {
             var minstep=0;
             var maxstep=root.maxStep;
@@ -969,17 +710,14 @@ ModuleLayout
             if (curstepvalue===0) {
                 step0Rect.visible=true
                 step1Rect.visible=false
-                step2Rect.visible=false
             }
             else if (curstepvalue===1) {
                 step0Rect.visible=false
                 step1Rect.visible=true
-                step2Rect.visible=false
             }
             else if (curstepvalue===2) {
                 step0Rect.visible=false
                 step1Rect.visible=false
-                step2Rect.visible=true
             }
             // reset step1
             bodydimTableView.deselectAllBodydim()
@@ -1051,44 +789,10 @@ ModuleLayout
             }
         }
         Action {
-            id: showtablesourcetargetDim
-            text: qsTr("Target Dimension value")
-            onTriggered: {
-                persoSourceTargetDialog.showtarget=true
-                persoSourceTargetDialog.open()
-            }
-        }
-        Action {
-            id: loadtargetAction
-            text: qsTr("Load Target")
-            onTriggered: myBodySectionPersonalizing.loadTargets()
-        }
-        Action {
             id: exportAction
             text: qsTr("Export")
             onTriggered: exportBodySectionDialog.open()
         }
-        Action {
-            id: savetargetAction
-            text: qsTr("Save Target")
-            onTriggered: myBodySectionPersonalizing.saveTargets()
-        }
-//        Action {
-//            id: krigingAction
-//            text: qsTr("Apply Kriging")
-//            onClicked: {
-//                krigingAction.trigger();
-//            }
-//        }
-
-        Action {
-            id: saveControlPointsAction
-            text: qsTr("Save Control Points")
-            onTriggered: {
-                myControlPointsDialog.open()
-            }
-        }
-
         FileDialog {
             id: openBodySectionDialog
             title: qsTr("open Body Section file")
@@ -1261,19 +965,76 @@ ModuleLayout
 
 
 
-        // Style
-        //    property Component buttonStyle: ButtonStyle {
-        //        label: Text {
-        //            renderType: Text.NativeRendering
-        //            verticalAlignment: Text.AlignVCenter
-        //            horizontalAlignment: Text.AlignHCenter
-        //            fontSizeMode: Text.Fit
-        //            minimumPixelSize: 5
-        //            font.pixelSize: 20
-        //            text: control.action.text
-        //        }
-        //    }
+
+
+        Listmodeldimensiontype {
+            id: mylistetype
+        }
+
+
+        TargetDimension {
+            id: targetDimension
+        }
+
+        Krigingdeformation {
+            id: krigingdeformation
+            scaleHeightModel: root.scaleHeightModel
+        }
+
+
+        PersoSourceTargetDialog {
+            id: persoSourceTargetDialog
+            tablemodel: myBodySectionPersonalizing.persoSourceTarget
+            showtarget: false
+            onTargetValueChanged: {
+                myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getDimName(section), newvalue)
+            }
+            onSetCurrentItem: {
+                if (row > -1)
+                    myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
+                else bodydimTableView.deselectAllBodydim()
+            }
+            onRejected: {
+                bodydimTableView.deselectAllBodydim()
+            }
+            onVisibleChanged: {
+                if (visible) {
+                    myBodySectionPersonalizing.initPersoSourceTarget()
+                }
+                bodydimTableView.deselectAllBodydim()
+            }
+        }
+
+        Item {
+            BodySectionPersonalizing {
+                id: myBodySectionPersonalizing
+            }
+            Component.onCompleted: {
+                targetDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
+                targetDimension._persoSourceTargetDialog = persoSourceTargetDialog
+                krigingdeformation._myBodySectionPersonalizing = myBodySectionPersonalizing
+            }
+            Connections {
+                target: myBodySectionPersonalizing
+                onModelChanged: {
+                    myModelValidator.open()
+                }
+            }
+            Connections {
+                target: context
+                onVisDataLoaded:
+                {
+                    myBodySectionPersonalizing.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
+                }
+            }
+            Connections  {
+                target: context
+                onModelChanged:
+                {
+                    myBodySectionPersonalizing.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
+                    myBodySectionPersonalizing.InitModuleData()
+                }
+            }
+        }
     }
-
-
 }

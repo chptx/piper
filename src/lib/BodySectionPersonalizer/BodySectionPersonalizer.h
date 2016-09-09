@@ -118,7 +118,7 @@ namespace piper {
         *
         * \return true if it is defined
         */
-        bool const& heightcontrolPointsDefined() const { return m_controlpointsid.size()>0; }
+        bool heightcontrolPointsDefined() const { return m_controlpointsid.size()>0; }
         /*!
         *  \brief get source control points for height skeleton scaling
         *
