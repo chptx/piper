@@ -22,8 +22,8 @@ ModuleLayout
     property int curStep: 0
     property int maxStep: 1
 
-    property bool scaleHeightModel: targetDimension._scaleHeightModel
 
+    property bool scaleHeightModel: targetDimension._scaleHeightModel
 
 
 
@@ -32,13 +32,20 @@ ModuleLayout
 
     content: defaultViewerContent
     toolbar:ColumnLayout {
+
+
+//        onScaleHeightModelChanged: krigingdeformation.scaleHeightModel= root.scaleHeightModel
+
         id: itemcolumn
         Layout.minimumWidth : 320
         Layout.fillHeight : true
         Layout.fillWidth : true
 
 
-
+        Connections {
+            target: root
+            onScaleHeightModelChanged: krigingdeformation.scaleHeightModel= root.scaleHeightModel
+        }
 
         ScrollView {
             horizontalScrollBarPolicy : Qt.ScrollBarAlwaysOff
@@ -976,9 +983,11 @@ ModuleLayout
             id: targetDimension
         }
 
-        Krigingdeformation {
-            id: krigingdeformation
-            scaleHeightModel: root.scaleHeightModel
+        Item {
+            Krigingdeformation {
+                id: krigingdeformation
+            }
+            Component.onCompleted: scaleHeightModel =root.scaleHeightModel
         }
 
 

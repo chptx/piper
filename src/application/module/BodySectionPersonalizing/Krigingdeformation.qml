@@ -53,10 +53,6 @@ ModuleToolWindow
                     if (heightControlPointCombo.currentIndex>0)
                         _myBodySectionPersonalizing.setHeightcontrolPoints( heightControlPointCombo.textAt(heightControlPointCombo.currentIndex))
                 }
-                Connections {
-                    target: window
-                    onScaleHeightModelChanged: enabled = scaleHeightModel
-                }
             }
         }
 
