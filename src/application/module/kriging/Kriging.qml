@@ -73,12 +73,24 @@ ModuleLayout
         title: qsTr("Control Points")
         anchors.top: parent.top
 
+        function setUpModule( ) {
+            console.log("krigingAutoLoaControlPointsName : " + krigingAutoLoaControlPointsName)
+            if (krigingAutoLoaControlPointsName !== "none") {
+                controlPointsButton.checked=true
+                targetPointsButton.checked=true
+                kriging.addControlPointsSource( krigingAutoLoaControlPointsName)
+                kriging.addTargetPoints( krigingAutoLoaControlPointsName)
+            }
+
+        }
+
         Connections
         {
             target: context
             onVisDataLoaded:
             {
                 kriging.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
+                moduletools.setUpModule()
             }
         }
         Connections
@@ -88,10 +100,7 @@ ModuleLayout
             {
                 kriging.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
                 kriging.InitModuleData()
-                if (krigingAutoLoaControlPointsName !== "none") {
-                    controlPointsButton.check=true
-                    targetPointsButton.check=true
-                }
+                moduletoolssetUpModule()
             }
         }
 
