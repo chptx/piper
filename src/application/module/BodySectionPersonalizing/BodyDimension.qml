@@ -17,6 +17,7 @@ ModuleToolWindow
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
     property PersoSourceTargetDialog _persoSourceTargetDialog
+    property MessageDialog _warningDialog
 
 
     onVisibleChanged: {
@@ -224,7 +225,7 @@ ModuleToolWindow
         onAccepted: {
             spy = myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
             if (!(spy))
-                warningDialog.open()
+                _warningDialog.open()
             else {
                 //myBodySectionPersonalizing.setCurrentBodydim(newname.text)
                 bodydimTableView.currentRow = bodydimTableView.model.get(newname.text)
@@ -265,7 +266,7 @@ ModuleToolWindow
         onAccepted: {
             spy = _myBodySectionPersonalizing.renameBodydim(_myBodySectionPersonalizing.modelBodydim.getName( bodydimTableView.currentRow), modelrenamedim.text)
             if (!(spy))
-                warningDialog.open()
+                _warningDialog.open()
             else {
                 //_myBodySectionPersonalizing.setCurrentBodydim(newname.text)
                 bodydimTableView.currentRow = bodydimTableView.model.get(modelrenamedim.text)
@@ -297,7 +298,7 @@ ModuleToolWindow
         }
     }
     MessageDialog {
-        id: warningDialog
+        id: _warningDialog
         title: "WARNING:"
         icon: StandardIcon.Warning
         text: "This name already exist."

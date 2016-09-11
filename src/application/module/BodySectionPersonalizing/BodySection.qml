@@ -16,7 +16,7 @@ ModuleToolWindow
 
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
-
+    property MessageDialog _warningDialog
 
     onVisibleChanged: {
         deselectAllBodysection()
@@ -400,7 +400,7 @@ ModuleToolWindow
         onAccepted: {
             spy = _myBodySectionPersonalizing.newBodysection(modelname.text)
             if (!(spy))
-                warningDialog.open()
+                _warningDialog.open()
             else {
                 //_myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
                 bodysectionTableView.currentRow = bodysectionTableView.model.get(modelname.text)
@@ -430,7 +430,7 @@ ModuleToolWindow
         onAccepted: {
             spy = _myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
             if (!(spy))
-                warningDialog.open()
+                _warningDialog.open()
             else {
                 //_myBodySectionPersonalizing.setCurrentBodydim(newname.text)
                 bodydimTableView.currentRow = bodydimTableView.model.get(newname.text)
@@ -471,7 +471,7 @@ ModuleToolWindow
         onAccepted: {
             renameDialog.spy = _myBodySectionPersonalizing.renameBodysection(_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
             if (!(spy))
-                warningDialog.open()
+                _warningDialog.open()
             else {
                 //_myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
                 bodysectionTableView.currentRow = bodysectionTableView.model.get(modelrename.text)

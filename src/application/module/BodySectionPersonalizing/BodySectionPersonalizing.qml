@@ -19,27 +19,22 @@ ModuleLayout
     content: defaultViewerContent
     toolbar:ColumnLayout {
         anchors.fill: parent
-        anchors.margins : itemMargin
-
+//        anchors.margins : itemMargin
         Button {
             id: loadButton
             anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
+            Layout.fillWidth: true
             action: importBodySectionAction
         }
         Button {
             id: exportButton
-            anchors.left: parent.left
-            anchors.right: parent.right
+            Layout.fillWidth: true
             anchors.top: loadButton.bottom
             action: exportAction
         }
         GroupBox
         {
             id: moduletools
-            anchors.left: parent.left
-            anchors.right: parent.right
             title: qsTr("Module Tools")
             anchors.top: exportButton.bottom
             ColumnLayout {
@@ -75,15 +70,15 @@ ModuleLayout
                     toolWindow: krigingdeformation
                     checkable: true
                 }
-                DisplayGroupBox
-                {
-                    Layout.fillWidth: true
-                }
-
             }
         }
-
-
+        DisplayGroupBox
+        {
+            anchors.top: moduletools.bottom
+            Layout.fillWidth: true
+            anchors.left: parent.left
+            anchors.right: parent.right
+        }
         Listmodeldimensiontype {
             id: mylistetype
         }
@@ -154,6 +149,13 @@ ModuleLayout
                 bodyDimension.deselectAllBodydim()
             }
         }
+        MessageDialog {
+            id: warningDialog
+            title: "WARNING:"
+            icon: StandardIcon.Warning
+            text: "This name already exist."
+            standardButtons: StandardButton.Ok
+        }
         Item {
             BodySectionPersonalizing {
                 id: myBodySectionPersonalizing
@@ -165,8 +167,10 @@ ModuleLayout
                 krigingdeformation._myBodySectionPersonalizing = myBodySectionPersonalizing
                 krigingdeformation.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
                 bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
+                bodySection._warningDialog = warningDialog
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodyDimension._persoSourceTargetDialog = persoSourceTargetDialog
+                bodyDimension._warningDialog = warningDialog
             }
             Connections {
                 target: myBodySectionPersonalizing
