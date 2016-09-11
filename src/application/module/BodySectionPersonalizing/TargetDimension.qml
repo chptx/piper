@@ -121,13 +121,11 @@ ModuleToolWindow
             _persoSourceTargetDialog.open()
         }
     }
-
     Action {
         id: savetargetAction
         text: qsTr("Save Target")
         onTriggered: _myBodySectionPersonalizing.saveTargets()
     }
-
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
         setCurrentWindowSizeFixed()

@@ -107,6 +107,8 @@
         <file>module/BodySectionPersonalizing/ControlPointsNameDialog.qml</file>
         <file>module/BodySectionPersonalizing/TargetDimension.qml</file>
         <file>module/BodySectionPersonalizing/Krigingdeformation.qml</file>
+        <file>module/BodySectionPersonalizing/BodyDimension.qml</file>
+        <file>module/BodySectionPersonalizing/BodySection.qml</file>
         <file>icon/module_bodysection.png</file>
         <file>icon/module_contour_deformation.png</file>
         <file>module/contourDeformation/contourDeformation.qml</file>

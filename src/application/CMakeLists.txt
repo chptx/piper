@@ -118,6 +118,8 @@ set(QML_FILES
     module/BodySectionPersonalizing/ControlPointsNameDialog.qml
     module/BodySectionPersonalizing/TargetDimension.qml
     module/BodySectionPersonalizing/Krigingdeformation.qml
+    module/BodySectionPersonalizing/BodyDimension.qml
+    module/BodySectionPersonalizing/BodySection.qml
 	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizeTab.qml
 	module/contourDeformation/ReposTab.qml
