@@ -14,10 +14,14 @@ ModuleToolWindow
     height : childrenRect.height + 20
     id: window
 
-//    property string krigingAutoLoaControlPointsName
+    property bool optionScaleSkeleton
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
-    property bool scaleHeightModel
+
+    onOptionScaleSkeletonChanged: {
+        heightControlPointText.enabled = optionScaleSkeleton
+        heightControlPointCombo.enabled = optionScaleSkeleton
+    }
 
     ColumnLayout
     {
@@ -35,14 +39,15 @@ ModuleToolWindow
             id: rowheightControlPoint
             Label {
                 id: heightControlPointText
-                enabled: scaleHeightModel
+                //enabled: _myBodySectionPersonalizing.optionScaleSkeleton
                 Layout.fillWidth : true
                 text: "Set of control points"
                 horizontalAlignment: TextInput.AlignHCenter
+                Component.onCompleted: enabled = optionScaleSkeleton
             }
             ComboBox {
                 id: heightControlPointCombo
-                enabled: scaleHeightModel
+                //enabled: _myBodySectionPersonalizing.optionScaleSkeleton
                 Layout.fillWidth : true
                 model: _myBodySectionPersonalizing.hbmcontrolpoints
                 Connections {
@@ -53,6 +58,7 @@ ModuleToolWindow
                     if (heightControlPointCombo.currentIndex>0)
                         _myBodySectionPersonalizing.setHeightcontrolPoints( heightControlPointCombo.textAt(heightControlPointCombo.currentIndex))
                 }
+                Component.onCompleted: enabled = optionScaleSkeleton
             }
         }
 

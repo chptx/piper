@@ -23,29 +23,15 @@ ModuleLayout
     property int maxStep: 1
 
 
-    property bool scaleHeightModel: targetDimension._scaleHeightModel
-
-
-
-
-
 
     content: defaultViewerContent
     toolbar:ColumnLayout {
 
 
-//        onScaleHeightModelChanged: krigingdeformation.scaleHeightModel= root.scaleHeightModel
-
         id: itemcolumn
         Layout.minimumWidth : 320
         Layout.fillHeight : true
         Layout.fillWidth : true
-
-
-        Connections {
-            target: root
-            onScaleHeightModelChanged: krigingdeformation.scaleHeightModel= root.scaleHeightModel
-        }
 
         ScrollView {
             horizontalScrollBarPolicy : Qt.ScrollBarAlwaysOff
@@ -981,13 +967,18 @@ ModuleLayout
 
         TargetDimension {
             id: targetDimension
+            Connections {
+                target: myBodySectionPersonalizing
+                onOptionScaleSkeletonChanged: targetDimension.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
+            }
         }
 
-        Item {
-            Krigingdeformation {
-                id: krigingdeformation
+        Krigingdeformation {
+            id: krigingdeformation
+            Connections {
+                target: targetDimension
+                onOptionScaleSkeletonChanged: krigingdeformation.optionScaleSkeleton = targetDimension.optionScaleSkeleton
             }
-            Component.onCompleted: scaleHeightModel =root.scaleHeightModel
         }
 
 
@@ -1021,7 +1012,9 @@ ModuleLayout
             Component.onCompleted: {
                 targetDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 targetDimension._persoSourceTargetDialog = persoSourceTargetDialog
+                targetDimension.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
                 krigingdeformation._myBodySectionPersonalizing = myBodySectionPersonalizing
+                krigingdeformation.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
             }
             Connections {
                 target: myBodySectionPersonalizing
@@ -1044,6 +1037,7 @@ ModuleLayout
                     myBodySectionPersonalizing.InitModuleData()
                 }
             }
+
         }
     }
 }

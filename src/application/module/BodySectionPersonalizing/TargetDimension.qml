@@ -17,7 +17,9 @@ ModuleToolWindow
 
     property PersoSourceTargetDialog _persoSourceTargetDialog
     property BodySectionPersonalizing _myBodySectionPersonalizing
-    property bool _scaleHeightModel: heightscalingCheckBox.checked
+    property bool optionScaleSkeleton
+
+    onOptionScaleSkeletonChanged: heightscalingCheckBox.checked = optionScaleSkeleton
 
     ColumnLayout
     {
@@ -37,12 +39,8 @@ ModuleToolWindow
             id: heightscalingCheckBox
             Layout.fillWidth : true
             text: qsTr("Scale skeleton to the target height")
-            onClicked: _myBodySectionPersonalizing.optionScaleSkeleton=checked
-            Component.onCompleted: checked = _myBodySectionPersonalizing.optionScaleSkeleton
-            Connections {
-                target: _myBodySectionPersonalizing
-                onOptionScaleSkeletonChanged: heightscalingCheckBox.checked = _myBodySectionPersonalizing.optionScaleSkeleton
-            }
+            onClicked: optionScaleSkeleton=checked
+            Component.onCompleted: checked = optionScaleSkeleton
         }
         GridLayout {
             Layout.fillWidth : true
@@ -90,13 +88,6 @@ ModuleToolWindow
                     target: _myBodySectionPersonalizing
                     onTargetHeightChanged: targetHeightText.text = _myBodySectionPersonalizing.targetHeight
                 }
-                //                                        onTextChanged: _myBodySectionPersonalizing.targetHeight = text
-                //                                        Component.onCompleted: text = _myBodySectionPersonalizing.targetHeight
-                //                                        Connections {
-                //                                            target: _myBodySectionPersonalizing
-                //                                            onOptionAngularPositionChanged: angularpositionText.text = _myBodySectionPersonalizing.optionAngularPosition
-                //                                        }
-
             }
         }
         Button {
