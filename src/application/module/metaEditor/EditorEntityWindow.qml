@@ -46,22 +46,26 @@ ModuleToolWindow
 
                 GroupBox{
                 title:"Create a new entity"
+                width: parent.width
                 ColumnLayout{
+                width: parent.width
 
 
-                        ColumnLayout{
                             EntityTreeBrowser
                             {
-                                anchors.fill: parent
+
+                                width: parent.width
                                 id: entityBrowser
                                 visualizeSelected : true
                                 treeView.visible : true
+                                treeView.enabled : true
+                                selectMode : SelectionMode.NoSelection
                                 selectionButtons.visible : false
                                 anatomyDB : true
 
 
                             }
-                        }
+
 
 
                     RowLayout{

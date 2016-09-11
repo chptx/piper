@@ -154,7 +154,7 @@ ColumnLayout
         }
 
         TableViewColumn {
-                role: "Name"
+                role: "Entities"
                 title: treeViewTitle
         }
     }
