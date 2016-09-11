@@ -50,7 +50,6 @@ Window {
 
     onVisibleChanged: {
         // break the above binding to remember window user position when it is shown/hidden again
-        console.log("check.y " + (applicationWindow.y+0.8*applicationWindow.height-root.height))
         if (settings.y < 0)
             settings.y = applicationWindow.y+0.8*applicationWindow.height-root.height
         else
