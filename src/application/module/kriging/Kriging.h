@@ -170,6 +170,7 @@ namespace kriging {
         void updateDisplayCurrentControlPointsSource();
         void updateDisplayTargetPoints();
         void updateDisplayCurrentTargetPoints();
+        void updateTargets();
 
     signals:
         void modelChanged();

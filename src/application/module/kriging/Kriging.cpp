@@ -212,7 +212,7 @@ namespace piper {
             , m_currentTargetPoints("")
             , visualizationOn(true)
         {
-            connect(&Context::instance(), &Context::targetChanged, this, &Kriging::checkTargetPoints);
+            connect(&Context::instance(), &Context::targetChanged, this, &Kriging::updateTargets);
             connect(this, &Kriging::modelChanged, &Context::instance(), &Context::modelChanged);
 
             connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::availableControlPointsChanged);
@@ -274,6 +274,10 @@ namespace piper {
             InitModuleDisplay();
         }
 
+        void Kriging::updateTargets() {
+            checkTargetPoints();
+            emit this->targetPointsChanged();
+        }
         void Kriging::checkControlsourcePoints() {
             if (!Context::instance().hasModel()) {
                 m_controlPointsSource.clear();
