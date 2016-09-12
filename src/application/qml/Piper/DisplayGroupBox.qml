@@ -33,6 +33,7 @@ GroupBox
                 if(checked)
                 {
                     contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
+                    toolWindow.initialize();
                 }
                 else
                 {

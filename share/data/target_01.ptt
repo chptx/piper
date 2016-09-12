@@ -1,54 +1,79 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--<!DOCTYPE piper SYSTEM "piper-target.dtd">-->
 <piper-target version="0.5">
-<targetList>
-    <target type="AnthropometricLength">
-        <name>Left_femur_length</name>
-        <units length="m" />
-        <value>300</value>
-        <landmarkSource>Left_femur_head</landmarkSource>
-        <landmarkTarget>Left_femur_medial_epicondyle</landmarkTarget>
-    </target>
-    <target type="FixedBone">
-        <name>Fixed_pelvis</name>
-        <bone>Pelvic_bone</bone>
-    </target>
-    <target type="Landmark" activated="false">
-        <name>Tip_of_the_nose</name>
+    <targetList>
+        <target type="Age">
+            <name>age</name>
+            <units age="year" />
+            <value>48</value>
+        </target>
+        <target type="Height">
+            <name>height</name>
+            <units length="cm" />
+            <value>188.6</value>
+        </target>
+        <target type="Weight">
+            <name>weight</name>
+            <units mass="kg" />
+            <value>50.4</value>
+        </target>
+        <target type="AnthropometricLength">
+            <name>Left_femur_length</name>
+            <units length="m" />
+            <value>300</value>
+            <landmarkSource>Left_femur_head</landmarkSource>
+            <landmarkTarget>Left_femur_medial_epicondyle</landmarkTarget>
+        </target>
+        <target type="FixedBone">
+            <name>Fixed_pelvis</name>
+            <bone>Pelvic_bone</bone>
+        </target>
+        <target type="Landmark">
+            <name>Tip_of_the_nose</name>
         <value dof="x">50</value>
         <value dof="y">0.</value>
-        <landmark>Tip_of_the_nose</landmark>
-    </target>
-    <target type="Joint">
-        <name>Left_hip</name>
-        <units length="cm" />
-        <value dof="y">45</value>
-        <value dof="rx">0.5</value>
-        <value dof="rz">0</value>
-        <joint>Left_hip_joint</joint>
-    </target>
-    <target type="FrameToFrame">
-        <name>Head_position</name>
-        <units length="mm" />
-        <value dof="x">0.15</value>
-        <value dof="rx">0.2</value>
-        <frameSource>W_origin</frameSource>
-        <frameTarget>B_skull</frameTarget>
-    </target>
-    <target type="ScalingParameter" activated="false">
-        <name>YoungModulusMaterialtarget</name>
-        <value>0.52</value>
-    </target>
-    <target type="AnthropometricBodySection">
-        <name>CHEST_DEPTH</name>
-        <units length="m" />
-        <value>276.2486</value>
-        <posture type="standingANSUR88"/>
-    </target>
-    <target type="AnthropometricBodySection">
-        <name>WAIST_BRTH_OMPHALION</name>
-        <units length="mm" />
-        <value>331.49</value>
-    </target>
-</targetList>
+            <landmark>Tip_of_the_nose</landmark>
+        </target>
+        <target type="Joint">
+            <name>Left_hip</name>
+            <units length="cm" />
+            <value dof="y">45</value>
+            <value dof="rx">0.5</value>
+            <value dof="rz">0</value>
+            <joint>Left_hip_joint</joint>
+        </target>
+        <target type="FrameToFrame">
+            <name>Head_position</name>
+            <units length="mm" />
+            <value dof="x">0.15</value>
+            <value dof="rx">0.2</value>
+            <frameSource>W_origin</frameSource>
+            <frameTarget>B_skull</frameTarget>
+        </target>
+        <target type="ScalingParameter">
+            <name>YoungModulusMaterialtarget</name>
+            <value>0.52</value>
+        </target>
+        <target type="AnthropometricBodySection">
+            <name>CHEST_DEPTH</name>
+            <units length="m" />
+            <value>276.2486</value>
+            <posture type="standingANSUR88"/>
+        </target>
+        <target type="AnthropometricBodySection">
+            <name>WAIST_BRTH_OMPHALION</name>
+            <units length="mm" />
+            <value>331.49</value>
+        </target>
+        <target type="ControlPoint">
+            <name>ControlPointTarget_0</name>
+            <units length="mm" />
+            <value>321.1 123.3 456</value>
+        </target>
+        <target type="ControlPoint">
+            <name>ControlPointTarget_1</name>
+            <units length="m" />
+            <value>0.1 0.2 0.3 -0.1 0.5 -0.8</value>
+        </target>
+    </targetList>
 </piper-target>

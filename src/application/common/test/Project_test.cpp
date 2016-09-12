@@ -22,7 +22,7 @@ protected:
         EXPECT_EQ(0, project.target().anthropometricLength.size());
         EXPECT_EQ(1, project.target().frameToFrame.size());
         EXPECT_EQ(2, project.bodysectionpersonalizer().getListBodySection().size());
-        EXPECT_EQ(1, project.bodysectionpersonalizer().getListBodySectionDimension().size());
+        EXPECT_EQ(2, project.bodysectionpersonalizer().getListBodySectionDimension().size());
     }
 
     Project project;

@@ -74,7 +74,7 @@ protected:
 
     void loadEntity(std::string const& entityName, bool envelopOnly=false);
     void loadEnvironment(std::string const& environmentName);
-    void loadCtrlPt(piper::hbm::Id ctrlPtId);
+    void loadCtrlPt(std::string const& ctrlPtName);
     void loadLandmark(std::string const& landMarkName);
     void loadModel();
     void loadAllNodes();
@@ -91,7 +91,7 @@ public:
     /// name of environment to be loaded
     Data<std::string> d_environmentName;
 
-    Data<unsigned int> d_controlPointId;
+    Data<std::string> d_controlPointName;
     Data<std::string> d_landmarkName;
 
     /// ids of the positions

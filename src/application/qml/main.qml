@@ -7,7 +7,6 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
 import Piper 1.0
-import piper.Kriging 1.0
 import piper.BodyDimTargetGen 1.0
 
 import SofaBasics 1.0
@@ -48,6 +47,9 @@ ApplicationWindow {
         }
     }
 
+    // used when going directly from the body section module to the kriging module, it indicates the name of the control points source & target to be
+    // selected at the init of the kriging module
+    property string krigingAutoLoaControlPointsName: "none"
     // used when going directly from the interactive positioning module to the positioning deformation module
     // tells the deformation module to start directly
     property bool physPosiDeformAutoLoadTarget: false
@@ -69,10 +71,6 @@ ApplicationWindow {
         settingsWindow.width = applicationWindow.width
         settingsWindow.height = applicationWindow.height
     }
-
-     Kriging {
-            id: myKrigingCtrlPtLoader
-        }
 
      BodyDimTargetGen {
          id: myBodyDimTargetGen
@@ -416,7 +414,7 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_personalizing_kriging.png"
             tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
-                contextVtkDisplay.RemoveNonpersistentActors();
+                //contextVtkDisplay.RemoveNonpersistentActors();
                 applicationWindow.currentModuleName=text;
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml");
             }
@@ -569,9 +567,9 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("Personalization")
             MenuItem { action: bodyDimTargetGenAction}
-            MenuItem { action: loadCtrlPtSrcAction }
-            MenuItem { action: loadCtrlPtDestAction }
-            MenuItem { action: loadCtrlPtWeightAction }
+//            MenuItem { action: loadCtrlPtSrcAction }
+//            MenuItem { action: loadCtrlPtDestAction }
+//            MenuItem { action: loadCtrlPtWeightAction }
             MenuItem { action: loadDBAction }
         }
 
@@ -961,33 +959,6 @@ ApplicationWindow {
         }
     }
 
-    FileDialog {
-        id: openCtrlPtSrc
-        title: qsTr("Open source control point...")
-        nameFilters: ["Model files (*.*)"]
-onAccepted: {
-         console.log("Open source control point")
-         myKrigingCtrlPtLoader.loadCtrlPtSrc(openCtrlPtSrc.fileUrl)
-        }
-    }
-    FileDialog {
-        id: openCtrlPtDest
-        title: qsTr("Open target control point...")
-        nameFilters: ["Model files (*.*)"]
-onAccepted: {
-        console.log("Open target control point.")
-            myKrigingCtrlPtLoader.loadCtrlPtDest(openCtrlPtDest.fileUrl)
-        }
-    }
-    FileDialog {
-        id: openCtrlPtWeight
-        title: qsTr("Open control point weights...")
-        nameFilters: ["Model files (*.*)"]
-onAccepted: {
-        console.log("Open control point weights.")
-        myKrigingCtrlPtLoader.loadCtrlPtNugget(openCtrlPtWeight.fileUrl)
-        }
-    }
 
     FileDialog {
         id: openDataBase

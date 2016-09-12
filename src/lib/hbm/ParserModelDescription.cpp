@@ -90,6 +90,48 @@ namespace piper {
                 Factory<TermDescription>::Register("contact", new AssociationContact);
             }
 
+            bool AssociationAnthropometry::parseXml(tinyxml2::XMLElement* element) {
+                name = element->Attribute("name");
+                std::string testname(name);
+                std::transform(name.begin(), name.end(), testname.begin(), ::tolower);
+                if (element->FirstChildElement("units")->Attribute("length")) {
+                    m_unit_type = "length";
+                    m_unit = element->FirstChildElement("units")->Attribute("length");
+                }
+                else if (element->FirstChildElement("units")->Attribute("mass")) {
+                    m_unit_type = "mass";
+                    m_unit = element->FirstChildElement("units")->Attribute("mass");
+                }
+                else if (element->FirstChildElement("units")->Attribute("age")) {
+                    m_unit_type = "age";
+                    m_unit = element->FirstChildElement("units")->Attribute("age");
+                }
+                std::stringstream strvalue(element->FirstChildElement("value")->GetText());
+                strvalue >> m_value;
+                return true;
+
+            }
+            
+            void AssociationAnthropometry::fillmetadata(FEModel* femodel, Metadata& metadata) const {
+                if (name == "height") {
+                    metadata.anthropometry().height.setValue(m_value);
+                    metadata.anthropometry().height.unit().setUnit(m_unit);
+                    metadata.anthropometry().height.convertToUnit(metadata.lengthUnit());
+                }
+                else if (name == "weight") {
+                    metadata.anthropometry().weight.setValue(m_value);
+                    metadata.anthropometry().weight.unit().setUnit(m_unit);
+                    metadata.anthropometry().weight.convertToUnit(metadata.massUnit());
+                }
+                else if (name == "age") {
+                    metadata.anthropometry().age.setValue(m_value);
+                    metadata.anthropometry().age.unit().setUnit(m_unit);
+                    metadata.anthropometry().age.convertToUnit(metadata.ageUnit());
+                }
+
+            }
+
+
             bool AssociationGenericMetadata::parseXml(tinyxml2::XMLElement* element) {
                 //type = TYPE::ENTITY;
                 name = element->Attribute("name");
@@ -464,7 +506,7 @@ namespace piper {
 
 			bool AssociationControlPoint::parseXml( tinyxml2::XMLElement* element) {
 				//type = TYPE::CONTROLPOINT;
-				_id = std::atoi(element->Attribute("id"));
+                _name = element->Attribute("name");
 				_ctrlPtRole = std::string(element->Attribute("role"));
 
 				element = element->FirstChildElement("keyword");
@@ -475,25 +517,32 @@ namespace piper {
 
 			void AssociationControlPoint::fillmetadata( FEModel* femodel, Metadata& metadata) const {
                 if (key.size()>0) {
-					SId idgn;
+                    InteractionControlPoint ctrlPt(_name);
+                    ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
                     auto itt = vidkey.begin();
                     for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
                         for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
                             GroupNodePtr cur = femodel->get<GroupNode>(*it, *itid);
-                            if (cur == nullptr) {
+                            NodePtr curn = femodel->get<Node>(*it, *itid);
+                            if (cur == nullptr && curn == nullptr) {
                                 stringstream str;
-                                str << "For controlpoint: " << _id << endl;
-                                str << " Group (" << *it << " - " << itid->infoId() << ") is not defined in model" << endl;
+                                str << "For Control Point : " << name << endl;
+                                str << " Group or Nodes (" << *it << " - " << itid->infoId() << ") is not defined in model" << endl;
                                 throw std::runtime_error(str.str().c_str());
                             }
-                            idgn.insert(cur->getId());
+                            if (cur != nullptr) {
+                                VId currentGroupNode = femodel->getGroupNode(cur->getId()).get();
+                                for (VId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2)
+                                    ctrlPt.addNodeId(femodel->getNode(*it2).getId());
+                            }
+                            else if (curn != nullptr)
+                                ctrlPt.addNodeId(curn->getId());
                         }
                         itt++;
-					}
-					InteractionControlPoint ctrlPt(idgn);
-					ctrlPt.reSetControlPtId(_id);
-					ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
-					ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
+                    }
+					//ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
+					//ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
+					//ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
 					metadata.addInteractionControlPoint( ctrlPt);
 				}
 			}

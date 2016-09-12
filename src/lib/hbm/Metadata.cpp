@@ -31,7 +31,9 @@ void Metadata::clear()
     m_source.clear();
     m_mesh.clear();
     m_rules.clear();
-    m_lengthUnit = units::Length::m;
+    m_lengthUnit.setDefaultunit();
+    m_massUnit.setDefaultunit();
+    m_ageUnit.setDefaultunit();
     m_sourceFormat.clear();
     m_nameFormat.clear();
     m_landmarks.clear();
@@ -40,6 +42,7 @@ void Metadata::clear()
     m_joints.clear();
     m_contacts.clear();
 	m_hbmparameters.clear();
+    m_anthropometry.clear();
 }
 
 void Metadata::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
@@ -80,15 +83,33 @@ std::string Metadata::meshPath() const
 }
 
 void Metadata::setLengthUnit(std::string const& unit) {
-    auto str_len = units::strToLength.find(unit);
-    if (str_len == units::strToLength.end())
-        throw std::runtime_error("Invalid unit");
-    m_lengthUnit = str_len->second;
+    m_lengthUnit.setUnit(unit);
+    m_anthropometry.height.convertToUnit(m_lengthUnit);
 }
 
 std::string Metadata::lengthUnitStr() const
 {
-    return units::lengthToStr.at(m_lengthUnit);
+    return m_lengthUnit.getUnitStr();
+}
+
+void Metadata::setMassUnit(std::string const& unit) {
+    m_massUnit.setUnit(unit);
+    m_anthropometry.weight.convertToUnit(m_massUnit);
+}
+
+std::string Metadata::massUnitStr() const
+{
+    return m_massUnit.getUnitStr();
+}
+
+void Metadata::setAgeUnit(std::string const& unit) {
+    m_ageUnit.setUnit(unit);
+    m_anthropometry.age.convertToUnit(m_ageUnit);
+}
+
+std::string Metadata::ageUnitStr() const
+{
+    return m_ageUnit.getUnitStr();
 }
 
 bool Metadata::addEntity(Entity const& entity)
@@ -173,30 +194,18 @@ Metadata::InteractionControlPointCont & Metadata::interactionControlPoints()
     return m_controlPoints;
 }
 
-InteractionControlPoint& Metadata::getInteractionControlPoint(Id id)
+InteractionControlPoint const& Metadata::interactionControlPoint(std::string const& name) const
 {
-    return m_controlPoints[id];
+    return m_controlPoints.at(name);
 }
 
-bool Metadata::hasInteractionControlPoint(Id id){
-    return (m_controlPoints.find(id) != m_controlPoints.end());
+bool Metadata::hasInteractionControlPoint(std::string const& name){
+    return (m_controlPoints.find(name) != m_controlPoints.end());
 }
 
 bool Metadata::addInteractionControlPoint(InteractionControlPoint& ctrlPt){
-    Id id;
-    if(!ctrlPt.hasId()){
-            std::cerr << "[ERROR] ControlPoint without id: " << std::endl; //TODO : generate ids for controlpoint with no ids
-            return false;
-    }
-        else{
-            id=ctrlPt.id();
-            std::pair<InteractionControlPointCont::iterator,bool> ret = m_controlPoints.insert(std::make_pair(id,ctrlPt));
-            if (!ret.second){
-                std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
-                return false;
-            }
-            return true;
-        }
+    std::pair<InteractionControlPointCont::iterator, bool> ret = m_controlPoints.insert(std::make_pair(ctrlPt.name(), ctrlPt));
+    return ret.second;
 }
 
 bool Metadata::hasGenericmetadata(const std::string& name) const {
@@ -320,7 +329,14 @@ void Metadata::read(std::string file)
 
 	// units
     element = xmlPiper->FirstChildElement("units");
-    setLengthUnit(element->Attribute("length"));
+    if (element->Attribute("length"))
+        setLengthUnit(element->Attribute("length"));
+    if (element->Attribute("masss"))
+        setMassUnit(element->Attribute("weight"));
+    if (element->Attribute("age"))
+        setAgeUnit(element->Attribute("age"));
+
+
 
     // GenericMetadata
     parseCont(m_genmetadatas, "genericmetadata", xmlPiper);
@@ -328,23 +344,19 @@ void Metadata::read(std::string file)
     parseCont(m_landmarks, "landmark", xmlPiper);
 
     // ControlPoints
-    m_controlPoints.clear();
-    element = model.FirstChildElement("piper")->FirstChildElement("controlPoint");
-    while(element!=nullptr) {
-        InteractionControlPoint c;
-        c.parseXml(element);
-        Id id;
-        if(!c.hasId())
-            std::cerr << "[ERROR] ControlPoint without id: " << std::endl; //TODO : generate ids for controlpoint with no ids
-        else{
-            id=c.id();
-            std::pair<InteractionControlPointCont::iterator,bool> ret = m_controlPoints.insert(std::make_pair(id,c));
-            if (!ret.second)
-                std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
-        }
-        element = element->NextSiblingElement("controlPoint");
+    parseCont(m_controlPoints, "controlPoint", xmlPiper);
 
-    }
+    //m_controlPoints.clear();
+    //element = model.FirstChildElement("piper")->FirstChildElement("controlPoint");
+    //while(element!=nullptr) {
+    //    InteractionControlPoint c;
+    //    c.parseXml(element);
+    //    std::pair<InteractionControlPointCont::iterator, bool> ret = m_controlPoints.insert(std::make_pair(c.name(), c));
+    //    if (!ret.second)
+    //        std::cerr << "[WARNING] Duplicated controlPoints ignored: " << c.name() << std::endl;
+    //    element = element->NextSiblingElement("controlPoint");
+
+    //}
 
     // Entities
     parseCont(m_entities, "entity", xmlPiper);
@@ -356,6 +368,18 @@ void Metadata::read(std::string file)
     parseCont(m_contacts, "contact", xmlPiper);
     // hbmparameters
     parseCont(m_hbmparameters, "hbmParameter", xmlPiper);
+
+    // Anthropometry
+    element = xmlPiper->FirstChildElement("anthropometry");
+    // set unit before get value
+    m_anthropometry.age.unit().setUnit(m_ageUnit.getUnit());
+    m_anthropometry.height.unit().setUnit(m_lengthUnit.getUnit());
+    m_anthropometry.weight.unit().setUnit(m_massUnit.getUnit());
+    while (element != nullptr) {
+        m_anthropometry.setAnthropometry(element);
+        element = element->NextSiblingElement("anthropometry");
+    }
+    //m_anthropometry.convertToUnit(m_lengthUnit, m_massUnit, m_ageUnit);
 }
 
 template <typename MetadataType>
@@ -422,8 +446,13 @@ void Metadata::write(const std::string &file)
 
     // units
     element = model.NewElement("units");
-    element->SetAttribute("length", units::lengthToStr.at(m_lengthUnit).c_str());
+    element->SetAttribute("length", m_lengthUnit.getUnitStr().c_str());
+    element->SetAttribute("mass", m_massUnit.getUnitStr().c_str());
+    element->SetAttribute("age", m_ageUnit.getUnitStr().c_str());
     xmlPiper->InsertEndChild(element);
+
+    //Anthropometry
+    m_anthropometry.serializeXml(xmlPiper);
 
     // entities
     serializeCont(m_entities, "entity", xmlPiper);
@@ -436,11 +465,12 @@ void Metadata::write(const std::string &file)
 	// landmarks
     serializeCont(m_landmarks, "landmark", xmlPiper);
     // controlpoints
-    for (InteractionControlPointCont::const_iterator it = m_controlPoints.begin(); it!=m_controlPoints.end(); ++it) {
-        element = model.NewElement("controlPoint");
-        it->second.serializeXml(element);
-        xmlPiper->InsertEndChild(element);
-    }
+    serializeCont(m_controlPoints, "controlPoint", xmlPiper);
+    //for (InteractionControlPointCont::const_iterator it = m_controlPoints.begin(); it != m_controlPoints.end(); ++it) {
+    //    element = model.NewElement("controlPoint");
+    //    it->second.serializeXml(element);
+    //    xmlPiper->InsertEndChild(element);
+    //}
 	// hbmparameter
     serializeCont(m_hbmparameters, "hbmParameter", xmlPiper);
     // generic metadata

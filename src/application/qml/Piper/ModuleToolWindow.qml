@@ -50,8 +50,14 @@ Window {
 
     onVisibleChanged: {
         // break the above binding to remember window user position when it is shown/hidden again
-        settings.x=settings.x;
-        settings.y=settings.y;
+        if (settings.y < 0)
+            settings.y = applicationWindow.y+0.8*applicationWindow.height-root.height
+        else
+            settings.y=settings.y;
+        if (settings.x < 0)
+            settings.x = applicationWindow.x+0.5*applicationWindow.width-root.width
+        else
+            settings.x=settings.x;
     }
 
     onActiveFocusItemChanged: {

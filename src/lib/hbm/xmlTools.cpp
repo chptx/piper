@@ -5,7 +5,7 @@
 namespace piper {
 namespace hbm {
 
-void parsePoint3d(std::vector<Coord>& point3dCont, tinyxml2::XMLElement* element)
+void parsePoint3d(std::vector<Coord>& point3dCont, const tinyxml2::XMLElement* element)
 {
     if (element != nullptr && element->GetText() != nullptr) {
         double coords[3];

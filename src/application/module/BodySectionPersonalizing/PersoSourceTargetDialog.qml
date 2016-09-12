@@ -12,10 +12,10 @@ Dialog {
     signal targetValueChanged(int section, double newvalue)
     signal setCurrentItem(int row)
 
-    onRejected: {
-//        console.log("onRejected")
-        editableDelegate.loaderEditor.editingFinished()
-    }
+//    onRejected: {
+////        console.log("onRejected")
+//        editableDelegate.loaderEditor.item.editingFinished()
+//    }
 
     onTablemodelChanged: {
 //        console.log("onTablemodelChanged")
