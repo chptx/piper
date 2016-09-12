@@ -47,4 +47,24 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_landmark.md"), 'w') as file
             piper.anatomyDB.getEntityDescription(landmark),
             ", ".join(piper.anatomyDB.getPartOfList(landmark,"Bone")),
             ", ".join(piper.anatomyDB.getEntityBibliographyList(landmark)) ))
-        
+
+# appendix_anatomyDB_frame.md
+frameList = [entity for entity in piper.anatomyDB.getSubClassOfList("Frame")]
+frameList.sort()
+
+with open(os.path.join(genDocDir,"appendix_anatomyDB_frame.md"), 'w') as file:
+    file.write("Appendix: List of frames     {#pageAppendixFrame}\n")
+    file.write("==========\n")
+    
+    file.write("| Frame name | Synonyms |Description | PartOf | Bibliography |\n")
+    file.write("|------------|----------|------------|--------|--------------|\n")
+    for frame in frameList:
+        file.write("| {0} | {1} | {2} | {3} | {4} |\n".format(
+            frame,
+            ", ".join(piper.anatomyDB.getSynonymList(frame, True)),
+            piper.anatomyDB.getEntityDescription(frame),
+            ", ".join(piper.anatomyDB.getPartOfList(frame,"Bone")),
+            ", ".join(piper.anatomyDB.getEntityBibliographyList(frame)) ))
+
+
+

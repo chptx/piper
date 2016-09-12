@@ -162,22 +162,20 @@ if(DOXYGEN_FOUND)
     set(Python_ADDITIONAL_VERSIONS "2.7")
     find_package(PythonInterp)
     if (PYTHONINTERP_FOUND)
-		if (UNIX)
-			add_custom_target(doc-appendix-anatomyDB
+        if (UNIX)
+            add_custom_target(doc-appendix-anatomyDB
                               COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python2.7/site-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
                               WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
-							  COMMENT "Generating documentation appendix from anatomyDB")
-			add_dependencies(doc doc-appendix-anatomyDB)
-            add_dependencies(user-manual doc-appendix-anatomyDB)
-		elseif(WIN32)
-			add_custom_target(doc-appendix-anatomyDB
+                              COMMENT "Generating documentation appendix from anatomyDB")
+        elseif(WIN32)
+            add_custom_target(doc-appendix-anatomyDB
                               COMMAND set "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python2.7/site-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
                               WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
-							  COMMENT "Generating documentation appendix from anatomyDB")
-			add_dependencies(doc doc-appendix-anatomyDB)
-            add_dependencies(user-manual doc-appendix-anatomyDB)
-
+                              COMMENT "Generating documentation appendix from anatomyDB")
         endif()
+        add_dependencies(doc-appendix-anatomyDB anatomyDB)
+        add_dependencies(doc doc-appendix-anatomyDB)
+        add_dependencies(user-manual doc-appendix-anatomyDB)
     endif()
 
     install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)

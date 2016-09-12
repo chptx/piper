@@ -143,7 +143,7 @@ ModuleLayout
                 {
                     id: button3dView
                     Layout.fillWidth: true
-                    text: qsTr("3D view")
+                    text: qsTr("3D View")
                     checkable: true
                     exclusiveGroup: displayModeGroup
                     onCheckedChanged: 
@@ -194,10 +194,12 @@ ModuleLayout
             id: exportLandmarksGroupBox
             ColumnLayout 
             {
+                width: parent.width
                 Button 
                 {
+                    Layout.fillWidth: true
                     text: "Landmarks..."
-                    //onClicked: exportLandmarks.open()
+                    onClicked: exportLandmarks.open()
                 }
             }
         }
