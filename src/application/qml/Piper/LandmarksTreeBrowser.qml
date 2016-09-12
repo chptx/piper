@@ -129,7 +129,7 @@ ColumnLayout
         {
             target: context
             onModelChanged : {
-                landmarksTreeModel.getLandmarkList();
+                landmarksTreeModel.updateLandmarksList();
                 if (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection)
                     treeView.selection.selectAll();
                 else if (selectMode == SelectionMode.SingleSelection)
