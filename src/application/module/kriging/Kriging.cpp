@@ -246,7 +246,6 @@ namespace piper {
             if (Context::instance().hasModel() && visualizationOn) {
                 updateDisplay();
             }
-            else   Context::instance().display().Refresh();
         }
 
         void Kriging::InitModuleDisplayWithEmptyModel() {
@@ -254,24 +253,31 @@ namespace piper {
                 deleteModuleActors(); 
                 //Context::instance().display().RemoveNonpersistentActors();
                 Context::instance().display().Refresh();
+                doInitModuleData();
             }
         }
 
         void Kriging::InitModuleData() {
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(true);
+            void(*initModuleDataWrapper)(piper::kriging::Kriging*, void (Kriging::*)())
+                = &Context::wrapClassMethodCall<Kriging, void (Kriging::*)()>;
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(initModuleDataWrapper, this, &Kriging::doInitModuleData));
+        }
+        
+        void Kriging::doInitModuleData() {
             m_previewmodels.clear();
             checkControlsourcePoints(); 
             checkTargetPoints();
             m_currentControlPointSource = "";
-            emit this->currentControlPointsSourceChanged();
             m_currentTargetPoints = "";
-            emit this->currentTargetPointsChanged();
+            InitModuleDisplay();
         }
 
         void Kriging::checkControlsourcePoints() {
             if (!Context::instance().hasModel()) {
                 m_controlPointsSource.clear();
                 drawnControlPointsSource.clear();
-                emit this->controlPointsSourceChanged();
                 return;
             }
             if (m_controlPointsSource.size() > 0) {
@@ -300,7 +306,6 @@ namespace piper {
                         }
                     }
                 }
-                emit this->controlPointsSourceChanged();
             }
         }
 
@@ -310,7 +315,6 @@ namespace piper {
                 drawnTargetPoints.clear();
                 drawnAssoSourceTarget.clear();
                 m_assoSourceTargetPoints.clear();
-                emit this->targetPointsChanged();
                 return;
             }
             if (m_targetPoints.size() > 0) {
@@ -332,7 +336,6 @@ namespace piper {
                             m_assoSourceTargetPoints.erase(cur);
                     }
                 }
-                emit this->targetPointsChanged();
             }
         }
 
@@ -831,7 +834,7 @@ namespace piper {
             visualizationOn = value.toBool();
             // changing to the visualization panel causes a new framebuffer to be created -> new camera -> need to reset
             // would be nice if we instead kept the same framebuffer and just toggled it visible / invisible instead
-            InitModuleDisplay();
+            InitModuleData();
             emit optionVisualizationOnChanged();
         }
 
@@ -1005,6 +1008,17 @@ namespace piper {
             emit this->deformed();
         }
 
+        void Kriging::setOperationSignals(bool initModuleGUI)
+        {
+            if (initModuleGUI)
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &Kriging::initModuleGUI);
+        }
 
+        void Kriging::initModuleGUI() {
+            emit this->currentControlPointsSourceChanged();
+            emit this->currentTargetPointsChanged();
+            emit this->controlPointsSourceChanged();
+            emit this->targetPointsChanged();
+        }
     }
 }

@@ -159,6 +159,7 @@ namespace kriging {
 
         void doLoadCtrlPtSrc(std::string const& filename, std::string const& name);
         void doLoadTargetPoint(std::string const& filename, std::string const& name);
+        void setOperationSignals(bool initModuleGUI);
 
 
     public slots:
@@ -218,8 +219,8 @@ namespace kriging {
         void collectControlPoints(piper::hbm::VCoord& source, piper::hbm::VCoord& target) const;
         void doGeneratePreview();
         void doKrige();
-
-
+        void initModuleGUI();
+        void doInitModuleData();
     };
 
 
