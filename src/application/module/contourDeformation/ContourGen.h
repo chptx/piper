@@ -115,11 +115,9 @@ private:
         VtkDisplayHighlighters draw;
 
 
-
-	       // MatrixXd spline_matrix(4,3);
 	        MatrixXd bezier_ctrl_pts;
 	        SpaceTransform transformObj;
-//			piper::hbm::FEModel* m_fem;
+
             void ComputeJointSkeleton(std::string name);
 	        void ComputeBezierCurve(MatrixXd spline_matrix);
             std::vector<double> ComputePointsFromBezier(MatrixXd bezier_ctrl_pts, double u);
