@@ -125,17 +125,17 @@ ColumnLayout
             }
         }
             
-        Connections
-        {
-            target: context
-            onVisDataLoaded : {
-                landmarksTreeModel.updateLandmarksList();
-                if (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection)
-                    treeView.selection.selectAll();
-                else if (selectMode == SelectionMode.SingleSelection)
-                    treeView.selection.selectSingleLandmark(defaultLandmark);
-            }
-        }
+//        Connections
+//        {
+//            target: context
+//            onVisDataLoaded : {
+//                landmarksTreeModel.updateLandmarksList();
+//                if (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection)
+//                    treeView.selection.selectAll();
+//                else if (selectMode == SelectionMode.SingleSelection)
+//                    treeView.selection.selectSingleLandmark(defaultLandmark);
+//            }
+//        }
 
         itemDelegate: Label {
             font.bold: searchTree.matchIndex(styleData.index)

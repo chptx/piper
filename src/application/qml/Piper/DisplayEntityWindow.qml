@@ -106,6 +106,7 @@ ModuleToolWindow
         onVisDataLoaded: {
             entityBrowser.treeModel.updateEntityList();
             entityBrowser.treeView.selection.selectAll();
+            isInited = true
         }
     }
 }

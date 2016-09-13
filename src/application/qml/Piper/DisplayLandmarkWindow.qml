@@ -41,6 +41,7 @@ ModuleToolWindow
         onVisDataLoaded: {
             landmarkBrowser.treeModel.updateLandmarksList();
             landmarkBrowser.treeView.selection.selectAll();
+            isInited = true
         }
     }
 }
