@@ -1,0 +1,37 @@
+#ifndef PIPER_CONTOURS_COMPUTETARGET_H
+#define PIPER_CONTOURS_COMPUTETARGET_H
+
+#ifdef WIN32
+#	ifdef CONTOURS_EXPORTS
+#		define CONTOURS_EXPORT __declspec( dllexport )
+#	else
+#		define CONTOURS_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define CONTOURS_EXPORT
+#endif
+#include "hbm/HumanBodyModel.h"
+#include "hbm/target.h"
+namespace piper {
+	namespace contours {
+
+		/**
+		* @brief A class which compute the target informtion so that it becomes suitable and usable for ContourDeformation Module to do the repositioning.
+		* 
+		*
+		* @author Aditya Chhabra @date 2016 
+		*/
+
+		class CONTOURS_EXPORT ComputeTarget {
+		public:
+
+			ComputeTarget();
+			~ComputeTarget();
+
+		};
+
+
+	}
+}
+#endif
+
