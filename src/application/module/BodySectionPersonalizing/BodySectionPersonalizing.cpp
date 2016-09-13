@@ -516,6 +516,8 @@ namespace piper {
             //Context::instance().operationWatcher().setFuture(QtConcurrent::run(initModuleDataWrapper, this, &BodySectionPersonalizing::doInitModuleData));
 
             doInitModuleData();
+            updateModuleGUI();
+
         }
         
         void BodySectionPersonalizing::doInitModuleData() {
@@ -580,7 +582,6 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::doInitpersonalizer() {
-            myBodySectionpersonalizer.clear();
             myBodySectionpersonalizer = Context::instance().project().bodysectionpersonalizer();
             if (Context::instance().hasModel() && visualizationOn) {
                 pInfo() << INFO << "Initialisation of body section personalizer.";
@@ -855,12 +856,9 @@ namespace piper {
         void BodySectionPersonalizing::doImportBodySectionfile(std::string const& filename) {
             //init();
             pInfo() << START << "Read Body Section file";
-            std::cout << " here 0 " << std::endl;
             validateXml(filename);
-            std::cout << " here 1 " << std::endl;
 
             myBodySectionpersonalizer.importBodySection(filename);
-            std::cout << " here 2 " << std::endl;
             std::vector<std::string> listing = myBodySectionpersonalizer.getListBodySection();
 
             std::string msg;
@@ -871,7 +869,6 @@ namespace piper {
             }
             else msg = " No body section defined.";
             pInfo() << INFO << "Body Sections : " << msg;
-            std::cout << " here 3 " << std::endl;
 
             //determine value of ANSUR dim
             std::vector<std::pair<std::string, BodyDimensionType>> listingdim = myBodySectionpersonalizer.getListBodySectionDimension();
@@ -882,7 +879,6 @@ namespace piper {
                     msgdim = msgdim + " - " + listingdim[n].first;
             }
             else msgdim = " No body Dimension defined.";
-            std::cout << " here 4 " << std::endl;
             pInfo() << INFO << "Body Dimensions : " << msgdim;
             pInfo() << DONE;
             doInitpersonalizer();
@@ -1484,7 +1480,6 @@ namespace piper {
 
         void BodySectionPersonalizing::updateModuleGUI() {
             if (visualizationOn) {
-                std::cout << "updateModuleGUI start" << std::endl;
                 emit m_hbmlandmarks->dataChanged();
                 emit m_hbmskinentities->dataChanged();
                 emit m_hbmframeentities->dataChanged();
@@ -1492,8 +1487,8 @@ namespace piper {
                 emit this->targetHeightChanged();
                 emit this->optionScaleSkeletonChanged();
                 updateModelBodysection();
+                updateModelBodydim();
                 emit this->currentBodysectionChanged();
-                std::cout << "updateModuleGUI end" << std::endl;
 
             }
         }
