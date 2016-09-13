@@ -25,6 +25,7 @@ ModuleLayout
             id: bodysectionstools
             title: qsTr("Body Sections")
             anchors.top: parent.top
+            Layout.fillWidth: true
             ColumnLayout {
                 anchors.fill: parent
                 Button {
