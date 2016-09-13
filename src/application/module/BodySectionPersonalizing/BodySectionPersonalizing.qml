@@ -16,10 +16,12 @@ import VtkQuick 1.0
 ModuleLayout 
 {
     id: root
+    property bool optionScaleSkeleton
+
+
     content: defaultViewerContent
     toolbar:ColumnLayout {
         anchors.fill: parent
-        //        anchors.margins : itemMargin
         GroupBox
         {
             id: bodysectionstools
@@ -98,17 +100,11 @@ ModuleLayout
         }
         TargetDimension {
             id: targetDimension
-            Connections {
-                target: myBodySectionPersonalizing
-                onOptionScaleSkeletonChanged: targetDimension.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
-            }
+            onOptionScaleSkeletonChanged: root.optionScaleSkeleton = optionScaleSkeleton
         }
         Krigingdeformation {
             id: krigingdeformation
-            Connections {
-                target: targetDimension
-                onOptionScaleSkeletonChanged: krigingdeformation.optionScaleSkeleton = targetDimension.optionScaleSkeleton
-            }
+            onOptionScaleSkeletonChanged: root.optionScaleSkeleton = optionScaleSkeleton
         }
         Action {
             id: importBodySectionAction
@@ -179,6 +175,8 @@ ModuleLayout
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodyDimension._persoSourceTargetDialog = persoSourceTargetDialog
                 bodyDimension._warningDialog = warningDialog
+
+                root.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
             }
             Connections {
                 target: myBodySectionPersonalizing
@@ -200,7 +198,22 @@ ModuleLayout
                     myBodySectionPersonalizing.InitModuleDisplayWithEmptyModel()
                 }
             }
-
+            Connections  {
+                target: myBodySectionPersonalizing
+                onOptionScaleSkeletonChanged:
+                {
+                    root.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
+                    krigingdeformation.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
+                    targetDimension.optionScaleSkeleton = myBodySectionPersonalizing.optionScaleSkeleton
+                }
+            }
+            Connections  {
+                target: root
+                onOptionScaleSkeletonChanged:
+                {
+                    myBodySectionPersonalizing.optionScaleSkeleton = root.optionScaleSkeleton
+                }
+            }
         }
     }
 }

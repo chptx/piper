@@ -1104,6 +1104,7 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::setOptionScaleSkeleton(const QVariant &value) {
+            std::cout << "setOptionScaleSkeleton " << value.toBool() << std::endl;
             if (myBodySectionpersonalizer.optionScaleSkeleton() == value.toBool())
                 return;
             myBodySectionpersonalizer.setOptionScaleSkeleton(value.toBool());
@@ -1111,8 +1112,8 @@ namespace piper {
             // option can not be set to true because of missing metdata, msg to the log
             if (value.toBool() && !myBodySectionpersonalizer.optionScaleSkeleton()) {
                 pCritical() << "Can not scale the skeleton because anthropometry metadata height is not defined in the model";
-                emit this->optionScaleSkeletonChanged();
             }
+            emit this->optionScaleSkeletonChanged();
             emit this->currentBodysectionChanged();
         }
 
