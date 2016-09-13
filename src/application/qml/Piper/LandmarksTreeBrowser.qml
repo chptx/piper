@@ -128,7 +128,7 @@ ColumnLayout
         Connections
         {
             target: context
-            onModelChanged : {
+            onVisDataLoaded : {
                 landmarksTreeModel.updateLandmarksList();
                 if (selectMode != SelectionMode.SingleSelection && selectMode != SelectionMode.NoSelection)
                     treeView.selection.selectAll();
