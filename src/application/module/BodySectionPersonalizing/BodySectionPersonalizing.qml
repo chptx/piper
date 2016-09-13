@@ -19,24 +19,31 @@ ModuleLayout
     content: defaultViewerContent
     toolbar:ColumnLayout {
         anchors.fill: parent
-//        anchors.margins : itemMargin
-        Button {
-            id: loadButton
+        //        anchors.margins : itemMargin
+        GroupBox
+        {
+            id: bodysectionstools
+            title: qsTr("Body Sections")
             anchors.top: parent.top
-            Layout.fillWidth: true
-            action: importBodySectionAction
-        }
-        Button {
-            id: exportButton
-            Layout.fillWidth: true
-            anchors.top: loadButton.bottom
-            action: exportAction
+            ColumnLayout {
+                anchors.fill: parent
+                Button {
+                    id: loadButton
+                    Layout.fillWidth: true
+                    action: importBodySectionAction
+                }
+                Button {
+                    id: exportButton
+                    Layout.fillWidth: true
+                    action: exportAction
+                }
+            }
         }
         GroupBox
         {
             id: moduletools
             title: qsTr("Module Tools")
-            anchors.top: exportButton.bottom
+            anchors.top: bodysectionstools.bottom
             ColumnLayout {
                 anchors.fill: parent
                 Layout.fillWidth: true
@@ -182,15 +189,16 @@ ModuleLayout
                 target: context
                 onVisDataLoaded:
                 {
-                    myBodySectionPersonalizing.optionVisualizationOn = true // only switch this on after the VtkDisplay is ready
+                    console.log("onVisDataLoaded")
+                    myBodySectionPersonalizing.optionVisualizationOn = true;
                 }
             }
             Connections  {
                 target: context
-                onModelChanged:
+                onModelChanged: // usefull when model is empty
                 {
-                    myBodySectionPersonalizing.InitModuleDisplayWithEmptyModel() // only switch this on after the VtkDisplay is ready
-                    myBodySectionPersonalizing.InitModuleData()
+                    console.log("onModelChanged")
+                    myBodySectionPersonalizing.InitModuleDisplayWithEmptyModel()
                 }
             }
 

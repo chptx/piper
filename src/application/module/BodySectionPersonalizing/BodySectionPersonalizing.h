@@ -323,8 +323,8 @@ namespace piper {
             Q_INVOKABLE void saveTargets() const;
             Q_INVOKABLE void setNewTargetValue(QString const& nameBodysection, const QVariant &value);
 
-            Q_INVOKABLE void kriging();
-            Q_INVOKABLE void setResultinHistory(QString const& historyName);
+            //Q_INVOKABLE void kriging();
+            //Q_INVOKABLE void setResultinHistory(QString const& historyName);
             Q_INVOKABLE void setHeightcontrolPoints(const QString &value);
             Q_INVOKABLE void setTargetHeight(const QString &value);
             
@@ -333,12 +333,11 @@ namespace piper {
             Q_INVOKABLE QString getValidControlPointName() const;
             Q_INVOKABLE void saveKrigingControlPoints(const QString &name) const;
 
-            void setOperationSignals(bool model, bool bodysection);
-
             void setOptionVisualizationOn(const QVariant &value);
             Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
             Q_INVOKABLE void InitModuleData();
             void InitModuleDisplay();
+            void setOperationSignals( bool moduleData);
 
 
         public slots:
@@ -432,10 +431,11 @@ private:
             piper::hbm::Nodes hbm_nodes;
 
             void doInitpersonalizer();
+            void doInitModuleData();
             void updateModelBodysection();
             void updateListBodysection();
             void updateModelBodydim();
-
+            void updateModuleGUI();
 
 
 
@@ -443,7 +443,7 @@ private:
 			void doImportBodySectionfile(std::string const& filename);
             void doExportBodySection(std::string const& filename) const;
             void validateXml(std::string const& file);
-            void doKriging();
+            //void doKriging();
             
 
             static QString angularPositiontoQstring(std::vector<double> const& values);
@@ -475,3 +475,5 @@ private:
 Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::ModelTable*)
 Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::ModelTableCombo*)
 Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::PersoSourceTargetTable*)
+Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::ModelAssBodySection*)
+Q_DECLARE_METATYPE(piper::BodySectionPersonalizing::ListModel*)
