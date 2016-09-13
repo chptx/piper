@@ -143,7 +143,7 @@ ModuleLayout
                     myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
                 else bodyDimension.deselectAllBodydim()
             }
-            onRejected: {
+            onClosing: {
                 bodyDimension.deselectAllBodydim()
             }
             onVisibleChanged: {

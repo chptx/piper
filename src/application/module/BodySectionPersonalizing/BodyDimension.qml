@@ -214,7 +214,7 @@ ModuleToolWindow
         onTriggered: {
             bodydimTableView.selection.clear()
             _persoSourceTargetDialog.showtarget=false
-            _persoSourceTargetDialog.open()
+            _persoSourceTargetDialog.show()
             _persoSourceTargetDialog.width= 700
 
         }

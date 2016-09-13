@@ -2,23 +2,25 @@ import QtQuick 2.3
 import QtQuick.Controls 1.3
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.2
+import QtQuick.Window 2.2
+import Qt.labs.settings 1.0
+import QtQuick 2.5
 
 
-Dialog {
+Window {
     id: root
+    visible: false
+    color: "lightgray"
+    title: "Dimensions Target"
+    modality: Qt.WindowModal
 
     property variant tablemodel
     property bool showtarget
     signal targetValueChanged(int section, double newvalue)
     signal setCurrentItem(int row)
 
-//    onRejected: {
-////        console.log("onRejected")
-//        editableDelegate.loaderEditor.item.editingFinished()
-//    }
 
     onTablemodelChanged: {
-//        console.log("onTablemodelChanged")
         sourcetargetTable.selection.clear()
     }
 
@@ -71,56 +73,58 @@ Dialog {
         }
     }
 
-    title: "Personalization Target"
-    standardButtons: StandardButton.Close
+
+    ColumnLayout {
+        anchors.fill: parent
 
 
-    Layout.fillWidth : true
-    Layout.fillHeight : true
+        TableView {
+            id: sourcetargetTable
+            Layout.fillWidth: true
+            model: root.tablemodel
+            headerVisible: true
+            selectionMode: SelectionMode.SingleSelection
+            TableViewColumn {
+                role: "NameDimRole"
+                title: "Body Dimension"
+                resizable: true
+                movable: false
+            }
+            TableViewColumn {
+                role: "TypeDimRole"
+                title: "Type"
+                resizable: true
+                movable: false
+            }
+            TableViewColumn {
+                role: "NameSectionRole"
+                title: "Body Section"
+                resizable: true
+                movable: false
+            }
+            TableViewColumn {
+                role: "ValueSourceRole"
+                title: "Value"
+                resizable: true
+                movable: false
+            }
+            TableViewColumn {
+                role: "ValueTargetRole"
+                title: "Target Value"
+                resizable: true
+                visible: root.showtarget
+                delegate: editableDelegate
+                movable: false
+            }
+            onCurrentRowChanged: root.setCurrentItem( currentRow)
 
-
-    TableView {
-        id: sourcetargetTable
-
-        anchors.right: parent.right
-        anchors.left: parent.left
-        model: root.tablemodel
-        headerVisible: true
-        selectionMode: SelectionMode.SingleSelection
-        TableViewColumn {
-            role: "NameDimRole"
-            title: "Body Dimension"
-            resizable: true
-            movable: false
         }
-        TableViewColumn {
-            role: "TypeDimRole"
-            title: "Type"
-            resizable: true
-            movable: false
+        Button {
+            id: closeButton
+            Layout.fillWidth: true
+            text: "Close"
+            onClicked: root.close()
         }
-        TableViewColumn {
-            role: "NameSectionRole"
-            title: "Body Section"
-            resizable: true
-            movable: false
-        }
-        TableViewColumn {
-            role: "ValueSourceRole"
-            title: "Value"
-            resizable: true
-            movable: false
-        }
-        TableViewColumn {
-            role: "ValueTargetRole"
-            title: "Target Value"
-            resizable: true
-            visible: root.showtarget
-            delegate: editableDelegate
-            movable: false
-        }
-        onCurrentRowChanged: root.setCurrentItem( currentRow)
-
     }
 
 }

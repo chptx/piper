@@ -118,7 +118,7 @@ ModuleToolWindow
         text: qsTr("Target Dimension value")
         onTriggered: {
             _persoSourceTargetDialog.showtarget=true
-            _persoSourceTargetDialog.open()
+            _persoSourceTargetDialog.show()
             _persoSourceTargetDialog.width= 850
         }
     }
