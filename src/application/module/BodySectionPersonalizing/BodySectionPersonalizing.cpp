@@ -457,9 +457,7 @@ namespace piper {
             connect(this, &BodySectionPersonalizing::optionScaleSkeletonChanged, this, &BodySectionPersonalizing::targetHeightChanged);
             connect(this, &BodySectionPersonalizing::targetHeightChanged, this, &BodySectionPersonalizing::updateBodysectionDisplay);
 
-            std::cout << " constructor refresh" << std::endl;
-            //Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
-            //Context::instance().display().Refresh();
+            Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 		}
 
         BodySectionPersonalizing::~BodySectionPersonalizing() {
@@ -509,17 +507,19 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::InitModuleData() {
-            Context::instance().setOperationSignals(false, false, false);
-            setOperationSignals(true);
-            void(*initModuleDataWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
-                = &Context::wrapClassMethodCall < BodySectionPersonalizing, void (BodySectionPersonalizing::*)() > ;
-            Context::instance().operationWatcher().setFuture(QtConcurrent::run(initModuleDataWrapper, this, &BodySectionPersonalizing::doInitModuleData));
+            //Context::instance().operationWatcher().waitForFinished();
+            //Context::instance().operationWatcher().finished(); // without this, the signals bound to onOperationFinished are not send on Windows...which is quite strange
+            //Context::instance().setOperationSignals(false, false, false);
+            //setOperationSignals(true);
+            //void(*initModuleDataWrapper)(piper::BodySectionPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
+            //    = &Context::wrapClassMethodCall < BodySectionPersonalizing, void (BodySectionPersonalizing::*)() > ;
+            //Context::instance().operationWatcher().setFuture(QtConcurrent::run(initModuleDataWrapper, this, &BodySectionPersonalizing::doInitModuleData));
+
+            doInitModuleData();
         }
         
         void BodySectionPersonalizing::doInitModuleData() {
             pInfo() << INFO << "Initialisation of body section module.";
-            //myBodySectionpersonalizer.clear();
-            //myBodySectionpersonalizer = Context::instance().project().bodysectionpersonalizer();
             // init list hbm landmarks
             hbm::Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
             std::vector<std::string> listlandmarks;
@@ -566,9 +566,6 @@ namespace piper {
 
         void BodySectionPersonalizing::InitModuleDisplay() {
             if (visualizationOn && Context::instance().hasModel()) {
-                // if there isn't anything we DON'T want to see, we can also just set DISPLAY_MODE::ALL...
-                Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
-                Context::instance().display().Refresh();
                 // change opacity of skin entities
                 hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
                 if (entities.size() > 0) {
@@ -577,18 +574,20 @@ namespace piper {
                             Context::instance().display().SetObjectOpacity(cur.first, 0.2);
                     }
                 }
+                Context::instance().display().Render();
             }
             //
         }
 
         void BodySectionPersonalizing::doInitpersonalizer() {
-            pInfo() << INFO << "Initialisation of body section personalizer.";
-            myBodySectionpersonalizer.setModel(&Context::instance().project().model());
-            std::cout << "hhere 3" << std::endl;
-            std::cout << "hhere 4" << std::endl;
-            std::cout << "hhere 5" << std::endl;
-            myBodySectionpersonalizer.initTargets();
-            std::cout << "hhere 6" << std::endl;
+            myBodySectionpersonalizer.clear();
+            myBodySectionpersonalizer = Context::instance().project().bodysectionpersonalizer();
+            if (Context::instance().hasModel() && visualizationOn) {
+                pInfo() << INFO << "Initialisation of body section personalizer.";
+                myBodySectionpersonalizer.setModel(&Context::instance().project().model());
+                myBodySectionpersonalizer.check();
+                myBodySectionpersonalizer.initTargets();
+            }
             //
         }
 
@@ -1470,8 +1469,9 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::InitModuleDisplayWithEmptyModel() {
+            std::cout << "InitModuleDisplayWithEmptyModel " << Context::instance().hasModel() << " - " << visualizationOn << std::endl;
+            deleteModuleActors();
             if (!Context::instance().hasModel() && visualizationOn) {
-                deleteModuleActors();
                 //Context::instance().display().RemoveNonpersistentActors();
                 Context::instance().display().Refresh();
                 doInitModuleData();
@@ -1484,14 +1484,19 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::updateModuleGUI() {
-            emit m_hbmlandmarks->dataChanged();
-            emit m_hbmskinentities->dataChanged();
-            emit m_hbmframeentities->dataChanged();
-            emit m_hbmcontrolpoints->dataChanged();
-            emit this->targetHeightChanged();
-            emit this->optionScaleSkeletonChanged();
-            updateModelBodysection();
-            emit this->currentBodysectionChanged();
+            if (visualizationOn) {
+                std::cout << "updateModuleGUI start" << std::endl;
+                emit m_hbmlandmarks->dataChanged();
+                emit m_hbmskinentities->dataChanged();
+                emit m_hbmframeentities->dataChanged();
+                emit m_hbmcontrolpoints->dataChanged();
+                emit this->targetHeightChanged();
+                emit this->optionScaleSkeletonChanged();
+                updateModelBodysection();
+                emit this->currentBodysectionChanged();
+                std::cout << "updateModuleGUI end" << std::endl;
+
+            }
         }
 
     }
