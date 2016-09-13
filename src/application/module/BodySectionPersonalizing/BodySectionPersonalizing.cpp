@@ -1469,7 +1469,6 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::InitModuleDisplayWithEmptyModel() {
-            std::cout << "InitModuleDisplayWithEmptyModel " << Context::instance().hasModel() << " - " << visualizationOn << std::endl;
             deleteModuleActors();
             if (!Context::instance().hasModel() && visualizationOn) {
                 //Context::instance().display().RemoveNonpersistentActors();
