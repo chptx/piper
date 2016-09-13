@@ -122,7 +122,9 @@ void BodySectionPersonalizer::exportBodySection(std::string file) {
 }
 
 void BodySectionPersonalizer::importBodySection(std::string file) {
-
+    m_bodysection.clear();
+    m_bodydimension.clear();
+    m_bodysectiontarget.clear();
 
     tinyxml2::XMLDocument model;
     model.LoadFile(file.c_str());
