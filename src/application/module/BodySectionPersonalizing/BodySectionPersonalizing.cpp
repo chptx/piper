@@ -679,7 +679,7 @@ namespace piper {
                     }
                 }
                 // display of control points source & target for height scaling
-                if (myBodySectionpersonalizer.optionScaleSkeleton()) {
+                if (myBodySectionpersonalizer.optionScaleSkeleton() && m_showtargetcontrolpoint) {
                     std::vector<hbm::Coord> const& points_source = myBodySectionpersonalizer.controlpointsHeight_source();
                     std::vector<hbm::Coord> const& points_target = myBodySectionpersonalizer.controlpointsHeight_target();
                     if (points_source.size() > 0) {
@@ -1104,7 +1104,6 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::setOptionScaleSkeleton(const QVariant &value) {
-            std::cout << "setOptionScaleSkeleton " << value.toBool() << std::endl;
             if (myBodySectionpersonalizer.optionScaleSkeleton() == value.toBool())
                 return;
             myBodySectionpersonalizer.setOptionScaleSkeleton(value.toBool());
