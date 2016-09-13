@@ -144,9 +144,6 @@ ColumnLayout
                 //DESELECTION
                 for (var i=0; i<deselected.length; ++i) 
                 {
-                                                  
-
-
                     //itemSelected[nbSelected] = "";
                     //itemSelected2.removeAt(i);
                     if (visualizeSelected)
@@ -155,13 +152,10 @@ ColumnLayout
                     for (var j=0; j<childrenIndexes.length; ++j)
                         select(childrenIndexes[j], ItemSelectionModel.Deselect);
 
-
                     for(var u =0; u<nbSelected; ++u){
                         if(model.data(deselected[i].topLeft) == itemSelected[u])
                                 itemSelected[u] = "";
                     }
-                    nbSelected--;
-                  
                 }
             }
         }
@@ -200,22 +194,8 @@ ColumnLayout
 
     function getSelectedItems()
     {
-        /*
-        listeFinale = [];
-        indexNewList = 0;
-        for(var p=0; p<nbSelected; ++p)
-        {
-            if(itemSelected[p]!= "")
-            {
-                listeFinale[indexNewList] = itemSelected[p];
-                ++indexNewList;
-                 if(p == nbSelected-1)
-                 {
-                    //listeFinale[indexNewList] = itemSelected[p];
-                 }
-            }
-        }
-        */
+        
+
         return itemSelected;
     }
    

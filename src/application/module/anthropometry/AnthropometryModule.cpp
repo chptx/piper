@@ -1,6 +1,7 @@
 #include "AnthropometryModule.h"
 
 #include <QStringList>
+#include <QString>
 #include <QFile>
 #include <QTextStream>
 #include <QList>
@@ -77,11 +78,29 @@ using namespace std;
             
             for (int i = 0; i < liste.length(); i++)
             {
-                std::cout << "n°"<< i << " item : " << liste.at(i).toStdString() << std::endl;
+                if (liste.at(i) != NULL)
+                    std::cout << "n°"<< i << " item : " << liste.at(i).toStdString() << std::endl;
             }
 
             //std::cout << "DAns foncution: " << tailleListe.size() << std::endl;
 
+        }
+
+
+        QList<QString> AnthropometryModule::getSelectedDataBaseMemberInAList(QList<QVariant> selectedElementsArray)
+        {
+            QList<QString> result;
+            std::cout << "taille ARRAY" << selectedElementsArray.size() << std::endl;
+            for (int j = 0; j < selectedElementsArray.size(); j++)
+            {   
+                //std::cout << "n°" << j << " itemARRAY : " << selectedElementsArray.at(j).toString().toStdString() << std::endl;
+                if (selectedElementsArray[j] != "")
+                {
+                    result.append(selectedElementsArray.at(j).toString());
+                }
+            }
+            std::cout << "taille LISTE" << result.size() <<  std::endl;
+            return result;
         }
     
 }

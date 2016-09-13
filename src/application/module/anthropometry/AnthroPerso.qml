@@ -1,4 +1,4 @@
-import QtQuick 2.3
+import QtQuick 2.5
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.2
 import QtQuick.Dialogs 1.2
@@ -11,14 +11,11 @@ Item
     id: root
     Layout.fillWidth: true
     
+    property var selectedItems: [] 
+    property var selectedItemsList
 
     AnthropometryModule {
         id:myAnthropometryModule
-    }
-
-    Component.onCompleted: 
-    {
-        visible = true;
     }
 
     GridLayout 
@@ -161,7 +158,7 @@ Item
                 GridLayout 
                 {
                     rows: 1 
-                    columns: 6
+                    columns: 7
                     RowLayout 
                     { 
                         Layout.row: 0
@@ -219,7 +216,6 @@ Item
                             width: 200
                             model: [ "[17,24]","[25,34]","[35,44]","[45,51]"]
                         }
-                    
                     }
                 }
             }
@@ -341,6 +337,84 @@ Item
                     }
                 }
             }
+            GroupBox
+            {
+                id: zdzdzdz
+                title: "REpeTEAR"
+                Layout.column: 1
+                anchors.top: root.top
+                anchors.topMargin: 30
+                anchors.left: sampleDirText.right
+                anchors.leftMargin: 30
+                //var liste: predictorList.getSelectedItems();
+                visible: false
+                
+                Rectangle 
+                {
+                    id: rectDefineDBMembers
+                    width: 500; height: 25* selectedItems.length+1;
+                    Grid 
+                    {
+                        x:  selectedItems.length; y: 5
+                        rows: selectedItems.length;  
+                        columns: 1;
+                        spacing: 10;
+                        Repeater 
+                        { 
+                            id: ze
+                            model: selectedItemsList.length
+                            Rectangle
+                            { 
+                                width: 450; height: 25
+                                Label
+                                {
+                                    id: lab
+                                    text: selectedItemsList[index]
+                                    anchors.leftMargin: 10
+                                    visible: true
+                                }
+                                TextField 
+                                {
+                                    id: txtfild
+                                    anchors.left: lab.right
+                                    anchors.leftMargin: 10
+                                    placeholderText: qsTr("Sample input value")
+                                    readOnly: false
+                                    visible: true
+                                    inputMask : qsTr("999")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Label
+            {
+                id: nbSamplesLab
+                text: "Number of samples :"
+                anchors.bottom: rectDefineDBMembers.botom
+                anchors.bottomMargin: 10
+                visible: false
+                }
+                Slider 
+                {
+                    id: slideSampleOut
+                    width: 50;
+                    maximumValue: 1000
+                    anchors.leftMargin: 10
+                    stepSize: 2.0
+                    anchors.left: nbSamplesLab.right
+                    value: 100
+                    visible: false
+                }
+                Label 
+                {
+                    id: sliderlabelOut
+                    anchors.left: slideSampleOut.right
+                    anchors.leftMargin: 10
+                    text: slideSampleOut.value
+                    visible: false
+                }
         }
         RowLayout
         {
@@ -392,23 +466,26 @@ Item
                                     nbSamplesFixedLabel.visible = false
                                     nbSamplesfixedValueSlider.visible = false
                                     nbSamplesFixedValueText.visible = false
+                                    
+                                    nbSamplesLab.visible= false
+                                    slideSampleOut.visible= false
+                                    sliderlabelOut.visible= false
+
+                                    
                                 }
-                                    if( currentIndex == 1)
+                                if( currentIndex == 1)
                                 {
                                     sampledOutputFileLabel.visible = true
                                     sampledOutputFileText.visible = true
                                     sampledOutputFileButton.visible = true
+
                                     //Hide meanOnly label and text
                                     meanOnlyFileLabel.visible = false
                                     meanOnlyFileText.visible = false
                                     meanOnlyFileButton.visible= false
-
-                                    if(sampleInputTypeCombo.currentIndex == 0)
-                                    {
-                                        nbSamplesFixedLabel.visible = true
-                                        nbSamplesfixedValueSlider.visible = true
-                                        nbSamplesFixedValueText.visible = true
-                                    }
+                                    
+                                       
+                                    
                                 }
                                 if( currentIndex == 2)
                                 {
@@ -423,6 +500,11 @@ Item
                                     nbSamplesFixedLabel.visible = false
                                     nbSamplesfixedValueSlider.visible = false
                                     nbSamplesFixedValueText.visible = false
+                                
+                                    nbSamplesLab.visible= false
+                                    slideSampleOut.visible= false
+                                    sliderlabelOut.visible= false
+
                                 }
                             }
                         }
@@ -434,10 +516,8 @@ Item
                         {
                             id: meanOnlyFileLabel
                             Layout.column: 0
-                            // anchors.top: sampleTypeLabel.botom
                             anchors.topMargin: 10
                             anchors.leftMargin: 10
-                            // anchors.left: sampleInfoBox.left
                             Layout.alignment: Qt.AlignRight
                             text: "MeanOnly file:"
                             visible: false
@@ -524,14 +604,15 @@ Item
                             anchors.top: sampledOutputFileLabel.botom
                             anchors.topMargin: 10
                             currentIndex: -10
-                            //width: 200
                             model: [ "Fixed predictor", "Sample Predictor" ]
                             onCurrentIndexChanged:
                             {
+
                                 if( currentIndex == 0) //fixedpred
                                 {
-                                    sampleInputValueLabel.visible = true
-                                    sampleInputValueText.visible = true
+                                   selectedItems = predictorList.getSelectedItems()
+                                   selectedItemsList = myAnthropometryModule.getSelectedDataBaseMemberInAList(selectedItems)
+                                   zdzdzdz.visible = true
 
                                     nbSamplesLabel.visible = false
                                     nbSamplesValueSlider.visible = false
@@ -546,22 +627,14 @@ Item
 
                                     if(sampleTypeCombo.currentIndex == 1) //SampledOutput
                                     {
-                                        nbSamplesFixedLabel.visible = true
-                                        nbSamplesfixedValueSlider.visible = true
-                                        nbSamplesFixedValueText.visible = true
+                                        nbSamplesLab.visible= true
+                                        slideSampleOut.visible= true
+                                        sliderlabelOut.visible= true
                                     }
-                                    else
-                                    {
-                                        nbSamplesFixedLabel.visible = false
-                                        nbSamplesfixedValueSlider.visible = false
-                                        nbSamplesFixedValueText.visible = false
-                                    }
-
                                 }
                                 if( currentIndex == 1) //samplePred
                                 {
-                                    sampleInputValueLabel.visible = false
-                                    sampleInputValueText.visible = false
+                                    zdzdzdz.visible = false
 
                                     nbSamplesLabel.visible = true
                                     nbSamplesValueSlider.visible = true
@@ -577,6 +650,10 @@ Item
                                     nbSamplesFixedLabel.visible = false
                                     nbSamplesfixedValueSlider.visible = false
                                     nbSamplesFixedValueText.visible = false
+
+                                    nbSamplesLab.visible= false
+                                    slideSampleOut.visible= false
+                                    sliderlabelOut.visible= false
                                 }
                             }
                         }
@@ -621,9 +698,6 @@ Item
                             visible: false
                             value: 100
                             updateValueWhileDragging : true
-                            onValueChanged:{
-                                // nbSamplesValueText.text = nbSamplesValueSlider.value
-                            }
                         }
                         Label 
                         {
@@ -654,7 +728,6 @@ Item
                             anchors.top: sampleInputValueLabel.botom
                             anchors.topMargin: 10
                             currentIndex: -10
-                            //width: 200
                             model: [ "Normal" ]
                             visible: false
                            
@@ -679,9 +752,6 @@ Item
                             visible: false
                             value: 100
                             updateValueWhileDragging : true
-                            onValueChanged:{
-                                // nbSamplesValueText.text = nbSamplesValueSlider.value
-                            }
                         }
                         
                         Label 
@@ -713,8 +783,6 @@ Item
                             id: sampleInRefPopMatFileText
                             anchors.top: sampleOutputLabel.botom
                             anchors.topMargin: 10
-                            //Layout.fillWidth: true
-                            //width: 600
                             placeholderText: qsTr("Sample input reference population mat file")
                             readOnly: true
                             visible: false
@@ -723,11 +791,9 @@ Item
                         {
                             id: sampleInRefPopMatFileButton
                             Layout.column: 2
-                            // anchors.top: sampleOutputLabel.botom
                             anchors.topMargin: 10
                             tooltip: qsTr("Select database file")
                             anchors.leftMargin: 10
-                            // anchors.left: regressDirText.right
                             iconSource: "qrc:///icon/document-open.png"
                             onClicked: selectSampleInRefPopMatFile.open()
                             visible: false
@@ -757,31 +823,14 @@ Item
                     }
                 }   
             }
-            Button 
-            {
-                id: generationButton
-                tooltip: qsTr("GENERATE")
-                iconSource: "qrc:///icon/document-open.png"
-                onClicked: 
-                {
-                    //
-                   myAnthropometryModule.checkSelection(predictorList.getSelectedItems())
-                  
-
-                    //txt.text = predictorList.selection
-                }
-            } 
-            TextField 
-            {
-                Layout.column: 1
-                id: txt
-                placeholderText: qsTr("RES")
-                readOnly: true
-            }
+            Button{
+                id: generateData
+                tooltip: qsTr("Generate")
+                iconSource: "qrc:///icon/arrow-right.png"
+                //onClicked:             
         }
     }
-
-
+    
     FileDialog 
     {
         id: selectResultDir
@@ -837,16 +886,6 @@ Item
         }
     } 
 
-    /*FileDialog 
-    {
-        id: selectSampledInputRefPopMatFile
-        title: qsTr("Select sample output reference population mat file...")
-        onAccepted: 
-        {
-            sampleInRefPopMatFileText.text = selectSampledOutputFile.fileUrl
-        }
-    }*/
-
     FileDialog 
     {
         id: selectRegressionMatFile
@@ -857,7 +896,7 @@ Item
         }
     }
 
-     FileDialog 
+    FileDialog 
     {
         id: selectSampleInRefPopMatFile
         title: qsTr("Select sample input reference population mat file...")
@@ -866,4 +905,5 @@ Item
             sampleInRefPopMatFileText.text = selectSampleInRefPopMatFile.fileUrl
         }
     }
+}
 }

@@ -16,7 +16,7 @@ public slots:
     /// \returns return a list containing reference codes of an anthropometric database
     QList<QVariant> getDataBaseMemberList(int index);
     void checkSelection(QList<QString> liste);
-
+    QList<QString> getSelectedDataBaseMemberInAList(QList<QVariant> selectedElementsArray);
     
     
 
